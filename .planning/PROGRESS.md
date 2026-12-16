@@ -129,3 +129,6 @@ Plan: `.planning/PLAN-v110-modules.md`. Pipeline `v110-modules`.
 - Đang chạy: WP-05.5 (apps/win), WP-06.1 (apps/mac), WP-02.16 (core-vm + ffi-swift). Chờ: 05.4, 05.10 (sau 05.5); 06.2, 03.9 (sau 06.1 + 02.16); 04.3, 04.4, 10.4 chạm cả 2 app.
 - Chiều 16/12: chủ nhân giao main tự nghiệm thu. Done + commit: 05.4, 10.4 (chung + mac), 03.9 (Rust), FFI-SHELL, 06.2, 05.6. Cổng tay: `docs/qa/native/gates/G3-manual-pending.md`. Đang chạy 06.7, 10.4 win. Handoff `HANDOFF-2026-12-16-1800.md`.
 - Tối 16/12: done + commit 06.7, 10.4 win, 06.3, 06.5, 05.8, 06.8 + R1A-32 mac, FFI-TRAY, 05.7 + R1A-32 win, 06.9, 05.10, 04.3, 04.4. Không còn agent chạy.
+- [~] 10:14 2026-12-16 Đợt mới (4 agent sonnet): 06.4+06.10 (apps/mac), 04.8 (apps/win), 10.9 phần Rust host-core, 04.5 phần chung core-vm::motion. Report ở .planning/native-ui/wp/{WP-06.4-06.10,WP-04.8,WP-10.9,WP-04.5}-report.md.
+- [~] 10:25 2026-12-16 Commit 12864d99 WP-10.9 Rust, c897f7f8 WP-04.5 phần chung (vẫn doing), f458929a WP-06.4+06.10. 5 snapshot mac lệch do font 04.4 (G3). Đang chạy: 04.8 win, 04.10 mac.
+- [~] 10:26 2026-12-16 Chủ nhân: chạy tiếp liên tục. Giao FFI-GAPS (ffi-swift + host-core: OrreryError::Api, set_look_bounds, CancelToken, export motion/sky). Đang chạy: 04.8 win, 04.10 mac, FFI-GAPS.

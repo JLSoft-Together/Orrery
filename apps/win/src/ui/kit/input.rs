@@ -1,3 +1,4 @@
+use super::e2e::{e2e_id, e2e_part};
 use super::text::{Tone, icon};
 use crate::ui::icons::Icon;
 use crate::ui::text_edit::TextEdit;
@@ -22,6 +23,10 @@ pub struct TextInput {
     lead: Option<Icon>,
     focus: FocusHandle,
     bounds: Rc<Cell<Bounds<Pixels>>>,
+    name: Option<SharedString>,
+    search: bool,
+    invalid: bool,
+    disabled: bool,
 }
 
 impl EventEmitter<InputEvent> for TextInput {}
@@ -34,7 +39,52 @@ impl Focusable for TextInput {
 
 impl TextInput {
     pub fn new(placeholder: SharedString, lead: Option<Icon>, cx: &mut Context<Self>) -> TextInput {
-        TextInput { edit: TextEdit::default(), placeholder, lead, focus: cx.focus_handle(), bounds: Rc::new(Cell::new(Bounds::default())) }
+        TextInput {
+            edit: TextEdit::default(),
+            placeholder,
+            lead,
+            focus: cx.focus_handle(),
+            bounds: Rc::new(Cell::new(Bounds::default())),
+            name: None,
+            search: false,
+            invalid: false,
+            disabled: false,
+        }
+    }
+
+    pub fn search(placeholder: SharedString, name: impl Into<SharedString>, cx: &mut Context<Self>) -> TextInput {
+        let mut i = TextInput::new(placeholder, Some(Icon::Search), cx);
+        i.search = true;
+        i.name = Some(name.into());
+        i
+    }
+
+    pub fn named(mut self, name: impl Into<SharedString>) -> TextInput {
+        self.name = Some(name.into());
+        self
+    }
+
+    pub fn set_invalid(&mut self, on: bool, cx: &mut Context<Self>) {
+        self.invalid = on;
+        cx.notify();
+    }
+
+    pub fn set_disabled(&mut self, on: bool, cx: &mut Context<Self>) {
+        self.disabled = on;
+        cx.notify();
+    }
+
+    pub fn is_invalid(&self) -> bool {
+        self.invalid
+    }
+
+    pub fn is_disabled(&self) -> bool {
+        self.disabled
+    }
+
+    pub fn clear(&mut self, cx: &mut Context<Self>) {
+        self.edit.set("");
+        self.changed(cx);
     }
 
     pub fn text(&self) -> &str {
@@ -56,10 +106,15 @@ impl TextInput {
     }
 
     fn on_key(&mut self, ev: &KeyDownEvent, cx: &mut Context<Self>) {
-        if self.edit.is_composing() {
+        if self.edit.is_composing() || self.disabled {
             return;
         }
         let ks = &ev.keystroke;
+        if ks.key == "escape" && self.search && !self.edit.text().is_empty() {
+            cx.stop_propagation();
+            self.clear(cx);
+            return;
+        }
         let secondary = if cfg!(target_os = "macos") { ks.modifiers.platform } else { ks.modifiers.control };
         let edited = match ks.key.as_str() {
             "backspace" => self.edit.backspace(),
@@ -131,8 +186,10 @@ impl Render for TextInput {
         )
         .absolute()
         .size_full();
+        let id = self.name.as_ref().map_or_else(|| SharedString::from("text-input"), |n| e2e_id("input", n));
+        let show_clear = self.search && !self.edit.text().is_empty() && !self.disabled;
         let mut d = div()
-            .id("text-input")
+            .id(id)
             .track_focus(&self.focus)
             .relative()
             .flex()
@@ -142,11 +199,31 @@ impl Render for TextInput {
             .text_size(Type::MD)
             .cursor_text()
             .on_key_down(cx.listener(|this, ev: &KeyDownEvent, _, cx| this.on_key(ev, cx)))
-            .on_mouse_down(gpui::MouseButton::Left, cx.listener(|this, _, window, cx| window.focus(&this.focus, cx)));
+            .on_mouse_down(gpui::MouseButton::Left, cx.listener(|this, _, window, cx| if !this.disabled { window.focus(&this.focus, cx) }));
+        if self.invalid {
+            d = d.border_b_1().border_color(th.error);
+        }
+        if self.disabled {
+            d = d.opacity(0.5).cursor_not_allowed();
+        }
         if let Some(i) = self.lead {
             d = d.child(icon(i, Tone::Tertiary, cx));
         }
-        d.child(row).child(hook)
+        d = d.child(row);
+        if show_clear {
+            let clear = div()
+                .id(e2e_part("input", self.name.as_deref().unwrap_or("text-input"), "clear"))
+                .flex_none()
+                .size(Size::KBD)
+                .flex()
+                .items_center()
+                .justify_center()
+                .cursor_pointer()
+                .on_click(cx.listener(|this, _, _, cx| this.clear(cx)))
+                .child(icon(Icon::Close, Tone::Tertiary, cx));
+            d = d.child(clear);
+        }
+        d.child(hook)
     }
 }
 
@@ -172,7 +249,7 @@ impl EntityInputHandler for TextInput {
     }
 
     fn replace_text_in_range(&mut self, range: Option<Range<usize>>, text: &str, _: &mut Window, cx: &mut Context<Self>) {
-        if text.chars().any(char::is_control) {
+        if self.disabled || text.chars().any(char::is_control) {
             return;
         }
         self.edit.commit(range, text);
@@ -180,6 +257,9 @@ impl EntityInputHandler for TextInput {
     }
 
     fn replace_and_mark_text_in_range(&mut self, _: Option<Range<usize>>, text: &str, _: Option<Range<usize>>, _: &mut Window, cx: &mut Context<Self>) {
+        if self.disabled {
+            return;
+        }
         self.edit.mark(text);
         cx.notify();
     }

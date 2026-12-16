@@ -70,6 +70,9 @@ impl Size {
     pub const HAIRLINE: Pixels = px(1.0);
     pub const NONE: Pixels = px(0.0);
     pub const DIALOG: Pixels = px(640.0);
+    pub const DIALOG_SM: Pixels = px(400.0);
+    pub const SHEET_W: Pixels = px(420.0);
+    pub const TOAST_GAP: Pixels = px(8.0);
     pub const OPTION: Pixels = px(40.0);
     pub const OPTION_COMPACT: Pixels = px(36.0);
     pub const RADIO: Pixels = px(14.0);

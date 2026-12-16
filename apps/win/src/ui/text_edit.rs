@@ -130,6 +130,40 @@ impl TextEdit {
     pub fn end(&mut self) {
         self.caret = self.text.len();
     }
+
+    fn line_start(&self) -> usize {
+        self.text[..self.caret].rfind('\n').map_or(0, |i| i + 1)
+    }
+
+    fn at_column(&self, start: usize, end: usize, col: usize) -> usize {
+        self.text[start..end].char_indices().nth(col).map_or(end, |(i, _)| start + i)
+    }
+
+    pub fn line_col(&self) -> (usize, usize) {
+        let start = self.line_start();
+        (self.text[..start].matches('\n').count(), self.text[start..self.caret].chars().count())
+    }
+
+    pub fn up(&mut self) -> bool {
+        let start = self.line_start();
+        if start == 0 {
+            return false;
+        }
+        let col = self.text[start..self.caret].chars().count();
+        let prev_end = start - 1;
+        let prev_start = self.text[..prev_end].rfind('\n').map_or(0, |i| i + 1);
+        self.caret = self.at_column(prev_start, prev_end, col);
+        true
+    }
+
+    pub fn down(&mut self) -> bool {
+        let Some(nl) = self.text[self.caret..].find('\n') else { return false };
+        let col = self.text[self.line_start()..self.caret].chars().count();
+        let next_start = self.caret + nl + 1;
+        let next_end = self.text[next_start..].find('\n').map_or(self.text.len(), |i| next_start + i);
+        self.caret = self.at_column(next_start, next_end, col);
+        true
+    }
 }
 
 #[cfg(test)]
@@ -176,5 +210,23 @@ mod tests {
         e.mark("y");
         e.unmark();
         assert_eq!(e.text(), "aXyc");
+    }
+
+    #[test]
+    fn up_down_keep_column_and_clamp_to_short_lines() {
+        let mut e = TextEdit::default();
+        e.set("abcd\nx\nefgh");
+        assert_eq!(e.line_col(), (2, 4));
+        assert!(e.up());
+        assert_eq!(e.line_col(), (1, 1));
+        assert!(e.up());
+        assert_eq!(e.line_col(), (0, 1));
+        assert!(!e.up());
+        e.end();
+        assert!(!e.down());
+        e.set("日本\nab");
+        assert!(e.up());
+        assert!(e.down());
+        assert_eq!(e.line_col(), (1, 2));
     }
 }

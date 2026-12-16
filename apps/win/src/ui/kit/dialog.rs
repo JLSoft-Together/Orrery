@@ -1,10 +1,14 @@
 use super::controls::kbd;
-use super::surface::{Elevation, panel};
+use super::e2e::e2e_id;
+use super::overlay::{OverlayModel, OverlayOutcome};
+use super::surface::{Elevation, panel, scrim};
 use super::text::{Tone, caption, icon, icon_lg};
 use crate::ui::icons::Icon;
 use crate::ui::theme::theme;
 use crate::ui::tokens::{Radius, Size, Space, Type};
-use gpui::{AnyElement, App, Div, ElementId, FontWeight, SharedString, Stateful, div, prelude::*};
+use core_vm::focus::TrapMove;
+use gpui::{AnyElement, App, Div, ElementId, FocusHandle, FontWeight, IntoElement, KeyDownEvent, MouseButton, Pixels, RenderOnce, SharedString, Stateful, Window, div, prelude::*, relative};
+use std::rc::Rc;
 
 pub fn dialog(ic: Icon, title: impl Into<SharedString>, body: impl IntoElement, footer: impl IntoElement, cx: &App) -> Div {
     let th = theme(cx);
@@ -109,4 +113,186 @@ pub fn field_box(cx: &App) -> Div {
         .bg(th.surface)
         .text_color(th.ink)
         .text_size(Type::BASE)
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum DialogSize {
+    Sm,
+    Md,
+    Lg,
+    Xl,
+    Full,
+}
+
+impl DialogSize {
+    pub const ALL: [DialogSize; 5] = [DialogSize::Sm, DialogSize::Md, DialogSize::Lg, DialogSize::Xl, DialogSize::Full];
+
+    pub fn width(self) -> Option<Pixels> {
+        match self {
+            DialogSize::Sm => Some(Size::DIALOG_SM),
+            DialogSize::Md => Some(Size::MODAL_SM),
+            DialogSize::Lg => Some(Size::DIALOG),
+            DialogSize::Xl => Some(Size::MODAL_W),
+            DialogSize::Full => None,
+        }
+    }
+}
+
+type Close = Rc<dyn Fn(&mut Window, &mut App)>;
+
+pub fn tab_trap(stops: &[FocusHandle], shift: bool, window: &mut Window, cx: &mut App, model: &OverlayModel) -> bool {
+    let at = stops.iter().position(|f| f.is_focused(window));
+    match model.tab(at, stops.len(), shift) {
+        TrapMove::To(i) => {
+            window.focus(&stops[i], cx);
+            true
+        }
+        TrapMove::Root | TrapMove::Default => false,
+    }
+}
+
+pub fn outcome_closes(o: &OverlayOutcome) -> bool {
+    matches!(o, OverlayOutcome::Closed(_))
+}
+
+#[derive(IntoElement)]
+pub struct Dialog {
+    name: SharedString,
+    size: DialogSize,
+    glyph: Icon,
+    title: SharedString,
+    body: AnyElement,
+    footer: AnyElement,
+    danger: bool,
+    busy: bool,
+    focus: Option<FocusHandle>,
+    stops: Vec<FocusHandle>,
+    on_close: Option<Close>,
+}
+
+impl Dialog {
+    pub fn new(name: impl Into<SharedString>, glyph: Icon, title: impl Into<SharedString>, body: impl IntoElement, footer: impl IntoElement) -> Dialog {
+        Dialog {
+            name: name.into(),
+            size: DialogSize::Lg,
+            glyph,
+            title: title.into(),
+            body: body.into_any_element(),
+            footer: footer.into_any_element(),
+            danger: false,
+            busy: false,
+            focus: None,
+            stops: Vec::new(),
+            on_close: None,
+        }
+    }
+
+    pub fn size(mut self, size: DialogSize) -> Dialog {
+        self.size = size;
+        self
+    }
+
+    pub fn danger(mut self, on: bool) -> Dialog {
+        self.danger = on;
+        self
+    }
+
+    pub fn busy(mut self, on: bool) -> Dialog {
+        self.busy = on;
+        self
+    }
+
+    pub fn focus(mut self, handle: FocusHandle, stops: Vec<FocusHandle>) -> Dialog {
+        self.focus = Some(handle);
+        self.stops = stops;
+        self
+    }
+
+    pub fn on_close(mut self, f: impl Fn(&mut Window, &mut App) + 'static) -> Dialog {
+        self.on_close = Some(Rc::new(f));
+        self
+    }
+}
+
+impl RenderOnce for Dialog {
+    fn render(self, _: &mut Window, cx: &mut App) -> impl IntoElement {
+        let th = theme(cx).clone();
+        let (busy, danger) = (self.busy, self.danger);
+        let tone = if danger { Tone::Status(crate::vm::status::Status::Error) } else { Tone::Secondary };
+        let head = div()
+            .flex()
+            .items_center()
+            .gap(Space::MD)
+            .px(Space::X3L)
+            .py(Space::XXL)
+            .border_b_1()
+            .border_color(th.line)
+            .child(icon_lg(self.glyph, tone, cx).size(Size::ICON))
+            .child(div().flex_1().text_size(Type::LG).font_weight(FontWeight::SEMIBOLD).text_color(th.ink).child(self.title))
+            .child(kbd("Esc", cx));
+        let foot = div().flex().items_center().justify_end().gap(Space::MD).px(Space::X3L).py(Space::XL).border_t_1().border_color(th.line).child(self.footer);
+        let mut frame = panel(Elevation::Floating, cx)
+            .id(e2e_id("dialog", &self.name))
+            .bg(th.raised)
+            .rounded(Radius::DIALOG)
+            .flex()
+            .flex_col()
+            .max_h(relative(0.92))
+            .overflow_hidden()
+            .when(danger, |d| d.border_color(th.error))
+            .when(busy, |d| d.opacity(0.85))
+            .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
+            .child(head)
+            .child(div().flex_1().min_h_0().flex().flex_col().gap(Space::XXL).px(Space::X3L).py(Space::XXL).child(self.body))
+            .child(foot);
+        frame = match self.size.width() {
+            Some(w) => frame.w(w),
+            None => frame.w(relative(0.96)).h(relative(0.92)),
+        };
+        if let Some(f) = &self.focus {
+            frame = frame.track_focus(f);
+        }
+        let (stops, on_close) = (self.stops, self.on_close);
+        let key_close = on_close.clone();
+        let frame = frame.on_key_down(move |ev: &KeyDownEvent, window, cx| match ev.keystroke.key.as_str() {
+            "escape" => {
+                cx.stop_propagation();
+                if let (Some(c), false) = (&key_close, busy) {
+                    c(window, cx);
+                }
+            }
+            "tab" => {
+                let mut m = OverlayModel::modal("dialog");
+                m.open(None);
+                if tab_trap(&stops, ev.keystroke.modifiers.shift, window, cx, &m) {
+                    cx.stop_propagation();
+                }
+            }
+            _ => {}
+        });
+        let mut shade = scrim(cx).id(e2e_id("dialog.scrim", &self.name));
+        if let (Some(c), false) = (on_close, busy) {
+            shade = shade.on_click(move |_, window, cx| c(window, cx));
+        }
+        div().absolute().inset_0().flex().items_center().justify_center().child(shade).child(frame)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn five_sizes_grow_and_full_has_no_fixed_width() {
+        let w: Vec<_> = DialogSize::ALL.iter().filter_map(|s| s.width()).collect();
+        assert_eq!(w.len(), 4);
+        assert!(w.windows(2).all(|p| p[0] < p[1]));
+        assert!(DialogSize::Full.width().is_none());
+    }
+
+    #[test]
+    fn closed_outcome_detected() {
+        assert!(outcome_closes(&OverlayOutcome::Closed(None)));
+        assert!(!outcome_closes(&OverlayOutcome::Blocked));
+    }
 }

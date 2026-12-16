@@ -16,6 +16,8 @@ pub struct Prefs {
     pub theme: Option<String>,
     pub locale: Option<String>,
     pub term_font: u8,
+    pub ui_font: Option<String>,
+    pub code_font: Option<String>,
     pub default_agent: LaunchAgent,
     pub last_agent: Option<LaunchAgent>,
     pub models: BTreeMap<String, String>,
@@ -90,6 +92,8 @@ impl Default for Prefs {
             theme: None,
             locale: None,
             term_font: FONT_DEFAULT,
+            ui_font: None,
+            code_font: None,
             default_agent: LaunchAgent::Claude,
             last_agent: None,
             models: BTreeMap::new(),
@@ -123,6 +127,8 @@ impl Default for Prefs {
 impl Prefs {
     pub fn sanitized(mut self) -> Prefs {
         self.term_font = self.term_font.clamp(FONT_MIN, FONT_MAX);
+        self.ui_font = self.ui_font.filter(|id| id != core_vm::fonts::SYSTEM_ID && core_vm::fonts::is_id(core_vm::fonts::Kind::Ui, id));
+        self.code_font = self.code_font.filter(|id| id != core_vm::fonts::SYSTEM_ID && core_vm::fonts::is_id(core_vm::fonts::Kind::Code, id));
         self.group_weights.retain(|w| w.is_finite() && *w > 0.0);
         self.group_weights.truncate(8);
         self.changes_side = self.changes_side.sanitized();
@@ -211,6 +217,9 @@ mod tests {
         assert_eq!(back.files_side.width, Some(300.0));
         std::fs::write(dir.join(FILE), "{\"term_font\": 15, \"unknown\": 1}").expect("write");
         assert_eq!(load_from(&dir).term_font, 15);
+        std::fs::write(dir.join(FILE), "{\"ui_font\": \"inter\", \"code_font\": \"nope\"}").expect("write");
+        let fonts = load_from(&dir);
+        assert_eq!((fonts.ui_font.as_deref(), fonts.code_font.as_deref()), (Some("inter"), None));
         let _ = std::fs::remove_dir_all(&dir);
     }
 }

@@ -1,0 +1,420 @@
+{
+  "version": 1,
+  "fonts": [
+    {
+      "id": "cascadia-code",
+      "name": "Cascadia Code",
+      "kind": "code",
+      "family": "Cascadia Code",
+      "variable": true,
+      "vietnamese": true,
+      "files": [
+        {
+          "file": "cascadia-code.ttf",
+          "weight": [
+            200,
+            700
+          ],
+          "postscript": "CascadiaCode-Regular",
+          "style": "Regular"
+        }
+      ]
+    },
+    {
+      "id": "jetbrains-mono",
+      "name": "JetBrains Mono",
+      "kind": "code",
+      "family": "JetBrains Mono",
+      "variable": true,
+      "vietnamese": true,
+      "files": [
+        {
+          "file": "jetbrains-mono.ttf",
+          "weight": [
+            100,
+            800
+          ],
+          "postscript": "JetBrainsMono-Regular",
+          "style": "Regular"
+        }
+      ]
+    },
+    {
+      "id": "google-sans-code",
+      "name": "Google Sans Code",
+      "kind": "code",
+      "family": "Google Sans Code",
+      "variable": true,
+      "vietnamese": true,
+      "files": [
+        {
+          "file": "google-sans-code.ttf",
+          "weight": [
+            300,
+            800
+          ],
+          "postscript": "GoogleSansCode-Regular",
+          "style": "Regular"
+        }
+      ]
+    },
+    {
+      "id": "fira-code",
+      "name": "Fira Code",
+      "kind": "code",
+      "family": "Fira Code",
+      "variable": true,
+      "vietnamese": false,
+      "files": [
+        {
+          "file": "fira-code.ttf",
+          "weight": [
+            300,
+            700
+          ],
+          "postscript": "FiraCode-Light",
+          "style": "Light"
+        }
+      ]
+    },
+    {
+      "id": "source-code-pro",
+      "name": "Source Code Pro",
+      "kind": "code",
+      "family": "Source Code Pro",
+      "variable": true,
+      "vietnamese": true,
+      "files": [
+        {
+          "file": "source-code-pro.ttf",
+          "weight": [
+            200,
+            900
+          ],
+          "postscript": "SourceCodePro-ExtraLight",
+          "style": "ExtraLight"
+        }
+      ]
+    },
+    {
+      "id": "ibm-plex-mono",
+      "name": "IBM Plex Mono",
+      "kind": "code",
+      "family": "IBM Plex Mono",
+      "variable": false,
+      "vietnamese": true,
+      "files": [
+        {
+          "file": "ibm-plex-mono-regular.ttf",
+          "weight": [
+            400,
+            400
+          ],
+          "postscript": "IBMPlexMono-Regular",
+          "style": "Regular"
+        },
+        {
+          "file": "ibm-plex-mono-medium.ttf",
+          "weight": [
+            500,
+            500
+          ],
+          "postscript": "IBMPlexMono-Medium",
+          "style": "Medium"
+        },
+        {
+          "file": "ibm-plex-mono-semibold.ttf",
+          "weight": [
+            600,
+            600
+          ],
+          "postscript": "IBMPlexMono-SemiBold",
+          "style": "SemiBold"
+        }
+      ]
+    },
+    {
+      "id": "roboto-mono",
+      "name": "Roboto Mono",
+      "kind": "code",
+      "family": "Roboto Mono",
+      "variable": true,
+      "vietnamese": true,
+      "files": [
+        {
+          "file": "roboto-mono.ttf",
+          "weight": [
+            100,
+            700
+          ],
+          "postscript": "RobotoMono-Regular",
+          "style": "Regular"
+        }
+      ]
+    },
+    {
+      "id": "geist-mono",
+      "name": "Geist Mono",
+      "kind": "code",
+      "family": "Geist Mono",
+      "variable": true,
+      "vietnamese": true,
+      "files": [
+        {
+          "file": "geist-mono.ttf",
+          "weight": [
+            100,
+            900
+          ],
+          "postscript": "GeistMono-Regular",
+          "style": "Regular"
+        }
+      ]
+    },
+    {
+      "id": "ubuntu-mono",
+      "name": "Ubuntu Mono",
+      "kind": "code",
+      "family": "Ubuntu Mono",
+      "variable": false,
+      "vietnamese": false,
+      "files": [
+        {
+          "file": "ubuntu-mono-regular.ttf",
+          "weight": [
+            400,
+            400
+          ],
+          "postscript": "UbuntuMono-Regular",
+          "style": "Regular"
+        },
+        {
+          "file": "ubuntu-mono-bold.ttf",
+          "weight": [
+            700,
+            700
+          ],
+          "postscript": "UbuntuMono-Bold",
+          "style": "Bold"
+        }
+      ]
+    },
+    {
+      "id": "inconsolata",
+      "name": "Inconsolata",
+      "kind": "code",
+      "family": "Inconsolata",
+      "variable": true,
+      "vietnamese": true,
+      "files": [
+        {
+          "file": "inconsolata.ttf",
+          "weight": [
+            200,
+            900
+          ],
+          "postscript": "Inconsolata-Regular",
+          "style": "Regular"
+        }
+      ]
+    },
+    {
+      "id": "google-sans-flex",
+      "name": "Google Sans Flex",
+      "kind": "ui",
+      "family": "Google Sans Flex",
+      "variable": true,
+      "vietnamese": true,
+      "files": [
+        {
+          "file": "google-sans-flex.ttf",
+          "weight": [
+            1,
+            1000
+          ],
+          "postscript": "GoogleSansFlex-Regular",
+          "style": "Regular"
+        }
+      ]
+    },
+    {
+      "id": "inter",
+      "name": "Inter",
+      "kind": "ui",
+      "family": "Inter",
+      "variable": true,
+      "vietnamese": true,
+      "files": [
+        {
+          "file": "inter.ttf",
+          "weight": [
+            100,
+            900
+          ],
+          "postscript": "Inter-Regular",
+          "style": "Regular"
+        }
+      ]
+    },
+    {
+      "id": "roboto",
+      "name": "Roboto",
+      "kind": "ui",
+      "family": "Roboto",
+      "variable": true,
+      "vietnamese": true,
+      "files": [
+        {
+          "file": "roboto.ttf",
+          "weight": [
+            100,
+            900
+          ],
+          "postscript": "Roboto-Regular",
+          "style": "Regular"
+        }
+      ]
+    },
+    {
+      "id": "ibm-plex-sans",
+      "name": "IBM Plex Sans",
+      "kind": "ui",
+      "family": "IBM Plex Sans",
+      "variable": true,
+      "vietnamese": true,
+      "files": [
+        {
+          "file": "ibm-plex-sans.ttf",
+          "weight": [
+            100,
+            700
+          ],
+          "postscript": "IBMPlexSans-Regular",
+          "style": "Regular"
+        }
+      ]
+    },
+    {
+      "id": "source-sans-3",
+      "name": "Source Sans 3",
+      "kind": "ui",
+      "family": "Source Sans 3",
+      "variable": true,
+      "vietnamese": true,
+      "files": [
+        {
+          "file": "source-sans-3.ttf",
+          "weight": [
+            200,
+            900
+          ],
+          "postscript": "SourceSans3-Roman",
+          "style": "ExtraLight"
+        }
+      ]
+    },
+    {
+      "id": "manrope",
+      "name": "Manrope",
+      "kind": "ui",
+      "family": "Manrope",
+      "variable": true,
+      "vietnamese": true,
+      "files": [
+        {
+          "file": "manrope.ttf",
+          "weight": [
+            200,
+            800
+          ],
+          "postscript": "Manrope-ExtraLight",
+          "style": "ExtraLight"
+        }
+      ]
+    },
+    {
+      "id": "noto-sans",
+      "name": "Noto Sans",
+      "kind": "ui",
+      "family": "Noto Sans",
+      "variable": true,
+      "vietnamese": true,
+      "files": [
+        {
+          "file": "noto-sans.ttf",
+          "weight": [
+            100,
+            900
+          ],
+          "postscript": "NotoSans-Regular",
+          "style": "Regular"
+        }
+      ]
+    },
+    {
+      "id": "open-sans",
+      "name": "Open Sans",
+      "kind": "ui",
+      "family": "Open Sans",
+      "variable": true,
+      "vietnamese": true,
+      "files": [
+        {
+          "file": "open-sans.ttf",
+          "weight": [
+            300,
+            800
+          ],
+          "postscript": "OpenSans-Regular",
+          "style": "Regular"
+        }
+      ]
+    },
+    {
+      "id": "be-vietnam-pro",
+      "name": "Be Vietnam Pro",
+      "kind": "ui",
+      "family": "Be Vietnam Pro",
+      "variable": false,
+      "vietnamese": true,
+      "files": [
+        {
+          "file": "be-vietnam-pro-regular.ttf",
+          "weight": [
+            400,
+            400
+          ],
+          "postscript": "BeVietnamPro-Regular",
+          "style": "Regular"
+        },
+        {
+          "file": "be-vietnam-pro-medium.ttf",
+          "weight": [
+            500,
+            500
+          ],
+          "postscript": "BeVietnamPro-Medium",
+          "style": "Medium"
+        },
+        {
+          "file": "be-vietnam-pro-semibold.ttf",
+          "weight": [
+            600,
+            600
+          ],
+          "postscript": "BeVietnamPro-SemiBold",
+          "style": "SemiBold"
+        },
+        {
+          "file": "be-vietnam-pro-bold.ttf",
+          "weight": [
+            700,
+            700
+          ],
+          "postscript": "BeVietnamPro-Bold",
+          "style": "Bold"
+        }
+      ]
+    }
+  ]
+}

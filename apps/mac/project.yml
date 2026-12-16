@@ -59,6 +59,7 @@ targetTemplates:
           - CFBundleURLName: dev.ccm.monitor.link
             CFBundleURLSchemes: [agent-monitor]
         NSPrincipalClass: NSApplication
+        ATSApplicationFontsPath: Fonts
         NSHighResolutionCapable: true
         NSSupportsAutomaticGraphicsSwitching: true
 targets:
@@ -70,6 +71,14 @@ targets:
           - Preview
           - Info-Preview.plist
           - "*.xcconfig"
+      - path: ../../assets/fonts
+        includes:
+          - "*.ttf"
+          - manifest.json
+        buildPhase:
+          copyFiles:
+            destination: resources
+            subpath: Fonts
     settings:
       base:
         PRODUCT_NAME: Orrery
@@ -94,6 +103,14 @@ targets:
           - Info-Orrery.plist
           - "*.xcconfig"
       - path: App/Preview
+      - path: ../../assets/fonts
+        includes:
+          - "*.ttf"
+          - manifest.json
+        buildPhase:
+          copyFiles:
+            destination: resources
+            subpath: Fonts
     settings:
       base:
         PRODUCT_NAME: Orrery Preview

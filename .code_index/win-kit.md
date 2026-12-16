@@ -28,3 +28,5 @@ Feature chỉ ghép kit + token (`apps/win/tests/arch.rs` chặn `px(` / màu / 
 ## Gallery QA
 
 `orrery-win --page=gallery --theme=<id>` (build `--features qa-shot`, env `ORRERY_WIN_SHOT`) vẽ `window/gallery.rs::KitGallery`: mọi kiểu nút bật / tắt, icon / toggle, chip, segmented, tab, menu, dòng code cộng / trừ / chọn. Icon mới round 5: `account`, `orbit`, `chart`, `more`, `filter`, `trash`; round 6: `snooze`, `board`, `grid`, `layout`, `focus`, `expand`, `list` (token `RAIL_COMPACT` / `RAIL_ICONS`, `PEEK_W`, `BOARD_*`, `OVERVIEW_*`, `CMD_*`, `BANNER`). Hover / pressed không chụp được offscreen.
+
+Font chọn được (UI / code): `apps/win/src/ui/fonts.rs` (`select`, `apply_prefs`, `installed`), xem `fonts.md`.

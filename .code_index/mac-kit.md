@@ -29,7 +29,7 @@ Feature chỉ ghép kit + token; không màu / font / số đo thô (`scripts/ma
 | Round 6 | `Banner(icon, title:, tone:, close:) { content } actions:` (1 shape), `VerticalLabel` (strip cột board), `AgeText(iso)` / `AgeText(date:)` + `ClockReader` đọc `AgeClock` env (không timer riêng), icon `snooze`, `alarm`, `board`, `compact`, `command`, `away`, `port`, `layouts`, `reopen`, `overview`, `focus`, `project`; token `Size.boardStrip/boardColumn/commandBar/peek/overview…`; `Shortcut.display` tab = `⇥` |
 | Round 7 | `ToastItem` + `ToastView`, `CommandPalette(scopes:, step:, commit:, hints:)` + `PaletteScope` (prefix, cycle), `PaletteItem(scope:, badge:, alt:, forget:)`, `FieldKey` thêm left / right / altSubmit (⌘↩) / forget (⇧⌫) / tab / backTab, `LogKit` (LogList, ProgressBar), `DataKit` (SizeBar, HeatCell, TreemapCanvas), `CheckKit` (SizedDialog, CheckRow), `SettingsKit`, icon run / device / disk / history / plan / prompt / queue / secret / clash / quota... |
 | Chuỗi | `L.s` / `L.f` đọc `Resources/Localizable.xcstrings` (en + vi); `L.language` (`AppLanguage` system / en / vi) đổi bundle `.lproj` lúc chạy |
-| Font | `FontRegistry.codeFont` JetBrains Mono woff2 3 subset |
+| Font | `FontRegistry` (`registerBundled`, `font(id:size:weight:)`, `codeFont`, `uiFont`) đăng ký 19 họ TTF qua CoreText từ `assets/fonts` (`fonts.md`) |
 
 ## Test kit
 

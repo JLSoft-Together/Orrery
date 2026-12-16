@@ -213,8 +213,8 @@ impl HostUi for WinUi {
     fn quit(&self, _restart: bool) {
         self.post(UiCall::Quit);
     }
-    fn font_installed(&self, _family: &str) -> bool {
-        false
+    fn font_installed(&self, family: &str) -> bool {
+        crate::ui::fonts::installed(family)
     }
     fn window_focused(&self) -> bool {
         self.flags.focused.load(Ordering::SeqCst)

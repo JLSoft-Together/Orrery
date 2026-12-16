@@ -152,7 +152,7 @@ export function halfStatus(status, wp, half) {
   if (base && base.s) return base.s
   if (half === 'x') {
     const subs = MACHINES.map((h) => status[`${wp.id}@${h}`] || (base && base[h])).filter(Boolean)
-    if (subs.length) return subs.every((x) => x.s === 'done') ? 'done' : subs.some((x) => x.s === 'doing') ? 'doing' : 'todo'
+    if (subs.length) return subs.every((x) => isClosed(x.s)) ? 'done' : subs.some((x) => x.s === 'doing') ? 'doing' : 'todo'
   }
   return 'todo'
 }
@@ -163,8 +163,10 @@ export function statusEntry(status, wp, half) {
   return base && base.s ? base : {}
 }
 
+export const isClosed = (s) => s === 'done' || s === 'skip'
+
 export function isDone(status, wp) {
-  return halvesOf(wp).every((h) => halfStatus(status, wp, h) === 'done')
+  return halvesOf(wp).every((h) => isClosed(halfStatus(status, wp, h)))
 }
 
 export function isDoing(status, wp) {
@@ -197,7 +199,7 @@ export function currentPhase(wps, status, machine) {
     const hs = halvesOf(wp)
     let open = false
     if (q === 'any') open = !isDone(status, wp)
-    else if (hs.length === 2) open = halfStatus(status, wp, machine) !== 'done'
+    else if (hs.length === 2) open = !isClosed(halfStatus(status, wp, machine))
     else open = q === machine && !isDone(status, wp)
     if (!open) continue
     const i = phaseIdx(wp.phase)

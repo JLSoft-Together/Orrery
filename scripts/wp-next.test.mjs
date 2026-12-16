@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { computeNext, parseTouches, parseCriticalPath, extractPaths, parseArgs, formatText } from './wp-next.mjs'
+import { computeNext, currentPhase, isDone, parseTouches, parseCriticalPath, extractPaths, parseArgs, formatText } from './wp-next.mjs'
 
 const wp = (id, o = {}) => ({ id, phase: 'P1', machine: 'any', platform: 'rust', size: 'M', deps: [], refs_from: [], title: id, ...o })
 
@@ -116,4 +116,13 @@ test('limit and args and text', () => {
   assert.equal(r.total, 3)
   assert.match(formatText(r), /sẵn sàng 3 \(hiện 2\)/)
   assert.deepEqual(parseArgs(['--machine', 'win', '--json', '--limit=5']), { machine: 'win', json: true, limit: 5 })
+})
+
+test('skip closes a WP for phase and done checks', () => {
+  const wps = [wp('A', { phase: 'P0', machine: 'both' }), wp('B', { phase: 'P1', machine: 'any' }), wp('C', { phase: 'P2', machine: 'mac' })]
+  const status = { A: { win: { s: 'skip' }, mac: { s: 'skip' } }, B: { s: 'skip' } }
+  assert.equal(isDone(status, wps[0]), true)
+  assert.equal(isDone(status, wps[1]), true)
+  assert.equal(currentPhase(wps, status, 'mac'), 2)
+  assert.equal(currentPhase(wps, { ...status, A: { win: { s: 'skip' }, mac: { s: 'review' } } }, 'mac'), 0)
 })

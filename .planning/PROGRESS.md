@@ -120,3 +120,8 @@ Plan: `.planning/PLAN-v110-modules.md`. Pipeline `v110-modules`.
 - [x] 02:32 2026-12-16 Đợt B xong: + b93069df WP-08.P10.1, 0bb0a07e WP-10.1 mac Swift, win bước 2. Push theo lệnh chủ nhân. Treo: host-core is_link chỉ nhận agent-monitor:// (orrery:// từ bản 2 bị lọc), publish cần HostCore (Fixture/DevCore win NotResponding), tray Quit win chưa qua confirm_quit. Đợt C đang chạy: WP-08.P8.1 + P4.16.
 - [x] 07:00 2026-12-16 Đợt C: commit 01.14, 01.15a, 02.18, 02.19, P8.1, P9.1, 04.11 + win, Compose B8..G1 (1516 test). Handoff .planning/HANDOFF-2026-12-16-0700.md
 - [x] 2026-12-16 chiều: commit 01.15b, 01.19, TOAST-WIRE, 01.16, 01.18, HC-GAPS 1-2, 02.3, P8.2, 02.20, P4.17, P4.20, P7.17, 02.22 (đã có), P11.1, 02.12, P7.3; Compose C3..G5, F2, D1-D4, E3, F3, F4, H3 (1707 test). Đang chạy: core-vm P5.4 -> 02.20 treo -> 09.2. Treo: compact (ngoại lệ 1, cần port useCompact vào core-vm), ffi FrameDto tree/status_bar, mac chờ chủ nhân chốt tên command.
+
+## 2026-12-16 (phiên sau handoff 0700)
+- Chủ nhân chọn (b): WP-06.S7, 03.S3 (win+mac), 05.1, 09.8a đổi done phần agent; QA tay theo dõi `docs/qa/native/gates/G0-manual-pending.md`.
+- `scripts/wp-next.mjs`: `skip` tính là đóng (`isClosed`), +1 test (13/13). Phase mở: mac P2, win P3.
+- Giao: WP-04.7 (sonnet, ui-base/host-core/ffi-swift/apps/mac), WP-05.3 (sonnet, apps/win). Commit bị chặn trong phiên: chờ chủ nhân cho phép.

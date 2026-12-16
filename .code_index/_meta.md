@@ -1,7 +1,5 @@
 # _meta: thay đổi gần đây
 
-- 2026-12-16 FFI-SHELL: `ffi-swift/src/shell.rs` export bounds `shell-appearance.json` (+ hidden notice) + LaunchAgent + `channel_version/name`; `host-core-identity.md`, `mac-core.md`
-- 2026-12-16 WP-05.6: tray native win (`TrayModel`, gate 1 s, `OsEvent::OpenCompact`); `win-tray.md`
 - 2026-12-16 WP-10.4 win: `host-core/autostart/win_io.rs` (Run + StartupApproved I/O), `os/win/login.rs` qua host-core, `aumid()` theo kênh thay hằng `dev.ccm.monitor`; xem `host-core-identity.md`
 - 2026-12-16 WP-04.8 win: Kit nhóm 1 `ui/kit/{button,chip,tooltip,toggle,segmented,select,textarea,overlay,side_sheet,popover,menu,menu_model,toast,banner,empty,e2e}.rs` + `Dialog` / `TextInput::search`, id E2E `kit.<kind>.<name>`, audit gpui-component (không dùng, cần Root); xem `native-win.md`
 - 2026-12-16 FFI-GAPS: `OrreryError::Api`, `ipc_dispatch_cancel`, `set_look_bounds`, `ffi-swift/motion.rs` (motion + sky); xem `mac-ffi-gaps.md`
@@ -30,3 +28,6 @@
 - 2026-12-16 MAC-P8.4: target `FeaturePalette` (PaletteKind prefix + cycle, PaletteRank gập dấu + file match + cap, PaletteModel, PaletteView) thay CommandPalette cho Cmd+K, test id `kit.*.palette`, 14 test; xem `mac-palette.md`
 - 2026-12-16 WIN-P10.4: Settings win trang general / workspace / notify / reminders / about theo SET-020..046, `vm/pref_defs.rs` (49 pref `ccm.*`), `features/settings/pages/`, test id `settings.field.<pref>`, `tests/settings_prefs.rs`; xem `win-settings.md`
 - 2026-12-16 WP-09.11b: `apps/e2e-native/fixtures/{telegram,phone,mcp-matrix,bridge}.mjs` (+test), kịch bản `mcp-tools-matrix`, `remote-host-real`, `telegram-*`, `toast-reply*`, `scripts/qa-remote.mjs` viết lại (`--selftest`, ratchet min.json, phần `host`), `e2e-coverage` nối `qa-fast` + đọc `applies_embed`; xem `e2e-map.md`
+- 2026-12-16 E2E-OPS: bridge dùng chung thêm `app open-link|second-instance`, `mcp`, `seed telegram|phone|workspace` (typed trong `e2e-proto/src/ext.rs`, trait `Ops` mặc định unsupported trong `e2e-host/src/ops.rs`); xem `e2e-map.md`
+- 2026-12-16 WIN-GAPS-1216: `kit::row(name, label, selected)` gắn `kit.row.<name>` (settings-page-*, set-hit-*), tìm Settings dùng `core_vm::settings::entries` (106 mục) + `search_settings`, palette bucket qua `core_vm::search::next::bucket_of`, row 52, nút `kit.button.palette-clear`, scope tab `kit.segmented.palette-scope.*`; xem `win-settings.md`, `win-agent.md`
+- 2026-12-16 MAC-PALETTE-FFI: `ffi-swift/src/palette.rs` export `palette_{searchable,match_text,match_files,fuzzy_filter,parse_next_prefix,scope_of_mode,cycle_scope,session_bucket}`, `OrreryBridge/PaletteBridge.swift`, `PaletteKind/PaletteRank` bỏ logic Swift, sessions xếp bucket, mở file từ palette chọn đúng file; xem `mac-palette.md`

@@ -59,8 +59,14 @@ public final class PaletteModel {
     }
 
     func visible(in kind: PaletteKind, text: String) -> [Int] {
-        PaletteRank.rank(text, hays()).filter { kind.admits(section($0)) }
+        let hits = PaletteRank.rank(text, hays()).filter { kind.admits(section($0)) }
+        return hits.enumerated().sorted { a, b in
+            let (ra, rb) = (bucket(a.element), bucket(b.element))
+            return ra != rb ? ra < rb : a.offset < b.offset
+        }.map(\.element)
     }
+
+    func bucket(_ i: Int) -> Int { section(i) == .sessions ? items[i].rank : 0 }
 
     public func count(_ kind: PaletteKind) -> Int {
         let text = parsed.text

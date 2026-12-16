@@ -10,6 +10,7 @@ public struct PaletteItem: Identifiable {
     public var shortcut: Shortcut?
     public var scope: String?
     public var badge: String?
+    public var rank = 0
     public var alt: (() -> Void)?
     public var forget: (() -> Void)?
     public var run: () -> Void

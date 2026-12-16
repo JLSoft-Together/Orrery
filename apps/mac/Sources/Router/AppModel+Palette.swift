@@ -31,10 +31,12 @@ extension AppModel {
                     }
                     for s in w.sessions {
                         let ref = SessionRef(machine: m.id, id: s.id)
-                        sessions.append(PaletteItem(
+                        var item = PaletteItem(
                             id: "s.\(m.id).\(s.id)", title: s.title, subtitle: "\(place) / \(w.name)",
                             icon: Icon.status(s.status), tone: .status(s.status)
-                        ) { [weak self] in self?.openSession(ref) })
+                        ) { [weak self] in self?.openSession(ref) }
+                        item.rank = PaletteBridge.sessionBucket(s.status)
+                        sessions.append(item)
                     }
                 }
             }
@@ -69,9 +71,21 @@ extension AppModel {
         } else {
             model.setFiles([])
         }
-        model.openFile = { [weak self] _ in self?.openTool(.files, cwd: root) }
+        model.openFile = { [weak self] path in self?.openPaletteFile(path, root: root) }
         model.dismiss = { [weak self] in self?.overlay = nil }
         return model
+    }
+
+    func openPaletteFile(_ path: String, root: String?) {
+        guard let root, !root.isEmpty else { return }
+        openTool(.files, cwd: root)
+        guard let tab = workspace.layout.allTabs.first(where: { $0.source == .files && $0.cwd == root }) else { return }
+        let model = filesModel(for: tab)
+        let full = path.hasPrefix("/") ? path : (root as NSString).appendingPathComponent(path)
+        Task {
+            await model.start()
+            await model.open(full)
+        }
     }
 
     public func paletteItems() -> [PaletteItem] {

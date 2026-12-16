@@ -1,5 +1,6 @@
 import XCTest
 import OrreryUI
+import OrreryBridge
 @testable import FeaturePalette
 
 @MainActor
@@ -127,6 +128,25 @@ final class PaletteTests: XCTestCase {
         XCTAssertFalse(m.rows.contains { if case .file = $0.kind { true } else { false } })
         m.query = "ma"
         XCTAssertTrue(m.rows.contains { if case .file = $0.kind { true } else { false } })
+    }
+
+    func testSessionBucketOrderAndStableTies() {
+        var a = item("a", "Alpha", "sessions"); a.rank = 3
+        var b = item("b", "Beta", "sessions"); b.rank = 0
+        var c = item("c", "Gamma", "sessions"); c.rank = 1
+        var d = item("d", "Delta", "sessions"); d.rank = 0
+        let m = PaletteModel(items: [a, b, c, d], files: [])
+        m.query = "@"
+        XCTAssertEqual(m.rows.compactMap(\.item?.id), ["b", "d", "c", "a"])
+    }
+
+    func testBucketMapping() {
+        XCTAssertEqual(PaletteBridge.sessionBucket(.waiting), 0)
+        XCTAssertEqual(PaletteBridge.sessionBucket(.working), 1)
+        XCTAssertEqual(PaletteBridge.sessionBucket(.idle), 2)
+        XCTAssertEqual(PaletteBridge.sessionBucket(.done), 2)
+        XCTAssertEqual(PaletteBridge.sessionBucket(.stale), 3)
+        XCTAssertEqual(PaletteBridge.sessionBucket(.error), 3)
     }
 
     func testEmptyResult() {

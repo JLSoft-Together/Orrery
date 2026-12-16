@@ -1,4 +1,5 @@
 import Foundation
+import OrreryBridge
 
 public enum PaletteKind: String, CaseIterable, Sendable {
     case all, sessions, files, commands, projects, prompts
@@ -40,16 +41,11 @@ public enum PaletteKind: String, CaseIterable, Sendable {
     }
 
     public func cycle(_ delta: Int) -> PaletteKind {
-        let tabs = Self.tabs
-        let idx = tabs.firstIndex(of: self) ?? -1
-        return tabs[((idx + delta) % tabs.count + tabs.count) % tabs.count]
+        PaletteKind(rawValue: PaletteBridge.cycle(rawValue, delta)) ?? .all
     }
 
     public static func split(_ query: String) -> (kind: PaletteKind?, text: String) {
-        let lead = query.drop(while: { $0.isWhitespace })
-        if let first = lead.first, let hit = allCases.first(where: { $0.prefix == first }) {
-            return (hit, String(lead.dropFirst()).trimmingCharacters(in: .whitespacesAndNewlines))
-        }
-        return (nil, query.trimmingCharacters(in: .whitespacesAndNewlines))
+        let p = PaletteBridge.parsePrefix(query)
+        return (p.mode.flatMap(PaletteBridge.scope(ofMode:)).flatMap(PaletteKind.init(rawValue:)), p.text)
     }
 }

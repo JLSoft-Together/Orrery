@@ -1,5 +1,4 @@
 import AppKit
-import ServiceManagement
 import Synchronization
 @preconcurrency import OrreryFFI
 
@@ -45,23 +44,6 @@ public enum MainHop {
 
     public static func post(_ work: @escaping @MainActor @Sendable () -> Void) {
         DispatchQueue.main.async { MainActor.assumeIsolated { work() } }
-    }
-}
-
-public enum LoginItem {
-    public static func get() -> Bool? {
-        guard Bundle.main.bundleIdentifier != nil else { return nil }
-        return SMAppService.mainApp.status == .enabled
-    }
-
-    public static func set(_ on: Bool) -> Bool? {
-        guard Bundle.main.bundleIdentifier != nil else { return nil }
-        do {
-            if on { try SMAppService.mainApp.register() } else { try SMAppService.mainApp.unregister() }
-        } catch {
-            CoreLog.line("warn", "login item change failed")
-        }
-        return get()
     }
 }
 

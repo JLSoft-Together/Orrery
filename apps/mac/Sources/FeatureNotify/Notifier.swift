@@ -23,14 +23,14 @@ public struct OutgoingNotification: Sendable, Equatable {
 
     static func base(_ e: NotifyEvent, coalesced: Int, now: Date) -> OutgoingNotification {
         let head = L.s("notify.kind.\(e.kind.rawValue)")
-        var body = [head, e.detail].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: ": ")
+        var body = NotificationText.sanitize([head, e.detail].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: ": "))
         if coalesced > 0 { body += "\n" + L.f("notify.more", coalesced) }
         let urgent = e.kind.bypassesLimit
         let ref = "\(e.session.machine)/\(e.session.id)"
         return OutgoingNotification(
             id: urgent ? "security:\(ref):\(Int(now.timeIntervalSince1970 * 1000))" : "session:\(ref)",
             thread: urgent ? "security" : "project:\(e.project)",
-            title: "\(Format.lastPathComponent(e.project) ?? e.project): \(e.title)", body: String(body.prefix(240)),
+            title: NotificationText.sanitize("\(Format.lastPathComponent(e.project) ?? e.project): \(e.title)"), body: body,
             machine: e.session.machine, session: e.session.id, urgent: urgent
         )
     }
@@ -91,8 +91,12 @@ public final class UserNotificationPoster: NSObject, NotificationPoster, UNUserN
     private let onOpen: @MainActor @Sendable (SessionRef, Bool) -> Void
     public var onReply: (@MainActor @Sendable (SessionRef, String) -> Void)?
     public var onNoticeAction: (@MainActor @Sendable (String) -> Void)?
+    public var onNoticeReply: (@MainActor @Sendable (NoticeReplyRequest) -> Void)?
+    public var onAuthorization: (@MainActor @Sendable (Bool) -> Void)?
     private let lock = NSLock()
-    private var asked = false
+    private var baseCategories: [UNNotificationCategory] = []
+    private var dynamic: [String: UNNotificationCategory] = [:]
+    private var registry = CategoryRegistry()
 
     public init(onOpen: @escaping @MainActor @Sendable (SessionRef, Bool) -> Void) {
         self.onOpen = onOpen
@@ -104,21 +108,41 @@ public final class UserNotificationPoster: NSObject, NotificationPoster, UNUserN
         let reply = UNTextInputNotificationAction(
             identifier: Self.replyAction, title: L.s("notify.reply"), options: [], textInputButtonTitle: L.s("notify.reply.send"), textInputPlaceholder: L.s("notify.reply.placeholder")
         )
-        center.setNotificationCategories([
+        baseCategories = [
             UNNotificationCategory(identifier: Self.category, actions: [open], intentIdentifiers: []),
             UNNotificationCategory(identifier: Self.doneCategory, actions: [open, changes], intentIdentifiers: []),
             UNNotificationCategory(identifier: Self.waitingCategory, actions: [reply, open], intentIdentifiers: []),
             UNNotificationCategory(identifier: Self.noticeCategory, actions: [], intentIdentifiers: []),
-        ])
+        ]
+        center.setNotificationCategories(Set(baseCategories))
+    }
+
+    func authorize() async -> Bool {
+        let center = UNUserNotificationCenter.current()
+        var status = await center.notificationSettings().authorizationStatus
+        if status == .notDetermined {
+            _ = try? await center.requestAuthorization(options: [.alert, .sound])
+            status = await center.notificationSettings().authorizationStatus
+        }
+        let ok = status == .authorized || status == .provisional
+        await onAuthorization?(ok)
+        return ok
+    }
+
+    func register(_ category: UNNotificationCategory) async {
+        let all: Set<UNNotificationCategory> = {
+            lock.lock()
+            defer { lock.unlock() }
+            dynamic[category.identifier] = category
+            for gone in registry.touch(category.identifier) { dynamic[gone] = nil }
+            return Set(baseCategories + dynamic.values)
+        }()
+        UNUserNotificationCenter.current().setNotificationCategories(all)
     }
 
     public func post(_ n: OutgoingNotification) async {
         let center = UNUserNotificationCenter.current()
-        if !takeAsk() {
-            _ = try? await center.requestAuthorization(options: [.alert, .sound])
-        }
-        let settings = await center.notificationSettings()
-        guard settings.authorizationStatus == .authorized || settings.authorizationStatus == .provisional else { return }
+        guard await authorize() else { return }
         let content = UNMutableNotificationContent()
         content.title = n.title
         content.body = n.body
@@ -132,19 +156,23 @@ public final class UserNotificationPoster: NSObject, NotificationPoster, UNUserN
         try? await center.add(UNNotificationRequest(identifier: n.id, content: content, trigger: nil))
     }
 
-    private func takeAsk() -> Bool {
-        lock.lock()
-        defer { lock.unlock() }
-        let was = asked
-        asked = true
-        return was
-    }
-
     public func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse) async {
         let info = response.notification.request.content.userInfo
         let action = response.actionIdentifier
         if let link = info["notice"] as? String {
-            await onNoticeAction?(action.hasPrefix("notice:") ? String(action.dropFirst(7)) : link)
+            switch action {
+            case UNNotificationDismissActionIdentifier:
+                if let d = info["dismiss"] as? String, !d.isEmpty { await onNoticeAction?(d) }
+            case NoticePlanner.replyAction:
+                let text = NoticeReplyText.clean((response as? UNTextInputNotificationResponse)?.userText ?? "")
+                if !text.isEmpty, let pane = info["pane"] as? String, let item = info["item"] as? String, let stamp = info["stamp"] as? String {
+                    await onNoticeReply?(NoticeReplyRequest(paneKey: pane, itemId: item, stamp: stamp, text: text))
+                }
+            case _ where action.hasPrefix(NoticePlanner.actionPrefix):
+                await onNoticeAction?(String(action.dropFirst(NoticePlanner.actionPrefix.count)))
+            default:
+                await onNoticeAction?(link)
+            }
             return
         }
         if action == Self.replyAction, let text = (response as? UNTextInputNotificationResponse)?.userText,

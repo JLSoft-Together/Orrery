@@ -67,6 +67,7 @@ public final class SettingsModel {
     public var notifications: Bool {
         didSet { defaults.set(notifications, forKey: Prefs.notifications) }
     }
+    public var notificationsBlocked = false
     public var clashToast: Bool {
         didSet { defaults.set(clashToast, forKey: SettingsPrefs.clashToast) }
     }

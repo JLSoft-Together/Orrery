@@ -74,6 +74,7 @@ public final class AppController: NSObject {
         } else if useCore {
             app.channels.channels = FfiChannels(slot: core.slot)
         }
+        if env["ORRERY_SNAPSHOT_DIR"] == nil { LoginItem.retireLegacy() }
         app.settings.loginItem = (get: { LoginItem.get() }, set: { LoginItem.set($0) })
         self.app = app
         lookup.bind(app)
@@ -219,8 +220,7 @@ public final class AppController: NSObject {
         )
         hooks.notice = { [weak self] n in
             guard let poster = self?.poster, self?.app?.settings.notifications ?? false else { return }
-            let notice = CoreNotice(tag: n.tag, title: n.title, body: n.body, actions: n.actions.map { (id: $0.id, label: $0.label) }, link: n.link, silent: n.silent)
-            Task { await poster.post(notice: notice) }
+            Task { await poster.post(notice: NoticeMapping.notice(n)) }
         }
         hooks.withdraw = { [weak self] tag in self?.poster?.withdraw(tag: tag) }
         hooks.tray = { [weak self] in self?.statusMenu?.refresh() }
@@ -238,7 +238,7 @@ public final class AppController: NSObject {
             background: app.theme.palette.canvas.nsColor,
             appearance: NSAppearance(named: app.theme.palette.isDark ? .darkAqua : .aqua),
             toolbar: bar.makeToolbar(),
-            port: DefaultsBoundsPort(),
+            port: CoreBoundsPort(dataDir: InstancePolicy.dataDir(env: ProcessInfo.processInfo.environment, defaults: CoreEnv.processDefaults())),
             onVisibility: { [weak self] visible, focused in self?.core.window(visible: visible, focused: focused) },
             onChrome: { [weak self] in self?.measureChrome() }
         )
@@ -341,12 +341,25 @@ public final class AppController: NSObject {
             }
         }
         poster.onNoticeAction = { [weak self] link in
-            if let u = URL(string: link), let scheme = u.scheme?.lowercased(), ["http", "https"].contains(scheme) {
-                NSWorkspace.shared.open(u)
-            } else {
+            switch NoticeLinkRoute.decide(link) {
+            case .web(let u): NSWorkspace.shared.open(u)
+            case .core: self?.links.receive(link)
+            case .reveal:
                 self?.reopen()
                 NSApp.activate()
             }
+        }
+        poster.onNoticeReply = { [weak self, weak poster] request in
+            guard let self else { return }
+            let notice = FfiNoticeReply(slot: self.core.slot)
+            Task {
+                let sent = await notice.send(paneKey: request.paneKey, itemId: request.itemId, stamp: request.stamp, text: request.text)
+                if !sent { await poster?.post(notice: NoticeMapping.replyRefused()) }
+            }
+        }
+        poster.onAuthorization = { [weak self] allowed in
+            self?.app?.settings.notificationsBlocked = !allowed
+            if !allowed { _ = NSApp.requestUserAttention(.informationalRequest) }
         }
         self.poster = poster
         let settings = app.settings

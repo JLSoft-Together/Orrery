@@ -5,25 +5,6 @@ protocol WindowBoundsPort: Sendable {
     func save(_ bounds: PixelBounds)
 }
 
-final class DefaultsBoundsPort: WindowBoundsPort, @unchecked Sendable {
-    static let key = "ccm.mac.window.bounds.v1"
-    private let defaults: UserDefaults
-    private let key: String
-
-    init(defaults: UserDefaults = .standard, key: String = DefaultsBoundsPort.key) {
-        self.defaults = defaults
-        self.key = key
-    }
-
-    func load() -> PixelBounds? {
-        defaults.data(forKey: key).flatMap { try? JSONDecoder().decode(PixelBounds.self, from: $0) }
-    }
-
-    func save(_ bounds: PixelBounds) {
-        if let data = try? JSONEncoder().encode(bounds) { defaults.set(data, forKey: key) }
-    }
-}
-
 extension ScreenSpec {
     @MainActor static func current() -> [ScreenSpec] {
         NSScreen.screens.map { ScreenSpec(frame: $0.frame, visible: $0.visibleFrame, scale: $0.backingScaleFactor) }

@@ -71,12 +71,4 @@ final class WindowGeometryTests: XCTestCase {
         XCTAssertEqual(SettingsSize.encode(CGSize(width: 900.4, height: 600.6)), "900x601")
     }
 
-    func testDefaultsPortRoundTrip() {
-        let d = UserDefaults(suiteName: "orrery.test.bounds.\(UUID().uuidString)")!
-        let port = DefaultsBoundsPort(defaults: d)
-        XCTAssertNil(port.load())
-        let b = PixelBounds(x: 1, y: 2, width: 3, height: 4, maximized: true)
-        port.save(b)
-        XCTAssertEqual(port.load(), b)
-    }
 }

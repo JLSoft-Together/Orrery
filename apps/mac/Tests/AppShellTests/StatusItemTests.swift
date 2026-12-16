@@ -1,5 +1,6 @@
 import XCTest
 import OrreryUI
+@preconcurrency import OrreryFFI
 @testable import AppShell
 
 @MainActor
@@ -8,23 +9,24 @@ final class StatusItemTests: XCTestCase {
         HostL10n.setLanguage(.en)
     }
 
-    private func waiting(_ total: Int, running: Int = 0, errors: Int = 0) -> TrayWaiting {
-        let rows = (0..<min(total, 8)).map { TrayRow(id: "t\($0)", agent: "", project: "p", question: "ok?") }
-        return TrayWaiting(total: total, running: running, errors: errors, rows: rows)
+    private func waiting(_ total: Int, running: Int = 0, errors: Int = 0, agent: String = "") -> String {
+        let rows = (0..<min(total, 8)).map { ["id": "t\($0)", "agent": agent, "project": "p", "question": "ok?"] }
+        let object: [String: Any] = ["total": total, "running": running, "errors": errors, "rows": rows]
+        return String(data: try! JSONSerialization.data(withJSONObject: object, options: [.sortedKeys]), encoding: .utf8)!
     }
 
-    private func model(_ w: TrayWaiting) -> TrayModel {
+    private func model(_ w: String) -> TrayModel {
         HostL10n.setLanguage(.en)
         var m = TrayModel()
-        m.waiting = w
+        m.waitingJson = w
         return m
     }
 
     func testIconFourStatesErrorOverNeedsOverRunning() {
-        XCTAssertEqual(TrayIconState.resolve(waiting: 0, running: 0, errors: 0), .idle)
-        XCTAssertEqual(TrayIconState.resolve(waiting: 0, running: 2, errors: 0), .running)
-        XCTAssertEqual(TrayIconState.resolve(waiting: 1, running: 2, errors: 0), .needs)
-        XCTAssertEqual(TrayIconState.resolve(waiting: 1, running: 2, errors: 1), .error)
+        XCTAssertEqual(model(waiting(0)).view().icon, .idle)
+        XCTAssertEqual(model(waiting(0, running: 2)).view().icon, .running)
+        XCTAssertEqual(model(waiting(1, running: 2)).view().icon, .needs)
+        XCTAssertEqual(model(waiting(1, running: 2, errors: 1)).view().icon, .error)
         XCTAssertEqual(Set(TrayIconState.allCases.map(\.symbol)).count, 4)
         XCTAssertTrue(TrayIconState.idle.isTemplate && TrayIconState.running.isTemplate)
         XCTAssertFalse(TrayIconState.needs.isTemplate || TrayIconState.error.isTemplate)
@@ -46,10 +48,28 @@ final class StatusItemTests: XCTestCase {
         XCTAssertEqual(model(waiting(1, errors: 4)).view().tooltip, "Orrery - 4 error, 1 waiting for you")
     }
 
-    func testRowLabelAndClip() {
-        XCTAssertEqual(TrayText.rowLabel(TrayRow(id: "a", agent: "claude", project: "p", question: "ok?")), "claude - p: ok?")
-        XCTAssertEqual(TrayText.rowLabel(TrayRow(id: "a", agent: "", project: "p", question: "ok?")), "p: ok?")
-        XCTAssertEqual(TrayText.clip(String(repeating: "a", count: 90), max: 60).count, 60)
+    func testRowLabelAndClipComeFromCore() {
+        func labels(_ m: TrayModel) -> [String] {
+            m.view().items.compactMap { if case .waiting(_, let l) = $0 { l } else { nil } }
+        }
+        XCTAssertEqual(labels(model(waiting(1, agent: "claude"))), ["claude - p: ok?"])
+        XCTAssertEqual(labels(model(waiting(1))), ["p: ok?"])
+        let long = ["total": 1, "rows": [["id": "a", "agent": "", "project": "p", "question": String(repeating: "a", count: 90)]]] as [String: Any]
+        let json = String(data: try! JSONSerialization.data(withJSONObject: long), encoding: .utf8)!
+        XCTAssertEqual(labels(model(json)).first?.count, "p: ".count + 60)
+    }
+
+    func testViewCallsSummarizeWithLocaleAndJson() {
+        var seen: [(String, String)] = []
+        var m = model(waiting(0))
+        m.summarize = { locale, json in
+            seen.append((locale, json))
+            return trayState(locale: locale, waitingJson: json)
+        }
+        _ = m.view()
+        XCTAssertEqual(seen.count, 1)
+        XCTAssertEqual(seen[0].0, "en")
+        XCTAssertEqual(seen[0].1, waiting(0))
     }
 
     func testLoginCheckFollowsState() {
@@ -67,7 +87,7 @@ final class StatusItemTests: XCTestCase {
         XCTAssertEqual(labels(model(waiting(0))), ["Open dashboard", "Compact window", "Open log folder", "Quit"])
         HostL10n.setLanguage(.vi)
         var vi = TrayModel()
-        vi.waiting = waiting(2)
+        vi.waitingJson = waiting(2)
         XCTAssertTrue(labels(vi).contains("Thoát"))
         XCTAssertTrue(vi.view().items.contains(.header("Chờ chủ nhân (2)")))
     }

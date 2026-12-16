@@ -38,12 +38,7 @@ final class StatusItemController: NSObject, NSMenuDelegate {
 
     func refresh() {
         summary = TraySummary.build(app.machineStates.map { (info: $0.info, state: $0.state) })
-        model.waiting = TrayWaiting(
-            total: summary.total,
-            running: summary.running,
-            errors: summary.errors,
-            rows: summary.waiting.map { TrayRow(id: $0.id, agent: "", project: $0.project, question: $0.title) }
-        )
+        model.waitingJson = summary.waitingJson
         model.login = LoginItem.get()
         dock.update(waiting: summary.total)
         pump()

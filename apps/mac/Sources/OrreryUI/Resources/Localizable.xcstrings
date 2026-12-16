@@ -9436,6 +9436,40 @@
         }
       }
     },
+    "notify.reply.closed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pane closed, reply not sent"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pane đã đóng, chưa gửi"
+          }
+        }
+      }
+    },
+    "set.notify.blocked": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS blocks notifications for this unsigned build. Orrery bounces the Dock icon and shows the badge instead."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS chặn thông báo của bản không ký. Orrery nảy Dock và hiện badge thay thế."
+          }
+        }
+      }
+    },
     "tray.waiting": {
       "extractionState": "manual",
       "localizations": {

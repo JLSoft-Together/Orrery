@@ -33,6 +33,12 @@ public struct TraySummary: Sendable, Equatable {
 
     public var badge: String? { total > 0 ? String(total) : nil }
 
+    public var waitingJson: String {
+        let rows = waiting.map { ["id": $0.id, "agent": "", "project": $0.project, "question": $0.title] }
+        let object: [String: Any] = ["total": total, "running": running, "errors": errors, "rows": rows]
+        return (try? JSONSerialization.data(withJSONObject: object, options: [.sortedKeys])).flatMap { String(data: $0, encoding: .utf8) } ?? "{}"
+    }
+
     public static func build(_ machines: [(info: MachineInfo, state: MonitorState)], now: Date = Date()) -> TraySummary {
         var all: [TrayEntry] = []
         var running = 0

@@ -97,7 +97,7 @@ struct NotifyPage: View {
 
     var body: some View {
         SectionLabel(L.s("set.notify.app"))
-        SettingsRow(L.s("settings.notify"), detail: L.s("settings.notify.detail")) {
+        SettingsRow(L.s("settings.notify"), detail: model.notificationsBlocked ? L.s("set.notify.blocked") : L.s("settings.notify.detail")) {
             KitToggle(L.s("settings.notify"), isOn: $model.notifications)
         }
         .settingsFlash(model.flash == "notifications")

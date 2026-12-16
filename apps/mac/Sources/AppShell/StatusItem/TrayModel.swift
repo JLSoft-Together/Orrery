@@ -1,14 +1,17 @@
 import Foundation
 import OrreryUI
+@preconcurrency import OrreryFFI
 
 enum TrayIconState: Equatable, Sendable, CaseIterable {
     case idle, running, needs, error
 
-    static func resolve(waiting: Int, running: Int, errors: Int) -> TrayIconState {
-        if errors > 0 { return .error }
-        if waiting > 0 { return .needs }
-        if running > 0 { return .running }
-        return .idle
+    init(_ dto: TrayStateDto) {
+        switch dto {
+        case .idle: self = .idle
+        case .running: self = .running
+        case .needs: self = .needs
+        case .error: self = .error
+        }
     }
 
     var symbol: String {
@@ -27,23 +30,6 @@ enum TrayAction: Equatable, Sendable {
     case open, compact, login, logs, quit
 }
 
-struct TrayRow: Equatable, Sendable {
-    var id: String
-    var agent: String
-    var project: String
-    var question: String
-}
-
-struct TrayWaiting: Equatable, Sendable {
-    static let maxRows = 8
-    static let maxText = 60
-
-    var total = 0
-    var running = 0
-    var errors = 0
-    var rows: [TrayRow] = []
-}
-
 enum TrayItem: Equatable, Sendable {
     case header(String)
     case waiting(id: String, label: String)
@@ -59,63 +45,30 @@ struct TrayView: Equatable, Sendable {
     var tooltip: String
 }
 
-enum TrayText {
-    typealias Resolve = (String, [String: Any]) -> String
-
-    static func clip(_ text: String, max: Int) -> String {
-        let flat = text.split(whereSeparator: \.isWhitespace).joined(separator: " ")
-        guard flat.count > max else { return flat }
-        let head = String(flat.prefix(max - 1)).trimmingCharacters(in: .whitespaces)
-        return head + "\u{2026}"
-    }
-
-    static func rowLabel(_ row: TrayRow) -> String {
-        let who: String
-        switch (row.agent.isEmpty, row.project.isEmpty) {
-        case (false, false): who = "\(row.agent) - \(row.project)"
-        case (false, true): who = row.agent
-        case (true, false): who = row.project
-        case (true, true): who = ""
-        }
-        if row.question.isEmpty { return who }
-        return who.isEmpty ? row.question : "\(who): \(row.question)"
-    }
-
-    static func tooltip(_ waiting: TrayWaiting, text: Resolve) -> String {
-        var parts: [String] = []
-        if waiting.errors > 0 { parts.append(text("host.tray.tip.error", ["n": waiting.errors])) }
-        if waiting.total > 0 { parts.append(text("host.tray.tooltip", ["n": waiting.total])) }
-        if waiting.running > 0 { parts.append(text("host.tray.tip.running", ["n": waiting.running])) }
-        return parts.isEmpty ? "Orrery" : "Orrery - " + parts.joined(separator: ", ")
-    }
-}
-
 struct TrayModel {
-    var waiting = TrayWaiting()
+    typealias Resolve = (String, [String: Any]) -> String
+    typealias Summarize = (String, String) -> TrayStateSummaryDto
+
+    var waitingJson = "{}"
     var login: Bool?
-    var text: TrayText.Resolve = { HostL10n.t($0, $1) }
+    var text: Resolve = { HostL10n.t($0, $1) }
+    var summarize: Summarize = { trayState(locale: $0, waitingJson: $1) }
 
     func view() -> TrayView {
-        TrayView(
-            items: items(),
-            icon: .resolve(waiting: waiting.total, running: waiting.running, errors: waiting.errors),
-            title: waiting.total > 0 ? String(waiting.total) : "",
-            tooltip: TrayText.tooltip(waiting, text: text)
+        let s = summarize(HostL10n.localeCode, waitingJson)
+        return TrayView(
+            items: items(s),
+            icon: TrayIconState(s.state),
+            title: s.waiting > 0 ? String(s.waiting) : "",
+            tooltip: s.tooltip
         )
     }
 
-    private func items() -> [TrayItem] {
+    private func items(_ s: TrayStateSummaryDto) -> [TrayItem] {
         var out: [TrayItem] = []
-        let rows = waiting.rows.prefix(TrayWaiting.maxRows)
-        if waiting.total > 0 || !rows.isEmpty {
-            out.append(.header(text("host.tray.waiting", ["n": max(waiting.total, rows.count)])))
-            for r in rows {
-                var row = r
-                row.agent = TrayText.clip(r.agent, max: 30)
-                row.project = TrayText.clip(r.project, max: 30)
-                row.question = TrayText.clip(r.question, max: TrayWaiting.maxText)
-                out.append(.waiting(id: r.id, label: TrayText.rowLabel(row)))
-            }
+        if s.waiting > 0 || !s.rows.isEmpty {
+            out.append(.header(s.header))
+            for r in s.rows { out.append(.waiting(id: r.id, label: r.label)) }
             out.append(.separator)
         }
         out.append(.action(.open, label: text("host.tray.open", [:]), enabled: true))

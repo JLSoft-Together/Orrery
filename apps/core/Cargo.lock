@@ -1123,8 +1123,11 @@ dependencies = [
 name = "ffi-swift"
 version = "0.1.0"
 dependencies = [
+ "core-http",
+ "core-store",
  "core-vm",
  "host-core",
+ "libc",
  "serde_json",
  "ui-base",
  "uniffi",

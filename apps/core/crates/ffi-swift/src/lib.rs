@@ -1,3 +1,4 @@
+mod cancel;
 mod dto;
 mod effects;
 mod error;
@@ -13,6 +14,7 @@ mod vm;
 mod vm_dto;
 mod vm_tree_dto;
 
+pub use cancel::CancelToken;
 pub use dto::*;
 pub use effects::{MacEffectsBridge, UiEffectsCallback};
 pub use error::OrreryError;

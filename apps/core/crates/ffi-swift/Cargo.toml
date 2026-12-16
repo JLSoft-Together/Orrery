@@ -22,3 +22,8 @@ core-vm = { path = "../core-vm" }
 ui-base = { path = "../ui-base" }
 uniffi = "0.33"
 serde_json.workspace = true
+
+[dev-dependencies]
+core-store = { path = "../core-store" }
+libc = "0.2"
+core-http = { path = "../core-http" }

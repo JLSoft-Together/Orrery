@@ -61,6 +61,10 @@ impl VmHandleFfi {
         self.vm.stop();
     }
 
+    pub fn resync(&self) {
+        let _ = self.vm.send(r#"{"type":"resync"}"#);
+    }
+
     pub fn set_focus(&self, on: bool) {
         self.vm.set_focus(on);
     }

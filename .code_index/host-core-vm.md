@@ -21,6 +21,7 @@ Nối view-model thuần (`core-vm`, `term-core`) vào `host-core` để app nat
 | `apps/core/crates/host-core/src/facade.rs` | `ipc_dispatch`, `notice_reply` (`VmHandle::reply_bytes` + `send_keys`), `term_hub` giữ 1 hub / core |
 | `apps/core/crates/host-core/src/config.rs` | `BootOptions` (`headless()`), `ShellConfig::from_lookup`, `pick_core_bin_for` (debug: bản `orrery-core` mới nhất trong `apps/core/target/{debug,release}`) |
 | `apps/core/crates/ffi-swift/src/vm_dto.rs` | `FrameDto` (rev, base_rev, full, stale, urgent, slices, delta id terminal / agent / link, order, header, rail, `tree: RailTreeDto?`, `status_bar: [StatusCellDto]?`, inbox, usage, `entities: EntitiesDto?`), `VmHandleFfi.entities()`, `HeaderDto`, `RailFrameDto` / `RailHeadDto` / `RailItemDto` / `RailRowDto` / `RailGroupDto`, `InboxItemDto`, `InboxAnswerPlanDto`, `UsageViewDto`; `vm_tree_dto.rs`: `RailTreeDto` / `TreeNodeDto` / `AppPageDto`, `StatusCellDto` / `QuotaWindowDto` |
+| `ffi-swift/src/{cancel,vm}.rs`, `tests/frame_stream.rs` | `CancelToken`, `VmHandleFfi.resync()`; bench S6 trên pump thật (`ORRERY_S6_SECS`), số đo `docs/perf/native/s6-real.md` |
 | `apps/core/crates/core-vm/src/entities/usage.rs` | `UsageStore` (buckets thứ tự chèn, thay tại chỗ theo key, roots, scan), `HistoryStore` (sessions, timeline, heatmap, toolStats); `MonitorState.usage` / `.history` |
 
 ## Bất biến

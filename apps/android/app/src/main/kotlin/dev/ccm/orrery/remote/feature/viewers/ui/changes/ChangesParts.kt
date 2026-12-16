@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -121,7 +122,7 @@ private fun RowTrailing(entry: ChangeEntry, staged: Boolean, reviewed: Boolean, 
 
 @Composable
 fun CommitBar(ui: CommitUi, enabled: Boolean, canCommit: Boolean, onMessage: (String) -> Unit, onCommit: () -> Unit, modifier: Modifier = Modifier) {
-    Column(modifier.fillMaxWidth().background(Orrery.colors.surface).navigationBarsPadding()) {
+    Column(modifier.fillMaxWidth().background(Orrery.colors.surface).navigationBarsPadding().imePadding()) {
         HorizontalDivider(color = Orrery.colors.line)
         Row(
             Modifier.padding(start = 12.dp, end = 12.dp, top = 8.dp, bottom = 8.dp),

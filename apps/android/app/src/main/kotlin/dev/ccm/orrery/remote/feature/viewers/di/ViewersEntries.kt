@@ -10,6 +10,7 @@ import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 import dev.ccm.orrery.remote.core.di.AppGraph
 import dev.ccm.orrery.remote.core.nav.Navigator
+import dev.ccm.orrery.remote.feature.checklist.api.ChecklistRoute
 import dev.ccm.orrery.remote.feature.viewers.api.ChangesRoute
 import dev.ccm.orrery.remote.feature.viewers.api.ExplorerRoute
 import dev.ccm.orrery.remote.feature.viewers.api.FileRoute
@@ -32,6 +33,7 @@ val DefaultToolRoutes: ToolRoutes = mapOf(
     ViewerTool.Explorer to { machineId, root -> ExplorerRoute(machineId, root) },
     ViewerTool.Changes to { machineId, root -> ChangesRoute(machineId, root) },
     ViewerTool.Log to { machineId, root -> LogRoute(machineId, root) },
+    ViewerTool.Checklist to { machineId, root -> ChecklistRoute(machineId, root) },
     ViewerTool.Run to { machineId, root -> RunRoute(machineId, root) },
     ViewerTool.TestDev to { machineId, _ -> TestDevRoute(machineId) },
 )

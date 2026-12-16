@@ -7,7 +7,7 @@ const val QUICK_KIND = PROMPT_KIND_COMMAND
 const val QUICK_VAR_BRANCH = "branch"
 const val QUICK_VAR_FILE = "file"
 
-private val VAR_TOKEN = Regex("""\{([A-Za-z_][A-Za-z0-9_]*)}""")
+private val VAR_TOKEN = Regex("""\{([A-Za-z_][A-Za-z0-9_]*)\}""")
 
 fun SavedPrompt.isQuick(): Boolean = kind == QUICK_KIND
 

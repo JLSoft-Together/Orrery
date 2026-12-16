@@ -104,6 +104,12 @@ public struct ChangesView: View {
                 confirmTitle: L.s("git.discard.confirm"),
                 confirm: { Task { await model.confirmPending() } }, cancel: { model.cancelPending() }
             )
+        case .revertBlock(let path, _, let preview):
+            ConfirmCard(
+                .discard, title: L.s("diff.revert.title"), message: L.f("diff.revert.message", path), preview: preview,
+                confirmTitle: L.s("git.discard.confirm"),
+                confirm: { Task { await model.confirmPending() } }, cancel: { model.cancelPending() }
+            )
         case .switchBranch(let name):
             ConfirmCard(
                 .branch, title: L.s("git.switch.title"), message: L.f("git.switch.message", name, model.files.count),

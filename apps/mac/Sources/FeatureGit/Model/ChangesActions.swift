@@ -57,6 +57,8 @@ extension ChangesModel {
         case .discardHunk(let path, let hunk, _):
             guard path == selected, let text = patch.patch(hunk: hunk) else { return }
             await write { try await self.git.apply(repo: self.repo, patch: text, action: .discard) }
+        case .revertBlock(let path, let block, _):
+            await applyRevert(path: path, block: block)
         case .switchBranch(let name):
             await write { try await self.git.switchBranch(repo: self.repo, name: name) }
         }

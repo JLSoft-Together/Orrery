@@ -12,6 +12,8 @@ mod error;
 mod event_tap;
 mod handle;
 pub mod hot;
+mod git_diff;
+mod git_diff_split;
 mod i18n;
 mod instance;
 mod kit_geom;
@@ -57,6 +59,10 @@ pub use error::OrreryError;
 pub use event_tap::{ChannelEventCallback, EventTap};
 pub use handle::{core_prepare, core_prepare_env, CoreHandle};
 pub use hot::{orrery_term_clear_byte_cb, orrery_term_pause_read, orrery_term_resume_read, orrery_term_set_byte_cb, ByteCb};
+pub use git_diff::{git_diff_block_patch, git_diff_inline, DiffBlockDto, DiffBlockKindDto, DiffInlineDto, DiffItemDto, DiffItemKindDto, DiffMarkDto};
+pub use git_diff_split::{
+    git_diff_connector_path, git_diff_map_row, git_diff_mid_row, git_diff_scroll_top_for, git_diff_split, git_diff_visible_frags, DiffSplitDto, SplitFragDto, SplitRowDto, SplitRowKindDto,
+};
 pub use i18n::i18n_t;
 pub use instance::{instance_acquire, CtlEventDto, InstanceAskCallback, InstanceEventCallback, InstanceFfi, InstanceKindDto, InstanceRequestDto, InstanceStartDto, PeerHelloDto};
 pub use kit_geom::{

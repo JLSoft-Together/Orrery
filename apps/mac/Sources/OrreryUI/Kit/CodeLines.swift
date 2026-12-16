@@ -12,8 +12,10 @@ public struct CodeLine: Sendable, Equatable, Identifiable {
     public var tone: CodeLineTone
     public var marks: [Range<Int>]
     public var state: UInt8
+    public var wordMarks: [Range<Int>]
 
-    public init(id: Int, gutter: String, gutter2: String? = nil, text: String, tone: CodeLineTone = .plain, marks: [Range<Int>] = [], state: UInt8 = 0) {
+    public init(id: Int, gutter: String, gutter2: String? = nil, text: String, tone: CodeLineTone = .plain, marks: [Range<Int>] = [], state: UInt8 = 0, wordMarks: [Range<Int>] = []) {
+        self.wordMarks = wordMarks
         self.id = id
         self.gutter = gutter
         self.gutter2 = gutter2
@@ -29,8 +31,10 @@ public struct CodeLineStyle: Sendable, Equatable {
     public var wrap: Bool
     public var twoGutters: Bool
     public var syntax: CodeSyntax?
+    public var actionWidth: CGFloat
 
-    public init(language: SyntaxLanguage? = nil, wrap: Bool = true, twoGutters: Bool = false, syntax: CodeSyntax? = nil) {
+    public init(language: SyntaxLanguage? = nil, wrap: Bool = true, twoGutters: Bool = false, syntax: CodeSyntax? = nil, actionWidth: CGFloat = 0) {
+        self.actionWidth = actionWidth
         self.language = language
         self.wrap = wrap
         self.twoGutters = twoGutters
@@ -101,9 +105,9 @@ public enum CodeRowMetrics {
         wrap ? max(viewport, 0) : max(viewport, content, 0)
     }
 
-    public static func gutterWidth(twoGutters: Bool) -> CGFloat {
+    public static func gutterWidth(twoGutters: Bool, action: CGFloat = 0) -> CGFloat {
         let count: CGFloat = twoGutters ? 2 : 1
-        return Space.md + Size.gutter * count + Space.md * (count - 1) + Space.md / 2
+        return Space.md + Size.gutter * count + Space.md * (count - 1) + Space.md / 2 + action
     }
 }
 

@@ -19,7 +19,15 @@ struct ChangesDiffPane: View {
         HStack(spacing: Space.sm) {
             KitText(f.path, .small, tone: .secondary, truncation: .middle).help(f.path)
             Spacer(minLength: Space.sm)
-            if model.comments.selection == nil {
+            if model.blockCount > 0 {
+                KitText(L.f("diff.change.position", model.currentBlock + 1, model.blockCount), .caption, tone: .tertiary)
+                IconButton(.chevronUp, label: L.s("diff.change.prev"), size: .sm, id: "diff.prev") { model.stepBlock(-1) }
+                IconButton(.chevronDown, label: L.s("diff.change.next"), size: .sm, id: "diff.next") { model.stepBlock(1) }
+            }
+            Segmented(DiffLayoutMode.allCases.map { ($0, L.s("diff.layout.\($0.rawValue)")) }, selection: Binding(
+                get: { model.layout }, set: { l in model.pickLayout(l) }
+            ))
+            if model.comments.selection == nil && model.layout == .inline {
                 KitText(L.s("comments.hint"), .caption, tone: .tertiary)
             }
             if f.stageState == .partial {
@@ -43,20 +51,51 @@ struct ChangesDiffPane: View {
             } else {
                 EmptyState(.file, title: L.s("changes.noDiff.title"), message: L.s("changes.noDiff.message"))
             }
+        } else if model.layout == .split {
+            splitView.kitSurface(.sunken)
         } else {
-            CodeLines(
-                model.rows, style: CodeLineStyle(language: model.language, wrap: wrap, twoGutters: true),
+            DiffView(
+                model.items, style: CodeLineStyle(language: model.language, wrap: wrap, twoGutters: true),
+                current: model.blockCount > 0 ? model.currentBlock : nil,
+                canRevert: model.canRevertBlocks, revertBlocked: model.revertBlocked,
                 selection: model.comments.selection,
-                onSelect: { id, extend in model.comments.select(id, extend: extend) }
-            ) { line in below(line) }
+                onSelect: { id, extend in model.comments.select(id, extend: extend) },
+                onExpand: { key in Task { await model.expand(key) } },
+                onRevert: { block in model.requestRevert(block: block) },
+                onFocus: { block in model.focusBlock(block) },
+                below: { row in below(row.line) },
+                gap: { hunk in if model.canApplyHunks { hunkActions(hunk) } }
+            )
             .kitSurface(.sunken)
         }
     }
 
-    @ViewBuilder private func below(_ line: CodeLine) -> some View {
-        if let hunk = model.hunk(forRow: line.id), model.canApplyHunks {
-            hunkActions(hunk)
+    private var splitView: some View {
+        SplitDiffView(
+            model.split, current: model.blockCount > 0 ? model.currentBlock : nil,
+            canRevert: model.canRevertBlocks, revertBlocked: model.revertBlocked,
+            sides: (L.s("diff.split.before"), L.s("diff.split.after")),
+            popup: Bindable(model).popupBlock,
+            onExpand: { key in Task { await model.expand(key) } },
+            onRevert: { block in model.requestRevert(block: block) },
+            onFocus: { block in model.focusBlock(block) }
+        ) { block in
+            if let info = model.popupInfo(block) {
+                HunkPopup(
+                    info: info, rollbackBlocked: model.revertBlocked, canRollback: model.canRevertBlocks,
+                    onStep: { d in
+                        let next = HunkPopupText.step(block, delta: d, total: info.total)
+                        model.focusBlock(next)
+                        model.popupBlock = next
+                    },
+                    onRollback: { model.popupBlock = nil; model.requestRevert(block: block) },
+                    onClose: { model.popupBlock = nil }
+                )
+            }
         }
+    }
+
+    @ViewBuilder private func below(_ line: CodeLine) -> some View {
         if model.comments.selection?.upperBound == line.id {
             draft
         }

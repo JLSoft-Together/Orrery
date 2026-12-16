@@ -16,7 +16,7 @@ struct CodeLineRow: View {
         let tint = background(p)
         HStack(alignment: .firstTextBaseline, spacing: Space.md) {
             gutters(p)
-            text(p)
+            text(p).padding(.leading, style.actionWidth)
         }
         .padding(.horizontal, Space.md)
         .frame(minHeight: Size.codeRow)
@@ -24,7 +24,7 @@ struct CodeLineRow: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(alignment: .leading) {
             HStack(spacing: 0) {
-                Rectangle().fill(gutterTint(tint).color).frame(width: CodeRowMetrics.gutterWidth(twoGutters: style.twoGutters))
+                Rectangle().fill(gutterTint(tint).color).frame(width: CodeRowMetrics.gutterWidth(twoGutters: style.twoGutters, action: style.actionWidth))
                 Rectangle().fill(tint.color)
             }
         }
@@ -100,8 +100,14 @@ struct CodeLineRow: View {
         } else {
             s = SyntaxHighlight.attributed(line.text, language: highlight, state: line.state, palette: p.syntax)
         }
-        guard !line.marks.isEmpty, !line.text.isEmpty else { return s }
+        guard !line.text.isEmpty, !line.marks.isEmpty || !line.wordMarks.isEmpty else { return s }
         let count = s.characters.count
+        let wordTint = line.tone == .removed ? p.error.with(alpha: 0.34) : p.done.with(alpha: 0.34)
+        for m in line.wordMarks where m.lowerBound < count {
+            let lo = s.index(s.startIndex, offsetByCharacters: m.lowerBound)
+            let hi = s.index(s.startIndex, offsetByCharacters: min(m.upperBound, count))
+            s[lo..<hi].backgroundColor = wordTint.color
+        }
         for m in line.marks where m.lowerBound < count {
             let lo = s.index(s.startIndex, offsetByCharacters: m.lowerBound)
             let hi = s.index(s.startIndex, offsetByCharacters: min(m.upperBound, count))

@@ -11,6 +11,7 @@ public struct GitNote: Sendable, Equatable {
 public enum GitConfirm: Sendable, Equatable {
     case discardFile(GitFileChange)
     case discardHunk(path: String, hunk: Int, preview: [String])
+    case revertBlock(path: String, block: Int, preview: [String])
     case switchBranch(String)
 }
 
@@ -38,6 +39,16 @@ public final class ChangesModel {
     @ObservationIgnored var token = 0
     @ObservationIgnored var patch = DiffPatch(header: [], hunks: [])
     @ObservationIgnored var hunkOfRow: [Int: Int] = [:]
+    public internal(set) var items: [DiffViewItem] = []
+    public internal(set) var inline: DiffInline = .empty
+    public internal(set) var currentBlock = 0
+    public internal(set) var diffOptions = DiffOptions()
+    public internal(set) var layout: DiffLayoutMode = .inline
+    public internal(set) var split: DiffSplit = .empty
+    public var popupBlock: Int?
+    @ObservationIgnored var unified = ""
+    @ObservationIgnored var rowIDs: [Int: Int] = [:]
+    @ObservationIgnored var expanded: Set<String> = []
 
     public init(repo: String, git: any GitSource, defaults: UserDefaults = .standard) {
         self.repo = repo
@@ -100,7 +111,8 @@ public final class ChangesModel {
         diffLoading = true
         let text = (try? await git.diff(repo: repo, change: change, side: side)) ?? ""
         let lang = SyntaxLanguage.detect(path: change.path)
-        let parsed = await Task.detached(priority: .userInitiated) { Self.parse(text, language: lang) }.value
+        let options = diffOptions
+        let parsed = await Task.detached(priority: .userInitiated) { Self.parse(text, language: lang, options: options) }.value
         guard mine == token else { return }
         rows = parsed.lines
         patch = parsed.patch
@@ -108,6 +120,15 @@ public final class ChangesModel {
         added = parsed.added
         removed = parsed.removed
         language = lang
+        unified = text
+        rowIDs = parsed.rowIDs
+        expanded = []
+        currentBlock = 0
+        inline = parsed.inline
+        split = .empty
+        popupBlock = nil
+        rebuildItems()
+        if layout == .split { await recompute() }
         diffLoading = false
         comments.reconcile(path: change.path, rows: rows)
     }
@@ -119,6 +140,14 @@ public final class ChangesModel {
         removed = 0
         hunkOfRow = [:]
         patch = DiffPatch(header: [], hunks: [])
+        unified = ""
+        rowIDs = [:]
+        expanded = []
+        inline = .empty
+        split = .empty
+        popupBlock = nil
+        items = []
+        currentBlock = 0
         diffLoading = false
     }
 
@@ -128,9 +157,23 @@ public final class ChangesModel {
         var hunks: [Int: Int]
         var added: Int
         var removed: Int
+        var inline: DiffInline
+        var rowIDs: [Int: Int]
     }
 
-    nonisolated static func parse(_ text: String, language: SyntaxLanguage?) -> Parsed {
+    nonisolated static func rowIDs(_ rows: [DiffRow]) -> [Int: Int] {
+        var out: [Int: Int] = [:]
+        var counters: [Int: Int] = [:]
+        for r in rows where r.kind == .context || r.kind == .added || r.kind == .removed || r.kind == .note {
+            guard let h = r.hunk else { continue }
+            let n = counters[h, default: 0]
+            counters[h] = n + 1
+            out[DiffItemsBuilder.key(hunk: h, line: n)] = r.id
+        }
+        return out
+    }
+
+    nonisolated static func parse(_ text: String, language: SyntaxLanguage?, options: DiffOptions = DiffOptions()) -> Parsed {
         let rows = DiffParse.rows(text)
         let c = DiffParse.counts(rows)
         var lines = Self.lines(rows)
@@ -141,7 +184,10 @@ public final class ChangesModel {
         }
         var hunks: [Int: Int] = [:]
         for r in rows where r.kind == .hunk { hunks[r.id] = r.hunk }
-        return Parsed(lines: lines, patch: DiffPatch.parse(text), hunks: hunks, added: c.added, removed: c.removed)
+        return Parsed(
+            lines: lines, patch: DiffPatch.parse(text), hunks: hunks, added: c.added, removed: c.removed,
+            inline: DiffCore.inline(text, options: options), rowIDs: Self.rowIDs(rows)
+        )
     }
 
     nonisolated static func lines(_ rows: [DiffRow]) -> [CodeLine] {

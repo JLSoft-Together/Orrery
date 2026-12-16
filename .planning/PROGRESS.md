@@ -147,3 +147,4 @@ Plan: `.planning/PLAN-v110-modules.md`. Pipeline `v110-modules`.
 - [~] 11:32 2026-12-16 Commit 10e50a4b 04.13+04.16 chung, a1c6c688 09.4. Đang chạy: 09.5 mac, 04.15 chung, win 10.6 UI + 04.16 win. Handoff .planning/HANDOFF-2026-12-16-1132.md
 - [x] 11:37 2026-12-16 Commit ad51cd22 04.15 chung. Còn chạy: 09.5 mac, win 10.6 UI + 04.16.
 - [x] 11:43 2026-12-16 Commit 59dd7daf 10.6 UI win (done) + 04.16 win. Còn chạy: 09.5 mac.
+- [x] 12:22 2026-12-16 Commit f113330f WP-09.5, 01f4fa72 sửa layer-rules (11/11). QA --no-e2e: 4/6; native-arch-check 39 vi phạm cũ (trước 42, không thêm mới), swift test chạy lại trực tiếp xanh 0 failure. Không còn agent chạy.

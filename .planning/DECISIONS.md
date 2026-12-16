@@ -76,3 +76,5 @@
 - 2026-12-15 Chủ nhân: không tự mở file vừa sửa / handoff khi agent xong lượt (làm vỡ layout). Hook jin open-diff tắt mặc định (bật lại bằng JIN_OPEN_DIFF=1). Xem thay đổi chỉ qua nút: toast xong lượt 'Xem thay đổi' / 'Review' (đã có, v104), native làm giống, không bao giờ tự mở pane.
 - 2026-12-15 Chủ nhân: tạm dừng Compose, dồn tài nguyên cho mac + Windows trước; Compose làm tiếp sau.
 - 2026-12-15 Chủ nhân cắm máy thật LG G8 (LMG820UM80eb23c5, Android 11/API 30, không mật khẩu, wake là dùng); tự quyết. Trên máy có app thật dev.ccm.orrery.remote (Flutter) - KHÔNG đụng; Compose debug là dev.ccm.orrery.remote.dev.
+
+- 2026-12-16 Chủ nhân: main tự nghiệm thu WP native sang `done` khi test agent xanh + đã soát; QA tay / chạy Windows / E2E ghi ở `docs/qa/native/gates/G3-manual-pending.md`, không chặn `wp-next`.

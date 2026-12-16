@@ -4,6 +4,7 @@ use term_core::client::ClientEvent;
 
 pub use core_vm::workspace::pane_life::{Kill, LifeCtx, LifeEffect, PtyEvent, Reconnect, StartPlan};
 pub use core_vm::workspace::pane_state::McpFacts;
+use core_vm::workspace::{PaneState, WsAction};
 
 use super::acts::Acts;
 use super::WorkspaceService;
@@ -45,6 +46,17 @@ impl WorkspaceService {
 
     pub fn on_client_event(&self, key: &str, ev: &ClientEvent, ctx: LifeCtx) -> Vec<LifeEffect> {
         pty_event_of(ev).map_or_else(Vec::new, |p| self.on_pty_event(key, p, ctx))
+    }
+
+    pub fn wake(&self, keys: &[String]) -> Vec<String> {
+        let mut m = lock(&self.model);
+        m.refresh(self.io.as_ref());
+        let parked: Vec<String> = keys.iter().filter(|k| m.model().pane(k).is_some_and(|p| p.state == PaneState::Parked)).cloned().collect();
+        if parked.is_empty() {
+            return parked;
+        }
+        m.dispatch(self.io.as_ref(), WsAction::Wake(parked.clone()));
+        parked
     }
 
     pub fn start_plan(&self, key: &str) -> Option<(StartPlan, bool)> {

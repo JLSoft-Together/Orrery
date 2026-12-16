@@ -3,7 +3,7 @@ use std::collections::HashMap;
 use crate::vm_tree_dto::{RailTreeDto, StatusCellDto};
 
 use host_core::facade::{
-    inbox_group_of, Aggregate, DayRow, EntityParts, Frame, GroupRow, HeaderSlice, InboxAnswerPlan, InboxItem, LimitRisk, PreviousWindow, ProjectRow, RailCheckoutHead, RailDelta,
+    inbox_group_of, Aggregate, DayRow, EntityParts, Frame, GroupRow, HistoryParts, HeaderSlice, InboxAnswerPlan, InboxItem, LimitRisk, PreviousWindow, ProjectRow, RailCheckoutHead, RailDelta,
     RailFrame, RailGroup, RailGroupProject, RailHead, RailItem, RailPeer, RailRow, SeriesValues, UsageView, WorstLimit,
 };
 macro_rules! word {
@@ -58,6 +58,21 @@ pub struct EntitiesDto {
     pub snoozes: Option<String>,
     pub resources: Option<String>,
     pub usage: Option<String>,
+    pub history: Option<HistoryEntitiesDto>,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
+pub struct HistoryEntitiesDto {
+    pub sessions: Option<Vec<String>>,
+    pub timeline: Option<String>,
+    pub heatmap: Option<String>,
+    pub tool_stats: Option<String>,
+}
+
+impl From<HistoryParts> for HistoryEntitiesDto {
+    fn from(p: HistoryParts) -> Self {
+        HistoryEntitiesDto { sessions: p.sessions, timeline: p.timeline, heatmap: p.heatmap, tool_stats: p.tool_stats }
+    }
 }
 
 impl From<EntityParts> for EntitiesDto {
@@ -75,6 +90,7 @@ impl From<EntityParts> for EntitiesDto {
             snoozes: p.snoozes,
             resources: p.resources,
             usage: p.usage,
+            history: p.history.map(HistoryEntitiesDto::from),
         }
     }
 }

@@ -186,6 +186,7 @@ public final class AppController: NSObject {
     private func startCore(app: AppModel) {
         app.useHub(FfiTerminalHub(slot: core.slot))
         app.toasts.port = FfiToastPort(slot: core.slot)
+        app.paneWake = FfiPaneWake(slot: core.slot)
         let hooks = makeHooks(app: app)
         let events = InstanceEvents { [weak self] action in
             Task { @MainActor in self?.handlePeer(action) }

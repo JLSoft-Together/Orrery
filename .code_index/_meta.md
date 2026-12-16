@@ -1,9 +1,5 @@
 # _meta: thay đổi gần đây
 
-- 2026-12-16 MAC-04.15/16: `mac-feedback.md`
-- 2026-12-16 MAC-04.13: `ffi-swift/src/syntax.rs` (`syntax_spans`, `SyntaxHighlighter` tăng dần, offset UTF-16), mac `Kit/{CodeView,Minimap}.swift` + `Syntax/CodeSyntax.swift`, Files viewer nối; xem `mac-syntax.md`
-- 2026-12-16 MAC-IDS-EVENTTAP: `kitID(_, String?)` overload (`Kit/KitID.swift`) thay `OptionalKitID`; thêm id cho Button/Chip/Input/TextArea/Dialog(+scrim)/Toast/Tooltip/Tree/Banner/Empty/Popover/Accordion/Switch/Segmented, parity 16 -> 30 / 51; `ChannelEventBridge.forwarded` = update + run + diskmap-progress/done; xem `mac-lists.md`
-- 2026-12-16 WP-09.18: `qa-fast` nối `lint-feedback` (cờ `lintFeedback`), test CLI temp dir cho `lint-feedback.test.mjs`, checklist `.planning/native-ui/qa/feedback-timing.md`; xem `core-vm-feedback.md`
 - 2026-12-16 MAC-P10.3: `FeatureSettings/{SettingsGate,SettingsForceWeb,SettingsForceWebCard}.swift`, page lock / trang nhớ `ccm.settings.page` / Enter nhảy hit đầu + flash 1,4 s / switch Notifications header / Preview forceWeb (debug), alias `github` -> `integrations`; xem `mac-settings-prefs.md`
 - 2026-12-16 WIN-P8.4: palette win nối `core_vm::search` (rank, prefix, cycle, file match), list ảo hoá `uniform_list`, tách `render.rs`, test id `kit.*.palette`, `tests/palette_win.rs`; xem `win-agent.md`
 - 2026-12-16 WP-09.11: `docs/qa/native/e2e-map.md` (130 script cũ -> kịch bản mới), `scripts/e2e-coverage.mjs`, `scripts/parity-ids-check.mjs` (+allow, test), kịch bản `shell/*`, `settings-pages`, `settings-search`, `agent-palette`; xem `e2e-map.md`
@@ -29,3 +25,6 @@
 - 2026-12-17 MAC-03.10M-b: input + overlay terminal mac (policy phím, Cmd+hover / click link qua ffi `term_links.rs`, copy nối URL, gutter / bookmark overlay, find bar native), xem `mac-core.md`
 - 2026-12-17 MAC-P11.8-9: Usage mac (hero, chart ngày, models chưa có giá, project table + picker, stale quota) qua `UsageViewDto` + ffi `usage_ffi.rs`; History feed + heat / tool stats / search / resume reason + Recap dialog (CSV BOM, MD) qua ffi `history_ffi.rs`, xem `mac-usage-history.md`
 - 2026-12-17 MAC-WIRE: nối app mac (wireAppHooks: terminal parked + onOpenFile, tips toast, dialog Update / What's new / Shortcuts ra overlay cửa sổ chính, Cmd+F / Up / Down thuộc terminal, HotBytes.shutdown khi quit, CommandId.answerNext Ctrl+Opt+Q), xem `mac-app-wire.md`
+- 2026-12-17 MAC-P9.8: Devices mac (thanh kết nối + pair mã + QR popover + discover + remembered + auto-connect, hàng có status / transport / nút tool / toWifi-disconnect-reconnect-forget, menu máy giả lập qua ffi `devices_ffi.rs`), xem `mac-devices.md`
+- 2026-12-17 HOST-HISTORY-WAKE: `EntityParts.history` (HistoryParts) + `EntitiesDto.history` đưa history / timeline / heatmap / toolstats vào frame in-process, `TAP_ALLOWED` +3 lệnh, `WorkspaceService::wake` + ffi `ws_wake.rs` + Swift `PaneWake.swift`, xem `host-core-vm.md`, `host-core-pane-life.md`
+- 2026-12-17 MAC-P7.12: Log mac (bảng KitTable + graph Canvas + filter bar + side files / chi tiết + diff panel inline / split) trên `LogState` core-vm qua ffi `git_log_ffi.rs` (GitLogFfi + git_log_run / contains / diff), xem `mac-git-log.md`; chưa gắn Router (PaneSource.log)

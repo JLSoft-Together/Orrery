@@ -22,3 +22,5 @@ Model: `core-vm-workspace-p56.md` (`on_pty_event`, `LifeEffect`, `mcp_missing`).
 ## Test
 
 - `host-core/src/workspace/service/tests_life.rs` 6 (map 12 loại event, vòng đời patch pane + 0 byte, `ArmPrefill` + replay, `PaneTap`, `mcp_missing`, `reload_mcp`).
+
+- HOST-HISTORY-WAKE: `WorkspaceService::wake(keys) -> Vec<String>` (pane_life.rs) dispatch `WsAction::Wake` chỉ cho pane đang `Parked` trong mirror (nạp từ pref `ccm.workspace.panes`), trả key đã chuyển sang `Starting`; facade `ws_wake`; ffi `ws_wake.rs::ws_wake(core, keys)`. Mac chưa ghi `ccm.workspace.panes` nên mirror rỗng thì trả `[]`. Swift: `OrreryBridge/PaneWake.swift` `FfiPaneWake`, `AppModel.wakePane` gắn `terminals.onWake` (chỉ khi owner bấm Enter).

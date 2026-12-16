@@ -30,8 +30,15 @@ extension AppModel {
     func wireAppHooks() {
         wireTerminalHooks()
         terminals.onOpenFile = { [weak self] path, line, column in self?.openTerminalFile(path, line: line, column: column) }
+        terminals.onWake = { [weak self] tabId in self?.wakePane(tabId) }
         observeParked()
         observeTips()
+    }
+
+    func wakePane(_ tabId: String) {
+        guard let wake = paneWake, let tab = workspace.layout.allTabs.first(where: { $0.id == tabId }) else { return }
+        let key = corePaneFacts.paneKey(tab)
+        Task { await wake.wake(paneKeys: [key]) }
     }
 
     func observeParked() {

@@ -5,7 +5,7 @@ pub use crate::core::{BootError, HostConfig, HostCore, ShellKind};
 pub use crate::effects::{NativeDialog, NullEffects, UiEffects};
 pub use crate::frames::{Frame, FrameSink, VmHandle, VmView};
 pub use crate::monitor::{
-    inbox_group_of, Aggregate, Changes, DayRow, EntityParts, GroupRow, HeaderSlice, HostZone, InboxAnswerOption, InboxAnswerPlan, InboxContext, InboxGroup, InboxItem, InboxNote,
+    inbox_group_of, Aggregate, Changes, DayRow, EntityParts, GroupRow, HistoryParts, HeaderSlice, HostZone, InboxAnswerOption, InboxAnswerPlan, InboxContext, InboxGroup, InboxItem, InboxNote,
     InboxReason, LimitKey, LimitLevel, LimitRisk, NoteLevel, ObserveGuard, OriginFilter, PeerDir, PeerKind, PreviousWindow, ProjectRow, RailCheckoutHead, RailContext,
     RailDelta, RailFrame, RailGroup, RailGroupProject, RailHead, RailItem, RailPeer, RailRow, RailState, Rev, RowKind, RunBadge, SeriesKey, SeriesValues, SliceMask,
     UsageMetric, UsageQuery, UsageRange, UsageView, VmSnapshot, WorstLimit,
@@ -202,6 +202,10 @@ pub fn inbox_send_text(core: &Arc<HostCore>, item_id: &str, stamp: &str, text: &
 
 pub fn shutdown(core: &HostCore) {
     core.shutdown();
+}
+
+pub fn ws_wake(core: &HostCore, keys: &[String]) -> Vec<String> {
+    core.workspace_service().wake(keys)
 }
 
 pub fn vm(core: &HostCore) -> Arc<VmHandle> {

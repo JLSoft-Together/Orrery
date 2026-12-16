@@ -10,7 +10,19 @@ use crate::ws::{ClientContext, Clients, TapFn, TypedTapFn};
 
 pub const TAP_CLIENT_ID: u64 = u64::MAX;
 
-pub const TAP_ALLOWED: [&str; 8] = ["terminal.alias", "terminal.note", "terminal.snooze", "terminal.dismiss", "history.get", "toolSpans.get", "tool-spans.get", "resync"];
+pub const TAP_ALLOWED: [&str; 11] = [
+    "terminal.alias",
+    "terminal.note",
+    "terminal.snooze",
+    "terminal.dismiss",
+    "history.get",
+    "timeline.get",
+    "heatmap.get",
+    "toolstats.get",
+    "toolSpans.get",
+    "tool-spans.get",
+    "resync",
+];
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum TapError {

@@ -138,6 +138,7 @@ public struct MonitorState: Sendable, Equatable {
         if let f = e.favorites { favorites = f }
         if let s = e.snoozes { snoozes = s }
         if let c = e.portConflicts { portConflicts = c }
+        for h in e.history { history.apply(h) }
     }
 
     private mutating func reset(_ snap: MonitorSnapshot, raw: JSONValue?) {

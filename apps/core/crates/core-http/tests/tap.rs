@@ -63,6 +63,11 @@ async fn forbidden_types_are_denied_and_never_reach_the_dispatch() {
     assert_eq!(seen.lock().unwrap().len(), 1);
     assert_eq!(tap.send(json!({ "type": "tool-spans.get" }), |_| {}), Ok(None));
     assert_eq!(seen.lock().unwrap().len(), 2);
+    for msg in [json!({ "type": "timeline.get" }), json!({ "type": "heatmap.get" }), json!({ "type": "toolstats.get", "days": 7, "project": null })] {
+        assert_eq!(tap.send(msg, |_| {}), Ok(None));
+    }
+    assert_eq!(seen.lock().unwrap().len(), 5);
+    assert_eq!(tap.send(json!({ "type": "toolstats.get", "days": 3, "project": null }), |_| {}), Err(TapError::Invalid));
     server.shutdown().await;
 }
 

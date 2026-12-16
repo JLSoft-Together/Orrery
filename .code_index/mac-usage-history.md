@@ -22,3 +22,5 @@ Report: `.planning/native-ui/wp/MAC-P11.8-9-report.md`. Logic thuần ở core-v
 - `HistoryRecap.swift`: `RecapInput` (JSON), `RecapModel` (span day / 7d, bước ngày, csv có BOM, markdown), `RecapMarkdown`. `HistoryRecapView.swift`: dialog `recap` (copy, lưu CSV / MD qua `SaveFile`).
 - Còn treo: timeline, prompt search, away, resume thật, kéo độ rộng cột; feed lịch sử chỉ có ở nguồn WS dev vì tap in-process (`core-http/src/tap.rs` `TAP_ALLOWED`) chưa cho `heatmap.get` / `timeline.get` / `toolstats.get`.
 - Test: `FeatureUsageTests/UsageStateTests`, `FeatureDiskTests/HistoryFeedTests`, `AppShellTests/CoreUsageQueryTests`.
+
+- HOST-HISTORY-WAKE: feed lịch sử in-process nay đi qua `FrameDto.entities.history` (`HistoryEntitiesDto`) -> `CoreEntities.history: [HistoryEvent]` -> `MonitorState.apply(e)`; `core-http` `TAP_ALLOWED` thêm `timeline.get` / `heatmap.get` / `toolstats.get`.

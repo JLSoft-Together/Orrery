@@ -139,3 +139,27 @@ fn a_frame_without_data_has_no_entities() {
     };
     assert!(frame.entities().is_none());
 }
+
+#[test]
+fn history_events_reach_the_entity_parts() {
+    let (fake, rec, _pump) = rig();
+    assert!(rec.parts().iter().all(|p| p.history.is_none()));
+    let n = rec.parts().len();
+    let record = json!({ "id": "r1", "title": "One", "endedAt": "2026-12-16T10:00:00.000Z", "inputTokens": 1, "outputTokens": 2, "cacheReadTokens": 3, "subagents": 0 });
+    fake.emit(vec![
+        event(json!({ "type": "history.data", "payload": { "sessions": [record] } })),
+        event(json!({ "type": "heatmap.data", "payload": { "days": [{ "day": "2026-12-16", "hours": [0, 1, 2] }] } })),
+        event(json!({
+            "type": "toolstats.data",
+            "payload": { "days": 7, "project": null, "projects": [], "tools": [{ "name": "Edit", "n": 3, "errors": 1 }], "skills": [], "agents": [], "mcp": [], "used30": { "skills": [], "mcp": [] } }
+        })),
+    ]);
+    wait_until("history frame", || rec.parts()[n..].iter().any(|p| p.history.as_ref().is_some_and(|h| h.tool_stats.is_some())));
+    let h = rec.parts().into_iter().rev().find_map(|p| p.history).unwrap();
+    let sessions = h.sessions.expect("sessions loaded");
+    assert_eq!(sessions.len(), 1);
+    assert!(sessions[0].contains("\"id\":\"r1\""));
+    assert!(h.heatmap.as_deref().is_some_and(|t| t.contains("2026-12-16")));
+    assert!(h.tool_stats.as_deref().is_some_and(|t| t.contains("\"Edit\"")));
+    assert!(h.timeline.is_none());
+}

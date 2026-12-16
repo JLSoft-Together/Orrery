@@ -20,6 +20,26 @@ pub struct EntityParts {
     pub snoozes: Option<String>,
     pub resources: Option<String>,
     pub usage: Option<String>,
+    pub history: Option<HistoryParts>,
+}
+
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct HistoryParts {
+    pub sessions: Option<Vec<String>>,
+    pub timeline: Option<String>,
+    pub heatmap: Option<String>,
+    pub tool_stats: Option<String>,
+}
+
+fn history_of(state: &MonitorState) -> Option<HistoryParts> {
+    let h = &state.history;
+    let parts = HistoryParts {
+        sessions: h.loaded.then(|| h.sessions.iter().filter_map(text).collect()),
+        timeline: h.timeline.as_deref().and_then(text),
+        heatmap: h.heatmap.as_deref().and_then(text),
+        tool_stats: h.tool_stats.as_deref().and_then(text),
+    };
+    (parts != HistoryParts::default()).then_some(parts)
 }
 
 fn text<T: Serialize + ?Sized>(t: &T) -> Option<String> {
@@ -91,6 +111,9 @@ pub fn entity_parts(snapshot: &VmSnapshot, ch: &Changes, full: bool) -> Option<E
     }
     if has(SliceMask::USAGE) {
         p.usage = Some(usage_of(state));
+    }
+    if has(SliceMask::HISTORY) {
+        p.history = history_of(state);
     }
     Some(p)
 }

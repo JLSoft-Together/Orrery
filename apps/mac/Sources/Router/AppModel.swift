@@ -92,6 +92,7 @@ public final class AppModel {
     public var marksRevision = 0
     @ObservationIgnored var coreTask: Task<Void, Never>?
     @ObservationIgnored var lastContexts = CoreContextCache()
+    @ObservationIgnored public var paneWake: FfiPaneWake?
     @ObservationIgnored var seenClashes: Set<String> = []
     @ObservationIgnored var clashPrimed = false
     @ObservationIgnored var secretProceed: (() -> Void)?

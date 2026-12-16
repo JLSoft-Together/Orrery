@@ -124,3 +124,24 @@ fn reload_mcp_waits_for_the_owner_click() {
     assert!(s.reload_mcp("a", true));
     assert!(io.typed_text().is_empty());
 }
+
+#[test]
+fn wake_moves_only_parked_panes_to_starting() {
+    let ws = json!({
+        "panes": [
+            { "key": "a", "preset": "shell", "cwd": "/w/app", "parked": true },
+            { "key": "b", "preset": "shell", "cwd": "/w/app", "parked": true }
+        ],
+        "tabs": [{ "key": "tab1", "root": { "dir": "row", "ratio": 0.5, "a": { "pane": "a" }, "b": { "pane": "b" } }, "focus": "a" }],
+        "active": "a"
+    });
+    let io = super::fake::FakeIo::new().with_now(super::tests_panes::NOW).with_pref(super::model::PANES_KEY, &ws.to_string());
+    let (_io, s) = svc(io);
+    s.start_plan("a");
+    assert_eq!(state_of(&s, "a").as_deref(), Some("parked"));
+    let woken = s.wake(&["a".to_owned(), "nope".to_owned()]);
+    assert_eq!(woken, vec!["a".to_owned()]);
+    assert_eq!(state_of(&s, "a").as_deref(), Some("starting"));
+    assert_eq!(state_of(&s, "b").as_deref(), Some("parked"));
+    assert!(s.wake(&["a".to_owned()]).is_empty());
+}

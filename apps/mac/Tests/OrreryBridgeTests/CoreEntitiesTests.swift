@@ -6,11 +6,11 @@ import XCTest
 final class CoreEntitiesTests: XCTestCase {
     static func parts(
         full: Bool = false, terminals: [String] = [], agents: [String] = [], activity: [String] = [], spans: [String] = [], spansRemoved: [String] = [],
-        limits: String? = nil, codexLimits: String? = nil, favorites: String? = nil, snoozes: String? = nil, resources: String? = nil, usage: String? = nil
+        limits: String? = nil, codexLimits: String? = nil, favorites: String? = nil, snoozes: String? = nil, resources: String? = nil, usage: String? = nil, history: HistoryEntitiesDto? = nil
     ) -> EntitiesDto {
         EntitiesDto(
             full: full, terminals: terminals, agents: agents, activity: activity, spans: spans, spansRemoved: spansRemoved, limits: limits,
-            codexLimits: codexLimits, favorites: favorites, snoozes: snoozes, resources: resources, usage: usage
+            codexLimits: codexLimits, favorites: favorites, snoozes: snoozes, resources: resources, usage: usage, history: history
         )
     }
 

@@ -18,6 +18,7 @@ public struct CoreEntities: Sendable, Equatable {
     public var favorites: [Favorite]?
     public var snoozes: [String: SnoozeEntry]?
     public var portConflicts: [PortConflict]?
+    public var history: [HistoryEvent] = []
 
     public init() {}
 
@@ -38,7 +39,18 @@ public struct CoreEntities: Sendable, Equatable {
         usage = Self.optional(e.usage, UsageSnapshot.self)
         favorites = e.favorites.flatMap { JSONValue.parse($0)?.decode([Favorite].self) }
         snoozes = e.snoozes.flatMap { JSONValue.parse($0)?.decode([String: SnoozeEntry].self) }
+        history = Self.historyEvents(e.history)
         portConflicts = e.resources.map { text in JSONValue.parse(text)?.decode(ResourceConflicts.self)?.conflicts ?? [] }
+    }
+
+    static func historyEvents(_ h: HistoryEntitiesDto?) -> [HistoryEvent] {
+        guard let h else { return [] }
+        var out: [HistoryEvent] = []
+        if let sessions = h.sessions { out.append(.data(sessions)) }
+        if let t = h.timeline { out.append(.timeline(t)) }
+        if let t = h.heatmap { out.append(.heatmap(t)) }
+        if let t = h.toolStats { out.append(.toolStats(t)) }
+        return out
     }
 
     static func optional<T: Decodable>(_ text: String?, _ type: T.Type) -> T?? {
@@ -62,6 +74,6 @@ public struct CoreEntities: Sendable, Equatable {
     public var isEmpty: Bool {
         !full && terminals.isEmpty && terminalsRemoved.isEmpty && terminalOrder == nil && agents.isEmpty && agentsRemoved.isEmpty
             && activity.isEmpty && spans.isEmpty && spansRemoved.isEmpty && limits == nil && codexLimits == nil && usage == nil
-            && favorites == nil && snoozes == nil && portConflicts == nil
+            && favorites == nil && snoozes == nil && portConflicts == nil && history.isEmpty
     }
 }

@@ -42,6 +42,7 @@ mod vm_dto;
 mod vm_tree_dto;
 mod ws_drag;
 mod ws_geom;
+mod ws_wake;
 
 pub use appearance_ffi::{
     theme_custom_commit_recent, theme_custom_edit, theme_custom_info, theme_custom_seed, theme_palette_seeds, theme_random_drop, theme_random_hold, theme_random_info, theme_random_launch,
@@ -93,6 +94,7 @@ pub use vm_tree_dto::*;
 pub use term_links::{term_find_links, term_join_wrapped_links, TermLinkDto, TermLinkKindDto};
 pub use ws_drag::*;
 pub use ws_geom::*;
+pub use ws_wake::ws_wake;
 
 uniffi::setup_scaffolding!("orrery_core");
 

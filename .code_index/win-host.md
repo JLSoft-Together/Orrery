@@ -32,7 +32,7 @@
 - **Agent qua hub**: `features/workspace/view.rs::hub_agent(LocalLaunch)` -> `PaneOpen::Agent { preset, cwd, model }` -> `TermOpen::Agent` (shim, model chỉ khi khác default); đóng tab = kill; hub lỗi thì `LocalFallback` chạy `portable-pty` như cũ. Review with Codex vẫn local. `LocalLaunch.model`, `LaunchRequest::model_arg`.
 - **PTY host dev**: `config_from` tự chọn `orrery-core` debug mới nhất.
 - **HostUi**: `withdraw` -> `Notifier::withdraw`; `badge` / `attention` / `tray_refresh` -> `UiCall::{Badge, Flash, TrayRefresh}` -> `OsHub`; clipboard ảnh PNG (kiểm magic); `login_item` -> `os::login_item` (HKCU `Run`); `read_page_storage` -> `host/extras.rs::page_storage` (khoá `ccm.native.win.prefs`); `resource` -> file cạnh exe (chặn `..`). Chưa có: `capture`, `font_installed`, `window_background`.
-- **OS (`os/`)**: thuần `attention.rs` (`Flash`, `TrayItem`, `tray_label` max 60, `overlay_count`), `login.rs`; Windows `os/win/{taskbar,login}.rs` (overlay badge, `FlashWindowEx`, HKCU `Run`), tray menu session đang chờ (max 8, lệnh 100+i). `OsShell` thêm `set_badge`, `flash`, `set_sessions` (mặc định no-op); `OsHub::sync_waiting` cập nhật tray + overlay (bỏ session snooze).
+- **OS (`os/`)**: thuần `attention.rs` (`Flash`, `overlay_count`), `login.rs`; Windows `os/win/{taskbar,login}.rs` (overlay badge, `FlashWindowEx`, HKCU `Run`); tray: `win-tray.md`. `OsShell` thêm `set_badge`, `flash`, `set_tray` (mặc định no-op); `OsHub::sync_waiting` cập nhật tray + overlay (bỏ session snooze).
 
 ## Bất biến
 

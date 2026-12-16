@@ -5,32 +5,30 @@ use windows::Win32::Foundation::{HINSTANCE, HWND, LPARAM, LRESULT, POINT, WPARAM
 use windows::Win32::System::LibraryLoader::GetModuleHandleW;
 use windows::Win32::UI::Shell::{NIF_ICON, NIF_MESSAGE, NIF_TIP, NIM_ADD, NIM_DELETE, NIM_MODIFY, NOTIFY_ICON_MESSAGE, NOTIFYICONDATAW, Shell_NotifyIconW};
 use windows::Win32::UI::WindowsAndMessaging::{
-    AppendMenuW, CreatePopupMenu, CreateWindowExW, DefWindowProcW, DestroyMenu, DestroyWindow, GetCursorPos, HICON, HWND_MESSAGE, MF_SEPARATOR, MF_STRING, PostMessageW,
-    RegisterClassW, RegisterWindowMessageW, SetForegroundWindow, TPM_NONOTIFY, TPM_RETURNCMD, TPM_RIGHTBUTTON, TrackPopupMenu, UnregisterClassW, WINDOW_EX_STYLE, WINDOW_STYLE,
-    WM_APP, WM_CONTEXTMENU, WM_LBUTTONUP, WM_NULL, WM_RBUTTONUP, WNDCLASSW,
+    AppendMenuW, CreatePopupMenu, CreateWindowExW, DefWindowProcW, DestroyMenu, DestroyWindow, GetCursorPos, HICON, HWND_MESSAGE, MF_CHECKED, MF_GRAYED, MF_SEPARATOR, MF_STRING,
+    PostMessageW, RegisterClassW, RegisterWindowMessageW, SetForegroundWindow, TPM_NONOTIFY, TPM_RETURNCMD, TPM_RIGHTBUTTON, TrackPopupMenu, UnregisterClassW, WINDOW_EX_STYLE,
+    WINDOW_STYLE, WM_APP, WM_CONTEXTMENU, WM_LBUTTONUP, WM_NULL, WM_RBUTTONUP, WNDCLASSW,
 };
 use windows::core::{HSTRING, PCWSTR, w};
 
-use super::icon::{OwnedIcon, app_icon, badge_icon};
+use super::icon::{OwnedIcon, app_icon, png_icon};
+use crate::os::OsEvent;
 use crate::os::instance::class_name;
-use crate::os::{OsEvent, TRAY_MAX, TrayItem, TrayLabels};
+use crate::os::tray_icons;
+use crate::os::tray_menu::{MenuItemModel, TrayView, event_of};
 
 const WM_TRAY: u32 = WM_APP + 0x51;
 const TRAY_ID: u32 = 1;
-const CMD_OPEN: usize = 1;
-const CMD_QUIT: usize = 2;
-const CMD_SESSION: usize = 100;
+const CMD_BASE: usize = 100;
 
 struct State {
     hwnd: HWND,
     main: HWND,
     tx: async_channel::Sender<OsEvent>,
     app_icon: HICON,
-    badge: Option<OwnedIcon>,
+    icon: Option<OwnedIcon>,
     tip: String,
-    open: HSTRING,
-    quit: HSTRING,
-    items: Vec<TrayItem>,
+    items: Vec<MenuItemModel>,
 }
 
 thread_local! {
@@ -67,7 +65,7 @@ fn notify(op: NOTIFY_ICON_MESSAGE, hwnd: HWND, icon: HICON, tip: &str) -> bool {
 }
 
 fn current(s: &State) -> HICON {
-    s.badge.as_ref().map(|b| b.0).unwrap_or(s.app_icon)
+    s.icon.as_ref().map(|b| b.0).unwrap_or(s.app_icon)
 }
 
 fn readd() {
@@ -78,20 +76,33 @@ fn readd() {
     });
 }
 
+fn menu_label(label: &str) -> HSTRING {
+    HSTRING::from(label.replace('&', "&&"))
+}
+
 fn menu(hwnd: HWND) {
-    let Some((owner, open, quit, items)) = STATE.with(|s| s.borrow().as_ref().map(|s| (s.main, s.open.clone(), s.quit.clone(), s.items.clone()))) else { return };
+    let Some((owner, items)) = STATE.with(|s| s.borrow().as_ref().map(|s| (s.main, s.items.clone()))) else { return };
     let owner = if owner.is_invalid() { hwnd } else { owner };
     let Ok(popup) = (unsafe { CreatePopupMenu() }) else { return };
     let cmd = unsafe {
-        for (i, item) in items.iter().take(TRAY_MAX).enumerate() {
-            let _ = AppendMenuW(popup, MF_STRING, CMD_SESSION + i, &HSTRING::from(item.label.as_str()));
+        for (i, item) in items.iter().enumerate() {
+            let id = CMD_BASE + i;
+            let _ = match item {
+                MenuItemModel::Separator => AppendMenuW(popup, MF_SEPARATOR, 0, PCWSTR::null()),
+                MenuItemModel::Header { label, .. } => AppendMenuW(popup, MF_STRING | MF_GRAYED, id, &menu_label(label)),
+                MenuItemModel::Entry { label, enabled, .. } => AppendMenuW(popup, if *enabled { MF_STRING } else { MF_STRING | MF_GRAYED }, id, &menu_label(label)),
+                MenuItemModel::Check { label, enabled, checked, .. } => {
+                    let mut flags = MF_STRING;
+                    if !*enabled {
+                        flags |= MF_GRAYED;
+                    }
+                    if *checked {
+                        flags |= MF_CHECKED;
+                    }
+                    AppendMenuW(popup, flags, id, &menu_label(label))
+                }
+            };
         }
-        if !items.is_empty() {
-            let _ = AppendMenuW(popup, MF_SEPARATOR, 0, PCWSTR::null());
-        }
-        let _ = AppendMenuW(popup, MF_STRING, CMD_OPEN, &open);
-        let _ = AppendMenuW(popup, MF_SEPARATOR, 0, PCWSTR::null());
-        let _ = AppendMenuW(popup, MF_STRING, CMD_QUIT, &quit);
         let mut pt = POINT::default();
         let _ = GetCursorPos(&mut pt);
         let _ = SetForegroundWindow(owner);
@@ -100,15 +111,8 @@ fn menu(hwnd: HWND) {
         let _ = DestroyMenu(popup);
         cmd.0 as usize
     };
-    match cmd {
-        CMD_OPEN => send(OsEvent::ShowMain),
-        CMD_QUIT => send(OsEvent::QuitRequest),
-        c if c >= CMD_SESSION => {
-            if let Some(item) = items.get(c - CMD_SESSION) {
-                send(OsEvent::OpenSession { machine: item.machine.clone(), id: item.id.clone() });
-            }
-        }
-        _ => {}
+    if let Some(event) = cmd.checked_sub(CMD_BASE).and_then(|i| items.get(i)).and_then(event_of) {
+        send(event);
     }
 }
 
@@ -154,18 +158,7 @@ impl MsgWindow {
             }
         };
         taskbar_created();
-        let labels = TrayLabels::default();
-        let state = State {
-            hwnd,
-            main,
-            tx,
-            app_icon: app_icon(),
-            badge: None,
-            tip: "Orrery".into(),
-            open: HSTRING::from(labels.open),
-            quit: HSTRING::from(labels.quit),
-            items: Vec::new(),
-        };
+        let state = State { hwnd, main, tx, app_icon: app_icon(), icon: None, tip: "Orrery".into(), items: Vec::new() };
         if !notify(NIM_ADD, hwnd, state.app_icon, &state.tip) {
             eprintln!("orrery-win: tray icon add failed");
         }
@@ -173,31 +166,17 @@ impl MsgWindow {
         Some(MsgWindow { hwnd, class, hinst })
     }
 
-    pub fn set_menu(&self, labels: &TrayLabels) {
-        STATE.with(|s| {
-            if let Some(state) = s.borrow_mut().as_mut() {
-                state.open = HSTRING::from(labels.open.as_str());
-                state.quit = HSTRING::from(labels.quit.as_str());
-            }
-        });
-    }
-
-    pub fn set_sessions(&self, items: &[TrayItem]) {
-        STATE.with(|s| {
-            if let Some(state) = s.borrow_mut().as_mut() {
-                state.items = items.iter().take(TRAY_MAX).cloned().collect();
-            }
-        });
-    }
-
-    pub fn set_waiting(&self, count: usize, tooltip: &str) {
+    pub fn apply(&self, view: &TrayView) {
+        let icon = png_icon(tray_icons::bytes(view.icon), tray_icons::pixel_size(view.icon) as i32);
         STATE.with(|s| {
             let mut guard = s.borrow_mut();
             let Some(state) = guard.as_mut() else { return };
-            let old = std::mem::replace(&mut state.badge, if count > 0 { badge_icon(count) } else { None });
-            state.tip = tooltip.to_owned();
+            state.items = view.items.clone();
+            state.tip = view.tooltip.clone();
+            if icon.is_some() {
+                state.icon = icon;
+            }
             notify(NIM_MODIFY, state.hwnd, current(state), &state.tip);
-            drop(old);
         });
     }
 }

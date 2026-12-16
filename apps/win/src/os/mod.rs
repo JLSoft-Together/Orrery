@@ -6,12 +6,16 @@ mod links;
 mod login;
 mod theme;
 mod toast;
+#[cfg(feature = "host")]
+pub mod tray;
+pub mod tray_icons;
+pub mod tray_menu;
 #[cfg(windows)]
 mod win;
 
 use std::sync::Arc;
 
-pub use attention::{Flash, TRAY_MAX, TrayItem, flash_flags, overlay_count, tray_label};
+pub use attention::{Flash, flash_flags, overlay_count};
 pub use badge::badge_rgba;
 pub use instance::class_name;
 pub use links::{PROTOCOL, PROTOCOL_KEY, RegValue, event_for_args, parse_session_url, protocol_values, session_url};
@@ -25,27 +29,16 @@ pub enum OsEvent {
     OpenSession { machine: String, id: String },
     Quit,
     QuitRequest,
-}
-
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub struct TrayLabels {
-    pub open: String,
-    pub quit: String,
-}
-
-impl Default for TrayLabels {
-    fn default() -> Self {
-        TrayLabels { open: "Open Orrery".into(), quit: "Quit".into() }
-    }
+    OpenCompact,
+    OpenLogs,
+    SetLogin(bool),
 }
 
 pub trait OsShell {
     fn set_theme(&self, dark: bool, caption: gpui::Hsla, text: gpui::Hsla);
-    fn set_waiting(&self, count: usize, tooltip: &str);
-    fn set_menu(&self, _labels: &TrayLabels) {}
+    fn set_tray(&self, _view: &tray_menu::TrayView) {}
     fn set_badge(&self, _count: usize) {}
     fn flash(&self, _kind: Flash) {}
-    fn set_sessions(&self, _items: &[TrayItem]) {}
     fn events(&self) -> async_channel::Receiver<OsEvent>;
 }
 
@@ -63,7 +56,6 @@ impl Default for NoopShell {
 
 impl OsShell for NoopShell {
     fn set_theme(&self, _dark: bool, _caption: gpui::Hsla, _text: gpui::Hsla) {}
-    fn set_waiting(&self, _count: usize, _tooltip: &str) {}
     fn events(&self) -> async_channel::Receiver<OsEvent> {
         self.rx.clone()
     }
@@ -148,7 +140,6 @@ mod tests {
     #[test]
     fn noop_shell_never_yields() {
         let shell = NoopShell::default();
-        shell.set_waiting(3, "x");
         shell.set_theme(true, gpui::black(), gpui::white());
         assert!(shell.events().try_recv().is_err());
         assert!(!shell.events().is_closed());

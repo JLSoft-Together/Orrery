@@ -3,7 +3,8 @@ use windows::Win32::Foundation::HWND;
 
 use super::{taskbar, tray};
 use crate::os::dwm;
-use crate::os::{Flash, OsEvent, OsShell, TrayItem, TrayLabels, colorref};
+use crate::os::tray_menu::TrayView;
+use crate::os::{Flash, OsEvent, OsShell, colorref};
 
 pub struct WinShell {
     main: HWND,
@@ -30,12 +31,8 @@ impl OsShell for WinShell {
         dwm::apply(self.main, dark, colorref(caption), colorref(text));
     }
 
-    fn set_waiting(&self, count: usize, tooltip: &str) {
-        self.msg.set_waiting(count, tooltip);
-    }
-
-    fn set_menu(&self, labels: &TrayLabels) {
-        self.msg.set_menu(labels);
+    fn set_tray(&self, view: &TrayView) {
+        self.msg.apply(view);
     }
 
     fn set_badge(&self, count: usize) {
@@ -44,10 +41,6 @@ impl OsShell for WinShell {
 
     fn flash(&self, kind: Flash) {
         taskbar::flash(self.main, kind);
-    }
-
-    fn set_sessions(&self, items: &[TrayItem]) {
-        self.msg.set_sessions(items);
     }
 
     fn events(&self) -> async_channel::Receiver<OsEvent> {

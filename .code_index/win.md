@@ -10,7 +10,7 @@ Khung app native Windows theo wireframe Orca (`.planning/native-ui/wireframe-orc
 | Cờ | `boot/args.rs::parse` (`--fixture`, `--load=30x6` (LoadSource, churn 300 ms), `--core=addr`, `--peers`, `--theme`, `--locale`, `--open=a,b`, `--shell`, `--chat`, `--page=inbox\|orbit\|usage\|gallery`, `--select=<sid>` (Quỹ đạo + chi tiết), `--overlay=new\|jump\|palette\|settings[:general\|shortcuts\|about]`, `--query`, `--find`, `--tool=changes\|files\|diff:<sid>\|changes:<path>`, `--reveal=path:line`, `--size`, `--no-cache`, `--no-prefs`) |
 | Cửa sổ | `window/main_win.rs::run`, `install_globals`, `apply_start_ui`; `window/qa_shot.rs` (feature `qa-shot`); `window/gallery.rs`. Bounds, đóng = ẩn: `win-window.md` |
 | Root | `app/root.rs` (dựng, render, title), `app/root_ops.rs` (`run(Command)`, overlay, `view_diff`, `review`), `app/keymap.rs` (+ `shortcut_rows` cho Settings), `app/commands.rs` |
-| Ghép | `app/tools.rs::AppToolPanes { services, vm }` (Changes nhận `ChangesDeps`, `comment_targets`: session local có provider + cwd cùng repo), `app/notify_hub.rs`, `app/os_hub.rs` (`OsHub`: theme -> titlebar, số chờ -> tray, `OsEvent` -> mở session / hiện cửa sổ / thoát; `AUMID`, `instance_key`), `app/settings_win.rs::open_settings(cx, page, …)`, `app/confirm.rs` (`ConfirmClose`: đóng pane / xoá session đã xong, chỉ sau hộp xác nhận) |
+| Ghép | `app/tools.rs::AppToolPanes { services, vm }` (Changes nhận `ChangesDeps`, `comment_targets`: session local có provider + cwd cùng repo), `app/notify_hub.rs`, `app/os_hub.rs` (`OsHub`: theme -> titlebar, tray + `OsEvent`, `win-tray.md`; `AUMID`, `instance_key`, `app/settings_win.rs::open_settings(cx, page, …)`, `app/confirm.rs` (`ConfirmClose`: đóng pane / xoá session đã xong, chỉ sau hộp xác nhận) |
 
 ## Tầng
 

@@ -2,7 +2,8 @@ use windows::Win32::Foundation::HINSTANCE;
 use windows::Win32::Graphics::Gdi::{BI_RGB, BITMAPINFO, BITMAPINFOHEADER, CreateBitmap, CreateDIBSection, DIB_RGB_COLORS, DeleteObject};
 use windows::Win32::System::LibraryLoader::GetModuleHandleW;
 use windows::Win32::UI::WindowsAndMessaging::{
-    CreateIconIndirect, DestroyIcon, GetSystemMetrics, HICON, ICONINFO, IDI_APPLICATION, IMAGE_ICON, LR_SHARED, LoadIconW, LoadImageW, SM_CXSMICON, SM_CYSMICON,
+    CreateIconFromResourceEx, CreateIconIndirect, DestroyIcon, GetSystemMetrics, HICON, ICONINFO, IDI_APPLICATION, IMAGE_ICON, LR_DEFAULTCOLOR, LR_SHARED, LoadIconW, LoadImageW,
+    SM_CXSMICON, SM_CYSMICON,
 };
 use windows::core::PCWSTR;
 
@@ -36,6 +37,10 @@ impl Drop for OwnedIcon {
 pub fn badge_icon(count: usize) -> Option<OwnedIcon> {
     let size = small_size().clamp(16, 64) as u32;
     rgba_icon(size, &badge_rgba(size, count))
+}
+
+pub fn png_icon(png: &[u8], size: i32) -> Option<OwnedIcon> {
+    unsafe { CreateIconFromResourceEx(png, true, 0x0003_0000, size, size, LR_DEFAULTCOLOR) }.ok().map(OwnedIcon)
 }
 
 pub fn rgba_icon(size: u32, rgba: &[u8]) -> Option<OwnedIcon> {

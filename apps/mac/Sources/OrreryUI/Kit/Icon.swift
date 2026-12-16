@@ -179,8 +179,10 @@ public struct KitIcon: View {
     let size: IconSize
     let tone: Tone
     let weight: Font.Weight
+    let decorative: Bool
 
-    public init(_ icon: Icon, size: IconSize = .md, tone: Tone = .secondary, weight: Font.Weight = .regular) {
+    public init(_ icon: Icon, size: IconSize = .md, tone: Tone = .secondary, weight: Font.Weight = .regular, decorative: Bool = true) {
+        self.decorative = decorative
         self.icon = icon
         self.size = size
         self.tone = tone
@@ -192,7 +194,7 @@ public struct KitIcon: View {
             .font(.system(size: size.rawValue, weight: weight))
             .foregroundStyle(tone.rgba(theme.palette).color)
             .frame(width: size.rawValue + 4, height: size.rawValue + 4)
-            .accessibilityHidden(true)
+            .accessibilityHidden(decorative)
     }
 }
 

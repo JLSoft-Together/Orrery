@@ -62,7 +62,10 @@ public struct ListRow<Leading: View, Extra: View, Trailing: View>: View {
         .onTapGesture(perform: onTap)
         .onHover { hovering = $0 }
         .accessibilityElement(children: .combine)
+        .accessibilityValue(A11yText.fold(fold) ?? "")
         .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
+        .accessibilityAction { onTap() }
+        .accessibilityAction(named: L.s(fold == true ? "rail.collapse" : "rail.expand")) { if fold != nil { onFold() } }
     }
 
     private func guides(_ p: Palette) -> some View {

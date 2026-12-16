@@ -38,8 +38,9 @@ public struct Banner<Content: View, Actions: View>: View {
         .padding(.vertical, Space.md)
         .shapeChrome(KitShape.card, fill: tint.with(alpha: p.isDark ? 0.14 : 0.08), stroke: tint.with(alpha: 0.45))
         .accessibilityElement(children: .contain)
-        .accessibilityAddTraits(.isStaticText)
+        .toneA11y(tone)
         .kitID("banner", title)
+        .onAppear { if A11yText.announces(tone) { A11yAnnounce.post(A11yText.tone(tone), title) } }
     }
 }
 

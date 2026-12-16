@@ -28,7 +28,7 @@ public struct StatusIcon: View {
     }
 
     public var body: some View {
-        KitIcon(Icon.status(status), size: size, tone: .status(status), weight: .semibold)
+        KitIcon(Icon.status(status), size: size, tone: .status(status), weight: .semibold, decorative: false)
             .symbolEffect(.rotate, options: .repeat(.continuous), isActive: status == .working && theme.motion == .full)
             .accessibilityLabel(L.s(status.labelKey))
     }
@@ -69,6 +69,7 @@ public struct StatusDot: View {
             .fill((on ? theme.palette.done : theme.palette.ink3).color)
             .frame(width: Size.dot, height: Size.dot)
             .accessibilityLabel(label)
+            .accessibilityValue(L.s(on ? "control.on" : "control.off"))
     }
 }
 

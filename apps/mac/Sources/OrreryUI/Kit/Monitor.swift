@@ -19,7 +19,8 @@ public struct StatusDots: View {
             }
             if statuses.count > limit { KitText("+" + String(statuses.count - limit), .caption, tone: .tertiary) }
         }
-        .accessibilityHidden(true)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(A11yText.statusSummary(statuses))
     }
 }
 
@@ -74,7 +75,9 @@ public struct TimelineTrack: View {
             }
         }
         .frame(height: Size.timelineRow)
-        .accessibilityHidden(true)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(L.s("kit.timeline.label"))
+        .accessibilityValue(A11yText.timeline(spec))
     }
 }
 

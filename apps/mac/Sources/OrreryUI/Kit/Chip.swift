@@ -26,6 +26,8 @@ public struct Chip: View {
         .frame(height: Size.chip)
         .shapeChrome(Capsule(), fill: p.raised, stroke: p.line2)
         .fixedSize()
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(A11yText.joined(A11yText.tone(tone), text))
         .kitID("chip", id ?? text)
     }
 }
@@ -49,6 +51,8 @@ public struct Tag: View {
             .frame(minWidth: Size.tag, minHeight: Size.tag, maxHeight: Size.tag)
             .shapeChrome(KitShape.tag, fill: RGBA(0, alpha: 0), stroke: border)
             .fixedSize()
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(A11yText.joined(A11yText.tone(tone), text))
     }
 }
 
@@ -70,6 +74,8 @@ public struct CountBadge: View {
             .frame(minWidth: Size.kbd, minHeight: Size.kbd)
             .background(p.waiting.color, in: Capsule())
             .typeTracked()
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(A11yText.count(count))
     }
 }
 
@@ -114,6 +120,8 @@ public struct Meter: View {
             Capsule().fill(tone.rgba(p).color).frame(width: width * CGFloat(fraction))
         }
         .frame(width: width, height: Size.meterHeight)
-        .accessibilityValue("\(Int((fraction * 100).rounded()))%")
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(L.s("kit.meter.label"))
+        .accessibilityValue(A11yText.percent(fraction))
     }
 }

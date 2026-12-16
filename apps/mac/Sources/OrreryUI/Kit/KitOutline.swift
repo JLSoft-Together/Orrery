@@ -43,7 +43,7 @@ public struct KitOutline<Item: KitOutlineItem>: NSViewRepresentable {
         outline.allowsEmptySelection = true
         outline.usesAutomaticRowHeights = false
         outline.setAccessibilityIdentifier(KitID.make("outline", name))
-        outline.setAccessibilityLabel(name)
+        outline.setAccessibilityLabel(A11yText.region(name))
         let col = NSTableColumn(identifier: NSUserInterfaceItemIdentifier("main"))
         col.resizingMask = .autoresizingMask
         outline.addTableColumn(col)

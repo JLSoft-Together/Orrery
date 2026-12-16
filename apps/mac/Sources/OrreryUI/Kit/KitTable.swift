@@ -46,7 +46,7 @@ public struct KitTable<Item: Identifiable>: NSViewRepresentable where Item.ID: H
         table.usesAutomaticRowHeights = false
         table.columnAutoresizingStyle = .uniformColumnAutoresizingStyle
         table.setAccessibilityIdentifier(KitID.make("table", name))
-        table.setAccessibilityLabel(name)
+        table.setAccessibilityLabel(A11yText.region(name))
         for c in columns {
             let col = NSTableColumn(identifier: NSUserInterfaceItemIdentifier(c.id))
             col.title = c.title

@@ -436,6 +436,7 @@ Ngưỡng độ phủ: mỗi dòng "Giữ" phải có kịch bản mới (hoặc
 | `mcp-run`, `mcp-notify`, `notify-basic`, `toast-basic`, `inbox-answer`, `menu-queue`, `shell-links`, `shell-done`, `share-mode` | tên kịch bản P4.0 mà SPEC-08a P4.0 dùng ở cột "Kiểm bằng" (Y14); mỗi tên có file trong `scenarios/<nhóm>/` (WP-09.11) | G3 đến G5 | R2B-09 |
 | `no-hscroll` | offset cuộn ngang = 0 ở mọi view, mọi cỡ cửa sổ tối thiểu | mọi cổng feature | R1A-29 |
 | `a11y-tab-walk` | Tab / Shift+Tab qua bridge: mọi node tương tác nhận `focused` ít nhất 1 lần, không bẫy focus ngoài dialog, Esc đóng dialog trả focus về chỗ cũ; mac thêm `performAccessibilityAudit()` mỗi màn | mọi cổng feature | R1B-17 |
+| `a11y-keyboard-only` | `E:a11y-keyboard-only`: chỉ bàn phím, mở palette, đổi view, mở dialog, Tab, Esc đóng, focus trả về chỗ cũ (WP-04.12, checklist `qa/a11y.md`) | G3 | SPEC-04 WP-04.12 |
 | `i18n-no-raw-keys` | duyệt `tree` các màn đại diện x 2 locale: fail khi text khớp `^[a-z][\w-]*(\.[\w-]+)+$` hoặc còn `{`; đổi locale không cần khởi động lại | G3 trở đi | R1B-19 |
 | `display-dpi` | test thuần bounds với danh sách display giả (rút màn, đổi scale, toạ độ âm, màn dọc); đọc / ghi chéo `shell-appearance.json` giữa Tauri và native; checklist QA DPI 6 dòng ở G3, G5, G9 | G3, G5, G9 | R1B-18 |
 | `sandbox-no-write-home` | so mtime thư mục home thật trước / sau mỗi kịch bản | G3 trở đi | R1B-27 |

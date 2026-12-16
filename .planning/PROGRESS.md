@@ -102,3 +102,12 @@ Plan: `.planning/PLAN-v110-modules.md`. Pipeline `v110-modules`.
 - [x] Handoff mới: .planning/HANDOFF-2026-12-17-mac.md (cũ sang archive/).
 - [x] Chủ nhân duyệt 66 baseline scene mac + git.diff.inline + git.log.
 - [x] Commit 6c318967 MAC-P4.10-11b (P4.10/11 done), b907ce49 MAC-WIRE-LOG (Log trong app, mac ghi ccm.workspace.panes; wake vẫn [] vì mac chưa có pane parked thật). Không còn agent chạy.
+
+## Phiên 2026-12-17 (sau HANDOFF-2026-12-17-mac)
+- [x] AppModel.swift đã 300 dòng (ToolModelCache), bỏ việc 3 handoff.
+- [~] Chế độ manager 3 gói sonnet: MAC-P5.12b (canvas nốt CAN-008/009/010, DRP-010/011, LAY-006, Alt+mũi tên), MAC-P7.7b-P7.9 (F7, comment Split, toggle options, ChangesPane), MAC-WIRE-2 (onWake/setParked/onOpenFile/onHistory, pane parked thật cho ws_wake, Resume History). Report .planning/native-ui/wp/<tên>-report.md.
+- [x] Commit ab380a89 MAC-P7.7b-P7.9 (P7.7 + P7.9 done code, còn QA tay / snapshot). xcstrings commit cả file nên có sẵn key ws.* / cmd.* của gói canvas đang chạy.
+- [~] MAC-WIRE-2 về: pane deferred báo parked thật (ws_wake có key), Resume History, cursor tay link, Cmd+V ảnh; onHistory chờ P5.14. Đã stage, commit chờ chủ nhân cho phép. Giao thêm MAC-04.12 a11y Kit. Đang chạy: P5.12b canvas (1 test SplitHintTests fail), 04.12.
+- [~] MAC-P5.12b về (P5.12 done: fold, zoom, dim, drop ngoài, SplitHint, LAY-006, Cmd+Opt+mũi tên; FeatureWorkspaceTests 78, ffi 95). Chưa stage, chờ commit WIRE-2 trước (commit bị chặn, chờ chủ nhân cho phép).
+- [~] MAC-04.12 về: nhãn VoiceOver 17 file Kit + A11y.swift, fix StatusIcon mất nhãn, checklist qa/a11y.md, E2E a11y-keyboard-only (chưa chạy app thật), A11yKitTests 17 xanh. Đủ bộ có 1 fail PaneCommandsTests:65 (gói canvas), trả agent canvas kiểm. Chờ chủ nhân: VoiceOver tay + ký G3 C11.
+- [x] Commit 4c80cb81 MAC-WIRE-2, f4a222af MAC-P5.12b canvas (PaneCommandsTests sửa lỗi UserDefaults chập chờn), commit MAC-04.12 a11y + SPEC-09 thêm E:a11y-keyboard-only (e2e-coverage 0 lỗi). Không còn agent chạy.

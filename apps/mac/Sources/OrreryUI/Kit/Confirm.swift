@@ -58,6 +58,7 @@ public struct InlineNote: View {
         }
         .padding(.horizontal, Space.lg)
         .padding(.vertical, Space.sm)
-        .accessibilityElement(children: .combine)
+        .accessibilityElement(children: .contain)
+        .toneA11y(tone)
     }
 }

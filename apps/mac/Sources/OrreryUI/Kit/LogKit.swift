@@ -22,6 +22,13 @@ public struct LogList: View {
     }
 
     public var body: some View {
+        content
+            .accessibilityElement(children: .contain)
+            .accessibilityLabel(L.s("kit.log.label"))
+    }
+
+    @ViewBuilder
+    private var content: some View {
         if KitListThreshold.usesTable(count: lines.count) {
             KitTable(lines, name: "log", rowHeight: Size.logRow, anchorBottom: follow) { line, _ in
                 logText(line)
@@ -63,6 +70,8 @@ public struct ProgressBar: View {
             }
         }
         .frame(height: Size.progressBar)
-        .accessibilityValue("\(Int((fraction * 100).rounded()))%")
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(L.s("kit.progress.label"))
+        .accessibilityValue(A11yText.percent(fraction))
     }
 }

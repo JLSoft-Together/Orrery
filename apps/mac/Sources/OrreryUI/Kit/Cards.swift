@@ -26,6 +26,9 @@ public struct Card<Content: View>: View {
             .padding(.vertical, Space.lg)
             .frame(maxWidth: .infinity, alignment: .leading)
             .modifier(ShapeCardModifier(fill: fill, stroke: stroke, lineWidth: selected || outline != nil ? Size.focusRing / 2 + 0.5 : Size.seam, forceStroke: selected || outline != nil))
+            .accessibilityElement(children: .contain)
+            .toneA11y(outline ?? tint)
+            .accessibilityAddTraits(selected ? .isSelected : [])
     }
 }
 

@@ -26,6 +26,7 @@ public struct PaneCard<Head: View, Body: View>: View {
         .background(p.raised.color, in: pane.card)
         .overlay(pane.card.strokeBorder(colors.border.color, lineWidth: pane.borderWidth))
         .clipShape(pane.card)
+        .accessibilityElement(children: .contain)
         .kitID("pane", "card")
     }
 }

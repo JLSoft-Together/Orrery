@@ -57,6 +57,8 @@ public struct PromptBox<Tools: View>: View {
         .padding(.horizontal, Space.lg)
         .padding(.vertical, Space.md)
         .elevation(.raised, surface: .raised)
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(placeholder)
     }
 }
 

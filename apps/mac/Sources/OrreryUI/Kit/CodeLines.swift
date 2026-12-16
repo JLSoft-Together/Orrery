@@ -97,6 +97,8 @@ public struct CodeLines<Below: View>: View {
             }
         }
         .textSelection(.enabled)
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(L.s("kit.code.label"))
     }
 }
 

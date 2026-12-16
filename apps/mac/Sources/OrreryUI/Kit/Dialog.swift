@@ -48,6 +48,8 @@ public struct DialogCard<Content: View, Footer: View>: View {
             .frame(width: Size.dialog)
             .elevation(.floating, surface: .raised, radius: Radius.dialog)
             .accessibilityElement(children: .contain)
+            .accessibilityLabel(title)
+            .accessibilityHint(L.s("kit.dialog.hint"))
             .accessibilityAddTraits(.isModal)
             .kitID("dialog", id)
         }

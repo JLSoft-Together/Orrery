@@ -3,14 +3,32 @@ import Observation
 import OrreryBridge
 
 public enum UsagePeriod: String, Sendable, CaseIterable {
-    case today, week, all
+    case today, week, month, all
 
     public var days: Int? {
         switch self {
         case .today: 1
         case .week: 7
+        case .month: 30
         case .all: nil
         }
+    }
+}
+
+public enum UsageMetric: String, Sendable, CaseIterable {
+    case tokens, cost
+}
+
+public struct UsageQuery: Sendable, Equatable {
+    public var period: UsagePeriod = .today
+    public var metric: UsageMetric = .tokens
+    public var hidden: [String] = ["cacheRead"]
+    public var project: String?
+    public var model: String?
+    public var selectedDay: String?
+
+    public init(period: UsagePeriod = .today) {
+        self.period = period
     }
 }
 
@@ -37,6 +55,7 @@ public struct QuotaCardData: Sendable, Equatable, Identifiable {
     public var provider: Provider
     public var plan: String?
     public var updated: String?
+    public var stale = false
     public var windows: [QuotaWindowRow]
 }
 
@@ -61,6 +80,10 @@ public struct UsageReport: Sendable, Equatable {
     public var scan: UsageScan?
     public var hasUsage: Bool
     public var costs: UsageCosts?
+    public var detail: CoreUsageDetail?
+    public var heroTotal: Double = 0
+    public var startDay: String?
+    public var selectedDay: String?
 
     public static func build(limits: PlanLimits?, codexLimits: PlanLimits?, usage: UsageSnapshot?, cwds: [String], period: UsagePeriod, now: Date = Date()) -> UsageReport {
         let quotas = [quota(.claude, limits, now: now), quota(.codex, codexLimits, now: now)]
@@ -90,7 +113,7 @@ public struct UsageReport: Sendable, Equatable {
             )
         }
         let updated = l?.updatedAt.map { Format.age($0, now: now) }.flatMap { $0.isEmpty ? nil : $0 }
-        return QuotaCardData(provider: provider, plan: l?.plan, updated: updated, windows: rows)
+        return QuotaCardData(provider: provider, plan: l?.plan, updated: updated, stale: UsageMath.limitsStale(updatedAt: l?.updatedAt, now: now), windows: rows)
     }
 
     static func filter(_ buckets: [UsageBucket], period: UsagePeriod, now: Date) -> [UsageBucket] {
@@ -127,7 +150,13 @@ public struct UsageReport: Sendable, Equatable {
 @Observable
 public final class UsageModel {
     public static let periodKey = "ccm.mac.usage.period.v1"
-    public var period: UsagePeriod { didSet { defaults.set(period.rawValue, forKey: Self.periodKey); rebuild() } }
+    public static let metricKey = "ccm.mac.usage.metric.v1"
+    public var period: UsagePeriod { didSet { defaults.set(period.rawValue, forKey: Self.periodKey); selectedDay = nil; rebuild() } }
+    public var metric: UsageMetric { didSet { defaults.set(metric.rawValue, forKey: Self.metricKey) } }
+    public var hidden: [String] = ["cacheRead"]
+    public var project: String?
+    public var model: String?
+    public var selectedDay: String?
     public private(set) var report = UsageReport(quotas: [], projects: [], models: [], total: UsageRow(id: "total", name: "total", path: nil, messages: 0, input: 0, output: 0, cacheRead: 0, cacheWrite: 0), scan: nil, hasUsage: false)
     @ObservationIgnored private var input: (PlanLimits?, PlanLimits?, UsageSnapshot?, [String], CoreUsage?) = (nil, nil, nil, [], nil)
     @ObservationIgnored private let defaults: UserDefaults
@@ -135,6 +164,33 @@ public final class UsageModel {
     public init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
         period = UsagePeriod(rawValue: defaults.string(forKey: Self.periodKey) ?? "") ?? .today
+        metric = UsageMetric(rawValue: defaults.string(forKey: Self.metricKey) ?? "") ?? .tokens
+    }
+
+    public var query: UsageQuery {
+        var q = UsageQuery()
+        q.period = period
+        q.metric = metric
+        q.hidden = hidden
+        q.project = project
+        q.model = model
+        q.selectedDay = selectedDay
+        return q
+    }
+
+    public func toggleSeries(_ key: String) {
+        hidden = UsageMath.toggleSeries(hidden: hidden, key: key)
+    }
+
+    public func pickDay(_ day: String?) {
+        guard let start = report.startDay else { return }
+        selectedDay = UsageMath.selectDay(current: selectedDay, day: day, start: start, today: report.detail?.daily.last?.day ?? start)
+    }
+
+    public func clearFilters() {
+        project = nil
+        model = nil
+        selectedDay = nil
     }
 
     public func update(limits: PlanLimits?, codexLimits: PlanLimits?, usage: UsageSnapshot?, cwds: [String], core: CoreUsage? = nil) {

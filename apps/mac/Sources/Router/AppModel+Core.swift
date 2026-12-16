@@ -61,7 +61,7 @@ extension AppModel {
             lastContexts.inbox = inbox
             feed.setInboxContext(inbox)
         }
-        let usage = CoreContexts.json(CoreContexts.usage(self.usage.period))
+        let usage = CoreContexts.json(CoreContexts.usage(self.usage.query))
         if usage != lastContexts.usage {
             lastContexts.usage = usage
             feed.setUsageQuery(usage)

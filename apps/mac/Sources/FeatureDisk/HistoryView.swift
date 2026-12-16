@@ -3,16 +3,24 @@ import OrreryBridge
 import OrreryUI
 
 public struct HistoryView: View {
-    let model: HistoryModel
+    @Bindable var model: HistoryModel
+    @State private var recap: RecapModel?
+    var usage: () -> UsageSnapshot? = { nil }
 
-    public init(model: HistoryModel) {
+    public init(model: HistoryModel, usage: @escaping () -> UsageSnapshot? = { nil }) {
         self.model = model
+        self.usage = usage
     }
 
     public var body: some View {
         let d = model.data
         VStack(spacing: 0) {
-            PageHeader(.history, title: L.s("history.title")) { Spacer(minLength: 0) }
+            PageHeader(.history, title: L.s("history.title")) {
+                Spacer(minLength: 0)
+                KitButton(L.s("recap.open"), icon: .history, variant: .secondary, id: "history-recap") {
+                    recap = RecapModel(usage: usage(), feed: model.feed, zone: model.timeZone)
+                }
+            }
             ScrollView(.vertical) {
                 if model.isEmpty {
                     EmptyState(.history, title: L.s("history.emptyTitle"), message: L.s("history.emptyBody"))
@@ -28,14 +36,20 @@ public struct HistoryView: View {
                             HeatPanel(grid: d.heat)
                             ToolsPanel(tools: d.tools)
                         }
-                        RecentPanel(rows: d.sessions, open: model.open)
-                        InlineNote(L.s("history.gaps"))
+                        KitTextField(L.s("history.search"), text: $model.search, icon: .search, id: "history-search")
+                        RecentPanel(rows: model.shown, open: model.open, resume: model.resume, state: model.resumeState)
+                        if !d.coreHeat || !d.coreTools { InlineNote(L.s("history.gaps")) }
                     }
                     .padding(Space.xxl)
                 }
             }
         }
         .elevation(.raised, surface: .surface)
+        .overlay {
+            if let r = recap { HistoryRecapView(recap: r, dismiss: { recap = nil }) }
+        }
+        .onAppear { model.appeared() }
+        .kitID("view", "history")
     }
 }
 
@@ -78,6 +92,7 @@ struct ToolsPanel: View {
                         KitText(s.tool, .small).frame(maxWidth: .infinity, alignment: .leading)
                         KitText(String(s.calls), .monoSmall, tone: .secondary).frame(width: Size.statColumn, alignment: .trailing)
                         KitText(String(s.errors), .monoSmall, tone: s.errors > 0 ? .status(.error) : .tertiary).frame(width: Size.statColumn, alignment: .trailing)
+                        KitText(s.errorRate.map { "\(Int(($0 * 100).rounded()))%" } ?? "-", .monoSmall, tone: .tertiary).frame(width: 44, alignment: .trailing)
                         SizeBar(fraction: Double(s.calls) / max, tone: .secondary)
                     }
                     .frame(height: Size.row)
@@ -92,6 +107,23 @@ struct ToolsPanel: View {
 struct RecentPanel: View {
     let rows: [HistoryRow]
     let open: (String) -> Void
+    let resume: (HistoryRow) -> Void
+    let state: (HistoryRow) -> CoreResumeState?
+
+    @ViewBuilder private func resumeControl(_ r: HistoryRow) -> some View {
+        if r.live {
+            KitButton(L.s("history.open"), variant: .ghost, id: "history-open") { open(r.id) }
+        } else {
+            let st = state(r)
+            let reason = HistoryResume.reasonKey(st)
+            HStack(spacing: Space.xs) {
+                if let reason { KitText(L.s(reason), .caption, tone: .tertiary, lines: 1) }
+                KitButton(L.s("history.resume"), variant: .ghost, disabled: reason != nil, id: "history-resume") { resume(r) }
+            }
+            .accessibilityElement(children: .contain)
+            .help(reason.map { L.s($0) } ?? "")
+        }
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -102,7 +134,7 @@ struct RecentPanel: View {
                     KitText(r.title, .small).frame(maxWidth: .infinity, alignment: .leading)
                     KitText(r.project, .caption, tone: .tertiary).frame(width: Size.sizeBar, alignment: .leading)
                     KitText(r.minutes.map { L.f("history.minutes", $0) } ?? "-", .caption, tone: .tertiary).frame(width: Size.statColumn, alignment: .trailing)
-                    KitButton(L.s(r.live ? "history.open" : "history.view"), variant: .ghost) { open(r.id) }
+                    resumeControl(r)
                 }
                 .frame(height: Size.row)
                 .accessibilityElement(children: .contain)

@@ -32,7 +32,12 @@ extension AppModel {
             HistorySession(id: t.id, title: t.displayName, project: Format.lastPathComponent(t.cwd ?? "") ?? "", status: t.status, startedAt: t.startedAt, endedAt: t.endedAt)
         }
         let spans = state.spans.byTerminal.values.flatMap { $0 }.map { HistorySpan(tool: $0.tool, start: $0.start, outcome: $0.outcome) }
-        history.update(sessions: sessions, spans: spans)
+        history.requestFeed = { [weak self] in
+            for c in [ClientCommand.history, .heatmap, .timeline, .toolStats(days: 30, project: nil)] { self?.monitor.send(c) }
+        }
+        history.hasTerminals = !state.terminalOrder.isEmpty
+        history.update(sessions: sessions, spans: spans, feed: state.history)
+        history.askIfNeeded()
     }
 
     func pasteInto(tabId: String, _ text: String) {

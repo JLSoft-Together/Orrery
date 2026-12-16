@@ -13,7 +13,7 @@ struct ToolPages: View {
         case .run: RunView(model: app.run, actions: RunActions(paste: { app.pasteFocused($0) }))
         case .devices: DevicesView(model: app.devices)
         case .disk: DiskView(model: app.disk)
-        case .history: HistoryView(model: app.history).onAppear { app.refreshHistory() }
+        case .history: HistoryView(model: app.history, usage: { app.monitor.state.usage }).onAppear { app.refreshHistory() }
         default: EmptyView()
         }
     }

@@ -14,6 +14,7 @@ mod handle;
 pub mod hot;
 mod git_diff;
 mod git_diff_split;
+mod history_ffi;
 mod i18n;
 mod instance;
 mod kit_geom;
@@ -33,6 +34,7 @@ mod theme_dto;
 mod tray;
 mod update_ffi;
 mod ui;
+mod usage_ffi;
 mod vm;
 #[macro_use]
 mod vm_dto;
@@ -63,6 +65,8 @@ pub use git_diff::{git_diff_block_patch, git_diff_inline, DiffBlockDto, DiffBloc
 pub use git_diff_split::{
     git_diff_connector_path, git_diff_map_row, git_diff_mid_row, git_diff_scroll_top_for, git_diff_split, git_diff_visible_frags, DiffSplitDto, SplitFragDto, SplitRowDto, SplitRowKindDto,
 };
+pub use history_ffi::{history_filter_sessions, history_heat_grid, history_heat_level, history_resume_state, history_tool_stats, recap_build, recap_csv_text};
+pub use usage_ffi::{usage_cache_hit_rate, usage_change, usage_limits_stale, usage_select_day, usage_toggle_series};
 pub use i18n::i18n_t;
 pub use instance::{instance_acquire, CtlEventDto, InstanceAskCallback, InstanceEventCallback, InstanceFfi, InstanceKindDto, InstanceRequestDto, InstanceStartDto, PeerHelloDto};
 pub use kit_geom::{

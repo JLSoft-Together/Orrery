@@ -60,6 +60,11 @@ struct CoreInboxContext: Encodable, Equatable {
 struct CoreUsageQuery: Encodable, Equatable {
     var range: String
     var today: String
+    var metric: String?
+    var hidden: [String]?
+    var project: String?
+    var model: String?
+    var selectedDay: String?
 }
 
 struct CorePaneFacts: @unchecked Sendable {
@@ -102,14 +107,24 @@ enum CoreContexts {
     }
 
     static func usage(_ period: UsagePeriod, now: Date = Date(), calendar: Calendar = .current) -> CoreUsageQuery {
-        let range: String = switch period {
+        var q = usage(UsageQuery(period: period), now: now, calendar: calendar)
+        q.metric = nil
+        q.hidden = nil
+        return q
+    }
+
+    static func usage(_ query: UsageQuery, now: Date = Date(), calendar: Calendar = .current) -> CoreUsageQuery {
+        let range: String = switch query.period {
         case .today: "today"
         case .week: "7d"
+        case .month: "30d"
         case .all: "all"
         }
         let c = calendar.dateComponents([.year, .month, .day], from: now)
         let day = String(format: "%04d-%02d-%02d", c.year ?? 1970, c.month ?? 1, c.day ?? 1)
-        return CoreUsageQuery(range: range, today: day)
+        return CoreUsageQuery(
+            range: range, today: day, metric: query.metric.rawValue, hidden: query.hidden, project: query.project, model: query.model, selectedDay: query.selectedDay
+        )
     }
 
     static func json<T: Encodable>(_ value: T) -> String {

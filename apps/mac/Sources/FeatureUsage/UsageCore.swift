@@ -29,6 +29,10 @@ extension UsageReport {
             .sorted { $0.tokens != $1.tokens ? $0.tokens > $1.tokens : $0.id < $1.id }
         out.hasUsage = true
         out.costs = UsageCosts(total: core.total.cost, today: core.todayCost, dailyAverage: core.dailyAverage)
+        out.detail = core.detail
+        out.heroTotal = core.heroTotal
+        out.startDay = core.startDay
+        out.selectedDay = core.selectedDay
         return out
     }
 

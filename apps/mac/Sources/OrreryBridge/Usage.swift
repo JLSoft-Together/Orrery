@@ -11,11 +11,13 @@ public struct UsageBucket: Sendable, Codable, Equatable {
     public var cacheWrite5m: Int
     public var cacheWrite1h: Int
     public var cacheRead: Int
+    public var fast: Bool?
 
     public init(
         key: String, day: String, model: String, project: String, messages: Int, input: Int, output: Int,
-        cacheWrite5m: Int = 0, cacheWrite1h: Int = 0, cacheRead: Int = 0
+        cacheWrite5m: Int = 0, cacheWrite1h: Int = 0, cacheRead: Int = 0, fast: Bool? = nil
     ) {
+        self.fast = fast
         self.key = key
         self.day = day
         self.model = model

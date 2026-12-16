@@ -1172,6 +1172,7 @@ dependencies = [
  "e2e-proto",
  "host-core",
  "libc",
+ "serde",
  "serde_json",
  "tokio",
  "ui-base",

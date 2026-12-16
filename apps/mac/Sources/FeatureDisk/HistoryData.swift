@@ -39,12 +39,16 @@ public struct HistoryRow: Sendable, Equatable, Identifiable {
     public var started: Date?
     public var minutes: Int?
     public var live: Bool
+    public var cwd: String?
+    public var sessionId: String?
 }
 
 public struct ToolStat: Sendable, Equatable, Identifiable {
     public var tool: String
     public var calls: Int
     public var errors: Int
+    public var errorRate: Double?
+    public var bar: Double?
     public var id: String { tool }
 }
 
@@ -96,6 +100,9 @@ public struct HeatGrid: Sendable, Equatable {
 
 public struct HistoryData: Sendable, Equatable {
     public var sessions: [HistoryRow] = []
+    public var all: [HistoryRow] = []
+    public var coreHeat = false
+    public var coreTools = false
     public var heat = HeatGrid()
     public var tools: [ToolStat] = []
     public var totalSessions = 0
@@ -136,7 +143,7 @@ public struct HistoryData: Sendable, Equatable {
         let tools = byTool.map { ToolStat(tool: $0.key, calls: $0.value.calls, errors: $0.value.errors) }
             .sorted { $0.calls != $1.calls ? $0.calls > $1.calls : $0.tool < $1.tool }
         return HistoryData(
-            sessions: recent, heat: HeatGrid.build(stamps, timeZone: timeZone), tools: tools,
+            sessions: recent, all: rows, heat: HeatGrid.build(stamps, timeZone: timeZone), tools: tools,
             totalSessions: totalSessions, totalMinutes: totalMinutes, totalCalls: tools.reduce(0) { $0 + $1.calls }
         )
     }

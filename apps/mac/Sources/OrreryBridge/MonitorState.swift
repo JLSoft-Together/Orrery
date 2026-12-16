@@ -14,6 +14,7 @@ public struct MonitorState: Sendable, Equatable {
     public private(set) var favorites: [Favorite] = []
     public private(set) var snoozes: [String: SnoozeEntry] = [:]
     public private(set) var portConflicts: [PortConflict] = []
+    public private(set) var history = HistoryFeed()
     public private(set) var lastSeq: Int?
     private var rawTerminals: [String: JSONValue] = [:]
     private var rawAgents: [String: JSONValue] = [:]
@@ -89,6 +90,7 @@ public struct MonitorState: Sendable, Equatable {
         case .favorites(let f): favorites = f
         case .snoozes(let m): snoozes = m
         case .portConflicts(let c): portConflicts = c
+        case .history(let h): history.apply(h)
         case .ignored: break
         }
     }

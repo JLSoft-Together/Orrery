@@ -20,6 +20,7 @@ public enum MonitorEvent: Sendable, Equatable {
     case favorites([Favorite])
     case snoozes([String: SnoozeEntry])
     case portConflicts([PortConflict])
+    case history(HistoryEvent)
     case ignored(String)
 }
 
@@ -82,7 +83,7 @@ public enum MonitorWire {
         case "favorites.updated": return payload.decode(Favorites.self).map { .favorites($0.favorites) } ?? .ignored(type)
         case "snooze.updated": return payload.decode(Snoozes.self).map { .snoozes($0.snoozes) } ?? .ignored(type)
         case "resources": return payload.decode(ResourceConflicts.self).map { .portConflicts($0.conflicts ?? []) } ?? .ignored(type)
-        default: return .ignored(type)
+        default: return HistoryFeed.event(type: type, payload: payload).map { .history($0) } ?? .ignored(type)
         }
     }
 
@@ -96,6 +97,10 @@ public enum ClientCommand: Sendable, Equatable {
     case favoriteToggle(terminalId: String)
     case note(terminalId: String, note: String?)
     case snooze(terminalId: String, minutes: Int?)
+    case history
+    case heatmap
+    case timeline
+    case toolStats(days: Int, project: String?)
 
     public var json: String {
         let object: [String: Any] = {
@@ -106,6 +111,10 @@ public enum ClientCommand: Sendable, Equatable {
             case .favoriteToggle(let t): ["type": "favorite.toggle", "terminalId": t]
             case .note(let t, let n): ["type": "terminal.note", "terminalId": t, "note": n.map { $0 as Any } ?? NSNull()]
             case .snooze(let t, let m): ["type": "terminal.snooze", "terminalId": t, "minutes": m.map { $0 as Any } ?? NSNull()]
+            case .history: ["type": "history.get"]
+            case .heatmap: ["type": "heatmap.get"]
+            case .timeline: ["type": "timeline.get"]
+            case .toolStats(let d, let p): ["type": "toolstats.get", "days": d, "project": p.map { $0 as Any } ?? NSNull()]
             }
         }()
         let data = (try? JSONSerialization.data(withJSONObject: object, options: [.sortedKeys])) ?? Data()

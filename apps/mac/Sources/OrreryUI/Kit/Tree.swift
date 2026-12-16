@@ -18,7 +18,9 @@ public struct KitTree: View {
     }
 
     public var body: some View {
-        TreeRepresentable(roots: roots, selection: $selection, expanded: $expanded, palette: theme.palette, label: label, id: KitID.make("tree", id))
+        TreeRepresentable(roots: roots, selection: $selection, expanded: $expanded, palette: theme.palette, label: label, id: KitID.part("tree", id, "list"))
+            .accessibilityElement(children: .contain)
+            .kitID("tree", id)
     }
 }
 

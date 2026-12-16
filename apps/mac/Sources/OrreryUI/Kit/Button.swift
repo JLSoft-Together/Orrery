@@ -46,7 +46,7 @@ public struct KitButton: View {
         .disabled(disabled || feedback.disablesInput)
         .typeTracked()
         .modifier(ButtonKeyModifier(key: key))
-        .modifier(OptionalKitID(kind: "button", name: id, part: nil))
+        .kitID("button", id)
     }
 }
 

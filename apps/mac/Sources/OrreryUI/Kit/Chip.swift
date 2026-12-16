@@ -6,8 +6,10 @@ public struct Chip: View {
     let icon: Icon?
     let tone: Tone
     let mono: Bool
+    let id: String?
 
-    public init(_ text: String, icon: Icon? = nil, tone: Tone = .secondary, mono: Bool = false) {
+    public init(_ text: String, icon: Icon? = nil, tone: Tone = .secondary, mono: Bool = false, id: String? = nil) {
+        self.id = id
         self.text = text
         self.icon = icon
         self.tone = tone
@@ -24,6 +26,7 @@ public struct Chip: View {
         .frame(height: Size.chip)
         .shapeChrome(Capsule(), fill: p.raised, stroke: p.line2)
         .fixedSize()
+        .kitID("chip", id ?? text)
     }
 }
 

@@ -3,6 +3,10 @@ import Foundation
 
 public final class ChannelEventBridge: ChannelEventCallback {
     public static let updateEvent = "ccm:update-event"
+    public static let runEvent = "ccm:run-event"
+    public static let diskProgressEvent = "ccm:diskmap-progress"
+    public static let diskDoneEvent = "ccm:diskmap-done"
+    public static let forwarded = [updateEvent, runEvent, diskProgressEvent, diskDoneEvent]
 
     private let deliver: @MainActor @Sendable (ChannelEvent) -> Void
 

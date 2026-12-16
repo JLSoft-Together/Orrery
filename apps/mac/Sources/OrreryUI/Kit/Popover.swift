@@ -3,9 +3,11 @@ import AppKit
 
 public struct PopoverCard<Content: View>: View {
     let width: CGFloat
+    let id: String
     let content: Content
 
-    public init(width: CGFloat, @ViewBuilder content: () -> Content) {
+    public init(width: CGFloat, id: String = "popover", @ViewBuilder content: () -> Content) {
+        self.id = id
         self.width = width
         self.content = content()
     }
@@ -14,6 +16,8 @@ public struct PopoverCard<Content: View>: View {
         VStack(spacing: 0) { content }
             .frame(width: width)
             .elevation(.floating, surface: .raised, radius: Radius.card)
+            .accessibilityElement(children: .contain)
+            .kitID("popover", id)
     }
 }
 

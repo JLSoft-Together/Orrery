@@ -43,5 +43,7 @@ public struct KitAccordion<Content: View>: View {
             }
         }
         .hairline(.bottom)
+        .accessibilityElement(children: .contain)
+        .kitID("accordion", id)
     }
 }

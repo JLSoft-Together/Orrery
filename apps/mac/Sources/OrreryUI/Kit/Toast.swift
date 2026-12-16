@@ -45,6 +45,7 @@ public struct ToastView: View {
                 }
             }
             IconButton(.close, label: L.s("banner.close"), size: .sm, action: dismiss)
+                .kitID("toast", item.id.uuidString, part: "close")
         }
         .padding(.horizontal, Space.xl)
         .padding(.vertical, Space.md)
@@ -52,5 +53,6 @@ public struct ToastView: View {
         .elevation(.floating, surface: .raised)
         .accessibilityElement(children: .contain)
         .accessibilityAddTraits(.isStaticText)
+        .kitID("toast", item.id.uuidString)
     }
 }

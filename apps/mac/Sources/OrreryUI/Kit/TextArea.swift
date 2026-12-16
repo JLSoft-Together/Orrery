@@ -53,13 +53,15 @@ public struct KitTextArea: View {
                     .accessibilityHidden(true)
             }
             AreaRepresentable(
-                text: $text, palette: theme.palette, label: placeholder, id: KitID.make("textarea", id), disabled: disabled,
+                text: $text, palette: theme.palette, label: placeholder, id: KitID.part("textarea", id, "input"), disabled: disabled,
                 onHeight: { if abs($0 - content) > 0.5 { content = $0 } }, onPasteImage: onPasteImage, onHistory: onHistory, submit: submit
             )
         }
         .frame(height: h)
         .elevation(.hairline, surface: .sunken, radius: Radius.control)
         .opacity(disabled ? 0.6 : 1)
+        .accessibilityElement(children: .contain)
+        .kitID("textarea", id)
     }
 }
 

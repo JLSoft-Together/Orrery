@@ -32,13 +32,14 @@ public struct Banner<Content: View, Actions: View>: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             actions
-            if let close { IconButton(.close, label: L.s("banner.close"), size: .sm, action: close) }
+            if let close { IconButton(.close, label: L.s("banner.close"), size: .sm, action: close).kitID("banner", title, part: "close") }
         }
         .padding(.horizontal, Space.xl)
         .padding(.vertical, Space.md)
         .shapeChrome(KitShape.card, fill: tint.with(alpha: p.isDark ? 0.14 : 0.08), stroke: tint.with(alpha: 0.45))
         .accessibilityElement(children: .contain)
         .accessibilityAddTraits(.isStaticText)
+        .kitID("banner", title)
     }
 }
 

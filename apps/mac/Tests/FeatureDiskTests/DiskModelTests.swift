@@ -88,6 +88,20 @@ final class DiskModelTests: XCTestCase {
         XCTAssertEqual(m.results.value?.items.count, 2)
     }
 
+    func testPushedDiskEventsReachModelThroughBridge() async {
+        let (m, _) = make()
+        m.start()
+        let bridge = ChannelEventBridge { [hub = m.hub] in hub.emit($0) }
+        bridge.onEvent(name: ChannelEventBridge.diskProgressEvent, payloadJson: #"{"files":7,"bytes":512}"#)
+        let deadline = Date().addingTimeInterval(5)
+        while m.progress == nil && Date() < deadline { try? await Task.sleep(for: .milliseconds(20)) }
+        XCTAssertEqual(m.progress?.files, 7)
+        bridge.onEvent(name: ChannelEventBridge.diskDoneEvent, payloadJson: #"{"ok":true}"#)
+        while m.progress != nil && Date() < deadline { try? await Task.sleep(for: .milliseconds(20)) }
+        XCTAssertNil(m.progress)
+        XCTAssertTrue(ChannelEventBridge.forwarded.contains(ChannelEventBridge.diskDoneEvent))
+    }
+
     func testScanProgressAndDoneEvents() async {
         let (m, fake) = make()
         await m.reload()

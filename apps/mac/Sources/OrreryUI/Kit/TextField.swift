@@ -35,7 +35,7 @@ public struct KitTextField: View {
                 IconButton(.close, label: L.s("field.clear"), size: .xs) { text = "" }
             }
         }
-        .modifier(OptionalKitID(kind: "input", name: id, part: nil))
+        .kitID("input", id)
     }
 }
 

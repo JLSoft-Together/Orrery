@@ -59,7 +59,7 @@ public struct KitToggle: View {
             .controlSize(.small)
             .tint(theme.palette.accent.color)
             .accessibilityLabel(label)
-            .modifier(OptionalKitID(kind: "switch", name: id, part: nil))
+            .kitID("switch", id)
     }
 }
 

@@ -13,4 +13,14 @@ extension View {
     public func kitID(_ kind: String, _ name: String, part: String) -> some View {
         accessibilityIdentifier(KitID.part(kind, name, part))
     }
+
+    @ViewBuilder
+    public func kitID(_ kind: String, _ name: String?) -> some View {
+        if let name { accessibilityIdentifier(KitID.make(kind, name)) } else { self }
+    }
+
+    @ViewBuilder
+    public func kitID(_ kind: String, _ name: String?, part: String) -> some View {
+        if let name { accessibilityIdentifier(KitID.part(kind, name, part)) } else { self }
+    }
 }

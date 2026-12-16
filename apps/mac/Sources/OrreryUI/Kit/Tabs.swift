@@ -110,7 +110,7 @@ public struct Segmented<Value: Hashable>: View {
                 .disabled(off)
                 .accessibilityLabel(title)
                 .accessibilityAddTraits(on ? [.isButton, .isSelected] : .isButton)
-                .modifier(OptionalKitID(kind: "segment", name: id, part: String(describing: value)))
+                .kitID("segmented", id, part: String(describing: value))
             }
         }
         .padding(Space.xxs)
@@ -126,7 +126,7 @@ public struct Segmented<Value: Hashable>: View {
         .accessibilityElement(children: .contain)
         .modifier(OptionalLabel(label: label))
         .accessibilityAddTraits(role == .tablist ? .isTabBar : [])
-        .modifier(OptionalKitID(kind: "segmented", name: id, part: nil))
+        .kitID("segmented", id)
     }
 }
 

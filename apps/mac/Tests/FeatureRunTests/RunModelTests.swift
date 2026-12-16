@@ -14,6 +14,17 @@ final class RunModelTests: XCTestCase {
         ChannelEvent(name: "ccm:run-event", payload: .object(["type": .string("session"), "session": .object(["id": .string("s1"), "type": .string(type), "state": .string(state), "startedAt": .number(1)])]))
     }
 
+    func testPushedRunEventReachesModelThroughBridge() async {
+        let (m, hub, _) = make()
+        m.listen()
+        let bridge = ChannelEventBridge { hub.emit($0) }
+        bridge.onEvent(name: ChannelEventBridge.runEvent, payloadJson: #"{"type":"devices","devices":[{"id":"d1","name":"Pixel","platform":"android","emulator":true,"state":"ready"}]}"#)
+        let deadline = Date().addingTimeInterval(5)
+        while m.devices.value == nil && Date() < deadline { try? await Task.sleep(for: .milliseconds(20)) }
+        XCTAssertEqual(m.devices.value?.first?.id, "d1")
+        XCTAssertTrue(ChannelEventBridge.forwarded.contains(ChannelEventBridge.runEvent))
+    }
+
     func testNoCwdLoadsNothing() async {
         let (m, _, fake) = make()
         await m.refresh()

@@ -46,6 +46,7 @@ struct TooltipBubble: View {
         .elevation(.floating, surface: .raised, radius: Radius.control)
         .allowsHitTesting(false)
         .accessibilityHidden(true)
+        .kitID("tooltip", text)
     }
 }
 

@@ -7,10 +7,12 @@ public struct DialogCard<Content: View, Footer: View>: View {
     let dismiss: () -> Void
     let feedback: FeedbackPhase
     let step: String?
+    let id: String
     let content: Content
     let footer: Footer
 
-    public init(_ icon: Icon, title: String, dismiss: @escaping () -> Void, feedback: FeedbackPhase = .none, step: String? = nil, @ViewBuilder content: () -> Content, @ViewBuilder footer: () -> Footer) {
+    public init(_ icon: Icon, title: String, dismiss: @escaping () -> Void, feedback: FeedbackPhase = .none, step: String? = nil, id: String = "dialog", @ViewBuilder content: () -> Content, @ViewBuilder footer: () -> Footer) {
+        self.id = id
         self.feedback = feedback
         self.step = step
         self.icon = icon
@@ -22,7 +24,7 @@ public struct DialogCard<Content: View, Footer: View>: View {
 
     public var body: some View {
         ZStack {
-            theme.palette.scrim.onTapGesture(perform: guardedDismiss)
+            theme.palette.scrim.onTapGesture(perform: guardedDismiss).kitID("dialog.scrim", id)
             VStack(alignment: .leading, spacing: 0) {
                 HStack(spacing: Space.md) {
                     KitIcon(icon, size: .lg, tone: .secondary)
@@ -47,6 +49,7 @@ public struct DialogCard<Content: View, Footer: View>: View {
             .elevation(.floating, surface: .raised, radius: Radius.dialog)
             .accessibilityElement(children: .contain)
             .accessibilityAddTraits(.isModal)
+            .kitID("dialog", id)
         }
         .onExitCommand(perform: guardedDismiss)
     }

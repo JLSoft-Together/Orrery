@@ -25,6 +25,7 @@ public struct EmptyState<Action: View>: View {
         .padding(Space.x4)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .accessibilityElement(children: .combine)
+        .kitID("empty", title)
     }
 }
 

@@ -1,0 +1,130 @@
+{
+  "format": "orrery-golden/1",
+  "module": "explorer_tree",
+  "fn": "sortEntries",
+  "case": "sorts-accents-and-digits-at-base-strength-with-a-code-unit-tie-break--sortentries",
+  "source": "apps/web/src/golden/files.test.ts:165",
+  "sourceHash": "sha256:a5e453d80e4e7ae904f33e3e8b3429f108238bea89aee68d10fcf1f3b6816da5",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      {
+        "directory": false,
+        "name": "Zeta",
+        "outOfRoot": false,
+        "path": "/r/Zeta"
+      },
+      {
+        "directory": false,
+        "name": "éclair",
+        "outOfRoot": false,
+        "path": "/r/éclair"
+      },
+      {
+        "directory": false,
+        "name": "eclair",
+        "outOfRoot": false,
+        "path": "/r/eclair"
+      },
+      {
+        "directory": false,
+        "name": "Eclair",
+        "outOfRoot": false,
+        "path": "/r/Eclair"
+      },
+      {
+        "directory": false,
+        "name": "a10",
+        "outOfRoot": false,
+        "path": "/r/a10"
+      },
+      {
+        "directory": false,
+        "name": "a2",
+        "outOfRoot": false,
+        "path": "/r/a2"
+      },
+      {
+        "directory": false,
+        "name": "Äpfel",
+        "outOfRoot": false,
+        "path": "/r/Äpfel"
+      },
+      {
+        "directory": false,
+        "name": "apple",
+        "outOfRoot": false,
+        "path": "/r/apple"
+      }
+    ]
+  ],
+  "output": [
+    {
+      "directory": false,
+      "name": "a10",
+      "outOfRoot": false,
+      "path": "/r/a10"
+    },
+    {
+      "directory": false,
+      "name": "a2",
+      "outOfRoot": false,
+      "path": "/r/a2"
+    },
+    {
+      "directory": false,
+      "name": "Äpfel",
+      "outOfRoot": false,
+      "path": "/r/Äpfel"
+    },
+    {
+      "directory": false,
+      "name": "apple",
+      "outOfRoot": false,
+      "path": "/r/apple"
+    },
+    {
+      "directory": false,
+      "name": "Eclair",
+      "outOfRoot": false,
+      "path": "/r/Eclair"
+    },
+    {
+      "directory": false,
+      "name": "eclair",
+      "outOfRoot": false,
+      "path": "/r/eclair"
+    },
+    {
+      "directory": false,
+      "name": "éclair",
+      "outOfRoot": false,
+      "path": "/r/éclair"
+    },
+    {
+      "directory": false,
+      "name": "Zeta",
+      "outOfRoot": false,
+      "path": "/r/Zeta"
+    }
+  ],
+  "asserted": [
+    "[0].name",
+    "[1].name",
+    "[2].name",
+    "[3].name",
+    "[4].name",
+    "[5].name",
+    "[6].name",
+    "[7].name"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "format": "orrery-golden/1",
+  "module": "file_editor",
+  "fn": "diskChangeAction",
+  "case": "reloads-a-clean-buffer-and-never-overwrites-unsaved-edits",
+  "source": "apps/web/src/features/files/lib/fileEditor.test.ts:36",
+  "sourceHash": "sha256:ed33410426a007ef1b96800d4cdb8f5800488d9bab9bf3f9d6238a30da9ae5fd",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "kind": "text",
+          "mtimeMs": 200
+        },
+        100,
+        false
+      ],
+      "output": "reload"
+    },
+    {
+      "input": [
+        {
+          "kind": "text",
+          "mtimeMs": 200
+        },
+        100,
+        true
+      ],
+      "output": "conflict"
+    },
+    {
+      "input": [
+        {
+          "kind": "missing",
+          "mtimeMs": 0
+        },
+        100,
+        true
+      ],
+      "output": "conflict"
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

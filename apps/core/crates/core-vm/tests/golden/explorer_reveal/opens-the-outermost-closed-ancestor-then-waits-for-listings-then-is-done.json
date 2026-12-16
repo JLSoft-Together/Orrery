@@ -1,0 +1,379 @@
+{
+  "format": "orrery-golden/1",
+  "module": "explorer_reveal",
+  "fn": "nextRevealStep",
+  "case": "opens-the-outermost-closed-ancestor-then-waits-for-listings-then-is-done",
+  "source": "apps/web/src/features/files/lib/explorer/explorer.test.ts:106",
+  "sourceHash": "sha256:ad6d78d63e813f0adb38efed943abbeeba9707a11b86ff20302e75e239c226ff",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "errors": {},
+          "expanded": [],
+          "listings": {
+            "/repo": [
+              {
+                "directory": false,
+                "name": "b.ts",
+                "outOfRoot": false,
+                "path": "/repo/b.ts"
+              },
+              {
+                "directory": true,
+                "name": "src",
+                "outOfRoot": false,
+                "path": "/repo/src"
+              },
+              {
+                "directory": false,
+                "name": "A.md",
+                "outOfRoot": false,
+                "path": "/repo/A.md"
+              },
+              {
+                "directory": true,
+                "name": "node_modules",
+                "outOfRoot": false,
+                "path": "/repo/node_modules"
+              },
+              {
+                "directory": false,
+                "name": ".env",
+                "outOfRoot": false,
+                "path": "/repo/.env"
+              },
+              {
+                "directory": true,
+                "name": ".github",
+                "outOfRoot": false,
+                "path": "/repo/.github"
+              },
+              {
+                "directory": true,
+                "name": "link",
+                "outOfRoot": true,
+                "path": "/repo/link"
+              }
+            ],
+            "/repo/src": [
+              {
+                "directory": false,
+                "name": "main.ts",
+                "outOfRoot": false,
+                "path": "/repo/src/main.ts"
+              },
+              {
+                "directory": true,
+                "name": "lib",
+                "outOfRoot": false,
+                "path": "/repo/src/lib"
+              }
+            ],
+            "/repo/src/lib": [
+              {
+                "directory": false,
+                "name": "x.ts",
+                "outOfRoot": false,
+                "path": "/repo/src/lib/x.ts"
+              }
+            ]
+          },
+          "root": "/repo",
+          "rootExpanded": true,
+          "showHidden": false,
+          "target": "/repo/src/lib/x.ts"
+        }
+      ],
+      "output": {
+        "directory": "/repo/src",
+        "kind": "expand"
+      }
+    },
+    {
+      "input": [
+        {
+          "errors": {},
+          "expanded": [
+            "/repo/src"
+          ],
+          "listings": {
+            "/repo": [
+              {
+                "directory": false,
+                "name": "b.ts",
+                "outOfRoot": false,
+                "path": "/repo/b.ts"
+              },
+              {
+                "directory": true,
+                "name": "src",
+                "outOfRoot": false,
+                "path": "/repo/src"
+              },
+              {
+                "directory": false,
+                "name": "A.md",
+                "outOfRoot": false,
+                "path": "/repo/A.md"
+              },
+              {
+                "directory": true,
+                "name": "node_modules",
+                "outOfRoot": false,
+                "path": "/repo/node_modules"
+              },
+              {
+                "directory": false,
+                "name": ".env",
+                "outOfRoot": false,
+                "path": "/repo/.env"
+              },
+              {
+                "directory": true,
+                "name": ".github",
+                "outOfRoot": false,
+                "path": "/repo/.github"
+              },
+              {
+                "directory": true,
+                "name": "link",
+                "outOfRoot": true,
+                "path": "/repo/link"
+              }
+            ],
+            "/repo/src": [
+              {
+                "directory": false,
+                "name": "main.ts",
+                "outOfRoot": false,
+                "path": "/repo/src/main.ts"
+              },
+              {
+                "directory": true,
+                "name": "lib",
+                "outOfRoot": false,
+                "path": "/repo/src/lib"
+              }
+            ],
+            "/repo/src/lib": [
+              {
+                "directory": false,
+                "name": "x.ts",
+                "outOfRoot": false,
+                "path": "/repo/src/lib/x.ts"
+              }
+            ]
+          },
+          "root": "/repo",
+          "rootExpanded": true,
+          "showHidden": false,
+          "target": "/repo/src/lib/x.ts"
+        }
+      ],
+      "output": {
+        "directory": "/repo/src/lib",
+        "kind": "expand"
+      }
+    },
+    {
+      "input": [
+        {
+          "errors": {},
+          "expanded": [
+            "/repo/src",
+            "/repo/src/lib"
+          ],
+          "listings": {
+            "/repo": [
+              {
+                "directory": false,
+                "name": "b.ts",
+                "outOfRoot": false,
+                "path": "/repo/b.ts"
+              },
+              {
+                "directory": true,
+                "name": "src",
+                "outOfRoot": false,
+                "path": "/repo/src"
+              },
+              {
+                "directory": false,
+                "name": "A.md",
+                "outOfRoot": false,
+                "path": "/repo/A.md"
+              },
+              {
+                "directory": true,
+                "name": "node_modules",
+                "outOfRoot": false,
+                "path": "/repo/node_modules"
+              },
+              {
+                "directory": false,
+                "name": ".env",
+                "outOfRoot": false,
+                "path": "/repo/.env"
+              },
+              {
+                "directory": true,
+                "name": ".github",
+                "outOfRoot": false,
+                "path": "/repo/.github"
+              },
+              {
+                "directory": true,
+                "name": "link",
+                "outOfRoot": true,
+                "path": "/repo/link"
+              }
+            ],
+            "/repo/src": [
+              {
+                "directory": false,
+                "name": "main.ts",
+                "outOfRoot": false,
+                "path": "/repo/src/main.ts"
+              },
+              {
+                "directory": true,
+                "name": "lib",
+                "outOfRoot": false,
+                "path": "/repo/src/lib"
+              }
+            ],
+            "/repo/src/lib": [
+              {
+                "directory": false,
+                "name": "x.ts",
+                "outOfRoot": false,
+                "path": "/repo/src/lib/x.ts"
+              }
+            ]
+          },
+          "root": "/repo",
+          "rootExpanded": true,
+          "showHidden": false,
+          "target": "/repo/src/lib/x.ts"
+        }
+      ],
+      "output": {
+        "kind": "done"
+      }
+    },
+    {
+      "input": [
+        {
+          "errors": {},
+          "expanded": [],
+          "listings": {
+            "/repo": [
+              {
+                "directory": false,
+                "name": "b.ts",
+                "outOfRoot": false,
+                "path": "/repo/b.ts"
+              },
+              {
+                "directory": true,
+                "name": "src",
+                "outOfRoot": false,
+                "path": "/repo/src"
+              },
+              {
+                "directory": false,
+                "name": "A.md",
+                "outOfRoot": false,
+                "path": "/repo/A.md"
+              },
+              {
+                "directory": true,
+                "name": "node_modules",
+                "outOfRoot": false,
+                "path": "/repo/node_modules"
+              },
+              {
+                "directory": false,
+                "name": ".env",
+                "outOfRoot": false,
+                "path": "/repo/.env"
+              },
+              {
+                "directory": true,
+                "name": ".github",
+                "outOfRoot": false,
+                "path": "/repo/.github"
+              },
+              {
+                "directory": true,
+                "name": "link",
+                "outOfRoot": true,
+                "path": "/repo/link"
+              }
+            ],
+            "/repo/src": [
+              {
+                "directory": false,
+                "name": "main.ts",
+                "outOfRoot": false,
+                "path": "/repo/src/main.ts"
+              },
+              {
+                "directory": true,
+                "name": "lib",
+                "outOfRoot": false,
+                "path": "/repo/src/lib"
+              }
+            ],
+            "/repo/src/lib": [
+              {
+                "directory": false,
+                "name": "x.ts",
+                "outOfRoot": false,
+                "path": "/repo/src/lib/x.ts"
+              }
+            ]
+          },
+          "root": "/repo",
+          "rootExpanded": false,
+          "showHidden": false,
+          "target": "/repo/src/lib/x.ts"
+        }
+      ],
+      "output": {
+        "kind": "open-root"
+      }
+    },
+    {
+      "input": [
+        {
+          "errors": {},
+          "expanded": [],
+          "listings": {},
+          "root": "/repo",
+          "rootExpanded": true,
+          "showHidden": false,
+          "target": "/repo/src/lib/x.ts"
+        }
+      ],
+      "output": {
+        "kind": "wait"
+      }
+    }
+  ],
+  "asserted": [
+    "directory",
+    "kind"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

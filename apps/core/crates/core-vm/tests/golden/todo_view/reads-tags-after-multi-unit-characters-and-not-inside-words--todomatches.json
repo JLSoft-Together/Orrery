@@ -1,0 +1,38 @@
+{
+  "format": "orrery-golden/1",
+  "module": "todo_view",
+  "fn": "todoMatches",
+  "case": "reads-tags-after-multi-unit-characters-and-not-inside-words--todomatches",
+  "source": "apps/web/src/golden/files.test.ts:67",
+  "sourceHash": "sha256:d06d6673ee7ad208071bfe59387c8f08c0cca886ec00b87c98b3cf0ada8d505a",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      {
+        "col": 1,
+        "line": 1,
+        "path": "a",
+        "text": "HACK"
+      }
+    ]
+  ],
+  "output": [
+    {
+      "col": 1,
+      "line": 1,
+      "path": "a",
+      "tag": "HACK",
+      "text": "HACK"
+    }
+  ],
+  "asserted": [],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

@@ -1,0 +1,117 @@
+{
+  "format": "orrery-golden/1",
+  "module": "search_runs",
+  "fn": "hitRunsQ",
+  "case": "marks-literal-hits-any-case",
+  "source": "apps/web/src/golden/files.test.ts:14",
+  "sourceHash": "sha256:5ab751cdf6a93991bee7934eeb87de1917703c4b4f7f5d6a7412e0b80b5c6b39",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "Foo foo FOO",
+        {
+          "caseSensitive": false,
+          "q": "foo",
+          "regex": false,
+          "word": false
+        }
+      ],
+      "output": [
+        {
+          "hit": true,
+          "text": "Foo"
+        },
+        {
+          "hit": false,
+          "text": " "
+        },
+        {
+          "hit": true,
+          "text": "foo"
+        },
+        {
+          "hit": false,
+          "text": " "
+        },
+        {
+          "hit": true,
+          "text": "FOO"
+        }
+      ]
+    },
+    {
+      "input": [
+        "a.b axb",
+        {
+          "caseSensitive": false,
+          "q": "a.b",
+          "regex": false,
+          "word": false
+        }
+      ],
+      "output": [
+        {
+          "hit": true,
+          "text": "a.b"
+        },
+        {
+          "hit": false,
+          "text": " axb"
+        }
+      ]
+    },
+    {
+      "input": [
+        "abc",
+        {
+          "caseSensitive": false,
+          "q": "zzz",
+          "regex": false,
+          "word": false
+        }
+      ],
+      "output": [
+        {
+          "hit": false,
+          "text": "abc"
+        }
+      ]
+    },
+    {
+      "input": [
+        "abc",
+        {
+          "caseSensitive": false,
+          "q": "",
+          "regex": false,
+          "word": false
+        }
+      ],
+      "output": [
+        {
+          "hit": false,
+          "text": "abc"
+        }
+      ]
+    }
+  ],
+  "asserted": [
+    "[0].hit",
+    "[0].text",
+    "[1].hit",
+    "[1].text",
+    "[2].hit",
+    "[3].hit",
+    "[4].hit"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

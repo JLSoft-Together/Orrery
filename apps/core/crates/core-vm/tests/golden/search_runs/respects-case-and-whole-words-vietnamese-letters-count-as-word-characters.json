@@ -1,0 +1,115 @@
+{
+  "format": "orrery-golden/1",
+  "module": "search_runs",
+  "fn": "hitRunsQ",
+  "case": "respects-case-and-whole-words-vietnamese-letters-count-as-word-characters",
+  "source": "apps/web/src/golden/files.test.ts:20",
+  "sourceHash": "sha256:95af13828e7591671c4c184284d255b95248f1f51631ba68acf604836bc87c7a",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "Foo foo",
+        {
+          "caseSensitive": true,
+          "q": "foo",
+          "regex": false,
+          "word": false
+        }
+      ],
+      "output": [
+        {
+          "hit": false,
+          "text": "Foo "
+        },
+        {
+          "hit": true,
+          "text": "foo"
+        }
+      ]
+    },
+    {
+      "input": [
+        "foo food foo",
+        {
+          "caseSensitive": true,
+          "q": "foo",
+          "regex": false,
+          "word": true
+        }
+      ],
+      "output": [
+        {
+          "hit": true,
+          "text": "foo"
+        },
+        {
+          "hit": false,
+          "text": " food "
+        },
+        {
+          "hit": true,
+          "text": "foo"
+        }
+      ]
+    },
+    {
+      "input": [
+        "đố đố",
+        {
+          "caseSensitive": false,
+          "q": "đ",
+          "regex": false,
+          "word": true
+        }
+      ],
+      "output": [
+        {
+          "hit": false,
+          "text": "đố đố"
+        }
+      ]
+    },
+    {
+      "input": [
+        "Đại đại",
+        {
+          "caseSensitive": false,
+          "q": "đại",
+          "regex": false,
+          "word": false
+        }
+      ],
+      "output": [
+        {
+          "hit": true,
+          "text": "Đại"
+        },
+        {
+          "hit": false,
+          "text": " "
+        },
+        {
+          "hit": true,
+          "text": "đại"
+        }
+      ]
+    }
+  ],
+  "asserted": [
+    "[0].hit",
+    "[0].text",
+    "[1].hit",
+    "[1].text",
+    "[2].hit"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

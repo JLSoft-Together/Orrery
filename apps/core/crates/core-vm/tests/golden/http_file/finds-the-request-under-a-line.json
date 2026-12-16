@@ -1,0 +1,229 @@
+{
+  "format": "orrery-golden/1",
+  "module": "http_file",
+  "fn": "requestAt",
+  "case": "finds-the-request-under-a-line",
+  "source": "apps/web/src/features/files/lib/httpFile.test.ts:52",
+  "sourceHash": "sha256:a9ba6428916803485dfa46a32eaa57d946900cb903a55d6ff77585be4a4c4ee2",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "requests": [
+            {
+              "body": "",
+              "endLine": 9,
+              "headers": [
+                [
+                  "Accept",
+                  "application/json"
+                ],
+                [
+                  "Authorization",
+                  "Bearer {{token}}"
+                ]
+              ],
+              "line": 5,
+              "method": "GET",
+              "name": "List users",
+              "startLine": 4,
+              "url": "{{host}}/users?limit=10"
+            },
+            {
+              "body": "{\n  \"name\": \"Tess\"\n}",
+              "endLine": 20,
+              "headers": [
+                [
+                  "Content-Type",
+                  "application/json"
+                ]
+              ],
+              "line": 12,
+              "method": "POST",
+              "name": "create",
+              "startLine": 10,
+              "url": "{{host}}/users"
+            },
+            {
+              "body": "",
+              "endLine": 25,
+              "headers": [],
+              "line": 22,
+              "method": "GET",
+              "name": "Bare URL",
+              "startLine": 21,
+              "url": "https://example.com/health?verbose=1&x=2"
+            }
+          ],
+          "vars": {
+            "host": "http://localhost:8080",
+            "token": "abc123"
+          }
+        },
+        6
+      ],
+      "output": {
+        "body": "",
+        "endLine": 9,
+        "headers": [
+          [
+            "Accept",
+            "application/json"
+          ],
+          [
+            "Authorization",
+            "Bearer {{token}}"
+          ]
+        ],
+        "line": 5,
+        "method": "GET",
+        "name": "List users",
+        "startLine": 4,
+        "url": "{{host}}/users?limit=10"
+      }
+    },
+    {
+      "input": [
+        {
+          "requests": [
+            {
+              "body": "",
+              "endLine": 9,
+              "headers": [
+                [
+                  "Accept",
+                  "application/json"
+                ],
+                [
+                  "Authorization",
+                  "Bearer {{token}}"
+                ]
+              ],
+              "line": 5,
+              "method": "GET",
+              "name": "List users",
+              "startLine": 4,
+              "url": "{{host}}/users?limit=10"
+            },
+            {
+              "body": "{\n  \"name\": \"Tess\"\n}",
+              "endLine": 20,
+              "headers": [
+                [
+                  "Content-Type",
+                  "application/json"
+                ]
+              ],
+              "line": 12,
+              "method": "POST",
+              "name": "create",
+              "startLine": 10,
+              "url": "{{host}}/users"
+            },
+            {
+              "body": "",
+              "endLine": 25,
+              "headers": [],
+              "line": 22,
+              "method": "GET",
+              "name": "Bare URL",
+              "startLine": 21,
+              "url": "https://example.com/health?verbose=1&x=2"
+            }
+          ],
+          "vars": {
+            "host": "http://localhost:8080",
+            "token": "abc123"
+          }
+        },
+        16
+      ],
+      "output": {
+        "body": "{\n  \"name\": \"Tess\"\n}",
+        "endLine": 20,
+        "headers": [
+          [
+            "Content-Type",
+            "application/json"
+          ]
+        ],
+        "line": 12,
+        "method": "POST",
+        "name": "create",
+        "startLine": 10,
+        "url": "{{host}}/users"
+      }
+    },
+    {
+      "input": [
+        {
+          "requests": [
+            {
+              "body": "",
+              "endLine": 9,
+              "headers": [
+                [
+                  "Accept",
+                  "application/json"
+                ],
+                [
+                  "Authorization",
+                  "Bearer {{token}}"
+                ]
+              ],
+              "line": 5,
+              "method": "GET",
+              "name": "List users",
+              "startLine": 4,
+              "url": "{{host}}/users?limit=10"
+            },
+            {
+              "body": "{\n  \"name\": \"Tess\"\n}",
+              "endLine": 20,
+              "headers": [
+                [
+                  "Content-Type",
+                  "application/json"
+                ]
+              ],
+              "line": 12,
+              "method": "POST",
+              "name": "create",
+              "startLine": 10,
+              "url": "{{host}}/users"
+            },
+            {
+              "body": "",
+              "endLine": 25,
+              "headers": [],
+              "line": 22,
+              "method": "GET",
+              "name": "Bare URL",
+              "startLine": 21,
+              "url": "https://example.com/health?verbose=1&x=2"
+            }
+          ],
+          "vars": {
+            "host": "http://localhost:8080",
+            "token": "abc123"
+          }
+        },
+        1
+      ],
+      "output": null
+    }
+  ],
+  "asserted": [
+    "name"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

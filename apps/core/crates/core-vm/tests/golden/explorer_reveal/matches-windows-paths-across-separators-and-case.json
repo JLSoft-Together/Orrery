@@ -1,0 +1,46 @@
+{
+  "format": "orrery-golden/1",
+  "module": "explorer_reveal",
+  "fn": "nextRevealStep",
+  "case": "matches-windows-paths-across-separators-and-case",
+  "source": "apps/web/src/features/files/lib/explorer/explorer.test.ts:122",
+  "sourceHash": "sha256:028a615913987bb9c85179e627d64b5dd3ced6f08c29dbf990f113fcce6a8dd7",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "errors": {},
+      "expanded": [],
+      "listings": {
+        "C:\\Repo": [
+          {
+            "directory": true,
+            "name": "Src",
+            "outOfRoot": false,
+            "path": "C:\\Repo\\Src"
+          }
+        ]
+      },
+      "root": "C:\\Repo",
+      "rootExpanded": true,
+      "showHidden": false,
+      "target": "c:/repo/src/a.ts"
+    }
+  ],
+  "output": {
+    "directory": "C:\\Repo\\Src",
+    "kind": "expand"
+  },
+  "asserted": [
+    "directory",
+    "kind"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

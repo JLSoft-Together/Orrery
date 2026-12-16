@@ -1,0 +1,32 @@
+{
+  "format": "orrery-golden/1",
+  "module": "explorer_width",
+  "fn": "treeContentWidth",
+  "case": "is-zero-without-rows",
+  "source": "apps/web/src/features/files/lib/explorer/treeWidth.test.ts:20",
+  "sourceHash": "sha256:3b2a34447178e3834fdd53dc3804dc2466efaa3b2e2735c193b446031990acca",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [],
+    {
+      "indent": 14,
+      "measure": {
+        "$fn": "measure",
+        "calls": []
+      }
+    }
+  ],
+  "output": 0,
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

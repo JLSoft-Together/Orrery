@@ -1,0 +1,85 @@
+{
+  "format": "orrery-golden/1",
+  "module": "explorer_tree",
+  "fn": "renamedPanePatches",
+  "case": "moves-file-paths-and-run-changes-log-folders-never-terminals",
+  "source": "apps/web/src/features/files/lib/explorer/explorer.test.ts:251",
+  "sourceHash": "sha256:76882f7ca5de93040725990069fde537b7757a9aa20136f9445b0c4ba602579a",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      {
+        "cwd": "C:\\r",
+        "key": "f",
+        "kind": "file",
+        "path": "C:\\r\\app\\lib\\main.dart"
+      },
+      {
+        "cwd": "C:\\r\\app",
+        "key": "run",
+        "kind": "run"
+      },
+      {
+        "cwd": "C:\\r\\app",
+        "key": "log",
+        "kind": "log",
+        "root": "C:\\r\\app"
+      },
+      {
+        "cwd": "C:\\r\\app",
+        "key": "t",
+        "kind": "term"
+      },
+      {
+        "cwd": "C:\\r\\app",
+        "key": "old"
+      },
+      {
+        "key": "other",
+        "kind": "file",
+        "path": "C:\\r\\app2\\x.ts"
+      }
+    ],
+    "C:\\r\\app",
+    "C:\\r\\mobile"
+  ],
+  "output": [
+    {
+      "key": "f",
+      "patch": {
+        "path": "C:\\r\\mobile\\lib\\main.dart"
+      }
+    },
+    {
+      "key": "run",
+      "patch": {
+        "cwd": "C:\\r\\mobile"
+      }
+    },
+    {
+      "key": "log",
+      "patch": {
+        "cwd": "C:\\r\\mobile",
+        "root": "C:\\r\\mobile"
+      }
+    }
+  ],
+  "asserted": [
+    "[0].key",
+    "[0].patch.path",
+    "[1].key",
+    "[1].patch.cwd",
+    "[2].key",
+    "[2].patch.cwd",
+    "[2].patch.root"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

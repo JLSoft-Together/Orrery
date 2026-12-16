@@ -1,0 +1,48 @@
+{
+  "format": "orrery-golden/1",
+  "module": "http_file",
+  "fn": "parseHttpFile",
+  "case": "handles-crlf-and-a-file-without-separators",
+  "source": "apps/web/src/features/files/lib/httpFile.test.ts:57",
+  "sourceHash": "sha256:92ff3dfe33c818de85f96bfc89de44fe6481b6f415913db6780c58d01918ec61",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    "DELETE http://a/x\r\nX-A: 1\r\n\r\nbody\r\n"
+  ],
+  "output": {
+    "requests": [
+      {
+        "body": "body",
+        "endLine": 5,
+        "headers": [
+          [
+            "X-A",
+            "1"
+          ]
+        ],
+        "line": 1,
+        "method": "DELETE",
+        "name": null,
+        "startLine": 1,
+        "url": "http://a/x"
+      }
+    ],
+    "vars": {}
+  },
+  "asserted": [
+    "requests[0].body",
+    "requests[0].headers",
+    "requests[0].method",
+    "requests[0].name",
+    "requests[0].url"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

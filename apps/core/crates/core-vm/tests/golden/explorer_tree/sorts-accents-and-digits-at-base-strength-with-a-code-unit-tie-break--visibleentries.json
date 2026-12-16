@@ -1,0 +1,65 @@
+{
+  "format": "orrery-golden/1",
+  "module": "explorer_tree",
+  "fn": "visibleEntries",
+  "case": "sorts-accents-and-digits-at-base-strength-with-a-code-unit-tie-break--visibleentries",
+  "source": "apps/web/src/golden/files.test.ts:165",
+  "sourceHash": "sha256:a5e453d80e4e7ae904f33e3e8b3429f108238bea89aee68d10fcf1f3b6816da5",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      {
+        "directory": true,
+        "name": ".git",
+        "outOfRoot": false,
+        "path": "/r/.git"
+      },
+      {
+        "directory": true,
+        "name": "dist",
+        "outOfRoot": false,
+        "path": "/r/dist"
+      },
+      {
+        "directory": false,
+        "name": ".x",
+        "outOfRoot": false,
+        "path": "/r/.x"
+      },
+      {
+        "directory": false,
+        "name": "y",
+        "outOfRoot": false,
+        "path": "/r/y"
+      }
+    ],
+    true
+  ],
+  "output": [
+    {
+      "directory": false,
+      "name": ".x",
+      "outOfRoot": false,
+      "path": "/r/.x"
+    },
+    {
+      "directory": false,
+      "name": "y",
+      "outOfRoot": false,
+      "path": "/r/y"
+    }
+  ],
+  "asserted": [
+    "[0].name",
+    "[1].name"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

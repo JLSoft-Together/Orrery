@@ -1,0 +1,33 @@
+{
+  "format": "orrery-golden/1",
+  "module": "file_editor",
+  "fn": "editBlock",
+  "case": "lets-small-utf-8-text-files-be-edited",
+  "source": "apps/web/src/features/files/lib/fileEditor.test.ts:17",
+  "sourceHash": "sha256:8191943da9d8755310007e327781b11eea6c318c22c4a3c0d5e256195ba895ca",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "kind": "text",
+      "mtimeMs": 1,
+      "path": "/p/a.ts",
+      "size": 10,
+      "text": "x"
+    },
+    10,
+    true
+  ],
+  "output": null,
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

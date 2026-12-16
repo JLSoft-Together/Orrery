@@ -1,0 +1,137 @@
+{
+  "format": "orrery-golden/1",
+  "module": "explorer_tree",
+  "fn": "flattenTree",
+  "case": "focus-follows-the-path-clamps-when-it-leaves--flattentree",
+  "source": "apps/web/src/features/files/lib/explorer/explorer.test.ts:62",
+  "sourceHash": "sha256:4da83dbd1fc9c3e387b0b322bbff18745da8e6f75c1a9bcaaa736d5108712d8a",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    "/repo",
+    {
+      "/repo": [
+        {
+          "directory": false,
+          "name": "b.ts",
+          "outOfRoot": false,
+          "path": "/repo/b.ts"
+        },
+        {
+          "directory": true,
+          "name": "src",
+          "outOfRoot": false,
+          "path": "/repo/src"
+        },
+        {
+          "directory": false,
+          "name": "A.md",
+          "outOfRoot": false,
+          "path": "/repo/A.md"
+        },
+        {
+          "directory": true,
+          "name": "node_modules",
+          "outOfRoot": false,
+          "path": "/repo/node_modules"
+        },
+        {
+          "directory": false,
+          "name": ".env",
+          "outOfRoot": false,
+          "path": "/repo/.env"
+        },
+        {
+          "directory": true,
+          "name": ".github",
+          "outOfRoot": false,
+          "path": "/repo/.github"
+        },
+        {
+          "directory": true,
+          "name": "link",
+          "outOfRoot": true,
+          "path": "/repo/link"
+        }
+      ],
+      "/repo/src": [
+        {
+          "directory": false,
+          "name": "main.ts",
+          "outOfRoot": false,
+          "path": "/repo/src/main.ts"
+        },
+        {
+          "directory": true,
+          "name": "lib",
+          "outOfRoot": false,
+          "path": "/repo/src/lib"
+        }
+      ],
+      "/repo/src/lib": [
+        {
+          "directory": false,
+          "name": "x.ts",
+          "outOfRoot": false,
+          "path": "/repo/src/lib/x.ts"
+        }
+      ]
+    },
+    [],
+    false,
+    true
+  ],
+  "output": [
+    {
+      "depth": 0,
+      "directory": true,
+      "expanded": true,
+      "name": "repo",
+      "outOfRoot": false,
+      "path": "/repo"
+    },
+    {
+      "depth": 1,
+      "directory": true,
+      "expanded": false,
+      "name": "link",
+      "outOfRoot": true,
+      "path": "/repo/link"
+    },
+    {
+      "depth": 1,
+      "directory": true,
+      "expanded": false,
+      "name": "src",
+      "outOfRoot": false,
+      "path": "/repo/src"
+    },
+    {
+      "depth": 1,
+      "directory": false,
+      "expanded": false,
+      "name": "A.md",
+      "outOfRoot": false,
+      "path": "/repo/A.md"
+    },
+    {
+      "depth": 1,
+      "directory": false,
+      "expanded": false,
+      "name": "b.ts",
+      "outOfRoot": false,
+      "path": "/repo/b.ts"
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

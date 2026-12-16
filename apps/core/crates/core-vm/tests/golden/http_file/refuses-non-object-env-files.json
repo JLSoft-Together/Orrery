@@ -1,0 +1,35 @@
+{
+  "format": "orrery-golden/1",
+  "module": "http_file",
+  "fn": "parseEnvFile",
+  "case": "refuses-non-object-env-files",
+  "source": "apps/web/src/features/files/lib/httpFile.test.ts:73",
+  "sourceHash": "sha256:24cafee79a3d230dd0df9855f84f2f718ae43ba507eaeb30a8b8a564744fdc59",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "[1]"
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        "{bad"
+      ],
+      "output": null
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

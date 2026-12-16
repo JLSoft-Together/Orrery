@@ -1,0 +1,81 @@
+{
+  "format": "orrery-golden/1",
+  "module": "http_file",
+  "fn": "resolve",
+  "case": "resolves-placeholders-without-dynamic-names",
+  "source": "apps/web/src/golden/files.test.ts:117",
+  "sourceHash": "sha256:3c359d5fa2f0a3ef055c3e14bb696d34eb5469a0b7af3367c99b8627c93d055a",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "{{ a }}/{{b}}/{{c}}",
+        {
+          "a": "1",
+          "b": "{{a}}2",
+          "token": "zz"
+        }
+      ],
+      "output": {
+        "missing": [
+          "c"
+        ],
+        "shown": "1/12/{{c}}",
+        "text": "1/12/{{c}}"
+      }
+    },
+    {
+      "input": [
+        "{{token}}",
+        {
+          "token": "zz"
+        }
+      ],
+      "output": {
+        "missing": [],
+        "shown": "•••",
+        "text": "zz"
+      }
+    },
+    {
+      "input": [
+        "{{a}}",
+        {
+          "a": "{{a}}"
+        }
+      ],
+      "output": {
+        "missing": [],
+        "shown": "{{a}}",
+        "text": "{{a}}"
+      }
+    },
+    {
+      "input": [
+        "{ {a}} {{}} {{a b}}",
+        {
+          "a": "1"
+        }
+      ],
+      "output": {
+        "missing": [],
+        "shown": "{ {a}} {{}} {{a b}}",
+        "text": "{ {a}} {{}} {{a b}}"
+      }
+    }
+  ],
+  "asserted": [
+    "missing",
+    "shown",
+    "text"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

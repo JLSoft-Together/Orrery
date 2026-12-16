@@ -1,0 +1,53 @@
+{
+  "format": "orrery-golden/1",
+  "module": "file_editor",
+  "fn": "diskChangeAction",
+  "case": "ignores-the-echo-of-our-own-save",
+  "source": "apps/web/src/features/files/lib/fileEditor.test.ts:31",
+  "sourceHash": "sha256:a2003f03b6f64bcdb1eb66e57e41705b273801533b257be00127817ada2f3d88",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "kind": "text",
+          "mtimeMs": 100
+        },
+        100,
+        true
+      ],
+      "output": "ignore"
+    },
+    {
+      "input": [
+        {
+          "kind": "text",
+          "mtimeMs": 100.2
+        },
+        100,
+        false
+      ],
+      "output": "ignore"
+    },
+    {
+      "input": [
+        null,
+        100,
+        true
+      ],
+      "output": "ignore"
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

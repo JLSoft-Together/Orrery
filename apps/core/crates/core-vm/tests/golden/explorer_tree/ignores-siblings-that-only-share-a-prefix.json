@@ -1,0 +1,39 @@
+{
+  "format": "orrery-golden/1",
+  "module": "explorer_tree",
+  "fn": "movedPath",
+  "case": "ignores-siblings-that-only-share-a-prefix",
+  "source": "apps/web/src/features/files/lib/explorer/explorer.test.ts:241",
+  "sourceHash": "sha256:9979f5a2c4f1c4eb176ba3a15d680002202783812f1544665817f8de10f8ffd7",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "C:\\r\\src2\\y.ts",
+        "C:\\r\\src",
+        "C:\\r\\lib"
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        "C:\\r\\other.ts",
+        "C:\\r\\src",
+        "C:\\r\\lib"
+      ],
+      "output": null
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

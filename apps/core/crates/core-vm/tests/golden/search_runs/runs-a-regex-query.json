@@ -1,0 +1,55 @@
+{
+  "format": "orrery-golden/1",
+  "module": "search_runs",
+  "fn": "hitRunsQ",
+  "case": "runs-a-regex-query",
+  "source": "apps/web/src/golden/files.test.ts:26",
+  "sourceHash": "sha256:7127c0e5bd9f88683871c8b2ec90cb9f82990025ff52ee3c097f8c82ca8ffbb8",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    "a1 b22 c",
+    {
+      "caseSensitive": false,
+      "q": "[a-z]\\d+",
+      "regex": true,
+      "word": false
+    }
+  ],
+  "output": [
+    {
+      "hit": true,
+      "text": "a1"
+    },
+    {
+      "hit": false,
+      "text": " "
+    },
+    {
+      "hit": true,
+      "text": "b22"
+    },
+    {
+      "hit": false,
+      "text": " c"
+    }
+  ],
+  "asserted": [
+    "[0].hit",
+    "[0].text",
+    "[1].hit",
+    "[1].text",
+    "[2].hit",
+    "[2].text",
+    "[3].hit",
+    "[3].text"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

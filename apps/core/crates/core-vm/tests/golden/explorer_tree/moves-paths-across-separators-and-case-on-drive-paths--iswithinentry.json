@@ -1,0 +1,37 @@
+{
+  "format": "orrery-golden/1",
+  "module": "explorer_tree",
+  "fn": "isWithinEntry",
+  "case": "moves-paths-across-separators-and-case-on-drive-paths--iswithinentry",
+  "source": "apps/web/src/golden/files.test.ts:169",
+  "sourceHash": "sha256:9b09946b9a2e250b47af1ddc5ad3fad1b59ac50d22c0e1aec21aededd303ff7c",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "/a/b/c",
+        "/a/b"
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        "/a/x",
+        "/a/b"
+      ],
+      "output": false
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

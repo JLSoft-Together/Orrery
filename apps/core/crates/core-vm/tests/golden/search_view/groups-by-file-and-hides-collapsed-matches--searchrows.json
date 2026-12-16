@@ -1,0 +1,141 @@
+{
+  "format": "orrery-golden/1",
+  "module": "search_view",
+  "fn": "searchRows",
+  "case": "groups-by-file-and-hides-collapsed-matches--searchrows",
+  "source": "apps/web/src/features/files/lib/searchView.test.ts:7",
+  "sourceHash": "sha256:dcea6bc42b28c819adbdac9d1659d344f725956b9c393a56b3d800785fd2e42a",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        [
+          {
+            "col": 1,
+            "line": 1,
+            "path": "a.ts",
+            "text": "x"
+          },
+          {
+            "col": 1,
+            "line": 5,
+            "path": "a.ts",
+            "text": "x"
+          },
+          {
+            "col": 1,
+            "line": 2,
+            "path": "b.ts",
+            "text": "x"
+          }
+        ],
+        []
+      ],
+      "output": [
+        {
+          "collapsed": false,
+          "count": 2,
+          "first": 0,
+          "kind": "file",
+          "path": "a.ts"
+        },
+        {
+          "index": 0,
+          "kind": "match",
+          "line": 1,
+          "path": "a.ts",
+          "text": "x"
+        },
+        {
+          "index": 1,
+          "kind": "match",
+          "line": 5,
+          "path": "a.ts",
+          "text": "x"
+        },
+        {
+          "collapsed": false,
+          "count": 1,
+          "first": 2,
+          "kind": "file",
+          "path": "b.ts"
+        },
+        {
+          "index": 2,
+          "kind": "match",
+          "line": 2,
+          "path": "b.ts",
+          "text": "x"
+        }
+      ]
+    },
+    {
+      "input": [
+        [
+          {
+            "col": 1,
+            "line": 1,
+            "path": "a.ts",
+            "text": "x"
+          },
+          {
+            "col": 1,
+            "line": 5,
+            "path": "a.ts",
+            "text": "x"
+          },
+          {
+            "col": 1,
+            "line": 2,
+            "path": "b.ts",
+            "text": "x"
+          }
+        ],
+        [
+          "a.ts"
+        ]
+      ],
+      "output": [
+        {
+          "collapsed": true,
+          "count": 2,
+          "first": 0,
+          "kind": "file",
+          "path": "a.ts"
+        },
+        {
+          "collapsed": false,
+          "count": 1,
+          "first": 2,
+          "kind": "file",
+          "path": "b.ts"
+        },
+        {
+          "index": 2,
+          "kind": "match",
+          "line": 2,
+          "path": "b.ts",
+          "text": "x"
+        }
+      ]
+    }
+  ],
+  "asserted": [
+    "[0].collapsed",
+    "[0].count",
+    "[0].kind",
+    "[1].kind",
+    "[2].kind",
+    "[3].kind",
+    "[4].kind"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

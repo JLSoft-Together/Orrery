@@ -1,0 +1,52 @@
+{
+  "format": "orrery-golden/1",
+  "module": "search_view",
+  "fn": "fileTick",
+  "case": "groups-ticked-results-per-file-and-reports-file-ticks--filetick",
+  "source": "apps/web/src/features/files/lib/searchView.test.ts:58",
+  "sourceHash": "sha256:b4582eb601df394d2c452700289c2d1773e661d8a7b1a93012eaef2fe1951f9c",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        0,
+        2,
+        []
+      ],
+      "output": "all"
+    },
+    {
+      "input": [
+        0,
+        2,
+        [
+          1
+        ]
+      ],
+      "output": "some"
+    },
+    {
+      "input": [
+        0,
+        2,
+        [
+          0,
+          1
+        ]
+      ],
+      "output": "none"
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

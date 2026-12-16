@@ -1,0 +1,27 @@
+{
+  "format": "orrery-golden/1",
+  "module": "explorer_tree",
+  "fn": "movedPath",
+  "case": "is-case-insensitive-on-windows-paths",
+  "source": "apps/web/src/features/files/lib/explorer/explorer.test.ts:245",
+  "sourceHash": "sha256:99e7069799e7dbcde663b627929b3ab3069ca6aeeb37e770a4ba7777fe5f6f19",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    "c:\\R\\SRC\\y.ts",
+    "C:\\r\\src",
+    "C:\\r\\lib"
+  ],
+  "output": "C:\\r\\lib\\y.ts",
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

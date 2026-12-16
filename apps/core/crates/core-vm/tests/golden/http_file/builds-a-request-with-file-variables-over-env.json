@@ -1,0 +1,47 @@
+{
+  "format": "orrery-golden/1",
+  "module": "http_file",
+  "fn": "parseHttpFile",
+  "case": "builds-a-request-with-file-variables-over-env",
+  "source": "apps/web/src/golden/files.test.ts:123",
+  "sourceHash": "sha256:6f7d6d042bbf99ba41b3e33ba3b5a0734b7a8b6a6e4cc5388a31841d725af94d",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    "@host = http://h\n\nPOST {{host}}/x?k={{apiKey}}\nX-A: {{missing}}\n\n{{host}}\n"
+  ],
+  "output": {
+    "requests": [
+      {
+        "body": "{{host}}",
+        "endLine": 7,
+        "headers": [
+          [
+            "X-A",
+            "{{missing}}"
+          ]
+        ],
+        "line": 3,
+        "method": "POST",
+        "name": null,
+        "startLine": 1,
+        "url": "{{host}}/x?k={{apiKey}}"
+      }
+    ],
+    "vars": {
+      "host": "http://h"
+    }
+  },
+  "asserted": [
+    "requests",
+    "vars"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

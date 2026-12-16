@@ -1,0 +1,83 @@
+{
+  "format": "orrery-golden/1",
+  "module": "http_file",
+  "fn": "parseHttpFile",
+  "case": "parses-names-handlers-bare-urls-and-continuation-lines",
+  "source": "apps/web/src/golden/files.test.ts:131",
+  "sourceHash": "sha256:ddc521274eec1ef2f22ffa9b9e4e492bdcfff50c29c1b94488b37fd8bb781f75",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    "# @name first\r\nGET http://a/b\r\n  ?x=1\r\n  &y=2\r\nAccept: */*\r\n# c\r\n\r\n{\"k\":1}\r\n\r\n> {% client.log(1) %}\r\n\r\n###  second \r\nhttp://c/d HTTP/1.1\r\n\r\n### third\r\n// comment only\r\n\r\n###\r\nDELETE /gone HTTP/2\r\n<> out.json"
+  ],
+  "output": {
+    "requests": [
+      {
+        "body": "{\"k\":1}",
+        "endLine": 11,
+        "headers": [
+          [
+            "Accept",
+            "*/*"
+          ]
+        ],
+        "line": 2,
+        "method": "GET",
+        "name": "first",
+        "startLine": 1,
+        "url": "http://a/b?x=1&y=2"
+      },
+      {
+        "body": "",
+        "endLine": 14,
+        "headers": [],
+        "line": 13,
+        "method": "GET",
+        "name": "second",
+        "startLine": 12,
+        "url": "http://c/d"
+      },
+      {
+        "body": "",
+        "endLine": 20,
+        "headers": [],
+        "line": 19,
+        "method": "DELETE",
+        "name": null,
+        "startLine": 18,
+        "url": "/gone"
+      }
+    ],
+    "vars": {}
+  },
+  "asserted": [
+    "requests[0].body",
+    "requests[0].endLine",
+    "requests[0].headers",
+    "requests[0].line",
+    "requests[0].method",
+    "requests[0].name",
+    "requests[0].startLine",
+    "requests[0].url",
+    "requests[1].endLine",
+    "requests[1].line",
+    "requests[1].method",
+    "requests[1].name",
+    "requests[1].startLine",
+    "requests[1].url",
+    "requests[2].endLine",
+    "requests[2].line",
+    "requests[2].method",
+    "requests[2].name",
+    "requests[2].startLine",
+    "requests[2].url"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

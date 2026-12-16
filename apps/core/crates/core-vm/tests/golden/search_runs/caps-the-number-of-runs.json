@@ -1,0 +1,200 @@
+{
+  "format": "orrery-golden/1",
+  "module": "search_runs",
+  "fn": "hitRunsQ",
+  "case": "caps-the-number-of-runs",
+  "source": "apps/web/src/golden/files.test.ts:29",
+  "sourceHash": "sha256:b8823ae03d898492d43cd86d042205a4957b9b22993ba8a137c3922a93ca7b04",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    "x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x ",
+    {
+      "caseSensitive": false,
+      "q": "x",
+      "regex": false,
+      "word": false
+    }
+  ],
+  "output": [
+    {
+      "hit": true,
+      "text": "x"
+    },
+    {
+      "hit": false,
+      "text": " "
+    },
+    {
+      "hit": true,
+      "text": "x"
+    },
+    {
+      "hit": false,
+      "text": " "
+    },
+    {
+      "hit": true,
+      "text": "x"
+    },
+    {
+      "hit": false,
+      "text": " "
+    },
+    {
+      "hit": true,
+      "text": "x"
+    },
+    {
+      "hit": false,
+      "text": " "
+    },
+    {
+      "hit": true,
+      "text": "x"
+    },
+    {
+      "hit": false,
+      "text": " "
+    },
+    {
+      "hit": true,
+      "text": "x"
+    },
+    {
+      "hit": false,
+      "text": " "
+    },
+    {
+      "hit": true,
+      "text": "x"
+    },
+    {
+      "hit": false,
+      "text": " "
+    },
+    {
+      "hit": true,
+      "text": "x"
+    },
+    {
+      "hit": false,
+      "text": " "
+    },
+    {
+      "hit": true,
+      "text": "x"
+    },
+    {
+      "hit": false,
+      "text": " "
+    },
+    {
+      "hit": true,
+      "text": "x"
+    },
+    {
+      "hit": false,
+      "text": " "
+    },
+    {
+      "hit": true,
+      "text": "x"
+    },
+    {
+      "hit": false,
+      "text": " "
+    },
+    {
+      "hit": true,
+      "text": "x"
+    },
+    {
+      "hit": false,
+      "text": " "
+    },
+    {
+      "hit": true,
+      "text": "x"
+    },
+    {
+      "hit": false,
+      "text": " "
+    },
+    {
+      "hit": true,
+      "text": "x"
+    },
+    {
+      "hit": false,
+      "text": " "
+    },
+    {
+      "hit": true,
+      "text": "x"
+    },
+    {
+      "hit": false,
+      "text": " "
+    },
+    {
+      "hit": true,
+      "text": "x"
+    },
+    {
+      "hit": false,
+      "text": " "
+    },
+    {
+      "hit": true,
+      "text": "x"
+    },
+    {
+      "hit": false,
+      "text": " "
+    },
+    {
+      "hit": true,
+      "text": "x"
+    },
+    {
+      "hit": false,
+      "text": " "
+    },
+    {
+      "hit": true,
+      "text": "x"
+    },
+    {
+      "hit": false,
+      "text": " "
+    },
+    {
+      "hit": true,
+      "text": "x"
+    },
+    {
+      "hit": false,
+      "text": " "
+    },
+    {
+      "hit": true,
+      "text": "x"
+    },
+    {
+      "hit": false,
+      "text": " x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x "
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

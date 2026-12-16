@@ -1,0 +1,52 @@
+{
+  "format": "orrery-golden/1",
+  "module": "search_view",
+  "fn": "fileTick",
+  "case": "ticks-by-skipped-results",
+  "source": "apps/web/src/golden/files.test.ts:59",
+  "sourceHash": "sha256:02b5fe2be1fca0c570d7bb64245c8708c3dba2dac8e4bb3c01395ec2738793ac",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        0,
+        2,
+        []
+      ],
+      "output": "all"
+    },
+    {
+      "input": [
+        0,
+        2,
+        [
+          1
+        ]
+      ],
+      "output": "some"
+    },
+    {
+      "input": [
+        0,
+        2,
+        [
+          0,
+          1
+        ]
+      ],
+      "output": "none"
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

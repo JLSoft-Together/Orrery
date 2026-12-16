@@ -1,0 +1,67 @@
+{
+  "format": "orrery-golden/1",
+  "module": "todo_view",
+  "fn": "tagOf",
+  "case": "reads-the-tag-at-the-match-column-else-anywhere-in-the-line",
+  "source": "apps/web/src/features/files/lib/todoView.test.ts:11",
+  "sourceHash": "sha256:3f658869369e717f5031381b72fd600d694ae020708b5e2263ca2d38f7411fb4",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "col": 4,
+          "line": 1,
+          "path": "a.ts",
+          "text": "// FIXME: later"
+        }
+      ],
+      "output": "FIXME"
+    },
+    {
+      "input": [
+        {
+          "col": 1,
+          "line": 1,
+          "path": "a",
+          "text": "  # HACK around it"
+        }
+      ],
+      "output": "HACK"
+    },
+    {
+      "input": [
+        {
+          "col": 1,
+          "line": 1,
+          "path": "a",
+          "text": "todo lower"
+        }
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        {
+          "col": 1,
+          "line": 1,
+          "path": "a",
+          "text": "TODOS"
+        }
+      ],
+      "output": null
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

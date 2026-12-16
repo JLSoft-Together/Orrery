@@ -27,6 +27,7 @@ mod p220;
 mod p53;
 mod p54;
 mod p5c;
+mod p6;
 mod p8_chat;
 mod p40;
 mod p4_monitor;
@@ -116,6 +117,7 @@ pub fn call(module: &str, f: &str, args: &[Value], env: &Env) -> Outcome {
             .or_else(|| p53::call(module, f, args))
             .or_else(|| p54::call(module, f, args))
             .or_else(|| p5c::call(module, f, args, env))
-            .or_else(|| p73::call(module, f, args)),
+            .or_else(|| p73::call(module, f, args))
+            .or_else(|| p6::call(module, f, args)),
     }
 }

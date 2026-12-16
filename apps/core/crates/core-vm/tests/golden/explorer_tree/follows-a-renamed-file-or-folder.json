@@ -1,0 +1,47 @@
+{
+  "format": "orrery-golden/1",
+  "module": "explorer_tree",
+  "fn": "movedPath",
+  "case": "follows-a-renamed-file-or-folder",
+  "source": "apps/web/src/features/files/lib/explorer/explorer.test.ts:236",
+  "sourceHash": "sha256:bb1747613b8503a27c404681765e5550ea0965be87e75137ec710dba98c26b8f",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "C:\\r\\a.ts",
+        "C:\\r\\a.ts",
+        "C:\\r\\b.ts"
+      ],
+      "output": "C:\\r\\b.ts"
+    },
+    {
+      "input": [
+        "C:\\r\\src\\x\\y.ts",
+        "C:\\r\\src",
+        "C:\\r\\lib"
+      ],
+      "output": "C:\\r\\lib\\x\\y.ts"
+    },
+    {
+      "input": [
+        "/r/src/y.ts",
+        "/r/src",
+        "/r/lib"
+      ],
+      "output": "/r/lib/y.ts"
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

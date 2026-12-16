@@ -1,0 +1,44 @@
+{
+  "format": "orrery-golden/1",
+  "module": "search_view",
+  "fn": "fileCount",
+  "case": "groups-by-file-and-hides-collapsed-matches--filecount",
+  "source": "apps/web/src/features/files/lib/searchView.test.ts:7",
+  "sourceHash": "sha256:dcea6bc42b28c819adbdac9d1659d344f725956b9c393a56b3d800785fd2e42a",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      {
+        "col": 1,
+        "line": 1,
+        "path": "a.ts",
+        "text": "x"
+      },
+      {
+        "col": 1,
+        "line": 5,
+        "path": "a.ts",
+        "text": "x"
+      },
+      {
+        "col": 1,
+        "line": 2,
+        "path": "b.ts",
+        "text": "x"
+      }
+    ]
+  ],
+  "output": 2,
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

@@ -1,0 +1,145 @@
+{
+  "format": "orrery-golden/1",
+  "module": "file_problems",
+  "fn": "problemsFor",
+  "case": "matches-windows-paths-case-insensitively-and-merges-runs",
+  "source": "apps/web/src/features/files/lib/problems.test.ts:14",
+  "sourceHash": "sha256:1f750194b9cc19ae368a92def8c097b710965f75bd5c43cc406bff3e95f6343d",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        [
+          {
+            "at": 200,
+            "errors": [
+              {
+                "col": 1,
+                "file": "C:\\Repo\\a.ts",
+                "line": 9,
+                "message": "m9",
+                "severity": "error"
+              },
+              {
+                "col": 1,
+                "file": "C:/repo/b.ts",
+                "line": 1,
+                "message": "m1",
+                "severity": "warning"
+              }
+            ],
+            "label": "tsc"
+          },
+          {
+            "at": 100,
+            "errors": [
+              {
+                "col": 1,
+                "file": "c:/repo/a.ts",
+                "line": 3,
+                "message": "m3",
+                "severity": "warning"
+              },
+              {
+                "col": 1,
+                "file": "c:/repo/b.ts",
+                "line": 2,
+                "message": "m2",
+                "severity": "error"
+              }
+            ],
+            "label": "lint"
+          }
+        ],
+        "C:/REPO/a.ts"
+      ],
+      "output": {
+        "at": 100,
+        "errors": 1,
+        "items": [
+          {
+            "col": 1,
+            "file": "c:/repo/a.ts",
+            "line": 3,
+            "message": "m3",
+            "severity": "warning"
+          },
+          {
+            "col": 1,
+            "file": "C:\\Repo\\a.ts",
+            "line": 9,
+            "message": "m9",
+            "severity": "error"
+          }
+        ],
+        "label": "tsc, lint",
+        "warnings": 1
+      }
+    },
+    {
+      "input": [
+        [
+          {
+            "at": 200,
+            "errors": [
+              {
+                "col": 1,
+                "file": "C:\\Repo\\a.ts",
+                "line": 9,
+                "message": "m9",
+                "severity": "error"
+              },
+              {
+                "col": 1,
+                "file": "C:/repo/b.ts",
+                "line": 1,
+                "message": "m1",
+                "severity": "warning"
+              }
+            ],
+            "label": "tsc"
+          },
+          {
+            "at": 100,
+            "errors": [
+              {
+                "col": 1,
+                "file": "c:/repo/a.ts",
+                "line": 3,
+                "message": "m3",
+                "severity": "warning"
+              },
+              {
+                "col": 1,
+                "file": "c:/repo/b.ts",
+                "line": 2,
+                "message": "m2",
+                "severity": "error"
+              }
+            ],
+            "label": "lint"
+          }
+        ],
+        "c:/repo/none.ts"
+      ],
+      "output": null
+    }
+  ],
+  "asserted": [
+    "at",
+    "errors",
+    "items[0].line",
+    "items[1].line",
+    "label",
+    "warnings"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

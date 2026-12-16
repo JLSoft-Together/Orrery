@@ -1,0 +1,79 @@
+{
+  "format": "orrery-golden/1",
+  "module": "file_problems",
+  "fn": "stepProblem",
+  "case": "steps-over-empty-and-single-item-lists",
+  "source": "apps/web/src/golden/files.test.ts:154",
+  "sourceHash": "sha256:1a46df83881289a07bda12423f85786776a3572636409eeab4a89293118e131d",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        [
+          {
+            "col": 1,
+            "file": "a",
+            "line": 5,
+            "message": "m",
+            "severity": "error"
+          }
+        ],
+        5,
+        1
+      ],
+      "output": 0
+    },
+    {
+      "input": [
+        [
+          {
+            "col": 1,
+            "file": "a",
+            "line": 5,
+            "message": "m",
+            "severity": "error"
+          }
+        ],
+        5,
+        -1
+      ],
+      "output": 0
+    },
+    {
+      "input": [
+        [
+          {
+            "col": 1,
+            "file": "a",
+            "line": 5,
+            "message": "m",
+            "severity": "error"
+          }
+        ],
+        1,
+        -1
+      ],
+      "output": 0
+    },
+    {
+      "input": [
+        [],
+        1,
+        -1
+      ],
+      "output": -1
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

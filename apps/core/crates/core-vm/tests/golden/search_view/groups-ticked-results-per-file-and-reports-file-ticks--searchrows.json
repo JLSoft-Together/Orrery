@@ -1,0 +1,83 @@
+{
+  "format": "orrery-golden/1",
+  "module": "search_view",
+  "fn": "searchRows",
+  "case": "groups-ticked-results-per-file-and-reports-file-ticks--searchrows",
+  "source": "apps/web/src/features/files/lib/searchView.test.ts:58",
+  "sourceHash": "sha256:b4582eb601df394d2c452700289c2d1773e661d8a7b1a93012eaef2fe1951f9c",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      {
+        "col": 1,
+        "line": 1,
+        "path": "a.ts",
+        "text": "one"
+      },
+      {
+        "col": 1,
+        "line": 4,
+        "path": "a.ts",
+        "text": "two"
+      },
+      {
+        "col": 1,
+        "line": 2,
+        "path": "b.ts",
+        "text": "three"
+      }
+    ],
+    []
+  ],
+  "output": [
+    {
+      "collapsed": false,
+      "count": 2,
+      "first": 0,
+      "kind": "file",
+      "path": "a.ts"
+    },
+    {
+      "index": 0,
+      "kind": "match",
+      "line": 1,
+      "path": "a.ts",
+      "text": "one"
+    },
+    {
+      "index": 1,
+      "kind": "match",
+      "line": 4,
+      "path": "a.ts",
+      "text": "two"
+    },
+    {
+      "collapsed": false,
+      "count": 1,
+      "first": 2,
+      "kind": "file",
+      "path": "b.ts"
+    },
+    {
+      "index": 2,
+      "kind": "match",
+      "line": 2,
+      "path": "b.ts",
+      "text": "three"
+    }
+  ],
+  "asserted": [
+    "[3].first",
+    "[3].kind",
+    "[3].path"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

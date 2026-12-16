@@ -1,0 +1,91 @@
+{
+  "format": "orrery-golden/1",
+  "module": "explorer_tree",
+  "fn": "sortEntries",
+  "case": "sorts-folders-first-case-insensitive-with-a-stable-tie-break",
+  "source": "apps/web/src/features/files/lib/explorer/explorer.test.ts:34",
+  "sourceHash": "sha256:544ef21ab5fb39fece45c58f88209de2277f45f3bf8c53e76f8de9c26e643845",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      {
+        "directory": false,
+        "name": "z",
+        "outOfRoot": false,
+        "path": "/z"
+      },
+      {
+        "directory": false,
+        "name": "README",
+        "outOfRoot": false,
+        "path": "/README"
+      },
+      {
+        "directory": false,
+        "name": "readme",
+        "outOfRoot": false,
+        "path": "/readme"
+      },
+      {
+        "directory": true,
+        "name": "b",
+        "outOfRoot": false,
+        "path": "/b"
+      },
+      {
+        "directory": false,
+        "name": "a",
+        "outOfRoot": false,
+        "path": "/a"
+      }
+    ]
+  ],
+  "output": [
+    {
+      "directory": true,
+      "name": "b",
+      "outOfRoot": false,
+      "path": "/b"
+    },
+    {
+      "directory": false,
+      "name": "a",
+      "outOfRoot": false,
+      "path": "/a"
+    },
+    {
+      "directory": false,
+      "name": "README",
+      "outOfRoot": false,
+      "path": "/README"
+    },
+    {
+      "directory": false,
+      "name": "readme",
+      "outOfRoot": false,
+      "path": "/readme"
+    },
+    {
+      "directory": false,
+      "name": "z",
+      "outOfRoot": false,
+      "path": "/z"
+    }
+  ],
+  "asserted": [
+    "[0].name",
+    "[1].name",
+    "[2].name",
+    "[3].name",
+    "[4].name"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

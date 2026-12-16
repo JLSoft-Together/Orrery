@@ -1,0 +1,93 @@
+{
+  "format": "orrery-golden/1",
+  "module": "http_file",
+  "fn": "statusTone",
+  "case": "maps-status-to-a-tone",
+  "source": "apps/web/src/features/files/lib/httpFile.test.ts:116",
+  "sourceHash": "sha256:67932b71eb85772328dbfea51cc65dd9d933deb3c7f00f8d3944a9a38dd913fe",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        200,
+        0,
+        [
+          200,
+          204,
+          301,
+          404,
+          500
+        ]
+      ],
+      "output": "success"
+    },
+    {
+      "input": [
+        204,
+        1,
+        [
+          200,
+          204,
+          301,
+          404,
+          500
+        ]
+      ],
+      "output": "success"
+    },
+    {
+      "input": [
+        301,
+        2,
+        [
+          200,
+          204,
+          301,
+          404,
+          500
+        ]
+      ],
+      "output": "redirect"
+    },
+    {
+      "input": [
+        404,
+        3,
+        [
+          200,
+          204,
+          301,
+          404,
+          500
+        ]
+      ],
+      "output": "warning"
+    },
+    {
+      "input": [
+        500,
+        4,
+        [
+          200,
+          204,
+          301,
+          404,
+          500
+        ]
+      ],
+      "output": "error"
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

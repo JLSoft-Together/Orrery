@@ -1,0 +1,92 @@
+{
+  "format": "orrery-golden/1",
+  "module": "markdown_sync",
+  "fn": "previewScrollFor",
+  "case": "interpolates-between-the-blocks-around-the-top-line",
+  "source": "apps/web/src/features/files/lib/markdownSync.test.ts:28",
+  "sourceHash": "sha256:47911eb261a31b9c1e0d92b42a9c62652632584f4c3f78080905fdb433b94972",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        [
+          {
+            "line": 1,
+            "top": 0
+          },
+          {
+            "line": 11,
+            "top": 400
+          },
+          {
+            "line": 21,
+            "top": 600
+          }
+        ],
+        1,
+        30,
+        2000,
+        500
+      ],
+      "output": 0
+    },
+    {
+      "input": [
+        [
+          {
+            "line": 1,
+            "top": 0
+          },
+          {
+            "line": 11,
+            "top": 400
+          },
+          {
+            "line": 21,
+            "top": 600
+          }
+        ],
+        6,
+        30,
+        2000,
+        500
+      ],
+      "output": 200
+    },
+    {
+      "input": [
+        [
+          {
+            "line": 1,
+            "top": 0
+          },
+          {
+            "line": 11,
+            "top": 400
+          },
+          {
+            "line": 21,
+            "top": 600
+          }
+        ],
+        16,
+        30,
+        2000,
+        500
+      ],
+      "output": 500
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

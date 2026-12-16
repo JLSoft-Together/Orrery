@@ -1,0 +1,138 @@
+{
+  "format": "orrery-golden/1",
+  "module": "search_runs",
+  "fn": "replaceRunsQ",
+  "case": "shows-before-and-after-for-a-replacement",
+  "source": "apps/web/src/golden/files.test.ts:34",
+  "sourceHash": "sha256:562f905005516141f4968fcb6996f04c466b553c5935e72bd78de5410e7cd521",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "x oldA y oldB",
+        {
+          "caseSensitive": true,
+          "q": "old(\\w)",
+          "regex": true,
+          "word": false
+        },
+        "new$1"
+      ],
+      "output": [
+        {
+          "kind": "plain",
+          "text": "x "
+        },
+        {
+          "kind": "del",
+          "text": "oldA"
+        },
+        {
+          "kind": "ins",
+          "text": "newA"
+        },
+        {
+          "kind": "plain",
+          "text": " y "
+        },
+        {
+          "kind": "del",
+          "text": "oldB"
+        },
+        {
+          "kind": "ins",
+          "text": "newB"
+        }
+      ]
+    },
+    {
+      "input": [
+        "a.b",
+        {
+          "caseSensitive": false,
+          "q": "a.b",
+          "regex": false,
+          "word": false
+        },
+        "$1"
+      ],
+      "output": [
+        {
+          "kind": "del",
+          "text": "a.b"
+        },
+        {
+          "kind": "ins",
+          "text": "$1"
+        }
+      ]
+    },
+    {
+      "input": [
+        "ab",
+        {
+          "caseSensitive": false,
+          "q": "a(b)",
+          "regex": true,
+          "word": false
+        },
+        "[$&|$1|$2|$9]"
+      ],
+      "output": [
+        {
+          "kind": "del",
+          "text": "ab"
+        },
+        {
+          "kind": "ins",
+          "text": "[ab|b|$2|$9]"
+        }
+      ]
+    },
+    {
+      "input": [
+        "ab",
+        {
+          "caseSensitive": false,
+          "q": "b",
+          "regex": false,
+          "word": false
+        },
+        ""
+      ],
+      "output": [
+        {
+          "kind": "plain",
+          "text": "a"
+        },
+        {
+          "kind": "del",
+          "text": "b"
+        }
+      ]
+    }
+  ],
+  "asserted": [
+    "[0].kind",
+    "[0].text",
+    "[1].kind",
+    "[1].text",
+    "[2].kind",
+    "[2].text",
+    "[3].kind",
+    "[3].text",
+    "[4].kind",
+    "[4].text",
+    "[5].kind",
+    "[5].text"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

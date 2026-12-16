@@ -1,0 +1,56 @@
+{
+  "format": "orrery-golden/1",
+  "module": "todo_view",
+  "fn": "tagOf",
+  "case": "reads-tags-after-multi-unit-characters-and-not-inside-words--tagof",
+  "source": "apps/web/src/golden/files.test.ts:67",
+  "sourceHash": "sha256:d06d6673ee7ad208071bfe59387c8f08c0cca886ec00b87c98b3cf0ada8d505a",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "col": 4,
+          "line": 1,
+          "path": "a",
+          "text": "ơi TODO x"
+        }
+      ],
+      "output": "TODO"
+    },
+    {
+      "input": [
+        {
+          "col": 1,
+          "line": 1,
+          "path": "a",
+          "text": "xTODO FIXME"
+        }
+      ],
+      "output": "FIXME"
+    },
+    {
+      "input": [
+        {
+          "col": 1,
+          "line": 1,
+          "path": "a",
+          "text": "TODO_x"
+        }
+      ],
+      "output": null
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

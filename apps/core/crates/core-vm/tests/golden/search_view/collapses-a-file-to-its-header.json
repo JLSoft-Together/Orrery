@@ -1,0 +1,82 @@
+{
+  "format": "orrery-golden/1",
+  "module": "search_view",
+  "fn": "searchRows",
+  "case": "collapses-a-file-to-its-header",
+  "source": "apps/web/src/golden/files.test.ts:55",
+  "sourceHash": "sha256:b804ba045380819f4e21c0b5493829f572201644edf9d0d0c705bcc5544c34e3",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        [
+          {
+            "col": 1,
+            "line": 1,
+            "path": "a.ts",
+            "text": "one"
+          },
+          {
+            "col": 1,
+            "line": 4,
+            "path": "a.ts",
+            "text": "two"
+          },
+          {
+            "col": 1,
+            "line": 2,
+            "path": "b.ts",
+            "text": "three"
+          }
+        ],
+        [
+          "a.ts"
+        ]
+      ],
+      "output": [
+        {
+          "collapsed": true,
+          "count": 2,
+          "first": 0,
+          "kind": "file",
+          "path": "a.ts"
+        },
+        {
+          "collapsed": false,
+          "count": 1,
+          "first": 2,
+          "kind": "file",
+          "path": "b.ts"
+        },
+        {
+          "index": 2,
+          "kind": "match",
+          "line": 2,
+          "path": "b.ts",
+          "text": "three"
+        }
+      ]
+    },
+    {
+      "input": [
+        [],
+        []
+      ],
+      "output": []
+    }
+  ],
+  "asserted": [
+    "[0].kind",
+    "[1].kind",
+    "[2].kind"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

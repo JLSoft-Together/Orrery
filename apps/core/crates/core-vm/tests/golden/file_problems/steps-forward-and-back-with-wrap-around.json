@@ -1,0 +1,146 @@
+{
+  "format": "orrery-golden/1",
+  "module": "file_problems",
+  "fn": "stepProblem",
+  "case": "steps-forward-and-back-with-wrap-around",
+  "source": "apps/web/src/features/files/lib/problems.test.ts:29",
+  "sourceHash": "sha256:abb0c99667d750c4255f597ae03404a9b8560f1f7a11592b7de813c8920fde44",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        [
+          {
+            "col": 1,
+            "file": "a",
+            "line": 3,
+            "message": "m3",
+            "severity": "error"
+          },
+          {
+            "col": 1,
+            "file": "a",
+            "line": 9,
+            "message": "m9",
+            "severity": "error"
+          }
+        ],
+        1,
+        1
+      ],
+      "output": 0
+    },
+    {
+      "input": [
+        [
+          {
+            "col": 1,
+            "file": "a",
+            "line": 3,
+            "message": "m3",
+            "severity": "error"
+          },
+          {
+            "col": 1,
+            "file": "a",
+            "line": 9,
+            "message": "m9",
+            "severity": "error"
+          }
+        ],
+        3,
+        1
+      ],
+      "output": 1
+    },
+    {
+      "input": [
+        [
+          {
+            "col": 1,
+            "file": "a",
+            "line": 3,
+            "message": "m3",
+            "severity": "error"
+          },
+          {
+            "col": 1,
+            "file": "a",
+            "line": 9,
+            "message": "m9",
+            "severity": "error"
+          }
+        ],
+        9,
+        1
+      ],
+      "output": 0
+    },
+    {
+      "input": [
+        [
+          {
+            "col": 1,
+            "file": "a",
+            "line": 3,
+            "message": "m3",
+            "severity": "error"
+          },
+          {
+            "col": 1,
+            "file": "a",
+            "line": 9,
+            "message": "m9",
+            "severity": "error"
+          }
+        ],
+        3,
+        -1
+      ],
+      "output": 1
+    },
+    {
+      "input": [
+        [
+          {
+            "col": 1,
+            "file": "a",
+            "line": 3,
+            "message": "m3",
+            "severity": "error"
+          },
+          {
+            "col": 1,
+            "file": "a",
+            "line": 9,
+            "message": "m9",
+            "severity": "error"
+          }
+        ],
+        9,
+        -1
+      ],
+      "output": 0
+    },
+    {
+      "input": [
+        [],
+        1,
+        1
+      ],
+      "output": -1
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

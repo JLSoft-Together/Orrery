@@ -1,0 +1,56 @@
+{
+  "format": "orrery-golden/1",
+  "module": "json_tree",
+  "fn": "previewOf",
+  "case": "quotes-odd-keys-and-previews-scalars--previewof",
+  "source": "apps/web/src/golden/files.test.ts:76",
+  "sourceHash": "sha256:caa86b6ce8ec30cfeead8f59c7639b64d330a9f8aa738c00f0325cb2a868469e",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "line\n\"q\""
+      ],
+      "output": "\"line\\n\\\"q\\\"\""
+    },
+    {
+      "input": [
+        1.5
+      ],
+      "output": "1.5"
+    },
+    {
+      "input": [
+        true
+      ],
+      "output": "true"
+    },
+    {
+      "input": [
+        {}
+      ],
+      "output": "{0}"
+    },
+    {
+      "input": [
+        [
+          1,
+          2
+        ]
+      ],
+      "output": "[2]"
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

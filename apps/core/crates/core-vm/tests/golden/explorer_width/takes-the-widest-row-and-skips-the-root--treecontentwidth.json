@@ -1,0 +1,69 @@
+{
+  "format": "orrery-golden/1",
+  "module": "explorer_width",
+  "fn": "treeContentWidth",
+  "case": "takes-the-widest-row-and-skips-the-root--treecontentwidth",
+  "source": "apps/web/src/features/files/lib/explorer/treeWidth.test.ts:13",
+  "sourceHash": "sha256:750b8da1afcc37efd6cb00d66cb4316b00bbd066c920293c79790fee4b94dc74",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      {
+        "depth": 0,
+        "directory": false,
+        "expanded": false,
+        "name": "root-with-a-very-long-name-that-is-ignored",
+        "path": "/root-with-a-very-long-name-that-is-ignored"
+      },
+      {
+        "depth": 1,
+        "directory": false,
+        "expanded": false,
+        "name": "x",
+        "path": "/x"
+      },
+      {
+        "depth": 12,
+        "directory": false,
+        "expanded": false,
+        "name": "deep.ts",
+        "path": "/deep.ts"
+      }
+    ],
+    {
+      "indent": 14,
+      "measure": {
+        "$fn": "measure",
+        "calls": [
+          {
+            "input": [
+              "x",
+              false
+            ],
+            "output": 7
+          },
+          {
+            "input": [
+              "deep.ts",
+              false
+            ],
+            "output": 49
+          }
+        ]
+      }
+    }
+  ],
+  "output": 273,
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

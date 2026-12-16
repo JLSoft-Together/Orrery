@@ -1,0 +1,94 @@
+{
+  "format": "orrery-golden/1",
+  "module": "explorer_tree",
+  "fn": "trashedPaneKeys",
+  "case": "closes-file-viewers-on-the-trashed-file-or-inside-the-trashed-folder-only",
+  "source": "apps/web/src/features/files/lib/explorer/explorer.test.ts:269",
+  "sourceHash": "sha256:a8ebbb7b67ea92d8748fc8ad64403a14bdf6a737239f3bd0f1c4b3eeefce5751",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        [
+          {
+            "key": "f",
+            "kind": "file",
+            "path": "C:\\r\\app\\lib\\main.dart"
+          },
+          {
+            "key": "same",
+            "kind": "file",
+            "path": "c:\\R\\app"
+          },
+          {
+            "key": "sibling",
+            "kind": "file",
+            "path": "C:\\r\\app2\\x.ts"
+          },
+          {
+            "cwd": "C:\\r\\app",
+            "key": "run",
+            "kind": "run"
+          },
+          {
+            "cwd": "C:\\r\\app",
+            "key": "t",
+            "kind": "term"
+          }
+        ],
+        "C:\\r\\app"
+      ],
+      "output": [
+        "f",
+        "same"
+      ]
+    },
+    {
+      "input": [
+        [
+          {
+            "key": "f",
+            "kind": "file",
+            "path": "C:\\r\\app\\lib\\main.dart"
+          },
+          {
+            "key": "same",
+            "kind": "file",
+            "path": "c:\\R\\app"
+          },
+          {
+            "key": "sibling",
+            "kind": "file",
+            "path": "C:\\r\\app2\\x.ts"
+          },
+          {
+            "cwd": "C:\\r\\app",
+            "key": "run",
+            "kind": "run"
+          },
+          {
+            "cwd": "C:\\r\\app",
+            "key": "t",
+            "kind": "term"
+          }
+        ],
+        "C:\\r\\app2\\x.ts"
+      ],
+      "output": [
+        "sibling"
+      ]
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

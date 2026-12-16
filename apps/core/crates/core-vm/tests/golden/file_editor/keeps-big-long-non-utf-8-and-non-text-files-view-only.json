@@ -1,0 +1,102 @@
+{
+  "format": "orrery-golden/1",
+  "module": "file_editor",
+  "fn": "editBlock",
+  "case": "keeps-big-long-non-utf-8-and-non-text-files-view-only",
+  "source": "apps/web/src/features/files/lib/fileEditor.test.ts:20",
+  "sourceHash": "sha256:2ffca17ce46b03db8f61faab777a85537733463f1b495f40e1acb460c9a188bf",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "kind": "text",
+          "mtimeMs": 1,
+          "path": "/p/a.ts",
+          "size": 2097153,
+          "text": "x"
+        },
+        10,
+        true
+      ],
+      "output": "large"
+    },
+    {
+      "input": [
+        {
+          "kind": "text",
+          "mtimeMs": 1,
+          "path": "/p/a.ts",
+          "size": 10,
+          "text": "x"
+        },
+        50001,
+        true
+      ],
+      "output": "lines"
+    },
+    {
+      "input": [
+        {
+          "invalidUtf8": true,
+          "kind": "text",
+          "mtimeMs": 1,
+          "path": "/p/a.ts",
+          "size": 10,
+          "text": "x"
+        },
+        10,
+        true
+      ],
+      "output": "encoding"
+    },
+    {
+      "input": [
+        {
+          "kind": "binary",
+          "mtimeMs": 1,
+          "path": "/p/a.ts",
+          "size": 10,
+          "text": "x"
+        },
+        0,
+        true
+      ],
+      "output": "kind"
+    },
+    {
+      "input": [
+        null,
+        0,
+        true
+      ],
+      "output": "kind"
+    },
+    {
+      "input": [
+        {
+          "kind": "text",
+          "mtimeMs": 1,
+          "path": "/p/a.ts",
+          "size": 10,
+          "text": "x"
+        },
+        10,
+        false
+      ],
+      "output": "unavailable"
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "format": "orrery-golden/1",
+  "module": "explorer_tree",
+  "fn": "relativeTo",
+  "case": "path-helpers--relativeto",
+  "source": "apps/web/src/features/files/lib/explorer/explorer.test.ts:78",
+  "sourceHash": "sha256:a3ee761a4be136e0fb3073e9bdf6188767981d321e6ca770f927230b1f329baf",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "C:\\repo",
+        "C:\\repo\\src\\a.ts"
+      ],
+      "output": "src/a.ts"
+    },
+    {
+      "input": [
+        "/repo",
+        "/repo"
+      ],
+      "output": ""
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

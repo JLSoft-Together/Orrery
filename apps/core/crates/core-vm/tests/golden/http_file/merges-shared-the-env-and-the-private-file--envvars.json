@@ -1,0 +1,104 @@
+{
+  "format": "orrery-golden/1",
+  "module": "http_file",
+  "fn": "envVars",
+  "case": "merges-shared-the-env-and-the-private-file--envvars",
+  "source": "apps/web/src/features/files/lib/httpFile.test.ts:67",
+  "sourceHash": "sha256:b922f611a9c24b0ac28b64da63845e8c5935c870574c5f518c036bb031ee980f",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "$shared": {
+            "v": "1"
+          },
+          "dev": {
+            "apiKey": "pub",
+            "host": "http://localhost"
+          },
+          "prod": {
+            "host": "https://api.x.dev",
+            "n": "5"
+          }
+        },
+        {
+          "dev": {
+            "apiKey": "real-key"
+          }
+        },
+        "dev"
+      ],
+      "output": {
+        "apiKey": "real-key",
+        "host": "http://localhost",
+        "v": "1"
+      }
+    },
+    {
+      "input": [
+        {
+          "$shared": {
+            "v": "1"
+          },
+          "dev": {
+            "apiKey": "pub",
+            "host": "http://localhost"
+          },
+          "prod": {
+            "host": "https://api.x.dev",
+            "n": "5"
+          }
+        },
+        null,
+        "prod"
+      ],
+      "output": {
+        "host": "https://api.x.dev",
+        "n": "5",
+        "v": "1"
+      }
+    },
+    {
+      "input": [
+        {
+          "$shared": {
+            "v": "1"
+          },
+          "dev": {
+            "apiKey": "pub",
+            "host": "http://localhost"
+          },
+          "prod": {
+            "host": "https://api.x.dev",
+            "n": "5"
+          }
+        },
+        {
+          "dev": {
+            "apiKey": "real-key"
+          }
+        },
+        null
+      ],
+      "output": {
+        "v": "1"
+      }
+    }
+  ],
+  "asserted": [
+    "apiKey",
+    "host",
+    "n",
+    "v"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

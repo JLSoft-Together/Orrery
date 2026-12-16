@@ -1,0 +1,190 @@
+{
+  "format": "orrery-golden/1",
+  "module": "explorer_tree",
+  "fn": "visibleEntries",
+  "case": "hides-excluded-names-always-and-dot-entries-unless-asked",
+  "source": "apps/web/src/features/files/lib/explorer/explorer.test.ts:39",
+  "sourceHash": "sha256:f51b58a25123f8fe8fd4d04e1ce0ad0e3f8cb4d03d73847d09e4a721db769b0f",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        [
+          {
+            "directory": false,
+            "name": "b.ts",
+            "outOfRoot": false,
+            "path": "/repo/b.ts"
+          },
+          {
+            "directory": true,
+            "name": "src",
+            "outOfRoot": false,
+            "path": "/repo/src"
+          },
+          {
+            "directory": false,
+            "name": "A.md",
+            "outOfRoot": false,
+            "path": "/repo/A.md"
+          },
+          {
+            "directory": true,
+            "name": "node_modules",
+            "outOfRoot": false,
+            "path": "/repo/node_modules"
+          },
+          {
+            "directory": false,
+            "name": ".env",
+            "outOfRoot": false,
+            "path": "/repo/.env"
+          },
+          {
+            "directory": true,
+            "name": ".github",
+            "outOfRoot": false,
+            "path": "/repo/.github"
+          },
+          {
+            "directory": true,
+            "name": "link",
+            "outOfRoot": true,
+            "path": "/repo/link"
+          }
+        ],
+        false
+      ],
+      "output": [
+        {
+          "directory": true,
+          "name": "link",
+          "outOfRoot": true,
+          "path": "/repo/link"
+        },
+        {
+          "directory": true,
+          "name": "src",
+          "outOfRoot": false,
+          "path": "/repo/src"
+        },
+        {
+          "directory": false,
+          "name": "A.md",
+          "outOfRoot": false,
+          "path": "/repo/A.md"
+        },
+        {
+          "directory": false,
+          "name": "b.ts",
+          "outOfRoot": false,
+          "path": "/repo/b.ts"
+        }
+      ]
+    },
+    {
+      "input": [
+        [
+          {
+            "directory": false,
+            "name": "b.ts",
+            "outOfRoot": false,
+            "path": "/repo/b.ts"
+          },
+          {
+            "directory": true,
+            "name": "src",
+            "outOfRoot": false,
+            "path": "/repo/src"
+          },
+          {
+            "directory": false,
+            "name": "A.md",
+            "outOfRoot": false,
+            "path": "/repo/A.md"
+          },
+          {
+            "directory": true,
+            "name": "node_modules",
+            "outOfRoot": false,
+            "path": "/repo/node_modules"
+          },
+          {
+            "directory": false,
+            "name": ".env",
+            "outOfRoot": false,
+            "path": "/repo/.env"
+          },
+          {
+            "directory": true,
+            "name": ".github",
+            "outOfRoot": false,
+            "path": "/repo/.github"
+          },
+          {
+            "directory": true,
+            "name": "link",
+            "outOfRoot": true,
+            "path": "/repo/link"
+          }
+        ],
+        true
+      ],
+      "output": [
+        {
+          "directory": true,
+          "name": ".github",
+          "outOfRoot": false,
+          "path": "/repo/.github"
+        },
+        {
+          "directory": true,
+          "name": "link",
+          "outOfRoot": true,
+          "path": "/repo/link"
+        },
+        {
+          "directory": true,
+          "name": "src",
+          "outOfRoot": false,
+          "path": "/repo/src"
+        },
+        {
+          "directory": false,
+          "name": ".env",
+          "outOfRoot": false,
+          "path": "/repo/.env"
+        },
+        {
+          "directory": false,
+          "name": "A.md",
+          "outOfRoot": false,
+          "path": "/repo/A.md"
+        },
+        {
+          "directory": false,
+          "name": "b.ts",
+          "outOfRoot": false,
+          "path": "/repo/b.ts"
+        }
+      ]
+    }
+  ],
+  "asserted": [
+    "[0].name",
+    "[1].name",
+    "[2].name",
+    "[3].name",
+    "[4].name",
+    "[5].name"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

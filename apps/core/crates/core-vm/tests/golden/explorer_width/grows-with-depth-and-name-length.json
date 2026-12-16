@@ -1,0 +1,131 @@
+{
+  "format": "orrery-golden/1",
+  "module": "explorer_width",
+  "fn": "rowContentWidth",
+  "case": "grows-with-depth-and-name-length",
+  "source": "apps/web/src/features/files/lib/explorer/treeWidth.test.ts:9",
+  "sourceHash": "sha256:51cd8b1324f8d4f84a4b9543a8a775c97321ea029c44e1f710094e070128f87a",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "depth": 1,
+          "directory": false,
+          "expanded": false,
+          "name": "a.ts",
+          "path": "/a.ts"
+        },
+        {
+          "indent": 14,
+          "measure": {
+            "$fn": "measure",
+            "calls": [
+              {
+                "input": [
+                  "a.ts",
+                  false
+                ],
+                "output": 28
+              }
+            ]
+          }
+        }
+      ],
+      "output": 98
+    },
+    {
+      "input": [
+        {
+          "depth": 9,
+          "directory": false,
+          "expanded": false,
+          "name": "a.ts",
+          "path": "/a.ts"
+        },
+        {
+          "indent": 14,
+          "measure": {
+            "$fn": "measure",
+            "calls": [
+              {
+                "input": [
+                  "a.ts",
+                  false
+                ],
+                "output": 28
+              }
+            ]
+          }
+        }
+      ],
+      "output": 210
+    },
+    {
+      "input": [
+        {
+          "depth": 3,
+          "directory": false,
+          "expanded": false,
+          "name": "a.ts",
+          "path": "/a.ts"
+        },
+        {
+          "indent": 14,
+          "measure": {
+            "$fn": "measure",
+            "calls": [
+              {
+                "input": [
+                  "a.ts",
+                  false
+                ],
+                "output": 28
+              }
+            ]
+          }
+        }
+      ],
+      "output": 126
+    },
+    {
+      "input": [
+        {
+          "depth": 3,
+          "directory": false,
+          "expanded": false,
+          "name": "a-much-longer-file-name.ts",
+          "path": "/a-much-longer-file-name.ts"
+        },
+        {
+          "indent": 14,
+          "measure": {
+            "$fn": "measure",
+            "calls": [
+              {
+                "input": [
+                  "a-much-longer-file-name.ts",
+                  false
+                ],
+                "output": 182
+              }
+            ]
+          }
+        }
+      ],
+      "output": 280
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

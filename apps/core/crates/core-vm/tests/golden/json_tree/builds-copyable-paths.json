@@ -1,0 +1,50 @@
+{
+  "format": "orrery-golden/1",
+  "module": "json_tree",
+  "fn": "pathOf",
+  "case": "builds-copyable-paths",
+  "source": "apps/web/src/features/files/lib/jsonTree.test.ts:7",
+  "sourceHash": "sha256:656b5dec8c4e750fb2df3c085b5a855f6dc9f9cd1f54d31888ff44a4a714fddc",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        [
+          "a",
+          "b",
+          2,
+          "c"
+        ]
+      ],
+      "output": "a.b[2].c"
+    },
+    {
+      "input": [
+        [
+          0,
+          "x y",
+          "z"
+        ]
+      ],
+      "output": "[0][\"x y\"].z"
+    },
+    {
+      "input": [
+        []
+      ],
+      "output": ""
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

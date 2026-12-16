@@ -1,0 +1,53 @@
+{
+  "format": "orrery-golden/1",
+  "module": "explorer_tree",
+  "fn": "trashedPaneKeys",
+  "case": "patches-only-the-viewer-panes-inside-a-renamed-entry--trashedpanekeys",
+  "source": "apps/web/src/golden/files.test.ts:177",
+  "sourceHash": "sha256:1fc694403bcb05332a4e1b1ac03408c94d7bb35f1b2f1315de31666433b8eaa8",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      {
+        "key": "p1",
+        "kind": "file",
+        "path": "/a/b/x.ts"
+      },
+      {
+        "cwd": "/a/b",
+        "key": "p2",
+        "kind": "term"
+      },
+      {
+        "cwd": "/a/b/app",
+        "key": "p3",
+        "kind": "run",
+        "root": "/a/b"
+      },
+      {
+        "key": "p4",
+        "kind": "log",
+        "path": "/z"
+      },
+      {
+        "key": "p5"
+      }
+    ],
+    "/a/b"
+  ],
+  "output": [
+    "p1"
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

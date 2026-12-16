@@ -1,0 +1,32 @@
+{
+  "format": "orrery-golden/1",
+  "module": "json_tree",
+  "fn": "pathOf",
+  "case": "quotes-odd-keys-and-previews-scalars--pathof",
+  "source": "apps/web/src/golden/files.test.ts:76",
+  "sourceHash": "sha256:caa86b6ce8ec30cfeead8f59c7639b64d330a9f8aa738c00f0325cb2a868469e",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    [
+      "a-b",
+      "c",
+      0,
+      "d$e",
+      "9x",
+      ""
+    ]
+  ],
+  "output": "[\"a-b\"].c[0].d$e[\"9x\"][\"\"]",
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

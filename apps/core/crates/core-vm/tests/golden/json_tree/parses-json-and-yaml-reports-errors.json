@@ -1,0 +1,41 @@
+{
+  "format": "orrery-golden/1",
+  "module": "json_tree",
+  "fn": "treeFormat",
+  "case": "parses-json-and-yaml-reports-errors",
+  "source": "apps/web/src/features/files/lib/jsonTree.test.ts:40",
+  "sourceHash": "sha256:4e70e59891dcb1a2c34ee393553e887916df9e8ab16ea4b3850b2a3c5d86d02d",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "a/B.JSON"
+      ],
+      "output": "json"
+    },
+    {
+      "input": [
+        "x.yml"
+      ],
+      "output": "yaml"
+    },
+    {
+      "input": [
+        "x.ts"
+      ],
+      "output": null
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

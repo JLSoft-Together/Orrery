@@ -1,0 +1,148 @@
+{
+  "format": "orrery-golden/1",
+  "module": "markdown_sync",
+  "fn": "previewScrollFor",
+  "case": "interpolates-between-anchors-and-falls-back-to-the-line-ratio",
+  "source": "apps/web/src/golden/files.test.ts:145",
+  "sourceHash": "sha256:7482325bfb0a674ed111218f1df97e806ab1db15fd154fe7bb6cafb283f9ae6c",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        [
+          {
+            "line": 1,
+            "top": 0
+          },
+          {
+            "line": 11,
+            "top": 100
+          },
+          {
+            "line": 21,
+            "top": 400
+          }
+        ],
+        6,
+        30,
+        1000,
+        200
+      ],
+      "output": 50
+    },
+    {
+      "input": [
+        [
+          {
+            "line": 1,
+            "top": 0
+          },
+          {
+            "line": 11,
+            "top": 100
+          },
+          {
+            "line": 21,
+            "top": 400
+          }
+        ],
+        16,
+        30,
+        1000,
+        200
+      ],
+      "output": 250
+    },
+    {
+      "input": [
+        [
+          {
+            "line": 1,
+            "top": 0
+          },
+          {
+            "line": 11,
+            "top": 100
+          },
+          {
+            "line": 21,
+            "top": 400
+          }
+        ],
+        25,
+        30,
+        1000,
+        200
+      ],
+      "output": 640
+    },
+    {
+      "input": [
+        [],
+        16,
+        30,
+        1000,
+        200
+      ],
+      "output": 400
+    },
+    {
+      "input": [
+        [
+          {
+            "line": 1,
+            "top": 0
+          },
+          {
+            "line": 11,
+            "top": 100
+          },
+          {
+            "line": 21,
+            "top": 400
+          }
+        ],
+        6,
+        30,
+        100,
+        200
+      ],
+      "output": 0
+    },
+    {
+      "input": [
+        [
+          {
+            "line": 1,
+            "top": 0
+          },
+          {
+            "line": 11,
+            "top": 100
+          },
+          {
+            "line": 21,
+            "top": 400
+          }
+        ],
+        1000,
+        30,
+        1000,
+        200
+      ],
+      "output": 800
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

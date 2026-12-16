@@ -1,0 +1,212 @@
+{
+  "format": "orrery-golden/1",
+  "module": "json_flat",
+  "fn": "flattenTree",
+  "case": "keeps-just-the-branches-leading-to-hits-when-filtering-below-an-unexpanded-ances",
+  "source": "apps/web/src/golden/files.test.ts:84",
+  "sourceHash": "sha256:169838012d038aa64759523d333797c82a5f902c486f55a7ddb7b009ecb6c54e",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "a": {
+            "hit": 2,
+            "x": 1
+          },
+          "b": {
+            "y": 1
+          },
+          "c": [
+            {
+              "hit": 1
+            },
+            {
+              "z": 1
+            }
+          ]
+        },
+        {
+          "expanded": [],
+          "filter": " HIT "
+        }
+      ],
+      "output": {
+        "rows": [
+          {
+            "depth": 0,
+            "expanded": true,
+            "hit": false,
+            "key": null,
+            "kind": "object",
+            "path": "",
+            "preview": "{3}",
+            "size": 3
+          },
+          {
+            "depth": 1,
+            "expanded": true,
+            "hit": false,
+            "key": "a",
+            "kind": "object",
+            "path": "a",
+            "preview": "{2}",
+            "size": 2
+          },
+          {
+            "depth": 2,
+            "expanded": false,
+            "hit": true,
+            "key": "hit",
+            "kind": "number",
+            "path": "a.hit",
+            "preview": "2",
+            "size": 0
+          },
+          {
+            "depth": 1,
+            "expanded": true,
+            "hit": false,
+            "key": "c",
+            "kind": "array",
+            "path": "c",
+            "preview": "[2]",
+            "size": 2
+          },
+          {
+            "depth": 2,
+            "expanded": true,
+            "hit": false,
+            "key": 0,
+            "kind": "object",
+            "path": "c[0]",
+            "preview": "{1}",
+            "size": 1
+          },
+          {
+            "depth": 3,
+            "expanded": false,
+            "hit": true,
+            "key": "hit",
+            "kind": "number",
+            "path": "c[0].hit",
+            "preview": "1",
+            "size": 0
+          }
+        ],
+        "truncated": false
+      }
+    },
+    {
+      "input": [
+        {
+          "a": {
+            "hit": 2,
+            "x": 1
+          },
+          "b": {
+            "y": 1
+          },
+          "c": [
+            {
+              "hit": 1
+            },
+            {
+              "z": 1
+            }
+          ]
+        },
+        {
+          "expanded": [
+            ""
+          ]
+        }
+      ],
+      "output": {
+        "rows": [
+          {
+            "depth": 0,
+            "expanded": true,
+            "hit": false,
+            "key": null,
+            "kind": "object",
+            "path": "",
+            "preview": "{3}",
+            "size": 3
+          },
+          {
+            "depth": 1,
+            "expanded": false,
+            "hit": false,
+            "key": "a",
+            "kind": "object",
+            "path": "a",
+            "preview": "{2}",
+            "size": 2
+          },
+          {
+            "depth": 1,
+            "expanded": false,
+            "hit": false,
+            "key": "b",
+            "kind": "object",
+            "path": "b",
+            "preview": "{1}",
+            "size": 1
+          },
+          {
+            "depth": 1,
+            "expanded": false,
+            "hit": false,
+            "key": "c",
+            "kind": "array",
+            "path": "c",
+            "preview": "[2]",
+            "size": 2
+          }
+        ],
+        "truncated": false
+      }
+    },
+    {
+      "input": [
+        5,
+        {
+          "expanded": []
+        }
+      ],
+      "output": {
+        "rows": [
+          {
+            "depth": 0,
+            "expanded": false,
+            "hit": false,
+            "key": null,
+            "kind": "number",
+            "path": "",
+            "preview": "5",
+            "size": 0
+          }
+        ],
+        "truncated": false
+      }
+    }
+  ],
+  "asserted": [
+    "rows[0].path",
+    "rows[1].path",
+    "rows[2].path",
+    "rows[3].path",
+    "rows[4].path",
+    "rows[5].path"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "format": "orrery-golden/1",
+  "module": "http_file",
+  "fn": "prettyJson",
+  "case": "pretty-prints-json-bodies-only",
+  "source": "apps/web/src/features/files/lib/httpFile.test.ts:110",
+  "sourceHash": "sha256:4ce82f5fae171e864753d3f213377f54d8547dc802b3b9f299a065b9bdf50503",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "{\"a\":[1]}",
+        "application/json"
+      ],
+      "output": "{\n  \"a\": [\n    1\n  ]\n}"
+    },
+    {
+      "input": [
+        "[1]",
+        null
+      ],
+      "output": "[\n  1\n]"
+    },
+    {
+      "input": [
+        "<html>",
+        "text/html"
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        "{bad",
+        "application/json"
+      ],
+      "output": null
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

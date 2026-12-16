@@ -1,0 +1,41 @@
+{
+  "format": "orrery-golden/1",
+  "module": "http_file",
+  "fn": "isHttpFile",
+  "case": "detects-http-rest-files",
+  "source": "apps/web/src/features/files/lib/httpFile.test.ts:105",
+  "sourceHash": "sha256:f08054db4ecaba8249732cd723ff3b4d1a3e723198227094b5ac5e66d76b029f",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "a/api.http"
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        "a/API.REST"
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        "a/http.ts"
+      ],
+      "output": false
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  }
+}

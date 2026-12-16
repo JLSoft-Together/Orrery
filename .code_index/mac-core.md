@@ -4,8 +4,6 @@
 
 ## Build
 
-- `apps/mac/Package.swift`: `binaryTarget OrreryCore` (`Frameworks/OrreryCore.xcframework`) + target `OrreryFFI` (`Sources/OrreryFFI/OrreryCore.swift` sinh, Swift 5 mode, link Security / SystemConfiguration / CoreServices / AppKit / iconv / resolv). `OrreryBridge` và `AppShell` phụ thuộc `OrreryFFI`; 2 thư mục sinh trong `.gitignore`.
-- `project.yml`: `options.preGenCommand` (xcframework phải có trước khi SwiftPM nạp package), scheme `build.preActions` + `preBuildScripts` chạy `node scripts/mac-core.mjs --xcode` (stamp, lần 2 < 300 ms), `postBuildScripts` `--copy-bins` chép `orrery-core` + `orrery-bridge` debug vào `Contents/MacOS` (bỏ chép khi file đích mới hơn, `sameFile`).
 - Bundle id `dev.ccm.orrery.shell.dev` (không dùng `dev.ccm.orrery.shell` của Tauri dev, không dùng `dev.ccm.monitor`).
 - `scripts/mac-arch-check.mjs` bỏ qua `Sources/OrreryFFI` (mã sinh).
 
@@ -22,6 +20,9 @@
 | `OrreryBridge/HubPaneInput.swift`, `HubMarks.swift` | `HubPaneInput` (pid -> `ownerOf` -> `sendKeys`; không còn attach view), `type(key:)`: có menu numbered và key khớp item thường (không Other / submit) thì `menuChoices` + `answerMenu`, không thì `sendKeys` (chỉ khi chủ nhân bấm), `HubAnswerSink` (1 ký tự chữ / số, chỉ local); `HubMenu`, `MenuAnswer`, `HubMarks` / `ShellMarks` (lệnh xong, bookmark, history max 200) |
 | `FeatureTerminal/HubTerminalView.swift` | `TerminalView` + delegate: byte từ hub -> `feed`, phím -> `pane.input`, resize sau `ready`, `paneId` từ `ready`, `.resized` cập nhật `grid` (chỉ ghi, không ép resize SwiftTerm vì `resize` softReset + vọng lại `sizeChanged`), `.marks` vào `ShellMarks`; `TerminalRegistry.marks / gridSize / paneId / toggleBookmark`; `close` kill pane do mình spawn, detach pane đã attach (không giết agent) |
 | `FeatureTerminal/TerminalRegistry.swift` | `hub` có thì tab session / shell / agent đi PTY hub của core; `codex review` vẫn process local; `isLiveHub` |
+| `FeatureTerminal/PaneFeed.swift` | WP-03.10M-a: `HotBytes` -> `TerminalView.feed` thẳng trên IO thread (S2), `open()` / `close()` paneId, đếm `chunks / bytes` |
+| `FeatureTerminal/TermTheme.swift` | `apply(Palette, to:)`, `applyFont`; registry gọi |
+| `OrreryBridge/HotBytes.swift` | router `paneId -> handler` cho C cb `orrery_term_set_byte_cb`; `FfiTerminalHub.openHot`, `HubPane.setReadPaused`; `orrery_term.h` vào xcframework qua `scripts/mac-core.mjs` |
 | `Router/WorkspacePaneInput.swift` | `AppModel.useHub`: paste session vào tab hub đang mở trước, không có thì `HubPaneInput` |
 | `OrreryBridge/MacUi.swift`, `MacEffects.swift`, `MacDialogs.swift` | WP-06.2: `MacUiHooks` (closure public, mặc định NSApp / MacDialogs), `MainHop` (run = main sync, post = async, T4), `MacUi: HostUiCallback` (29 phương thức; clipboard nhận `NSPasteboard`; `capture` / `readPageStorage` nil), `MacEffects: UiEffectsCallback` (X4: không logic workspace). `AppController.makeHooks` đổi `NoticeDto` -> `CoreNotice`. Test `MacUiTests` |
 | `AppShell/Core/CoreLifecycle.swift` | `start` (nền: `CoreEnv.applyDefaults`, login shell PATH, prepare, attach, boot; lỗi -> `NSAlert` `host.portInUse` / `host.startFailed`), `requestQuit` (`.terminateLater`, `shutdown` nền rồi `reply`), `SessionLookup`; `start` nhận `InstanceHold?` + `InstanceEvents`, gọi `instance.publish` sau `boot` |

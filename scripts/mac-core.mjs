@@ -78,7 +78,7 @@ function sourceFiles(dir) {
       if (e.name === 'target' || e.name.startsWith('.')) continue
       const p = path.join(d, e.name)
       if (e.isDirectory()) walk(p)
-      else if (/\.(rs|toml|json|js|html|css|txt|md|bin)$/.test(e.name)) out.push(p)
+      else if (/\.(rs|toml|json|js|html|css|txt|md|bin|h)$/.test(e.name)) out.push(p)
     }
   }
   walk(dir)
@@ -188,6 +188,9 @@ export function build(opts, env = withToolPath(process.env)) {
   mkdirSync(headers, { recursive: true })
   copyFileSync(path.join(work, 'gen', `${FFI_MODULE}.h`), path.join(headers, `${FFI_MODULE}.h`))
   copyFileSync(path.join(work, 'gen', `${FFI_MODULE}.modulemap`), path.join(headers, 'module.modulemap'))
+  copyFileSync(path.join(CORE, 'crates', CRATE, 'include', 'orrery_term.h'), path.join(headers, 'orrery_term.h'))
+  const mapFile = path.join(headers, 'module.modulemap')
+  writeFileSync(mapFile, readFileSync(mapFile, 'utf8').replace(/(header "[^"]+"\n)/, '$1    header "orrery_term.h"\n'))
   mkdirSync(opts.frameworks, { recursive: true })
   rmSync(stampFile, { force: true })
   rmSync(xcf, { recursive: true, force: true })

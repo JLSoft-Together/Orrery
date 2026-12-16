@@ -18,6 +18,7 @@ public final class HubTerminalView: TerminalView, TerminalViewDelegate, KeyReser
     var onMarks: (@MainActor () -> Void)?
     private var pane: (any HubPane)?
     private var pump: Task<Void, Never>?
+    private(set) var feeder: PaneFeed?
     private var pending: [UInt8] = []
 
     public override init(frame: CGRect) {
@@ -39,11 +40,15 @@ public final class HubTerminalView: TerminalView, TerminalViewDelegate, KeyReser
             guard let self, !Task.isCancelled, let what = plan(found) else { return }
             self.spawned = what.spawned
             let size = self.terminalDimensions
-            guard let session = await hub.open(what, cols: size.cols, rows: size.rows) else {
+            let feeder = PaneFeed(view: self)
+            self.feeder = feeder
+            guard let session = await hub.openHot(what, cols: size.cols, rows: size.rows, paneId: feeder.open()) else {
+                feeder.close()
                 self.end(L.s("terminal.unavailable"))
                 return
             }
             guard !Task.isCancelled else {
+                feeder.close()
                 if what.spawned { session.pane.kill() } else { session.pane.detach() }
                 return
             }
@@ -102,6 +107,7 @@ public final class HubTerminalView: TerminalView, TerminalViewDelegate, KeyReser
     func close() {
         pump?.cancel()
         pump = nil
+        feeder?.close()
         if let pane {
             if spawned { pane.kill() } else { pane.detach() }
         }

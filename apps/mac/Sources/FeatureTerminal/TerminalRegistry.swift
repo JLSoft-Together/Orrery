@@ -14,12 +14,12 @@ public final class TerminalRegistry {
     public var fontSize: CGFloat = 13 {
         didSet {
             guard fontSize != oldValue else { return }
-            for v in views.values { v.font = Fonts.code(size: fontSize, scaled: false) }
+            for v in views.values { TermTheme.applyFont(size: fontSize, to: v) }
         }
     }
 
     public func refreshFonts() {
-        for v in views.values { v.font = Fonts.code(size: fontSize, scaled: false) }
+        for v in views.values { TermTheme.applyFont(size: fontSize, to: v) }
     }
 
     public init(fontSize: Int = 13) {
@@ -37,7 +37,7 @@ public final class TerminalRegistry {
             return hubView(tabId: tabId, hub: hub, cwd: cwd, command: command, processId: processId, palette: palette)
         }
         let v = LocalProcessTerminalView(frame: NSRect(x: 0, y: 0, width: 640, height: 400))
-        v.font = Fonts.code(size: fontSize, scaled: false)
+        TermTheme.applyFont(size: fontSize, to: v)
         v.optionAsMetaKey = false
         apply(palette, to: v, id: tabId)
         views[tabId] = v
@@ -56,7 +56,7 @@ public final class TerminalRegistry {
 
     private func hubView(tabId: String, hub: any TerminalHub, cwd: String?, command: String?, processId: Int?, palette: Palette) -> TerminalView {
         let v = HubTerminalView(frame: NSRect(x: 0, y: 0, width: 640, height: 400))
-        v.font = Fonts.code(size: fontSize, scaled: false)
+        TermTheme.applyFont(size: fontSize, to: v)
         v.optionAsMetaKey = false
         apply(palette, to: v, id: tabId)
         v.onReady = { [weak self] in self?.onPaneReady?(tabId) }
@@ -143,14 +143,7 @@ public final class TerminalRegistry {
     private func apply(_ p: Palette, to v: TerminalView, id: String) {
         guard applied[id] != p else { return }
         applied[id] = p
-        let t = p.terminal
-        v.nativeBackgroundColor = t.background.nsColor
-        v.nativeForegroundColor = t.foreground.nsColor
-        v.caretColor = t.cursor.nsColor
-        v.selectedTextBackgroundColor = t.selection.nsColor
-        v.installColors(t.ansi.map { c in
-            TermColor(red: c.red16, green: c.green16, blue: c.blue16)
-        })
+        TermTheme.apply(p, to: v)
     }
 
     nonisolated static func args(command: String?, shell: String) -> [String] {

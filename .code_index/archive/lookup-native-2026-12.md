@@ -1,1 +1,6 @@
 | Kit Windows nhóm 2 (List ảo hoá, Tree, Command, TabStrip, Splitter, ColorPicker, KeyCapture, Stepper, Accordion, QR, ImageCompare, Markdown, Chart) và hình học QR / markdown / chart | `apps/win/src/ui/kit/{list,tree,command,tabstrip,chart}.rs`, `core-vm/src/{qr,markdown,chart}` (`native-win-lists.md`, `core-vm-geom.md`) |
+
+| Single instance (khoá data dir, ctl hello / quit / link / show, `instance.json`, tương thích Tauri 4.0 / 4.1) | `apps/core/crates/core-instance/src/lib.rs::acquire`, `flow.rs::second_instance`, `compat/mod.rs`; Windows `apps/win/src/boot/single.rs`, `boot/tauri_compat.rs` (`core-instance.md`) |
+| Phản hồi theo thời gian O6 (phase 100 ms / 1 s / 3 s, hoãn 200 ms), lint | `apps/core/crates/core-vm/src/feedback.rs::{phase,shown,Pending}`, `scripts/lint-feedback.mjs` (`core-vm-feedback.md`) |
+| Trait vỏ + fake, luật tầng crate | `apps/core/crates/host-core/src/lib.rs`, `apps/core/crates/layer-rules/tests/support/rules.rs` (`host-core.md`) |
+| Kênh `ccm:*` chung, RoutedWorkspace, façade, FFI Swift, headless MCP | `apps/core/crates/host-core/src/ipc/mod.rs`, `workspace/routed.rs`, `facade.rs`, `apps/core/crates/ffi-swift/src/lib.rs`, `scripts/mac-core.mjs` (`host-core-native.md`) |

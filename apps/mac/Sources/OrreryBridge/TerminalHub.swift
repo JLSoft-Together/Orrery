@@ -58,6 +58,11 @@ public protocol HubPane: Sendable {
     func kill()
     func bookmarks() -> [HubBookmark]
     func toggleBookmark(line: Int) -> HubBookmarkToggle?
+    func setReadPaused(_ paused: Bool)
+}
+
+public extension HubPane {
+    func setReadPaused(_ paused: Bool) {}
 }
 
 public struct HubSession: Sendable {
@@ -72,10 +77,17 @@ public struct HubSession: Sendable {
 
 public protocol TerminalHub: Sendable {
     func open(_ what: HubOpen, cols: Int, rows: Int) async -> HubSession?
+    func openHot(_ what: HubOpen, cols: Int, rows: Int, paneId: UInt64) async -> HubSession?
     func ownerOf(_ pid: Int) async -> String?
     func sendKeys(owner: String, bytes: [UInt8]) async -> Bool
     func menuChoices(owner: String) async -> HubMenu?
     func answerMenu(owner: String, item: Int) async -> Bool
+}
+
+public extension TerminalHub {
+    func openHot(_ what: HubOpen, cols: Int, rows: Int, paneId: UInt64) async -> HubSession? {
+        await open(what, cols: cols, rows: rows)
+    }
 }
 
 public enum HubPlan {
@@ -115,6 +127,7 @@ final class FfiHubPane: HubPane {
     func resize(cols: Int, rows: Int) { pane.resize(cols: UInt16(clamping: cols), rows: UInt16(clamping: rows)) }
     func detach() { pane.detach() }
     func kill() { pane.kill() }
+    func setReadPaused(_ paused: Bool) { pane.setReadPaused(paused: paused) }
 
     func bookmarks() -> [HubBookmark] {
         pane.bookmarks().map { HubBookmark(id: $0.id, kind: $0.kind, line: Int($0.line), detail: $0.detail) }
@@ -148,12 +161,23 @@ public final class FfiTerminalHub: TerminalHub {
     }
 
     public func open(_ what: HubOpen, cols: Int, rows: Int) async -> HubSession? {
+        await open(what, cols: cols, rows: rows, paneId: nil)
+    }
+
+    public func openHot(_ what: HubOpen, cols: Int, rows: Int, paneId: UInt64) async -> HubSession? {
+        await open(what, cols: cols, rows: rows, paneId: paneId)
+    }
+
+    private func open(_ what: HubOpen, cols: Int, rows: Int, paneId: UInt64?) async -> HubSession? {
         guard let host = await slot.wait() else { return nil }
         let (events, cont) = AsyncStream.makeStream(of: HubEvent.self, bufferingPolicy: .unbounded)
         let sink = HubSink(cont: cont)
         let dto = what.dto
         let opened = await Task.detached(priority: .userInitiated) { () -> TermPaneFfi? in
-            try? host.handle.termHub().open(what: dto, cols: UInt16(clamping: cols), rows: UInt16(clamping: rows), sink: sink)
+            let hub = host.handle.termHub()
+            let c = UInt16(clamping: cols), r = UInt16(clamping: rows)
+            guard let paneId else { return try? hub.open(what: dto, cols: c, rows: r, sink: sink) }
+            return try? hub.openHot(what: dto, cols: c, rows: r, paneId: paneId, sink: sink)
         }.value
         guard let opened else {
             cont.finish()

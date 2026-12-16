@@ -1,4 +1,4 @@
-use super::host_extras::{is_png, page_storage, resource_path};
+use super::extras::{is_png, page_storage, resource_path};
 use crate::vm::machines::{LOCAL_ID, SessionRef};
 use crate::vm::notify::{Notification, Notifier, clip};
 use async_channel::{Receiver, Sender};
@@ -72,7 +72,7 @@ pub fn bridge(notifier: Arc<dyn Notifier>, open_label: String) -> (Arc<WinUi>, A
 pub fn route_emit(event: &str, payload: &Value) -> Option<UiCall> {
     match (event, payload) {
         ("ccm:select", Value::String(id)) if !id.is_empty() => Some(UiCall::Select(id.clone())),
-        (super::toasts::EVENT, _) => Some(UiCall::Toasts(payload.clone())),
+        (crate::app::toasts::EVENT, _) => Some(UiCall::Toasts(payload.clone())),
         (name, _) if crate::vm::channels::forwarded(name) => Some(UiCall::Event(name.to_owned(), payload.clone())),
         _ => None,
     }
@@ -117,6 +117,7 @@ impl WinUi {
     }
 
     fn ask<T>(&self, wait: Duration, make: impl FnOnce(mpsc::Sender<T>) -> UiCall) -> Option<T> {
+        debug_assert!(!self.is_ui_thread(), "blocking HostUi call on the UI thread");
         if self.is_ui_thread() {
             return None;
         }
@@ -269,8 +270,6 @@ mod tests {
         assert_eq!((got[0].session.id.as_str(), got[0].open_label.as_str(), got[0].id.as_str()), ("t9", "Open", "core-0"));
         assert!(got[0].body.chars().count() <= crate::vm::notify::BODY_MAX);
         assert!(ui.is_ui_thread());
-        assert!(ui.clipboard_text().is_none());
-        assert!(ui.confirm(&Confirm { title: "t".into(), detail: String::new(), buttons: vec!["OK".into()], cancel: 0, kind: host_core::facade::DialogKind::Info }).is_none());
         assert!(!ui.open_url("file:///etc/passwd"));
         assert!(ui.open_url("https://example.com"));
         ui.emit(Target::Main, "ccm:select", Value::from("t2"));
@@ -294,7 +293,6 @@ mod tests {
         ui.tray_refresh();
         assert!(!ui.set_clipboard_image(b"not a png"));
         assert!(ui.set_clipboard_image(b"\x89PNG\r\n\x1a\n\0"));
-        assert!(ui.clipboard_image_png().is_none());
         ui.withdraw("tag-1");
         assert_eq!(rec.withdrawn(), [("tag-1".to_owned(), "core".to_owned())]);
         let calls: Vec<UiCall> = std::iter::from_fn(|| rx.try_recv().ok()).collect();
@@ -321,5 +319,51 @@ mod tests {
         assert_eq!(session_of(Some("orrery://session/local/abc")), "abc");
         assert_eq!(session_of(None), "");
         assert!(user_dir(UserDir::Home).is_some());
+    }
+
+    #[cfg(debug_assertions)]
+    #[test]
+    #[should_panic(expected = "blocking HostUi call on the UI thread")]
+    fn blocking_calls_on_the_ui_thread_assert_in_debug() {
+        let (ui, _fx, _rx, _) = bridge(Arc::new(RecordingNotifier::default()), "Open".into());
+        let _ = ui.clipboard_text();
+    }
+
+    #[cfg(not(debug_assertions))]
+    #[test]
+    fn blocking_calls_on_the_ui_thread_return_none_in_release() {
+        let (ui, _fx, _rx, _) = bridge(Arc::new(RecordingNotifier::default()), "Open".into());
+        assert!(ui.clipboard_text().is_none());
+        assert!(ui.confirm(&Confirm { title: "t".into(), detail: String::new(), buttons: vec!["OK".into()], cancel: 0, kind: host_core::facade::DialogKind::Info }).is_none());
+    }
+
+    #[test]
+    fn dialogs_from_a_core_thread_carry_the_request_and_the_answer_back() {
+        let (ui, _fx, rx, _) = bridge(Arc::new(RecordingNotifier::default()), "Open".into());
+        let ui2 = ui.clone();
+        let worker = std::thread::spawn(move || {
+            let picked = ui2.pick(&Pick { title: None, folder: false, multiple: true, start: None, filters: Vec::new(), create_dirs: false });
+            let saved = ui2.save_as(&SaveAs { title: None, start: None, name: Some("a.md".into()), filters: Vec::new() });
+            let asked = ui2.confirm(&Confirm {
+                title: "t".into(),
+                detail: String::new(),
+                buttons: vec!["OK".into(), "No".into()],
+                cancel: 1,
+                kind: host_core::facade::DialogKind::Warning,
+            });
+            (picked, saved, asked)
+        });
+        for _ in 0..3 {
+            match rx.recv_blocking() {
+                Ok(UiCall::Pick(_, r)) => r.send(Some(vec![PathBuf::from("/x/a")])).unwrap_or_default(),
+                Ok(UiCall::SaveAs(req, r)) => r.send(req.name.map(PathBuf::from)).unwrap_or_default(),
+                Ok(UiCall::Confirm(req, r)) => r.send(Some(req.cancel)).unwrap_or_default(),
+                _ => panic!("unexpected call"),
+            }
+        }
+        let (picked, saved, asked) = worker.join().expect("worker");
+        assert_eq!(picked, Some(vec![PathBuf::from("/x/a")]));
+        assert_eq!(saved, Some(PathBuf::from("a.md")));
+        assert_eq!(asked, Some(1));
     }
 }

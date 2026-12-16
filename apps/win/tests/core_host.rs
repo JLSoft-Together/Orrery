@@ -1,6 +1,6 @@
 #![cfg(feature = "host")]
 
-use orrery_win::app::host_bridge::bridge;
+use orrery_win::host::bridge::bridge;
 use orrery_win::term::hub::HubHost;
 use orrery_win::term::pane_input::HubPaneInput;
 use orrery_win::term::{PaneHost, PaneOpen, TermFeed, TermSession};

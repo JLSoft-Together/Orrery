@@ -1,4 +1,4 @@
-use crate::app::host_bridge::{UiCall, UiFlags, bridge};
+use crate::host::bridge::{UiCall, UiFlags, bridge};
 use crate::term::PaneHosts;
 use crate::term::hub::HubHost;
 use crate::ui::i18n::t;

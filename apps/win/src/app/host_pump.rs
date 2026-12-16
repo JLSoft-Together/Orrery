@@ -1,6 +1,6 @@
-use super::host_bridge::{UiCall, UiFlags};
 use super::root::Root;
 use crate::features::settings::SettingsPage;
+use crate::host::bridge::{UiCall, UiFlags};
 use gpui::{App, AsyncWindowContext, ClipboardEntry, ClipboardItem, Context, Image, ImageFormat, PathPromptOptions, PromptLevel, WeakEntity, Window};
 use host_core::facade::{DialogKind, Pick, SaveAs};
 use std::path::PathBuf;
@@ -49,17 +49,21 @@ fn handle(root: &mut Root, call: UiCall, window: &mut Window, cx: &mut Context<R
         }
         UiCall::Pick(req, reply) => {
             let answer = cx.prompt_for_paths(pick_options(&req));
+            let (filters, folder) = (req.filters.clone(), req.folder);
             cx.background_executor()
                 .spawn(async move {
-                    let _ = reply.send(answer.await.ok().and_then(Result::ok).flatten());
+                    let paths = answer.await.ok().and_then(Result::ok).flatten();
+                    let _ = reply.send(paths.and_then(|p| crate::host::filters::picked(p, &filters, folder)));
                 })
                 .detach();
         }
         UiCall::SaveAs(req, reply) => {
             let answer = cx.prompt_for_new_path(&save_dir(&req), req.name.as_deref());
+            let filters = req.filters.clone();
             cx.background_executor()
                 .spawn(async move {
-                    let _ = reply.send(answer.await.ok().and_then(Result::ok).flatten());
+                    let path = answer.await.ok().and_then(Result::ok).flatten();
+                    let _ = reply.send(path.map(|p| crate::host::filters::saved(p, &filters)));
                 })
                 .detach();
         }

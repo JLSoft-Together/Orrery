@@ -32,3 +32,4 @@ Mỗi dòng 1-2 câu: gì, rồi file / symbol chính. Lịch sử trước v110
 - 2026-12-16 WP-08.P5.6 host: `host-core` `workspace/service/pane_life.rs` (`pty_event_of`, `PaneTap`, `mcp_facts`, `LifeTap` ở `term_hub.rs`, façade `pane_tap`) + `core-desk` `Registry::mcp_state`; xem `host-core-pane-life.md`
 - 2026-12-16 WP-05.3: win `boot/{crash,log,fatal,mod}.rs` (panic hook crash-<ts>.txt + shell.log + abort, log [win], preflight cổng MessageBoxW, `boot::run`), `tests/boot.rs`; xem `win.md`
 - 2026-12-16 WP-04.7: `ui-base/i18n/extra/*.json` 85 khoá `host.*`; `host-core` `strings.rs` + `text/desk.rs` gọi Catalog (dep `ui-base`); `ffi-swift/src/i18n.rs` `i18n_t`; mac `HostL10n` + `InfoPlist.strings`; xem `
+- 2026-12-16 WP-05.5: win `host/{bridge,extras,filters}.rs` (WinUi, WinEffects, UiCall dời từ `app/host_*`; `filters` lọc đuôi Pick / SaveAs; `ask` debug_assert ngoài UI thread), `tests/host_ui.rs`; xem `win-host.md`

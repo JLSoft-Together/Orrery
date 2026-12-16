@@ -8,7 +8,7 @@ Trang công cụ, dialog agent, Settings đầy đủ. Dữ liệu qua kênh `cc
 |---|---|
 | Gọi kênh | `vm/channels.rs`: `trait Channels { call(channel, args) }`, `ChannelHub(Arc<dyn Channels>)` global, `request(cx, channel, args, done)` (chạy nền rồi `update`), `Load<T> {Idle, Loading, Ready, Failed(ChannelError)}`, `ChannelError {Offline, NotPorted, Failed}` + `key()` (`chan.*`); `FakeChannels` (`with`, `failing`, `set`, `calls`, `called`), `OfflineChannels` |
 | Bản thật | `vm/core_source.rs::CoreChannels` = `host_core::ipc::dispatch(core, CallerPage::Main, …)`, chờ core max 5s; gắn ở `window/core_boot.rs` |
-| Sự kiện | `EventBus` global; `app/host_bridge.rs::route_emit` chuyển các tên trong `channels::FORWARDED` (`run-event`, `dev-event`, `diskmap-progress`, `diskmap-done`, `build-event`, `telegram-event`, `phone-event`, `update-event`, `awake-event`, `prompts-changed`, `remote-changed`…) -> `UiCall::Event` -> `channels::publish` |
+| Sự kiện | `EventBus` global; `host/bridge.rs::route_emit` chuyển các tên trong `channels::FORWARDED` (`run-event`, `dev-event`, `diskmap-progress`, `diskmap-done`, `build-event`, `telegram-event`, `phone-event`, `update-event`, `awake-event`, `prompts-changed`, `remote-changed`…) -> `UiCall::Event` -> `channels::publish` |
 | Fixture | `vm/fixture_channels.rs::sample()`: dữ liệu mẫu cho Settings, Disk, Run, Devices, Resources (`--fixture`) |
 
 ## Trang và dialog (Root)

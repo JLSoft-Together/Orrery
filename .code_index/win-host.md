@@ -15,7 +15,8 @@
 
 ## HostUi / UiEffects
 
-`app/host_bridge.rs` (thuần, Send + Sync): `WinUi` gửi `UiCall` về main thread; `ask` chờ trả lời (`recv_timeout`) chỉ khi không ở UI thread: clipboard max 2s, confirm / pick / save_as max 300s, ở UI thread trả `None`. `emit` chỉ `ccm:select` -> mở session; `notify` -> `Notifier` của `os/` (id = tag hoặc `core-<seq>`); `open_url` chỉ `http(s)`; `user_dir` qua `dirs`. `WinEffects`: `focus_window`, `reveal_pane` -> mở session, `open_dialog` -> cửa sổ Settings.
+`host/bridge.rs`: `WinUi` gửi `UiCall` về main thread; `ask` chờ trả lời (`recv_timeout`) chỉ khi không ở UI thread: clipboard max 2s, confirm / pick / save_as max 300s. `emit` chỉ `ccm:select` -> mở session; `notify` -> `Notifier` của `os/`; `open_url` chỉ `http(s)`. `WinEffects`: `focus_window`, `reveal_pane` -> mở session, `open_dialog` -> cửa sổ Settings.
+`host/filters.rs`: `picked` lọc đuôi theo `Pick.filters`, `saved` thêm đuôi; Test: `tests/host_ui.rs`.
 `app/host_pump.rs`: `Root::attach_host` (cờ `focused` theo `observe_window_activation`, task nhận `UiCall`: `window.prompt`, `prompt_for_paths`, `prompt_for_new_path`, clipboard GPUI, `open_url`, `open_with_system`, `reveal_path`, `open_settings`, `quit`).
 
 ## Terminal qua TermHub
@@ -30,7 +31,7 @@
 - **PaneInput qua hub**: `term/pane_input.rs::HubPaneInput` (gắn trong `main_win::run` khi có `PaneHosts`) tra pid qua `vm/pane_input.rs::PidBook` (đồng bộ từ `cx.observe(vm)`), `PaneHost::owner` (`TermHub::owner_of(pid)`) -> `PaneHost::send_keys` (`TermHub::send_keys`). Trả lời "Cần bạn": 1 ký tự ASCII chữ / số (`answer_key_allowed`), chỉ máy local; lượt 2: có menu trên màn thì `item_for_key` (số = `TermMenuItem.index`, chữ = nhãn chứa `(y)`) -> `answer_menu(owner, vị trí)`, không khớp = `Refused`, chưa thấy menu thì mới `send_keys` ký tự như cũ. Ghi chú diff: `paste_bytes` = bracketed paste (`ESC[200~` ... `ESC[201~`), bỏ ký tự điều khiển + khoảng trắng cuối, không Enter. Inbox / Changes gọi ở `background_spawn` (trạng thái `Sending`, bấm lại bị chặn).
 - **Agent qua hub**: `features/workspace/view.rs::hub_agent(LocalLaunch)` -> `PaneOpen::Agent { preset, cwd, model }` -> `TermOpen::Agent` (shim, model chỉ khi khác default); đóng tab = kill; hub lỗi thì `LocalFallback` chạy `portable-pty` như cũ. Review with Codex vẫn local. `LocalLaunch.model`, `LaunchRequest::model_arg`.
 - **PTY host dev**: `config_from` tự chọn `orrery-core` debug mới nhất.
-- **HostUi**: `withdraw` -> `Notifier::withdraw`; `badge` / `attention` / `tray_refresh` -> `UiCall::{Badge, Flash, TrayRefresh}` -> `OsHub`; clipboard ảnh PNG (kiểm magic); `login_item` -> `os::login_item` (HKCU `Run`); `read_page_storage` -> `app/host_extras.rs::page_storage` (khoá `ccm.native.win.prefs`); `resource` -> file cạnh exe (chặn `..`). Chưa có: `capture`, `font_installed`, `window_background`.
+- **HostUi**: `withdraw` -> `Notifier::withdraw`; `badge` / `attention` / `tray_refresh` -> `UiCall::{Badge, Flash, TrayRefresh}` -> `OsHub`; clipboard ảnh PNG (kiểm magic); `login_item` -> `os::login_item` (HKCU `Run`); `read_page_storage` -> `host/extras.rs::page_storage` (khoá `ccm.native.win.prefs`); `resource` -> file cạnh exe (chặn `..`). Chưa có: `capture`, `font_installed`, `window_background`.
 - **OS (`os/`)**: thuần `attention.rs` (`Flash`, `TrayItem`, `tray_label` max 60, `overlay_count`), `login.rs`; Windows `os/win/{taskbar,login}.rs` (overlay badge, `FlashWindowEx`, HKCU `Run`), tray menu session đang chờ (max 8, lệnh 100+i). `OsShell` thêm `set_badge`, `flash`, `set_sessions` (mặc định no-op); `OsHub::sync_waiting` cập nhật tray + overlay (bỏ session snooze).
 
 ## Bất biến

@@ -1,12 +1,9 @@
 pub mod banners;
 pub mod commands;
 pub mod confirm;
-#[cfg(feature = "host")]
-pub mod host_bridge;
 pub mod host_ctx;
 #[cfg(feature = "host")]
 pub mod host_ctx_core;
-pub mod host_extras;
 #[cfg(feature = "host")]
 mod host_pump;
 pub mod keymap;

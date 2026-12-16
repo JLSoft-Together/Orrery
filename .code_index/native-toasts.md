@@ -4,10 +4,10 @@ Nguồn: `host-core/src/services/toast.rs` (`ToastHub`, max 3 hiện, timer, emi
 
 ## Win (`apps/win`)
 
-- `app/host_bridge.rs::route_emit("ccm:toasts")` -> `UiCall::Toasts` -> `app/host_pump.rs` -> `Root::set_toasts(toasts::parse(..))`.
+- `host/bridge.rs::route_emit("ccm:toasts")` -> `UiCall::Toasts` -> `app/host_pump.rs` -> `Root::set_toasts(toasts::parse(..))`.
 - `app/toasts.rs`: `ToastRow`, `parse`, `look`, `toast_layer` (góc dưới phải trên status bar, `kit::panel(Floating)`, `Size::TOAST_W`, nút hành động, nút đóng, hover = `hold`), `close_toast`, `act_toast` (act rồi dismiss), trait `ToastPort` + global `ToastPorts`. `app/toasts_core.rs::CoreToasts` (cfg `host`, gắn ở `window/core_boot.rs`). i18n `toast.close`.
 - Không có toast in-app riêng khác; `os/toast.rs` là thông báo OS.
-- Test: `app/toasts.rs` (3), `host_bridge` (1), `tests/ui_toasts.rs` (2).
+- Test: `app/toasts.rs` (3), `host/bridge` (1), `tests/ui_toasts.rs` (2).
 
 ## Mac (`apps/mac`)
 

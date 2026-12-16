@@ -1,6 +1,7 @@
 pub mod app;
 pub mod boot;
 pub mod features;
+pub mod host;
 pub mod os;
 pub mod term;
 pub mod ui;

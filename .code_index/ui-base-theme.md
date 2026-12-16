@@ -26,6 +26,14 @@ Crate lá `apps/core/crates/ui-base` (serde, serde_json), không IO, không thre
 - `node scripts/gen-theme-native.mjs` đọc `packages/mist-tokens/dist/themes.json`, ghi 3 file (`--check` so với file đã commit, lệch thì exit 1; test `codegen_is_stable` gọi `--check`, bỏ qua nếu máy không có node). Generator không in comment.
 - Khoá màu = khoá luôn là hex trên mọi tập; khoá còn lại (`bg-image`, `shadow*`, `panel-edge`, `tab-on-*`, `chip-fill`, `pane-*`, `dim-inactive`, `seg-thumb-shadow`) là chuỗi CSS. Tổng 132.
 - Khoá variant: theme 2 scheme = `<id>-light|dark` (mist, graphite, mono, orrery, custom, random), còn lại = `<id>` (galaxy, 15 theme cũ). `orrery-light`, `orrery-dark`, `galaxy` giữ nguyên id cũ. Alias (nebula, aurora, dawn, console-next) và id trần ("orrery") được ffi `theme_variant_key` đổi sang khoá variant (scheme đầu tiên).
-- `shape(id)`: `themes.json` chưa có khối `shape` (WP-04.14) nên mọi theme trả `FRAME_SHAPE` (từ `frame::*`); generator đã đọc `shape.radius|space|density` nếu có.
+- `shape(id)`: palette next / generated trả `FRAME_SHAPE` (từ `frame::*`); 15 theme cũ trả `Shape` từ khối `shape` của `themes.json` (WP-04.14).
 - `sky` (sao galaxy) chưa sinh: thuộc WP-04.5; `stars` đã có.
 - ffi (`ffi-swift/src/theme.rs`): `theme_variants() -> [ThemeVariantDto]`, `theme_resolve(key, custom_json, random_json) -> TokensDto?` (custom / random đi qua `parse_custom_theme` / `parse_random_palette`), `theme_variant_key(id)`.
+
+## WP-04.14: shape theo theme
+- `theme/shape.rs`: `ShapeDef` (serde, khớp khối `shape` trong `themes.json`: radius, space, density, edge.card_shadow, label), `ShapeDef::matches(&Shape)`, `Shape::label_tracking_em()`, `Shape::is_frame()`, `shape(id)`, `has_own_shape(id)` (kind Legacy). `resolve::ThemeDef.shape: Option<ShapeDef>`.
+- `generated::Shape` (Copy): 9 u16 (`radius_window|card|control|inner`, `gap_shell`, `pane_ring_w`, `row`, `tab`, `pane_head`) + `label_mono`, `label_upper`, `label_tracking_milli_em: i16`, `card_shadow: Option<&'static str>` (None = frame, dùng `tokens.shadow`). `FRAME_SHAPE` cho 5 palette next / generated / id lạ.
+- Màu shape (`panel-edge`, `chrome-line`, `tab-*`, `pane-*`, `seg-*`...) đã nằm trong 132 token mỗi scheme (WP-04.1), KHÔNG nhân đôi trong `Shape`.
+- `density.*` của 15 theme cũ = `frame.size` (classic không có số riêng theo theme; spec ghi "chưa kiểm số cụ thể").
+- ffi: `theme_dto.rs` sinh `ShapeDto` (+ `From<&Shape>`); `theme.rs` có `theme_shape(key) -> ShapeDto` (key = variant key hoặc theme id, id lạ = frame).
+- Test: `theme_generated.rs` `next_palette_uses_frame`, `legacy_theme_has_shape`, `legacy_shape_values_follow_classic_css`.

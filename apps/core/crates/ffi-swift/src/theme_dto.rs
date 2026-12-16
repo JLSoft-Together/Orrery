@@ -1,4 +1,41 @@
-use ui_base::theme::generated::Tokens;
+use ui_base::theme::generated::{Shape, Tokens};
+
+#[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
+pub struct ShapeDto {
+    pub radius_window: u16,
+    pub radius_card: u16,
+    pub radius_control: u16,
+    pub radius_inner: u16,
+    pub gap_shell: u16,
+    pub pane_ring_w: u16,
+    pub row: u16,
+    pub tab: u16,
+    pub pane_head: u16,
+    pub label_mono: bool,
+    pub label_upper: bool,
+    pub label_tracking_milli_em: i16,
+    pub card_shadow: Option<String>,
+}
+
+impl From<&Shape> for ShapeDto {
+    fn from(s: &Shape) -> ShapeDto {
+        ShapeDto {
+            radius_window: s.radius_window,
+            radius_card: s.radius_card,
+            radius_control: s.radius_control,
+            radius_inner: s.radius_inner,
+            gap_shell: s.gap_shell,
+            pane_ring_w: s.pane_ring_w,
+            row: s.row,
+            tab: s.tab,
+            pane_head: s.pane_head,
+            label_mono: s.label_mono,
+            label_upper: s.label_upper,
+            label_tracking_milli_em: s.label_tracking_milli_em,
+            card_shadow: s.card_shadow.map(str::to_string),
+        }
+    }
+}
 
 #[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
 pub struct TokensDto {

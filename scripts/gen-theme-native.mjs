@@ -86,6 +86,12 @@ function shapeLit(theme) {
     const over = theme.shape?.[group]?.[key]
     return `${field}: ${Number.isInteger(over) ? over : `frame::${frameName}`}`
   })
+  const label = theme.shape?.label
+  const shadow = theme.shape?.edge?.card_shadow
+  parts.push(`label_mono: ${label?.font === 'mono'}`)
+  parts.push(`label_upper: ${label?.case === 'uppercase'}`)
+  parts.push(`label_tracking_milli_em: ${Number.isInteger(label?.tracking_milli_em) ? label.tracking_milli_em : 0}`)
+  parts.push(`card_shadow: ${typeof shadow === 'string' && shadow ? `Some(${lit(shadow)})` : 'None'}`)
   return `Shape { ${parts.join(', ')} }`
 }
 
@@ -103,6 +109,10 @@ export function genRust(db) {
   L.push('#[derive(Clone, Copy, Debug, PartialEq, Eq)]')
   L.push('pub struct Shape {')
   for (const [f] of SHAPE_FIELDS) L.push(`    pub ${f}: u16,`)
+  L.push('    pub label_mono: bool,')
+  L.push('    pub label_upper: bool,')
+  L.push('    pub label_tracking_milli_em: i16,')
+  L.push("    pub card_shadow: Option<&'static str>,")
   L.push('}')
   L.push('')
   L.push(`pub const FRAME_SHAPE: Shape = ${shapeLit({})};`)
@@ -245,7 +255,28 @@ export function genRust(db) {
 export function genDto(db) {
   const { colors, strings } = splitKeys(db)
   const L = []
-  L.push('use ui_base::theme::generated::Tokens;')
+  L.push('use ui_base::theme::generated::{Shape, Tokens};')
+  L.push('')
+  L.push('#[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]')
+  L.push('pub struct ShapeDto {')
+  for (const [f] of SHAPE_FIELDS) L.push(`    pub ${f}: u16,`)
+  L.push('    pub label_mono: bool,')
+  L.push('    pub label_upper: bool,')
+  L.push('    pub label_tracking_milli_em: i16,')
+  L.push('    pub card_shadow: Option<String>,')
+  L.push('}')
+  L.push('')
+  L.push('impl From<&Shape> for ShapeDto {')
+  L.push('    fn from(s: &Shape) -> ShapeDto {')
+  L.push('        ShapeDto {')
+  for (const [f] of SHAPE_FIELDS) L.push(`            ${f}: s.${f},`)
+  L.push('            label_mono: s.label_mono,')
+  L.push('            label_upper: s.label_upper,')
+  L.push('            label_tracking_milli_em: s.label_tracking_milli_em,')
+  L.push('            card_shadow: s.card_shadow.map(str::to_string),')
+  L.push('        }')
+  L.push('    }')
+  L.push('}')
   L.push('')
   L.push('#[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]')
   L.push('pub struct TokensDto {')

@@ -2,6 +2,7 @@ use super::color::{parse_color, rgba_to_hex, with_alpha};
 use super::custom::{build_custom_scheme, seed_custom_theme, CustomThemeConfig, PALETTE_DEFAULT};
 use super::mau::{mau_mix, mau_theme};
 use super::random::RandomPaletteState;
+use super::shape::ShapeDef;
 use super::{Scheme, Tokens};
 use serde::Deserialize;
 use serde_json::Value;
@@ -23,7 +24,7 @@ struct RawTheme {
     default: bool,
     light: Option<Tokens>,
     dark: Option<Tokens>,
-    shape: Option<Value>,
+    shape: Option<ShapeDef>,
     sky: Option<Value>,
 }
 
@@ -45,7 +46,7 @@ pub struct ThemeDef {
     pub schemes: Vec<Scheme>,
     pub stars: bool,
     pub is_default: bool,
-    pub shape: Option<Value>,
+    pub shape: Option<ShapeDef>,
     pub sky: Option<Value>,
     light: Option<Tokens>,
     dark: Option<Tokens>,

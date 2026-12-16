@@ -5,7 +5,7 @@ use ui_base::theme::random::parse_random_palette;
 use ui_base::theme::resolve::{db, resolve, ThemeInputs};
 use ui_base::theme::Scheme;
 
-use crate::theme_dto::TokensDto;
+use crate::theme_dto::{ShapeDto, TokensDto};
 
 #[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
 pub struct ThemeVariantDto {
@@ -110,5 +110,13 @@ mod tests {
         let t = generated::tokens("orrery", Scheme::Light).unwrap();
         assert_eq!(dto.ink, t.ink.0);
         assert_eq!(dto.bg_image, t.bg_image.as_ref());
+    }
+}
+
+#[uniffi::export]
+pub fn theme_shape(key: String) -> ShapeDto {
+    match locate(&key) {
+        Some(v) => ShapeDto::from(generated::shape(v.theme)),
+        None => ShapeDto::from(&generated::FRAME_SHAPE),
     }
 }

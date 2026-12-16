@@ -175,3 +175,32 @@ test('hieu nang: buildThemes < 2s', async () => {
   await buildThemes()
   assert.ok(performance.now() - t0 < 2000)
 })
+
+test('shape: 15 theme cu co shape tu CSS classic, palette next khong co', async () => {
+  const doc = await buildThemes()
+  const legacy = Object.entries(doc.themes).filter(([, t]) => t.kind === 'legacy')
+  assert.equal(legacy.length, 15)
+  for (const [id, t] of legacy) assert.ok(t.shape, id)
+  for (const [id, t] of Object.entries(doc.themes)) if (t.kind !== 'legacy') assert.equal(t.shape, undefined, id)
+  const dracula = doc.themes.dracula.shape
+  assert.deepEqual(dracula.radius, { window: 12, card: 12, control: 8, inner: 6 })
+  assert.deepEqual(dracula.space, { gap_shell: 8, pane_ring_w: 2 })
+  assert.deepEqual(dracula.label, { font: 'sans', case: 'none', tracking_milli_em: 0 })
+  const consoleShape = doc.themes.console.shape
+  assert.deepEqual(consoleShape.radius, { window: 6, card: 6, control: 4, inner: 3 })
+  assert.deepEqual(consoleShape.space, { gap_shell: 6, pane_ring_w: 1 })
+  assert.deepEqual(consoleShape.label, { font: 'mono', case: 'uppercase', tracking_milli_em: 80 })
+  assert.deepEqual(consoleShape.density, { row: doc.frame.size.row, tab: doc.frame.size.tab, pane_head: doc.frame.size.pane_head })
+})
+
+test('shape: schema bat buoc shape cho legacy', async () => {
+  const doc = await buildThemes()
+  const schema = buildSchema()
+  assert.deepEqual(validate(doc, schema, schema), [])
+  const bad = structuredClone(doc)
+  delete bad.themes.console.shape
+  assert.ok(validate(bad, schema, schema).length >= 1)
+  const worse = structuredClone(doc)
+  worse.themes.console.shape.label.font = 'serif'
+  assert.ok(validate(worse, schema, schema).length >= 1)
+})

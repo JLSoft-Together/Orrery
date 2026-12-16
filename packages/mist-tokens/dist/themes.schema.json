@@ -1051,6 +1051,118 @@
         }
       }
     },
+    "shape": {
+      "type": "object",
+      "required": [
+        "radius",
+        "space",
+        "density",
+        "edge",
+        "label"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "radius": {
+          "type": "object",
+          "required": [
+            "window",
+            "card",
+            "control",
+            "inner"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "window": {
+              "type": "number"
+            },
+            "card": {
+              "type": "number"
+            },
+            "control": {
+              "type": "number"
+            },
+            "inner": {
+              "type": "number"
+            }
+          }
+        },
+        "space": {
+          "type": "object",
+          "required": [
+            "gap_shell",
+            "pane_ring_w"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "gap_shell": {
+              "type": "number"
+            },
+            "pane_ring_w": {
+              "type": "number"
+            }
+          }
+        },
+        "density": {
+          "type": "object",
+          "required": [
+            "row",
+            "tab",
+            "pane_head"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "row": {
+              "type": "number"
+            },
+            "tab": {
+              "type": "number"
+            },
+            "pane_head": {
+              "type": "number"
+            }
+          }
+        },
+        "edge": {
+          "type": "object",
+          "required": [
+            "card_shadow"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "card_shadow": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "label": {
+          "type": "object",
+          "required": [
+            "font",
+            "case",
+            "tracking_milli_em"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "font": {
+              "enum": [
+                "sans",
+                "mono"
+              ]
+            },
+            "case": {
+              "enum": [
+                "none",
+                "uppercase"
+              ]
+            },
+            "tracking_milli_em": {
+              "type": "number"
+            }
+          }
+        }
+      }
+    },
     "theme": {
       "type": "object",
       "required": [
@@ -1097,7 +1209,7 @@
           "$ref": "#/definitions/sky"
         },
         "shape": {
-          "type": "object"
+          "$ref": "#/definitions/shape"
         },
         "light": {
           "$ref": "#/definitions/scheme"
@@ -1131,7 +1243,8 @@
           },
           "then": {
             "required": [
-              "name"
+              "name",
+              "shape"
             ]
           }
         }

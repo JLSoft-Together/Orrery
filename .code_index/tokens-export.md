@@ -21,7 +21,7 @@
 - Theme cũ: khoá cùng tên lấy từ cascade classic; ghi đè theo `LEGACY_OVERRIDES` (bg-a/b/c transparent, side = material, glass-edge = line-strong, hover, well-clear, well-dim, grid / flow-dot / edge mix với `canvas`, drawer-scrim); `accent-hi` = OKLCH L x 1.08, giữ chroma (kéo vào gamut); khoá classic không có thì lấy mặc định khung next (`tokens.css`).
 - `--cdp` chỉ so khoá lấy thẳng từ classic cho theme cũ (không so khoá ghi đè / tính thêm).
 - Màu xuất `#rrggbb` hoặc `#rrggbbaa`; giá trị shadow / gradient giữ chuỗi CSS, color-mix trong chuỗi đã tính thành `rgb(r g b / a)`.
-- Khối `shape` theo theme (bo góc, density, edge, label) KHÔNG có ở đây: WP-04.14. Schema cho phép `shape` tuỳ chọn.
+- Khối `shape` (WP-04.14) chỉ cho 15 theme cũ (`legacyShape`, bắt buộc theo schema; palette next không có): `radius.{window,card,control,inner}` (`--radius-*` từ `@theme` của `style.css`, ghi đè trong khối theme; window = card), `space.{gap_shell,pane_ring_w}`, `density.{row,tab,pane_head}` (= `frame.size`), `edge.card_shadow` (đã resolve theo scheme của theme), `label.{font: sans|mono, case: none|uppercase, tracking_milli_em}`. Màu shape nằm trong scheme (`shapeColor`). `--cdp` chưa so `shape` (radius nằm trong `@theme`, không phải custom property chạy được).
 
 ## Liên kết
 

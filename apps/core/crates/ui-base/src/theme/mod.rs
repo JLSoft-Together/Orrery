@@ -8,6 +8,7 @@ pub mod mau;
 pub mod random;
 pub mod resolve;
 pub mod rgba;
+pub mod shape;
 pub mod start;
 
 use std::collections::BTreeMap;

@@ -34,8 +34,8 @@ pub use shell::{appearance_bounds, appearance_hidden_notice_shown, appearance_ma
 pub use monitor::{MonitorObserver, MonitorTapFfi};
 pub use motion::*;
 pub use term::{BookmarkDto, BookmarkToggleDto, CmdEntryDto, FinishedCommandDto, MarksDto, MenuChoicesDto, MenuItemDto, TermEventDto, TermHubFfi, TermOpenDto, TermPaneFfi, TermSinkCallback};
-pub use theme::{theme_resolve, theme_variant_key, theme_variants, ThemeVariantDto};
-pub use theme_dto::TokensDto;
+pub use theme::{theme_resolve, theme_shape, theme_variant_key, theme_variants, ThemeVariantDto};
+pub use theme_dto::{ShapeDto, TokensDto};
 pub use tray::{tray_resolve, tray_row_label, tray_state, tray_tooltip, TrayStateDto, TrayStateSummaryDto, TrayWaitingRowDto};
 pub use ui::{HostUiCallback, MacUiBridge};
 pub use vm::{ObserveGuardFfi, VmHandleFfi, VmObserver, VmViewDto};

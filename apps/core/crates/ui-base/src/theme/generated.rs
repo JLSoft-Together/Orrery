@@ -57,9 +57,13 @@ pub struct Shape {
     pub row: u16,
     pub tab: u16,
     pub pane_head: u16,
+    pub label_mono: bool,
+    pub label_upper: bool,
+    pub label_tracking_milli_em: i16,
+    pub card_shadow: Option<&'static str>,
 }
 
-pub const FRAME_SHAPE: Shape = Shape { radius_window: frame::RADIUS_WINDOW, radius_card: frame::RADIUS_CARD, radius_control: frame::RADIUS_CONTROL, radius_inner: frame::RADIUS_INNER, gap_shell: frame::SPACE_GAP_SHELL, pane_ring_w: frame::SPACE_PANE_RING_W, row: frame::SIZE_ROW, tab: frame::SIZE_TAB, pane_head: frame::SIZE_PANE_HEAD };
+pub const FRAME_SHAPE: Shape = Shape { radius_window: frame::RADIUS_WINDOW, radius_card: frame::RADIUS_CARD, radius_control: frame::RADIUS_CONTROL, radius_inner: frame::RADIUS_INNER, gap_shell: frame::SPACE_GAP_SHELL, pane_ring_w: frame::SPACE_PANE_RING_W, row: frame::SIZE_ROW, tab: frame::SIZE_TAB, pane_head: frame::SIZE_PANE_HEAD, label_mono: false, label_upper: false, label_tracking_milli_em: 0, card_shadow: None };
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Tokens {
@@ -3772,7 +3776,7 @@ pub static THEMES: [ThemeDef; 22] = [
         schemes: &[Scheme::Light, Scheme::Dark],
         light: Some(&MIST_LIGHT),
         dark: Some(&MIST_DARK),
-        shape: Shape { radius_window: frame::RADIUS_WINDOW, radius_card: frame::RADIUS_CARD, radius_control: frame::RADIUS_CONTROL, radius_inner: frame::RADIUS_INNER, gap_shell: frame::SPACE_GAP_SHELL, pane_ring_w: frame::SPACE_PANE_RING_W, row: frame::SIZE_ROW, tab: frame::SIZE_TAB, pane_head: frame::SIZE_PANE_HEAD },
+        shape: Shape { radius_window: frame::RADIUS_WINDOW, radius_card: frame::RADIUS_CARD, radius_control: frame::RADIUS_CONTROL, radius_inner: frame::RADIUS_INNER, gap_shell: frame::SPACE_GAP_SHELL, pane_ring_w: frame::SPACE_PANE_RING_W, row: frame::SIZE_ROW, tab: frame::SIZE_TAB, pane_head: frame::SIZE_PANE_HEAD, label_mono: false, label_upper: false, label_tracking_milli_em: 0, card_shadow: None },
     },
     ThemeDef {
         id: "graphite",
@@ -3785,7 +3789,7 @@ pub static THEMES: [ThemeDef; 22] = [
         schemes: &[Scheme::Light, Scheme::Dark],
         light: Some(&GRAPHITE_LIGHT),
         dark: Some(&GRAPHITE_DARK),
-        shape: Shape { radius_window: frame::RADIUS_WINDOW, radius_card: frame::RADIUS_CARD, radius_control: frame::RADIUS_CONTROL, radius_inner: frame::RADIUS_INNER, gap_shell: frame::SPACE_GAP_SHELL, pane_ring_w: frame::SPACE_PANE_RING_W, row: frame::SIZE_ROW, tab: frame::SIZE_TAB, pane_head: frame::SIZE_PANE_HEAD },
+        shape: Shape { radius_window: frame::RADIUS_WINDOW, radius_card: frame::RADIUS_CARD, radius_control: frame::RADIUS_CONTROL, radius_inner: frame::RADIUS_INNER, gap_shell: frame::SPACE_GAP_SHELL, pane_ring_w: frame::SPACE_PANE_RING_W, row: frame::SIZE_ROW, tab: frame::SIZE_TAB, pane_head: frame::SIZE_PANE_HEAD, label_mono: false, label_upper: false, label_tracking_milli_em: 0, card_shadow: None },
     },
     ThemeDef {
         id: "mono",
@@ -3798,7 +3802,7 @@ pub static THEMES: [ThemeDef; 22] = [
         schemes: &[Scheme::Light, Scheme::Dark],
         light: Some(&MONO_LIGHT),
         dark: Some(&MONO_DARK),
-        shape: Shape { radius_window: frame::RADIUS_WINDOW, radius_card: frame::RADIUS_CARD, radius_control: frame::RADIUS_CONTROL, radius_inner: frame::RADIUS_INNER, gap_shell: frame::SPACE_GAP_SHELL, pane_ring_w: frame::SPACE_PANE_RING_W, row: frame::SIZE_ROW, tab: frame::SIZE_TAB, pane_head: frame::SIZE_PANE_HEAD },
+        shape: Shape { radius_window: frame::RADIUS_WINDOW, radius_card: frame::RADIUS_CARD, radius_control: frame::RADIUS_CONTROL, radius_inner: frame::RADIUS_INNER, gap_shell: frame::SPACE_GAP_SHELL, pane_ring_w: frame::SPACE_PANE_RING_W, row: frame::SIZE_ROW, tab: frame::SIZE_TAB, pane_head: frame::SIZE_PANE_HEAD, label_mono: false, label_upper: false, label_tracking_milli_em: 0, card_shadow: None },
     },
     ThemeDef {
         id: "galaxy",
@@ -3811,7 +3815,7 @@ pub static THEMES: [ThemeDef; 22] = [
         schemes: &[Scheme::Dark],
         light: None,
         dark: Some(&GALAXY_DARK),
-        shape: Shape { radius_window: frame::RADIUS_WINDOW, radius_card: frame::RADIUS_CARD, radius_control: frame::RADIUS_CONTROL, radius_inner: frame::RADIUS_INNER, gap_shell: frame::SPACE_GAP_SHELL, pane_ring_w: frame::SPACE_PANE_RING_W, row: frame::SIZE_ROW, tab: frame::SIZE_TAB, pane_head: frame::SIZE_PANE_HEAD },
+        shape: Shape { radius_window: frame::RADIUS_WINDOW, radius_card: frame::RADIUS_CARD, radius_control: frame::RADIUS_CONTROL, radius_inner: frame::RADIUS_INNER, gap_shell: frame::SPACE_GAP_SHELL, pane_ring_w: frame::SPACE_PANE_RING_W, row: frame::SIZE_ROW, tab: frame::SIZE_TAB, pane_head: frame::SIZE_PANE_HEAD, label_mono: false, label_upper: false, label_tracking_milli_em: 0, card_shadow: None },
     },
     ThemeDef {
         id: "orrery",
@@ -3824,7 +3828,7 @@ pub static THEMES: [ThemeDef; 22] = [
         schemes: &[Scheme::Light, Scheme::Dark],
         light: Some(&ORRERY_LIGHT),
         dark: Some(&ORRERY_DARK),
-        shape: Shape { radius_window: frame::RADIUS_WINDOW, radius_card: frame::RADIUS_CARD, radius_control: frame::RADIUS_CONTROL, radius_inner: frame::RADIUS_INNER, gap_shell: frame::SPACE_GAP_SHELL, pane_ring_w: frame::SPACE_PANE_RING_W, row: frame::SIZE_ROW, tab: frame::SIZE_TAB, pane_head: frame::SIZE_PANE_HEAD },
+        shape: Shape { radius_window: frame::RADIUS_WINDOW, radius_card: frame::RADIUS_CARD, radius_control: frame::RADIUS_CONTROL, radius_inner: frame::RADIUS_INNER, gap_shell: frame::SPACE_GAP_SHELL, pane_ring_w: frame::SPACE_PANE_RING_W, row: frame::SIZE_ROW, tab: frame::SIZE_TAB, pane_head: frame::SIZE_PANE_HEAD, label_mono: false, label_upper: false, label_tracking_milli_em: 0, card_shadow: None },
     },
     ThemeDef {
         id: "light",
@@ -3837,7 +3841,7 @@ pub static THEMES: [ThemeDef; 22] = [
         schemes: &[Scheme::Light],
         light: Some(&LIGHT_LIGHT),
         dark: None,
-        shape: Shape { radius_window: frame::RADIUS_WINDOW, radius_card: frame::RADIUS_CARD, radius_control: frame::RADIUS_CONTROL, radius_inner: frame::RADIUS_INNER, gap_shell: frame::SPACE_GAP_SHELL, pane_ring_w: frame::SPACE_PANE_RING_W, row: frame::SIZE_ROW, tab: frame::SIZE_TAB, pane_head: frame::SIZE_PANE_HEAD },
+        shape: Shape { radius_window: 12, radius_card: 12, radius_control: 8, radius_inner: 6, gap_shell: 8, pane_ring_w: 2, row: 32, tab: 28, pane_head: 34, label_mono: false, label_upper: false, label_tracking_milli_em: 0, card_shadow: Some("0 0 0 0.5px rgb(0 0 0 / 0.07), 0 1px 3px rgb(0 0 0 / 0.05)") },
     },
     ThemeDef {
         id: "xcode-light",
@@ -3850,7 +3854,7 @@ pub static THEMES: [ThemeDef; 22] = [
         schemes: &[Scheme::Light],
         light: Some(&XCODE_LIGHT_LIGHT),
         dark: None,
-        shape: Shape { radius_window: frame::RADIUS_WINDOW, radius_card: frame::RADIUS_CARD, radius_control: frame::RADIUS_CONTROL, radius_inner: frame::RADIUS_INNER, gap_shell: frame::SPACE_GAP_SHELL, pane_ring_w: frame::SPACE_PANE_RING_W, row: frame::SIZE_ROW, tab: frame::SIZE_TAB, pane_head: frame::SIZE_PANE_HEAD },
+        shape: Shape { radius_window: 12, radius_card: 12, radius_control: 8, radius_inner: 6, gap_shell: 8, pane_ring_w: 2, row: 32, tab: 28, pane_head: 34, label_mono: false, label_upper: false, label_tracking_milli_em: 0, card_shadow: Some("0 0 0 0.5px rgb(0 0 0 / 0.07), 0 1px 3px rgb(0 0 0 / 0.05)") },
     },
     ThemeDef {
         id: "github-light",
@@ -3863,7 +3867,7 @@ pub static THEMES: [ThemeDef; 22] = [
         schemes: &[Scheme::Light],
         light: Some(&GITHUB_LIGHT_LIGHT),
         dark: None,
-        shape: Shape { radius_window: frame::RADIUS_WINDOW, radius_card: frame::RADIUS_CARD, radius_control: frame::RADIUS_CONTROL, radius_inner: frame::RADIUS_INNER, gap_shell: frame::SPACE_GAP_SHELL, pane_ring_w: frame::SPACE_PANE_RING_W, row: frame::SIZE_ROW, tab: frame::SIZE_TAB, pane_head: frame::SIZE_PANE_HEAD },
+        shape: Shape { radius_window: 12, radius_card: 12, radius_control: 8, radius_inner: 6, gap_shell: 8, pane_ring_w: 2, row: 32, tab: 28, pane_head: 34, label_mono: false, label_upper: false, label_tracking_milli_em: 0, card_shadow: Some("0 0 0 0.5px rgb(0 0 0 / 0.07), 0 1px 3px rgb(0 0 0 / 0.05)") },
     },
     ThemeDef {
         id: "solarized-light",
@@ -3876,7 +3880,7 @@ pub static THEMES: [ThemeDef; 22] = [
         schemes: &[Scheme::Light],
         light: Some(&SOLARIZED_LIGHT_LIGHT),
         dark: None,
-        shape: Shape { radius_window: frame::RADIUS_WINDOW, radius_card: frame::RADIUS_CARD, radius_control: frame::RADIUS_CONTROL, radius_inner: frame::RADIUS_INNER, gap_shell: frame::SPACE_GAP_SHELL, pane_ring_w: frame::SPACE_PANE_RING_W, row: frame::SIZE_ROW, tab: frame::SIZE_TAB, pane_head: frame::SIZE_PANE_HEAD },
+        shape: Shape { radius_window: 12, radius_card: 12, radius_control: 8, radius_inner: 6, gap_shell: 8, pane_ring_w: 2, row: 32, tab: 28, pane_head: 34, label_mono: false, label_upper: false, label_tracking_milli_em: 0, card_shadow: Some("0 0 0 0.5px rgb(0 0 0 / 0.07), 0 1px 3px rgb(0 0 0 / 0.05)") },
     },
     ThemeDef {
         id: "islands-light",
@@ -3889,7 +3893,7 @@ pub static THEMES: [ThemeDef; 22] = [
         schemes: &[Scheme::Light],
         light: Some(&ISLANDS_LIGHT_LIGHT),
         dark: None,
-        shape: Shape { radius_window: frame::RADIUS_WINDOW, radius_card: frame::RADIUS_CARD, radius_control: frame::RADIUS_CONTROL, radius_inner: frame::RADIUS_INNER, gap_shell: frame::SPACE_GAP_SHELL, pane_ring_w: frame::SPACE_PANE_RING_W, row: frame::SIZE_ROW, tab: frame::SIZE_TAB, pane_head: frame::SIZE_PANE_HEAD },
+        shape: Shape { radius_window: 12, radius_card: 12, radius_control: 8, radius_inner: 6, gap_shell: 8, pane_ring_w: 2, row: 32, tab: 28, pane_head: 34, label_mono: false, label_upper: false, label_tracking_milli_em: 0, card_shadow: Some("0 0 0 0.5px rgb(0 0 0 / 0.07), 0 1px 3px rgb(0 0 0 / 0.05)") },
     },
     ThemeDef {
         id: "dark",
@@ -3902,7 +3906,7 @@ pub static THEMES: [ThemeDef; 22] = [
         schemes: &[Scheme::Dark],
         light: None,
         dark: Some(&DARK_DARK),
-        shape: Shape { radius_window: frame::RADIUS_WINDOW, radius_card: frame::RADIUS_CARD, radius_control: frame::RADIUS_CONTROL, radius_inner: frame::RADIUS_INNER, gap_shell: frame::SPACE_GAP_SHELL, pane_ring_w: frame::SPACE_PANE_RING_W, row: frame::SIZE_ROW, tab: frame::SIZE_TAB, pane_head: frame::SIZE_PANE_HEAD },
+        shape: Shape { radius_window: 12, radius_card: 12, radius_control: 8, radius_inner: 6, gap_shell: 8, pane_ring_w: 2, row: 32, tab: 28, pane_head: 34, label_mono: false, label_upper: false, label_tracking_milli_em: 0, card_shadow: Some("0 0 0 0.5px rgb(255 255 255 / 0.08)") },
     },
     ThemeDef {
         id: "xcode-dark",
@@ -3915,7 +3919,7 @@ pub static THEMES: [ThemeDef; 22] = [
         schemes: &[Scheme::Dark],
         light: None,
         dark: Some(&XCODE_DARK_DARK),
-        shape: Shape { radius_window: frame::RADIUS_WINDOW, radius_card: frame::RADIUS_CARD, radius_control: frame::RADIUS_CONTROL, radius_inner: frame::RADIUS_INNER, gap_shell: frame::SPACE_GAP_SHELL, pane_ring_w: frame::SPACE_PANE_RING_W, row: frame::SIZE_ROW, tab: frame::SIZE_TAB, pane_head: frame::SIZE_PANE_HEAD },
+        shape: Shape { radius_window: 12, radius_card: 12, radius_control: 8, radius_inner: 6, gap_shell: 8, pane_ring_w: 2, row: 32, tab: 28, pane_head: 34, label_mono: false, label_upper: false, label_tracking_milli_em: 0, card_shadow: Some("0 0 0 0.5px rgb(255 255 255 / 0.08)") },
     },
     ThemeDef {
         id: "github-dark",
@@ -3928,7 +3932,7 @@ pub static THEMES: [ThemeDef; 22] = [
         schemes: &[Scheme::Dark],
         light: None,
         dark: Some(&GITHUB_DARK_DARK),
-        shape: Shape { radius_window: frame::RADIUS_WINDOW, radius_card: frame::RADIUS_CARD, radius_control: frame::RADIUS_CONTROL, radius_inner: frame::RADIUS_INNER, gap_shell: frame::SPACE_GAP_SHELL, pane_ring_w: frame::SPACE_PANE_RING_W, row: frame::SIZE_ROW, tab: frame::SIZE_TAB, pane_head: frame::SIZE_PANE_HEAD },
+        shape: Shape { radius_window: 12, radius_card: 12, radius_control: 8, radius_inner: 6, gap_shell: 8, pane_ring_w: 2, row: 32, tab: 28, pane_head: 34, label_mono: false, label_upper: false, label_tracking_milli_em: 0, card_shadow: Some("0 0 0 0.5px rgb(255 255 255 / 0.08)") },
     },
     ThemeDef {
         id: "solarized-dark",
@@ -3941,7 +3945,7 @@ pub static THEMES: [ThemeDef; 22] = [
         schemes: &[Scheme::Dark],
         light: None,
         dark: Some(&SOLARIZED_DARK_DARK),
-        shape: Shape { radius_window: frame::RADIUS_WINDOW, radius_card: frame::RADIUS_CARD, radius_control: frame::RADIUS_CONTROL, radius_inner: frame::RADIUS_INNER, gap_shell: frame::SPACE_GAP_SHELL, pane_ring_w: frame::SPACE_PANE_RING_W, row: frame::SIZE_ROW, tab: frame::SIZE_TAB, pane_head: frame::SIZE_PANE_HEAD },
+        shape: Shape { radius_window: 12, radius_card: 12, radius_control: 8, radius_inner: 6, gap_shell: 8, pane_ring_w: 2, row: 32, tab: 28, pane_head: 34, label_mono: false, label_upper: false, label_tracking_milli_em: 0, card_shadow: Some("0 0 0 0.5px rgb(255 255 255 / 0.08)") },
     },
     ThemeDef {
         id: "islands-dark",
@@ -3954,7 +3958,7 @@ pub static THEMES: [ThemeDef; 22] = [
         schemes: &[Scheme::Dark],
         light: None,
         dark: Some(&ISLANDS_DARK_DARK),
-        shape: Shape { radius_window: frame::RADIUS_WINDOW, radius_card: frame::RADIUS_CARD, radius_control: frame::RADIUS_CONTROL, radius_inner: frame::RADIUS_INNER, gap_shell: frame::SPACE_GAP_SHELL, pane_ring_w: frame::SPACE_PANE_RING_W, row: frame::SIZE_ROW, tab: frame::SIZE_TAB, pane_head: frame::SIZE_PANE_HEAD },
+        shape: Shape { radius_window: 12, radius_card: 12, radius_control: 8, radius_inner: 6, gap_shell: 8, pane_ring_w: 2, row: 32, tab: 28, pane_head: 34, label_mono: false, label_upper: false, label_tracking_milli_em: 0, card_shadow: Some("0 0 0 0.5px rgb(255 255 255 / 0.08)") },
     },
     ThemeDef {
         id: "monokai",
@@ -3967,7 +3971,7 @@ pub static THEMES: [ThemeDef; 22] = [
         schemes: &[Scheme::Dark],
         light: None,
         dark: Some(&MONOKAI_DARK),
-        shape: Shape { radius_window: frame::RADIUS_WINDOW, radius_card: frame::RADIUS_CARD, radius_control: frame::RADIUS_CONTROL, radius_inner: frame::RADIUS_INNER, gap_shell: frame::SPACE_GAP_SHELL, pane_ring_w: frame::SPACE_PANE_RING_W, row: frame::SIZE_ROW, tab: frame::SIZE_TAB, pane_head: frame::SIZE_PANE_HEAD },
+        shape: Shape { radius_window: 12, radius_card: 12, radius_control: 8, radius_inner: 6, gap_shell: 8, pane_ring_w: 2, row: 32, tab: 28, pane_head: 34, label_mono: false, label_upper: false, label_tracking_milli_em: 0, card_shadow: Some("0 0 0 0.5px rgb(255 255 255 / 0.08)") },
     },
     ThemeDef {
         id: "dracula",
@@ -3980,7 +3984,7 @@ pub static THEMES: [ThemeDef; 22] = [
         schemes: &[Scheme::Dark],
         light: None,
         dark: Some(&DRACULA_DARK),
-        shape: Shape { radius_window: frame::RADIUS_WINDOW, radius_card: frame::RADIUS_CARD, radius_control: frame::RADIUS_CONTROL, radius_inner: frame::RADIUS_INNER, gap_shell: frame::SPACE_GAP_SHELL, pane_ring_w: frame::SPACE_PANE_RING_W, row: frame::SIZE_ROW, tab: frame::SIZE_TAB, pane_head: frame::SIZE_PANE_HEAD },
+        shape: Shape { radius_window: 12, radius_card: 12, radius_control: 8, radius_inner: 6, gap_shell: 8, pane_ring_w: 2, row: 32, tab: 28, pane_head: 34, label_mono: false, label_upper: false, label_tracking_milli_em: 0, card_shadow: Some("0 0 0 0.5px rgb(255 255 255 / 0.08)") },
     },
     ThemeDef {
         id: "material",
@@ -3993,7 +3997,7 @@ pub static THEMES: [ThemeDef; 22] = [
         schemes: &[Scheme::Dark],
         light: None,
         dark: Some(&MATERIAL_DARK),
-        shape: Shape { radius_window: frame::RADIUS_WINDOW, radius_card: frame::RADIUS_CARD, radius_control: frame::RADIUS_CONTROL, radius_inner: frame::RADIUS_INNER, gap_shell: frame::SPACE_GAP_SHELL, pane_ring_w: frame::SPACE_PANE_RING_W, row: frame::SIZE_ROW, tab: frame::SIZE_TAB, pane_head: frame::SIZE_PANE_HEAD },
+        shape: Shape { radius_window: 12, radius_card: 12, radius_control: 8, radius_inner: 6, gap_shell: 8, pane_ring_w: 2, row: 32, tab: 28, pane_head: 34, label_mono: false, label_upper: false, label_tracking_milli_em: 0, card_shadow: Some("0 0 0 0.5px rgb(255 255 255 / 0.08)") },
     },
     ThemeDef {
         id: "one-dark",
@@ -4006,7 +4010,7 @@ pub static THEMES: [ThemeDef; 22] = [
         schemes: &[Scheme::Dark],
         light: None,
         dark: Some(&ONE_DARK_DARK),
-        shape: Shape { radius_window: frame::RADIUS_WINDOW, radius_card: frame::RADIUS_CARD, radius_control: frame::RADIUS_CONTROL, radius_inner: frame::RADIUS_INNER, gap_shell: frame::SPACE_GAP_SHELL, pane_ring_w: frame::SPACE_PANE_RING_W, row: frame::SIZE_ROW, tab: frame::SIZE_TAB, pane_head: frame::SIZE_PANE_HEAD },
+        shape: Shape { radius_window: 12, radius_card: 12, radius_control: 8, radius_inner: 6, gap_shell: 8, pane_ring_w: 2, row: 32, tab: 28, pane_head: 34, label_mono: false, label_upper: false, label_tracking_milli_em: 0, card_shadow: Some("0 0 0 0.5px rgb(255 255 255 / 0.08)") },
     },
     ThemeDef {
         id: "console",
@@ -4019,7 +4023,7 @@ pub static THEMES: [ThemeDef; 22] = [
         schemes: &[Scheme::Dark],
         light: None,
         dark: Some(&CONSOLE_DARK),
-        shape: Shape { radius_window: frame::RADIUS_WINDOW, radius_card: frame::RADIUS_CARD, radius_control: frame::RADIUS_CONTROL, radius_inner: frame::RADIUS_INNER, gap_shell: frame::SPACE_GAP_SHELL, pane_ring_w: frame::SPACE_PANE_RING_W, row: frame::SIZE_ROW, tab: frame::SIZE_TAB, pane_head: frame::SIZE_PANE_HEAD },
+        shape: Shape { radius_window: 6, radius_card: 6, radius_control: 4, radius_inner: 3, gap_shell: 6, pane_ring_w: 1, row: 32, tab: 28, pane_head: 34, label_mono: true, label_upper: true, label_tracking_milli_em: 80, card_shadow: Some("0 0 0 1px #262a31") },
     },
     ThemeDef {
         id: "random",
@@ -4032,7 +4036,7 @@ pub static THEMES: [ThemeDef; 22] = [
         schemes: &[Scheme::Light, Scheme::Dark],
         light: None,
         dark: None,
-        shape: Shape { radius_window: frame::RADIUS_WINDOW, radius_card: frame::RADIUS_CARD, radius_control: frame::RADIUS_CONTROL, radius_inner: frame::RADIUS_INNER, gap_shell: frame::SPACE_GAP_SHELL, pane_ring_w: frame::SPACE_PANE_RING_W, row: frame::SIZE_ROW, tab: frame::SIZE_TAB, pane_head: frame::SIZE_PANE_HEAD },
+        shape: Shape { radius_window: frame::RADIUS_WINDOW, radius_card: frame::RADIUS_CARD, radius_control: frame::RADIUS_CONTROL, radius_inner: frame::RADIUS_INNER, gap_shell: frame::SPACE_GAP_SHELL, pane_ring_w: frame::SPACE_PANE_RING_W, row: frame::SIZE_ROW, tab: frame::SIZE_TAB, pane_head: frame::SIZE_PANE_HEAD, label_mono: false, label_upper: false, label_tracking_milli_em: 0, card_shadow: None },
     },
     ThemeDef {
         id: "custom",
@@ -4045,7 +4049,7 @@ pub static THEMES: [ThemeDef; 22] = [
         schemes: &[Scheme::Light, Scheme::Dark],
         light: None,
         dark: None,
-        shape: Shape { radius_window: frame::RADIUS_WINDOW, radius_card: frame::RADIUS_CARD, radius_control: frame::RADIUS_CONTROL, radius_inner: frame::RADIUS_INNER, gap_shell: frame::SPACE_GAP_SHELL, pane_ring_w: frame::SPACE_PANE_RING_W, row: frame::SIZE_ROW, tab: frame::SIZE_TAB, pane_head: frame::SIZE_PANE_HEAD },
+        shape: Shape { radius_window: frame::RADIUS_WINDOW, radius_card: frame::RADIUS_CARD, radius_control: frame::RADIUS_CONTROL, radius_inner: frame::RADIUS_INNER, gap_shell: frame::SPACE_GAP_SHELL, pane_ring_w: frame::SPACE_PANE_RING_W, row: frame::SIZE_ROW, tab: frame::SIZE_TAB, pane_head: frame::SIZE_PANE_HEAD, label_mono: false, label_upper: false, label_tracking_milli_em: 0, card_shadow: None },
     },
 ];
 

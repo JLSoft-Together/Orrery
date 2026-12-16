@@ -75,6 +75,45 @@ export function legacyScheme(rules, id, dark, missing) {
   return out
 }
 
+function emOf(v) {
+  const t = v.trim()
+  if (t === 'normal') return 0
+  const m = /^(-?[\d.]+)em$/.exec(t)
+  return m ? Math.round(parseFloat(m[1]) * 1000) : undefined
+}
+
+export function legacyShape(rules, theme, id, dark, frame, missing) {
+  const label = `${id}.shape`
+  const vars = legacyVars(rules, id, dark)
+  const lookup = makeResolver(vars)
+  const num = (name, fallback) => {
+    const raw = lookup(name) ?? theme.get(name)
+    const v = raw === undefined || raw === '' ? undefined : px(raw)
+    if (v !== undefined) return v
+    if (fallback === undefined) missing.push(`${label}.${name}`)
+    return fallback
+  }
+  const card = num('--radius-card')
+  const radius = { window: num('--radius-window', card), card, control: num('--radius-control'), inner: num('--radius-inner') }
+  const space = { gap_shell: num('--ccm-gap-shell'), pane_ring_w: num('--ccm-pane-ring-w', frame.space.pane_ring_w) }
+  const density = { row: frame.size.row, tab: frame.size.tab, pane_head: frame.size.pane_head }
+  const fontDecl = vars.get('--ccm-label-font') ?? ''
+  const fontRaw = fontDecl.replace(/var\((--[\w-]+)\)/g, (_, n) => theme.get(n) ?? vars.get(n) ?? n)
+  const caseRaw = (lookup('--ccm-label-case') ?? '').trim()
+  const tracking = emOf(lookup('--ccm-label-tracking') ?? '')
+  if (!['none', 'uppercase'].includes(caseRaw)) missing.push(`${label}.label-case`)
+  if (tracking === undefined) missing.push(`${label}.label-tracking`)
+  const shadow = lookup('--ccm-card-shadow')
+  if (!shadow) missing.push(`${label}.card-shadow`)
+  return {
+    radius,
+    space,
+    density,
+    edge: { card_shadow: shadow ?? '' },
+    label: { font: /monospace|mono/i.test(fontRaw) ? 'mono' : 'sans', case: caseRaw, tracking_milli_em: tracking ?? 0 },
+  }
+}
+
 export function legacyDirectKeys(rules, id, dark) {
   const vars = legacyVars(rules, id, dark)
   return KEYS.filter((k) => vars.has(`--ccm-${k}`) && !(k in LEGACY_OVERRIDES) && k !== 'accent-hi')
@@ -173,6 +212,8 @@ export async function buildThemes(root = ROOT) {
   const { pal, th } = await loadMeta(root)
   const missing = []
   const themes = {}
+  const frame = buildFrame(sources, root)
+  const classicTheme = themeBlock(sources.texts[0])
   for (const p of pal.NEXT_PALETTES) {
     if (GENERATED_IDS.includes(p.id)) continue
     const entry = { kind: 'palette', name_key: p.nameKey, schemes: [...p.schemes] }
@@ -188,11 +229,12 @@ export async function buildThemes(root = ROOT) {
     if (t.pair) entry.pair = t.pair
     entry.schemes = [t.mode]
     entry[t.mode] = legacyScheme(sources.rules, t.id, t.mode === 'dark', missing)
+    entry.shape = legacyShape(sources.rules, classicTheme, t.id, t.mode === 'dark', frame, missing)
     themes[t.id] = entry
   }
   for (const g of [pal.NEXT_RANDOM_PALETTE, pal.NEXT_CUSTOM_PALETTE]) themes[g.id] = { kind: 'generated', name_key: g.nameKey, schemes: [...g.schemes] }
   if (missing.length) throw new Error(`thieu token (${missing.length}):\n${missing.slice(0, 40).join('\n')}`)
-  return { schema: 1, frame: buildFrame(sources, root), themes, aliases: { ...ALIASES } }
+  return { schema: 1, frame, themes, aliases: { ...ALIASES } }
 }
 
 export function problems(doc) {
@@ -203,6 +245,8 @@ export function problems(doc) {
   for (const [a, target] of Object.entries(doc.aliases)) if (!doc.themes[target]) errs.push(`alias ${a} tro toi id khong co: ${target}`)
   for (const [id, t] of Object.entries(doc.themes)) {
     if (t.kind === 'generated') continue
+    if (t.kind === 'legacy' && !t.shape) errs.push(`${id}.shape thieu`)
+    if (t.kind !== 'legacy' && t.shape) errs.push(`${id}.shape chi danh cho theme cu`)
     for (const s of t.schemes) {
       const sc = t[s]
       for (const key of KEYS) {

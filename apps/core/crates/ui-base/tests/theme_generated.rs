@@ -3,6 +3,7 @@ use std::process::Command;
 use ui_base::theme::generated::{self, Kind, Tokens, COLOR_KEYS, STRING_KEYS};
 use ui_base::theme::resolve::{db, resolve, ThemeInputs};
 use ui_base::theme::rgba::Rgba;
+use ui_base::theme::shape;
 use ui_base::theme::Scheme;
 
 #[test]
@@ -60,13 +61,57 @@ fn variant_keys_keep_existing_ids() {
 }
 
 #[test]
-fn shape_comes_from_frame_for_every_theme() {
-    for t in generated::THEMES.iter() {
+fn next_palette_uses_frame() {
+    for t in generated::THEMES.iter().filter(|t| t.kind != Kind::Legacy) {
         assert_eq!(*generated::shape(t.id), generated::FRAME_SHAPE, "{}", t.id);
+        assert!(!shape::has_own_shape(t.id), "{}", t.id);
     }
     assert_eq!(generated::FRAME_SHAPE.radius_window, generated::frame::RADIUS_WINDOW);
     assert_eq!(generated::FRAME_SHAPE.gap_shell, 12);
+    assert!(generated::FRAME_SHAPE.is_frame());
+    assert_eq!(generated::FRAME_SHAPE.card_shadow, None);
     assert_eq!(*generated::shape("no-such-theme"), generated::FRAME_SHAPE);
+}
+
+#[test]
+fn legacy_theme_has_shape() {
+    let d = db();
+    let legacy: Vec<_> = generated::THEMES.iter().filter(|t| t.kind == Kind::Legacy).collect();
+    assert_eq!(legacy.len(), 15);
+    for t in legacy {
+        let def = d.get(t.id).unwrap().shape.as_ref().unwrap_or_else(|| panic!("{} thieu shape", t.id));
+        assert!(def.matches(&t.shape), "{}", t.id);
+        assert!(shape::has_own_shape(t.id), "{}", t.id);
+        assert!(t.shape.card_shadow.is_some(), "{}", t.id);
+        assert_eq!(t.shape.row, generated::frame::SIZE_ROW, "{}", t.id);
+    }
+    for t in generated::THEMES.iter().filter(|t| t.kind != Kind::Legacy) {
+        assert!(d.get(t.id).unwrap().shape.is_none(), "{}", t.id);
+    }
+}
+
+#[test]
+fn legacy_shape_values_follow_classic_css() {
+    let classic = generated::shape("dracula");
+    assert_eq!((classic.radius_card, classic.radius_control, classic.radius_inner, classic.radius_window), (12, 8, 6, 12));
+    assert_eq!((classic.gap_shell, classic.pane_ring_w), (8, 2));
+    assert!(!classic.label_mono && !classic.label_upper);
+    assert_eq!(classic.label_tracking_em(), 0.0);
+    let console = generated::shape("console");
+    assert_eq!((console.radius_card, console.radius_control, console.radius_inner), (6, 4, 3));
+    assert_eq!((console.gap_shell, console.pane_ring_w), (6, 1));
+    assert!(console.label_mono && console.label_upper);
+    assert!((console.label_tracking_em() - 0.08).abs() < 1e-6);
+    assert_ne!(*console, generated::FRAME_SHAPE);
+    assert_eq!(generated::shape("light").card_shadow, Some("0 0 0 0.5px rgb(0 0 0 / 0.07), 0 1px 3px rgb(0 0 0 / 0.05)"));
+    assert_eq!(generated::shape("dark").card_shadow, Some("0 0 0 0.5px rgb(255 255 255 / 0.08)"));
+}
+
+#[test]
+fn legacy_shape_ignores_theme_aliases_and_id_compare() {
+    assert_eq!(shape::shape("console"), generated::shape("console"));
+    assert!(!shape::has_own_shape("mist"));
+    assert!(!shape::has_own_shape("galaxy"));
 }
 
 #[test]

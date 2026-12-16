@@ -100,3 +100,4 @@ Plan: `.planning/PLAN-v110-modules.md`. Pipeline `v110-modules`.
 - [~] Giao MAC-09.7 snapshot scenes mac. Đang chạy 3: WIRE-LOG, P4.10-11b, 09.7.
 - [x] Commit 86e1cb6d MAC-09.7 scene snapshots (partial, 66 baseline chờ duyệt).
 - [x] Handoff mới: .planning/HANDOFF-2026-12-17-mac.md (cũ sang archive/).
+- [x] Chủ nhân duyệt 66 baseline scene mac + git.diff.inline + git.log.

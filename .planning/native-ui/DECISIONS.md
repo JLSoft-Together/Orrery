@@ -77,3 +77,4 @@ Chủ nhân chọn qua Telegram: theme next (galaxy, orrery, mist...) trên cả
 - 2026-12-16: test id Segmented thống nhất kind `kit.segmented.<id>.<value>` cả win và mac (win đổi từ `kit.segment.*`).
 - 2026-12-16 · Chủ nhân: làm xong mac trước, win + Compose Android làm sau trên máy Windows. Bỏ ràng buộc lệch max 1 phase giữa 2 nửa (`wp-next.mjs --no-lag`). Manager max 6 agent; nhiều agent cùng apps/mac được, mỗi agent 1 thư mục Feature riêng (đĩa còn ~106 GB, không tách worktree build riêng). WP webview 07.2 đến 07.10, 07.12, 07.13, 06.14 đánh skip theo quyết định bỏ webview.
 - 2026-12-16 · Chủ nhân: YAML trong `parse_json_tree` (core-vm) giữ nguyên, không thêm crate yaml. Đừng đề xuất lại.
+- 2026-12-17 · Chủ nhân duyệt ảnh: 66 baseline SceneSnapshotTests mac (86e1cb6d), git.diff.inline (733c8a12), git.log (2d724623).

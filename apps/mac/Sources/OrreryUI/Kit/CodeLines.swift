@@ -28,11 +28,13 @@ public struct CodeLineStyle: Sendable, Equatable {
     public var language: SyntaxLanguage?
     public var wrap: Bool
     public var twoGutters: Bool
+    public var syntax: CodeSyntax?
 
-    public init(language: SyntaxLanguage? = nil, wrap: Bool = true, twoGutters: Bool = false) {
+    public init(language: SyntaxLanguage? = nil, wrap: Bool = true, twoGutters: Bool = false, syntax: CodeSyntax? = nil) {
         self.language = language
         self.wrap = wrap
         self.twoGutters = twoGutters
+        self.syntax = syntax
     }
 }
 
@@ -42,18 +44,20 @@ public struct CodeLines<Below: View>: View {
     let current: Int?
     let currentMark: Range<Int>?
     let selection: ClosedRange<Int>?
+    let top: Binding<Int?>?
     let onSelect: ((Int, Bool) -> Void)?
     let below: (CodeLine) -> Below
 
     public init(
         _ lines: [CodeLine], style: CodeLineStyle = CodeLineStyle(), current: Int? = nil, currentMark: Range<Int>? = nil,
-        selection: ClosedRange<Int>? = nil, onSelect: ((Int, Bool) -> Void)? = nil, @ViewBuilder below: @escaping (CodeLine) -> Below
+        selection: ClosedRange<Int>? = nil, top: Binding<Int?>? = nil, onSelect: ((Int, Bool) -> Void)? = nil, @ViewBuilder below: @escaping (CodeLine) -> Below
     ) {
         self.lines = lines
         self.style = style
         self.current = current
         self.currentMark = currentMark
         self.selection = selection
+        self.top = top
         self.onSelect = onSelect
         self.below = below
     }
@@ -77,9 +81,11 @@ public struct CodeLines<Below: View>: View {
                             .frame(maxWidth: .infinity, alignment: .leading)
                         }
                     }
+                    .scrollTargetLayout()
                     .padding(.vertical, Space.sm)
                     .frame(width: CodeRowMetrics.rowWidth(viewport: geo.size.width, content: contentWidth, wrap: style.wrap), alignment: .leading)
                 }
+                .scrollPosition(id: top ?? .constant(nil), anchor: .top)
                 .onChange(of: current) { _, id in
                     if let id { proxy.scrollTo(id, anchor: .center) }
                 }

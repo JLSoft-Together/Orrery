@@ -79,7 +79,7 @@ public struct FilesView: View {
         case .loading:
             ShimmerRows().padding(Space.xl).frame(maxHeight: .infinity, alignment: .top)
         case .text:
-            CodeLines(model.lines, style: CodeLineStyle(language: model.language, wrap: wrap), current: model.current?.line, currentMark: model.current?.range)
+            CodeView(model.lines, style: CodeLineStyle(language: model.syntax == nil ? model.language : nil, wrap: wrap, syntax: model.syntax), current: model.current?.line, currentMark: model.current?.range)
                 .kitSurface(.sunken)
         case .binary(let size):
             EmptyState(.binary, title: L.s("files.binary"), message: Self.bytes(size))

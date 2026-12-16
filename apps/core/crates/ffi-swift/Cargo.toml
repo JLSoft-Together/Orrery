@@ -20,6 +20,7 @@ required-features = ["bindgen"]
 [dependencies]
 host-core = { path = "../host-core" }
 core-vm = { path = "../core-vm" }
+core-syntax = { path = "../core-syntax" }
 ui-base = { path = "../ui-base" }
 uniffi = "0.33"
 serde_json.workspace = true

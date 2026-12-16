@@ -3809,6 +3809,40 @@
         }
       }
     },
+    "code.minimap": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Code minimap, click to jump"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Minimap code, bấm để nhảy tới dòng"
+          }
+        }
+      }
+    },
+    "files.plain": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "File too large for syntax colors, shown as plain text"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "File quá lớn để tô màu cú pháp, hiển thị dạng text thường"
+          }
+        }
+      }
+    },
     "code.wrap": {
       "extractionState": "manual",
       "localizations": {

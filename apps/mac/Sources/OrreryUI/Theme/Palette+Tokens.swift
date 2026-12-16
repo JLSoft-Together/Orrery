@@ -66,7 +66,8 @@ extension Palette {
             terminal: terminal,
             syntax: SyntaxPalette(
                 keyword: readable(t.synKeyword), string: readable(t.synString), comment: readable(t.synComment),
-                number: readable(t.synNumber), type: readable(t.synType), function: readable(t.synFunc)
+                number: readable(t.synNumber), type: readable(t.synType), function: readable(t.synFunc),
+                variable: readable(t.synVar), punct: readable(t.wellInk)
             )
         )
     }

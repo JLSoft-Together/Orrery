@@ -1166,6 +1166,7 @@ version = "0.1.0"
 dependencies = [
  "core-http",
  "core-store",
+ "core-syntax",
  "core-vm",
  "e2e-host",
  "e2e-proto",

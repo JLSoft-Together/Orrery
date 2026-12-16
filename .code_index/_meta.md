@@ -8,12 +8,8 @@
 - 2026-12-16 MAC-SHAPE-KITGEOM: `ffi-swift/src/{kit_geom.rs,shell.rs}` (QR / markdown / chart geom, `appearance_zoom`), mac `Theme/{Shape,ShadowCss,ZoomStore}.swift` + `Kit/{QR,Markdown,Chart,ChartSmall}.swift` + `OrreryBridge/KitGeomBridge.swift`; xem `mac-kit-widgets.md`, `mac-appearance.md`
 - 2026-12-16 WP-03.9: `ffi-swift` đường nóng byte C ABI (`hot.rs`: `orrery_term_{set,clear}_byte_cb`, `pause_read` / `resume_read`, `include/orrery_term.h`), `TermHubFfi::open_hot`, `tests/term_hot.rs` (8 test), `benches/term_hot.rs` (64 KiB x 10 000); xem `host-core-native.md`
 - 2026-12-16 FFI-SHELL: `ffi-swift/src/shell.rs` export bounds `shell-appearance.json` (+ hidden notice) + LaunchAgent + `channel_version/name`; `host-core-identity.md`, `mac-core.md`
-- 2026-12-16 WP-06.2: mac bridge gom `MacUi` / `MacEffects` / `MacDialogs` / `LoginItem` / `MainHop` + `ErrorMap` / `Log` vào `OrreryBridge` (hooks public, `NoticeDto` map ở `AppController.makeHooks`), test `MacUiTests`; `mac-core.md`
 - 2026-12-16 WP-05.6: tray native win (`TrayModel`, gate 1 s, `OsEvent::OpenCompact`); `win-tray.md`
-- 2026-12-16 WP-06.2: mac `OrreryBridge/{MacUi,MacEffects,MacDialogs,ErrorMap,Log}.swift` (HostUiCallback 29 phương thức, hooks inject, LoginItem), `OrreryBridgeTests/MacUiTests`; xem `mac-windows.md`
-- 2026-12-16 WP-06.7: mac menu bar dựng từ MenuSpec (`Menu/MainMenu`, `CommandRouter`, `MenuTarget.validateMenuItem`, `MenuController`), test `MainMenuTests`; xem `mac-windows.md`
 - 2026-12-16 WP-10.4 win: `host-core/autostart/win_io.rs` (Run + StartupApproved I/O), `os/win/login.rs` qua host-core, `aumid()` theo kênh thay hằng `dev.ccm.monitor`; xem `host-core-identity.md`
-- 2026-12-16 WP-06.8 + R1A-32: mac `StatusItem/{TrayModel,StatusItemController}`, `Dock/{DockModel,DockController}`, `Links/LinkHandlerRegistrar` (handler `agent-monitor` theo kênh), `Core/QuitGuard`, test `StatusItemTests`; xem `mac-tools.md`, `mac-windows.md`
 - 2026-12-16 WP-04.8 win: Kit nhóm 1 `ui/kit/{button,chip,tooltip,toggle,segmented,select,textarea,overlay,side_sheet,popover,menu,menu_model,toast,banner,empty,e2e}.rs` + `Dialog` / `TextInput::search`, id E2E `kit.<kind>.<name>`, audit gpui-component (không dùng, cần Root); xem `native-win.md`
 - 2026-12-16 FFI-GAPS: `OrreryError::Api`, `ipc_dispatch_cancel`, `set_look_bounds`, `ffi-swift/motion.rs` (motion + sky); xem `mac-ffi-gaps.md`
 - 2026-12-16 WP-04.10 mac: Kit mở rộng `Kit/{KitID,Toggles,ToggleModel,Select,SelectModel,Tooltip,SideSheet,TextArea,Tree,TreeModel,TabReorder,SegmentedModel,Accordion,Wizard,KeyCapture,ColorPicker,ColorModel,ZoomHud,ImageCompare}.swift`, id `kit.<kind>.<name>`, nhãn VoiceOver; xem `mac-kit-widgets.md`
@@ -30,3 +26,4 @@
 - 2026-12-16 WIN-04.15 + 04.13 win: `ui/chrome.rs` (Theme.elev, pane), kit surface / tab đọc elevation + tint, `ui/syntax/engine.rs` CodeSyntax (core-syntax, cửa sổ nhìn thấy, plain quá ngưỡng), `kit/minimap.rs`; xem `win-kit.md`
 - 2026-12-16 WP-04.13 more: core-syntax 32 ngôn ngữ, golden shiki (`core-syntax.md`)
 - 2026-12-16 MAC-04.15/16: `mac-feedback.md`
+- 2026-12-16 MAC-04.13: `ffi-swift/src/syntax.rs` (`syntax_spans`, `SyntaxHighlighter` tăng dần, offset UTF-16), mac `Kit/{CodeView,Minimap}.swift` + `Syntax/CodeSyntax.swift`, Files viewer nối; xem `mac-syntax.md`

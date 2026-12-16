@@ -76,18 +76,22 @@ public struct SyntaxPalette: Sendable, Equatable {
     public var number: RGBA
     public var type: RGBA
     public var function: RGBA
+    public var variable: RGBA
+    public var punct: RGBA
 
     public static let light = SyntaxPalette(
         keyword: RGBA(0x9b2393), string: RGBA(0xc41a16), comment: RGBA(0x55606b),
-        number: RGBA(0x1c00cf), type: RGBA(0x0b4f79), function: RGBA(0x2d6168)
+        number: RGBA(0x1c00cf), type: RGBA(0x0b4f79), function: RGBA(0x2d6168),
+        variable: RGBA(0x3a3d44), punct: RGBA(0x1c1e22)
     )
 
     public static let dark = SyntaxPalette(
         keyword: RGBA(0xff7ab2), string: RGBA(0xff8170), comment: RGBA(0x7f8c98),
-        number: RGBA(0xd9c97c), type: RGBA(0x6bdfff), function: RGBA(0x67b7a4)
+        number: RGBA(0xd9c97c), type: RGBA(0x6bdfff), function: RGBA(0x67b7a4),
+        variable: RGBA(0xb9c2cc), punct: RGBA(0xe6e8eb)
     )
 
-    public var all: [RGBA] { [keyword, string, comment, number, type, function] }
+    public var all: [RGBA] { [keyword, string, comment, number, type, function, variable, punct] }
 }
 
 public struct Palette: Sendable, Equatable {

@@ -11,6 +11,7 @@ mod kit_geom;
 mod menu;
 mod monitor;
 mod shell;
+mod syntax;
 mod motion;
 mod term;
 mod theme;
@@ -41,6 +42,7 @@ pub use shell::{appearance_bounds, appearance_zoom, set_appearance_zoom, appeara
 pub use monitor::{MonitorObserver, MonitorTapFfi};
 pub use motion::*;
 pub use term::{BookmarkDto, BookmarkToggleDto, CmdEntryDto, FinishedCommandDto, MarksDto, MenuChoicesDto, MenuItemDto, TermEventDto, TermHubFfi, TermOpenDto, TermPaneFfi, TermSinkCallback};
+pub use syntax::{syntax_spans, syntax_supports, syntax_within_limit, SyntaxHighlighter, SyntaxSpanDto};
 pub use theme::{theme_chrome, theme_pane, theme_resolve, theme_shape, theme_variant_key, theme_variants, ThemeVariantDto};
 pub use theme_dto::{ChromeDto, PaneDto, ShapeDto, TokensDto};
 pub use tray::{tray_resolve, tray_row_label, tray_state, tray_tooltip, TrayStateDto, TrayStateSummaryDto, TrayWaitingRowDto};

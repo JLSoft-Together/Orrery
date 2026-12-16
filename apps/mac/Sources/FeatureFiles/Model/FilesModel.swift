@@ -21,6 +21,7 @@ public final class FilesModel {
     public private(set) var matches: [TextMatch] = []
     public private(set) var cursor = 0
     public private(set) var language: SyntaxLanguage?
+    public private(set) var syntax: CodeSyntax?
     public var query = "" {
         didSet { if query != oldValue { search() } }
     }
@@ -75,6 +76,7 @@ public final class FilesModel {
         let mine = openToken
         viewer = .loading
         language = nil
+        syntax = nil
         raw = []
         base = []
         lines = []
@@ -85,13 +87,15 @@ public final class FilesModel {
             switch result {
             case .text(let text):
                 let lang = SyntaxLanguage.detect(path: path)
-                let built = await Task.detached(priority: .userInitiated) { () -> ([String], [CodeLine]) in
+                let built = await Task.detached(priority: .userInitiated) { () -> ([String], [CodeLine], CodeSyntax?) in
                     let raw = TextSearch.lines(text)
-                    let states = lang.map { SyntaxTokenizer.states(raw, $0) }
-                    return (raw, raw.enumerated().map { CodeLine(id: $0.offset, gutter: String($0.offset + 1), text: $0.element, state: states?[$0.offset] ?? 0) })
+                    let engine = CodeSyntax(lines: raw, path: path)
+                    let states = engine == nil ? lang.map { SyntaxTokenizer.states(raw, $0) } : nil
+                    return (raw, raw.enumerated().map { CodeLine(id: $0.offset, gutter: String($0.offset + 1), text: $0.element, state: states?[$0.offset] ?? 0) }, engine)
                 }.value
                 guard mine == openToken else { return }
                 language = lang
+                syntax = built.2
                 raw = built.0
                 base = built.1
                 lines = built.1

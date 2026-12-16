@@ -92,7 +92,14 @@ struct CodeLineRow: View {
 
     private func attributed(_ p: Palette) -> AttributedString {
         let highlight = line.tone == .hunk || line.tone == .meta ? nil : style.language
-        var s = line.text.isEmpty ? AttributedString(" ") : SyntaxHighlight.attributed(line.text, language: highlight, state: line.state, palette: p.syntax)
+        var s: AttributedString
+        if line.text.isEmpty {
+            s = AttributedString(" ")
+        } else if let engine = style.syntax, line.tone != .hunk, line.tone != .meta {
+            s = engine.attributed(line: line.id, text: line.text, palette: p.syntax)
+        } else {
+            s = SyntaxHighlight.attributed(line.text, language: highlight, state: line.state, palette: p.syntax)
+        }
         guard !line.marks.isEmpty, !line.text.isEmpty else { return s }
         let count = s.characters.count
         for m in line.marks where m.lowerBound < count {

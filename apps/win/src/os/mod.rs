@@ -1,5 +1,6 @@
 mod attention;
 mod badge;
+pub mod dwm;
 mod instance;
 mod links;
 mod login;

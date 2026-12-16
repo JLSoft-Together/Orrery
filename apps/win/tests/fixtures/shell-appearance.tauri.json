@@ -1,0 +1,22 @@
+{
+  "background": "#101010",
+  "look": {
+    "accent": "#0a84ff",
+    "canvas": "#101010",
+    "dark": true,
+    "faint": "#666666",
+    "ink": "#eeeeee",
+    "muted": "#999999",
+    "surface": "#202020"
+  },
+  "zoom": 1.5,
+  "locale": "en",
+  "bounds": {
+    "x": -1920,
+    "y": -120,
+    "width": 1500,
+    "height": 900,
+    "maximized": false
+  },
+  "hidden_notice": true
+}

@@ -15,7 +15,7 @@ use crate::vm::model::VmModel;
 use crate::vm::prefs_store::{self, PrefsStore};
 use crate::vm::services::Services;
 use crate::vm::source::SessionSource;
-use gpui::{App, AppContext, Bounds, Context, Entity, TitlebarOptions, Window, WindowAppearance, WindowBounds, WindowOptions, px, size};
+use gpui::{App, AppContext, Context, Entity, Window, WindowAppearance, px};
 use std::sync::Arc;
 use ui_base::i18n::Locale;
 
@@ -34,6 +34,16 @@ fn source_for(kind: &SourceKind) -> (Box<dyn SessionSource>, Arc<dyn SessionComm
 type Wiring = Option<super::core_boot::CoreWiring>;
 #[cfg(not(feature = "host"))]
 type Wiring = Option<()>;
+
+#[cfg(feature = "host")]
+fn wiring_slot(w: &Wiring) -> super::look::SlotRef {
+    w.as_ref().map(|w| w.slot.clone())
+}
+
+#[cfg(not(feature = "host"))]
+fn wiring_slot(_w: &Wiring) -> super::look::SlotRef {
+    None
+}
 
 fn pick_source(kind: &SourceKind, _notifier: Arc<dyn crate::vm::notify::Notifier>, _cx: &mut App) -> (Box<dyn SessionSource>, Arc<dyn SessionCommands>, Wiring) {
     #[cfg(feature = "host")]
@@ -267,13 +277,9 @@ pub fn run(opts: StartOpts) {
             }
         }
         let (w, h) = opts.size;
-        let options = WindowOptions {
-            titlebar: Some(TitlebarOptions { title: Some("Orrery".into()), ..Default::default() }),
-            window_bounds: Some(WindowBounds::Windowed(Bounds::centered(None, size(px(w), px(h)), cx))),
-            window_min_size: Some(size(px(720.0), px(480.0))),
-            app_id: Some("dev.ccm.monitor".into()),
-            ..Default::default()
-        };
+        let frame = super::frame::MainFrame { look: super::look::LookStore::new(&crate::boot::single::data_dir(), wiring_slot(&wiring)), slot: wiring_slot(&wiring), notifier: services.notifier.clone(), hide_on_close: wiring.is_some() };
+        let use_saved = matches!(opts.source, SourceKind::Core) && opts.prefs && opts.size == StartOpts::default().size;
+        let options = super::frame::main_options(cx, &frame, use_saved, (w, h));
         if opts.page.as_deref() == Some("gallery") {
             let g = cx.open_window(options, |_, cx| cx.new(|_| super::gallery::KitGallery));
             cx.spawn(async move |cx| {
@@ -284,11 +290,13 @@ pub fn run(opts: StartOpts) {
             .detach();
             return;
         }
+        let hide_on_close = frame.hide_on_close;
         let opts2 = opts.clone();
         let opened = cx.open_window(options, move |window, cx| {
             let root = cx.new(|cx| Root::new(vm, services, window, cx));
             let shell = crate::os::attach(window, &crate::app::os_hub::instance_key());
             root.update(cx, |r, cx| r.attach_os(shell, window, cx));
+            super::frame::install_main(&root, window, cx, &frame);
             #[cfg(not(feature = "host"))]
             crate::boot::single::publish();
             cx.on_app_quit(|_| {
@@ -321,12 +329,14 @@ pub fn run(opts: StartOpts) {
             }
         })
         .detach();
-        cx.on_window_closed(|cx, _| {
-            if cx.windows().is_empty() {
-                cx.quit();
-            }
-        })
-        .detach();
+        if !hide_on_close {
+            cx.on_window_closed(|cx, _| {
+                if cx.windows().is_empty() {
+                    cx.quit();
+                }
+            })
+            .detach();
+        }
         cx.activate(true);
     });
 }

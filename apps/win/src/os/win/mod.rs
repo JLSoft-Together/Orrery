@@ -1,6 +1,5 @@
 pub mod appid;
 pub mod dialog;
-pub mod dwm;
 pub mod icon;
 pub mod login;
 pub mod protocol;

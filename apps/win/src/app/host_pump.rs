@@ -26,10 +26,10 @@ fn save_dir(s: &SaveAs) -> PathBuf {
 fn handle(root: &mut Root, call: UiCall, window: &mut Window, cx: &mut Context<Root>) {
     match call {
         UiCall::Select(id) => {
-            window.activate_window();
+            crate::window::visibility::reveal(window);
             root.open_session(&id, window, cx);
         }
-        UiCall::ShowMain => window.activate_window(),
+        UiCall::ShowMain => crate::window::visibility::reveal(window),
         UiCall::Clipboard(reply) => {
             let _ = reply.send(cx.read_from_clipboard().and_then(|c| c.text()));
         }

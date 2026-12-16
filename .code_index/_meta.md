@@ -2,6 +2,7 @@
 
 Mỗi dòng 1-2 câu: gì, rồi file / symbol chính. Lịch sử trước v110: `archive/_meta-pre-v110.md`; 10/11 đến 21/11: `archive/_meta-v110-v114.md`, 23/11 đến 02/12: `archive/_meta-v111-v117.md` (đường dẫn trong đó có thể đã chết: collector, desktop, web components / lib / stores cũ); 12/2026 cũ: `archive/_meta-2026-12.md`.
 
+- 2026-12-16 WP-05.4: win `window/{bounds,look,frame,close,visibility,compact}.rs` + `os/dwm.rs` (đóng = ẩn + toast lần đầu, bounds vật lý <-> logic, zoom rem, `shell-appearance.json` dùng chung Tauri, compact); xem `win.md`
 - 2026-12-16 NATIVE-TOASTS: win `app/toasts*.rs` + mac `CoreToasts` / `CoreToastCard` / FFI `toast_dismiss|hold|act` nhận `ccm:toasts` của lõi; xem `native-toasts.md`
 - 2026-12-16 WP-08.P4.2: core-vm `derive::rail_ui/*` (collapse, tools, text, select, drag, view, reorder, project, snooze), `rail_menu`, `pane_menu::canonical_menu`; golden 9 target 87 case; xem `core-vm-p4.md`
 - 2026-12-16 WP-01.15b: host-core `services/{ci,checkpoints,away,resources,auto}`, `crash`, `bug_report/nudge`, `links` native focus; `core-serve` `Sampling::set_hidden`; xem `host-core-services.md`

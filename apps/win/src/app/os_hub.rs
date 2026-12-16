@@ -117,9 +117,9 @@ impl Root {
         cx.spawn_in(window, async move |this, cx| {
             while let Ok(ev) = events.recv().await {
                 let alive = this.update_in(cx, |root, window, cx| match ev {
-                    OsEvent::ShowMain => window.activate_window(),
+                    OsEvent::ShowMain => crate::window::visibility::reveal(window),
                     OsEvent::OpenSession { id, .. } => {
-                        window.activate_window();
+                        crate::window::visibility::reveal(window);
                         root.open_session(&id, window, cx);
                     }
                     OsEvent::QuitRequest => crate::boot::single::request_quit(),

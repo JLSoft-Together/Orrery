@@ -1,7 +1,8 @@
 use raw_window_handle::{HasWindowHandle, RawWindowHandle};
 use windows::Win32::Foundation::HWND;
 
-use super::{dwm, taskbar, tray};
+use super::{taskbar, tray};
+use crate::os::dwm;
 use crate::os::{Flash, OsEvent, OsShell, TrayItem, TrayLabels, colorref};
 
 pub struct WinShell {

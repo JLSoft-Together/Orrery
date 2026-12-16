@@ -6,16 +6,19 @@ struct KeyContext: Equatable {
     var capturing = false
     var terminalFocused = false
     var modalOpen = false
+    var toastOpen = false
 }
 
 enum KeyDecision: Equatable {
     case pass
+    case dismissToast
     case overview(reverse: Bool)
     case command(CommandId)
 }
 
 enum KeyRouter {
     static func decide(_ s: Shortcut?, keyCode: UInt16, ctx: KeyContext, menuChords: Set<Shortcut>) -> KeyDecision {
+        if keyCode == 53, ctx.toastOpen, !ctx.capturing, !ctx.terminalFocused, !ctx.modalOpen, s?.mods.isEmpty ?? true { return .dismissToast }
         guard let s else { return .pass }
         if ctx.capturing { return .pass }
         if keyCode == 48, s.mods.contains(.control), !s.mods.contains(.command), !s.mods.contains(.option) {
@@ -38,8 +41,10 @@ final class KeyMonitor {
     private let modifiersReleased: () -> Void
     private let overview: (Bool) -> Void
     private let command: (CommandId) -> Void
+    private let dismissToast: () -> Void
 
-    init(context: @escaping () -> KeyContext, menuChords: @escaping () -> Set<Shortcut>, controlReleased: @escaping () -> Void, modifiersReleased: @escaping () -> Void, overview: @escaping (Bool) -> Void, command: @escaping (CommandId) -> Void) {
+    init(context: @escaping () -> KeyContext, menuChords: @escaping () -> Set<Shortcut>, controlReleased: @escaping () -> Void, modifiersReleased: @escaping () -> Void, overview: @escaping (Bool) -> Void, command: @escaping (CommandId) -> Void, dismissToast: @escaping () -> Void = {}) {
+        self.dismissToast = dismissToast
         self.context = context
         self.menuChords = menuChords
         self.controlReleased = controlReleased
@@ -76,6 +81,9 @@ final class KeyMonitor {
         let s = KeyChord.shortcut(keyCode: keyCode, characters: characters, flags: mods)
         switch KeyRouter.decide(s, keyCode: keyCode, ctx: context(), menuChords: menuChords()) {
         case .pass: return false
+        case .dismissToast:
+            dismissToast()
+            return true
         case .overview(let reverse):
             overview(reverse)
             return true
@@ -111,13 +119,14 @@ extension KeyMonitor {
         KeyMonitor(
             context: { [weak app] in
                 let r = NSApp.keyWindow?.firstResponder
-                return KeyContext(capturing: KeyFocus.capturing(r), terminalFocused: KeyFocus.reserving(r), modalOpen: app?.overlay != nil)
+                return KeyContext(capturing: KeyFocus.capturing(r), terminalFocused: KeyFocus.reserving(r), modalOpen: app?.overlay != nil, toastOpen: app?.toasts.rows.isEmpty == false)
             },
             menuChords: { menuShortcuts(NSApp.mainMenu) },
             controlReleased: { [weak app] in app?.controlReleased() },
             modifiersReleased: { [weak app] in app?.projectModifiersReleased() },
             overview: { [weak app] reverse in if reverse { app?.previousOverview() } else { app?.perform(.overview) } },
-            command: { [weak app] in app?.perform($0) }
+            command: { [weak app] in app?.perform($0) },
+            dismissToast: { [weak app] in app?.dismissTopCoreToast() }
         )
     }
 }

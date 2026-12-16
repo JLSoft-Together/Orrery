@@ -7,11 +7,16 @@ public struct InboxActions {
     public var openPane: (SessionRef) -> Void
     public var viewDiff: (SessionRef) -> Void
     public var review: (SessionRef) -> Void
+    public var snooze: (SessionRef) -> Void
+    public var close: () -> Void
 
     public init(
         answer: @escaping (String, AnswerChoice) -> Void, openPane: @escaping (SessionRef) -> Void,
-        viewDiff: @escaping (SessionRef) -> Void = { _ in }, review: @escaping (SessionRef) -> Void = { _ in }
+        viewDiff: @escaping (SessionRef) -> Void = { _ in }, review: @escaping (SessionRef) -> Void = { _ in },
+        snooze: @escaping (SessionRef) -> Void = { _ in }, close: @escaping () -> Void = {}
     ) {
+        self.snooze = snooze
+        self.close = close
         self.answer = answer
         self.openPane = openPane
         self.viewDiff = viewDiff
@@ -22,6 +27,7 @@ public struct InboxActions {
 public struct InboxView: View {
     @Bindable var model: InboxModel
     let actions: InboxActions
+    @State private var hinted = false
 
     public init(model: InboxModel, actions: InboxActions) {
         self.model = model
@@ -49,8 +55,47 @@ public struct InboxView: View {
                 }
                 .padding(.vertical, Space.xl)
             }
+            if hinted && !model.shown.isEmpty {
+                KitText(L.s("inbox.hint"), .caption, tone: .tertiary, lines: 2)
+                    .padding(.horizontal, Space.xxl)
+                    .padding(.vertical, Space.sm)
+                    .kitID("inbox", "hint")
+            }
         }
         .elevation(.raised, surface: .surface)
+        .focusable()
+        .focusEffectDisabled()
+        .onKeyPress(phases: .down) { press in handle(press) }
+        .kitID("inbox", "panel")
+    }
+
+    private func handle(_ press: KeyPress) -> KeyPress.Result {
+        guard press.modifiers.isDisjoint(with: [.command, .control, .option]) else { return .ignored }
+        let key = press.characters.lowercased()
+        switch (press.key, key) {
+        case (.downArrow, _), (_, "j"): model.move(1)
+        case (.upArrow, _), (_, "k"): model.move(-1)
+        case (.return, _):
+            guard let card = model.selectedCard, card.canOpenPane else { return .ignored }
+            actions.openPane(card.session)
+        case (_, "e"):
+            guard let card = model.selectedCard, InboxKeys.dismissable(card) else { return .ignored }
+            model.dismiss(card.id)
+        case (_, "s"):
+            guard let card = model.selectedCard, card.session.isLocal else { return .ignored }
+            actions.snooze(card.session)
+        case (.escape, _):
+            if model.selectedId != nil { model.select(nil) } else { actions.close() }
+        default: return .ignored
+        }
+        hinted = true
+        return .handled
+    }
+}
+
+public enum InboxKeys {
+    public static func dismissable(_ card: InboxCard) -> Bool {
+        card.kind == .error || card.kind == .changes || card.kind == .waiting
     }
 }
 
@@ -71,8 +116,10 @@ struct InboxGroupView: View {
             .accessibilityElement(children: .combine)
             .accessibilityAddTraits(.isHeader)
             ForEach(group.cards) { card in
-                InboxCardView(card: card, answer: card.questionId.flatMap { model.answers[$0] }, canSend: model.canSend(card), actions: actions) {
+                InboxCardView(card: card, selected: model.selectedId == card.id, answer: card.questionId.flatMap { model.answers[$0] }, canSend: model.canSend(card), actions: actions) {
                     model.dismiss(card.id)
+                } select: {
+                    model.select(card.id)
                 }
             }
         }
@@ -81,13 +128,15 @@ struct InboxGroupView: View {
 
 struct InboxCardView: View {
     let card: InboxCard
+    let selected: Bool
     let answer: AnswerState?
     let canSend: Bool
     let actions: InboxActions
     let dismiss: () -> Void
+    let select: () -> Void
 
     var body: some View {
-        Card(tint: tint) {
+        Card(tint: tint, selected: selected) {
             HStack(spacing: Space.md) {
                 StatusIcon(card.status)
                 KitText(L.s("inbox.kind.\(card.kind.rawValue)"), .bodyStrong, tone: .status(card.status))
@@ -116,12 +165,20 @@ struct InboxCardView: View {
                         actions.openPane(card.session)
                     }
                 }
-                if card.kind == .error || card.kind == .changes || card.kind == .waiting {
+                if card.session.isLocal {
+                    KitButton(L.s("inbox.snooze"), icon: .waiting, variant: .ghost) { actions.snooze(card.session) }
+                        .kitID("inbox", card.id, part: "snooze")
+                }
+                if InboxKeys.dismissable(card) {
                     KitButton(L.s("inbox.dismiss"), variant: .ghost, action: dismiss)
+                        .kitID("inbox", card.id, part: "dismiss")
                 }
             }
             note
         }
+        .kitID("inbox", card.id)
+        .contentShape(Rectangle())
+        .onTapGesture { select() }
     }
 
     private var tint: Tone? {

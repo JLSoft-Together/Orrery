@@ -23,11 +23,39 @@ public final class InboxModel {
     public private(set) var dismissed: Set<String> = []
     public private(set) var answers: [String: AnswerState] = [:]
 
+    public private(set) var selectedId: String?
+
     public init() {}
+
+    public var cardIds: [String] { shown.flatMap(\.cards).map(\.id) }
+
+    public var selectedCard: InboxCard? { selectedId.flatMap { card($0) } }
+
+    public func select(_ id: String?) {
+        selectedId = id
+    }
+
+    public func move(_ delta: Int) {
+        let ids = cardIds
+        guard !ids.isEmpty else { return }
+        guard let current = selectedId.flatMap(ids.firstIndex(of:)) else {
+            selectedId = delta >= 0 ? ids.first : ids.last
+            return
+        }
+        selectedId = ids[min(max(current + delta, 0), ids.count - 1)]
+    }
+
+    public func nextAnswerable(after id: String?) -> InboxCard? {
+        let cards = groups.flatMap(\.cards).filter { $0.kind == .permission || $0.kind == .question }
+        guard !cards.isEmpty else { return nil }
+        guard let id, let i = cards.firstIndex(where: { $0.id == id }) else { return cards.first }
+        return cards[(i + 1) % cards.count]
+    }
 
     public func update(_ inputs: [InboxMachineInput], now: Date = Date()) {
         let next = InboxBuilder.build(inputs, dismissed: dismissed, now: now)
         if next != groups { groups = next }
+        if let s = selectedId, !cardIds.contains(s) { selectedId = nil }
         let live = Set(next.flatMap(\.cards).compactMap(\.questionId))
         for key in answers.keys where !live.contains(key) { answers[key] = nil }
     }
@@ -58,6 +86,11 @@ public final class InboxModel {
     }
 
     public func dismiss(_ cardId: String) {
+        if selectedId == cardId {
+            let ids = cardIds
+            let i = ids.firstIndex(of: cardId) ?? 0
+            selectedId = ids.indices.contains(i + 1) ? ids[i + 1] : (i > 0 ? ids[i - 1] : nil)
+        }
         dismissed.insert(cardId)
         groups = groups.compactMap { g in
             var g = g

@@ -75,3 +75,27 @@ final class KeyRouterTests: XCTestCase {
         XCTAssertEqual(got, ["ovfalse", "palette"])
     }
 }
+
+@MainActor
+final class KeyRouterToastEscapeTests: XCTestCase {
+    func decide(_ ctx: KeyContext, _ s: Shortcut? = Shortcut("\u{1b}", [])) -> KeyDecision {
+        KeyRouter.decide(s, keyCode: 53, ctx: ctx, menuChords: [])
+    }
+
+    func testEscapeClosesTopToastOnlyWhenFocusIsFree() {
+        XCTAssertEqual(decide(KeyContext(toastOpen: true)), .dismissToast)
+        XCTAssertEqual(decide(KeyContext(toastOpen: true), nil), .dismissToast)
+        XCTAssertEqual(decide(KeyContext()), .pass)
+        XCTAssertEqual(decide(KeyContext(capturing: true, toastOpen: true)), .pass)
+        XCTAssertEqual(decide(KeyContext(terminalFocused: true, toastOpen: true)), .pass)
+        XCTAssertEqual(decide(KeyContext(modalOpen: true, toastOpen: true)), .pass)
+        XCTAssertEqual(decide(KeyContext(toastOpen: true), Shortcut("\u{1b}", .shift)), .pass)
+    }
+
+    func testMonitorRunsDismissToast() {
+        var closed = 0
+        let m = KeyMonitor(context: { KeyContext(toastOpen: true) }, menuChords: { [] }, controlReleased: {}, modifiersReleased: {}, overview: { _ in }, command: { _ in }, dismissToast: { closed += 1 })
+        XCTAssertTrue(m.handle(flags: [], flagsChanged: false, keyCode: 53, characters: "\u{1b}"))
+        XCTAssertEqual(closed, 1)
+    }
+}

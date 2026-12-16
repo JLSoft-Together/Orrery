@@ -100,7 +100,9 @@ public struct RootView: View {
                 answer: { app.answer(cardId: $0, choice: $1) },
                 openPane: { app.openSession($0) },
                 viewDiff: { app.viewDiff($0) },
-                review: { app.reviewWithCodex($0) }
+                review: { app.reviewWithCodex($0) },
+                snooze: { app.snooze($0, minutes: 15) },
+                close: { app.page = .workspace }
             ))
         case .orbit:
             OrbitView(model: app.orbit, actions: app.orbitActions, loading: app.monitor.connection == .connecting && app.monitor.state.terminals.isEmpty, stale: app.monitor.isStale)

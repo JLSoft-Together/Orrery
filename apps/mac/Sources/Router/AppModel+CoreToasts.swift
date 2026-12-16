@@ -27,6 +27,11 @@ extension AppModel {
         closeCoreToast(id)
     }
 
+    public func dismissTopCoreToast() {
+        guard let first = toasts.rows.first else { return }
+        closeCoreToast(first.id)
+    }
+
     public func holdCoreToast(_ id: String, _ on: Bool) {
         toasts.port?.hold(id, on)
     }

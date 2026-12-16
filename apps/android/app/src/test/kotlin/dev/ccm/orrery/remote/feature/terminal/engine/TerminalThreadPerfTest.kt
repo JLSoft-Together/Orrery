@@ -37,7 +37,9 @@ class TerminalThreadPerfTest {
     @Test
     fun coldJvmVersusWarmParseOfASnapshot() {
         val java = File(System.getProperty("java.home"), "bin/java").path
-        val proc = ProcessBuilder(java, "-cp", System.getProperty("java.class.path"), ColdParseProbe::class.java.name)
+        val argFile = File.createTempFile("cold-parse", ".args").apply { deleteOnExit() }
+        argFile.writeText("-cp\n\"" + System.getProperty("java.class.path").replace("\\", "/") + "\"\n")
+        val proc = ProcessBuilder(java, "@" + argFile.path, ColdParseProbe::class.java.name)
             .redirectErrorStream(true)
             .start()
         val out = proc.inputStream.bufferedReader().readText()

@@ -35,6 +35,7 @@ public final class ChangesModel {
     public internal(set) var branches: [GitBranch] = []
     public var note: GitNote?
     public var confirm: GitConfirm?
+    public var stashAsk: StashAsk?
     public var commitMessage = ""
     @ObservationIgnored let git: any GitSource
     @ObservationIgnored var token = 0
@@ -48,6 +49,7 @@ public final class ChangesModel {
     public internal(set) var split: DiffSplit = .empty
     public var popupBlock: Int?
     @ObservationIgnored var unified = ""
+    @ObservationIgnored var commentMap = SplitCommentMap()
     @ObservationIgnored var rowIDs: [Int: Int] = [:]
     @ObservationIgnored var expanded: Set<String> = []
 
@@ -123,6 +125,7 @@ public final class ChangesModel {
         removed = parsed.removed
         language = lang
         unified = text
+        commentMap = SplitCommentMap(rows: parsed.lines)
         rowIDs = parsed.rowIDs
         expanded = []
         currentBlock = 0
@@ -143,6 +146,7 @@ public final class ChangesModel {
         hunkOfRow = [:]
         patch = DiffPatch(header: [], hunks: [])
         unified = ""
+        commentMap = SplitCommentMap()
         rowIDs = [:]
         expanded = []
         inline = .empty

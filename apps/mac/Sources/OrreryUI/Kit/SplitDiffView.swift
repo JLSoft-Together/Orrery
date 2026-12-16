@@ -15,13 +15,16 @@ public struct SplitDiffView<Popup: View>: View {
     let onExpand: (String) -> Void
     let onRevert: (Int) -> Void
     let onFocus: (Int) -> Void
+    let isSelected: (SplitRow, SplitPane) -> Bool
+    let onSelect: ((SplitRow, SplitPane, Bool) -> Void)?
     @Binding var popup: Int?
     let popupContent: (Int) -> Popup
 
     public init(
         _ split: DiffSplit, current: Int? = nil, canRevert: Bool = false, revertBlocked: String? = nil, sides: (left: String, right: String),
         popup: Binding<Int?>, onExpand: @escaping (String) -> Void = { _ in }, onRevert: @escaping (Int) -> Void = { _ in },
-        onFocus: @escaping (Int) -> Void = { _ in }, @ViewBuilder popupContent: @escaping (Int) -> Popup
+        onFocus: @escaping (Int) -> Void = { _ in }, isSelected: @escaping (SplitRow, SplitPane) -> Bool = { _, _ in false },
+        onSelect: ((SplitRow, SplitPane, Bool) -> Void)? = nil, @ViewBuilder popupContent: @escaping (Int) -> Popup
     ) {
         self.split = split
         self.current = current
@@ -32,6 +35,8 @@ public struct SplitDiffView<Popup: View>: View {
         self.onExpand = onExpand
         self.onRevert = onRevert
         self.onFocus = onFocus
+        self.isSelected = isSelected
+        self.onSelect = onSelect
         self.popupContent = popupContent
     }
 
@@ -136,7 +141,8 @@ public struct SplitDiffView<Popup: View>: View {
             let isCurrent = current != nil && row.block == current
             CodeLineRow(
                 line: SplitRowText.line(row, id: index, number: SplitRowText.number(row, left: side == .left)),
-                style: CodeLineStyle(wrap: false), current: nil, selected: false, onSelect: nil,
+                style: CodeLineStyle(wrap: false), current: nil, selected: isSelected(row, side),
+                onSelect: onSelect.map { pick in { _, extend in pick(row, side, extend) } },
                 natural: { w in
                     if side == .left { if w > leftWidth { leftWidth = w } } else if w > rightWidth { rightWidth = w }
                 }

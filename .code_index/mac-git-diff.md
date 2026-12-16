@@ -28,3 +28,12 @@ Report: `.planning/native-ui/wp/MAC-P7.5-report.md`. Logic thuần ở core-vm `
 
 ## Test
 `OrreryBridgeTests/DiffCoreTests`, `OrreryUITests/{DiffViewMetricsTests,SplitDiffModelTests}`, `FeatureGitTests/{DiffInlineTests,SplitDiffTests}`, snapshot `OrreryUISnapshotTests/GitDiffSnapshotTests` (`git.diff.inline`, dark + light).
+
+## MAC-P7.7b + P7.9 (nốt SplitDiff, ChangesPane, Stash)
+Report: `.planning/native-ui/wp/MAC-P7.7b-P7.9-report.md`.
+- Phím F7 / Shift+F7: `FeatureGit/Views/DiffStepKeys.swift` (`DiffStepShortcuts`, hai Button ẩn `keyboardShortcut(F7)` trong `ChangesDiffPane.background`, không đụng `KeyMonitor`; F7 = `0xF70A` = `NSF7FunctionKey`). `stepBlock` kéo popup đang mở theo block mới.
+- Comment trong Split: `SplitDiffView` thêm `isSelected` / `onSelect` (bấm số dòng ở gutter, Shift mở rộng, như inline). `Model/SplitCommentMap.swift` đổi (pane, `SplitRow`) sang id dòng của `ChangesModel.rows` (`byOld` cho pane trái, `byNew` cho pane phải) nên chung `CommentsModel` với inline. Ô nhập + thẻ comment nằm ở dải dưới Split (`Views/ChangesSplitComments.swift`, max `Size.splitComments`), vì 2 pane cuộn đồng bộ bằng dòng cao cố định, chèn thẻ giữa dòng sẽ lệch `map_row`.
+- Toggle option: `Views/DiffOptionsPopover.swift` (nút `.sliders`, popover: Highlight 5 chế độ, Context 3 / 5 / 10, Collapse, Align chỉ bật khi Split), nối `ChangesModel.changeOptions` -> `setOptions`.
+- Stash: `GitSource.stash(repo:name:includeUntracked:)` (mặc định `unavailable`), `ProcessGitWrite.stash` chạy `git stash push [-u] [-m name]` (`writeCommands` thêm `stash`, output "No local changes to save" -> `rejected("nothing")`), `SampleGitSource.stash`. `Model/ChangesStash.swift` (`StashAsk`, `StashName.make/clean`, `requestStash` / `submitStash` / `cancelStash`), `Views/StashDialog.swift` (`DialogCard`, test id `stash.name` / `stash.untracked` / `stash.confirm`), nút Stash trong toolbar `ChangesView`.
+- CommitBox / Discard / Review with Codex đã có từ trước (`ChangesFileList.commitBox`, `ChangesView.confirm`, `ChangesContext.review` -> `AppModel.reviewWithCodex` chạy `codex review --uncommitted` trong shell pane, chỉ khi bấm nút).
+- Test: `FeatureGitTests/ChangesStashSplitTests`, `OrreryBridgeTests/GitStashTests`.

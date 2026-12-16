@@ -72,6 +72,7 @@ extension ChangesModel {
         let n = blockCount
         guard n > 0 else { return }
         currentBlock = ((currentBlock + delta) % n + n) % n
+        if popupBlock != nil { popupBlock = currentBlock }
     }
 
     public func requestRevert(block: Int) {

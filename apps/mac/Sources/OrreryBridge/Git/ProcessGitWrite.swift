@@ -1,7 +1,7 @@
 import Foundation
 
 extension ProcessGitSource {
-    static let writeCommands: Set<String> = ["add", "restore", "rm", "apply", "clean", "commit", "switch", "worktree"]
+    static let writeCommands: Set<String> = ["add", "restore", "rm", "apply", "clean", "commit", "switch", "worktree", "stash"]
     static let commitTimeout: TimeInterval = 60
     static let worktreeTimeout: TimeInterval = 130
 
@@ -44,6 +44,23 @@ extension ProcessGitSource {
         guard !FileManager.default.fileExists(atPath: path) else { throw GitError.rejected("exists: \(path)") }
         let exists = (try? await branches(repo: repo))?.contains { $0.name == branch } ?? false
         try await write(Self.worktreeAddArgs(path: path, branch: branch, existing: exists), repo: repo, limit: Self.worktreeTimeout)
+    }
+
+    public func stash(repo: String, name: String, includeUntracked: Bool) async throws {
+        let label = Self.stashLabel(name)
+        let out = try await write(Self.stashArgs(label, untracked: includeUntracked), repo: repo, limit: Self.commitTimeout)
+        if out.contains("No local changes to save") { throw GitError.rejected("nothing") }
+    }
+
+    static func stashLabel(_ name: String) -> String {
+        String(name.trimmingCharacters(in: .whitespacesAndNewlines).replacingOccurrences(of: "\n", with: " ").prefix(200))
+    }
+
+    static func stashArgs(_ label: String, untracked: Bool) -> [String] {
+        var a = ["stash", "push"]
+        if untracked { a.append("-u") }
+        if !label.isEmpty { a += ["-m", label] }
+        return a
     }
 
     static func stageArgs(_ paths: [String]) -> [String] { ["add", "--"] + paths }

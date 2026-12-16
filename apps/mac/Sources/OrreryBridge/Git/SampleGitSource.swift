@@ -33,6 +33,9 @@ public struct SampleGitSource: GitSource {
     public func discard(repo: String, change: GitFileChange) async throws { state.remove(change.path) }
     public func commit(repo: String, message: String) async throws -> String { state.commit(message) }
     public func switchBranch(repo: String, name: String) async throws { state.switchTo(name) }
+    public func stash(repo: String, name: String, includeUntracked: Bool) async throws {
+        guard state.stashAll(includeUntracked: includeUntracked) else { throw GitError.rejected("nothing") }
+    }
     public func addWorktree(repo: String, path: String, branch: String) async throws {
         guard GitRefName.isValid(branch) else { throw GitError.invalidName }
     }
@@ -85,6 +88,14 @@ final class SampleGitState: @unchecked Sendable {
                 list[i].staged = staged
                 list[i].unstaged = !staged
             }
+        }
+    }
+
+    func stashAll(includeUntracked: Bool) -> Bool {
+        lock.withLock {
+            let before = list.count
+            list.removeAll { includeUntracked || $0.kind != .untracked }
+            return list.count < before
         }
     }
 

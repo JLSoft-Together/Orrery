@@ -65,6 +65,7 @@ public enum Size {
     public static let settingsLabel: CGFloat = 200
     public static let textArea: CGFloat = 44
     public static let commentField: CGFloat = 320
+    public static let splitComments: CGFloat = 160
     public static let toolbarHint: CGFloat = 26
     public static let focusRing: CGFloat = 2
     public static let timelineRow: CGFloat = 18

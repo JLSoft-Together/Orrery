@@ -13,6 +13,7 @@ struct ChangesDiffPane: View {
             diff.frame(maxWidth: .infinity, maxHeight: .infinity)
             CommentBar(model: model.comments, targets: context.targets(), input: context.input)
         }
+        .background { DiffStepShortcuts(model: model) }
     }
 
     private func header(_ f: GitFileChange) -> some View {
@@ -24,10 +25,11 @@ struct ChangesDiffPane: View {
                 IconButton(.chevronUp, label: L.s("diff.change.prev"), size: .sm, id: "diff.prev") { model.stepBlock(-1) }
                 IconButton(.chevronDown, label: L.s("diff.change.next"), size: .sm, id: "diff.next") { model.stepBlock(1) }
             }
+            DiffOptionsButton(model: model)
             Segmented(DiffLayoutMode.allCases.map { ($0, L.s("diff.layout.\($0.rawValue)")) }, selection: Binding(
                 get: { model.layout }, set: { l in model.pickLayout(l) }
             ))
-            if model.comments.selection == nil && model.layout == .inline {
+            if model.comments.selection == nil {
                 KitText(L.s("comments.hint"), .caption, tone: .tertiary)
             }
             if f.stageState == .partial {
@@ -52,7 +54,10 @@ struct ChangesDiffPane: View {
                 EmptyState(.file, title: L.s("changes.noDiff.title"), message: L.s("changes.noDiff.message"))
             }
         } else if model.layout == .split {
-            splitView.kitSurface(.sunken)
+            VStack(spacing: 0) {
+                splitView.kitSurface(.sunken)
+                splitComments
+            }
         } else {
             DiffView(
                 model.items, style: CodeLineStyle(language: model.language, wrap: wrap, twoGutters: true),
@@ -78,7 +83,9 @@ struct ChangesDiffPane: View {
             popup: Bindable(model).popupBlock,
             onExpand: { key in Task { await model.expand(key) } },
             onRevert: { block in model.requestRevert(block: block) },
-            onFocus: { block in model.focusBlock(block) }
+            onFocus: { block in model.focusBlock(block) },
+            isSelected: { row, pane in model.splitSelected(row, pane) },
+            onSelect: { row, pane, extend in model.selectSplit(row, pane, extend: extend) }
         ) { block in
             if let info = model.popupInfo(block) {
                 HunkPopup(
@@ -128,7 +135,7 @@ struct ChangesDiffPane: View {
         .padding(.vertical, Space.xxs)
     }
 
-    private var draft: some View {
+    var draft: some View {
         HStack(spacing: Space.sm) {
             KitIcon(.comment, size: .sm, tone: .accent)
             KitTextField(L.s("comments.placeholder"), text: Bindable(model.comments).draft, autoFocus: true) { key in

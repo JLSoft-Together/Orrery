@@ -102,6 +102,7 @@ public protocol GitSource: Sendable {
     func commit(repo: String, message: String) async throws -> String
     func switchBranch(repo: String, name: String) async throws
     func addWorktree(repo: String, path: String, branch: String) async throws
+    func stash(repo: String, name: String, includeUntracked: Bool) async throws
 }
 
 extension GitSource {
@@ -116,6 +117,7 @@ extension GitSource {
     public func commit(repo: String, message: String) async throws -> String { throw GitError.unavailable }
     public func switchBranch(repo: String, name: String) async throws { throw GitError.unavailable }
     public func addWorktree(repo: String, path: String, branch: String) async throws { throw GitError.unavailable }
+    public func stash(repo: String, name: String, includeUntracked: Bool) async throws { throw GitError.unavailable }
 }
 
 public struct UnavailableGitSource: GitSource {

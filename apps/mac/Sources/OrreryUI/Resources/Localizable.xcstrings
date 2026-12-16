@@ -2908,6 +2908,167 @@
         }
       }
     },
+    "ws.frame.fold": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Fold group" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Gập group" } }
+      }
+    },
+    "ws.frame.unfold": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Unfold group" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Mở group" } }
+      }
+    },
+    "ws.zoom.hidden": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "+%d hidden" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "+%d ẩn" } }
+      }
+    },
+    "ws.pane.splitDown": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Split Down" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Chia xuống" } }
+      }
+    },
+    "ws.pane.focus": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Focus Next Pane" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Focus pane kề" } }
+      }
+    },
+    "ws.pane.swap": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Swap with Next Pane" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đổi chỗ với pane kề" } }
+      }
+    },
+    "ws.pane.zoom": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Zoom Pane" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Zoom pane" } }
+      }
+    },
+    "ws.pane.unzoom": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Unzoom Pane" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Thu pane về" } }
+      }
+    },
+    "ws.pane.detach": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Detach Tab" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Tách tab" } }
+      }
+    },
+    "ws.layout.dim": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Dim unfocused panes" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Làm mờ pane không focus" } }
+      }
+    },
+    "ws.hint.text": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "%d panes are too narrow. Show 2 panes at a time?" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "%d pane đang quá hẹp. Chuyển sang xem 2 pane một lúc?" } }
+      }
+    },
+    "ws.hint.accept": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Show 2 panes" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Xem 2 pane" } }
+      }
+    },
+    "ws.hint.skip": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Dismiss" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Bỏ qua" } }
+      }
+    },
+    "cmd.paneZoom": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Zoom Pane" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Zoom pane" } }
+      }
+    },
+    "cmd.dimInactive": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Dim Unfocused Panes" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Làm mờ pane không focus" } }
+      }
+    },
+    "cmd.focusLeft": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Focus Pane Left" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Focus pane bên trái" } }
+      }
+    },
+    "cmd.focusRight": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Focus Pane Right" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Focus pane bên phải" } }
+      }
+    },
+    "cmd.focusUp": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Focus Pane Above" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Focus pane bên trên" } }
+      }
+    },
+    "cmd.focusDown": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Focus Pane Below" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Focus pane bên dưới" } }
+      }
+    },
+    "cmd.swapLeft": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Swap Pane Left" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đổi chỗ pane sang trái" } }
+      }
+    },
+    "cmd.swapRight": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Swap Pane Right" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đổi chỗ pane sang phải" } }
+      }
+    },
+    "cmd.swapUp": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Swap Pane Up" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đổi chỗ pane lên trên" } }
+      }
+    },
+    "cmd.swapDown": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Swap Pane Down" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đổi chỗ pane xuống dưới" } }
+      }
+    },
     "ws.frame.count": {
       "extractionState": "manual",
       "localizations": {
@@ -4808,6 +4969,346 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bỏ thay đổi"
+          }
+        }
+      }
+    },
+    "git.stash": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stash"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stash"
+          }
+        }
+      }
+    },
+    "git.stash.help": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stash uncommitted changes"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cất thay đổi chưa commit vào stash"
+          }
+        }
+      }
+    },
+    "git.stash.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stash changes"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stash thay đổi"
+          }
+        }
+      }
+    },
+    "git.stash.branch": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On %@"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trên %@"
+          }
+        }
+      }
+    },
+    "git.stash.name": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Name"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tên"
+          }
+        }
+      }
+    },
+    "git.stash.untracked": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Include untracked files"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kèm file chưa theo dõi (untracked)"
+          }
+        }
+      }
+    },
+    "git.stash.hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tracked changes go into a stash and the working tree is cleaned. Apply or Pop them back from the stash list in Git Log."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thay đổi đã theo dõi được cất vào stash và thư mục làm việc sạch lại. Apply hoặc Pop lại từ danh sách stash trong Git Log."
+          }
+        }
+      }
+    },
+    "git.stash.confirm": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stash"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stash"
+          }
+        }
+      }
+    },
+    "git.stash.done": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Changes stashed"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã stash thay đổi"
+          }
+        }
+      }
+    },
+    "git.stash.nothing": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing to stash"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không có gì để stash"
+          }
+        }
+      }
+    },
+    "diff.options": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diff options"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tùy chọn diff"
+          }
+        }
+      }
+    },
+    "diff.opt.highlight": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Highlight"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Highlight"
+          }
+        }
+      }
+    },
+    "diff.opt.context": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Context lines"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Số dòng context"
+          }
+        }
+      }
+    },
+    "diff.opt.collapse": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Collapse unchanged lines"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gập các dòng không đổi"
+          }
+        }
+      }
+    },
+    "diff.opt.align": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Align changes (Split)"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Căn hai bên (Split)"
+          }
+        }
+      }
+    },
+    "diff.hl.lines": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lines"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lines"
+          }
+        }
+      }
+    },
+    "diff.hl.words": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Words"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Words"
+          }
+        }
+      }
+    },
+    "diff.hl.split": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Split"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Split"
+          }
+        }
+      }
+    },
+    "diff.hl.chars": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chars"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chars"
+          }
+        }
+      }
+    },
+    "diff.hl.none": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "None"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "None"
           }
         }
       }

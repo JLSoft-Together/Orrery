@@ -40,6 +40,7 @@ public struct ChangesView: View {
         }
         .kitSurface(.surface)
         .overlay { confirm }
+        .overlay { StashDialog(model: model) }
         .task { await model.load() }
     }
 
@@ -67,6 +68,8 @@ public struct ChangesView: View {
                 KitButton(L.s("changes.openLog"), icon: .branch, variant: .ghost, action: openLog)
                     .help(L.s("changes.openLog.help"))
             }
+            KitButton(L.s("git.stash"), icon: .fixture, variant: .ghost, disabled: !model.canStash) { model.requestStash() }
+                .help(L.s("git.stash.help"))
             if let review = context.review {
                 KitButton(L.s("changes.review"), icon: .codex, disabled: model.files.isEmpty, action: review)
                     .help(L.s("changes.review.help"))

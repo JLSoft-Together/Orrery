@@ -2,6 +2,8 @@ use super::channels::{ChannelError, Channels, Reply};
 use super::commands::CoreCommand;
 use super::core_feed::Feeder;
 use super::dev_core::{backoff, spans_since};
+use super::sequencer::{FrameSequencer, Verdict};
+use super::touched::Touched;
 use super::source::{Conn, SessionSource, SourceMsg};
 use async_channel::{Receiver, Sender};
 use host_core::facade::{self, BootError, BootOptions, Frame, HostConfig, HostCore, HostUi, ObserveGuard, TermHub, UiEffects, VmHandle, VmView};
@@ -109,16 +111,46 @@ pub fn host_config_with(get: &dyn Fn(&str) -> Option<String>) -> Result<HostConf
     facade::config_from(env!("CARGO_PKG_VERSION"), &[], get)
 }
 
-pub fn sink(tx: Sender<SourceMsg>) -> Box<dyn Fn(Frame) + Send + Sync> {
-    let feeder = Mutex::new(Feeder::default());
+pub type Resync = Arc<dyn Fn() + Send + Sync>;
+
+pub fn sink(tx: Sender<SourceMsg>, resync: Resync) -> Box<dyn Fn(Frame) + Send + Sync> {
+    let state = Mutex::new((Feeder::default(), FrameSequencer::default()));
     Box::new(move |frame| {
-        let out = feeder.lock().convert(&frame);
+        let mut guard = state.lock();
+        let f = &frame.frame;
+        match guard.1.check(f.full, f.rev.0, f.base_rev.0) {
+            Verdict::Drop => return,
+            Verdict::Gap => {
+                drop(guard);
+                resync();
+                return;
+            }
+            Verdict::Apply => {}
+        }
+        let touched = Touched::of(&f.changes, f.full);
+        let out = guard.0.convert(&frame);
+        drop(guard);
         if !out.events.is_empty() {
             let _ = tx.try_send(SourceMsg::Events(out.events));
         }
         if !out.host.is_empty() {
             let _ = tx.try_send(SourceMsg::Host(out.host));
         }
+        if !touched.is_empty() {
+            let _ = tx.try_send(SourceMsg::Touched(touched));
+        }
+    })
+}
+
+pub fn resync_of(vm: &Arc<VmHandle>) -> Resync {
+    let vm = vm.clone();
+    Arc::new(move || {
+        let vm = vm.clone();
+        let _ = std::thread::Builder::new().name("orrery-vm-resync".into()).spawn(move || {
+            if let Err(e) = vm.send(r#"{"type":"resync"}"#) {
+                eprintln!("orrery-win: resync: {e}");
+            }
+        });
     })
 }
 
@@ -194,7 +226,7 @@ impl CoreSource {
         if tx.send_blocking(SourceMsg::Conn(Conn::Live)).is_err() {
             return;
         }
-        vm.start(sink(tx.clone()));
+        vm.start(sink(tx.clone(), resync_of(&vm)));
         *self.slot.guards.lock() = [VmView::Header, VmView::Rail, VmView::Inbox].into_iter().map(|v| vm.observe(v)).collect();
         send(&vm, &CoreCommand::ToolSpans { since: spans_since() });
         let Some(rx) = &self.commands else { return };

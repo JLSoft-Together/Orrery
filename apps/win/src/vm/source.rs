@@ -1,5 +1,6 @@
 use super::dto::Event;
 use super::host_view::HostFeed;
+use super::touched::Touched;
 use async_channel::Sender;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -16,6 +17,7 @@ pub enum SourceMsg {
     Conn(Conn),
     Events(Vec<Event>),
     Host(HostFeed),
+    Touched(Touched),
     Screen { terminal_id: String, ansi: String },
 }
 

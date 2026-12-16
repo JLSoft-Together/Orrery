@@ -6,6 +6,7 @@ use super::host_view::HostView;
 use super::machines::{MachineInfo, PeerMachine, Questions};
 use super::source::{Conn, SessionSource, SourceMsg};
 use super::state::MonitorState;
+use super::touched::{Touched, VmChanged};
 use super::tree::{RailTree, build_with};
 use super::worktrees::WorktreeIndex;
 use gpui::{AppContext, Context, Task};
@@ -48,6 +49,8 @@ pub struct VmModel {
     _pump: Option<Task<()>>,
     _tick: Option<Task<()>>,
 }
+
+impl gpui::EventEmitter<VmChanged> for VmModel {}
 
 impl VmModel {
     pub fn empty() -> VmModel {
@@ -208,6 +211,7 @@ impl VmModel {
         let mut changed = false;
         let mut got_events = false;
         let mut host_dirty = false;
+        let mut touched = Touched::default();
         for msg in batch {
             match msg {
                 SourceMsg::Conn(c) => {
@@ -230,6 +234,7 @@ impl VmModel {
                     host_dirty |= host_changed;
                     changed |= host_changed;
                 }
+                SourceMsg::Touched(t) => touched.merge(t),
                 SourceMsg::Screen { terminal_id, ansi } => {
                     self.screens.insert(terminal_id, Arc::from(ansi));
                     changed = true;
@@ -242,6 +247,9 @@ impl VmModel {
             self.schedule_save(cx);
         } else if host_dirty {
             self.rebuild();
+        }
+        for ev in touched.events() {
+            cx.emit(ev);
         }
         if changed {
             cx.notify();

@@ -48,3 +48,13 @@ Phần Monitor + Workspace thêm ở round 6. Khung app: `win.md`, kit: `win-kit
 - Snooze chỉ session local; số "cần bạn" trừ session snooze. Ghi chú máy ghép lưu local, không gửi.
 - Phím: `ctrl-shift-t` mở lại pane, `ctrl-alt-t` terminal mới, `ctrl-tab` overview, `ctrl-shift-enter` focus, `ctrl-alt-p` project, `ctrl-shift-m` compact, `ctrl-shift-b` bề rộng rail, `` ` `` command panel (Quỹ đạo).
 - QA: `--board`, `--compact`, `--rail=`, `--peek=`, `--multi=`, `--focus`, `--away`, `--overlay=projects|layout|overview`.
+
+## WP-05.10: nhận frame (`apps/win/src/vm`)
+
+- `sequencer.rs::FrameSequencer` (bản Rust của mac `FrameSequencer`): `check(full, rev, base_rev) -> Verdict::{Apply, Drop, Gap}`; full thì apply; delta `base_rev == last` apply; `rev <= last` drop; lệch hoặc frame đầu không full thì `Gap` 1 lần rồi drop mọi delta tới khi có full.
+- `touched.rs`: `Touched::of(&Changes, full)` (id terminal / agent upserted + removed, `SliceMask`; full thì chỉ bit SNAPSHOT), `VmChanged::{Slices(SliceMask), Rows(Vec<String>)}`; `VmModel: EventEmitter<VmChanged>`.
+- `core_source::sink(tx, resync)`: Frame -> sequencer -> `Feeder::convert` -> `try_send` Events / Host / `SourceMsg::Touched` (Touched gửi sau Events). Gap thì `resync` (thread riêng gọi `vm.send({"type":"resync"})`, `resync_of`). Changes rỗng thì không gửi gì.
+- `VmModel::apply_batch` gộp mọi `Touched` trong lô, emit `VmChanged` sau khi áp state, rồi `cx.notify()` 1 lần.
+- Bất biến: pump + flush policy (hidden 1000 ms, heavy 300 ms, urgent 16 ms) ở `host-core` / `core-vm::client`, app không tự gộp theo thời gian; sink không bao giờ chờ UI (channel unbounded, chỉ khoá `Feeder` trên thread pump).
+- Lệch spec 5.3: chưa có `Entity<RowModel>`; list lọc theo id trong `VmChanged::Rows`. `VmModel` giữ `SessionSource` thay vì `VmHandle` trực tiếp.
+- Test: `tests/vm_frames.rs` (burst 2001 frame, row id, Changes rỗng, hidden 1000 ms bằng `core_vm::client::Client` thật, gap resync 1 lần).

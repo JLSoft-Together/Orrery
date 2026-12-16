@@ -1,6 +1,7 @@
 use std::collections::HashMap;
 use std::sync::Arc;
 
+use crate::hot;
 use host_core::facade::{Bookmark, CmdEntry, FinishedCommand, MarksDelta, MenuChoices, TermEvent, TermHub, TermMenuItem, TermOpen, TermPane, Toggle};
 
 use crate::error::OrreryError;
@@ -196,7 +197,26 @@ impl TermHubFfi {
 impl TermHubFfi {
     pub fn open(&self, what: TermOpenDto, cols: u16, rows: u16, sink: Arc<dyn TermSinkCallback>) -> Result<Arc<TermPaneFfi>, OrreryError> {
         let pane = self.hub.open(&what.into(), cols, rows, Arc::new(move |ev| sink.on_event(ev.into()))).map_err(|reason| OrreryError::Unavailable { reason })?;
-        Ok(Arc::new(TermPaneFfi { pane }))
+        Ok(Arc::new(TermPaneFfi { pane, hot: None }))
+    }
+
+    pub fn open_hot(&self, what: TermOpenDto, cols: u16, rows: u16, pane_id: u64, sink: Arc<dyn TermSinkCallback>) -> Result<Arc<TermPaneFfi>, OrreryError> {
+        if !hot::register(pane_id) {
+            return Err(OrreryError::Unavailable { reason: "pane id in use".into() });
+        }
+        let forward = move |ev: TermEvent| match ev {
+            TermEvent::Data(bytes) => {
+                hot::deliver(pane_id, &bytes);
+            }
+            other => sink.on_event(other.into()),
+        };
+        match self.hub.open(&what.into(), cols, rows, Arc::new(forward)) {
+            Ok(pane) => Ok(Arc::new(TermPaneFfi { pane, hot: Some(pane_id) })),
+            Err(reason) => {
+                hot::unregister(pane_id);
+                Err(OrreryError::Unavailable { reason })
+            }
+        }
     }
 
     pub fn owners(&self, pids: Vec<u32>) -> HashMap<u32, String> {
@@ -223,6 +243,21 @@ impl TermHubFfi {
 #[derive(uniffi::Object)]
 pub struct TermPaneFfi {
     pane: TermPane,
+    hot: Option<u64>,
+}
+
+impl TermPaneFfi {
+    fn release_hot(&self) {
+        if let Some(id) = self.hot {
+            hot::unregister(id);
+        }
+    }
+}
+
+impl Drop for TermPaneFfi {
+    fn drop(&mut self) {
+        self.release_hot();
+    }
 }
 
 #[uniffi::export]
@@ -236,11 +271,19 @@ impl TermPaneFfi {
     }
 
     pub fn detach(&self) {
+        self.release_hot();
         self.pane.detach();
     }
 
     pub fn kill(&self) {
+        self.release_hot();
         self.pane.kill();
+    }
+
+    pub fn set_read_paused(&self, paused: bool) {
+        if let Some(id) = self.hot {
+            hot::set_paused(id, paused);
+        }
     }
 
     pub fn bookmarks(&self) -> Vec<BookmarkDto> {

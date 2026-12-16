@@ -2,10 +2,6 @@
 
 Mỗi dòng 1-2 câu: gì, rồi file / symbol chính. Lịch sử trước v110: `archive/_meta-pre-v110.md`; 10/11 đến 21/11: `archive/_meta-v110-v114.md`, 23/11 đến 02/12: `archive/_meta-v111-v117.md` (đường dẫn trong đó có thể đã chết: collector, desktop, web components / lib / stores cũ); 12/2026 cũ: `archive/_meta-2026-12.md`.
 
-- 2026-12-16 WP-05.4: win `window/{bounds,look,frame,close,visibility,compact}.rs` + `os/dwm.rs` (đóng = ẩn + toast lần đầu, bounds vật lý <-> logic, zoom rem, `shell-appearance.json` dùng chung Tauri, compact); xem `win.md`
-- 2026-12-16 NATIVE-TOASTS: win `app/toasts*.rs` + mac `CoreToasts` / `CoreToastCard` / FFI `toast_dismiss|hold|act` nhận `ccm:toasts` của lõi; xem `native-toasts.md`
-- 2026-12-16 WP-08.P4.2: core-vm `derive::rail_ui/*` (collapse, tools, text, select, drag, view, reorder, project, snooze), `rail_menu`, `pane_menu::canonical_menu`; golden 9 target 87 case; xem `core-vm-p4.md`
-- 2026-12-16 WP-01.15b: host-core `services/{ci,checkpoints,away,resources,auto}`, `crash`, `bug_report/nudge`, `links` native focus; `core-serve` `Sampling::set_hidden`; xem `host-core-services.md`
 - 2026-12-16 WP-01.19: `services/answer.rs` `send_text` chung Inbox + notification, `facade::{notice_reply, inbox_send_text}`; bỏ `VmHandle::reply_bytes`
 - 2026-12-16 WP-08.P11.1: core-vm `disk/*`, `history/*`, `resources/{dev_tools,dev_url,dev_server}`; golden 12 target; xem `core-vm-p11.md`
 - 2026-12-16 TOAST-WIRE: `facade::{toast_*, notice_action}`, `services/actions.rs` (sink mặc định), win `Notification.actions`; layer-rules FACADE thêm 5 hàm
@@ -37,3 +33,4 @@ Mỗi dòng 1-2 câu: gì, rồi file / symbol chính. Lịch sử trước v110
 - 2026-12-16 WP-06.1: mac `AppShell/Windows/{WindowGeometry,WindowBoundsStore,MainWindowController,CompactWindowController,SettingsWindow}.swift` + `Lifecycle/WindowPolicy.swift` (bounds px <-> point, đóng = ẩn, compact cửa sổ riêng, Settings nhớ cỡ), `AppShellTests/Window*Tests`; xem `mac-windows.md`
 - 2026-12-16 WP-02.16: `ffi-swift` `CancelToken` + `VmHandleFfi.resync()` + `tests/frame_stream.rs` (bench S6 trên core-vm thật, 200 event/s, CPU + full frame); `FrameDto` / `VmObserver` / observe theo view đã có từ HC-WIRE2, không đổi; số đo `docs/perf/native/s6-real.md`; xem `host-core-vm.md`
 - 2026-12-16 WP-10.4: host-core `channel.rs` + `autostart.rs`, `scripts/{version,external-paths-check}.mjs`, mac 2 target; `host-core-identity.md`
+- 2026-12-16 WP-03.9: `ffi-swift` đường nóng byte C ABI (`hot.rs`: `orrery_term_{set,clear}_byte_cb`, `pause_read` / `resume_read`, `include/orrery_term.h`), `TermHubFfi::open_hot`, `tests/term_hot.rs` (8 test), `benches/term_hot.rs` (64 KiB x 10 000); xem `host-core-native.md`

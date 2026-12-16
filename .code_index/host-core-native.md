@@ -22,6 +22,7 @@ Cửa chung cho mọi vỏ (Tauri hôm nay, mac / win native sau) để gọi l�
 | `apps/core/crates/host-core/tests/headless.rs` | G1 headless: `FakeUi` + `FakeWorkspace`, MCP HTTP thật (`tools/list`, `list_servers`, `todo_*`, `list_sessions`, `open_session` -> `unavailable`), chỉ `emit` tới UI, `strong_count == 1` sau `shutdown`; native không page -> `unavailable` |
 | `apps/core/crates/ffi-swift/src/{handle,ui,effects,vm,monitor,term,dto,error}.rs` | `core_prepare` (async, config từ `ShellConfig::from_env`), `core_prepare_env(cfg, env, inherit)` (`facade::config_from`), `CoreHandle` (`attach`, `boot`, `monitor_attach` -> `MonitorTapFfi`, `monitor_send`, `term_hub` -> `TermHubFfi` (`open`, `owners`) -> `TermPaneFfi`, `shutdown`, `web_boot`, `vm`, `data_dir`), `HostUiCallback`, `UiEffectsCallback`, `VmObserver`, `MonitorObserver`, `TermSinkCallback`, DTO, `OrreryError` (+ `Unavailable`) |
 | `apps/core/crates/host-core/src/instance.rs`, `apps/core/crates/ffi-swift/src/instance.rs` | WP-10.1 mac: façade `instance_acquire` + `Instance::publish` / `publish_headless` (ctl `quit` -> `confirm_quit`, `link` -> `links::handle`, compat socket Tauri 4.x bản release); FFI `instance_acquire(InstanceRequestDto, InstanceAskCallback)` -> `InstanceStartDto`, `InstanceFfi` (`publish(core, InstanceEventCallback)`, `release`). Chi tiết `core-instance.md` |
+| `apps/core/crates/ffi-swift/src/hot.rs`, `include/orrery_term.h`, `tests/term_hot.rs`, `benches/term_hot.rs` | WP-03.9 đường nóng byte PTY (C ABI, chọn ở S2): `orrery_term_set_byte_cb(ctx, cb)` / `clear` / `pause_read(pane)` / `resume_read(pane)`, `cb(ctx, pane, ptr, len)` gọi trên IO thread của hub; `TermHubFfi::open_hot(what, cols, rows, pane_id, sink)` đưa `TermEvent::Data` qua cb, mọi event khác qua `TermSinkCallback`; `TermPaneFfi::set_read_paused`; `detach` / `kill` / drop huỷ đăng ký pane |
 | `apps/core/crates/ffi-swift/tests/no_secret.rs` | Record UniFFI không có field `app_key`/`token`/`secret`/`password`/`api_key`, allowlist `WebBootDto` |
 | `apps/core/crates/ffi-swift/smoke/` | SwiftPM smoke (XCTest gọi `corePrepare` / `attach` / `webBoot` / `vm`); `Frameworks/`, `Sources/OrreryFFI/` sinh bởi `mac-core.mjs`, gitignore |
 
@@ -34,6 +35,7 @@ Cửa chung cho mọi vỏ (Tauri hôm nay, mac / win native sau) để gọi l�
 - `ffi-swift` chỉ dùng `host_core::facade` (`layer-rules::ffi_swift_uses_only_facade`); hàm façade mới phải có trong `FACADE` + SPEC-00 mục 5.3.
 - `facade::prepare` mở `core_prefs::Prefs` (`HostCore::use_prefs`) và flush ở `at_stop`; vỏ Tauri vẫn tự mở prefs của nó.
 - `mac-core.mjs`: stamp ghi sau cùng (build hỏng không để stamp đúng); lần 2 không đổi gì chỉ stat file, không gọi cargo.
+- Đường nóng `hot.rs`: gọi cb dưới khoá của pane + `RwLock` sink, nên `clear_byte_cb` / `unregister` ở thread khác chỉ trả về khi cb đang chạy xong (sau đó Swift free ctx được); gọi từ trong cb thì hoãn tới sau cb, không chờ. `pause_read` chặn thread IO của pane (deadline chờ resume max 5s rồi tự resume); hub chỉ có 2 worker `term-hub` nên pause nhiều pane cùng lúc làm pane khác chờ. Panic trong cb bị `catch_unwind`.
 
 ## Liên kết
 

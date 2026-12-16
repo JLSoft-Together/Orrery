@@ -27,3 +27,7 @@ serde_json.workspace = true
 core-store = { path = "../core-store" }
 libc = "0.2"
 core-http = { path = "../core-http" }
+
+[[bench]]
+name = "term_hot"
+harness = false

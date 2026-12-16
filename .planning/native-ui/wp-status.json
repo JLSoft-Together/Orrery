@@ -146,5 +146,6 @@
 "WP-10.10": {"s":"done","m":"any","model":"sonnet","at":"2026-12-16","why":"main nghiệm thu 16/12, cổng ở G3-manual-pending; release-assets-check.mjs (check pick_asset v4.0/v4.1/4.2.N/HEAD, merge mảnh feed, verify-feed sha256, 15 test), release.yml input channel/bridge_tag/make_latest, feed.yml mới (publish + yank, feed-* prerelease), desktop.yml ORRERY_PREVIEW_OFF + native-assets; main sửa minOs win mảnh feed thành 10.0.17763; chưa actionlint (máy không có), cổng 45 ngày C15 chưa tự động, chưa APK trong artifact native"},
 "WP-10.6": {"s":"doing","m":"win","model":"sonnet","at":"2026-12-16","why":"phần Rust host-core::update trước, UI sau"},
 "WP-10.8": {"s":"doing","m":"mac","model":"sonnet","at":"2026-12-16","why":"phần Rust host-core::update trước, UI sau"},
-"WP-04.14": {"s":"doing","m":"both","model":"sonnet","at":"2026-12-16","why":"phần chung (tokens-export, mist-tokens, ui-base, codegen) trước; 2 nửa app sau"}
+"WP-04.14": {"s":"doing","m":"both","model":"sonnet","at":"2026-12-16","why":"phần chung (tokens-export, mist-tokens, ui-base, codegen) trước; 2 nửa app sau"},
+"WP-06.11": {"s":"doing","m":"mac","model":"sonnet","at":"2026-12-16","why":"apps/mac, không đụng Tokens+Color.swift (04.14 codegen)"}
 }

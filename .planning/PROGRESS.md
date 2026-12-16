@@ -134,3 +134,8 @@ Plan: `.planning/PLAN-v110-modules.md`. Pipeline `v110-modules`.
 - [~] 10:26 2026-12-16 Chủ nhân: chạy tiếp liên tục. Giao FFI-GAPS (ffi-swift + host-core: OrreryError::Api, set_look_bounds, CancelToken, export motion/sky). Đang chạy: 04.8 win, 04.10 mac, FFI-GAPS.
 - [~] 10:30 2026-12-16 Commit 34795946 WP-04.8 (13/15 widget). Giao WP-04.9 (gồm TabStrip + Command). Đang chạy: 04.9 win, 04.10 mac, FFI-GAPS.
 - [x] 10:33 2026-12-16 FFI-GAPS xong (OrreryError::Api, set_look_bounds, ipc_dispatch_cancel, export motion/sky). Swift chưa nối, binding chưa sinh lại: chờ 04.10 xong rồi mac-core.mjs + gói MAC-FFI-WIRE.
+- [~] 10:34 2026-12-16 Commit 4798e794 FFI-GAPS. Giao WP-10.5 + 10.7 (1 agent, dist-native.mjs). Đang chạy: 04.9 win, 04.10 mac, packaging.
+- [~] 10:37 2026-12-16 Commit ef35a1e9 WP-04.10 (9 snapshot mới chờ duyệt). Giao MAC-FFI-WIRE + 04.5 mac. Đang chạy: 04.9 win, packaging 10.5+10.7, MAC-FFI-WIRE.
+- [~] 10:41 2026-12-16 Commit 15a0f6cb re-record 5 snapshot (chủ nhân duyệt), efeb9497 WP-10.5+10.7. Đang chạy: 04.9 win, MAC-FFI-WIRE+04.5 mac, 10.10 CI, 10.6+10.8 Rust.
+- [~] 10:46 2026-12-16 Commit f5f5c80c WP-10.10 (main sửa minOs win 10.0.17763). Giao WP-04.14 phần chung. Đang chạy: 04.9 win, MAC-FFI-WIRE+04.5 mac, 10.6+10.8 Rust, 04.14 chung.
+- [~] 10:51 2026-12-16 Commit 442a57fc MAC-FFI-WIRE + 04.5 mac. Giao WP-06.11. Đang chạy: 04.9 win, 10.6+10.8 Rust, 04.14 chung, 06.11 mac.

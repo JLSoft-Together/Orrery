@@ -41,10 +41,6 @@ class RemoteWorkspaceSource(
         host.find(machineId)?.store?.resync()
     }
 
-    override suspend fun answerConfirm(machineId: String, cid: String, ok: Boolean) {
-        host.find(machineId)?.store?.answerConfirm(cid, ok)
-    }
-
     override suspend fun forget(machineId: String) = host.forget(machineId)
 
     override fun lastTab(machineId: String): Flow<String?> = prefs.lastTab(machineId)

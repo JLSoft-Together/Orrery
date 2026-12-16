@@ -49,6 +49,7 @@ import dev.ccm.orrery.remote.core.theme.Orrery
 import dev.ccm.orrery.remote.feature.actions.api.MenuUndoHost
 import dev.ccm.orrery.remote.feature.inbox.api.NeedsItem
 import dev.ccm.orrery.remote.feature.needsyou.domain.NeedsRow
+import dev.ccm.orrery.remote.feature.needsyou.domain.clashArgs
 
 class NeedsActions(
     val onBack: () -> Unit,
@@ -124,7 +125,7 @@ private fun reasonText(item: NeedsItem): String {
             "checks" -> R.string.inbox_reason_checks
             else -> R.string.inbox_reason_stuck
         },
-        *(if (item.reason == "clash") arrayOf<Any>("?", "?") else emptyArray()),
+        *(if (item.reason == "clash") clashArgs(item).toTypedArray<Any>() else emptyArray()),
     )
 }
 

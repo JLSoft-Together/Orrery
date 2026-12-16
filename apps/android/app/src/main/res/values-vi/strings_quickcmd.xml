@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="quick_title">Quick commands</string>
+    <string name="quick_title">Lệnh nhanh</string>
     <string name="quick_chip">Lệnh nhanh</string>
     <string name="quick_bar">Thanh lệnh nhanh</string>
     <string name="quick_empty">Chưa có lệnh nhanh. Thêm một lệnh, chạm 1 lần là gửi vào terminal.</string>

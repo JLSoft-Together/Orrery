@@ -92,6 +92,12 @@ pub fn confirmed(world: &mut World, kind: &str, arg: &Value) {
     }
 }
 
+pub fn write_allowed(base: Option<u64>, mtime: u64, path: &str, touched: &mut Vec<String>) -> bool {
+    let was_touched = touched.iter().any(|p| p == path);
+    touched.retain(|p| p != path);
+    !was_touched && base == Some(mtime)
+}
+
 pub fn run(conn: &mut Conn, g: &Gateway, session: &mut Session, command: &Value) -> bool {
     let id = &command["id"];
     let t = command["t"].as_str().unwrap_or("");
@@ -117,7 +123,11 @@ pub fn run(conn: &mut Conn, g: &Gateway, session: &mut Session, command: &Value)
             if command["path"] != FILE {
                 return denied(conn, id);
             }
-            if command["base"].as_u64() != Some(session.fs_mtime) {
+            let allowed = {
+                let mut world = g.world.lock().unwrap();
+                write_allowed(command["base"].as_u64(), session.fs_mtime, FILE, &mut world.fs_touched)
+            };
+            if !allowed {
                 conn.data(id, json!({"ok": false, "error": "conflict"}));
                 return true;
             }
@@ -249,4 +259,22 @@ fn run_pane(conn: &mut Conn, g: &Gateway, _session: &mut Session, command: &Valu
         _ => return false,
     }
     true
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn write_conflicts_on_stale_base_or_touched_path() {
+        let mut touched: Vec<String> = Vec::new();
+        assert!(write_allowed(Some(1000), 1000, "/a", &mut touched));
+        assert!(!write_allowed(Some(999), 1000, "/a", &mut touched));
+        assert!(!write_allowed(None, 1000, "/a", &mut touched));
+        touched.push("/b".into());
+        assert!(write_allowed(Some(1000), 1000, "/a", &mut touched));
+        assert!(!write_allowed(Some(1000), 1000, "/b", &mut touched));
+        assert!(touched.is_empty());
+        assert!(write_allowed(Some(1000), 1000, "/b", &mut touched));
+    }
 }

@@ -164,16 +164,6 @@ class WorkspaceViewModelTest {
     }
 
     @Test
-    fun confirmAnswerGoesToSourceAndCallsDone() = runTest {
-        val source = FakeWorkspaceSource()
-        val p = probe(source)
-        var done = false
-        p.vm.answerConfirm("c1", true) { done = true }
-        runCurrent()
-        assertTrue("confirm:c1:true" in source.calls && done)
-    }
-
-    @Test
     fun paneParseHelperIsShared() {
         assertEquals("a", pane("a")["key"].let { (it as JsonPrimitive).content })
     }

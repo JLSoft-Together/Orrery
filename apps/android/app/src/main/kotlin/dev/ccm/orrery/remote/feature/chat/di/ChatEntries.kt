@@ -25,6 +25,7 @@ import dev.ccm.orrery.remote.feature.chat.ui.ChatHomeViewModel
 import dev.ccm.orrery.remote.feature.chat.ui.ChatNav
 import dev.ccm.orrery.remote.feature.chat.ui.ChatViewModel
 import dev.ccm.orrery.remote.feature.chat.ui.MoreActions
+import dev.ccm.orrery.remote.feature.settings.api.SettingsRoute
 import dev.ccm.orrery.remote.feature.terminal.api.TerminalRoute
 import dev.ccm.orrery.remote.feature.workspace.api.OpenPaneRoute
 import dev.ccm.orrery.remote.feature.viewers.api.ViewerMenuRoute
@@ -95,6 +96,7 @@ fun EntryProviderScope<NavKey>.chatEntries(graph: AppGraph, navigator: Navigator
                 more = MoreActions(
                     onWorkspace = { navigator.go(WorkspaceRoute(route.machineId)) },
                     onTools = { root -> navigator.go(ViewerMenuRoute(route.machineId, root)) },
+                    onSettings = { navigator.go(SettingsRoute(route.machineId)) },
                 ),
                 onLongPress = { paneKey -> navigator.go(PaneActionsRoute(route.machineId, paneKey)) },
             )

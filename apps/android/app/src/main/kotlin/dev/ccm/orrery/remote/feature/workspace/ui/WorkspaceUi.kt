@@ -8,7 +8,6 @@ import dev.ccm.orrery.remote.feature.workspace.domain.TabInfo
 import dev.ccm.orrery.remote.feature.workspace.domain.WorkspaceModel
 import dev.ccm.orrery.remote.remote.link.LinkState
 import dev.ccm.orrery.remote.remote.role.DeviceRole
-import dev.ccm.orrery.remote.remote.store.ConfirmAsk
 
 @Immutable
 data class TabsContent(
@@ -33,7 +32,6 @@ data class WorkspaceUi(
     val tabsCount: Int = 0,
     val needsCount: Int = 0,
     val inboxCount: Int = 0,
-    val confirms: List<ConfirmAsk> = emptyList(),
     val deadlineMillis: Long? = null,
     val body: UiState<TabsContent> = UiState.Loading,
 ) {

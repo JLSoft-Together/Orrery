@@ -34,6 +34,8 @@ data class NeedsItem(
     val sig: String?,
     val choices: List<NeedsChoice>,
     val canSnooze: Boolean,
+    val file: String? = null,
+    val peer: String? = null,
 )
 
 interface InboxEntry {

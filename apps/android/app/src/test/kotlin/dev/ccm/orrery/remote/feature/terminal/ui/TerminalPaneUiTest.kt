@@ -1,9 +1,11 @@
 package dev.ccm.orrery.remote.feature.terminal.ui
 
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -183,8 +185,15 @@ class TerminalPaneUiTest {
     @Test
     fun viewOnlyPhoneSaysSoAndKeysAreOff() {
         TerminalHarness(ctx().copy(role = DeviceRole.View)).also { it.show(rule) }
-        rule.onNodeWithText("This phone is view only").assertExists()
+        rule.onAllNodesWithText("This phone is view only").assertCountEquals(2)
         rule.onNodeWithTag("key-esc").assertIsNotEnabled()
+    }
+
+    @Test
+    fun chatPhoneInputSaysNeedFullNotOffline() {
+        TerminalHarness(ctx().copy(role = DeviceRole.Chat)).also { it.show(rule) }
+        rule.onAllNodesWithText("Needs Full access on the computer").assertCountEquals(2)
+        rule.onNodeWithText("Offline, cannot type").assertDoesNotExist()
     }
 
     @Test

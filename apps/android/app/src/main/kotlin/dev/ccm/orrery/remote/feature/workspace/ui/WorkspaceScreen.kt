@@ -69,7 +69,6 @@ fun WorkspaceScreen(
             WorkspaceTab(ui, rows, nowMillis, actions)
         }
         OrreryToastHost(snack, Modifier.align(Alignment.BottomCenter))
-        ConfirmAskDialog(ui.confirms, nowMillis) { cid, ok, done -> vm.answerConfirm(cid, ok, done) }
         StopPromptHost(vm.stopper)
     }
 }

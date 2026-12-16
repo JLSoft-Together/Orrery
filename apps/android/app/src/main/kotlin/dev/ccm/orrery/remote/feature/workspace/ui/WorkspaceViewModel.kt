@@ -141,22 +141,6 @@ class WorkspaceViewModel(
         }
     }
 
-    fun answerConfirm(cid: String, ok: Boolean, done: () -> Unit = {}) {
-        viewModelScope.launch {
-            try {
-                source.answerConfirm(machineId, cid, ok)
-            } catch (error: CancellationException) {
-                throw error
-            } catch (error: RemoteCommandException) {
-                runner.toast(errorMessage(error.code, error.detail == "role"))
-            } catch (error: Exception) {
-                runner.toast(errorMessage("internal"))
-            } finally {
-                done()
-            }
-        }
-    }
-
     fun renameTab(tab: TabInfo, name: String) {
         if (!runner.requireFull()) return
         runner.launch("ws.rename", renameTabFields(tab.key, name))

@@ -60,7 +60,6 @@ class FakeWorkspaceSource(initial: WorkspaceFeed = WorkspaceFeed("Mac mini", REA
     override fun commands(machineId: String): MachineCommands = commandsFake
     override fun retry(machineId: String) { calls += "retry" }
     override suspend fun resync(machineId: String) { calls += "resync" }
-    override suspend fun answerConfirm(machineId: String, cid: String, ok: Boolean) { calls += "confirm:$cid:$ok" }
     override suspend fun forget(machineId: String) { calls += "forget" }
     override fun lastTab(machineId: String): Flow<String?> = lastTabs
     override suspend fun rememberTab(machineId: String, tabKey: String) { calls += "tab:$tabKey"; lastTabs.value = tabKey }

@@ -74,6 +74,11 @@ pub fn apply(g: &Gateway, line: &str) -> String {
             world.broadcast(json!({"t": "clip", "text": rest}));
             "clip".into()
         }
+        "touch" => {
+            let path = if rest.is_empty() { crate::world::ROOT.to_owned() + "/main.dart" } else { rest.to_owned() };
+            world.fs_touched.push(path.clone());
+            format!("touched {path}")
+        }
         "drop" => {
             world.broadcast(json!({"t": "drop"}));
             "dropped".into()
@@ -85,6 +90,6 @@ pub fn apply(g: &Gateway, line: &str) -> String {
         "log" => world.log.iter().rev().take(rest.parse().unwrap_or(20)).rev().cloned().collect::<Vec<_>>().join("\n"),
         "clipboard" => format!("{:?}", world.clipboard),
         "status" => format!("role={} sinks={} rev={} devices={}", world.role.as_str(), world.sinks.len(), world.rev, g.devices.lock().unwrap().len()),
-        _ => "commands: role <view|chat|full> | event <json> | ask <pane> | settle <pane> | snapshot | clip <text> | drop | restarting | log [n] | clipboard | status".into(),
+        _ => "commands: role <view|chat|full> | event <json> | ask <pane> | settle <pane> | snapshot | clip <text> | touch [path] | drop | restarting | log [n] | clipboard | status".into(),
     }
 }

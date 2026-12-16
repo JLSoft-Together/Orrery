@@ -7,6 +7,7 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
 import dev.ccm.orrery.remote.core.theme.OrreryTheme
+import dev.ccm.orrery.remote.core.kit.ConfirmAskDialog
 import dev.ccm.orrery.remote.feature.workspace.api.WorkspaceSlots
 import dev.ccm.orrery.remote.remote.link.LinkStatus
 import dev.ccm.orrery.remote.remote.store.ConfirmAsk

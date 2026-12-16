@@ -65,6 +65,7 @@ fun InputBar(
     onSubmit: (String) -> Boolean,
     modifier: Modifier = Modifier,
     clearTick: Int = 0,
+    hint: InputHint = if (enabled) InputHint.Ready else InputHint.Offline,
 ) {
     val c = Orrery.colors
     val haptics = LocalHapticFeedback.current
@@ -91,7 +92,14 @@ fun InputBar(
             value = text,
             onValueChange = { text = it },
             modifier = Modifier.weight(1f).testTag("input").onFocusChanged { onFocusChange(it.isFocused) },
-            placeholder = stringResource(if (enabled) R.string.input_hint else R.string.input_offline),
+            placeholder = stringResource(
+                when (hint) {
+                    InputHint.Ready -> R.string.input_hint
+                    InputHint.ViewOnly -> R.string.role_view_only
+                    InputHint.NeedFull -> R.string.role_need_full
+                    InputHint.Offline -> R.string.input_offline
+                },
+            ),
             singleLine = false,
             maxLines = 4,
             enabled = enabled,

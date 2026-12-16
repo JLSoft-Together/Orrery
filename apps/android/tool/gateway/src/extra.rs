@@ -218,8 +218,8 @@ pub fn run(conn: &mut Conn, g: &Gateway, session: &mut Session, command: &Value)
             let device = command["device"].as_str().unwrap_or("");
             if device == "R58M99999ZZ" {
                 conn.data(id, json!({"ok": false, "error": "not-connected"}));
-            } else if action == "install" {
-                ask(conn, session, id, "qa.install", command.clone(), "Install on Galaxy Test?", "dev.demo.app (debug)", "Install", "Cancel");
+            } else if let Some(c) = qa_confirm(action) {
+                ask(conn, session, id, c.kind, command.clone(), c.title, c.detail, c.ok, "Cancel");
             } else {
                 g.world.lock().unwrap().note(format!("qa.act {action} on {device}"));
                 conn.data(id, json!({"ok": true}));
@@ -231,9 +231,34 @@ pub fn run(conn: &mut Conn, g: &Gateway, session: &mut Session, command: &Value)
     true
 }
 
+pub struct QaConfirm {
+    pub kind: &'static str,
+    pub title: &'static str,
+    pub detail: &'static str,
+    pub ok: &'static str,
+}
+
+pub fn qa_confirm(action: &str) -> Option<QaConfirm> {
+    match action {
+        "install" => Some(QaConfirm { kind: "qa.install", title: "Install on Galaxy Test?", detail: "dev.demo.app (debug)", ok: "Install" }),
+        "clear" => Some(QaConfirm { kind: "qa.clear", title: "Clear app data on Galaxy Test?", detail: "dev.demo.app", ok: "Clear" }),
+        "reinstall" => Some(QaConfirm { kind: "qa.reinstall", title: "Uninstall and reinstall on Galaxy Test?", detail: "dev.demo.app (debug), app data is wiped", ok: "Reinstall" }),
+        _ => None,
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn destructive_qa_actions_ask_first() {
+        for (action, kind) in [("install", "qa.install"), ("clear", "qa.clear"), ("reinstall", "qa.reinstall")] {
+            assert_eq!(qa_confirm(action).map(|c| c.kind), Some(kind), "{action}");
+        }
+        assert!(qa_confirm("launch").is_none());
+        assert!(qa_confirm("unknown").is_none());
+    }
 
     #[test]
     fn base64_round_trips() {

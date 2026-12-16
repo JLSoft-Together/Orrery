@@ -96,6 +96,7 @@ pub struct World {
     pub delayed: Vec<(u64, Value)>,
     pub runs: Vec<Value>,
     pub run_lines: Vec<Value>,
+    pub fs_touched: Vec<String>,
 }
 
 fn menu(sig: &str, kind: &str, question: &str, labels: &[&str], other_last: bool) -> Value {
@@ -183,6 +184,7 @@ impl World {
             uploads: HashMap::new(),
             jpeg,
             clipboard: Vec::new(),
+            fs_touched: Vec::new(),
             sinks: Vec::new(),
             next_sink: 1,
             log: Vec::new(),

@@ -202,6 +202,7 @@ private fun PaneColumn(
                     onFocusChange = callbacks.onInputFocus,
                     onSubmit = callbacks.onSubmit,
                     clearTick = state.clearTick,
+                    hint = state.inputHint,
                 )
             }
         }

@@ -62,5 +62,7 @@ private fun AllInboxRow.toNeeds(): NeedsItem {
         sig = pane.menu?.sig,
         choices = inlineChoices.map { NeedsChoice(it.index, it.label) },
         canSnooze = live && canSnooze && pane.isAsked,
+        file = pane.file,
+        peer = pane.peer,
     )
 }

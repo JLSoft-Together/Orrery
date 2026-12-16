@@ -1,4 +1,4 @@
-package dev.ccm.orrery.remote.feature.workspace.ui
+package dev.ccm.orrery.remote.core.kit
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -15,19 +15,15 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import dev.ccm.orrery.remote.R
-import dev.ccm.orrery.remote.core.kit.ButtonKind
-import dev.ccm.orrery.remote.core.kit.OrreryButton
-import dev.ccm.orrery.remote.core.kit.OrreryDialog
-import dev.ccm.orrery.remote.core.kit.rememberCountdown
 import dev.ccm.orrery.remote.core.theme.Orrery
 import dev.ccm.orrery.remote.remote.store.ConfirmAsk
 
 const val CONFIRM_TTL_MILLIS = 60_000L
 
 @Composable
-fun ConfirmAskDialog(confirms: List<ConfirmAsk>, nowMillis: () -> Long, onAnswer: (String, Boolean, () -> Unit) -> Unit) {
+fun ConfirmAskDialog(confirms: List<ConfirmAsk>, nowMillis: () -> Long, scope: String = "", onAnswer: (String, Boolean, () -> Unit) -> Unit) {
     val ask = confirms.firstOrNull() ?: return
-    var answering by remember(ask.cid) { mutableStateOf(false) }
+    var answering by remember(scope, ask.cid) { mutableStateOf(false) }
     val left by rememberCountdown(ask.receivedAt + CONFIRM_TTL_MILLIS, nowMillis)
     val seconds = (left ?: 0).coerceIn(0, 60)
     val expired = seconds == 0

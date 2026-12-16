@@ -66,7 +66,6 @@ class WorkspaceUiBuilder(private val machineId: String, private val calm: CalmTr
             tabsCount = model.tabs.size,
             needsCount = model.panes.count { it.needsUser },
             inboxCount = buildInboxRows(model).size,
-            confirms = view.confirms,
             deadlineMillis = calmView.deadlineMillis,
             body = body,
         )

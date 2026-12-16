@@ -35,6 +35,8 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
+enum class InputHint { Ready, ViewOnly, NeedFull, Offline }
+
 data class TerminalUiState(
     val context: PaneContext,
     val attached: Boolean = false,
@@ -60,6 +62,14 @@ data class TerminalUiState(
 
     val inputEnabled: Boolean
         get() = canType && !status.exited
+
+    val inputHint: InputHint
+        get() = when {
+            inputEnabled -> InputHint.Ready
+            !context.role.canChat -> InputHint.ViewOnly
+            !context.role.canFull -> InputHint.NeedFull
+            else -> InputHint.Offline
+        }
 
     companion object {
         const val DEFAULT_COLS = 80

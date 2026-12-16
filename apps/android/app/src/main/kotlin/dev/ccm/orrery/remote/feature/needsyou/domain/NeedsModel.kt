@@ -5,6 +5,8 @@ import dev.ccm.orrery.remote.feature.inbox.api.NeedsItem
 
 const val SNOOZE_MINUTES = 15
 
+fun clashArgs(item: NeedsItem): List<String> = listOf(item.file?.trimEnd('/', '\\')?.substringAfterLast('/')?.substringAfterLast('\\')?.ifEmpty { null } ?: "?", item.peer ?: "?")
+
 data class PushedCount(val count: Int, val at: Long)
 
 sealed interface NeedsRow {

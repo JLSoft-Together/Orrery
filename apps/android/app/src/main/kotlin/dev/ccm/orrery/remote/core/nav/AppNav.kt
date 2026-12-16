@@ -37,6 +37,7 @@ import dev.ccm.orrery.remote.feature.pipeline.di.pipelineEntries
 import dev.ccm.orrery.remote.feature.queue.api.QueueRoute
 import dev.ccm.orrery.remote.feature.queue.di.queueEntries
 import dev.ccm.orrery.remote.feature.share.di.shareEntries
+import dev.ccm.orrery.remote.feature.settings.di.settingsEntries
 import dev.ccm.orrery.remote.feature.testdev.di.testDevEntries
 import dev.ccm.orrery.remote.feature.viewers.di.viewersEntries
 import dev.ccm.orrery.remote.feature.workspace.di.workspaceEntries
@@ -95,6 +96,7 @@ private fun ReadyNav(graph: AppGraph) {
             checklistEntries(graph, navigator)
             shareEntries(graph.share, navigator)
             testDevEntries(graph.testDev, navigator)
+            settingsEntries(graph)
             migrationEntries(
                 graph,
                 onPairAgain = { navigator.replace(PairingRoute()) },
@@ -105,6 +107,7 @@ private fun ReadyNav(graph: AppGraph) {
         },
     )
     graph.deepLink.Host(lockShut, navigator)
+    ConfirmHost(graph.host, graph.clock::nowMillis)
 }
 
 private fun workspaceSlots(graph: AppGraph, navigator: Navigator) = WorkspaceSlots(

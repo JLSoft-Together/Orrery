@@ -16,8 +16,6 @@ interface WorkspaceSource {
 
     suspend fun resync(machineId: String)
 
-    suspend fun answerConfirm(machineId: String, cid: String, ok: Boolean)
-
     suspend fun forget(machineId: String)
 
     fun lastTab(machineId: String): Flow<String?>

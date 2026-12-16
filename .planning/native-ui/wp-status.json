@@ -138,5 +138,5 @@
 "WP-06.10": {"s":"doing","m":"mac","model":"sonnet","at":"2026-12-16","why":"sau 06.4, cùng agent"},
 "WP-04.8": {"s":"doing","m":"win","model":"sonnet","at":"2026-12-16","why":"apps/win kit nhóm 1"},
 "WP-10.9": {"s":"done","m":"both","model":"sonnet","at":"2026-12-16","why":"main nghiệm thu 16/12, phần Rust; cổng ở G3-manual-pending; host-core::prefs_boot plan(&Probe) -> Ready/Fresh/Import/Blocked, win đọc webstorage-export.json rồi LevelDB EBWebView (fallback origin loopback nhiều key ccm. nhất), mac spike: không chọn được store WKWebView (port loopback đổi mỗi lần, hàng trăm store) nên luôn Blocked; 9+1 test, clippy sạch; chưa: UI màn chặn win/mac, fixture thật env ORRERY_TEST_LOCAL_STORAGE, Bridge.tag/version 4.2.N do host truyền"},
-"WP-04.5": {"s":"doing","m":"any","model":"sonnet","at":"2026-12-16","why":"phần chung core-vm::motion trước; 2 nửa app sau"}
+"WP-04.5": {"s":"doing","m":"any","model":"sonnet","at":"2026-12-16","why":"phần chung xong + commit (core-vm::motion MotionPrefs/effective/cubic_bezier/spinner_frame, core-vm::sky 3 lớp sao galaxy rasterize, test đọc themes.json/tokens.css/palettes.css, 22 test); còn nửa win (ui/motion.rs, backdrop.rs) + nửa mac (cần ffi-swift lộ motion/sky hoặc port Swift), đo CPU ẩn, so ảnh sao web"}
 }

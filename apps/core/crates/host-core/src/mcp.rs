@@ -142,5 +142,8 @@ impl HostCore {
     }
 }
 
+#[cfg(feature = "e2e")]
+mod e2e;
+
 #[cfg(test)]
 mod tests;

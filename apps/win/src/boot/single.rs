@@ -114,6 +114,11 @@ fn exit_with(key: &str) -> Boot {
     Boot::Exit
 }
 
+#[cfg(feature = "e2e")]
+mod forward;
+#[cfg(feature = "e2e")]
+pub use forward::{deliver_link, forward_second, forward_second_in};
+
 #[cfg(feature = "host")]
 mod backend {
     use std::sync::{Arc, Mutex};
@@ -168,6 +173,16 @@ mod backend {
         crate::os::deeplink::deliver_os(crate::os::deeplink::take_startup(), &sender());
         if tauri_compat::enabled() {
             tauri_compat::hold(sender(), Arc::new(|_| {}));
+        }
+    }
+
+    #[cfg(feature = "e2e")]
+    pub fn deliver(url: &str) {
+        if let Some(core) = crate::window::visibility::live_core() {
+            host_core::links::handle(&core, url);
+        }
+        if let Some(ev) = event_for_link(url) {
+            let _ = sender().try_send(ev);
         }
     }
 
@@ -290,6 +305,13 @@ mod backend {
 
         fn show(&self) {
             let _ = self.tx.try_send(OsEvent::ShowMain);
+        }
+    }
+
+    #[cfg(feature = "e2e")]
+    pub fn deliver(url: &str) {
+        if let Some(ev) = event_for_link(url) {
+            let _ = sender().try_send(ev);
         }
     }
 

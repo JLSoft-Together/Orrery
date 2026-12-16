@@ -72,7 +72,7 @@ embed-resource = "3"
 [features]
 default = ["host"]
 host = ["dep:host-core"]
-e2e = ["dep:e2e-host", "dep:e2e-proto", "dep:tokio"]
+e2e = ["dep:e2e-host", "dep:e2e-proto", "dep:tokio", "host-core?/e2e"]
 qa-shot = ["gpui/test-support", "dep:gpui-platform", "gpui-platform/test-support"]
 
 [dev-dependencies]

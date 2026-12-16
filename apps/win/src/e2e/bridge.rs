@@ -1,8 +1,10 @@
 use super::exec::{self, Ctx};
 use super::metrics;
+use super::ops::{self, WinOps};
+use super::seed;
 use crate::app::root::Root;
 use e2e_host::{Adapter, AppInfo, BoxFuture, Config, StartError};
-use e2e_proto::{Cmd, ErrorBody, ErrorCode};
+use e2e_proto::{Cmd, ErrorBody, ErrorCode, WorkspaceSeed};
 use gpui::{App, AsyncApp, WindowHandle};
 use serde_json::{Value, json};
 use std::path::{Path, PathBuf};
@@ -11,13 +13,25 @@ use std::sync::Arc;
 pub const E2E_FILE: &str = "e2e.json";
 pub const MIN_TOKEN: usize = 16;
 
+pub enum Work {
+    Cmd(Cmd),
+    SeedWorkspace(WorkspaceSeed),
+}
+
 pub struct Job {
-    pub cmd: Cmd,
+    pub work: Work,
     pub reply: async_channel::Sender<Result<Value, ErrorBody>>,
+}
+
+pub async fn submit(jobs: &async_channel::Sender<Job>, work: Work) -> Result<Value, ErrorBody> {
+    let (reply, rx) = async_channel::bounded(1);
+    jobs.send(Job { work, reply }).await.map_err(|_| ErrorBody::new(ErrorCode::Timeout, "app is shutting down"))?;
+    rx.recv().await.map_err(|_| ErrorBody::new(ErrorCode::Timeout, "app dropped the command"))?
 }
 
 struct Bridge {
     jobs: async_channel::Sender<Job>,
+    ops: WinOps,
 }
 
 impl Adapter for Bridge {
@@ -25,13 +39,17 @@ impl Adapter for Bridge {
         AppInfo { app: "orrery-win".into(), version: crate::boot::single::VERSION.into(), os: std::env::consts::OS.into(), build: if cfg!(debug_assertions) { "debug".into() } else { "qa".into() } }
     }
 
+    fn targets_agent_pane(&self, cmd: &Cmd) -> bool {
+        ops::mcp_targets_agent(cmd)
+    }
+
+    fn ops(&self) -> &dyn e2e_host::Ops {
+        &self.ops
+    }
+
     fn handle(&self, cmd: Cmd) -> BoxFuture<Result<Value, ErrorBody>> {
         let jobs = self.jobs.clone();
-        Box::pin(async move {
-            let (reply, rx) = async_channel::bounded(1);
-            jobs.send(Job { cmd, reply }).await.map_err(|_| ErrorBody::new(ErrorCode::Timeout, "app is shutting down"))?;
-            rx.recv().await.map_err(|_| ErrorBody::new(ErrorCode::Timeout, "app dropped the command"))?
-        })
+        Box::pin(async move { submit(&jobs, Work::Cmd(cmd)).await })
     }
 }
 
@@ -90,7 +108,7 @@ pub fn start_server(env: &Env, data_dir: PathBuf) -> Option<async_channel::Recei
     cfg.allow_agent_input = env.allow_agent_input;
     let (tx, rx) = async_channel::unbounded::<Job>();
     metrics::prime();
-    let adapter: Arc<dyn Adapter> = Arc::new(Bridge { jobs: tx });
+    let adapter: Arc<dyn Adapter> = Arc::new(Bridge { ops: WinOps::new(tx.clone()), jobs: tx });
     std::thread::Builder::new().name("e2e-host".into()).spawn(move || serve(cfg, adapter, data_dir)).ok()?;
     Some(rx)
 }
@@ -101,7 +119,10 @@ pub fn attach(handle: WindowHandle<Root>, cx: &mut App) {
     let ctx = Ctx { handle: handle.into(), out_dir: env.out_dir, allow_agent_input: env.allow_agent_input };
     cx.spawn(async move |cx: &mut AsyncApp| {
         while let Ok(job) = rx.recv().await {
-            let r = exec::run(job.cmd, &ctx, cx).await;
+            let r = match job.work {
+                Work::Cmd(cmd) => exec::run(cmd, &ctx, cx).await,
+                Work::SeedWorkspace(s) => cx.update(|app| seed::workspace(&ctx, s, app)),
+            };
             let _ = job.reply.send(r).await;
         }
     })

@@ -3,7 +3,9 @@
 use gpui::{AppContext, TestAppContext, VisualTestContext};
 use orrery_win::app::root::Root;
 use orrery_win::boot::args::StartOpts;
+use orrery_win::e2e::bridge::Work;
 use orrery_win::e2e::exec::{Ctx, run_sync};
+use orrery_win::e2e::seed;
 use orrery_win::vm::fixture::FixtureSource;
 use orrery_win::vm::fixture_peers;
 use orrery_win::vm::model::VmModel;
@@ -76,6 +78,39 @@ fn script(port: u16, done: mpsc::Sender<Result<(), String>>) {
         if nf["error"]["code"] != "not_found" {
             return Err(format!("find {nf}"));
         }
+        let link = call(&mut ws, 8, "app", json!({"op": "open-link", "url": "orrery://session/m/1"}));
+        if link["ok"] != true {
+            return Err(format!("open-link {link}"));
+        }
+        let bad_link = call(&mut ws, 9, "app", json!({"op": "open-link", "url": "http://evil"}));
+        if bad_link["error"]["code"] != "bad_args" {
+            return Err(format!("bad open-link {bad_link}"));
+        }
+        let second = call(&mut ws, 10, "app", json!({"op": "second-instance", "args": ["orrery://session/m/2"]}));
+        if second["result"]["exited"] != true || second["result"]["code"] != 0 {
+            return Err(format!("second-instance {second}"));
+        }
+        let mcp = call(&mut ws, 11, "mcp", json!({"tool": "list_sessions", "args": {}}));
+        if mcp["error"]["code"] != "unsupported" {
+            return Err(format!("mcp {mcp}"));
+        }
+        let seeded = call(&mut ws, 12, "seed", json!({"fixture": "workspace", "args": {"waiting": true}}));
+        let panes = seeded["result"]["panes"].as_array().map(Vec::len).unwrap_or(0);
+        if seeded["ok"] != true || panes != 1 {
+            return Err(format!("seed workspace {seeded}"));
+        }
+        let menu = call(&mut ws, 13, "seed", json!({"fixture": "workspace", "args": {"menu": "permission"}}));
+        if menu["error"]["code"] != "unsupported" {
+            return Err(format!("seed menu {menu}"));
+        }
+        let tg = call(&mut ws, 14, "seed", json!({"fixture": "telegram", "args": {"api": "http://127.0.0.1:1", "token": "t", "pairedChatId": 1}}));
+        if tg["error"]["code"] != "unsupported" {
+            return Err(format!("seed telegram {tg}"));
+        }
+        let phone = call(&mut ws, 15, "seed", json!({"fixture": "phone", "args": {"role": "view"}}));
+        if phone["error"]["code"] != "unsupported" {
+            return Err(format!("seed phone {phone}"));
+        }
         let unknown = call(&mut ws, 7, "frobnicate", json!({}));
         if unknown["error"]["code"] != "unsupported" {
             return Err(format!("unknown {unknown}"));
@@ -109,7 +144,10 @@ fn websocket_bridge_roundtrip(cx: &mut TestAppContext) {
 
     let pump = |cx: &mut TestAppContext| {
         while let Ok(job) = jobs.try_recv() {
-            let r = cx.update(|app| run_sync(job.cmd, &ctx, app));
+            let r = cx.update(|app| match job.work {
+                Work::Cmd(cmd) => run_sync(cmd, &ctx, app),
+                Work::SeedWorkspace(s) => seed::workspace(&ctx, s, app),
+            });
             let _ = job.reply.try_send(r);
         }
     };

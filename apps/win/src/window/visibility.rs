@@ -13,6 +13,12 @@ pub fn bind(slot: SlotRef) {
 }
 
 #[cfg(feature = "host")]
+pub fn live_core() -> Option<std::sync::Arc<host_core::facade::HostCore>> {
+    let slot = SLOT.lock().ok().and_then(|g| g.clone()).flatten();
+    slot.filter(|s| !s.stopped()).and_then(|s| s.core().cloned())
+}
+
+#[cfg(feature = "host")]
 fn report(visible: bool) {
     let slot = SLOT.lock().ok().and_then(|g| g.clone()).flatten();
     if let Some(core) = slot.filter(|s| !s.stopped()).and_then(|s| s.core().cloned()) {

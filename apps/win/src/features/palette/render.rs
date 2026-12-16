@@ -3,7 +3,6 @@ use super::view::{Line, PaletteView, Row, Section};
 use crate::ui::i18n::{t, t_args};
 use crate::ui::icons::Icon;
 use crate::ui::kit::{self, e2e_id, e2e_part, mark, Tone};
-use crate::ui::shape;
 use crate::ui::tokens::{Size, Space};
 use gpui::{AnyElement, Context, IntoElement, KeyDownEvent, Render, SharedString, Window, div, prelude::*, uniform_list};
 use std::ops::Range;
@@ -11,7 +10,7 @@ use std::ops::Range;
 impl PaletteView {
     fn header_el(&self, sec: Option<Section>, cx: &mut Context<Self>) -> AnyElement {
         let label = sec.map_or_else(|| t(cx, "palette.files"), |s| t(cx, s.key()));
-        div().h(shape::row_h(cx)).flex().items_end().child(kit::menu_section(label, cx)).into_any_element()
+        div().h(Size::PALETTE_ROW).flex().items_end().child(kit::menu_section(label, cx)).into_any_element()
     }
 
     fn row_el(&self, pos: usize, cx: &mut Context<Self>) -> AnyElement {
@@ -23,7 +22,7 @@ impl PaletteView {
             Row::File(i) => SharedString::from(self.index.files.get(i).cloned().unwrap_or_default()),
         };
         let node = mark(e2e_part("row", "palette", &pos.to_string()), "option").label(name).value(if sel { "selected" } else { "" });
-        let base = kit::menu_item(("palette-row", pos), sel, cx).children(node).on_click(cx.listener(move |this, _, _, cx| this.activate(row, cx)));
+        let base = kit::menu_item(("palette-row", pos), sel, cx).h(Size::PALETTE_ROW).children(node).on_click(cx.listener(move |this, _, _, cx| this.activate(row, cx)));
         match row {
             Row::Item(ix) => {
                 let item = &self.items[ix];
@@ -61,7 +60,7 @@ impl PaletteView {
             };
             return kit::caption(t(cx, key), cx).p(Space::MD).children(mark(e2e_id("empty", "palette"), "status")).into_any_element();
         }
-        let h = (shape::row_h(cx) * self.lines.len() as f32).min(Size::PALETTE_LIST);
+        let h = (Size::PALETTE_ROW * self.lines.len() as f32).min(Size::PALETTE_LIST);
         let list = uniform_list("palette-list", self.lines.len(), cx.processor(|this, r: Range<usize>, _, cx| this.line_els(r, cx))).track_scroll(&self.scroll).h(h);
         div().child(list).children(mark(e2e_id("list", "palette"), "listbox").value(self.rows.len().to_string())).into_any_element()
     }
@@ -71,7 +70,7 @@ impl PaletteView {
         for s in Scope::TABS {
             let n = self.count(s);
             let label = SharedString::from(format!("{} {}", t(cx, s.key()), n));
-            let node = mark(e2e_part("segment", "palette-scope", s.name()), "tab").label(label.clone()).value(n.to_string());
+            let node = mark(e2e_part("segmented", "palette-scope", s.name()), "tab").label(label.clone()).value(n.to_string());
             tabs = tabs.child(kit::segment(s.id(), label, s == self.scope, cx).children(node).on_click(cx.listener(move |this, _, _, cx| this.set_tab(s, cx))));
         }
         tabs.into_any_element()
@@ -81,7 +80,18 @@ impl PaletteView {
 impl Render for PaletteView {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let cut = self.file_hits.1 || (self.scope == Scope::Files && self.index.cut);
-        let input = div().px(Space::MD).child(self.input.clone()).children(mark(e2e_id("input", "palette"), "combobox").value(self.query.clone()));
+        let clear = (!self.query.is_empty()).then(|| {
+            let id = e2e_id("button", "palette-clear");
+            kit::icon_button(id.clone(), Icon::Close, cx).on_click(cx.listener(|this, _, _, cx| this.set_query("", cx))).children(mark(id, "button").label(t(cx, "palette.clear")))
+        });
+        let input = div()
+            .px(Space::MD)
+            .flex()
+            .items_center()
+            .gap(Space::XS)
+            .child(div().flex_1().min_w_0().child(self.input.clone()))
+            .children(clear)
+            .children(mark(e2e_id("input", "palette"), "combobox").value(self.query.clone()));
         kit::popover(cx)
             .id("palette")
             .key_context("Palette")

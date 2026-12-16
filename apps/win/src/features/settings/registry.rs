@@ -1,6 +1,5 @@
 use super::pages::SettingsPage;
-use crate::vm::settings_reg::Entry;
-use core_vm::settings::{PageLock, SettingsEnv, page_lock, page_visible};
+use core_vm::settings::{PageLock, SettingsEnv, SettingsHit, page_lock, page_visible};
 
 pub use core_vm::settings::flash::FLASH_MS;
 
@@ -50,18 +49,18 @@ pub fn load_page(raw: Option<&str>, env: &SettingsEnv) -> SettingsPage {
     page.filter(|p| page_visible(p.id(), env)).unwrap_or(SettingsPage::General)
 }
 
-pub fn hit_visible(e: &Entry, env: &SettingsEnv) -> bool {
-    page_visible(e.page, env)
+pub fn hit_visible(h: &SettingsHit, env: &SettingsEnv) -> bool {
+    page_visible(&h.page, env)
 }
 
-pub fn first_hit<'a>(hits: &[&'a Entry]) -> Option<&'a Entry> {
-    hits.first().copied()
+pub fn first_hit(hits: &[SettingsHit]) -> Option<&SettingsHit> {
+    hits.first()
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::vm::settings_reg::{INDEX, PAGES, search};
+    use crate::vm::settings_reg::{PAGES, entries, search};
     use core_vm::settings::registry::LEGACY_PAGES;
 
     fn off() -> SettingsEnv {
@@ -112,21 +111,32 @@ mod tests {
 
     #[test]
     fn search_hits_respect_page_lock_and_first_hit_is_ranked_first() {
-        let label = |e: &Entry| e.label.to_owned();
-        let hits = search("adb", label);
-        assert!(hits.iter().any(|e| e.page == "devices"));
-        let kept: Vec<&Entry> = hits.iter().copied().filter(|e| hit_visible(e, &off())).collect();
-        assert!(kept.iter().all(|e| e.page != "devices"));
-        assert_eq!(first_hit(&hits).map(|e| e.id), hits.first().map(|e| e.id));
+        let label = |k: &str| k.to_owned();
+        let hits = search("adb", &win_env(), &label);
+        assert!(hits.iter().any(|h| h.page == "devices"));
+        let hidden = search("adb", &off(), &label);
+        assert!(hidden.iter().all(|h| h.page != "devices" && hit_visible(h, &off())));
+        assert_eq!(first_hit(&hits).map(|h| h.id.as_str()), hits.first().map(|h| h.id.as_str()));
         assert!(first_hit(&[]).is_none());
     }
 
     #[test]
-    fn index_ids_are_unique_and_pages_known() {
-        let mut ids: Vec<&str> = INDEX.iter().map(|e| e.id).collect();
+    fn search_folds_vietnamese_and_skips_empty() {
+        let key = entries().iter().find(|e| e.id == "loginItem").map(|e| e.label_key.clone()).unwrap();
+        let vi = |k: &str| if k == key { "Mở cùng hệ điều hành".to_owned() } else { k.to_owned() };
+        assert!(search("  ", &win_env(), &vi).is_empty());
+        let a: Vec<_> = search("hệ điều hành", &win_env(), &vi).into_iter().map(|h| h.id).collect();
+        let b: Vec<_> = search("he dieu hanh", &win_env(), &vi).into_iter().map(|h| h.id).collect();
+        assert_eq!(a, b);
+        assert_eq!(a.first().map(String::as_str), Some("loginItem"));
+    }
+
+    #[test]
+    fn entries_are_unique_and_flash_is_1400() {
+        let mut ids: Vec<&str> = entries().iter().map(|e| e.id.as_str()).collect();
         ids.sort_unstable();
         ids.dedup();
-        assert_eq!(ids.len(), INDEX.len());
+        assert_eq!(ids.len(), entries().len());
         assert_eq!(FLASH_MS, 1400);
     }
 }

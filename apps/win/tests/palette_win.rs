@@ -163,3 +163,17 @@ fn root_opens_palette_and_enter_runs_the_command(cx: &mut TestAppContext) {
     cx.run_until_parked();
     assert!(root.read_with(cx, |r, _| r.palette().is_none()));
 }
+
+#[gpui::test]
+fn sessions_follow_core_bucket_order_and_clear_resets_query(cx: &mut TestAppContext) {
+    use orrery_win::vm::palette_rank::session_bucket;
+    use orrery_win::vm::status::Status;
+    let mk = |label: &str, st: Status| PaletteItem { rank: session_bucket(st), ..item(label, Section::Sessions) };
+    let items = vec![mk("s-idle", Status::Idle), mk("s-done", Status::Done), mk("s-work", Status::Working), mk("s-err", Status::Error), mk("s-wait", Status::Waiting)];
+    let (view, _, cx) = open(items, cx);
+    view.read_with(cx, |p, _| assert_eq!(p.visible(), &[3, 4, 2, 1, 0]));
+    view.update(cx, |p, cx| p.set_query("s-", cx));
+    view.read_with(cx, |p, _| assert_eq!(p.query(), "s-"));
+    view.update(cx, |p, cx| p.set_query("", cx));
+    view.read_with(cx, |p, _| assert!(p.query().is_empty() && p.visible().len() == 5));
+}

@@ -65,7 +65,7 @@ pub use dialog::{OptionSpec, dialog, field_box, field_group, option_card, radio}
 pub use drag::{DragGhost, DraggedSession, drag_ghost, drag_ghost_at, drop_edge, seam, seam_hit};
 pub use form::{Dismiss, bar, cell, checkbox, heat_cell, modal, modal_foot, modal_head, notice, progress, section, setting_row, stat, switch, table_head, table_row, tile};
 pub use input::{InputEvent, TextInput};
-pub use list_row::{ATTENTION_TINT, MAX_DEPTH, attention, fold_slot, indent, list_row, status_row};
+pub use list_row::{ATTENTION_TINT, MAX_DEPTH, attention, fold_slot, indent, list_row, row, status_row};
 pub use qr::{QUIET, qr, qr_named};
 pub use sheet::{SheetAct, SheetEvent, SheetModel, SheetRow, SheetState, SheetView, Step, confirm, note_of};
 pub use sheet_render::SHEET_MAX_ROWS;

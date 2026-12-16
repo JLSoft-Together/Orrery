@@ -1,0 +1,8 @@
+# win-kit archive
+
+## WP-04.15 + 04.13 nửa win
+- `ui/chrome.rs`: `Theme.elev` (`ui_base::theme::elevation::Chrome`, nạp cùng `Tokens` bằng `Chrome::of_map`, thay `Theme.shadow`). `box_shadow(ShadowSpec)` = dy / blur / spread / color; `level_shadow`, `ring`, `hairline`, `tints`, `pane(th) -> PaneStyle { geom: PaneChrome::of(shape), colors }`. Không rẽ nhánh id theme.
+- `kit/surface.rs`: `shadow(Elevation)` và `panel` đọc `elev` (Raised không ring; Hairline và Floating ring 1px hairline). `kit/tab.rs` pill active = `tint_selected` + viền pane, hover = `tint_hover`. `kit/card.rs`, `kit/drag.rs` viền hairline. Bỏ nhánh `shape::card_shadow` ở Raised (hàm vẫn còn trong `ui/shape.rs`, không dùng ở kit).
+- `ui/syntax/engine.rs::CodeSyntax::new(path, text)`: core-syntax `Highlighter` (tree) cho 32 ngôn ngữ, ngoài đó rơi về lexer cũ, quá `within_limit` thì plain (`is_limited()` hiện dòng `files.plain`). `line(ix, text)` chỉ tính cửa sổ `WINDOW_LINES` quanh dòng đang vẽ, cache; span byte UTF-8 tương đối dòng. `edit(start, old_len, repl)` cho editor. Scope -> `SyntaxColors` (`Var` -> `key` = `syn_var`, `Punct` -> `punct` = well ink).
+- `kit/minimap.rs`: `Minimap` (`MinimapRow` + `visible` + `on_seek`, max 240 dải) gắn ở Files viewer (`CodeScroll::visible(wrap)`, `FilesView::seek`, dòng match tô `Match`).
+- Editor: `kit/code_editor.rs` `CodeEditor` (uniform_list ảo, IME qua `EntityInputHandler`, `CodeSyntax::edit` tăng dần) trên `editor_state.rs` (selection, undo gom nhóm, IME marked; `ime.rs`, `tests.rs`), `editor_buf.rs` (Vec dòng LF, utf16), `editor_keys.rs` (phím thuần). Chưa gắn màn nào (Files vẫn chỉ đọc).

@@ -51,6 +51,7 @@
   "chat.waitingFor": "Waiting for: {what}",
   "palette.placeholder": "Type a command or a session",
   "palette.empty": "No match",
+  "palette.clear": "Clear search",
   "palette.commands": "Commands",
   "palette.sessions": "Sessions",
   "cmd.newShell": "New terminal",

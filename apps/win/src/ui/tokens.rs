@@ -63,6 +63,7 @@ impl Size {
     pub const SHOT_H: Pixels = px(320.0);
     pub const PALETTE_W: Pixels = px(560.0);
     pub const PALETTE_LIST: Pixels = px(360.0);
+    pub const PALETTE_ROW: Pixels = px(52.0);
     pub const BUBBLE_MAX: Pixels = px(640.0);
     pub const CARD_MAX: Pixels = px(560.0);
     pub const EMPTY_MAX: Pixels = px(420.0);

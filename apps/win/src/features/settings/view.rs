@@ -25,7 +25,7 @@ pub struct SettingsView {
     pub(super) note: Option<&'static str>,
     pub(super) search: Entity<TextInput>,
     pub(super) query: String,
-    pub(super) flash: Option<&'static str>,
+    pub(super) flash: Option<String>,
     pub(super) env: core_vm::settings::SettingsEnv,
     pub(super) update_wait: Wait,
     pub(super) update_confirm: bool,

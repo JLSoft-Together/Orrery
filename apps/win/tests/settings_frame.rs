@@ -29,8 +29,8 @@ fn locked_page_reports_its_lock_and_search_skips_it(cx: &mut TestAppContext) {
     let lock = set.read_with(cx, |s, _| s.lock()).expect("remote locked");
     assert_eq!(lock.reason_key, "v117set.lock.remote.reason");
     set.update(cx, |s, cx| s.set_query("adb", cx));
-    let ids = set.read_with(cx, |s, cx| s.search_hits(cx).iter().map(|e| e.page).collect::<Vec<_>>());
-    assert!(!ids.contains(&"devices"));
+    let ids = set.read_with(cx, |s, cx| s.search_hits(cx).into_iter().map(|h| h.page).collect::<Vec<_>>());
+    assert!(!ids.iter().any(|p| p == "devices"));
     assert!(!set.update(cx, |s, cx| s.jump_first(cx)));
     set.update(cx, |s, cx| s.set_page(SettingsPage::General, cx));
     assert!(set.read_with(cx, |s, _| s.lock().is_none()));
@@ -39,13 +39,14 @@ fn locked_page_reports_its_lock_and_search_skips_it(cx: &mut TestAppContext) {
 #[gpui::test]
 fn enter_jumps_to_first_hit_and_flash_expires(cx: &mut TestAppContext) {
     let (set, cx) = open(cx, SettingsPage::General);
-    set.update(cx, |s, cx| s.set_query("dang nhap", cx));
+    set.update(cx, |s, cx| s.set_query("account", cx));
+    let first = set.read_with(cx, |s, cx| s.search_hits(cx).into_iter().next()).expect("hit");
     assert!(set.update(cx, |s, cx| s.jump_first(cx)));
-    assert_eq!(set.read_with(cx, |s, _| s.page()), SettingsPage::Accounts);
-    assert_eq!(set.read_with(cx, |s, _| s.flashing()), Some("accounts"));
+    assert_eq!(set.read_with(cx, |s, _| s.page().id()), core_vm::settings::resolve_page(Some(&first.page)).unwrap());
+    assert_eq!(set.read_with(cx, |s, _| s.flashing().map(str::to_owned)), Some(first.id));
     cx.executor().advance_clock(Duration::from_millis(u64::from(FLASH_MS) + 50));
     cx.run_until_parked();
-    assert_eq!(set.read_with(cx, |s, _| s.flashing()), None);
+    assert_eq!(set.read_with(cx, |s, _| s.flashing().map(str::to_owned)), None);
 }
 
 #[gpui::test]

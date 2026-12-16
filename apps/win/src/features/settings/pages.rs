@@ -106,7 +106,7 @@ impl SettingsView {
         for p in SettingsPage::ALL {
             let locked = self.nav_locked(p);
             col = col.child(
-                kit::list_row(SharedString::from(format!("settings-page-{}", p.id())), p == self.page, cx)
+                kit::row(&format!("settings-page-{}", p.id()), t(cx, p.key()), p == self.page, cx)
                     .when(locked, |d| d.opacity(0.5))
                     .child(kit::icon(p.icon(), Tone::Tertiary, cx))
                     .child(kit::truncate(t(cx, p.key())))

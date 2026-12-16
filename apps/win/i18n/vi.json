@@ -51,6 +51,7 @@
   "chat.waitingFor": "Đang chờ: {what}",
   "palette.placeholder": "Gõ lệnh hoặc tên session",
   "palette.empty": "Không có kết quả",
+  "palette.clear": "Xóa tìm kiếm",
   "palette.commands": "Lệnh",
   "palette.sessions": "Session",
   "cmd.newShell": "Terminal mới",

@@ -32,15 +32,19 @@ pub fn cap_groups<S: Copy + PartialEq>(visible: &[usize], section: impl Fn(usize
 
 pub fn session_bucket(status: super::status::Status) -> u8 {
     use super::status::Status;
-    if status.needs_owner() {
-        0
-    } else if status == Status::Working {
-        1
-    } else if matches!(status, Status::Idle | Status::Done) {
-        2
-    } else {
-        3
-    }
+    use core_vm::search::next::{BUCKET_ORDER, BucketInput, bucket_of};
+    let raw = match status {
+        Status::Waiting => "waiting",
+        Status::Error => "error",
+        Status::Working => "working",
+        Status::Idle => "idle",
+        Status::Done => "done",
+        Status::Stale => "stale",
+        Status::Unknown => "unknown",
+    };
+    let input = BucketInput { status: raw.to_owned(), attention: (status == Status::Done).then(|| "done".to_owned()), needs: None };
+    let bucket = bucket_of(&input);
+    BUCKET_ORDER.iter().position(|b| *b == bucket).unwrap_or(0) as u8
 }
 
 pub fn walk_files(root: &Path, max: usize) -> (Vec<String>, bool) {
@@ -89,7 +93,9 @@ mod tests {
         use crate::vm::status::Status;
         assert_eq!(session_bucket(Status::Waiting), 0);
         assert_eq!(session_bucket(Status::Working), 1);
-        assert_eq!(session_bucket(Status::Idle), 2);
+        assert_eq!(session_bucket(Status::Error), 0);
+        assert_eq!(session_bucket(Status::Done), 2);
+        assert_eq!(session_bucket(Status::Idle), 3);
         assert_eq!(session_bucket(Status::Stale), 3);
     }
 

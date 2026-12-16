@@ -51,3 +51,5 @@ Dialog dạng sheet dùng chung, thanh agent trên pane, release build, công c�
 ## Test
 
 `tests/ui_round10.rs` (turn review + commit chỉ khi bấm, resume dán không Enter, release không build khi preflight đỏ, clean quét đúng nhóm + xoá đúng chọn, kill đúng target, queue sửa tại chỗ, palette max 5 + file). Unit trong từng file sheet + `vm/{resume,ctx_meter,turn,palette_rank,perm,prompt_io,qr}.rs`. Fixture: `vm/fixture_r10.rs`.
+
+WIN-GAPS-1216 palette: `vm/palette_rank.rs::session_bucket` map `Status` -> `BucketInput` -> `core_vm bucket_of` (needs / running / doneUnseen / recent = 0..3; Idle / Stale = recent). Row và header cao `Size::PALETTE_ROW` 52 (uniform_list). Ô tìm có nút xoá `kit.button.palette-clear` (hiện khi query không rỗng, key `palette.clear`).

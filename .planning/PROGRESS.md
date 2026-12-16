@@ -95,3 +95,8 @@ Plan: `.planning/PLAN-v110-modules.md`. Pipeline `v110-modules`.
 - [~] MAC-P9.8 Devices về nhưng Swift chưa compile lần nào (build vỡ ở GitLogCore.swift:60 của agent Log); cargo devices_ffi 2 xanh. Chưa commit, chờ build xanh rồi chạy FeatureRunTests.
 - [x] Commit 2d724623 MAC-P7.12 Log (partial, chưa gắn Router). Devices trả lại agent sửa DevicesConnect.swift:57.
 - [x] Commit de65e5a6 HOST-HISTORY-WAKE (history in-process qua EntityParts, ws_wake; mac chưa ghi ccm.workspace.panes nên wake trả []; AppModel.swift 301 dòng), 09bf9755 MAC-P9.8 Devices (FeatureRunTests 63 xanh). Chưa push.
+- [~] Giao 3 gói: MAC-WIRE-LOG (Log vào Router + ghi ccm.workspace.panes cho ws_wake), MAC-P8.15 Jump palette, MAC-P4.10-11b board nốt MON-*.
+- [x] Commit e4814ce9 MAC-P8.15 Jump (done). Localizable.xcstrings bị format lại nhiều dòng (+1358/-230), nội dung chỉ +4 key. Đang chạy: WIRE-LOG, P4.10-11b.
+- [~] Giao MAC-09.7 snapshot scenes mac. Đang chạy 3: WIRE-LOG, P4.10-11b, 09.7.
+- [x] Commit 86e1cb6d MAC-09.7 scene snapshots (partial, 66 baseline chờ duyệt).
+- [x] Handoff mới: .planning/HANDOFF-2026-12-17-mac.md (cũ sang archive/).

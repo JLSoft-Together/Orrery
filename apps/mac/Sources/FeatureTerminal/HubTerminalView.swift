@@ -26,6 +26,7 @@ public final class HubTerminalView: TerminalView, TerminalViewDelegate, KeyReser
     var hover: TermLinkHit?
     var hoverKey: [Int] = []
     var swallowMouseUp = false
+    var linkCursor = false
     var readPaused = false
     nonisolated(unsafe) static var pausesHiddenReads = false
     private(set) var pane: (any HubPane)?

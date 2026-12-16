@@ -30,6 +30,7 @@ extension HubTerminalView {
     }
 
     func updateHover(window point: NSPoint?, command: Bool) {
+        defer { syncLinkCursor() }
         guard command, let point else { return clearHover() }
         let p = convert(point, from: nil)
         guard bounds.contains(p), let size = cellSize() else { return clearHover() }
@@ -39,6 +40,13 @@ extension HubTerminalView {
         let hit = linkHit(local: p)
         hover = hit
         overlay.hover = hit?.spans ?? []
+    }
+
+    func syncLinkCursor() {
+        let on = hover != nil
+        guard on != linkCursor else { return }
+        linkCursor = on
+        (on ? NSCursor.pointingHand : NSCursor.iBeam).set()
     }
 
     func clearHover() {
@@ -60,7 +68,10 @@ extension HubTerminalView {
         c.marksOn = true
         c.canHistory = onHistory != nil
         c.composing = hasMarkedText()
-        if event.modifierFlags.contains(.command) { c.hasSelection = getSelection() != nil }
+        if event.modifierFlags.contains(.command) {
+            c.hasSelection = getSelection() != nil
+            c.clipboardImage = TermKeys.hasImage(NSPasteboard.general.types ?? [])
+        }
         return c
     }
 

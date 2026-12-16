@@ -21,6 +21,7 @@ struct TermKeyContext: Equatable {
     var canHistory = false
     var hasSelection = false
     var composing = false
+    var clipboardImage = false
 }
 
 enum TermKeyAction: Equatable {
@@ -46,6 +47,13 @@ enum TermKeys {
     static let upArrow: UInt16 = 126
     static let downArrow: UInt16 = 125
     static let newline: [UInt8] = [0x0a]
+    static let keyV: UInt16 = 9
+    static let agentImagePaste: [UInt8] = [0x16]
+
+    static func hasImage(_ types: [NSPasteboard.PasteboardType]) -> Bool {
+        guard !types.contains(.fileURL) else { return false }
+        return types.contains(.png) || types.contains(.tiff)
+    }
 
     static func decide(_ k: TermKeyInput, _ c: TermKeyContext) -> TermKeyAction {
         if c.composing { return .pass }
@@ -70,6 +78,7 @@ enum TermKeys {
         if m == .command {
             switch k.keyCode {
             case keyF: return .find
+            case keyV where !c.isShell && c.clipboardImage: return .send(agentImagePaste)
             case keyC where c.hasSelection: return .copy
             case upArrow where c.marksOn: return .markJump(-1)
             case downArrow where c.marksOn: return .markJump(1)

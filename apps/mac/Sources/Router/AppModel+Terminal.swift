@@ -18,6 +18,23 @@ public enum TerminalWiring {
         return Set(tabs.filter { keys.contains(paneKey($0)) }.map(\.id))
     }
 
+    public static func deferredTabIds(groups: [PaneGroup]) -> Set<String> {
+        var out: Set<String> = []
+        for g in groups {
+            let active = g.active?.id
+            for t in g.tabs where t.id != active && isTerminal(t) { out.insert(t.id) }
+        }
+        return out
+    }
+
+    static func isTerminal(_ tab: PaneTab) -> Bool {
+        switch tab.source {
+        case .shell: return tab.mode == .terminal
+        case .session(let ref): return tab.mode == .terminal && ref.isLocal
+        default: return false
+        }
+    }
+
     public static func fileRoute(path: String, root: String?, exists: Bool) -> FileRoute {
         guard exists else { return .none }
         guard let root, !root.isEmpty else { return .reveal }
@@ -33,9 +50,11 @@ extension AppModel {
         terminals.onWake = { [weak self] tabId in self?.wakePane(tabId) }
         observeParked()
         observeTips()
+        wireHistoryResume()
     }
 
     func wakePane(_ tabId: String) {
+        pushCoreContexts()
         guard let wake = paneWake, let tab = workspace.layout.allTabs.first(where: { $0.id == tabId }) else { return }
         let key = corePaneFacts.paneKey(tab)
         Task { await wake.wake(paneKeys: [key]) }

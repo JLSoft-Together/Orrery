@@ -73,7 +73,7 @@ let package = Package(
         ),
         .target(name: "E2EBridge", dependencies: ["OrreryBridge", "OrreryFFI"], swiftSettings: strict),
         .target(name: "AppShell", dependencies: ["Router", "OrreryUI", "OrreryBridge", "OrreryFFI", "FeatureSettings", "FeatureNotify", "FeatureOrbit", "E2EBridge"], swiftSettings: strict + e2eFlag),
-        .testTarget(name: "AppShellTests", dependencies: ["AppShell", "OrreryUI", "Router", "FeatureWorkspace", "FeatureUsage", "OrreryBridge", "OrreryFFI"], swiftSettings: strict + e2eFlag),
+        .testTarget(name: "AppShellTests", dependencies: ["AppShell", "OrreryUI", "Router", "FeatureWorkspace", "FeatureUsage", "FeatureDisk", "FeatureTerminal", "OrreryBridge", "OrreryFFI"], swiftSettings: strict + e2eFlag),
         .testTarget(
             name: "OrreryBridgeTests",
             dependencies: ["OrreryBridge", "OrreryFFI"],

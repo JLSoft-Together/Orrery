@@ -51,6 +51,7 @@ extension AppModel {
             terminals.close(id)
             toolModels.drop(id)
         }
+        terminals.deferSpawn(TerminalWiring.deferredTabIds(groups: workspace.layout.groups))
     }
 
     public func showOverview() {

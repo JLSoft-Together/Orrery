@@ -8,6 +8,7 @@ public final class TerminalRegistry {
     private var views: [String: TerminalView] = [:]
     private var applied: [String: Palette] = [:]
     private var woken: Set<String> = []
+    private var deferred: Set<String> = []
     public var hub: (any TerminalHub)?
     public var theme: ThemeStore?
     public var onPaneReady: (@MainActor (String) -> Void)?
@@ -38,6 +39,7 @@ public final class TerminalRegistry {
             apply(palette, to: v, id: tabId)
             return v
         }
+        materialize(tabId)
         if let hub, processId != nil || HubPlan.open(owner: nil, hasSession: false, cwd: cwd, command: command) != nil {
             return hubView(tabId: tabId, hub: hub, cwd: cwd, command: command, processId: processId, palette: palette)
         }
@@ -115,7 +117,21 @@ public final class TerminalRegistry {
     }
 
     public func isParked(_ tabId: String) -> Bool {
-        (views[tabId] as? HubTerminalView)?.parked ?? false
+        deferred.contains(tabId) || ((views[tabId] as? HubTerminalView)?.parked ?? false)
+    }
+
+    public var deferredIds: Set<String> { deferred }
+
+    public func deferSpawn(_ tabIds: Set<String>) {
+        deferred.formUnion(tabIds.filter { views[$0] == nil })
+    }
+
+    @discardableResult
+    func materialize(_ tabId: String) -> Bool {
+        guard deferred.remove(tabId) != nil else { return false }
+        woken.insert(tabId)
+        Task { @MainActor [weak self] in self?.onWake?(tabId) }
+        return true
     }
 
     public func setParked(_ tabId: String, _ parked: Bool) {
@@ -161,6 +177,8 @@ public final class TerminalRegistry {
     }
 
     public func close(_ tabId: String) {
+        deferred.remove(tabId)
+        woken.remove(tabId)
         guard let v = views.removeValue(forKey: tabId) else { return }
         applied[tabId] = nil
         if let local = v as? LocalProcessTerminalView { local.terminate() }

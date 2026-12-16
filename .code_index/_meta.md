@@ -1,8 +1,5 @@
 # _meta: thay đổi gần đây
 
-- 2026-12-16 WP-09.11b: `apps/e2e-native/fixtures/{telegram,phone,mcp-matrix,bridge}.mjs` (+test), kịch bản `mcp-tools-matrix`, `remote-host-real`, `telegram-*`, `toast-reply*`, `scripts/qa-remote.mjs` viết lại (`--selftest`, ratchet min.json, phần `host`), `e2e-coverage` nối `qa-fast` + đọc `applies_embed`; xem `e2e-map.md`
-- 2026-12-16 E2E-OPS: bridge dùng chung thêm `app open-link|second-instance`, `mcp`, `seed telegram|phone|workspace` (typed trong `e2e-proto/src/ext.rs`, trait `Ops` mặc định unsupported trong `e2e-host/src/ops.rs`); xem `e2e-map.md`
-- 2026-12-16 WIN-GAPS-1216: `kit::row(name, label, selected)` gắn `kit.row.<name>` (settings-page-*, set-hit-*), tìm Settings dùng `core_vm::settings::entries` (106 mục) + `search_settings`, palette bucket qua `core_vm::search::next::bucket_of`, row 52, nút `kit.button.palette-clear`, scope tab `kit.segmented.palette-scope.*`; xem `win-settings.md`, `win-agent.md`
 - 2026-12-16 MAC-PALETTE-FFI: `ffi-swift/src/palette.rs` export `palette_{searchable,match_text,match_files,fuzzy_filter,parse_next_prefix,scope_of_mode,cycle_scope,session_bucket}`, `OrreryBridge/PaletteBridge.swift`, `PaletteKind/PaletteRank` bỏ logic Swift, sessions xếp bucket, mở file từ palette chọn đúng file; xem `mac-palette.md`
 - 2026-12-16 WIN-E2E-OPS: adapter win cài `e2e_host::Ops` (`apps/win/src/e2e/{ops,seed}.rs`, `boot/single/forward.rs`): `app open-link` / `second-instance` qua đường link OS, `mcp` qua `HostCore::e2e_mcp` (host-core feature `e2e`), `seed workspace`; telegram / phone / menu còn `unsupported`; xem `win-e2e.md`
 - 2026-12-16 MAC-E2E-OPS: mac cài `e2e_host::Ops` (`ffi-swift/src/e2e_ops.rs`, `E2ESeed.swift`); waiting / menu / telegram / phone còn `unsupported`; xem `mac-e2e.md`
@@ -28,3 +25,4 @@
 - 2026-12-17 MAC-P4.10-11b: Monitor mac thêm group by agent (ffi `monitor_lanes_json`), lọc project, signals / sensitive trên card focus (ffi `monitor_cache_state`, `CardSignals`, `CardSignalsView`), notice copy, rename bấm 1 lần; xem `mac-monitor-board.md`
 - 2026-12-17 MAC-09.7: target `SceneSnapshotTests` (13 test, 13 scene x 3 theme, 66 ảnh 6,6 MB x vi / en longText, baseline `Tests/SceneSnapshotTests/baseline`), `scenes.json` cờ `mac`, `shots.mjs --platform mac` + `lib/shots-mac.mjs`; xem `mac-scene-snapshots.md`
 - 2026-12-17 MAC-P7.7b-P7.9: Split có comment (SplitCommentMap + dải comment), F7 / Shift+F7, popover option diff, Stash dialog + `GitSource.stash`; xem `mac-git-diff.md`
+- 2026-12-17 MAC-WIRE-2: pane deferred báo parked thật (mirror + rail), Resume History mở pane `claude --resume` / `codex resume`, con trỏ tay link, Cmd+V ảnh cho agent; xem `mac-app-wire.md`

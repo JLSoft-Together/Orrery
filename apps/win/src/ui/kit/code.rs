@@ -2,7 +2,7 @@ use crate::ui::fonts;
 use crate::ui::syntax::{Span, SyntaxKind};
 use crate::ui::theme::{SyntaxColors, Theme, hsla, mix, theme};
 use crate::ui::tokens::{Size, Space, Type};
-use gpui::{App, Div, ElementId, HighlightStyle, Hsla, SharedString, Stateful, StyledText, div, prelude::*};
+use gpui::{AnyElement, App, Div, ElementId, HighlightStyle, Hsla, SharedString, Stateful, StyledText, div, prelude::*};
 use std::ops::Range;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -93,7 +93,17 @@ pub fn row_fill(tone: LineTone, selected: bool, th: &Theme) -> RowFill {
     RowFill { row: Some(row), gutter: Some(mix(row, th.focus, SELECT_TINT)) }
 }
 
+#[derive(Default)]
+pub struct LineExt {
+    pub lead: Option<Option<AnyElement>>,
+    pub mark_color: Option<Hsla>,
+}
+
 pub fn code_line(id: impl Into<ElementId>, line: CodeLine<'_>, cx: &App) -> Stateful<Div> {
+    code_line_ext(id, line, LineExt::default(), cx)
+}
+
+pub fn code_line_ext(id: impl Into<ElementId>, line: CodeLine<'_>, ext: LineExt, cx: &App) -> Stateful<Div> {
     let th = theme(cx);
     let ink = match line.tone {
         LineTone::Hunk => th.ink_muted,
@@ -120,10 +130,17 @@ pub fn code_line(id: impl Into<ElementId>, line: CodeLine<'_>, cx: &App) -> Stat
         LineTone::Removed => "-",
         _ => "",
     };
+    if let Some(lead) = ext.lead {
+        let mut cell = div().w(Size::CODE_ROW).h(Size::CODE_ROW).flex_none().flex().items_center().justify_center();
+        if let Some(child) = lead {
+            cell = cell.child(child);
+        }
+        row = row.child(cell);
+    }
     let marker = if line.tone == LineTone::Added { th.diff_add } else { th.diff_del };
     row = row.child(div().w(Space::LG).flex_none().text_color(marker).child(SharedString::from(sign)));
     let (find, active) = (hsla(th.term.find_match), hsla(th.term.find_active));
-    let backs: Vec<(Range<usize>, Hsla)> = line.marks.iter().map(|r| (r.clone(), if Some(r) == line.current.as_ref() { active } else { find })).collect();
+    let backs: Vec<(Range<usize>, Hsla)> = line.marks.iter().map(|r| (r.clone(), ext.mark_color.unwrap_or(if Some(r) == line.current.as_ref() { active } else { find }))).collect();
     let colors: Vec<(Range<usize>, Hsla)> =
         if matches!(line.tone, LineTone::Meta | LineTone::Hunk) { Vec::new() } else { line.spans.iter().map(|s| (s.range.clone(), syntax_color(s.kind, &th.syntax))).collect() };
     let hl = merge_highlights(line.text, &colors, &backs);

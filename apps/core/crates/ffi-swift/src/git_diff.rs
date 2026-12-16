@@ -1,5 +1,4 @@
-use core_vm::diff::{self, Block, BlockType, DiffFile, DiffHighlight, DiffLine, LineType, SegKind, WordMode};
-use std::collections::BTreeSet;
+use core_vm::diff::{self, Block, BlockType, DiffFile, DiffHighlight};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, uniffi::Enum)]
 pub enum DiffItemKindDto {
@@ -93,143 +92,45 @@ pub(crate) fn block_dto(b: &Block) -> DiffBlockDto {
 
 pub(crate) type Marks = std::collections::HashMap<(usize, usize), Vec<DiffMarkDto>>;
 
-fn line_index(file: &DiffFile, block: &Block, kind: LineType, nth: usize) -> Option<usize> {
-    file.hunks[block.hunk].lines.iter().enumerate().skip(block.from).take(block.to - block.from).filter(|(_, l)| l.kind == kind).nth(nth).map(|(i, _)| i)
-}
-
-fn trimmed(text: &str, marks: &[diff::WordMark]) -> Vec<DiffMarkDto> {
-    let lead: usize = text.chars().take_while(|c| c.is_whitespace()).map(char::len_utf16).sum();
-    marks
-        .iter()
-        .filter_map(|m| {
-            let start = m.start.max(lead);
-            (start < m.end).then_some(DiffMarkDto { start: start as u32, end: m.end as u32 })
-        })
-        .collect()
-}
-
-fn whole(text: &str) -> Vec<diff::WordMark> {
-    vec![diff::WordMark { start: 0, end: text.chars().map(char::len_utf16).sum() }]
-}
-
-fn put(file: &DiffFile, out: &mut Marks, block: &Block, dels: &[DiffLine], adds: &[DiffLine], mode: WordMode, adds_block: &Block) {
-    for k in 0..dels.len().max(adds.len()) {
-        let (marks_old, marks_new) = match (dels.get(k), adds.get(k)) {
-            (Some(d), Some(a)) => match diff::word_diff(&[d.text.clone()], &[a.text.clone()], mode) {
-                Some(w) => (w.old.into_iter().next().unwrap_or_default(), w.new.into_iter().next().unwrap_or_default()),
-                None => continue,
-            },
-            (Some(d), None) => (whole(&d.text), Vec::new()),
-            (None, Some(a)) => (Vec::new(), whole(&a.text)),
-            (None, None) => continue,
-        };
-        if let (Some(d), false) = (dels.get(k), marks_old.is_empty()) {
-            if let Some(i) = line_index(file, block, LineType::Del, k) {
-                let m = trimmed(&d.text, &marks_old);
-                if !m.is_empty() {
-                    out.insert((block.hunk, i), m);
-                }
-            }
-        }
-        if let (Some(a), false) = (adds.get(k), marks_new.is_empty()) {
-            if let Some(i) = line_index(file, adds_block, LineType::Add, k) {
-                let m = trimmed(&a.text, &marks_new);
-                if !m.is_empty() {
-                    out.insert((adds_block.hunk, i), m);
-                }
-            }
-        }
-    }
+fn mark_dto(m: &diff::WordMark) -> DiffMarkDto {
+    DiffMarkDto { start: m.start as u32, end: m.end as u32 }
 }
 
 pub(crate) fn word_marks(file: &DiffFile, blocks: &[Block], highlight: DiffHighlight) -> Marks {
-    let mut out = Marks::new();
-    if matches!(highlight, DiffHighlight::Lines | DiffHighlight::None) {
-        return out;
-    }
-    let mode = if highlight == DiffHighlight::Chars { WordMode::Chars } else { WordMode::Words };
-    for (i, b) in blocks.iter().enumerate() {
-        if b.kind == BlockType::Modified {
-            put(file, &mut out, b, &b.dels, &b.adds, mode, b);
-        }
-        if highlight == DiffHighlight::Split && b.kind == BlockType::Deleted {
-            if let Some(next) = blocks.get(i + 1).filter(|n| n.kind == BlockType::Added && n.hunk == b.hunk && n.from == b.to) {
-                put(file, &mut out, b, &b.dels, &next.adds, mode, next);
-            }
-        }
-    }
-    out
+    diff::word_marks(file, blocks, highlight).into_iter().map(|(k, v)| (k, v.iter().map(mark_dto).collect())).collect()
 }
 
-fn expanded_set(keys: &[String], hunk: usize) -> BTreeSet<usize> {
-    let prefix = format!("{hunk}:");
-    keys.iter().filter_map(|k| k.strip_prefix(&prefix)).filter_map(|n| n.parse().ok()).collect()
-}
-
-fn block_of(blocks: &[Block]) -> std::collections::HashMap<(usize, usize), (usize, bool)> {
-    let mut out = std::collections::HashMap::new();
-    for (bi, b) in blocks.iter().enumerate() {
-        for i in b.from..b.to {
-            out.insert((b.hunk, i), (bi, i == b.from));
-        }
+fn item_dto(i: &diff::InlineItem) -> DiffItemDto {
+    DiffItemDto {
+        kind: match i.kind {
+            diff::InlineKind::Gap => DiffItemKindDto::Gap,
+            diff::InlineKind::Fold => DiffItemKindDto::Fold,
+            diff::InlineKind::Ctx => DiffItemKindDto::Ctx,
+            diff::InlineKind::Add => DiffItemKindDto::Add,
+            diff::InlineKind::Del => DiffItemKindDto::Del,
+            diff::InlineKind::Note => DiffItemKindDto::Note,
+        },
+        hunk: i.hunk as u32,
+        line: i.line as u32,
+        count: i.count as u32,
+        old: i.old.unwrap_or(-1),
+        new: i.new.unwrap_or(-1),
+        text: i.text.clone(),
+        block: i.block.map_or(-1, |b| b as i32),
+        first_in_block: i.first_in_block,
+        marks: i.marks.iter().map(mark_dto).collect(),
     }
-    out
-}
-
-fn item(kind: DiffItemKindDto, hunk: usize, line: usize) -> DiffItemDto {
-    DiffItemDto { kind, hunk: hunk as u32, line: line as u32, count: 0, old: -1, new: -1, text: String::new(), block: -1, first_in_block: false, marks: Vec::new() }
 }
 
 pub(crate) fn inline_model(file: &DiffFile, highlight: DiffHighlight, collapse: bool, context: usize, expanded: &[String]) -> DiffInlineDto {
-    let blocks = diff::view_blocks(file, highlight);
-    let marks = word_marks(file, &blocks, highlight);
-    let owner = block_of(&blocks);
-    let mut items = Vec::new();
-    for (hi, h) in file.hunks.iter().enumerate() {
-        if hi > 0 {
-            items.push(item(DiffItemKindDto::Gap, hi, 0));
-        }
-        let changed: Vec<bool> = h.lines.iter().map(|l| matches!(l.kind, LineType::Add | LineType::Del)).collect();
-        let segments = if collapse {
-            diff::fold_rows(&changed, context, &expanded_set(expanded, hi))
-        } else {
-            vec![diff::FoldSegment { kind: SegKind::Rows, from: 0, to: changed.len() }]
-        };
-        for seg in segments {
-            if seg.kind == SegKind::Fold {
-                let mut it = item(DiffItemKindDto::Fold, hi, seg.from);
-                it.count = (seg.to - seg.from) as u32;
-                items.push(it);
-                continue;
-            }
-            for i in seg.from..seg.to {
-                let l = &h.lines[i];
-                let kind = match l.kind {
-                    LineType::Ctx => DiffItemKindDto::Ctx,
-                    LineType::Add => DiffItemKindDto::Add,
-                    LineType::Del => DiffItemKindDto::Del,
-                    LineType::Note => DiffItemKindDto::Note,
-                };
-                let mut it = item(kind, hi, i);
-                it.old = l.old.unwrap_or(-1);
-                it.new = l.new.unwrap_or(-1);
-                it.text = l.text.clone();
-                if let Some((b, first)) = owner.get(&(hi, i)) {
-                    it.block = *b as i32;
-                    it.first_in_block = *first;
-                }
-                it.marks = marks.get(&(hi, i)).cloned().unwrap_or_default();
-                items.push(it);
-            }
-        }
-    }
+    let m = diff::inline_model(file, highlight, collapse, context, expanded);
     DiffInlineDto {
-        items,
-        blocks: blocks.iter().map(block_dto).collect(),
-        added: file.added as u32,
-        removed: file.removed as u32,
-        hunks: file.hunks.len() as u32,
-        binary: file.binary,
+        items: m.items.iter().map(item_dto).collect(),
+        blocks: m.blocks.iter().map(block_dto).collect(),
+        added: m.added as u32,
+        removed: m.removed as u32,
+        hunks: m.hunks as u32,
+        binary: m.binary,
     }
 }
 

@@ -188,6 +188,7 @@ impl ChangesView {
             Confirm::DiscardHunk { path, preview, .. } => {
                 (t(cx, "changes.confirm.discardHunk"), SharedString::from(format!("{path}\n{}", preview.join("\n"))), "changes.discardHunk")
             }
+            Confirm::RevertBlock { path, preview, .. } => (t(cx, "diff.confirm.revert"), SharedString::from(format!("{path}\n{}", preview.join("\n"))), "diff.revert"),
             Confirm::SwitchBranch(name) => (t_args(cx, "changes.confirm.switch", &[("name", name.clone())]), t(cx, "changes.confirm.switchBody"), "changes.branch.switchOk"),
             Confirm::Secrets { .. } => return None,
         };
@@ -208,8 +209,15 @@ impl ChangesView {
     }
 
     fn on_key(&mut self, ev: &KeyDownEvent, cx: &mut Context<Self>) {
+        if ev.keystroke.key == "f7" {
+            self.step_block(if ev.keystroke.modifiers.shift { -1 } else { 1 }, cx);
+            cx.stop_propagation();
+            return;
+        }
         if ev.keystroke.key == "escape" {
-            if self.state.confirm.is_some() {
+            if self.close_ctx() {
+                cx.notify();
+            } else if self.state.confirm.is_some() {
                 self.cancel_pending(cx);
             } else if self.menu.take().is_some() || self.state.sel.is_some() {
                 self.clear_selection(cx);
@@ -231,7 +239,7 @@ impl Render for ChangesView {
                 kit::resizable_split(spec, list, diff, cx, |this: &mut ChangesView, w, cx| this.set_side_width(w, cx)).into_any_element()
             }
         };
-        let (menu, confirm) = (self.menu_layer(cx), self.confirm_layer(cx));
+        let (menu, confirm, ctx) = (self.menu_layer(cx), self.confirm_layer(cx), self.ctx_layer(cx));
         div()
             .id("changes")
             .key_context("Changes")
@@ -241,12 +249,14 @@ impl Render for ChangesView {
             .flex()
             .flex_col()
             .on_key_down(cx.listener(|this, ev: &KeyDownEvent, _, cx| this.on_key(ev, cx)))
+            .on_mouse_down(MouseButton::Left, cx.listener(|this, _, _, cx| if this.close_ctx() { cx.notify() }))
             .on_action(cx.listener(|this, _: &ToggleChangesSide, _, cx| this.toggle_side(cx)))
             .on_action(cx.listener(|this, _: &ToggleChangesWrap, _, cx| this.toggle_wrap(cx)))
             .on_action(cx.listener(|this, _: &CommitStaged, _, cx| this.commit(cx)))
             .child(self.header(cx))
             .child(div().flex_1().min_h_0().child(body))
             .children(menu)
+            .children(ctx)
             .children(confirm)
     }
 }

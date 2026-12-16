@@ -1,5 +1,6 @@
 pub mod blocks;
 pub mod fold;
+pub mod inline;
 pub mod model;
 pub mod opts;
 pub mod parse;
@@ -15,3 +16,4 @@ pub use parse::{first_changed_line, hunk_patch, parse_unified_diff};
 pub use split::{connector_path, map_row, mid_row, scroll_top_for, split_model, visible_fragments, Fragment, Side, SplitModel, SplitOpts, SplitRow};
 pub use word::{word_diff, WordDiff, WordMark, WordMode, WORD_DIFF_LIMIT};
 pub use text_diff::{line_ops, text_diff, EditOp, TextDiff, TEXT_DIFF_CONTEXT};
+pub use inline::{fold_key, inline_base, inline_items, inline_model, word_marks, InlineBase, InlineItem, InlineKind, InlineModel, Marks};

@@ -70,6 +70,10 @@ impl ChangesView {
         self.write(cx, move |g, r| g.apply(r, &text, action).map(|_| WriteDone::Plain));
     }
 
+    pub(super) fn apply_patch(&mut self, text: String, action: GitPatchAction, cx: &mut Context<Self>) {
+        self.write(cx, move |g, r| g.apply(r, &text, action).map(|_| WriteDone::Plain));
+    }
+
     pub fn request_discard(&mut self, path: &str, cx: &mut Context<Self>) {
         if let Some(f) = self.state.change(path).filter(|f| f.unstaged).cloned() {
             self.state.confirm = Some(Confirm::DiscardFile(f));
@@ -103,6 +107,7 @@ impl ChangesView {
                 let Some(text) = self.state.diff.patch.patch(hunk) else { return };
                 self.write(cx, move |g, r| g.apply(r, &text, GitPatchAction::Discard).map(|_| WriteDone::Plain));
             }
+            Confirm::RevertBlock { path, block, side, patch, .. } => self.apply_revert(&path, block, side, patch, cx),
             Confirm::SwitchBranch(name) => self.write(cx, move |g, r| g.switch_branch(r, &name).map(|_| WriteDone::Plain)),
             Confirm::Secrets { message, .. } => self.commit_now(message, cx),
         }

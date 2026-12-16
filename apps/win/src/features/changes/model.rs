@@ -1,4 +1,4 @@
-use crate::ui::kit::{LineTone, Tone, widest_line};
+use crate::ui::kit::{DiffModel, LineTone, Tone, step_block};
 use crate::ui::syntax::{Lang, LineState, line_states};
 use crate::vm::comments::{DiffComment, is_stale};
 use crate::vm::diff::{DiffRow, DiffRowKind, diff_counts, parse_diff};
@@ -19,6 +19,7 @@ pub enum Phase {
 pub enum Confirm {
     DiscardFile(GitFileChange),
     DiscardHunk { path: String, hunk: usize, preview: Vec<String> },
+    RevertBlock { path: String, block: usize, side: GitDiffSide, patch: String, preview: Vec<String> },
     SwitchBranch(String),
     Secrets { message: String, hits: Vec<crate::vm::secret_guard::SecretHit> },
 }
@@ -39,6 +40,11 @@ pub struct DiffBuild {
     pub patch: DiffPatch,
     pub states: Vec<LineState>,
     pub widest: usize,
+    pub text: std::sync::Arc<str>,
+    pub hunk_row: Vec<usize>,
+    pub inline: DiffModel,
+    pub file: std::sync::Arc<core_vm::diff::DiffFile>,
+    pub base: std::sync::Arc<core_vm::diff::InlineBase>,
 }
 
 pub fn build_diff(text: &str, path: &str) -> DiffBuild {
@@ -54,9 +60,11 @@ pub fn build_diff(text: &str, path: &str) -> DiffBuild {
             None
         })
         .collect();
+    let hunk_row = rows.iter().enumerate().filter(|(_, r)| r.kind == DiffRowKind::Hunk).map(|(i, _)| i).collect::<Vec<_>>();
     let states = Lang::detect(path).map(|l| line_states(l, rows.iter().map(|r| r.text.as_str()))).unwrap_or_default();
-    let widest = widest_line(&rows.iter().map(|r| r.text.as_str()).collect::<Vec<_>>());
-    DiffBuild { rows, hunk_of_row, patch: DiffPatch::parse(text), states, widest }
+    let mut build = DiffBuild { rows, hunk_of_row, patch: DiffPatch::parse(text), states, widest: 0, text: std::sync::Arc::from(text), hunk_row, inline: DiffModel::default(), file: Default::default(), base: Default::default() };
+    build.parse_inline();
+    build
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -76,6 +84,8 @@ pub struct ChangesState {
     pub sel: Option<(usize, usize)>,
     pub comments: Vec<DiffComment>,
     pub next_id: u64,
+    pub current: Option<usize>,
+    pub expanded: Vec<String>,
 }
 
 impl Default for ChangesState {
@@ -96,6 +106,8 @@ impl Default for ChangesState {
             sel: None,
             comments: Vec::new(),
             next_id: 1,
+            current: None,
+            expanded: Vec::new(),
         }
     }
 }
@@ -145,6 +157,8 @@ impl ChangesState {
     pub fn begin_diff(&mut self, path: &str) {
         if self.selected.as_deref() != Some(path) {
             self.sel = None;
+            self.current = None;
+            self.expanded.clear();
         }
         self.selected = Some(path.to_owned());
         self.diff_loading = true;
@@ -153,7 +167,13 @@ impl ChangesState {
     pub fn set_diff(&mut self, build: DiffBuild) {
         let (a, r) = diff_counts(&build.rows);
         self.sel = self.sel.filter(|(_, e)| *e < build.rows.len());
+        let blocks = build.inline.block_count();
+        let mut build = build;
+        if !self.expanded.is_empty() {
+            build.set_expanded(&self.expanded);
+        }
         self.diff = Rc::new(build);
+        self.current = self.current.filter(|c| *c < blocks).or((blocks > 0).then_some(0));
         self.added = a;
         self.removed = r;
         self.diff_loading = false;
@@ -217,7 +237,33 @@ impl ChangesState {
         self.sel_range().is_some_and(|(a, b)| (a..=b).contains(&ix))
     }
 
+    pub fn expand(&mut self, key: &str) {
+        if self.expanded.iter().any(|k| k == key) {
+            return;
+        }
+        self.expanded.push(key.to_owned());
+        let keys = self.expanded.clone();
+        Rc::make_mut(&mut self.diff).set_expanded(&keys);
+    }
+
+    pub fn step_block(&mut self, delta: i32) -> Option<usize> {
+        self.current = step_block(self.current, self.diff.inline.block_count(), delta);
+        self.current.and_then(|b| self.diff.inline.scroll_target(b))
+    }
+
+    pub fn focus_block(&mut self, block: usize) {
+        if block < self.diff.inline.block_count() {
+            self.current = Some(block);
+        }
+    }
+
+    pub fn can_revert_blocks(&self) -> bool {
+        self.side == GitDiffSide::Unstaged && self.can_apply_hunks() && !self.diff.inline.binary
+    }
+
     fn clear_diff(&mut self) {
+        self.current = None;
+        self.expanded.clear();
         self.selected = None;
         self.diff = Rc::new(DiffBuild::default());
         self.added = 0;

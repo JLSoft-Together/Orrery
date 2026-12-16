@@ -40,6 +40,7 @@ pub struct ChangesView {
     pub(super) commit_input: Entity<TextInput>,
     pub(super) comment_input: Entity<TextInput>,
     pub(super) code: CodeScroll,
+    pub(super) ctx: Option<(gpui::Point<gpui::Pixels>, usize)>,
     pub(super) refreshes: usize,
     token: u64,
     status_token: u64,
@@ -76,6 +77,7 @@ impl ChangesView {
             commit_input,
             comment_input,
             code: CodeScroll::default(),
+            ctx: None,
             refreshes: 0,
             token: 0,
             status_token: 0,
@@ -139,7 +141,8 @@ impl ChangesView {
             let build = task.await;
             let _ = this.update(cx, |v, cx| {
                 if v.token == mine {
-                    v.code.sync(build.rows.len());
+                    v.ctx = None;
+                    v.code.sync(build.list_len());
                     v.state.set_diff(build);
                     cx.notify();
                 }
@@ -154,6 +157,7 @@ impl ChangesView {
             return;
         }
         self.state.side = side;
+        self.state.expanded.clear();
         if let Some(p) = self.state.selected.clone() {
             self.select(&p, true, cx);
         }

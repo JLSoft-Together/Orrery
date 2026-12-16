@@ -110,5 +110,12 @@
   "disk.deletedPerm": "{count} deleted, {size} freed, {failed} failed",
   "disk.notIndexed": "The disk index is empty. Scan a folder to see sizes; search reads the index only.",
   "disk.safety": "Every delete asks for confirmation first and goes to the Trash unless you pick Delete permanently.",
-  "quota.fullAt": "full ~{time}"
+  "quota.fullAt": "full ~{time}",
+  "diff.fold": "{count} lines",
+  "diff.revert": "Revert block",
+  "diff.confirm.revert": "Revert this change block?",
+  "diff.copy.line": "Copy line",
+  "diff.copy.selection": "Copy selection",
+  "diff.copy.block": "Copy block",
+  "diff.copy.all": "Copy all"
 }

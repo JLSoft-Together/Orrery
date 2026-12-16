@@ -11,7 +11,7 @@ use crate::vm::status::Status;
 use gpui::{AnyElement, ClickEvent, Context, KeyDownEvent, SharedString, Window, div, prelude::*};
 
 impl ChangesView {
-    fn hunk_buttons(&self, ix: usize, hunk: usize, cx: &mut Context<Self>) -> AnyElement {
+    pub(super) fn hunk_buttons(&self, ix: usize, hunk: usize, cx: &mut Context<Self>) -> AnyElement {
         let staged = self.state.side == GitDiffSide::Staged;
         let (key, action) = if staged { ("changes.unstageHunk", GitPatchAction::Unstage) } else { ("changes.stageHunk", GitPatchAction::Stage) };
         let mut row = kit::button_row().flex_none().px(Space::MD).child(
@@ -29,7 +29,7 @@ impl ChangesView {
         row.into_any_element()
     }
 
-    fn diff_row(&mut self, ix: usize, cx: &mut Context<Self>) -> AnyElement {
+    fn meta_row(&mut self, ix: usize, cx: &mut Context<Self>) -> AnyElement {
         let diff = self.state.diff.clone();
         let Some(r) = diff.rows.get(ix) else { return div().into_any_element() };
         let gutters = [r.old_line, r.new_line];
@@ -151,7 +151,11 @@ impl ChangesView {
         } else {
             let (widest, wrap) = (self.state.diff.widest, self.wrap(cx));
             let mut scroll = std::mem::take(&mut self.code);
-            let view = kit::code_view("chg-diff", widest, wrap, &mut scroll, cx, |this, ix, _: &mut Window, cx| this.diff_row(ix, cx));
+            let view = if self.state.diff.inline.items.is_empty() {
+                kit::code_view("chg-diff", widest, wrap, &mut scroll, cx, |this, ix, _: &mut Window, cx| this.meta_row(ix, cx))
+            } else {
+                kit::code_view("chg-diff", widest, wrap, &mut scroll, cx, |this, ix, _: &mut Window, cx| this.item_row(ix, cx))
+            };
             self.code = scroll;
             view
         };

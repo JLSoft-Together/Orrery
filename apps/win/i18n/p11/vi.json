@@ -110,5 +110,12 @@
   "disk.deletedPerm": "Đã xoá {count}, giải phóng {size}, lỗi {failed}",
   "disk.notIndexed": "Chỉ mục ổ đĩa đang trống. Quét 1 thư mục để xem dung lượng; tìm kiếm chỉ đọc chỉ mục.",
   "disk.safety": "Mọi lệnh xoá đều hỏi xác nhận trước và vào Thùng rác trừ khi chọn Xoá vĩnh viễn.",
-  "quota.fullAt": "đầy ~{time}"
+  "quota.fullAt": "đầy ~{time}",
+  "diff.fold": "{count} dòng",
+  "diff.revert": "Hoàn tác khối",
+  "diff.confirm.revert": "Hoàn tác khối thay đổi này?",
+  "diff.copy.line": "Sao chép dòng",
+  "diff.copy.selection": "Sao chép phần chọn",
+  "diff.copy.block": "Sao chép khối",
+  "diff.copy.all": "Sao chép tất cả"
 }

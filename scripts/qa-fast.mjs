@@ -122,7 +122,9 @@ const lintUi = changed.some((f) => /^apps\/win\/src\/.*\.rs$|^apps\/mac\/Sources
 const lintFeedback = changed.some((f) => /^apps\/win\/src\/features\/.*\.rs$|^apps\/mac\/Sources\/Feature[^/]*\/.*\.swift$|^scripts\/lint-feedback\./.test(f))
 const lintIds = changed.some((f) => /^apps\/win\/src\/.*\.rs$|^apps\/mac\/Sources\/.*\.swift$|^apps\/e2e-native\/scenarios\/|^scripts\/lint-test-ids\./.test(f))
 const bridgeScan = changed.some((f) => /^scripts\/check-no-bridge\./.test(f))
-const e2eNative = changed.some((f) => /^apps\/e2e-native\/(lib|perf)\//.test(f))
+const e2eNative = changed.some((f) => /^apps\/e2e-native\/(lib|perf|fixtures)\//.test(f))
+const e2eCoverage = changed.some((f) => /^apps\/e2e-native\/scenarios\/|^apps\/shell\/e2e\/|^docs\/qa\/native\/e2e-map\.md$|^scripts\/e2e-coverage\./.test(f))
+const qaRemote = changed.some((f) => /^scripts\/qa-remote\./.test(f))
 const e2e = new Set(opt('e2e')?.split(',').map((s) => s.trim()).filter(Boolean) ?? [])
 if (!flag('no-e2e')) for (const f of changed) for (const [re, list] of E2E_MAP) if (re.test(f)) list.forEach((x) => e2e.add(x))
 for (const f of changed) {
@@ -144,7 +146,7 @@ const plan = [
   `vitest related: ${Object.entries(relatedBy).map(([w, l]) => `${WS[w]} (${l.length})`).join(', ') || '-'}`,
   `cargo test: ${flag('no-cargo') ? 'bỏ' : [...[...crates].map((c) => `-p ${c}`), shell ? 'apps/shell' : ''].filter(Boolean).join(', ') || '-'}`,
   `ts-gen parity: ${tsGen && !flag('no-cargo') ? 'ui-api -> packages/shared/src/gen' : '-'}`,
-  `native checks: ${[i18nExport && 'i18n-export', lintUi && 'lint-ui-strings', lintIds && 'lint-test-ids', lintFeedback && 'lint-feedback', bridgeScan && 'check-no-bridge', e2eNative && 'e2e-native lib'].filter(Boolean).join(', ') || '-'}`,
+  `native checks: ${[i18nExport && 'i18n-export', lintUi && 'lint-ui-strings', lintIds && 'lint-test-ids', lintFeedback && 'lint-feedback', bridgeScan && 'check-no-bridge', e2eNative && 'e2e-native lib', e2eCoverage && 'e2e-coverage', qaRemote && 'qa-remote selftest'].filter(Boolean).join(', ') || '-'}`,
   `native (${platform}): ${describeNative(nativeSteps)}`,
   `E2E (tauri, ${jobs} song song): ${[...e2e].join(', ') || '-'}${e2e.size && webChanged ? ' · vite build' : ''}${needShellBuild ? ' · cargo build shell' : ''}`,
 ]
@@ -184,7 +186,9 @@ if (lintUi) checks.push(() => run('lint-ui-strings', process.execPath, ['--test'
 if (lintIds) checks.push(() => run('lint-test-ids', process.execPath, ['--test', 'scripts/lint-test-ids.test.mjs']).then(() => run('lint-test-ids scan', process.execPath, ['scripts/lint-test-ids.mjs'])))
 if (lintFeedback) checks.push(() => run('lint-feedback', process.execPath, ['--test', 'scripts/lint-feedback.test.mjs']).then(() => run('lint-feedback scan', process.execPath, ['scripts/lint-feedback.mjs'])))
 if (bridgeScan) checks.push(() => run('check-no-bridge', process.execPath, ['--test', 'scripts/check-no-bridge.test.mjs']))
-if (e2eNative) checks.push(() => run('e2e-native lib', process.execPath, ['--test', 'lib/*.test.mjs', 'perf/*.test.mjs'], { cwd: path.join(REPO, 'apps/e2e-native') }))
+if (e2eNative) checks.push(() => run('e2e-native lib', process.execPath, ['--test', 'lib/*.test.mjs', 'perf/*.test.mjs', 'fixtures/*.test.mjs'], { cwd: path.join(REPO, 'apps/e2e-native') }))
+if (e2eCoverage) checks.push(() => run('e2e-coverage', process.execPath, ['--test', 'scripts/e2e-coverage.test.mjs']).then(() => run('e2e-coverage scan', process.execPath, ['scripts/e2e-coverage.mjs'])))
+if (qaRemote) checks.push(() => run('qa-remote selftest', process.execPath, ['--test', 'scripts/qa-remote.test.mjs']).then(() => run('qa-remote selftest cli', process.execPath, ['scripts/qa-remote.mjs', '--selftest'])))
 if (!flag('no-cargo')) {
   if (crates.size) checks.push(() => run(`cargo test ${[...crates].join(' ')}`, 'cargo', ['test', '--no-fail-fast', '-j', String(threads), ...[...crates].flatMap((c) => ['-p', c])], { cwd: path.join(REPO, 'apps/core') }))
   if (shell) checks.push(() => run('cargo test shell', 'cargo', ['test', '--no-fail-fast', '-j', String(threads)], { cwd: path.join(REPO, 'apps/shell') }))

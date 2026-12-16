@@ -163,7 +163,25 @@ Nhóm `smoke`, `sample`, `shots`, `shell` là kịch bản khung của WP-09.3, 
 | `shell-deep-link` | shell | `agent-monitor://` mở app, đưa cửa sổ lên |
 | `shell-single-instance` | shell | lần mở thứ 2 chuyển về cửa sổ cũ, không sinh instance mới |
 
-## 4. Treo
+## 4. Kịch bản WP-09.11 phần 2 (đã có file)
 
-- `mcp-tools-matrix` (25 tool), `remote-host-real`, fixture `phone` và `telegram`, `qa-remote.mjs --selftest`: xem `.planning/native-ui/wp/WP-09.11-report.md` mục Lệch / treo.
+Fixture local, không chạm app thật, không gửi tin Telegram thật: `apps/e2e-native/fixtures/telegram.mjs` (Bot API giả trên 127.0.0.1, cổng ngẫu nhiên), `phone.mjs` (client giao thức điện thoại, relay loopback), `mcp-matrix.mjs` (25 tool), `bridge.mjs` (skip mềm, `needPanes`, `firstToastId`). Lệnh bridge giả định (chưa có trong SPEC-09 mục 4.2, trả `unsupported` thì skip): `mcp {tool, args}`, `seed telegram {api, token, pairedChatId}`, `seed phone {role}` trả `{relayUrl, token}`, `seed workspace {waiting, panes, menu, addPane}`.
+
+| Kịch bản | Nhóm | Cổng | Việc kiểm | Ngoại lệ |
+|---|---|---|---|---|
+| `mcp-tools-matrix` | mcp | G3 | đủ 25 tool của `tools.json` (12 workspace + 13 Desk), mỗi tool có shape `{ok, tool}`, `evict` + `clock` thay chờ 10 phút | 5 |
+| `remote-host-real` | remote | G3 | điện thoại giả ghép qua relay loopback: `hello`, `ws.snapshot` sau khi ẩn cửa sổ, `ws.patch` khi seed đổi, push 3 nhãn masked, `ws.menu` gõ đúng phím | 6, 7, 8 |
+| `telegram-paired-submit` | telegram | G4 | tin tài khoản đã pair có mention bot vào pane project | 3 |
+| `telegram-unpaired-ignored` | telegram | G4 | tài khoản lạ bị bỏ: pane không đổi, không có `sendMessage` tới tài khoản lạ | 3 |
+| `telegram-send-button` | telegram | G4 | nút `telegram_send`: callback tài khoản lạ không gõ, callback đã pair gõ giá trị | 4 |
+| `toast-reply` | toast | G4 | chưa gửi thì 0 byte; gửi thì chữ + Enter vào đúng pane | 10 |
+| `toast-reply-closed` | toast | G4 | pane đã đóng: `accepted:false`, `reason:"pane-closed"`, pane khác không đổi | 10 |
+| `toast-reply-nolog` | toast | G4 | chuỗi mồi không có trong `notify-log` và slice `vm` | 10 |
+
+`scripts/qa-remote.mjs` viết lại: phần `rust` thêm `core-remote-proto`, 0 test khớp = FAIL, ratchet `scripts/qa-remote.min.json`, phần `host` chạy `remote-host-real` + `mcp-tools-matrix` khi có `--exe`, cờ `--selftest`, `--real-phone`, `--update-min`. Cột `applies_embed` đọc từ `docs/qa/native/e2e-baseline-4.1-{mac,win}.csv` (WP-09.0): `e2e-coverage.mjs` in số yes / no, cảnh báo lệch script.
+
+## 5. Treo
+
+- Còn treo: bridge chưa có lệnh `mcp`, `seed telegram`, `seed phone`, `seed workspace {waiting, menu}` (WP-09.4, 09.5); 8 kịch bản mới skip cho tới khi có; chưa chạy trên app thật.
+
 - Cột "Cổng" lấy theo SPEC-09 mục 4.8; dòng thêm từ việc đọc nội dung script (p2 đến p6, t1, tier2, v25, v27, v49-open, v72, v73, v76, v77b, v78, loose-kit, layout-speed, shell-agent, prefs, v103-polish) do WP-09.11 gán, chủ nhóm xác nhận khi viết kịch bản.

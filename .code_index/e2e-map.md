@@ -13,8 +13,18 @@
 | `scripts/parity-ids-check.mjs` | id đầu hàng SPEC-08a / 08b: trùng, prefix chung 2 file, QA prefix, dòng không "Bỏ" thiếu mã `G:E:S:U:`, mỗi `D<n>` SPEC-01 mục 13 có dòng SVC |
 | `scripts/parity-ids-check.allow` | ngoại lệ có lý do: `<rule> <id> <lý do>` |
 | `apps/e2e-native/scenarios/{shell,settings,agent}` | kịch bản khung + `settings-pages`, `settings-search`, `agent-palette` |
+| `apps/e2e-native/fixtures/telegram.mjs` | Bot API giả trên 127.0.0.1 cổng ngẫu nhiên: `getMe`, `getUpdates` (long poll), `sendMessage`, `answerCallbackQuery`; tài khoản pair `PAIRED`, lạ `STRANGER`; env `CCM_TELEGRAM_API` |
+| `apps/e2e-native/fixtures/phone.mjs` | client điện thoại giả: `createPhone` (transport tuỳ chọn), `connectPhone` (WS loopback), `memoryPair` cho test; lệnh `{id, t}` / `{re, ok}`, `ws.snapshot` / `ws.patch` |
+| `apps/e2e-native/fixtures/{mcp-matrix,bridge}.mjs` | ma trận 25 tool (12 workspace + 13 Desk, đọc `tools.json`), `softSkip`, `needPanes`, `firstToastId` |
+| `apps/e2e-native/scenarios/{mcp,remote,telegram,toast}` | `mcp-tools-matrix`, `remote-host-real`, `telegram-{paired-submit,unpaired-ignored,send-button}`, `toast-reply{,-closed,-nolog}` |
+| `scripts/qa-remote.mjs` | gate điện thoại: `rust` (host-core + core-remote-proto, 0 test = FAIL, ratchet `qa-remote.min.json`), `host` (cần `--exe`), `--selftest`, `--real-phone`, `--update-min` |
 
 ## Bất biến
+
+- `e2e-coverage.mjs` đọc cột `applies_embed` của `docs/qa/native/e2e-baseline-4.1-{mac,win}.csv`: giá trị lạ là lỗi, script lệch là cảnh báo; thiếu CSV thì ghi treo.
+- `qa-fast` chạy `e2e-coverage` khi diff chạm `scenarios/`, `apps/shell/e2e/`, `e2e-map.md`; chạy `qa-remote --selftest` khi chạm `scripts/qa-remote.*`.
+- Fixture chỉ bind loopback; `connectWsTransport` từ chối host khác 127.0.0.1 / localhost.
+- Lệnh bridge `mcp`, `seed telegram|phone`, `seed workspace {waiting, menu}` chưa có trong SPEC-09 4.2: kịch bản skip khi `unsupported`.
 
 - Tên `E:` chưa có file là treo, không phải lỗi; `--strict` mới fail (dùng ở cổng của nhóm).
 - Kịch bản ngoài nhóm `smoke sample shots shell` mà không trùng tên `E:` nào và không có trong mục 2 của map là lỗi `scenario-no-parity`.

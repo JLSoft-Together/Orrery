@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { analyze, collect, format, parseMap, parityNames } from './e2e-coverage.mjs'
+import { analyze, collect, format, parseEmbed, parseMap, parityNames } from './e2e-coverage.mjs'
 
 const MAP = [
   '## 1. Bảng script cũ',
@@ -68,4 +68,21 @@ test('real repo: map has a row for every old script and no errors', () => {
   const r = analyze(collect())
   assert.deepEqual(r.errors, [])
   assert.ok(r.totals.scripts >= 129)
+})
+
+test('parseEmbed reads applies_embed column, null without it', () => {
+  const rows = parseEmbed('script,run1,run2,run3,result,applies_embed,reason\na,pass,pass,pass,pass,yes,\nb,fail,fail,fail,fail,no,Tauri\n')
+  assert.equal(rows.get('a'), 'yes')
+  assert.equal(rows.get('b'), 'no')
+  assert.equal(parseEmbed('script,result\na,pass\n'), null)
+})
+
+test('embed CSV drift is a warning, bad value is an error, absent CSV is treo', () => {
+  const b = base()
+  const ok = analyze({ ...b, embed: [['f.csv', new Map([['a', 'yes'], ['b', 'no'], ['ghost', 'yes']])]] })
+  assert.ok(ok.warnings.some((w) => w.rule === 'embed-csv-unknown-script' && w.id === 'ghost'))
+  assert.equal(ok.totals.embed, 'applies_embed yes 2, no 1')
+  const bad = analyze({ ...b, embed: [['f.csv', new Map([['a', 'maybe']])]] })
+  assert.ok(bad.errors.some((e) => e.rule === 'embed-csv-bad-value'))
+  assert.match(analyze(b).totals.embed, /^treo/)
 })

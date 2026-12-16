@@ -16,6 +16,8 @@ const SPECS = [
 ]
 const EXEMPT_GROUPS = new Set(['smoke', 'sample', 'shots', 'shell'])
 const IGNORED_FILES = new Set([])
+const HELPERS = new Set(['cdp', 'run', 'ui-gen'])
+const EMBED_CSVS = ['docs/qa/native/e2e-baseline-4.1-mac.csv', 'docs/qa/native/e2e-baseline-4.1-win.csv']
 
 const globRe = (g) => new RegExp(`^${g.replace(/<[^>]*>/g, '*').replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*')}$`)
 const nameMatches = (a, b) => globRe(a).test(b) || globRe(b).test(a)
@@ -51,13 +53,27 @@ export function parseMap(text) {
   return { scripts, merged, mapped }
 }
 
+export function parseEmbed(text) {
+  const rows = new Map()
+  const lines = text.split(/\r?\n/).filter(Boolean)
+  const head = (lines.shift() ?? '').split(',')
+  const si = head.indexOf('script')
+  const ai = head.indexOf('applies_embed')
+  if (si < 0 || ai < 0) return null
+  for (const l of lines) {
+    const c = l.split(',')
+    rows.set(c[si], c[ai])
+  }
+  return rows
+}
+
 export function parityNames(texts) {
   const out = new Set()
   for (const t of texts) for (const m of t.matchAll(/\bE:([a-z0-9][a-z0-9*<>_-]*)/g)) out.add(m[1].replace(/-$/, ''))
   return [...out].sort()
 }
 
-export function analyze({ old, map, scenarios, names, parityErrors = [] }) {
+export function analyze({ old, map, scenarios, names, parityErrors = [], embed = null }) {
   const errors = [...parityErrors.map((e) => ({ rule: `parity:${e.rule}`, id: e.id, where: e.where }))]
   const warnings = []
   for (const s of old) if (!map.scripts.has(s)) errors.push({ rule: 'script-no-row', id: s, where: OLD_DIR })
@@ -96,11 +112,26 @@ export function analyze({ old, map, scenarios, names, parityErrors = [] }) {
       }
     }
   }
+  let embedTotals = { embed: 'treo (no applies_embed CSV)' }
+  if (embed) {
+    let yes = 0
+    let no = 0
+    for (const [file, rows] of embed) {
+      for (const s of old) if (!HELPERS.has(s) && !rows.has(s)) warnings.push({ rule: 'embed-csv-missing-row', id: s, where: file })
+      for (const [s, v] of rows) {
+        if (!old.includes(s)) warnings.push({ rule: 'embed-csv-unknown-script', id: s, where: file })
+        if (v !== 'yes' && v !== 'no') errors.push({ rule: 'embed-csv-bad-value', id: `${s}=${v}`, where: file })
+      }
+      if (file === embed[0][0]) for (const v of rows.values()) v === 'no' ? no++ : yes++
+    }
+    embedTotals = { embed: `applies_embed yes ${yes}, no ${no}` }
+  }
   return {
     errors,
     warnings,
     treo,
-    totals: { scripts: old.length, rows: map.scripts.size, scenarios: scenarios.length, parityNames: names.length, covered: covered.size, treo: treo.length },
+    totals: {
+      ...embedTotals, scripts: old.length, rows: map.scripts.size, scenarios: scenarios.length, parityNames: names.length, covered: covered.size, treo: treo.length },
   }
 }
 
@@ -119,7 +150,9 @@ export function collect(root = ROOT) {
   walk(SCENARIOS)
   const allowText = read(PARITY_ALLOW)
   const parity = analyzeParity({ ...collectParity(root), allow: allowText ? parseAllow(allowText) : [] })
+  const embed = EMBED_CSVS.filter((f) => existsSync(path.join(root, f))).map((f) => [f, parseEmbed(read(f))]).filter(([, r]) => r)
   return {
+    embed: embed.length ? embed : null,
     old: oldScripts(root),
     map: parseMap(read(MAP)),
     scenarios,
@@ -134,7 +167,7 @@ export function format(r, strict) {
   for (const w of r.warnings) out.push(`WARN ${w.rule} ${w.id} ${w.where}`)
   if (strict) for (const t of r.treo) out.push(`ERROR scenario-missing ${t} -`)
   const t = r.totals
-  out.push(`e2e-coverage: ${t.scripts} old scripts, ${t.rows} map rows, ${t.scenarios} scenario files, parity names ${t.covered}/${t.parityNames} covered, ${t.treo} treo, ${r.errors.length} error(s), ${r.warnings.length} warning(s)`)
+  out.push(`e2e-coverage: ${t.scripts} old scripts, ${t.rows} map rows, ${t.scenarios} scenario files, parity names ${t.covered}/${t.parityNames} covered, ${t.treo} treo, ${t.embed ?? 'applies_embed -'}, ${r.errors.length} error(s), ${r.warnings.length} warning(s)`)
   return out.join('\n')
 }
 

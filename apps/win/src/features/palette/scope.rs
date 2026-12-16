@@ -1,4 +1,5 @@
 use super::view::Section;
+use core_vm::search::next::{NextScope, cycle_next_scope, parse_next_prefix, scope_of_mode};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Scope {
@@ -45,23 +46,47 @@ impl Scope {
         }
     }
 
+    pub fn name(self) -> &'static str {
+        match self {
+            Scope::All => "all",
+            Scope::Sessions => "sessions",
+            Scope::Commands => "commands",
+            Scope::Projects => "projects",
+            Scope::Prompts => "prompts",
+            Scope::Files => "files",
+        }
+    }
+
+    fn to_core(self) -> NextScope {
+        match self {
+            Scope::All => NextScope::All,
+            Scope::Sessions => NextScope::Sessions,
+            Scope::Commands => NextScope::Commands,
+            Scope::Projects => NextScope::Projects,
+            Scope::Prompts => NextScope::Prompts,
+            Scope::Files => NextScope::Files,
+        }
+    }
+
+    fn from_core(s: NextScope) -> Scope {
+        match s {
+            NextScope::All => Scope::All,
+            NextScope::Sessions => Scope::Sessions,
+            NextScope::Commands => Scope::Commands,
+            NextScope::Projects => Scope::Projects,
+            NextScope::Prompts => Scope::Prompts,
+            NextScope::Files => Scope::Files,
+        }
+    }
+
     pub fn cycle(self, delta: isize) -> Scope {
-        let i = Scope::TABS.iter().position(|s| *s == self).unwrap_or(0) as isize;
-        Scope::TABS[(i + delta).rem_euclid(Scope::TABS.len() as isize) as usize]
+        Scope::from_core(cycle_next_scope(self.to_core(), delta as i32))
     }
 }
 
-pub fn split_prefix(q: &str) -> (Option<Scope>, &str) {
-    let mut chars = q.chars();
-    let scope = match chars.next() {
-        Some('>') => Scope::Commands,
-        Some('@') => Scope::Sessions,
-        Some(':') => Scope::Projects,
-        Some(';') => Scope::Prompts,
-        Some('#') => Scope::Files,
-        _ => return (None, q),
-    };
-    (Some(scope), chars.as_str())
+pub fn split_prefix(q: &str) -> (Option<Scope>, String) {
+    let p = parse_next_prefix(q);
+    (p.mode.map(|m| Scope::from_core(scope_of_mode(m))), p.text)
 }
 
 #[cfg(test)]
@@ -70,12 +95,12 @@ mod tests {
 
     #[test]
     fn prefixes_pick_a_scope_and_strip_the_sign() {
-        assert_eq!(split_prefix(">new"), (Some(Scope::Commands), "new"));
-        assert_eq!(split_prefix("@rail"), (Some(Scope::Sessions), "rail"));
-        assert_eq!(split_prefix(":orrery"), (Some(Scope::Projects), "orrery"));
-        assert_eq!(split_prefix(";"), (Some(Scope::Prompts), ""));
-        assert_eq!(split_prefix("#main.rs"), (Some(Scope::Files), "main.rs"));
-        assert_eq!(split_prefix("plain"), (None, "plain"));
+        assert_eq!(split_prefix(">new"), (Some(Scope::Commands), "new".to_owned()));
+        assert_eq!(split_prefix("@rail"), (Some(Scope::Sessions), "rail".to_owned()));
+        assert_eq!(split_prefix(":orrery"), (Some(Scope::Projects), "orrery".to_owned()));
+        assert_eq!(split_prefix(";"), (Some(Scope::Prompts), String::new()));
+        assert_eq!(split_prefix("#main.rs"), (Some(Scope::Files), "main.rs".to_owned()));
+        assert_eq!(split_prefix("plain"), (None, "plain".to_owned()));
     }
 
     #[test]

@@ -1,7 +1,6 @@
 use std::path::Path;
 
 pub const GROUP_CAP: usize = 5;
-pub const FILES_MAX: usize = 50;
 pub const FILES_MIN_QUERY: usize = 2;
 pub const INDEX_MAX: usize = 20_000;
 const SKIP: [&str; 14] = [".git", "node_modules", "target", "build", "dist", ".gradle", ".dart_tool", ".idea", "Pods", ".next", "out", "DerivedData", ".venv", "__pycache__"];
@@ -72,34 +71,9 @@ pub fn walk_files(root: &Path, max: usize) -> (Vec<String>, bool) {
     (out, false)
 }
 
-pub fn match_files(files: &[String], query: &str, scoped: bool, score: impl Fn(&str, &str) -> Option<u32>) -> (Vec<usize>, bool) {
-    let q = query.trim();
-    if !scoped && q.chars().count() < FILES_MIN_QUERY {
-        return (Vec::new(), false);
-    }
-    let mut hits: Vec<(u32, usize)> = files
-        .iter()
-        .enumerate()
-        .filter_map(|(i, f)| {
-            let name = f.rsplit('/').next().unwrap_or(f);
-            score(q, name).map(|s| (s, i)).or_else(|| score(q, f).map(|s| (s + 5000, i)))
-        })
-        .collect();
-    hits.sort_by_key(|(s, i)| (*s, files[*i].len(), *i));
-    let cut = hits.len() > FILES_MAX;
-    (hits.into_iter().take(FILES_MAX).map(|(_, i)| i).collect(), cut)
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    fn sc(q: &str, l: &str) -> Option<u32> {
-        if q.is_empty() {
-            return Some(0);
-        }
-        l.to_lowercase().find(&q.to_lowercase()).map(|p| p as u32)
-    }
 
     #[test]
     fn groups_cap_at_five_with_more_rows() {
@@ -117,17 +91,6 @@ mod tests {
         assert_eq!(session_bucket(Status::Working), 1);
         assert_eq!(session_bucket(Status::Idle), 2);
         assert_eq!(session_bucket(Status::Stale), 3);
-    }
-
-    #[test]
-    fn files_need_two_chars_unless_scoped_and_cap_at_fifty() {
-        let files: Vec<String> = (0..80).map(|i| format!("src/m{i}.rs")).collect();
-        assert!(match_files(&files, "m", false, sc).0.is_empty());
-        let (hits, cut) = match_files(&files, "", true, sc);
-        assert_eq!((hits.len(), cut), (FILES_MAX, true));
-        let (hits, cut) = match_files(&files, "m7.rs", false, sc);
-        assert_eq!((hits.len(), cut), (1, false));
-        assert_eq!(files[hits[0]], "src/m7.rs");
     }
 
     #[test]

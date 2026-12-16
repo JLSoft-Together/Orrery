@@ -39,7 +39,7 @@
   "palette.scope.prompts": "Prompts",
   "palette.scope.files": "Files",
   "palette.filesLater": "File search is not in the native palette yet; open the Files tab",
-  "palette.prefixHint": "> commands, {'@'} sessions, : projects, ; prompts, Tab switches scope",
+  "palette.prefixHint": "> commands, {'@'} sessions, # files, : projects, ; prompts, Tab switches scope",
   "secretGuard.title": "Staged changes look like they hold a secret",
   "secretGuard.body": "Unstage the file, or cancel and fix it. Continue only if you are sure these are not real secrets.",
   "secretGuard.unstage": "Unstage",

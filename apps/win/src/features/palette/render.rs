@@ -1,0 +1,98 @@
+use super::scope::Scope;
+use super::view::{Line, PaletteView, Row, Section};
+use crate::ui::i18n::{t, t_args};
+use crate::ui::icons::Icon;
+use crate::ui::kit::{self, e2e_id, e2e_part, mark, Tone};
+use crate::ui::shape;
+use crate::ui::tokens::{Size, Space};
+use gpui::{AnyElement, Context, IntoElement, KeyDownEvent, Render, SharedString, Window, div, prelude::*, uniform_list};
+use std::ops::Range;
+
+impl PaletteView {
+    fn header_el(&self, sec: Option<Section>, cx: &mut Context<Self>) -> AnyElement {
+        let label = sec.map_or_else(|| t(cx, "palette.files"), |s| t(cx, s.key()));
+        div().h(shape::row_h(cx)).flex().items_end().child(kit::menu_section(label, cx)).into_any_element()
+    }
+
+    fn row_el(&self, pos: usize, cx: &mut Context<Self>) -> AnyElement {
+        let Some(row) = self.rows.get(pos).copied() else { return div().into_any_element() };
+        let sel = pos == self.selected;
+        let name = match row {
+            Row::Item(ix) => self.items[ix].label.clone(),
+            Row::More(_, n) => t_args(cx, "palette.more", &[("count", n.to_string())]),
+            Row::File(i) => SharedString::from(self.index.files.get(i).cloned().unwrap_or_default()),
+        };
+        let node = mark(e2e_part("row", "palette", &pos.to_string()), "option").label(name).value(if sel { "selected" } else { "" });
+        let base = kit::menu_item(("palette-row", pos), sel, cx).children(node).on_click(cx.listener(move |this, _, _, cx| this.activate(row, cx)));
+        match row {
+            Row::Item(ix) => {
+                let item = &self.items[ix];
+                base.child(kit::icon(item.icon, Tone::Secondary, cx))
+                    .child(kit::truncate(item.label.clone()))
+                    .when_some(item.hint.clone(), |r, h| r.child(kit::kbd(h, cx)))
+                    .into_any_element()
+            }
+            Row::More(_, n) => {
+                base.child(kit::icon(Icon::More, Tone::Tertiary, cx)).child(kit::caption(t_args(cx, "palette.more", &[("count", n.to_string())]), cx)).into_any_element()
+            }
+            Row::File(i) => {
+                let rel = self.index.files.get(i).cloned().unwrap_or_default();
+                base.child(kit::icon(Icon::File, Tone::Secondary, cx)).child(kit::path_label(&rel, kit::path_chars(Size::PALETTE_W, Size::GUTTER), cx)).into_any_element()
+            }
+        }
+    }
+
+    fn line_els(&self, range: Range<usize>, cx: &mut Context<Self>) -> Vec<AnyElement> {
+        range
+            .filter_map(|ix| self.lines.get(ix).copied())
+            .map(|l| match l {
+                Line::Header(sec) => self.header_el(sec, cx),
+                Line::Row(pos) => self.row_el(pos, cx),
+            })
+            .collect()
+    }
+
+    fn list_el(&self, cx: &mut Context<Self>) -> AnyElement {
+        if self.rows.is_empty() {
+            let key = match self.scope {
+                Scope::Files if self.index.root.is_none() => "palette.noRoot",
+                Scope::Files if self.index.loading => "palette.indexing",
+                _ => "palette.empty",
+            };
+            return kit::caption(t(cx, key), cx).p(Space::MD).children(mark(e2e_id("empty", "palette"), "status")).into_any_element();
+        }
+        let h = (shape::row_h(cx) * self.lines.len() as f32).min(Size::PALETTE_LIST);
+        let list = uniform_list("palette-list", self.lines.len(), cx.processor(|this, r: Range<usize>, _, cx| this.line_els(r, cx))).track_scroll(&self.scroll).h(h);
+        div().child(list).children(mark(e2e_id("list", "palette"), "listbox").value(self.rows.len().to_string())).into_any_element()
+    }
+
+    fn tabs_el(&self, cx: &mut Context<Self>) -> AnyElement {
+        let mut tabs = kit::segmented(cx);
+        for s in Scope::TABS {
+            let n = self.count(s);
+            let label = SharedString::from(format!("{} {}", t(cx, s.key()), n));
+            let node = mark(e2e_part("segment", "palette-scope", s.name()), "tab").label(label.clone()).value(n.to_string());
+            tabs = tabs.child(kit::segment(s.id(), label, s == self.scope, cx).children(node).on_click(cx.listener(move |this, _, _, cx| this.set_tab(s, cx))));
+        }
+        tabs.into_any_element()
+    }
+}
+
+impl Render for PaletteView {
+    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let cut = self.file_hits.1 || (self.scope == Scope::Files && self.index.cut);
+        let input = div().px(Space::MD).child(self.input.clone()).children(mark(e2e_id("input", "palette"), "combobox").value(self.query.clone()));
+        kit::popover(cx)
+            .id("palette")
+            .key_context("Palette")
+            .on_key_down(cx.listener(|this, ev: &KeyDownEvent, _, cx| this.on_key(ev, cx)))
+            .on_mouse_down(gpui::MouseButton::Left, |_, _, cx| cx.stop_propagation())
+            .w(Size::PALETTE_W)
+            .child(input)
+            .child(div().px(Space::MD).pt(Space::XS).child(self.tabs_el(cx)))
+            .child(kit::rule(cx).my(Space::XS))
+            .child(self.list_el(cx))
+            .when(cut, |p| p.child(kit::caption(t(cx, "palette.filesCut"), cx).px(Space::MD).py(Space::XS)))
+            .child(kit::caption(t(cx, "palette.prefixHint"), cx).px(Space::MD).py(Space::XS))
+    }
+}

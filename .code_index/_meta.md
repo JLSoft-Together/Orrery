@@ -1,7 +1,5 @@
 # _meta: thay đổi gần đây
 
-- 2026-12-16 WP-08.P10.3 win: khung Settings `features/settings/{registry,frame}.rs` (env, khoá trang qua `core_vm::settings::page_lock`, nút bật thông báo ở header, lưu trang cuối `ccm.settings.page`, Enter nhảy hit đầu), `vm/route_gate.rs` (`renderer`, `ccm.native.forceWeb`, card "Preview" chỉ debug); xem `win-tools.md`
-- 2026-12-16 WP-09.4: bridge E2E adapter GPUI `apps/win/src/e2e/*` (feature `e2e`: server `e2e-host` 127.0.0.1 + token, registry `mark` ở Kit, click / type / key / scroll / metrics / window / app / vm / status-item / answer / notify-log, screenshot `PrintWindow` hoặc `render_to_image`), tests `e2e_bridge.rs`, `e2e_socket.rs`; xem `win-e2e.md`
 - 2026-12-16 WP-04.13 + 04.16 phần chung: crate mới `core-syntax` (tree-sitter 17 ngôn ngữ, `highlight(lang, text, range)`, `Highlighter::edit` tăng dần, ngưỡng FPN-011), `core-vm/src/feedback.rs` (`phase`, `shown`, `Pending`), `scripts/lint-feedback.mjs`; xem `core-syntax.md`, `core-vm-feedback.md`
 - 2026-12-16 WP-10.8 mac UI: Settings > Dữ liệu có khối cập nhật (`FeatureSettings/{UpdateSnapshot,UpdateModel,UpdatePanel}.swift`, kênh `ccm:update-*` + `ccm:update-event`, size 0 = progress không xác định, dialog thoát để cài, chuỗi `upd.*` en + vi gồm 9 mã lỗi mới, ghi chú Keychain); xem `mac-tools.md`
 - 2026-12-16 MAC-SHAPE-KITGEOM: `ffi-swift/src/{kit_geom.rs,shell.rs}` (QR / markdown / chart geom, `appearance_zoom`), mac `Theme/{Shape,ShadowCss,ZoomStore}.swift` + `Kit/{QR,Markdown,Chart,ChartSmall}.swift` + `OrreryBridge/KitGeomBridge.swift`; xem `mac-kit-widgets.md`, `mac-appearance.md`
@@ -28,3 +26,7 @@
 - 2026-12-16 MAC-04.15/16: `mac-feedback.md`
 - 2026-12-16 MAC-04.13: `ffi-swift/src/syntax.rs` (`syntax_spans`, `SyntaxHighlighter` tăng dần, offset UTF-16), mac `Kit/{CodeView,Minimap}.swift` + `Syntax/CodeSyntax.swift`, Files viewer nối; xem `mac-syntax.md`
 - 2026-12-16 MAC-IDS-EVENTTAP: `kitID(_, String?)` overload (`Kit/KitID.swift`) thay `OptionalKitID`; thêm id cho Button/Chip/Input/TextArea/Dialog(+scrim)/Toast/Tooltip/Tree/Banner/Empty/Popover/Accordion/Switch/Segmented, parity 16 -> 30 / 51; `ChannelEventBridge.forwarded` = update + run + diskmap-progress/done; xem `mac-lists.md`
+- 2026-12-16 WP-09.18: `qa-fast` nối `lint-feedback` (cờ `lintFeedback`), test CLI temp dir cho `lint-feedback.test.mjs`, checklist `.planning/native-ui/qa/feedback-timing.md`; xem `core-vm-feedback.md`
+
+- 2026-12-16 MAC-P10.3: `FeatureSettings/{SettingsGate,SettingsForceWeb,SettingsForceWebCard}.swift`, page lock / trang nhớ `ccm.settings.page` / Enter nhảy hit đầu + flash 1,4 s / switch Notifications header / Preview forceWeb (debug), alias `github` -> `integrations`; xem `mac-tools.md`
+- 2026-12-16 WIN-P8.4: palette win nối `core_vm::search` (rank, prefix, cycle, file match), list ảo hoá `uniform_list`, tách `render.rs`, test id `kit.*.palette`, `tests/palette_win.rs`; xem `win-agent.md`

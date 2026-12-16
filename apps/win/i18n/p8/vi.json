@@ -39,7 +39,7 @@
   "palette.scope.prompts": "Prompt",
   "palette.scope.files": "File",
   "palette.filesLater": "Tìm file chưa có trong palette native; mở tab File",
-  "palette.prefixHint": "> lệnh, {'@'} session, : project, ; prompt, Tab đổi phạm vi",
+  "palette.prefixHint": "> lệnh, {'@'} session, # file, : project, ; prompt, Tab đổi phạm vi",
   "secretGuard.title": "Thay đổi đã stage có vẻ chứa secret",
   "secretGuard.body": "Bỏ stage file, hoặc huỷ rồi sửa. Chỉ tiếp tục khi chắc chắn đây không phải secret thật.",
   "secretGuard.unstage": "Bỏ stage",

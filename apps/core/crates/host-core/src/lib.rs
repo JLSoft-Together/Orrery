@@ -34,6 +34,7 @@ pub mod menu_toast;
 pub mod monitor;
 pub mod notice;
 pub mod power;
+pub mod prefs_boot;
 pub mod pty;
 pub mod resources;
 pub mod serve;

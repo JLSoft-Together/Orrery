@@ -78,7 +78,7 @@ fn private_dir(path: &Path) -> std::io::Result<()> {
     std::fs::create_dir_all(path)
 }
 
-pub fn read_leveldb(dir: &Path, origin: &str, scratch: &Path) -> Option<Entries> {
+fn scan_copy<T>(dir: &Path, scratch: &Path, f: impl FnOnce(&mut DB) -> Option<T>) -> Option<T> {
     if !dir.join("CURRENT").is_file() {
         return None;
     }
@@ -95,6 +95,14 @@ pub fn read_leveldb(dir: &Path, origin: &str, scratch: &Path) -> Option<Entries>
     let found = (|| {
         let opts = Options { create_if_missing: false, ..Options::default() };
         let mut db = DB::open(scratch, opts).ok()?;
+        f(&mut db)
+    })();
+    clear_scratch(scratch);
+    found
+}
+
+pub fn read_leveldb(dir: &Path, origin: &str, scratch: &Path) -> Option<Entries> {
+    scan_copy(dir, scratch, |db| {
         let mut it = db.new_iter().ok()?;
         let mut map = Entries::new();
         while let Some((k, v)) = it.next() {
@@ -103,9 +111,35 @@ pub fn read_leveldb(dir: &Path, origin: &str, scratch: &Path) -> Option<Entries>
             }
         }
         Some(bounded(map))
-    })();
-    clear_scratch(scratch);
-    found
+    })
+}
+
+fn is_loopback_origin(origin: &str) -> bool {
+    origin.strip_prefix("http://127.0.0.1:").is_some_and(|p| !p.is_empty() && p.bytes().all(|b| b.is_ascii_digit()))
+}
+
+pub fn split_key(key: &[u8]) -> Option<(&str, &[u8])> {
+    let rest = key.strip_prefix(b"_")?;
+    let at = rest.iter().position(|&b| b == 0)?;
+    Some((std::str::from_utf8(&rest[..at]).ok()?, &rest[at + 1..]))
+}
+
+pub fn read_leveldb_loopback(dir: &Path, scratch: &Path) -> Option<(String, Entries)> {
+    scan_copy(dir, scratch, |db| {
+        let mut it = db.new_iter().ok()?;
+        let mut groups: BTreeMap<String, Entries> = BTreeMap::new();
+        while let Some((k, v)) = it.next() {
+            let Some((origin, _)) = split_key(&k) else { continue };
+            if !is_loopback_origin(origin) {
+                continue;
+            }
+            if let Some((key, value)) = chromium_entry(origin, &k, &v) {
+                groups.entry(origin.to_owned()).or_default().insert(key, value);
+            }
+        }
+        let (origin, map) = groups.into_iter().max_by(|a, b| a.1.len().cmp(&b.1.len()).then_with(|| b.0.cmp(&a.0)))?;
+        Some((origin, bounded(map)))
+    })
 }
 
 pub fn find(data_dir: &Path, user_data: Option<&Path>, origin: &str) -> Option<Entries> {
@@ -197,6 +231,30 @@ mod tests {
         assert_eq!(got["ccm.layout"], "{\"a\":\"ồ\"}");
         assert!(!root.join("scratch").exists());
         assert!(read_leveldb(&root.join("missing"), o, &root.join("s2")).is_none());
+        let _ = std::fs::remove_dir_all(root);
+    }
+
+    #[test]
+    fn loopback_scan_picks_the_origin_with_most_keys() {
+        let root = tmp("loop");
+        let dir = root.join("leveldb");
+        {
+            let mut db = DB::open(&dir, Options::default()).unwrap();
+            let (a, b, c) = ("http://127.0.0.1:4317", "http://127.0.0.1:5555", "https://example.com");
+            db.put(&key(a, latin1("ccm.one")), &latin1("1")).unwrap();
+            db.put(&key(b, latin1("ccm.one")), &latin1("1")).unwrap();
+            db.put(&key(b, latin1("ccm.two")), &latin1("2")).unwrap();
+            db.put(&key(c, latin1("ccm.x")), &latin1("x")).unwrap();
+            db.put(&key(c, latin1("ccm.y")), &latin1("y")).unwrap();
+            db.put(&key(c, latin1("ccm.z")), &latin1("z")).unwrap();
+            db.flush().unwrap();
+        }
+        let (origin, got) = read_leveldb_loopback(&dir, &root.join("scratch")).unwrap();
+        assert_eq!(origin, "http://127.0.0.1:5555");
+        assert_eq!(got.len(), 2);
+        assert!(read_leveldb_loopback(&root.join("missing"), &root.join("s2")).is_none());
+        assert_eq!(split_key(b"_http://h:1\0name"), Some(("http://h:1", &b"name"[..])));
+        assert!(split_key(b"META:x").is_none());
         let _ = std::fs::remove_dir_all(root);
     }
 

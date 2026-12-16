@@ -33,3 +33,10 @@ Phần dời từ `apps/shell/src` sang `apps/core/crates/host-core` ở P1. V�
 ## Liên kết
 
 - `.planning/native-ui/wp/WP-01.7-report.md`, `WP-01.8-report.md`, `WP-01.9-report.md`; `host-core.md`, `shell-remote.md`.
+
+## prefs_boot (WP-10.9)
+
+- `apps/core/crates/host-core/src/prefs_boot.rs`: `plan(&Probe { data_dir, webview_dir, origin, platform, arch, bridge })` thuần đọc, không bao giờ ghi `prefs.json`. Thứ tự: có `prefs.json` / `.bak` / `.tmp` -> `Ready`; Windows đọc `webstorage-export.json` rồi LevelDB `leveldb_dir(webview_dir)` (origin đúng, không có thì origin loopback `http://127.0.0.1:<port>` nhiều key `ccm.` nhất) -> `Import(Entries)`; không có dấu vết 4.x (`LEGACY_MARKERS`, `webview_dir`) -> `Fresh`; còn lại `Blocked(Blocker)`.
+- `Blocker { reason: NoKeysFound (win) | StoreUnreadable (mac), asset_name, asset_url, release_url }`: asset cầu theo `Bridge { tag, version }`: `Orrery-Setup-<v>.exe`, `Orrery-<v>-arm64|x64.dmg`, URL `releases/download/<tag>/<asset>` (arch lạ thì `asset_url` None, UI dùng `release_url`). UI mac / win nối: gọi `plan` trước khi mở `core_prefs::Prefs`; `Blocked` thì hiện màn "Cài Orrery 4.2, mở 1 lần" và không mở prefs.
+- mac: spike kết luận không đọc (origin loopback có port ngẫu nhiên từng lần chạy, nhiều store `WebsiteDataStore/<uuid>/Origins/...` trong `~/Library/WebKit/dev.ccm.monitor`); luôn `Blocked` nếu còn dấu vết 4.x.
+- `webstorage`: `scan_copy` (copy DB sang scratch, mở, quét, xoá), `read_leveldb_loopback`, `split_key`. Test fixture thật: env `ORRERY_TEST_LOCAL_STORAGE` = thư mục `Local Storage/leveldb` (bỏ qua nếu không đặt).

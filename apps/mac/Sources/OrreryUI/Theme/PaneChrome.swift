@@ -29,7 +29,7 @@ public struct PaneChrome: Sendable, Equatable {
     }
 
     public var card: RoundedRectangle { RoundedRectangle(cornerRadius: cardRadius, style: .continuous) }
-    public var pill: RoundedRectangle { RoundedRectangle(cornerRadius: tabRadius, style: .continuous) }
+    public var pill: Capsule { Capsule(style: .circular) }
 }
 
 public struct PaneColors: Sendable, Equatable {

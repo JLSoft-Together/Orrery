@@ -18,6 +18,8 @@ enum KeyDecision: Equatable {
 }
 
 enum KeyRouter {
+    static let terminalReserved: Set<Shortcut> = [Shortcut("f", .command), Shortcut("↑", .command), Shortcut("↓", .command)]
+
     static func decide(_ s: Shortcut?, keyCode: UInt16, ctx: KeyContext, menuChords: Set<Shortcut>, matched: CommandId? = nil, rebound: Set<CommandId> = []) -> KeyDecision {
         if keyCode == 53, ctx.toastOpen, !ctx.capturing, !ctx.terminalFocused, !ctx.modalOpen, s?.mods.isEmpty ?? true { return .dismissToast }
         guard let s else { return .pass }
@@ -25,6 +27,7 @@ enum KeyRouter {
         if keyCode == 48, s.mods.contains(.control), !s.mods.contains(.command), !s.mods.contains(.option) {
             return .overview(reverse: s.mods.contains(.shift))
         }
+        if ctx.terminalFocused, terminalReserved.contains(s) { return .pass }
         if menuChords.contains(s) { return .pass }
         if ctx.terminalFocused, !s.mods.contains(.command) { return .pass }
         if ctx.modalOpen { return .pass }
@@ -142,13 +145,13 @@ extension KeyMonitor {
         KeyMonitor(
             context: { [weak app] in
                 let r = NSApp.keyWindow?.firstResponder
-                return KeyContext(capturing: KeyFocus.capturing(r), terminalFocused: KeyFocus.reserving(r), modalOpen: app?.overlay != nil, toastOpen: app?.toasts.rows.isEmpty == false)
+                return KeyContext(capturing: KeyFocus.capturing(r), terminalFocused: KeyFocus.reserving(r), modalOpen: app?.overlay != nil || app?.settings.dialog != nil, toastOpen: app?.toasts.rows.isEmpty == false)
             },
             menuChords: { menuShortcuts(NSApp.mainMenu) },
             controlReleased: { [weak app] in app?.controlReleased() },
             modifiersReleased: { [weak app] in app?.projectModifiersReleased() },
             overview: { [weak app] reverse in if reverse { app?.previousOverview() } else { app?.perform(.overview) } },
-            command: { [weak app] in app?.perform($0) },
+            command: { [weak app] in app?.perform($0, via: .key) },
             dismissToast: { [weak app] in app?.dismissTopCoreToast() }
         )
     }

@@ -79,10 +79,12 @@ public final class CoreLifecycle {
             quitting = true
             booting?.cancel()
             before()
+            HotBytes.shared.shutdown()
             return .terminateNow
         case .later:
             quitting = true
             before()
+            HotBytes.shared.shutdown()
             let host = host
             live.withLock { $0 = nil }
             Task.detached(priority: .userInitiated) {

@@ -11,6 +11,7 @@ import FeatureFiles
 import FeatureOrbit
 import FeatureUsage
 import FeaturePalette
+import FeatureSettings
 
 public struct RootView: View {
     @Bindable var app: AppModel
@@ -34,6 +35,7 @@ public struct RootView: View {
         .background { SkyBackdrop() }
         .kitSurface(.canvas)
         .overlay { overlay }
+        .overlay { SettingsDialogLayer(model: app.settings) }
         .overlay(alignment: .bottomTrailing) { toastLayer }
         .overlay(alignment: .bottom) { ShareBar(app: app) }
         .overlay(alignment: .top) { ZoomHud(percent: app.theme.zoomPercent).padding(.top, Size.titleBar + Space.md) }
@@ -64,7 +66,7 @@ public struct RootView: View {
                     actions: RailActions(
                         openSession: { app.openSession($0) },
                         search: { app.perform(.jump) },
-                        inbox: { app.perform(.needsYou) },
+                        inbox: { app.perform(.needsYou, via: .mouse) },
                         orbit: { app.perform(.orbit) },
                         settings: { app.perform(.settings) },
                         help: { app.showHelp() },
@@ -172,9 +174,9 @@ public struct RootView: View {
         WorkspaceHooks(
             header: { app.header(for: $0) },
             tabStatus: { app.status(for: $0) },
-            newShell: { app.perform(.newShell) },
-            splitRight: { app.perform(.splitRight) },
-            closeTab: { app.closeTab($0) },
+            newShell: { app.perform(.newShell, via: .mouse) },
+            splitRight: { app.perform(.splitRight, via: .mouse) },
+            closeTab: { app.closeTab($0, via: .mouse) },
             openTool: { app.openTool($0, for: $1) },
             toggleFocus: { app.perform(.focusMode) },
             reopenClosed: { app.perform(.reopenClosed) },

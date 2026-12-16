@@ -7,6 +7,7 @@ import OrreryBridge
 public final class TerminalRegistry {
     private var views: [String: TerminalView] = [:]
     private var applied: [String: Palette] = [:]
+    private var woken: Set<String> = []
     public var hub: (any TerminalHub)?
     public var theme: ThemeStore?
     public var onPaneReady: (@MainActor (String) -> Void)?
@@ -65,7 +66,7 @@ public final class TerminalRegistry {
         apply(palette, to: v, id: tabId)
         v.onReady = { [weak self] in self?.onPaneReady?(tabId) }
         v.onMarks = { [weak self] in self?.onMarks?(tabId) }
-        v.onWake = { [weak self] in self?.onWake?(tabId) }
+        v.onWake = { [weak self] in self?.wake(tabId) }
         if onHistory != nil { v.onHistory = { [weak self] in self?.onHistory?(tabId) } }
         v.onOpenFile = { [weak self] path, line, col in self?.onOpenFile?(path, line, col) }
         v.findBarProvider = { [weak self] in MainActor.assumeIsolated { TermFindBar(theme: self?.theme) } }
@@ -115,6 +116,17 @@ public final class TerminalRegistry {
 
     public func setParked(_ tabId: String, _ parked: Bool) {
         (views[tabId] as? HubTerminalView)?.parked = parked
+    }
+
+    public func syncParked(_ parkedTabs: Set<String>, tabs: [String]) {
+        woken.formIntersection(parkedTabs)
+        for id in tabs { setParked(id, parkedTabs.contains(id) && !woken.contains(id)) }
+    }
+
+    private func wake(_ tabId: String) {
+        woken.insert(tabId)
+        setParked(tabId, false)
+        onWake?(tabId)
     }
 
     public func showFind(_ tabId: String) {

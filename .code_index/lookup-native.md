@@ -4,14 +4,6 @@ Path tính từ gốc repo. Chi tiết từng crate ở file module cùng tên.
 
 | Việc | Bắt đầu ở |
 |---|---|
-| Kênh typed, Registry, Legacy | `apps/core/crates/ui-api/src/lib.rs` (`ui-api.md`); type TS sinh `scripts/ts-gen.mjs` -> `packages/shared/src/gen/` |
-| Giao thức PTY, OscScanner, ServerMsg | `apps/core/crates/term-proto/src/osc.rs`, `message.rs`, `control.rs` (`term-proto.md`) |
-| Model terminal headless, LineCounted, snapshot | `apps/core/crates/term-core/src/model.rs`, `line_counted.rs`, `snapshot.rs`, `dump.rs` (`term-core.md`) |
-| Typed token / variant / `ThemeId` / `ThemeStore` (WP-04.3) | `ui-base/src/theme/generated.rs` (sinh bởi `scripts/gen-theme-native.mjs`), win `ui/theme.rs`, mac `OrreryUI/Theme/ThemeStore.swift` |
-| Theme runtime native, contrast | `apps/core/crates/ui-base/src/theme/resolve.rs::resolve` (`ui-base-theme.md`); token web -> JSON `tokens-export.md` |
-| Palette terminal (xterm 256, minimum_contrast) | `apps/core/crates/ui-base/src/term_palette/mod.rs::TermPalette` (`ui-base-term-palette.md`) |
-| i18n native (t!, tn!, Catalog) | `apps/core/crates/ui-base/src/i18n/catalog.rs::Catalog`; export + golden `scripts/i18n-export.mjs`; chuỗi cứng `scripts/lint-ui-strings.mjs` |
-| i18n chuỗi host (tray / menu, hậu tố mac / win) | `apps/core/crates/ui-base/src/i18n/host.rs::host_t` |
 | E2E bridge (giao thức, server WS loopback) | `apps/core/crates/e2e-proto/src/lib.rs`, `apps/core/crates/e2e-host/src/lib.rs` |
 | E2E adapter mac (AX tree, event, chụp, metrics, 5 lệnh chung, FFI `e2e_start`) | `apps/mac/Sources/E2EBridge/E2ERouter.swift`, `E2ETree.swift`, `E2EUI.swift`, `apps/core/crates/ffi-swift/src/e2e.rs` (`mac-e2e.md`) |
 | E2E runner Node, stub app, perf | `apps/e2e-native/run.mjs`, `apps/e2e-native/lib/client.mjs`, `apps/e2e-native/lib/stub.mjs::startStub`, `apps/e2e-native/perf/` |
@@ -45,3 +37,5 @@ Path tính từ gốc repo. Chi tiết từng crate ở file module cùng tên.
 | Terminal mac vẽ SwiftTerm, byte C ABI thẳng IO thread, theme / font (WP-03.10M-a) | `apps/mac/Sources/FeatureTerminal/{PaneFeed,TermTheme,HubTerminalView}.swift`, `OrreryBridge/HotBytes.swift` (`mac-core.md`) |
 | Canvas workspace mac: cây layout, stage 1 / 2 / lưới, divider, group frame, drag + compass, layout menu (P5.12) | `apps/mac/Sources/FeatureWorkspace/Views/Canvas/WorkspaceCanvas.swift`, `Model/WorkspaceLayout+Tree.swift`, `apps/core/crates/ffi-swift/src/{ws_geom,ws_drag}.rs` (`mac-workspace-canvas.md`) |
 | Settings mac: Appearance 22 theme + custom + random, Shortcuts dialog + rebind, What's new, Update, menu rebind (P10.5 + P10.13) | `mac/Sources/FeatureSettings/{Theme,Shortcuts,Update}/`, `AppShell/Menu/`, `ffi-swift/src/{appearance,shortcuts,update}_ffi.rs` (`mac-settings-theme.md`) |
+| Usage + History + Recap mac: hero, chart ngày, models, project table, picker, plan limits stale; history feed, heat / tool stats core, search, recap + CSV / MD (P11.8-9) | `apps/mac/Sources/{FeatureUsage,FeatureDisk/History*}`, `ffi-swift/src/{usage_ffi,history_ffi}.rs` (`mac-usage-history.md`) |
+| App mac nối terminal / tips / dialog / INB-010: `wireAppHooks`, parked + onOpenFile, tips toast, dialog overlay chính, Ctrl+Opt+Q (MAC-WIRE) | `apps/mac/Sources/Router/AppModel+{Terminal,Tips}.swift`, `AppShell/Menu/KeyMonitor.swift` (`mac-app-wire.md`) |

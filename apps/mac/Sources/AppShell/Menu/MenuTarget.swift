@@ -22,7 +22,9 @@ final class MenuTarget: NSObject, NSMenuItemValidation {
 
     static func make(app: AppModel, window: NSWindow) -> MenuTarget {
         let router = CommandRouter(
-            perform: { [weak app] in app?.perform($0) },
+            perform: { [weak app] in
+                if NSApp.currentEvent?.type == .keyDown { app?.perform($0, via: .key) } else { app?.perform($0) }
+            },
             modalOpen: { [weak app] in app?.overlay != nil },
             emptyClose: { [weak app, weak window] in
                 guard let app, app.workspace.layout.isEmpty else { return false }
@@ -30,20 +32,25 @@ final class MenuTarget: NSObject, NSMenuItemValidation {
                 return true
             }
         )
-        Self.offerWhatsNew(app)
-        return MenuTarget(router: router, state: AppMenuState.make(app), pickTheme: { [weak app] in app?.theme.id = $0 }, help: { [weak app] in app?.showHelp() }, dialog: { [weak app] d in
+        Self.offerWhatsNew(app, window: window)
+        return MenuTarget(router: router, state: AppMenuState.make(app), pickTheme: { [weak app] in app?.theme.id = $0 }, help: { [weak app] in app?.showHelp() }, dialog: { [weak app, weak window] d in
             app?.settings.open(d)
-            app?.openSettingsWindow?()
+            Self.reveal(window)
         })
     }
 
-    static func offerWhatsNew(_ app: AppModel) {
+    static func reveal(_ window: NSWindow?) {
+        NSApp.activate(ignoringOtherApps: true)
+        window?.makeKeyAndOrderFront(nil)
+    }
+
+    static func offerWhatsNew(_ app: AppModel, window: NSWindow?) {
         guard ProcessInfo.processInfo.environment["ORRERY_SNAPSHOT_DIR"] == nil else { return }
-        Task { @MainActor [weak app] in
+        Task { @MainActor [weak app, weak window] in
             try? await Task.sleep(for: .seconds(4))
             guard let app, app.settings.whatsNew.offer(fresh: WhatsNewModel.isFresh()) else { return }
             app.settings.open(.whatsNew)
-            app.openSettingsWindow?()
+            reveal(window)
         }
     }
 

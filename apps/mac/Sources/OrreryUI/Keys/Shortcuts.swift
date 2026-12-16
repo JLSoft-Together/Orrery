@@ -42,7 +42,7 @@ public enum CommandId: String, Sendable, CaseIterable {
     case compact, commandPanel, reopenClosed, overview, focusMode, projects, layouts
     case run, devices, disk, history, planBoard, prompts, queue
     case zoomIn, zoomOut, zoomReset
-    case toggleRail, filterRail, shareMode
+    case toggleRail, filterRail, shareMode, answerNext
 
     public var titleKey: String { "cmd.\(rawValue)" }
 
@@ -82,6 +82,7 @@ public enum CommandId: String, Sendable, CaseIterable {
         case .toggleRail: Shortcut("b", [.command, .option])
         case .filterRail: Shortcut("f", [.command, .option])
         case .shareMode: Shortcut("h", [.control, .option])
+        case .answerNext: Shortcut("q", [.control, .option])
         }
     }
 
@@ -119,6 +120,7 @@ public enum CommandId: String, Sendable, CaseIterable {
         case .toggleRail: .sidebarHide
         case .filterRail: .search
         case .shareMode: .shareOn
+        case .answerNext: .inbox
         }
     }
 }

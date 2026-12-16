@@ -18,10 +18,14 @@ extension SettingsModel {
     }
 }
 
-struct SettingsDialogLayer: View {
+public struct SettingsDialogLayer: View {
     @Bindable var model: SettingsModel
 
-    var body: some View {
+    public init(model: SettingsModel) {
+        self.model = model
+    }
+
+    public var body: some View {
         switch model.dialog {
         case .shortcuts: ShortcutsDialog(shortcuts: model.shortcuts, prefs: model.prefs, dismiss: model.closeDialog)
         case .whatsNew: WhatsNewDialog(model: model.whatsNew, dismiss: model.closeDialog)

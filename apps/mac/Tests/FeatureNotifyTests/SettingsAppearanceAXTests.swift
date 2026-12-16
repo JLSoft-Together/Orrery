@@ -11,7 +11,7 @@ final class SettingsAppearanceAXTests: XCTestCase {
 
     private func axIDs(_ m: SettingsModel, theme: ThemeStore) -> Set<String> {
         NSApplication.shared.accessibilitySetValue(true, forAttribute: NSAccessibility.Attribute(rawValue: "AXEnhancedUserInterface"))
-        let host = NSHostingView(rootView: SettingsView(model: m).environment(theme).frame(width: 1000, height: 6000))
+        let host = NSHostingView(rootView: SettingsView(model: m).overlay { SettingsDialogLayer(model: m) }.environment(theme).frame(width: 1000, height: 6000))
         let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 1000, height: 6000), styleMask: [.titled], backing: .buffered, defer: false)
         window.contentView = host
         host.frame = NSRect(x: 0, y: 0, width: 1000, height: 6000)

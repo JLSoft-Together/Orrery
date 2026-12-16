@@ -75,7 +75,7 @@ enum MainMenu {
         }
         var out = Extras()
         out.file = group([.newSession]) + group([.layouts])
-        out.view = group([.toggleRail, .filterRail]) + [.separator()] + group([.toggleChat, .needsYou, .orbit, .usage, .changes]) + [.separator()] + group([.overview, .compact, .commandPanel]) + [.separator()] + group([.zoomIn, .zoomOut, .zoomReset]) + [.separator()]
+        out.view = group([.toggleRail, .filterRail]) + [.separator()] + group([.toggleChat, .needsYou, .answerNext, .orbit, .usage, .changes]) + [.separator()] + group([.overview, .compact, .commandPanel]) + [.separator()] + group([.zoomIn, .zoomOut, .zoomReset]) + [.separator()]
         out.go = [.separator()] + group([.jump])
         out.tools = [.separator()] + group([.run, .devices, .disk, .history, .planBoard, .queue])
         out.theme = [.separator(), submenu(L.s("cmd.theme"), themes), .separator()]

@@ -33,7 +33,6 @@ public struct SettingsView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
         .kitSurface(.surface)
-        .overlay { SettingsDialogLayer(model: model) }
         .themed(model.theme)
         .preferredColorScheme(model.theme.palette.isDark ? .dark : .light)
         .onAppear { model.reload() }

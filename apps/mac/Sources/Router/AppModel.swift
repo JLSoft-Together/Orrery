@@ -156,7 +156,7 @@ public final class AppModel {
 
     public func start() {
         monitor.start()
-        wireTerminalHooks()
+        wireAppHooks()
         startCore()
         refresh()
         clock.onTick { [weak self] now in self?.clockTick(now) }
@@ -286,7 +286,7 @@ public final class AppModel {
         case .focusMode: toggleFocusMode()
         case .projects: openProjects()
         case .layouts: showLayouts()
-        case .run, .devices, .disk, .history, .planBoard, .prompts, .queue, .zoomIn, .zoomOut, .zoomReset, .toggleRail, .filterRail, .shareMode: performTool(command)
+        case .run, .devices, .disk, .history, .planBoard, .prompts, .queue, .zoomIn, .zoomOut, .zoomReset, .toggleRail, .filterRail, .shareMode, .answerNext: performTool(command)
         }
     }
 

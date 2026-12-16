@@ -73,3 +73,4 @@ Chủ nhân chọn qua Telegram: theme next (galaxy, orrery, mist...) trên cả
 - 2026-12-16: core-syntax giữ map scope cũ (Keyword/String/Number/Comment/Type/Func/Var/Punct), không bám shiki; golden shiki chỉ làm sàn hồi quy (FLOORS), không đòi 85%.
 
 - 2026-12-16: editor mac giữ TextKit 1 (NSTextView); S7 đo trên TextKit 1, không bắt buộc TextKit 2 (lệch R3 C9).
+- 2026-12-16: Panel mac giữ elevation cũ, không đổi sang chrome WP-04.15 (giữ snapshot cũ); .chromeElevation chỉ dùng cho view mới.

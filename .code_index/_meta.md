@@ -1,7 +1,5 @@
 # _meta: thay đổi gần đây
 
-- 2026-12-16 LAYER-RULES-FIX: `facade` thêm `appearance_zoom` / `set_appearance_zoom` + `pub use` (autostart, channel, tray_*, AppearanceStore) cho ffi-swift; SPEC-00 5.3 đủ 5 hàm mới; bảng cạnh `rules.rs` cho `qrcode`, `streaming-iterator`, `apps/win -> e2e-*`; test fonts đọc `fonts.ts` dời sang `core-vm/tests/fonts_web_parity.rs`
-- 2026-12-16 WIN-10.6 + 04.16: win Settings > Giới thiệu có khối cập nhật (`features/settings/{update_model,update_view}.rs`, kênh `ccm:update-*` + `ccm:update-event`, size 0 không hiện %, dialog thoát để cài, chuỗi `upd.*` en + vi ở `i18n/r10`); kit win `ui/kit/feedback.rs` (`Feedback`, `Wait`, `delayed`, `follow`) nối Button / Dialog / VirtualList theo `core_vm::feedback`, `search.rs` flash dùng `kit::delayed`, allow `rail/peek.rs`; xem `win-tools.md`, `native-win.md`
 - 2026-12-16 WP-09.4: bridge E2E adapter GPUI `apps/win/src/e2e/*` (feature `e2e`: server `e2e-host` 127.0.0.1 + token, registry `mark` ở Kit, click / type / key / scroll / metrics / window / app / vm / status-item / answer / notify-log, screenshot `PrintWindow` hoặc `render_to_image`), tests `e2e_bridge.rs`, `e2e_socket.rs`; xem `win-e2e.md`
 - 2026-12-16 WP-04.13 + 04.16 phần chung: crate mới `core-syntax` (tree-sitter 17 ngôn ngữ, `highlight(lang, text, range)`, `Highlighter::edit` tăng dần, ngưỡng FPN-011), `core-vm/src/feedback.rs` (`phase`, `shown`, `Pending`), `scripts/lint-feedback.mjs`; xem `core-syntax.md`, `core-vm-feedback.md`
 - 2026-12-16 WP-10.8 mac UI: Settings > Dữ liệu có khối cập nhật (`FeatureSettings/{UpdateSnapshot,UpdateModel,UpdatePanel}.swift`, kênh `ccm:update-*` + `ccm:update-event`, size 0 = progress không xác định, dialog thoát để cài, chuỗi `upd.*` en + vi gồm 9 mã lỗi mới, ghi chú Keychain); xem `mac-tools.md`
@@ -27,4 +25,4 @@
 - 2026-12-16 WP-04.13 more: core-syntax 32 ngôn ngữ, golden shiki (`core-syntax.md`)
 - 2026-12-16 MAC-04.15/16: `mac-feedback.md`
 - 2026-12-16 MAC-04.13: `ffi-swift/src/syntax.rs` (`syntax_spans`, `SyntaxHighlighter` tăng dần, offset UTF-16), mac `Kit/{CodeView,Minimap}.swift` + `Syntax/CodeSyntax.swift`, Files viewer nối; xem `mac-syntax.md`
-- 2026-12-16 MAC-04.13 editor: mac `Kit/{CodeEditor,CodeEditorCore,CodeEditorTextView,CodeEditorLogic}.swift` (NSTextView TextKit 1, tô tăng dần qua `IncrementalHighlighter`, undo gom nhóm, minimap ẩn khi file ngắn); xem `mac-syntax.md`
+- 2026-12-16 MAC-06.12: `KitTable` / `KitOutline` (NSTableView / NSOutlineView, cell hosting tái dùng, kitID), `KitBigList` đổi sang table khi > 2 000 dòng (Files, Disk, History, LogList); ffi `ChannelEventCallback` + `channel_events_listen` đẩy `ccm:update-event` (bỏ poll `UpdateModel`); xem `mac-lists.md`

@@ -97,8 +97,10 @@ impl SettingsView {
     pub(super) fn nav(&self, cx: &mut Context<Self>) -> AnyElement {
         let mut col = kit::sidebar(cx).w(Size::SETTINGS_NAV).flex_none().h_full().flex().flex_col().gap(Space::XXS).p(Space::SM).child(self.search_box(cx));
         for p in SettingsPage::ALL {
+            let locked = self.nav_locked(p);
             col = col.child(
                 kit::list_row(SharedString::from(format!("settings-page-{}", p.id())), p == self.page, cx)
+                    .when(locked, |d| d.opacity(0.5))
                     .child(kit::icon(p.icon(), Tone::Tertiary, cx))
                     .child(kit::truncate(t(cx, p.key())))
                     .on_click(cx.listener(move |this, _, _, cx| this.set_page(p, cx))),
@@ -167,6 +169,7 @@ impl SettingsView {
             .child(kit::field_group(t(cx, "settings.about.app"), info, cx))
             .child(self.update_card(cx))
             .child(kit::field_group(t(cx, "settings.help.title"), help, cx))
+            .children(self.force_web_card(cx))
             .into_any_element()
     }
 }

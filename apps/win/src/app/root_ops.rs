@@ -216,7 +216,10 @@ impl Root {
             Command::OpenSession(id) => self.open_session(&id, window, cx),
             Command::Changes => self.open_tool_here(false, window, cx),
             Command::Files => self.open_tool_here(true, window, cx),
-            Command::Settings => open_settings(cx, crate::features::settings::SettingsPage::General, |_, _| {}),
+            Command::Settings => {
+                let page = crate::features::settings::SettingsView::remembered_page(cx);
+                open_settings(cx, page, |_, _| {})
+            }
             Command::CycleTheme => cycle_theme(cx),
             Command::Projects => self.open_palette(PaletteKind::Projects, window, cx),
             other => self.run_r6(other, window, cx),

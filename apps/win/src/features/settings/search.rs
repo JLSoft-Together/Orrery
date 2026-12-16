@@ -14,7 +14,18 @@ impl SettingsView {
     }
 
     pub fn search_hits(&self, cx: &App) -> Vec<&'static Entry> {
-        search(&self.query, |e| t(cx, e.label).to_string())
+        search(&self.query, |e| t(cx, e.label).to_string()).into_iter().filter(|e| super::registry::hit_visible(e, &self.env)).collect()
+    }
+
+    pub fn jump_first(&mut self, cx: &mut Context<Self>) -> bool {
+        let hits = self.search_hits(cx);
+        match super::registry::first_hit(&hits) {
+            Some(e) => {
+                self.jump(e, cx);
+                true
+            }
+            None => false,
+        }
     }
 
     pub fn set_query(&mut self, q: &str, cx: &mut Context<Self>) {
@@ -28,7 +39,7 @@ impl SettingsView {
             self.set_query("", cx);
             self.set_page(p, cx);
             self.flash = Some(e.id);
-            kit::delayed(cx, Duration::from_millis(1400), |v, cx| {
+            kit::delayed(cx, Duration::from_millis(u64::from(super::registry::FLASH_MS)), |v, cx| {
                 v.flash = None;
                 cx.notify();
             });

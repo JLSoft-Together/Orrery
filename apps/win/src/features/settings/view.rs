@@ -26,6 +26,7 @@ pub struct SettingsView {
     pub(super) search: Entity<TextInput>,
     pub(super) query: String,
     pub(super) flash: Option<&'static str>,
+    pub(super) env: core_vm::settings::SettingsEnv,
     pub(super) update_wait: Wait,
     pub(super) update_confirm: bool,
     pub(super) update_channel: Option<&'static str>,
@@ -89,6 +90,7 @@ impl SettingsView {
             search,
             query: String::new(),
             flash: None,
+            env: super::registry::win_env(),
             update_wait: Wait::default(),
             update_confirm: false,
             update_channel: None,
@@ -108,7 +110,13 @@ impl SettingsView {
         self.page = page;
         self.note = None;
         self.error = None;
+        self.remember_page(cx);
         self.load_page(cx);
+        cx.notify();
+    }
+
+    pub fn set_env(&mut self, env: core_vm::settings::SettingsEnv, cx: &mut Context<Self>) {
+        self.env = env;
         cx.notify();
     }
 
@@ -188,6 +196,11 @@ impl Render for SettingsView {
         } else {
             self.search_results(cx)
         };
+        let content = match self.lock().filter(|_| self.query.trim().is_empty()) {
+            Some(lock) => self.locked_view(lock, cx),
+            None => content,
+        };
+        let header_bar = self.header_bar(cx);
         let nav = self.nav(cx);
         let status = self.status_line(cx);
         let dialog = self.update_dialog(cx);
@@ -203,11 +216,14 @@ impl Render for SettingsView {
                     } else {
                         window.remove_window();
                     }
+                } else if ev.keystroke.key == "enter" && !this.query.trim().is_empty() {
+                    this.jump_first(cx);
                 }
             }))
             .flex()
             .flex_col()
             .child(kit::page_header(Icon::Gear, t(cx, "settings.title"), cx))
+            .child(header_bar)
             .child(
                 div().flex_1().min_h_0().flex().child(nav).child(
                     div().id("settings-body").flex_1().min_w_0().h_full().overflow_y_scroll().p(Space::X3L).flex().flex_col().gap(Space::XL).children(status).child(content),

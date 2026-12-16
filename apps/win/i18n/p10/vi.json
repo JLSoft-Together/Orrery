@@ -126,5 +126,13 @@
   "set.about.upToDate": "Đã mới nhất",
   "set.about.notChecked": "Chưa kiểm",
   "set.about.phase": "Trạng thái",
-  "set.about.diag": "Chẩn đoán"
+  "set.about.diag": "Chẩn đoán",
+  "v117set.lock.remote.reason": "Cần app desktop. Ghép điện thoại từ Orrery đã cài.",
+  "v117set.lock.devices.reason": "Cần app desktop có adb hoặc Remote.",
+  "v117set.lock.openGeneral": "Mở Chung",
+  "v117set.lock.title": "Không dùng được ở đây",
+  "v117set.lock.navReason": "Không dùng được: {reason}",
+  "set.preview.title": "Preview: dùng bản web cho",
+  "set.preview.hint": "Chỉ build debug. Route bật sẽ dựng lại bằng bản web ngay.",
+  "set.preview.none": "Chưa có route native để chuyển"
 }

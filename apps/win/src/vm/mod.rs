@@ -69,6 +69,7 @@ pub mod run_log;
 pub mod secret_guard;
 pub mod sequencer;
 pub mod services;
+pub mod route_gate;
 pub mod settings_reg;
 pub mod source;
 pub mod state;

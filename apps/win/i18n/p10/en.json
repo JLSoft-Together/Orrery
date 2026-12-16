@@ -126,5 +126,13 @@
   "set.about.upToDate": "Up to date",
   "set.about.notChecked": "Not checked yet",
   "set.about.phase": "State",
-  "set.about.diag": "Diagnostics"
+  "set.about.diag": "Diagnostics",
+  "v117set.lock.remote.reason": "Needs the desktop app. Pair a phone from the installed Orrery.",
+  "v117set.lock.devices.reason": "Needs the desktop app with adb or Remote.",
+  "v117set.lock.openGeneral": "Open General",
+  "v117set.lock.title": "Not available here",
+  "v117set.lock.navReason": "Unavailable: {reason}",
+  "set.preview.title": "Preview: use the web version for",
+  "set.preview.hint": "Debug builds only. A route switched on is rebuilt on the web renderer at once.",
+  "set.preview.none": "No native route to switch"
 }

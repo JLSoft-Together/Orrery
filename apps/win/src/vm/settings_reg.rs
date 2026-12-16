@@ -2,7 +2,9 @@ use super::fold::{fold, matches};
 
 pub const PAGES: [&str; 11] = ["general", "appearance", "workspace", "notify", "remote", "devices", "accounts", "integrations", "data", "about", "shortcuts"];
 
-pub const ALIASES: [(&str, &str); 8] = [
+pub const ALIASES: [(&str, &str); 10] = [
+    ("help", "about"),
+    ("phone", "remote"),
     ("editor", "workspace"),
     ("telegram", "notify"),
     ("reminders", "notify"),

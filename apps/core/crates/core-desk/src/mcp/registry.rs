@@ -39,6 +39,7 @@ pub struct Pane {
     pub spawned: bool,
     pub exited: bool,
     pub reserved_at: f64,
+    pub called: bool,
     pub token: String,
     pub ticket: Option<String>,
     pub agent_session: Option<String>,
@@ -151,6 +152,7 @@ impl Registry {
                 spawned: false,
                 exited: false,
                 reserved_at: now,
+                called: false,
                 token: token.clone(),
                 ticket: ticket.map(str::to_string),
                 agent_session: agent_session.map(str::to_string),
@@ -198,6 +200,12 @@ impl Registry {
                 n.dispose();
             }
         }
+    }
+
+    pub fn mcp_state(&self, id: &str) -> Option<(bool, f64)> {
+        let now = self.now();
+        let st = self.lock();
+        st.panes.get(id).filter(|p| !p.exited && !st.disposed).map(|p| (p.called, (now - p.reserved_at).max(0.0)))
     }
 
     pub fn pane_place(&self, id: &str) -> Option<(String, Option<String>, u32)> {

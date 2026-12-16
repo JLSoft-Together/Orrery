@@ -16,16 +16,16 @@ fn phone(s: &WorkspaceService, action: WorkspaceAction, cmd: Value) -> Value {
     call(s, action, &Caller::Phone, json!({ "device": "Pixel", "cmd": cmd, "rid": rid }))
 }
 
-fn phone_rid(s: &WorkspaceService, action: WorkspaceAction, cmd: Value, rid: &str) -> Value {
+pub(super) fn phone_rid(s: &WorkspaceService, action: WorkspaceAction, cmd: Value, rid: &str) -> Value {
     call(s, action, &Caller::Phone, json!({ "device": "Pixel", "cmd": cmd, "rid": rid }))
 }
 
-fn menu_like() -> MenuLike {
+pub(super) fn menu_like() -> MenuLike {
     let item = |index: i64, label: &str, other: bool| TermMenuItem { index, label: label.into(), row: index, selected: index == 1, checked: None, is_other: other.then_some(true), is_submit: None };
     MenuLike { menu: TermMenu { kind: MenuKind::Ask, agent: "claude".into(), items: vec![item(1, "Yes", false), item(2, "No", false), item(3, "Other", true)], numbered: true, confident: true }, question: "Proceed?".into(), since: 5 }
 }
 
-fn waiting_world() -> world_t {
+pub(super) fn waiting_world() -> world_t {
     world().with_terminal("t1", None, term("waiting", 10_000, Some("input needed")))
 }
 

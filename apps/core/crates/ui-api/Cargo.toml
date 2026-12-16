@@ -6,6 +6,8 @@ publish.workspace = true
 
 [dependencies]
 core-desk = { path = "../core-desk" }
+core-prefs = { path = "../core-prefs" }
+core-vm = { path = "../core-vm" }
 host-core = { path = "../host-core" }
 serde = { workspace = true }
 serde_json = { workspace = true }

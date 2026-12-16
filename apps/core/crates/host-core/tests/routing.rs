@@ -194,3 +194,66 @@ fn headless_native_mcp_answers_run_and_notes_without_a_page() {
     drop(core);
     let _ = std::fs::remove_dir_all(dir);
 }
+
+fn boot_native(tag: &str) -> (Arc<HostCore>, u16, String, String, PathBuf) {
+    let dir = data_dir(tag);
+    let core = prepare(&dir);
+    core.attach(Arc::new(FakeUi::new()), ShellKind::Native(Arc::new(FakeEffects::new())));
+    let desk = boot(&env_for(&dir, "9.9.9"));
+    let weak = Arc::downgrade(&core);
+    let host: HostCall = Arc::new(move |caller, method, params| match weak.upgrade() {
+        Some(core) => host_core::hosts::call(&core, caller, method, params).unwrap_or_else(|| Err(format!("no host for {method}"))),
+        None => Err("stopped".into()),
+    });
+    let on_emit: EmitHook = Arc::new(|_, _| {});
+    wire(&core, desk, host, on_emit);
+    core.start_mcp();
+    let link = core.mcp_link().expect("mcp server");
+    let cwd = std::fs::canonicalize(dir.join("work")).unwrap().to_string_lossy().into_owned();
+    let token = link.reg.add("p1", "claude", &cwd, None, None);
+    link.reg.spawned("p1", std::process::id());
+    let port = link.port;
+    (core, port, token, cwd, dir)
+}
+
+const MCP_ACTION_TOOLS: [&str; 10] = ["list_sessions", "send_to_session", "close_session", "hand_back", "open_in_workspace", "who_is_editing", "notify_owner", "run_app", "run_status", "run_log"];
+
+#[test]
+fn native_shell_answers_every_workspace_mcp_tool_from_the_service() {
+    let (core, port, token, cwd, dir) = boot_native("tools");
+    assert!(core.page().is_none());
+    let mut id = 0;
+    let mut call = |name: &str, args: Value| {
+        id += 1;
+        tool(port, &token, id, name, args)
+    };
+    let open = call("open_session", json!({ "agent": "codex" }));
+    assert_eq!(open["structuredContent"]["ok"], true, "{open}");
+    let list = call("list_sessions", json!({}));
+    assert_eq!(list["structuredContent"], json!({ "ok": false, "error": "caller" }), "{list}");
+    let sent = call("send_to_session", json!({ "session": "no-such-session", "text": "x" }));
+    assert_eq!(sent["structuredContent"]["error"], "caller", "{sent}");
+    let closed = call("close_session", json!({ "session": "no-such-session" }));
+    assert_eq!(closed["structuredContent"]["error"], "caller", "{closed}");
+    let file = format!("{cwd}/a.txt");
+    std::fs::write(&file, "x").unwrap();
+    let shown = call("open_in_workspace", json!({ "path": file }));
+    assert_eq!(shown["structuredContent"]["error"], "caller", "{shown}");
+    let editors = call("who_is_editing", json!({ "path": file }));
+    assert_eq!(editors["structuredContent"]["ok"], true, "{editors}");
+    let note = call("notify_owner", json!({ "text": "n", "level": "info" }));
+    assert_eq!(note["structuredContent"]["ok"], true, "{note}");
+    let status = call("run_status", json!({}));
+    assert_eq!(status["structuredContent"]["ok"], true, "{status}");
+    let log = call("run_log", json!({}));
+    assert_eq!(log["structuredContent"]["ok"], true, "{log}");
+    let app = call("run_app", json!({}));
+    assert!(app["structuredContent"].is_object(), "{app}");
+    for t in MCP_ACTION_TOOLS {
+        let action = WorkspaceAction::parse(tool_action(t).unwrap()).unwrap();
+        assert_eq!(route(Phase::P5, action), Route::Native, "{t}");
+    }
+    core.shutdown();
+    drop(core);
+    let _ = std::fs::remove_dir_all(dir);
+}

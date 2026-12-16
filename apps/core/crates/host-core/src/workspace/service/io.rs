@@ -4,6 +4,7 @@ use std::time::Duration;
 use serde_json::Value;
 
 use core_vm::remote::menu::{MenuLike, TermMenu as RemoteTermMenu, TermMenuItem};
+use core_vm::workspace::pane_state::McpFacts;
 
 use crate::core::HostCore;
 
@@ -124,6 +125,9 @@ pub trait ServiceIo: Send + Sync + 'static {
         0
     }
     fn watch_status(&self, _pane_key: &str, _dir: Option<&str>) {}
+    fn mcp_facts(&self, _session_id: &str) -> McpFacts {
+        McpFacts::default()
+    }
 }
 
 
@@ -209,6 +213,15 @@ impl ServiceIo for HostIo {
 
     fn tail(&self, pane_key: &str, lines: usize) -> Option<String> {
         self.core.upgrade()?.term_board.tail(pane_key, lines)
+    }
+
+    fn mcp_facts(&self, session_id: &str) -> McpFacts {
+        let Some(core) = self.core.upgrade() else { return McpFacts::default() };
+        let Some(link) = core.mcp_link() else { return McpFacts::default() };
+        match link.reg.mcp_state(session_id) {
+            Some((called, age)) => McpFacts { has_token: true, called, age_ms: age as u64 },
+            None => McpFacts::default(),
+        }
     }
 
     fn shell_exit(&self, pane_key: &str) -> Option<ShellExit> {

@@ -1,0 +1,24 @@
+# host-core pane life: cầu ClientEvent -> PtyEvent, McpFacts (WP-08.P5.6 phần treo)
+
+Model: `core-vm-workspace-p56.md` (`on_pty_event`, `LifeEffect`, `mcp_missing`). Service: `host-core-workspace.md`. Report: `.planning/native-ui/wp/WP-08.P5.6-host-report.md`.
+
+## File
+
+| File | Nội dung |
+|---|---|
+| `host-core/src/workspace/service/pane_life.rs` | `pty_event_of(&ClientEvent) -> Option<PtyEvent>` (Data / Cmd / Owners / Worktree / Reattaching bỏ), `open_failure_event(&TermOpen)` (preset ngoài claude / codex -> `PresetOff`, còn lại `OpenFailed`); `WorkspaceService::{on_pty_event, on_client_event, start_plan, begin_reconnect, begin_restart, pane_mcp_missing, reload_mcp}`; `PaneTap` (impl `LifeTap`: map -> `on_pty_event` -> callback `LifeFx`, ctx từ `LifeCtxFn`) |
+| `host-core/src/term_hub.rs` | trait `LifeTap { on_client(&ClientEvent) }`, `TermHub::open_tapped(what, cols, rows, sink, tap)`; `open` = `open_tapped(.., None)`; `Runner::on_event` gọi tap trước khi xử lý (không đổi `TermEvent`, ffi-swift / win không vỡ match) |
+| `host-core/src/facade.rs` | `pane_tap(core, key, ctx, fx) -> Arc<PaneTap>` + re-export `LifeTap`, `LifeCtx`, `LifeEffect`, `LifeFx`, `LifeCtxFn`, `PaneTap`, `PtyEvent`; `FACADE` của layer-rules thêm `pane_tap` |
+| `workspace/service/io.rs` | `ServiceIo::mcp_facts(session_id) -> McpFacts` (mặc định rỗng); `HostIo`: `Registry::mcp_state` |
+| `core-desk/src/mcp/registry.rs`, `pane_host.rs` | `Pane.called` (đặt khi `Registry::caller(token)` xác thực được request MCP đầu), `Registry::mcp_state(id) -> Option<(called, age_ms)>` |
+
+## Bất biến
+
+- `on_pty_event` chạy trên `ModelMirror::mutate` (persist `ccm.workspace.panes`). Effect trả về cho shell (timer, focus, resize, boot overlay) trừ `ArmPrefill`: service gọi `Acts::deliver(key)`, chỉ gõ `prefill` / `type_keys` do các đường ngoại lệ đã đặt, và `ready_to_type` còn chặn khi chưa có terminal; `replay` không phát `ArmPrefill` (model) nên không gõ lại.
+- `SchedulePending` (`pending_command` của `run_script`) KHÔNG được service gõ: trả về shell, chưa có đường gõ ở host-core (checklist / merge của WP-01.16 dùng đường riêng).
+- `reload_mcp(key, owner_click=false)` không làm gì; `true` chỉ `request_restart`, không gõ `/mcp`.
+- `pane_mcp_missing`: `has_token` = pane có trong Registry MCP, `called` = đã có request MCP xác thực, `age_ms` = tuổi từ lúc reserve.
+
+## Test
+
+- `host-core/src/workspace/service/tests_life.rs` 6 (map 12 loại event, vòng đời patch pane + 0 byte, `ArmPrefill` + replay, `PaneTap`, `mcp_missing`, `reload_mcp`).

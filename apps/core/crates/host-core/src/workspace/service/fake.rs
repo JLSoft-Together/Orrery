@@ -5,6 +5,7 @@ use std::time::Duration;
 use serde_json::Value;
 
 use core_vm::remote::menu::MenuLike;
+use core_vm::workspace::pane_state::McpFacts;
 
 use super::io::{PaneLink, PanePlace, ServiceIo, ShellExit, TermInfo};
 use crate::sync::lock;
@@ -34,6 +35,7 @@ pub struct FakeIo {
     pub tails: Mutex<HashMap<String, String>>,
     pub toasts: Mutex<Vec<(String, String)>>,
     pub watched: Mutex<Vec<(String, Option<String>)>>,
+    pub mcp: Mutex<HashMap<String, McpFacts>>,
 }
 
 impl FakeIo {
@@ -106,6 +108,11 @@ impl FakeIo {
 
     pub fn typed_text(&self) -> Vec<(String, String)> {
         lock(&self.typed).iter().map(|(k, b)| (k.clone(), String::from_utf8_lossy(b).into_owned())).collect()
+    }
+
+    pub fn with_mcp(self, session_id: &str, facts: McpFacts) -> FakeIo {
+        lock(&self.mcp).insert(session_id.to_owned(), facts);
+        self
     }
 
     pub fn with_now(self, ms: u64) -> FakeIo {
@@ -226,5 +233,9 @@ impl ServiceIo for FakeIo {
 
     fn watch_status(&self, pane_key: &str, dir: Option<&str>) {
         lock(&self.watched).push((pane_key.to_owned(), dir.map(str::to_owned)));
+    }
+
+    fn mcp_facts(&self, session_id: &str) -> McpFacts {
+        lock(&self.mcp).get(session_id).copied().unwrap_or_default()
     }
 }

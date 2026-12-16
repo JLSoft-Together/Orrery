@@ -39,3 +39,4 @@ Bên thực thi Rust cho `WorkspaceHost` của app native. Index kế: `host-cor
 - Bản Tauri (`ShellKind::Page`) không tạo `WorkspaceService`: không giữ log run thứ 2 trong bộ nhớ.
 - Service chỉ giữ `Weak<HostCore>` (qua `HostIo`), `strong_count == 1` sau `shutdown`.
 - Không gõ phím vào pane ở WP này; `crossProject` của `who_is_editing` (agentTouches) chưa có, `lastError` chưa đọc crash block (`runCrash.ts`).
+- WP-08.P5.5 / P5.6 host: `Pane life` của service (`workspace/service/pane_life.rs`, `PaneTap`, `mcp_facts`), xem `host-core-pane-life.md`; client typed layouts / restore / cmdhist xem `ui-api-workspace.md`.

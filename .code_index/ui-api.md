@@ -69,6 +69,10 @@ Xem `ui-api-misc.md`.
 
 Xem `ui-api-p3.md`.
 
+## Workspace client (WP-08.P5.5)
+
+Xem `ui-api-workspace.md`.
+
 ## Liên kết
 
 - Spec: `.planning/native-ui/SPEC-02-ui-api-core-vm.md` mục A4, A5, A7; `SPEC-00-architecture.md` mục 3.1, 6.

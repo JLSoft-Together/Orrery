@@ -56,12 +56,14 @@ fn within(ms: u64, work: impl FnOnce() -> Value + Send + 'static) -> Value {
 
 impl Registry {
     pub fn caller(self: &Arc<Self>, token: &str) -> Option<Arc<dyn ToolHost>> {
-        let st = self.lock();
-        let id = st.tokens.get(token)?;
-        let p = st.panes.get(id)?;
-        if !p.spawned || p.exited || st.disposed {
+        let mut st = self.lock();
+        let id = st.tokens.get(token)?.clone();
+        let disposed = st.disposed;
+        let p = st.panes.get_mut(&id)?;
+        if !p.spawned || p.exited || disposed {
             return None;
         }
+        p.called = true;
         Some(Arc::new(PaneHost { reg: self.clone(), id: p.id.clone(), cwd: p.cwd.clone(), preset: p.preset.clone() }))
     }
 

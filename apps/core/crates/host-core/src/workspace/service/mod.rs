@@ -21,6 +21,7 @@ pub mod index;
 pub mod io;
 pub mod model;
 pub mod notes;
+pub mod pane_life;
 pub mod phone;
 pub mod phone_ops;
 pub mod route;
@@ -271,6 +272,10 @@ mod tests_compact;
 #[cfg(test)]
 mod tests_handoff;
 #[cfg(test)]
+mod tests_life;
+#[cfg(test)]
 mod tests_panes;
+#[cfg(test)]
+mod tests_p55;
 #[cfg(test)]
 mod tests_phone;

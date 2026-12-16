@@ -32,6 +32,7 @@ pub mod telegram;
 pub mod tools;
 pub mod update;
 pub mod wire;
+pub mod workspace;
 pub mod worktree;
 
 pub use args::FromArgs;

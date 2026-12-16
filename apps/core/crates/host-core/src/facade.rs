@@ -14,7 +14,7 @@ pub use crate::ui::{
     Attention, Capture, Confirm, DialogKind, HostUi, Notice, NoticeReply, NoticeReplyEvent, Pick, SaveAs, Target, ToastAction, UserDir,
 };
 pub use crate::term_hub::{
-    BoardPane, Bookmark, BookmarkKind, CmdEntry, FinishedCommand, MarksDelta, MenuChoices, TermEvent, TermHub, TermMenuItem, TermMenuKind, TermOpen, TermPane, TermSink, Toggle,
+    LifeTap, BoardPane, Bookmark, BookmarkKind, CmdEntry, FinishedCommand, MarksDelta, MenuChoices, TermEvent, TermHub, TermMenuItem, TermMenuKind, TermOpen, TermPane, TermSink, Toggle,
 };
 pub use crate::instance::{CtlEvent, CtlSink, Instance, InstanceOptions, InstanceStart, QuitAsk};
 pub use crate::web::WebBoot;
@@ -103,6 +103,12 @@ pub fn monitor_send(core: &HostCore, msg: &str, reply: impl Fn(Arc<str>) + Send 
     let value: serde_json::Value = serde_json::from_str(msg).map_err(|_| "invalid".to_owned())?;
     let monitor = core.monitor().ok_or_else(|| "offline".to_owned())?;
     monitor.send(value, reply).map_err(|e| e.to_string())
+}
+
+pub use crate::workspace::service::pane_life::{LifeCtx, LifeCtxFn, LifeEffect, LifeFx, PaneTap, PtyEvent};
+
+pub fn pane_tap(core: &Arc<HostCore>, key: &str, ctx: LifeCtxFn, fx: LifeFx) -> Arc<PaneTap> {
+    Arc::new(PaneTap::new(core.workspace_service(), key, ctx, fx))
 }
 
 pub fn term_hub(core: &Arc<HostCore>) -> Arc<TermHub> {

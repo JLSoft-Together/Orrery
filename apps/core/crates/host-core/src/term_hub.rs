@@ -47,6 +47,10 @@ pub enum TermEvent {
 
 pub type TermSink = Arc<dyn Fn(TermEvent) + Send + Sync>;
 
+pub trait LifeTap: Send + Sync {
+    fn on_client(&self, ev: &ClientEvent);
+}
+
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct MenuChoices {
     pub owner: String,
@@ -151,6 +155,7 @@ struct Runner {
     own: Option<Weak<PtyClient>>,
     id: Option<String>,
     pending: Option<Pending>,
+    tap: Option<Arc<dyn LifeTap>>,
 }
 
 impl Runner {
@@ -174,6 +179,9 @@ impl Runner {
     }
 
     fn on_event(&mut self, ev: ClientEvent) -> bool {
+        if let Some(tap) = &self.tap {
+            tap.on_client(&ev);
+        }
         match ev {
             ClientEvent::Ready { id, pid, cwd, replay, si, .. } => {
                 lock(&self.track).ready(si.as_deref(), replay, wall_ms());
@@ -273,6 +281,10 @@ impl TermHub {
     }
 
     pub fn open(&self, what: &TermOpen, cols: u16, rows: u16, sink: TermSink) -> Result<TermPane, String> {
+        self.open_tapped(what, cols, rows, sink, None)
+    }
+
+    pub fn open_tapped(&self, what: &TermOpen, cols: u16, rows: u16, sink: TermSink, tap: Option<Arc<dyn LifeTap>>) -> Result<TermPane, String> {
         let launch = what.launch().ok_or("bad launch")?;
         let endpoint = self.endpoint()?;
         let rt = self.rt()?;
@@ -281,7 +293,7 @@ impl TermHub {
         let client = Arc::new(client);
         let track = Arc::new(Mutex::new(Track::new(cols, rows)));
         let view = what.is_view();
-        let mut runner = Runner { board: self.board(), track: track.clone(), sink, view, own: (!view).then(|| Arc::downgrade(&client)), id: None, pending: None };
+        let mut runner = Runner { board: self.board(), track: track.clone(), sink, view, own: (!view).then(|| Arc::downgrade(&client)), id: None, pending: None, tap };
         rt.spawn(async move {
             loop {
                 let wait = runner.deadline();
@@ -454,7 +466,7 @@ mod tests {
         let got = Arc::new(Mutex::new(Vec::new()));
         let seen = got.clone();
         let board = Arc::new(TermBoard::default());
-        let r = Runner { board: board.clone(), track: Arc::new(Mutex::new(Track::new(80, 24))), sink: Arc::new(move |e| lock(&seen).push(e)), view, own: None, id: None, pending: None };
+        let r = Runner { board: board.clone(), track: Arc::new(Mutex::new(Track::new(80, 24))), sink: Arc::new(move |e| lock(&seen).push(e)), view, own: None, id: None, pending: None, tap: None };
         (r, got, board)
     }
 

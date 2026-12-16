@@ -119,6 +119,7 @@ pub const FACADE: &[&str] = &[
     "instance_acquire",
     "vm",
     "term_hub",
+    "pane_tap",
     "web_boot",
     "web_nav",
     "ipc_dispatch",

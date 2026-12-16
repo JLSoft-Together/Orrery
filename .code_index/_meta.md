@@ -28,3 +28,5 @@ Mỗi dòng 1-2 câu: gì, rồi file / symbol chính. Lịch sử trước v110
 - 2026-12-16 WP-09.16: `scripts/instance-matrix.mjs` (ma trận instance G3 / G5 / G6+, `--dry`, `--scan` D12 `no_abs_exe_path_in_external_config`) + test; xem `core-instance.md`
 - 2026-12-16 WP-08.P5.6: core-vm `workspace/pane_life.rs` (PtyEvent -> on_pty_event, start / restart / reconnect, kill_plan, reload_mcp), `pane_state.rs` (+ BootClock, mcp_missing, plan_refit); xem `core-vm-workspace-p56.md`
 - 2026-12-16 WP-08.P5.3: core-vm `workspace/{close_flow,layouts,restore}.rs` (CloseStep, FileSaver, UndoFlow, capture_layout, RestorePicker, startup_plan) + golden `layouts`; xem `core-vm-workspace-p56.md`
+- 2026-12-16 WP-08.P5.5: `ui-api/src/workspace/{link,layouts,restore,history}.rs` (client typed, `ui-api` + `core-vm` / `core-prefs`) + test MCP native / không gõ khi chưa thao tác; xem `ui-api-workspace.md`
+- 2026-12-16 WP-08.P5.6 host: `host-core` `workspace/service/pane_life.rs` (`pty_event_of`, `PaneTap`, `mcp_facts`, `LifeTap` ở `term_hub.rs`, façade `pane_tap`) + `core-desk` `Registry::mcp_state`; xem `host-core-pane-life.md`

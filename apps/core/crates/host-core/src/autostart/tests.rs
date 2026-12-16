@@ -138,3 +138,30 @@ fn installer_rewrites_only_its_own_dir_and_never_a_disabled_entry() {
     assert!(!installer_may_rewrite(Some("garbage\""), None, &own));
     assert!(installer_may_rewrite(Some(&preview), None, &[r"C:\Users\a\AppData\Local\Orrery Preview\"]));
 }
+
+#[test]
+fn run_value_name_and_keys_are_shared_across_channels() {
+    assert_eq!(entry_name(), "Orrery");
+    assert_eq!(RUN_KEY, r"Software\Microsoft\Windows\CurrentVersion\Run");
+    assert_eq!(APPROVED_KEY, r"Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run");
+}
+
+#[test]
+fn explicit_task_manager_off_stays_off_for_every_exe() {
+    let exe = r"C:\Orrery\Orrery.exe";
+    let v = run_value(exe).unwrap();
+    for other in [exe, r"C:\Other\Orrery.exe"] {
+        assert_eq!(state_from_registry(Some(&v), Some(&approved_bytes(false, 5)), other), State::Off);
+    }
+    assert_eq!(state_from_registry(Some(&v), Some(&approved_bytes(true, 0)), exe), State::On);
+}
+
+#[test]
+fn aumid_follows_channel_and_debug() {
+    use crate::channel::{app_id_for, Channel, DEV_APP_ID, PREVIEW_APP_ID};
+    assert_eq!(app_id_for(Channel::Preview, false), PREVIEW_APP_ID);
+    assert_eq!(app_id_for(Channel::Stable, false), "dev.ccm.monitor");
+    assert_eq!(Channel::Preview.aumid(), PREVIEW_APP_ID);
+    assert_ne!(Channel::Preview.aumid(), Channel::Stable.aumid());
+    assert_eq!(app_id_for(Channel::Preview, true), DEV_APP_ID);
+}

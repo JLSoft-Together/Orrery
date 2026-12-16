@@ -253,7 +253,7 @@ pub fn run(opts: StartOpts) {
         install_globals(&opts, os_dark, cx);
         let fixture = matches!(opts.source, SourceKind::Fixture | SourceKind::Load { .. });
         let persist = opts.cache && !fixture;
-        let notifier: Arc<dyn crate::vm::notify::Notifier> = if fixture { Arc::new(crate::vm::notify::LogNotifier) } else { crate::os::notifier(crate::app::os_hub::AUMID) };
+        let notifier: Arc<dyn crate::vm::notify::Notifier> = if fixture { Arc::new(crate::vm::notify::LogNotifier) } else { crate::os::notifier(crate::app::os_hub::aumid()) };
         let (src, commands, wiring) = pick_source(&opts.source, notifier.clone(), cx);
         let vm = cx.new(|cx| {
             let mut m = VmModel::start(src, persist, cx);

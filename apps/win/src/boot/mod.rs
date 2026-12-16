@@ -32,7 +32,7 @@ pub fn run() {
     log::start(single::VERSION, single::CHANNEL, std::process::id());
     crash::install(&dir, single::VERSION);
     preflight(&opts);
-    crate::os::set_app_id(crate::app::os_hub::AUMID);
+    crate::os::set_app_id(crate::app::os_hub::aumid());
     crate::os::register_protocol();
     crate::window::main_win::run(opts);
 }

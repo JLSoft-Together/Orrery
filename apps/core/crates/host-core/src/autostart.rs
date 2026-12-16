@@ -4,6 +4,8 @@ use std::path::{Path, PathBuf};
 use core_instance::compat::HIDDEN_ARG;
 
 mod win;
+#[cfg(windows)]
+pub mod win_io;
 
 pub use win::{approved_bytes, approved_state, installer_may_rewrite, parse_run_value, run_value, state_from_registry, Approval, APPROVED_KEY, RUN_KEY};
 

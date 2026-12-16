@@ -41,7 +41,7 @@ pub fn open_settings(cx: &mut App, page: SettingsPage, on_open: impl FnOnce(AnyW
         window_bounds: Some(WindowBounds::Windowed(Bounds::centered(None, size(Size::SETTINGS_W, Size::SETTINGS_H), cx))),
         window_min_size: Some(size(Size::SETTINGS_W, Size::SETTINGS_H)),
         is_resizable: false,
-        app_id: Some("dev.ccm.monitor".into()),
+        app_id: Some(crate::app::os_hub::aumid().into()),
         ..Default::default()
     };
     let opened = cx.open_window(options, move |window, cx| {

@@ -9,7 +9,7 @@ pub fn run_command(exe: &str) -> Option<String> {
     if exe.is_empty() || exe.contains('"') || exe.chars().any(char::is_control) {
         return None;
     }
-    Some(format!("\"{exe}\""))
+    Some(format!("\"{exe}\" {}", core_instance::compat::HIDDEN_ARG))
 }
 
 pub fn is_enabled(current: Option<&str>, exe: &str) -> bool {
@@ -27,7 +27,7 @@ mod tests {
     fn run_value_is_quoted_and_matches_only_this_exe() {
         let exe = r"C:\Program Files\Orrery\orrery-win.exe";
         let cmd = run_command(exe).unwrap_or_default();
-        assert_eq!(cmd, "\"C:\\Program Files\\Orrery\\orrery-win.exe\"");
+        assert_eq!(cmd, "\"C:\\Program Files\\Orrery\\orrery-win.exe\" --hidden");
         assert!(is_enabled(Some(&cmd), exe));
         assert!(is_enabled(Some(&cmd.to_uppercase()), exe));
         assert!(!is_enabled(Some("\"C:\\other.exe\""), exe));

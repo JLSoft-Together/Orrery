@@ -1,7 +1,7 @@
 use gpui::{App, AppContext, Bounds, Global, TitlebarOptions, WindowBounds, WindowHandle, WindowOptions, px, size};
 
 use super::bounds::{self, COMPACT_MIN, COMPACT_SIZE};
-use super::frame::{APP_ID, monitors};
+use super::frame::{app_id, monitors};
 use crate::app::root::Root;
 use crate::vm::model::VmModel;
 use crate::vm::services::Services;
@@ -23,7 +23,7 @@ pub fn options(cx: &App) -> WindowOptions {
         titlebar: Some(TitlebarOptions { title: Some("Orrery".into()), ..Default::default() }),
         window_bounds: Some(window_bounds),
         window_min_size: Some(size(px(COMPACT_MIN.0), px(COMPACT_MIN.1))),
-        app_id: Some(APP_ID.into()),
+        app_id: Some(app_id().into()),
         ..Default::default()
     }
 }

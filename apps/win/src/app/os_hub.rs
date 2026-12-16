@@ -15,14 +15,22 @@ use {
     std::time::Instant,
 };
 
-pub const AUMID: &str = if cfg!(debug_assertions) { "dev.ccm.orrery.shell.dev" } else { "dev.ccm.monitor" };
+#[cfg(feature = "host")]
+pub fn aumid() -> &'static str {
+    host_core::channel::current_app_id()
+}
+
+#[cfg(not(feature = "host"))]
+pub fn aumid() -> &'static str {
+    if cfg!(debug_assertions) { "dev.ccm.orrery.shell.dev" } else { "dev.ccm.monitor" }
+}
 
 pub fn data_dir() -> String {
     std::env::var("CCM_DATA_DIR").ok().or_else(|| crate::vm::prefs::dir().map(|d| d.to_string_lossy().into_owned())).unwrap_or_default()
 }
 
 pub fn instance_key() -> String {
-    format!("{AUMID}|{}", data_dir())
+    format!("{}|{}", aumid(), data_dir())
 }
 
 fn terminals(vm: &VmModel) -> impl Iterator<Item = (&crate::vm::dto::Terminal, bool)> {
@@ -349,6 +357,6 @@ mod tests {
 
     #[test]
     fn key_carries_app_id() {
-        assert!(instance_key().starts_with(AUMID));
+        assert!(instance_key().starts_with(aumid()));
     }
 }

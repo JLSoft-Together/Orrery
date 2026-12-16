@@ -97,7 +97,11 @@ pub fn inform(title: &str, text: &str) {
 
 #[cfg(windows)]
 pub fn set_app_id(aumid: &str) {
-    win::appid::set(aumid);
+    #[cfg(feature = "host")]
+    let display = host_core::channel::Channel::current().display_name();
+    #[cfg(not(feature = "host"))]
+    let display = "Orrery";
+    win::appid::set(aumid, display);
 }
 
 #[cfg(not(windows))]

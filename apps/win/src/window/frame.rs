@@ -15,7 +15,9 @@ use crate::ui::theme::theme;
 use crate::vm::machines::SessionRef;
 use crate::vm::notify::{Notification, Notifier};
 
-pub const APP_ID: &str = "dev.ccm.monitor";
+pub fn app_id() -> &'static str {
+    crate::app::os_hub::aumid()
+}
 
 #[derive(Clone)]
 pub struct MainFrame {
@@ -73,7 +75,7 @@ pub fn main_options(cx: &App, frame: &MainFrame, use_saved: bool, fallback: (f32
         titlebar: Some(TitlebarOptions { title: Some("Orrery".into()), ..Default::default() }),
         window_bounds: Some(window_bounds),
         window_min_size: Some(size(px(MAIN_MIN.0), px(MAIN_MIN.1))),
-        app_id: Some(APP_ID.into()),
+        app_id: Some(app_id().into()),
         ..Default::default()
     }
 }

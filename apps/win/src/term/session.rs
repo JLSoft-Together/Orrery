@@ -6,10 +6,24 @@ use std::io::{Read, Write};
 use std::path::PathBuf;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
-use term_core::{ModelConfig, ModelEvent, TermModel};
+use alacritty_terminal::term::Config;
+use alacritty_terminal::vte::ansi::{CursorShape, CursorStyle};
+use term_core::{DEFAULT_SCROLLBACK, ModelConfig, ModelEvent, SLACK_LINES, TermModel};
 use thiserror::Error;
 
 const READ_CHUNK: usize = 16 * 1024;
+
+pub fn bar_cursor_default(model: &mut TermModel, scrollback: usize) {
+    let config = Config { scrolling_history: scrollback + SLACK_LINES, default_cursor_style: CursorStyle { shape: CursorShape::Beam, blinking: true }, ..Config::default() };
+    model.term_mut().set_options(config);
+    let _ = model.take_events();
+}
+
+fn new_model(cols: u16, rows: u16) -> TermModel {
+    let mut model = TermModel::new(ModelConfig::new(cols, rows));
+    bar_cursor_default(&mut model, DEFAULT_SCROLLBACK);
+    model
+}
 
 #[derive(Debug, Error)]
 pub enum TermError {
@@ -39,7 +53,7 @@ pub struct TermFeed {
 
 impl TermFeed {
     pub fn new(cols: u16, rows: u16, wake: async_channel::Sender<()>) -> TermFeed {
-        TermFeed { model: Arc::new(Mutex::new(TermModel::new(ModelConfig::new(cols, rows)))), exited: Arc::new(AtomicBool::new(false)), marks: SharedMarks::default(), wake }
+        TermFeed { model: Arc::new(Mutex::new(new_model(cols, rows))), exited: Arc::new(AtomicBool::new(false)), marks: SharedMarks::default(), wake }
     }
 
     pub fn data(&self, bytes: &[u8]) {
@@ -75,9 +89,21 @@ fn size(cols: u16, rows: u16) -> PtySize {
 
 impl TermSession {
     pub fn screen(ansi: &str, cols: u16, rows: u16) -> TermSession {
-        let mut model = TermModel::new(ModelConfig::new(cols, rows));
-        model.feed(ansi.as_bytes());
+        TermSession::bytes(ansi.as_bytes(), cols, rows)
+    }
+
+    pub fn bytes(data: &[u8], cols: u16, rows: u16) -> TermSession {
+        let mut model = new_model(cols, rows);
+        model.feed(data);
+        TermSession::from_model(model)
+    }
+
+    pub fn from_model(model: TermModel) -> TermSession {
         TermSession { model: Arc::new(Mutex::new(model)), pty: None, remote: None, exited: Arc::new(AtomicBool::new(false)), marks: SharedMarks::default() }
+    }
+
+    pub fn shares_model(&self) -> bool {
+        self.remote.is_some()
     }
 
     pub fn remote(feed: &TermFeed, remote: Box<dyn RemotePty>) -> TermSession {
@@ -104,7 +130,7 @@ impl TermSession {
         drop(pair.slave);
         let reader = pair.master.try_clone_reader().map_err(|e| err(&e))?;
         let writer = pair.master.take_writer().map_err(|e| err(&e))?;
-        let model = Arc::new(Mutex::new(TermModel::new(ModelConfig::new(cols, rows))));
+        let model = Arc::new(Mutex::new(new_model(cols, rows)));
         let exited = Arc::new(AtomicBool::new(false));
         let pty = Pty { writer: Mutex::new(writer), master: Mutex::new(pair.master), child: Mutex::new(child) };
         let session = TermSession { model: model.clone(), pty: Some(pty), remote: None, exited: exited.clone(), marks: SharedMarks::default() };

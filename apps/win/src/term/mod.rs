@@ -1,4 +1,7 @@
+pub mod cache;
+pub mod element;
 mod find;
+pub mod font;
 #[cfg(feature = "host")]
 pub mod hub;
 mod ime;
@@ -6,10 +9,10 @@ mod input;
 mod keys;
 pub mod marks;
 mod marks_strip;
-mod paint;
+pub mod paint;
 pub mod pane_input;
 pub mod remote;
-mod rows;
+pub mod rows;
 mod select;
 pub mod session;
 mod view;

@@ -1,6 +1,7 @@
 use super::find::FindState;
-use super::ime::{ImeState, cells};
-use super::paint::{Overlay, PaintState, grid_size, measure, paint};
+use super::ime::ImeState;
+use super::element::{BLINK, blink_idle, blink_on};
+use super::paint::{Overlay, PaintState, PaintStats, grid_size, measure, needs_measure, paint, paint_preedit};
 use super::select::{link_span, spans};
 use super::session::TermSession;
 use crate::ui::fonts;
@@ -11,12 +12,13 @@ use crate::ui::theme::{hsla, theme};
 use crate::ui::tokens::{Size, Space};
 use alacritty_terminal::grid::Scroll;
 use gpui::{
-    App, Bounds, Context, ElementInputHandler, Entity, FocusHandle, Focusable, IntoElement, KeyDownEvent, MouseButton, MouseDownEvent, MouseMoveEvent, MouseUpEvent, Pixels, Point,
-    Render, ScrollEvent, SharedString, Subscription, Task, TextAlign, TextRun, UnderlineStyle, Window, actions, canvas, div, fill, point, prelude::*, px, size,
+    App, Bounds, Context, ElementInputHandler, Entity, FocusHandle, Focusable, IntoElement, KeyDownEvent, MouseButton, MouseDownEvent, MouseMoveEvent, MouseUpEvent, Pixels, Render,
+    ScrollEvent, Subscription, Task, Window, actions, canvas, div, point, prelude::*, size,
 };
 use std::cell::RefCell;
 use std::path::PathBuf;
 use std::rc::Rc;
+use std::time::Instant;
 
 actions!(terminal, [Copy, Paste, Find]);
 
@@ -53,6 +55,12 @@ pub struct TerminalView {
     pub(super) pending: bool,
     pub(super) unowned: bool,
     pub(super) _wake: Option<Task<()>>,
+    last_input: Instant,
+    blink_task: Option<Task<()>>,
+    blink_done: bool,
+    was_focused: bool,
+    cursor_always: bool,
+    fixed: bool,
 }
 
 impl gpui::EventEmitter<TermEvent> for TerminalView {}
@@ -81,6 +89,62 @@ impl TerminalView {
         view
     }
 
+    pub fn fixture(bytes: &[u8], cols: u16, rows: u16, cursor: bool, cx: &mut Context<Self>) -> TerminalView {
+        TerminalView::with_model(TermSession::bytes(bytes, cols, rows), cursor, cx)
+    }
+
+    pub fn with_model(session: TermSession, cursor: bool, cx: &mut Context<Self>) -> TerminalView {
+        let mut view = TerminalView::blank(cx);
+        view.session = Some(Rc::new(session));
+        view.cursor_always = cursor;
+        view.fixed = true;
+        view
+    }
+
+    pub fn paint_stats(&self) -> PaintStats {
+        self.paint.borrow().stats
+    }
+
+    pub fn grid_bounds(&self) -> Option<Bounds<Pixels>> {
+        let s = self.session.as_ref()?;
+        let st = self.paint.borrow();
+        let (cols, rows) = {
+            let m = s.model();
+            (m.cols(), m.rows())
+        };
+        let origin = self.bounds.borrow().origin;
+        Some(Bounds::new(origin, size(st.cell_w * f32::from(cols), st.cell_h * f32::from(rows))))
+    }
+
+    fn ensure_blink(&mut self, focused: bool, cx: &mut Context<Self>) {
+        if focused && !self.was_focused {
+            self.last_input = Instant::now();
+            self.blink_task = None;
+        }
+        self.was_focused = focused;
+        if !focused || self.blink_done {
+            self.blink_task = None;
+            self.blink_done = false;
+        }
+        if !focused || self.blink_task.is_some() || blink_idle(self.last_input.elapsed()) {
+            return;
+        }
+        self.blink_task = Some(cx.spawn(async move |this, cx| {
+            loop {
+                cx.background_executor().timer(BLINK).await;
+                let go = this.update(cx, |v, cx| {
+                    cx.notify();
+                    let alive = !blink_idle(v.last_input.elapsed());
+                    v.blink_done = !alive;
+                    alive
+                });
+                if !matches!(go, Ok(true)) {
+                    break;
+                }
+            }
+        }));
+    }
+
     pub(super) fn blank(cx: &mut Context<Self>) -> TerminalView {
         TerminalView {
             session: None,
@@ -97,6 +161,12 @@ impl TerminalView {
             pending: false,
             unowned: false,
             _wake: None,
+            last_input: Instant::now(),
+            blink_task: None,
+            blink_done: false,
+            was_focused: false,
+            cursor_always: false,
+            fixed: false,
         }
     }
 
@@ -129,6 +199,8 @@ impl TerminalView {
         if bytes.is_empty() || !s.is_live() {
             return;
         }
+        self.last_input = Instant::now();
+        self.blink_task = None;
         {
             let mut m = s.model();
             super::select::clear(&mut m);
@@ -253,25 +325,8 @@ impl Focusable for TerminalView {
     }
 }
 
-fn paint_preedit(window: &mut Window, cx: &mut App, st: &PaintState, origin: Point<Pixels>, text: &str) {
-    if text.is_empty() {
-        return;
-    }
-    let t = theme(cx).clone();
-    let n = cells(text).max(1);
-    window.paint_quad(fill(Bounds::new(origin, size(st.cell_w * f32::from(n), st.cell_h)), hsla(t.term.selection)));
-    let color = hsla(t.term.fg);
-    let run = TextRun {
-        len: text.len(),
-        font: fonts::mono(),
-        color,
-        background_color: None,
-        underline: Some(UnderlineStyle { thickness: px(1.0), color: Some(color), wavy: false }),
-        strikethrough: None,
-    };
-    let force = st.cell_w * f32::from(n) / (text.chars().count().max(1) as f32);
-    let shaped = window.text_system().shape_line(SharedString::from(text.to_owned()), px(st.font), &[run], Some(force));
-    let _ = shaped.paint(origin, st.cell_h, TextAlign::Left, None, window, cx);
+fn session_has_pty(s: Option<&TermSession>) -> bool {
+    s.is_some_and(TermSession::has_pty)
 }
 
 impl Render for TerminalView {
@@ -281,6 +336,11 @@ impl Render for TerminalView {
         let palette = th.term.clone();
         let font = fonts::term_size(cx);
         let focused = self.focus.is_focused(window);
+        let active = focused && window.is_window_active();
+        self.ensure_blink(active, cx);
+        let blink = blink_on(active, self.last_input.elapsed());
+        let fixed = self.fixed;
+        let show_cursor = self.cursor_always || session_has_pty(self.session.as_deref());
         let root = div().id("terminal").key_context("Terminal").track_focus(&self.focus).relative().size_full().bg(well).px(Space::XL).py(Space::MD);
         let Some(session) = self.session.clone() else { return root };
         let (st, bounds_slot, focus, entity) = (self.paint.clone(), self.bounds.clone(), self.focus.clone(), cx.entity());
@@ -309,13 +369,16 @@ impl Render for TerminalView {
                     |bounds, _, _| bounds,
                     move |bounds, _, window, cx| {
                         let mut s = st.borrow_mut();
-                        if !s.measured || s.font != font {
+                        if needs_measure(&s, font, window.scale_factor()) {
                             measure(window, &mut s, font);
                         }
                         s.focused = focused;
-                        let (cols, rows) = grid_size(&s, bounds);
-                        session.resize(cols, rows);
-                        paint(&mut s, &session, &palette, Overlay { spans: &over_spans, link: &link }, bounds, window, cx);
+                        s.blink_on = blink;
+                        if !fixed {
+                            let (cols, rows) = grid_size(&s, bounds);
+                            session.resize(cols, rows);
+                        }
+                        paint(&mut s, &session, &palette, Overlay { spans: &over_spans, link: &link }, show_cursor, bounds, window, cx);
                         *bounds_slot.borrow_mut() = bounds;
                         if focused {
                             window.handle_input(&focus, ElementInputHandler::new(bounds, entity.clone()), cx);

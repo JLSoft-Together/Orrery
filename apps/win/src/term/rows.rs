@@ -1,34 +1,42 @@
-use crate::ui::fonts;
 use crate::ui::theme::hsla;
 use alacritty_terminal::grid::Dimensions;
 use alacritty_terminal::index::{Column, Line};
-use alacritty_terminal::term::cell::Flags;
+use alacritty_terminal::term::cell::{Cell, Flags};
 use alacritty_terminal::vte::ansi::Color;
-use gpui::{Hsla, Pixels, ShapedLine, SharedString, TextRun, UnderlineStyle, Window, px};
+use gpui::{Font, Hsla, Pixels, ShapedLine, SharedString, StrikethroughStyle, TextRun, UnderlineStyle, Window, px};
 use std::collections::HashMap;
 use term_core::TermModel;
-use term_core::palette::{Rgba8, TermColor, TermPalette};
+use term_core::palette::{Rgba8, Role, TermColor, TermPalette};
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Under {
+    Single,
+    Double,
+    Curl,
+}
+
+#[derive(Clone, Debug, PartialEq)]
 pub struct Seg {
-    col: u16,
-    cells: u16,
-    text: String,
-    fg: Hsla,
-    bold: bool,
-    italic: bool,
-    underline: bool,
+    pub col: u16,
+    pub cells: u16,
+    pub text: String,
+    pub fg: Hsla,
+    pub bold: bool,
+    pub italic: bool,
+    pub strike: bool,
+    pub under: Option<(Under, Hsla)>,
+    pub wide: bool,
 }
 
 pub struct RowPlan {
     pub hash: u64,
-    bgs: Vec<(u16, u16, Hsla)>,
-    segs: Vec<Seg>,
+    pub bgs: Vec<(u16, u16, Hsla)>,
+    pub segs: Vec<Seg>,
 }
 
 pub struct RowCache {
     pub bgs: Vec<(u16, u16, Hsla)>,
     pub lines: Vec<(u16, ShapedLine)>,
-    pub used: u64,
 }
 
 pub type Colors = HashMap<(u64, u64, bool), (Rgba8, Rgba8)>;
@@ -65,8 +73,37 @@ pub fn row_hash(model: &TermModel, line: Line) -> u64 {
         if let Some(extra) = cell.zerowidth() {
             extra.iter().for_each(|z| h = mix(h, u64::from(*z as u32)));
         }
+        if let Some(u) = cell.underline_color() {
+            h = mix(h, 0x5eed ^ color_key(u));
+        }
     }
     h
+}
+
+pub fn bold_bright(fg: TermColor, bold: bool) -> TermColor {
+    match fg {
+        TermColor::Indexed(i) if bold && i < 8 => TermColor::Indexed(i + 8),
+        other => other,
+    }
+}
+
+fn under_of(flags: Flags) -> Option<Under> {
+    if flags.contains(Flags::UNDERCURL) {
+        Some(Under::Curl)
+    } else if flags.contains(Flags::DOUBLE_UNDERLINE) {
+        Some(Under::Double)
+    } else if flags.intersects(Flags::ALL_UNDERLINES) {
+        Some(Under::Single)
+    } else {
+        None
+    }
+}
+
+fn cell_text(cell: &Cell, out: &mut String) {
+    out.push(if cell.c == '\0' || cell.c == '\t' || cell.flags.contains(Flags::HIDDEN) { ' ' } else { cell.c });
+    if let Some(extra) = cell.zerowidth() {
+        out.extend(extra.iter());
+    }
 }
 
 pub fn collect_row(palette: &TermPalette, colors: &mut Colors, model: &TermModel, line: Line, hash: u64) -> RowPlan {
@@ -81,52 +118,50 @@ pub fn collect_row(palette: &TermPalette, colors: &mut Colors, model: &TermModel
         if cell.flags.intersects(Flags::WIDE_CHAR_SPACER | Flags::LEADING_WIDE_CHAR_SPACER) {
             continue;
         }
+        let col = c as u16;
         let wide = cell.flags.contains(Flags::WIDE_CHAR);
-        let width = if wide { 2 } else { 1 };
-        let (fgc, bgc) = (term_color(cell.fg), term_color(cell.bg));
+        let width = if wide && c + 1 < grid.columns() { 2 } else { 1 };
+        let bold = cell.flags.contains(Flags::BOLD);
+        let (fgc, bgc) = (bold_bright(term_color(cell.fg), bold), term_color(cell.bg));
         let inverse = cell.flags.contains(Flags::INVERSE);
         let (fg, bg) = *colors.entry((ckey(fgc), ckey(bgc), inverse)).or_insert_with(|| palette.cell_colors(fgc, bgc, inverse));
         if bgc != TermColor::Default || inverse {
             let color = hsla(bg.opaque());
             match bgs.last_mut() {
-                Some(last) if last.1 == c as u16 && last.2 == color => last.1 = c as u16 + width,
-                _ => bgs.push((c as u16, c as u16 + width, color)),
+                Some(last) if last.1 == col && last.2 == color => last.1 = col + width,
+                _ => bgs.push((col, col + width, color)),
             }
         }
-        let ch = if cell.c == '\0' || cell.flags.contains(Flags::HIDDEN) { ' ' } else { cell.c };
-        let underline = cell.flags.intersects(Flags::UNDERLINE | Flags::DOUBLE_UNDERLINE | Flags::UNDERCURL);
         let mut fg_h = hsla(fg);
         if cell.flags.contains(Flags::DIM) {
             fg_h.a *= 0.6;
         }
-        let bold = cell.flags.contains(Flags::BOLD);
+        let under = under_of(cell.flags).map(|k| (k, cell.underline_color().map_or(fg_h, |u| hsla(palette.resolve(term_color(u), Role::Fg)))));
+        let strike = cell.flags.contains(Flags::STRIKEOUT);
         let italic = cell.flags.contains(Flags::ITALIC);
-        if ch == ' ' && !underline {
+        let blank = (cell.c == ' ' || cell.c == '\0' || cell.c == '\t' || cell.flags.contains(Flags::HIDDEN)) && cell.zerowidth().is_none();
+        if blank && under.is_none() && !strike {
             spaces += 1;
             continue;
         }
-        let same = cur
-            .as_ref()
-            .is_some_and(|s| s.fg == fg_h && s.bold == bold && s.italic == italic && s.underline == underline && !wide && s.cells > 0 && s.col + s.cells + spaces == c as u16);
-        if same && spaces < 3 {
+        let multi = cell.zerowidth().is_some();
+        let same = !wide
+            && !multi
+            && spaces < 3
+            && cur.as_ref().is_some_and(|s| s.fg == fg_h && s.bold == bold && s.italic == italic && s.under == under && s.strike == strike && s.col + s.cells + spaces == col);
+        if same {
             let s = cur.as_mut().expect("same implies cur");
             (0..spaces).for_each(|_| s.text.push(' '));
             s.cells += spaces + 1;
-            s.text.push(ch);
-            if let Some(extra) = cell.zerowidth() {
-                s.text.extend(extra.iter());
-            }
+            cell_text(cell, &mut s.text);
         } else {
             if let Some(s) = cur.take() {
                 segs.push(s);
             }
             let mut text = String::new();
-            text.push(ch);
-            if let Some(extra) = cell.zerowidth() {
-                text.extend(extra.iter());
-            }
-            let seg = Seg { col: c as u16, cells: width, text, fg: fg_h, bold, italic, underline };
-            if wide {
+            cell_text(cell, &mut text);
+            let seg = Seg { col, cells: width, text, fg: fg_h, bold, italic, strike, under, wide };
+            if wide || multi {
                 segs.push(seg);
             } else {
                 cur = Some(seg);
@@ -140,31 +175,33 @@ pub fn collect_row(palette: &TermPalette, colors: &mut Colors, model: &TermModel
     RowPlan { hash, bgs, segs }
 }
 
-pub fn shape_row(plan: RowPlan, cell_w: Pixels, font_size: f32, window: &Window, used: u64) -> RowCache {
-    let lines = plan
-        .segs
-        .into_iter()
-        .map(|s| {
-            let mut f = fonts::mono();
-            if s.bold {
-                f = f.bold();
-            }
-            if s.italic {
-                f = f.italic();
-            }
-            let run = TextRun {
-                len: s.text.len(),
-                font: f,
-                color: s.fg,
-                background_color: None,
-                underline: s.underline.then(|| UnderlineStyle { thickness: px(1.0), color: Some(s.fg), wavy: false }),
-                strikethrough: None,
-            };
-            let force = cell_w * f32::from(s.cells.max(1)) / f32::from(s.text.chars().count().max(1) as u16).max(1.0);
-            (s.col, window.text_system().shape_line(SharedString::from(s.text), px(font_size), &[run], Some(force)))
-        })
-        .collect();
-    RowCache { bgs: plan.bgs, lines, used }
+pub fn force_width(seg: &Seg, cell_w: Pixels) -> Option<Pixels> {
+    (!seg.wide).then_some(cell_w)
+}
+
+pub fn shape_seg(s: Seg, base: &Font, cell_w: Pixels, font_size: f32, window: &Window) -> (u16, ShapedLine) {
+    let mut f = base.clone();
+    if s.bold {
+        f = f.bold();
+    }
+    if s.italic {
+        f = f.italic();
+    }
+    let force = force_width(&s, cell_w);
+    let run = TextRun {
+        len: s.text.len(),
+        font: f,
+        color: s.fg,
+        background_color: None,
+        underline: s.under.map(|(k, color)| UnderlineStyle { thickness: px(if k == Under::Double { 2.0 } else { 1.0 }), color: Some(color), wavy: k == Under::Curl }),
+        strikethrough: s.strike.then_some(StrikethroughStyle { thickness: px(1.0), color: Some(s.fg) }),
+    };
+    (s.col, window.text_system().shape_line(SharedString::from(s.text), px(font_size), &[run], force))
+}
+
+pub fn shape_row(plan: RowPlan, base: &Font, cell_w: Pixels, font_size: f32, window: &Window) -> RowCache {
+    let lines = plan.segs.into_iter().map(|s| shape_seg(s, base, cell_w, font_size, window)).collect();
+    RowCache { bgs: plan.bgs, lines }
 }
 
 pub fn term_color(c: Color) -> TermColor {

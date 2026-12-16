@@ -27,6 +27,7 @@ Khung app native Windows theo wireframe Orca (`.planning/native-ui/wireframe-orc
 | OS (`os/`) | thuần: `instance.rs` (`class_name`, `fnv64`), `links.rs` (`orrery://session/<m>/<id>`), `toast.rs::toast_xml`, `badge.rs::badge_rgba`, `theme.rs::colorref`, `cfg(windows)` trong `os/win/` (toast WinRT, tray message-only window + menu, `dialog.rs` MessageBox + hook CBT, AUMID). `build.rs` nhúng icon + VERSIONINFO chỉ khi host + target là Windows |
 | Feature | `orbit/` (`view.rs` state + lọc, `render.rs` lane / session / agent `uniform_list` + menu chuột phải, `detail.rs` panel chi tiết), `usage/`, `rail/` (`menu.rs`: Mở, Đổi tên inline, Ghim, Xem thay đổi, Xem trong Quỹ đạo, Đóng pane / Xoá khỏi danh sách qua xác nhận), `workspace/` (chip "Xem thay đổi (N)" ở header pane session -> `WorkspaceEvent::ViewDiff`), `inbox/`, `launch/`, `changes/` (`model.rs` thuần, `view.rs`, `actions.rs` ghi git, `comments.rs`, `render.rs`, `render_diff.rs`), `files/` (syntax, wrap, `resizable_split`), `settings/` (11 trang, `win-tools.md`), `palette/`, `statusbar/` |
 | Terminal | `term/session.rs`, `term/view.rs`, `term/input.rs`, `term/paint.rs` |
+| Terminal vẽ | `term/{rows,cache,font,element}.rs`, ảnh `tests/golden/term/` |
 
 ## Bất biến
 

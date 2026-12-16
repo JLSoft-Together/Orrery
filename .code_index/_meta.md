@@ -27,3 +27,6 @@
 - 2026-12-16 WIN-04.5 + 04.14: win `ui/{motion,backdrop,shape}.rs`, `kit/spinner.rs` (Spinner / glyph, Button loading, fade toast, segmented), sao `sky_layer` ở `Root`, `Prefs.motion` (`ccm.next.motion`), bo góc / mật độ / nhãn / bóng theo `Shape` trong kit; xem `motion.md`, `win-kit.md`
 - 2026-12-16 WP-04.15 chung: `token-chrome.mjs` + `themes.json` `chrome.<scheme>.{elevation,tint}` + `frame.{elevation,pane}`, `ui-base/theme/{elevation,pane}.rs`, codegen `ChromeDto` / `PaneDto` (2 nửa app chưa nối)
 - 2026-12-16 WP-09.5 mac: `apps/mac/Sources/E2EBridge/*` (AX tree KVC, click / type / key / scroll, chụp `cacheDisplay`, metrics `proc_pid_rusage` + `CVDisplayLink`, `vm` / `menu` / `status-item` / `answer` / `notify-log`), FFI `ffi-swift/src/e2e.rs` (feature `e2e`, `e2e_start`), `mac-core.mjs` bật e2e ở Debug / QA, `NoticeLog` + `DialogAnswers`, config `QA` trong `project.yml`, nhóm `smoke` 5 kịch bản; xem `mac-e2e.md`
+- 2026-12-16 WIN-04.15 + 04.13 win: `ui/chrome.rs` (Theme.elev, pane), kit surface / tab đọc elevation + tint, `ui/syntax/engine.rs` CodeSyntax (core-syntax, cửa sổ nhìn thấy, plain quá ngưỡng), `kit/minimap.rs`; xem `win-kit.md`
+- 2026-12-16 WP-04.13 more: core-syntax 32 ngôn ngữ, golden shiki (`core-syntax.md`)
+- 2026-12-16 MAC-04.15/16: `mac-feedback.md`

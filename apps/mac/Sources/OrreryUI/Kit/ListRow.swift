@@ -157,9 +157,11 @@ public struct KitList<Item: Identifiable, Row: View>: View {
     let items: [Item]
     let spacing: CGFloat
     let anchorBottom: Bool
+    let feedback: FeedbackPhase
     let row: (Item) -> Row
 
-    public init(_ items: [Item], spacing: CGFloat = Space.xxs, anchorBottom: Bool = false, @ViewBuilder row: @escaping (Item) -> Row) {
+    public init(_ items: [Item], spacing: CGFloat = Space.xxs, anchorBottom: Bool = false, feedback: FeedbackPhase = .none, @ViewBuilder row: @escaping (Item) -> Row) {
+        self.feedback = feedback
         self.items = items
         self.spacing = spacing
         self.anchorBottom = anchorBottom
@@ -174,5 +176,10 @@ public struct KitList<Item: Identifiable, Row: View>: View {
         }
         .defaultScrollAnchor(anchorBottom ? .bottom : .top)
         .scrollIndicators(.automatic)
+        .opacity(feedback.disablesInput ? 0.6 : 1)
+        .allowsHitTesting(!feedback.disablesInput)
+        .overlay(alignment: .topTrailing) {
+            if feedback.hasIndicator { Spinner("list", size: .sm, tone: .secondary).padding(Space.md) }
+        }
     }
 }

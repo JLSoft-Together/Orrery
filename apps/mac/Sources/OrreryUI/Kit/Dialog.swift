@@ -5,10 +5,14 @@ public struct DialogCard<Content: View, Footer: View>: View {
     let icon: Icon
     let title: String
     let dismiss: () -> Void
+    let feedback: FeedbackPhase
+    let step: String?
     let content: Content
     let footer: Footer
 
-    public init(_ icon: Icon, title: String, dismiss: @escaping () -> Void, @ViewBuilder content: () -> Content, @ViewBuilder footer: () -> Footer) {
+    public init(_ icon: Icon, title: String, dismiss: @escaping () -> Void, feedback: FeedbackPhase = .none, step: String? = nil, @ViewBuilder content: () -> Content, @ViewBuilder footer: () -> Footer) {
+        self.feedback = feedback
+        self.step = step
         self.icon = icon
         self.title = title
         self.dismiss = dismiss
@@ -18,7 +22,7 @@ public struct DialogCard<Content: View, Footer: View>: View {
 
     public var body: some View {
         ZStack {
-            theme.palette.scrim.onTapGesture(perform: dismiss)
+            theme.palette.scrim.onTapGesture(perform: guardedDismiss)
             VStack(alignment: .leading, spacing: 0) {
                 HStack(spacing: Space.md) {
                     KitIcon(icon, size: .lg, tone: .secondary)
@@ -31,7 +35,10 @@ public struct DialogCard<Content: View, Footer: View>: View {
                 VStack(alignment: .leading, spacing: Space.xxl) { content }
                     .padding(.horizontal, Space.x3)
                     .padding(.vertical, Space.xxl)
-                HStack(spacing: Space.md) { footer }
+                HStack(spacing: Space.md) {
+                    if feedback.hasIndicator { FeedbackStatus(phase: feedback, step: step) }
+                    footer
+                }
                     .padding(.horizontal, Space.x3)
                     .padding(.vertical, Space.xl)
                     .hairline(.top)
@@ -41,7 +48,11 @@ public struct DialogCard<Content: View, Footer: View>: View {
             .accessibilityElement(children: .contain)
             .accessibilityAddTraits(.isModal)
         }
-        .onExitCommand(perform: dismiss)
+        .onExitCommand(perform: guardedDismiss)
+    }
+
+    private func guardedDismiss() {
+        if !feedback.disablesInput { dismiss() }
     }
 }
 

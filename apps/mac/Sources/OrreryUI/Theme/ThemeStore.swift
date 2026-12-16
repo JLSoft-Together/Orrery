@@ -56,6 +56,8 @@ public final class ThemeStore {
     public private(set) var osReducedMotion: Bool
     public private(set) var palette: Palette
     public private(set) var shape: ThemeShape
+    public private(set) var chrome: ElevationChrome
+    public private(set) var pane: PaneChrome
     public private(set) var tokens: TokensDto
     @ObservationIgnored private let defaults: UserDefaults
     @ObservationIgnored private let zoomStore: (any ZoomStore)?
@@ -117,6 +119,8 @@ public final class ThemeStore {
         tokens = made.0
         palette = made.1
         shape = ThemeCatalog.shape(for: initial)
+        chrome = ElevationChrome.resolve(initial, custom: custom, random: random)
+        pane = PaneChrome.resolve(initial)
     }
 
     private static func build(_ id: ThemeId, custom: String?, random: String?) -> (TokensDto, Palette) {
@@ -131,6 +135,8 @@ public final class ThemeStore {
         tokens = made.0
         palette = made.1
         shape = ThemeCatalog.shape(for: id)
+        chrome = ElevationChrome.resolve(id, custom: customJson, random: randomJson)
+        pane = PaneChrome.resolve(id)
     }
 
     public func cycle() {
@@ -154,7 +160,7 @@ extension EnvironmentValues {
 extension View {
     @MainActor
     public func themed(_ store: ThemeStore) -> some View {
-        environment(store).environment(\.tokens, store.tokens).environment(\.shape, store.shape).environment(\.uiScale, CGFloat(store.scale))
+        environment(store).environment(\.tokens, store.tokens).environment(\.shape, store.shape).environment(\.elevationChrome, store.chrome).environment(\.paneChrome, store.pane).environment(\.uiScale, CGFloat(store.scale))
     }
 
     func typeTracked() -> some View { modifier(TypeTrack()) }

@@ -1,6 +1,7 @@
 import Foundation
 import Observation
 import OrreryBridge
+import OrreryUI
 
 @MainActor
 @Observable
@@ -103,18 +104,16 @@ public final class UpdateModel {
 
     private func schedulePoll() {
         guard poll == nil, snapshot?.downloading == true else { return }
-        poll = Task { [weak self] in
-            while !Task.isCancelled {
-                try? await Task.sleep(for: .seconds(Self.pollSecondsOverride ?? Self.pollSeconds))
-                guard let self, !Task.isCancelled else { return }
-                guard self.snapshot?.downloading == true else {
-                    self.poll = nil
-                    return
-                }
-                if let hub = self.hub, case .success(let v) = await hub.call("ccm:update-state", []) {
-                    self.applyPolled(v)
-                }
+        poll = KitTimer.every({ .seconds(Self.pollSecondsOverride ?? Self.pollSeconds) }) { [weak self] in
+            guard let self else { return false }
+            guard self.snapshot?.downloading == true else {
+                self.poll = nil
+                return false
             }
+            if let hub = self.hub, case .success(let v) = await hub.call("ccm:update-state", []) {
+                self.applyPolled(v)
+            }
+            return true
         }
     }
 

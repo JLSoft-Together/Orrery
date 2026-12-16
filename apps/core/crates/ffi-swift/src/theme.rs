@@ -1,11 +1,13 @@
 use ui_base::theme::custom::parse_custom_theme;
+use ui_base::theme::elevation::Chrome;
 use ui_base::theme::generated::{self, Kind, Tokens, Variant};
 use ui_base::theme::label::variant_label;
+use ui_base::theme::pane::PaneChrome;
 use ui_base::theme::random::parse_random_palette;
 use ui_base::theme::resolve::{db, resolve, ThemeInputs};
 use ui_base::theme::Scheme;
 
-use crate::theme_dto::{ShapeDto, TokensDto};
+use crate::theme_dto::{ChromeDto, PaneDto, ShapeDto, TokensDto};
 
 #[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
 pub struct ThemeVariantDto {
@@ -63,17 +65,34 @@ pub fn theme_variant_key(id: String) -> Option<String> {
     locate(&id).map(|v| v.key.to_owned())
 }
 
-#[uniffi::export]
-pub fn theme_resolve(key: String, custom_json: Option<String>, random_json: Option<String>) -> Option<TokensDto> {
-    let v = locate(&key)?;
-    let (theme, scheme) = (v.theme, v.scheme);
+fn resolved_map(key: &str, custom_json: Option<&str>, random_json: Option<&str>) -> Option<(ui_base::theme::Tokens, Scheme)> {
+    let v = locate(key)?;
     let d = db();
     let inputs = ThemeInputs {
-        custom: parse_custom_theme(custom_json.as_deref(), &|id| d.is_palette(id)),
-        random: parse_random_palette(random_json.as_deref()),
+        custom: parse_custom_theme(custom_json, &|id| d.is_palette(id)),
+        random: parse_random_palette(random_json),
     };
-    let map = resolve(d, theme, scheme, &inputs)?;
+    Some((resolve(d, v.theme, v.scheme, &inputs)?, v.scheme))
+}
+
+#[uniffi::export]
+pub fn theme_resolve(key: String, custom_json: Option<String>, random_json: Option<String>) -> Option<TokensDto> {
+    let (map, _) = resolved_map(&key, custom_json.as_deref(), random_json.as_deref())?;
     Some(TokensDto::from(&Tokens::from_map(&map)))
+}
+
+#[uniffi::export]
+pub fn theme_chrome(key: String, custom_json: Option<String>, random_json: Option<String>) -> Option<ChromeDto> {
+    let (map, scheme) = resolved_map(&key, custom_json.as_deref(), random_json.as_deref())?;
+    Chrome::of_map(&map, scheme).map(|c| ChromeDto::from(&c))
+}
+
+#[uniffi::export]
+pub fn theme_pane(key: String) -> PaneDto {
+    match locate(&key) {
+        Some(v) => PaneDto::from(&PaneChrome::of(generated::shape(v.theme))),
+        None => PaneDto::from(&PaneChrome::of(&generated::FRAME_SHAPE)),
+    }
 }
 
 #[cfg(test)]
@@ -102,6 +121,36 @@ mod tests {
     fn aliases_and_unknown_keys() {
         assert!(theme_resolve("nebula".into(), None, None).is_some());
         assert!(theme_resolve("nope".into(), None, None).is_none());
+    }
+
+    #[test]
+    fn chrome_follows_resolved_tokens_for_every_variant() {
+        for v in &theme_variants() {
+            let c = theme_chrome(v.key.clone(), None, None).unwrap_or_else(|| panic!("{}", v.key));
+            assert_ne!(c.hairline, 0, "{}", v.key);
+            assert_ne!(c.shadow_floating, 0, "{}", v.key);
+        }
+        assert!(theme_chrome("nope".into(), None, None).is_none());
+    }
+
+    #[test]
+    fn chrome_matches_ui_base_derive() {
+        let dto = theme_chrome("orrery-dark".into(), None, None).unwrap();
+        let t = generated::tokens("orrery", Scheme::Dark).unwrap();
+        let want = Chrome::of(t, Scheme::Dark);
+        assert_eq!(dto, ChromeDto::from(&want));
+    }
+
+    #[test]
+    fn pane_follows_shape_and_falls_back_to_frame() {
+        let frame = theme_pane("nope".into());
+        assert_eq!(frame, PaneDto::from(&PaneChrome::of(&generated::FRAME_SHAPE)));
+        for v in &theme_variants() {
+            let p = theme_pane(v.key.clone());
+            let shape = theme_shape(v.key.clone());
+            assert_eq!(p.head_h, shape.pane_head, "{}", v.key);
+            assert_eq!(p.tab_h, shape.tab, "{}", v.key);
+        }
     }
 
     #[test]

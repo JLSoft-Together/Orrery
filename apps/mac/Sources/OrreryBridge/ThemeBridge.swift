@@ -3,6 +3,8 @@ import Foundation
 
 public typealias TokensDto = OrreryFFI.TokensDto
 public typealias ShapeDto = OrreryFFI.ShapeDto
+public typealias ChromeDto = OrreryFFI.ChromeDto
+public typealias PaneDto = OrreryFFI.PaneDto
 public typealias ThemeVariantDto = OrreryFFI.ThemeVariantDto
 
 public enum ThemeBridge {
@@ -22,6 +24,14 @@ public enum ThemeBridge {
 extension ThemeBridge {
     public static func shape(key: String) -> ShapeDto {
         OrreryFFI.themeShape(key: key)
+    }
+
+    public static func chrome(key: String, custom: String?, random: String?) -> ChromeDto? {
+        OrreryFFI.themeChrome(key: key, customJson: custom, randomJson: random)
+    }
+
+    public static func pane(key: String) -> PaneDto {
+        OrreryFFI.themePane(key: key)
     }
 }
 

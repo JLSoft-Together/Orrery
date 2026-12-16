@@ -112,9 +112,7 @@ public final class SettingsModel {
         page = e.page
         flash = e.id
         flashTask?.cancel()
-        flashTask = Task { [weak self] in
-            try? await Task.sleep(for: .seconds(Self.flashSeconds))
-            guard !Task.isCancelled else { return }
+        flashTask = KitTimer.delayed(.seconds(Self.flashSeconds)) { [weak self] in
             self?.flash = nil
         }
     }

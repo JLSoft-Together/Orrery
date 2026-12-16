@@ -16,9 +16,11 @@ public struct KitButton: View {
     let disabled: Bool
     let key: ButtonKey
     let id: String?
+    let feedback: FeedbackPhase
     let action: () -> Void
 
-    public init(_ title: String, icon: Icon? = nil, variant: ButtonVariant = .secondary, shortcut: Shortcut? = nil, disabled: Bool = false, key: ButtonKey = .none, id: String? = nil, action: @escaping () -> Void) {
+    public init(_ title: String, icon: Icon? = nil, variant: ButtonVariant = .secondary, shortcut: Shortcut? = nil, disabled: Bool = false, key: ButtonKey = .none, id: String? = nil, feedback: FeedbackPhase = .none, action: @escaping () -> Void) {
+        self.feedback = feedback
         self.key = key
         self.id = id
         self.title = title
@@ -36,10 +38,12 @@ public struct KitButton: View {
                 Text(title).font(TypeStyle.smallStrong.font).lineLimit(1)
                 if let shortcut { Text(shortcut.display).font(TypeStyle.monoSmall.font).opacity(0.7) }
             }
+            .opacity(feedback.hasIndicator ? 0 : 1)
+            .overlay { if feedback.hasIndicator { Spinner("button", size: .sm, tone: .secondary) } }
         }
         .buttonStyle(KitButtonStyle(variant: variant))
         .focusEffectDisabled()
-        .disabled(disabled)
+        .disabled(disabled || feedback.disablesInput)
         .typeTracked()
         .modifier(ButtonKeyModifier(key: key))
         .modifier(OptionalKitID(kind: "button", name: id, part: nil))

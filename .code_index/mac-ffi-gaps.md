@@ -16,3 +16,4 @@ Index kế: `mac-core.md`, `host-core-identity.md`, `motion.md`.
 - `GatewayChannels(base:domains:)` (`OrreryBridge`): kênh thuộc domain thì đi `ApiDomain` (coalesce đọc, huỷ), còn lại `base`. `AppController` dùng cho domain `prompts` (`PromptStore` qua `app.channels`); lỗi `notFound` thành `.notPorted`, `failed("offline")` thành `.offline`. Các domain P3 còn lại chưa chuyển.
 
 - Layer-rules fix (16/12): `shell.rs` zoom gọi `facade::appearance_zoom` / `set_appearance_zoom`; `tray.rs` / `shell.rs` dùng `host_core::facade::{tray_state, tray_waiting, autostart, channel}`.
+- WP-04.15 mac: `theme_chrome(key, custom_json, random_json)` + `theme_pane(key)` trong `ffi-swift/src/theme.rs` (DTO `ChromeDto` / `PaneDto` export qua `lib.rs`); typealias ở `OrreryBridge/ThemeBridge.swift`.

@@ -35,7 +35,11 @@ pub fn monitors(cx: &App) -> Vec<Monitor> {
         .iter()
         .filter_map(|d| {
             let id = u64::from(d.id());
-            let p = physical.get(&id)?;
+            let Some(p) = physical.get(&id) else {
+                let b = d.bounds();
+                let rect = PhysRect { x: f32::from(b.origin.x) as i32, y: f32::from(b.origin.y) as i32, w: f32::from(b.size.width) as u32, h: f32::from(b.size.height) as u32 };
+                return Some(Monitor { rect, scale: 1.0, primary: main == Some(id) });
+            };
             let logical_w = f32::from(d.bounds().size.width);
             let scale = if logical_w > 0.0 { p.rect.w as f32 / logical_w } else { 1.0 };
             Some(Monitor { rect: p.rect, scale, primary: p.primary || main == Some(id) })

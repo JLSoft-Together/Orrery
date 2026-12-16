@@ -160,7 +160,7 @@ function run(name, cmd, args, opts = {}) {
   const t0 = Date.now()
   return new Promise((resolve) => {
     let out = ''
-    const child = spawn(cmd, args, { cwd: opts.cwd ?? REPO, env: { ...process.env, ...opts.env }, shell: process.platform === 'win32' && cmd.endsWith('.cmd'), windowsHide: true })
+    const child = spawn(cmd, args, { cwd: opts.cwd ?? REPO, env: { ...process.env, ...opts.env }, shell: process.platform === 'win32' && /\.(cmd|bat)$/.test(cmd), windowsHide: true })
     child.stdout.on('data', (d) => (out += d))
     child.stderr.on('data', (d) => (out += d))
     child.on('close', (code) => {
@@ -193,7 +193,7 @@ if (!flag('no-cargo')) {
   if (crates.size) checks.push(() => run(`cargo test ${[...crates].join(' ')}`, 'cargo', ['test', '--no-fail-fast', '-j', String(threads), ...[...crates].flatMap((c) => ['-p', c])], { cwd: path.join(REPO, 'apps/core') }))
   if (shell) checks.push(() => run('cargo test shell', 'cargo', ['test', '--no-fail-fast', '-j', String(threads)], { cwd: path.join(REPO, 'apps/shell') }))
 }
-for (const st of nativeSteps) if (!st.skip && !(st.id === 'golden' && flag('no-cargo'))) checks.push(() => run(st.name, st.cmd === 'node' ? process.execPath : st.cmd, st.args, { cwd: path.join(REPO, st.cwd) }))
+for (const st of nativeSteps) if (!st.skip && !(st.id === 'golden' && flag('no-cargo'))) checks.push(() => run(st.name, st.cmd === 'node' ? process.execPath : st.cmd === './gradlew' && process.platform === 'win32' ? '.\\gradlew.bat' : st.cmd, st.args, { cwd: path.join(REPO, st.cwd) }))
 if (e2e.size && webChanged) checks.push(() => run('vite build web', npx, ['vite', 'build'], { cwd: path.join(REPO, 'apps/web') }))
 if (needShellBuild) checks.push(() => run('cargo build shell', 'cargo', ['build', '-j', String(threads)], { cwd: path.join(REPO, 'apps/shell') }))
 await pool(checks, Math.max(2, Math.min(4, Math.floor(threads / 2))))

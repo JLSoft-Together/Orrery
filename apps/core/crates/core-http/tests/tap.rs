@@ -199,7 +199,7 @@ fn only_core_http_builds_a_trusted_tap() {
     }
     hits.sort();
     assert!(hits.iter().all(|h| ["core-http/src/tap.rs", "core-http/src/server.rs", "core-http/tests/tap.rs"].iter().any(|ok| h.ends_with(ok))), "{hits:?}");
-    let tap_rs = std::fs::read_to_string(crates.join("core-http/src/tap.rs")).unwrap();
+    let tap_rs = std::fs::read_to_string(crates.join("core-http/src/tap.rs")).unwrap().replace("\r\n", "\n");
     assert!(tap_rs.contains("pub(crate) fn new(tap: StoreTap) -> TrustedTap"));
     assert!(tap_rs.contains("pub struct TrustedTap {\n    tap: StoreTap,"));
 }

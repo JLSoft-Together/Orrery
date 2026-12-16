@@ -360,7 +360,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const check = process.argv.includes('--check')
   let stale = 0
   for (const [file, text] of outputs()) {
-    const cur = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : null
+    const cur = fs.existsSync(file) ? fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n') : null
     if (cur === text) continue
     if (check) {
       stale++

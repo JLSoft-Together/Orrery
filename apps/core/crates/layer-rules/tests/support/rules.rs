@@ -68,7 +68,7 @@ pub const RULES: &[Rule] = &[
     rule("ui-api", &["host-core", "core-vm", "core-desk", "core-store", "core-prefs", "ui-base"], Ext::AnyExcept(UI_FORBIDDEN)),
     rule(
         "ffi-swift",
-        &["host-core", "ui-api", "core-vm", "ui-base", "term-core", "core-syntax", "e2e-host", "e2e-proto"],
+        &["host-core", "ui-api", "core-vm", "core-desk", "core-store", "ui-base", "term-core", "core-syntax", "e2e-host", "e2e-proto"],
         Ext::AnyExcept(&["tauri*", "gpui*", "wry", "objc2-app-kit", "webview2-com"]),
     ),
     rule("ffi-remote", &["core-remote-proto"], Ext::Only(&["uniffi", "base64", "chacha20poly1305", "hkdf", "sha2", "zeroize", "serde_json"])),
@@ -142,6 +142,8 @@ pub const FACADE: &[&str] = &[
     "log_line",
     "install_panic_hook",
     "e2e_attach",
+    "ws_wake",
+    "ws_save_panes",
 ];
 
 pub fn rule_for(name: &str) -> Option<&'static Rule> {

@@ -80,11 +80,11 @@ fn file_link_opens_files_viewer_at_line(cx: &mut TestAppContext) {
     let files = view.downcast::<FilesView>().expect("files view");
     files.read_with(cx, |f, _| {
         assert_eq!(f.root(), ORRERY);
-        assert_eq!(f.open_path(), Some("/Users/dev/work/orrery/src/rail/fold.rs"));
+        assert_eq!(f.open_path().map(|p| p.replace('\\', "/")).as_deref(), Some("/Users/dev/work/orrery/src/rail/fold.rs"));
         assert_eq!(f.viewer(), &Viewer::Text);
         assert_eq!(f.target_line(), Some(47));
         assert_eq!(f.minimap_rows().len(), f.line_count());
-        assert!(f.tree_rows().iter().any(|r| r.entry.path.ends_with("/src") && r.expanded));
+        assert!(f.tree_rows().iter().any(|r| r.entry.path.replace('\\', "/").ends_with("/src") && r.expanded));
     });
     files.update(cx, |f, cx| f.set_query("toggle", cx));
     cx.run_until_parked();

@@ -48,7 +48,7 @@ fn wire_desk(core: &Arc<HostCore>, dir: &Path) {
 
 fn pane_token(core: &Arc<HostCore>, dir: &Path) -> (u16, String) {
     let link = core.mcp_link().expect("mcp server");
-    let cwd = std::fs::canonicalize(dir.join("work")).unwrap().to_string_lossy().into_owned();
+    let cwd = std::fs::canonicalize(dir.join("work")).unwrap().to_string_lossy().trim_start_matches(r"\\?\").to_owned();
     let token = link.reg.add("p1", "claude", &cwd, None, None);
     link.reg.spawned("p1", std::process::id());
     (link.port, token)

@@ -2,6 +2,7 @@ use std::path::Path;
 
 const BANNED: &[&str] = &["app_key", "token", "secret", "password", "api_key"];
 const ALLOW: &[&str] = &["WebBootDto", "E2eConfigDto"];
+const ALLOW_FIELDS: &[&str] = &["CacheStateDto.tokens"];
 
 fn records(text: &str) -> Vec<(String, Vec<String>)> {
     let mut out = Vec::new();
@@ -43,7 +44,10 @@ fn no_record_carries_a_secret_except_the_web_boot() {
                 continue;
             }
             for f in fields.iter().filter(|f| BANNED.iter().any(|b| f.contains(b))) {
-                bad.push(format!("{name}.{f}"));
+                let full = format!("{name}.{f}");
+                if !ALLOW_FIELDS.contains(&full.as_str()) {
+                    bad.push(full);
+                }
             }
         }
     }

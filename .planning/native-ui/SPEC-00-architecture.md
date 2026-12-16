@@ -94,7 +94,7 @@ docs/
 | `term-proto` | P2 | Type serde giao thức PTY + `OscScanner` (SPEC-03 mục 2.1) | IO |
 | `term-core` | P2 | Client PTY WS (port `features/workspace/lib/ptyClient.ts`, mẫu Rust `apps/shell/src/remote/pty_bridge.rs`), phân tích stream (menu, shell marks, problems, link); feature `grid` bọc `alacritty_terminal` cho Windows; `palette` đọc token từ `ui-base` | Renderer, UI |
 | `core-syntax` | P6 | tree-sitter + bảng grammar, trả span màu theo dòng cho editor / viewer / diff; ngưỡng highlight (SPEC-08a FPN-011, EDT-006) | UI, thread riêng (caller chạy trên `host-rt`) |
-| `ffi-swift` | P2 | `#[uniffi::export]` façade trên `host-core::facade`, `ui-api`, `core-vm`, `term-core`; callback interface `HostUiCallback`, `UiEffectsCallback`, `EventSink` | Logic nghiệp vụ (chỉ chuyển kiểu) |
+| `ffi-swift` | P2 | `#[uniffi::export]` façade trên `host-core::facade`, `ui-api`, `core-vm`, `core-desk` (chỉ `preview::log`, git log view), `core-store`, `term-core`; callback interface `HostUiCallback`, `UiEffectsCallback`, `EventSink` | Logic nghiệp vụ (chỉ chuyển kiểu) |
 | `ffi-remote` | Compose P-0 | `#[uniffi::export]` trên `core-remote-proto` cho `apps/android`: `decode_qr`, `pair_start`, `session_start`, `SecureChannel`, `push_open`; feature `testkit` (vector) chỉ cho debug | Logic giao thức (ở `core-remote-proto`), IO, UI |
 | `layer-rules` | P1 | Test đọc `Cargo.toml` mọi crate + quét `use`/`extern` | Code chạy trong app |
 
@@ -321,6 +321,8 @@ impl HostCore {
 | `login_item_get(core)`, `login_item_set(core, on)` | `host-core::autostart` (LaunchAgent plist, SPEC-10 mục 3.5) | mục 5.5 |
 | `log_line(level, tag, text)`, `install_panic_hook(core)` | `log`, panic hook | mục 7, mục 6 |
 | `e2e_attach(core, adapter)` (chỉ feature `e2e`) | crate E2E (SPEC-09) | 8.1 |
+| `ws_save_panes(core, ...)` | `WorkspaceService` lưu danh sách pane | mục 5.5 |
+| `ws_wake(core, keys) -> Vec<String>` | `WorkspaceService` đánh thức pane đang parked theo key (MAC-WIRE-2) | mục 5.5 |
 
 Ngoài bảng hàm, façade chỉ có `pub use` (không phải `pub fn`) để `ffi-swift` không chạm module khác: kiểu `Bounds`, `AppearanceStore`, hằng `APPEARANCE_FILE`, module `autostart`, `channel`, `tray_state`, `tray_waiting` (hàm thuần, không giữ state). Test `ffi_swift_uses_only_facade` chỉ chấp nhận đường `host_core::facade::...`.
 

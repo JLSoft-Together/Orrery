@@ -5,6 +5,10 @@ use super::*;
 
 const ID: &str = "0f8fad5b-d9cb-469f-a165-70867728950e";
 
+fn abs_dir() -> &'static str {
+    if cfg!(windows) { "C:/x" } else { "/x" }
+}
+
 #[test]
 fn open_links_need_a_preset_and_an_absolute_local_folder() {
     assert_eq!(parse("agent-monitor://open?cwd=D:%5Cwork", true), Some(Link::Open { preset: "claude".into(), cwd: "D:\\work".into(), resume: None }));
@@ -121,7 +125,7 @@ fn a_reloading_page_holds_links_even_when_the_workspace_is_ready() {
     assert_eq!(core.links.waiting(), 1);
     page_ready(&core);
     page_started(&core);
-    handle(&core, "agent-monitor://open?cwd=/x");
+    handle(&core, &format!("agent-monitor://open?cwd={}", abs_dir()));
     assert_eq!(core.links.waiting(), 1);
     handle(&core, "agent-monitor://menu?k=a&p=p&s=s");
     handle(&core, "agent-monitor://nope");
@@ -211,7 +215,7 @@ fn a_native_focus_link_for_an_unknown_terminal_falls_back_to_selecting_it() {
 #[test]
 fn a_native_open_link_still_waits_for_the_workspace() {
     let (core, _ui, _fx, dir) = native_rig("links-native-open");
-    handle(&core, "agent-monitor://open?agent=shell&cwd=/tmp");
+    handle(&core, &format!("agent-monitor://open?agent=shell&cwd={}", abs_dir()));
     assert_eq!(core.links.waiting(), 1);
     let _ = std::fs::remove_dir_all(dir);
 }

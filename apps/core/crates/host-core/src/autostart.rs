@@ -77,7 +77,7 @@ pub fn launch_agent_state(dir: &Path, exe: &str) -> State {
 }
 
 pub fn launch_agent_enable(dir: &Path, exe: &str) -> io::Result<()> {
-    if exe.is_empty() || !Path::new(exe).is_absolute() || exe.chars().any(char::is_control) {
+    if exe.is_empty() || !exe.starts_with('/') || exe.chars().any(char::is_control) {
         return Err(io::Error::new(io::ErrorKind::InvalidInput, "exe path"));
     }
     std::fs::create_dir_all(dir)?;

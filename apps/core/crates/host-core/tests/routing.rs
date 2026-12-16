@@ -170,7 +170,7 @@ fn headless_native_mcp_answers_run_and_notes_without_a_page() {
     wire(&core, desk, host, on_emit);
     core.start_mcp();
     let link = core.mcp_link().expect("mcp server");
-    let cwd = std::fs::canonicalize(dir.join("work")).unwrap().to_string_lossy().into_owned();
+    let cwd = std::fs::canonicalize(dir.join("work")).unwrap().to_string_lossy().trim_start_matches(r"\\?\").to_owned();
     let token = link.reg.add("p1", "claude", &cwd, None, None);
     link.reg.spawned("p1", std::process::id());
     let port = link.port;
@@ -209,7 +209,7 @@ fn boot_native(tag: &str) -> (Arc<HostCore>, u16, String, String, PathBuf) {
     wire(&core, desk, host, on_emit);
     core.start_mcp();
     let link = core.mcp_link().expect("mcp server");
-    let cwd = std::fs::canonicalize(dir.join("work")).unwrap().to_string_lossy().into_owned();
+    let cwd = std::fs::canonicalize(dir.join("work")).unwrap().to_string_lossy().trim_start_matches(r"\\?\").to_owned();
     let token = link.reg.add("p1", "claude", &cwd, None, None);
     link.reg.spawned("p1", std::process::id());
     let port = link.port;

@@ -224,16 +224,17 @@ mod tests {
         stars
     }
 
-    fn galaxy_dark_block() -> &'static str {
+    fn galaxy_dark_block() -> String {
+        let css = PALETTES.replace("\r\n", "\n");
         let marker = "[data-next-theme='galaxy'].dark {";
-        let start = PALETTES.find(marker).unwrap();
-        let end = PALETTES[start..].find("\n}\n").unwrap();
-        &PALETTES[start..start + end]
+        let start = css.find(marker).unwrap();
+        let end = css[start..].find("\n}\n").unwrap();
+        css[start..start + end].to_string()
     }
 
     #[test]
     fn data_matches_palettes_css() {
-        let block = galaxy_dark_block();
+        let block = &galaxy_dark_block();
         let sky = parse_stars(block, "--ccm-sky:", "--ccm-sky-size:");
         assert_eq!(sky.len(), 12);
         assert_eq!(&sky[..7], &SKY_A[..]);
@@ -244,7 +245,7 @@ mod tests {
 
     #[test]
     fn tile_sizes_match_palettes_css() {
-        let block = galaxy_dark_block();
+        let block = &galaxy_dark_block();
         assert!(block.contains("280px 260px, 280px 260px, 280px 260px, 280px 260px, 280px 260px, 280px 260px, 280px 260px,"));
         assert!(block.contains("120px 110px, 120px 110px, 120px 110px, 120px 110px, 120px 110px;"));
         assert!(block.contains("--ccm-sky-twinkle-size: 380px 340px;"));

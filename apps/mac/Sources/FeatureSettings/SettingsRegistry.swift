@@ -96,7 +96,7 @@ public enum SettingsRegistry {
         SettingsEntry("disk", .data, "set.data.disk", "disk o dia dung luong"),
         SettingsEntry("version", .about, "settings.about.version", "version phien ban build"),
         SettingsEntry("shortcuts", .shortcuts, "settings.page.shortcuts", "shortcut phim tat keyboard"),
-    ] + PrefIndex.entries
+    ] + PrefIndex.entries + AppearanceIndex.entries
 
     public static func fold(_ s: String) -> String {
         s.folding(options: [.diacriticInsensitive, .caseInsensitive, .widthInsensitive], locale: nil)

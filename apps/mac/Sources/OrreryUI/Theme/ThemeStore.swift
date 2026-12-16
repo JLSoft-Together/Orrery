@@ -13,6 +13,8 @@ public final class ThemeStore {
     public static let uiFontKey = "ccm.font.ui"
     public static let codeFontKey = "ccm.font.code"
     public static let zoomKey = UIZoom.prefKey
+    public static let followKey = "ccm.themeFollow"
+    public static let starsKey = "ccm.stars"
 
     public var id: ThemeId {
         didSet {
@@ -50,6 +52,13 @@ public final class ThemeStore {
             onCodeFont?()
         }
     }
+    public var followSystem: Bool {
+        didSet { defaults.set(followSystem, forKey: Self.followKey) }
+    }
+    public var starsPref: Bool {
+        didSet { defaults.set(starsPref ? "1" : "0", forKey: Self.starsKey) }
+    }
+    public internal(set) var systemDark: Bool
     public private(set) var zoom: Double
     @ObservationIgnored public var onCodeFont: (() -> Void)?
     public private(set) var typeRevision = 0
@@ -61,13 +70,14 @@ public final class ThemeStore {
     public private(set) var tokens: TokensDto
     @ObservationIgnored private let defaults: UserDefaults
     @ObservationIgnored private let zoomStore: (any ZoomStore)?
+    @ObservationIgnored private var systemObserver: (any NSObjectProtocol)?
 
     public var motion: MotionMode {
         MotionBridge.effective(stored: motionPref?.rawValue, osReduced: osReducedMotion)
     }
 
     public var starsOn: Bool {
-        ThemeCatalog.variant(id.rawValue)?.stars ?? false
+        starsPref && (ThemeCatalog.variant(id.rawValue)?.stars ?? false)
     }
 
     public var scale: Double { UIZoom.factor(zoom) }
@@ -109,9 +119,16 @@ public final class ThemeStore {
         zoom = level
         Fonts.selection = FontSelection(ui: uiId, code: codeId, scale: UIZoom.factor(level))
         let saved = override ?? defaults.string(forKey: Self.prefKey)
-        let initial = saved.flatMap(ThemeId.init(resolving:)) ?? .orreryDark
+        let follow = defaults.bool(forKey: Self.followKey)
+        let sysDark = ThemePicker.systemIsDark()
+        followSystem = follow
+        starsPref = defaults.string(forKey: Self.starsKey) != "0"
+        systemDark = sysDark
+        var initial = saved.flatMap(ThemeId.init(resolving:)) ?? .orreryDark
+        if follow, let k = ThemePicker.pairKey(initial.rawValue, dark: sysDark), let next = ThemeId(rawValue: k) { initial = next }
         let custom = defaults.string(forKey: Self.customKey)
-        let random = defaults.string(forKey: Self.randomKey)
+        var random = defaults.string(forKey: Self.randomKey)
+        if initial.variant.theme == ThemePicker.randomTheme { random = AppearanceBridge.randomLaunch(random).json }
         id = initial
         customJson = custom
         randomJson = random
@@ -121,6 +138,14 @@ public final class ThemeStore {
         shape = ThemeCatalog.shape(for: initial)
         chrome = ElevationChrome.resolve(initial, custom: custom, random: random)
         pane = PaneChrome.resolve(initial)
+        if random != defaults.string(forKey: Self.randomKey) { defaults.set(random, forKey: Self.randomKey) }
+        observeSystem()
+    }
+
+    private func observeSystem() {
+        systemObserver = DistributedNotificationCenter.default().addObserver(forName: Notification.Name("AppleInterfaceThemeChangedNotification"), object: nil, queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated { self?.applySystem() }
+        }
     }
 
     private static func build(_ id: ThemeId, custom: String?, random: String?) -> (TokensDto, Palette) {

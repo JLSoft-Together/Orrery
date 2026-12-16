@@ -10,16 +10,6 @@ public enum SettingsPrefs {
     public static let forceWeb = "ccm.native.forceWeb"
 }
 
-public struct ShortcutEntry: Sendable, Equatable, Identifiable {
-    public var command: CommandId
-    public var display: String?
-    public var id: String { command.rawValue }
-
-    public static func all() -> [ShortcutEntry] {
-        CommandId.allCases.map { ShortcutEntry(command: $0, display: $0.shortcut?.display) }
-    }
-}
-
 public struct AboutInfo: Sendable, Equatable {
     public var version: String
     public var build: String
@@ -54,7 +44,11 @@ public final class SettingsModel {
     public let channels = SettingsChannelStore()
     public let prefs: SettingsPrefStore
     public let update = UpdateModel()
-    public let shortcuts = ShortcutEntry.all()
+    public let shortcuts: ShortcutsModel
+    public let appearance: AppearancePrefs
+    public let tips: TipsModel
+    public var dialog: SettingsDialog?
+    public let whatsNew: WhatsNewModel
     public let about = AboutInfo.current()
     public private(set) var loginState: Bool?
     public var language: AppLanguage {
@@ -108,6 +102,10 @@ public final class SettingsModel {
         self.env = env
         self.defaults = defaults
         prefs = SettingsPrefStore(defaults: defaults)
+        shortcuts = ShortcutsModel(defaults: defaults)
+        appearance = AppearancePrefs(defaults: defaults)
+        tips = TipsModel(defaults: defaults)
+        whatsNew = WhatsNewModel(version: AboutInfo.current().version, defaults: defaults)
         page = SettingsGate.load(defaults.string(forKey: SettingsPrefs.page), env)
         forceWeb = NativeRoutes.sanitize(defaults.stringArray(forKey: SettingsPrefs.forceWeb) ?? [])
         language = Self.savedLanguage(defaults)

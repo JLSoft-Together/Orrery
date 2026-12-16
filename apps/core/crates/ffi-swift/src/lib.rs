@@ -1,6 +1,7 @@
 #[cfg(all(feature = "e2e", orrery_release_channel))]
 compile_error!("feature e2e is forbidden when ORRERY_CHANNEL is preview or stable");
 
+mod appearance_ffi;
 mod cancel;
 mod dto;
 mod e2e;
@@ -17,6 +18,7 @@ mod kit_geom;
 mod menu;
 mod monitor;
 mod shell;
+mod shortcuts_ffi;
 mod syntax;
 mod motion;
 mod palette;
@@ -26,6 +28,7 @@ mod theme;
 #[rustfmt::skip]
 mod theme_dto;
 mod tray;
+mod update_ffi;
 mod ui;
 mod vm;
 #[macro_use]
@@ -34,7 +37,18 @@ mod vm_tree_dto;
 mod ws_drag;
 mod ws_geom;
 
+pub use appearance_ffi::{
+    theme_custom_commit_recent, theme_custom_edit, theme_custom_info, theme_custom_seed, theme_palette_seeds, theme_random_drop, theme_random_hold, theme_random_info, theme_random_launch,
+    theme_random_pick, theme_random_reshuffle, CustomPatchDto, CustomThemeDto, PaletteSeedDto, RandomPaletteDto, RandomPinDto,
+};
 pub use cancel::CancelToken;
+pub use shortcuts_ffi::{
+    shortcut_chord_from_mac, shortcut_format, shortcut_groups, shortcut_match, shortcut_overrides_normalized, shortcut_rebindable_rows, shortcut_reset, shortcut_set, shortcut_validate, wrap_index,
+    ShortcutGroupDto, ShortcutMatchDto, ShortcutRowDto, ShortcutSetDto,
+};
+pub use update_ffi::{
+    update_changelog, update_compare_semver, update_is_fresh_install, update_seen_key, update_should_show_whats_new, ChangeItemDto, ReleaseDto, TipKeysDto, TipsFfi,
+};
 pub use dto::*;
 pub use e2e::{e2e_compiled, e2e_start, E2eAdapterCallback, E2eConfigDto, E2eInfoDto, E2eServerFfi};
 pub use effects::{MacEffectsBridge, UiEffectsCallback};

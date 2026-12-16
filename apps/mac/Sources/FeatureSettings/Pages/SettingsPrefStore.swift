@@ -15,6 +15,7 @@ public final class SettingsPrefStore {
 
     public init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
+        migrateTips()
         sanitize()
     }
 
@@ -26,8 +27,20 @@ public final class SettingsPrefStore {
         Self.legacyKeys[id] ?? PrefDefs.def(id)?.key ?? id
     }
 
+    private static let tipsID = "tips"
+    private static let legacyTipsKey = "ccm.tips.enabled"
+
+    private func migrateTips() {
+        guard let old = defaults.object(forKey: Self.legacyTipsKey) else { return }
+        let on = (old as? Bool) ?? ((old as? String) != "0")
+        let key = storageKey(Self.tipsID)
+        defaults.set(TipsBridge.withOff(defaults.string(forKey: key), off: !on), forKey: key)
+        defaults.removeObject(forKey: Self.legacyTipsKey)
+    }
+
     private func raw(_ id: String) -> String? {
         _ = revision
+        if id == Self.tipsID { return TipsBridge.isOff(defaults.string(forKey: storageKey(id))) ? "0" : "1" }
         let obj = defaults.object(forKey: storageKey(id))
         if let b = obj as? Bool { return b ? "1" : "0" }
         return obj as? String
@@ -35,7 +48,9 @@ public final class SettingsPrefStore {
 
     private func write(_ id: String, _ value: String) {
         let key = storageKey(id)
-        if Self.legacyKeys[id] != nil {
+        if id == Self.tipsID {
+            defaults.set(TipsBridge.withOff(defaults.string(forKey: key), off: value == "0"), forKey: key)
+        } else if Self.legacyKeys[id] != nil {
             defaults.set(value == "1", forKey: key)
         } else {
             defaults.set(value, forKey: key)
@@ -52,6 +67,7 @@ public final class SettingsPrefStore {
     }
 
     private func rawStored(_ id: String) -> String? {
+        if id == Self.tipsID { return nil }
         let obj = defaults.object(forKey: storageKey(id))
         if let b = obj as? Bool { return b ? "1" : "0" }
         if let s = obj as? String { return s }

@@ -54,7 +54,7 @@ public enum PrefDefs {
 
     public static let all: [PrefDef] = [
         PrefDef("keyHints", "ccm.keyHints", .flag(true), "keys.hints", "keys.hintsHint"),
-        PrefDef("tips", "ccm.tips.enabled", .flag(true), "tips.setting", "tips.settingHint"),
+        PrefDef("tips", "ccm.tips", .flag(true), "tips.setting", "tips.settingHint"),
         PrefDef("restore", "ccm.workspace.restoreMode", .choice(restoreModes, "ask"), "wsRestore.mode", "wsRestore.modeHint"),
         PrefDef("autoSave", "ccm.autoSave", .choice(autoSaveModes, "off"), "settings.autoSave", "settings.autoSaveHint"),
         PrefDef("autoSaveDelay", "ccm.autoSaveDelay", .count(autoSaveDelays, 1000), "settings.autoSaveDelay"),

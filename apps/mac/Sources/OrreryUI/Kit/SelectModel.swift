@@ -107,8 +107,6 @@ public struct SelectModel: Sendable, Equatable {
 
     public static func wrap(_ at: Int, _ step: Int, _ count: Int) -> Int {
         guard count > 0 else { return 0 }
-        let n = at + step
-        if at < 0 { return step >= 0 ? 0 : count - 1 }
-        return ((n % count) + count) % count
+        return FocusWrap.index(at: at, step: step, count: count)
     }
 }

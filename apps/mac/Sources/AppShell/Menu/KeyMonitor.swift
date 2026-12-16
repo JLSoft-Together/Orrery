@@ -1,4 +1,5 @@
 import AppKit
+import OrreryBridge
 import OrreryUI
 import Router
 
@@ -17,7 +18,7 @@ enum KeyDecision: Equatable {
 }
 
 enum KeyRouter {
-    static func decide(_ s: Shortcut?, keyCode: UInt16, ctx: KeyContext, menuChords: Set<Shortcut>) -> KeyDecision {
+    static func decide(_ s: Shortcut?, keyCode: UInt16, ctx: KeyContext, menuChords: Set<Shortcut>, matched: CommandId? = nil, rebound: Set<CommandId> = []) -> KeyDecision {
         if keyCode == 53, ctx.toastOpen, !ctx.capturing, !ctx.terminalFocused, !ctx.modalOpen, s?.mods.isEmpty ?? true { return .dismissToast }
         guard let s else { return .pass }
         if ctx.capturing { return .pass }
@@ -27,7 +28,8 @@ enum KeyRouter {
         if menuChords.contains(s) { return .pass }
         if ctx.terminalFocused, !s.mods.contains(.command) { return .pass }
         if ctx.modalOpen { return .pass }
-        guard let cmd = CommandId.allCases.first(where: { $0.shortcut == s }) else { return .pass }
+        if let matched { return .command(matched) }
+        guard let cmd = CommandId.allCases.first(where: { $0.shortcut == s }), !rebound.contains(cmd) else { return .pass }
         return .command(cmd)
     }
 }
@@ -35,6 +37,9 @@ enum KeyRouter {
 @MainActor
 final class KeyMonitor {
     private var token: Any?
+    private var overrides: String? = ShortcutsBridge.stored() { didSet { rebound = Self.reboundCommands(overrides) } }
+    private var rebound = KeyMonitor.reboundCommands(ShortcutsBridge.stored())
+    private var overridesObserver: (any NSObjectProtocol)?
     private let context: () -> KeyContext
     private let menuChords: () -> Set<Shortcut>
     private let controlReleased: () -> Void
@@ -55,6 +60,9 @@ final class KeyMonitor {
 
     func install() {
         guard token == nil else { return }
+        overridesObserver = NotificationCenter.default.addObserver(forName: ShortcutsBridge.changed, object: nil, queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated { self?.overrides = ShortcutsBridge.stored() }
+        }
         token = NSEvent.addLocalMonitorForEvents(matching: [.keyDown, .flagsChanged]) { [weak self] event in
             let flags = event.modifierFlags.intersection(.deviceIndependentFlagsMask).rawValue
             let isFlags = event.type == .flagsChanged
@@ -79,7 +87,7 @@ final class KeyMonitor {
             return false
         }
         let s = KeyChord.shortcut(keyCode: keyCode, characters: characters, flags: mods)
-        switch KeyRouter.decide(s, keyCode: keyCode, ctx: context(), menuChords: menuChords()) {
+        switch KeyRouter.decide(s, keyCode: keyCode, ctx: context(), menuChords: menuChords(), matched: matched(keyCode, mods), rebound: rebound) {
         case .pass: return false
         case .dismissToast:
             dismissToast()
@@ -95,6 +103,21 @@ final class KeyMonitor {
 }
 
 extension KeyMonitor {
+    static func reboundCommands(_ overrides: String?) -> Set<CommandId> {
+        guard overrides != nil else { return [] }
+        return Set(ShortcutsBridge.rebindable(overrides).filter(\.overridden).compactMap { RegistryCommands.resolve($0.id) })
+    }
+
+    func matched(_ keyCode: UInt16, _ flags: NSEvent.ModifierFlags) -> CommandId? {
+        var m: ChordMods = []
+        if flags.contains(.control) { m.insert(.control) }
+        if flags.contains(.option) { m.insert(.option) }
+        if flags.contains(.shift) { m.insert(.shift) }
+        if flags.contains(.command) { m.insert(.command) }
+        guard let hit = ShortcutsBridge.match(overrides, keyCode: keyCode, mods: m), !hit.reverse else { return nil }
+        return RegistryCommands.resolve(hit.id)
+    }
+
     static func menuShortcuts(_ menu: NSMenu?) -> Set<Shortcut> {
         var out = Set<Shortcut>()
         func walk(_ m: NSMenu) {

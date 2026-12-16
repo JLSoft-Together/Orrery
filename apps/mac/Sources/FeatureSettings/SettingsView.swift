@@ -33,6 +33,7 @@ public struct SettingsView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
         .kitSurface(.surface)
+        .overlay { SettingsDialogLayer(model: model) }
         .themed(model.theme)
         .preferredColorScheme(model.theme.palette.isDark ? .dark : .light)
         .onAppear { model.reload() }
@@ -104,10 +105,10 @@ public struct SettingsView: View {
         case .integrations: IntegrationsPage(model: model)
         case .data: DataPage(model: model)
         case .about:
-            AboutPage(about: model.about, flash: model.flash) { model.select(.shortcuts) }
+            AboutPage(about: model.about, flash: model.flash) { model.open($0) }
             PrefFlagRow(model: model, id: "bugReportNudge")
             if NativeRoutes.gateOpen { ForceWebCard(model: model) }
-        case .shortcuts: ShortcutsPage(entries: model.shortcuts, flash: model.flash == "shortcuts")
+        case .shortcuts: ShortcutsPage(shortcuts: model.shortcuts, flash: model.flash == "shortcuts")
         }
     }
 }

@@ -1,4 +1,5 @@
 import AppKit
+import FeatureSettings
 import OrreryUI
 import Router
 
@@ -41,7 +42,13 @@ enum MainMenu {
         ])
         main.addItem(window)
         NSApplication.shared.windowsMenu = window.submenu
-        let help = submenu(L.s("menu.help"), [item(L.s("menu.help.orrery"), #selector(MenuTarget.showHelp(_:)), nil, target)])
+        let help = submenu(L.s("menu.help"), [
+            item(L.s("menu.help.orrery"), #selector(MenuTarget.showHelp(_:)), nil, target),
+            .separator(),
+            dialogItem(L.s("keys.title"), .shortcuts, target),
+            dialogItem(L.s("whatsNew.title"), .whatsNew, target),
+            dialogItem(L.s("menu.help.update"), .update, target),
+        ])
         main.addItem(help)
         NSApplication.shared.helpMenu = help.submenu
         return main
@@ -110,6 +117,12 @@ enum MainMenu {
         if let s = shortcut, taken.contains(signature(s.key, s.mods.appKit)) { shortcut = nil }
         let i = item(L.s(cmd.titleKey), #selector(MenuTarget.run(_:)), shortcut, target)
         i.representedObject = cmd.rawValue
+        return i
+    }
+
+    static func dialogItem(_ title: String, _ d: SettingsDialog, _ target: AnyObject?) -> NSMenuItem {
+        let i = item(title, #selector(MenuTarget.showDialog(_:)), nil, target)
+        i.representedObject = d.rawValue
         return i
     }
 

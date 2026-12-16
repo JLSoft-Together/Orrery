@@ -18,7 +18,7 @@ final class SettingsPrefsTests: XCTestCase {
         XCTAssertEqual(Set(PrefDefs.all.map(\.id)).count, 50)
         XCTAssertEqual(Set(PrefDefs.all.map(\.key)).count, 50)
         XCTAssertTrue(PrefDefs.all.allSatisfy { $0.key.hasPrefix("ccm.") })
-        XCTAssertEqual(PrefDefs.def("tips")?.key, "ccm.tips.enabled")
+        XCTAssertEqual(PrefDefs.def("tips")?.key, "ccm.tips")
         XCTAssertEqual(PrefDefs.def("restore")?.key, "ccm.workspace.restoreMode")
         XCTAssertEqual(PrefDefs.def("quietFrom")?.kind, .time("22:00"))
         XCTAssertNil(PrefDefs.def("office"))

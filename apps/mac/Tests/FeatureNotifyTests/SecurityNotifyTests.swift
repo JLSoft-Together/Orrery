@@ -56,9 +56,8 @@ final class SecurityNotifyTests: XCTestCase {
     func testSettingsPagesAndShortcutList() {
         let s = SettingsModel(theme: ThemeStore(), defaults: UserDefaults(suiteName: "set-\(UUID().uuidString)")!)
         XCTAssertEqual(s.page, .general)
-        XCTAssertEqual(s.shortcuts.map(\.command), CommandId.allCases)
-        XCTAssertEqual(s.shortcuts.first { $0.command == .palette }?.display, "⌘K")
-        XCTAssertNil(s.shortcuts.first { $0.command == .nextTheme }?.display)
+        XCTAssertEqual(s.shortcuts.rows.first { $0.id == "palette" }?.display, ["⌘", "K"])
+        XCTAssertNil(s.shortcuts.rows.first { $0.id == "nextTheme" })
         XCTAssertFalse(s.about.version.isEmpty)
         XCTAssertEqual(SettingsPage.allCases.count, 11)
     }

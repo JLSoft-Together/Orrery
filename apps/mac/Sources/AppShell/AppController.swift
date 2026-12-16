@@ -85,7 +85,7 @@ public final class AppController: NSObject {
         app.openSettingsWindow = { settings.show() }
         let window = makeWindow(app: app)
         compactWindow = makeCompact(app: app)
-        let menus = MenuController(target: MenuTarget.make(app: app, window: window), specJson: { menuSpecJson(overridesJson: nil) })
+        let menus = MenuController(target: MenuTarget.make(app: app, window: window), specJson: { menuSpecJson(overridesJson: ShortcutsBridge.stored()) })
         self.menus = menus
         menus.install()
         if useCore { replyInput = HubPaneInput(hub: FfiTerminalHub(slot: core.slot), pid: lookup.pid) }

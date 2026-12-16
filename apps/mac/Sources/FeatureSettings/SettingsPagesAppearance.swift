@@ -5,16 +5,26 @@ import OrreryUI
 struct AppearancePage: View {
     @Bindable var model: SettingsModel
 
+    private var starsAvailable: Bool { ThemePicker.cards.filter { $0.keys.contains(model.theme.id.rawValue) }.contains(where: \.stars) }
+
     var body: some View {
-        SectionLabel(L.s("settings.appearance"))
-        SettingsRow(L.s("settings.theme")) {
-            Picker(L.s("settings.theme"), selection: Bindable(model.theme).id) {
-                ForEach(ThemeId.allCases) { Text($0.label).tag($0) }
-            }
-            .labelsHidden()
-            .fixedSize()
+        SectionLabel(L.s("mist.settings.palette"))
+        PaletteGrid(theme: model.theme, prefs: model.appearance)
+            .settingsFlash(model.flash == "theme")
+        SettingsRow(L.s("mist.settings.mode"), detail: L.s("mist.settings.modeHint")) {
+            Segmented(
+                ThemeMode.allCases.map { ($0, L.s($0 == .system ? "themeV96.system" : $0 == .light ? "settings.themeLight" : "settings.themeDark")) },
+                selection: Binding(get: { model.theme.mode }, set: { model.theme.setMode($0) }),
+                disabled: Set(ThemeMode.allCases.filter { !ThemePicker.modeAvailable($0, current: model.theme.id) }),
+                id: "settings-mode"
+            )
         }
-        .settingsFlash(model.flash == "theme")
+        .settingsFlash(model.flash == "mode")
+        SectionLabel(L.s("mist.settings.surface"))
+        SettingsRow(L.s("mist.settings.clearTerm"), detail: L.s("mist.settings.clearTermHint")) {
+            KitToggle(L.s("mist.settings.clearTerm"), id: "settings-clear-term", isOn: Bindable(model.appearance).clearTerm)
+        }
+        .settingsFlash(model.flash == "clearTerm")
         SettingsRow(L.s("settings.motion"), detail: L.s("settings.motion.detail")) {
             Segmented(MotionMode.allCases.map { ($0, L.s("motion.\($0.rawValue)")) }, selection: Binding(
                 get: { model.theme.motion },
@@ -31,6 +41,24 @@ struct AppearancePage: View {
             }
         }
         .settingsFlash(model.flash == "zoom")
+        SettingsRow(L.s("themeV96.density.label"), detail: L.s("themeV96.density.hint")) {
+            Segmented(AppearancePrefs.densities.map { ($0, L.s("themeV96.density.\($0)")) }, selection: Bindable(model.appearance).density, id: "settings-density")
+        }
+        .settingsFlash(model.flash == "density")
+        SettingsRow(L.s("mist.settings.stars"), detail: L.s(starsAvailable ? "themeV95.starsHint" : "mist.settings.starsOnly")) {
+            KitToggle(L.s("mist.settings.stars"), id: "settings-stars", isOn: Bindable(model.theme).starsPref)
+                .disabled(!starsAvailable)
+        }
+        .settingsFlash(model.flash == "stars")
+        SettingsRow(L.s("themeV95.starsPanels"), detail: L.s("themeV95.starsPanelsHint")) {
+            KitToggle(L.s("themeV95.starsPanels"), id: "settings-stars-panels", isOn: Bindable(model.appearance).starsPanels)
+                .disabled(!starsAvailable)
+        }
+        .settingsFlash(model.flash == "starsPanels")
+        SettingsRow(L.s("set.footerSys"), detail: L.s("set.footerSysHint")) {
+            KitToggle(L.s("set.footerSys"), id: "settings-footer-sys", isOn: Bindable(model.appearance).footerSys)
+        }
+        .settingsFlash(model.flash == "footerSys")
         SectionLabel(L.s("settings.fonts"))
         SettingsRow(L.s("settings.uiFont"), detail: L.s("settings.uiFont.detail")) {
             fontField(.ui, selection: Bindable(model.theme).uiFontId)

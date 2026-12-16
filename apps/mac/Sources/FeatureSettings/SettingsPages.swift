@@ -2,34 +2,10 @@ import SwiftUI
 import OrreryBridge
 import OrreryUI
 
-struct ShortcutsPage: View {
-    let entries: [ShortcutEntry]
-    let flash: Bool
-
-    var body: some View {
-        InlineNote(L.s("settings.shortcuts.note"), tone: .tertiary)
-            .padding(.vertical, Space.sm)
-        ForEach(entries) { e in
-            SettingsRow(L.s(e.command.titleKey)) {
-                if let display = e.display {
-                    KeyHint(display)
-                } else {
-                    KitText(L.s("settings.shortcuts.none"), .small, tone: .tertiary)
-                }
-            }
-            .settingsFlash(flash)
-        }
-        SectionLabel(L.s("settings.shortcuts.local"))
-        SettingsRow(L.s("settings.shortcuts.model")) { KeyHint(Shortcut("m", .option)) }
-        SettingsRow(L.s("settings.shortcuts.commit")) { KeyHint(Shortcut("↩", .command)) }
-        SettingsRow(L.s("settings.shortcuts.comment")) { KitText(L.s("settings.shortcuts.comment.keys"), .small, tone: .secondary) }
-    }
-}
-
 struct AboutPage: View {
     let about: AboutInfo
     let flash: String?
-    let showShortcuts: () -> Void
+    let open: (SettingsDialog) -> Void
 
     var body: some View {
         SectionLabel(L.s("settings.about"))
@@ -40,7 +16,13 @@ struct AboutPage: View {
         SettingsRow(L.s("settings.about.system")) { KitText(about.system, .small, tone: .secondary) }
         SectionLabel(L.s("settings.help"))
         SettingsRow(L.s("settings.help.shortcuts"), detail: L.s("settings.help.shortcuts.detail")) {
-            KitButton(L.s("settings.help.open"), icon: .keyboard, action: showShortcuts)
+            KitButton(L.s("settings.help.open"), icon: .keyboard, id: "settings-help-shortcuts") { open(.shortcuts) }
+        }
+        SettingsRow(L.s("whatsNew.title"), detail: L.f("whatsNew.openHint", about.version)) {
+            KitButton(L.s("whatsNew.open"), icon: .star, id: "settings-help-whats-new") { open(.whatsNew) }
+        }
+        SettingsRow(L.s("update.dialogTitle"), detail: L.f("upd.current", about.version)) {
+            KitButton(L.s("upd.check"), icon: .refresh, id: "settings-help-update") { open(.update) }
         }
         SettingsRow(L.s("settings.help.palette"), detail: L.s("settings.help.palette.detail")) { KeyHint(Shortcut("k", .command)) }
         SettingsRow(L.s("settings.help.jump"), detail: L.s("settings.help.jump.detail")) { KeyHint(Shortcut("j", .command)) }

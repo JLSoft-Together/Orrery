@@ -18,6 +18,7 @@ impl OrbitView {
         let s = &self.data.sessions[*si];
         let r = SessionRef::new(&s.machine, &s.id);
         let sel = self.selected.as_ref() == Some(&r);
+        let title = self.card_title(&r, &row.title, cx);
         let (r1, r2, r3) = (r.clone(), r.clone(), r);
         let th = theme(cx);
         let sub = match row.files {
@@ -36,7 +37,7 @@ impl OrbitView {
                     .min_w_0()
                     .flex()
                     .flex_col()
-                    .child(kit::truncate(SharedString::from(row.title.clone())).text_color(th.ink))
+                    .child(title.text_color(th.ink))
                     .child(kit::truncate(SharedString::from(sub)).text_color(th.ink_faint).text_size(crate::ui::tokens::Type::SM)),
             )
             .into_any_element()

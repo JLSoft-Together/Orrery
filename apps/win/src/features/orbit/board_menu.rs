@@ -18,6 +18,8 @@ pub enum CardItem {
     Snooze15,
     Snooze60,
     Unsnooze,
+    Rename,
+    Note,
     Subagents,
     CopyName,
     CopyId,
@@ -44,6 +46,8 @@ impl CardItem {
             CardItem::Pin | CardItem::Unpin => Icon::Pin,
             CardItem::Snooze15 | CardItem::Snooze60 | CardItem::Unsnooze => Icon::Snooze,
             CardItem::Subagents => Icon::Agent,
+            CardItem::Rename => Icon::Edit,
+            CardItem::Note => Icon::Comment,
             CardItem::CopyName | CardItem::CopyId | CardItem::CopyCwd => Icon::Copy,
             CardItem::Reveal => Icon::Folder,
         }
@@ -59,6 +63,8 @@ impl CardItem {
             CardItem::Snooze60 => "rail.menu.snooze60",
             CardItem::Unsnooze => "rail.menu.unsnooze",
             CardItem::Subagents => "card.menu.subagents",
+            CardItem::Rename => "rail.menu.rename",
+            CardItem::Note => "rail.menu.note",
             CardItem::CopyName => "card.menu.copyName",
             CardItem::CopyId => "card.menu.copyId",
             CardItem::CopyCwd => "rail.menu.copyCwd",
@@ -85,6 +91,9 @@ pub fn card_items(f: &CardFacts) -> Vec<CardItem> {
     } else if f.local && f.needs {
         v.extend([CardItem::Snooze15, CardItem::Snooze60]);
     }
+    if f.local {
+        v.extend([CardItem::Rename, CardItem::Note]);
+    }
     if f.agents > 0 {
         v.push(CardItem::Subagents);
     }
@@ -104,7 +113,7 @@ impl OrbitView {
         Some(CardFacts {
             local: s.is_local(),
             pinned: s.pinned,
-            snoozed: self.data.snoozed.contains(&s.id),
+            snoozed: self.data.snoozed.contains(r),
             needs: s.needs_owner(),
             diff_files: s.diff_files,
             agents: s.agents.len(),
@@ -184,9 +193,9 @@ impl OrbitView {
             return;
         };
         match item {
-            CardItem::Open => self.open_pane(&s.id, cx),
-            CardItem::ViewChanges => self.view_diff(&s.id, cx),
-            CardItem::Pin | CardItem::Unpin => self.toggle_pin(&s.id, cx),
+            CardItem::Open => self.open_pane(r, cx),
+            CardItem::ViewChanges => self.view_diff(r, cx),
+            CardItem::Pin | CardItem::Unpin => self.toggle_pin_of(r, cx),
             CardItem::Snooze15 | CardItem::Snooze60 | CardItem::Unsnooze => {
                 let min = match item {
                     CardItem::Snooze15 => Some(SNOOZE_SHORT_MIN),
@@ -199,6 +208,8 @@ impl OrbitView {
                 }
             }
             CardItem::Subagents => self.ui.subagents = Some(r.clone()),
+            CardItem::Rename => self.start_rename(r.clone(), cx),
+            CardItem::Note => self.start_note(r.clone(), cx),
             CardItem::CopyName => self.copy_text(s.title.clone(), cx),
             CardItem::CopyId => self.copy_text(s.id.clone(), cx),
             CardItem::CopyCwd => self.copy_text(s.project_path.clone(), cx),

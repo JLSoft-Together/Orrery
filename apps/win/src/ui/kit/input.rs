@@ -78,6 +78,10 @@ impl TextInput {
         self.invalid
     }
 
+    pub fn is_composing(&self) -> bool {
+        self.edit.is_composing()
+    }
+
     pub fn is_disabled(&self) -> bool {
         self.disabled
     }

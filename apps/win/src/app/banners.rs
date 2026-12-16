@@ -20,10 +20,20 @@ fn session_chip(prefix: &'static str, i: usize, s: &AwaySession, cx: &mut Contex
 }
 
 impl Root {
-    pub fn live_conflict(&self, cx: &Context<Self>) -> Option<PortConflict> {
+    pub fn live_conflicts(&self, cx: &Context<Self>) -> Vec<PortConflict> {
         let now = jiff::Timestamp::now().as_millisecond();
         let vm = self.vm.read(cx);
-        vm.state.conflicts.iter().find(|c| now - (c.at as i64) < CONFLICT_SHOW_MS && !self.dismissed_conflicts.contains(&c.key())).cloned()
+        vm.state.conflicts.iter().filter(|c| now - (c.at as i64) < CONFLICT_SHOW_MS && !self.dismissed_conflicts.contains(&c.key())).cloned().collect()
+    }
+
+    pub fn live_conflict(&self, cx: &Context<Self>) -> Option<PortConflict> {
+        self.live_conflicts(cx).into_iter().next()
+    }
+
+    pub fn dismiss_all_conflicts(&mut self, cx: &mut Context<Self>) {
+        let keys: Vec<String> = self.live_conflicts(cx).iter().map(|c| c.key()).collect();
+        self.dismissed_conflicts.extend(keys);
+        cx.notify();
     }
 
     pub fn dismiss_conflict(&mut self, key: &str, cx: &mut Context<Self>) {
@@ -57,7 +67,9 @@ impl Root {
     }
 
     fn port_banner(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
-        let c = self.live_conflict(cx)?;
+        let all = self.live_conflicts(cx);
+        let more = all.len().saturating_sub(1);
+        let c = all.into_iter().next()?;
         let vm = self.vm.read(cx);
         let title_of = |id: &str| vm.state.terminal(id).map(session_title).unwrap_or_else(|| id.to_owned());
         let text = match &c.holder {
@@ -73,6 +85,13 @@ impl Root {
         let (open, key) = (c.session_id.clone(), c.key());
         let row = kit::banner(Icon::Link, Status::Error, cx)
             .child(div().flex_1().min_w_0().child(kit::truncate(text)))
+            .when(more > 0, |d| {
+                d.child(
+                    kit::button("port-more", None, t_args(cx, "banner.more", &[("count", more.to_string())]), ButtonKind::Ghost, true, cx)
+                        .tooltip(kit::tip(t(cx, "banner.dismissAll")))
+                        .on_click(cx.listener(|this, _, _, cx| this.dismiss_all_conflicts(cx))),
+                )
+            })
             .child(
                 kit::button("port-open", Some(Icon::Terminal), t(cx, "port.open"), ButtonKind::Secondary, true, cx)
                     .on_click(cx.listener(move |this, _, window, cx| this.run(super::commands::Command::OpenSession(open.clone()), window, cx))),

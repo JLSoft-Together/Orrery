@@ -142,8 +142,8 @@ impl OrbitView {
             "home" => Step::First,
             "end" => Step::Last,
             "enter" | "space" => {
-                let Some(id) = self.selected.as_ref().filter(|_| self.selected_visible()).map(|r| r.id.clone()) else { return false };
-                self.open_pane(&id, cx);
+                let Some(r) = self.selected.clone().filter(|_| self.selected_visible()) else { return false };
+                self.open_pane(&r, cx);
                 return true;
             }
             _ => return false,

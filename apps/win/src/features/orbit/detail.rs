@@ -42,7 +42,8 @@ impl OrbitView {
             Some(b) => format!("{} / {b}, {place}", s.project),
             None => format!("{}, {place}", s.project),
         };
-        let (id1, id2, id3) = (s.id.clone(), s.id.clone(), s.id.clone());
+        let r = crate::vm::machines::SessionRef::new(&s.machine, &s.id);
+        let (id1, id2, id3) = (r.clone(), r.clone(), r.clone());
         let mut buttons = kit::button_row().child(
             kit::button("orbit-d-open", Some(Icon::Terminal), t(cx, "orbit.openPane"), ButtonKind::Primary, true, cx)
                 .on_click(cx.listener(move |this, _, _, cx| this.open_pane(&id1, cx))),
@@ -56,7 +57,7 @@ impl OrbitView {
         buttons = buttons.child(
             kit::toggle_button("orbit-d-pin", Icon::Pin, s.pinned, cx)
                 .tooltip(kit::tip(t(cx, if s.pinned { "orbit.unpin" } else { "orbit.pin" })))
-                .on_click(cx.listener(move |this, _, _, cx| this.toggle_pin(&id3, cx))),
+                .on_click(cx.listener(move |this, _, _, cx| this.toggle_pin_of(&id3, cx))),
         );
         let mut tags = div().flex().flex_wrap().items_center().gap(Space::SM).child(kit::status_label(s.status, status_text(s, cx), cx)).child(kit::icon(
             provider_icon(s.provider),
@@ -69,8 +70,15 @@ impl OrbitView {
         if let Some(a) = s.idle_secs {
             tags = tags.child(kit::caption(t_args(cx, "orbit.lastActive", &[("age", age_label(a))]), cx));
         }
-        let mut col =
-            div().flex().flex_col().gap(Space::MD).child(tags).child(kit::heading(SharedString::from(s.title.clone()), cx)).child(kit::caption(SharedString::from(sub), cx));
+        let title_el = self.detail_title(&r, &s.title, cx);
+        let mut col = div().flex().flex_col().gap(Space::MD).child(tags).child(title_el).child(kit::caption(SharedString::from(sub), cx));
+        if let Some(n) = s.note.clone() {
+            let line = div().flex().items_start().gap(Space::SM).child(kit::icon(Icon::Comment, Tone::Tertiary, cx)).child(kit::body(SharedString::from(n), cx).flex_1().min_w_0());
+            col = col.child(kit::card(None, cx).child(line));
+        }
+        if let Some(signals) = self.signals_row(s, cx) {
+            col = col.child(signals);
+        }
         if s.status == Status::Waiting {
             let why = s.waiting_for.clone().unwrap_or_else(|| t(cx, "status.waiting").to_string());
             col = col.child(kit::card(Some(Tone::Status(Status::Waiting)), cx).child(kit::status_label(Status::Waiting, t_args(cx, "orbit.waitingFor", &[("what", why)]), cx)));

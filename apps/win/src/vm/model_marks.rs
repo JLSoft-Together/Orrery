@@ -1,6 +1,7 @@
 use super::commands::{CoreCommand, clean_alias};
 use super::dto::Event;
-use super::marks::{clean_note, move_pin, set_local_note};
+use super::machines::SessionRef;
+use super::marks::{clean_note, move_pin, pin_key, set_local_note};
 use super::model::VmModel;
 use super::tree::RailTree;
 use gpui::Context;
@@ -23,30 +24,53 @@ impl VmModel {
     }
 
     pub fn toggle_pin(&mut self, id: &str, cx: &mut Context<Self>) -> bool {
-        let on = !self.pinned.remove(id);
+        self.toggle_pin_key(id.to_owned(), cx)
+    }
+
+    pub fn toggle_pin_of(&mut self, r: &SessionRef, cx: &mut Context<Self>) -> bool {
+        self.toggle_pin_key(pin_key(&r.machine, &r.id), cx)
+    }
+
+    fn toggle_pin_key(&mut self, key: String, cx: &mut Context<Self>) -> bool {
+        let on = !self.pinned.remove(&key);
         if on {
-            self.pinned.insert(id.to_owned());
-            self.pin_order.push(id.to_owned());
+            self.pinned.insert(key.clone());
+            self.pin_order.push(key);
         } else {
-            self.pin_order.retain(|p| p != id);
+            self.pin_order.retain(|p| *p != key);
         }
         self.save_pins(cx);
         on
     }
 
+    pub fn pin_key_of(&self, id: &str) -> String {
+        self.state_of(id).map_or_else(|| id.to_owned(), |(m, _)| pin_key(&m.id, id))
+    }
+
+    pub fn is_pinned(&self, id: &str) -> bool {
+        self.pinned.contains(&self.pin_key_of(id))
+    }
+
+    pub fn toggle_pin_auto(&mut self, id: &str, cx: &mut Context<Self>) -> bool {
+        let key = self.pin_key_of(id);
+        self.toggle_pin_key(key, cx)
+    }
+
     pub fn set_pins(&mut self, ids: &[String], on: bool, cx: &mut Context<Self>) {
-        for id in ids {
-            if on && self.pinned.insert(id.clone()) {
-                self.pin_order.push(id.clone());
-            } else if !on && self.pinned.remove(id) {
-                self.pin_order.retain(|p| p != id);
+        let keys: Vec<String> = ids.iter().map(|id| self.pin_key_of(id)).collect();
+        for key in keys {
+            if on && self.pinned.insert(key.clone()) {
+                self.pin_order.push(key);
+            } else if !on && self.pinned.remove(&key) {
+                self.pin_order.retain(|p| *p != key);
             }
         }
         self.save_pins(cx);
     }
 
     pub fn move_pin(&mut self, id: &str, before: &str, cx: &mut Context<Self>) -> bool {
-        let moved = move_pin(&mut self.pin_order, id, before);
+        let (a, b) = (self.pin_key_of(id), self.pin_key_of(before));
+        let moved = move_pin(&mut self.pin_order, &a, &b);
         if moved {
             self.save_pins(cx);
         }
@@ -58,12 +82,16 @@ impl VmModel {
             return false;
         }
         let alias = clean_alias(raw);
+        let sent = self.commands.as_ref().is_some_and(|c| c.send(CoreCommand::Alias { id: id.to_owned(), alias: alias.clone() }));
+        if !sent {
+            return false;
+        }
         let mut patch = serde_json::Map::new();
         patch.insert("id".into(), id.into());
-        patch.insert("alias".into(), alias.clone().map_or(serde_json::Value::Null, Into::into));
+        patch.insert("alias".into(), alias.map_or(serde_json::Value::Null, Into::into));
         self.state.apply(Event::TerminalPatch(patch));
         self.after_local_change(cx);
-        self.commands.as_ref().is_some_and(|c| c.send(CoreCommand::Alias { id: id.to_owned(), alias }))
+        true
     }
 
     pub fn dismiss(&mut self, id: &str, cx: &mut Context<Self>) -> bool {

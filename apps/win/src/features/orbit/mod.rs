@@ -5,12 +5,18 @@ mod board_menu;
 mod board_model;
 mod board_state;
 mod commands;
+mod compact;
+mod compact_model;
 mod detail;
+mod edit;
 mod render;
+mod signals;
 mod view;
 
 pub use board_menu::{CardFacts, CardItem, card_items};
 pub use board_model::{BoardView, GroupBy, LaneRow, LaneView, Step};
 pub use detail::relative_path;
+pub use edit::EditKind;
+pub use signals::{Signal, signals_of};
 pub use render::{provider_icon, status_text};
 pub use view::{OrbitData, OrbitEvent, OrbitView};

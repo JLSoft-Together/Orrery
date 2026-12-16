@@ -17,8 +17,8 @@ use std::rc::Rc;
 
 #[derive(Clone, Debug, PartialEq)]
 pub enum OrbitEvent {
-    OpenSession(String),
-    ViewDiff(String),
+    OpenSession(SessionRef),
+    ViewDiff(SessionRef),
     ExitCompact,
     OpenWorkspace,
 }
@@ -32,7 +32,7 @@ pub struct OrbitData {
     pub board: Board,
     pub bview: BoardView,
     pub commands: Vec<CommandRow>,
-    pub snoozed: HashSet<String>,
+    pub snoozed: HashSet<SessionRef>,
 }
 
 pub struct OrbitView {
@@ -131,7 +131,7 @@ impl OrbitView {
         for s in sessions.iter_mut().filter(|s| s.note.is_none() && s.is_local()) {
             s.note = vm.local_notes.get(&s.id).cloned();
         }
-        let snoozed: HashSet<String> = sessions.iter().filter(|s| s.is_local() && vm.is_snoozed(&s.id)).map(|s| s.id.clone()).collect();
+        let snoozed: HashSet<SessionRef> = sessions.iter().filter(|s| s.is_local() && vm.is_snoozed(&s.id)).map(|s| SessionRef::new(&s.machine, &s.id)).collect();
         let counts = counts_by_filter(&sessions);
         let lanes = lanes(&sessions, &self.filter);
         let rows = rows(&sessions, &lanes, &self.toggled);
@@ -139,10 +139,11 @@ impl OrbitView {
         self.detail = self.selected.as_ref().and_then(|r| vm.state_of(&r.id).filter(|(m, _)| m.id == r.machine).map(|(_, s)| Rc::new(detail(s, &r.id, now, &self.tz))));
         let (board, bview) = self.compose_board(&sessions, &snoozed, now);
         self.data = Rc::new(OrbitData { sessions, lanes, rows, counts, board, bview, commands, snoozed });
+        self.prune_edit();
         cx.notify();
     }
 
-    fn compose_board(&self, sessions: &[OrbitSession], snoozed: &HashSet<String>, now: jiff::Timestamp) -> (Board, BoardView) {
+    fn compose_board(&self, sessions: &[OrbitSession], snoozed: &HashSet<SessionRef>, now: jiff::Timestamp) -> (Board, BoardView) {
         let mut board = board(sessions, &self.filter, snoozed);
         let project = self.ui.project_for(self.ui.group_by, sessions);
         board_model::apply_project(&mut board, sessions, project.as_deref());
@@ -164,6 +165,7 @@ impl OrbitView {
         let rows = rows(&d.sessions, &lanes, &self.toggled);
         let (board, bview) = self.compose_board(&d.sessions, &d.snoozed, jiff::Timestamp::now());
         self.data = Rc::new(OrbitData { sessions: d.sessions.clone(), lanes, rows, counts: d.counts.clone(), board, bview, commands: d.commands.clone(), snoozed: d.snoozed.clone() });
+        self.prune_edit();
         cx.notify();
     }
 
@@ -266,19 +268,33 @@ impl OrbitView {
         }
     }
 
-    pub fn open_pane(&mut self, id: &str, cx: &mut Context<Self>) {
+    pub fn open_pane(&mut self, r: &SessionRef, cx: &mut Context<Self>) {
         self.menu = None;
-        cx.emit(OrbitEvent::OpenSession(id.to_owned()));
+        if !r.is_local() {
+            let msg = t(cx, "card.remoteUnavailable");
+            self.flash(msg, true, cx);
+            return;
+        }
+        cx.emit(OrbitEvent::OpenSession(r.clone()));
     }
 
-    pub fn view_diff(&mut self, id: &str, cx: &mut Context<Self>) {
+    pub fn view_diff(&mut self, r: &SessionRef, cx: &mut Context<Self>) {
         self.menu = None;
-        cx.emit(OrbitEvent::ViewDiff(id.to_owned()));
+        if !r.is_local() {
+            let msg = t(cx, "card.remoteUnavailable");
+            self.flash(msg, true, cx);
+            return;
+        }
+        cx.emit(OrbitEvent::ViewDiff(r.clone()));
     }
 
     pub fn toggle_pin(&mut self, id: &str, cx: &mut Context<Self>) {
+        self.toggle_pin_of(&SessionRef::new(crate::vm::machines::LOCAL_ID, id), cx);
+    }
+
+    pub fn toggle_pin_of(&mut self, r: &SessionRef, cx: &mut Context<Self>) {
         self.menu = None;
-        let id = id.to_owned();
-        self.vm.update(cx, |m, cx| m.toggle_pin(&id, cx));
+        let r = r.clone();
+        self.vm.update(cx, |m, cx| m.toggle_pin_of(&r, cx));
     }
 }

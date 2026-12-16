@@ -12,7 +12,7 @@ use crate::features::usage::UsageView;
 use crate::features::workspace::layout::{LocalLaunch, ToolTab};
 use crate::ui::i18n::t;
 use crate::vm::launch::{LaunchAgent, LaunchRequest};
-use crate::vm::machines::LOCAL_ID;
+use crate::vm::machines::{LOCAL_ID, SessionRef};
 use crate::vm::prefs_store;
 use gpui::{AppContext, Context, Focusable, Window};
 
@@ -35,8 +35,8 @@ impl Root {
         if page == Page::Orbit && self.orbit.is_none() {
             let view = cx.new(|cx| OrbitView::new(self.vm.clone(), cx));
             let sub = cx.subscribe_in(&view, window, |this, _, ev: &OrbitEvent, window, cx| match ev {
-                OrbitEvent::OpenSession(id) => this.open_session(id, window, cx),
-                OrbitEvent::ViewDiff(id) => this.view_diff(id, window, cx),
+                OrbitEvent::OpenSession(r) => this.open_session_ref(r, window, cx),
+                OrbitEvent::ViewDiff(r) => this.view_diff_ref(r, window, cx),
                 OrbitEvent::ExitCompact => this.set_compact(false, window, cx),
                 OrbitEvent::OpenWorkspace => this.show_page(Page::Workspace, window, cx),
             });
@@ -78,6 +78,24 @@ impl Root {
         self.show_page(Page::Orbit, window, cx);
         if let Some((o, _)) = &self.orbit {
             o.update(cx, |o, cx| o.select_id(id, cx));
+        }
+    }
+
+    pub(super) fn open_session_ref(&mut self, r: &SessionRef, window: &mut Window, cx: &mut Context<Self>) {
+        if r.is_local() {
+            if self.compact {
+                self.set_compact(false, window, cx);
+            }
+            self.open_session(&r.id, window, cx);
+        }
+    }
+
+    pub(super) fn view_diff_ref(&mut self, r: &SessionRef, window: &mut Window, cx: &mut Context<Self>) {
+        if r.is_local() {
+            if self.compact {
+                self.set_compact(false, window, cx);
+            }
+            self.view_diff(&r.id, window, cx);
         }
     }
 

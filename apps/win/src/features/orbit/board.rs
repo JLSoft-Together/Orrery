@@ -11,7 +11,7 @@ use crate::vm::ctx_meter::MeterTone;
 use crate::vm::machines::SessionRef;
 use crate::vm::status::Status;
 use crate::vm::tree::age_label;
-use gpui::{AnyElement, Context, FontWeight, IntoElement, MouseButton, MouseDownEvent, MouseMoveEvent, Pixels, SharedString, div, prelude::*, uniform_list};
+use gpui::{AnyElement, Context, IntoElement, MouseButton, MouseDownEvent, MouseMoveEvent, Pixels, SharedString, div, prelude::*, uniform_list};
 use std::ops::Range;
 
 impl OrbitView {
@@ -74,13 +74,13 @@ impl OrbitView {
         let s = &self.data.sessions[si];
         let r = SessionRef::new(&s.machine, &s.id);
         let sel = self.selected.as_ref() == Some(&r);
-        let snoozed = self.data.snoozed.contains(&s.id);
+        let snoozed = self.data.snoozed.contains(&r);
+        let title = self.card_title(&r, &s.title, cx);
         let th = theme(cx);
         let warn = crate::vm::prefs_store::try_get(cx).map_or(crate::vm::ctx_meter::CONTEXT_WARN_DEFAULT, |p| p.context_warn);
         let live = self.vm.read(cx).state_of(&s.id).map(|(_, st)| board_model::card_live(st, &s.id, warn)).unwrap_or_default();
         let (r1, r2, r3, r4) = (r.clone(), r.clone(), r.clone(), r);
         let age = kit::caption(s.idle_secs.map(age_label).unwrap_or_default(), cx).flex_none();
-        let title = kit::truncate(SharedString::from(s.title.clone())).text_color(th.ink).font_weight(FontWeight::MEDIUM);
         let id = SharedString::from(format!("board-{key}-{}", s.id));
         let group = SharedString::from(format!("bc-{}", s.id));
         let mut card = kit::status_row(id, s.status, sel, cx)

@@ -21,7 +21,11 @@ use std::sync::Arc;
 
 fn setup(cx: &mut TestAppContext) -> (gpui::Entity<Root>, Arc<SampleGitSource>, &mut VisualTestContext) {
     cx.update(|cx| install_globals(&StartOpts { prefs: false, ..Default::default() }, false, cx));
-    let vm = cx.new(|cx| VmModel::start(Box::new(FixtureSource::new()), false, cx));
+    let vm = cx.new(|cx| {
+        let mut m = VmModel::start(Box::new(FixtureSource::new()), false, cx);
+        m.set_commands(Arc::new(orrery_win::vm::commands::RecordingCommands::default()));
+        m
+    });
     cx.run_until_parked();
     let git = Arc::new(SampleGitSource::default());
     let mut services = Services::with_input(Arc::new(DevPaneInput::default()));
@@ -55,7 +59,7 @@ fn orbit_selects_without_opening_a_pane(cx: &mut TestAppContext) {
         assert!(d.lanes.len() >= 3 && d.span_count > 0 && !d.files.is_empty() && !d.activity.is_empty());
     });
     assert_eq!(session_tabs(&root, cx), 0);
-    orbit.update(cx, |o, cx| o.open_pane("t-rail", cx));
+    orbit.update(cx, |o, cx| o.open_pane(&orrery_win::vm::machines::SessionRef::new("local", "t-rail"), cx));
     cx.run_until_parked();
     assert_eq!(session_tabs(&root, cx), 1);
     root.read_with(cx, |r, _| assert_eq!(r.page(), Page::Workspace));

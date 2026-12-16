@@ -3,7 +3,7 @@ use orrery_win::app::root::{Page, Root};
 use orrery_win::boot::args::StartOpts;
 use orrery_win::features::orbit::{CardItem, GroupBy, LaneRow, OrbitEvent, OrbitView, Step};
 use orrery_win::vm::board::BoardColumn;
-use orrery_win::vm::dto::{Event, Snapshot};
+use orrery_win::vm::dto::Event;
 use orrery_win::vm::fixture::FixtureSource;
 use orrery_win::vm::fixture_orbit::load;
 use orrery_win::vm::machines::SessionRef;
@@ -179,7 +179,7 @@ fn arrow_keys_select_enter_opens_menu_key_opens_menu(cx: &mut TestAppContext) {
     cx.simulate_keystrokes("escape");
     assert!(orbit.read_with(cx, |o, _| o.menu_target().is_none()));
     cx.simulate_keystrokes("enter");
-    assert_eq!(log.borrow().last(), Some(&OrbitEvent::OpenSession("t-review".into())));
+    assert_eq!(log.borrow().last(), Some(&OrbitEvent::OpenSession(SessionRef::new("local", "t-review"))));
 }
 
 #[gpui::test]
@@ -211,7 +211,7 @@ fn menu_survives_the_card_changing_column_and_echo_is_ignored(cx: &mut TestAppCo
         o.pick_item(&r, CardItem::Open, cx);
         assert!(o.menu_target().is_none());
     });
-    assert_eq!(log.borrow().last(), Some(&OrbitEvent::OpenSession("L00".into())));
+    assert_eq!(log.borrow().last(), Some(&OrbitEvent::OpenSession(SessionRef::new("local", "L00"))));
 }
 
 #[gpui::test]
@@ -226,7 +226,7 @@ fn snooze_copy_and_notice_expire(cx: &mut TestAppContext) {
     });
     cx.run_until_parked();
     orbit.update(cx, |o, cx| {
-        assert!(o.data().snoozed.contains("t-review"));
+        assert!(o.data().snoozed.contains(&SessionRef::new("local", "t-review")));
         assert!(o.menu_target().is_none());
         o.pick_item(&r, CardItem::CopyId, cx);
         assert_eq!(o.notice_text().map(|(_, e)| e), Some(false));
@@ -272,7 +272,7 @@ fn subagent_popover_toggles_and_closes_on_escape(cx: &mut TestAppContext) {
 fn empty_and_stale_boards_draw(cx: &mut TestAppContext) {
     cx.update(|cx| install_globals(&StartOpts { prefs: false, ..Default::default() }, false, cx));
     let vm = cx.new(|_| VmModel::empty());
-    vm.update(cx, |m, cx| m.apply_batch(vec![SourceMsg::Conn(Conn::Live), SourceMsg::Events(vec![Event::Snapshot(Box::new(Snapshot::default()))])], cx));
+    vm.update(cx, |m, cx| m.apply_batch(vec![SourceMsg::Conn(Conn::Live), SourceMsg::Events(vec![Event::Snapshot(Box::default())])], cx));
     let (root, orbit, cx) = boot(cx, vm.clone());
     let log = events(&orbit, cx);
     draw(&root, cx);

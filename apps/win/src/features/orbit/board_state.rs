@@ -24,6 +24,8 @@ pub struct BoardUi {
     pub notice: Option<Notice>,
     pub notice_task: Option<Task<()>>,
     pub subagents: Option<SessionRef>,
+    pub edit: Option<super::edit::Edit>,
+    pub refocus: bool,
     pub project_menu: Option<Point<Pixels>>,
     pub scrolls: [UniformListScrollHandle; 5],
     pub mouse: Point<Pixels>,

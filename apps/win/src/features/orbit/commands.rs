@@ -17,7 +17,7 @@ impl OrbitView {
         } else {
             kit::status_label(status, t(cx, status.key()), cx)
         };
-        let id = r.session.clone();
+        let id = crate::vm::machines::SessionRef::new(&r.machine, &r.session);
         let open =
             kit::icon_button(("cmd-open", i), Icon::Terminal, cx).tooltip(kit::tip(t(cx, "orbit.openPane"))).on_click(cx.listener(move |this, _, _, cx| this.open_pane(&id, cx)));
         kit::status_row(("cmd-row", i), status, false, cx)

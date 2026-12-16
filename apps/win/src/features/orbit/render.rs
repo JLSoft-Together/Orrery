@@ -114,6 +114,7 @@ impl OrbitView {
                 },
             ));
         }
+        let title = self.card_title(&r, &s.title, cx);
         let (r2, r3) = (r.clone(), r.clone());
         let c = s.counts;
         kit::status_row(("orbit-row", ix), s.status, sel, cx)
@@ -123,7 +124,7 @@ impl OrbitView {
             .child(fold)
             .child(div().w(Size::STATUS_W).flex_none().overflow_hidden().child(kit::status_label(s.status, status_text(s, cx), cx)))
             .child(kit::icon(provider_icon(s.provider), Tone::Tertiary, cx))
-            .child(kit::truncate(SharedString::from(s.title.clone())).flex_1().min_w_0().text_color(Tone::Primary.color(crate::ui::theme::theme(cx))))
+            .child(title.flex_1().min_w_0())
             .when(s.pinned, |d| d.child(kit::icon(Icon::Pin, Tone::Accent, cx)))
             .when_some(s.branch.clone(), |d, b| d.child(kit::tag(b, cx)))
             .when_some(s.model.clone(), |d, m| d.child(kit::tag(m, cx)))
@@ -192,7 +193,8 @@ impl OrbitView {
 }
 
 impl Render for OrbitView {
-    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        self.sync_focus(window, cx);
         let mut header = kit::page_header(Icon::Orbit, t(cx, "orbit.title"), cx).child(div().flex_1()).child(self.summary(cx));
         if self.compact {
             header = header.child(
@@ -202,12 +204,18 @@ impl Render for OrbitView {
         }
         let detail = self.detail_panel(cx);
         let stale = matches!(self.vm.read(cx).conn, crate::vm::source::Conn::Offline { .. }) && !self.data.sessions.is_empty();
-        let main = if self.board_mode() { self.board_main(cx) } else { self.list(cx) };
+        let main = if self.compact {
+            self.compact_body(cx)
+        } else if self.board_mode() {
+            self.board_main(cx)
+        } else {
+            self.list(cx)
+        };
         let banner = stale.then(|| kit::banner(Icon::Info, Status::Waiting, cx).mx(Space::MD).child(t(cx, "board.stale")));
         let main = div().flex_1().min_h_0().flex().flex_col().when(stale, |d| d.opacity(0.9)).children(banner).child(main);
-        let body = div().flex_1().min_h_0().flex().child(div().flex_1().min_w_0().flex().flex_col().pt(Space::XS).child(main)).children(detail);
-        let commands = self.command_panel(cx);
-        let layers = [self.menu_layer(cx), self.subagent_layer(cx), self.project_layer(cx), self.notice_layer(cx)];
+        let body = div().flex_1().min_h_0().flex().child(div().flex_1().min_w_0().flex().flex_col().pt(Space::XS).child(main)).children(detail.filter(|_| !self.compact));
+        let commands = if self.compact { None } else { self.command_panel(cx) };
+        let layers = [self.menu_layer(cx), self.subagent_layer(cx), self.project_layer(cx), self.note_layer(cx), self.notice_layer(cx)];
         kit::canvas_fill(cx)
             .id("orbit")
             .key_context("Orbit")
@@ -220,7 +228,7 @@ impl Render for OrbitView {
             .on_key_down(cx.listener(|this, ev: &KeyDownEvent, window, cx| this.on_key(ev, window, cx)))
             .on_mouse_down(MouseButton::Left, cx.listener(|this, _, _, cx| this.close_menu(cx)))
             .child(header)
-            .child(self.toolbar(cx))
+            .when(!self.compact, |d| d.child(self.toolbar(cx)))
             .child(kit::rule(cx))
             .child(body)
             .children(commands)
@@ -230,8 +238,22 @@ impl Render for OrbitView {
 
 impl OrbitView {
     fn on_key(&mut self, ev: &KeyDownEvent, window: &mut Window, cx: &mut Context<Self>) {
+        if self.ui.edit.is_some() {
+            match ev.keystroke.key.as_str() {
+                "enter" if self.edit_composing(cx) => return,
+                "enter" => self.commit_edit(cx),
+                "escape" => self.cancel_edit(cx),
+                _ => return,
+            }
+            cx.stop_propagation();
+            return;
+        }
         let typing = gpui::Focusable::focus_handle(self.search.read(cx), cx).is_focused(window);
         match ev.keystroke.key.as_str() {
+            "f2" if !typing && !self.compact => {
+                let Some(r) = self.selected.clone() else { return };
+                self.start_rename(r, cx);
+            }
             "escape" if self.menu.is_some() || self.ui.subagents.is_some() || self.ui.project_menu.is_some() => self.close_menu(cx),
             "escape" if self.selected.is_some() => self.select(None, cx),
             "escape" if self.compact => cx.emit(super::view::OrbitEvent::ExitCompact),

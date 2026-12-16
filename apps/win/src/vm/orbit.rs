@@ -192,7 +192,7 @@ pub fn build_sessions(machines: &[(&MachineInfo, &MonitorState)], pinned: &HashS
                 agents,
                 counts,
                 diff_files: t.diff.map_or(0, |d| d.files),
-                pinned: pinned.contains(&t.id),
+                pinned: pinned.contains(&super::marks::pin_key(&info.id, &t.id)),
                 tool,
                 strip: segments(spans.iter().copied(), from, now, MAX_SEGMENTS),
                 note: t.note.clone().filter(|n| !n.is_empty()),

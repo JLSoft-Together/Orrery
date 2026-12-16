@@ -218,12 +218,18 @@ pub fn apply_pins(tree: &mut RailTree, order: &[String]) {
     if order.is_empty() {
         return;
     }
-    let rank = |id: &str| order.iter().position(|p| p == id);
-    for w in tree.machines.iter_mut().flat_map(|m| m.projects.iter_mut()).flat_map(|p| p.worktrees.iter_mut()) {
-        for s in &mut w.sessions {
-            s.pinned = rank(&s.id).is_some();
+    for m in &mut tree.machines {
+        let machine = m.info.id.clone();
+        let rank = |id: &str| {
+            let key = super::marks::pin_key(&machine, id);
+            order.iter().position(|p| *p == key)
+        };
+        for w in m.projects.iter_mut().flat_map(|p| p.worktrees.iter_mut()) {
+            for s in &mut w.sessions {
+                s.pinned = rank(&s.id).is_some();
+            }
+            w.sessions.sort_by_key(|s| rank(&s.id).unwrap_or(usize::MAX));
         }
-        w.sessions.sort_by_key(|s| rank(&s.id).unwrap_or(usize::MAX));
     }
 }
 

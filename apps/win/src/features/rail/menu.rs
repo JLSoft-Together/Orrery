@@ -141,7 +141,7 @@ impl RailView {
         let term = s.terminal(id)?;
         Some(MenuFacts {
             local: m.id == LOCAL_ID,
-            pinned: vm.pinned.contains(id),
+            pinned: vm.is_pinned(id),
             ended: term.ended_at.is_some(),
             open: self.open.contains(id),
             diff_files: term.diff.map_or(0, |d| d.files),
@@ -177,7 +177,7 @@ impl RailView {
             MenuItem::Rename => self.start_edit(&id, false, window, cx),
             MenuItem::Note => self.start_edit(&id, true, window, cx),
             MenuItem::Pin | MenuItem::Unpin => {
-                self.vm.update(cx, |m, cx| m.toggle_pin(&id, cx));
+                self.vm.update(cx, |m, cx| m.toggle_pin_auto(&id, cx));
             }
             MenuItem::Snooze15 | MenuItem::Snooze60 | MenuItem::Unsnooze => {
                 let min = match item {

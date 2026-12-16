@@ -1,9 +1,10 @@
 use gpui::{Entity, TestAppContext, VisualTestContext, px};
 use orrery_win::app::root::{Page, Root};
 use orrery_win::boot::args::StartOpts;
-use orrery_win::features::orbit::{CardItem, GroupBy, OrbitView, Step};
+use orrery_win::features::orbit::{OrbitEvent, CardItem, GroupBy, OrbitView, Step};
 use orrery_win::vm::board::BoardColumn;
 use orrery_win::vm::dto::Event;
+use orrery_win::vm::machines::SessionRef;
 use orrery_win::vm::fixture_orbit::load;
 use orrery_win::vm::model::VmModel;
 use orrery_win::vm::pane_input::DevPaneInput;
@@ -11,6 +12,8 @@ use orrery_win::vm::services::Services;
 use orrery_win::vm::source::SourceMsg;
 use orrery_win::window::main_win::install_globals;
 use gpui::AppContext;
+use std::cell::RefCell;
+use std::rc::Rc;
 use std::sync::Arc;
 
 fn boot(cx: &mut TestAppContext, vm: Entity<VmModel>) -> (Entity<Root>, Entity<OrbitView>, &mut VisualTestContext) {
@@ -107,18 +110,33 @@ fn duplicate_ids_across_machines_stay_distinct_in_lanes_done_and_freeze(cx: &mut
 }
 
 #[gpui::test]
-fn known_limit_pin_is_keyed_by_id_only(cx: &mut TestAppContext) {
+fn same_id_on_two_machines_pins_and_opens_by_machine_and_id(cx: &mut TestAppContext) {
     let (vm, _root, orbit, cx) = loaded(cx, 3);
     let mut peers = orrery_win::vm::fixture_peers::peers(jiff::Timestamp::now());
     peers[0].state.terminals[0].id = "L00".into();
+    let peer_machine = peers[0].info.id.clone();
     vm.update(cx, |m, cx| m.set_machines(peers, orrery_win::vm::fixture_peers::local_questions(), cx));
     cx.run_until_parked();
+    let local = SessionRef::new("local", "L00");
+    let remote = SessionRef::new(&peer_machine, "L00");
+    let count = |o: &OrbitView| o.data().sessions.iter().filter(|s| s.id == "L00" && s.pinned).map(|s| s.machine.clone()).collect::<Vec<_>>();
     orbit.update(cx, |o, cx| o.toggle_pin("L00", cx));
     cx.run_until_parked();
-    orbit.read_with(cx, |o, _| {
-        let pinned = o.data().sessions.iter().filter(|s| s.id == "L00" && s.pinned).count();
-        assert_eq!(pinned, 2, "pin is shared across machines until vm keys pins by (machine, id)");
-    });
+    orbit.read_with(cx, |o, _| assert_eq!(count(o), vec!["local".to_owned()]));
+    orbit.update(cx, |o, cx| o.toggle_pin_of(&remote, cx));
+    cx.run_until_parked();
+    orbit.read_with(cx, |o, _| assert_eq!(count(o).len(), 2));
+    orbit.update(cx, |o, cx| o.toggle_pin_of(&local, cx));
+    cx.run_until_parked();
+    orbit.read_with(cx, |o, _| assert_eq!(count(o), vec![peer_machine.clone()]));
+    let log = Rc::new(RefCell::new(Vec::new()));
+    let sink = log.clone();
+    let _sub = cx.update(|_, cx| cx.subscribe(&orbit, move |_, ev: &OrbitEvent, _| sink.borrow_mut().push(ev.clone())));
+    orbit.update(cx, |o, cx| o.open_pane(&remote, cx));
+    assert!(log.borrow().is_empty(), "remote card never emits an open event");
+    assert_eq!(orbit.read_with(cx, |o, _| o.notice_text().map(|n| n.1)), Some(true));
+    orbit.update(cx, |o, cx| o.open_pane(&local, cx));
+    assert_eq!(log.borrow().last(), Some(&OrbitEvent::OpenSession(local)));
 }
 
 #[gpui::test]

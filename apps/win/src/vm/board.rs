@@ -1,4 +1,4 @@
-use super::machines::MachineInfo;
+use super::machines::{MachineInfo, SessionRef};
 use super::notify::clip;
 use super::orbit::{OrbitFilter, OrbitSession, ts};
 use super::state::MonitorState;
@@ -67,7 +67,7 @@ impl Board {
     }
 }
 
-pub fn board(sessions: &[OrbitSession], filter: &OrbitFilter, snoozed: &HashSet<String>) -> Board {
+pub fn board(sessions: &[OrbitSession], filter: &OrbitFilter, snoozed: &HashSet<SessionRef>) -> Board {
     let mut b = Board::default();
     let probe = OrbitFilter { status: Default::default(), ..filter.clone() };
     for (i, s) in sessions.iter().enumerate().filter(|(_, s)| probe.accepts(s)) {
@@ -78,7 +78,7 @@ pub fn board(sessions: &[OrbitSession], filter: &OrbitFilter, snoozed: &HashSet<
         col.sort_by_key(|&i| {
             let s = &sessions[i];
             let idle = s.idle_secs.unwrap_or(0);
-            (snoozed.contains(&s.id), !s.pinned, if waits_first { -idle } else { idle }, s.id.clone())
+            (snoozed.contains(&SessionRef::new(&s.machine, &s.id)), !s.pinned, if waits_first { -idle } else { idle }, s.id.clone())
         });
     }
     b
@@ -86,6 +86,7 @@ pub fn board(sessions: &[OrbitSession], filter: &OrbitFilter, snoozed: &HashSet<
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct CommandRow {
+    pub machine: String,
     pub session: String,
     pub title: String,
     pub command: String,
@@ -111,6 +112,7 @@ pub fn running_commands(machines: &[(&MachineInfo, &MonitorState)], now: Timesta
             let secs = a.current_tool_started_at.as_deref().and_then(ts).map(|at| (now.as_second() - at.as_second()).max(0));
             let raw = a.current_tool_summary.as_deref().filter(|s| !s.trim().is_empty()).unwrap_or(tool);
             rows.push(CommandRow {
+                machine: info.id.clone(),
                 session: t.id.clone(),
                 title: session_title(t),
                 command: clip(raw, COMMAND_MAX),
@@ -121,7 +123,7 @@ pub fn running_commands(machines: &[(&MachineInfo, &MonitorState)], now: Timesta
             });
         }
     }
-    rows.sort_by(|x, y| y.secs.unwrap_or(-1).cmp(&x.secs.unwrap_or(-1)).then_with(|| x.session.cmp(&y.session)));
+    rows.sort_by(|x, y| y.secs.unwrap_or(-1).cmp(&x.secs.unwrap_or(-1)).then_with(|| x.machine.cmp(&y.machine)).then_with(|| x.session.cmp(&y.session)));
     rows
 }
 

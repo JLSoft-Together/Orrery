@@ -56,6 +56,10 @@ impl Snoozes {
     }
 }
 
+pub fn pin_key(machine: &str, id: &str) -> String {
+    if machine == super::machines::LOCAL_ID { id.to_owned() } else { format!("{machine}\u{1}{id}") }
+}
+
 pub fn clean_note(raw: &str) -> Option<String> {
     let s: String = raw.chars().map(|c| if c.is_control() { ' ' } else { c }).collect();
     let s = s.trim();
@@ -126,6 +130,13 @@ mod tests {
         assert_eq!(m.len(), LOCAL_NOTES_MAX);
         set_local_note(&mut m, "0100", None);
         assert!(!m.contains_key("0100"));
+    }
+
+    #[test]
+    fn pin_keys_are_machine_scoped_and_local_stays_plain() {
+        assert_eq!(pin_key("local", "a"), "a");
+        assert_ne!(pin_key("m1", "a"), pin_key("local", "a"));
+        assert_ne!(pin_key("m1", "a"), pin_key("m2", "a"));
     }
 
     #[test]

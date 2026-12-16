@@ -33,3 +33,12 @@ Phía app: `OrreryBridge/E2EHooks.swift` (`NoticeLog` ring 500, ghi từ `MacUi.
 - Toạ độ `bounds` tính từ góc trên trái cửa sổ chính; cửa sổ phụ là node con `window.<n>`.
 - `tree` trả root `id: "window"` (cùng win); `find` trả node hoặc mảng.
 - `ids_coverage`: chưa có script (lint-test-ids chưa tồn tại).
+
+## Ops dùng chung (MAC-E2E-OPS)
+
+- `ffi-swift/src/e2e_ops.rs` (feature `e2e`): `MacOps` cài `e2e_host::Ops`, `Bridge::ops()` trả nó. `E2eAdapterCallback` thêm `core() -> Option<CoreHandle>` (Swift: `E2EHostHooks.coreHandle` = `controller.core.liveHandle`, nil trước khi core boot thì op cần core trả `unsupported`).
+- `open_link` và `seed_workspace` gửi lại Swift qua `cb.handle` (`app {op:"open-link", url}`, `seed {fixture:"workspace", args}`): `E2ERouter` -> `hooks.openLink` / `hooks.seed` -> `AppShell/E2E/E2ESeed.swift`. `openLink` dựng `NSAppleEventDescriptor` GetURL rồi gọi `LinkIntake.handle` (cùng đường `NSAppleEventManager`), link không route được thì `bad_args`.
+- `second_instance`: thuần Rust, tạo data dir tạm (`<tmp>/oe<pid>-<n>`), acquire owner + `publish(core, sink)`, rồi acquire lần hai với args (`no_single=false`, `compat_socket=None`); `Done` -> `{exited:true, code:0}` (kênh khác -> code 1); link thật chạy qua `links::handle` của core. Xoá dir tạm sau đó.
+- `mcp`: bật `core.start_mcp()`, đăng ký pane giả `e2e-mcp` (`reg.add` + `reg.spawned`, token cache), POST JSON-RPC `tools/call` tới `127.0.0.1:<port>/mcp` bằng `std::net`, trả `structuredContent` (`{ok, ...}`); tool lạ -> `bad_args`, timeout 60s. `targets_agent_pane` cho `Cmd::Mcp` = `cmd.sends_input()` (`send_to_session`, `open_session submit:true` bị `forbidden` khi chưa `--agent-input`).
+- `seed_workspace`: `panes` (mặc định 0) + `addPane` (+1), tối thiểu 1, max 16, mở shell pane qua `app.workspace.layout.openShell`, trả `{panes:[tabId]}`. `waiting` / `menu` -> `unsupported` (cần session agent thật). `seed_telegram` / `seed_phone` -> `unsupported` (chờ hook host-core của gói win).
+- Test: Rust `e2e_ops::tests` (7, core thật + loopback MCP + instance tạm), Swift `OpsTests` (3, WebSocket thật) và `E2ESeedTests` (5).

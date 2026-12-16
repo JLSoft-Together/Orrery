@@ -1,6 +1,7 @@
 use std::sync::Arc;
 
 use crate::error::OrreryError;
+use crate::handle::CoreHandle;
 
 #[derive(uniffi::Record, Clone, Debug)]
 pub struct E2eConfigDto {
@@ -24,6 +25,7 @@ pub trait E2eAdapterCallback: Send + Sync {
     fn info(&self) -> E2eInfoDto;
     fn targets_agent_pane(&self, cmd_json: String) -> bool;
     fn handle(&self, cmd_json: String) -> String;
+    fn core(&self) -> Option<Arc<CoreHandle>>;
 }
 
 #[derive(uniffi::Object)]
@@ -74,10 +76,10 @@ fn start_impl(cfg: E2eConfigDto, adapter: Arc<dyn E2eAdapterCallback>) -> Result
 }
 
 #[cfg(feature = "e2e")]
-mod imp {
+pub(crate) mod imp {
     use super::{E2eAdapterCallback, E2eConfigDto};
     use crate::error::OrreryError;
-    use e2e_host::{Adapter, AppInfo, BoxFuture, Config, StartError};
+    use e2e_host::{Adapter, AppInfo, BoxFuture, Config, Ops, StartError};
     use e2e_proto::{Cmd, ErrorBody, ErrorCode, Event};
     use serde_json::Value;
     use std::sync::{Arc, Mutex};
@@ -106,8 +108,19 @@ mod imp {
         }
     }
 
-    struct Bridge {
+    pub struct Bridge {
         cb: Arc<dyn E2eAdapterCallback>,
+        ops: crate::e2e_ops::MacOps,
+    }
+
+    #[cfg(test)]
+    pub fn test_bridge(cb: Arc<dyn E2eAdapterCallback>) -> Bridge {
+        Bridge { ops: crate::e2e_ops::MacOps::new(cb.clone()), cb }
+    }
+
+    #[cfg(test)]
+    pub fn bridge_targets(b: &Bridge, cmd: &Cmd) -> bool {
+        b.targets_agent_pane(cmd)
     }
 
     pub fn parse_reply(raw: &str) -> Result<Value, ErrorBody> {
@@ -127,7 +140,14 @@ mod imp {
             AppInfo { app: i.app, version: i.version, os: i.os, build: i.build }
         }
 
+        fn ops(&self) -> &dyn Ops {
+            &self.ops
+        }
+
         fn targets_agent_pane(&self, cmd: &Cmd) -> bool {
+            if matches!(cmd, Cmd::Mcp { .. }) {
+                return cmd.sends_input();
+            }
             serde_json::to_string(cmd).map(|j| self.cb.targets_agent_pane(j)).unwrap_or(false)
         }
 
@@ -161,7 +181,7 @@ mod imp {
                     }
                 };
                 rt.block_on(async move {
-                    let bridge: Arc<dyn Adapter> = Arc::new(Bridge { cb: adapter });
+                    let bridge: Arc<dyn Adapter> = Arc::new(Bridge { ops: crate::e2e_ops::MacOps::new(adapter.clone()), cb: adapter });
                     let server = match e2e_host::start(c, bridge).await {
                         Ok(s) => s,
                         Err(StartError::Sandbox(e)) => {

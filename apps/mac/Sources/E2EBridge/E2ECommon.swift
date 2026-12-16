@@ -1,6 +1,7 @@
 import AppKit
 import Foundation
 import OrreryBridge
+@preconcurrency import OrreryFFI
 
 public struct E2EHostHooks: Sendable {
     public var vm: (@MainActor @Sendable (String) throws(E2EFailure) -> JSONValue)?
@@ -9,6 +10,8 @@ public struct E2EHostHooks: Sendable {
     public var prefsGet: (@MainActor @Sendable (String) throws(E2EFailure) -> JSONValue)?
     public var prefsSet: (@MainActor @Sendable (String, JSONValue) throws(E2EFailure) -> JSONValue)?
     public var seed: (@MainActor @Sendable (String, JSONValue) throws(E2EFailure) -> JSONValue)?
+    public var openLink: (@MainActor @Sendable (String) throws(E2EFailure) -> JSONValue)?
+    public var coreHandle: (@Sendable () -> CoreHandle?)?
     public var agentFocus: (@MainActor @Sendable () -> Bool)?
     public var mainMenu: (@MainActor @Sendable () -> NSMenu?)?
 

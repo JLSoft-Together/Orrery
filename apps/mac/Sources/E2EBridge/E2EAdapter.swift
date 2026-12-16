@@ -8,12 +8,18 @@ public final class E2EAdapter: E2eAdapterCallback {
     let version: String
     let build: String
     let deadline: DispatchTimeInterval
+    let coreProvider: (@Sendable () -> CoreHandle?)?
 
-    public init(router: E2ERouter, version: String, build: String, deadline: DispatchTimeInterval = .seconds(120)) {
+    public init(router: E2ERouter, version: String, build: String, deadline: DispatchTimeInterval = .seconds(120), core: (@Sendable () -> CoreHandle?)? = nil) {
+        coreProvider = core
         self.router = router
         self.version = version
         self.build = build
         self.deadline = deadline
+    }
+
+    public func core() -> CoreHandle? {
+        coreProvider?()
     }
 
     public func info() -> E2eInfoDto {

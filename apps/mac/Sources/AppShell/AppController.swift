@@ -27,7 +27,7 @@ public final class AppController: NSObject {
     private var replyInput: HubPaneInput?
     private var instance: InstanceHold?
     private var peerQuit = false
-    private let links = LinkIntake()
+    let links = LinkIntake()
 
     public override init() {
         super.init()

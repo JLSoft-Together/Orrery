@@ -28,6 +28,13 @@ enum E2EAttach {
             guard let app = controller?.app else { throw .notFound("app not ready") }
             return try vmSlice(slice, app: app)
         }
+        h.coreHandle = { [weak controller] in controller?.core.liveHandle }
+        h.openLink = { [weak controller] url throws(E2EFailure) -> JSONValue in
+            try E2ESeed.openLink(url, links: controller?.links)
+        }
+        h.seed = { [weak controller] fixture, args throws(E2EFailure) -> JSONValue in
+            try E2ESeed.run(fixture: fixture, args: args, app: controller?.app)
+        }
         h.statusRead = { [weak controller] () throws(E2EFailure) -> JSONValue in
             guard let item = controller?.statusMenu else { throw .unsupported("no status item") }
             return item.e2eRead()

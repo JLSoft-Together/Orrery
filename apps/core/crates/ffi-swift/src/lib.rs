@@ -4,6 +4,8 @@ compile_error!("feature e2e is forbidden when ORRERY_CHANNEL is preview or stabl
 mod cancel;
 mod dto;
 mod e2e;
+#[cfg(feature = "e2e")]
+mod e2e_ops;
 mod effects;
 mod error;
 mod event_tap;

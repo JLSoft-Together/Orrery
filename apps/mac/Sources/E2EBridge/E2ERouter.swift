@@ -104,6 +104,9 @@ public final class E2ERouter {
             guard at == "ui" || at == "host-thread" else { throw .unsupported("crash where=\(at)") }
             ui.crash(after: ms)
             return .obj([:])
+        case "open-link":
+            guard let f = hooks.openLink else { throw .unsupported("app open-link") }
+            return try f(try need(args, "url"))
         case "restart", "lag", "evict", "clock": throw .unsupported("app \(args.at("op")?.string ?? "")")
         case let other: throw .badArgs("bad app op \(other)")
         }

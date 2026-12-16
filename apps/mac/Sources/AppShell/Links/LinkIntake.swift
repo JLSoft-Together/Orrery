@@ -18,7 +18,7 @@ public final class LinkIntake: NSObject {
         NSAppleEventManager.shared().setEventHandler(self, andSelector: #selector(handle(_:reply:)), forEventClass: AEEventClass(kInternetEventClass), andEventID: AEEventID(kAEGetURL))
     }
 
-    @objc private func handle(_ event: NSAppleEventDescriptor, reply: NSAppleEventDescriptor) {
+    @objc func handle(_ event: NSAppleEventDescriptor, reply: NSAppleEventDescriptor) {
         guard let raw = event.paramDescriptor(forKeyword: AEKeyword(keyDirectObject))?.stringValue else { return }
         receive(raw)
     }

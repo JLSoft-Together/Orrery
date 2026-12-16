@@ -65,7 +65,7 @@ public enum E2ELauncher {
         #else
         let build = "qa"
         #endif
-        let adapter = E2EAdapter(router: router, version: version, build: build)
+        let adapter = E2EAdapter(router: router, version: version, build: build, core: hooks.coreHandle)
         let cfg = E2eConfigDto(token: env.token, dataDir: dataDir, port: env.port, allowOsInput: env.allowOsInput, allowAgentInput: env.allowAgentInput)
         do {
             let server = try e2eStart(cfg: cfg, adapter: adapter)

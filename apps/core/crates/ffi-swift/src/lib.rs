@@ -31,6 +31,8 @@ mod vm;
 #[macro_use]
 mod vm_dto;
 mod vm_tree_dto;
+mod ws_drag;
+mod ws_geom;
 
 pub use cancel::CancelToken;
 pub use dto::*;
@@ -61,6 +63,8 @@ pub use ui::{HostUiCallback, MacUiBridge};
 pub use vm::{ObserveGuardFfi, VmHandleFfi, VmObserver, VmViewDto};
 pub use vm_dto::*;
 pub use vm_tree_dto::*;
+pub use ws_drag::*;
+pub use ws_geom::*;
 
 uniffi::setup_scaffolding!("orrery_core");
 

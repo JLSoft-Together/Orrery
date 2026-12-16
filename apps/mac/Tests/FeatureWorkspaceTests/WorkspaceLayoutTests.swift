@@ -31,18 +31,18 @@ final class WorkspaceLayoutTests: XCTestCase {
         l.openShell(title: "a", cwd: nil)
         let right = l.splitRight(title: "b", cwd: nil)
         XCTAssertEqual(l.groups.count, 2)
-        XCTAssertEqual(l.groups.map(\.weight), [0.5, 0.5])
-        l.resize(seam: 0, delta: 0.9)
-        XCTAssertEqual(l.groups[1].weight, WorkspaceLayout.minWeight, accuracy: 0.0001)
+        XCTAssertEqual(l.tree?.geom?.panes.map(\.w), [0.5, 0.5])
+        l.setRatio(0.99, at: "")
+        XCTAssertEqual(l.tree?.geom?.panes.first?.w ?? 0, 0.85, accuracy: 0.0001)
         l.close(right!)
         XCTAssertEqual(l.groups.count, 1)
-        XCTAssertEqual(l.groups[0].weight, 1, accuracy: 0.0001)
+        XCTAssertEqual(l.tree?.leaves, [l.groups[0].id])
     }
 
     func testSplitLimitAndCloseLastTabKeepsOneGroup() {
         var l = WorkspaceLayout()
         l.openShell(title: "a", cwd: nil)
-        for _ in 0..<5 { l.splitRight(title: "x", cwd: nil) }
+        for _ in 0..<8 { l.splitRight(title: "x", cwd: nil) }
         XCTAssertEqual(l.groups.count, WorkspaceLayout.maxGroups)
         for tab in l.allTabs { l.close(tab.id) }
         XCTAssertEqual(l.groups.count, 1)
@@ -72,8 +72,8 @@ final class ChatMergeTests: XCTestCase {
         var l = WorkspaceLayout()
         l.openShell(title: "a", cwd: nil)
         l.splitRight(title: "b", cwd: nil)
-        l.resize(seam: 0, delta: 0.3)
+        l.setRatio(0.3, at: "")
         l.equalize()
-        XCTAssertEqual(l.groups.map(\.weight), [0.5, 0.5])
+        XCTAssertEqual(l.tree?.geom?.panes.map(\.w), [0.5, 0.5])
     }
 }

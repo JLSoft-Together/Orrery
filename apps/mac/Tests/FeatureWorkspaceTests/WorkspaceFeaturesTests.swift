@@ -29,7 +29,7 @@ final class ReopenTests: XCTestCase {
         l.reopenClosed()
         XCTAssertEqual(l.groups.count, 2)
         XCTAssertEqual(l.groups[1].tabs.map(\.title), ["b"])
-        XCTAssertEqual(l.groups.map(\.weight).reduce(0, +), 1, accuracy: 0.0001)
+        XCTAssertEqual(Set(l.tree?.leaves ?? []), Set(l.groups.map(\.id)))
     }
 
     func testReopenSessionAlreadyOpenActivatesExisting() {
@@ -73,7 +73,7 @@ final class SavedLayoutTests: XCTestCase {
         XCTAssertEqual(other.allTabs.count, 4)
         XCTAssertNil(other.allTabs.first { $0.title == "G" })
         XCTAssertNil(other.allTabs.first { $0.title == "sh" }?.command)
-        XCTAssertEqual(other.groups.map(\.weight).reduce(0, +), 1, accuracy: 0.0001)
+        XCTAssertEqual(Set(other.tree?.leaves ?? []), Set(other.groups.map(\.id)))
         XCTAssertFalse(other.allTabs.contains { $0.id == old })
         XCTAssertEqual(other.allTabs.first { $0.title == "S1" }?.session, SessionRef(machine: "m", id: "s1"))
     }
@@ -86,7 +86,7 @@ final class SavedLayoutTests: XCTestCase {
         var o = WorkspaceLayout()
         o.restore(snap) { _ in false }
         XCTAssertEqual(o.groups.count, 1)
-        XCTAssertEqual(o.groups[0].weight, 1, accuracy: 0.0001)
+        XCTAssertEqual(o.tree?.leaves, [o.groups[0].id])
     }
 }
 

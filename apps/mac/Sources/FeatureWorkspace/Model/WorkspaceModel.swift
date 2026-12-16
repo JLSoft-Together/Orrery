@@ -9,8 +9,19 @@ public final class WorkspaceModel {
     public var layout = WorkspaceLayout() { didSet { track() } }
     public private(set) var mru: [String] = []
     public private(set) var focusTabs: Set<String> = []
+    public internal(set) var stageMode: StageMode
+    public internal(set) var stageCount: Int
+    public internal(set) var stagePair = WsPair(left: nil, right: nil)
+    public internal(set) var undo: LayoutUndoState?
+    @ObservationIgnored let defaults: UserDefaults
+    @ObservationIgnored var undoTask: Task<Void, Never>?
 
-    public init() {}
+    public init(defaults: UserDefaults = .standard) {
+        self.defaults = defaults
+        let raw = defaults.string(forKey: StageMode.modeKey)
+        stageMode = raw == nil ? .grid : StageMode(WsStage.mode(raw))
+        stageCount = WsStage.count(defaults.string(forKey: StageMode.countKey))
+    }
 
     public var isFocusMode: Bool {
         guard let id = layout.focusedTab?.id else { return false }
@@ -35,6 +46,9 @@ public final class WorkspaceModel {
         }
         if next != mru { mru = next }
         if !focusTabs.isSubset(of: live) { focusTabs.formIntersection(live) }
+        let active = layout.focusedGroup?.id
+        let pair = WsStage.follow(stagePair, active: active)
+        if pair != stagePair { stagePair = pair }
     }
 
     public var focusedTab: PaneTab? { layout.focusedTab }

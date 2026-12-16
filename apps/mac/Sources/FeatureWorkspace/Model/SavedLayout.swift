@@ -24,6 +24,7 @@ public struct SavedLayout: Codable, Sendable, Equatable {
     public var name: String
     public var savedAt: Date
     public var groups: [SavedGroup]
+    public var tree: String? = nil
 
     public var paneCount: Int { groups.reduce(0) { $0 + $1.tabs.count } }
 }
@@ -43,22 +44,33 @@ extension PaneTab {
 
 extension WorkspaceLayout {
     public func snapshot(name: String, now: Date = Date()) -> SavedLayout {
-        let groups = self.groups.filter { !$0.tabs.isEmpty }.map { g in
+        let live = self.groups.filter { !$0.tabs.isEmpty }
+        var ids: [String: String] = [:]
+        for (i, g) in live.enumerated() { ids[g.id] = String(i) }
+        var json: String?
+        if var t = tree {
+            for g in self.groups where g.tabs.isEmpty { t = t.removing(g.id) ?? t }
+            json = t.renaming(ids).json
+        }
+        let groups = live.map { g in
             SavedGroup(
-                weight: g.weight,
+                weight: tree?.box(g.id)?.w ?? 1.0 / Double(max(live.count, 1)),
                 activeIndex: g.tabs.firstIndex { $0.id == g.activeId } ?? 0,
                 tabs: g.tabs.map(\.saved)
             )
         }
-        return SavedLayout(name: name, savedAt: now, groups: groups)
+        return SavedLayout(name: name, savedAt: now, groups: groups, tree: json)
     }
 
     @discardableResult
     public mutating func restore(_ saved: SavedLayout, sessionExists: (SessionRef) -> Bool) -> [String] {
         let removed = allTabs.map(\.id)
         var built: [PaneGroup] = []
+        var weights: [Double] = []
+        var idMap: [String: String] = [:]
+        var dropped: [String] = []
         var seen: Set<SessionRef> = []
-        for sg in saved.groups.prefix(Self.maxGroups) {
+        for (index, sg) in saved.groups.prefix(Self.maxGroups).enumerated() {
             var tabs: [PaneTab] = []
             var activeId: String?
             for (i, st) in sg.tabs.enumerated() {
@@ -66,14 +78,26 @@ extension WorkspaceLayout {
                 tabs.append(tab)
                 if i == sg.activeIndex { activeId = tab.id }
             }
-            guard !tabs.isEmpty else { continue }
-            built.append(PaneGroup(id: nextId("g"), tabs: tabs, activeId: activeId ?? tabs[0].id, weight: max(sg.weight, 0)))
+            guard !tabs.isEmpty else {
+                dropped.append(String(index))
+                continue
+            }
+            let g = PaneGroup(id: nextId("g"), tabs: tabs, activeId: activeId ?? tabs[0].id)
+            idMap[String(index)] = g.id
+            weights.append(max(sg.weight, 0.0001))
+            built.append(g)
         }
-        let total = built.reduce(0) { $0 + $1.weight }
-        for i in built.indices {
-            built[i].weight = total > 0 ? built[i].weight / total : 1.0 / Double(built.count)
+        var restored: WsTree?
+        if let json = saved.tree {
+            var cand = WsTree(json: json)
+            if cand.isValid {
+                for d in dropped { cand = cand.removing(d) ?? cand }
+                if Set(cand.leaves) == Set(idMap.keys) { restored = cand.renaming(idMap) }
+            }
         }
+        tree = restored ?? rowTree(ids: built.map(\.id), weights: weights)
         groups = built
+        settleFrames()
         focusedGroupId = built.first?.id
         return removed
     }

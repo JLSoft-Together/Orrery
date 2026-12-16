@@ -4,12 +4,9 @@ Path tính từ gốc repo. Chi tiết từng crate ở file module cùng tên.
 
 | Việc | Bắt đầu ở |
 |---|---|
-| Trait vỏ + fake, luật tầng crate | `apps/core/crates/host-core/src/lib.rs`, `apps/core/crates/layer-rules/tests/support/rules.rs` (`host-core.md`) |
-| Kênh `ccm:*` chung, RoutedWorkspace, façade, FFI Swift, headless MCP | `apps/core/crates/host-core/src/ipc/mod.rs`, `workspace/routed.rs`, `facade.rs`, `apps/core/crates/ffi-swift/src/lib.rs`, `scripts/mac-core.mjs` (`host-core-native.md`) |
 | Font native (19 họ TTF, manifest, chọn UI / code font, nạp CoreText / GPUI) | `scripts/gen-fonts-native.mjs`, `assets/fonts/manifest.json`, `apps/core/crates/core-vm/src/fonts.rs`, `apps/win/src/ui/fonts.rs`, `apps/mac/Sources/OrreryUI/Fonts/FontRegistry.swift` (`fonts.md`) |
 | Kênh typed, Registry, Legacy | `apps/core/crates/ui-api/src/lib.rs` (`ui-api.md`); type TS sinh `scripts/ts-gen.mjs` -> `packages/shared/src/gen/` |
 | Prefs `ccm.*` (prefs.json, merge, tombstone) | `apps/core/crates/core-prefs/src/store/mod.rs::Prefs`, vỏ `apps/shell/src/prefs.rs::dispatch` (`core-prefs.md`) |
-| Single instance (khoá data dir, ctl hello / quit / link / show, `instance.json`, tương thích Tauri 4.0 / 4.1) | `apps/core/crates/core-instance/src/lib.rs::acquire`, `flow.rs::second_instance`, `compat/mod.rs`; Windows `apps/win/src/boot/single.rs`, `boot/tauri_compat.rs` (`core-instance.md`) |
 | Giao thức PTY, OscScanner, ServerMsg | `apps/core/crates/term-proto/src/osc.rs`, `message.rs`, `control.rs` (`term-proto.md`) |
 | Model terminal headless, LineCounted, snapshot | `apps/core/crates/term-core/src/model.rs`, `line_counted.rs`, `snapshot.rs`, `dump.rs` (`term-core.md`) |
 | Typed token / variant / `ThemeId` / `ThemeStore` (WP-04.3) | `ui-base/src/theme/generated.rs` (sinh bởi `scripts/gen-theme-native.mjs`), win `ui/theme.rs`, mac `OrreryUI/Theme/ThemeStore.swift` |
@@ -37,10 +34,14 @@ Path tính từ gốc repo. Chi tiết từng crate ở file module cùng tên.
 | i18n chuỗi host (tray / menu / dialog), `HostL10n` mac | `apps/core/crates/host-core/src/{strings.rs,text/desk.rs}`, `ffi-swift/src/i18n.rs`, `apps/mac/Sources/OrreryUI/L10n/HostL10n.swift` (`host-core-i18n.md`, `mac-i18n.md`) |
 | Kit Windows nhóm 1 (Button, Input, Textarea, Select, Toggle, Segmented, Chip, Tooltip, Dialog, Sheet, Popover, Menu, Toast, Banner, Empty), id E2E, audit gpui-component | `apps/win/src/ui/kit/{button,select,dialog,overlay,menu_model,toast}.rs`, `e2e.rs::e2e_id` (`native-win.md`) |
 | Kit mac QR / Markdown / Chart (`kit_geom.rs` FFI), shape theo theme, zoom chung | `apps/core/crates/ffi-swift/src/{kit_geom,shell}.rs`, `apps/mac/Sources/OrreryUI/Kit/{QR,Markdown,Chart,ChartSmall}.swift`, `Theme/{Shape,ShadowCss,ZoomStore}.swift` (`mac-kit-widgets.md`, `mac-appearance.md`) |
+| Diff inline / split mac | `mac-git-diff.md` |
 | Code view / minimap / syntax mac (`syntax_spans`, `SyntaxHighlighter`) | `ffi-swift/src/syntax.rs`, `mac/Sources/OrreryUI/{Kit/CodeView,Kit/Minimap,Syntax/CodeSyntax}.swift` (`mac-syntax.md`) |
 | Bridge E2E adapter GPUI (server WS `e2e-host`, registry `mark`, click / type / key / scroll, metrics, screenshot, `vm`, `status-item`, `answer`, `notify-log`) | `apps/win/src/e2e/{bridge,exec,registry,mark,query,slices,probe}.rs` (`win-e2e.md`) |
 | Tô cú pháp tree-sitter (17 ngôn ngữ, span tăng dần, ngưỡng FPN-011) | `apps/core/crates/core-syntax/src/lib.rs::highlight`, `engine.rs::Highlighter` (`core-syntax.md`) |
-| Phản hồi theo thời gian O6 (phase 100 ms / 1 s / 3 s, hoãn 200 ms), lint | `apps/core/crates/core-vm/src/feedback.rs::{phase,shown,Pending}`, `scripts/lint-feedback.mjs` (`core-vm-feedback.md`) |
 | List lớn mac (NSTableView / NSOutlineView bọc, ngưỡng 2 000, nối Files / Disk / History / LogList), update-event đẩy Swift | `apps/mac/Sources/OrreryUI/Kit/{KitTable,KitTableCore,KitOutline,KitBigList}.swift`, `apps/core/crates/ffi-swift/src/event_tap.rs` (`mac-lists.md`) |
 | Board Monitor mac (thẻ, monogram, Done, jump) | `apps/mac/Sources/FeatureOrbit/{Model/BoardCardInfo,Views/BoardCardParts}.swift` (`mac-monitor-board.md`) |
 | Inbox mac phím J/K/E/S, snooze, Esc toast (P4.14) | `mac/Sources/FeatureInbox/Views/InboxView.swift` (`native-toasts.md`) |
+| Rail + footer mac (P4.12-13) | `mac/Sources/FeatureRail`, `Router/Shell` (`mac-rail-shell.md`) |
+
+| Terminal mac vẽ SwiftTerm, byte C ABI thẳng IO thread, theme / font (WP-03.10M-a) | `apps/mac/Sources/FeatureTerminal/{PaneFeed,TermTheme,HubTerminalView}.swift`, `OrreryBridge/HotBytes.swift` (`mac-core.md`) |
+| Canvas workspace mac: cây layout, stage 1 / 2 / lưới, divider, group frame, drag + compass, layout menu (P5.12) | `apps/mac/Sources/FeatureWorkspace/Views/Canvas/WorkspaceCanvas.swift`, `Model/WorkspaceLayout+Tree.swift`, `apps/core/crates/ffi-swift/src/{ws_geom,ws_drag}.rs` (`mac-workspace-canvas.md`) |

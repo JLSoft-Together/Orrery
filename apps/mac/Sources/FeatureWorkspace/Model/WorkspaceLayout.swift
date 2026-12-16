@@ -43,16 +43,15 @@ public struct PaneGroup: Sendable, Equatable, Identifiable {
     public var id: String
     public var tabs: [PaneTab]
     public var activeId: String?
-    public var weight: Double
 
     public var active: PaneTab? { tabs.first { $0.id == activeId } ?? tabs.first }
 }
 
 public struct WorkspaceLayout: Sendable, Equatable {
-    public static let maxGroups = 4
-    public static let minWeight = 0.15
+    public static let maxGroups = 6
 
     public internal(set) var groups: [PaneGroup] = []
+    public internal(set) var tree: WsTree?
     public internal(set) var focusedGroupId: String?
     public internal(set) var closed: [ClosedPane] = []
     var counter = 0
@@ -78,8 +77,8 @@ public struct WorkspaceLayout: Sendable, Equatable {
             focusedGroupId = groups[0].id
             return 0
         }
-        let g = PaneGroup(id: nextId("g"), tabs: [], activeId: nil, weight: 1)
-        groups.append(g)
+        let g = PaneGroup(id: nextId("g"), tabs: [], activeId: nil)
+        attach(g, after: nil)
         focusedGroupId = g.id
         return 0
     }
@@ -147,21 +146,21 @@ public struct WorkspaceLayout: Sendable, Equatable {
         }
         if groups[gi].tabs.isEmpty && groups.count > 1 {
             let removed = groups.remove(at: gi)
-            for i in groups.indices { groups[i].weight += removed.weight / Double(groups.count) }
+            tree = tree?.removing(removed.id)
             if focusedGroupId == removed.id { focusedGroupId = groups[max(0, gi - 1)].id }
+            settleFrames()
         }
     }
 
     @discardableResult
-    public mutating func splitRight(title: String, cwd: String?) -> String? {
+    public mutating func splitRight(title: String, cwd: String?, row: Bool = true) -> String? {
         guard groups.count < Self.maxGroups else { return nil }
         let gi = ensureGroup()
-        let half = groups[gi].weight / 2
-        groups[gi].weight = half
         let tab = PaneTab(id: nextId("t"), source: .shell, title: title, cwd: cwd)
-        let g = PaneGroup(id: nextId("g"), tabs: [tab], activeId: tab.id, weight: half)
-        groups.insert(g, at: gi + 1)
+        let g = PaneGroup(id: nextId("g"), tabs: [tab], activeId: tab.id)
+        attach(g, after: groups[gi].id, row: row)
         focusedGroupId = g.id
+        settleFrames()
         return tab.id
     }
 
@@ -180,20 +179,6 @@ public struct WorkspaceLayout: Sendable, Equatable {
                 groups[gi].tabs[ti].mode = mode
             }
         }
-    }
-
-    public mutating func resize(seam index: Int, delta: Double) {
-        guard index >= 0, index + 1 < groups.count else { return }
-        let total = groups[index].weight + groups[index + 1].weight
-        let left = min(max(groups[index].weight + delta, Self.minWeight), total - Self.minWeight)
-        groups[index].weight = left
-        groups[index + 1].weight = total - left
-    }
-
-    public mutating func equalize() {
-        guard !groups.isEmpty else { return }
-        let w = 1.0 / Double(groups.count)
-        for i in groups.indices { groups[i].weight = w }
     }
 
     public mutating func retitle(session ref: SessionRef, title: String) {

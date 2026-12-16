@@ -21,39 +21,16 @@ public struct WorkspaceView<Pane: View>: View {
                 }
                 .kitSurface(.surface)
             } else {
-                GeometryReader { geo in groups(width: geo.size.width) }
-            }
-        }
-        .kitSurface(.seam)
-        .elevation(.raised, surface: .seam)
-    }
-
-    private func groups(width: CGFloat) -> some View {
-        let groups = model.layout.groups
-        let total = groups.reduce(0) { $0 + $1.weight }
-        let usable = max(width - CGFloat(max(groups.count - 1, 0)) * Size.seam, 1)
-        return HStack(spacing: Size.seam) {
-            ForEach(Array(groups.enumerated()), id: \.element.id) { index, group in
-                GroupView(
-                    group: group,
-                    focused: group.id == (model.layout.focusedGroupId ?? groups.first?.id),
-                    model: model,
-                    hooks: hooks,
-                    pane: pane
-                )
-                .frame(width: usable * CGFloat(group.weight / max(total, 0.0001)))
-                .overlay(alignment: .trailing) {
-                    if index < groups.count - 1 {
-                        SplitDivider { dx in
-                            model.layout.resize(seam: index, delta: Double(dx / usable) * total)
-                        } onReset: {
-                            model.layout.equalize()
-                        }
-                        .offset(x: Size.seamHit / 2 + Size.seam / 2)
+                GeometryReader { geo in
+                    VStack(spacing: 0) {
+                        if model.layout.groups.count > 1 { StageBar(model: model, canvas: geo.size) }
+                        WorkspaceCanvas(model: model, hooks: hooks, pane: pane)
                     }
                 }
             }
         }
+        .kitSurface(.seam)
+        .elevation(.raised, surface: .seam)
     }
 }
 
@@ -63,6 +40,7 @@ struct GroupView<Pane: View>: View {
     @Bindable var model: WorkspaceModel
     let hooks: WorkspaceHooks
     let pane: (PaneTab, Bool) -> Pane
+    var dragHandle: PaneDragHandle?
 
     var body: some View {
         VStack(spacing: 0) {
@@ -87,7 +65,7 @@ struct GroupView<Pane: View>: View {
                 }
             }
             if let active = group.active {
-                PaneHeader(tab: active, info: hooks.header(active), model: model, hooks: hooks)
+                PaneHeader(tab: active, info: hooks.header(active), model: model, hooks: hooks, dragHandle: dragHandle)
                 pane(active, focused)
                     .id(active.id)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -105,10 +83,12 @@ struct PaneHeader: View {
     let info: PaneHeaderInfo
     @Bindable var model: WorkspaceModel
     let hooks: WorkspaceHooks
+    var dragHandle: PaneDragHandle?
 
     var body: some View {
         HStack(spacing: Space.md) {
             HStack(spacing: Space.xs) {
+                if dragHandle != nil { KitIcon(.drag, size: .xs, tone: .tertiary) }
                 KitText(info.machine, .small, tone: .secondary)
                 if let project = info.project {
                     KitText("/", .small, tone: .tertiary)
@@ -121,6 +101,9 @@ struct PaneHeader: View {
                 }
             }
             .layoutPriority(-1)
+            .contentShape(Rectangle())
+            .gesture(gripGesture)
+            .kitID("ws", "pane-grip-\(tab.id)")
             Spacer(minLength: Space.md)
             if !info.clash.isEmpty {
                 KitMenuButton(L.f("ws.clash", info.clash.count), icon: .clash, variant: .secondary, entries: hooks.clashMenu(tab, info.clash))
@@ -152,6 +135,12 @@ struct PaneHeader: View {
         .frame(height: Size.paneHead)
         .kitSurface(.surface)
         .hairline(.bottom)
+    }
+
+    private var gripGesture: some Gesture {
+        DragGesture(minimumDistance: 0, coordinateSpace: .named(CanvasSpace.name))
+            .onChanged { v in dragHandle?.update(v.startLocation, v.location) }
+            .onEnded { _ in dragHandle?.end() }
     }
 
     private var menu: [MenuEntry] {

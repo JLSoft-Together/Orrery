@@ -34,11 +34,10 @@ extension WorkspaceLayout {
             groups[gi].activeId = tab.id
             focusedGroupId = groups[gi].id
         } else if groups.count < Self.maxGroups, !(groups.count == 1 && groups[0].tabs.isEmpty) {
-            let share = 1.0 / Double(groups.count + 1)
-            for i in groups.indices { groups[i].weight *= (1 - share) }
-            let g = PaneGroup(id: nextId("g"), tabs: [tab], activeId: tab.id, weight: share)
-            groups.insert(g, at: min(max(entry.groupIndex, 0), groups.count))
+            let g = PaneGroup(id: nextId("g"), tabs: [tab], activeId: tab.id)
+            attach(g, after: groups[min(max(entry.groupIndex - 1, 0), groups.count - 1)].id)
             focusedGroupId = g.id
+            settleFrames()
         } else {
             _ = add(tab)
         }

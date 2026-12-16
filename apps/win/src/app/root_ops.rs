@@ -38,6 +38,7 @@ impl Root {
                 OrbitEvent::OpenSession(id) => this.open_session(id, window, cx),
                 OrbitEvent::ViewDiff(id) => this.view_diff(id, window, cx),
                 OrbitEvent::ExitCompact => this.set_compact(false, window, cx),
+                OrbitEvent::OpenWorkspace => this.show_page(Page::Workspace, window, cx),
             });
             self.orbit = Some((view, sub));
         }

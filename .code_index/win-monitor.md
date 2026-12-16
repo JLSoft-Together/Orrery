@@ -18,7 +18,7 @@ Phần Monitor + Workspace thêm ở round 6. Khung app: `win.md`, kit: `win-kit
 
 | Chỗ | Việc |
 |---|---|
-| `features/orbit/board.rs` | 4 cột `uniform_list`, cột rỗng thu strip `BOARD_STRIP`, thẻ đầy đủ / gọn |
+| `features/orbit/board*.rs` | `board.rs` cột + thẻ (meter, file đang đụng, dots subagent, nút "..."), `board_model.rs` thuần (GroupBy status / project / agent qua core-vm `lane_sessions`, done timeline, freeze, phím mũi tên), `board_state.rs`, `board_actions.rs` (hover freeze, lọc project, popover), `board_menu.rs` (menu thẻ + notice 1,8 s), `board_done.rs` (3 dòng + "N nữa") |
 | `features/orbit/commands.rs` | thanh + bảng lệnh đang chạy, phím `` ` `` (không khi đang gõ ô tìm) |
 | `features/orbit/view.rs` | `board_mode`, `board_compact`, `commands_open`, `compact`, `OrbitEvent::ExitCompact` |
 | `features/rail/{view,render}.rs` | 3 bề rộng (`mode_width`, `flatten_mode`), nút `rail-mode` |

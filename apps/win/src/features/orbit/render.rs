@@ -73,7 +73,7 @@ impl OrbitView {
             .child(chips.flex_1().min_w_0())
             .child(seg)
             .when(!self.compact, |d| d.child(views))
-            .when(board, |d| d.child(density))
+            .when(board, |d| d.child(self.group_controls(cx)).child(density))
     }
 
     fn lane_row(&self, ix: usize, li: usize, cx: &mut Context<Self>) -> AnyElement {
@@ -189,35 +189,6 @@ impl OrbitView {
             .px(Space::MD)
             .into_any_element()
     }
-
-    fn menu_layer(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
-        let (r, at) = self.menu.clone()?;
-        let s = self.session_at(&r)?;
-        let (id1, id2, id3) = (s.id.clone(), s.id.clone(), s.id.clone());
-        let mut items = div().flex().flex_col();
-        items = items.child(
-            kit::menu_item("orbit-m-open", false, cx)
-                .child(kit::icon(Icon::Terminal, Tone::Secondary, cx))
-                .child(t(cx, "orbit.openPane"))
-                .on_click(cx.listener(move |this, _, _, cx| this.open_pane(&id1, cx))),
-        );
-        if s.is_local() && s.diff_files > 0 {
-            items = items.child(
-                kit::menu_item("orbit-m-diff", false, cx)
-                    .child(kit::icon(Icon::Diff, Tone::Secondary, cx))
-                    .child(t_args(cx, "orbit.viewChanges", &[("count", s.diff_files.to_string())]))
-                    .on_click(cx.listener(move |this, _, _, cx| this.view_diff(&id2, cx))),
-            );
-        }
-        let pin = if s.pinned { "orbit.unpin" } else { "orbit.pin" };
-        items = items.child(
-            kit::menu_item("orbit-m-pin", false, cx)
-                .child(kit::icon(Icon::Pin, Tone::Secondary, cx))
-                .child(t(cx, pin))
-                .on_click(cx.listener(move |this, _, _, cx| this.toggle_pin(&id3, cx))),
-        );
-        Some(kit::context_menu(at, items, cx))
-    }
 }
 
 impl Render for OrbitView {
@@ -230,14 +201,18 @@ impl Render for OrbitView {
             );
         }
         let detail = self.detail_panel(cx);
-        let main = if self.board_mode() && !self.data.sessions.is_empty() { self.board_view(cx) } else { self.list(cx) };
+        let stale = matches!(self.vm.read(cx).conn, crate::vm::source::Conn::Offline { .. }) && !self.data.sessions.is_empty();
+        let main = if self.board_mode() { self.board_main(cx) } else { self.list(cx) };
+        let banner = stale.then(|| kit::banner(Icon::Info, Status::Waiting, cx).mx(Space::MD).child(t(cx, "board.stale")));
+        let main = div().flex_1().min_h_0().flex().flex_col().when(stale, |d| d.opacity(0.9)).children(banner).child(main);
         let body = div().flex_1().min_h_0().flex().child(div().flex_1().min_w_0().flex().flex_col().pt(Space::XS).child(main)).children(detail);
         let commands = self.command_panel(cx);
-        let menu = self.menu_layer(cx);
+        let layers = [self.menu_layer(cx), self.subagent_layer(cx), self.project_layer(cx), self.notice_layer(cx)];
         kit::canvas_fill(cx)
             .id("orbit")
             .key_context("Orbit")
             .track_focus(&self.focus)
+            .relative()
             .flex_1()
             .min_w_0()
             .flex()
@@ -249,7 +224,7 @@ impl Render for OrbitView {
             .child(kit::rule(cx))
             .child(body)
             .children(commands)
-            .children(menu)
+            .children(layers.into_iter().flatten())
     }
 }
 
@@ -257,10 +232,11 @@ impl OrbitView {
     fn on_key(&mut self, ev: &KeyDownEvent, window: &mut Window, cx: &mut Context<Self>) {
         let typing = gpui::Focusable::focus_handle(self.search.read(cx), cx).is_focused(window);
         match ev.keystroke.key.as_str() {
-            "escape" if self.menu.is_some() => self.close_menu(cx),
+            "escape" if self.menu.is_some() || self.ui.subagents.is_some() || self.ui.project_menu.is_some() => self.close_menu(cx),
             "escape" if self.selected.is_some() => self.select(None, cx),
             "escape" if self.compact => cx.emit(super::view::OrbitEvent::ExitCompact),
             "`" if !typing && !ev.keystroke.modifiers.modified() => self.toggle_commands(cx),
+            _ if !typing && self.board_key(ev, cx) => {}
             _ => return,
         }
         cx.stop_propagation();

@@ -1,3 +1,4 @@
+use super::board_model::{self, BoardView};
 use crate::ui::i18n::t;
 use crate::ui::icons::Icon;
 use crate::ui::kit::{InputEvent, TextInput};
@@ -19,6 +20,7 @@ pub enum OrbitEvent {
     OpenSession(String),
     ViewDiff(String),
     ExitCompact,
+    OpenWorkspace,
 }
 
 #[derive(Default)]
@@ -28,6 +30,7 @@ pub struct OrbitData {
     pub rows: Vec<OrbitRow>,
     pub counts: HashMap<StatusFilter, usize>,
     pub board: Board,
+    pub bview: BoardView,
     pub commands: Vec<CommandRow>,
     pub snoozed: HashSet<String>,
 }
@@ -48,6 +51,7 @@ pub struct OrbitView {
     pub(super) commands_open: bool,
     pub(super) compact: bool,
     pub(super) open_columns: HashSet<BoardColumn>,
+    pub(super) ui: super::board_state::BoardUi,
     refreshes: usize,
     _subs: Vec<Subscription>,
 }
@@ -89,6 +93,7 @@ impl OrbitView {
             commands_open,
             compact: false,
             open_columns: HashSet::new(),
+            ui: Default::default(),
             refreshes: 0,
             _subs: subs,
         };
@@ -130,19 +135,35 @@ impl OrbitView {
         let counts = counts_by_filter(&sessions);
         let lanes = lanes(&sessions, &self.filter);
         let rows = rows(&sessions, &lanes, &self.toggled);
-        let board = board(&sessions, &self.filter, &snoozed);
         let commands = running_commands(&machines, now);
         self.detail = self.selected.as_ref().and_then(|r| vm.state_of(&r.id).filter(|(m, _)| m.id == r.machine).map(|(_, s)| Rc::new(detail(s, &r.id, now, &self.tz))));
-        self.data = Rc::new(OrbitData { sessions, lanes, rows, counts, board, commands, snoozed });
+        let (board, bview) = self.compose_board(&sessions, &snoozed, now);
+        self.data = Rc::new(OrbitData { sessions, lanes, rows, counts, board, bview, commands, snoozed });
         cx.notify();
     }
 
+    fn compose_board(&self, sessions: &[OrbitSession], snoozed: &HashSet<String>, now: jiff::Timestamp) -> (Board, BoardView) {
+        let mut board = board(sessions, &self.filter, snoozed);
+        let project = self.ui.project_for(self.ui.group_by, sessions);
+        board_model::apply_project(&mut board, sessions, project.as_deref());
+        board_model::apply_freeze(&mut board, sessions, &self.ui.frozen);
+        let offset = self.tz.to_offset(now).seconds() / 60;
+        let bview = board_model::compose(sessions, &self.filter, &board, self.ui.group_by, now, offset, &self.ui.frozen);
+        (board, bview)
+    }
+
+    pub(super) fn update_detail(&mut self, cx: &mut Context<Self>) {
+        let now = jiff::Timestamp::now();
+        let vm = self.vm.read(cx);
+        self.detail = self.selected.as_ref().and_then(|r| vm.state_of(&r.id).filter(|(m, _)| m.id == r.machine).map(|(_, s)| Rc::new(detail(s, &r.id, now, &self.tz))));
+    }
+
     pub(super) fn relayout(&mut self, cx: &mut Context<Self>) {
-        let d = &self.data;
+        let d = self.data.clone();
         let lanes = lanes(&d.sessions, &self.filter);
         let rows = rows(&d.sessions, &lanes, &self.toggled);
-        let board = board(&d.sessions, &self.filter, &d.snoozed);
-        self.data = Rc::new(OrbitData { sessions: d.sessions.clone(), lanes, rows, counts: d.counts.clone(), board, commands: d.commands.clone(), snoozed: d.snoozed.clone() });
+        let (board, bview) = self.compose_board(&d.sessions, &d.snoozed, jiff::Timestamp::now());
+        self.data = Rc::new(OrbitData { sessions: d.sessions.clone(), lanes, rows, counts: d.counts.clone(), board, bview, commands: d.commands.clone(), snoozed: d.snoozed.clone() });
         cx.notify();
     }
 
@@ -239,7 +260,8 @@ impl OrbitView {
     }
 
     pub fn close_menu(&mut self, cx: &mut Context<Self>) {
-        if self.menu.take().is_some() {
+        let had = self.menu.take().is_some() | self.ui.subagents.take().is_some() | self.ui.project_menu.take().is_some();
+        if had {
             cx.notify();
         }
     }

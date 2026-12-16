@@ -12,7 +12,10 @@
 | `apps/win/nsis/hooks.nsh` | `NSIS_HOOK_{PRE,POST}INSTALL`, `POSTUNINSTALL`; script ghép `nsisText(version)` (ORRERY_APP_ID, ORRERY_CHANNEL...) lên đầu thành `hooks.<kênh>.nsh` |
 | `apps/mac/App/Orrery.entitlements` | chỉ `app-sandbox=false`; `CODE_SIGN_ENTITLEMENTS` ở `project.yml` + codesign app |
 | `apps/mac/App/Mo-lan-dau.txt` | vào dmg thành `Mở lần đầu.txt` |
-| `.github/workflows/desktop.yml` job `native` | build native (không publish), tag `preview-v*` hoặc dispatch; chọn khoá updater theo kênh |
+| `.github/workflows/desktop.yml` job `native` | build native (không publish), tag `preview-v*` hoặc dispatch; chọn khoá updater theo kênh; tắt Preview sau G5 bằng repo variable `ORRERY_PREVIEW_OFF=true` (C13). Job `native-assets` chạy `check` + `merge` trên artifact |
+| `scripts/release-assets-check.mjs` (+ `.test.mjs`, npm `release:check`) | `check` (port `pick_asset` của v4.0.0 / v4.1.0 = `pickLoose`, 4.2.N / HEAD = `pickNative`; stable: 4.0 / 4.1 chỉ ra asset cầu 4.2.N, 4.2 / HEAD ra `Orrery_Setup_<v>.exe` / `Orrery_<v>_<arch>.dmg`; preview: không picker nào chọn được; không asset `Preview` khớp regex 4.x), `merge`, `verify-feed` (url, sha256 so digest release + file tải về), `tag-version`, `sourceParity` (so với `pick.rs` ở tag / HEAD) |
+| `.github/workflows/release.yml` | input `channel` tauri / preview / stable; stable tải asset cầu từ `bridge_tag` (v4.2.N), chạy `check` trước `gh release create`; preview luôn `--prerelease --latest=false`; stable `make_latest` (cổng 45 ngày C15 do chủ nhân); sau publish kiểm `releases/latest` = `vX.Y.Z` |
+| `.github/workflows/feed.yml` | `publish`: tải asset đã phát hành, kiểm sha256 (digest + mảnh), merge, ghi release `feed-<kênh>` (`--prerelease --latest=false`, giữ thêm `latest.<version>.json`); `yank`: đặt lại `latest.<version>.json` cũ thành `latest.json`, tuỳ chọn `draft_tag`; concurrency theo kênh |
 
 ## Bất biến
 - Không ký Authenticode (C17). Ký gói update bằng `cargo packager signer sign` với `ORRERY_UPDATER_KEY` (+ `_PASSWORD`) của kênh; thiếu khoá thì cảnh báo, không fail. Preview và chính dùng 2 khoá khác nhau (secret `_PREVIEW` / `_STABLE` ở CI).
@@ -21,7 +24,7 @@
 - Kênh chỉ đổi: productName, identifier, exe, AUMID, feed, khoá updater. Data dir, keyring, scheme, tên autostart `Orrery` dùng chung: hooks không ghi scheme, chỉ giữ / khôi phục giá trị Run `Orrery`.
 - Gỡ Preview chỉ xoá `HKCU\Software\Classes\AppUserModelId\<AUMID của kênh mình>` (R1B-21).
 - Không còn webview (16/12): không cài WebView2, không đóng `web/`; resource win = `apk/*`, `layout-daemon/ccm-project-model.gradle` (font nhúng trong binary); mac nhúng thêm vào `Contents/Resources` ở bước 4 trước khi ký.
-- Mảnh feed `latest.<kênh>.<windows|arm64|x64>.json` ghi cạnh asset; ghép thành `latest.json` thuộc WP-10.8 / 10.10 (`feed-entry.mjs`, `feed.yml`).
+- Mảnh feed `latest.<kênh>.<windows|arm64|x64>.json` ghi cạnh asset; `release-assets-check.mjs merge` ghép thành `latest.json` (`version`, `minOs` {windows 10.0.17763, macos 15.0}, `notes`, `pubDate`, `platforms`); `feed-entry.mjs` (WP-10.8) vẫn của mac updater.
 - mac-core không có cờ `--arch`: chọn arch qua env `NATIVE_ARCH_ACTUAL`.
 
 ## Liên kết

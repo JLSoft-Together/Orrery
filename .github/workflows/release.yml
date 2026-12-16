@@ -3,8 +3,13 @@ name: release
 on:
   workflow_dispatch:
     inputs:
+      channel:
+        description: tauri (4.x, v*), preview (preview-v*, always prerelease) or stable (native v5.x)
+        type: choice
+        options: [tauri, preview, stable]
+        default: tauri
       tag:
-        description: Tag to release, e.g. v1.2.1
+        description: Tag to release, e.g. v4.2.1, preview-v5.0.0-preview.1 or v5.0.0
         required: true
       run_id:
         description: ID of the desktop workflow run whose artifacts to publish
@@ -12,6 +17,13 @@ on:
       notes:
         description: Release notes (markdown)
         required: true
+      bridge_tag:
+        description: stable only, tag of the 4.2.N release that supplies the bridge assets, e.g. v4.2.3
+        required: false
+      make_latest:
+        description: stable only, mark as latest (leave off until 4.2.x has been latest for 45 days, C15)
+        type: boolean
+        default: true
 
 permissions:
   contents: write
@@ -21,17 +33,87 @@ jobs:
   publish:
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
       - uses: actions/download-artifact@v4
         with:
           run-id: ${{ inputs.run_id }}
           github-token: ${{ github.token }}
           path: dist
           merge-multiple: true
+      - name: Check the tag fits the channel
+        env:
+          CHANNEL: ${{ inputs.channel }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          case "$CHANNEL" in
+            tauri) [[ "$TAG" =~ ^v4\.[0-9]+\.[0-9]+$ ]] || { echo "::error::tauri channel needs a v4.x.y tag"; exit 1; } ;;
+            preview) [[ "$TAG" =~ ^preview-v5\.[0-9]+\.[0-9]+-preview\.[0-9]+$ ]] || { echo "::error::preview channel needs a preview-v5.x.y-preview.N tag"; exit 1; } ;;
+            stable) [[ "$TAG" =~ ^v5\.[0-9]+\.[0-9]+$ ]] || { echo "::error::stable channel needs a v5.x.y tag"; exit 1; } ;;
+          esac
+      - name: Fetch the 4.2.N bridge assets
+        if: inputs.channel == 'stable'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRIDGE_TAG: ${{ inputs.bridge_tag }}
+        run: |
+          if [[ ! "$BRIDGE_TAG" =~ ^v4\.2\.[0-9]+$ ]]; then
+            echo "::error::bridge_tag must be a v4.2.N tag"
+            exit 1
+          fi
+          gh release download "$BRIDGE_TAG" --repo "$GITHUB_REPOSITORY" --dir dist --pattern 'Orrery-Setup-4.2.*.exe' --pattern 'Orrery-4.2.*-arm64.dmg' --pattern 'Orrery-4.2.*-x64.dmg'
+      - name: Check release assets before publish
+        if: inputs.channel != 'tauri'
+        env:
+          CHANNEL: ${{ inputs.channel }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          version=$(node scripts/release-assets-check.mjs tag-version --tag "$TAG")
+          node scripts/release-assets-check.mjs check --dir dist --version "$version" --channel "$CHANNEL" --table
       - name: Create release
         env:
           GH_TOKEN: ${{ github.token }}
+          CHANNEL: ${{ inputs.channel }}
           TAG: ${{ inputs.tag }}
           NOTES: ${{ inputs.notes }}
+          MAKE_LATEST: ${{ inputs.make_latest }}
         run: |
           printf '%s\n' "$NOTES" > notes.md
-          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --latest --title "Orrery $TAG" --notes-file notes.md dist/*.exe dist/*.dmg
+          case "$CHANNEL" in
+            tauri) flags=(--latest) ;;
+            preview) flags=(--prerelease --latest=false) ;;
+            stable) if [ "$MAKE_LATEST" = "true" ]; then flags=(--latest); else flags=(--latest=false); fi ;;
+          esac
+          files=(dist/*.exe dist/*.dmg)
+          if [ "$CHANNEL" != "tauri" ]; then
+            shopt -s nullglob
+            files+=(dist/*.apk)
+          fi
+          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" "${flags[@]}" --title "Orrery $TAG" --notes-file notes.md "${files[@]}"
+      - name: Check releases/latest
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CHANNEL: ${{ inputs.channel }}
+          TAG: ${{ inputs.tag }}
+          MAKE_LATEST: ${{ inputs.make_latest }}
+        run: |
+          latest=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name)
+          echo "releases/latest is $latest"
+          if [[ ! "$latest" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::releases/latest must be vX.Y.Z, got $latest"
+            exit 1
+          fi
+          if [ "$CHANNEL" = "preview" ] && [ "$latest" = "$TAG" ]; then
+            echo "::error::a preview release became latest"
+            exit 1
+          fi
+          if [ "$CHANNEL" = "tauri" ] && [ "$latest" != "$TAG" ]; then
+            echo "::error::$TAG is not latest"
+            exit 1
+          fi
+          if [ "$CHANNEL" = "stable" ] && [ "$MAKE_LATEST" = "true" ] && [ "$latest" != "$TAG" ]; then
+            echo "::error::$TAG is not latest"
+            exit 1
+          fi

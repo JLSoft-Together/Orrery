@@ -104,7 +104,7 @@ jobs:
           fi
 
   native:
-    if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/preview-v')
+    if: (github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/preview-v')) && !((startsWith(github.ref, 'refs/tags/preview-v') || inputs.channel == 'preview') && vars.ORRERY_PREVIEW_OFF == 'true')
     strategy:
       fail-fast: false
       matrix:
@@ -169,6 +169,26 @@ jobs:
           name: orrery-native-${{ env.NATIVE_CHANNEL }}-${{ runner.os }}
           path: ${{ matrix.files }}
           if-no-files-found: error
+
+  native-assets:
+    needs: native
+    runs-on: ubuntu-latest
+    env:
+      NATIVE_CHANNEL: ${{ startsWith(github.ref, 'refs/tags/preview-v') && 'preview' || inputs.channel }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: orrery-native-${{ env.NATIVE_CHANNEL }}-*
+          path: native
+          merge-multiple: true
+      - name: Check asset names, 4.x pickers and fragments
+        run: |
+          node scripts/release-assets-check.mjs check --dir native --channel "$NATIVE_CHANNEL" --table
+          node scripts/release-assets-check.mjs merge --dir native --channel "$NATIVE_CHANNEL" --out "$RUNNER_TEMP/latest.json"
 
   publish:
     needs: build

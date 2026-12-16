@@ -1,0 +1,132 @@
+name: feed
+
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: publish writes the feed of a released tag, yank puts an earlier version back
+        type: choice
+        options: [publish, yank]
+        default: publish
+      channel:
+        description: Feed channel
+        type: choice
+        options: [preview, stable]
+        default: preview
+      tag:
+        description: Release tag whose feed is written (publish) or restored (yank), e.g. preview-v5.0.0-preview.2 or v5.0.0
+        required: true
+      run_id:
+        description: publish only, ID of the desktop workflow run that holds the latest.<channel>.*.json fragments
+        required: false
+      draft_tag:
+        description: yank only, optional broken release tag to turn back into a draft
+        required: false
+
+permissions:
+  contents: write
+  actions: read
+
+concurrency:
+  group: feed-${{ inputs.channel }}
+  cancel-in-progress: false
+
+jobs:
+  feed:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      ACTION: ${{ inputs.action }}
+      CHANNEL: ${{ inputs.channel }}
+      TAG: ${{ inputs.tag }}
+      FEED_TAG: feed-${{ inputs.channel }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Tag fits the channel
+        run: |
+          version=$(node scripts/release-assets-check.mjs tag-version --tag "$TAG")
+          if [ "$CHANNEL" = "preview" ] && [[ "$TAG" != preview-v* ]]; then
+            echo "::error::preview feed needs a preview-v* tag"
+            exit 1
+          fi
+          if [ "$CHANNEL" = "stable" ] && [[ "$TAG" == preview-v* ]]; then
+            echo "::error::stable feed needs a v* tag"
+            exit 1
+          fi
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+      - name: Release assets and digests
+        run: |
+          mkdir -p work
+          state=$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json isDraft,assets)
+          if [ "$(echo "$state" | node -p 'JSON.parse(require("fs").readFileSync(0,"utf8")).isDraft')" = "true" ]; then
+            echo "::error::$TAG is a draft"
+            exit 1
+          fi
+          echo "$state" > work/assets.json
+      - name: Download fragments
+        if: inputs.action == 'publish'
+        uses: actions/download-artifact@v4
+        with:
+          run-id: ${{ inputs.run_id }}
+          github-token: ${{ github.token }}
+          pattern: orrery-native-${{ inputs.channel }}-*
+          path: work/frag
+          merge-multiple: true
+      - name: Download the released installers and verify sha256
+        if: inputs.action == 'publish'
+        run: |
+          mkdir -p work/files
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --dir work/files --pattern 'Orrery*_*.exe' --pattern 'Orrery*_*.dmg'
+          node scripts/release-assets-check.mjs check --assets work/assets.json --version "$VERSION" --channel "$CHANNEL" --require-digest
+          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json body --jq .body > work/notes.md
+          node scripts/release-assets-check.mjs merge --dir work/frag --channel "$CHANNEL" --notes-file work/notes.md --out work/latest.json
+          node scripts/release-assets-check.mjs verify-feed --feed work/latest.json --assets work/assets.json --channel "$CHANNEL" --tag "$TAG" --files work/files
+          cp work/latest.json "work/latest.$VERSION.json"
+      - name: Restore an earlier feed
+        if: inputs.action == 'yank'
+        run: |
+          gh release download "$FEED_TAG" --repo "$GITHUB_REPOSITORY" --dir work --pattern "latest.$VERSION.json"
+          node scripts/release-assets-check.mjs verify-feed --feed "work/latest.$VERSION.json" --assets work/assets.json --channel "$CHANNEL" --tag "$TAG"
+          cp "work/latest.$VERSION.json" work/latest.json
+      - name: Ensure the feed release is a prerelease and never latest
+        run: |
+          if ! gh release view "$FEED_TAG" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            gh release create "$FEED_TAG" --repo "$GITHUB_REPOSITORY" --prerelease --latest=false --title "Orrery feed $CHANNEL" --notes "Auto-generated feed for the $CHANNEL channel. Do not edit by hand."
+          fi
+          gh release edit "$FEED_TAG" --repo "$GITHUB_REPOSITORY" --prerelease --latest=false
+      - name: Upload the feed
+        run: |
+          if [ "$ACTION" = "publish" ]; then
+            gh release upload "$FEED_TAG" --repo "$GITHUB_REPOSITORY" --clobber work/latest.json "work/latest.$VERSION.json"
+          else
+            gh release upload "$FEED_TAG" --repo "$GITHUB_REPOSITORY" --clobber work/latest.json
+          fi
+      - name: Turn a broken release back into a draft
+        if: inputs.action == 'yank' && inputs.draft_tag != ''
+        env:
+          DRAFT_TAG: ${{ inputs.draft_tag }}
+        run: |
+          if [ "$DRAFT_TAG" = "$TAG" ]; then
+            echo "::error::draft_tag must differ from the tag being restored"
+            exit 1
+          fi
+          gh release edit "$DRAFT_TAG" --repo "$GITHUB_REPOSITORY" --draft
+      - name: releases/latest never points at a feed tag
+        run: |
+          latest=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name)
+          echo "releases/latest is $latest"
+          if [[ ! "$latest" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::releases/latest must be vX.Y.Z, got $latest"
+            exit 1
+          fi
+          prerelease=$(gh release view "$FEED_TAG" --repo "$GITHUB_REPOSITORY" --json isPrerelease --jq .isPrerelease)
+          if [ "$prerelease" != "true" ]; then
+            echo "::error::$FEED_TAG is not a prerelease"
+            exit 1
+          fi
+      - name: Print the live feed
+        run: |
+          curl -fsSL "https://github.com/$GITHUB_REPOSITORY/releases/download/$FEED_TAG/latest.json" | node -p 'const f=JSON.parse(require("fs").readFileSync(0,"utf8")); `${f.version} ${Object.keys(f.platforms).join(",")}`'

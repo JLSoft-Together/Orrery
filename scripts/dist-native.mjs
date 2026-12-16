@@ -222,7 +222,7 @@ export function winSteps(c) {
     jsStep('rename', `Đổi tên thành ${name}, kiểm tên + cỡ`, () => renameWin(c, d, final)),
     signUpdateStep(() => final),
     jsStep('feed', 'Ghi mảnh latest.json (windows-x86_64)', () => {
-      const fragment = feedFragment(c.v, '10.0', { 'windows-x86_64': { url: feedUrl(c.v, name), signature: readSig(final), sha256: sha256File(final), format: 'nsis' } })
+      const fragment = feedFragment(c.v, '10.0.17763', { 'windows-x86_64': { url: feedUrl(c.v, name), signature: readSig(final), sha256: sha256File(final), format: 'nsis' } })
       writeFileSync(path.join(d.release, `latest.${c.o.channel}.windows.json`), `${JSON.stringify(fragment, null, 2)}\n`)
     }),
   ]

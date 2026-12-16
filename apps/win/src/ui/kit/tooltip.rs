@@ -123,7 +123,8 @@ mod tests {
 
     #[test]
     fn description_includes_shortcut() {
-        assert_eq!(Tooltip::new("Mở", Some("Ctrl+K".into())).description(), "Mở (Ctrl+K)");
-        assert_eq!(Tooltip::new("Mở", None).description(), "Mở");
+        let label = String::from("Open");
+        assert_eq!(Tooltip::new(label.clone(), Some("Ctrl+K".into())).description(), "Open (Ctrl+K)");
+        assert_eq!(Tooltip::new(label, None).description(), "Open");
     }
 }

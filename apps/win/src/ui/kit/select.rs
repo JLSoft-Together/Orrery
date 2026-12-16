@@ -1,4 +1,4 @@
-use super::e2e::{e2e_id, e2e_part};
+use super::e2e::{e2e_id, e2e_part, mark};
 use super::surface::popover;
 use super::text::{Tone, icon};
 use crate::ui::icons::Icon;
@@ -231,6 +231,7 @@ impl Render for Select {
         let th = theme(cx).clone();
         let focused = self.focus.is_focused(window);
         let label = self.model.selected_label().cloned();
+        let node = mark(e2e_id("select", &self.name), "button").value(label.clone().unwrap_or_default()).focused(focused);
         let trigger = div()
             .id(e2e_id("select", &self.name))
             .track_focus(&self.focus)
@@ -253,7 +254,8 @@ impl Render for Select {
                 this.set_open(open, cx);
             }))
             .child(div().flex_1().min_w_0().truncate().text_color(if label.is_some() { th.ink } else { th.ink_faint }).child(label.unwrap_or_else(|| self.placeholder.clone())))
-            .child(icon(if self.model.open { Icon::ChevronUp } else { Icon::ChevronDown }, Tone::Tertiary, cx));
+            .child(icon(if self.model.open { Icon::ChevronUp } else { Icon::ChevronDown }, Tone::Tertiary, cx))
+            .children(node);
         let mut root = div().relative().w_full().child(trigger);
         if self.model.open {
             let mut list = popover(cx).absolute().top(Size::CONTROL + Space::XS).left_0().w_full().max_h(Size::LOG_MAX).overflow_hidden().on_mouse_down_out(cx.listener(|this, _, _, cx| this.set_open(false, cx)));
@@ -272,7 +274,8 @@ impl Render for Select {
                     .px(Space::MD)
                     .rounded(shape::radius(Corner::Tag, cx))
                     .text_size(Type::SM)
-                    .child(o.label.clone());
+                    .child(o.label.clone())
+                    .children(mark(e2e_part("select", &self.name, &o.value), "menuitem").label(o.label.clone()).enabled(!o.disabled));
                 if self.model.selected == Some(i) {
                     row = row.child(icon(Icon::Check, Tone::Primary, cx));
                 }

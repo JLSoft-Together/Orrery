@@ -1,4 +1,4 @@
-use super::e2e::{e2e_id, e2e_part};
+use super::e2e::{e2e_id, e2e_part, mark};
 use crate::ui::motion;
 use crate::ui::theme::theme;
 use crate::ui::shape::{self, Corner};
@@ -155,7 +155,7 @@ impl RenderOnce for Segmented {
         }
         for (i, item) in self.model.items.iter().enumerate() {
             let on = i == self.model.selected;
-            let mut seg = div().id(e2e_part("segmented", &self.name, &item.value)).px(Space::MD).h(Size::SEG).flex().items_center().rounded(shape::radius(Corner::Tag, cx)).text_size(Type::SM).child(item.label.clone());
+            let mut seg = div().id(e2e_part("segmented", &self.name, &item.value)).px(Space::MD).h(Size::SEG).flex().items_center().rounded(shape::radius(Corner::Tag, cx)).text_size(Type::SM).child(item.label.clone()).children(mark(e2e_part("segmented", &self.name, &item.value), "tab").label(item.label.clone()).value(if on { "selected" } else { "" }).enabled(!item.disabled));
             seg = if item.disabled {
                 seg.text_color(th.ink_faint).opacity(0.5).cursor_not_allowed()
             } else if on {

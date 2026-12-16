@@ -1,5 +1,5 @@
 use super::controls::ButtonKind;
-use super::e2e::e2e_id;
+use super::e2e::{e2e_id, mark};
 use super::text::{Tone, icon};
 use crate::ui::icons::Icon;
 use crate::ui::theme::{Theme, theme};
@@ -183,7 +183,8 @@ impl RenderOnce for Button {
         } else if let Some(g) = self.glyph {
             d = d.child(icon(g, Tone::Tertiary, cx).text_color(p.ink));
         }
-        d.children(self.label)
+        let node = mark(e2e_id("button", &self.name), "button").label(self.label.clone().unwrap_or_else(|| self.a11y.clone())).enabled(live);
+        d.children(self.label).children(node)
     }
 }
 

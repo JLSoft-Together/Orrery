@@ -140,7 +140,11 @@ impl OsHub {
     fn flush(&mut self, vm: &VmModel) {
         self.model.set_waiting(tray_waiting(vm));
         match self.model.poll(Instant::now()) {
-            Poll::Apply(view) => self.shell.set_tray(&view),
+            Poll::Apply(view) => {
+                #[cfg(feature = "e2e")]
+                crate::e2e::probe::tray_applied(&view);
+                self.shell.set_tray(&view);
+            }
             Poll::Wait(d) => {
                 let _ = self.wake.try_send(d);
             }
@@ -154,6 +158,8 @@ impl OsHub {
     }
 
     pub fn badge(&self, count: usize, attention: bool) {
+        #[cfg(feature = "e2e")]
+        crate::e2e::probe::badge_set(overlay_count(count, attention));
         self.shell.set_badge(overlay_count(count, attention));
     }
 

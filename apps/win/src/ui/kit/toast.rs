@@ -1,6 +1,6 @@
 use super::button::Button;
 use super::controls::ButtonKind;
-use super::e2e::{e2e_id, e2e_part};
+use super::e2e::{e2e_id, e2e_part, mark};
 use super::surface::{Elevation, panel};
 use super::text::{Tone, icon};
 use crate::ui::icons::Icon;
@@ -193,6 +193,7 @@ impl RenderOnce for ToastHost {
             };
             let mut card = panel(Elevation::Floating, cx)
                 .id(e2e_id("toast", &spec.id))
+                .children(mark(e2e_id("toast", &spec.id), "text").label(spec.id.clone()))
                 .flex()
                 .items_start()
                 .gap(Space::MD)

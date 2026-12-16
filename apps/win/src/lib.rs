@@ -1,5 +1,7 @@
 pub mod app;
 pub mod boot;
+#[cfg(feature = "e2e")]
+pub mod e2e;
 pub mod features;
 pub mod host;
 pub mod os;

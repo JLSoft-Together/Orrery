@@ -37,6 +37,9 @@ notify = "9"
 qrcode = { version = "0.15", default-features = false }
 gpui-platform = { package = "gpui-pre-platform", version = "=0.3.16", optional = true }
 image = { version = "0.25", default-features = false, features = ["png"] }
+e2e-host = { path = "../core/crates/e2e-host", optional = true }
+e2e-proto = { path = "../core/crates/e2e-proto", optional = true }
+tokio = { version = "1", default-features = false, features = ["rt", "net", "sync", "time"], optional = true }
 
 [target.'cfg(windows)'.dependencies]
 windows = { version = "0.62", features = [
@@ -46,11 +49,14 @@ windows = { version = "0.62", features = [
     "Win32_Foundation",
     "Win32_Graphics_Dwm",
     "Win32_Graphics_Gdi",
+    "Win32_Storage_Xps",
     "Win32_Security",
     "Win32_System_Com",
     "Win32_System_DataExchange",
     "Win32_System_LibraryLoader",
+    "Win32_System_Diagnostics_ToolHelp",
     "Win32_System_Power",
+    "Win32_System_ProcessStatus",
     "Win32_System_SystemInformation",
     "Win32_System_Threading",
     "Win32_UI_Shell",
@@ -65,7 +71,7 @@ embed-resource = "3"
 [features]
 default = ["host"]
 host = ["dep:host-core"]
-e2e = []
+e2e = ["dep:e2e-host", "dep:e2e-proto", "dep:tokio"]
 qa-shot = ["gpui/test-support", "dep:gpui-platform", "gpui-platform/test-support"]
 
 [dev-dependencies]

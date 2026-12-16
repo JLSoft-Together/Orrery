@@ -289,6 +289,8 @@ impl Root {
 
 impl Render for Root {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        #[cfg(feature = "e2e")]
+        crate::e2e::registry::begin_frame(window, cx);
         self.update_title(window, cx);
         let theme_id = theme(cx).id;
         let shells = self.workspace.read(cx).shell_count();

@@ -1,4 +1,4 @@
-use super::e2e::{e2e_id, e2e_part};
+use super::e2e::{e2e_id, e2e_part, mark};
 use super::list_row::list_row;
 use crate::ui::theme::theme;
 use gpui::{AnyElement, App, FocusHandle, KeyDownEvent, Modifiers, ScrollStrategy, SharedString, UniformListScrollHandle, Window, div, prelude::*, px, uniform_list};
@@ -249,7 +249,7 @@ impl RenderOnce for VirtualList {
                 .map(|ix| {
                     let on = selected.contains(&ix);
                     let cur = active == Some(ix);
-                    let mut frame = list_row(e2e_part("list", &name, &ix.to_string()), on, cx).h(row_h).child(row(ix, on, cur, window, cx));
+                    let mut frame = list_row(e2e_part("list", &name, &ix.to_string()), on, cx).h(row_h).child(row(ix, on, cur, window, cx)).children(mark(e2e_part("list", &name, &ix.to_string()), "row").value(if on { "selected" } else { "" }));
                     if cur && !on {
                         frame = frame.bg(th.hover);
                     }

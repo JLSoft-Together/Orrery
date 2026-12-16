@@ -41,6 +41,11 @@ fn handle(root: &mut Root, call: UiCall, window: &mut Window, cx: &mut Context<R
         UiCall::OpenPath(p) => cx.open_with_system(&p),
         UiCall::Reveal(p) => cx.reveal_path(&p),
         UiCall::Confirm(req, reply) => {
+            #[cfg(feature = "e2e")]
+            if let Some(i) = crate::e2e::probe::answer_confirm(&req.title, req.buttons.len(), req.cancel) {
+                let _ = reply.send(Some(i));
+                return;
+            }
             let buttons: Vec<&str> = req.buttons.iter().map(String::as_str).collect();
             let detail = (!req.detail.is_empty()).then_some(req.detail.as_str());
             let answer = window.prompt(level(req.kind), &req.title, detail, &buttons, cx);
@@ -51,6 +56,11 @@ fn handle(root: &mut Root, call: UiCall, window: &mut Window, cx: &mut Context<R
                 .detach();
         }
         UiCall::Pick(req, reply) => {
+            #[cfg(feature = "e2e")]
+            if let Some(paths) = crate::e2e::probe::answer_paths(req.title.as_deref().unwrap_or_default()) {
+                let _ = reply.send(Some(paths));
+                return;
+            }
             let answer = cx.prompt_for_paths(pick_options(&req));
             let (filters, folder) = (req.filters.clone(), req.folder);
             cx.background_executor()
@@ -61,6 +71,11 @@ fn handle(root: &mut Root, call: UiCall, window: &mut Window, cx: &mut Context<R
                 .detach();
         }
         UiCall::SaveAs(req, reply) => {
+            #[cfg(feature = "e2e")]
+            if let Some(path) = crate::e2e::probe::answer_paths(req.title.as_deref().unwrap_or_default()).and_then(|p| p.into_iter().next()) {
+                let _ = reply.send(Some(path));
+                return;
+            }
             let answer = cx.prompt_for_new_path(&save_dir(&req), req.name.as_deref());
             let filters = req.filters.clone();
             cx.background_executor()

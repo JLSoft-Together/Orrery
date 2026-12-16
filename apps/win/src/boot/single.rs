@@ -43,13 +43,27 @@ pub fn no_single_gate(e2e_build: bool, isolated: bool, flag: Option<&str>) -> bo
 }
 
 #[cfg(feature = "host")]
-fn isolated() -> bool {
+fn host_isolated() -> bool {
     host_core::config::e2e_isolated()
 }
 
 #[cfg(not(feature = "host"))]
-fn isolated() -> bool {
+fn host_isolated() -> bool {
     false
+}
+
+#[cfg(feature = "e2e")]
+fn sandbox_isolated() -> bool {
+    e2e_host::verify_sandbox(&data_dir(), &std::env::temp_dir()).is_ok()
+}
+
+#[cfg(not(feature = "e2e"))]
+fn sandbox_isolated() -> bool {
+    false
+}
+
+fn isolated() -> bool {
+    host_isolated() || sandbox_isolated()
 }
 
 pub fn no_single() -> bool {

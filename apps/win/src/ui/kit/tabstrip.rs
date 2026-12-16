@@ -1,5 +1,5 @@
 use super::drag::drag_ghost_at;
-use super::e2e::{e2e_id, e2e_part};
+use super::e2e::{e2e_id, e2e_part, mark};
 use super::tab::{tab, tab_strip};
 use super::text::{Tone, icon};
 use crate::ui::icons::Icon;
@@ -252,7 +252,7 @@ impl RenderOnce for TabStrip {
                 });
             }
             let lead = if item.attention { icon(Icon::Waiting, Tone::Status(crate::vm::status::Status::Waiting), cx) } else { icon(Icon::Terminal, Tone::Tertiary, cx) };
-            let mut t = tab(tab_id, lead, item.label.clone(), i == self.model.active, close, cx);
+            let mut t = tab(tab_id, lead, item.label.clone(), i == self.model.active, close, cx).children(mark(e2e_part("tabstrip", &self.name, &item.id), "tab").label(item.label.clone()).value(if i == self.model.active { "selected" } else { "" }));
             if let Some(h) = self.on_event.clone() {
                 let h2 = h.clone();
                 let payload = DraggedTab { strip: self.name.clone(), from: i, label: item.label.clone() };

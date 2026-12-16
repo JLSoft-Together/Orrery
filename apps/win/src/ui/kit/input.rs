@@ -1,4 +1,4 @@
-use super::e2e::{e2e_id, e2e_part};
+use super::e2e::{e2e_id, e2e_part, mark};
 use super::text::{Tone, icon};
 use crate::ui::icons::Icon;
 use crate::ui::text_edit::TextEdit;
@@ -187,6 +187,7 @@ impl Render for TextInput {
         .absolute()
         .size_full();
         let id = self.name.as_ref().map_or_else(|| SharedString::from("text-input"), |n| e2e_id("input", n));
+        let node = mark(e2e_id("input", self.name.as_deref().unwrap_or("text-input")), "textfield").value(self.edit.text().to_string()).enabled(!self.disabled).focused(self.focus.is_focused(window));
         let show_clear = self.search && !self.edit.text().is_empty() && !self.disabled;
         let mut d = div()
             .id(id)
@@ -223,7 +224,7 @@ impl Render for TextInput {
                 .child(icon(Icon::Close, Tone::Tertiary, cx));
             d = d.child(clear);
         }
-        d.child(hook)
+        d.child(hook).children(node)
     }
 }
 

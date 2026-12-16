@@ -1,4 +1,4 @@
-use super::e2e::e2e_id;
+use super::e2e::{e2e_id, mark};
 use crate::ui::text_edit::TextEdit;
 use crate::ui::theme::theme;
 use crate::ui::shape::{self, Corner};
@@ -165,6 +165,7 @@ impl Render for TextArea {
         )
         .absolute()
         .size_full();
+        let node = mark(e2e_id("textarea", &self.name), "textfield").value(self.edit.text().to_string()).focused(focused);
         div()
             .id(e2e_id("textarea", &self.name))
             .track_focus(&self.focus)
@@ -182,6 +183,7 @@ impl Render for TextArea {
             .on_mouse_down(gpui::MouseButton::Left, cx.listener(|this, _, window, cx| window.focus(&this.focus, cx)))
             .child(col)
             .child(hook)
+            .children(node)
     }
 }
 

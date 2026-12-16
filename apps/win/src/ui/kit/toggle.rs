@@ -1,4 +1,4 @@
-use super::e2e::e2e_id;
+use super::e2e::{e2e_id, mark};
 use super::text::{Tone, icon};
 use crate::ui::icons::Icon;
 use crate::ui::theme::theme;
@@ -163,6 +163,9 @@ impl RenderOnce for Toggle {
                 if m.is_on() { d.border_4().border_color(th.ink) } else { d.border_color(if focused { th.focus } else { th.line_strong }) }
             }
         };
+        let state = if m.is_on() { "on" } else { "off" };
+        let role = if matches!(m.kind, ToggleKind::Switch) { "switch" } else { "checkbox" };
+        d = d.children(mark(e2e_id(kind, &self.name), role).label(self.name.clone()).value(state).enabled(!m.disabled).focused(focused));
         if m.disabled {
             return d.opacity(0.45).cursor_not_allowed();
         }

@@ -256,6 +256,8 @@ pub fn run(opts: StartOpts) {
         let fixture = matches!(opts.source, SourceKind::Fixture | SourceKind::Load { .. });
         let persist = opts.cache && !fixture;
         let notifier: Arc<dyn crate::vm::notify::Notifier> = if fixture { Arc::new(crate::vm::notify::LogNotifier) } else { crate::os::notifier(crate::app::os_hub::aumid()) };
+        #[cfg(feature = "e2e")]
+        let notifier = crate::e2e::probe::wrap_notifier(notifier);
         let (src, commands, wiring) = pick_source(&opts.source, notifier.clone(), cx);
         let vm = cx.new(|cx| {
             let mut m = VmModel::start(src, persist, cx);
@@ -318,6 +320,8 @@ pub fn run(opts: StartOpts) {
             Ok(handle) => {
                 cx.background_executor().timer(std::time::Duration::from_millis(300)).await;
                 let _ = handle.update(cx, |root, window, cx| apply_start_ui(root, &opts3, window, cx));
+                #[cfg(feature = "e2e")]
+                cx.update(|cx| crate::e2e::attach(handle, cx));
                 let _handle: gpui::AnyWindowHandle = handle.into();
                 if let Some(page) = opts3.overlay.as_deref().and_then(settings_page) {
                     cx.update(|cx| crate::app::settings_win::open_settings(cx, page, shot));

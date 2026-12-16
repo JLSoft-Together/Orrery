@@ -1,5 +1,5 @@
 use super::controls::kbd;
-use super::e2e::e2e_id;
+use super::e2e::{e2e_id, mark};
 use super::overlay::{OverlayModel, OverlayOutcome};
 use super::surface::{Elevation, panel, scrim};
 use super::text::{Tone, caption, icon, icon_lg};
@@ -234,6 +234,7 @@ impl RenderOnce for Dialog {
         let foot = div().flex().items_center().justify_end().gap(Space::MD).px(Space::X3L).py(Space::XL).border_t_1().border_color(th.line).child(self.footer);
         let mut frame = panel(Elevation::Floating, cx)
             .id(e2e_id("dialog", &self.name))
+            .children(mark(e2e_id("dialog", &self.name), "dialog").label(self.name.clone()))
             .bg(th.raised)
             .rounded(shape::radius(Corner::Dialog, cx))
             .flex()

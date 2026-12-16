@@ -1,5 +1,5 @@
 use super::controls::kbd;
-use super::e2e::{e2e_id, e2e_part};
+use super::e2e::{e2e_id, e2e_part, mark};
 use super::surface::{menu_item, menu_section, popover};
 use super::text::{Tone, icon};
 use crate::ui::icons::Icon;
@@ -55,7 +55,7 @@ impl Menu {
                 MenuEntry::Separator => col.child(super::surface::rule(cx).my(Space::XS)),
                 MenuEntry::Section(l) => col.child(menu_section(l.clone(), cx)),
                 MenuEntry::Item { id, label, keys, disabled, kind } => {
-                    let mut row = menu_item(e2e_part("menu", &self.name, id), active == Some(i), cx).flex().items_center().gap(Space::MD).px(Space::MD).text_size(Type::SM);
+                    let mut row = menu_item(e2e_part("menu", &self.name, id), active == Some(i), cx).flex().items_center().gap(Space::MD).px(Space::MD).text_size(Type::SM).children(mark(e2e_part("menu", &self.name, id), "menuitem").label(label.clone()).enabled(!*disabled));
                     let lead = match kind {
                         ItemKind::Check(true) | ItemKind::Radio(true) => Some(Icon::Check),
                         _ => None,
@@ -84,6 +84,7 @@ impl Menu {
                         .gap(Space::MD)
                         .px(Space::MD)
                         .text_size(Type::SM)
+                        .children(mark(e2e_part("menu", &self.name, id), "menuitem").label(label.clone()))
                         .child(div().size(Size::ICON).flex_none())
                         .child(div().flex_1().min_w_0().truncate().text_color(th.ink).child(label.clone()))
                         .child(icon(Icon::ChevronRight, Tone::Tertiary, cx));

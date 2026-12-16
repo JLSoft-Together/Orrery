@@ -7,6 +7,7 @@ pub mod hot;
 mod i18n;
 mod instance;
 mod menu;
+mod shell;
 mod monitor;
 mod term;
 mod ui;
@@ -24,6 +25,7 @@ pub use hot::{orrery_term_clear_byte_cb, orrery_term_pause_read, orrery_term_res
 pub use i18n::i18n_t;
 pub use instance::{instance_acquire, CtlEventDto, InstanceAskCallback, InstanceEventCallback, InstanceFfi, InstanceKindDto, InstanceRequestDto, InstanceStartDto, PeerHelloDto};
 pub use menu::menu_spec_json;
+pub use shell::{appearance_bounds, appearance_hidden_notice_shown, appearance_mark_hidden_notice, channel_name, channel_version, launch_agent_disable, launch_agent_enable, launch_agent_state, set_appearance_bounds, BoundsDto};
 pub use monitor::{MonitorObserver, MonitorTapFfi};
 pub use term::{BookmarkDto, BookmarkToggleDto, CmdEntryDto, FinishedCommandDto, MarksDto, MenuChoicesDto, MenuItemDto, TermEventDto, TermHubFfi, TermOpenDto, TermPaneFfi, TermSinkCallback};
 pub use ui::{HostUiCallback, MacUiBridge};

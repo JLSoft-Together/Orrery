@@ -12,3 +12,4 @@ Chủ nhân chốt 16/12/2026: main tự nghiệm thu WP sang `done` khi test ag
 | WP-02.16 | Mac | Instruments / os_signpost trên app thật, cửa sổ ẩn, 2 000 event/s | `docs/perf/native/s6-real.md` | chưa |
 | WP-10.4 | Mac | Keychain 3 trường hợp (SPEC-10 mục 4.3), cài `Orrery` + `Orrery Preview` song song, `external-paths-check.mjs` sau khi đổi thư mục cài; icon Preview | `.planning/native-ui/wp/WP-10.4-report.md` | chưa |
 | WP-03.9 | Mac | Phía Swift: header vào xcframework, `PaneFeed`, XCTest, bench Swift; đo `pause_read` nhiều pane | `.planning/native-ui/wp/WP-03.9-report.md` | chưa |
+| FFI-SHELL | Mac | Nối Swift: thay `DefaultsBoundsPort` bằng `appearanceBounds` / `setAppearanceBounds` (cẩn thận core giữ `look` trong RAM có thể ghi đè, xem win `look.rs:50`), Settings "Khởi động cùng máy" gọi `launchAgent*` | `.planning/native-ui/wp/FFI-SHELL-report.md` | chưa |

@@ -115,5 +115,5 @@
 "WP-08.P5.6": {"s":"done","m":"any","model":"sonnet","at":"2026-12-16","wait":"G5","why":"pane_life.rs (PtyEvent -> on_pty_event, start / restart / reconnect, kill_plan, reload_mcp) + pane_state (BootClock, mcp_missing, plan_refit); menu_queue / marks / bookmarks / cmdhist / reattach / claim đã có; p56_unit 17; treo: cầu ClientEvent -> PtyEvent ở host-core, McpFacts, UI P5.9..14; xem wp/WP-08.P5.6-report.md"},
 "WP-08.P5.3": {"s":"done","m":"any","model":"sonnet","at":"2026-12-16","wait":"G5","why":"close_flow.rs, layouts.rs, restore.rs trên close / reopen / restore_last / open_layout đã có; golden layouts + p53_unit 19; treo: kênh layouts / restore ở P5.5, dialog native P5.10 / 12, E2E workspace-close / restore / layouts; xem wp/WP-08.P5.3-report.md"},
 "WP-04.7": {"s":"doing","m":"any","model":"sonnet","at":"2026-12-16"},
-"WP-05.3": {"s":"doing","m":"win","model":"sonnet","at":"2026-12-16"}
+"WP-05.3": {"s":"review","m":"win","model":"sonnet","at":"2026-12-16","wait":"G3","why":"boot::run (args, single đầu tiên, log [win], panic hook crash-<ts>.txt + abort, preflight cổng MessageBoxW, QuitMode Explicit); win 496 pass, boot.rs 12/12, clippy sạch trên mac; lệch: HostCore::prepare vẫn ở CoreSource::boot, prefix crash- vs panic- chưa thống nhất; chờ chạy trên Windows (MessageBoxW, abort, WM_COPYDATA, exe lần 2)"}
 }

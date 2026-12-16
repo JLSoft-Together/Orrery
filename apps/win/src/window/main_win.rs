@@ -238,7 +238,7 @@ fn shot(_handle: gpui::AnyWindowHandle, _cx: &mut App) {
 }
 
 pub fn run(opts: StartOpts) {
-    gpui_kit::application().with_assets(Assets).run(move |cx| {
+    gpui_kit::application().with_assets(Assets).with_quit_mode(gpui::QuitMode::Explicit).run(move |cx| {
         let os_dark = matches!(cx.window_appearance(), WindowAppearance::Dark | WindowAppearance::VibrantDark);
         install_globals(&opts, os_dark, cx);
         let fixture = matches!(opts.source, SourceKind::Fixture | SourceKind::Load { .. });

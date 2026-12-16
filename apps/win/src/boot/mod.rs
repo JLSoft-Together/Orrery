@@ -1,3 +1,38 @@
 pub mod args;
+pub mod crash;
+pub mod fatal;
+pub mod log;
 pub mod single;
 pub mod tauri_compat;
+
+use args::{SourceKind, StartOpts};
+
+#[cfg(feature = "host")]
+fn preflight(opts: &StartOpts) {
+    if opts.source != SourceKind::Core {
+        return;
+    }
+    match crate::vm::core_source::host_config() {
+        Ok(cfg) if !fatal::port_free(cfg.port) => fatal::fail_port(cfg.port),
+        Ok(_) => {}
+        Err(e) => fatal::fail_start(&e),
+    }
+}
+
+#[cfg(not(feature = "host"))]
+fn preflight(_opts: &StartOpts) {}
+
+pub fn run() {
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    let opts = args::parse_env(args.clone());
+    if single::start(&args) == single::Boot::Exit {
+        return;
+    }
+    let dir = single::data_dir();
+    log::start(single::VERSION, single::CHANNEL, std::process::id());
+    crash::install(&dir, single::VERSION);
+    preflight(&opts);
+    crate::os::set_app_id(crate::app::os_hub::AUMID);
+    crate::os::register_protocol();
+    crate::window::main_win::run(opts);
+}

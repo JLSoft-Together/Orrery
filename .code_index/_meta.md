@@ -30,3 +30,4 @@ Mỗi dòng 1-2 câu: gì, rồi file / symbol chính. Lịch sử trước v110
 - 2026-12-16 WP-08.P5.3: core-vm `workspace/{close_flow,layouts,restore}.rs` (CloseStep, FileSaver, UndoFlow, capture_layout, RestorePicker, startup_plan) + golden `layouts`; xem `core-vm-workspace-p56.md`
 - 2026-12-16 WP-08.P5.5: `ui-api/src/workspace/{link,layouts,restore,history}.rs` (client typed, `ui-api` + `core-vm` / `core-prefs`) + test MCP native / không gõ khi chưa thao tác; xem `ui-api-workspace.md`
 - 2026-12-16 WP-08.P5.6 host: `host-core` `workspace/service/pane_life.rs` (`pty_event_of`, `PaneTap`, `mcp_facts`, `LifeTap` ở `term_hub.rs`, façade `pane_tap`) + `core-desk` `Registry::mcp_state`; xem `host-core-pane-life.md`
+- 2026-12-16 WP-05.3: win `boot/{crash,log,fatal,mod}.rs` (panic hook crash-<ts>.txt + shell.log + abort, log [win], preflight cổng MessageBoxW, `boot::run`), `tests/boot.rs`; xem `win.md`

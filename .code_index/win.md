@@ -6,7 +6,7 @@ Khung app native Windows theo wireframe Orca (`.planning/native-ui/wireframe-orc
 
 | Việc | File |
 |---|---|
-| `main` | `main.rs`: `boot/single.rs::start` trước mọi thứ. Bản `host` đi `host_core::facade::instance_acquire`, `publish(&CoreSlot)` chờ core ready; không `host` thì `core_instance` trực tiếp; `boot/tauri_compat.rs` giữ plugin 4.x. Xem `core-instance.md` |
+| `main` | `boot::run` (xem `core-instance.md`): `boot/single.rs::start` trước mọi thứ. Bản `host` đi `host_core::facade::instance_acquire`, `publish(&CoreSlot)` chờ core ready; không `host` thì `core_instance` trực tiếp; `boot/tauri_compat.rs` giữ plugin 4.x. |
 | Cờ | `boot/args.rs::parse` (`--fixture`, `--load=30x6` (LoadSource, churn 300 ms), `--core=addr`, `--peers`, `--theme`, `--locale`, `--open=a,b`, `--shell`, `--chat`, `--page=inbox\|orbit\|usage\|gallery`, `--select=<sid>` (Quỹ đạo + chi tiết), `--overlay=new\|jump\|palette\|settings[:general\|shortcuts\|about]`, `--query`, `--find`, `--tool=changes\|files\|diff:<sid>\|changes:<path>`, `--reveal=path:line`, `--size`, `--no-cache`, `--no-prefs`) |
 | Cửa sổ | `window/main_win.rs::run`, `install_globals`, `apply_start_ui`; `window/qa_shot.rs` (feature `qa-shot`); `window/gallery.rs` |
 | Root | `app/root.rs` (dựng, render, title), `app/root_ops.rs` (`run(Command)`, overlay, `view_diff`, `review`), `app/keymap.rs` (+ `shortcut_rows` cho Settings), `app/commands.rs` |

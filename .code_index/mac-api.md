@@ -10,7 +10,7 @@ Report: `.planning/native-ui/wp/WP-06.4-06.10-report.md`. Index kế: `mac-core.
 | `ApiChannels.swift` | `ApiChannel(name, coalesce)`; `ApiCatalog`: P3 = shell 15 (local trừ `pty-endpoint`) + layouts 4 + cmdhist 3 + prompts 4 + restore 2 = 28; P4 = agentStatus 2 + bridge 4 + claudeHooks 3 = 9 |
 | `ApiGateway.swift` | `ApiDomain` (actor, 1 domain): `call(channel, args) async throws(AppError)`, channel ngoài domain -> `.invalid`; chỉ kênh `coalesce` (đọc) gom theo `channel + argsJSON`, ghi không bao giờ gom; mỗi waiter 1 continuation, waiter huỷ thì trả `.cancelled` ngay, hết waiter thì huỷ `Task` của flight. `ApiGateway` (struct) giữ 8 domain, `call` tự chọn domain, không có thì `.notFound` |
 
-Bất biến: transport là `Channels` (`FfiChannels` thật, `FakeChannels` / `SlowChannels` trong test). `ipcDispatch` hôm nay chỉ trả chuỗi lỗi nên map bằng prefix; khi Rust xuất `OrreryError::Api{code, detail}` thì thay `AppError.parse` bằng map enum. Huỷ phía Rust chưa có (call FFI chạy tiếp trong `Task.detached`, kết quả bị bỏ).
+Bất biến: transport là `Channels` (`FfiChannels` thật, `FakeChannels` / `SlowChannels` trong test). Lỗi Rust `OrreryError::Api{code, detail}` thành `ChannelError.api(AppError)`; `AppError.parse` chuỗi chỉ là dự phòng cho `Unavailable`. Huỷ: `ApiDomain` truyền `CancelToken` xuống `ipcDispatchCancel` (xem `mac-ffi-gaps.md`).
 
 ## Drop + move (`apps/mac/Sources/AppShell/`)
 

@@ -30,7 +30,6 @@ public struct EmptyState<Action: View>: View {
 
 public struct Shimmer: View {
     @Environment(ThemeStore.self) private var theme
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var dim = false
     let width: CGFloat
     let height: CGFloat
@@ -45,7 +44,7 @@ public struct Shimmer: View {
             .fill(theme.palette.ink.with(alpha: dim ? 0.05 : 0.1).color)
             .frame(width: width, height: height)
             .onAppear {
-                guard !reduceMotion else { return }
+                guard theme.motion == .full else { return }
                 withAnimation(.easeInOut(duration: 0.9).repeatForever(autoreverses: true)) { dim = true }
             }
             .accessibilityHidden(true)

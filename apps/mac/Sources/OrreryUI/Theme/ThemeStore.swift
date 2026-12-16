@@ -1,4 +1,5 @@
 import SwiftUI
+import AppKit
 import Observation
 import OrreryBridge
 
@@ -8,6 +9,7 @@ public final class ThemeStore {
     public static let prefKey = "ccm.mac.theme"
     public static let customKey = "ccm.next.custom"
     public static let randomKey = "ccm.next.randomPalette"
+    public static let motionKey = "ccm.next.motion"
 
     public var id: ThemeId {
         didSet {
@@ -27,12 +29,30 @@ public final class ThemeStore {
             refresh()
         }
     }
+    public var motionPref: MotionMode? {
+        didSet { defaults.set(motionPref?.rawValue, forKey: Self.motionKey) }
+    }
+    public private(set) var osReducedMotion: Bool
     public private(set) var palette: Palette
     public private(set) var tokens: TokensDto
     @ObservationIgnored private let defaults: UserDefaults
 
-    public init(defaults: UserDefaults = .standard, override: String? = nil) {
+    public var motion: MotionMode {
+        MotionBridge.effective(stored: motionPref?.rawValue, osReduced: osReducedMotion)
+    }
+
+    public var starsOn: Bool {
+        ThemeCatalog.variant(id.rawValue)?.stars ?? false
+    }
+
+    public func setOsReducedMotion(_ value: Bool) {
+        if osReducedMotion != value { osReducedMotion = value }
+    }
+
+    public init(defaults: UserDefaults = .standard, override: String? = nil, osReducedMotion: Bool = NSWorkspace.shared.accessibilityDisplayShouldReduceMotion) {
         self.defaults = defaults
+        self.osReducedMotion = osReducedMotion
+        motionPref = defaults.string(forKey: Self.motionKey).flatMap(MotionMode.init(rawValue:))
         let saved = override ?? defaults.string(forKey: Self.prefKey)
         let initial = saved.flatMap(ThemeId.init(resolving:)) ?? .orreryDark
         let custom = defaults.string(forKey: Self.customKey)

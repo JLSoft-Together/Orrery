@@ -52,7 +52,7 @@ public actor ApiDomain {
         let transport = transport
         let id = flight.id
         flight.task = Task { [weak self] in
-            let reply = await transport.call(channel, args)
+            let reply = await CancelScope.run { token in await transport.call(channel, args, cancel: token) }
             let mapped: Result<JSONValue, AppError>
             switch reply {
             case .success(let v): mapped = .success(v)

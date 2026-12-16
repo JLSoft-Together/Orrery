@@ -72,7 +72,8 @@ public final class AppController: NSObject {
             app.processes = RecordingProcessControl()
             app.installFixtureChannels()
         } else if useCore {
-            app.channels.channels = FfiChannels(slot: core.slot)
+            let ffi = FfiChannels(slot: core.slot)
+            app.channels.channels = GatewayChannels(base: ffi, domains: [ApiGateway(transport: ffi).prompts])
         }
         if env["ORRERY_SNAPSHOT_DIR"] == nil { LoginItem.retireLegacy() }
         app.settings.loginItem = (get: { LoginItem.get() }, set: { LoginItem.set($0) })
@@ -94,6 +95,11 @@ public final class AppController: NSObject {
             LinkHandlerRegistrar.registerIfNeeded()
         }
         trackTheme()
+        NSWorkspace.shared.notificationCenter.addObserver(forName: NSWorkspace.accessibilityDisplayOptionsDidChangeNotification, object: nil, queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated {
+                self?.app?.theme.setOsReducedMotion(NSWorkspace.shared.accessibilityDisplayShouldReduceMotion)
+            }
+        }
         trackLanguage()
         NotificationCenter.default.addObserver(forName: NSApplication.didBecomeActiveNotification, object: nil, queue: .main) { [weak self] _ in
             MainActor.assumeIsolated {
@@ -250,7 +256,10 @@ public final class AppController: NSObject {
             background: app.theme.palette.canvas.nsColor,
             appearance: NSAppearance(named: app.theme.palette.isDark ? .darkAqua : .aqua),
             toolbar: bar.makeToolbar(),
-            port: CoreBoundsPort(dataDir: InstancePolicy.dataDir(env: ProcessInfo.processInfo.environment, defaults: CoreEnv.processDefaults())),
+            port: CoreBoundsPort(
+                dataDir: InstancePolicy.dataDir(env: ProcessInfo.processInfo.environment, defaults: CoreEnv.processDefaults()),
+                live: { [core] in core.liveHandle.map { FfiLiveBounds(handle: $0) } }
+            ),
             onVisibility: { [weak self] visible, focused in self?.core.window(visible: visible, focused: focused) },
             onChrome: { [weak self] in self?.measureChrome() }
         )

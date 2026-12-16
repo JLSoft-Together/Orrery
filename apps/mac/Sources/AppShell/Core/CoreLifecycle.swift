@@ -16,8 +16,11 @@ public final class CoreLifecycle {
     private var ui: MacUi?
     private var quitting = false
     private var booting: Task<Void, Never>?
+    private let live = Mutex<CoreHandle?>(nil)
 
     public init() {}
+
+    nonisolated var liveHandle: CoreHandle? { live.withLock { $0 } }
 
     func start(hooks: MacUiHooks, version: String, args: [String], instance: InstanceHold?, events: InstanceEvents, failed: @escaping @MainActor (CoreBootError) -> Void) {
         guard booting == nil else { return }
@@ -48,6 +51,7 @@ public final class CoreLifecycle {
             switch result {
             case .success(let host):
                 self?.host = host
+                self?.live.withLock { $0 = host.handle }
                 await slot.set(host)
             case .failure(let error):
                 await slot.fail()
@@ -80,6 +84,7 @@ public final class CoreLifecycle {
             quitting = true
             before()
             let host = host
+            live.withLock { $0 = nil }
             Task.detached(priority: .userInitiated) {
                 host?.shutdown()
                 RunLoop.main.perform(inModes: [.common]) {

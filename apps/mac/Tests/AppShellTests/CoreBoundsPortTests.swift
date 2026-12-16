@@ -71,3 +71,53 @@ final class CoreBoundsPortTests: XCTestCase {
         XCTAssertEqual(api.bounds(dataDir: dir), PixelBounds(x: -1200, y: 40, width: 1600, height: 900, maximized: false))
     }
 }
+
+final class FakeLiveBounds: LiveBoundsApi, @unchecked Sendable {
+    var look: PixelBounds?
+    var sets: [PixelBounds] = []
+
+    func lookBounds() -> PixelBounds? { look }
+
+    func setLookBounds(_ bounds: PixelBounds) {
+        look = bounds
+        sets.append(bounds)
+    }
+}
+
+final class CoreBoundsPortLiveTests: XCTestCase {
+    let sample = PixelBounds(x: 5, y: 6, width: 700, height: 500, maximized: false)
+
+    func defaults() -> UserDefaults {
+        UserDefaults(suiteName: "orrery.test.live.\(UUID().uuidString)")!
+    }
+
+    func testRunningCoreGetsSetLookBoundsNotFile() {
+        let api = FakeAppearanceBounds()
+        let live = FakeLiveBounds()
+        let port = CoreBoundsPort(dataDir: "/d", api: api, defaults: defaults(), live: { live })
+        port.save(sample)
+        XCTAssertEqual(live.sets, [sample])
+        XCTAssertEqual(api.writes, 0)
+        XCTAssertEqual(port.load(), sample)
+    }
+
+    func testBeforeBootKeepsAppearanceFile() {
+        let api = FakeAppearanceBounds()
+        let port = CoreBoundsPort(dataDir: "/d", api: api, defaults: defaults(), live: { nil })
+        port.save(sample)
+        XCTAssertEqual(api.store["/d"], sample)
+    }
+
+    func testLiveWithoutBoundsFallsBackToFile() {
+        let api = FakeAppearanceBounds()
+        api.store["/d"] = sample
+        let live = FakeLiveBounds()
+        let port = CoreBoundsPort(dataDir: "/d", api: api, defaults: defaults(), live: { live })
+        XCTAssertEqual(port.load(), sample)
+    }
+
+    func testFfiLiveConversionRoundTrip() {
+        let b = PixelBounds(x: -10, y: 20, width: 800, height: 600, maximized: true)
+        XCTAssertEqual(PixelBounds(b.dto), b)
+    }
+}

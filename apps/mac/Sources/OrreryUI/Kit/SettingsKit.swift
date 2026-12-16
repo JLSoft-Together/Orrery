@@ -13,7 +13,7 @@ public struct SettingsFlash: ViewModifier {
                     .opacity(active ? 1 : 0)
             )
             .padding(.horizontal, -Space.md)
-            .animation(.easeInOut(duration: 0.25), value: active)
+            .animation(Motion.animation(theme.motion, .base), value: active)
     }
 }
 

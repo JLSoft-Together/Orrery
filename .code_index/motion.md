@@ -23,3 +23,9 @@ Dữ liệu 3 lớp galaxy (tile 280x260 7 chấm, 120x110 5 chấm, twinkle 380
 
 ## Nối nửa win / mac (chưa làm)
 Win `ui/{motion,backdrop}.rs`: `MotionPrefs` giữ trong prefs host, bỏ `with_animation` khi `dur_ms == 0`, backdrop `layers` + `rasterize(l, scale_factor)` cache + `tile_grid` quad `paint_image`. Mac `Motion/Backdrop.swift`: UniFFI lộ `MotionPrefs` / tile bytes (chưa có ffi), hoặc port bảng token. Spec `SPEC-04-design-system.md` mục 3.
+
+## Nửa mac (MAC-FFI-WIRE-04.5mac)
+- `OrreryBridge/MotionBridge.swift`: bọc FFI `motion*` / `sky*` (`MotionMode`, `MotionToken`, `MotionEase`, `SpinnerFrame`, `SkyTile`...), OrreryUI không import FFI.
+- `OrreryUI/Theme/ThemeStore`: `motionPref` (pref `ccm.next.motion`, app thắng), `osReducedMotion` (`NSWorkspace.accessibilityDisplayShouldReduceMotion`, `AppController` cập nhật qua `accessibilityDisplayOptionsDidChangeNotification`), `motion` = `motionEffective`, `starsOn`.
+- `OrreryUI/Motion.swift`: `Motion.animation(mode, token, ease:)` (nil khi 0 ms, tức Off), `.motionAnimation(...)`, `trackWindowVisible` (occlusion, timeline tạm dừng khi cửa sổ ẩn), `BellShake` (3 nhịp 450 ms), `CheckPopMark` (0,6 đến 1). `Kit/Spinner.swift`: `Spinner` quay chỉ khi Full, Reduced / Off là chấm tĩnh + chữ. Shimmer / `StatusIcon` / `SettingsFlash` đọc `theme.motion` thay vì `accessibilityReduceMotion`.
+- `OrreryUI/Backdrop.swift`: `SkyTileCache` (rasterize 1 lần mỗi layer + scale, `CGImage` RGBA straight), `SkyPlan.quads` (lát từ `skyTileGrid`), `SkyBackdrop` (Canvas tĩnh, không timer; gắn ở `RootView` trước `kitSurface(.canvas)`, chỉ vẽ khi `starsOn`).

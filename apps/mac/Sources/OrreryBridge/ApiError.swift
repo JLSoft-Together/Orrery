@@ -26,6 +26,7 @@ public enum AppError: Error, Equatable, Sendable {
         case .offline: self = .failed("offline")
         case .notPorted: self = .notFound
         case .failed(let text): self = AppError.parse(text)
+        case .api(let e): self = e
         }
     }
 

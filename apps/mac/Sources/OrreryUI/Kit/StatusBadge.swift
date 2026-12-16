@@ -18,7 +18,7 @@ extension SessionStatus {
 }
 
 public struct StatusIcon: View {
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(ThemeStore.self) private var theme
     let status: SessionStatus
     let size: IconSize
 
@@ -29,7 +29,7 @@ public struct StatusIcon: View {
 
     public var body: some View {
         KitIcon(Icon.status(status), size: size, tone: .status(status), weight: .semibold)
-            .symbolEffect(.rotate, options: .repeat(.continuous), isActive: status == .working && !reduceMotion)
+            .symbolEffect(.rotate, options: .repeat(.continuous), isActive: status == .working && theme.motion == .full)
             .accessibilityLabel(L.s(status.labelKey))
     }
 }

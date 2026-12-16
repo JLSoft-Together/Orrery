@@ -1,10 +1,12 @@
 import Foundation
 import Observation
+@preconcurrency import OrreryFFI
 
 public enum ChannelError: Error, Sendable, Equatable {
     case offline
     case notPorted(String)
     case failed(String)
+    case api(AppError)
 
     public static func from(text: String) -> ChannelError {
         if text.hasPrefix("not ported: ") { return .notPorted(String(text.dropFirst("not ported: ".count))) }
@@ -16,6 +18,7 @@ public enum ChannelError: Error, Sendable, Equatable {
         case .offline: "chan.offline"
         case .notPorted: "chan.notPorted"
         case .failed: "chan.failed"
+        case .api(let e): e.key
         }
     }
 
@@ -24,12 +27,21 @@ public enum ChannelError: Error, Sendable, Equatable {
         case .offline: ""
         case .notPorted(let c): c
         case .failed(let e): e.split(separator: "\n").prefix(3).joined(separator: " ")
+        case .api(let e):
+            if case .failed(let d) = e { d ?? "" } else { "" }
         }
     }
 }
 
 public protocol Channels: Sendable {
     func call(_ channel: String, _ args: [JSONValue]) async -> Result<JSONValue, ChannelError>
+    func call(_ channel: String, _ args: [JSONValue], cancel: CancelToken?) async -> Result<JSONValue, ChannelError>
+}
+
+public extension Channels {
+    func call(_ channel: String, _ args: [JSONValue], cancel: CancelToken?) async -> Result<JSONValue, ChannelError> {
+        await call(channel, args)
+    }
 }
 
 public struct OfflineChannels: Channels {

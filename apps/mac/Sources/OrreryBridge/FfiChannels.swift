@@ -15,7 +15,13 @@ public enum IpcReply {
     }
 
     public static func error(_ error: any Error) -> ChannelError {
-        if let e = error as? OrreryError, case .Unavailable(let reason) = e { return ChannelError.from(text: reason) }
+        if let e = error as? OrreryError {
+            switch e {
+            case .Api(let code, let detail): return .api(AppError(code: code, detail: detail))
+            case .Unavailable(let reason): return ChannelError.from(text: reason)
+            default: break
+            }
+        }
         return .failed(String(describing: error))
     }
 }
@@ -30,12 +36,16 @@ public struct FfiChannels: Channels {
     }
 
     public func call(_ channel: String, _ args: [JSONValue]) async -> Result<JSONValue, ChannelError> {
+        await call(channel, args, cancel: nil)
+    }
+
+    public func call(_ channel: String, _ args: [JSONValue], cancel: CancelToken?) async -> Result<JSONValue, ChannelError> {
         guard let host = await slot.wait() else { return .failure(.offline) }
         let page = page
         let json = IpcReply.argsJSON(args)
         return await Task.detached(priority: .userInitiated) { () -> Result<JSONValue, ChannelError> in
             do {
-                return .success(IpcReply.parse(try host.handle.ipcDispatch(page: page, channel: channel, argsJson: json)))
+                return .success(IpcReply.parse(try host.handle.ipcDispatchCancel(page: page, channel: channel, argsJson: json, cancel: cancel)))
             } catch {
                 return .failure(IpcReply.error(error))
             }

@@ -30,6 +30,7 @@ public struct RootView: View {
             }
         }
         .id(app.languageRevision)
+        .background { SkyBackdrop() }
         .kitSurface(.canvas)
         .overlay { overlay }
         .overlay(alignment: .bottomTrailing) { toastLayer }

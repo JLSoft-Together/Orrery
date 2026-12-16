@@ -41,7 +41,7 @@ public final class DiskModel {
         guard let e = volumes.error else { return nil }
         switch e {
         case .offline, .notPorted: return e
-        case .failed: return nil
+        case .failed, .api: return nil
         }
     }
 

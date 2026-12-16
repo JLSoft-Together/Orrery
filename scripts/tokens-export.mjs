@@ -4,6 +4,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 import { lighten, parseColor, splitTop, toHex } from './lib/css-color.mjs'
 import { cascade, makeResolver, parseCss, parseDecls, readBlock, stripComments } from './lib/css-engine.mjs'
 import { buildSchema } from './lib/token-schema.mjs'
+import { FRAME_CHROME, buildChrome } from './lib/token-chrome.mjs'
 import { ACCENT_HI_FACTOR, ALIASES, FRAME_SPEC, KEYS, LEGACY_OVERRIDES, kindOf } from './lib/token-keys.mjs'
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
@@ -177,6 +178,8 @@ export function buildFrame(sources, root = ROOT) {
     ease,
     z: { ...FRAME_SPEC.z },
     size: { ...FRAME_SPEC.size },
+    elevation: { ...FRAME_CHROME.elevation },
+    pane: { ...FRAME_CHROME.pane },
   }
 }
 
@@ -207,6 +210,10 @@ async function loadMeta(root) {
   return { pal, th }
 }
 
+function chromeOf(entry) {
+  return Object.fromEntries(entry.schemes.map((s) => [s, buildChrome(entry[s], s)]))
+}
+
 export async function buildThemes(root = ROOT) {
   const sources = loadSources(root)
   const { pal, th } = await loadMeta(root)
@@ -220,6 +227,7 @@ export async function buildThemes(root = ROOT) {
     if (p.isDefault) entry.default = true
     if (p.stars) entry.stars = true
     for (const s of p.schemes) entry[s] = paletteScheme(sources.rules, p.id, s === 'dark', missing)
+    entry.chrome = chromeOf(entry)
     if (p.stars) entry.sky = skyOf(sources.rules)
     themes[p.id] = entry
   }
@@ -229,6 +237,7 @@ export async function buildThemes(root = ROOT) {
     if (t.pair) entry.pair = t.pair
     entry.schemes = [t.mode]
     entry[t.mode] = legacyScheme(sources.rules, t.id, t.mode === 'dark', missing)
+    entry.chrome = chromeOf(entry)
     entry.shape = legacyShape(sources.rules, classicTheme, t.id, t.mode === 'dark', frame, missing)
     themes[t.id] = entry
   }
@@ -245,6 +254,11 @@ export function problems(doc) {
   for (const [a, target] of Object.entries(doc.aliases)) if (!doc.themes[target]) errs.push(`alias ${a} tro toi id khong co: ${target}`)
   for (const [id, t] of Object.entries(doc.themes)) {
     if (t.kind === 'generated') continue
+    for (const s of t.schemes) {
+      const c = t.chrome?.[s]
+      for (const k of ['hairline', 'raised', 'floating']) if (!parseColor(c?.elevation?.[k] ?? '')) errs.push(`${id}.chrome.${s}.elevation.${k} thieu`)
+      for (const k of ['hover', 'selected', 'accent']) if (!parseColor(c?.tint?.[k] ?? '')) errs.push(`${id}.chrome.${s}.tint.${k} thieu`)
+    }
     if (t.kind === 'legacy' && !t.shape) errs.push(`${id}.shape thieu`)
     if (t.kind !== 'legacy' && t.shape) errs.push(`${id}.shape chi danh cho theme cu`)
     for (const s of t.schemes) {

@@ -23,7 +23,9 @@
         "motion",
         "ease",
         "z",
-        "size"
+        "size",
+        "elevation",
+        "pane"
       ],
       "additionalProperties": false,
       "properties": {
@@ -312,6 +314,70 @@
               "type": "number"
             },
             "rail_avatar": {
+              "type": "number"
+            }
+          }
+        },
+        "elevation": {
+          "type": "object",
+          "required": [
+            "hairline_w",
+            "raised_dy",
+            "raised_blur",
+            "raised_spread",
+            "floating_dy",
+            "floating_blur",
+            "floating_spread"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "hairline_w": {
+              "type": "number"
+            },
+            "raised_dy": {
+              "type": "number"
+            },
+            "raised_blur": {
+              "type": "number"
+            },
+            "raised_spread": {
+              "type": "number"
+            },
+            "floating_dy": {
+              "type": "number"
+            },
+            "floating_blur": {
+              "type": "number"
+            },
+            "floating_spread": {
+              "type": "number"
+            }
+          }
+        },
+        "pane": {
+          "type": "object",
+          "required": [
+            "border_w",
+            "seam_w",
+            "card_radius_next",
+            "tab_pad_x",
+            "tab_gap"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "border_w": {
+              "type": "number"
+            },
+            "seam_w": {
+              "type": "number"
+            },
+            "card_radius_next": {
+              "type": "number"
+            },
+            "tab_pad_x": {
+              "type": "number"
+            },
+            "tab_gap": {
               "type": "number"
             }
           }
@@ -1163,6 +1229,74 @@
         }
       }
     },
+    "chromeScheme": {
+      "type": "object",
+      "required": [
+        "elevation",
+        "tint"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "elevation": {
+          "type": "object",
+          "required": [
+            "hairline",
+            "raised",
+            "floating"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "hairline": {
+              "type": "string",
+              "pattern": "^#[0-9a-f]{6}([0-9a-f]{2})?$"
+            },
+            "raised": {
+              "type": "string",
+              "pattern": "^#[0-9a-f]{6}([0-9a-f]{2})?$"
+            },
+            "floating": {
+              "type": "string",
+              "pattern": "^#[0-9a-f]{6}([0-9a-f]{2})?$"
+            }
+          }
+        },
+        "tint": {
+          "type": "object",
+          "required": [
+            "hover",
+            "selected",
+            "accent"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "hover": {
+              "type": "string",
+              "pattern": "^#[0-9a-f]{6}([0-9a-f]{2})?$"
+            },
+            "selected": {
+              "type": "string",
+              "pattern": "^#[0-9a-f]{6}([0-9a-f]{2})?$"
+            },
+            "accent": {
+              "type": "string",
+              "pattern": "^#[0-9a-f]{6}([0-9a-f]{2})?$"
+            }
+          }
+        }
+      }
+    },
+    "chrome": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "light": {
+          "$ref": "#/definitions/chromeScheme"
+        },
+        "dark": {
+          "$ref": "#/definitions/chromeScheme"
+        }
+      }
+    },
     "theme": {
       "type": "object",
       "required": [
@@ -1211,6 +1345,9 @@
         "shape": {
           "$ref": "#/definitions/shape"
         },
+        "chrome": {
+          "$ref": "#/definitions/chrome"
+        },
         "light": {
           "$ref": "#/definitions/scheme"
         },
@@ -1229,7 +1366,8 @@
           },
           "then": {
             "required": [
-              "name_key"
+              "name_key",
+              "chrome"
             ]
           }
         },
@@ -1244,7 +1382,8 @@
           "then": {
             "required": [
               "name",
-              "shape"
+              "shape",
+              "chrome"
             ]
           }
         }

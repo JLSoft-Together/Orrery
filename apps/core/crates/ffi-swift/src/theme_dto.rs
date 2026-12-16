@@ -1,4 +1,6 @@
+use ui_base::theme::elevation::Chrome;
 use ui_base::theme::generated::{Shape, Tokens};
+use ui_base::theme::pane::PaneChrome;
 
 #[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
 pub struct ShapeDto {
@@ -33,6 +35,56 @@ impl From<&Shape> for ShapeDto {
             label_upper: s.label_upper,
             label_tracking_milli_em: s.label_tracking_milli_em,
             card_shadow: s.card_shadow.map(str::to_string),
+        }
+    }
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
+pub struct ChromeDto {
+    pub hairline: u32,
+    pub shadow_raised: u32,
+    pub shadow_floating: u32,
+    pub tint_hover: u32,
+    pub tint_selected: u32,
+    pub tint_accent: u32,
+}
+
+impl From<&Chrome> for ChromeDto {
+    fn from(c: &Chrome) -> ChromeDto {
+        ChromeDto {
+            hairline: c.hairline.0,
+            shadow_raised: c.shadow_raised.0,
+            shadow_floating: c.shadow_floating.0,
+            tint_hover: c.tint_hover.0,
+            tint_selected: c.tint_selected.0,
+            tint_accent: c.tint_accent.0,
+        }
+    }
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
+pub struct PaneDto {
+    pub card_radius: u16,
+    pub border_w: u16,
+    pub seam_w: u16,
+    pub head_h: u16,
+    pub tab_h: u16,
+    pub tab_pad_x: u16,
+    pub tab_gap: u16,
+    pub tab_radius: u16,
+}
+
+impl From<&PaneChrome> for PaneDto {
+    fn from(p: &PaneChrome) -> PaneDto {
+        PaneDto {
+            card_radius: p.card_radius,
+            border_w: p.border_w,
+            seam_w: p.seam_w,
+            head_h: p.head_h,
+            tab_h: p.tab_h,
+            tab_pad_x: p.tab_pad_x,
+            tab_gap: p.tab_gap,
+            tab_radius: p.tab_radius,
         }
     }
 }

@@ -44,6 +44,18 @@ pub mod frame {
     pub const SIZE_PANE_HEAD: u16 = 34;
     pub const SIZE_RAIL: u16 = 264;
     pub const SIZE_RAIL_AVATAR: u16 = 56;
+    pub const ELEVATION_HAIRLINE_W: u16 = 1;
+    pub const ELEVATION_RAISED_DY: u16 = 1;
+    pub const ELEVATION_RAISED_BLUR: u16 = 2;
+    pub const ELEVATION_RAISED_SPREAD: u16 = 0;
+    pub const ELEVATION_FLOATING_DY: u16 = 12;
+    pub const ELEVATION_FLOATING_BLUR: u16 = 32;
+    pub const ELEVATION_FLOATING_SPREAD: i16 = -8;
+    pub const PANE_BORDER_W: u16 = 1;
+    pub const PANE_SEAM_W: u16 = 1;
+    pub const PANE_CARD_RADIUS_NEXT: u16 = 12;
+    pub const PANE_TAB_PAD_X: u16 = 10;
+    pub const PANE_TAB_GAP: u16 = 2;
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

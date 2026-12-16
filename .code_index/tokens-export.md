@@ -26,3 +26,6 @@
 ## Liên kết
 
 `.planning/native-ui/SPEC-04-design-system.md` mục 1.2, 1.4, 1.5; `.planning/native-ui/wp/WP-04.1.md`; nguồn CSS: `packages/mist-tokens/{tokens,palettes}.css`, `apps/web/src/{style,themes}.css`.
+
+## WP-04.15 chrome
+- `scripts/lib/token-chrome.mjs`: `CHROME_PCT`, `FRAME_CHROME` (`frame.elevation`, `frame.pane`), `buildChrome(scheme, name)`. `tokens-export.mjs` ghi `theme.chrome[scheme]` cho palette next + theme cũ; `problems` đòi đủ 3 elevation + 3 tint; schema `chrome` bắt buộc với kind palette / legacy. `--cdp` không so `chrome` (không có custom property tương ứng trong CSS).

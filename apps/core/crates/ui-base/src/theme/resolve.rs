@@ -1,5 +1,6 @@
 use super::color::{parse_color, rgba_to_hex, with_alpha};
 use super::custom::{build_custom_scheme, seed_custom_theme, CustomThemeConfig, PALETTE_DEFAULT};
+use super::elevation::ChromeSchemes;
 use super::mau::{mau_mix, mau_theme};
 use super::random::RandomPaletteState;
 use super::shape::ShapeDef;
@@ -25,6 +26,7 @@ struct RawTheme {
     light: Option<Tokens>,
     dark: Option<Tokens>,
     shape: Option<ShapeDef>,
+    chrome: Option<ChromeSchemes>,
     sky: Option<Value>,
 }
 
@@ -47,6 +49,7 @@ pub struct ThemeDef {
     pub stars: bool,
     pub is_default: bool,
     pub shape: Option<ShapeDef>,
+    pub chrome: Option<ChromeSchemes>,
     pub sky: Option<Value>,
     light: Option<Tokens>,
     dark: Option<Tokens>,
@@ -96,6 +99,7 @@ impl ThemeDb {
                     stars: r.stars,
                     is_default: r.default,
                     shape: r.shape,
+                    chrome: r.chrome,
                     sky: r.sky,
                     light: r.light,
                     dark: r.dark,

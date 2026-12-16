@@ -132,3 +132,88 @@ fn codegen_is_stable() {
     };
     assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
 }
+
+#[test]
+fn elevation_levels_exactly_three() {
+    use ui_base::theme::elevation::{Chrome, Level};
+    assert_eq!(Level::ALL.len(), 3);
+    let c = Chrome::derive(Rgba(0x1f1f24ff), Rgba(0x0a63d8ff), Scheme::Light);
+    assert!(c.shadow(Level::Hairline).is_none());
+    assert!(c.ring(Level::Hairline).is_some());
+    let raised = c.shadow(Level::Raised).unwrap();
+    let floating = c.shadow(Level::Floating).unwrap();
+    assert!(floating.blur > raised.blur && floating.dy > raised.dy);
+    assert!(floating.color.a() > raised.color.a());
+}
+
+#[test]
+fn tint_derives_from_tokens() {
+    use ui_base::theme::elevation::Chrome;
+    let d = db();
+    let mut sets = 0;
+    for def in generated::THEMES.iter().filter(|t| t.kind != Kind::Generated) {
+        let json = d.get(def.id).unwrap().chrome.as_ref().unwrap_or_else(|| panic!("{} chrome", def.id));
+        for &sc in def.schemes {
+            let want = json.get(sc).unwrap_or_else(|| panic!("{} {sc:?}", def.id));
+            let map = d.tokens(def.id, sc).unwrap();
+            let c = Chrome::of_map(map, sc).unwrap();
+            assert!(want.matches(&c), "{} {sc:?}: {want:?} vs {c:?}", def.id);
+            assert_eq!(Chrome::of(generated::tokens(def.id, sc).unwrap(), sc), c);
+            assert_eq!(c.tint_hover.r(), generated::tokens(def.id, sc).unwrap().ink.r());
+            assert_eq!(c.tint_selected.b(), generated::tokens(def.id, sc).unwrap().accent.b());
+            sets += 1;
+        }
+    }
+    assert_eq!(sets, 24);
+}
+
+#[test]
+fn custom_and_random_get_chrome_from_resolved_tokens() {
+    use ui_base::theme::elevation::Chrome;
+    let d = db();
+    for v in generated::VARIANTS.iter() {
+        let map = resolve(d, v.theme, v.scheme, &ThemeInputs::default()).unwrap();
+        assert!(Chrome::of_map(&map, v.scheme).is_some(), "{}", v.key);
+    }
+}
+
+#[test]
+fn pane_chrome_follows_shape_without_theme_branch() {
+    use ui_base::theme::pane::PaneChrome;
+    let frame = PaneChrome::of(shape::shape("galaxy"));
+    assert_eq!(frame.card_radius, 12);
+    assert_eq!((frame.border_w, frame.seam_w), (1, 1));
+    assert_eq!(frame.tab_radius, frame.tab_h / 2);
+    let console = PaneChrome::of(shape::shape("console"));
+    assert_eq!(console.card_radius, 6);
+    let dracula = PaneChrome::of(shape::shape("dracula"));
+    assert_eq!(dracula.card_radius, 12);
+    for def in generated::THEMES.iter() {
+        let p = PaneChrome::of(shape::shape(def.id));
+        assert!(p.tab_h > 0 && p.head_h >= p.tab_h && p.card_radius > 0, "{}", def.id);
+    }
+}
+
+#[test]
+fn text_on_tint_keeps_contrast() {
+    use ui_base::theme::color::{contrast, over, parse_color};
+    use ui_base::theme::elevation::Chrome;
+    let d = db();
+    for def in generated::THEMES.iter().filter(|t| t.kind != Kind::Generated) {
+        for &sc in def.schemes {
+            let map = d.tokens(def.id, sc).unwrap();
+            let c = Chrome::of_map(map, sc).unwrap();
+            let ink = parse_color(&map["ink"]).unwrap().rgb;
+            for ground in ["canvas", "side", "surface", "raised"] {
+                let g = parse_color(&map[ground]).unwrap();
+                let base = over(g.rgb, g.a, parse_color(&map["canvas"]).unwrap().rgb);
+                for tint in [c.tint_hover, c.tint_selected, c.tint_accent] {
+                    let t = parse_color(&tint.to_hex()).unwrap();
+                    let bg = over(t.rgb, t.a, base);
+                    let ratio = contrast(ink, bg);
+                    assert!(ratio >= 4.5, "{} {sc:?} {ground} {tint:?}: {ratio:.2}", def.id);
+                }
+            }
+        }
+    }
+}

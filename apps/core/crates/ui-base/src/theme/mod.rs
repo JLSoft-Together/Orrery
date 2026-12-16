@@ -1,10 +1,12 @@
 pub mod color;
 pub mod contrast;
 pub mod custom;
+pub mod elevation;
 #[rustfmt::skip]
 pub mod generated;
 pub mod label;
 pub mod mau;
+pub mod pane;
 pub mod random;
 pub mod resolve;
 pub mod rgba;

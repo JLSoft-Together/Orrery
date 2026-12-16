@@ -204,3 +204,24 @@ test('shape: schema bat buoc shape cho legacy', async () => {
   worse.themes.console.shape.label.font = 'serif'
   assert.ok(validate(worse, schema, schema).length >= 1)
 })
+
+test('chrome: 3 elevation + 3 tint cho moi theme, tint sinh tu ink / accent', async () => {
+  const doc = JSON.parse(fs.readFileSync(OUT_JSON, 'utf8'))
+  let sets = 0
+  for (const [id, t] of Object.entries(doc.themes)) {
+    if (t.kind === 'generated') continue
+    for (const s of t.schemes) {
+      const c = t.chrome[s]
+      assert.deepEqual(Object.keys(c.elevation), ['hairline', 'raised', 'floating'], id)
+      assert.deepEqual(Object.keys(c.tint), ['hover', 'selected', 'accent'], id)
+      const ink = parseColor(t[s].ink)
+      const hover = parseColor(c.tint.hover)
+      assert.deepEqual(hover.slice(0, 3).map(Math.round), ink.slice(0, 3).map(Math.round), id)
+      assert.equal(toHex(parseColor(c.tint.selected)).slice(0, 7), t[s].accent.slice(0, 7), id)
+      sets++
+    }
+  }
+  assert.equal(sets, 24)
+  assert.equal(doc.frame.elevation.floating_spread, -8)
+  assert.equal(doc.frame.pane.seam_w, 1)
+})

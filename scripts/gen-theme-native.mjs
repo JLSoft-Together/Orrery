@@ -65,7 +65,7 @@ function frameConsts(frame) {
   return flat.map(([n, v]) => {
     const name = n.replace(/^_/, '')
     if (Array.isArray(v)) return `pub const ${name}: [f32; ${v.length}] = [${v.map((x) => (Number.isInteger(x) ? `${x}.0` : x)).join(', ')}];`
-    return `pub const ${name}: u16 = ${v};`
+    return `pub const ${name}: ${v < 0 ? 'i16' : 'u16'} = ${v};`
   })
 }
 
@@ -80,6 +80,9 @@ const SHAPE_FIELDS = [
   ['tab', 'SIZE_TAB', ['density', 'tab']],
   ['pane_head', 'SIZE_PANE_HEAD', ['density', 'pane_head']],
 ]
+
+const CHROME_FIELDS = ['hairline', 'shadow_raised', 'shadow_floating', 'tint_hover', 'tint_selected', 'tint_accent']
+const PANE_FIELDS = ['card_radius', 'border_w', 'seam_w', 'head_h', 'tab_h', 'tab_pad_x', 'tab_gap', 'tab_radius']
 
 function shapeLit(theme) {
   const parts = SHAPE_FIELDS.map(([field, frameName, [group, key]]) => {
@@ -255,7 +258,9 @@ export function genRust(db) {
 export function genDto(db) {
   const { colors, strings } = splitKeys(db)
   const L = []
+  L.push('use ui_base::theme::elevation::Chrome;')
   L.push('use ui_base::theme::generated::{Shape, Tokens};')
+  L.push('use ui_base::theme::pane::PaneChrome;')
   L.push('')
   L.push('#[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]')
   L.push('pub struct ShapeDto {')
@@ -274,6 +279,32 @@ export function genDto(db) {
   L.push('            label_upper: s.label_upper,')
   L.push('            label_tracking_milli_em: s.label_tracking_milli_em,')
   L.push('            card_shadow: s.card_shadow.map(str::to_string),')
+  L.push('        }')
+  L.push('    }')
+  L.push('}')
+  L.push('')
+  L.push('#[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]')
+  L.push('pub struct ChromeDto {')
+  for (const f of CHROME_FIELDS) L.push(`    pub ${f}: u32,`)
+  L.push('}')
+  L.push('')
+  L.push('impl From<&Chrome> for ChromeDto {')
+  L.push('    fn from(c: &Chrome) -> ChromeDto {')
+  L.push('        ChromeDto {')
+  for (const f of CHROME_FIELDS) L.push(`            ${f}: c.${f}.0,`)
+  L.push('        }')
+  L.push('    }')
+  L.push('}')
+  L.push('')
+  L.push('#[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]')
+  L.push('pub struct PaneDto {')
+  for (const f of PANE_FIELDS) L.push(`    pub ${f}: u16,`)
+  L.push('}')
+  L.push('')
+  L.push('impl From<&PaneChrome> for PaneDto {')
+  L.push('    fn from(p: &PaneChrome) -> PaneDto {')
+  L.push('        PaneDto {')
+  for (const f of PANE_FIELDS) L.push(`            ${f}: p.${f},`)
   L.push('        }')
   L.push('    }')
   L.push('}')

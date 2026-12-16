@@ -82,6 +82,22 @@
       "pane_head": 34,
       "rail": 264,
       "rail_avatar": 56
+    },
+    "elevation": {
+      "hairline_w": 1,
+      "raised_dy": 1,
+      "raised_blur": 2,
+      "raised_spread": 0,
+      "floating_dy": 12,
+      "floating_blur": 32,
+      "floating_spread": -8
+    },
+    "pane": {
+      "border_w": 1,
+      "seam_w": 1,
+      "card_radius_next": 12,
+      "tab_pad_x": 10,
+      "tab_gap": 2
     }
   },
   "themes": {
@@ -360,6 +376,32 @@
         "seg-thumb": "#1c2830",
         "seg-thumb-shadow": "0 8px 24px -16px rgb(0 0 0 / 0.55)",
         "seg-on-ink": "#e4eef2"
+      },
+      "chrome": {
+        "light": {
+          "elevation": {
+            "hairline": "#1b2a331f",
+            "raised": "#00000014",
+            "floating": "#0000002e"
+          },
+          "tint": {
+            "hover": "#1b2a330f",
+            "selected": "#2a7f9e24",
+            "accent": "#2a7f9e38"
+          }
+        },
+        "dark": {
+          "elevation": {
+            "hairline": "#e4eef21f",
+            "raised": "#0000005c",
+            "floating": "#00000099"
+          },
+          "tint": {
+            "hover": "#e4eef20f",
+            "selected": "#73c6dc24",
+            "accent": "#73c6dc38"
+          }
+        }
       }
     },
     "graphite": {
@@ -636,6 +678,32 @@
         "seg-thumb": "#222226",
         "seg-thumb-shadow": "0 8px 24px -16px rgb(0 0 0 / 0.55)",
         "seg-on-ink": "#e6e8eb"
+      },
+      "chrome": {
+        "light": {
+          "elevation": {
+            "hairline": "#1e252c1f",
+            "raised": "#00000014",
+            "floating": "#0000002e"
+          },
+          "tint": {
+            "hover": "#1e252c0f",
+            "selected": "#52677a24",
+            "accent": "#52677a38"
+          }
+        },
+        "dark": {
+          "elevation": {
+            "hairline": "#e6e8eb1f",
+            "raised": "#0000005c",
+            "floating": "#00000099"
+          },
+          "tint": {
+            "hover": "#e6e8eb0f",
+            "selected": "#8ab4ff24",
+            "accent": "#8ab4ff38"
+          }
+        }
       }
     },
     "mono": {
@@ -912,6 +980,32 @@
         "seg-thumb": "#333333",
         "seg-thumb-shadow": "0 0 #0000",
         "seg-on-ink": "#e6e6e6"
+      },
+      "chrome": {
+        "light": {
+          "elevation": {
+            "hairline": "#1f1f1f1f",
+            "raised": "#00000014",
+            "floating": "#0000002e"
+          },
+          "tint": {
+            "hover": "#1f1f1f0f",
+            "selected": "#26262624",
+            "accent": "#26262638"
+          }
+        },
+        "dark": {
+          "elevation": {
+            "hairline": "#e6e6e61f",
+            "raised": "#0000005c",
+            "floating": "#00000099"
+          },
+          "tint": {
+            "hover": "#e6e6e60f",
+            "selected": "#e6e6e624",
+            "accent": "#e6e6e638"
+          }
+        }
       }
     },
     "galaxy": {
@@ -1054,6 +1148,20 @@
         "seg-thumb": "#0d0d10",
         "seg-thumb-shadow": "0 8px 24px -16px rgb(0 0 0 / 0.55)",
         "seg-on-ink": "#ececf1"
+      },
+      "chrome": {
+        "dark": {
+          "elevation": {
+            "hairline": "#ececf11f",
+            "raised": "#0000005c",
+            "floating": "#00000099"
+          },
+          "tint": {
+            "hover": "#ececf10f",
+            "selected": "#e8835d24",
+            "accent": "#e8835d38"
+          }
+        }
       },
       "sky": {
         "enabled": true,
@@ -1381,6 +1489,32 @@
         "seg-thumb": "#212125",
         "seg-thumb-shadow": "0 8px 24px -16px rgb(0 0 0 / 0.55)",
         "seg-on-ink": "#ececf1"
+      },
+      "chrome": {
+        "light": {
+          "elevation": {
+            "hairline": "#1c1c1e1f",
+            "raised": "#00000014",
+            "floating": "#0000002e"
+          },
+          "tint": {
+            "hover": "#1c1c1e0f",
+            "selected": "#bd512824",
+            "accent": "#bd512838"
+          }
+        },
+        "dark": {
+          "elevation": {
+            "hairline": "#ececf11f",
+            "raised": "#0000005c",
+            "floating": "#00000099"
+          },
+          "tint": {
+            "hover": "#ececf10f",
+            "selected": "#e8835d24",
+            "accent": "#e8835d38"
+          }
+        }
       }
     },
     "light": {
@@ -1523,6 +1657,20 @@
         "seg-thumb": "#ffffff",
         "seg-thumb-shadow": "0 0 0 0.5px rgb(0 0 0 / 0.14), 0 1px 1.5px rgb(0 0 0 / 0.08)",
         "seg-on-ink": "#1d1d1f"
+      },
+      "chrome": {
+        "light": {
+          "elevation": {
+            "hairline": "#1d1d1f1f",
+            "raised": "#00000014",
+            "floating": "#0000002e"
+          },
+          "tint": {
+            "hover": "#1d1d1f0f",
+            "selected": "#0071e324",
+            "accent": "#0071e338"
+          }
+        }
       },
       "shape": {
         "radius": {
@@ -1691,6 +1839,20 @@
         "seg-thumb-shadow": "0 0 0 0.5px rgb(0 0 0 / 0.14), 0 1px 1.5px rgb(0 0 0 / 0.08)",
         "seg-on-ink": "#1f1f24"
       },
+      "chrome": {
+        "light": {
+          "elevation": {
+            "hairline": "#1f1f241f",
+            "raised": "#00000014",
+            "floating": "#0000002e"
+          },
+          "tint": {
+            "hover": "#1f1f240f",
+            "selected": "#0a63d824",
+            "accent": "#0a63d838"
+          }
+        }
+      },
       "shape": {
         "radius": {
           "window": 12,
@@ -1857,6 +2019,20 @@
         "seg-thumb": "#f6f8fa",
         "seg-thumb-shadow": "0 0 0 0.5px rgb(0 0 0 / 0.14), 0 1px 1.5px rgb(0 0 0 / 0.08)",
         "seg-on-ink": "#1f2328"
+      },
+      "chrome": {
+        "light": {
+          "elevation": {
+            "hairline": "#1f23281f",
+            "raised": "#00000014",
+            "floating": "#0000002e"
+          },
+          "tint": {
+            "hover": "#1f23280f",
+            "selected": "#0969da24",
+            "accent": "#0969da38"
+          }
+        }
       },
       "shape": {
         "radius": {
@@ -2025,6 +2201,20 @@
         "seg-thumb-shadow": "0 0 0 0.5px rgb(0 0 0 / 0.14), 0 1px 1.5px rgb(0 0 0 / 0.08)",
         "seg-on-ink": "#073642"
       },
+      "chrome": {
+        "light": {
+          "elevation": {
+            "hairline": "#0736421f",
+            "raised": "#00000014",
+            "floating": "#0000002e"
+          },
+          "tint": {
+            "hover": "#0736420f",
+            "selected": "#1f6fa824",
+            "accent": "#1f6fa838"
+          }
+        }
+      },
       "shape": {
         "radius": {
           "window": 12,
@@ -2191,6 +2381,20 @@
         "seg-thumb": "#ffffff",
         "seg-thumb-shadow": "0 0 0 0.5px rgb(0 0 0 / 0.14), 0 1px 1.5px rgb(0 0 0 / 0.08)",
         "seg-on-ink": "#000000"
+      },
+      "chrome": {
+        "light": {
+          "elevation": {
+            "hairline": "#0000001f",
+            "raised": "#00000014",
+            "floating": "#0000002e"
+          },
+          "tint": {
+            "hover": "#0000000f",
+            "selected": "#3871e124",
+            "accent": "#3871e138"
+          }
+        }
       },
       "shape": {
         "radius": {
@@ -2359,6 +2563,20 @@
         "seg-thumb-shadow": "0 0 0 0.5px rgb(255 255 255 / 0.1), 0 1px 1.5px rgb(0 0 0 / 0.3)",
         "seg-on-ink": "#f5f5f7"
       },
+      "chrome": {
+        "dark": {
+          "elevation": {
+            "hairline": "#f5f5f71f",
+            "raised": "#0000005c",
+            "floating": "#00000099"
+          },
+          "tint": {
+            "hover": "#f5f5f70f",
+            "selected": "#0a6cdf24",
+            "accent": "#0a6cdf38"
+          }
+        }
+      },
       "shape": {
         "radius": {
           "window": 12,
@@ -2525,6 +2743,20 @@
         "seg-thumb": "#3a3a41",
         "seg-thumb-shadow": "0 0 0 0.5px rgb(255 255 255 / 0.1), 0 1px 1.5px rgb(0 0 0 / 0.3)",
         "seg-on-ink": "#dfdfe0"
+      },
+      "chrome": {
+        "dark": {
+          "elevation": {
+            "hairline": "#dfdfe01f",
+            "raised": "#0000005c",
+            "floating": "#00000099"
+          },
+          "tint": {
+            "hover": "#dfdfe00f",
+            "selected": "#0a6cdf24",
+            "accent": "#0a6cdf38"
+          }
+        }
       },
       "shape": {
         "radius": {
@@ -2693,6 +2925,20 @@
         "seg-thumb-shadow": "0 0 0 0.5px rgb(255 255 255 / 0.1), 0 1px 1.5px rgb(0 0 0 / 0.3)",
         "seg-on-ink": "#e6edf3"
       },
+      "chrome": {
+        "dark": {
+          "elevation": {
+            "hairline": "#e6edf31f",
+            "raised": "#0000005c",
+            "floating": "#00000099"
+          },
+          "tint": {
+            "hover": "#e6edf30f",
+            "selected": "#1f6feb24",
+            "accent": "#1f6feb38"
+          }
+        }
+      },
       "shape": {
         "radius": {
           "window": 12,
@@ -2859,6 +3105,20 @@
         "seg-thumb": "#11414e",
         "seg-thumb-shadow": "0 0 0 0.5px rgb(255 255 255 / 0.1), 0 1px 1.5px rgb(0 0 0 / 0.3)",
         "seg-on-ink": "#eee8d5"
+      },
+      "chrome": {
+        "dark": {
+          "elevation": {
+            "hairline": "#eee8d51f",
+            "raised": "#0000005c",
+            "floating": "#00000099"
+          },
+          "tint": {
+            "hover": "#eee8d50f",
+            "selected": "#2177b424",
+            "accent": "#2177b438"
+          }
+        }
       },
       "shape": {
         "radius": {
@@ -3027,6 +3287,20 @@
         "seg-thumb-shadow": "0 0 0 0.5px rgb(255 255 255 / 0.1), 0 1px 1.5px rgb(0 0 0 / 0.3)",
         "seg-on-ink": "#d1d3d9"
       },
+      "chrome": {
+        "dark": {
+          "elevation": {
+            "hairline": "#d1d3d91f",
+            "raised": "#0000005c",
+            "floating": "#00000099"
+          },
+          "tint": {
+            "hover": "#d1d3d90f",
+            "selected": "#3871e124",
+            "accent": "#3871e138"
+          }
+        }
+      },
       "shape": {
         "radius": {
           "window": 12,
@@ -3192,6 +3466,20 @@
         "seg-thumb": "#3e3d32",
         "seg-thumb-shadow": "0 0 0 0.5px rgb(255 255 255 / 0.1), 0 1px 1.5px rgb(0 0 0 / 0.3)",
         "seg-on-ink": "#f8f8f2"
+      },
+      "chrome": {
+        "dark": {
+          "elevation": {
+            "hairline": "#f8f8f21f",
+            "raised": "#0000005c",
+            "floating": "#00000099"
+          },
+          "tint": {
+            "hover": "#f8f8f20f",
+            "selected": "#66d9ef24",
+            "accent": "#66d9ef38"
+          }
+        }
       },
       "shape": {
         "radius": {
@@ -3359,6 +3647,20 @@
         "seg-thumb-shadow": "0 0 0 0.5px rgb(255 255 255 / 0.1), 0 1px 1.5px rgb(0 0 0 / 0.3)",
         "seg-on-ink": "#f8f8f2"
       },
+      "chrome": {
+        "dark": {
+          "elevation": {
+            "hairline": "#f8f8f21f",
+            "raised": "#0000005c",
+            "floating": "#00000099"
+          },
+          "tint": {
+            "hover": "#f8f8f20f",
+            "selected": "#bd93f924",
+            "accent": "#bd93f938"
+          }
+        }
+      },
       "shape": {
         "radius": {
           "window": 12,
@@ -3524,6 +3826,20 @@
         "seg-thumb": "#37474f",
         "seg-thumb-shadow": "0 0 0 0.5px rgb(255 255 255 / 0.1), 0 1px 1.5px rgb(0 0 0 / 0.3)",
         "seg-on-ink": "#eeffff"
+      },
+      "chrome": {
+        "dark": {
+          "elevation": {
+            "hairline": "#eeffff1f",
+            "raised": "#0000005c",
+            "floating": "#00000099"
+          },
+          "tint": {
+            "hover": "#eeffff0f",
+            "selected": "#80cbc424",
+            "accent": "#80cbc438"
+          }
+        }
       },
       "shape": {
         "radius": {
@@ -3691,6 +4007,20 @@
         "seg-thumb-shadow": "0 0 0 0.5px rgb(255 255 255 / 0.1), 0 1px 1.5px rgb(0 0 0 / 0.3)",
         "seg-on-ink": "#dcdfe4"
       },
+      "chrome": {
+        "dark": {
+          "elevation": {
+            "hairline": "#dcdfe41f",
+            "raised": "#0000005c",
+            "floating": "#00000099"
+          },
+          "tint": {
+            "hover": "#dcdfe40f",
+            "selected": "#61afef24",
+            "accent": "#61afef38"
+          }
+        }
+      },
       "shape": {
         "radius": {
           "window": 12,
@@ -3856,6 +4186,20 @@
         "seg-thumb": "#00000000",
         "seg-thumb-shadow": "inset 0 -2px 0 #3dd6f5",
         "seg-on-ink": "#3dd6f5"
+      },
+      "chrome": {
+        "dark": {
+          "elevation": {
+            "hairline": "#e8ebf01f",
+            "raised": "#0000005c",
+            "floating": "#00000099"
+          },
+          "tint": {
+            "hover": "#e8ebf00f",
+            "selected": "#3dd6f524",
+            "accent": "#3dd6f538"
+          }
+        }
       },
       "shape": {
         "radius": {

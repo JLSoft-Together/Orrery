@@ -113,3 +113,40 @@ Plan: `.planning/PLAN-v110-modules.md`. Pipeline `v110-modules`.
 - [x] Commit 4c80cb81 MAC-WIRE-2, f4a222af MAC-P5.12b canvas (PaneCommandsTests sửa lỗi UserDefaults chập chờn), commit MAC-04.12 a11y + SPEC-09 thêm E:a11y-keyboard-only (e2e-coverage 0 lỗi). Không còn agent chạy.
 - [x] 2026-12-17 02:10 Push 20 commit (4615fe18..1b8c7f7e). Handoff mới: .planning/HANDOFF-2026-12-17-0210-mac.md (cũ sang archive/).
 - [x] 2026-12-17 02:14 Chủ nhân chuyển sang máy Windows (win GPUI + Compose). Handoff win: .planning/HANDOFF-2026-12-17-0214-win-compose.md (handoff mac giữ nguyên cho lần quay lại mac).
+
+## Phiên 2026-12-17 win (sau HANDOFF-0214-win)
+- Commit: từng gói; chủ nhân cho push lúc 06:30 17/12 (hẹn cron). Build debug / test / E2E được (agentBuild). Máy thật: A33 RFCTB05YJWJ (chủ nhân cho dùng), chỉ app .dev.
+- [x] git pull: master = origin/master 0a6ff688. wp-next win: 9 gói sẵn sàng.
+- [~] Nền: cargo test apps/win chạy nền.
+- [~] MC-H1 giao sonnet (brief .planning/mobile-compose/WP-H1.md): gradle unit + Roborazzi trên Windows, checklist mục 6 trên A33.
+- [x] Fix nền: tree-sitter-scss 1.0.0 build.rs truyền `-Wno-unused-parameter` cho cl.exe (D8021) làm vỡ build win + core trên Windows. Vendor `apps/core/vendor/tree-sitter-scss` (flag_if_supported) + `[patch.crates-io]` ở apps/core và apps/win, lock cập nhật. Chưa commit (chờ test xanh).
+- [~] WIN-P7.4 DiffView inline + WIN-P4.7 rail giao sonnet (brief .planning/native-ui/wp/WIN-P7.4.md, WIN-P4.7.md).
+- 02:30 chủ nhân đi ngủ, cho tự quyết hết; commit từng gói, push 06:30.
+- [x] Nền win: 674 pass / 3 fail (test giả định đường dẫn Unix: core_env, git_write, git_process), core: host-core test sai path `crate::shell_init`, ffi-swift frame_stream dùng getrusage. Sửa cả 5, commit 91bf73e4 (cùng vendor scss). Clippy component cài cho 1.100.1. Còn 2 test win đỏ có sẵn: ui_round3 file_link (path `\`), window_frame startup_options (bounds Maximized không phục hồi).
+- [x] MC-H1 commit 895fe01d (PARTIAL: 10 ĐẠT, 5 một phần, 20 CHƯA KIỂM vì gateway giả; 1707 test Gradle, golden Roborazzi khớp trên Windows; TerminalThreadPerfTest argfile). App lock mặc định bật khớp Flutter, giữ.
+- [~] MC-H2 giao sonnet (brief .planning/mobile-compose/WP-H2.md).
+- [x] WP-08.P4.7 rail commit 3bb05671 (PARTIAL, review sonnet 0 HIGH / 5 MED đã sửa vòng 1; chờ P5; CHƯA NHÌN).
+- [~] WP-08.P7.4 DiffView: review 1 HIGH (fold gập lại khi reload) + 4 MED, agent đang sửa vòng 1.
+- [~] WP-08.P4.9 inbox/toast giao sonnet. i18n win thêm file p4/p5 nạp sẵn (main sửa: ui/i18n.rs).
+- [x] WP-08.P7.4 DiffView commit 4a3791eb (PARTIAL, vòng 1 sửa HIGH fold + 4 MED; ffi-swift gọi core-vm inline_model; CHƯA NHÌN).
+- [~] WP-08.P4.9 inbox: review 7 MED (ô trả lời không IME, Esc dismiss toast chờ trả lời...), vòng 1 đã sửa, chờ test đủ.
+- [~] WP-08.P5.10 launch: PARTIAL (LCH template / recent / account thiếu), review 2 MED, đang sửa vòng 1.
+- [~] WIN-tests-1217 (20 test core đỏ trên Windows + 2 win + qa-fast gradlew) giao sonnet.
+- [!] 03:20 ổ F hết chỗ (0 byte) làm build lỗi: agent inbox xoá apps/win/target/debug/incremental (15 GB), main xoá apps/shell/target/debug (52 GB cache Tauri shell, tái tạo được). F còn 86.8 GB. apps/core/target/debug 92 GB, dọn sau khi test-fix xong.
+- [x] WP-08.P4.9 inbox commit 8c24119b, WP-08.P5.10 launch commit 26232483 (cả 2 PARTIAL, review vòng 1 xong; win full 936 pass / 2 fail có sẵn, clippy sạch). (main sửa: tách hunk root.rs theo gói bằng hash-object.)
+- [x] MC-H2 commit 588ef6e9 (PARTIAL: baseline profile 36k dòng, cold start benchmarkRelease p50 615 -> 573 ms, jank < 2.1%, PSS 15 phút phẳng ~109 MB; soak 8 giờ chủ nhân bật).
+- [!] SỰ CỐ MC-H2 02:55: agent cài APK `nonMinifiedRelease` (chưa có suffix) đè app thật `dev.ccm.orrery.remote` 4.1.1 trên A33 (cùng chữ ký 538c..., data còn). Đã sửa suffix `.benchmark`. Thử cài lại `apps/mobile/build/.../app-release.apk` (cùng chữ ký) bị từ chối: APK đó versionCode 1 < 40101. Dừng, chờ chủ nhân (cách trả: build Flutter 4.1.1+40101 ký cùng key 538c rồi `adb install -r`, hoặc cài bản 4.1.1 gốc nếu chủ nhân còn file).
+- [x] MC-H1b commit e2cb56a5: gateway giả đầy đủ `apps/android/tool/gateway` (13 test), sửa crash mở terminal (regex ICU QuickCmd), ô commit dưới IME, route checklist; QA 8 ĐẠT / 12 CHƯA KIỂM.
+- [~] MC-H1c (4 lỗi H1b + QA nốt) giao sonnet.
+- [x] WIN-tests-1217 commit 5deb2601: core 4160 pass / 0 fail sau sửa (2 flaky khi chạy song song), win ui_round3 + window_frame xanh (window frame fallback bounds khi thiếu monitor), host-core e2e release guard, layer-rules bảng edge/facade, qa-fast gradlew.bat. Agent xoá apps/core/target/debug/incremental (63 GB) khi F đầy lần 2.
+- [~] WP-08.P4.5 board về PARTIAL, review sonnet đang chạy.
+- [~] WP-03.10W-a vẽ terminal giao opus.
+- [x] WP-08.P4.5 board commit dc61d66d; WP-08.P4.6 compact / command panel / đổi tên + ghi chú / banner + khoá (machine, id) commit 71e7ad20 (review 9 MED sửa); clippy frame.rs commit c4acfeb6.
+- [x] WP-03.10W-a vẽ terminal (opus) commit 430f48a7: parity 30 fixture, 60 ảnh chuẩn chờ duyệt; review 4 MED sửa; win 1016 pass, clippy sạch.
+- [ ] WP-10.11@win G5 handoff: KHÔNG làm (kênh Preview / khoá ký phát hành, chờ chủ nhân).
+- [~] WIN-09.7b snapshot scene win (ảnh cho các gói CHƯA NHÌN) + WIN-CLEAN-1217 (file > 400 dòng, lint-ui-strings, own-timer win) + MC-H1c đang chạy.
+- [x] WP-09.7@win đợt 2 harness 24 scene commit b19756c0; 165 ảnh baseline (20 MB) để ngoài git chờ duyệt, sheet `docs/qa/native/win/1217-sheet.png`.
+- [x] MC-H1c commit a938ebe6 (review 2 MED sửa: ConfirmHost toast lỗi, khoá machine + cid).
+- [x] WIN-CLEAN-1217 commit d3f73718: native-arch 36 -> 2 (ffi-swift vm_dto, ui-base generated ngoài phạm vi), own-timer win 0; lint-ui-strings còn 3 lỗi mac.
+- [x] Review cuối đợt (opus) `WIN-1217-final-review.md`: 1 HIGH (4 màn launch P5.10 chưa nối vào app), 6 MED (SessionRef ở inbox / rail pin / open_project / board detail, focus sau close_overlay, toast không timeout).
+- [~] WIN-FIX-1217 (sonnet) sửa 12 mục review cuối đợt.

@@ -28,3 +28,4 @@
 - 2026-12-17 MAC-WIRE-2: pane deferred báo parked thật (mirror + rail), Resume History mở pane `claude --resume` / `codex resume`, con trỏ tay link, Cmd+V ảnh cho agent; xem `mac-app-wire.md`
 - 2026-12-17 MAC-P5.12b: canvas mac thêm fold group (strip 36 px, ffi `ws_layout_fold`), zoom pane + chip +N ẩn, dim pane không focus, thả tab / project / file Explorer vào canvas (la bàn), SplitHint, menu layout "..." của pane, phím Cmd+Opt+mũi tên focus / swap; xem `mac-workspace-canvas.md`
 - 2026-12-17 MAC-04.12: a11y Kit mac (A11yText, nhãn tone / status / %, ListRow action fold, nhãn vùng bảng, StatusIcon hết bị ẩn), A11yKitTests, e2e `a11y-keyboard-only`, checklist `qa/a11y.md`; xem `mac-focus.md`
+- 2026-12-17 WIN-09.7b: harness `apps/win/tests/scene_shots.rs` (24 scene win khớp tên mac + 13 `win-*`, vi + en longText x 3 theme core), `shots.mjs --harness`; xem `win-e2e.md`

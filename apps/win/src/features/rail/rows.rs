@@ -7,7 +7,7 @@ use std::collections::HashSet;
 #[derive(Clone, Debug, PartialEq)]
 pub enum RowKind {
     Machine { id: String, name: Option<String>, count: usize, role: Option<PeerRole>, reach: MachineReach },
-    Project { name: String },
+    Project { name: String, machine: String, path: String, local: bool },
     Worktree { branch: Option<String>, count: usize },
     Session { id: String, title: String, status: Status, provider: Provider, model: Option<String>, age: Option<String>, pinned: bool, snoozed: bool, note: bool },
     Agent { label: String, status: Status, tool: Option<String> },
@@ -57,7 +57,7 @@ fn push_machine(m: &MachineNode, folded: &HashSet<String>, out: &mut Vec<RailRow
     for p in &m.projects {
         let pk = format!("p:{}:{}", m.info.id, p.path);
         let p_open = open(&pk);
-        out.push(RailRow { key: pk.clone(), depth: 1, foldable: true, open: p_open, kind: RowKind::Project { name: p.name.clone() } });
+        out.push(RailRow { key: pk.clone(), depth: 1, foldable: true, open: p_open, kind: RowKind::Project { name: p.name.clone(), machine: m.info.id.clone(), path: p.path.clone(), local: m.info.is_local() } });
         if !p_open {
             continue;
         }
@@ -234,7 +234,7 @@ mod tests {
         let t = tree();
         let all = flatten(&t, &HashSet::new());
         let mut folded = HashSet::new();
-        let proj = all.iter().find(|r| matches!(&r.kind, RowKind::Project { name } if name == "orrery")).expect("proj").key.clone();
+        let proj = all.iter().find(|r| matches!(&r.kind, RowKind::Project { name, .. } if name == "orrery")).expect("proj").key.clone();
         toggle(&mut folded, &proj);
         let fewer = flatten(&t, &folded);
         assert!(fewer.len() < all.len());

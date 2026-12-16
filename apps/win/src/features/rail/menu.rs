@@ -5,7 +5,7 @@ use crate::ui::kit::{self, TextInput, Tone};
 use crate::vm::machines::LOCAL_ID;
 use crate::vm::marks::{SNOOZE_LONG_MIN, SNOOZE_SHORT_MIN};
 use crate::vm::status::Status;
-use gpui::{AnyElement, AppContext, Context, Focusable, KeyDownEvent, Pixels, Point, SharedString, Window, div, prelude::*};
+use gpui::{AnyElement, AppContext, Context, Focusable, Pixels, Point, SharedString, Window, div, prelude::*};
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct MenuFacts {
@@ -16,6 +16,7 @@ pub struct MenuFacts {
     pub diff_files: u32,
     pub needs: bool,
     pub snoozed: bool,
+    pub has_cwd: bool,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -29,6 +30,8 @@ pub enum MenuItem {
     Snooze60,
     Unsnooze,
     ViewChanges,
+    CopyCwd,
+    Reveal,
     ShowInOrbit,
     ClosePane,
     Remove,
@@ -54,6 +57,8 @@ impl MenuItem {
             MenuItem::Snooze60 => "rail.menu.snooze60",
             MenuItem::Unsnooze => "rail.menu.unsnooze",
             MenuItem::ViewChanges => "rail.menu.viewChanges",
+            MenuItem::CopyCwd => "rail.menu.copyCwd",
+            MenuItem::Reveal => "rail.menu.reveal",
             MenuItem::ShowInOrbit => "rail.menu.orbit",
             MenuItem::ClosePane => "rail.menu.close",
             MenuItem::Remove => "rail.menu.remove",
@@ -68,6 +73,8 @@ impl MenuItem {
             MenuItem::Pin | MenuItem::Unpin => Icon::Pin,
             MenuItem::Snooze15 | MenuItem::Snooze60 | MenuItem::Unsnooze => Icon::Snooze,
             MenuItem::ViewChanges => Icon::Diff,
+            MenuItem::CopyCwd => Icon::Copy,
+            MenuItem::Reveal => Icon::Folder,
             MenuItem::ShowInOrbit => Icon::Orbit,
             MenuItem::ClosePane => Icon::Close,
             MenuItem::Remove => Icon::Trash,
@@ -111,6 +118,12 @@ pub fn menu_items(f: &MenuFacts) -> Vec<MenuItem> {
     if f.local && f.diff_files > 0 {
         v.push(MenuItem::ViewChanges);
     }
+    if f.has_cwd {
+        v.push(MenuItem::CopyCwd);
+        if f.local {
+            v.push(MenuItem::Reveal);
+        }
+    }
     v.push(MenuItem::ShowInOrbit);
     if f.open && !f.ended {
         v.push(MenuItem::ClosePane);
@@ -134,6 +147,7 @@ impl RailView {
             diff_files: term.diff.map_or(0, |d| d.files),
             needs: crate::vm::tree::session_status(term).needs_owner(),
             snoozed: vm.is_snoozed(id),
+            has_cwd: term.cwd.as_deref().is_some_and(|c| !c.is_empty()),
         })
     }
 
@@ -143,14 +157,20 @@ impl RailView {
         cx.notify();
     }
 
+    pub fn menu_row(&self) -> Option<&str> {
+        self.menu.as_ref().map(|(id, _)| id.as_str())
+    }
+
     pub fn close_menu(&mut self, cx: &mut Context<Self>) {
-        if self.menu.take().is_some() || self.peek.take().is_some() {
+        let had = self.menu.take().is_some() | self.pmenu.take().is_some() | self.peek.take().is_some();
+        if had {
             cx.notify();
         }
     }
 
     pub fn pick(&mut self, id: &str, item: MenuItem, window: &mut Window, cx: &mut Context<Self>) {
         self.menu = None;
+        window.focus(&self.focus, cx);
         let id = id.to_owned();
         match item {
             MenuItem::Open => self.open(id, cx),
@@ -168,6 +188,16 @@ impl RailView {
                 self.vm.update(cx, |m, cx| m.snooze(&id, min, cx));
             }
             MenuItem::ViewChanges => cx.emit(RailEvent::ViewDiff(id)),
+            MenuItem::CopyCwd | MenuItem::Reveal => {
+                let cwd = self.vm.read(cx).state.terminal(&id).and_then(|t| t.cwd.clone());
+                if let Some(cwd) = cwd {
+                    if item == MenuItem::CopyCwd {
+                        cx.write_to_clipboard(gpui::ClipboardItem::new_string(cwd));
+                    } else {
+                        cx.reveal_path(std::path::Path::new(&cwd));
+                    }
+                }
+            }
             MenuItem::ShowInOrbit => cx.emit(RailEvent::ShowInOrbit(id)),
             MenuItem::ClosePane | MenuItem::Remove => cx.emit(RailEvent::CloseSession(id)),
         }
@@ -217,21 +247,6 @@ impl RailView {
         self.renaming.as_ref().map(|(id, _)| id.as_str())
     }
 
-    pub(super) fn on_key(&mut self, ev: &KeyDownEvent, _: &mut Window, cx: &mut Context<Self>) {
-        match ev.keystroke.key.as_str() {
-            "enter" if self.renaming.is_some() => self.commit_rename(cx),
-            "escape" if self.renaming.is_some() => self.cancel_rename(cx),
-            "escape" if self.menu.is_some() || self.peek.is_some() => self.close_menu(cx),
-            "escape" if !self.multi.is_empty() => self.clear_multi(cx),
-            _ if self.renaming.is_none() && self.menu.is_none() => match super::keys::nav_key(ev) {
-                Some(key) if self.nav(key, cx) => {}
-                _ => return,
-            },
-            _ => return,
-        }
-        cx.stop_propagation();
-    }
-
     fn bulk_layer(&self, at: Point<Pixels>, cx: &mut Context<Self>) -> AnyElement {
         let n = self.multi.len().to_string();
         let mut col = div().flex().flex_col().child(kit::menu_section(t_args(cx, "rail.bulk.title", &[("count", n)]), cx));
@@ -278,7 +293,7 @@ mod tests {
     use super::*;
 
     fn facts(local: bool, pinned: bool, ended: bool, open: bool, diff_files: u32) -> MenuFacts {
-        MenuFacts { local, pinned, ended, open, diff_files, needs: false, snoozed: false }
+        MenuFacts { local, pinned, ended, open, diff_files, needs: false, snoozed: false, has_cwd: false }
     }
 
     #[test]
@@ -292,5 +307,9 @@ mod tests {
         assert!(menu_items(&needs).contains(&MenuItem::Snooze15) && menu_items(&needs).contains(&MenuItem::Snooze60));
         let snoozed = MenuFacts { snoozed: true, ..needs };
         assert!(menu_items(&snoozed).contains(&MenuItem::Unsnooze) && !menu_items(&snoozed).contains(&MenuItem::Snooze15));
+        let cwd = MenuFacts { has_cwd: true, ..facts(true, false, false, false, 0) };
+        assert!(menu_items(&cwd).contains(&MenuItem::CopyCwd) && menu_items(&cwd).contains(&MenuItem::Reveal));
+        let peer_cwd = MenuFacts { has_cwd: true, ..facts(false, false, false, false, 0) };
+        assert!(menu_items(&peer_cwd).contains(&MenuItem::CopyCwd) && !menu_items(&peer_cwd).contains(&MenuItem::Reveal));
     }
 }

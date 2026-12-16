@@ -1,6 +1,8 @@
 use super::peek::Peek;
+use super::filter::{expanded_for_filter, filter_text};
 use super::rows::{RailRow, RowKind, flatten_mode, toggle};
-use crate::ui::kit::{self, TextInput};
+use crate::ui::i18n::t;
+use crate::ui::kit::{self, InputEvent, TextInput};
 use crate::ui::tokens::{Size, Space};
 use crate::vm::model::VmModel;
 use crate::vm::prefs::RailMode;
@@ -17,6 +19,7 @@ use std::rc::Rc;
 pub enum RailEvent {
     OpenSession(String),
     OpenPalette,
+    OpenProject { machine: String, path: String },
     OpenInbox,
     OpenOrbit,
     OpenSettings,
@@ -58,6 +61,10 @@ pub struct RailView {
     pub(super) mode: RailMode,
     pub(super) open: HashSet<String>,
     pub(super) menu: Option<(String, Point<Pixels>)>,
+    pub(super) pmenu: Option<(String, Point<Pixels>)>,
+    pub(super) filter: Entity<TextInput>,
+    pub(super) query: String,
+    pub(super) filter_task: Option<Task<()>>,
     pub(super) renaming: Option<(String, Entity<TextInput>)>,
     pub(super) noting: bool,
     pub(super) multi: Vec<String>,
@@ -71,6 +78,7 @@ pub struct RailView {
     pub(super) focus: FocusHandle,
     pub(super) status_filter: crate::vm::orbit::StatusFilter,
     _obs: Subscription,
+    _filter_sub: Subscription,
 }
 
 impl EventEmitter<RailEvent> for RailView {}
@@ -82,6 +90,9 @@ impl RailView {
             cx.notify();
         });
         let mode = prefs_store::try_get(cx).map(|p| p.rail_mode).unwrap_or_default();
+        let hint = t(cx, "rail.filter.hint");
+        let filter = cx.new(|cx| TextInput::search(hint, "rail-filter", cx));
+        let filter_sub = cx.subscribe(&filter, |this, _, ev: &InputEvent, cx| this.on_filter_event(ev, cx));
         let mut v = RailView {
             vm,
             folded: HashSet::new(),
@@ -92,6 +103,10 @@ impl RailView {
             mode,
             open: HashSet::new(),
             menu: None,
+            pmenu: None,
+            filter,
+            query: String::new(),
+            filter_task: None,
             renaming: None,
             noting: false,
             multi: Vec::new(),
@@ -105,14 +120,30 @@ impl RailView {
             focus: cx.focus_handle(),
             status_filter: Default::default(),
             _obs: obs,
+            _filter_sub: filter_sub,
         };
         v.refresh(cx);
         v
     }
 
-    fn rebuild_rows(&mut self) {
-        self.rows = Rc::new(super::rows::filter_status(flatten_mode(&self.tree, &self.folded, self.mode), self.status_filter));
+    pub(super) fn rebuild_rows(&mut self) {
+        let querying = self.is_filtering();
+        let rows = if querying {
+            flatten_mode(&self.tree, &expanded_for_filter(&self.tree), self.mode)
+        } else {
+            flatten_mode(&self.tree, &self.folded, self.mode)
+        };
+        let rows = super::rows::filter_status(rows, self.status_filter);
+        self.rows = Rc::new(if querying { filter_text(rows, &self.query) } else { rows });
         self.prune_multi();
+        if self.pmenu.as_ref().is_some_and(|(k, _)| !self.rows.iter().any(|r| r.key == *k)) {
+            self.pmenu = None;
+        }
+        if (self.is_filtering() || self.status_filter != crate::vm::orbit::StatusFilter::All) && self.selected.as_deref().is_some_and(|id| super::keys::row_index(&self.rows, id).is_none()) {
+            self.selected = super::keys::step_session(&self.rows, None, 1);
+            self.anchor = self.selected.clone();
+            self.menu = None;
+        }
         if let Some(p) = &self.peek
             && !self.rows.iter().any(|r| matches!(&r.kind, RowKind::Session { id, .. } if *id == p.id))
         {
@@ -195,6 +226,9 @@ impl RailView {
     }
 
     pub(super) fn fold(&mut self, ix: usize, cx: &mut Context<Self>) {
+        if self.is_filtering() {
+            return;
+        }
         let Some(row) = self.rows.get(ix) else { return };
         if row.foldable {
             let key = row.key.clone();
@@ -217,6 +251,7 @@ impl RailView {
 impl Render for RailView {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let menu = self.menu_layer(cx);
+        let pmenu = self.project_menu_layer(cx);
         let peek = self.peek_layer(window, cx);
         let icons = self.mode == RailMode::Icons;
         let side = kit::sidebar_w(self.width(), cx);
@@ -243,6 +278,7 @@ impl Render for RailView {
             .child(kit::rule(cx).my(Space::XS))
             .child(self.footer(cx))
             .children(menu)
+            .children(pmenu)
             .children(peek)
     }
 }

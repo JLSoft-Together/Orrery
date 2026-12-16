@@ -98,6 +98,7 @@ impl Root {
             cx.subscribe_in(&rail, window, |this, _, ev: &RailEvent, window, cx| match ev {
                 RailEvent::OpenSession(id) => this.open_session(id, window, cx),
                 RailEvent::OpenPalette => this.open_palette(PaletteKind::Commands, window, cx),
+                RailEvent::OpenProject { machine, path } => this.open_project(machine, path, window, cx),
                 RailEvent::OpenInbox => this.show_page(Page::Inbox, window, cx),
                 RailEvent::OpenOrbit => this.show_page(Page::Orbit, window, cx),
                 RailEvent::ViewDiff(id) => this.view_diff(id, window, cx),

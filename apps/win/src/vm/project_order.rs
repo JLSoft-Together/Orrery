@@ -18,6 +18,14 @@ pub fn apply(tree: &mut RailTree, order: &[String]) {
     }
 }
 
+pub fn cap_keep(mut v: Vec<String>, keep: &str) -> Vec<String> {
+    while v.len() > ORDER_MAX {
+        let Some(i) = v.iter().rposition(|k| k != keep) else { break };
+        v.remove(i);
+    }
+    v
+}
+
 pub fn shift(order: &[String], visible: &[String], id: &str, delta: isize) -> Option<Vec<String>> {
     let i = visible.iter().position(|k| k == id)?;
     let j = i as isize + delta;
@@ -27,8 +35,7 @@ pub fn shift(order: &[String], visible: &[String], id: &str, delta: isize) -> Op
     let mut next = visible.to_vec();
     next.swap(i, j as usize);
     next.extend(order.iter().filter(|k| !visible.contains(k)).cloned());
-    next.truncate(ORDER_MAX);
-    Some(next)
+    Some(cap_keep(next, &visible[i]))
 }
 
 pub fn project_of(tree: &RailTree, session: &str) -> Option<(String, String)> {

@@ -477,5 +477,19 @@
   "ws.overview.filter": "Type to filter panes",
   "ws.overview.none": "No pane matches",
   "ws.overview.title": "Open panes",
-  "ws.overview.tool": "Tool"
+  "ws.overview.tool": "Tool",
+  "rail.filter.hint": "Filter sessions",
+  "rail.filter.none": "No session matches \"{query}\"",
+  "rail.filter.noneStatus": "No session in this status",
+  "rail.filter.palette": "Search in palette",
+  "rail.project.open": "Open project",
+  "rail.project.moveUp": "Move up",
+  "rail.project.moveDown": "Move down",
+  "rail.project.fold": "Collapse",
+  "rail.project.unfold": "Expand",
+  "rail.project.copyPath": "Copy path",
+  "rail.project.reveal": "Show in Explorer",
+  "rail.project.more": "Project actions",
+  "rail.menu.copyCwd": "Copy folder path",
+  "rail.menu.reveal": "Show in Explorer"
 }

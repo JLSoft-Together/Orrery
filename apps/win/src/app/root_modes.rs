@@ -162,10 +162,6 @@ impl Root {
     }
 
     pub fn open_project(&mut self, machine: &str, path: &str, window: &mut Window, cx: &mut Context<Self>) {
-        self.show_page(Page::Workspace, window, cx);
-        if self.workspace.update(cx, |w, cx| w.focus_project(path, window, cx)) {
-            return;
-        }
         let first = {
             let tree = self.vm.read(cx).tree.clone();
             let project = tree.machines.iter().filter(|m| m.info.id == machine).flat_map(|m| &m.projects).find(|p| p.path == path).cloned();
@@ -175,10 +171,17 @@ impl Root {
                 all.into_iter().next().map(|s| s.id)
             })
         };
+        let local = machine == LOCAL_ID;
+        if first.is_none() && !(local && !path.is_empty()) {
+            return;
+        }
+        self.show_page(Page::Workspace, window, cx);
+        if local && self.workspace.update(cx, |w, cx| w.focus_project(path, window, cx)) {
+            return;
+        }
         match first {
             Some(id) => self.open_session(&id, window, cx),
-            None if machine == LOCAL_ID && !path.is_empty() => self.workspace.update(cx, |w, cx| w.new_shell_in(path, window, cx)),
-            None => {}
+            None => self.workspace.update(cx, |w, cx| w.new_shell_in(path, window, cx)),
         }
     }
 }

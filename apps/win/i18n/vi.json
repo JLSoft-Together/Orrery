@@ -477,5 +477,19 @@
   "ws.overview.filter": "Gõ để lọc pane",
   "ws.overview.none": "Không có pane nào khớp",
   "ws.overview.title": "Pane đang mở",
-  "ws.overview.tool": "Công cụ"
+  "ws.overview.tool": "Công cụ",
+  "rail.filter.hint": "Lọc session",
+  "rail.filter.none": "Không session nào khớp \"{query}\"",
+  "rail.filter.noneStatus": "Không có session ở trạng thái này",
+  "rail.filter.palette": "Tìm trong palette",
+  "rail.project.open": "Mở project",
+  "rail.project.moveUp": "Lên",
+  "rail.project.moveDown": "Xuống",
+  "rail.project.fold": "Thu gọn",
+  "rail.project.unfold": "Mở rộng",
+  "rail.project.copyPath": "Copy đường dẫn",
+  "rail.project.reveal": "Mở trong Explorer",
+  "rail.project.more": "Thao tác project",
+  "rail.menu.copyCwd": "Copy đường dẫn thư mục",
+  "rail.menu.reveal": "Mở trong Explorer"
 }

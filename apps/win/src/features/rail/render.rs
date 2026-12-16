@@ -14,6 +14,16 @@ use crate::vm::tree::Provider;
 use gpui::{AnyElement, ClickEvent, Context, IntoElement, MouseButton, MouseDownEvent, SharedString, Stateful, Window, div, prelude::*, uniform_list};
 use std::ops::Range;
 
+const QUERY_SHOW_MAX: usize = 40;
+
+fn clip_query(q: &str) -> String {
+    if q.chars().count() <= QUERY_SHOW_MAX {
+        return q.to_owned();
+    }
+    let head: String = q.chars().take(QUERY_SHOW_MAX).collect();
+    format!("{head}...")
+}
+
 impl RailView {
     fn session_row(&self, row: &RailRow, base: Stateful<gpui::Div>, window: &Window, cx: &mut Context<Self>) -> AnyElement {
         let RowKind::Session { id, title, status, provider, model, age, pinned, snoozed, note } = &row.kind else { return base.into_any_element() };
@@ -108,7 +118,7 @@ impl RailView {
                     .when_some(*role, |r, role| r.child(kit::tag(t(cx, role.key()), cx)))
                     .into_any_element()
             }
-            RowKind::Project { name } => base.child(kit::icon(Icon::Folder, Tone::Tertiary, cx)).child(kit::truncate(SharedString::from(name.clone()))).into_any_element(),
+            RowKind::Project { .. } => self.project_row(ix, row, base, cx),
             RowKind::Worktree { branch, count } => {
                 let name: SharedString = branch.clone().map_or_else(|| t(cx, "rail.noBranch"), SharedString::from);
                 base.child(kit::icon(Icon::Branch, Tone::Tertiary, cx)).child(kit::truncate(name)).child(kit::count(*count, cx)).into_any_element()
@@ -168,6 +178,14 @@ impl RailView {
         }
         col.child(search)
             .when(!icons, |c| c.child(div().flex().child(seg)))
+            .when(!icons && self.tree.session_count > 0, |c| {
+                c.child(
+                    div()
+                        .px(Space::MD)
+                        .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
+                        .child(self.filter.clone()),
+                )
+            })
             .child(
                 self.nav_row("rail-inbox", Icon::Inbox, "rail.inbox", RailNav::Inbox, cx)
                     .when(waiting > 0 && !icons, |r| r.child(kit::attention_badge(waiting, cx)))
@@ -206,9 +224,25 @@ impl RailView {
             }
             return kit::empty_state(Icon::Terminal, t(cx, "rail.empty.title"), t(cx, "rail.empty.body"), cx).into_any_element();
         }
+        if self.rows.is_empty() && (self.is_filtering() || self.status_filter != StatusFilter::All) {
+            return self.no_match(cx);
+        }
         uniform_list("rail-list", self.rows.len(), cx.processor(|this, range: Range<usize>, window, cx| range.map(|ix| this.render_row(ix, window, cx)).collect::<Vec<_>>()))
             .track_scroll(&self.scroll)
             .flex_1()
             .into_any_element()
+    }
+
+    fn no_match(&self, cx: &mut Context<Self>) -> AnyElement {
+        let filtering = self.is_filtering();
+        let title = if filtering { t_args(cx, "rail.filter.none", &[("query", clip_query(self.query.trim()))]) } else { t(cx, "rail.filter.noneStatus") };
+        let mut col = div().flex().flex_col().items_center().gap(Space::SM).p(Space::LG).child(kit::icon(Icon::Search, Tone::Tertiary, cx)).child(kit::caption(title, cx));
+        if filtering {
+            col = col.child(
+                kit::button("rail-filter-palette", Some(Icon::Search), t(cx, "rail.filter.palette"), kit::ButtonKind::Secondary, true, cx)
+                    .on_click(cx.listener(|this, _, _, cx| this.open_palette_for_filter(cx))),
+            );
+        }
+        col.into_any_element()
     }
 }

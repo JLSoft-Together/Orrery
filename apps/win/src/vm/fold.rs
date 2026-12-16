@@ -8,8 +8,12 @@ pub fn fold_char(c: char) -> char {
     GROUPS.iter().find(|(set, _)| set.contains(lower)).map_or(lower, |(_, base)| *base)
 }
 
+fn is_combining(c: char) -> bool {
+    ('\u{300}'..='\u{36f}').contains(&c)
+}
+
 pub fn fold(s: &str) -> String {
-    s.chars().map(fold_char).collect()
+    s.chars().filter(|c| !is_combining(*c)).map(fold_char).collect()
 }
 
 pub fn matches(query_folded: &str, hay_folded: &str) -> bool {
@@ -27,5 +31,7 @@ mod tests {
         assert!(matches(&fold("dao quy"), &fold("Quỹ đạo")));
         assert!(!matches(&fold("orbit"), &fold("Quỹ đạo")));
         assert!(matches("", "x"));
+        assert_eq!(fold("Qu\u{0079}\u{0303} D\u{0061}\u{0323}o"), "quy dao");
+        assert_eq!(fold("su\u{0309}a"), "sua");
     }
 }

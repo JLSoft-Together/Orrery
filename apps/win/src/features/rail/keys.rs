@@ -7,18 +7,28 @@ use gpui::{Context, KeyDownEvent, Pixels, ScrollStrategy, Window, point};
 pub enum NavKey {
     Move(isize),
     Extend(isize),
+    Edge { last: bool, extend: bool },
     Peek,
     Open,
     MoveProject(isize),
+    Rename,
+    ContextMenu,
+    FocusFilter,
 }
 
 pub fn nav_key(ev: &KeyDownEvent) -> Option<NavKey> {
     let m = &ev.keystroke.modifiers;
+    let secondary = if cfg!(target_os = "macos") { m.platform } else { m.control };
     let delta = match ev.keystroke.key.as_str() {
         "up" => -1,
         "down" => 1,
+        "f" if secondary && !m.alt && !m.shift => return Some(NavKey::FocusFilter),
         "i" if !m.modified() => return Some(NavKey::Peek),
         "enter" if !m.modified() => return Some(NavKey::Open),
+        "f2" if !m.modified() => return Some(NavKey::Rename),
+        "menu" if !m.modified() => return Some(NavKey::ContextMenu),
+        "f10" if m.shift && !m.control && !m.alt && !m.platform => return Some(NavKey::ContextMenu),
+        k @ ("home" | "end") if !m.control && !m.platform && !m.alt => return Some(NavKey::Edge { last: k == "end", extend: m.shift }),
         _ => return None,
     };
     if m.control || m.platform {
@@ -85,31 +95,39 @@ impl RailView {
     }
 
     pub fn focus_rail(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        if self.selected.is_none() {
+        if self.selected.as_deref().is_none_or(|id| row_index(&self.rows, id).is_none()) {
             self.selected = step_session(&self.rows, None, 1);
         }
         window.focus(&self.focus, cx);
         cx.notify();
     }
 
-    pub fn nav(&mut self, key: NavKey, cx: &mut Context<Self>) -> bool {
+    fn go(&mut self, next: String, extend: bool) {
+        if extend {
+            let from = self.anchor.clone().or_else(|| self.selected.clone()).unwrap_or_else(|| next.clone());
+            self.anchor = Some(from.clone());
+            self.multi = range_ids(&self.rows, &from, &next);
+        } else {
+            self.multi.clear();
+            self.anchor = Some(next.clone());
+            self.peek = None;
+        }
+        self.selected = Some(next);
+    }
+
+    pub fn nav(&mut self, key: NavKey, window: &mut Window, cx: &mut Context<Self>) -> bool {
         match key {
-            NavKey::Move(d) => {
+            NavKey::Move(d) | NavKey::Extend(d) => {
                 let Some(next) = step_session(&self.rows, self.selected.as_deref(), d) else { return false };
-                self.multi.clear();
-                self.anchor = Some(next.clone());
-                self.peek = None;
-                self.selected = Some(next);
+                self.go(next, matches!(key, NavKey::Extend(_)));
             }
-            NavKey::Extend(d) => {
-                let Some(next) = step_session(&self.rows, self.selected.as_deref(), d) else { return false };
-                let from = self.anchor.clone().or_else(|| self.selected.clone()).unwrap_or_else(|| next.clone());
-                self.anchor = Some(from.clone());
-                self.multi = range_ids(&self.rows, &from, &next);
-                self.selected = Some(next);
+            NavKey::Edge { last, extend } => {
+                let ids = session_ids(&self.rows);
+                let Some(next) = (if last { ids.last() } else { ids.first() }).map(|s| (*s).to_owned()) else { return false };
+                self.go(next, extend);
             }
             NavKey::Peek => {
-                let Some(id) = self.selected.clone() else { return false };
+                let Some(id) = self.selected.clone().filter(|id| row_index(&self.rows, id).is_some()) else { return false };
                 if self.peek.as_ref().is_some_and(|p| p.id == id) {
                     self.peek = None;
                 } else {
@@ -119,17 +137,74 @@ impl RailView {
                 }
             }
             NavKey::Open => {
-                let Some(id) = self.selected.clone() else { return false };
+                let Some(id) = self.selected.clone().filter(|id| row_index(&self.rows, id).is_some()) else { return false };
                 self.open(id, cx);
             }
             NavKey::MoveProject(d) => {
                 let Some(id) = self.selected.clone() else { return false };
                 return self.vm.update(cx, |m, cx| m.move_project_of(&id, d, cx));
             }
+            NavKey::Rename => {
+                let Some(id) = self.selected.clone().filter(|id| row_index(&self.rows, id).is_some()) else { return false };
+                if !self.facts(&id, cx).is_some_and(|f| f.local) {
+                    return false;
+                }
+                self.start_rename(&id, window, cx);
+                return true;
+            }
+            NavKey::ContextMenu => return self.open_menu_for_selection(cx),
+            NavKey::FocusFilter => {
+                if self.mode == crate::vm::prefs::RailMode::Icons {
+                    return false;
+                }
+                self.focus_filter(window, cx);
+                return true;
+            }
         }
         self.reveal_selected();
         cx.notify();
         true
+    }
+
+    pub(super) fn on_key(&mut self, ev: &KeyDownEvent, window: &mut Window, cx: &mut Context<Self>) {
+        let key = ev.keystroke.key.as_str();
+        let plain = !ev.keystroke.modifiers.modified();
+        if self.filter_focused(window, cx) {
+            match key {
+                "down" | "enter" if plain => {
+                    self.focus_rail(window, cx);
+                    if key == "enter" {
+                        self.nav(NavKey::Open, window, cx);
+                    }
+                }
+                "escape" => {
+                    self.clear_query(cx);
+                    self.focus_rail(window, cx);
+                }
+                _ => return,
+            }
+            cx.stop_propagation();
+            return;
+        }
+        match key {
+            "enter" if self.renaming.is_some() => {
+                self.commit_rename(cx);
+                window.focus(&self.focus, cx);
+            }
+            "escape" if self.renaming.is_some() => {
+                self.cancel_rename(cx);
+                window.focus(&self.focus, cx);
+            }
+            "escape" if self.menu.is_some() || self.pmenu.is_some() || self.peek.is_some() => self.close_menu(cx),
+            "escape" if !self.multi.is_empty() => self.clear_multi(cx),
+            "escape" if self.is_filtering() => self.clear_query(cx),
+            _ if self.renaming.is_none() && self.menu.is_none() && self.pmenu.is_none() => match nav_key(ev) {
+                Some(k) if self.nav(k, window, cx) => {}
+                _ => return,
+            },
+            _ => return,
+        }
+        cx.stop_propagation();
     }
 }
 

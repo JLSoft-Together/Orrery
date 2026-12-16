@@ -127,3 +127,4 @@ Plan: `.planning/PLAN-v110-modules.md`. Pipeline `v110-modules`.
 - Giao: WP-04.7 (sonnet, ui-base/host-core/ffi-swift/apps/mac), WP-05.3 (sonnet, apps/win). Commit bị chặn trong phiên: chờ chủ nhân cho phép.
 - Commit: c70c42d0 (đóng 4 WP P0, wp-next skip), f3d7cb3b WP-05.3 (done, chủ nhân ok), ac288dfb WP-04.7 (review, chờ G3 tray/menu 2 locale).
 - Đang chạy: WP-05.5 (apps/win), WP-06.1 (apps/mac), WP-02.16 (core-vm + ffi-swift). Chờ: 05.4, 05.10 (sau 05.5); 06.2, 03.9 (sau 06.1 + 02.16); 04.3, 04.4, 10.4 chạm cả 2 app.
+- Chiều 16/12: chủ nhân giao main tự nghiệm thu. Done + commit: 05.4, 10.4 (chung + mac), 03.9 (Rust), FFI-SHELL, 06.2, 05.6. Cổng tay: `docs/qa/native/gates/G3-manual-pending.md`. Đang chạy 06.7, 10.4 win. Handoff `HANDOFF-2026-12-16-1800.md`.

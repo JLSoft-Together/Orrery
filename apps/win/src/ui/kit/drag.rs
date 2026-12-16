@@ -25,7 +25,7 @@ impl Render for DragGhost {
             .px(Space::LG)
             .rounded_full()
             .border_1()
-            .border_color(th.line_strong)
+            .border_color(crate::ui::chrome::hairline(th))
             .bg(th.raised)
             .text_color(th.ink)
             .text_size(Type::SM)

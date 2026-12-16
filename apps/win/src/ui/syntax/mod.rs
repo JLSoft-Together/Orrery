@@ -1,9 +1,11 @@
 mod code;
 mod data;
+mod engine;
 mod lex;
 mod markdown;
 mod words;
 
+pub use engine::CodeSyntax;
 use std::ops::Range;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -51,6 +53,7 @@ pub enum SyntaxKind {
     Type,
     Function,
     Key,
+    Punct,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]

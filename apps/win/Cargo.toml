@@ -23,6 +23,7 @@ core-vm = { path = "../core/crates/core-vm" }
 term-core = { path = "../core/crates/term-core" }
 host-core = { path = "../core/crates/host-core", optional = true }
 core-instance = { path = "../core/crates/core-instance" }
+core-syntax = { path = "../core/crates/core-syntax" }
 alacritty_terminal = { version = "0.26", default-features = false }
 portable-pty = "0.9"
 serde = { version = "1", features = ["derive"] }

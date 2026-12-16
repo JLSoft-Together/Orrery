@@ -2,7 +2,7 @@ use super::tree::{FileTree, FindCursor, TreeRow, find, split_lines};
 use crate::ui::i18n::t;
 use crate::ui::icons::Icon;
 use crate::ui::kit::{CodeScroll, InputEvent, TextInput, widest_line};
-use crate::ui::syntax::{Lang, LineState, line_states};
+use crate::ui::syntax::CodeSyntax;
 use crate::vm::files::{FileError, FileRead, FileSource, READ_LIMIT};
 use crate::vm::prefs_store;
 use gpui::{App, AppContext, Context, Entity, FocusHandle, Focusable, ScrollStrategy, Subscription, UniformListScrollHandle, Window, actions};
@@ -37,8 +37,7 @@ pub struct FilesView {
     pub(super) open: Option<String>,
     pub(super) viewer: Viewer,
     pub(super) lines: Arc<Vec<String>>,
-    pub(super) lang: Option<Lang>,
-    pub(super) states: Arc<Vec<LineState>>,
+    pub(super) syntax: CodeSyntax,
     pub(super) widest: usize,
     pub(super) find: FindCursor,
     pub(super) query: String,
@@ -72,8 +71,7 @@ impl FilesView {
             open: None,
             viewer: Viewer::None,
             lines: Arc::new(Vec::new()),
-            lang: None,
-            states: Arc::new(Vec::new()),
+            syntax: CodeSyntax::new("", ""),
             widest: 0,
             find: FindCursor::default(),
             query: String::new(),
@@ -197,22 +195,19 @@ impl FilesView {
         self.token += 1;
         let mine = self.token;
         let (src, p) = (self.src.clone(), path.to_owned());
-        let lang = Lang::detect(path);
-        self.lang = lang;
-        self.states = Arc::new(Vec::new());
+        self.syntax = CodeSyntax::new("", "");
         let task = cx.background_spawn(async move {
-            let (viewer, lines) = match src.read(&p, READ_LIMIT) {
-                Ok(FileRead::Text(text)) => (Viewer::Text, split_lines(&text)),
-                Ok(FileRead::Binary(n)) => (Viewer::Binary(n), Vec::new()),
-                Ok(FileRead::TooLarge(n)) => (Viewer::TooLarge(n), Vec::new()),
-                Err(e) => (Viewer::Failed(e), Vec::new()),
+            let (viewer, lines, syntax) = match src.read(&p, READ_LIMIT) {
+                Ok(FileRead::Text(text)) => (Viewer::Text, split_lines(&text), CodeSyntax::new(&p, &text)),
+                Ok(FileRead::Binary(n)) => (Viewer::Binary(n), Vec::new(), CodeSyntax::new("", "")),
+                Ok(FileRead::TooLarge(n)) => (Viewer::TooLarge(n), Vec::new(), CodeSyntax::new("", "")),
+                Err(e) => (Viewer::Failed(e), Vec::new(), CodeSyntax::new("", "")),
             };
-            let states = lang.map(|l| line_states(l, lines.iter().map(String::as_str))).unwrap_or_default();
             let widest = widest_line(&lines);
-            (viewer, lines, states, widest)
+            (viewer, lines, syntax, widest)
         });
         cx.spawn(async move |this, cx| {
-            let (viewer, lines, states, widest) = task.await;
+            let (viewer, lines, syntax, widest) = task.await;
             let _ = this.update(cx, |v, cx| {
                 if v.token != mine {
                     return;
@@ -220,7 +215,7 @@ impl FilesView {
                 v.viewer = viewer;
                 v.code.sync(lines.len());
                 v.lines = Arc::new(lines);
-                v.states = Arc::new(states);
+                v.syntax = syntax;
                 v.widest = widest;
                 let q = v.query.clone();
                 v.search(&q, cx);

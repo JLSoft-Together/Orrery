@@ -3,7 +3,9 @@ use crate::ui::icons::Icon;
 use crate::ui::theme::theme;
 use crate::ui::shape::{self, Corner};
 use crate::ui::tokens::{Size, Space, Type};
-use gpui::{App, BoxShadow, Div, ElementId, SharedString, Stateful, div, point, prelude::*, relative};
+use crate::ui::chrome::{hairline, level_shadow, ring};
+use gpui::{App, BoxShadow, Div, ElementId, SharedString, Stateful, div, prelude::*, relative};
+use ui_base::theme::elevation::Level;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Elevation {
@@ -13,16 +15,14 @@ pub enum Elevation {
 }
 
 pub fn shadow(e: Elevation, cx: &App) -> Vec<BoxShadow> {
-    let c = theme(cx).shadow;
+    level_shadow(&theme(cx).elev, level_of(e))
+}
+
+pub fn level_of(e: Elevation) -> Level {
     match e {
-        Elevation::Hairline => Vec::new(),
-        Elevation::Raised => {
-            if let Some(custom) = shape::card_shadow(cx) {
-                return custom;
-            }
-            vec![BoxShadow { color: c.opacity(0.5), offset: point(gpui::px(0.0), gpui::px(1.0)), blur_radius: gpui::px(2.0), spread_radius: gpui::px(0.0), inset: false }]
-        }
-        Elevation::Floating => vec![BoxShadow { color: c, offset: point(gpui::px(0.0), gpui::px(12.0)), blur_radius: gpui::px(36.0), spread_radius: gpui::px(0.0), inset: false }],
+        Elevation::Hairline => Level::Hairline,
+        Elevation::Raised => Level::Raised,
+        Elevation::Floating => Level::Floating,
     }
 }
 
@@ -33,7 +33,8 @@ pub fn panel(e: Elevation, cx: &App) -> Div {
         Elevation::Raised => (th.raised, shape::radius(Corner::Card, cx)),
         Elevation::Floating => (th.control, shape::radius(Corner::Card, cx)),
     };
-    div().rounded(radius).border_1().border_color(if e == Elevation::Floating { th.line_strong } else { th.line }).bg(bg).shadow(shadow(e, cx))
+    let (w, color) = ring(th, level_of(e)).unwrap_or((Size::HAIRLINE, hairline(th)));
+    div().rounded(radius).border(w).border_color(color).bg(bg).shadow(shadow(e, cx))
 }
 
 pub fn chrome_bar(height: gpui::Pixels, cx: &App) -> Div {

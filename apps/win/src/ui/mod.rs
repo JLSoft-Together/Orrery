@@ -1,4 +1,5 @@
 pub mod backdrop;
+pub mod chrome;
 pub mod fonts;
 pub mod i18n;
 pub mod icons;

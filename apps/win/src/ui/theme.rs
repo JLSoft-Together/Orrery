@@ -3,6 +3,7 @@ use super::term_palette;
 use gpui::{App, Global, Hsla, Rgba, SharedString};
 use std::sync::Arc;
 use ui_base::term_palette::{Rgba8, TermPalette};
+use ui_base::theme::elevation::Chrome;
 use ui_base::theme::generated::{self, Shape, Tokens, Variant};
 use ui_base::theme::label::variant_label;
 use ui_base::theme::resolve::{ThemeInputs, resolve_default};
@@ -129,7 +130,7 @@ pub struct Theme {
     pub well_ink: Hsla,
     pub diff_add: Hsla,
     pub diff_del: Hsla,
-    pub shadow: Hsla,
+    pub elev: Chrome,
     pub syntax: SyntaxColors,
     pub term: TermPalette,
     pub tokens: Arc<Tokens>,
@@ -145,6 +146,7 @@ pub struct SyntaxColors {
     pub ty: Hsla,
     pub func: Hsla,
     pub key: Hsla,
+    pub punct: Hsla,
 }
 
 impl Global for Theme {}
@@ -177,7 +179,7 @@ pub fn readable(c: Hsla, bg: Hsla, min: f32) -> Hsla {
 impl SyntaxColors {
     fn readable_on(self, bg: Hsla) -> SyntaxColors {
         let r = |c| readable(c, bg, SYNTAX_MIN_CONTRAST);
-        SyntaxColors { keyword: r(self.keyword), string: r(self.string), number: r(self.number), comment: r(self.comment), ty: r(self.ty), func: r(self.func), key: r(self.key) }
+        SyntaxColors { keyword: r(self.keyword), string: r(self.string), number: r(self.number), comment: r(self.comment), ty: r(self.ty), func: r(self.func), key: r(self.key), punct: r(self.punct) }
     }
 }
 
@@ -194,7 +196,6 @@ impl Theme {
         let (src, scheme) = id.source();
         let map = resolve_default(src, scheme, &ThemeInputs::default()).unwrap_or_default();
         let tokens = Arc::new(Tokens::from_map(&map));
-        let dark = scheme == Scheme::Dark;
         let c = |v: TokenRgba| hsla_of(v);
         let t = tokens.as_ref();
         let term = term_palette::for_theme(id);
@@ -226,7 +227,7 @@ impl Theme {
             well_ink: hsla(term.fg),
             diff_add: c(t.diff_add),
             diff_del: c(t.diff_del),
-            shadow: hsla(Rgba8::rgb(0, 0, 0).with_alpha(if dark { 0x8c } else { 0x24 })),
+            elev: Chrome::of_map(&map, scheme).unwrap_or_else(|| Chrome::of(t, scheme)),
             syntax: SyntaxColors {
                 keyword: c(t.syn_keyword),
                 string: c(t.syn_string),
@@ -235,6 +236,7 @@ impl Theme {
                 ty: c(t.syn_type),
                 func: c(t.syn_func),
                 key: c(t.syn_var),
+                punct: hsla(term.fg),
             }
             .readable_on(c(t.surface)),
             term,
@@ -339,7 +341,7 @@ mod tests {
         for id in ThemeId::CORE {
             let t = Theme::load(id);
             let s = t.syntax;
-            for c in [s.keyword, s.string, s.number, s.comment, s.ty, s.func, s.key] {
+            for c in [s.keyword, s.string, s.number, s.comment, s.ty, s.func, s.key, s.punct] {
                 assert!(contrast(c, t.surface) >= 3.0 && contrast(c, t.canvas) >= 3.0, "{} {:?}", id.as_str(), c);
             }
         }

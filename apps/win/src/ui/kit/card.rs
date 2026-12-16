@@ -1,4 +1,5 @@
 use super::surface::{Elevation, shadow};
+use crate::ui::chrome::hairline;
 use super::text::{Tone, icon, icon_lg, mono};
 use crate::ui::icons::Icon;
 use crate::ui::theme::{mix, theme};
@@ -9,7 +10,7 @@ use gpui::{App, Div, ElementId, FontWeight, SharedString, Stateful, div, prelude
 pub fn card(tint: Option<Tone>, cx: &App) -> Div {
     let th = theme(cx);
     let bg = tint.map_or(th.raised, |t| mix(th.raised, t.color(th), 0.08));
-    div().flex().flex_col().gap(Space::MD).px(Space::XL).py(Space::LG).rounded(shape::radius(Corner::Card, cx)).border_1().border_color(th.line_strong).bg(bg).shadow(shadow(Elevation::Raised, cx))
+    div().flex().flex_col().gap(Space::MD).px(Space::XL).py(Space::LG).rounded(shape::radius(Corner::Card, cx)).border_1().border_color(hairline(th)).bg(bg).shadow(shadow(Elevation::Raised, cx))
 }
 
 pub fn code_block(content: impl Into<SharedString>, cx: &App) -> Div {

@@ -41,6 +41,7 @@ pub fn syntax_color(kind: SyntaxKind, s: &SyntaxColors) -> Hsla {
         SyntaxKind::Type => s.ty,
         SyntaxKind::Function => s.func,
         SyntaxKind::Key => s.key,
+        SyntaxKind::Punct => s.punct,
     }
 }
 

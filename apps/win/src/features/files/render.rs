@@ -2,7 +2,6 @@ use super::view::{FilesView, FindInFile, ToggleSidePanel, ToggleWrap, TreePhase,
 use crate::ui::i18n::{t, t_args};
 use crate::ui::icons::Icon;
 use crate::ui::kit::{self, CodeLine, LineTone, SplitSpec, Tone};
-use crate::ui::syntax::{START, tokenize};
 use crate::ui::tokens::{Size, Space};
 use crate::vm::files::FileError;
 use crate::vm::tree::project_name;
@@ -58,7 +57,7 @@ impl FilesView {
         let cur = self.find.current().filter(|m| m.line == ix).map(|m| m.range.clone());
         let tone = if self.target == Some(ix) { LineTone::Target } else { LineTone::Plain };
         let gutters = [u32::try_from(ix + 1).ok()];
-        let spans = self.lang.map(|lang| tokenize(lang, &l, self.states.get(ix).copied().unwrap_or(START)).0).unwrap_or_default();
+        let spans = self.syntax.line(ix, &l);
         let wrap = self.wrap(cx);
         kit::code_line(("fv-line", ix), CodeLine { gutters: &gutters, text: &l, tone, marks: &marks, current: cur, spans: &spans, wrap, selected: false }, cx).into_any_element()
     }
@@ -89,7 +88,8 @@ impl FilesView {
                 let mut scroll = std::mem::take(&mut self.code);
                 let view = kit::code_view("files-code", widest, wrap, &mut scroll, cx, |this, ix, _, cx| this.code_row(ix, cx));
                 self.code = scroll;
-                div().size_full().py(Space::SM).child(view).into_any_element()
+                let notice = self.syntax.is_limited().then(|| kit::caption(t(cx, "files.plain"), cx).px(Space::LG).py(Space::XS));
+                div().size_full().flex().flex_col().py(Space::SM).children(notice).child(div().flex_1().min_h_0().child(view)).into_any_element()
             }
         }
     }

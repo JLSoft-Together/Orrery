@@ -1,4 +1,5 @@
-use super::surface::{Elevation, chrome_bar, shadow};
+use super::surface::chrome_bar;
+use crate::ui::chrome::pane_of;
 use super::text::{Tone, icon, truncate};
 use crate::ui::icons::Icon;
 use crate::ui::shape;
@@ -12,7 +13,7 @@ pub fn tab_strip(cx: &App) -> Div {
 
 pub fn tab(id: impl Into<ElementId>, lead: impl IntoElement, label: impl Into<SharedString>, active: bool, close: Stateful<Div>, cx: &App) -> Stateful<Div> {
     let th = theme(cx);
-    let hover = th.hover;
+    let hover = pane_of(cx).colors.tab_hover;
     let d = div()
         .id(id)
         .h(shape::tab_h(cx))
@@ -29,7 +30,8 @@ pub fn tab(id: impl Into<ElementId>, lead: impl IntoElement, label: impl Into<Sh
         .child(truncate(label))
         .child(close.child(icon(Icon::Close, Tone::Tertiary, cx)));
     if active {
-        d.bg(th.raised).text_color(th.ink).border_1().border_color(th.line_strong).shadow(shadow(Elevation::Raised, cx))
+        let pane = pane_of(cx);
+        d.bg(pane.colors.tab_active).text_color(th.ink).border(gpui::px(f32::from(pane.geom.border_w))).border_color(pane.colors.border)
     } else {
         d.text_color(th.ink_muted).hover(move |s| s.bg(hover))
     }

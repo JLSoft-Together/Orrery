@@ -156,6 +156,7 @@
   "files.pick.body": "Files open read-only.",
   "files.binary": "Binary file, not shown",
   "files.tooLarge": "File over 2 MB, not shown",
+  "files.plain": "File too large for syntax colors, shown as plain text",
   "files.err.title": "Cannot open",
   "files.err.notFound": "File not found.",
   "files.err.denied": "No permission to read.",

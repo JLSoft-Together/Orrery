@@ -156,6 +156,7 @@
   "files.pick.body": "File mở ở chế độ chỉ đọc.",
   "files.binary": "File nhị phân, không hiển thị",
   "files.tooLarge": "File trên 2 MB, không hiển thị",
+  "files.plain": "File quá lớn để tô màu cú pháp, hiển thị dạng text thường",
   "files.err.title": "Không mở được",
   "files.err.notFound": "Không tìm thấy file.",
   "files.err.denied": "Không có quyền đọc.",

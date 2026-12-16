@@ -1,5 +1,4 @@
 use gpui::TestAppContext;
-use orrery_win::ui::kit::{Elevation, shadow};
 use orrery_win::ui::shape::{self, Corner, parse_shadow};
 use orrery_win::ui::theme::{ThemeId, set_theme, theme};
 use orrery_win::ui::tokens::Radius;
@@ -66,21 +65,6 @@ fn console_is_square_mono_upper_and_others_are_not(cx: &mut TestAppContext) {
         assert!(!theme(cx).shape.label_mono && !theme(cx).shape.label_upper);
         assert_eq!(shape::label_text("abc", cx).as_ref(), "abc");
         assert!(f32::from(shape::radius(Corner::Card, cx)) > 6.0);
-    });
-}
-
-#[gpui::test]
-fn raised_shadow_uses_card_shadow_when_theme_has_one(cx: &mut TestAppContext) {
-    cx.update(|cx| {
-        for id in ThemeId::ALL {
-            set_theme(id, cx);
-            let raised = shadow(Elevation::Raised, cx);
-            match theme(cx).shape.card_shadow {
-                Some(css) => assert_eq!(raised.len(), parse_shadow(css).len(), "{}", id.as_str()),
-                None => assert_eq!(raised.len(), 1, "{}", id.as_str()),
-            }
-            assert!(shape::card_shadow(cx).is_some() == theme(cx).shape.card_shadow.is_some());
-        }
     });
 }
 

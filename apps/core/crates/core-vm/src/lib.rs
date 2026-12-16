@@ -15,6 +15,7 @@ pub mod entities;
 pub mod extensions;
 pub mod file_links;
 pub mod focus;
+pub mod feedback;
 pub mod fonts;
 pub mod frame;
 pub mod git_refs;

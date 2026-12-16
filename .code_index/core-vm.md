@@ -85,6 +85,10 @@ Chi tiết: `core-vm-derive.md` (collate, groups, header, attention, pricing, us
 - Kênh đầy = mất event: Pump phải stale + resync, không bỏ im lặng.
 - Sort nào web dùng `localeCompare` thì dùng `collate::DEFAULT` / `NAME`; `[].sort()` mặc định so UTF-16 code unit.
 
+## Feedback theo thời gian (WP-04.16, O6)
+
+`feedback.rs`: `phase`, `shown`, `Pending`; chi tiết `core-vm-feedback.md`.
+
 ## Liên kết
 
 Spec `.planning/native-ui/SPEC-02-ui-api-core-vm.md`. Report `wp/WP-02.6-report.md`, `WP-02.7`, `WP-02.8`, `WP-02.10`, `WP-02.13`. Index kế: `host-core-native.md`, `term-core.md`. Index derive: `core-vm-derive.md`, rail + text: `core-vm-rail.md`, workspace: `core-vm-workspace.md`, QR / markdown / chart: `core-vm-geom.md`. Pump dẫn xuất + TermHub marks / menu: `host-core-vm.md`.

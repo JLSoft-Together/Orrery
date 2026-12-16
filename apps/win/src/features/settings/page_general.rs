@@ -49,12 +49,14 @@ impl SettingsView {
     pub(super) fn general_page(&mut self, cx: &mut Context<Self>) -> AnyElement {
         let lang = self.flash_row("language", self.locale_row(cx), cx);
         let agent = self.flash_row("defaultAgent", self.agent_row(cx), cx);
-        let sys = vec![self.login_row(cx), self.awake_row(cx)];
+        let (login, awake) = (self.login_row(cx), self.awake_row(cx));
+        let app = self.general_app_rows(lang, cx);
+        let sys = self.general_system_rows(login, awake, cx);
         div()
             .flex()
             .flex_col()
             .gap(Space::XXL)
-            .child(Self::group(t(cx, "set.general.app"), vec![lang], cx))
+            .child(Self::group(t(cx, "set.general.app"), app, cx))
             .child(Self::group(t(cx, "settings.sessions"), vec![agent], cx))
             .child(Self::group(t(cx, "set.general.system"), sys, cx))
             .into_any_element()

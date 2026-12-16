@@ -1,9 +1,16 @@
+mod about;
+mod general;
+mod notify;
+mod reminders;
+mod rows;
+mod workspace;
+
 use super::view::SettingsView;
-use crate::ui::i18n::{t, t_args};
+use crate::ui::i18n::t;
 use crate::ui::icons::Icon;
 use crate::ui::kit::{self, Tone};
 use crate::ui::tokens::{Size, Space};
-use gpui::{AnyElement, App, Context, SharedString, div, prelude::*, uniform_list};
+use gpui::{AnyElement, Context, SharedString, div, prelude::*, uniform_list};
 use std::ops::Range;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -138,39 +145,6 @@ impl SettingsView {
     pub(super) fn shortcuts_page(&self, cx: &mut Context<Self>) -> AnyElement {
         let list = uniform_list("set-keys", self.shortcuts.len(), cx.processor(|this, r: Range<usize>, _, cx| this.shortcut_rows(r, cx))).flex_1().min_h_0();
         div().size_full().flex().flex_col().gap(Space::SM).child(kit::caption(t(cx, "settings.shortcuts.hint"), cx)).child(list).into_any_element()
-    }
-
-    pub(super) fn about_page(&mut self, cx: &mut Context<Self>) -> AnyElement {
-        let a = &self.about;
-        let row = |label: SharedString, value: String, cx: &App| {
-            div().flex().items_center().justify_between().gap(Space::XL).min_h(Size::OPTION_COMPACT).child(kit::body(label, cx)).child(kit::mono(
-                SharedString::from(value),
-                Tone::Secondary,
-                cx,
-            ))
-        };
-        let info = kit::card(None, cx)
-            .gap(Space::XS)
-            .child(row(t(cx, "settings.about.version"), a.version.clone(), cx))
-            .child(row(t(cx, "settings.about.build"), a.build.clone(), cx))
-            .child(row(t(cx, "settings.about.gpui"), a.gpui.clone(), cx))
-            .child(row(t(cx, "settings.about.prefs"), a.prefs_dir.clone().unwrap_or_else(|| t(cx, "settings.about.memory").to_string()), cx));
-        let help = kit::card(None, cx)
-            .gap(Space::SM)
-            .child(kit::body(t(cx, "settings.help.palette"), cx))
-            .child(kit::body(t(cx, "settings.help.jump"), cx))
-            .child(kit::body(t(cx, "settings.help.inbox"), cx))
-            .child(kit::caption(t(cx, "settings.help.license"), cx));
-        div()
-            .flex()
-            .flex_col()
-            .gap(Space::XXL)
-            .child(kit::heading(t_args(cx, "settings.about.title", &[("version", a.version.clone())]), cx))
-            .child(kit::field_group(t(cx, "settings.about.app"), info, cx))
-            .child(self.update_card(cx))
-            .child(kit::field_group(t(cx, "settings.help.title"), help, cx))
-            .children(self.force_web_card(cx))
-            .into_any_element()
     }
 }
 

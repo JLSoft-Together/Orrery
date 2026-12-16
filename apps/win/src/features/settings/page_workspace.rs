@@ -83,16 +83,6 @@ impl SettingsView {
     }
 
     pub(super) fn workspace_page(&mut self, cx: &mut Context<Self>) -> AnyElement {
-        let guard = self.flash_row(
-            "secretGuard",
-            kit::setting_row(
-                t(cx, "set.workspace.secretGuard"),
-                Some(t(cx, "set.workspace.secretGuardHint")),
-                pref_switch("set-secret-guard", |p| p.secret_guard, |p, v| p.secret_guard = v, cx),
-                cx,
-            ),
-            cx,
-        );
         let queue = self.flash_row(
             "queueAuto",
             kit::setting_row(
@@ -105,12 +95,10 @@ impl SettingsView {
         );
         let n = prefs_store::get(cx).queues.values().map(|q| q.len()).sum::<usize>();
         let queued = kit::caption(t_args(cx, "set.workspace.queued", &[("count", n.to_string())]), cx);
-        div()
-            .flex()
-            .flex_col()
-            .gap(Space::XXL)
-            .child(kit::field_group(t(cx, "set.workspace.agent"), card_of(vec![guard, queue, queued], cx), cx))
-            .child(self.prompts_card(cx))
-            .into_any_element()
+        let mut page = div().flex().flex_col().gap(Space::XXL);
+        for (title, rows) in self.workspace_groups(cx) {
+            page = page.child(self.group_card(title, rows, cx));
+        }
+        page.child(kit::field_group(t(cx, "set.workspace.agent"), card_of(vec![queue, queued], cx), cx)).child(self.prompts_card(cx)).into_any_element()
     }
 }

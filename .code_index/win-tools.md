@@ -31,7 +31,6 @@ Trang công cụ, dialog agent, Settings đầy đủ. Dữ liệu qua kênh `cc
 
 ## Settings (P10)
 
-`features/settings/` khung (WP-08.P10.3): `registry.rs` (`win_env`, `visible_pages`, `lock_of` -> `core_vm::settings::page_lock`, `load_page` alias + `reminders`, `hit_visible`, `first_hit`, `FLASH_MS`), `frame.rs` (header bật / tắt thông báo `settings-notifications`, `locked_view` + nút `settings-locked-open`, nhớ trang cuối vào pref `ccm.settings.page`, card Preview "Dùng bản web cho" `settings-force-web-<route>` chỉ khi `route_gate::gate_open()` = debug), `vm/route_gate.rs` (`NATIVE_ROUTES`, `renderer`, `set_force_web`, pref `ccm.native.forceWeb`); Enter trong ô tìm nhảy hit đầu (`jump_first`). Test `tests/settings_frame.rs`. `features/settings/`: 11 trang (`vm/settings_reg.rs::PAGES`, alias trang cũ, tìm bỏ dấu 30 mục + nhảy + nháy 1.4s). `data.rs` (`page_channels`, `fetch`, `act`, `Then {Store, Refetch, Note}`), `page_general.rs` (ngôn ngữ, agent mặc định, login item, awake), `page_workspace.rs` (secret guard, queue tự điền, prompt CRUD qua `prompts-get` / `-set`), `page_notify.rs` (Telegram bước + bật + gửi thử, điện thoại, toast clash), `page_remote.rs` (bật có xác nhận, thu hồi có xác nhận, thiết bị), `page_more.rs` (account chọn, GitHub, DeepSeek, capture, backup), cập nhật ở trang Giới thiệu: `update_model.rs` (`UpdateSnapshot::from_value`, size 0 thì `percent()` = None, `page_only`, `error_key` -> `upd.error.<mã>` (mã lạ `unknown`), `checked_label`), `update_view.rs` (`update_card`, `update_call` 1 lệnh một lúc, nghe `ccm:update-event` qua `EventBus`, cài là 2 bước `request_install` -> Dialog `update-quit` -> `confirm_install`, Esc đóng dialog trước). Chuỗi `upd.*` ở `apps/win/i18n/r10`; test `tests/update_ui.rs`.
 
 ## Invariant
 
@@ -43,3 +42,5 @@ Trang công cụ, dialog agent, Settings đầy đủ. Dữ liệu qua kênh `cc
 ## Test
 
 `tests/ui_round9.rs` (Disk xoá đúng selection, Devices gộp + AVD cold, Run theo pane + crash dán không Enter, palette tiền tố + `;`, plan tick file thật, Settings tải kênh + lỗi NotPorted). Unit: `features/agent/picker.rs`, `features/run/view.rs`, `features/changes/secret.rs`, `features/palette/{filter,scope}.rs`, `vm/{treemap,quota,clash,settings_reg,channels}.rs` và các `vm/*` thuần của P8-P11.
+
+Settings: xem `win-settings.md`.

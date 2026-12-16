@@ -50,6 +50,7 @@ pub struct Prefs {
     pub force_web: Vec<String>,
     #[serde(rename = "ccm.settings.page")]
     pub settings_page: Option<String>,
+    pub ccm: BTreeMap<String, String>,
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -129,6 +130,7 @@ impl Default for Prefs {
             motion: None,
             force_web: Vec::new(),
             settings_page: None,
+            ccm: BTreeMap::new(),
         }
     }
 }
@@ -162,6 +164,7 @@ impl Prefs {
         self.motion = self.motion.filter(|m| core_vm::motion::Mode::parse(m).is_some());
         self.force_web = super::route_gate::sanitize_force_web(&self.force_web);
         self.settings_page = self.settings_page.filter(|p| crate::vm::settings_reg::PAGES.contains(&p.as_str()));
+        super::pref_defs::sanitize_bag(&mut self.ccm);
         self.project_order.retain(|k| !k.is_empty() && k.len() <= 512);
         self.project_order.truncate(super::project_order::ORDER_MAX);
         if self.start_layout.as_ref().is_some_and(|n| !self.layouts.iter().any(|l| &l.name == n)) {

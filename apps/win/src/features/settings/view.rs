@@ -161,20 +161,6 @@ impl SettingsView {
         }
         Self::row(t(cx, "settings.defaultAgent"), seg, cx)
     }
-
-    pub(super) fn notify_row(&self, cx: &mut Context<Self>) -> gpui::Div {
-        let on = prefs_store::get(cx).notifications;
-        let seg = kit::segmented(cx)
-            .child(kit::segment("set-notify-on", t(cx, "settings.on"), on, cx).on_click(cx.listener(|_, _, _, cx| {
-                prefs_store::update(cx, |p| p.notifications = true);
-                cx.refresh_windows();
-            })))
-            .child(kit::segment("set-notify-off", t(cx, "settings.off"), !on, cx).on_click(cx.listener(|_, _, _, cx| {
-                prefs_store::update(cx, |p| p.notifications = false);
-                cx.refresh_windows();
-            })));
-        Self::row(t(cx, "settings.notifications"), seg, cx)
-    }
 }
 
 impl Render for SettingsView {

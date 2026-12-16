@@ -53,6 +53,7 @@ pub mod palette_rank;
 pub mod pane_input;
 pub mod perm;
 pub mod plan_board;
+pub mod pref_defs;
 pub mod prefs;
 pub mod prefs_store;
 pub mod project_order;

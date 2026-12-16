@@ -1,5 +1,4 @@
 use super::data::{Then, card_of, label_value, state_line, yes_no};
-use super::page_workspace::pref_switch;
 use super::view::SettingsView;
 use crate::ui::i18n::{t, t_args};
 use crate::ui::icons::Icon;
@@ -82,19 +81,11 @@ impl SettingsView {
     }
 
     pub(super) fn notify_page(&mut self, cx: &mut Context<Self>) -> AnyElement {
-        let on = self.flash_row("notifications", self.notify_row(cx), cx);
-        let clash = self.flash_row(
-            "clashToast",
-            kit::setting_row(t(cx, "set.notify.clash"), Some(t(cx, "set.notify.clashHint")), pref_switch("set-clash-toast", |p| p.clash_toast, |p, v| p.clash_toast = v, cx), cx),
-            cx,
-        );
-        div()
-            .flex()
-            .flex_col()
-            .gap(Space::XXL)
-            .child(kit::field_group(t(cx, "set.notify.app"), card_of(vec![on, clash, kit::caption(t(cx, "set.notify.osHint"), cx)], cx), cx))
-            .child(self.telegram_card(cx))
-            .child(self.phone_card(cx))
-            .into_any_element()
+        let mut page = div().flex().flex_col().gap(Space::XXL);
+        for (title, rows) in self.notify_groups(cx) {
+            page = page.child(self.group_card(title, rows, cx));
+        }
+        let (title, rows) = self.reminders_group(cx);
+        page.child(self.telegram_card(cx)).child(self.phone_card(cx)).child(self.group_card(title, rows, cx)).into_any_element()
     }
 }

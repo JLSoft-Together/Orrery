@@ -226,7 +226,7 @@ pub fn group(list: &[Crash]) -> Vec<(Crash, usize, i64)> {
             None => out.push((c.clone(), 1, c.at)),
         }
     }
-    out.sort_by(|a, b| b.0.at.cmp(&a.0.at));
+    out.sort_by_key(|a| std::cmp::Reverse(a.0.at));
     out
 }
 

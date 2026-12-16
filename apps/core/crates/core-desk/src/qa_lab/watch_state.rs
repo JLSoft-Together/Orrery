@@ -65,7 +65,7 @@ impl Store {
             last: c.at,
         });
         if self.list.len() > SIGS_MAX {
-            self.list.sort_by(|a, b| b.last.cmp(&a.last));
+            self.list.sort_by_key(|a| std::cmp::Reverse(a.last));
             self.list.truncate(SIGS_MAX);
         }
         true

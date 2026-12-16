@@ -144,7 +144,7 @@ mod tests {
     fn corrupt_file_is_empty() {
         let tmp = std::env::temp_dir().join(format!("ccm-bc-{}", crate::util::uuid()));
         let st = Store::new(&tmp);
-        std::fs::create_dir_all(&tmp.join(DIR)).unwrap();
+        std::fs::create_dir_all(tmp.join(DIR)).unwrap();
         std::fs::write(st.file_of("/p"), "{nope").unwrap();
         assert!(st.load("/p").history.is_empty());
         let _ = std::fs::remove_dir_all(&tmp);

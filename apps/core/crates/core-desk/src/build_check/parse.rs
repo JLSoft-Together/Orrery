@@ -57,7 +57,7 @@ pub fn find_test_ads(hay: &[u8]) -> Vec<String> {
     let wide = utf16(TEST_AD_PREFIX);
     for s in find_all(hay, &wide) {
         let rest = &hay[s + wide.len()..];
-        let units: Vec<u16> = rest.chunks_exact(2).take(ID_TAIL_MAX * 2).map(|c| u16::from_le_bytes([c[0], c[1]])).collect();
+        let units: Vec<u16> = rest.as_chunks::<2>().0.iter().take(ID_TAIL_MAX * 2).map(|c| u16::from_le_bytes(*c)).collect();
         push(complete(&String::from_utf16_lossy(&units)));
     }
     out

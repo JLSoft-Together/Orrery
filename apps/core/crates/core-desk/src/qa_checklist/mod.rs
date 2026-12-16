@@ -116,10 +116,9 @@ pub fn register(desk: &mut Desk, _env: &DeskEnv) {
             Err(v) => return Ok(v),
         };
         let dir = qa_dir(&root);
-        if !dir.join("checklist.json").exists() && !dir.join("checklist.md").exists() {
-            if std::fs::create_dir_all(&dir).is_err() || write_atomic(&dir.join("checklist.json"), &template_file(vi_of(req))).is_err() {
-                return Ok(fail("write-failed"));
-            }
+        if !dir.join("checklist.json").exists() && !dir.join("checklist.md").exists()
+            && (std::fs::create_dir_all(&dir).is_err() || write_atomic(&dir.join("checklist.json"), &template_file(vi_of(req))).is_err()) {
+            return Ok(fail("write-failed"));
         }
         Ok(load(&root, vi_of(req)))
     });

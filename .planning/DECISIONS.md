@@ -78,3 +78,4 @@
 - 2026-12-15 Chủ nhân cắm máy thật LG G8 (LMG820UM80eb23c5, Android 11/API 30, không mật khẩu, wake là dùng); tự quyết. Trên máy có app thật dev.ccm.orrery.remote (Flutter) - KHÔNG đụng; Compose debug là dev.ccm.orrery.remote.dev.
 
 - 2026-12-16 Chủ nhân: main tự nghiệm thu WP native sang `done` khi test agent xanh + đã soát; QA tay / chạy Windows / E2E ghi ở `docs/qa/native/gates/G3-manual-pending.md`, không chặn `wp-next`.
+- 2026-12-16 Chủ nhân ok WP-06.7: menu mac theo registry, prompts Cmd+Shift+P, jump không còn Cmd+J.

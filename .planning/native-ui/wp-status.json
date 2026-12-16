@@ -125,5 +125,6 @@
 "WP-05.6": {"s":"done","m":"win","model":"sonnet","at":"2026-12-16","why":"main nghiệm thu 16/12, cổng ở G3-manual-pending; TrayModel thuần (menu động, 4 icon, gate 1 s, chữ catalog), OsEvent OpenCompact/OpenLogs/SetLogin, tray Win32 thuần (không tray-icon), win 453 lib + tray 3/3, clippy + cross-check windows-msvc sạch; Open log folder mở data dir, SetLogin nối tạm login_item (05.8 đổi)"},
 "WP-06.2": {"s":"done","m":"mac","model":"sonnet","at":"2026-12-16","why":"main nghiệm thu 16/12, cổng ở G3-manual-pending; MacUi HostUiCallback 29 phương thức + MacEffects gom về OrreryBridge, hooks inject, MacUiTests 8/8 (T4 main thread), no_secret 2/2, mac-arch 0; capture/readPageStorage trả nil, revealPane chưa nối, Settings page bỏ qua, window_background chưa gắn"},
 "WP-06.7": {"s":"done","m":"mac","model":"sonnet","at":"2026-12-16","why":"main nghiệm thu 16/12, cổng ở G3-manual-pending; menu dựng từ MenuSpec + mục Swift-only, CommandRouter (chặn ws* khi overlay), validateMenuItem, rebuild khi đổi locale; swift test 558 pass, MainMenuTests 10/10, mac-arch 0; lệch: 6 menu registry thay 9 menu spec, chỉ 10 id có handler (còn lại disabled), prompts thành Cmd+Shift+P, jump mất Cmd+J; thiếu FFI menu_state"},
-"WP-06.3": {"s":"doing","m":"mac","model":"sonnet","at":"2026-12-16"}
+"WP-06.3": {"s":"doing","m":"mac","model":"sonnet","at":"2026-12-16"},
+"WP-05.8": {"s":"doing","m":"win","model":"sonnet","at":"2026-12-16"}
 }

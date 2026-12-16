@@ -5,13 +5,17 @@ import OrreryBridge
 import OrreryUI
 import Router
 import FeatureNotify
+import FeatureOrbit
 
 @MainActor
-public final class AppController: NSObject, NSWindowDelegate {
+public final class AppController: NSObject {
     public private(set) var app: AppModel?
     public let core = CoreLifecycle()
     private let lookup = SessionLookup()
-    private var window: NSWindow?
+    private var main: MainWindowController?
+    private var compactWindow: CompactWindowController?
+    private var window: NSWindow? { main?.window }
+    private let launchArgs = Array(CommandLine.arguments.dropFirst())
     private var menuTarget: MenuTarget?
     private var toolbar: TitleToolbar?
     private var settingsWindow: SettingsWindow?
@@ -73,7 +77,7 @@ public final class AppController: NSObject, NSWindowDelegate {
         settingsWindow = settings
         app.openSettingsWindow = { settings.show() }
         let window = makeWindow(app: app)
-        self.window = window
+        compactWindow = makeCompact(app: app)
         let target = MenuTarget(app: app, window: window)
         menuTarget = target
         NSApp.mainMenu = MainMenu.build(target: target)
@@ -86,7 +90,7 @@ public final class AppController: NSObject, NSWindowDelegate {
         NotificationCenter.default.addObserver(forName: NSApplication.didBecomeActiveNotification, object: nil, queue: .main) { [weak self] _ in
             MainActor.assumeIsolated {
                 self?.app?.appBecameActive()
-                self?.core.window(visible: true, focused: true)
+                self?.core.window(visible: self?.main?.isShown ?? false, focused: true)
             }
         }
         keyMonitor = NSEvent.addLocalMonitorForEvents(matching: [.keyDown, .flagsChanged]) { [weak self] event in
@@ -102,9 +106,12 @@ public final class AppController: NSObject, NSWindowDelegate {
                 self?.core.window(visible: self?.window?.isVisible ?? false, focused: false)
             }
         }
-        window.makeKeyAndOrderFront(nil)
+        if WindowPolicy.showOnLaunch(args: launchArgs) {
+            main?.show()
+            NSApp.activate()
+        }
         measureChrome()
-        NSApp.activate()
+        trackCompact()
         #if DEBUG
         DebugSnapshot.schedule(app: app, window: window, settings: settings, env: env)
         #endif
@@ -124,10 +131,16 @@ public final class AppController: NSObject, NSWindowDelegate {
     }
 
     public func reopen() {
-        window?.makeKeyAndOrderFront(nil)
+        main?.show()
+    }
+
+    public func reopenIfNoVisibleWindows(_ hasVisible: Bool) {
+        if WindowPolicy.reopen(hasVisibleWindows: hasVisible) == .showMain { reopen() }
     }
 
     public func terminate() {
+        main?.saveBounds()
+        settingsWindow?.saveSize()
         app?.stop()
         instance?.release()
     }
@@ -180,34 +193,59 @@ public final class AppController: NSObject, NSWindowDelegate {
             CoreLog.line("error", "core boot failed")
             CoreLifecycle.alert(error)
         }
-        core.window(visible: true, focused: true)
+        core.window(visible: main?.isShown ?? false, focused: main?.isShown ?? false)
     }
 
     private func makeWindow(app: AppModel) -> NSWindow {
-        let w = NSWindow(
-            contentRect: NSRect(x: 0, y: 0, width: 1360, height: 860),
-            styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView],
-            backing: .buffered,
-            defer: false
-        )
-        w.title = "Orrery"
-        w.minSize = NSSize(width: 420, height: 480)
-        w.isReleasedWhenClosed = false
-        w.collectionBehavior.insert(.fullScreenPrimary)
-        w.tabbingMode = .disallowed
-        w.delegate = self
-        w.backgroundColor = app.theme.palette.canvas.nsColor
-        w.appearance = NSAppearance(named: app.theme.palette.isDark ? .darkAqua : .aqua)
-        let root = RootView(app: app) { [weak w] title in w?.title = title }
-        w.titlebarAppearsTransparent = true
-        w.titleVisibility = .hidden
         let bar = TitleToolbar(app: app)
         toolbar = bar
-        w.toolbar = bar.makeToolbar()
-        w.toolbarStyle = .unifiedCompact
-        w.contentView = NSHostingView(rootView: root)
-        w.center()
-        return w
+        let root = RootView(app: app) { [weak self] title in self?.window?.title = title }
+        let controller = MainWindowController(
+            content: NSHostingView(rootView: root),
+            background: app.theme.palette.canvas.nsColor,
+            appearance: NSAppearance(named: app.theme.palette.isDark ? .darkAqua : .aqua),
+            toolbar: bar.makeToolbar(),
+            port: DefaultsBoundsPort(),
+            onVisibility: { [weak self] visible, focused in self?.core.window(visible: visible, focused: focused) },
+            onChrome: { [weak self] in self?.measureChrome() }
+        )
+        main = controller
+        return controller.window
+    }
+
+    private func makeCompact(app: AppModel) -> CompactWindowController {
+        let controller = CompactWindowController(
+            make: { [weak self] in
+                let view = CompactView(model: app.orbit, actions: app.compactActions) {
+                    self?.compactWindow?.close()
+                    self?.reopen()
+                }
+                .kitSurface(.canvas)
+                .environment(app.theme)
+                .environment(app.clock)
+                .preferredColorScheme(app.theme.palette.isDark ? .dark : .light)
+                return NSHostingView(rootView: view)
+            },
+            style: { (app.theme.palette.canvas.nsColor, NSAppearance(named: app.theme.palette.isDark ? .darkAqua : .aqua)) },
+            title: { L.s("compact.title") }
+        )
+        return controller
+    }
+
+    private func trackCompact() {
+        guard let app else { return }
+        withObservationTracking {
+            _ = app.compact
+        } onChange: { [weak self] in
+            Task { @MainActor in
+                guard let self, let app = self.app else { return }
+                if app.compact {
+                    app.compact = false
+                    self.compactWindow?.show()
+                }
+                self.trackCompact()
+            }
+        }
     }
 
     private func measureChrome() {
@@ -216,14 +254,6 @@ public final class AppController: NSObject, NSWindowDelegate {
         let full = window.styleMask.contains(.fullScreen)
         let lights = window.standardWindowButton(.zoomButton).map { $0.frame.maxX + Space.xl } ?? Size.trafficLights
         app.chrome = TitleChrome(height: full || height < Size.titleBar ? Size.titleBar : height, leading: full ? Space.xl : lights)
-    }
-
-    public func windowDidEnterFullScreen(_ notification: Notification) {
-        measureChrome()
-    }
-
-    public func windowDidExitFullScreen(_ notification: Notification) {
-        measureChrome()
     }
 
     private func trackTheme() {
@@ -236,6 +266,7 @@ public final class AppController: NSObject, NSWindowDelegate {
                 window.backgroundColor = app.theme.palette.canvas.nsColor
                 window.appearance = NSAppearance(named: app.theme.palette.isDark ? .darkAqua : .aqua)
                 self.settingsWindow?.retheme()
+                self.compactWindow?.retheme()
                 self.trackTheme()
             }
         }
@@ -251,6 +282,7 @@ public final class AppController: NSObject, NSWindowDelegate {
                 NSApp.mainMenu = MainMenu.build(target: target)
                 if let bar = self.toolbar { window.toolbar = bar.makeToolbar() }
                 self.settingsWindow?.relocalize()
+                self.compactWindow?.retitle()
                 self.trackLanguage()
             }
         }
@@ -286,9 +318,5 @@ public final class AppController: NSObject, NSWindowDelegate {
         app.notifier = Notifier(poster: poster, enabled: { settings.notifications }, appActive: { NSApp.isActive })
     }
 
-    public func windowShouldClose(_ sender: NSWindow) -> Bool {
-        sender.orderOut(nil)
-        return false
-    }
 }
 

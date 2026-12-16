@@ -66,7 +66,7 @@ let package = Package(
             ],
             swiftSettings: strict
         ),
-        .target(name: "AppShell", dependencies: ["Router", "OrreryUI", "OrreryBridge", "OrreryFFI", "FeatureSettings", "FeatureNotify"], swiftSettings: strict),
+        .target(name: "AppShell", dependencies: ["Router", "OrreryUI", "OrreryBridge", "OrreryFFI", "FeatureSettings", "FeatureNotify", "FeatureOrbit"], swiftSettings: strict),
         .testTarget(name: "AppShellTests", dependencies: ["AppShell", "Router", "FeatureWorkspace", "FeatureUsage", "OrreryBridge", "OrreryFFI"], swiftSettings: strict),
         .testTarget(
             name: "OrreryBridgeTests",

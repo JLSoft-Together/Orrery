@@ -141,9 +141,10 @@ mod tests {
             assert!(!a.iter().any(|x| x == "--force" || x == "-D" || x == "push" || x == "reset"));
         }
         assert_eq!(switch_args("feat/x").map(|a| a[0].clone()).as_deref(), Some(SWITCH_COMMAND));
-        assert_eq!(worktree_add_args("/w/a-wt/x", "x", false).unwrap_or_default(), ["worktree", "add", "-b", "x", "/w/a-wt/x"]);
-        assert_eq!(worktree_add_args("/w/a-wt/x", "x", true).unwrap_or_default(), ["worktree", "add", "/w/a-wt/x", "x"]);
-        assert!(worktree_add_args("rel/x", "x", false).is_none() && worktree_add_args("/w/x", "-f", false).is_none());
+        let p = if cfg!(windows) { "C:/w/a-wt/x" } else { "/w/a-wt/x" };
+        assert_eq!(worktree_add_args(p, "x", false).unwrap_or_default(), ["worktree", "add", "-b", "x", p]);
+        assert_eq!(worktree_add_args(p, "x", true).unwrap_or_default(), ["worktree", "add", p, "x"]);
+        assert!(worktree_add_args("rel/x", "x", false).is_none() && worktree_add_args(p, "-f", false).is_none());
         assert!(switch_args("-f").is_none());
         assert!(commit_args("   ").is_none());
     }

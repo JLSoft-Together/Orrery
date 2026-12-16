@@ -77,7 +77,7 @@ fn an_integrated_shell_gets_a_nonce_and_powershell_keeps_its_marks() {
     let home = std::env::temp_dir();
     let on = resolve("r", &json!({ "preset": "shell", "integrate": true }), 0, &home, None).0;
     let si = on["si"].as_str().unwrap_or_default().to_owned();
-    assert!(crate::shell_init::is_nonce(&si), "{on}");
+    assert!(crate::agent_env::shell_init::is_nonce(&si), "{on}");
     assert_eq!(on["env"]["ORRERY_SI_NONCE"], si.as_str());
     let off = resolve("r", &json!({ "preset": "shell" }), 0, &home, None).0;
     assert!(off.get("si").is_none() && off["env"].get("ORRERY_SI_NONCE").is_none());

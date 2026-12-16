@@ -41,7 +41,7 @@ mod tests {
     fn own_data_dir_and_port_never_the_owner_app() {
         let base = Path::new("/as");
         let none = defaults(|_| None, base);
-        assert_eq!(none[0], ("CCM_DATA_DIR", "/as/ccm-native-win-dev".to_owned()));
+        assert_eq!(none[0], ("CCM_DATA_DIR", base.join("ccm-native-win-dev").to_string_lossy().into_owned()));
         assert_eq!(none[1], ("CCM_PORT", PORT.to_owned()));
         assert_eq!(none[2], ("CCM_KEYRING_SERVICE", KEYRING.to_owned()));
         for port in RESERVED {

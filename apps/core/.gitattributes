@@ -2,3 +2,4 @@
 crates/*/tests/fixtures/** -text
 crates/*/tests/golden/** -text
 crates/ui-base/i18n/*.json text eol=lf
+vendor/** -text

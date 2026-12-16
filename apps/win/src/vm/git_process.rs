@@ -196,7 +196,7 @@ mod tests {
             Err(e) => panic!("{e}"),
         }
         if let Ok(top) = git.top_level(repo) {
-            assert!(repo.starts_with(&top));
+            assert!(std::path::Path::new(repo).starts_with(std::path::Path::new(&top)));
             assert!(git.branches(repo).is_ok_and(|b| b.iter().filter(|b| b.current).count() <= 1));
         }
         let tmp = std::env::temp_dir();

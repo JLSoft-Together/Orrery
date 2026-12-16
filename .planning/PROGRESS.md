@@ -145,3 +145,4 @@ Plan: `.planning/PLAN-v110-modules.md`. Pipeline `v110-modules`.
 - [~] 11:18 2026-12-16 Commit dab7d04c mac shape + zoom chung + QR/MD/Chart (04.14 done; lệch bo góc theme next win 18/12 vs mac 12/8 chờ chủ nhân). Giao 10.8 UI mac. Đang chạy: 09.4 win, 04.13+04.16 chung, 10.8 UI mac.
 - [~] 11:28 2026-12-16 Commit cdd84485 bo góc theme next giữ 12/8 (chủ nhân chọn #2), 90069de2 WP-10.8 UI mac (10.8 done). Giao 09.5. Đang chạy: 09.4 win, 04.13+04.16 chung, 09.5 mac.
 - [~] 11:32 2026-12-16 Commit 10e50a4b 04.13+04.16 chung, a1c6c688 09.4. Đang chạy: 09.5 mac, 04.15 chung, win 10.6 UI + 04.16 win. Handoff .planning/HANDOFF-2026-12-16-1132.md
+- [x] 11:37 2026-12-16 Commit ad51cd22 04.15 chung. Còn chạy: 09.5 mac, win 10.6 UI + 04.16.

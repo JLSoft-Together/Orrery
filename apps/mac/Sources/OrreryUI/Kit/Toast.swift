@@ -54,5 +54,6 @@ public struct ToastView: View {
         .accessibilityElement(children: .contain)
         .accessibilityAddTraits(.isStaticText)
         .kitID("toast", item.id.uuidString)
+        .onAppear { A11yAnnounce.post(item.title, item.message) }
     }
 }

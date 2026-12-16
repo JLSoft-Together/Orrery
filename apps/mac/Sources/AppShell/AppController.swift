@@ -21,7 +21,7 @@ public final class AppController: NSObject {
     private var toolbar: TitleToolbar?
     private var settingsWindow: SettingsWindow?
     private var poster: UserNotificationPoster?
-    private var keyMonitor: Any?
+    private var keyMonitor: KeyMonitor?
     var statusMenu: StatusItemController?
     private var dock: DockController?
     private var replyInput: HubPaneInput?
@@ -109,13 +109,9 @@ public final class AppController: NSObject {
                 self?.core.window(visible: self?.main?.isShown ?? false, focused: true)
             }
         }
-        keyMonitor = NSEvent.addLocalMonitorForEvents(matching: [.keyDown, .flagsChanged]) { [weak self] event in
-            let flags = event.modifierFlags.intersection(.deviceIndependentFlagsMask).rawValue
-            let isFlags = event.type == .flagsChanged
-            let code = event.keyCode
-            let consumed = MainActor.assumeIsolated { self?.handleKey(flags: NSEvent.ModifierFlags(rawValue: flags), flagsChanged: isFlags, keyCode: code) ?? false }
-            return consumed ? nil : event
-        }
+        let keys = KeyMonitor.make(app: app)
+        keys.install()
+        keyMonitor = keys
         NotificationCenter.default.addObserver(forName: NSApplication.didResignActiveNotification, object: nil, queue: .main) { [weak self] _ in
             MainActor.assumeIsolated {
                 self?.app?.appResigned()
@@ -133,18 +129,6 @@ public final class AppController: NSObject {
         #endif
         E2EAttach.install(self)
         Task.detached(priority: .userInitiated) { FontRegistry.registerBundled() }
-    }
-
-    private func handleKey(flags mods: NSEvent.ModifierFlags, flagsChanged: Bool, keyCode: UInt16) -> Bool {
-        guard let app else { return false }
-        if flagsChanged {
-            if !mods.contains(.control) { app.controlReleased() }
-            if !mods.contains(.control) || !mods.contains(.option) { app.projectModifiersReleased() }
-            return false
-        }
-        guard keyCode == 48, mods.contains(.control), !mods.contains(.command), !mods.contains(.option) else { return false }
-        if mods.contains(.shift) { app.previousOverview() } else { app.perform(.overview) }
-        return true
     }
 
     public func reopen() {

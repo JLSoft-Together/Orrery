@@ -160,7 +160,7 @@ final class PaletteTests: XCTestCase {
     }
 
     func testFileWalkSkipsHeavyDirs() throws {
-        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("pal-\(UUID().uuidString)")
+        let dir = FileManager.default.temporaryDirectory.resolvingSymlinksInPath().appendingPathComponent("pal-\(UUID().uuidString)")
         try FileManager.default.createDirectory(at: dir.appendingPathComponent("src"), withIntermediateDirectories: true)
         try FileManager.default.createDirectory(at: dir.appendingPathComponent("node_modules/x"), withIntermediateDirectories: true)
         try Data().write(to: dir.appendingPathComponent("src/a.swift"))

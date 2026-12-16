@@ -184,6 +184,7 @@ public struct KitIcon: View {
             .font(.system(size: size.rawValue, weight: weight))
             .foregroundStyle(tone.rgba(theme.palette).color)
             .frame(width: size.rawValue + 4, height: size.rawValue + 4)
+            .accessibilityHidden(true)
     }
 }
 

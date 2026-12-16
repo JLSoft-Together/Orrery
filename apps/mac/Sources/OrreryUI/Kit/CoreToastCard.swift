@@ -54,5 +54,6 @@ public struct CoreToastCard: View {
         .elevation(.floating, surface: .raised)
         .onHover(perform: hold)
         .accessibilityElement(children: .contain)
+        .onAppear { A11yAnnounce.post(toast.title, toast.text) }
     }
 }

@@ -10,6 +10,7 @@ public enum PaletteFiles {
         guard let en = FileManager.default.enumerator(at: base, includingPropertiesForKeys: keys, options: [.skipsPackageDescendants]) else { return ([], false) }
         var out: [String] = []
         let prefix = base.path.hasSuffix("/") ? base.path : base.path + "/"
+        let rawPrefix = root.hasSuffix("/") ? root : root + "/"
         for case let url as URL in en {
             let values = try? url.resourceValues(forKeys: Set(keys))
             if values?.isSymbolicLink == true {
@@ -22,7 +23,10 @@ public enum PaletteFiles {
             }
             if out.count >= max { return (out, true) }
             let p = url.path
-            out.append(p.hasPrefix(prefix) ? String(p.dropFirst(prefix.count)) : p)
+            if p.hasPrefix(prefix) { out.append(String(p.dropFirst(prefix.count))) }
+            else if p.hasPrefix(rawPrefix) { out.append(String(p.dropFirst(rawPrefix.count))) }
+            else if p.hasPrefix("/private" + rawPrefix) { out.append(String(p.dropFirst(rawPrefix.count + 8))) }
+            else { out.append(p) }
         }
         return (out, false)
     }

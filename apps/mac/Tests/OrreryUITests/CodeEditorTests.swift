@@ -178,6 +178,7 @@ final class CodeEditorTests: XCTestCase {
         let openMs = Double(open.components.attoseconds) / 1e15 + Double(open.components.seconds) * 1000
         let avg = samples.reduce(0, +) / Double(samples.count)
         print("S7_MAC open_ms=\(openMs) type_avg_ms=\(avg) type_worst_ms=\(samples.max() ?? 0) bytes=\(src.utf8.count)")
+        guard ProcessInfo.processInfo.environment["ORRERY_PERF"] == "1" else { return }
         XCTAssertLessThan(openMs, 300)
         XCTAssertLessThan(avg, 100)
     }

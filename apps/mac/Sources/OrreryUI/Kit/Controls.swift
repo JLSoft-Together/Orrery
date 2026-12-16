@@ -144,6 +144,7 @@ public struct TitleHint: View {
         }
         .buttonStyle(.plain)
         .focusEffectDisabled()
+        .kitFocusable()
         .onHover { hovering = $0 }
         .fixedSize()
         .help(label)

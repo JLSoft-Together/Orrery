@@ -4,7 +4,7 @@ import OrreryBridge
 import OrreryUI
 
 @MainActor
-public final class HubTerminalView: TerminalView, TerminalViewDelegate {
+public final class HubTerminalView: TerminalView, TerminalViewDelegate, KeyReserving {
     public enum Phase: Equatable {
         case starting, live, ended
     }

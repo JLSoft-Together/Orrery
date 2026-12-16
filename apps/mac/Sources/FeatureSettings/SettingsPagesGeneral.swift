@@ -13,7 +13,9 @@ struct GeneralPage: View {
             Segmented(AppLanguage.allCases.map { ($0, L.s($0.labelKey)) }, selection: $model.language)
         }
         .settingsFlash(model.flash == "language")
+        GeneralPrefRows(model: model, part: .app)
         SectionLabel(L.s("set.general.system"))
+        GeneralPrefRows(model: model, part: .system)
         loginRow.settingsFlash(model.flash == "loginItem")
         awakeRow.settingsFlash(model.flash == "awake")
         StatusLine(store: model.channels)
@@ -68,6 +70,7 @@ struct WorkspacePage: View {
             Segmented(LaunchAgent.allCases.map { ($0, L.s("launch.agent.\($0.rawValue)")) }, selection: $model.defaultAgent)
         }
         .settingsFlash(model.flash == "defaultAgent")
+        WorkspacePrefGroups(model: model)
         InlineNote(L.s("set.workspace.note"), tone: .tertiary)
             .padding(.vertical, Space.sm)
     }
@@ -77,13 +80,23 @@ struct NotifyPage: View {
     @Bindable var model: SettingsModel
 
     var body: some View {
+        NotifyChannelsSection(model: model)
+        appRows
+        NotifyEventsSection(model: model)
+        NotifySoundSection(model: model)
+        integrationRows
+        RemindersSection(model: model)
+        StatusLine(store: model.channels)
+    }
+
+    @ViewBuilder private var appRows: some View {
         SectionLabel(L.s("set.notify.app"))
         SettingsRow(L.s("settings.notify"), detail: model.notificationsBlocked ? L.s("set.notify.blocked") : L.s("settings.notify.detail")) {
-            KitToggle(L.s("settings.notify"), isOn: $model.notifications)
+            KitToggle(L.s("settings.notify"), id: "settings.field.ccm.notify", isOn: $model.notifications)
         }
         .settingsFlash(model.flash == "notifications")
         SettingsRow(L.s("set.notify.clash"), detail: L.s("set.notify.clashHint")) {
-            KitToggle(L.s("set.notify.clash"), isOn: $model.clashToast)
+            KitToggle(L.s("set.notify.clash"), id: "settings.field.ccm.notify.clash", isOn: $model.clashToast)
         }
         .settingsFlash(model.flash == "clashToast")
         SettingsRow(L.s("set.workspace.queueAuto"), detail: L.s("set.workspace.queueAutoHint")) {
@@ -91,13 +104,15 @@ struct NotifyPage: View {
         }
         .settingsFlash(model.flash == "queueAutoFill")
         KitText(L.s("set.notify.osHint"), .small, tone: .tertiary, lines: 2).padding(.vertical, Space.md)
+    }
+
+    @ViewBuilder private var integrationRows: some View {
         SectionLabel(L.s("set.tele.title"))
         ChannelGate(load: model.channels.load("ccm:telegram-state")) { v in telegram(TeleSteps(v)) }
             .settingsFlash(model.flash == "telegram")
         SectionLabel(L.s("set.notify.phone"))
         ChannelGate(load: model.channels.load("ccm:phone-state")) { v in phone(v) }
             .settingsFlash(model.flash == "phone")
-        StatusLine(store: model.channels)
     }
 
     private func step(_ done: Bool, _ key: String) -> some View {

@@ -105,6 +105,7 @@ public struct SettingsView: View {
         case .data: DataPage(model: model)
         case .about:
             AboutPage(about: model.about, flash: model.flash) { model.select(.shortcuts) }
+            PrefFlagRow(model: model, id: "bugReportNudge")
             if NativeRoutes.gateOpen { ForceWebCard(model: model) }
         case .shortcuts: ShortcutsPage(entries: model.shortcuts, flash: model.flash == "shortcuts")
         }

@@ -4234,6 +4234,83 @@
         }
       }
     },
+    "diff.revert": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Revert this change" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Revert thay đổi này" } }
+      }
+    },
+    "diff.revert.blocked": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Wait for the current git action to finish" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Chờ git action hiện tại xong" } }
+      }
+    },
+    "diff.revert.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Revert this change?" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Revert thay đổi này?" } }
+      }
+    },
+    "diff.revert.message": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "This change in %@ will be lost. This cannot be undone." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Thay đổi này trong %@ sẽ mất. Không hoàn tác được." } }
+      }
+    },
+    "diff.copy.line": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Copy line" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Copy dòng" } }
+      }
+    },
+    "diff.copy.block": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Copy change" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Copy thay đổi" } }
+      }
+    },
+    "diff.copy.all": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Copy all lines" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Copy toàn bộ dòng" } }
+      }
+    },
+    "diff.fold": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Show %d unchanged lines" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Hiện %d dòng không đổi" } }
+      }
+    },
+    "diff.change.position": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Change %d of %d" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Thay đổi %d / %d" } }
+      }
+    },
+    "diff.change.prev": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Previous change" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Thay đổi trước" } }
+      }
+    },
+    "diff.change.next": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Next change" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Thay đổi kế tiếp" } }
+      }
+    },
     "git.discard.file.message": {
       "extractionState": "manual",
       "localizations": {
@@ -17762,6 +17839,2522 @@
           "stringUnit": {
             "state": "translated",
             "value": "Chỉ build debug. Route bật sẽ dựng lại bằng bản web ngay."
+          }
+        }
+      }
+    },
+    "bugReport.nudge": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remind me to send logs after an error"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nhắc gửi log khi có lỗi"
+          }
+        }
+      }
+    },
+    "bugReport.nudgeHint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shows one gentle notice when Orrery crashed last time or the interface hit an error."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hiện 1 thông báo nhẹ khi lần trước Orrery bị tắt đột ngột hoặc giao diện gặp lỗi."
+          }
+        }
+      }
+    },
+    "clickMenu.setting": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Click bar for agent menus"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thanh nút cho menu của agent"
+          }
+        }
+      }
+    },
+    "clickMenu.settingHint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "When Claude or Codex shows a choice menu, a bar under the pane lists the options; click one to send its key."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Khi Claude hoặc Codex hiện menu chọn, dưới pane có thanh liệt kê đáp án; bấm một nút để gửi phím tương ứng."
+          }
+        }
+      }
+    },
+    "clickMenu.toast": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Answer buttons on the notification"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toast có nút đáp án"
+          }
+        }
+      }
+    },
+    "clickMenu.toastHint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "When Orrery is not focused and an agent shows a menu with up to 3 options, the system notification gets one button per option. Needs notifications on."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Khi Orrery không focus và agent hiện menu có tối đa 3 đáp án, toast hệ thống có một nút cho mỗi đáp án. Cần bật thông báo."
+          }
+        }
+      }
+    },
+    "freqCmd.setting": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show frequent commands"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hiện lệnh hay dùng"
+          }
+        }
+      }
+    },
+    "freqCmd.settingHint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A strip under shell terminals with the commands you run most in this project. Click fills the line without Enter; Shift+click runs it at the prompt. Lines that look like secrets are skipped."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dải dưới terminal shell, gồm các lệnh bạn chạy nhiều nhất trong project này. Bấm để điền vào dòng lệnh, không Enter; Shift+bấm để chạy khi đang ở dấu nhắc. Dòng có dấu hiệu bí mật bị bỏ qua."
+          }
+        }
+      }
+    },
+    "keys.hints": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show key hints on buttons"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hiện gợi ý phím trên nút"
+          }
+        }
+      }
+    },
+    "keys.hintsHint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Small key badges next to the buttons they trigger. Press H to toggle."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nhãn phím nhỏ cạnh nút tương ứng. Bấm H để bật/tắt."
+          }
+        }
+      }
+    },
+    "mist.settings.clickMenuGroup": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Agent menus"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Menu của agent"
+          }
+        }
+      }
+    },
+    "mist.settings.panesGroup": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Panes"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pane"
+          }
+        }
+      }
+    },
+    "railV92.foldSetting": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tuck away merged sessions"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gom session đã merge"
+          }
+        }
+      }
+    },
+    "railV92.foldSettingHint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Idle sessions whose branch is merged go into a collapsed Done group at the end of the rail. Nothing is closed."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Session rảnh mà branch đã merge được gom vào nhóm Đã xong thu gọn ở cuối rail. Không đóng gì cả."
+          }
+        }
+      }
+    },
+    "resources.hours": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d h"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d giờ"
+          }
+        }
+      }
+    },
+    "resources.idleSetting": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Forgotten after"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Coi là bỏ quên sau"
+          }
+        }
+      }
+    },
+    "resources.idleSettingHint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Idle sessions, background servers and Gradle / Kotlin / Dart daemons count as forgotten after this long (estimate: CPU near 0, no connections, no device use). Orphans left by ended sessions are always listed."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Session nhàn rỗi, server chạy nền và daemon Gradle / Kotlin / Dart bị coi là bỏ quên sau khoảng này (ước lượng: CPU gần 0, không có kết nối, không dùng thiết bị). Process mồ côi của session đã kết thúc luôn được liệt kê."
+          }
+        }
+      }
+    },
+    "secretGuard.setting": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check for secrets before commit and push"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kiểm secret trước khi commit và push"
+          }
+        }
+      }
+    },
+    "secretGuard.settingHint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scans the lines you add (staged changes, or the commits about to be pushed) for tokens, keys and .env values on this machine, nothing leaves it. Lines with orrery-secret-allow, or listed in .orrery-secret-allow, are skipped."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quét các dòng thêm mới (phần đã stage, hoặc các commit sắp push) tìm token, key và giá trị .env ngay trên máy, không gửi đi đâu. Dòng có orrery-secret-allow, hoặc có trong file .orrery-secret-allow, được bỏ qua."
+          }
+        }
+      }
+    },
+    "sessionChipV121.settingCostWarn": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Session cost warning"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cảnh báo chi phí phiên"
+          }
+        }
+      }
+    },
+    "sessionChipV121.settingCostWarnHint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The pane chip turns yellow at 70% of this cost and red at 100%, using the cost Claude Code reports. 0 turns the cost colour off."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chip trên pane chuyển vàng ở 70% mức này và đỏ ở 100%, theo chi phí Claude Code báo. 0 là tắt màu theo chi phí."
+          }
+        }
+      }
+    },
+    "set.field.open": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mở"
+          }
+        }
+      }
+    },
+    "set.workspace.editor": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Editor"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trình soạn thảo"
+          }
+        }
+      }
+    },
+    "settings.autoSave": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auto save"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tự động lưu"
+          }
+        }
+      }
+    },
+    "settings.autoSaveDelay": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auto save delay"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thời gian chờ tự lưu"
+          }
+        }
+      }
+    },
+    "settings.autoSaveHint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saves edited files by itself, as VS Code. Delay: when you stop typing. Focus: when the editor loses focus. Window: when the app does. A file that changed on disk is never overwritten: the conflict bar asks first. With auto save on, closing a pane or quitting saves instead of asking."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tự lưu tệp đang sửa, giống VS Code. Chờ: khi bạn ngừng gõ. Rời pane: khi trình sửa mất focus. Rời app: khi cửa sổ app mất focus. Tệp đã đổi trên đĩa không bao giờ bị ghi đè: thanh xung đột hỏi trước. Khi bật, đóng pane hoặc thoát app sẽ lưu thay vì hỏi."
+          }
+        }
+      }
+    },
+    "settings.autoSaveMode.afterDelay": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Delay"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chờ"
+          }
+        }
+      }
+    },
+    "settings.autoSaveMode.off": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Off"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tắt"
+          }
+        }
+      }
+    },
+    "settings.autoSaveMode.onFocusChange": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Focus"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rời pane"
+          }
+        }
+      }
+    },
+    "settings.autoSaveMode.onWindowChange": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Window"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rời app"
+          }
+        }
+      }
+    },
+    "settings.breakHint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Every %d minutes from the first collector start of the day: drink some water, stand up and walk a bit."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cứ %d phút một lần, tính từ lúc bật collector đầu tiên trong ngày: uống nước, đứng dậy đi lại một chút."
+          }
+        }
+      }
+    },
+    "settings.breakReminder": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Break reminders"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nhắc nghỉ giải lao"
+          }
+        }
+      }
+    },
+    "settings.budget": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Daily budget"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ngân sách ngày"
+          }
+        }
+      }
+    },
+    "settings.budgetHint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estimated spend at API list prices. The cost tile and a notification warn at 80% and 100%."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chi phí ước tính theo giá API. Ô chi phí và thông báo cảnh báo ở mức 80% và 100%."
+          }
+        }
+      }
+    },
+    "settings.contextWarn": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Context warning"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cảnh báo context"
+          }
+        }
+      }
+    },
+    "settings.contextWarnHint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Warn when a session holds this many context tokens (in thousands). Shown on the pane and card, with one toast and a Compact… button. 0 turns it off."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cảnh báo khi session giữ ngần này token context (đơn vị nghìn). Hiện trên pane và card, kèm 1 toast và nút Compact…. 0 là tắt."
+          }
+        }
+      }
+    },
+    "settings.contextWarnUnit": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "k tokens"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "k token"
+          }
+        }
+      }
+    },
+    "settings.dust": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disintegrate on close"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hiệu ứng tan biến khi đóng"
+          }
+        }
+      }
+    },
+    "settings.dustHint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Closed sessions, panes and tabs crumble into dust and fly back together on undo. Off: they fade out."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Session, pane và tab bị đóng tan thành bụi, hoàn tác thì bụi bay về ghép lại. Tắt: chỉ mờ dần."
+          }
+        }
+      }
+    },
+    "settings.fileIcons": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "File icons"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Icon tệp"
+          }
+        }
+      }
+    },
+    "settings.fileIconsAtom": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Atom Material"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Atom Material"
+          }
+        }
+      }
+    },
+    "settings.fileIconsHint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Icons in the Explorer tree. Atom Material: coloured icons per file type and folder, as in JetBrains IDEs with that plugin."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Icon trong cây Explorer. Atom Material: icon màu riêng cho từng loại tệp và thư mục, giống IDE JetBrains có cài plugin này."
+          }
+        }
+      }
+    },
+    "settings.fileIconsSimple": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Simple"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đơn giản"
+          }
+        }
+      }
+    },
+    "settings.minimap": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Code minimap"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Minimap code"
+          }
+        }
+      }
+    },
+    "settings.minimapHint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A zoomed-out overview of the file beside the file viewer. Click or drag it to scroll."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bản thu nhỏ của cả tệp bên cạnh trình xem tệp. Bấm hoặc kéo trên đó để cuộn."
+          }
+        }
+      }
+    },
+    "settings.notifyEnable": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desktop notifications"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thông báo trên máy"
+          }
+        }
+      }
+    },
+    "settings.notifyHint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shown only while this tab is in the background. The tab title also shows how many sessions are waiting."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chỉ hiện khi tab này không được mở trước mặt. Tiêu đề tab cũng hiện số session đang chờ."
+          }
+        }
+      }
+    },
+    "settings.perDay": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "per day"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "mỗi ngày"
+          }
+        }
+      }
+    },
+    "settings.quiet": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quiet hours"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Giờ yên lặng"
+          }
+        }
+      }
+    },
+    "settings.quietFrom": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "From"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Từ"
+          }
+        }
+      }
+    },
+    "settings.quietHint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No system alerts, browser notifications or sounds in this window. The tab title and taskbar count keep updating."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trong khung giờ này không báo hiệu hệ thống, thông báo browser hay âm báo. Số đếm trên tab và taskbar vẫn cập nhật."
+          }
+        }
+      }
+    },
+    "settings.quietTo": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đến"
+          }
+        }
+      }
+    },
+    "settings.seconds": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ s"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ giây"
+          }
+        }
+      }
+    },
+    "settings.section.reminders": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reminders and budget"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nhắc nhở và ngân sách"
+          }
+        }
+      }
+    },
+    "settings.sound": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Play a sound"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Phát âm báo"
+          }
+        }
+      }
+    },
+    "settings.soundHint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Short chime when a session starts waiting, even while this tab is open."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Âm ngắn khi session chuyển sang chờ, kể cả lúc đang mở tab này."
+          }
+        }
+      }
+    },
+    "settings.stuck": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stuck after"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Báo kẹt sau"
+          }
+        }
+      }
+    },
+    "settings.stuckHint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A working session with no new output for this long is flagged."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Session đang chạy mà không có output mới quá thời gian này sẽ bị đánh dấu."
+          }
+        }
+      }
+    },
+    "settings.toast": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "System alerts"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Báo hiệu hệ thống"
+          }
+        }
+      }
+    },
+    "settings.toastHealth.appOff": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Windows blocks notifications from Windows PowerShell. Turn it on in Settings → System → Notifications."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Windows đang chặn thông báo của Windows PowerShell. Bật lại ở Settings → System → Notifications."
+          }
+        }
+      }
+    },
+    "settings.toastHint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sent by the collector when no dashboard tab is in front of you, even with the browser closed. Waiting sessions stay on screen until clicked. Click opens the terminal, or the dashboard when the window cannot be found."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Collector gửi khi không tab dashboard nào đang mở trước mặt, kể cả khi browser đã đóng. Thông báo session chờ nằm trên màn tới khi bạn bấm. Bấm vào mở terminal, không tìm thấy cửa sổ thì mở dashboard."
+          }
+        }
+      }
+    },
+    "settings.toastKind.context": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Context at 95%"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Context đạt 95%"
+          }
+        }
+      }
+    },
+    "settings.toastKind.disk": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drive almost full"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ổ đĩa sắp đầy"
+          }
+        }
+      }
+    },
+    "settings.toastKind.done": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Session finished"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Session xong việc"
+          }
+        }
+      }
+    },
+    "settings.toastKind.idle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Forgotten sessions, servers and daemons (time below)"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Session, server và daemon bị bỏ quên (thời gian ở dưới)"
+          }
+        }
+      }
+    },
+    "settings.toastKind.job": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Background job blocked"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Job nền bị chặn"
+          }
+        }
+      }
+    },
+    "settings.toastKind.limit": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "5-hour limit running out"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Giới hạn 5h sắp hết"
+          }
+        }
+      }
+    },
+    "settings.toastKind.loop": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Session keeps failing"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Session lỗi liên tục"
+          }
+        }
+      }
+    },
+    "settings.toastKind.sensitive": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Agent touched a sensitive file or ran a risky command"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Agent đụng vào file nhạy cảm hoặc chạy lệnh rủi ro"
+          }
+        }
+      }
+    },
+    "settings.toastKind.stuck": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Session gone quiet (threshold below)"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Session không có output (ngưỡng bên dưới)"
+          }
+        }
+      }
+    },
+    "settings.toastKind.waiting": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Session waiting for input (reminds every 5 minutes, up to 3 times)"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Session chờ input (nhắc lại mỗi 5 phút, tối đa 3 lần)"
+          }
+        }
+      }
+    },
+    "settings.toastTest.action": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Send test"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gửi thử"
+          }
+        }
+      }
+    },
+    "settingsV79.channels": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Channels"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kênh thông báo"
+          }
+        }
+      }
+    },
+    "settingsV79.colApp": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notification"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thông báo"
+          }
+        }
+      }
+    },
+    "settingsV79.colEvent": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Event"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sự kiện"
+          }
+        }
+      }
+    },
+    "settingsV79.colToast": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "System alert"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cảnh báo hệ thống"
+          }
+        }
+      }
+    },
+    "settingsV79.events.context": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Context over 95%"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Context quá 95%"
+          }
+        }
+      }
+    },
+    "settingsV79.events.disk": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drive almost full"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ổ đĩa gần đầy"
+          }
+        }
+      }
+    },
+    "settingsV79.events.done": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Session finished"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Session đã xong"
+          }
+        }
+      }
+    },
+    "settingsV79.events.idle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Forgotten sessions and servers"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Session và server bị bỏ quên"
+          }
+        }
+      }
+    },
+    "settingsV79.events.job": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Background job blocked"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tác vụ nền bị chặn"
+          }
+        }
+      }
+    },
+    "settingsV79.events.limit": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plan limit or budget low"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sắp hết giới hạn gói hoặc ngân sách"
+          }
+        }
+      }
+    },
+    "settingsV79.events.loop": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Session keeps failing"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Session lỗi liên tục"
+          }
+        }
+      }
+    },
+    "settingsV79.events.sensitive": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sensitive file or risky command"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "File nhạy cảm hoặc lệnh rủi ro"
+          }
+        }
+      }
+    },
+    "settingsV79.events.stuck": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Session looks stuck"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Session có vẻ bị kẹt"
+          }
+        }
+      }
+    },
+    "settingsV79.events.waiting": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Session waiting for you"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Session đang chờ chủ nhân"
+          }
+        }
+      }
+    },
+    "settingsV79.eventsTitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Which events notify you"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sự kiện nào báo cho chủ nhân"
+          }
+        }
+      }
+    },
+    "settingsV79.soundGroup": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sound and quiet hours"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Âm thanh và giờ yên lặng"
+          }
+        }
+      }
+    },
+    "shellDone.seconds": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Minimum run time (seconds)"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thời gian chạy tối thiểu (giây)"
+          }
+        }
+      }
+    },
+    "shellDone.setting": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tell me when a long shell command ends"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Báo khi lệnh shell chạy lâu xong"
+          }
+        }
+      }
+    },
+    "shellDone.settingHint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "When a command in a shell pane runs at least this long and ends while the pane is out of sight, Orrery shows a notification with the exit code and time, and a dot on the tab. Needs shell command marks."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lệnh trong pane shell chạy từ ngần này trở lên mà xong lúc pane không đang được nhìn thì Orrery hiện thông báo kèm exit code và thời gian, thêm chấm trên tab. Cần bật đánh dấu lệnh shell."
+          }
+        }
+      }
+    },
+    "shellMarks.agentShim": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Orrery tools for claude / codex typed in a shell"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Công cụ Orrery cho claude / codex gõ trong shell"
+          }
+        }
+      }
+    },
+    "shellMarks.agentShimHint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "claude or codex typed in a shell pane, or in the shell left after an agent pane exits, starts with the Orrery tools and a session id, so closing and reopening the pane resumes it. Applies to panes opened after the change."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gõ claude hoặc codex trong pane shell, hoặc trong shell còn lại sau khi pane agent thoát, sẽ chạy kèm công cụ Orrery và mã session, nên đóng rồi mở lại pane thì tiếp tục được. Áp dụng cho pane mở sau khi đổi."
+          }
+        }
+      }
+    },
+    "shellMarks.setting": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shell command marks"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đánh dấu lệnh trong shell"
+          }
+        }
+      }
+    },
+    "shellMarks.settingHint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shell panes mark each command with its exit code and run time; Ctrl+↑ / ↓ (⌘ on macOS) jumps between commands. Applies to shells opened after the change."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pane shell đánh dấu từng lệnh kèm mã thoát và thời gian chạy; Ctrl+↑ / ↓ (⌘ trên macOS) nhảy giữa các lệnh. Áp dụng cho shell mở sau khi đổi."
+          }
+        }
+      }
+    },
+    "shortcutsV109.hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Click a shortcut, then press the new keys. Esc cancels. Keys that terminals or the system use cannot be taken."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bấm vào phím tắt rồi nhấn tổ hợp mới. Esc để hủy. Phím terminal hoặc hệ thống đang dùng thì không đặt được."
+          }
+        }
+      }
+    },
+    "shortcutsV109.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keyboard shortcuts"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Phím tắt"
+          }
+        }
+      }
+    },
+    "tips.setting": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shortcut tips"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mẹo phím tắt"
+          }
+        }
+      }
+    },
+    "tips.settingHint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suggest the keyboard shortcut after you do the same thing by mouse a few times."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gợi ý phím tắt sau khi bạn làm cùng một việc bằng chuột vài lần."
+          }
+        }
+      }
+    },
+    "v104.clash.setting": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Warn when two agents edit the same file"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cảnh báo 2 agent sửa cùng file"
+          }
+        }
+      }
+    },
+    "v104.clash.settingHint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shows a chip on the rail and pane header, an Inbox group and a notification when two sessions edit one file in the same turn. Warns only, never blocks"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hiện chip trên rail và header pane, nhóm trong Inbox và thông báo khi 2 session cùng sửa 1 file trong lượt này. Chỉ cảnh báo, không chặn"
+          }
+        }
+      }
+    },
+    "workspace.compact.auto.setting": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compact sends /compact and the resume line itself"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compact tự gửi /compact và dòng làm tiếp"
+          }
+        }
+      }
+    },
+    "workspace.compact.auto.settingHint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "After the handoff is written, Compact… types /compact and presses Enter, then types the line that reads the handoff once the agent is idle again. Off: both are only typed and you press Enter. Typing in the pane, cancelling or waiting over 10 minutes stops it."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sau khi handoff viết xong, Compact… tự gõ /compact và nhấn Enter, rồi tự gõ dòng đọc handoff khi agent rảnh lại. Tắt: chỉ điền sẵn, anh tự nhấn Enter. Gõ tay vào pane, huỷ hoặc chờ quá 10 phút thì dừng tự gửi."
+          }
+        }
+      }
+    },
+    "workspace.devServer.autoOpen": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open preview when a dev server starts"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tự mở preview khi thấy dev server"
+          }
+        }
+      }
+    },
+    "workspace.devServer.autoOpenHint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The first time a terminal prints a dev server address, a Browser pane opens on the right. Later only the address chip on the pane header shows."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lần đầu terminal in địa chỉ dev server, Browser pane tự mở bên phải. Các lần sau chỉ hiện chip địa chỉ trên header pane."
+          }
+        }
+      }
+    },
+    "workspace.dim.setting": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dim inactive panes"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Làm mờ pane không dùng"
+          }
+        }
+      }
+    },
+    "workspace.dim.settingHint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Workspace: fade the panes you are not typing in"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Workspace: làm mờ các pane không gõ"
+          }
+        }
+      }
+    },
+    "wsRestore.mode": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "When the app opens"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Khi mở app"
+          }
+        }
+      }
+    },
+    "wsRestore.modeHint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What happens to the terminals and agents from last time. Agents come back with their conversation; nothing is sent to them."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Các terminal và agent của lần trước sẽ ra sao. Agent mở lại kèm cuộc hội thoại cũ; không gửi gì cho agent."
+          }
+        }
+      }
+    },
+    "wsRestore.modes.ask": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ask"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hỏi"
+          }
+        }
+      }
+    },
+    "wsRestore.modes.auto": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reopen"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tự mở lại"
+          }
+        }
+      }
+    },
+    "wsRestore.modes.off": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Do nothing"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không làm gì"
+          }
+        }
+      }
+    },
+    "inbox.snooze": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Snooze 15 min"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Snooze 15 phút"
+          }
+        }
+      }
+    },
+    "inbox.hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "J / K or arrows to move, Enter to open, E to dismiss, S to snooze 15 min, Esc to close"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "J / K hoặc mũi tên để di chuyển, Enter để mở, E để dismiss, S để snooze 15 phút, Esc để đóng"
+          }
+        }
+      }
+    },
+    "orbit.empty.openWorkspace": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open workspace"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mở workspace"
+          }
+        }
+      }
+    },
+    "board.context": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Context"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Context"
+          }
+        }
+      }
+    },
+    "board.subagents.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d subagents"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d subagent"
+          }
+        }
+      }
+    },
+    "board.card.more": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "More actions"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thêm thao tác"
+          }
+        }
+      }
+    },
+    "board.done.a11y": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, finished %@"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, xong lúc %@"
+          }
+        }
+      }
+    },
+    "board.done.more": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d more"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d nữa"
+          }
+        }
+      }
+    },
+    "board.done.less": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show less"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ít hơn"
+          }
+        }
+      }
+    },
+    "board.done.files": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d files"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d file"
+          }
+        }
+      }
+    },
+    "rail.filter.placeholder": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Filter sessions"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lọc session"
+          }
+        }
+      }
+    },
+    "rail.filter.none": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No match"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không khớp"
+          }
+        }
+      }
+    },
+    "rail.filter.palette": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Search in command palette"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tìm trong palette lệnh"
+          }
+        }
+      }
+    },
+    "rail.project.moveUp": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Move up"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lên"
+          }
+        }
+      }
+    },
+    "rail.project.moveDown": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Move down"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Xuống"
+          }
+        }
+      }
+    },
+    "cmd.toggleRail": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hide or Show Sidebar"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ẩn / hiện rail"
+          }
+        }
+      }
+    },
+    "cmd.filterRail": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Filter Sessions"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lọc session"
+          }
+        }
+      }
+    },
+    "cmd.shareMode": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Share Mode"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chế độ chia sẻ"
+          }
+        }
+      }
+    },
+    "share.toast.on": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Share mode on"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã bật chế độ chia sẻ"
+          }
+        }
+      }
+    },
+    "share.toast.off": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Share mode off"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã tắt chế độ chia sẻ"
+          }
+        }
+      }
+    },
+    "share.chip": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Share"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chia sẻ"
+          }
+        }
+      }
+    },
+    "share.chip.help": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Share mode (%@)"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chế độ chia sẻ (%@)"
+          }
+        }
+      }
+    },
+    "share.state.on": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bật"
+          }
+        }
+      }
+    },
+    "share.state.off": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Off"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tắt"
+          }
+        }
+      }
+    },
+    "share.bar.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sharing screen"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đang chia sẻ màn hình"
+          }
+        }
+      }
+    },
+    "share.bar.hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paths and emails are hidden. Toggle with %@"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đường dẫn và email đang bị che. Bật / tắt bằng %@"
+          }
+        }
+      }
+    },
+    "share.bar.off": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turn off"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tắt"
+          }
+        }
+      }
+    },
+    "status.cpu": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CPU %d%%"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CPU %d%%"
+          }
+        }
+      }
+    },
+    "status.cpu.help": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CPU %d%%, %d threads"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CPU %d%%, %d luồng"
+          }
+        }
+      }
+    },
+    "status.stale.note": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Limits not updated for over 30 minutes"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Limit chưa cập nhật hơn 30 phút"
+          }
+        }
+      }
+    },
+    "status.stale.connection": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disconnected, showing last known state"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mất kết nối, đang hiện trạng thái cuối"
+          }
+        }
+      }
+    },
+    "status.window.5h": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "5h"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "5h"
+          }
+        }
+      }
+    },
+    "status.window.7d": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "7d"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "7d"
+          }
+        }
+      }
+    },
+    "status.resetsIn": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "resets in %@"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "reset sau %@"
+          }
+        }
+      }
+    },
+    "status.openUsage": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open Usage"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mở Usage"
+          }
+        }
+      }
+    },
+    "status.updatedAt": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Updated %@"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cập nhật %@"
           }
         }
       }

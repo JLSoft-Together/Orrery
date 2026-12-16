@@ -1,0 +1,111 @@
+import Foundation
+import Observation
+import OrreryBridge
+
+@MainActor
+@Observable
+public final class SettingsPrefStore {
+    @ObservationIgnored private let defaults: UserDefaults
+    private var revision = 0
+
+    public static let legacyKeys: [String: String] = [
+        "notifyEnable": Prefs.notifications,
+        "clash": SettingsPrefs.clashToast,
+    ]
+
+    public init(defaults: UserDefaults = .standard) {
+        self.defaults = defaults
+        sanitize()
+    }
+
+    public func touch() {
+        revision &+= 1
+    }
+
+    public func storageKey(_ id: String) -> String {
+        Self.legacyKeys[id] ?? PrefDefs.def(id)?.key ?? id
+    }
+
+    private func raw(_ id: String) -> String? {
+        _ = revision
+        let obj = defaults.object(forKey: storageKey(id))
+        if let b = obj as? Bool { return b ? "1" : "0" }
+        return obj as? String
+    }
+
+    private func write(_ id: String, _ value: String) {
+        let key = storageKey(id)
+        if Self.legacyKeys[id] != nil {
+            defaults.set(value == "1", forKey: key)
+        } else {
+            defaults.set(value, forKey: key)
+        }
+        revision &+= 1
+    }
+
+    public func sanitize() {
+        for d in PrefDefs.all {
+            guard let r = rawStored(d.id), !PrefDefs.valid(d.kind, r) else { continue }
+            defaults.removeObject(forKey: storageKey(d.id))
+        }
+        revision &+= 1
+    }
+
+    private func rawStored(_ id: String) -> String? {
+        let obj = defaults.object(forKey: storageKey(id))
+        if let b = obj as? Bool { return b ? "1" : "0" }
+        if let s = obj as? String { return s }
+        return obj == nil ? nil : "?"
+    }
+
+    public func flag(_ id: String) -> Bool {
+        guard let d = PrefDefs.def(id), case .flag(let fallback) = d.kind else { return false }
+        switch raw(id) {
+        case "1": return true
+        case "0": return false
+        default: return fallback
+        }
+    }
+
+    public func setFlag(_ id: String, _ on: Bool) {
+        guard let d = PrefDefs.def(id), case .flag = d.kind else { return }
+        write(id, on ? "1" : "0")
+    }
+
+    public func choice(_ id: String) -> String {
+        guard let d = PrefDefs.def(id), case .choice(let list, let fallback) = d.kind else { return "" }
+        if let r = raw(id), list.contains(r) { return r }
+        return fallback
+    }
+
+    public func setChoice(_ id: String, _ value: String) {
+        guard let d = PrefDefs.def(id), case .choice(let list, _) = d.kind, list.contains(value) else { return }
+        write(id, value)
+    }
+
+    public func count(_ id: String) -> Int {
+        guard let d = PrefDefs.def(id), case .count(let list, let fallback) = d.kind else { return 0 }
+        if let r = raw(id), let n = Int(r), list.contains(n) { return n }
+        return fallback
+    }
+
+    public func setCount(_ id: String, _ value: Int) {
+        guard let d = PrefDefs.def(id), case .count(let list, _) = d.kind, list.contains(value) else { return }
+        write(id, String(value))
+    }
+
+    public func time(_ id: String) -> String {
+        guard let d = PrefDefs.def(id), case .time(let fallback) = d.kind else { return "" }
+        if let r = raw(id), PrefDefs.isHM(r) { return r }
+        return fallback
+    }
+
+    public func setTime(_ id: String, _ value: String) {
+        guard let d = PrefDefs.def(id), case .time = d.kind, PrefDefs.isHM(value) else { return }
+        write(id, value)
+    }
+
+    public func shiftTime(_ id: String, by delta: Int) {
+        setTime(id, PrefDefs.shiftTime(time(id), by: delta))
+    }
+}

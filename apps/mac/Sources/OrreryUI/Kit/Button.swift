@@ -134,12 +134,14 @@ public struct IconButton: View {
     let icon: Icon
     let label: String
     let size: IconSize
+    let id: String?
     let action: () -> Void
 
-    public init(_ icon: Icon, label: String, size: IconSize = .md, action: @escaping () -> Void) {
+    public init(_ icon: Icon, label: String, size: IconSize = .md, id: String? = nil, action: @escaping () -> Void) {
         self.icon = icon
         self.label = label
         self.size = size
+        self.id = id
         self.action = action
     }
 
@@ -155,5 +157,6 @@ public struct IconButton: View {
         .onHover { hovering = $0 }
         .help(label)
         .accessibilityLabel(label)
+        .kitID("button", id)
     }
 }

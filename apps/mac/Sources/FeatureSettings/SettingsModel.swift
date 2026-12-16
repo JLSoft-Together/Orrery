@@ -52,6 +52,7 @@ public final class SettingsModel {
     public var query = ""
     public private(set) var flash: String?
     public let channels = SettingsChannelStore()
+    public let prefs: SettingsPrefStore
     public let update = UpdateModel()
     public let shortcuts = ShortcutEntry.all()
     public let about = AboutInfo.current()
@@ -75,11 +76,17 @@ public final class SettingsModel {
         didSet { defaults.set(defaultAgent.rawValue, forKey: Prefs.launchAgent) }
     }
     public var notifications: Bool {
-        didSet { defaults.set(notifications, forKey: Prefs.notifications) }
+        didSet {
+            defaults.set(notifications, forKey: Prefs.notifications)
+            prefs.touch()
+        }
     }
     public var notificationsBlocked = false
     public var clashToast: Bool {
-        didSet { defaults.set(clashToast, forKey: SettingsPrefs.clashToast) }
+        didSet {
+            defaults.set(clashToast, forKey: SettingsPrefs.clashToast)
+            prefs.touch()
+        }
     }
     public var queueAutoFill: Bool {
         didSet { defaults.set(queueAutoFill, forKey: SettingsPrefs.queueAutoFill) }
@@ -100,6 +107,7 @@ public final class SettingsModel {
         self.theme = theme
         self.env = env
         self.defaults = defaults
+        prefs = SettingsPrefStore(defaults: defaults)
         page = SettingsGate.load(defaults.string(forKey: SettingsPrefs.page), env)
         forceWeb = NativeRoutes.sanitize(defaults.stringArray(forKey: SettingsPrefs.forceWeb) ?? [])
         language = Self.savedLanguage(defaults)

@@ -6,16 +6,18 @@ public struct KitCheckbox: View {
     @State private var hovering = false
     let label: String
     let id: String
+    let showsLabel: Bool
     @Binding var state: CheckState
 
-    public init(_ label: String, id: String, state: Binding<CheckState>) {
+    public init(_ label: String, id: String, showsLabel: Bool = true, state: Binding<CheckState>) {
         self.label = label
         self.id = id
+        self.showsLabel = showsLabel
         self._state = state
     }
 
-    public init(_ label: String, id: String, isOn: Binding<Bool>) {
-        self.init(label, id: id, state: Binding(get: { isOn.wrappedValue ? .on : .off }, set: { isOn.wrappedValue = $0 == .on }))
+    public init(_ label: String, id: String, showsLabel: Bool = true, isOn: Binding<Bool>) {
+        self.init(label, id: id, showsLabel: showsLabel, state:Binding(get: { isOn.wrappedValue ? .on : .off }, set: { isOn.wrappedValue = $0 == .on }))
     }
 
     public var body: some View {
@@ -34,7 +36,7 @@ public struct KitCheckbox: View {
                     }
                 }
                 .frame(width: Size.radio, height: Size.radio)
-                KitText(label, .body, tone: enabled ? .primary : .tertiary)
+                if showsLabel { KitText(label, .body, tone: enabled ? .primary : .tertiary) }
             }
             .contentShape(Rectangle())
         }

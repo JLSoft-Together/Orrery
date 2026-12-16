@@ -101,6 +101,7 @@ public enum Size {
     public static let sideSheet: CGFloat = 420
     public static let colorPad: CGFloat = 140
     public static let colorPickerWidth: CGFloat = 240
+    public static let fontField: CGFloat = 200
 }
 
 public enum IconSize: CGFloat, Sendable {
@@ -137,30 +138,38 @@ public enum Surface: Sendable {
 public enum TypeStyle: Sendable {
     case body, bodyStrong, small, smallStrong, caption, title, label, mono, monoSmall
 
-    public var font: Font {
+    var spec: (size: CGFloat, weight: Font.Weight, mono: Bool) {
         switch self {
-        case .body: .system(size: 13)
-        case .bodyStrong: .system(size: 13, weight: .medium)
-        case .small: .system(size: 12)
-        case .smallStrong: .system(size: 12, weight: .medium)
-        case .caption: .system(size: 11)
-        case .title: .system(size: 15, weight: .semibold)
-        case .label: .system(size: 12)
-        case .mono: Font(FontRegistry.codeFont(size: 12))
-        case .monoSmall: Font(FontRegistry.codeFont(size: 11))
+        case .body: (13, .regular, false)
+        case .bodyStrong: (13, .medium, false)
+        case .small, .label: (12, .regular, false)
+        case .smallStrong: (12, .medium, false)
+        case .caption: (11, .regular, false)
+        case .title: (15, .semibold, false)
+        case .mono: (12, .regular, true)
+        case .monoSmall: (11, .regular, true)
         }
     }
 
+    public var font: Font {
+        let (size, weight, mono) = spec
+        if mono { return Font(Fonts.code(size: size, scaled: false)) }
+        let sel = Fonts.selection
+        if sel.ui == FontSelection.systemId { return .system(size: size * CGFloat(sel.scale), weight: weight) }
+        return Font(nsFont)
+    }
+
     public var nsFont: NSFont {
-        switch self {
-        case .body: .systemFont(ofSize: 13)
-        case .bodyStrong: .systemFont(ofSize: 13, weight: .medium)
-        case .small, .label: .systemFont(ofSize: 12)
-        case .smallStrong: .systemFont(ofSize: 12, weight: .medium)
-        case .caption: .systemFont(ofSize: 11)
-        case .title: .systemFont(ofSize: 15, weight: .semibold)
-        case .mono: FontRegistry.codeFont(size: 12)
-        case .monoSmall: FontRegistry.codeFont(size: 11)
+        let (size, weight, mono) = spec
+        if mono { return Fonts.code(size: size, scaled: false) }
+        return Fonts.ui(size: size, weight: Self.nsWeight(weight))
+    }
+
+    static func nsWeight(_ w: Font.Weight) -> NSFont.Weight {
+        switch w {
+        case .medium: .medium
+        case .semibold: .semibold
+        default: .regular
         }
     }
 }

@@ -95,6 +95,7 @@ public final class AppController: NSObject {
             LinkHandlerRegistrar.registerIfNeeded()
         }
         trackTheme()
+        app.theme.onCodeFont = { [weak app] in app?.terminals.refreshFonts() }
         NSWorkspace.shared.notificationCenter.addObserver(forName: NSWorkspace.accessibilityDisplayOptionsDidChangeNotification, object: nil, queue: .main) { [weak self] _ in
             MainActor.assumeIsolated {
                 self?.app?.theme.setOsReducedMotion(NSWorkspace.shared.accessibilityDisplayShouldReduceMotion)

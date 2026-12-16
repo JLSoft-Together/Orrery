@@ -40,6 +40,7 @@ public struct KitButton: View {
         .buttonStyle(KitButtonStyle(variant: variant))
         .focusEffectDisabled()
         .disabled(disabled)
+        .typeTracked()
         .modifier(ButtonKeyModifier(key: key))
         .modifier(OptionalKitID(kind: "button", name: id, part: nil))
     }

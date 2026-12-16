@@ -59,29 +59,6 @@ struct GeneralPage: View {
     }
 }
 
-struct AppearancePage: View {
-    @Bindable var model: SettingsModel
-
-    var body: some View {
-        SectionLabel(L.s("settings.appearance"))
-        SettingsRow(L.s("settings.theme")) {
-            Picker(L.s("settings.theme"), selection: Bindable(model.theme).id) {
-                ForEach(ThemeId.allCases) { Text($0.label).tag($0) }
-            }
-            .labelsHidden()
-            .fixedSize()
-        }
-        .settingsFlash(model.flash == "theme")
-        SectionLabel(L.s("settings.terminal"))
-        SettingsRow(L.s("settings.fontSize"), detail: L.s("settings.fontSize.detail")) {
-            KitStepper(L.s("settings.fontSize"), value: model.terminalFontSize, range: SettingsModel.fontRange, format: { L.f("settings.fontSize.value", $0) }) {
-                model.terminalFontSize = $0
-            }
-        }
-        .settingsFlash(model.flash == "termFont")
-    }
-}
-
 struct WorkspacePage: View {
     @Bindable var model: SettingsModel
 

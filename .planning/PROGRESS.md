@@ -139,3 +139,4 @@ Plan: `.planning/PLAN-v110-modules.md`. Pipeline `v110-modules`.
 - [~] 10:41 2026-12-16 Commit 15a0f6cb re-record 5 snapshot (chủ nhân duyệt), efeb9497 WP-10.5+10.7. Đang chạy: 04.9 win, MAC-FFI-WIRE+04.5 mac, 10.10 CI, 10.6+10.8 Rust.
 - [~] 10:46 2026-12-16 Commit f5f5c80c WP-10.10 (main sửa minOs win 10.0.17763). Giao WP-04.14 phần chung. Đang chạy: 04.9 win, MAC-FFI-WIRE+04.5 mac, 10.6+10.8 Rust, 04.14 chung.
 - [~] 10:51 2026-12-16 Commit 442a57fc MAC-FFI-WIRE + 04.5 mac. Giao WP-06.11. Đang chạy: 04.9 win, 10.6+10.8 Rust, 04.14 chung, 06.11 mac.
+- [~] 11:01 2026-12-16 Commit fc3ae5bb 04.14 chung, ab6c6042 tách motion tests + tooltip lint. 04.9 xong chờ commit cùng lock (blake2 của updater). Review opus updater: 3 mục trung bình (replay bản cũ do chữ ký không gắn tên file, URL tải quá rộng, rollback) + 7 thấp, đã giao lại agent updater sửa. Giao WIN-04.5-04.14 (apps/win). Đang chạy: updater sửa review, 06.11 mac, win motion+shape.

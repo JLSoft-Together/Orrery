@@ -34,6 +34,7 @@ public struct RootView: View {
         .kitSurface(.canvas)
         .overlay { overlay }
         .overlay(alignment: .bottomTrailing) { toastLayer }
+        .overlay(alignment: .top) { ZoomHud(percent: app.theme.zoomPercent).padding(.top, Size.titleBar + Space.md) }
         .ignoresSafeArea()
         .themed(app.theme)
         .environment(app.clock)

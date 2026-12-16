@@ -66,6 +66,7 @@ public struct CountBadge: View {
             .padding(.horizontal, Space.sm)
             .frame(minWidth: Size.kbd, minHeight: Size.kbd)
             .background(p.waiting.color, in: Capsule())
+            .typeTracked()
     }
 }
 

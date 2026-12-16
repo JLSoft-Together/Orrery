@@ -14,6 +14,9 @@ extension AppModel {
         case .planBoard: openPlanBoard()
         case .prompts: overlay = .prompts
         case .queue: openQueue()
+        case .zoomIn: theme.applyZoom(.zoomIn)
+        case .zoomOut: theme.applyZoom(.zoomOut)
+        case .zoomReset: theme.applyZoom(.reset)
         default: break
         }
     }

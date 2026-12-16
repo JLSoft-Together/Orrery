@@ -286,7 +286,7 @@ public final class AppModel {
         case .focusMode: toggleFocusMode()
         case .projects: openProjects()
         case .layouts: showLayouts()
-        case .run, .devices, .disk, .history, .planBoard, .prompts, .queue: performTool(command)
+        case .run, .devices, .disk, .history, .planBoard, .prompts, .queue, .zoomIn, .zoomOut, .zoomReset: performTool(command)
         }
     }
 

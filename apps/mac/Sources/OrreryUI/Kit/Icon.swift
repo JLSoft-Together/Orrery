@@ -209,5 +209,6 @@ public struct KitText: View {
             .foregroundStyle(tone.rgba(theme.palette).color)
             .lineLimit(lines)
             .truncationMode(truncation)
+            .typeTracked()
     }
 }

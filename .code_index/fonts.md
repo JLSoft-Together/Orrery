@@ -28,3 +28,7 @@ Kết luận: **giữ variable** (1 file / họ, trục `wght` duy nhất) cho 1
 
 ## Liên kết
 `.planning/native-ui/SPEC-04-design-system.md` (WP-04.4, R-font-1, Q7), `.planning/native-ui/wp/WP-04.4-report.md`, web: `apps/web/src/core/lib/fonts.ts`, `scripts/gen-fonts.mjs`.
+
+## mac: chọn font (WP-06.11)
+
+`apps/mac/Sources/OrreryUI/Fonts/FontSelection.swift`: `Fonts.choices(.ui|.code)` + `Fonts.ui` / `Fonts.code` theo `ThemeStore.uiFontId` / `codeFontId` (pref `ccm.font.ui` / `ccm.font.code`, mặc định `system`). Chi tiết `mac-appearance.md`.

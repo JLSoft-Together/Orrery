@@ -41,6 +41,7 @@ public enum CommandId: String, Sendable, CaseIterable {
     case palette, jump, newSession, newShell, splitRight, closeTab, toggleChat, needsYou, orbit, usage, files, changes, settings, nextTheme
     case compact, commandPanel, reopenClosed, overview, focusMode, projects, layouts
     case run, devices, disk, history, planBoard, prompts, queue
+    case zoomIn, zoomOut, zoomReset
 
     public var titleKey: String { "cmd.\(rawValue)" }
 
@@ -74,6 +75,9 @@ public enum CommandId: String, Sendable, CaseIterable {
         case .planBoard: Shortcut("b", [.command, .shift])
         case .prompts: Shortcut(";", .command)
         case .queue: Shortcut("q", [.command, .shift])
+        case .zoomIn: Shortcut("=", .command)
+        case .zoomOut: Shortcut("-", .command)
+        case .zoomReset: Shortcut("0", .command)
         }
     }
 
@@ -107,6 +111,7 @@ public enum CommandId: String, Sendable, CaseIterable {
         case .planBoard: .plan
         case .prompts: .prompt
         case .queue: .queue
+        case .zoomIn, .zoomOut, .zoomReset: .zoom
         }
     }
 }

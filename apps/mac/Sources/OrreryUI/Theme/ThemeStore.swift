@@ -10,6 +10,9 @@ public final class ThemeStore {
     public static let customKey = "ccm.next.custom"
     public static let randomKey = "ccm.next.randomPalette"
     public static let motionKey = "ccm.next.motion"
+    public static let uiFontKey = "ccm.font.ui"
+    public static let codeFontKey = "ccm.font.code"
+    public static let zoomKey = UIZoom.prefKey
 
     public var id: ThemeId {
         didSet {
@@ -32,6 +35,24 @@ public final class ThemeStore {
     public var motionPref: MotionMode? {
         didSet { defaults.set(motionPref?.rawValue, forKey: Self.motionKey) }
     }
+    public var uiFontId: String {
+        didSet {
+            guard uiFontId != oldValue else { return }
+            defaults.set(uiFontId, forKey: Self.uiFontKey)
+            syncType()
+        }
+    }
+    public var codeFontId: String {
+        didSet {
+            guard codeFontId != oldValue else { return }
+            defaults.set(codeFontId, forKey: Self.codeFontKey)
+            syncType()
+            onCodeFont?()
+        }
+    }
+    public private(set) var zoom: Double
+    @ObservationIgnored public var onCodeFont: (() -> Void)?
+    public private(set) var typeRevision = 0
     public private(set) var osReducedMotion: Bool
     public private(set) var palette: Palette
     public private(set) var tokens: TokensDto
@@ -45,6 +66,26 @@ public final class ThemeStore {
         ThemeCatalog.variant(id.rawValue)?.stars ?? false
     }
 
+    public var scale: Double { UIZoom.factor(zoom) }
+
+    public var zoomPercent: Int { UIZoom.percent(zoom) }
+
+    @discardableResult
+    public func applyZoom(_ action: UIZoom.Action) -> Int {
+        let next = UIZoom.next(zoom, action)
+        if next != zoom {
+            zoom = next
+            defaults.set(next, forKey: Self.zoomKey)
+            syncType()
+        }
+        return zoomPercent
+    }
+
+    private func syncType() {
+        Fonts.selection = FontSelection(ui: uiFontId, code: codeFontId, scale: scale)
+        typeRevision += 1
+    }
+
     public func setOsReducedMotion(_ value: Bool) {
         if osReducedMotion != value { osReducedMotion = value }
     }
@@ -53,6 +94,15 @@ public final class ThemeStore {
         self.defaults = defaults
         self.osReducedMotion = osReducedMotion
         motionPref = defaults.string(forKey: Self.motionKey).flatMap(MotionMode.init(rawValue:))
+        let ui = defaults.string(forKey: Self.uiFontKey)
+        let code = defaults.string(forKey: Self.codeFontKey)
+        let uiId = ui.flatMap { Fonts.isValid(.ui, $0) ? $0 : nil } ?? FontSelection.systemId
+        let codeId = code.flatMap { Fonts.isValid(.code, $0) ? $0 : nil } ?? FontSelection.systemId
+        let level = UIZoom.clamp(defaults.double(forKey: Self.zoomKey))
+        uiFontId = uiId
+        codeFontId = codeId
+        zoom = level
+        Fonts.selection = FontSelection(ui: uiId, code: codeId, scale: UIZoom.factor(level))
         let saved = override ?? defaults.string(forKey: Self.prefKey)
         let initial = saved.flatMap(ThemeId.init(resolving:)) ?? .orreryDark
         let custom = defaults.string(forKey: Self.customKey)
@@ -99,6 +149,17 @@ extension EnvironmentValues {
 extension View {
     @MainActor
     public func themed(_ store: ThemeStore) -> some View {
-        environment(store).environment(\.tokens, store.tokens)
+        environment(store).environment(\.tokens, store.tokens).environment(\.uiScale, CGFloat(store.scale))
+    }
+
+    func typeTracked() -> some View { modifier(TypeTrack()) }
+}
+
+struct TypeTrack: ViewModifier {
+    @Environment(ThemeStore.self) private var theme
+
+    func body(content: Content) -> some View {
+        _ = theme.typeRevision
+        return content
     }
 }

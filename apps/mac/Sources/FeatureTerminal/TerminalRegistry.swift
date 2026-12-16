@@ -14,8 +14,12 @@ public final class TerminalRegistry {
     public var fontSize: CGFloat = 13 {
         didSet {
             guard fontSize != oldValue else { return }
-            for v in views.values { v.font = FontRegistry.codeFont(size: fontSize) }
+            for v in views.values { v.font = Fonts.code(size: fontSize, scaled: false) }
         }
+    }
+
+    public func refreshFonts() {
+        for v in views.values { v.font = Fonts.code(size: fontSize, scaled: false) }
     }
 
     public init(fontSize: Int = 13) {
@@ -33,7 +37,7 @@ public final class TerminalRegistry {
             return hubView(tabId: tabId, hub: hub, cwd: cwd, command: command, processId: processId, palette: palette)
         }
         let v = LocalProcessTerminalView(frame: NSRect(x: 0, y: 0, width: 640, height: 400))
-        v.font = FontRegistry.codeFont(size: fontSize)
+        v.font = Fonts.code(size: fontSize, scaled: false)
         v.optionAsMetaKey = false
         apply(palette, to: v, id: tabId)
         views[tabId] = v
@@ -52,7 +56,7 @@ public final class TerminalRegistry {
 
     private func hubView(tabId: String, hub: any TerminalHub, cwd: String?, command: String?, processId: Int?, palette: Palette) -> TerminalView {
         let v = HubTerminalView(frame: NSRect(x: 0, y: 0, width: 640, height: 400))
-        v.font = FontRegistry.codeFont(size: fontSize)
+        v.font = Fonts.code(size: fontSize, scaled: false)
         v.optionAsMetaKey = false
         apply(palette, to: v, id: tabId)
         v.onReady = { [weak self] in self?.onPaneReady?(tabId) }

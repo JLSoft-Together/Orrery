@@ -32,6 +32,7 @@ struct CodeLineRow: View {
             if selected { Rectangle().fill(p.accent.color).frame(width: Space.xxs) }
         }
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { w in probe?.report(line.id, w) }
+        .typeTracked()
         .id(line.id)
     }
 

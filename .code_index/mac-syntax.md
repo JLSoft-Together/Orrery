@@ -11,7 +11,14 @@
 - `Kit/CodeView.swift`: `CodeLines` (LazyVStack = ảo hoá, chỉ dòng hiện mới tô) + dòng thông báo `files.plain` khi `syntax.isLimited` + `Minimap`. `Kit/Minimap.swift`: `MinimapModel.bands` (max 240 dải), `line(atFraction:)`, `visible(top:...)` (pure), view `Canvas` + drag seek qua `scrollPosition(id:)` của `CodeLines(top:)`.
 - `FeatureFiles/FilesModel.syntax` dựng cùng lúc với `lines`; `FilesView` dùng `CodeView`. Chuỗi mới: `files.plain`, `code.minimap` (en, vi).
 
+## Editor (WP-04.13 mac editor)
+- `Kit/CodeEditorLogic.swift` (thuần): `EditorIndent` (Enter giữ thụt lề tới caret, Tab = 4 space, smart Home), `UndoGrouper` (gõ liền nhau / xoá liền nhau = 1 nhóm, paste / replace / Enter = nhóm riêng, caret di chuyển tách nhóm, IME cả lần soạn = 1 nhóm, `maxGroups` 500), `HighlightWindow` (cửa sổ thấy +- 3000 UTF-16 căn theo dòng), `LineIndex` (+ `apply(old:replacement:)` cập nhật tăng dần).
+- `Kit/CodeEditorTextView.swift`: `EditorTextView: NSTextView` (TextKit 1, `allowsNonContiguousLayout`) với `NSUndoManager` riêng `groupsByEvent=false` mở / đóng nhóm trong `shouldChangeText`, `undo` / `redo` ghi đè (đóng nhóm trước, cờ `applyingHistory`), `insertNewline`, `insertTab`, `moveToBeginningOfLine` / `moveToLeftEndOfLine` = smart Home.
+- `Kit/CodeEditorCore.swift`: `EditorCore` giữ stack TextKit 1, là `NSTextStorageDelegate`: `didProcessEditing` -> `IncrementalHighlighter.edit` (UTF-16 khớp NSString) + `LineIndex.apply`; tô qua temporary attributes `.foregroundColor` chỉ vùng thấy + đệm (`refresh`, chạy lại khi cuộn / sửa / đổi palette); quá `syntax_within_limit` -> plain. Màu / font / caret / selection từ `Palette` + `TypeStyle.mono`.
+- `Kit/CodeEditor.swift`: `CodeEditorModel` (`setText`, `text`, `caret`, `setCaret`, `seek(line:)`, `visible`, `lineCount`, `onChange`) + view `CodeEditor` (dòng `files.plain` + minimap, ẩn khi `visible.count >= lineCount`). `MinimapModel.fits` + `CodeView.hideWhenShort` ẩn minimap khi file ngắn hơn khung nhìn. Chuỗi mới `code.editor` (en, vi).
+- Số đo S7 debug: xem `.planning/native-ui/wp/MAC-04.13-editor-report.md` (core Rust cũng bản debug).
+
 ## Chưa làm
-- Editor NSTextView / TextKit 2 tô tăng dần (`IncrementalHighlighter` đã sẵn, chưa có widget).
-- Số đo S7 (20k dòng mở < 300 ms, gõ < 16 ms) chưa đo.
-- Visible range của minimap ước lượng từ `viewport / Size.codeRow` (dòng wrap cao hơn thì hộp hơi to).
+- Editor chưa gắn màn nào (Files viewer vẫn read-only), chưa gutter, find / replace, wrap, Tab nhiều dòng, smart Home khi shift.
+- S7 chưa đo trên core release.
+- Visible range minimap của `CodeView` ước lượng từ `viewport / Size.codeRow`.

@@ -3826,6 +3826,23 @@
         }
       }
     },
+    "code.editor": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Code editor"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trình soạn code"
+          }
+        }
+      }
+    },
     "files.plain": {
       "extractionState": "manual",
       "localizations": {

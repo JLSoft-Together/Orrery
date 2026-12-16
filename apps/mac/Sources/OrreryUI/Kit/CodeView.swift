@@ -1,5 +1,18 @@
 import SwiftUI
 
+struct CodePlainNotice: View {
+    var body: some View {
+        HStack(spacing: Space.md) {
+            KitIcon(.info, size: .sm, tone: .secondary)
+            KitText(L.s("files.plain"), .small, tone: .secondary, lines: 2)
+            Spacer(minLength: 0)
+        }
+        .padding(.horizontal, Space.lg)
+        .padding(.vertical, Space.sm)
+        .hairline(.bottom)
+    }
+}
+
 public struct CodeView: View {
     let lines: [CodeLine]
     let style: CodeLineStyle
@@ -7,6 +20,7 @@ public struct CodeView: View {
     let currentMark: Range<Int>?
     let minimap: Bool
     var preset: [MinimapModel.Band]?
+    var hideWhenShort = true
 
     @State private var top: Int?
     @State private var height: CGFloat = 0
@@ -26,20 +40,11 @@ public struct CodeView: View {
 
     public var body: some View {
         VStack(spacing: 0) {
-            if limited {
-                HStack(spacing: Space.md) {
-                    KitIcon(.info, size: .sm, tone: .secondary)
-                    KitText(L.s("files.plain"), .small, tone: .secondary, lines: 2)
-                    Spacer(minLength: 0)
-                }
-                .padding(.horizontal, Space.lg)
-                .padding(.vertical, Space.sm)
-                .hairline(.bottom)
-            }
+            if limited { CodePlainNotice() }
             HStack(spacing: 0) {
                 CodeLines(lines, style: style, current: current, currentMark: currentMark, top: $top) { _ in EmptyView() }
                     .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height = $0 }
-                if minimap, !shownBands.isEmpty {
+                if minimap, !shownBands.isEmpty, !(hideWhenShort && MinimapModel.fits(count: lines.count, rowHeight: Size.codeRow, viewportHeight: height)) {
                     Minimap(bands: shownBands, count: lines.count, visible: MinimapModel.visible(top: top ?? 0, viewportHeight: height, rowHeight: Size.codeRow, count: lines.count)) { top = $0 }
                         .hairline(.leading)
                 }

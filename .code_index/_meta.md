@@ -27,3 +27,4 @@
 - 2026-12-16 WP-04.13 more: core-syntax 32 ngôn ngữ, golden shiki (`core-syntax.md`)
 - 2026-12-16 MAC-04.15/16: `mac-feedback.md`
 - 2026-12-16 MAC-04.13: `ffi-swift/src/syntax.rs` (`syntax_spans`, `SyntaxHighlighter` tăng dần, offset UTF-16), mac `Kit/{CodeView,Minimap}.swift` + `Syntax/CodeSyntax.swift`, Files viewer nối; xem `mac-syntax.md`
+- 2026-12-16 MAC-04.13 editor: mac `Kit/{CodeEditor,CodeEditorCore,CodeEditorTextView,CodeEditorLogic}.swift` (NSTextView TextKit 1, tô tăng dần qua `IncrementalHighlighter`, undo gom nhóm, minimap ẩn khi file ngắn); xem `mac-syntax.md`

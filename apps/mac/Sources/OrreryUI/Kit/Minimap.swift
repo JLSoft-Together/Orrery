@@ -37,6 +37,10 @@ public enum MinimapModel {
         return out
     }
 
+    public static func fits(count: Int, rowHeight: CGFloat, viewportHeight: CGFloat) -> Bool {
+        viewportHeight > 0 && CGFloat(count) * rowHeight <= viewportHeight
+    }
+
     public static func line(atFraction f: Double, count: Int) -> Int {
         guard count > 0 else { return 0 }
         return min(max(Int(f * Double(count)), 0), count - 1)

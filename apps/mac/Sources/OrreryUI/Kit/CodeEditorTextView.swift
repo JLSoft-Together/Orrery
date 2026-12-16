@@ -1,0 +1,94 @@
+import AppKit
+
+final class EditorTextView: NSTextView {
+    var grouper = UndoGrouper()
+    let history = UndoManager()
+    private var groupOpen = false
+    private var applyingHistory = false
+    private var settingMarked = false
+    var onHistory: () -> Void = {}
+
+    override var undoManager: UndoManager? { history }
+
+    func configureHistory() {
+        history.groupsByEvent = false
+        history.levelsOfUndo = UndoGrouper.maxGroups
+    }
+
+    func resetHistory() {
+        closeGroup()
+        history.removeAllActions()
+        grouper.reset()
+    }
+
+    private func closeGroup() {
+        guard groupOpen else { return }
+        history.endUndoGrouping()
+        groupOpen = false
+    }
+
+    override func shouldChangeText(in range: NSRange, replacementString: String?) -> Bool {
+        if !applyingHistory {
+            let start = grouper.startsGroup(
+                location: range.location, oldLength: range.length,
+                newLength: (replacementString ?? "").utf16.count, marked: hasMarkedText() || settingMarked
+            )
+            if start || !groupOpen {
+                closeGroup()
+                history.beginUndoGrouping()
+                groupOpen = true
+            }
+        }
+        return super.shouldChangeText(in: range, replacementString: replacementString)
+    }
+
+    override func didChangeText() {
+        super.didChangeText()
+        if !hasMarkedText(), grouper.composing { grouper.endComposition() }
+    }
+
+    override func setMarkedText(_ string: Any, selectedRange: NSRange, replacementRange: NSRange) {
+        settingMarked = true
+        super.setMarkedText(string, selectedRange: selectedRange, replacementRange: replacementRange)
+        settingMarked = false
+    }
+
+    private func replayHistory(_ step: () -> Void) {
+        closeGroup()
+        grouper.reset()
+        applyingHistory = true
+        step()
+        applyingHistory = false
+        onHistory()
+    }
+
+    @objc func undo(_ sender: Any?) { replayHistory { if history.canUndo { history.undo() } } }
+    @objc func redo(_ sender: Any?) { replayHistory { if history.canRedo { history.redo() } } }
+
+    override func validateUserInterfaceItem(_ item: any NSValidatedUserInterfaceItem) -> Bool {
+        if item.action == #selector(undo(_:)) { return groupOpen || history.canUndo }
+        if item.action == #selector(redo(_:)) { return history.canRedo }
+        return super.validateUserInterfaceItem(item)
+    }
+
+    override func insertNewline(_ sender: Any?) {
+        guard !hasMarkedText() else { return super.insertNewline(sender) }
+        let sel = selectedRange()
+        insertText(EditorIndent.newline(string as NSString, caret: sel.location), replacementRange: sel)
+    }
+
+    override func insertTab(_ sender: Any?) {
+        guard !hasMarkedText() else { return super.insertTab(sender) }
+        insertText(EditorIndent.tab, replacementRange: selectedRange())
+    }
+
+    override func moveToBeginningOfLine(_ sender: Any?) { smartHome() }
+    override func moveToLeftEndOfLine(_ sender: Any?) { smartHome() }
+
+    private func smartHome() {
+        let sel = selectedRange()
+        let target = EditorIndent.smartHome(string as NSString, caret: sel.location)
+        setSelectedRange(NSRange(location: target, length: 0))
+        scrollRangeToVisible(NSRange(location: target, length: 0))
+    }
+}

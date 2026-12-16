@@ -71,3 +71,5 @@ Chủ nhân: xong hết WP P0 đến P12 sớm thì cứ release (5.0.0), không
 Chủ nhân chọn qua Telegram: theme next (galaxy, orrery, mist...) trên cả win và mac giữ bo góc cũ (tag 6, control 8, card 12, dialog 18), không dùng `FRAME_SHAPE` card 18 / control 12. Theme cũ có khối shape riêng vẫn lấy radius từ shape. Win `ui/shape.rs::radius` trả `Radius::*` khi `Shape::is_frame()`.
 
 - 2026-12-16: core-syntax giữ map scope cũ (Keyword/String/Number/Comment/Type/Func/Var/Punct), không bám shiki; golden shiki chỉ làm sàn hồi quy (FLOORS), không đòi 85%.
+
+- 2026-12-16: editor mac giữ TextKit 1 (NSTextView); S7 đo trên TextKit 1, không bắt buộc TextKit 2 (lệch R3 C9).

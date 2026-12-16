@@ -54,6 +54,8 @@ Test: `tests/e2e_bridge.rs` (8, qua `run_sync` trên cửa sổ harness + Root f
 | `lib/shots.mjs` | `expandMatrix`, tên `<scene>--<theme>--<locale>--<width>`, `pixelDiff` (4/255 mỗi kênh), `compareAll` (sha giống thì PASS 100 không gọi python; còn lại `ui-compare.py --json`), `judge`, `recordBaseline`, report |
 | `lib/shots-capture.mjs` | `captureEntry`: `prefs.set theme/locale`, `window resize`, `seed`, steps (key / click / type), `waitFor idle`, `screenshot` |
 | `shots.mjs` | CLI `list` / `record` / `check` (`--stub`, `--exe`, `--set`, `--scene`, `--theme`, `--locale`, `--width`, `--baseline`, `--out`); report `out/shots/report.json` cạnh shots.mjs |
+| `lib/shots-win.mjs`, `shots.mjs --harness` | `captureWin` chạy test `scene_shots` (feature `qa-shot`), không cần exe / seed |
+| `apps/win/tests/scene_shots.rs`, `tests/scene_support/` | harness 24 scene tên trùng mac + `win-*`: cửa sổ GPUI x=-30000 (không hiện), dựng `Root` / `ChangesView` / `SettingsView` từ fixture, hook `after` sau frame đầu; ma trận từ `scenes.json` |
 | `scenarios/shots/shots-sample.e2e.mjs` | nhóm `shots` cho `run.mjs`; skip khi chưa có baseline |
 
-Luật: PASS khi pixel khác <= 0,3% VÀ điểm `ui-compare` >= 97 (script thu về 180x320, điểm = 50% SSIM khối + 30% cạnh + 20% histogram màu, nên chỉ bắt lệch bố cục lớn). Khác kích thước = FAIL. `record` từ chối `--stub`. Baseline win: thư mục tests/shots/baseline của apps/win (chưa tạo, chờ chủ nhân build qa + `shots.mjs record`).
+Luật: PASS khi pixel khác <= 0,3% VÀ điểm `ui-compare` >= 97 (script thu về 180x320, điểm = 50% SSIM khối + 30% cạnh + 20% histogram màu, nên chỉ bắt lệch bố cục lớn). Khác kích thước = FAIL. `record` từ chối `--stub`. Baseline win: apps/win/tests/shots/baseline.

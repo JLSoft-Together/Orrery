@@ -11,6 +11,7 @@ import { Client } from './client.mjs'
 import { createSandbox } from './sandbox.mjs'
 import { captureEntry } from './shots-capture.mjs'
 import { captureMac, macCaptureEnv } from './shots-mac.mjs'
+import { captureWin, winCaptureEnv } from './shots-win.mjs'
 import { buildShotsReport, compareAll, expandMatrix, judge, loadScenes, parseShotName, pixelDiff, recordBaseline, runUiCompare, shotName, UI_COMPARE } from './shots.mjs'
 import { startStub } from './stub.mjs'
 
@@ -192,7 +193,8 @@ test('mac: scene filter by platform, native env, capture reports missing scenes'
   assert.ok(!mac.some((e) => e.scene.startsWith('shell-')))
   assert.ok(mac.every((e) => e.locale === 'vi' || cfg.scenes.find((x) => x.id === e.scene).longText))
   const win = expandMatrix(cfg, { set: 'full', platform: 'win' })
-  assert.ok(!win.some((e) => cfg.scenes.find((x) => x.id === e.scene).platforms?.includes('mac')))
+  assert.ok(win.every((e) => { const p = cfg.scenes.find((x) => x.id === e.scene).platforms; return !p || p.includes('win') }))
+  assert.ok(!win.some((e) => e.scene === 'git-log'))
   const env = macCaptureEnv(mac.slice(0, 2), '/x/cap', {})
   assert.equal(env.ORRERY_SCENES_OUT, '/x/cap')
   assert.equal(env.ORRERY_SCENES_ONLY.split(',').length, 2)
@@ -208,6 +210,31 @@ test('mac: scene filter by platform, native env, capture reports missing scenes'
     assert.deepEqual(Object.keys(errors), [mac[1].name])
     assert.equal(calls[0][0], 'swift')
     assert.match(calls[0][1], /test --filter SceneSnapshotTests -j 2/)
+  } finally {
+    rmSync(dir, { recursive: true, force: true })
+  }
+})
+
+test('win harness: scenes share names with mac, env and capture report missing scenes', () => {
+  const win = expandMatrix(cfg, { set: 'win', platform: 'win' })
+  const ids = new Set(win.map((e) => e.scene))
+  for (const id of ['rail', 'inbox', 'orbit-board', 'win-launch-switcher', 'win-diff-inline', 'win-rail-filter']) assert.ok(ids.has(id), id)
+  assert.ok(win.every((e) => e.locale === 'vi' || cfg.scenes.find((x) => x.id === e.scene).longText))
+  const env = winCaptureEnv(win.slice(0, 2), '/x/cap', {})
+  assert.equal(env.ORRERY_SCENES_OUT, '/x/cap')
+  assert.equal(env.ORRERY_SCENES_ONLY.split(',').length, 2)
+  const dir = mkdtempSync(join(tmpdir(), 'orrery-shots-win-'))
+  try {
+    const calls = []
+    const run = (cmd, args, opts) => {
+      calls.push([cmd, args.join(' ')])
+      writeFileSync(join(opts.env.ORRERY_SCENES_OUT, `${win[0].name}.png`), 'x')
+      return { status: 0, stdout: '', stderr: '' }
+    }
+    const errors = captureWin(win.slice(0, 2), join(dir, 'cap'), { run, jobs: 2, cwd: dir, log: () => {} })
+    assert.deepEqual(Object.keys(errors), [win[1].name])
+    assert.equal(calls[0][0], 'cargo')
+    assert.match(calls[0][1], /--features qa-shot --test scene_shots/)
   } finally {
     rmSync(dir, { recursive: true, force: true })
   }

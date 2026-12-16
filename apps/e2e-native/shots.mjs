@@ -9,9 +9,10 @@ import { createSandbox } from './lib/sandbox.mjs'
 import { baselineDirFor, buildShotsReport, compareAll, defaultOutDir, expandMatrix, loadScenes, recordBaseline, writeShotsReport } from './lib/shots.mjs'
 import { captureAll } from './lib/shots-capture.mjs'
 import { captureMac } from './lib/shots-mac.mjs'
+import { captureWin } from './lib/shots-win.mjs'
 import { startStub } from './lib/stub.mjs'
 
-const FLAGS = new Set(['stub', 'help'])
+const FLAGS = new Set(['stub', 'help', 'harness'])
 const VALUES = new Set(['set', 'scene', 'theme', 'locale', 'width', 'exe', 'platform', 'baseline', 'out', 'threshold', 'pixel-pct'])
 
 export function parseShotsArgs(argv) {
@@ -32,7 +33,7 @@ export function parseShotsArgs(argv) {
   return out
 }
 
-const USAGE = 'usage: shots.mjs <list|record|check> [--set sample|core|legacy|full] [--scene a,b] [--theme a,b] [--locale vi,en] [--width 1280,375] [--stub] [--exe path] [--platform auto|win|mac] [--baseline dir] [--out dir] [--threshold n] [--pixel-pct n]'
+const USAGE = 'usage: shots.mjs <list|record|check> [--set sample|core|legacy|full] [--scene a,b] [--theme a,b] [--locale vi,en] [--width 1280,375] [--stub] [--harness] [--exe path] [--platform auto|win|mac] [--baseline dir] [--out dir] [--threshold n] [--pixel-pct n]'
 
 export async function main(argv, { out = console.log } = {}) {
   const a = parseShotsArgs(argv)
@@ -53,8 +54,9 @@ export async function main(argv, { out = console.log } = {}) {
     return 0
   }
   const macNative = platform === 'mac' && !a.exe && !a.stub
-  if (!a.stub && !a.exe && !macNative) {
-    out('need --exe <path> (qa build with feature e2e + qa-shot) or --stub')
+  const winHarness = platform !== 'mac' && Boolean(a.harness) && !a.exe && !a.stub
+  if (!a.stub && !a.exe && !macNative && !winHarness) {
+    out('need --exe <path> (qa build with feature e2e + qa-shot), --harness (win scene_shots test) or --stub')
     return 1
   }
   if (a.stub && a.cmd === 'record') {
@@ -73,8 +75,8 @@ export async function main(argv, { out = console.log } = {}) {
   let proc = null
   let client = null
   let errors = {}
-  if (macNative) {
-    errors = captureMac(entries, capturedDir, { log: out })
+  if (macNative || winHarness) {
+    errors = (macNative ? captureMac : captureWin)(entries, capturedDir, { log: out })
     sandbox.dispose()
   } else
   try {

@@ -34,7 +34,7 @@ public struct RootView: View {
         .overlay { overlay }
         .overlay(alignment: .bottomTrailing) { toastLayer }
         .ignoresSafeArea()
-        .environment(app.theme)
+        .themed(app.theme)
         .environment(app.clock)
         .preferredColorScheme(app.theme.palette.isDark ? .dark : .light)
         .onChange(of: app.monitor.state, initial: true) { app.refresh() }

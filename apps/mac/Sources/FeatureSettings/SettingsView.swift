@@ -29,7 +29,7 @@ public struct SettingsView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
         .kitSurface(.surface)
-        .environment(model.theme)
+        .themed(model.theme)
         .preferredColorScheme(model.theme.palette.isDark ? .dark : .light)
         .onAppear { model.reload() }
         .task(id: model.page) { await model.refreshPage() }

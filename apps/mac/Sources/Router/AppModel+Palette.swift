@@ -9,7 +9,7 @@ extension AppModel {
             PaletteItem(id: cmd.rawValue, title: L.s(cmd.titleKey), icon: cmd.icon, shortcut: cmd.shortcut) { [weak self] in self?.perform(cmd) }
         }
         for id in ThemeId.allCases {
-            items.append(PaletteItem(id: "theme.\(id.rawValue)", title: L.s("cmd.theme"), subtitle: L.s(id.labelKey), icon: .theme) { [weak self] in self?.theme.id = id })
+            items.append(PaletteItem(id: "theme.\(id.rawValue)", title: L.s("cmd.theme"), subtitle: id.label, icon: .theme) { [weak self] in self?.theme.id = id })
         }
         return items
     }

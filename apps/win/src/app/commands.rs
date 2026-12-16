@@ -205,7 +205,7 @@ pub fn commands(cx: &App) -> Vec<(Command, PaletteItem)> {
         v.push((Command::DeleteLayout(name.clone()), item(t_args(cx, "cmd.deleteLayout", &[("name", name)]), Icon::Trash, None, Section::Commands)));
     }
     for id in ThemeId::ALL {
-        let name = t(cx, &format!("theme.{}", id.as_str()));
+        let name = crate::ui::theme::theme_label(id, cx);
         v.push((Command::Theme(id), item(t_args(cx, "cmd.theme", &[("name", name.to_string())]), Icon::Theme, None, Section::Commands)));
     }
     for (loc, key) in [(Locale::En, "locale.en"), (Locale::Vi, "locale.vi")] {

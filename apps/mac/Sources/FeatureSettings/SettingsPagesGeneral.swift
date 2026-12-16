@@ -65,7 +65,11 @@ struct AppearancePage: View {
     var body: some View {
         SectionLabel(L.s("settings.appearance"))
         SettingsRow(L.s("settings.theme")) {
-            Segmented(ThemeId.allCases.map { ($0, L.s($0.labelKey)) }, selection: Bindable(model.theme).id)
+            Picker(L.s("settings.theme"), selection: Bindable(model.theme).id) {
+                ForEach(ThemeId.allCases) { Text($0.label).tag($0) }
+            }
+            .labelsHidden()
+            .fixedSize()
         }
         .settingsFlash(model.flash == "theme")
         SectionLabel(L.s("settings.terminal"))

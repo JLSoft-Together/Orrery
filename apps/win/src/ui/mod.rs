@@ -7,4 +7,5 @@ pub mod syntax;
 pub mod term_palette;
 pub mod text_edit;
 pub mod theme;
+pub mod theme_component;
 pub mod tokens;

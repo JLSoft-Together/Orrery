@@ -87,7 +87,7 @@ pub fn statusbar(
         .child(kit::status_label(st, conn_text, cx))
         .child(kit::vrule(cx))
         .child(
-            item(cx).id("sbar-theme").cursor_pointer().on_click(on_theme).child(kit::icon(Icon::Theme, Tone::Secondary, cx)).child(t(cx, &format!("theme.{}", theme_id.as_str()))),
+            item(cx).id("sbar-theme").cursor_pointer().on_click(on_theme).child(kit::icon(Icon::Theme, Tone::Secondary, cx)).child(crate::ui::theme::theme_label(theme_id, cx)),
         )
 }
 

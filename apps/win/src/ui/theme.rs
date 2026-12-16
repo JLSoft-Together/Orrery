@@ -1,46 +1,103 @@
+use super::i18n::t;
 use super::term_palette;
-use gpui::{App, Global, Hsla, Rgba};
+use gpui::{App, Global, Hsla, Rgba, SharedString};
+use std::sync::Arc;
 use ui_base::term_palette::{Rgba8, TermPalette};
+use ui_base::theme::generated::{self, Shape, Tokens, Variant};
+use ui_base::theme::label::variant_label;
 use ui_base::theme::resolve::{ThemeInputs, resolve_default};
-use ui_base::theme::{Scheme, Tokens};
+use ui_base::theme::rgba::Rgba as TokenRgba;
+use ui_base::theme::Scheme;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
-pub enum ThemeId {
-    OrreryLight,
-    OrreryDark,
-    Galaxy,
+pub struct ThemeId(u8);
+
+const fn same(a: &str, b: &str) -> bool {
+    let (a, b) = (a.as_bytes(), b.as_bytes());
+    if a.len() != b.len() {
+        return false;
+    }
+    let mut i = 0;
+    while i < a.len() {
+        if a[i] != b[i] {
+            return false;
+        }
+        i += 1;
+    }
+    true
 }
 
+const fn find(key: &str) -> ThemeId {
+    let mut i = 0;
+    while i < generated::VARIANTS.len() {
+        if same(generated::VARIANTS[i].key, key) {
+            return ThemeId(i as u8);
+        }
+        i += 1;
+    }
+    panic!("unknown theme variant")
+}
+
+const fn all() -> [ThemeId; generated::VARIANTS.len()] {
+    let mut out = [ThemeId(0); generated::VARIANTS.len()];
+    let mut i = 0;
+    while i < out.len() {
+        out[i] = ThemeId(i as u8);
+        i += 1;
+    }
+    out
+}
+
+#[allow(non_upper_case_globals)]
 impl ThemeId {
-    pub const ALL: [ThemeId; 3] = [ThemeId::OrreryLight, ThemeId::OrreryDark, ThemeId::Galaxy];
+    pub const OrreryLight: ThemeId = find("orrery-light");
+    pub const OrreryDark: ThemeId = find("orrery-dark");
+    pub const Galaxy: ThemeId = find("galaxy");
+    pub const CORE: [ThemeId; 3] = [ThemeId::OrreryLight, ThemeId::OrreryDark, ThemeId::Galaxy];
+    pub const ALL: [ThemeId; generated::VARIANTS.len()] = all();
+
+    pub fn variant(self) -> &'static Variant {
+        &generated::VARIANTS[self.0 as usize]
+    }
 
     pub fn as_str(self) -> &'static str {
-        match self {
-            ThemeId::OrreryLight => "orrery-light",
-            ThemeId::OrreryDark => "orrery-dark",
-            ThemeId::Galaxy => "galaxy",
-        }
+        self.variant().key
     }
 
     pub fn parse(s: &str) -> Option<ThemeId> {
-        ThemeId::ALL.into_iter().find(|t| t.as_str() == s)
+        if let Some(i) = generated::VARIANTS.iter().position(|v| v.key == s) {
+            return Some(ThemeId(i as u8));
+        }
+        let def = generated::theme(s)?;
+        let scheme = *def.schemes.first()?;
+        let i = generated::VARIANTS.iter().position(|v| v.theme == def.id && v.scheme == scheme)?;
+        Some(ThemeId(i as u8))
     }
 
     pub fn source(self) -> (&'static str, Scheme) {
-        match self {
-            ThemeId::OrreryLight => ("orrery", Scheme::Light),
-            ThemeId::OrreryDark => ("orrery", Scheme::Dark),
-            ThemeId::Galaxy => ("galaxy", Scheme::Dark),
-        }
+        let v = self.variant();
+        (v.theme, v.scheme)
     }
 
     pub fn is_dark(self) -> bool {
         self.source().1 == Scheme::Dark
     }
 
+    pub fn is_core(self) -> bool {
+        Self::CORE.contains(&self)
+    }
+
     pub fn for_os(dark: bool) -> ThemeId {
         if dark { ThemeId::Galaxy } else { ThemeId::OrreryLight }
     }
+
+    pub fn display_name(self) -> String {
+        variant_label(self.variant())
+    }
+}
+
+pub fn theme_label(id: ThemeId, cx: &App) -> SharedString {
+    if id.is_core() { t(cx, &format!("theme.{}", id.as_str())) } else { SharedString::from(id.display_name()) }
 }
 
 #[derive(Clone, Debug)]
@@ -75,6 +132,8 @@ pub struct Theme {
     pub shadow: Hsla,
     pub syntax: SyntaxColors,
     pub term: TermPalette,
+    pub tokens: Arc<Tokens>,
+    pub shape: Shape,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -126,59 +185,61 @@ pub fn hsla(c: Rgba8) -> Hsla {
     Rgba { r: f32::from(c.r) / 255.0, g: f32::from(c.g) / 255.0, b: f32::from(c.b) / 255.0, a: f32::from(c.a) / 255.0 }.into()
 }
 
-fn color(t: &Tokens, key: &str, fallback: Rgba8) -> Hsla {
-    hsla(t.get(key).and_then(|v| Rgba8::parse(v)).unwrap_or(fallback))
+pub fn hsla_of(c: TokenRgba) -> Hsla {
+    hsla(Rgba8::rgb(c.r(), c.g(), c.b()).with_alpha(c.a()))
 }
 
 impl Theme {
     pub fn load(id: ThemeId) -> Theme {
         let (src, scheme) = id.source();
-        let tokens = resolve_default(src, scheme, &ThemeInputs::default()).unwrap_or_default();
+        let map = resolve_default(src, scheme, &ThemeInputs::default()).unwrap_or_default();
+        let tokens = Arc::new(Tokens::from_map(&map));
         let dark = scheme == Scheme::Dark;
-        let base = if dark { Rgba8::rgb(0x13, 0x13, 0x15) } else { Rgba8::rgb(0xf3, 0xf3, 0xf6) };
-        let ink = if dark { Rgba8::rgb(0xec, 0xec, 0xf1) } else { Rgba8::rgb(0x1c, 0x1c, 0x1e) };
-        let c = |k: &str, f: Rgba8| color(&tokens, k, f);
+        let c = |v: TokenRgba| hsla_of(v);
+        let t = tokens.as_ref();
         let term = term_palette::for_theme(id);
         Theme {
             id,
-            canvas: c("canvas", base),
-            chrome: c("side", base),
-            surface: c("surface", base),
-            raised: c("raised", base),
-            control: c("control", base),
-            ink: c("ink", ink),
-            ink_muted: c("ink-muted", ink),
-            ink_faint: c("ink-faint", ink),
-            line: c("line", ink.with_alpha(0x18)),
-            line_strong: c("line-strong", ink.with_alpha(0x2a)),
-            hover: c("hover", ink.with_alpha(0x10)),
-            fill: c("fill", ink.with_alpha(0x12)),
-            fill_strong: c("fill-strong", ink.with_alpha(0x1f)),
-            accent: c("accent", Rgba8::rgb(0xe8, 0x83, 0x5d)),
-            on_accent: c("on-accent", Rgba8::rgb(0xff, 0xff, 0xff)),
-            focus: c("focus", Rgba8::rgb(0xe8, 0x83, 0x5d)),
-            working: c("working", Rgba8::rgb(0x8a, 0xb4, 0xff)),
-            waiting: c("waiting", Rgba8::rgb(0xf2, 0xd3, 0x6b)),
-            done: c("done", Rgba8::rgb(0x7f, 0xe0, 0xb2)),
-            error: c("error", Rgba8::rgb(0xff, 0xa3, 0xab)),
-            idle: c("idle", Rgba8::rgb(0xa9, 0xbb, 0xc3)),
-            scrim: c("scrim", Rgba8::rgb(0, 0, 0).with_alpha(0x80)),
+            canvas: c(t.canvas),
+            chrome: c(t.side),
+            surface: c(t.surface),
+            raised: c(t.raised),
+            control: c(t.control),
+            ink: c(t.ink),
+            ink_muted: c(t.ink_muted),
+            ink_faint: c(t.ink_faint),
+            line: c(t.line),
+            line_strong: c(t.line_strong),
+            hover: c(t.hover),
+            fill: c(t.fill),
+            fill_strong: c(t.fill_strong),
+            accent: c(t.accent),
+            on_accent: c(t.on_accent),
+            focus: c(t.focus),
+            working: c(t.working),
+            waiting: c(t.waiting),
+            done: c(t.done),
+            error: c(t.error),
+            idle: c(t.idle),
+            scrim: c(t.scrim),
             well: hsla(term.bg),
             well_ink: hsla(term.fg),
-            diff_add: c("diff-add", Rgba8::rgb(0x7f, 0xe0, 0xb2)),
-            diff_del: c("diff-del", Rgba8::rgb(0xff, 0xa3, 0xab)),
+            diff_add: c(t.diff_add),
+            diff_del: c(t.diff_del),
             shadow: hsla(Rgba8::rgb(0, 0, 0).with_alpha(if dark { 0x8c } else { 0x24 })),
             syntax: SyntaxColors {
-                keyword: c("syn-keyword", Rgba8::rgb(0xc6, 0x78, 0xdd)),
-                string: c("syn-string", Rgba8::rgb(0x98, 0xc3, 0x79)),
-                number: c("syn-number", Rgba8::rgb(0xd1, 0x9a, 0x66)),
-                comment: c("syn-comment", ink.with_alpha(0x99)),
-                ty: c("syn-type", Rgba8::rgb(0xe5, 0xc0, 0x7b)),
-                func: c("syn-func", Rgba8::rgb(0x61, 0xaf, 0xef)),
-                key: c("syn-var", Rgba8::rgb(0xe0, 0x6c, 0x75)),
+                keyword: c(t.syn_keyword),
+                string: c(t.syn_string),
+                number: c(t.syn_number),
+                comment: c(t.syn_comment),
+                ty: c(t.syn_type),
+                func: c(t.syn_func),
+                key: c(t.syn_var),
             }
-            .readable_on(c("surface", base)),
+            .readable_on(c(t.surface)),
             term,
+            shape: *generated::shape(src),
+            tokens,
         }
         .galaxy_black()
     }
@@ -211,7 +272,9 @@ pub fn theme(cx: &App) -> &Theme {
 }
 
 pub fn set_theme(id: ThemeId, cx: &mut App) {
-    cx.set_global(Theme::load(id));
+    let loaded = Theme::load(id);
+    super::theme_component::apply(&loaded, cx);
+    cx.set_global(loaded);
     cx.refresh_windows();
 }
 
@@ -262,7 +325,7 @@ mod tests {
 
     #[test]
     fn ink_contrast_in_every_theme() {
-        for id in ThemeId::ALL {
+        for id in ThemeId::CORE {
             let t = Theme::load(id);
             for bg in [t.canvas, t.surface, t.chrome] {
                 assert!(contrast(t.ink, bg) >= 4.5, "{}", id.as_str());
@@ -273,7 +336,7 @@ mod tests {
 
     #[test]
     fn syntax_colors_readable() {
-        for id in ThemeId::ALL {
+        for id in ThemeId::CORE {
             let t = Theme::load(id);
             let s = t.syntax;
             for c in [s.keyword, s.string, s.number, s.comment, s.ty, s.func, s.key] {
@@ -282,11 +345,34 @@ mod tests {
         }
     }
 
+    #[gpui::test]
+    fn switching_every_theme_does_not_panic(cx: &mut gpui::TestAppContext) {
+        cx.update(|cx| {
+            for id in ThemeId::ALL {
+                set_theme(id, cx);
+                assert_eq!(theme(cx).id, id);
+                assert_eq!(theme(cx).shape, *generated::shape(id.source().0));
+            }
+        });
+    }
+
+    #[test]
+    fn every_id_in_themes_json_resolves() {
+        let d = ui_base::theme::resolve::db();
+        for id in d.ids().chain(d.alias_ids()) {
+            let t = ThemeId::parse(id).unwrap_or_else(|| panic!("{id}"));
+            assert!(!t.display_name().is_empty());
+        }
+        assert_eq!(ThemeId::ALL.len(), 28);
+    }
+
     #[test]
     fn ids_round_trip() {
         for id in ThemeId::ALL {
             assert_eq!(ThemeId::parse(id.as_str()), Some(id));
         }
-        assert_eq!(ThemeId::parse("dracula"), None);
+        assert!(ThemeId::parse("dracula").is_some());
+        assert_eq!(ThemeId::parse("nebula"), ThemeId::parse("mist-light"));
+        assert_eq!(ThemeId::parse("no-such-theme"), None);
     }
 }

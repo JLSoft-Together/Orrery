@@ -1,9 +1,13 @@
 pub mod color;
 pub mod contrast;
 pub mod custom;
+#[rustfmt::skip]
+pub mod generated;
+pub mod label;
 pub mod mau;
 pub mod random;
 pub mod resolve;
+pub mod rgba;
 pub mod start;
 
 use std::collections::BTreeMap;

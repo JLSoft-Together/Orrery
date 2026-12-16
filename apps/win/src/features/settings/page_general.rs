@@ -65,8 +65,8 @@ impl SettingsView {
         let mut grid = div().flex().flex_wrap().gap(Space::MD);
         for id in ThemeId::ALL {
             let spec = OptionSpec {
-                title: t(cx, &format!("theme.{}", id.as_str())),
-                subtitle: Some(t(cx, &format!("set.theme.{}", id.as_str()))),
+                title: crate::ui::theme::theme_label(id, cx),
+                subtitle: id.is_core().then(|| t(cx, &format!("set.theme.{}", id.as_str()))),
                 selected: id == cur,
                 disabled: false,
                 compact: false,

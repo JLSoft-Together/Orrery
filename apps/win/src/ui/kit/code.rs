@@ -156,7 +156,7 @@ mod tests {
 
     #[test]
     fn diff_rows_fill_edge_to_edge_with_stronger_gutter() {
-        for id in crate::ui::theme::ThemeId::ALL {
+        for id in crate::ui::theme::ThemeId::CORE {
             let th = Theme::load(id);
             for (tone, selected) in [(LineTone::Added, false), (LineTone::Removed, false), (LineTone::Plain, true), (LineTone::Added, true), (LineTone::Target, false)] {
                 let f = row_fill(tone, selected, &th);

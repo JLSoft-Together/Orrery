@@ -359,7 +359,13 @@ mod tests {
 
     #[test]
     fn theme_cycle_wraps() {
-        assert_eq!(next_theme(ThemeId::OrreryLight), ThemeId::OrreryDark);
-        assert_eq!(next_theme(ThemeId::Galaxy), ThemeId::OrreryLight);
+        let mut id = ThemeId::OrreryLight;
+        for _ in 0..ThemeId::ALL.len() {
+            let next = next_theme(id);
+            assert_ne!(next, id);
+            id = next;
+        }
+        assert_eq!(id, ThemeId::OrreryLight);
+        assert_eq!(next_theme(ThemeId::ALL[ThemeId::ALL.len() - 1]), ThemeId::ALL[0]);
     }
 }

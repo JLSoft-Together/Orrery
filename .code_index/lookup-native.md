@@ -11,6 +11,7 @@ Path tính từ gốc repo. Chi tiết từng crate ở file module cùng tên.
 | Single instance (khoá data dir, ctl hello / quit / link / show, `instance.json`, tương thích Tauri 4.0 / 4.1) | `apps/core/crates/core-instance/src/lib.rs::acquire`, `flow.rs::second_instance`, `compat/mod.rs`; Windows `apps/win/src/boot/single.rs`, `boot/tauri_compat.rs` (`core-instance.md`) |
 | Giao thức PTY, OscScanner, ServerMsg | `apps/core/crates/term-proto/src/osc.rs`, `message.rs`, `control.rs` (`term-proto.md`) |
 | Model terminal headless, LineCounted, snapshot | `apps/core/crates/term-core/src/model.rs`, `line_counted.rs`, `snapshot.rs`, `dump.rs` (`term-core.md`) |
+| Typed token / variant / `ThemeId` / `ThemeStore` (WP-04.3) | `ui-base/src/theme/generated.rs` (sinh bởi `scripts/gen-theme-native.mjs`), win `ui/theme.rs`, mac `OrreryUI/Theme/ThemeStore.swift` |
 | Theme runtime native, contrast | `apps/core/crates/ui-base/src/theme/resolve.rs::resolve` (`ui-base-theme.md`); token web -> JSON `tokens-export.md` |
 | Palette terminal (xterm 256, minimum_contrast) | `apps/core/crates/ui-base/src/term_palette/mod.rs::TermPalette` (`ui-base-term-palette.md`) |
 | i18n native (t!, tn!, Catalog) | `apps/core/crates/ui-base/src/i18n/catalog.rs::Catalog`; export + golden `scripts/i18n-export.mjs`; chuỗi cứng `scripts/lint-ui-strings.mjs` |

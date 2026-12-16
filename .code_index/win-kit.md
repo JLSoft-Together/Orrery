@@ -5,7 +5,7 @@ Feature chỉ ghép kit + token (`apps/win/tests/arch.rs` chặn `px(` / màu / 
 ## Token
 
 - `Space` (XXS 2 … X4L 24, `TREE_INDENT` 10), `Radius` (TAG 6, CONTROL 8, CARD 12, DIALOG 18), `Size` (ROW 32, CONTROL 28, PANE_HEAD 34, `SIDE` 220 / `SIDE_MIN` 160 cho cột trái có thể kéo, `GUTTER` 44, `CODE_ROW` 18, `SETTINGS_W/H` 680 x 480, `SETTINGS_NAV`, `KEYS_W`, `COMMENT_W`, `TIMELINE_H` 10, `STRIP_W`, `STATUS_W`, `DETAIL_W` 420, `MENU_W` …), `Type`.
-- `Theme` (3 theme, galaxy đen thuần) + `SyntaxColors` từ token `syn-*` (`readable` kéo lightness tới contrast ≥ 3.2 trên surface, test 3 theme), `contrast_ratio`, `mix`.
+- `ThemeId` = chỉ số vào `ui_base::theme::generated::VARIANTS` (28 khoá; `ThemeId::ALL`, `CORE` 3 theme cũ, `parse` nhận cả alias, `display_name`, `theme_label`). `Theme::load(id)` đọc `Tokens` typed + giữ `tokens: Arc<Tokens>` và `shape`; `ui/theme_component.rs::component_colors/apply` đổ sang `gpui_kit::component::theme::ThemeColor` khi có global `Theme` của gpui-component (test `#[gpui::test]` đổi 28 theme không panic). `Theme` (galaxy đen thuần) + `SyntaxColors` từ token `syn-*` (`readable` kéo lightness tới contrast ≥ 3.2 trên surface, test 3 theme), `contrast_ratio`, `mix`.
 
 ## Widget
 

@@ -93,7 +93,7 @@ final class SyntaxTests: XCTestCase {
     }
 
     func testSyntaxColorsReadableOnCodeSurfaces() {
-        for id in ThemeId.allCases {
+        for id in ThemeId.core {
             let p = id.palette
             for c in p.syntax.all {
                 XCTAssertGreaterThanOrEqual(RGBA.contrast(c, p.sunken), 4.5, "\(id)")

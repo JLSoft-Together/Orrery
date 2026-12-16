@@ -11,6 +11,13 @@ public struct RGBA: Sendable, Equatable {
         a = alpha
     }
 
+    public init(rgba8 value: UInt32) {
+        r = Double((value >> 24) & 0xff) / 255
+        g = Double((value >> 16) & 0xff) / 255
+        b = Double((value >> 8) & 0xff) / 255
+        a = Double(value & 0xff) / 255
+    }
+
     public func with(alpha: Double) -> RGBA {
         var c = self
         c.a = alpha

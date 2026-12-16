@@ -59,11 +59,12 @@ pub fn dark(bg: Rgba8) -> TermPalette {
 pub fn for_theme(id: ThemeId) -> TermPalette {
     match id {
         ThemeId::OrreryLight => light(),
-        ThemeId::OrreryDark => {
-            let (src, scheme) = id.source();
-            TermPalette::for_theme(src, scheme, &ThemeInputs::default(), false).unwrap_or_else(|| dark(hex(0x17171a)))
-        }
         ThemeId::Galaxy => dark(hex(0x000000)),
+        _ => {
+            let (src, scheme) = id.source();
+            let fallback = if id.is_dark() { dark(hex(0x17171a)) } else { light() };
+            TermPalette::for_theme(src, scheme, &ThemeInputs::default(), false).unwrap_or(fallback)
+        }
     }
 }
 

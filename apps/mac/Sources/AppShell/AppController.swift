@@ -254,7 +254,7 @@ public final class AppController: NSObject {
                     self?.reopen()
                 }
                 .kitSurface(.canvas)
-                .environment(app.theme)
+                .themed(app.theme)
                 .environment(app.clock)
                 .preferredColorScheme(app.theme.palette.isDark ? .dark : .light)
                 return NSHostingView(rootView: view)

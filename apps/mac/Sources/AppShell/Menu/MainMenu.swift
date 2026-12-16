@@ -62,7 +62,7 @@ enum MainMenu {
         }
         func group(_ cs: [CommandId]) -> [NSMenuItem] { cs.flatMap(cmd) }
         let themes = ThemeId.allCases.map { id -> NSMenuItem in
-            let t = item(L.s(id.labelKey), #selector(MenuTarget.pickTheme(_:)), nil, target)
+            let t = item(id.label, #selector(MenuTarget.pickTheme(_:)), nil, target)
             t.representedObject = id.rawValue
             return t
         }

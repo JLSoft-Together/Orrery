@@ -75,13 +75,13 @@ final class KitSnapshotTests: XCTestCase {
     }
 
     func testKitGallery() {
-        for theme in ThemeId.allCases {
+        for theme in ThemeId.core {
             assertSnapshot(of: host(theme) { gallery() }, as: .image(precision: 0.99, perceptualPrecision: 0.98), named: theme.rawValue)
         }
     }
 
     func testCodeLines() {
-        for theme in ThemeId.allCases {
+        for theme in ThemeId.core {
             assertSnapshot(of: host(theme, size: CGSize(width: 420, height: 200)) { codeLines() }, as: .image(precision: 0.99, perceptualPrecision: 0.98), named: theme.rawValue)
         }
     }
@@ -101,7 +101,7 @@ final class KitSnapshotTests: XCTestCase {
     }
 
     func testSyntaxNotesAndConfirm() {
-        for theme in ThemeId.allCases {
+        for theme in ThemeId.core {
             assertSnapshot(of: host(theme, size: CGSize(width: 680, height: 440)) { syntaxAndNotes() }, as: .image(precision: 0.99, perceptualPrecision: 0.98), named: theme.rawValue)
         }
     }
@@ -140,7 +140,7 @@ final class KitSnapshotTests: XCTestCase {
     }
 
     func testButtonStates() {
-        for theme in ThemeId.allCases {
+        for theme in ThemeId.core {
             assertSnapshot(of: host(theme, size: CGSize(width: 760, height: 330)) { buttonStates() }, as: .image(precision: 0.99, perceptualPrecision: 0.98), named: theme.rawValue)
         }
     }

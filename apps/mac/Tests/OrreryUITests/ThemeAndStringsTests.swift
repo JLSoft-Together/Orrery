@@ -4,7 +4,7 @@ import OrreryBridge
 
 final class ThemeAndStringsTests: XCTestCase {
     func testTextContrast() {
-        for id in ThemeId.allCases {
+        for id in ThemeId.core {
             let p = id.palette
             for bg in [p.surface, p.chrome, p.canvas] {
                 XCTAssertGreaterThanOrEqual(RGBA.contrast(p.ink, bg), 4.5, "\(id) ink")
@@ -25,7 +25,7 @@ final class ThemeAndStringsTests: XCTestCase {
     }
 
     func testTerminalFollowsThemeLightness() {
-        for id in ThemeId.allCases {
+        for id in ThemeId.core {
             let p = id.palette
             XCTAssertEqual(p.terminal.background.luminance > 0.5, !p.isDark, "\(id)")
             XCTAssertEqual(p.well, p.terminal.background)
@@ -45,7 +45,7 @@ final class ThemeAndStringsTests: XCTestCase {
             XCTAssertFalse(status.symbol.isEmpty)
             XCTAssertNotEqual(L.s(status.labelKey), status.labelKey)
         }
-        for id in ThemeId.allCases {
+        for id in ThemeId.core {
             XCTAssertNotEqual(L.s(id.labelKey), id.labelKey)
         }
     }
@@ -72,7 +72,9 @@ final class ThemeAndStringsTests: XCTestCase {
         do {
             XCTAssertEqual(s.id, .orreryDark)
             s.cycle()
-            XCTAssertEqual(ThemeStore(defaults: d).id, .galaxy)
+            let all = ThemeId.allCases
+            let next = all[(all.firstIndex(of: .orreryDark)! + 1) % all.count]
+            XCTAssertEqual(ThemeStore(defaults: d).id, next)
         }
     }
 

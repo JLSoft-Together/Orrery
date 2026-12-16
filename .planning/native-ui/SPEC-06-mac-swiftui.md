@@ -501,7 +501,7 @@ struct RootView: View {
 | Popover | `.popover` | |
 | Toast (trong app) | overlay tự viết, max 3 | `AccessibilityNotification.Announcement` |
 | ListRow trong list nhỏ (< 2 000 hàng: monitor, rail, inbox) | `LazyVStack` + id ổn định | đủ nhanh, giữ SwiftUI |
-| List / table lớn (git log, explorer > 2 000, disk, run log, history) | `NSTableView` (view-based, cell tái dùng) qua `NSViewRepresentable`; `NSOutlineView` cho tree | R0 mục 7: SwiftUI `List` chậm khi > 10k dòng; ngưỡng 2 000 là đề xuất, đo ở WP-06.12 |
+| List / table lớn (git log, explorer > 2 000, disk, run log, history) | `NSTableView` (view-based, cell tái dùng) qua `NSViewRepresentable`; `NSOutlineView` cho tree | R0 mục 7: SwiftUI `List` chậm khi > 10k dòng; ngưỡng 2 000 chốt ở WP-06.12 (`KitListThreshold.tableAbove`, `Kit/KitBigList.swift`); đo XCTest debug hàng nhẹ 480x600: KitTable mount 25-29 ms, scroll ~1.7 ms / bước phẳng tới 50 000; LazyVStack mount 13-84 ms, scroll 2.4-3.8 ms; chưa đo release + hàng nặng (G3) |
 | Splitter | `NSSplitView` cho split cố định; canvas workspace tự viết (layout từ `core-vm::workspace`) | min / max từng pane, kéo thả pane |
 | Chart, QR, ImageCompare, sao Galaxy | `Canvas` với hình học từ `core-vm` | không dùng Swift Charts (SPEC-04) |
 | Markdown | `AttributedString` + block view từ AST `core-vm::markdown` | |

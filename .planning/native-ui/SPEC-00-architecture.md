@@ -191,8 +191,8 @@ Dẫn chứng phần "có sẵn":
 | `core-instance` | `serde`, `serde_json`; `windows-sys` (Windows), `libc` (Unix) | mọi crate khác trong repo, tokio, UI |
 | `term-proto` | `serde`, `serde_json` | mọi crate khác trong repo |
 | `perf-probe` | `libc` (Unix), `windows-sys` (Windows) | mọi crate khác trong repo, tokio, UI; chỉ bật trong QA build |
-| `core-vm` | `ui-base`, `core-store` (type model), `core-syntax` (span màu cho editor / viewer, Y7), `serde`, `serde_json` | `host-core`, `ui-api`, `term-core`, `core-http` (`StoreTap`), tokio, thread, mọi IO |
-| `core-syntax` | `tree-sitter` + grammar, `ui-base` (token màu) | `host-core`, `core-vm` (cạnh chỉ một chiều `core-vm -> core-syntax`), tokio, UI |
+| `core-vm` | `ui-base`, `core-store` (type model), `core-syntax` (span màu cho editor / viewer, Y7), `serde`, `serde_json`, `qrcode` (`default-features = false`, chỉ tính ma trận module, không IO) | `host-core`, `ui-api`, `term-core`, `core-http` (`StoreTap`), tokio, thread, mọi IO |
+| `core-syntax` | `tree-sitter` + grammar, `streaming-iterator` (dep bắt buộc của `QueryMatches` trong tree-sitter), `ui-base` (token màu) | `host-core`, `core-vm` (cạnh chỉ một chiều `core-vm -> core-syntax`), tokio, UI |
 | `term-core` | `term-proto`, `ui-base`, `tokio`, `tokio-tungstenite`, `serde_json`; feature `grid`: `alacritty_terminal` | `host-core`, `core-vm`, UI |
 | `host-core` | `core-desk`, `core-serve`, `core-store`, `core-procs`, `core-monitor`, `core-transcript`, `core-remote-proto`, `core-http`, `core-prefs`, `core-instance` (façade `instance_acquire` cho mac), `ui-base` (gồm `URGENT_EVENTS`), `core-vm` (chỉ cho pump + `WorkspaceService` gọi hàm thuần), `term-core` (cho dịch vụ nền cần đọc terminal từ P5) | `ui-api`, `ffi-swift`, `tauri*`, `gpui*`, `uniffi`, `wry`, `objc2-app-kit`, `webview2-com` |
 | `ui-api` | `host-core`, `core-vm`, `core-desk`, `core-store`, `core-prefs`, `ui-base` | `term-core`, UI framework, `uniffi` |
@@ -315,9 +315,14 @@ impl HostCore {
 | `flush_prefs(core)` | `Prefs::flush` (quit, trước installer update, relaunch; X15) | mục 3 thoát, 9 |
 | `handle_link(core, url)` | `hc::links::handle` (deep link, qua `LinkRate` / `LinkGate`) | mục 3.2, 5.6 |
 | `notice_reply(core, ev)` | WP-HC-WIRE: `VmHandle::reply_bytes` (item inbox còn đúng `stamp` + pane, plan `Text`, `clean_answer_text`) rồi `TermHub::send_keys(pane, text + Enter)` (ngoại lệ #10, R3 C6; SPEC-01 mục 13.1, WP-01.19) | notification có ô trả lời |
+| `appearance_zoom(data_dir) -> f64`, `set_appearance_zoom(data_dir, level) -> f64` | `appearance::Store` field `zoom` (clamp `clamp_zoom`, giữ nguyên field khác của `shell-appearance.json`); `ffi-swift` không đọc / ghi zoom trực tiếp | mục 5.5 cỡ chữ UI |
+| `api_failure(text) -> Option<ApiFailure>` | Phân loại chuỗi lỗi của `ipc_dispatch` (`denied`, `notFound`, `busy`, `cancelled`, `invalid`, `failed`, `unknown`; dạng `code: detail` hoặc JSON) để FFI dựng lỗi có type (FFI-GAPS) | SPEC-06 mục 2.1 lỗi API |
+| `set_look_bounds(core, bounds)`, `look_bounds(core) -> Option<Bounds>` | `HostCore::look` (Store giữ trong process, lần lưu `look` sau không ghi đè bounds; FFI-GAPS) | 2.1 boot phụ, cửa sổ chính |
 | `login_item_get(core)`, `login_item_set(core, on)` | `host-core::autostart` (LaunchAgent plist, SPEC-10 mục 3.5) | mục 5.5 |
 | `log_line(level, tag, text)`, `install_panic_hook(core)` | `log`, panic hook | mục 7, mục 6 |
 | `e2e_attach(core, adapter)` (chỉ feature `e2e`) | crate E2E (SPEC-09) | 8.1 |
+
+Ngoài bảng hàm, façade chỉ có `pub use` (không phải `pub fn`) để `ffi-swift` không chạm module khác: kiểu `Bounds`, `AppearanceStore`, hằng `APPEARANCE_FILE`, module `autostart`, `channel`, `tray_state`, `tray_waiting` (hàm thuần, không giữ state). Test `ffi_swift_uses_only_facade` chỉ chấp nhận đường `host_core::facade::...`.
 
 Hàm `ui-api` theo domain nhận `&HostCore` (type mờ do façade re-export), nên Swift gọi API có type mà không đi qua module khác của `host-core`.
 
@@ -430,3 +435,4 @@ Quy tắc: biến app đọc dùng `CCM_`; biến bơm vào process con dùng `O
 - R3, 09/12/2026: áp Z3 (mục 1.1, 1.2: mọi thứ workspace trong `apps/core/crates/host-core/src/workspace/`, `WorkspaceService` ở `workspace/service/`, chủ WP-01.14), Z8 phần cây thư mục (thêm `apps/web-host`, `apps/e2e-native`, `docs/qa/native/`, `docs/perf/native/`, `.planning/native-ui/qa/`, bảng tên thư mục spike `s0-pin` đến `s8-pty-keep` kèm WP chủ; R3-10), X21 (mục 1.3 bỏ chữ "rev GPUI", trỏ cặp pin WP-05.0; R3-18), S8 trỏ 01.S8 (đã bỏ, C10/C22).
 - Áp trả lời R3, 09/12/2026: `reviews/ANSWERS-R3.md` C3 + C9 (webview lâu dài chỉ còn Browser pane; treemap / sunburst, Layout / Drawable / Flutter preview port native; fallback strangler giữ tạm), C6 (10 ngoại lệ, đường ngoại lệ #10 qua `WorkspaceService`), C18 (không Sparkle, updater tự viết), C23 (không gắn chéo kênh, mục 2.4 bước 3, câu 8); C10 / C22 ghi nhãn chờ ở A4, mục 2.4, 9, env, câu 6, 9.
 - Chốt C10/C22, 09/12/2026: không giữ terminal khi crash lẫn buộc thoát, bỏ chế độ giữ session (`reviews/ANSWERS-R3.md` mục "Chốt C10 / C22", chi tiết `reviews/C10-C22-applied.md"): A4, A15, cây `spikes/` bỏ `s8-pty-keep`, `host-core` / `core-instance` trong bảng crate, mục 2.4 viết lại (PTY đóng cùng app), luật quét file, bảng thứ tự khởi động bỏ dòng `pty-session.json`, mục 5.2, panic, env bỏ `CCM_PTY_GRACE`, token, bảng spec, rủi ro, câu 6, 7, 9.
+- WP-LAYER-FIX, 16/12/2026: bảng 5.3 thêm `appearance_zoom`, `set_appearance_zoom`, `api_failure`, `set_look_bounds`, `look_bounds` + các `pub use` của façade; mục 3 thêm `qrcode` (tắt default features) cho `core-vm`, `streaming-iterator` cho `core-syntax`; `apps/win` dùng `e2e-host` / `e2e-proto` (feature `e2e`, optional, như `ffi-swift`).

@@ -1,9 +1,8 @@
 use std::io;
 use std::path::{Path, PathBuf};
 
-use host_core::appearance::{clamp_zoom, Bounds, Store};
-use host_core::autostart::{self, State};
-use host_core::core::APPEARANCE_FILE;
+use host_core::facade::autostart::{self, State};
+use host_core::facade::{channel, AppearanceStore as Store, Bounds, APPEARANCE_FILE};
 
 use crate::error::OrreryError;
 
@@ -55,17 +54,11 @@ pub(crate) fn mark_hidden_notice_in(data_dir: &str) {
 }
 
 pub(crate) fn zoom_in(data_dir: &str) -> f64 {
-    clamp_zoom(store_in(data_dir).state.zoom)
+    host_core::facade::appearance_zoom(Path::new(data_dir))
 }
 
 pub(crate) fn set_zoom_in(data_dir: &str, level: f64) -> f64 {
-    let mut store = store_in(data_dir);
-    let level = clamp_zoom(level);
-    if store.state.zoom != level {
-        store.state.zoom = level;
-        store.save();
-    }
-    level
+    host_core::facade::set_appearance_zoom(Path::new(data_dir), level)
 }
 
 #[uniffi::export]
@@ -143,12 +136,12 @@ pub fn launch_agent_disable() -> Result<(), OrreryError> {
 
 #[uniffi::export]
 pub fn channel_version() -> String {
-    host_core::channel::version().to_owned()
+    channel::version().to_owned()
 }
 
 #[uniffi::export]
 pub fn channel_name() -> String {
-    host_core::channel::Channel::current().id().to_owned()
+    channel::Channel::current().id().to_owned()
 }
 
 #[cfg(test)]

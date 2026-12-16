@@ -43,8 +43,8 @@ pub const RULES: &[Rule] = &[
     rule("e2e-proto", &[], Ext::Only(SER)),
     rule("perf-probe", &[], Ext::Only(&["libc", "windows-sys"])),
     rule("e2e-host", &["e2e-proto", "core-http"], Ext::Only(&["serde_json", "subtle", "tokio", "tokio-tungstenite", "futures-util"])),
-    rule("core-vm", &["ui-base", "core-store", "core-syntax"], Ext::Only(SER)),
-    rule("core-syntax", &["ui-base"], Ext::Only(&["tree-sitter*"])),
+    rule("core-vm", &["ui-base", "core-store", "core-syntax"], Ext::Only(&["serde", "serde_json", "qrcode"])),
+    rule("core-syntax", &["ui-base"], Ext::Only(&["tree-sitter*", "streaming-iterator"])),
     rule("term-core", &["term-proto", "ui-base"], Ext::Only(&["tokio", "tokio-tungstenite", "futures-util", "serde_json", "alacritty_terminal", "memchr", "regex"])),
     rule(
         "host-core",
@@ -92,7 +92,7 @@ pub const RULES: &[Rule] = &[
     ),
     rule(
         "apps/win",
-        &["ui-api", "core-vm", "ui-base", "term-core", "core-syntax", "core-instance", "host-core"],
+        &["ui-api", "core-vm", "ui-base", "term-core", "core-syntax", "core-instance", "host-core", "e2e-host", "e2e-proto"],
         Ext::AnyExcept(&["tauri*", "uniffi*"]),
     ),
 ];
@@ -124,6 +124,11 @@ pub const FACADE: &[&str] = &[
     "web_nav",
     "ipc_dispatch",
     "tray_state",
+    "appearance_zoom",
+    "set_appearance_zoom",
+    "api_failure",
+    "set_look_bounds",
+    "look_bounds",
     "flush_prefs",
     "handle_link",
     "notice_reply",

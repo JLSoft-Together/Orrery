@@ -144,7 +144,23 @@ pub fn api_failure(text: &str) -> Option<ApiFailure> {
     })
 }
 
-pub use crate::appearance::Bounds;
+pub use crate::appearance::{Bounds, Store as AppearanceStore};
+pub use crate::core::APPEARANCE_FILE;
+pub use crate::{autostart, channel, tray_state, tray_waiting};
+
+pub fn appearance_zoom(data_dir: &std::path::Path) -> f64 {
+    crate::appearance::clamp_zoom(AppearanceStore::open(data_dir.join(APPEARANCE_FILE)).state.zoom)
+}
+
+pub fn set_appearance_zoom(data_dir: &std::path::Path, level: f64) -> f64 {
+    let mut store = AppearanceStore::open(data_dir.join(APPEARANCE_FILE));
+    let level = crate::appearance::clamp_zoom(level);
+    if store.state.zoom != level {
+        store.state.zoom = level;
+        store.save();
+    }
+    level
+}
 
 pub fn set_look_bounds(core: &HostCore, bounds: Bounds) {
     let mut look = crate::sync::lock(&core.look);

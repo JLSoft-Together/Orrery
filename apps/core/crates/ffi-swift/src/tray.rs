@@ -1,5 +1,5 @@
-use host_core::tray_state::{self, Tips, TrayState};
-use host_core::tray_waiting::{self, Row, Waiting};
+use host_core::facade::tray_state::{self, Tips, TrayState};
+use host_core::facade::tray_waiting::{self, Row, Waiting};
 use ui_base::i18n::{host_t_for, Args, Locale, Platform};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, uniffi::Enum)]

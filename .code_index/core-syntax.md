@@ -43,3 +43,5 @@ Chưa có (còn lại của EDT-006): scss, kotlin (`tree-sitter-kotlin-ng` khô
 - Mỗi grammar xuất tên hằng khác nhau (`HIGHLIGHT_QUERY` / `HIGHLIGHTS_QUERY`); typescript / tsx / cpp cần ghép query của ngôn ngữ nền (js, c) trước.
 - html: dấu nháy không thuộc `attribute_value`; xml tương tự.
 - Offset là byte; native UTF-16 (NSString / GPUI) phải đổi.
+
+`streaming-iterator` là dep được phép trong bảng cạnh `layer-rules` (rules.rs) cho core-syntax; `qrcode` (default-features off) cho core-vm.

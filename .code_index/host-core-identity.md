@@ -16,3 +16,5 @@
 
 ## Bounds + lỗi Api (FFI-GAPS)
 `facade::set_look_bounds / look_bounds` ghi `HostCore.look.state.bounds` rồi `save()` (core giữ `look` trong RAM nên mọi save theme / locale mang bounds mới). `facade::api_failure(&str) -> Option<ApiFailure>` đọc `code` / `code: detail` / JSON thành mã `UiError`.
+
+`facade` còn `pub use` Bounds, AppearanceStore, APPEARANCE_FILE, module autostart / channel / tray_state / tray_waiting và `appearance_zoom` / `set_appearance_zoom(data_dir)` (ffi-swift chỉ qua `host_core::facade`, test `ffi_swift_uses_only_facade`). Bảng đủ: SPEC-00 mục 5.3.

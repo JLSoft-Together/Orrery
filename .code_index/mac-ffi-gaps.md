@@ -14,3 +14,5 @@ Index kế: `mac-core.md`, `host-core-identity.md`, `motion.md`.
 - Huỷ: `Channels` có thêm `call(_, _, cancel: CancelToken?)` (mặc định chuyển về `call` cũ); `FfiChannels` luôn gọi `ipcDispatchCancel`; `ApiDomain` bọc flight trong `CancelScope.run` nên waiter cuối rời thì token bị huỷ, Rust trả `Api{cancelled}` thành `.cancelled`.
 - Bounds: `CoreBoundsPort(live:)` (`LiveBoundsApi`, `FfiLiveBounds`): core đang chạy thì `lookBounds()` / `setLookBounds`, chưa boot hoặc đã `requestQuit` thì `appearanceBounds` / `setAppearanceBounds`. `CoreLifecycle.liveHandle` (Mutex, set sau `boot`, xoá trước `shutdown`).
 - `GatewayChannels(base:domains:)` (`OrreryBridge`): kênh thuộc domain thì đi `ApiDomain` (coalesce đọc, huỷ), còn lại `base`. `AppController` dùng cho domain `prompts` (`PromptStore` qua `app.channels`); lỗi `notFound` thành `.notPorted`, `failed("offline")` thành `.offline`. Các domain P3 còn lại chưa chuyển.
+
+- Layer-rules fix (16/12): `shell.rs` zoom gọi `facade::appearance_zoom` / `set_appearance_zoom`; `tray.rs` / `shell.rs` dùng `host_core::facade::{tray_state, tray_waiting, autostart, channel}`.

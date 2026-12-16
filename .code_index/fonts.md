@@ -32,3 +32,5 @@ Kết luận: **giữ variable** (1 file / họ, trục `wght` duy nhất) cho 1
 ## mac: chọn font (WP-06.11)
 
 `apps/mac/Sources/OrreryUI/Fonts/FontSelection.swift`: `Fonts.choices(.ui|.code)` + `Fonts.ui` / `Fonts.code` theo `ThemeStore.uiFontId` / `codeFontId` (pref `ccm.font.ui` / `ccm.font.code`, mặc định `system`). Chi tiết `mac-appearance.md`.
+
+- Test so thứ tự catalog với `fonts.ts` nằm ở `core-vm/tests/fonts_web_parity.rs` (đọc file); `apps/core/crates/core-vm/src/fonts.rs` không còn `std::fs` (core-vm thuần, test `pure_crates_have_no_thread_or_io`).

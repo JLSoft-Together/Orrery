@@ -2,7 +2,8 @@ use super::e2e::e2e_id;
 use super::text::{Tone, icon};
 use crate::ui::icons::Icon;
 use crate::ui::theme::theme;
-use crate::ui::tokens::{Radius, Size, Space};
+use crate::ui::shape::{self, Corner};
+use crate::ui::tokens::{Size, Space};
 use gpui::{App, FocusHandle, IntoElement, KeyDownEvent, RenderOnce, SharedString, Window, div, prelude::*, relative};
 use std::rc::Rc;
 
@@ -150,7 +151,7 @@ impl RenderOnce for Toggle {
                 d.w(Size::SWITCH_W).h(Size::SWITCH_H).px(Space::XXS).rounded_full().bg(if m.is_on() { th.ink } else { th.line_strong }).when(m.is_on(), |d| d.justify_end()).child(knob)
             }
             ToggleKind::Checkbox => {
-                let d = d.size(Size::CHECK).rounded(Radius::TAG);
+                let d = d.size(Size::CHECK).rounded(shape::radius(Corner::Tag, cx));
                 match m.state {
                     CheckState::On => d.bg(th.ink).child(icon(Icon::Check, Tone::Primary, cx).size(Size::CHECK_ICON).text_color(th.canvas)),
                     CheckState::Mixed => d.bg(th.ink).child(icon(Icon::Minus, Tone::Primary, cx).size(Size::CHECK_ICON).text_color(th.canvas)),

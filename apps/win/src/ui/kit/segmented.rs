@@ -1,8 +1,11 @@
 use super::e2e::{e2e_id, e2e_part};
+use crate::ui::motion;
 use crate::ui::theme::theme;
-use crate::ui::tokens::{Radius, Size, Space, Type};
+use crate::ui::shape::{self, Corner};
+use crate::ui::tokens::{Size, Space, Type};
 use core_vm::focus::{NavKey, Orientation, ScopeKind, roving_next};
-use gpui::{App, FocusHandle, IntoElement, KeyDownEvent, RenderOnce, SharedString, Window, div, prelude::*};
+use core_vm::motion::{Ease, Token};
+use gpui::{AnimationExt, App, FocusHandle, IntoElement, KeyDownEvent, RenderOnce, SharedString, Window, div, prelude::*};
 use std::rc::Rc;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -124,6 +127,7 @@ impl RenderOnce for Segmented {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let th = theme(cx).clone();
         let focused = self.focus.as_ref().is_some_and(|f| f.is_focused(window));
+        let prefs = motion::prefs(cx);
         let mut root = div()
             .id(e2e_id("segmented", &self.name))
             .flex()
@@ -131,7 +135,7 @@ impl RenderOnce for Segmented {
             .items_center()
             .gap(Space::XXS)
             .p(Space::XXS)
-            .rounded(Radius::CONTROL)
+            .rounded(shape::radius(Corner::Control, cx))
             .border_1()
             .border_color(if focused { th.focus } else { th.line_strong })
             .bg(th.control);
@@ -151,7 +155,7 @@ impl RenderOnce for Segmented {
         }
         for (i, item) in self.model.items.iter().enumerate() {
             let on = i == self.model.selected;
-            let mut seg = div().id(e2e_part("segmented", &self.name, &item.value)).px(Space::MD).h(Size::SEG).flex().items_center().rounded(Radius::TAG).text_size(Type::SM).child(item.label.clone());
+            let mut seg = div().id(e2e_part("segmented", &self.name, &item.value)).px(Space::MD).h(Size::SEG).flex().items_center().rounded(shape::radius(Corner::Tag, cx)).text_size(Type::SM).child(item.label.clone());
             seg = if item.disabled {
                 seg.text_color(th.ink_faint).opacity(0.5).cursor_not_allowed()
             } else if on {
@@ -163,7 +167,14 @@ impl RenderOnce for Segmented {
             if let (false, Some(h)) = (item.disabled, self.on_select.clone()) {
                 seg = seg.on_click(move |_, window, cx| h(i, window, cx));
             }
-            root = root.child(seg);
+            let thumb = (on && !item.disabled).then(|| motion::animation_for(&prefs, Token::Fast, Ease::Standard)).flatten();
+            root = root.child(match thumb {
+                Some(a) => {
+                    let tint = th.fill_strong;
+                    seg.with_animation(e2e_part("segmented", &self.name, &format!("{}.thumb", item.value)), a, move |d, t| d.bg(tint.opacity(t))).into_any_element()
+                }
+                None => seg.into_any_element(),
+            });
         }
         root
     }

@@ -2,7 +2,8 @@ use super::text::{Tone, icon};
 use crate::ui::fonts;
 use crate::ui::icons::Icon;
 use crate::ui::theme::theme;
-use crate::ui::tokens::{Radius, Size, Space, Type};
+use crate::ui::shape::{self, Corner};
+use crate::ui::tokens::{Size, Space, Type};
 use gpui::{App, Div, ElementId, FontWeight, SharedString, Stateful, div, prelude::*};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -23,7 +24,7 @@ pub fn button(id: impl Into<ElementId>, ic: Option<Icon>, label: impl Into<Share
         (ButtonKind::Danger, true) => (th.error, th.canvas, None),
     };
     let hover = th.hover;
-    let mut b = div().id(id).flex().flex_none().items_center().gap(Space::SM).h(Size::CONTROL).px(Space::XL).rounded(Radius::CONTROL).bg(bg).text_color(ink).text_size(Type::SM);
+    let mut b = div().id(id).flex().flex_none().items_center().gap(Space::SM).h(Size::CONTROL).px(Space::XL).rounded(shape::radius(Corner::Control, cx)).bg(bg).text_color(ink).text_size(Type::SM);
     if let Some(c) = border {
         b = b.border_1().border_color(c);
     }
@@ -42,7 +43,7 @@ pub fn button(id: impl Into<ElementId>, ic: Option<Icon>, label: impl Into<Share
 pub fn icon_button(id: impl Into<ElementId>, ic: Icon, cx: &App) -> Stateful<Div> {
     let th = theme(cx);
     let hover = th.hover;
-    div().id(id).size(Size::KBD).flex().flex_none().items_center().justify_center().rounded(Radius::TAG).cursor_pointer().hover(move |s| s.bg(hover)).child(icon(
+    div().id(id).size(Size::KBD).flex().flex_none().items_center().justify_center().rounded(shape::radius(Corner::Tag, cx)).cursor_pointer().hover(move |s| s.bg(hover)).child(icon(
         ic,
         Tone::Tertiary,
         cx,
@@ -79,7 +80,7 @@ pub fn kbd(content: impl Into<SharedString>, cx: &App) -> Div {
         .h(Size::KBD)
         .flex()
         .items_center()
-        .rounded(Radius::TAG)
+        .rounded(shape::radius(Corner::Tag, cx))
         .border_1()
         .border_color(th.line_strong)
         .bg(th.control)
@@ -91,13 +92,13 @@ pub fn kbd(content: impl Into<SharedString>, cx: &App) -> Div {
 
 pub fn segmented(cx: &App) -> Div {
     let th = theme(cx);
-    div().flex().flex_none().items_center().gap(Space::XXS).p(Space::XXS).rounded(Radius::CONTROL).border_1().border_color(th.line_strong).bg(th.control)
+    div().flex().flex_none().items_center().gap(Space::XXS).p(Space::XXS).rounded(shape::radius(Corner::Control, cx)).border_1().border_color(th.line_strong).bg(th.control)
 }
 
 pub fn segment(id: impl Into<ElementId>, label: impl Into<SharedString>, on: bool, cx: &App) -> Stateful<Div> {
     let th = theme(cx);
     let hover = th.hover;
-    let d = div().id(id).px(Space::MD).h(Size::SEG).flex().items_center().rounded(Radius::TAG).text_size(Type::SM).cursor_pointer().child(label.into());
+    let d = div().id(id).px(Space::MD).h(Size::SEG).flex().items_center().rounded(shape::radius(Corner::Tag, cx)).text_size(Type::SM).cursor_pointer().child(label.into());
     if on { d.bg(th.fill_strong).text_color(th.ink) } else { d.text_color(th.ink_faint).hover(move |s| s.bg(hover)) }
 }
 

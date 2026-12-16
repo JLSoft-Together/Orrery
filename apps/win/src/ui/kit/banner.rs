@@ -5,7 +5,8 @@ use super::list_row::ATTENTION_TINT;
 use super::text::{Tone, icon};
 use crate::ui::icons::Icon;
 use crate::ui::theme::{Theme, hsla_of, mix, theme};
-use crate::ui::tokens::{Radius, Size, Space, Type};
+use crate::ui::shape::{self, Corner};
+use crate::ui::tokens::{Size, Space, Type};
 use gpui::{App, Hsla, IntoElement, RenderOnce, SharedString, Window, div, prelude::*};
 use std::rc::Rc;
 
@@ -108,7 +109,7 @@ impl RenderOnce for Banner {
             .gap(Space::MD)
             .px(Space::XL)
             .py(Space::XS)
-            .rounded(Radius::CONTROL)
+            .rounded(shape::radius(Corner::Control, cx))
             .border_1()
             .border_color(mix(th.line, c, 0.5))
             .bg(mix(th.surface, c, ATTENTION_TINT))

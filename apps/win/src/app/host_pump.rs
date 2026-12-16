@@ -29,7 +29,10 @@ fn handle(root: &mut Root, call: UiCall, window: &mut Window, cx: &mut Context<R
             crate::window::visibility::reveal(window);
             root.open_session(&id, window, cx);
         }
-        UiCall::ShowMain => crate::window::visibility::reveal(window),
+        UiCall::ShowMain => {
+            crate::window::visibility::reveal(window);
+            crate::ui::motion::refresh_os(cx);
+        }
         UiCall::Clipboard(reply) => {
             let _ = reply.send(cx.read_from_clipboard().and_then(|c| c.text()));
         }

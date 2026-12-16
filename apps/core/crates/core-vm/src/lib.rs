@@ -1,5 +1,6 @@
 pub mod accounts;
 pub mod agent_tools;
+pub mod chart;
 pub mod chat;
 pub mod checks;
 pub mod client;
@@ -29,7 +30,11 @@ pub mod motion;
 pub mod nav;
 pub mod notify;
 pub mod pr;
+pub mod markdown;
 pub mod prompts;
+pub mod qr;
+mod qr_mask;
+mod qr_seg;
 pub mod remote;
 pub mod resources;
 pub mod run;

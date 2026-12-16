@@ -6,13 +6,16 @@ use super::text::{Tone, icon};
 use crate::ui::icons::Icon;
 use crate::ui::theme::theme;
 use crate::ui::tokens::{Size, Space, Type};
-use gpui::{App, IntoElement, RenderOnce, SharedString, Window, div, prelude::*};
+use crate::ui::motion;
+use core_vm::motion::{Ease, Token};
+use gpui::{AnimationExt, App, IntoElement, RenderOnce, SharedString, Window, div, prelude::*};
 use std::rc::Rc;
 
 pub const MAX_VISIBLE: usize = 3;
 pub const ENTER_MS: u64 = 160;
 pub const EXIT_MS: u64 = 140;
 pub const DEFAULT_TTL_MS: u64 = 5000;
+const EXIT_OPACITY: f32 = 0.4;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ToastKind {
@@ -178,6 +181,7 @@ impl ToastHost {
 impl RenderOnce for ToastHost {
     fn render(self, _: &mut Window, cx: &mut App) -> impl IntoElement {
         let th = theme(cx).clone();
+        let prefs = motion::prefs(cx);
         let mut host = div().id("kit.toast.host").absolute().bottom_0().right_0().p(Space::XL).flex().flex_col().gap(Size::TOAST_GAP).w(Size::TOAST_W);
         for it in self.items {
             let ToastItem { spec, phase, .. } = it;
@@ -195,7 +199,7 @@ impl RenderOnce for ToastHost {
                 .p(Space::XL)
                 .text_size(Type::SM)
                 .text_color(th.ink)
-                .when(phase == ToastPhase::Exiting, |d| d.opacity(0.4))
+                .when(phase == ToastPhase::Exiting, |d| d.opacity(EXIT_OPACITY))
                 .child(icon(spec.kind.glyph(), tone, cx));
             let mut text = div().flex_1().min_w_0().flex().flex_col().gap(Space::XXS).child(div().font_weight(gpui::FontWeight::MEDIUM).child(spec.title.clone()));
             if let Some(b) = &spec.body {
@@ -220,7 +224,15 @@ impl RenderOnce for ToastHost {
                         .child(icon(Icon::Close, Tone::Tertiary, cx)),
                 );
             }
-            host = host.child(card);
+            let fade = match phase {
+                ToastPhase::Entering => motion::animation_for(&prefs, Token::Fast, Ease::Enter).map(|a| (a, 0.0, 1.0)),
+                ToastPhase::Exiting => motion::animation_for(&prefs, Token::Fast, Ease::Exit).map(|a| (a, 1.0, EXIT_OPACITY)),
+                ToastPhase::Shown => None,
+            };
+            host = host.child(match fade {
+                Some((a, from, to)) => card.with_animation(e2e_part("toast", &spec.id, if phase == ToastPhase::Entering { "enter" } else { "exit" }), a, move |d, t| d.opacity(from + (to - from) * t)).into_any_element(),
+                None => card.into_any_element(),
+            });
         }
         host
     }

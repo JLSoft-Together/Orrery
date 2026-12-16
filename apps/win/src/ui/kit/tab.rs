@@ -1,6 +1,7 @@
 use super::surface::{Elevation, chrome_bar, shadow};
 use super::text::{Tone, icon, truncate};
 use crate::ui::icons::Icon;
+use crate::ui::shape;
 use crate::ui::theme::theme;
 use crate::ui::tokens::{Size, Space, Type};
 use gpui::{App, Div, ElementId, SharedString, Stateful, div, prelude::*};
@@ -14,7 +15,7 @@ pub fn tab(id: impl Into<ElementId>, lead: impl IntoElement, label: impl Into<Sh
     let hover = th.hover;
     let d = div()
         .id(id)
-        .h(Size::CONTROL)
+        .h(shape::tab_h(cx))
         .max_w(Size::TAB_MAX)
         .min_w_0()
         .flex()
@@ -36,7 +37,7 @@ pub fn tab(id: impl Into<ElementId>, lead: impl IntoElement, label: impl Into<Sh
 
 pub fn pane_header(cx: &App) -> Div {
     let th = theme(cx);
-    div().h(Size::PANE_HEAD).flex_none().flex().items_center().gap(Space::MD).px(Space::LG).border_b_1().border_color(th.line).text_size(Type::SM).text_color(th.ink_muted)
+    div().h(shape::pane_head_h(cx)).flex_none().flex().items_center().gap(Space::MD).px(Space::LG).border_b_1().border_color(th.line).text_size(Type::SM).text_color(th.ink_muted)
 }
 
 pub fn crumb_sep(cx: &App) -> Div {

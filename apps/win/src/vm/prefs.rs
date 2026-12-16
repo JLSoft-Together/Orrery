@@ -44,6 +44,8 @@ pub struct Prefs {
     pub resume_text: Option<String>,
     pub context_warn: u64,
     pub context_warned: Vec<String>,
+    #[serde(rename = "ccm.next.motion")]
+    pub motion: Option<String>,
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -120,6 +122,7 @@ impl Default for Prefs {
             resume_text: None,
             context_warn: super::ctx_meter::CONTEXT_WARN_DEFAULT,
             context_warned: Vec::new(),
+            motion: None,
         }
     }
 }
@@ -150,6 +153,7 @@ impl Prefs {
         self.resume_text = self.resume_text.map(|t| super::resume::clean_text(&t)).filter(|t| !t.is_empty());
         self.context_warn = super::ctx_meter::clamp_warn(self.context_warn);
         self.context_warned = super::ctx_meter::keep_warned(std::mem::take(&mut self.context_warned).into_iter().collect());
+        self.motion = self.motion.filter(|m| core_vm::motion::Mode::parse(m).is_some());
         self.project_order.retain(|k| !k.is_empty() && k.len() <= 512);
         self.project_order.truncate(super::project_order::ORDER_MAX);
         if self.start_layout.as_ref().is_some_and(|n| !self.layouts.iter().any(|l| &l.name == n)) {

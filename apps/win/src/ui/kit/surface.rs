@@ -1,7 +1,8 @@
 use super::text::{Tone, caption, heading, icon_lg};
 use crate::ui::icons::Icon;
 use crate::ui::theme::theme;
-use crate::ui::tokens::{Radius, Size, Space};
+use crate::ui::shape::{self, Corner};
+use crate::ui::tokens::{Size, Space, Type};
 use gpui::{App, BoxShadow, Div, ElementId, SharedString, Stateful, div, point, prelude::*, relative};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -16,6 +17,9 @@ pub fn shadow(e: Elevation, cx: &App) -> Vec<BoxShadow> {
     match e {
         Elevation::Hairline => Vec::new(),
         Elevation::Raised => {
+            if let Some(custom) = shape::card_shadow(cx) {
+                return custom;
+            }
             vec![BoxShadow { color: c.opacity(0.5), offset: point(gpui::px(0.0), gpui::px(1.0)), blur_radius: gpui::px(2.0), spread_radius: gpui::px(0.0), inset: false }]
         }
         Elevation::Floating => vec![BoxShadow { color: c, offset: point(gpui::px(0.0), gpui::px(12.0)), blur_radius: gpui::px(36.0), spread_radius: gpui::px(0.0), inset: false }],
@@ -25,9 +29,9 @@ pub fn shadow(e: Elevation, cx: &App) -> Vec<BoxShadow> {
 pub fn panel(e: Elevation, cx: &App) -> Div {
     let th = theme(cx);
     let (bg, radius) = match e {
-        Elevation::Hairline => (th.surface, Radius::CARD),
-        Elevation::Raised => (th.raised, Radius::CARD),
-        Elevation::Floating => (th.control, Radius::CARD),
+        Elevation::Hairline => (th.surface, shape::radius(Corner::Card, cx)),
+        Elevation::Raised => (th.raised, shape::radius(Corner::Card, cx)),
+        Elevation::Floating => (th.control, shape::radius(Corner::Card, cx)),
     };
     div().rounded(radius).border_1().border_color(if e == Elevation::Floating { th.line_strong } else { th.line }).bg(bg).shadow(shadow(e, cx))
 }
@@ -73,7 +77,7 @@ pub fn banner(ic: Icon, status: crate::vm::status::Status, cx: &App) -> Div {
         .gap(Space::MD)
         .px(Space::XL)
         .py(Space::XS)
-        .rounded(Radius::CONTROL)
+        .rounded(shape::radius(Corner::Control, cx))
         .border_1()
         .border_color(crate::ui::theme::mix(th.line, c, 0.5))
         .bg(crate::ui::theme::mix(th.surface, c, super::list_row::ATTENTION_TINT))
@@ -83,7 +87,9 @@ pub fn banner(ic: Icon, status: crate::vm::status::Status, cx: &App) -> Div {
 }
 
 pub fn menu_section(label: impl Into<SharedString>, cx: &App) -> Div {
-    caption(label, cx).px(Space::MD).pt(Space::MD).pb(Space::XXS)
+    let th = theme(cx);
+    let label: SharedString = label.into();
+    shape::label(&label, cx).text_size(Type::SM).text_color(th.ink_faint).px(Space::MD).pt(Space::MD).pb(Space::XXS)
 }
 
 pub fn empty_state(ic: Icon, title: SharedString, body: SharedString, cx: &App) -> Div {
@@ -110,7 +116,7 @@ pub fn shimmer(rows: usize, cx: &App) -> Div {
             .items_center()
             .gap(Space::MD)
             .child(div().size(Size::ICON).rounded_full().bg(th.fill))
-            .child(div().h(Space::LG).w(relative(widths[i % widths.len()])).rounded(Radius::TAG).bg(th.fill))
+            .child(div().h(Space::LG).w(relative(widths[i % widths.len()])).rounded(shape::radius(Corner::Tag, cx)).bg(th.fill))
     }))
 }
 

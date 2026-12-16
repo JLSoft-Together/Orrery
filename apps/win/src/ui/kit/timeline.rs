@@ -1,6 +1,7 @@
 use super::surface::popover;
 use crate::ui::theme::{Theme, mix, theme};
-use crate::ui::tokens::{Radius, Size, Space};
+use crate::ui::shape::{self, Corner};
+use crate::ui::tokens::{Size, Space};
 use crate::vm::orbit::{Segment, SpanTone};
 use crate::vm::status::Status;
 use gpui::{AnyElement, App, Div, Hsla, IntoElement, MouseButton, Pixels, Point, anchored, deferred, div, prelude::*, relative};
@@ -18,7 +19,7 @@ pub fn seg_color(tone: SpanTone, th: &Theme) -> Hsla {
 pub fn timeline_strip(segs: &[Segment], tall: bool, cx: &App) -> Div {
     let th = theme(cx);
     let h = if tall { Size::TIMELINE_H } else { Size::METER_H };
-    let mut track = div().relative().w_full().h(h).flex_none().rounded(Radius::TAG).bg(th.fill);
+    let mut track = div().relative().w_full().h(h).flex_none().rounded(shape::radius(Corner::Tag, cx)).bg(th.fill);
     for s in segs {
         let w = (s.end - s.start).max(MIN_SEG);
         let left = s.start.min(1.0 - w).max(0.0);

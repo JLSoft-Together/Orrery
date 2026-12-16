@@ -1,6 +1,7 @@
 use super::controls::kbd;
 use crate::ui::theme::theme;
-use crate::ui::tokens::{Radius, Space, Type};
+use crate::ui::shape::{self, Corner};
+use crate::ui::tokens::{Space, Type};
 use gpui::{AnyView, App, Context, IntoElement, Render, SharedString, Window, div, prelude::*};
 
 pub const TOOLTIP_DELAY_MS: u64 = 400;
@@ -78,7 +79,7 @@ impl Render for Tooltip {
             .gap(Space::MD)
             .px(Space::MD)
             .py(Space::XS)
-            .rounded(Radius::TAG)
+            .rounded(shape::radius(Corner::Tag, cx))
             .border_1()
             .border_color(th.line_strong)
             .bg(th.control)

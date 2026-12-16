@@ -73,6 +73,7 @@ pub fn install_globals(opts: &StartOpts, os_dark: bool, cx: &mut App) {
     let saved_locale = store.prefs.locale.as_deref().and_then(Locale::parse);
     cx.set_global(store);
     fonts::apply_prefs(cx);
+    crate::ui::motion::install_from_prefs(cx);
     cx.set_global(Theme::load(opts.theme.or(saved_theme).unwrap_or_else(|| ThemeId::for_os(os_dark))));
     cx.set_global(I18n::new(opts.locale.or(saved_locale).unwrap_or_else(locale_from_env)));
     cx.bind_keys(bindings(&core_vm::shortcuts::Bindings::default(), is_mac(), cx));

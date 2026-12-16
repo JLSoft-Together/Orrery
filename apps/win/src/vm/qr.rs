@@ -1,8 +1,6 @@
 pub fn matrix(text: &str) -> Option<(usize, Vec<bool>)> {
-    let code = qrcode::QrCode::new(text.as_bytes()).ok()?;
-    let w = code.width();
-    let cells = code.to_colors().into_iter().map(|c| c == qrcode::Color::Dark).collect();
-    Some((w, cells))
+    let m = core_vm::qr::matrix(text)?;
+    Some((m.width, m.cells))
 }
 
 pub fn b64_decode(s: &str) -> Option<Vec<u8>> {

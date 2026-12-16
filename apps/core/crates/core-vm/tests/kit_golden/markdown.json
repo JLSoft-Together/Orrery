@@ -1,0 +1,234 @@
+[
+  {
+    "k": "heading",
+    "level": 1,
+    "scale": 1.6,
+    "spans": [
+      {
+        "text": "Orrery",
+        "bold": false,
+        "italic": false,
+        "code": false
+      }
+    ]
+  },
+  {
+    "k": "para",
+    "spans": [
+      {
+        "text": "Plain ",
+        "bold": false,
+        "italic": false,
+        "code": false
+      },
+      {
+        "text": "bold",
+        "bold": true,
+        "italic": false,
+        "code": false
+      },
+      {
+        "text": " and ",
+        "bold": false,
+        "italic": false,
+        "code": false
+      },
+      {
+        "text": "soft",
+        "bold": false,
+        "italic": true,
+        "code": false
+      },
+      {
+        "text": " with ",
+        "bold": false,
+        "italic": false,
+        "code": false
+      },
+      {
+        "text": "code",
+        "bold": false,
+        "italic": false,
+        "code": true
+      },
+      {
+        "text": " and ",
+        "bold": false,
+        "italic": false,
+        "code": false
+      },
+      {
+        "text": "link",
+        "bold": false,
+        "italic": false,
+        "code": false,
+        "href": "https://orrery.dev/x"
+      },
+      {
+        "text": ".",
+        "bold": false,
+        "italic": false,
+        "code": false
+      }
+    ]
+  },
+  {
+    "k": "heading",
+    "level": 2,
+    "scale": 1.4,
+    "spans": [
+      {
+        "text": "List",
+        "bold": false,
+        "italic": false,
+        "code": false
+      }
+    ]
+  },
+  {
+    "k": "list",
+    "items": [
+      {
+        "marker": "1.",
+        "spans": [
+          {
+            "text": "first",
+            "bold": false,
+            "italic": false,
+            "code": false
+          }
+        ]
+      },
+      {
+        "marker": "2.",
+        "spans": [
+          {
+            "text": "second",
+            "bold": true,
+            "italic": false,
+            "code": false
+          },
+          {
+            "text": " item",
+            "bold": false,
+            "italic": false,
+            "code": false
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "k": "list",
+    "items": [
+      {
+        "marker": "•",
+        "spans": [
+          {
+            "text": "a",
+            "bold": false,
+            "italic": false,
+            "code": false
+          }
+        ]
+      },
+      {
+        "marker": "•",
+        "spans": [
+          {
+            "text": "b",
+            "bold": false,
+            "italic": false,
+            "code": false
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "k": "quote",
+    "spans": [
+      {
+        "text": "quoted words",
+        "bold": false,
+        "italic": false,
+        "code": false
+      }
+    ]
+  },
+  {
+    "k": "rule"
+  },
+  {
+    "k": "code",
+    "lang": "rust",
+    "lines": [
+      "let x = 1;",
+      "",
+      "let y = 2;"
+    ]
+  },
+  {
+    "k": "table",
+    "head": [
+      [
+        {
+          "text": "name",
+          "bold": false,
+          "italic": false,
+          "code": false
+        }
+      ],
+      [
+        {
+          "text": "value",
+          "bold": false,
+          "italic": false,
+          "code": false
+        }
+      ]
+    ],
+    "rows": [
+      [
+        [
+          {
+            "text": "alpha",
+            "bold": false,
+            "italic": false,
+            "code": false
+          }
+        ],
+        [
+          {
+            "text": "1",
+            "bold": false,
+            "italic": false,
+            "code": false
+          }
+        ]
+      ],
+      [
+        [
+          {
+            "text": "beta gamma",
+            "bold": false,
+            "italic": false,
+            "code": false
+          }
+        ],
+        [
+          {
+            "text": "x",
+            "bold": false,
+            "italic": false,
+            "code": false
+          }
+        ]
+      ]
+    ],
+    "weights": [
+      0.667,
+      0.333
+    ]
+  }
+]

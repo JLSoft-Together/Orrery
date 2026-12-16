@@ -21,7 +21,7 @@ Dữ liệu 3 lớp galaxy (tile 280x260 7 chấm, 120x110 5 chấm, twinkle 380
 ## Test chống lệch
 `token_table_matches_themes_json`, `ease_table_matches_themes_json`, `reduced_and_off_match_tokens_css`, `data_matches_palettes_css` (parse `palettes.css` block galaxy dark), `tile_sizes_match_palettes_css`.
 
-## Nối nửa win / mac (chưa làm)
+## Nối nửa win / mac
 Win `ui/{motion,backdrop}.rs`: `MotionPrefs` giữ trong prefs host, bỏ `with_animation` khi `dur_ms == 0`, backdrop `layers` + `rasterize(l, scale_factor)` cache + `tile_grid` quad `paint_image`. Mac `Motion/Backdrop.swift`: UniFFI lộ `MotionPrefs` / tile bytes (chưa có ffi), hoặc port bảng token. Spec `SPEC-04-design-system.md` mục 3.
 
 ## Nửa mac (MAC-FFI-WIRE-04.5mac)
@@ -29,3 +29,11 @@ Win `ui/{motion,backdrop}.rs`: `MotionPrefs` giữ trong prefs host, bỏ `with_
 - `OrreryUI/Theme/ThemeStore`: `motionPref` (pref `ccm.next.motion`, app thắng), `osReducedMotion` (`NSWorkspace.accessibilityDisplayShouldReduceMotion`, `AppController` cập nhật qua `accessibilityDisplayOptionsDidChangeNotification`), `motion` = `motionEffective`, `starsOn`.
 - `OrreryUI/Motion.swift`: `Motion.animation(mode, token, ease:)` (nil khi 0 ms, tức Off), `.motionAnimation(...)`, `trackWindowVisible` (occlusion, timeline tạm dừng khi cửa sổ ẩn), `BellShake` (3 nhịp 450 ms), `CheckPopMark` (0,6 đến 1). `Kit/Spinner.swift`: `Spinner` quay chỉ khi Full, Reduced / Off là chấm tĩnh + chữ. Shimmer / `StatusIcon` / `SettingsFlash` đọc `theme.motion` thay vì `accessibilityReduceMotion`.
 - `OrreryUI/Backdrop.swift`: `SkyTileCache` (rasterize 1 lần mỗi layer + scale, `CGImage` RGBA straight), `SkyPlan.quads` (lát từ `skyTileGrid`), `SkyBackdrop` (Canvas tĩnh, không timer; gắn ở `RootView` trước `kitSurface(.canvas)`, chỉ vẽ khi `starsOn`).
+
+## Nửa win (WIN-04.5-04.14)
+- `apps/win/src/ui/motion.rs`: `MotionState` (Global, `MotionPrefs`), `install_from_prefs` (gọi ở `install_globals`), `prefs(cx)`, `mode(cx)`, `set_pref(Option<Mode>)` (ghi `Prefs.motion`, serde `ccm.next.motion`, sanitize bỏ giá trị lạ), `refresh_os` (đọc lại OS khi `ShowMain`), `duration` / `animation(token, ease, cx)` / `animation_for(prefs, ..)` trả `None` khi `dur_ms == 0`, `spinner_plan(prefs, visible)`, `set_visible` (gọi trong `window/visibility.rs` hide / reveal, spinner thành tĩnh khi cửa sổ ẩn).
+- OS reduce: windows đọc `SPI_GETCLIENTAREAANIMATION` (cùng nguồn với `UISettings.AnimationsEnabled`, không thêm feature crate `windows`); không phải windows đọc env `ORRERY_WIN_OS_REDUCE_MOTION=1` (fake cho test).
+- `ui/kit/spinner.rs`: `Spinner::new(name, label)` + `glyph(name, color, cx)` (Full: icon `Refresh` quay `with_animation` 1200 ms lặp; Reduced / Off: chấm tĩnh). `Button::loading` dùng `glyph`. Toast: fade Entering / Exiting bằng token `Fast` + ease `Enter` / `Exit`. Segmented: segment đang chọn fade nền `Fast` + `Standard` (không có thumb trượt thật, vì mỗi segment tự tô nền).
+- `ui/backdrop.rs`: `layers_for(theme)` (`stars_on` = theme có `stars` + dark), `SkyCache` (Global, `rasterize` 1 lần mỗi layer + scale, BGRA `RenderImage`), `plan(layers, w, h, scale)` lát từ `tile_grid`, `sky_layer(layers)` = `canvas` absolute `paint_image`, gắn đầu `Root::render`. Không timer, không blur.
+- Cargo: `image` thành dependency thường (cần `Frame` để dựng `RenderImage`; trước chỉ có khi `qa-shot`).
+- Chưa làm: hàng Settings đổi motion (chỉ có `set_pref`); đo CPU ẩn 1 phút; so ảnh sao với web (G3). Panel đặc (`surface`) che sao, sao chỉ lộ ở chỗ canvas trống.

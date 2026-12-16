@@ -2,18 +2,19 @@ use super::surface::{Elevation, shadow};
 use super::text::{Tone, icon, icon_lg, mono};
 use crate::ui::icons::Icon;
 use crate::ui::theme::{mix, theme};
-use crate::ui::tokens::{Radius, Size, Space, Type};
+use crate::ui::shape::{self, Corner};
+use crate::ui::tokens::{Size, Space, Type};
 use gpui::{App, Div, ElementId, FontWeight, SharedString, Stateful, div, prelude::*};
 
 pub fn card(tint: Option<Tone>, cx: &App) -> Div {
     let th = theme(cx);
     let bg = tint.map_or(th.raised, |t| mix(th.raised, t.color(th), 0.08));
-    div().flex().flex_col().gap(Space::MD).px(Space::XL).py(Space::LG).rounded(Radius::CARD).border_1().border_color(th.line_strong).bg(bg).shadow(shadow(Elevation::Raised, cx))
+    div().flex().flex_col().gap(Space::MD).px(Space::XL).py(Space::LG).rounded(shape::radius(Corner::Card, cx)).border_1().border_color(th.line_strong).bg(bg).shadow(shadow(Elevation::Raised, cx))
 }
 
 pub fn code_block(content: impl Into<SharedString>, cx: &App) -> Div {
     let th = theme(cx);
-    mono(content, Tone::Primary, cx).px(Space::LG).py(Space::SM).rounded(Radius::CONTROL).border_1().border_color(th.line).bg(th.canvas).overflow_hidden().text_ellipsis()
+    mono(content, Tone::Primary, cx).px(Space::LG).py(Space::SM).rounded(shape::radius(Corner::Control, cx)).border_1().border_color(th.line).bg(th.canvas).overflow_hidden().text_ellipsis()
 }
 
 pub fn filter_chip(id: impl Into<ElementId>, ic: Option<Icon>, label: impl Into<SharedString>, count: Option<usize>, selected: bool, cx: &App) -> Stateful<Div> {

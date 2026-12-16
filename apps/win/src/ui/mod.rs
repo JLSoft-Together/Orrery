@@ -1,8 +1,11 @@
+pub mod backdrop;
 pub mod fonts;
 pub mod i18n;
 pub mod icons;
 pub mod keymap;
 pub mod kit;
+pub mod motion;
+pub mod shape;
 pub mod syntax;
 pub mod term_palette;
 pub mod text_edit;

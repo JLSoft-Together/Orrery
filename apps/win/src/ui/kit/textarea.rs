@@ -1,7 +1,8 @@
 use super::e2e::e2e_id;
 use crate::ui::text_edit::TextEdit;
 use crate::ui::theme::theme;
-use crate::ui::tokens::{Radius, Size, Space, Type};
+use crate::ui::shape::{self, Corner};
+use crate::ui::tokens::{Size, Space, Type};
 use gpui::{
     App, Bounds, ClipboardItem, Context, ElementInputHandler, EntityInputHandler, EventEmitter, FocusHandle, Focusable, IntoElement, KeyDownEvent, Pixels, Point, Render, SharedString,
     UTF16Selection, Window, canvas, div, prelude::*,
@@ -171,7 +172,7 @@ impl Render for TextArea {
             .w_full()
             .px(Space::XL)
             .py(Space::MD)
-            .rounded(Radius::CONTROL)
+            .rounded(shape::radius(Corner::Control, cx))
             .border_1()
             .border_color(if focused { th.focus } else { th.line_strong })
             .bg(th.surface)

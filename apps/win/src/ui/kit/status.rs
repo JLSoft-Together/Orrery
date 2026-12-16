@@ -1,7 +1,8 @@
 use super::text::{Tone, icon};
 use crate::ui::i18n::t;
 use crate::ui::theme::theme;
-use crate::ui::tokens::{Radius, Size, Space, Type};
+use crate::ui::shape::{self, Corner};
+use crate::ui::tokens::{Size, Space, Type};
 use crate::vm::status::Status;
 use gpui::{App, Div, FontWeight, SharedString, Svg, div, prelude::*};
 
@@ -46,7 +47,7 @@ pub fn tag(content: impl Into<SharedString>, cx: &App) -> Div {
         .h(Size::TAG)
         .flex()
         .items_center()
-        .rounded(Radius::TAG)
+        .rounded(shape::radius(Corner::Tag, cx))
         .border_1()
         .border_color(th.line)
         .text_color(th.ink_faint)

@@ -5,7 +5,8 @@ use super::surface::{Elevation, panel, scrim};
 use super::text::{Tone, caption, icon, icon_lg};
 use crate::ui::icons::Icon;
 use crate::ui::theme::theme;
-use crate::ui::tokens::{Radius, Size, Space, Type};
+use crate::ui::shape::{self, Corner};
+use crate::ui::tokens::{Size, Space, Type};
 use core_vm::focus::TrapMove;
 use gpui::{AnyElement, App, Div, ElementId, FocusHandle, FontWeight, IntoElement, KeyDownEvent, MouseButton, Pixels, RenderOnce, SharedString, Stateful, Window, div, prelude::*, relative};
 use std::rc::Rc;
@@ -37,7 +38,7 @@ pub fn dialog(ic: Icon, title: impl Into<SharedString>, body: impl IntoElement, 
         .child(footer);
     panel(Elevation::Floating, cx)
         .bg(th.raised)
-        .rounded(Radius::DIALOG)
+        .rounded(shape::radius(Corner::Dialog, cx))
         .w(Size::DIALOG)
         .flex()
         .flex_col()
@@ -75,7 +76,7 @@ pub fn option_card(id: impl Into<ElementId>, spec: OptionSpec, leading: Option<I
         .px(Space::XL)
         .py(Space::XS)
         .min_h(if spec.compact { Size::OPTION_COMPACT } else { Size::OPTION })
-        .rounded(if spec.compact { Radius::CONTROL } else { Radius::CARD })
+        .rounded(if spec.compact { shape::radius(Corner::Control, cx) } else { shape::radius(Corner::Card, cx) })
         .bg(th.surface)
         .text_size(Type::BASE)
         .text_color(th.ink);
@@ -107,7 +108,7 @@ pub fn field_box(cx: &App) -> Div {
         .gap(Space::MD)
         .h(Size::OPTION_COMPACT)
         .px(Space::XL)
-        .rounded(Radius::CARD)
+        .rounded(shape::radius(Corner::Card, cx))
         .border_1()
         .border_color(th.line_strong)
         .bg(th.surface)
@@ -234,7 +235,7 @@ impl RenderOnce for Dialog {
         let mut frame = panel(Elevation::Floating, cx)
             .id(e2e_id("dialog", &self.name))
             .bg(th.raised)
-            .rounded(Radius::DIALOG)
+            .rounded(shape::radius(Corner::Dialog, cx))
             .flex()
             .flex_col()
             .max_h(relative(0.92))

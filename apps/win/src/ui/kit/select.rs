@@ -3,7 +3,8 @@ use super::surface::popover;
 use super::text::{Tone, icon};
 use crate::ui::icons::Icon;
 use crate::ui::theme::theme;
-use crate::ui::tokens::{Radius, Size, Space, Type};
+use crate::ui::shape::{self, Corner};
+use crate::ui::tokens::{Size, Space, Type};
 use core_vm::focus::wrap_index;
 use gpui::{App, Context, EventEmitter, FocusHandle, Focusable, IntoElement, KeyDownEvent, Render, SharedString, Window, deferred, div, prelude::*};
 
@@ -239,7 +240,7 @@ impl Render for Select {
             .gap(Space::MD)
             .h(Size::CONTROL)
             .px(Space::XL)
-            .rounded(Radius::CONTROL)
+            .rounded(shape::radius(Corner::Control, cx))
             .border_1()
             .border_color(if focused { th.focus } else { th.line_strong })
             .bg(th.surface)
@@ -269,7 +270,7 @@ impl Render for Select {
                     .gap(Space::MD)
                     .h(Size::CONTROL)
                     .px(Space::MD)
-                    .rounded(Radius::TAG)
+                    .rounded(shape::radius(Corner::Tag, cx))
                     .text_size(Type::SM)
                     .child(o.label.clone());
                 if self.model.selected == Some(i) {

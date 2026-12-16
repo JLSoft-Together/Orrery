@@ -1,4 +1,4 @@
-# native-win: Kit Windows nhóm 1 (WP-04.8, `apps/win/src/ui/kit`)
+# native-win: Kit Windows nhóm 1 + 2 (WP-04.8, WP-04.9, `apps/win/src/ui/kit`)
 
 Nối tiếp `win-kit.md` (token, widget cũ). Mọi widget nhóm 1 là hàm thuần (model) + view GPUI; id E2E qua `e2e_id(kind, name)` = `kit.<kind>.<name>` và `e2e_part(kind, name, part)`. Test: `tests/kit_atoms.rs`, `tests/kit_overlays.rs`, unit trong từng file.
 
@@ -18,19 +18,21 @@ Kết luận chung: **không dùng widget gpui-component cho nhóm 1**, tự vi�
 | 4 | Select, Combobox | có `Select`, `Combobox` | tự viết xong | `kit/select.rs` (`SelectModel`, `Select`) |
 | 5 | Switch, Checkbox, Radio, Slider | có cả 4 | tự viết xong | `kit/toggle.rs` (`ToggleModel`, `Toggle`, `SliderModel`, `Slider`) |
 | 6 | Segmented | không | tự viết xong | `kit/segmented.rs` (`SegmentedModel`, `Segmented`) |
-| 7 | Tabs | có `tab/` | tab đơn `kit/tab.rs` cũ; TabStrip kéo thuộc WP-04.9 `tabstrip.rs` | chưa vào 04.8 |
+| 7 | Tabs, TabStrip kéo | có `tab/` | tự viết xong ở WP-04.9 | `kit/tabstrip.rs` (`TabStripModel`, `TabStrip`), tab đơn `kit/tab.rs` |
 | 8 | Chip, Badge | `badge`, `tag` (không 8 tone) | tự viết xong | `kit/chip.rs` (`ChipTone` 8, `chip_colors`) |
 | 9 | Tooltip + phím tắt | có `Tooltip` (cần Root) | tự viết xong | `kit/tooltip.rs` (`TooltipGate` 400 ms, `tooltip()`) |
 | 10 | Dialog sm/md/lg/xl/full | có (cần Root) | tự viết xong | `kit/dialog.rs` (`Dialog`, `DialogSize`, `tab_trap`) |
 | 11 | Sheet cạnh phải | có (cần Root) | tự viết xong | `kit/side_sheet.rs` (`SideSheet`); `kit/sheet.rs` cũ là sheet launcher, giữ |
 | 12 | Popover | có | tự viết xong | `kit/popover.rs` (`Popover`, `PopoverSide`) |
 | 13 | Menu (submenu, check, radio, kbd) | có `PopupMenu` | tự viết xong | `kit/menu_model.rs` (`MenuModel`) + `kit/menu.rs` (`Menu`) |
-| 14 | Command surface | có `command/` | **chưa**: thuộc WP-04.9 `command.rs` | n/a |
+| 14 | Command surface | có `command/` | tự viết xong ở WP-04.9 | `kit/command.rs` (`CommandModel`, `Command`) |
 | 15 | Toast | có `Notification` (cần Root) | tự viết xong | `kit/toast.rs` (`ToastQueue`, `ToastHost`) |
 | 16 | Banner | không | tự viết xong | `kit/banner.rs` (`Banner`, `BannerModel`) |
 | 17 | Empty, Loading, Error | `empty.rs` (chỉ khung) | tự viết xong | `kit/empty.rs` (`Empty`, `EmptyKind`) |
 
 Dùng chung: `kit/overlay.rs` (`OverlayModel`: bọc `core_vm::focus::FocusStack`, Trap cho Dialog / Sheet, Popover cho popover; Esc, scrim, click ngoài, busy, trả focus). Ví dụ gọi: `Dialog::new("quit", Icon::Info, title, body, footer).size(DialogSize::Md).focus(frame, stops).on_close(..)`.
+
+Nhóm 2 (list ảo hoá, tree, command, tabstrip, splitter, colorpicker, keycapture, stepper, accordion, qr, imagecompare, markdown, chart): xem `native-win-lists.md`.
 
 ## Bất biến
 
@@ -44,4 +46,4 @@ Dùng chung: `kit/overlay.rs` (`OverlayModel`: bọc `core_vm::focus::FocusStack
 
 ## Liên kết
 
-Plan `.planning/native-ui/SPEC-04-design-system.md` mục 5; report `.planning/native-ui/wp/WP-04.8-report.md`; token `win-kit.md`; focus `core-vm/src/focus.rs`.
+Plan `.planning/native-ui/SPEC-04-design-system.md` mục 5; report `.planning/native-ui/wp/WP-04.8-report.md`, `WP-04.9-report.md`; token `win-kit.md`; focus `core-vm/src/focus.rs`.

@@ -12,7 +12,7 @@
 | Deep link, cửa sổ chính, thu nhỏ | `apps/core/crates/host-core/src/links.rs::handle`, `apps/shell/src/window.rs::create_main`, `window.rs::minimized_size` |
 | Env / cổng / app key | `apps/core/crates/core-serve/src/config.rs::ServeConfig`, `apps/core/crates/host-core/src/config.rs::ShellConfig`, `docs/env.md` |
 | Child webview Browser pane, keychain | `apps/shell/src/guest.rs`, `apps/core/crates/host-core/src/vault.rs`, `apps/core/crates/core-desk/src/keychain.rs` |
-| Cập nhật app, đóng gói | `apps/core/crates/host-core/src/update.rs`, `scripts/dist-tauri.mjs`, `apps/shell/tauri.conf.json` |
+| Cập nhật app, updater native, đóng gói | `host-core/src/update.rs` + `update/*` (`host-core-update.md`), `scripts/dist-native.mjs` |
 
 ## Terminal, quan sát, toast, tray
 

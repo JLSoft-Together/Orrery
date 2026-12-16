@@ -330,7 +330,9 @@ impl Render for Root {
             }))
             .on_action(cx.listener(|_, _: &Quit, _, cx| cx.quit()));
         let frame = frame.on_drop(cx.listener(|this, paths: &gpui::ExternalPaths, window, cx| this.drop_files(paths.paths(), window, cx)));
+        let sky = crate::ui::backdrop::sky_layer(crate::ui::backdrop::layers_for(crate::ui::theme::theme(cx)));
         super::keymap_cmd::attach(frame, cx)
+            .child(sky)
             .child(div().flex_1().min_h_0().flex().when(!hide_rail, |d| d.child(self.rail.clone())).child(main))
             .when(!compact, |d| d.child(sbar))
             .when_some(toasts, |d, o| d.child(o))

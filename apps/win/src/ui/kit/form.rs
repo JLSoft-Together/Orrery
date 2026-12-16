@@ -1,7 +1,8 @@
 use super::text::{Tone, body, caption, icon};
 use crate::ui::icons::Icon;
 use crate::ui::theme::{mix, theme};
-use crate::ui::tokens::{Radius, Size, Space, Type};
+use crate::ui::shape::{self, Corner};
+use crate::ui::tokens::{Size, Space, Type};
 use gpui::{App, Div, ElementId, FontWeight, SharedString, Stateful, div, prelude::*, relative};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -17,7 +18,7 @@ pub fn switch(id: impl Into<ElementId>, on: bool, enabled: bool, cx: &App) -> St
 
 pub fn checkbox(id: impl Into<ElementId>, on: bool, enabled: bool, cx: &App) -> Stateful<Div> {
     let th = theme(cx);
-    let d = div().id(id).size(Size::CHECK).flex_none().flex().items_center().justify_center().rounded(Radius::TAG);
+    let d = div().id(id).size(Size::CHECK).flex_none().flex().items_center().justify_center().rounded(shape::radius(Corner::Tag, cx));
     let d = if on {
         d.bg(th.ink).child(icon(Icon::Check, Tone::Primary, cx).size(Size::CHECK_ICON).text_color(th.canvas))
     } else {
@@ -36,7 +37,7 @@ pub fn bar(frac: f32, tone: Tone, cx: &App) -> Div {
     div()
         .flex_1()
         .h(Size::BAR_H)
-        .rounded(Radius::TAG)
+        .rounded(shape::radius(Corner::Tag, cx))
         .bg(mix(th.surface, th.line_strong, 0.5))
         .overflow_hidden()
         .child(div().h_full().w(relative(frac.clamp(0.0, 1.0))).bg(tone.color(th)))
@@ -79,7 +80,7 @@ pub fn stat(label: impl Into<SharedString>, value: impl Into<SharedString>, cx: 
         .gap(Space::XXS)
         .min_w(Size::STAT_MIN)
         .p(Space::LG)
-        .rounded(Radius::CARD)
+        .rounded(shape::radius(Corner::Card, cx))
         .border_1()
         .border_color(th.line)
         .bg(th.surface)
@@ -94,7 +95,7 @@ pub fn notice(text: impl Into<SharedString>, cx: &App) -> Div {
         .items_center()
         .gap(Space::MD)
         .p(Space::MD)
-        .rounded(Radius::CONTROL)
+        .rounded(shape::radius(Corner::Control, cx))
         .bg(th.fill)
         .text_size(Type::SM)
         .text_color(th.ink_muted)
@@ -104,7 +105,7 @@ pub fn notice(text: impl Into<SharedString>, cx: &App) -> Div {
 
 pub fn modal(cx: &App) -> Div {
     let th = theme(cx);
-    super::surface::panel(super::surface::Elevation::Floating, cx).bg(th.raised).rounded(Radius::DIALOG).flex().flex_col().overflow_hidden()
+    super::surface::panel(super::surface::Elevation::Floating, cx).bg(th.raised).rounded(shape::radius(Corner::Dialog, cx)).flex().flex_col().overflow_hidden()
 }
 
 pub fn modal_head(ic: Icon, title: impl Into<SharedString>, cx: &App) -> Div {
@@ -130,7 +131,7 @@ pub fn modal_foot(cx: &App) -> Div {
 pub fn heat_cell(level: u8, cx: &App) -> Div {
     let th = theme(cx);
     let c = if level == 0 { th.fill } else { mix(th.fill, th.working, 0.25 * f32::from(level.min(4))) };
-    div().size(Size::HEAT_CELL).flex_none().rounded(Radius::TAG).bg(c)
+    div().size(Size::HEAT_CELL).flex_none().rounded(shape::radius(Corner::Tag, cx)).bg(c)
 }
 
 pub fn tile(group: usize, selected: bool, cx: &App) -> Div {

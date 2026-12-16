@@ -38,12 +38,16 @@ fn show_hwnd(window: &Window, show: bool) {
 
 #[cfg(windows)]
 pub fn hide(window: &mut Window) {
+    crate::ui::motion::set_visible(false);
+    window.refresh();
     show_hwnd(window, false);
     report(false);
 }
 
 #[cfg(not(windows))]
 pub fn hide(window: &mut Window) {
+    crate::ui::motion::set_visible(false);
+    window.refresh();
     window.minimize_window();
     report(false);
 }
@@ -52,5 +56,7 @@ pub fn reveal(window: &mut Window) {
     #[cfg(windows)]
     show_hwnd(window, true);
     window.activate_window();
+    crate::ui::motion::set_visible(true);
+    window.refresh();
     report(true);
 }

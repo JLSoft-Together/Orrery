@@ -3,7 +3,8 @@ use super::e2e::e2e_id;
 use super::text::{Tone, icon};
 use crate::ui::icons::Icon;
 use crate::ui::theme::{Theme, theme};
-use crate::ui::tokens::{Radius, Size, Space, Type};
+use crate::ui::shape::{self, Corner};
+use crate::ui::tokens::{Size, Space, Type};
 use gpui::{App, FocusHandle, FontWeight, Hsla, IntoElement, KeyDownEvent, RenderOnce, SharedString, Window, div, prelude::*};
 use std::rc::Rc;
 
@@ -148,7 +149,7 @@ impl RenderOnce for Button {
             .h(Size::CONTROL)
             .when(icon_only, |d| d.w(Size::CONTROL))
             .when(!icon_only, |d| d.px(Space::XL))
-            .rounded(Radius::CONTROL)
+            .rounded(shape::radius(Corner::Control, cx))
             .border_1()
             .border_color(p.border)
             .bg(p.bg)
@@ -177,8 +178,9 @@ impl RenderOnce for Button {
         } else {
             d = d.cursor_not_allowed();
         }
-        let glyph = if self.loading { Some(Icon::Refresh) } else { self.glyph };
-        if let Some(g) = glyph {
+        if self.loading {
+            d = d.child(super::spinner::glyph(&self.name, p.ink, cx));
+        } else if let Some(g) = self.glyph {
             d = d.child(icon(g, Tone::Tertiary, cx).text_color(p.ink));
         }
         d.children(self.label)

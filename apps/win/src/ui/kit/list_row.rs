@@ -1,5 +1,6 @@
 use crate::ui::theme::{mix, theme};
-use crate::ui::tokens::{Radius, Size, Space, Type};
+use crate::ui::shape::{self, Corner};
+use crate::ui::tokens::{Size, Space, Type};
 use crate::vm::status::Status;
 use gpui::{App, Div, ElementId, Pixels, Stateful, div, prelude::*};
 
@@ -24,13 +25,13 @@ pub fn list_row(id: impl Into<ElementId>, selected: bool, cx: &App) -> Stateful<
     let hover = th.hover;
     let d = div()
         .id(id)
-        .h(Size::ROW)
+        .h(shape::row_h(cx))
         .w_full()
         .flex()
         .items_center()
         .gap(Space::MD)
         .px(Space::MD)
-        .rounded(Radius::CONTROL)
+        .rounded(shape::radius(Corner::Control, cx))
         .text_size(Type::BASE)
         .whitespace_nowrap()
         .overflow_hidden()

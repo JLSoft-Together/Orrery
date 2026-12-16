@@ -19,3 +19,15 @@ Index kế: `mac.md`, `mac-core.md` (core / instance / quit). Report: `.planning
 
 - Bounds qua FFI Rust (`to_mac_frame`), chung file `shell-appearance.json` với Tauri: chờ `ffi-swift` export.
 - Zoom UI, nền cửa sổ theo `set_background_all`, `vm.set_visible`.
+
+## Menu bar (WP-06.7)
+
+| File | Vai trò |
+|---|---|
+| `AppShell/Menu/MenuSpec.swift` | `MenuSpec` decode `menu_spec_json`, `KeyEquivalents`, `MenuSpecBuilder.item` |
+| `AppShell/Menu/MainMenu.swift` | `MainMenu.build(spec:target:)`: skeleton hệ thống (About / Hide / Quit, Edit qua responder chain, Window, Help) + section core theo id (`app file edit view go tools`) + mục Swift-only (`legacy`, bỏ phím trùng chord core); `join` bỏ separator thừa |
+| `AppShell/Menu/CommandRouter.swift` | `RegistryCommands.map` (id registry -> `CommandId`: settings, palette, wsNew, wsSplitRight, wsClose, wsReopen, wsFocusMode, wsProjects, wsExplorer, wsPrompts), `CommandRouter.dispatch` (modal mở thì chặn `ws*`, đóng tab khi layout rỗng thì ẩn cửa sổ), `AppMenuState` (wsReopen enabled, wsFocusMode check) |
+| `AppShell/Menu/MenuTarget.swift` | action `run` -> router; `validateMenuItem`: enabled = state && router.canHandle && không bị core tắt, đặt check |
+| `AppShell/Menu/MenuController.swift` | `install()` dựng lại `mainMenu` từ `menuSpecJson`; `trackLanguage` gọi lại khi đổi locale |
+
+Command core chưa có handler Swift (wsFind, wsRecent...) hiện disabled. Rebind phím: chưa có UI đổi, overrides đang `nil`.

@@ -17,7 +17,7 @@ public final class AppController: NSObject {
     private var compactWindow: CompactWindowController?
     private var window: NSWindow? { main?.window }
     private let launchArgs = Array(CommandLine.arguments.dropFirst())
-    private var menuTarget: MenuTarget?
+    private var menus: MenuController?
     private var toolbar: TitleToolbar?
     private var settingsWindow: SettingsWindow?
     private var poster: UserNotificationPoster?
@@ -79,9 +79,9 @@ public final class AppController: NSObject {
         app.openSettingsWindow = { settings.show() }
         let window = makeWindow(app: app)
         compactWindow = makeCompact(app: app)
-        let target = MenuTarget(app: app, window: window)
-        menuTarget = target
-        NSApp.mainMenu = MainMenu.build(target: target)
+        let menus = MenuController(target: MenuTarget.make(app: app, window: window), specJson: { menuSpecJson(overridesJson: nil) })
+        self.menus = menus
+        menus.install()
         if useCore { replyInput = HubPaneInput(hub: FfiTerminalHub(slot: core.slot), pid: lookup.pid) }
         installNotifier(app: app, env: env)
         if useCore { startCore(app: app) }
@@ -285,8 +285,8 @@ public final class AppController: NSObject {
             _ = app.languageRevision
         } onChange: { [weak self] in
             Task { @MainActor in
-                guard let self, let window = self.window, let target = self.menuTarget else { return }
-                NSApp.mainMenu = MainMenu.build(target: target)
+                guard let self, let window = self.window else { return }
+                self.menus?.install()
                 if let bar = self.toolbar { window.toolbar = bar.makeToolbar() }
                 self.settingsWindow?.relocalize()
                 self.compactWindow?.retitle()

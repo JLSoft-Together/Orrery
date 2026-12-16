@@ -151,5 +151,6 @@
 "WP-04.13": {"s":"doing","m":"any","model":"sonnet","at":"2026-12-16","why":"phần chung xong + commit: crate core-syntax tree-sitter 0.27, 17 ngôn ngữ, Highlighter edit tăng dần, Scope 8 giá trị khớp --ccm-syn-*, ngưỡng FPN-011 (400k UTF-16 / 2 MiB); còn: ~19 ngôn ngữ, golden so shiki, đo S7, ffi syntax_spans, 2 nửa app editor/minimap/code view"},
 "WP-04.16": {"s":"doing","m":"any","model":"sonnet","at":"2026-12-16","why":"phần chung xong + commit: core-vm::feedback (phase, hoãn 200ms, Pending), scripts/lint-feedback.mjs 2 luật (7 vi phạm own-timer hiện có, chưa vào qa); còn 2 nửa app (kit feedback win/mac, chuyển 7 chỗ timer sang helper)"},
 "WP-09.4": {"s":"done","m":"win","model":"sonnet","at":"2026-12-16","why":"main nghiệm thu 16/12, cổng ở G3-manual-pending; spike GPUI 0.3.16: input qua Window::dispatch_event/keystroke, chụp PrintWindow (win, chưa chạy thật), registry bằng mark() canvas ghi bounds; e2e-host/e2e-proto dùng lại, bind 127.0.0.1, token subprotocol, feature e2e; 17 lệnh + 5 lệnh chung (menu unsupported trên win); chặn gõ vào agent pane; 25+8+1 test; chưa: kịch bản smoke, ids_coverage Node, mark cho view feature (rail/monitor/pane/terminal), chạy trên Windows"},
-"WP-09.5": {"s":"doing","m":"mac","model":"sonnet","at":"2026-12-16","why":"apps/mac E2EBridge, song song 09.4 win"}
+"WP-09.5": {"s":"doing","m":"mac","model":"sonnet","at":"2026-12-16","why":"apps/mac E2EBridge, song song 09.4 win"},
+"WP-04.15": {"s":"doing","m":"any","model":"sonnet","at":"2026-12-16","why":"phần chung (tokens, ui-base, codegen) trước"}
 }

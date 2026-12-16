@@ -29,7 +29,7 @@ public final class SettingsChannelStore {
         case .devices: ["ccm:dev-snapshot"]
         case .accounts: ["ccm:accounts-list", "ccm:gh-accounts"]
         case .integrations: ["ccm:deepseek-status"]
-        case .data: ["ccm:capture-get", "ccm:agentdata-state", "ccm:update-state"]
+        case .data: ["ccm:capture-get", "ccm:agentdata-state"]
         default: []
         }
     }

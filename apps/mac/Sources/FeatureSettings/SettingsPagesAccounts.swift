@@ -93,19 +93,8 @@ struct DataPage: View {
         }
         .settingsFlash(model.flash == "agentData")
         SectionLabel(L.s("set.about.update"))
-        ChannelGate(load: model.channels.load("ccm:update-state")) { v in update(UpdateInfo(v)) }
+        UpdatePanel(model: model.update)
             .settingsFlash(model.flash == "update")
         InlineNote(L.s("set.data.diskOpen"), tone: .tertiary).padding(.vertical, Space.sm).settingsFlash(model.flash == "disk")
-    }
-
-    @ViewBuilder private func update(_ u: UpdateInfo) -> some View {
-        ValueRow(title: L.s("set.about.current"), value: u.current)
-        ValueRow(title: L.s("set.about.latest"), value: u.latest ?? L.s(u.checked ? "set.about.upToDate" : "set.about.notChecked"))
-        ValueRow(title: L.s("set.about.phase"), value: u.phase)
-        SettingsRow(L.s("set.about.check")) {
-            KitButton(L.s("set.about.check"), icon: .refresh, disabled: model.channels.busy != nil) {
-                model.channels.start("ccm:update-check", [], then: .store("ccm:update-state"))
-            }
-        }
     }
 }

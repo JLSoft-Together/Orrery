@@ -43,6 +43,7 @@ public final class SettingsModel {
     public var query = ""
     public private(set) var flash: String?
     public let channels = SettingsChannelStore()
+    public let update = UpdateModel()
     public let shortcuts = ShortcutEntry.all()
     public let about = AboutInfo.current()
     public private(set) var loginState: Bool?
@@ -75,7 +76,10 @@ public final class SettingsModel {
         didSet { defaults.set(queueAutoFill, forKey: SettingsPrefs.queueAutoFill) }
     }
     @ObservationIgnored public var hub: ChannelHub? {
-        didSet { channels.hub = hub }
+        didSet {
+            channels.hub = hub
+            update.hub = hub
+        }
     }
     @ObservationIgnored public var loginItem: (get: () -> Bool?, set: (Bool) -> Bool?)?
     @ObservationIgnored public var onLanguage: (() -> Void)?
@@ -118,6 +122,7 @@ public final class SettingsModel {
     public func refreshPage() async {
         loginState = loginItem?.get()
         await channels.refresh(page)
+        if page == .data { await update.refresh() }
     }
 
     public func setLogin(_ on: Bool) async {

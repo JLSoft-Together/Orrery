@@ -16779,6 +16779,788 @@
           }
         }
       }
+    },
+    "upd.current": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Orrery %@"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Orrery %@"
+          }
+        }
+      }
+    },
+    "upd.check": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check for updates"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kiểm tra cập nhật"
+          }
+        }
+      }
+    },
+    "upd.checking": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Checking..."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đang kiểm tra..."
+          }
+        }
+      }
+    },
+    "upd.checkedAt": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last checked %@"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kiểm tra lần cuối %@"
+          }
+        }
+      }
+    },
+    "upd.neverChecked": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not checked yet"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chưa kiểm tra"
+          }
+        }
+      }
+    },
+    "upd.upToDate": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You have the latest version."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bạn đang dùng bản mới nhất."
+          }
+        }
+      }
+    },
+    "upd.available": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Version %@ is available"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã có bản %@"
+          }
+        }
+      }
+    },
+    "upd.releaseTitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Orrery %@"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Orrery %@"
+          }
+        }
+      }
+    },
+    "upd.size": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Download size: %@ MB"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dung lượng tải: %@ MB"
+          }
+        }
+      }
+    },
+    "upd.autoCheck": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check automatically"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tự kiểm tra"
+          }
+        }
+      }
+    },
+    "upd.autoCheckHint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Looks on GitHub 30 seconds after start and then every 12 hours. Nothing downloads until you click."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Xem trên GitHub 30 giây sau khi mở app, rồi 12 giờ một lần. Không tải gì cho tới khi bạn bấm."
+          }
+        }
+      }
+    },
+    "upd.devHint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Development build: updates can be checked, installing opens the release page."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bản phát triển: kiểm tra được cập nhật, cài đặt sẽ mở trang phát hành."
+          }
+        }
+      }
+    },
+    "upd.download": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Download and install"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tải và cài"
+          }
+        }
+      }
+    },
+    "upd.skip": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skip this version"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bỏ qua bản này"
+          }
+        }
+      }
+    },
+    "upd.cancel": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancel download"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Huỷ tải"
+          }
+        }
+      }
+    },
+    "upd.openPage": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open release page"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mở trang phát hành"
+          }
+        }
+      }
+    },
+    "upd.showFile": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show file"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hiện file"
+          }
+        }
+      }
+    },
+    "upd.restart": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restart to update"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Khởi động lại để cập nhật"
+          }
+        }
+      }
+    },
+    "upd.installing": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restarting..."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đang khởi động lại..."
+          }
+        }
+      }
+    },
+    "upd.ready": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Downloaded and verified. Restart Orrery to finish the update."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã tải và kiểm tra xong. Khởi động lại Orrery để hoàn tất cập nhật."
+          }
+        }
+      }
+    },
+    "upd.downloadingPct": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Downloading... %d%%"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đang tải... %d%%"
+          }
+        }
+      }
+    },
+    "upd.downloadingUnknown": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Downloading... size unknown"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đang tải... chưa biết dung lượng"
+          }
+        }
+      }
+    },
+    "upd.progress": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ of %@ MB, %@ MB/s"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ / %@ MB, %@ MB/s"
+          }
+        }
+      }
+    },
+    "upd.progressUnknown": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ MB, %@ MB/s"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ MB, %@ MB/s"
+          }
+        }
+      }
+    },
+    "upd.keychain": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "After an update macOS may ask for access to the Keychain again. This is normal: choose Always Allow. If you choose Deny, secrets stay safe but Orrery cannot read them until you allow access."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sau mỗi lần cập nhật, macOS có thể hỏi lại quyền dùng Keychain. Đây là bình thường: chọn Always Allow. Nếu chọn Deny, secret vẫn an toàn nhưng Orrery chưa đọc được cho tới khi bạn cho phép."
+          }
+        }
+      }
+    },
+    "upd.quit.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quit Orrery to install?"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thoát Orrery để cài?"
+          }
+        }
+      }
+    },
+    "upd.quit.message": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Orrery quits now, installs %@ and opens again. Running panes are closed. macOS may ask for Keychain access afterwards: choose Always Allow."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Orrery thoát ngay, cài bản %@ rồi mở lại. Các pane đang chạy sẽ bị đóng. Sau đó macOS có thể hỏi quyền Keychain: chọn Always Allow."
+          }
+        }
+      }
+    },
+    "upd.quit.confirm": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quit and install"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thoát và cài"
+          }
+        }
+      }
+    },
+    "upd.error.offline": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not reach GitHub. Check the connection and try again."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không kết nối được GitHub. Kiểm tra mạng rồi thử lại."
+          }
+        }
+      }
+    },
+    "upd.error.feed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The update feed answered with something unexpected. Try again later."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nguồn cập nhật trả về dữ liệu không như mong đợi. Thử lại sau."
+          }
+        }
+      }
+    },
+    "upd.error.no-asset": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This release has no file for this computer. Download it from the release page."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bản này không có file cho máy này. Hãy tải từ trang phát hành."
+          }
+        }
+      }
+    },
+    "upd.error.no-digest": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No checksum was published for this file, so Orrery will not install it. Download it from the release page."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "File này không có mã kiểm tra nên Orrery không cài. Hãy tải từ trang phát hành."
+          }
+        }
+      }
+    },
+    "upd.error.digest": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The downloaded file did not match its checksum and was deleted. Try again."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "File tải về không khớp mã kiểm tra và đã bị xoá. Thử lại."
+          }
+        }
+      }
+    },
+    "upd.error.signature": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The signature of the downloaded file is missing or wrong, so Orrery will not install it. Try again later."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chữ ký của file tải về thiếu hoặc sai nên Orrery không cài. Thử lại sau."
+          }
+        }
+      }
+    },
+    "upd.error.asset-name": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The file does not match this app, channel or version, so Orrery will not install it. Download it from the release page."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "File không khớp app, kênh hoặc version này nên Orrery không cài. Hãy tải từ trang phát hành."
+          }
+        }
+      }
+    },
+    "upd.error.no-key": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This build has no update key, so it cannot verify updates. Download the new version from the release page."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bản này không có khoá cập nhật nên không kiểm được chữ ký. Hãy tải bản mới từ trang phát hành."
+          }
+        }
+      }
+    },
+    "upd.error.min-os": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The new version needs a newer macOS than this one."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bản mới cần macOS mới hơn máy này."
+          }
+        }
+      }
+    },
+    "upd.error.channel": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The release belongs to another channel (Preview or Stable), so it is not offered here."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bản này thuộc kênh khác (Preview hoặc Stable) nên không đưa vào đây."
+          }
+        }
+      }
+    },
+    "upd.error.not-newer": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This file is not newer than the version you have, so Orrery will not install it."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "File này không mới hơn bản đang dùng nên Orrery không cài."
+          }
+        }
+      }
+    },
+    "upd.error.download": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The download stopped. Try again."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quá trình tải bị dừng. Thử lại."
+          }
+        }
+      }
+    },
+    "upd.error.disk": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The file could not be saved. Check the free disk space and try again."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không lưu được file. Kiểm tra dung lượng trống rồi thử lại."
+          }
+        }
+      }
+    },
+    "upd.error.install": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The installer could not be started. Show the file and open it yourself."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không mở được trình cài đặt. Hãy hiện file và tự mở."
+          }
+        }
+      }
+    },
+    "upd.error.mac-readonly": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Orrery cannot replace itself in this folder. The disk image is open in Finder: drag Orrery to Applications."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Orrery không tự thay được chính nó trong thư mục này. Ảnh đĩa đã mở trong Finder: kéo Orrery vào Applications."
+          }
+        }
+      }
+    },
+    "upd.error.incomplete": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The last update did not finish. Show the file and open it yourself, or download it again."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lần cập nhật trước chưa xong. Hãy hiện file và tự mở, hoặc tải lại."
+          }
+        }
+      }
+    },
+    "upd.error.denied": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The update could not be started from this window."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không thể bắt đầu cập nhật từ cửa sổ này."
+          }
+        }
+      }
+    },
+    "upd.error.unknown": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The update failed. Try again later."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cập nhật không thành công. Thử lại sau."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

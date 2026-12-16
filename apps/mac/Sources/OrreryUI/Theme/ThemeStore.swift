@@ -128,7 +128,7 @@ public final class ThemeStore {
         if follow, let k = ThemePicker.pairKey(initial.rawValue, dark: sysDark), let next = ThemeId(rawValue: k) { initial = next }
         let custom = defaults.string(forKey: Self.customKey)
         var random = defaults.string(forKey: Self.randomKey)
-        if initial.variant.theme == ThemePicker.randomTheme { random = AppearanceBridge.randomLaunch(random).json }
+        if override == nil, random != nil, initial.variant.theme == ThemePicker.randomTheme { random = AppearanceBridge.randomLaunch(random).json }
         id = initial
         customJson = custom
         randomJson = random

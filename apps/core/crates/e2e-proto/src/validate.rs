@@ -1,5 +1,6 @@
 use crate::cmd::{Cmd, WaitCond, PROTO_VERSION};
 use crate::error::ErrorBody;
+use crate::ext::{check_mcp, seed_phone, seed_telegram, seed_workspace};
 use crate::node::ROLES;
 
 pub const FIXTURES: [&str; 7] = ["monitor", "workspace", "prefs", "git-repo", "files", "telegram", "phone"];
@@ -156,7 +157,16 @@ pub fn validate(cmd: &Cmd) -> Check {
             _ => Ok(()),
         },
         Cmd::PrefsGet { key } | Cmd::PrefsSet { key, .. } => nonempty("key", key),
-        Cmd::Seed { fixture, .. } => one_of("fixture", fixture, &FIXTURES),
+        Cmd::Seed { fixture, args } => {
+            one_of("fixture", fixture, &FIXTURES)?;
+            match fixture.as_str() {
+                "telegram" => seed_telegram(args).map(drop),
+                "phone" => seed_phone(args).map(drop),
+                "workspace" => seed_workspace(args).map(drop),
+                _ => Ok(()),
+            }
+        }
+        Cmd::Mcp { tool, args } => check_mcp(tool, args),
         Cmd::Window { op, w, h } => {
             one_of("op", op, &["hide", "show", "minimize", "resize"])?;
             if op == "resize" && (w.is_none() || h.is_none() || *w == Some(0) || *h == Some(0)) {

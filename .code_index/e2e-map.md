@@ -32,6 +32,11 @@
 - Win `kit::list_row` chưa gắn test id: `settings-pages`, `settings-search` chỉ chạy mac.
 - Bridge chưa có `app op:"open-link"` và `app op:"second-instance"`: `shell-deep-link`, `shell-single-instance` skip khi `unsupported` / `bad_args`.
 
+## Lệnh bridge dùng chung (E2E-OPS)
+
+`e2e-proto/src/ext.rs`: `app_ext` (đọc frame thô: `app open-link {url}` chỉ scheme `agent-monitor://` / `orrery://`, `app second-instance {args}` max 32 x 1024 ký tự; không đổi `Cmd::App` để adapter win không vỡ), `seed_telegram` (api bắt buộc `http://` loopback, không `user@`), `seed_phone` (role view / chat / full), `seed_workspace` (panes 1..16, menu `[A-Za-z0-9._-]`), `check_phone_link` (relayUrl loopback). `Cmd::Mcp {tool, args}` là lệnh thứ 28 (`mcp`), `sends_input` khi `send_to_session` hoặc `open_session submit:true`, `masks_result`. `PROTO_VERSION` giữ 1 (chỉ thêm, client Swift / JS gửi cứng 1).
+`e2e-host/src/ops.rs`: trait `Ops` (6 hàm, mặc định `unsupported`), `Adapter::ops()` mặc định `NoOps`; `dispatch.rs` chặn `app` ext + `mcp` + `seed telegram|phone|workspace` trước `Adapter::handle`, phone result phải có relayUrl loopback + token. Adapter muốn hỗ trợ: override `ops()`; gate agent pane cho `mcp` qua `targets_agent_pane`. Test: `e2e-proto/tests/protocol.rs`, `e2e-host/tests/ops.rs`. Stub Node: `app open-link|second-instance` trả đúng, `mcp` và seed mới `unsupported`.
+
 ## Liên kết
 
 `.planning/native-ui/SPEC-09-testing-qa.md` mục 4.8, 7.4, 8.4; `lint-test-ids.md`; `.planning/native-ui/wp/WP-09.11-report.md`.

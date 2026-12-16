@@ -25,7 +25,7 @@ fn args(name: &str) -> Value {
         "terminal.grid" => (&["paneId"], &[("paneId", "string")]),
         "terminal.feed" => (&["paneId", "base64"], &[("paneId", "string"), ("base64", "string"), ("steps", "integer")]),
         "latency.key" => (&["paneId", "text", "n"], &[("paneId", "string"), ("text", "string"), ("n", "integer")]),
-        "app" => (&["op"], &[("op", "string"), ("where", "string"), ("ms", "integer")]),
+        "app" => (&["op"], &[("op", "string"), ("where", "string"), ("ms", "integer"), ("url", "string"), ("args", "array")]),
         "ime.replay" => (&["script"], &[("id", "string"), ("paneId", "string"), ("script", "any")]),
         "vm" => (&["slice"], &[("slice", "string")]),
         "menu" => (&["path"], &[("path", "array")]),
@@ -33,6 +33,7 @@ fn args(name: &str) -> Value {
         "answer" => (&["dialog", "value"], &[("dialog", "string"), ("value", "any")]),
         "notify-log" => (&[], &[("since", "integer")]),
         "toast-reply" => (&["id", "text"], &[("id", "string"), ("text", "string"), ("op", "string")]),
+        "mcp" => (&["tool"], &[("tool", "string"), ("args", "object")]),
         _ => (&[], &[]),
     };
     let mut p = serde_json::Map::new();

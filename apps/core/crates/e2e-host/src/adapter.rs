@@ -1,3 +1,4 @@
+use crate::ops::{NoOps, Ops};
 use e2e_proto::{Cmd, ErrorBody};
 use serde_json::Value;
 use std::future::Future;
@@ -18,6 +19,10 @@ pub trait Adapter: Send + Sync + 'static {
 
     fn targets_agent_pane(&self, _cmd: &Cmd) -> bool {
         false
+    }
+
+    fn ops(&self) -> &dyn Ops {
+        &NoOps
     }
 
     fn handle(&self, cmd: Cmd) -> BoxFuture<Result<Value, ErrorBody>>;

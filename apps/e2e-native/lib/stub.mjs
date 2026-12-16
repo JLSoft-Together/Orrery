@@ -21,7 +21,7 @@ export const defaultTree = () => [
   { id: 'toolbar.disabled', role: 'button', label: 'Locked', value: '', enabled: false },
 ]
 
-export async function startStub({ token, dataDir, outDir, platform = 'mac', temp, nodes = defaultTree(), unsupported = ['menu', 'ime.replay'] }) {
+export async function startStub({ token, dataDir, outDir, platform = 'mac', temp, nodes = defaultTree(), unsupported = ['menu', 'ime.replay', 'mcp'] }) {
   const state = { nodes: nodes.map((n) => ({ ...n })), filter: '', focused: null, quit: false, log: [] }
   let busy = false
   const visible = () => state.nodes.filter((n) => !n.id.startsWith('rail.row.') || !state.filter || n.label.includes(state.filter))
@@ -68,7 +68,10 @@ export async function startStub({ token, dataDir, outDir, platform = 'mac', temp
       throw fail('timeout', 'waitFor', timeoutMs)
     },
     metrics: () => ({ rssPrivate: 100 * 1024 * 1024, cpu: 1.5, frames: { n: 10, p50: 4, p95: 8, p99: 12, max: 16 }, threads: 12, handles: 40 }),
-    seed: ({ fixture }) => ({ sessions: fixture === 'monitor' ? 3 : 0, panes: 0 }),
+    seed: ({ fixture }) => {
+      if (['telegram', 'phone', 'workspace'].includes(fixture)) throw fail('unsupported', `seed ${fixture}`)
+      return { sessions: fixture === 'monitor' ? 3 : 0, panes: 0 }
+    },
     'prefs.get': () => null,
     'prefs.set': ({ value }) => value,
     screenshot: ({ name }) => {
@@ -76,8 +79,10 @@ export async function startStub({ token, dataDir, outDir, platform = 'mac', temp
       writeFileSync(path, Buffer.from('89504e470d0a1a0a', 'hex'))
       return { path, w: 1, h: 1 }
     },
-    app: ({ op }) => {
+    app: ({ op, url }) => {
       if (op === 'quit') state.quit = true
+      if (op === 'open-link' && !/^(agent-monitor|orrery):\/\//i.test(String(url ?? ''))) throw fail('bad_args', 'open-link scheme')
+      if (op === 'second-instance') return { exited: true, code: 0 }
       return {}
     },
   }

@@ -1,4 +1,4 @@
-use e2e_proto::{schema, validate, Cmd, ErrorBody, ErrorCode, NodeInfo, Reply, Request, CMD_NAMES, ROLES};
+use e2e_proto::{app_ext, check_phone_link, schema, validate, Cmd, ErrorBody, ErrorCode, NodeInfo, Reply, Request, CMD_NAMES, ROLES};
 use serde_json::json;
 use std::path::PathBuf;
 
@@ -78,6 +78,7 @@ fn every_command_name_round_trips() {
         json!({"cmd":"answer","args":{"dialog":"d","value":"ok"}}),
         json!({"cmd":"notify-log","args":{}}),
         json!({"cmd":"toast-reply","args":{"id":"t","text":"hi"}}),
+        json!({"cmd":"mcp","args":{"tool":"list_sessions","args":{}}}),
     ];
     assert_eq!(samples.len(), CMD_NAMES.len());
     for (i, s) in samples.iter().enumerate() {
@@ -123,6 +124,19 @@ fn validate_rejects_bad_args() {
         r#"{"id":1,"cmd":"app","args":{"op":"clock"}}"#,
         r#"{"id":1,"cmd":"menu","args":{"path":[]}}"#,
         r#"{"id":1,"cmd":"latency.key","args":{"paneId":"p","text":"a","n":0}}"#,
+        r#"{"id":1,"cmd":"mcp","args":{"tool":""}}"#,
+        r#"{"id":1,"cmd":"mcp","args":{"tool":"a b"}}"#,
+        r#"{"id":1,"cmd":"mcp","args":{"tool":"x","args":[1]}}"#,
+        r#"{"id":1,"cmd":"seed","args":{"fixture":"telegram","args":{"api":"https://api.telegram.org","token":"t","pairedChatId":1}}}"#,
+        r#"{"id":1,"cmd":"seed","args":{"fixture":"telegram","args":{"api":"http://evil.example:80","token":"t","pairedChatId":1}}}"#,
+        r#"{"id":1,"cmd":"seed","args":{"fixture":"telegram","args":{"api":"http://127.0.0.1@evil.example","token":"t","pairedChatId":1}}}"#,
+        r#"{"id":1,"cmd":"seed","args":{"fixture":"telegram","args":{"api":"http://127.0.0.1:1","token":"t"}}}"#,
+        r#"{"id":1,"cmd":"seed","args":{"fixture":"telegram","args":{"api":"http://127.0.0.1:1","token":"t","pairedChatId":null}}}"#,
+        r#"{"id":1,"cmd":"seed","args":{"fixture":"phone","args":{"role":"root"}}}"#,
+        r#"{"id":1,"cmd":"seed","args":{"fixture":"workspace","args":{"panes":0}}}"#,
+        r#"{"id":1,"cmd":"seed","args":{"fixture":"workspace","args":{"panes":99}}}"#,
+        r#"{"id":1,"cmd":"seed","args":{"fixture":"workspace","args":{"menu":"a b"}}}"#,
+        r#"{"id":1,"cmd":"seed","args":{"fixture":"workspace","args":{"waiting":"yes"}}}"#,
     ];
     for b in bad {
         let req = parse(b);
@@ -151,4 +165,64 @@ fn node_info_round_trips_and_roles_are_closed() {
     let mut odd = n.clone();
     odd.role = "blob".into();
     assert!(!odd.is_known_role());
+}
+
+#[test]
+fn new_seed_and_mcp_args_validate() {
+    let good = [
+        r#"{"id":1,"cmd":"mcp","args":{"tool":"telegram_send","args":{"text":"x"}}}"#,
+        r#"{"id":1,"cmd":"mcp","args":{"tool":"list_sessions"}}"#,
+        r#"{"id":1,"cmd":"seed","args":{"fixture":"telegram","args":{"api":"http://127.0.0.1:5000","token":"fake-token","pairedChatId":42}}}"#,
+        r#"{"id":1,"cmd":"seed","args":{"fixture":"telegram","args":{"api":"http://localhost:5000/bot","token":"fake-token","pairedChatId":"42"}}}"#,
+        r#"{"id":1,"cmd":"seed","args":{"fixture":"telegram","args":{"api":"http://[::1]:5000","token":"fake-token","pairedChatId":42}}}"#,
+        r#"{"id":1,"cmd":"seed","args":{"fixture":"phone"}}"#,
+        r#"{"id":1,"cmd":"seed","args":{"fixture":"phone","args":{"role":"full"}}}"#,
+        r#"{"id":1,"cmd":"seed","args":{"fixture":"workspace"}}"#,
+        r#"{"id":1,"cmd":"seed","args":{"fixture":"workspace","args":{"waiting":true,"panes":2,"menu":"permission","addPane":true}}}"#,
+    ];
+    for g in good {
+        let req = parse(g);
+        assert!(validate(&req.cmd).is_ok(), "{g}: {:?}", validate(&req.cmd));
+    }
+}
+
+#[test]
+fn mcp_send_paths_count_as_input() {
+    assert!(parse(r#"{"id":1,"cmd":"mcp","args":{"tool":"send_to_session","args":{}}}"#).cmd.sends_input());
+    assert!(parse(r#"{"id":1,"cmd":"mcp","args":{"tool":"open_session","args":{"submit":true}}}"#).cmd.sends_input());
+    assert!(!parse(r#"{"id":1,"cmd":"mcp","args":{"tool":"open_session","args":{"submit":false}}}"#).cmd.sends_input());
+    assert!(!parse(r#"{"id":1,"cmd":"mcp","args":{"tool":"list_sessions"}}"#).cmd.sends_input());
+    assert!(parse(r#"{"id":1,"cmd":"mcp","args":{"tool":"list_sessions"}}"#).cmd.masks_result());
+}
+
+#[test]
+fn app_ext_ops_parse_and_validate() {
+    let f = |s: &str| app_ext(&serde_json::from_str(s).expect("json"));
+    assert!(f(r#"{"id":1,"cmd":"app","args":{"op":"quit"}}"#).is_none());
+    let ok = f(r#"{"id":1,"cmd":"app","args":{"op":"open-link","url":"agent-monitor://focus?k=a&t=b"}}"#).expect("some").expect("ok");
+    assert_eq!(ok, e2e_proto::AppExt::OpenLink { url: "agent-monitor://focus?k=a&t=b".into() });
+    for bad in [
+        r#"{"id":1,"cmd":"app","args":{"op":"open-link"}}"#,
+        r#"{"id":1,"cmd":"app","args":{"op":"open-link","url":"https://example.com/x"}}"#,
+        r#"{"id":1,"cmd":"app","args":{"op":"open-link","url":"file:///etc/passwd"}}"#,
+        r#"{"id":1,"cmd":"app","args":{"op":"open-link","url":"orrery://x\ny"}}"#,
+        r#"{"id":1,"cmd":"app","args":{"op":"second-instance","args":"x"}}"#,
+        r#"{"id":1,"cmd":"app","args":{"op":"second-instance","args":[1]}}"#,
+    ] {
+        let e = f(bad).expect("some").expect_err(bad);
+        assert_eq!(e.code, ErrorCode::BadArgs, "{bad}");
+    }
+    let many = format!(r#"{{"id":1,"cmd":"app","args":{{"op":"second-instance","args":{}}}}}"#, serde_json::to_string(&vec!["a"; 33]).expect("json"));
+    assert!(f(&many).expect("some").is_err());
+    let none = f(r#"{"id":1,"cmd":"app","args":{"op":"second-instance"}}"#).expect("some").expect("ok");
+    assert_eq!(none, e2e_proto::AppExt::SecondInstance { args: vec![] });
+}
+
+#[test]
+fn phone_link_must_be_loopback() {
+    assert!(check_phone_link(&json!({"relayUrl":"ws://127.0.0.1:9000/relay","token":"abc"})).is_ok());
+    assert!(check_phone_link(&json!({"relayUrl":"ws://[::1]:9000","token":"abc"})).is_ok());
+    assert_eq!(check_phone_link(&json!({"relayUrl":"wss://relay.example.com","token":"abc"})).unwrap_err().code, ErrorCode::Forbidden);
+    assert_eq!(check_phone_link(&json!({"relayUrl":"ws://127.0.0.1:1"})).unwrap_err().code, ErrorCode::BadArgs);
+    assert_eq!(check_phone_link(&json!({"token":"abc"})).unwrap_err().code, ErrorCode::BadArgs);
 }

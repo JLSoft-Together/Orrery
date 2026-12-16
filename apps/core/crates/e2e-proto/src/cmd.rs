@@ -186,12 +186,18 @@ pub enum Cmd {
         #[serde(default)]
         op: Option<String>,
     },
+    #[serde(rename = "mcp")]
+    Mcp {
+        tool: String,
+        #[serde(default)]
+        args: Value,
+    },
 }
 
-pub const CMD_NAMES: [&str; 27] = [
+pub const CMD_NAMES: [&str; 28] = [
     "hello", "tree", "find", "click", "type", "key", "scroll", "text", "screenshot", "waitFor", "metrics", "prefs.get",
     "prefs.set", "seed", "window", "terminal.text", "terminal.grid", "terminal.feed", "latency.key", "app", "ime.replay",
-    "vm", "menu", "status-item", "answer", "notify-log", "toast-reply",
+    "vm", "menu", "status-item", "answer", "notify-log", "toast-reply", "mcp",
 ];
 
 impl Cmd {
@@ -224,11 +230,17 @@ impl Cmd {
             Cmd::Answer { .. } => "answer",
             Cmd::NotifyLog { .. } => "notify-log",
             Cmd::ToastReply { .. } => "toast-reply",
+            Cmd::Mcp { .. } => "mcp",
         }
     }
 
     pub fn sends_input(&self) -> bool {
-        matches!(self, Cmd::Type { .. } | Cmd::Key { .. } | Cmd::TerminalFeed { .. } | Cmd::LatencyKey { .. } | Cmd::ImeReplay { .. })
+        match self {
+            Cmd::Mcp { tool, args } => {
+                tool == "send_to_session" || (tool == "open_session" && args.get("submit").and_then(Value::as_bool) == Some(true))
+            }
+            _ => matches!(self, Cmd::Type { .. } | Cmd::Key { .. } | Cmd::TerminalFeed { .. } | Cmd::LatencyKey { .. } | Cmd::ImeReplay { .. }),
+        }
     }
 
     pub fn masks_result(&self) -> bool {
@@ -242,6 +254,7 @@ impl Cmd {
                 | Cmd::PrefsGet { .. }
                 | Cmd::Vm { .. }
                 | Cmd::NotifyLog { .. }
+                | Cmd::Mcp { .. }
         )
     }
 }

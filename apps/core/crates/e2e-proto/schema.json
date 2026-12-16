@@ -17,10 +17,16 @@
     },
     "app": {
       "properties": {
+        "args": {
+          "type": "array"
+        },
         "ms": {
           "type": "integer"
         },
         "op": {
+          "type": "string"
+        },
+        "url": {
           "type": "string"
         },
         "where": {
@@ -133,6 +139,19 @@
         "paneId",
         "text",
         "n"
+      ]
+    },
+    "mcp": {
+      "properties": {
+        "args": {
+          "type": "object"
+        },
+        "tool": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "tool"
       ]
     },
     "menu": {
@@ -572,7 +591,8 @@
           "status-item",
           "answer",
           "notify-log",
-          "toast-reply"
+          "toast-reply",
+          "mcp"
         ]
       },
       "id": {

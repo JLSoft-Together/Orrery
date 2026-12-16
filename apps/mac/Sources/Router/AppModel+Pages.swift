@@ -7,6 +7,7 @@ import FeatureAgentTools
 extension AppModel {
     func performTool(_ command: CommandId) {
         switch command {
+        case .gitLog: openTool(.log, cwd: toolCwd)
         case .run: show(.run)
         case .devices: show(.devices)
         case .disk: show(.disk)

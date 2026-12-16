@@ -6,6 +6,7 @@ public enum PaneSource: Sendable, Equatable, Hashable {
     case shell
     case changes
     case files
+    case log
 }
 
 public enum PaneMode: String, Sendable, Equatable, Codable {

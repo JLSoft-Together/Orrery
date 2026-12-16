@@ -145,3 +145,23 @@ fn wake_moves_only_parked_panes_to_starting() {
     assert_eq!(state_of(&s, "b").as_deref(), Some("parked"));
     assert!(s.wake(&["a".to_owned()]).is_empty());
 }
+
+#[test]
+fn save_panes_makes_a_parked_pane_wakeable_and_rejects_bad_json() {
+    let (io, s) = svc(super::fake::FakeIo::new().with_now(super::tests_panes::NOW));
+    assert!(s.wake(&["a".to_owned()]).is_empty());
+    let ws = json!({
+        "panes": [
+            { "key": "a", "preset": "shell", "cwd": "/w/app", "parked": true },
+            { "key": "l", "preset": "log", "cwd": "/w/app", "kind": "log" }
+        ],
+        "tabs": [{ "key": "g1", "root": { "dir": "row", "ratio": 0.5, "a": { "pane": "a" }, "b": { "pane": "l" } }, "focus": "a" }],
+        "active": "a"
+    });
+    assert!(!s.save_panes("not json"));
+    assert!(!s.save_panes("[]"));
+    assert!(s.save_panes(&ws.to_string()));
+    assert!(io.prefs.lock().unwrap().get(super::model::PANES_KEY).unwrap().contains("\"parked\":true"));
+    assert_eq!(s.wake(&["a".to_owned(), "l".to_owned()]), vec!["a".to_owned()]);
+    assert_eq!(state_of(&s, "a").as_deref(), Some("starting"));
+}

@@ -25,13 +25,16 @@ Path tính từ gốc repo. Chi tiết từng crate ở file module cùng tên.
 | Kit Windows nhóm 1 (Button, Input, Textarea, Select, Toggle, Segmented, Chip, Tooltip, Dialog, Sheet, Popover, Menu, Toast, Banner, Empty), id E2E, audit gpui-component | `apps/win/src/ui/kit/{button,select,dialog,overlay,menu_model,toast}.rs`, `e2e.rs::e2e_id` (`native-win.md`) |
 | Kit mac QR / Markdown / Chart (`kit_geom.rs` FFI), shape theo theme, zoom chung | `apps/core/crates/ffi-swift/src/{kit_geom,shell}.rs`, `apps/mac/Sources/OrreryUI/Kit/{QR,Markdown,Chart,ChartSmall}.swift`, `Theme/{Shape,ShadowCss,ZoomStore}.swift` (`mac-kit-widgets.md`, `mac-appearance.md`) |
 | Diff inline / split mac | `mac-git-diff.md` |
-| Git Log mac (bảng, graph, filter, diff commit) | `mac-git-log.md` |
+| Git Log mac (bảng, graph, diff; mở Cmd+Shift+L, `AppModel+GitLog.swift`) | `mac-git-log.md` |
+| Snapshot scene mac | `mac-scene-snapshots.md` |
+| Mirror workspace mac -> host-core (`ccm.workspace.panes`, `ws_save_panes`, `ws_wake`) | `Router/WorkspaceMirrorWriter.swift`, `host-core/.../pane_life.rs` (`mac-app-wire.md`) |
 | Devices mac (thanh kết nối, QR, hàng, menu máy giả lập, `devices_ffi.rs`) | `apps/mac/Sources/FeatureRun/{DevicesModel+Connect,DeviceConnectBar,DeviceRowView,DeviceMenu}.swift`, `ffi-swift/src/devices_ffi.rs` (`mac-devices.md`) |
 | Code view / minimap / syntax mac (`syntax_spans`, `SyntaxHighlighter`) | `ffi-swift/src/syntax.rs`, `mac/Sources/OrreryUI/{Kit/CodeView,Kit/Minimap,Syntax/CodeSyntax}.swift` (`mac-syntax.md`) |
-| Bridge E2E adapter GPUI (server WS `e2e-host`, registry `mark`, click / type / key / scroll, metrics, screenshot, `vm`, `status-item`, `answer`, `notify-log`) | `apps/win/src/e2e/{bridge,exec,registry,mark,query,slices,probe}.rs` (`win-e2e.md`) |
+| Bridge E2E adapter GPUI (server WS `e2e-host`, registry `mark`, click / type / key / scroll, metrics, screenshot, `vm`, `answer`) | `apps/win/src/e2e/{bridge,exec,registry,mark,query,slices,probe}.rs` (`win-e2e.md`) |
 | Tô cú pháp tree-sitter (17 ngôn ngữ, span tăng dần, ngưỡng FPN-011) | `apps/core/crates/core-syntax/src/lib.rs::highlight`, `engine.rs::Highlighter` (`core-syntax.md`) |
 | List lớn mac (NSTableView / NSOutlineView bọc, ngưỡng 2 000, nối Files / Disk / History / LogList), update-event đẩy Swift | `apps/mac/Sources/OrreryUI/Kit/{KitTable,KitTableCore,KitOutline,KitBigList}.swift`, `apps/core/crates/ffi-swift/src/event_tap.rs` (`mac-lists.md`) |
 | Board Monitor mac (thẻ, monogram, Done, jump) | `apps/mac/Sources/FeatureOrbit/{Model/BoardCardInfo,Views/BoardCardParts}.swift` (`mac-monitor-board.md`) |
+| Card signals mac | `FeatureOrbit/Views/CardSignalsView.swift` (`mac-monitor-board.md`) |
 | Inbox mac phím J/K/E/S, snooze, Esc toast (P4.14) | `mac/Sources/FeatureInbox/Views/InboxView.swift` (`native-toasts.md`) |
 | Rail + footer mac (P4.12-13) | `mac/Sources/FeatureRail`, `Router/Shell` (`mac-rail-shell.md`) |
 
@@ -41,3 +44,4 @@ Path tính từ gốc repo. Chi tiết từng crate ở file module cùng tên.
 | Settings mac: Appearance 22 theme + custom + random, Shortcuts dialog + rebind, What's new, Update, menu rebind (P10.5 + P10.13) | `mac/Sources/FeatureSettings/{Theme,Shortcuts,Update}/`, `AppShell/Menu/`, `ffi-swift/src/{appearance,shortcuts,update}_ffi.rs` (`mac-settings-theme.md`) |
 | Usage + History + Recap mac: hero, chart ngày, models, project table, picker, plan limits stale; history feed, heat / tool stats core, search, recap + CSV / MD (P11.8-9) | `apps/mac/Sources/{FeatureUsage,FeatureDisk/History*}`, `ffi-swift/src/{usage_ffi,history_ffi}.rs` (`mac-usage-history.md`) |
 | App mac nối terminal / tips / dialog / INB-010: `wireAppHooks`, parked + onOpenFile, tips toast, dialog overlay chính, Ctrl+Opt+Q (MAC-WIRE) | `apps/mac/Sources/Router/AppModel+{Terminal,Tips}.swift`, `AppShell/Menu/KeyMonitor.swift` (`mac-app-wire.md`) |
+| Jump palette Cmd+J mac (session / worktree / project / máy, tách Cmd+K) | `apps/mac/Sources/FeaturePalette/{Jump,PaletteModel,PaletteView}.swift`, `Router/AppModel+Palette.swift::jumpModel` (`mac-palette.md`) |

@@ -208,6 +208,10 @@ pub fn ws_wake(core: &HostCore, keys: &[String]) -> Vec<String> {
     core.workspace_service().wake(keys)
 }
 
+pub fn ws_save_panes(core: &HostCore, json: &str) -> bool {
+    core.workspace_service().save_panes(json)
+}
+
 pub fn vm(core: &HostCore) -> Arc<VmHandle> {
     core.vm()
 }

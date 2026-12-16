@@ -148,6 +148,7 @@ struct PaneHeader: View {
         if tab.cwd != nil {
             out.append(MenuEntry(id: "files", title: L.s(CommandId.files.titleKey), icon: .folder) { hooks.openTool(.files, tab) })
             out.append(MenuEntry(id: "changes", title: L.s(CommandId.changes.titleKey), icon: .diff) { hooks.openTool(.changes, tab) })
+            out.append(MenuEntry(id: "gitLog", title: L.s(CommandId.gitLog.titleKey), icon: .branch) { hooks.openTool(.log, tab) })
         }
         out.append(MenuEntry(id: "reopen", title: L.s("ws.menu.reopen"), icon: .reopen, disabled: !model.layout.canReopen) { hooks.reopenClosed() })
         out.append(MenuEntry(id: "layouts", title: L.s("ws.menu.layouts"), icon: .layouts) { hooks.showLayouts() })

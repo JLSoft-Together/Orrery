@@ -7,6 +7,7 @@ import FeatureRail
 extension AppModel {
     func startCore() {
         guard coreTask == nil, let feed = monitor.derived else { return }
+        workspaceMirror.write = { [weak self] json in await self?.paneWake?.save(panesJson: json) ?? false }
         coreTask = Task { [weak self] in
             for await next in feed.frames() {
                 guard let self else { return }
@@ -41,17 +42,21 @@ extension AppModel {
                 case .shell: return "shell"
                 case .changes: return "changes"
                 case .files: return "files"
+                case .log: return "log"
                 case .session(let ref):
                     let p = self?.session(ref)?.provider ?? .claude
                     return p == .shell ? "shell" : p.rawValue
                 }
-            }
+            },
+            parked: { [terminals] tab in terminals.isParked(tab.id) }
         )
     }
 
     public func pushCoreContexts() {
         guard let feed = monitor.derived else { return }
-        let rail = CoreContexts.json(CoreContexts.rail(workspace.layout, facts: corePaneFacts))
+        let railContext = CoreContexts.rail(workspace.layout, facts: corePaneFacts)
+        let rail = CoreContexts.json(railContext)
+        workspaceMirror.submit(CoreContexts.json(CoreContexts.savedWorkspace(railContext)))
         if rail != lastContexts.rail {
             lastContexts.rail = rail
             feed.setRailContext(rail)

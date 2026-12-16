@@ -101,7 +101,7 @@ extension AppModel {
     func unstageSecret(_ path: String) {
         guard let repo = secretRepo else { return }
         secretHits.removeAll { $0.path == path }
-        let model = changesModels.values.first { $0.repo == repo }
+        let model = toolModels.changes.values.first { $0.repo == repo }
         Task { await model?.unstagePath(path) }
     }
 

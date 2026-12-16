@@ -61,6 +61,7 @@ extension PaneTab {
         case .session, .shell: .terminal
         case .changes: .diff
         case .files: .folder
+        case .log: .branch
         }
     }
 }

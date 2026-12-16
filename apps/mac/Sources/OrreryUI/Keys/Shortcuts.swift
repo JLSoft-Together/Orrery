@@ -38,7 +38,7 @@ public struct Shortcut: Sendable, Hashable {
 }
 
 public enum CommandId: String, Sendable, CaseIterable {
-    case palette, jump, newSession, newShell, splitRight, closeTab, toggleChat, needsYou, orbit, usage, files, changes, settings, nextTheme
+    case palette, jump, newSession, newShell, splitRight, closeTab, toggleChat, needsYou, orbit, usage, files, changes, gitLog, settings, nextTheme
     case compact, commandPanel, reopenClosed, overview, focusMode, projects, layouts
     case run, devices, disk, history, planBoard, prompts, queue
     case zoomIn, zoomOut, zoomReset
@@ -60,6 +60,7 @@ public enum CommandId: String, Sendable, CaseIterable {
         case .usage: Shortcut("u", [.command, .shift])
         case .files: Shortcut("e", [.command, .shift])
         case .changes: Shortcut("g", [.command, .shift])
+        case .gitLog: Shortcut("l", [.command, .shift])
         case .settings: Shortcut(",", .command)
         case .nextTheme: nil
         case .compact: Shortcut("m", [.command, .shift])
@@ -100,6 +101,7 @@ public enum CommandId: String, Sendable, CaseIterable {
         case .usage: .usage
         case .files: .folder
         case .changes: .diff
+        case .gitLog: .branch
         case .settings: .settings
         case .nextTheme: .theme
         case .compact: .compact

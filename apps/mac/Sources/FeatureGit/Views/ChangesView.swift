@@ -4,11 +4,13 @@ import OrreryUI
 
 public struct ChangesContext {
     public var review: (() -> Void)?
+    public var openLog: (() -> Void)?
     public var targets: () -> [CommentTarget]
     public var input: any PaneInput
 
-    public init(review: (() -> Void)?, targets: @escaping () -> [CommentTarget] = { [] }, input: any PaneInput = LoggingPaneInput()) {
+    public init(review: (() -> Void)?, openLog: (() -> Void)? = nil, targets: @escaping () -> [CommentTarget] = { [] }, input: any PaneInput = LoggingPaneInput()) {
         self.review = review
+        self.openLog = openLog
         self.targets = targets
         self.input = input
     }
@@ -61,6 +63,10 @@ public struct ChangesView: View {
             FilterChip(L.s("code.wrap"), icon: .wrap, selected: wrap) { wrap.toggle() }
                 .help(L.s("code.wrap.help"))
             IconButton(.refresh, label: L.s("changes.refresh")) { Task { await model.load() } }
+            if let openLog = context.openLog {
+                KitButton(L.s("changes.openLog"), icon: .branch, variant: .ghost, action: openLog)
+                    .help(L.s("changes.openLog.help"))
+            }
             if let review = context.review {
                 KitButton(L.s("changes.review"), icon: .codex, disabled: model.files.isEmpty, action: review)
                     .help(L.s("changes.review.help"))

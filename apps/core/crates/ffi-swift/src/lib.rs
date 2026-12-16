@@ -98,7 +98,7 @@ pub use vm_dto::*;
 pub use vm_tree_dto::*;
 pub use ws_drag::*;
 pub use ws_geom::*;
-pub use ws_wake::ws_wake;
+pub use ws_wake::{ws_save_panes, ws_wake};
 
 uniffi::setup_scaffolding!("orrery_core");
 

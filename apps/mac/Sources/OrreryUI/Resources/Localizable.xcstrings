@@ -7028,13 +7028,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Double-click to rename"
+            "value": "Click to rename"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bấm đúp để đổi tên"
+            "value": "Bấm để đổi tên"
           }
         }
       }
@@ -20737,6 +20737,686 @@
           "stringUnit": {
             "state": "translated",
             "value": "%d subagent"
+          }
+        }
+      }
+    },
+    "orbit.group.agent": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Agent"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Agent"
+          }
+        }
+      }
+    },
+    "orbit.view.group": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Group by %@"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nhóm theo %@"
+          }
+        }
+      }
+    },
+    "orbit.view.label": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Group by %1$@, project %2$@"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nhóm theo %1$@, project %2$@"
+          }
+        }
+      }
+    },
+    "orbit.filter.anyProject": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All projects"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mọi project"
+          }
+        }
+      }
+    },
+    "orbit.rename.remote": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rename only works on this machine"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chỉ đổi tên được trên máy này"
+          }
+        }
+      }
+    },
+    "orbit.copied": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copied"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã copy"
+          }
+        }
+      }
+    },
+    "orbit.copyFailed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not copy to the clipboard"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không copy được vào clipboard"
+          }
+        }
+      }
+    },
+    "board.lastTurn": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Last turn: %1$d files +%2$d -%3$d"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lượt gần nhất: %1$d file +%2$d -%3$d"
+          }
+        }
+      }
+    },
+    "signal.quiet": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No output for %@"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không có output %@"
+          }
+        }
+      }
+    },
+    "signal.quiet.help": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Working but nothing new in the transcript. A long command, a hung tool or a network stall."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đang chạy nhưng transcript không có gì mới. Có thể là lệnh dài, tool bị treo hoặc mạng nghẽn."
+          }
+        }
+      }
+    },
+    "signal.cache.cold": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prompt cache expired"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cache prompt đã hết hạn"
+          }
+        }
+      }
+    },
+    "signal.cache.coldCost": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cache expired, next prompt about +%@"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cache hết hạn, prompt kế tiếp ≈ +%@"
+          }
+        }
+      }
+    },
+    "signal.cache.coldHelp": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The next prompt rewrites %@ tokens to the cache. Estimate at API list prices."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prompt kế tiếp phải ghi lại %@ token vào cache. Ước tính theo giá API niêm yết."
+          }
+        }
+      }
+    },
+    "signal.cache.warm": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prompt cache warm, %@ left"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cache prompt còn ấm, còn %@"
+          }
+        }
+      }
+    },
+    "signal.cache.warmHelp": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reply now and %@ cached tokens are re-read cheaply."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trả lời ngay thì %@ token được đọc lại từ cache với giá rẻ."
+          }
+        }
+      }
+    },
+    "signal.compacting": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compacting context, %@"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đang compact, %@"
+          }
+        }
+      }
+    },
+    "signal.compactingAuto": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auto-compacting context, %@"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đang tự compact, %@"
+          }
+        }
+      }
+    },
+    "signal.denied": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auto mode denied %d times"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auto mode từ chối %d lần"
+          }
+        }
+      }
+    },
+    "signal.denied.help": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tool calls auto mode refused: %@"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Các lệnh tool auto mode đã chặn: %@"
+          }
+        }
+      }
+    },
+    "signal.loop": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ failed %2$d times in 5 min"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ lỗi %2$d lần trong 5 phút"
+          }
+        }
+      }
+    },
+    "signal.loop.help": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$d of %2$d tool calls failed in the last 5 minutes. The agent may be retrying the same thing."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$d/%2$d lần gọi tool lỗi trong 5 phút qua. Agent có thể đang thử lại cùng một việc."
+          }
+        }
+      }
+    },
+    "signal.unknownTool": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tool"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "tool"
+          }
+        }
+      }
+    },
+    "signal.conflict": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Same checkout as %@"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chung thư mục làm việc với %@"
+          }
+        }
+      }
+    },
+    "signal.conflict.help": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Several sessions work in one repo and branch and can overwrite each other's files. A git worktree per session avoids it."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nhiều session làm trong cùng repo và branch, có thể sửa đè file của nhau. Dùng git worktree riêng cho từng session để tránh."
+          }
+        }
+      }
+    },
+    "signal.sensitive.badge": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d sensitive changes"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d thay đổi nhạy cảm"
+          }
+        }
+      }
+    },
+    "signal.sensitive.help": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Agent touched sensitive files or ran risky commands. Click to show."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Agent đã chạm file nhạy cảm hoặc chạy lệnh rủi ro. Bấm để xem."
+          }
+        }
+      }
+    },
+    "signal.sensitive.open": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open file"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mở file"
+          }
+        }
+      }
+    },
+    "signal.sensitive.ignore": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ignore in this project"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bỏ qua trong project này"
+          }
+        }
+      }
+    },
+    "signal.sensitive.ignoreHelp": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stop warning about %1$@ in %2$@"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ngừng cảnh báo %1$@ trong %2$@"
+          }
+        }
+      }
+    },
+    "signal.expanded": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Expanded"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã mở"
+          }
+        }
+      }
+    },
+    "signal.collapsed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Collapsed"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã thu"
+          }
+        }
+      }
+    },
+    "sensitive.rule.outside-project": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "file outside the project"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "file ngoài project"
+          }
+        }
+      }
+    },
+    "sensitive.rule.git-force-push": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "git push --force"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "git push --force"
+          }
+        }
+      }
+    },
+    "sensitive.rule.git-reset-hard": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "git reset --hard"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "git reset --hard"
+          }
+        }
+      }
+    },
+    "sensitive.rule.git-clean": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "git clean -fd"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "git clean -fd"
+          }
+        }
+      }
+    },
+    "sensitive.rule.rm-rf": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "rm -rf outside the project"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "rm -rf ngoài project"
+          }
+        }
+      }
+    },
+    "sensitive.rule.del-s": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "del /s outside the project"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "del /s ngoài project"
+          }
+        }
+      }
+    },
+    "sensitive.rule.remove-item-recurse": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove-Item -Recurse outside the project"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove-Item -Recurse ngoài project"
+          }
+        }
+      }
+    },
+    "sensitive.rule.adb-uninstall": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "adb uninstall"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "adb uninstall"
+          }
+        }
+      }
+    },
+    "sensitive.rule.drop-table": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DROP TABLE"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "DROP TABLE"
           }
         }
       }

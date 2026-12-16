@@ -15,4 +15,11 @@ public struct FfiPaneWake: Sendable {
             wsWake(core: host.handle, keys: paneKeys)
         }.value
     }
+
+    public func save(panesJson: String) async -> Bool {
+        guard let host = await slot.current() else { return false }
+        return await Task.detached(priority: .utility) {
+            wsSavePanes(core: host.handle, json: panesJson)
+        }.value
+    }
 }

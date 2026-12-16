@@ -49,8 +49,7 @@ extension AppModel {
         let removed = workspace.layout.restore(saved) { [weak self] ref in self?.session(ref) != nil }
         for id in removed {
             terminals.close(id)
-            changesModels[id] = nil
-            filesModels[id] = nil
+            toolModels.drop(id)
         }
     }
 

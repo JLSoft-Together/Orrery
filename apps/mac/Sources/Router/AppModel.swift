@@ -64,8 +64,8 @@ public final class AppModel {
     @ObservationIgnored public var notifier: Notifier?
     @ObservationIgnored public var openSettingsWindow: (() -> Void)?
     @ObservationIgnored public internal(set) var paneInput: any PaneInput = LoggingPaneInput()
-    @ObservationIgnored var changesModels: [String: ChangesModel] = [:]
-    @ObservationIgnored var filesModels: [String: FilesModel] = [:]
+    @ObservationIgnored let toolModels = ToolModelCache()
+    @ObservationIgnored let workspaceMirror = WorkspaceMirrorWriter()
     @ObservationIgnored let defaults: UserDefaults
     public var page: AppPage = .workspace
     public var overlay: AppOverlay?
@@ -225,8 +225,7 @@ public final class AppModel {
         workspace.layout.close(id)
         if let title { toastClosed(title) }
         terminals.close(id)
-        changesModels[id] = nil
-        filesModels[id] = nil
+        toolModels.drop(id)
     }
 
     public func closeFocusedTab() {
@@ -287,7 +286,7 @@ public final class AppModel {
         case .focusMode: toggleFocusMode()
         case .projects: openProjects()
         case .layouts: showLayouts()
-        case .run, .devices, .disk, .history, .planBoard, .prompts, .queue, .zoomIn, .zoomOut, .zoomReset, .toggleRail, .filterRail, .shareMode, .answerNext: performTool(command)
+        case .gitLog, .run, .devices, .disk, .history, .planBoard, .prompts, .queue, .zoomIn, .zoomOut, .zoomReset, .toggleRail, .filterRail, .shareMode, .answerNext: performTool(command)
         }
     }
 

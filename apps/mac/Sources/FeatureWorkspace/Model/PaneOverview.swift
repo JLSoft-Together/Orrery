@@ -58,6 +58,14 @@ public struct PaneOverview: Equatable {
         index = items.isEmpty ? 0 : min(max(startAt, 0), items.count - 1)
     }
 
+    static func descriptionKey(_ source: PaneSource) -> String {
+        switch source {
+        case .changes: "ws.overview.changes"
+        case .log: "ws.overview.log"
+        default: "ws.overview.files"
+        }
+    }
+
     public static func items(tabs: [PaneTab], mru: [String], source: OverviewSource) -> [OverviewItem] {
         let byId = Dictionary(tabs.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
         var ordered = mru.compactMap { byId[$0] }
@@ -72,7 +80,7 @@ public struct PaneOverview: Equatable {
                 subtitle: source.subtitle(tab),
                 status: source.status(tab),
                 tail: terminal ? Array(source.tail(tab.id).suffix(tailLines)) : [],
-                description: terminal ? nil : L.s(tab.source == .changes ? "ws.overview.changes" : "ws.overview.files"),
+                description: terminal ? nil : L.s(PaneOverview.descriptionKey(tab.source)),
                 terminal: terminal
             )
         }

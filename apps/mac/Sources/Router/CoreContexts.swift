@@ -70,6 +70,21 @@ struct CoreUsageQuery: Encodable, Equatable {
 struct CorePaneFacts: @unchecked Sendable {
     var paneKey: @MainActor (PaneTab) -> String
     var preset: @MainActor (PaneTab) -> String
+    var parked: @MainActor (PaneTab) -> Bool = { _ in false }
+}
+
+struct CoreSavedPane: Encodable, Equatable {
+    var key: String
+    var preset: String
+    var kind: String
+    var cwd: String?
+    var parked: Bool?
+}
+
+struct CoreSavedWorkspace: Encodable, Equatable {
+    var panes: [CoreSavedPane]
+    var tabs: [CoreRailTab]
+    var active: String?
 }
 
 enum CoreContexts {
@@ -85,7 +100,8 @@ enum CoreContexts {
                 let key = facts.paneKey(t)
                 ctx.panes.append(CoreRailPane(
                     key: key, kind: kind(t.source), preset: facts.preset(t), title: t.title, cwd: t.cwd,
-                    terminalId: t.session.flatMap { $0.isLocal ? $0.id : nil }
+                    terminalId: t.session.flatMap { $0.isLocal ? $0.id : nil },
+                    state: facts.parked(t) ? "parked" : "running"
                 ))
                 ctx.labels[key] = t.title
             }
@@ -94,11 +110,20 @@ enum CoreContexts {
         return ctx
     }
 
+    static func savedWorkspace(_ rail: CoreRailContext) -> CoreSavedWorkspace {
+        CoreSavedWorkspace(
+            panes: rail.panes.map { CoreSavedPane(key: $0.key, preset: $0.preset, kind: $0.kind, cwd: $0.cwd, parked: $0.state == "parked" ? true : nil) },
+            tabs: rail.tabs,
+            active: rail.tabs.first { $0.focus == rail.activeKey }?.key
+        )
+    }
+
     static func kind(_ source: PaneSource) -> String {
         switch source {
         case .session, .shell: "term"
         case .changes: "changes"
         case .files: "file"
+        case .log: "log"
         }
     }
 

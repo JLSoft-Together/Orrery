@@ -2,7 +2,7 @@ import Foundation
 import OrreryBridge
 
 public enum SavedKind: String, Codable, Sendable {
-    case session, shell, changes, files
+    case session, shell, changes, files, log
 }
 
 public struct SavedTab: Codable, Sendable, Equatable {
@@ -37,6 +37,7 @@ extension PaneTab {
         case .shell: kind = .shell
         case .changes: kind = .changes
         case .files: kind = .files
+        case .log: kind = .log
         }
         return SavedTab(kind: kind, machine: session?.machine, sessionId: sessionId, title: title, cwd: cwd, mode: mode)
     }
@@ -115,6 +116,8 @@ extension WorkspaceLayout {
             return PaneTab(id: nextId("t"), source: .changes, title: st.title, cwd: st.cwd)
         case .files:
             return PaneTab(id: nextId("t"), source: .files, title: st.title, cwd: st.cwd)
+        case .log:
+            return PaneTab(id: nextId("t"), source: .log, title: st.title, cwd: st.cwd)
         }
     }
 }

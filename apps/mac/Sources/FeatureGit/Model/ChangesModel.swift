@@ -19,6 +19,7 @@ public enum GitConfirm: Sendable, Equatable {
 @Observable
 public final class ChangesModel {
     public let repo: String
+    @ObservationIgnored public var onLoaded: ((String) -> Void)?
     @ObservationIgnored public var precommit: (@MainActor (String, [String]) async -> Bool)?
     public let comments: CommentsModel
     public internal(set) var phase: LoadPhase = .loading
@@ -82,6 +83,7 @@ public final class ChangesModel {
             phase = .failed(LoadFailure(error))
         }
         branches = (try? await git.branches(repo: repo)) ?? branches
+        onLoaded?(repo)
     }
 
     public func select(_ path: String, force: Bool = false) async {

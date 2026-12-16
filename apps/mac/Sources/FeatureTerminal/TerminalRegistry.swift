@@ -114,6 +114,10 @@ public final class TerminalRegistry {
         (views[tabId] as? HubTerminalView)?.toggleBookmark(line: line)
     }
 
+    public func isParked(_ tabId: String) -> Bool {
+        (views[tabId] as? HubTerminalView)?.parked ?? false
+    }
+
     public func setParked(_ tabId: String, _ parked: Bool) {
         (views[tabId] as? HubTerminalView)?.parked = parked
     }

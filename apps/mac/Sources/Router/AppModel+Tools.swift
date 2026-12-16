@@ -15,7 +15,11 @@ extension AppModel {
     public func openTool(_ source: PaneSource, cwd: String?) {
         guard let cwd, !cwd.isEmpty else { return }
         page = .workspace
-        let key = source == .files ? "files.tab" : "changes.tab"
+        let key = switch source {
+        case .files: "files.tab"
+        case .log: "log.tab"
+        default: "changes.tab"
+        }
         workspace.layout.openTool(source, title: L.f(key, Format.lastPathComponent(cwd) ?? cwd), cwd: cwd)
     }
 
@@ -42,25 +46,27 @@ extension AppModel {
     }
 
     func changesModel(for tab: PaneTab) -> ChangesModel {
-        if let m = changesModels[tab.id] { return m }
+        if let m = toolModels.changes[tab.id] { return m }
         let m = ChangesModel(repo: tab.cwd ?? "", git: git, defaults: defaults)
         m.precommit = { [weak self] repo, paths in await self?.guardCommit(repo: repo, paths: paths) ?? true }
-        changesModels[tab.id] = m
+        m.onLoaded = { [weak self] repo in self?.repoStatusLoaded(repo) }
+        toolModels.changes[tab.id] = m
         return m
     }
 
     func filesModel(for tab: PaneTab) -> FilesModel {
-        if let m = filesModels[tab.id] { return m }
+        if let m = toolModels.files[tab.id] { return m }
         let m = FilesModel(root: tab.cwd ?? "", source: files)
-        filesModels[tab.id] = m
+        toolModels.files[tab.id] = m
         return m
     }
 
-    public func filesModel(tabId: String) -> FilesModel? { filesModels[tabId] }
-    public func changesModel(tabId: String) -> ChangesModel? { changesModels[tabId] }
+    public func filesModel(tabId: String) -> FilesModel? { toolModels.files[tabId] }
+    public func changesModel(tabId: String) -> ChangesModel? { toolModels.changes[tabId] }
 
     public func appBecameActive() {
         worktrees.refreshAll()
+        refreshOpenLogs()
         returnFromAway()
     }
 
@@ -88,6 +94,7 @@ extension AppModel {
         let repo = tab.cwd ?? ""
         return ChangesContext(
             review: { [weak self] in self?.reviewWithCodex(cwd: tab.cwd) },
+            openLog: { [weak self] in self?.openTool(.log, cwd: tab.cwd) },
             targets: { [weak self] in self?.commentTargets(repo: repo) ?? [] },
             input: paneInput
         )

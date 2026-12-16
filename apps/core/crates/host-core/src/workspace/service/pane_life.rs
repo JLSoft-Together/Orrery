@@ -59,6 +59,15 @@ impl WorkspaceService {
         parked
     }
 
+    pub fn save_panes(&self, json: &str) -> bool {
+        if !serde_json::from_str::<serde_json::Value>(json).is_ok_and(|v| v.get("panes").is_some_and(|p| p.is_array())) {
+            return false;
+        }
+        self.io.set_pref(super::model::PANES_KEY, json);
+        lock(&self.model).refresh(self.io.as_ref());
+        true
+    }
+
     pub fn start_plan(&self, key: &str) -> Option<(StartPlan, bool)> {
         let mut m = lock(&self.model);
         m.refresh(self.io.as_ref());

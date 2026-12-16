@@ -34,6 +34,7 @@ pub(crate) struct Re {
     node: Node,
     groups: usize,
     icase: bool,
+    multi: bool,
 }
 
 type Caps = Vec<Option<(usize, usize)>>;
@@ -282,7 +283,12 @@ impl Parser<'_> {
 struct Run<'a> {
     t: &'a [char],
     icase: bool,
+    multi: bool,
     steps: usize,
+}
+
+fn is_line_end(c: char) -> bool {
+    matches!(c, '\n' | '\r' | '\u{2028}' | '\u{2029}')
 }
 
 const STEP_LIMIT: usize = 5_000_000;
@@ -305,8 +311,8 @@ impl Run<'_> {
             Node::Char(c) => i < self.t.len() && self.eq(self.t[i], *c) && k(self, i + 1, caps),
             Node::Any => i < self.t.len() && !matches!(self.t[i], '\n' | '\r' | '\u{2028}' | '\u{2029}') && k(self, i + 1, caps),
             Node::Class(cl) => i < self.t.len() && cl.hit(self.t[i], self.icase) && k(self, i + 1, caps),
-            Node::Start => i == 0 && k(self, i, caps),
-            Node::End => i == self.t.len() && k(self, i, caps),
+            Node::Start => (i == 0 || (self.multi && is_line_end(self.t[i - 1]))) && k(self, i, caps),
+            Node::End => (i == self.t.len() || (self.multi && is_line_end(self.t[i]))) && k(self, i, caps),
             Node::WordB(want) => {
                 let at = (i > 0 && self.word_at(i - 1)) != self.word_at(i);
                 at == *want && k(self, i, caps)
@@ -388,13 +394,13 @@ impl Re {
         let chars: Vec<char> = src.chars().collect();
         let mut p = Parser { s: &chars, i: 0, groups: 0 };
         let node = p.alt();
-        Re { node, groups: p.groups, icase: flags.contains('i') }
+        Re { node, groups: p.groups, icase: flags.contains('i'), multi: flags.contains('m') }
     }
 
     fn run_at(&self, t: &[char], start: usize) -> Option<Caps> {
         let mut caps: Caps = vec![None; self.groups + 1];
         let mut end = None;
-        let mut r = Run { t, icase: self.icase, steps: 0 };
+        let mut r = Run { t, icase: self.icase, multi: self.multi, steps: 0 };
         let ok = r.m(&self.node, start, &mut caps, &mut |_, j, _| {
             end = Some(j);
             true
@@ -431,6 +437,10 @@ impl Re {
             }
         }
         out
+    }
+
+    pub(crate) fn is_match_chars(&self, t: &[char]) -> bool {
+        (0..=t.len()).any(|s| self.run_at(t, s).is_some())
     }
 
     pub(crate) fn is_match(&self, text: &str) -> bool {

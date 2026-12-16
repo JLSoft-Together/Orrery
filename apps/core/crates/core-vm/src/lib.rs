@@ -12,6 +12,7 @@ pub mod diff_comments;
 pub mod disk;
 pub mod editor;
 pub mod explorer;
+pub mod file_icons;
 pub mod diff;
 pub mod entities;
 pub mod extensions;

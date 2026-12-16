@@ -32,14 +32,14 @@ public struct DevicesView: View {
             ScrollView(.vertical) {
                 VStack(alignment: .leading, spacing: Space.xl) {
                     KitText(model.adbVersion.map { "adb \($0)" } ?? L.s("devices.noAdb"), .caption, tone: .tertiary)
-                    if model.addOpen { DeviceAddBar(model: model) }
+                    if model.addOpen { DeviceConnectBar(model: model) }
                     if let name = model.pendingWipe {
                         ConfirmCard(.trash, title: L.f("devices.wipeTitle", name), message: L.s("devices.wipeBody"), confirmTitle: L.s("devices.wipe"), confirm: { Task { await model.confirmWipe() } }, cancel: { model.cancelWipe() })
                     }
                     if let b = model.busy {
                         InlineNote(L.f("devices.busy", b), tone: .status(.working), icon: .working)
                     } else if let n = model.note {
-                        InlineNote(n)
+                        InlineNote(n, tone: .secondary, icon: .info, close: { model.dismissNote() }).kitID("status", "devices-connect-status")
                     }
                     if let e = model.avdError { InlineNote(L.f("devices.avdError", e), tone: .status(.waiting), icon: .info) }
                     list
@@ -69,67 +69,6 @@ public struct DevicesView: View {
                 Hairline()
                 ForEach(model.rows) { r in DeviceRowView(model: model, row: r) }
             }
-        }
-    }
-}
-
-struct DeviceAddBar: View {
-    @Bindable var model: DevicesModel
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: Space.sm) {
-            HStack(spacing: Space.md) {
-                KitTextField(L.s("devices.address"), text: $model.address, icon: .wifi) { Task { await model.pair() } }
-                    .frame(maxWidth: Size.deviceAddress)
-                KitTextField(L.s("devices.code"), text: $model.code) { Task { await model.pair() } }
-                    .frame(maxWidth: Size.deviceCode)
-                KitButton(L.s("devices.connect"), icon: .wifi, variant: .primary, disabled: !model.canPair) { Task { await model.pair() } }
-                Spacer(minLength: 0)
-            }
-            switch model.pairInput {
-            case .invalidAddress: InlineNote(L.s("devices.badAddress"), tone: .status(.waiting))
-            case .invalidCode: InlineNote(L.s("devices.badCode"), tone: .status(.waiting))
-            default: KitText(L.s("devices.addHint"), .caption, tone: .tertiary, lines: 2)
-            }
-        }
-    }
-}
-
-struct DeviceRowView: View {
-    let model: DevicesModel
-    let row: DeviceRow
-
-    private var sub: String {
-        if let a = row.adb { return "\(a.transport) \(a.id)" }
-        if let api = row.avd?.api { return "API \(api)" }
-        return ""
-    }
-
-    var body: some View {
-        let online = row.isOnline
-        HStack(spacing: Space.md) {
-            IconButton(model.isSelected(row.key) ? .checkOn : .checkOff, label: L.s("devices.select")) { model.toggle(row.key) }
-            KitIcon(row.kind == .emulator ? .emulator : .device, tone: .secondary)
-            VStack(alignment: .leading, spacing: Space.xxs) {
-                KitText(row.name, .body)
-                KitText([row.model, sub].joined(separator: " "), .caption, tone: .tertiary)
-            }
-            Spacer(minLength: 0)
-            Chip(L.s(online ? "devices.online" : "devices.offline"), icon: online ? .done : .idle, tone: online ? .status(.done) : .tertiary)
-            if let avd = row.avd { avdActions(avd, online: online) }
-        }
-        .frame(minHeight: Size.row)
-        .padding(.horizontal, Space.md)
-    }
-
-    @ViewBuilder private func avdActions(_ avd: AvdInfo, online: Bool) -> some View {
-        let idle = model.busy == nil
-        if online {
-            KitButton(L.s("devices.stop"), icon: .stop, disabled: !idle) { Task { await model.stopAvd(avd.name) } }
-        } else {
-            KitButton(L.s("devices.start"), icon: .run, disabled: !idle) { Task { await model.startAvd(avd.name, mode: .normal) } }
-            KitButton(L.s("devices.cold"), disabled: !idle) { Task { await model.startAvd(avd.name, mode: .cold) } }
-            KitButton(L.s("devices.wipe"), variant: .danger, disabled: !idle) { model.requestWipe(avd.name) }
         }
     }
 }

@@ -134,6 +134,12 @@ public enum Icon: String, Sendable, CaseIterable {
     case chevronLeft = "chevron.left"
     case check = "checkmark"
     case zoom = "magnifyingglass.circle"
+    case camera = "camera"
+    case sliders = "slider.horizontal.3"
+    case qrcode = "qrcode"
+    case laptop = "laptopcomputer"
+    case rotate = "rotate.right"
+    case tablet = "ipad"
 
     public static func status(_ s: SessionStatus) -> Icon {
         switch s {

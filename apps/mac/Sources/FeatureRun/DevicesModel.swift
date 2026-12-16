@@ -6,17 +6,26 @@ import OrreryUI
 @MainActor
 @Observable
 public final class DevicesModel {
-    public private(set) var snap: Load<DevSnapshot> = .idle
+    public internal(set) var snap: Load<DevSnapshot> = .idle
     public private(set) var avds: Load<[AvdInfo]> = .idle
     public private(set) var rows: [DeviceRow] = []
     public private(set) var selection = Selection()
-    public private(set) var note: String?
-    public private(set) var busy: String?
+    public internal(set) var note: String?
+    public internal(set) var busy: String?
     public var pendingWipe: String?
     public var addOpen = false
     public var address = ""
     public var code = ""
-    @ObservationIgnored private let hub: ChannelHub
+    public internal(set) var qr: QrSession?
+    public internal(set) var qrOpen = false
+    public internal(set) var qrStarting = false
+    public internal(set) var qrError: String?
+    public internal(set) var discovering = false
+    public internal(set) var pairedHint = false
+    public internal(set) var rowBusy: Set<String> = []
+    @ObservationIgnored public var onTool: ((DeviceTool, DeviceRow) -> Void)?
+    @ObservationIgnored var qrGen = 0
+    @ObservationIgnored let hub: ChannelHub
     @ObservationIgnored private var listener: UUID?
 
     public init(hub: ChannelHub) {
@@ -100,15 +109,18 @@ public final class DevicesModel {
 
     public func pair() async {
         switch pairInput {
-        case .connect(let a): await perform("ccm:dev-connect", DevicesDTO.connectArgs(a), label: a)
-        case .pair(let a, let c): await perform("ccm:dev-pair", DevicesDTO.pairArgs(a, c), label: a)
+        case .connect(let a):
+            pairedHint = false
+            await perform("ccm:dev-connect", DevicesDTO.connectArgs(a), label: a)
+            if note == L.s("devices.ok") { address = "" }
+        case .pair(let a, let c): await pairWithCode(a, c)
         case .invalidCode: note = L.s("devices.badCode")
         case .invalidAddress: note = L.s("devices.badAddress")
         case .empty: break
         }
     }
 
-    private func perform(_ channel: String, _ args: [JSONValue], label: String) async {
+    func perform(_ channel: String, _ args: [JSONValue], label: String) async {
         guard available, busy == nil else { return }
         busy = label
         note = nil
@@ -116,7 +128,8 @@ public final class DevicesModel {
         busy = nil
         switch r {
         case .success(let v):
-            note = DevicesDTO.result(v).failureText ?? L.s("devices.ok")
+            let d = DevicesDTO.result(v)
+            note = d.ok ? L.s("devices.ok") : DevErrorText.message(code: d.error, detail: d.detail)
         case .failure(let e):
             note = e.detail.isEmpty ? L.s(e.key) : e.detail
         }
@@ -124,7 +137,12 @@ public final class DevicesModel {
     }
 
     func handle(_ ev: ChannelEvent) {
-        guard ev.name == "ccm:dev-event", let list = DevicesDTO.event(ev.payload), var s = snap.value else { return }
+        guard ev.name == "ccm:dev-event" else { return }
+        if let q = DevicesDTO.qrEvent(ev.payload) {
+            applyQr(q)
+            return
+        }
+        guard let list = DevicesDTO.event(ev.payload), var s = snap.value else { return }
         s.devices = list
         snap = .ready(s)
         rebuild()

@@ -32,12 +32,14 @@ public struct KitQR: View {
     let name: String
     let label: String?
     let module: CGFloat
+    let fixedContrast: Bool
 
-    public init(_ text: String, name: String = "pair", label: String? = nil, module: CGFloat = Size.qrModule) {
+    public init(_ text: String, name: String = "pair", label: String? = nil, module: CGFloat = Size.qrModule, fixedContrast: Bool = false) {
         self.text = text
         self.name = name
         self.label = label
         self.module = module
+        self.fixedContrast = fixedContrast
         model = QrModel(text)
     }
 
@@ -60,7 +62,7 @@ public struct KitQR: View {
 
     private func code(_ m: QrModel) -> some View {
         let p = theme.palette
-        let (dark, light) = p.isDark ? (p.canvas, p.ink) : (p.ink, p.canvas)
+        let (dark, light) = fixedContrast ? (RGBA(0x000000), RGBA(0xFFFFFF)) : p.isDark ? (p.canvas, p.ink) : (p.ink, p.canvas)
         let side = m.side(module: module)
         let offset = module * CGFloat(QrModel.quiet)
         let module = module

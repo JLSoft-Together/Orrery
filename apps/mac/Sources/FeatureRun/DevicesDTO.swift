@@ -79,7 +79,7 @@ public struct DevSnapshot: Sendable, Equatable {
     }
 }
 
-public struct DevResult: Sendable, Equatable {
+public struct DevResult: Error, Sendable, Equatable {
     public var ok: Bool
     public var detail: String?
     public var error: String?

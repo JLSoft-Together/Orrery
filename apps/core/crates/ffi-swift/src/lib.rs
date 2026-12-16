@@ -3,6 +3,7 @@ compile_error!("feature e2e is forbidden when ORRERY_CHANNEL is preview or stabl
 
 mod appearance_ffi;
 mod cancel;
+mod devices_ffi;
 mod dto;
 mod e2e;
 #[cfg(feature = "e2e")]
@@ -16,6 +17,7 @@ mod git_diff;
 mod git_diff_split;
 mod git_log_ffi;
 mod history_ffi;
+mod usage_ffi;
 mod i18n;
 mod instance;
 mod kit_geom;
@@ -35,7 +37,6 @@ mod theme_dto;
 mod tray;
 mod update_ffi;
 mod ui;
-mod usage_ffi;
 mod vm;
 #[macro_use]
 mod vm_dto;
@@ -67,8 +68,6 @@ pub use git_diff::{git_diff_block_patch, git_diff_inline, DiffBlockDto, DiffBloc
 pub use git_diff_split::{
     git_diff_connector_path, git_diff_map_row, git_diff_mid_row, git_diff_scroll_top_for, git_diff_split, git_diff_visible_frags, DiffSplitDto, SplitFragDto, SplitRowDto, SplitRowKindDto,
 };
-pub use history_ffi::{history_filter_sessions, history_heat_grid, history_heat_level, history_resume_state, history_tool_stats, recap_build, recap_csv_text};
-pub use usage_ffi::{usage_cache_hit_rate, usage_change, usage_limits_stale, usage_select_day, usage_toggle_series};
 pub use git_log_ffi::{git_log_contains, git_log_diff, git_log_run, GitLogFfi};
 pub use i18n::i18n_t;
 pub use instance::{instance_acquire, CtlEventDto, InstanceAskCallback, InstanceEventCallback, InstanceFfi, InstanceKindDto, InstanceRequestDto, InstanceStartDto, PeerHelloDto};
@@ -84,6 +83,10 @@ pub use monitor::{MonitorObserver, MonitorTapFfi};
 pub use motion::*;
 pub use term::{BookmarkDto, BookmarkToggleDto, CmdEntryDto, FinishedCommandDto, MarksDto, MenuChoicesDto, MenuItemDto, TermEventDto, TermHubFfi, TermOpenDto, TermPaneFfi, TermSinkCallback};
 pub use syntax::{syntax_spans, syntax_supports, syntax_within_limit, SyntaxHighlighter, SyntaxSpanDto};
+pub use history_ffi::{history_filter_sessions, history_heat_grid, history_heat_level, history_resume_state, history_tool_stats, recap_build, recap_csv_text};
+pub use devices_ffi::{devices_browser_list, devices_frame_fit, devices_step_zoom, devices_zoom_max, devices_zoom_min, BrowserDeviceDto, FrameFitDto};
+pub use usage_ffi::{usage_cache_hit_rate, usage_change, usage_limits_stale, usage_select_day, usage_toggle_series};
+pub use term_links::{term_find_links, term_join_wrapped_links, TermLinkDto, TermLinkKindDto};
 pub use theme::{theme_chrome, theme_pane, theme_resolve, theme_shape, theme_variant_key, theme_variants, ThemeVariantDto};
 pub use theme_dto::{ChromeDto, PaneDto, ShapeDto, TokensDto};
 pub use tray::{tray_resolve, tray_row_label, tray_state, tray_tooltip, TrayStateDto, TrayStateSummaryDto, TrayWaitingRowDto};
@@ -91,7 +94,6 @@ pub use ui::{HostUiCallback, MacUiBridge};
 pub use vm::{ObserveGuardFfi, VmHandleFfi, VmObserver, VmViewDto};
 pub use vm_dto::*;
 pub use vm_tree_dto::*;
-pub use term_links::{term_find_links, term_join_wrapped_links, TermLinkDto, TermLinkKindDto};
 pub use ws_drag::*;
 pub use ws_geom::*;
 pub use ws_wake::ws_wake;

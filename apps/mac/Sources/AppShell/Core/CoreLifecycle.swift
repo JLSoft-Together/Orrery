@@ -1,5 +1,6 @@
 import AppKit
 import OrreryBridge
+@preconcurrency import OrreryFFI
 import OrreryUI
 import Router
 import Synchronization

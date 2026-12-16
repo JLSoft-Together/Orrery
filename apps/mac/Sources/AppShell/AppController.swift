@@ -2,6 +2,7 @@ import AppKit
 import SwiftUI
 import Observation
 import OrreryBridge
+@preconcurrency import OrreryFFI
 import OrreryUI
 import Router
 import FeatureNotify
@@ -171,21 +172,7 @@ public final class AppController: NSObject {
     private func startCore(app: AppModel) {
         app.useHub(FfiTerminalHub(slot: core.slot))
         app.toasts.port = FfiToastPort(slot: core.slot)
-        let hooks = MacUiHooks(
-            show: { [weak self] in
-                self?.window?.makeKeyAndOrderFront(nil)
-                NSApp.activate()
-            },
-            settings: { [weak self] in self?.settingsWindow?.show() },
-            quit: { NSApp.terminate(nil) },
-            notice: { [weak self] n in
-                guard let poster = self?.poster, self?.app?.settings.notifications ?? false else { return }
-                Task { await poster.post(notice: n) }
-            },
-            withdraw: { [weak self] tag in self?.poster?.withdraw(tag: tag) },
-            tray: { [weak self] in self?.statusMenu?.refresh() },
-            toasts: { [weak self] rows in self?.app?.setCoreToasts(rows) }
-        )
+        let hooks = makeHooks(app: app)
         let events = InstanceEvents { [weak self] action in
             Task { @MainActor in self?.handlePeer(action) }
         }
@@ -194,6 +181,26 @@ public final class AppController: NSObject {
             CoreLifecycle.alert(error)
         }
         core.window(visible: main?.isShown ?? false, focused: main?.isShown ?? false)
+    }
+
+    private func makeHooks(app: AppModel) -> MacUiHooks {
+        var hooks = MacUiHooks(
+            show: { [weak self] in
+                self?.window?.makeKeyAndOrderFront(nil)
+                NSApp.activate()
+            },
+            settings: { [weak self] in self?.settingsWindow?.show() },
+            quit: { NSApp.terminate(nil) }
+        )
+        hooks.notice = { [weak self] n in
+            guard let poster = self?.poster, self?.app?.settings.notifications ?? false else { return }
+            let notice = CoreNotice(tag: n.tag, title: n.title, body: n.body, actions: n.actions.map { (id: $0.id, label: $0.label) }, link: n.link, silent: n.silent)
+            Task { await poster.post(notice: notice) }
+        }
+        hooks.withdraw = { [weak self] tag in self?.poster?.withdraw(tag: tag) }
+        hooks.tray = { [weak self] in self?.statusMenu?.refresh() }
+        hooks.toasts = { [weak self] rows in self?.app?.setCoreToasts(rows) }
+        return hooks
     }
 
     private func makeWindow(app: AppModel) -> NSWindow {

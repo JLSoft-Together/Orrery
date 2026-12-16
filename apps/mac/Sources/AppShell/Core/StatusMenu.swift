@@ -1,5 +1,4 @@
 import AppKit
-import ServiceManagement
 import OrreryBridge
 import OrreryUI
 import Router
@@ -74,23 +73,6 @@ final class StatusMenu: NSObject, NSMenuDelegate {
 
     func remove() {
         NSStatusBar.system.removeStatusItem(item)
-    }
-}
-
-enum LoginItem {
-    static func get() -> Bool? {
-        guard Bundle.main.bundleIdentifier != nil else { return nil }
-        return SMAppService.mainApp.status == .enabled
-    }
-
-    static func set(_ on: Bool) -> Bool? {
-        guard Bundle.main.bundleIdentifier != nil else { return nil }
-        do {
-            if on { try SMAppService.mainApp.register() } else { try SMAppService.mainApp.unregister() }
-        } catch {
-            CoreLog.line("warn", "login item change failed")
-        }
-        return get()
     }
 }
 

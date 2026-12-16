@@ -36,3 +36,4 @@ Mỗi dòng 1-2 câu: gì, rồi file / symbol chính. Lịch sử trước v110
 - 2026-12-16 WP-03.9: `ffi-swift` đường nóng byte C ABI (`hot.rs`: `orrery_term_{set,clear}_byte_cb`, `pause_read` / `resume_read`, `include/orrery_term.h`), `TermHubFfi::open_hot`, `tests/term_hot.rs` (8 test), `benches/term_hot.rs` (64 KiB x 10 000); xem `host-core-native.md`
 - 2026-12-16 FFI-SHELL: `ffi-swift/src/shell.rs` export bounds `shell-appearance.json` (+ hidden notice) + LaunchAgent + `channel_version/name`; `host-core-identity.md`, `mac-core.md`
 - 2026-12-16 WP-06.2: mac bridge gom `MacUi` / `MacEffects` / `MacDialogs` / `LoginItem` / `MainHop` + `ErrorMap` / `Log` vào `OrreryBridge` (hooks public, `NoticeDto` map ở `AppController.makeHooks`), test `MacUiTests`; `mac-core.md`
+- 2026-12-16 WP-06.2: mac `OrreryBridge/{MacUi,MacEffects,MacDialogs,ErrorMap,Log}.swift` (HostUiCallback 29 phương thức, hooks inject, LoginItem), `OrreryBridgeTests/MacUiTests`; xem `mac-core.md`

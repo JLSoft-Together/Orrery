@@ -2,9 +2,9 @@ import AppKit
 import UniformTypeIdentifiers
 @preconcurrency import OrreryFFI
 
-enum MacDialogs {
+public enum MacDialogs {
     @MainActor
-    static func confirm(_ req: ConfirmDto) -> UInt32? {
+    public static func confirm(_ req: ConfirmDto) -> UInt32? {
         let alert = NSAlert()
         alert.messageText = req.title
         alert.informativeText = req.detail
@@ -15,12 +15,12 @@ enum MacDialogs {
         return index(picked, count: max(req.buttons.count, 1), cancel: req.cancel)
     }
 
-    static func index(_ picked: Int, count: Int, cancel: UInt32) -> UInt32 {
+    public static func index(_ picked: Int, count: Int, cancel: UInt32) -> UInt32 {
         guard picked >= 0, picked < count else { return cancel }
         return UInt32(picked)
     }
 
-    static func style(_ kind: DialogKindDto) -> NSAlert.Style {
+    public static func style(_ kind: DialogKindDto) -> NSAlert.Style {
         switch kind {
         case .info: .informational
         case .warning: .warning
@@ -29,7 +29,7 @@ enum MacDialogs {
     }
 
     @MainActor
-    static func pick(_ req: PickDto) -> [String]? {
+    public static func pick(_ req: PickDto) -> [String]? {
         let panel = NSOpenPanel()
         panel.title = req.title ?? ""
         panel.canChooseDirectories = req.folder
@@ -44,7 +44,7 @@ enum MacDialogs {
     }
 
     @MainActor
-    static func saveAs(_ req: SaveAsDto) -> String? {
+    public static func saveAs(_ req: SaveAsDto) -> String? {
         let panel = NSSavePanel()
         panel.title = req.title ?? ""
         if let start = req.start { panel.directoryURL = URL(fileURLWithPath: start) }
@@ -55,11 +55,11 @@ enum MacDialogs {
         return panel.url?.path
     }
 
-    static func contentTypes(_ filters: [FileFilterDto]) -> [UTType] {
+    public static func contentTypes(_ filters: [FileFilterDto]) -> [UTType] {
         filters.flatMap(\.extensions).filter { $0 != "*" }.compactMap { UTType(filenameExtension: $0) }
     }
 
-    static func userDir(_ dir: UserDirDto) -> String? {
+    public static func userDir(_ dir: UserDirDto) -> String? {
         let fm = FileManager.default
         let search: FileManager.SearchPathDirectory
         switch dir {

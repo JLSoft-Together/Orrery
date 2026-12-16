@@ -21,14 +21,11 @@ public struct Card<Content: View>: View {
         let base = p.raised
         let fill = tint.map { $0.rgba(p).with(alpha: 0.08).over(base) } ?? base
         let stroke = selected ? p.accent : outline.map { $0.rgba(p).with(alpha: 0.7) } ?? p.line2
-        let shape = KitShape.card
         VStack(alignment: .leading, spacing: spacing) { content }
             .padding(.horizontal, Space.xl)
             .padding(.vertical, Space.lg)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(fill.color, in: shape)
-            .overlay(shape.strokeBorder(stroke.color, lineWidth: selected || outline != nil ? Size.focusRing / 2 + 0.5 : Size.seam))
-            .shadow(color: p.shadowSmall, radius: 1, y: 1)
+            .modifier(ShapeCardModifier(fill: fill, stroke: stroke, lineWidth: selected || outline != nil ? Size.focusRing / 2 + 0.5 : Size.seam, forceStroke: selected || outline != nil))
     }
 }
 

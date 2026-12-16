@@ -59,7 +59,8 @@ public final class AppController: NSObject {
         let env = ProcessInfo.processInfo.environment
         let bundleId = Bundle.main.bundleIdentifier ?? "dev.ccm.orrery.shell.dev"
         L.language = UserDefaults.standard.string(forKey: Prefs.language).flatMap(AppLanguage.init(rawValue:)) ?? .system
-        let theme = ThemeStore(override: env["ORRERY_THEME"])
+        let zoomDir = InstancePolicy.dataDir(env: env, defaults: CoreEnv.processDefaults())
+        let theme = ThemeStore(override: env["ORRERY_THEME"], zoomStore: zoomDir.map { SharedZoomStore(core: CoreZoomStore(dataDir: $0)) })
         let useCore = SourceFactory.kind(env) == .core
         let source = SourceFactory.make(environment: env, slot: useCore ? core.slot : nil)
         let cache = source is FixtureSource ? nil : SnapshotCache.standard(bundleId: bundleId)

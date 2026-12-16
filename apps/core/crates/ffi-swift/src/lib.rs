@@ -6,9 +6,10 @@ mod handle;
 pub mod hot;
 mod i18n;
 mod instance;
+mod kit_geom;
 mod menu;
-mod shell;
 mod monitor;
+mod shell;
 mod motion;
 mod term;
 mod theme;
@@ -29,8 +30,12 @@ pub use handle::{core_prepare, core_prepare_env, CoreHandle};
 pub use hot::{orrery_term_clear_byte_cb, orrery_term_pause_read, orrery_term_resume_read, orrery_term_set_byte_cb, ByteCb};
 pub use i18n::i18n_t;
 pub use instance::{instance_acquire, CtlEventDto, InstanceAskCallback, InstanceEventCallback, InstanceFfi, InstanceKindDto, InstanceRequestDto, InstanceStartDto, PeerHelloDto};
+pub use kit_geom::{
+    kit_chart_alt_rows, kit_chart_hit_index, kit_chart_layout, kit_gauge, kit_heatmap, kit_heatmap_size, kit_qr_matrix, kit_qr_quiet_size, kit_sparkline, kit_markdown_layout, AltRowDto,
+    ChartGeomDto, ChartKindDto, ChartSpecDto, GaugeGeomDto, GaugeLevelDto, HeatCellDto, MdBlockDto, MdItemDto, MdSpanDto, PtDto, QrMatrixDto, QrRunDto, RectDto, SizeDto, TickDto, XLabelDto,
+};
 pub use menu::menu_spec_json;
-pub use shell::{appearance_bounds, appearance_hidden_notice_shown, appearance_mark_hidden_notice, channel_name, channel_version, launch_agent_disable, launch_agent_enable, launch_agent_state, set_appearance_bounds, BoundsDto};
+pub use shell::{appearance_bounds, appearance_zoom, set_appearance_zoom, appearance_hidden_notice_shown, appearance_mark_hidden_notice, channel_name, channel_version, launch_agent_disable, launch_agent_enable, launch_agent_state, set_appearance_bounds, BoundsDto};
 pub use monitor::{MonitorObserver, MonitorTapFfi};
 pub use motion::*;
 pub use term::{BookmarkDto, BookmarkToggleDto, CmdEntryDto, FinishedCommandDto, MarksDto, MenuChoicesDto, MenuItemDto, TermEventDto, TermHubFfi, TermOpenDto, TermPaneFfi, TermSinkCallback};

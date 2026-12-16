@@ -55,8 +55,10 @@ public final class ThemeStore {
     public private(set) var typeRevision = 0
     public private(set) var osReducedMotion: Bool
     public private(set) var palette: Palette
+    public private(set) var shape: ThemeShape
     public private(set) var tokens: TokensDto
     @ObservationIgnored private let defaults: UserDefaults
+    @ObservationIgnored private let zoomStore: (any ZoomStore)?
 
     public var motion: MotionMode {
         MotionBridge.effective(stored: motionPref?.rawValue, osReduced: osReducedMotion)
@@ -75,7 +77,7 @@ public final class ThemeStore {
         let next = UIZoom.next(zoom, action)
         if next != zoom {
             zoom = next
-            defaults.set(next, forKey: Self.zoomKey)
+            if let zoomStore { zoomStore.save(next) } else { defaults.set(next, forKey: Self.zoomKey) }
             syncType()
         }
         return zoomPercent
@@ -90,15 +92,16 @@ public final class ThemeStore {
         if osReducedMotion != value { osReducedMotion = value }
     }
 
-    public init(defaults: UserDefaults = .standard, override: String? = nil, osReducedMotion: Bool = NSWorkspace.shared.accessibilityDisplayShouldReduceMotion) {
+    public init(defaults: UserDefaults = .standard, override: String? = nil, osReducedMotion: Bool = NSWorkspace.shared.accessibilityDisplayShouldReduceMotion, zoomStore: (any ZoomStore)? = nil) {
         self.defaults = defaults
+        self.zoomStore = zoomStore
         self.osReducedMotion = osReducedMotion
         motionPref = defaults.string(forKey: Self.motionKey).flatMap(MotionMode.init(rawValue:))
         let ui = defaults.string(forKey: Self.uiFontKey)
         let code = defaults.string(forKey: Self.codeFontKey)
         let uiId = ui.flatMap { Fonts.isValid(.ui, $0) ? $0 : nil } ?? FontSelection.systemId
         let codeId = code.flatMap { Fonts.isValid(.code, $0) ? $0 : nil } ?? FontSelection.systemId
-        let level = UIZoom.clamp(defaults.double(forKey: Self.zoomKey))
+        let level = zoomStore.map { ZoomMigration.resolve(store: $0, defaults: defaults) } ?? UIZoom.clamp(defaults.double(forKey: Self.zoomKey))
         uiFontId = uiId
         codeFontId = codeId
         zoom = level
@@ -113,6 +116,7 @@ public final class ThemeStore {
         let made = Self.build(initial, custom: custom, random: random)
         tokens = made.0
         palette = made.1
+        shape = ThemeCatalog.shape(for: initial)
     }
 
     private static func build(_ id: ThemeId, custom: String?, random: String?) -> (TokensDto, Palette) {
@@ -126,6 +130,7 @@ public final class ThemeStore {
         let made = Self.build(id, custom: customJson, random: randomJson)
         tokens = made.0
         palette = made.1
+        shape = ThemeCatalog.shape(for: id)
     }
 
     public func cycle() {
@@ -149,7 +154,7 @@ extension EnvironmentValues {
 extension View {
     @MainActor
     public func themed(_ store: ThemeStore) -> some View {
-        environment(store).environment(\.tokens, store.tokens).environment(\.uiScale, CGFloat(store.scale))
+        environment(store).environment(\.tokens, store.tokens).environment(\.shape, store.shape).environment(\.uiScale, CGFloat(store.scale))
     }
 
     func typeTracked() -> some View { modifier(TypeTrack()) }

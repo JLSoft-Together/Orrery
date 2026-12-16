@@ -43,6 +43,17 @@ public enum ThemeCatalog {
         return made
     }
 
+    nonisolated(unsafe) private static var shapes: [String: ThemeShape] = [:]
+
+    public static func shape(for id: ThemeId) -> ThemeShape {
+        lock.lock()
+        defer { lock.unlock() }
+        if let hit = shapes[id.rawValue] { return hit }
+        let made = ThemeShape(ThemeBridge.shape(key: id.rawValue))
+        shapes[id.rawValue] = made
+        return made
+    }
+
     public static func tokens(for id: ThemeId) -> TokensDto { entry(id).0 }
 
     public static func palette(for id: ThemeId) -> Palette { entry(id).1 }

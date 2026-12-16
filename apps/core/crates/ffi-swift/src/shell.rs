@@ -1,7 +1,7 @@
 use std::io;
 use std::path::{Path, PathBuf};
 
-use host_core::appearance::{Bounds, Store};
+use host_core::appearance::{clamp_zoom, Bounds, Store};
 use host_core::autostart::{self, State};
 use host_core::core::APPEARANCE_FILE;
 
@@ -52,6 +52,30 @@ pub(crate) fn mark_hidden_notice_in(data_dir: &str) {
         store.state.hidden_notice = true;
         store.save();
     }
+}
+
+pub(crate) fn zoom_in(data_dir: &str) -> f64 {
+    clamp_zoom(store_in(data_dir).state.zoom)
+}
+
+pub(crate) fn set_zoom_in(data_dir: &str, level: f64) -> f64 {
+    let mut store = store_in(data_dir);
+    let level = clamp_zoom(level);
+    if store.state.zoom != level {
+        store.state.zoom = level;
+        store.save();
+    }
+    level
+}
+
+#[uniffi::export]
+pub fn appearance_zoom(data_dir: String) -> f64 {
+    zoom_in(&data_dir)
+}
+
+#[uniffi::export]
+pub fn set_appearance_zoom(data_dir: String, level: f64) -> f64 {
+    set_zoom_in(&data_dir, level)
 }
 
 #[uniffi::export]
@@ -160,6 +184,30 @@ mod tests {
         let s = Store::open(d.join(APPEARANCE_FILE));
         assert_eq!(s.state.zoom, 1.0);
         assert_eq!(s.locale(), "en");
+        let _ = std::fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn zoom_round_trips_and_clamps() {
+        let d = tmp("zoom");
+        let dir = d.to_string_lossy().into_owned();
+        assert_eq!(zoom_in(&dir), 0.0);
+        assert_eq!(set_zoom_in(&dir, 1.5), 1.5);
+        assert_eq!(zoom_in(&dir), 1.5);
+        assert_eq!(set_zoom_in(&dir, 9.0), 3.0);
+        assert_eq!(set_zoom_in(&dir, f64::NAN), 0.0);
+        let raw = std::fs::read_to_string(d.join(APPEARANCE_FILE)).expect("file");
+        assert!(raw.contains("\"zoom\": 0.0"));
+        let _ = std::fs::remove_dir_all(&d);
+    }
+
+    #[test]
+    fn zoom_keeps_bounds() {
+        let d = tmp("zoomkeep");
+        let dir = d.to_string_lossy().into_owned();
+        set_bounds_in(&dir, BoundsDto { x: 1, y: 2, width: 3, height: 4, maximized: false });
+        set_zoom_in(&dir, 0.5);
+        assert_eq!(bounds_in(&dir).map(|b| b.width), Some(3));
         let _ = std::fs::remove_dir_all(&d);
     }
 

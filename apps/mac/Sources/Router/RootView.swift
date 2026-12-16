@@ -120,7 +120,7 @@ public struct RootView: View {
         case .commands:
             PaletteView(model: app.paletteModel())
         case .jump:
-            CommandPalette(placeholder: L.s("jump.placeholder"), items: app.jumpItems()) { app.overlay = nil }
+            PaletteView(model: app.jumpModel(), placeholder: L.s("jump.placeholder"))
         case .confirm(let request):
             ConfirmCard(
                 request.icon, title: request.title, message: request.message, confirmTitle: request.confirmTitle,

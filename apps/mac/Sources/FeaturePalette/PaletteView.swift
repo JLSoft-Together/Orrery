@@ -12,7 +12,8 @@ public struct PaletteView: View {
     }
 
     private var hints: [(String, String)] {
-        [("⇥", L.s("palette.hint.scope"))] + PaletteKind.allCases.compactMap { k in k.prefix.map { (String($0), L.s(k.titleKey)) } }
+        if model.lock != nil { return [("↵", L.s("jump.hint.open")), ("↑↓", L.s("jump.hint.move"))] }
+        return [("⇥", L.s("palette.hint.scope"))] + PaletteKind.allCases.compactMap { k in k.prefix.map { (String($0), L.s(k.titleKey)) } }
     }
 
     private var scopeBinding: Binding<String> {
@@ -24,13 +25,13 @@ public struct PaletteView: View {
             theme.palette.scrim.onTapGesture { model.dismiss() }
             PopoverCard(width: Size.palette) {
                 HStack(spacing: Space.md) {
-                    KitTextField(placeholder, text: $model.query, icon: .search, autoFocus: true, id: "palette") { model.handle($0) }
+                    KitTextField(placeholder, text: $model.query, icon: .search, autoFocus: true, id: model.kitName) { model.handle($0) }
                     KeyHint("esc")
                 }
                 .padding(.horizontal, Space.xxl)
                 .frame(height: Size.field)
                 .hairline(.bottom)
-                scopeBar
+                if model.lock == nil { scopeBar }
                 list
                 hintBar
             }
@@ -57,18 +58,18 @@ public struct PaletteView: View {
             KitText(L.s("palette.empty"), .small, tone: .tertiary)
                 .padding(Space.x3)
                 .frame(maxWidth: .infinity)
-                .kitID("empty", "palette")
+                .kitID("empty", model.kitName)
         } else {
             ScrollViewReader { proxy in
-                KitBigList(model.rows, name: "palette", maxHeight: Size.paletteList) { row in
+                KitBigList(model.rows, name: model.kitName, maxHeight: Size.paletteList) { row in
                     PaletteRowView(row: row, on: row.pos == model.selected)
                         .onTapGesture { model.activate(row.pos) }
                         .onHover { if $0 { model.hover(row.pos) } }
-                        .kitID("row", "palette.\(row.pos)")
+                        .kitID("row", "\(model.kitName).\(row.pos)")
                 }
                 .padding(Space.sm)
                 .frame(maxHeight: Size.paletteList)
-                .kitID("list", "palette")
+                .kitID("list", model.kitName)
                 .onChange(of: model.selected) { _, i in
                     if model.rows.indices.contains(i) { proxy.scrollTo(model.rows[i].id) }
                 }

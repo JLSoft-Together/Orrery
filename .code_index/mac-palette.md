@@ -1,6 +1,6 @@
 # mac-palette: palette Cmd+K (FeaturePalette)
 
-Target SwiftPM `FeaturePalette` (deps OrreryUI, OrreryBridge), test `FeaturePaletteTests`. Nối vào `Router/RootView.swift` overlay `.commands` qua `AppModel.paletteModel()` (`Router/AppModel+Palette.swift`). Jump `Cmd+J` và Projects vẫn dùng `OrreryUI/Kit/CommandPalette.swift`.
+Target SwiftPM `FeaturePalette` (deps OrreryUI, OrreryBridge), test `FeaturePaletteTests`. Nối vào `Router/RootView.swift` overlay `.commands` qua `AppModel.paletteModel()` (`Router/AppModel+Palette.swift`). Projects vẫn dùng `OrreryUI/Kit/CommandPalette.swift`.
 
 | File | Việc |
 |---|---|
@@ -18,3 +18,10 @@ Target SwiftPM `FeaturePalette` (deps OrreryUI, OrreryBridge), test `FeaturePale
 - FFI: `ffi-swift/src/palette.rs` export `palette_*` (DTO `SearchableDto`, `FileHitDto{index,item,score,positions}`, `FileMatchDto`, `NextPrefixDto`; scope / mode là chuỗi lowercase); Swift qua `OrreryBridge/PaletteBridge.swift`, không import `OrreryFFI` trực tiếp trong feature. Đổi Rust thì chạy `node scripts/mac-core.mjs --force`.
 - Sessions: `PaletteItem.rank` = `PaletteBridge.sessionBucket(status)` (0 needs / 1 running / 2 doneUnseen / 3 recent; idle và done gửi attention "done", `needs` = chỉ waiting, như win); `PaletteModel.visible` sort ổn định theo rank chỉ cho dòng sessions.
 - Mở file: `AppModel.openPaletteFile` mở tab Files, tạo `FilesModel` ngay (`filesModel(for:)`), `start()` rồi `open(root/path)`; không cần pending store.
+
+## Jump Cmd+J (WP-08.P8.15 mac)
+- `Jump.swift`: `JumpMachine / JumpProject / JumpWorktree / JumpSession` (DTO thuần, FeaturePalette không import FeatureRail), `JumpBuilder.items` ra `PaletteItem` scope `sessions`: session (rank = `sessionBucket`, trong cùng bucket sort `since` mới trước) -> worktree (rank 4, mở session đầu) -> project (5, mở session mới nhất) -> máy (6, chỉ khi > 1 máy). Subtitle session = `[máy /] project / branch, tên agent (max 3)`, nên fuzzy `match_text` khớp project / branch / agent.
+- `PaletteModel.lock = .sessions` (`PaletteModel.jump(items:)`): bỏ parse prefix, Tab / Shift+Tab no-op, không nạp file; `kitName` = `jump` nên test id `kit.input.jump`, `kit.list.jump`, `kit.row.jump.<pos>`, `kit.empty.jump`. `PaletteView` ẩn scope bar, hint `jump.hint.open / move`.
+- `AppModel.jumpModel()` (overlay `.jump` trong `RootView`); Enter mở pane qua `openSession`, không chạy lệnh (lệnh ở Cmd+K). Không còn dòng page Inbox trong Jump.
+- Chord Cmd+J giữ `CommandId.jump` qua menu bar; win dùng Ctrl+J (`apps/win/src/app/keymap.rs`). Core-vm chưa có `palette/jump.rs`: ranking dùng `palette_match_text` + `palette_session_bucket` có sẵn, không thêm ffi.
+- Test: `Tests/FeaturePaletteTests/JumpTests.swift` (6).

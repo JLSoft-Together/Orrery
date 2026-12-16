@@ -15,36 +15,26 @@ extension AppModel {
         return items
     }
 
+    func jumpMachines() -> [JumpMachine] {
+        rail.tree.machines.map { m in
+            JumpMachine(id: m.id, name: m.name, projects: m.projects.map { p in
+                JumpProject(id: p.id, name: p.name, worktrees: p.worktrees.map { w in
+                    JumpWorktree(id: w.id, branch: w.name, sessions: w.sessions.map { s in
+                        JumpSession(id: s.id, title: s.title, status: s.status, since: s.since, agents: s.agents.map(\.name))
+                    })
+                })
+            })
+        }
+    }
+
     public func jumpItems() -> [PaletteItem] {
-        var sessions: [PaletteItem] = []
-        var worktrees: [PaletteItem] = []
-        for m in rail.tree.machines {
-            for p in m.projects {
-                for w in p.worktrees {
-                    let place = "\(m.name) / \(p.name)"
-                    if let latest = w.sessions.first {
-                        let ref = SessionRef(machine: m.id, id: latest.id)
-                        worktrees.append(PaletteItem(
-                            id: "w.\(m.id).\(w.id)", title: "\(p.name) / \(w.name)",
-                            subtitle: L.f("jump.worktree", m.name, w.sessions.count), icon: .branch, tone: .tertiary
-                        ) { [weak self] in self?.openSession(ref) })
-                    }
-                    for s in w.sessions {
-                        let ref = SessionRef(machine: m.id, id: s.id)
-                        var item = PaletteItem(
-                            id: "s.\(m.id).\(s.id)", title: s.title, subtitle: "\(place) / \(w.name)",
-                            icon: Icon.status(s.status), tone: .status(s.status)
-                        ) { [weak self] in self?.openSession(ref) }
-                        item.rank = PaletteBridge.sessionBucket(s.status)
-                        sessions.append(item)
-                    }
-                }
-            }
-        }
-        let needs = PaletteItem(id: "page.inbox", title: L.s("rail.needsYou"), subtitle: L.f("inbox.waiting", self.inbox.waitingCount), icon: .inbox, shortcut: CommandId.needsYou.shortcut) { [weak self] in
-            self?.page = .inbox
-        }
-        return sessions + worktrees + [needs]
+        JumpBuilder.items(jumpMachines()) { [weak self] machine, id in self?.openSession(SessionRef(machine: machine, id: id)) }
+    }
+
+    public func jumpModel() -> PaletteModel {
+        let model = PaletteModel.jump(items: jumpItems())
+        model.dismiss = { [weak self] in self?.overlay = nil }
+        return model
     }
 }
 

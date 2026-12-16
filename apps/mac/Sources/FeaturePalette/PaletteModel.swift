@@ -37,6 +37,9 @@ public final class PaletteModel {
     public var loadFiles: (@Sendable () async -> [String])?
     public var openFile: (String) -> Void = { _ in }
     public var dismiss: () -> Void = {}
+    public var lock: PaletteKind? {
+        didSet { refilter() }
+    }
     @ObservationIgnored private var loading = false
 
     public init(items: [PaletteItem], files: [String]? = nil) {
@@ -48,8 +51,9 @@ public final class PaletteModel {
         refilter()
     }
 
-    public var parsed: (kind: PaletteKind?, text: String) { PaletteKind.split(query) }
-    public var scope: PaletteKind { parsed.kind ?? tab }
+    public var parsed: (kind: PaletteKind?, text: String) { lock == nil ? PaletteKind.split(query) : (nil, query.trimmingCharacters(in: .whitespaces)) }
+    public var scope: PaletteKind { lock ?? parsed.kind ?? tab }
+    public var kitName: String { lock == nil ? "palette" : "jump" }
     public var selected: Int { cursor.index }
 
     func section(_ i: Int) -> PaletteKind { PaletteKind.of(scope: items[i].scope) }
@@ -167,6 +171,7 @@ public final class PaletteModel {
             forget()
             return true
         case .tab, .backTab:
+            if lock != nil { return true }
             cycle(key == .tab ? 1 : -1)
             return true
         default:

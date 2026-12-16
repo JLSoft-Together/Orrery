@@ -11,6 +11,7 @@ public struct TerminalPaneView: NSViewRepresentable {
     let palette: Palette
     let processId: Int?
     let focused: Bool
+    @Environment(ThemeStore.self) private var theme: ThemeStore?
 
     public init(registry: TerminalRegistry, tabId: String, cwd: String?, command: String? = nil, processId: Int? = nil, palette: Palette, focused: Bool) {
         self.processId = processId
@@ -30,6 +31,7 @@ public struct TerminalPaneView: NSViewRepresentable {
 
     public func updateNSView(_ host: TerminalHostView, context: Context) {
         host.layer?.backgroundColor = palette.well.nsColor.cgColor
+        if registry.theme == nil { registry.theme = theme }
         let term = registry.view(for: tabId, cwd: cwd, command: command, processId: processId, palette: palette)
         let fresh = host.attach(term)
         let gained = focused && (fresh || !host.wasFocused)

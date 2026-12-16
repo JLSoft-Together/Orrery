@@ -14,21 +14,47 @@ public final class HubTerminalView: TerminalView, TerminalViewDelegate, KeyReser
     private(set) var paneId: String?
     private(set) var marks = ShellMarks()
     private(set) var grid: (cols: Int, rows: Int)?
+    private(set) var cwd: String?
+    var isShell = true
+    var parked = false
     var onReady: (@MainActor () -> Void)?
     var onMarks: (@MainActor () -> Void)?
-    private var pane: (any HubPane)?
+    var onWake: (@MainActor () -> Void)?
+    var onHistory: (@MainActor () -> Void)?
+    var onOpenFile: (@MainActor (String, Int?, Int?) -> Void)?
+    let overlay = TermOverlayView()
+    var hover: TermLinkHit?
+    var hoverKey: [Int] = []
+    var swallowMouseUp = false
+    var readPaused = false
+    nonisolated(unsafe) static var pausesHiddenReads = false
+    private(set) var pane: (any HubPane)?
     private var pump: Task<Void, Never>?
     private(set) var feeder: PaneFeed?
     private var pending: [UInt8] = []
 
     public override init(frame: CGRect) {
         super.init(frame: frame)
-        terminalDelegate = self
+        configure()
     }
 
     public required init?(coder: NSCoder) {
         super.init(coder: coder)
+        configure()
+    }
+
+    private func configure() {
         terminalDelegate = self
+        linkReporting = .none
+        enableOsc8Hyperlinks = false
+        copyOnSelect = .off
+        allowMouseReporting = true
+        backspaceSendsControlH = false
+        overlay.term = self
+        overlay.frame = bounds
+        overlay.autoresizingMask = [.width, .height]
+        addSubview(overlay)
+        TermInput.shared.track(self)
     }
 
     var isLive: Bool { phase == .live && pane != nil }
@@ -39,6 +65,7 @@ public final class HubTerminalView: TerminalView, TerminalViewDelegate, KeyReser
             let found = await owner()
             guard let self, !Task.isCancelled, let what = plan(found) else { return }
             self.spawned = what.spawned
+            if case .shell = what { self.isShell = true } else { self.isShell = false }
             let size = self.terminalDimensions
             let feeder = PaneFeed(view: self)
             self.feeder = feeder
@@ -53,6 +80,7 @@ public final class HubTerminalView: TerminalView, TerminalViewDelegate, KeyReser
                 return
             }
             self.pane = session.pane
+            self.syncReadPause()
             for await ev in session.events {
                 self.handle(ev)
             }
@@ -62,8 +90,9 @@ public final class HubTerminalView: TerminalView, TerminalViewDelegate, KeyReser
 
     func handle(_ ev: HubEvent) {
         switch ev {
-        case .ready(let id, _, _, _):
+        case .ready(let id, _, let dir, _):
             paneId = id
+            if !dir.isEmpty { cwd = dir }
             phase = .live
             onReady?()
             let t = terminalDimensions
@@ -84,6 +113,7 @@ public final class HubTerminalView: TerminalView, TerminalViewDelegate, KeyReser
             adopt(cols: cols, rows: rows)
         case .marks(let delta):
             marks.apply(delta)
+            overlay.gutter = TermGutter.marks(marks)
             onMarks?()
         }
     }
@@ -107,6 +137,7 @@ public final class HubTerminalView: TerminalView, TerminalViewDelegate, KeyReser
     func close() {
         pump?.cancel()
         pump = nil
+        TermInput.shared.untrack(self)
         feeder?.close()
         if let pane {
             if spawned { pane.kill() } else { pane.detach() }
@@ -125,14 +156,15 @@ public final class HubTerminalView: TerminalView, TerminalViewDelegate, KeyReser
     }
 
     public func sizeChanged(source: TerminalView, newCols: Int, newRows: Int) {
+        overlay.refresh()
         guard phase == .live else { return }
         pane?.resize(cols: newCols, rows: newRows)
     }
 
     public func setTerminalTitle(source: TerminalView, title: String) {}
     public func hostCurrentDirectoryUpdate(source: TerminalView, directory: String?) {}
-    public func scrolled(source: TerminalView, position: Double) {}
-    public func rangeChanged(source: TerminalView, startY: Int, endY: Int) {}
+    public func scrolled(source: TerminalView, position: Double) { overlay.refresh() }
+    public func rangeChanged(source: TerminalView, startY: Int, endY: Int) { overlay.refresh() }
     public func iTermContent(source: TerminalView, content: ArraySlice<UInt8>) {}
 
     public func clipboardCopy(source: TerminalView, content: Data) {
@@ -142,7 +174,44 @@ public final class HubTerminalView: TerminalView, TerminalViewDelegate, KeyReser
     }
 
     public func requestOpenLink(source: TerminalView, link: String, params: [String: String]) {
-        guard let url = URL(string: link), let scheme = url.scheme?.lowercased(), scheme == "http" || scheme == "https" else { return }
-        NSWorkspace.shared.open(url)
+        TermLinkOpen.open(.url(link), file: onOpenFile)
+    }
+
+    public override func copy(_ sender: Any) {
+        guard let text = copyText() else { return }
+        NSPasteboard.general.clearContents()
+        NSPasteboard.general.setString(text, forType: .string)
+    }
+
+    public override func mouseDown(with event: NSEvent) {
+        if event.modifierFlags.contains(.command), let hit = linkHit(window: event.locationInWindow) {
+            swallowMouseUp = true
+            TermLinkOpen.open(hit.link.target, file: onOpenFile)
+            return
+        }
+        super.mouseDown(with: event)
+    }
+
+    public override func mouseUp(with event: NSEvent) {
+        if swallowMouseUp {
+            swallowMouseUp = false
+            return
+        }
+        super.mouseUp(with: event)
+    }
+
+    public override func viewDidMoveToWindow() {
+        super.viewDidMoveToWindow()
+        syncReadPause()
+    }
+
+    public override func viewDidHide() {
+        super.viewDidHide()
+        syncReadPause()
+    }
+
+    public override func viewDidUnhide() {
+        super.viewDidUnhide()
+        syncReadPause()
     }
 }

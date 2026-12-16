@@ -4,9 +4,7 @@ Path tính từ gốc repo. Chi tiết từng crate ở file module cùng tên.
 
 | Việc | Bắt đầu ở |
 |---|---|
-| Font native (19 họ TTF, manifest, chọn UI / code font, nạp CoreText / GPUI) | `scripts/gen-fonts-native.mjs`, `assets/fonts/manifest.json`, `apps/core/crates/core-vm/src/fonts.rs`, `apps/win/src/ui/fonts.rs`, `apps/mac/Sources/OrreryUI/Fonts/FontRegistry.swift` (`fonts.md`) |
 | Kênh typed, Registry, Legacy | `apps/core/crates/ui-api/src/lib.rs` (`ui-api.md`); type TS sinh `scripts/ts-gen.mjs` -> `packages/shared/src/gen/` |
-| Prefs `ccm.*` (prefs.json, merge, tombstone) | `apps/core/crates/core-prefs/src/store/mod.rs::Prefs`, vỏ `apps/shell/src/prefs.rs::dispatch` (`core-prefs.md`) |
 | Giao thức PTY, OscScanner, ServerMsg | `apps/core/crates/term-proto/src/osc.rs`, `message.rs`, `control.rs` (`term-proto.md`) |
 | Model terminal headless, LineCounted, snapshot | `apps/core/crates/term-core/src/model.rs`, `line_counted.rs`, `snapshot.rs`, `dump.rs` (`term-core.md`) |
 | Typed token / variant / `ThemeId` / `ThemeStore` (WP-04.3) | `ui-base/src/theme/generated.rs` (sinh bởi `scripts/gen-theme-native.mjs`), win `ui/theme.rs`, mac `OrreryUI/Theme/ThemeStore.swift` |
@@ -43,6 +41,7 @@ Path tính từ gốc repo. Chi tiết từng crate ở file module cùng tên.
 | Inbox mac phím J/K/E/S, snooze, Esc toast (P4.14) | `mac/Sources/FeatureInbox/Views/InboxView.swift` (`native-toasts.md`) |
 | Rail + footer mac (P4.12-13) | `mac/Sources/FeatureRail`, `Router/Shell` (`mac-rail-shell.md`) |
 
+| Terminal mac input + overlay: policy phím, link Cmd+hover / click, gutter, find (WP-03.10M-b) | `apps/mac/Sources/FeatureTerminal/{TermKeys,TermLinks,TermOverlay,TermFindBar,HubTerminalView+Input}.swift`, `apps/core/crates/ffi-swift/src/term_links.rs` (`mac-core.md`) |
 | Terminal mac vẽ SwiftTerm, byte C ABI thẳng IO thread, theme / font (WP-03.10M-a) | `apps/mac/Sources/FeatureTerminal/{PaneFeed,TermTheme,HubTerminalView}.swift`, `OrreryBridge/HotBytes.swift` (`mac-core.md`) |
 | Canvas workspace mac: cây layout, stage 1 / 2 / lưới, divider, group frame, drag + compass, layout menu (P5.12) | `apps/mac/Sources/FeatureWorkspace/Views/Canvas/WorkspaceCanvas.swift`, `Model/WorkspaceLayout+Tree.swift`, `apps/core/crates/ffi-swift/src/{ws_geom,ws_drag}.rs` (`mac-workspace-canvas.md`) |
 | Settings mac: Appearance 22 theme + custom + random, Shortcuts dialog + rebind, What's new, Update, menu rebind (P10.5 + P10.13) | `mac/Sources/FeatureSettings/{Theme,Shortcuts,Update}/`, `AppShell/Menu/`, `ffi-swift/src/{appearance,shortcuts,update}_ffi.rs` (`mac-settings-theme.md`) |

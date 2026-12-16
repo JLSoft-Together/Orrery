@@ -8,8 +8,12 @@ public final class TerminalRegistry {
     private var views: [String: TerminalView] = [:]
     private var applied: [String: Palette] = [:]
     public var hub: (any TerminalHub)?
+    public var theme: ThemeStore?
     public var onPaneReady: (@MainActor (String) -> Void)?
     public var onMarks: (@MainActor (String) -> Void)?
+    public var onWake: (@MainActor (String) -> Void)?
+    public var onHistory: (@MainActor (String) -> Void)?
+    public var onOpenFile: (@MainActor (String, Int?, Int?) -> Void)?
     public static let fontRange = 10...22
     public var fontSize: CGFloat = 13 {
         didSet {
@@ -61,6 +65,10 @@ public final class TerminalRegistry {
         apply(palette, to: v, id: tabId)
         v.onReady = { [weak self] in self?.onPaneReady?(tabId) }
         v.onMarks = { [weak self] in self?.onMarks?(tabId) }
+        v.onWake = { [weak self] in self?.onWake?(tabId) }
+        if onHistory != nil { v.onHistory = { [weak self] in self?.onHistory?(tabId) } }
+        v.onOpenFile = { [weak self] path, line, col in self?.onOpenFile?(path, line, col) }
+        v.findBarProvider = { [weak self] in MainActor.assumeIsolated { TermFindBar(theme: self?.theme) } }
         views[tabId] = v
         let session = processId != nil
         let dir = Self.directory(cwd)
@@ -103,6 +111,18 @@ public final class TerminalRegistry {
     @discardableResult
     public func toggleBookmark(_ tabId: String, line: Int) -> HubBookmarkToggle? {
         (views[tabId] as? HubTerminalView)?.toggleBookmark(line: line)
+    }
+
+    public func setParked(_ tabId: String, _ parked: Bool) {
+        (views[tabId] as? HubTerminalView)?.parked = parked
+    }
+
+    public func showFind(_ tabId: String) {
+        (views[tabId] as? HubTerminalView)?.showFind()
+    }
+
+    public func gutterCount(_ tabId: String) -> Int {
+        (views[tabId] as? HubTerminalView)?.overlay.gutter.count ?? 0
     }
 
     @discardableResult

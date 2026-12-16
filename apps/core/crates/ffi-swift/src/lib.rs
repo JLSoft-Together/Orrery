@@ -24,6 +24,7 @@ mod motion;
 mod palette;
 mod rail_shell;
 mod term;
+mod term_links;
 mod theme;
 #[rustfmt::skip]
 mod theme_dto;
@@ -77,6 +78,7 @@ pub use ui::{HostUiCallback, MacUiBridge};
 pub use vm::{ObserveGuardFfi, VmHandleFfi, VmObserver, VmViewDto};
 pub use vm_dto::*;
 pub use vm_tree_dto::*;
+pub use term_links::{term_find_links, term_join_wrapped_links, TermLinkDto, TermLinkKindDto};
 pub use ws_drag::*;
 pub use ws_geom::*;
 

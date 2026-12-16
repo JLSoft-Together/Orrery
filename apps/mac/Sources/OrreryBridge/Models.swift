@@ -71,6 +71,10 @@ public struct TerminalSession: Sendable, Codable, Equatable, Identifiable {
     public var endedAt: String?
     public var processId: Int?
     public var note: String?
+    public var compactingSince: String?
+    public var compactTrigger: String?
+    public var deniedCount: Int?
+    public var deniedTools: [String]?
 
     public init(
         id: String, title: String, cwd: String? = nil, provider: Provider? = nil, status: SessionStatus,
@@ -110,6 +114,8 @@ public struct Agent: Sendable, Codable, Equatable, Identifiable {
     public var contextTokens: Int?
     public var contextWindow: Int?
     public var contextPct: Double?
+    public var cacheAt: String?
+    public var cacheTtl: String?
 
     public init(
         id: String, parentId: String? = nil, terminalId: String, role: AgentRole, name: String? = nil,
@@ -137,8 +143,17 @@ public struct ActivityData: Sendable, Codable, Equatable {
     public var waitingFor: String?
     public var error: String?
     public var path: String?
+    public var project: String?
+    public var rule: String?
+    public var file: String?
 
-    public init(title: String? = nil, tool: String? = nil, agentType: String? = nil, description: String? = nil, waitingFor: String? = nil, error: String? = nil, path: String? = nil) {
+    public init(
+        title: String? = nil, tool: String? = nil, agentType: String? = nil, description: String? = nil, waitingFor: String? = nil, error: String? = nil, path: String? = nil,
+        project: String? = nil, rule: String? = nil, file: String? = nil
+    ) {
+        self.project = project
+        self.rule = rule
+        self.file = file
         self.title = title
         self.tool = tool
         self.agentType = agentType

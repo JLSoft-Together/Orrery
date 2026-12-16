@@ -66,10 +66,13 @@ public struct SessionDetail: Sendable, Equatable {
     public var files: [DetailFile]
     public var events: [DetailEvent]
     public var spanCount: Int
+    public var signals = CardSignals()
 }
 
 public enum SessionDetailBuilder {
-    public static func build(_ t: TerminalSession, state: MonitorState, machine: MachineInfo, now: Date = Date()) -> SessionDetail {
+    public static func build(
+        _ t: TerminalSession, state: MonitorState, machine: MachineInfo, now: Date = Date(), stuckMinutes: Int = 10, ignoredSensitive: Set<String> = []
+    ) -> SessionDetail {
         let agents = state.agents(of: t.id)
         let spans = state.spans.spans(of: t.id)
         let main = agents.first { $0.role == .main }
@@ -84,7 +87,8 @@ public enum SessionDetailBuilder {
             canStop: machine.isLocal && machine.reach == .online && !t.isEnded && (t.processId.map(ProcessGuard.allows) ?? false),
             lanes: lanes(agents, spans: spans, range: range, now: now),
             files: files(spans), events: events(spans, activity: state.activity(of: t.id), agents: agents, now: now),
-            spanCount: spans.count
+            spanCount: spans.count,
+            signals: CardSignalsBuilder.build(t, state: state, now: now, stuckMinutes: stuckMinutes, ignored: ignoredSensitive)
         )
     }
 

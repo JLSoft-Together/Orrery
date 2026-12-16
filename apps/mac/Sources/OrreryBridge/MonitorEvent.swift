@@ -101,6 +101,7 @@ public enum ClientCommand: Sendable, Equatable {
     case heatmap
     case timeline
     case toolStats(days: Int, project: String?)
+    case sensitiveIgnore(project: String, rule: String, on: Bool)
 
     public var json: String {
         let object: [String: Any] = {
@@ -114,6 +115,7 @@ public enum ClientCommand: Sendable, Equatable {
             case .history: ["type": "history.get"]
             case .heatmap: ["type": "heatmap.get"]
             case .timeline: ["type": "timeline.get"]
+            case .sensitiveIgnore(let p, let r, let on): ["type": "sensitive.ignore", "project": p, "rule": r, "on": on]
             case .toolStats(let d, let p): ["type": "toolstats.get", "days": d, "project": p.map { $0 as Any } ?? NSNull()]
             }
         }()

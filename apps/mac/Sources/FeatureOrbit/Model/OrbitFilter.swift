@@ -6,20 +6,22 @@ public enum OrbitLayout: String, Sendable, CaseIterable {
 }
 
 public enum OrbitGrouping: String, Sendable, CaseIterable {
-    case status, project
+    case status, project, agent
 }
 
 public struct OrbitFilter: Sendable, Equatable {
     public var bucket: OrbitBucket?
     public var provider: Provider?
     public var machine: String?
+    public var project: String?
     public var query: String = ""
 
-    public init(bucket: OrbitBucket? = nil, provider: Provider? = nil, machine: String? = nil, query: String = "") {
+    public init(bucket: OrbitBucket? = nil, provider: Provider? = nil, machine: String? = nil, query: String = "", project: String? = nil) {
         self.bucket = bucket
         self.provider = provider
         self.machine = machine
         self.query = query
+        self.project = project
     }
 
     public static func fold(_ s: String) -> String {
@@ -30,6 +32,7 @@ public struct OrbitFilter: Sendable, Equatable {
         if let bucket, c.bucket != bucket { return false }
         if let provider, c.provider != provider { return false }
         if let machine, c.ref.machine != machine { return false }
+        if let project, c.project != project { return false }
         let q = Self.fold(query.trimmingCharacters(in: .whitespaces))
         guard !q.isEmpty else { return true }
         let hay = [c.title, c.project, c.branch ?? "", c.machine, c.model ?? "", c.detail ?? ""].map(Self.fold)
@@ -42,6 +45,7 @@ public struct OrbitSection: Sendable, Equatable, Identifiable {
     public var title: String
     public var bucket: OrbitBucket?
     public var cards: [OrbitCard]
+    public var provider: Provider?
     public var needs: Int { cards.filter(\.needsOwner).count }
 }
 
@@ -102,7 +106,30 @@ public enum OrbitArrange {
                 let lb = b.cards.map(\.activity).max() ?? ""
                 return la != lb ? la > lb : a.title < b.title
             }
+        case .agent:
+            return agentSections(cards, keepOrder: keepOrder)
         }
+    }
+
+    static func agentSections(_ cards: [OrbitCard], keepOrder: Bool) -> [OrbitSection] {
+        let byId = Dictionary(cards.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
+        let position = Dictionary(cards.enumerated().map { ($0.element.id, $0.offset) }, uniquingKeysWith: { a, _ in a })
+        let rows = cards.filter { $0.provider != .shell }.map { c in
+            LaneSourceRow(
+                id: c.id, status: c.bucket == .ended || c.status == .done ? "stale" : c.status.rawValue, cwd: c.cwd, provider: c.provider.rawValue,
+                lastActivityAt: c.activity.isEmpty ? nil : c.activity
+            )
+        }
+        var out = MonitorAttention.lanes(rows, byAgent: true).compactMap { lane -> OrbitSection? in
+            var ids = lane.active + lane.ended
+            if keepOrder { ids.sort { (position[$0] ?? 0) < (position[$1] ?? 0) } }
+            let list = ids.compactMap { byId[$0] }
+            guard !list.isEmpty, let p = Provider(rawValue: lane.key) else { return nil }
+            return OrbitSection(id: "a:\(lane.key)", title: lane.key, bucket: nil, cards: list, provider: p)
+        }
+        let shell = cards.filter { $0.provider == .shell }
+        if !shell.isEmpty { out.append(OrbitSection(id: "a:shell", title: Provider.shell.rawValue, bucket: nil, cards: shell, provider: .shell)) }
+        return out
     }
 
     public static func counts(_ cards: [OrbitCard]) -> OrbitCounts {

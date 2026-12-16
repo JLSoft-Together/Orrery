@@ -14,14 +14,20 @@ public struct OrbitActions {
     public var snooze: (SessionRef, Int?) -> Void
     public var openWorkspace: () -> Void = {}
     public var jump: (SessionRef) -> Bool = { _ in false }
+    public var openFile: (SessionRef, SensitiveHit) -> Void = { _, _ in }
+    public var ignoreSensitive: (SessionRef, SensitiveHit) -> Void = { _, _ in }
 
     public init(
         open: @escaping (SessionRef) -> Void, viewChanges: @escaping (SessionRef) -> Void, menu: @escaping (SessionRef) -> [MenuEntry],
         rename: @escaping (SessionRef, String?) -> Void, togglePin: @escaping (SessionRef) -> Void,
         stop: @escaping (SessionRef) -> Void, dismiss: @escaping (SessionRef) -> Void,
         note: @escaping (SessionRef) -> Void = { _ in }, snooze: @escaping (SessionRef, Int?) -> Void = { _, _ in },
-        openWorkspace: @escaping () -> Void = {}, jump: @escaping (SessionRef) -> Bool = { _ in false }
+        openWorkspace: @escaping () -> Void = {}, jump: @escaping (SessionRef) -> Bool = { _ in false },
+        openFile: @escaping (SessionRef, SensitiveHit) -> Void = { _, _ in },
+        ignoreSensitive: @escaping (SessionRef, SensitiveHit) -> Void = { _, _ in }
     ) {
+        self.openFile = openFile
+        self.ignoreSensitive = ignoreSensitive
         self.openWorkspace = openWorkspace
         self.jump = jump
         self.note = note
@@ -56,7 +62,7 @@ public struct OrbitView: View {
                 Spacer(minLength: Space.md)
                 Segmented([(OrbitLayout.board, L.s("orbit.layout.board")), (.grid, L.s("orbit.layout.grid")), (.list, L.s("orbit.layout.list"))], selection: $model.layout)
                 if model.layout != .board {
-                    Segmented([(OrbitGrouping.status, L.s("orbit.group.status")), (.project, L.s("orbit.group.project"))], selection: $model.grouping)
+                    Segmented([(OrbitGrouping.status, L.s("orbit.group.status")), (.project, L.s("orbit.group.project")), (.agent, L.s("orbit.group.agent"))], selection: $model.grouping)
                 }
             }
             OrbitFilterBar(model: model)
@@ -68,6 +74,10 @@ public struct OrbitView: View {
                         .hairline(.leading)
                 }
             }
+            .overlay(alignment: .bottom) {
+                if let notice = model.notice { OrbitNoticeView(notice: notice).padding(Space.lg).transition(.opacity) }
+            }
+            .animation(.easeOut(duration: 0.15), value: model.notice)
             CommandPanelView(model: model, actions: actions)
         }
         .elevation(.raised, surface: .surface)
@@ -144,6 +154,10 @@ struct OrbitSectionHeader: View {
             if let b = section.bucket {
                 StatusIcon(b.icon, size: .sm)
                 KitText(L.s("orbit.bucket.\(b.rawValue)"), .smallStrong, tone: b == .needs ? .status(.waiting) : .secondary)
+            } else if let p = section.provider {
+                KitIcon(Icon.provider(p), size: .sm, tone: p.tone)
+                KitText(L.s("launch.agent.\(p.rawValue)"), .smallStrong, tone: .secondary)
+                if section.needs > 0 { ToneChip(L.f("orbit.summary.needs", section.needs), icon: .waiting, tone: .status(.waiting)) }
             } else {
                 KitIcon(.folder, size: .sm, tone: .tertiary)
                 KitText(section.title, .smallStrong, tone: .secondary)
@@ -175,6 +189,9 @@ struct OrbitFilterBar: View {
                 }
             }
             Spacer(minLength: Space.sm)
+            if model.projectFilterOn {
+                KitMenuButton(viewTitle, icon: .project, variant: .ghost, entries: projectEntries)
+            }
             KitMenuButton(providerTitle, icon: .model, variant: .ghost, entries: providerEntries)
             if model.machines.count > 1 {
                 KitMenuButton(machineTitle, icon: .hosts, variant: .ghost, entries: machineEntries)
@@ -182,6 +199,19 @@ struct OrbitFilterBar: View {
         }
         .padding(.horizontal, Space.xxl)
         .padding(.vertical, Space.md)
+    }
+
+    private var viewTitle: String {
+        let group = L.s("orbit.group.status")
+        guard let p = model.filter.project else { return L.f("orbit.view.group", group) }
+        return L.f("orbit.view.label", group, p)
+    }
+
+    private var projectEntries: [MenuEntry] {
+        [MenuEntry(id: "all", title: L.s("orbit.filter.anyProject"), icon: model.filter.project == nil ? .done : .folder) { model.filter.project = nil }]
+            + model.projects.map { name in
+                MenuEntry(id: "project-\(name)", title: name, icon: model.filter.project == name ? .done : .folder) { model.filter.project = name }
+            }
     }
 
     private var providerTitle: String {

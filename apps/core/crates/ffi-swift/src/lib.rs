@@ -23,6 +23,7 @@ mod instance;
 mod kit_geom;
 mod menu;
 mod monitor;
+mod monitor_attention;
 mod shell;
 mod shortcuts_ffi;
 mod syntax;
@@ -76,6 +77,7 @@ pub use kit_geom::{
     ChartGeomDto, ChartKindDto, ChartSpecDto, GaugeGeomDto, GaugeLevelDto, HeatCellDto, MdBlockDto, MdItemDto, MdSpanDto, PtDto, QrMatrixDto, QrRunDto, RectDto, SizeDto, TickDto, XLabelDto,
 };
 pub use menu::menu_spec_json;
+pub use monitor_attention::{monitor_cache_state, monitor_format_usd, monitor_lanes_json, CacheStateDto};
 pub use rail_shell::{accounts_chip_menus_json, share_mask_text};
 pub use palette::{palette_cycle_scope, palette_fuzzy_filter, palette_match_files, palette_match_text, palette_parse_next_prefix, palette_scope_of_mode, palette_searchable, palette_session_bucket, FileHitDto, FileMatchDto, NextPrefixDto, SearchableDto};
 pub use shell::{appearance_bounds, appearance_zoom, set_appearance_zoom, appearance_hidden_notice_shown, appearance_mark_hidden_notice, channel_name, channel_version, launch_agent_disable, launch_agent_enable, launch_agent_state, set_appearance_bounds, BoundsDto};

@@ -22,8 +22,8 @@ struct OrbitCardView: View {
                     InlineRenameField(L.s("orbit.rename.placeholder"), text: $model.rename.draft, commit: commitRename, cancel: { model.cancelRename() })
                 } else {
                     KitText(card.title, .bodyStrong)
-                        .onTapGesture(count: 2) { model.beginRename(card.ref) }
-                        .help(L.s("orbit.rename.hint"))
+                        .onTapGesture { if card.isLocal { model.beginRename(card.ref) } else { model.select(card.ref) } }
+                        .help(L.s(card.isLocal ? "orbit.rename.hint" : "orbit.rename.remote"))
                 }
                 Spacer(minLength: Space.xs)
                 if card.pinned { KitIcon(.pin, size: .sm, tone: .accent).accessibilityLabel(L.s("orbit.pinned")) }
@@ -55,8 +55,9 @@ struct OrbitCardView: View {
                     ContextMeterView(meter: meter, hovering: hovering)
                         .help(L.f("orbit.context", Int((meter.fraction * 100).rounded())))
                 }
-                if let d = card.diff, card.isLocal {
-                    KitButton(L.f("orbit.viewChanges", d.files), icon: .diff, variant: .ghost) { actions.viewChanges(card.ref) }
+                if let d = card.diff, card.isLocal, hovering || selected {
+                    KitText(L.f("board.lastTurn", d.files, d.insertions, d.deletions), .caption, tone: .tertiary).monospacedDigit().fixedSize()
+                    KitButton(L.f("orbit.viewChanges", d.files), icon: .diff, variant: .ghost, id: "board-card-diff") { actions.viewChanges(card.ref) }
                 }
             }
         }

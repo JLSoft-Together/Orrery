@@ -2,6 +2,14 @@ import Foundation
 import Observation
 import OrreryBridge
 
+public struct OrbitNotice: Sendable, Equatable {
+    public static let okSeconds = 1.8
+    public static let errorSeconds = 4.0
+
+    public var text: String
+    public var error: Bool
+}
+
 @MainActor
 @Observable
 public final class OrbitModel {
@@ -9,13 +17,24 @@ public final class OrbitModel {
     public static let groupingKey = "ccm.mac.orbit.grouping.v1"
 
     public var filter = OrbitFilter() { didSet { if filter != oldValue { rearrange(freeze: false) } } }
-    public var layout: OrbitLayout { didSet { defaults.set(layout.rawValue, forKey: Self.layoutKey) } }
+    public var layout: OrbitLayout {
+        didSet {
+            defaults.set(layout.rawValue, forKey: Self.layoutKey)
+            if layout != oldValue { rearrange(freeze: false) }
+        }
+    }
+    public var projectFilterOn: Bool { projects.count > 1 && (layout == .board || grouping == .status) }
     public var grouping: OrbitGrouping {
         didSet {
             defaults.set(grouping.rawValue, forKey: Self.groupingKey)
             rearrange(freeze: false)
         }
     }
+    public private(set) var projects: [String] = []
+    public private(set) var notice: OrbitNotice?
+    public var stuckMinutes = 10
+    public private(set) var ignoredSensitive: Set<String> = []
+    @ObservationIgnored private var noticeTask: Task<Void, Never>?
     public var holding = false { didSet { if !holding, oldValue { rearrange(freeze: false) } } }
     public private(set) var cards: [OrbitCard] = []
     public private(set) var sections: [OrbitSection] = []
@@ -52,6 +71,9 @@ public final class OrbitModel {
         if next != cards {
             cards = next
             counts = OrbitArrange.counts(next)
+            let nextProjects = Array(Set(next.map(\.project))).sorted { $0.localizedStandardCompare($1) == .orderedAscending }
+            if nextProjects != projects { projects = nextProjects }
+            if let p = filter.project, !nextProjects.contains(p) { filter.project = nil }
             rearrange(freeze: holding)
         }
         let nextCompact = CompactGroups.build(OrbitArrange.sorted(next), now: now)
@@ -74,7 +96,24 @@ public final class OrbitModel {
     public var renaming: SessionRef? { rename.ref }
 
     public func beginRename(_ ref: SessionRef) {
+        guard ref.isLocal else { return }
         rename.begin(ref, current: session(ref)?.displayName ?? "")
+    }
+
+    public func flash(_ text: String, error: Bool = false) {
+        noticeTask?.cancel()
+        notice = OrbitNotice(text: text, error: error)
+        let seconds = error ? OrbitNotice.errorSeconds : OrbitNotice.okSeconds
+        noticeTask = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(seconds))
+            guard !Task.isCancelled else { return }
+            self?.notice = nil
+        }
+    }
+
+    public func ignoreSensitive(_ hit: SensitiveHit) {
+        ignoredSensitive.insert(hit.ignoreKey)
+        refreshDetail()
     }
 
     public func endRename() -> (SessionRef, String?)? {
@@ -96,13 +135,15 @@ public final class OrbitModel {
             if selected != nil, !inputs.isEmpty, session(selected!) == nil { selected = nil }
             return
         }
-        let next = SessionDetailBuilder.build(t, state: input.state, machine: input.info, now: now)
+        let next = SessionDetailBuilder.build(t, state: input.state, machine: input.info, now: now, stuckMinutes: stuckMinutes, ignoredSensitive: ignoredSensitive)
         if next != detail { detail = next }
     }
 
     private func rearrange(freeze: Bool) {
         let frozen = freeze && !order.isEmpty
-        let shown = OrbitArrange.sorted(cards.filter(filter.matches), previous: frozen ? order : nil)
+        var effective = filter
+        if !projectFilterOn { effective.project = nil }
+        let shown = OrbitArrange.sorted(cards.filter(effective.matches), previous: frozen ? order : nil)
         shownCount = shown.count
         let next = OrbitArrange.sections(shown, grouping: grouping, keepOrder: frozen)
         order = Dictionary(next.flatMap(\.cards).enumerated().map { ($0.element.id, $0.offset) }, uniquingKeysWith: { a, _ in a })

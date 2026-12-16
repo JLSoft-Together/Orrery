@@ -18,6 +18,7 @@ extension AppModel {
     func refreshMonitorPages(_ machines: [MachineState]) {
         let alive = Set(machines.flatMap { m in m.state.terminals.keys.map { SessionPins.key(SessionRef(machine: m.info.id, id: $0)) } })
         if !monitor.isStale, !alive.isEmpty { pins.prune(alive: alive) }
+        orbit.stuckMinutes = defaults.object(forKey: "ccm.stuckMin") as? Int ?? 10
         orbit.update(machines.map { OrbitMachineInput(info: $0.info, state: $0.state) }, pins: pins.keys)
         refreshUsage()
     }
@@ -48,7 +49,9 @@ extension AppModel {
             note: { [weak self] in self?.beginNote($0) },
             snooze: { [weak self] in self?.snooze($0, minutes: $1) },
             openWorkspace: { [weak self] in self?.openWorkspaceFromMonitor() },
-            jump: { [weak self] in self?.jumpToExternalTerminal($0) ?? false }
+            jump: { [weak self] in self?.jumpToExternalTerminal($0) ?? false },
+            openFile: { [weak self] in self?.openSensitiveFile($0, $1) },
+            ignoreSensitive: { [weak self] in self?.ignoreSensitive($0, $1) }
         )
     }
 
@@ -69,9 +72,9 @@ extension AppModel {
             out.append(MenuEntry(id: "changes", title: L.f("orbit.viewChanges", t.diff?.files ?? 0), icon: .diff) { [weak self] in self?.viewDiff(ref) })
         }
         if let cwd = t.cwd {
-            out.append(MenuEntry(id: "copyCwd", title: L.s("orbit.action.copyCwd"), icon: .copy, separatorBefore: true) { Self.copy(cwd) })
+            out.append(MenuEntry(id: "copyCwd", title: L.s("orbit.action.copyCwd"), icon: .copy, separatorBefore: true) { [weak self] in self?.copyNotice(cwd) })
         }
-        out.append(MenuEntry(id: "copyId", title: L.s("orbit.action.copyId"), icon: .copy) { Self.copy(t.id) })
+        out.append(MenuEntry(id: "copyId", title: L.s("orbit.action.copyId"), icon: .copy) { [weak self] in self?.copyNotice(t.id) })
         if open > 0 {
             out.append(MenuEntry(id: "close", title: L.f("orbit.action.closePanes", open), icon: .close, separatorBefore: true) { [weak self] in self?.requestClosePanes(ref) })
         }
@@ -91,8 +94,23 @@ extension AppModel {
             MenuEntry(id: "star", title: L.s(starred ? "orbit.action.unstar" : "orbit.action.star"), icon: .star, disabled: !ref.isLocal) { [weak self] in self?.toggleFavorite(ref) },
             MenuEntry(id: "files", title: L.s("cmd.files"), icon: .folder, disabled: !ref.isLocal) { [weak self] in self?.openTool(.files, cwd: cwd) },
             MenuEntry(id: "changes", title: L.s("cmd.changes"), icon: .diff, disabled: !ref.isLocal) { [weak self] in self?.openTool(.changes, cwd: cwd) },
-            MenuEntry(id: "copyPath", title: L.s("orbit.action.copyCwd"), icon: .copy, separatorBefore: true) { Self.copy(cwd) },
+            MenuEntry(id: "copyPath", title: L.s("orbit.action.copyCwd"), icon: .copy, separatorBefore: true) { [weak self] in self?.copyNotice(cwd) },
         ]
+    }
+
+    func openSensitiveFile(_ ref: SessionRef, _ hit: SensitiveHit) {
+        guard ref.isLocal, hit.canOpen, let root = hit.project, let file = hit.file else { return }
+        openPaletteFile(file, root: root)
+    }
+
+    func ignoreSensitive(_ ref: SessionRef, _ hit: SensitiveHit) {
+        guard ref.isLocal, let project = hit.project else { return }
+        monitor.send(.sensitiveIgnore(project: project, rule: hit.rule, on: true))
+        orbit.ignoreSensitive(hit)
+    }
+
+    func copyNotice(_ text: String) {
+        if Self.copy(text) { orbit.flash(L.s("orbit.copied")) } else { orbit.flash(L.s("orbit.copyFailed"), error: true) }
     }
 
     func beginRename(_ ref: SessionRef) {
@@ -147,8 +165,9 @@ extension AppModel {
         return ProcessGuard.allows(pid)
     }
 
-    static func copy(_ text: String) {
+    @discardableResult
+    static func copy(_ text: String) -> Bool {
         NSPasteboard.general.clearContents()
-        NSPasteboard.general.setString(text, forType: .string)
+        return NSPasteboard.general.setString(text, forType: .string)
     }
 }

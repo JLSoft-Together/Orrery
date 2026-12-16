@@ -39,6 +39,8 @@ struct SessionDetailView: View {
                     InlineRenameField(L.s("orbit.rename.placeholder"), text: $model.rename.draft, commit: commitRename, cancel: { model.cancelRename() })
                 } else {
                     KitText(detail.title, .title, truncation: .middle)
+                        .onTapGesture { model.beginRename(detail.ref) }
+                        .help(L.s("orbit.rename.hint"))
                     IconButton(.rename, label: L.s("orbit.action.rename"), size: .sm) { model.beginRename(detail.ref) }
                 }
                 Spacer(minLength: Space.xs)
@@ -54,6 +56,7 @@ struct SessionDetailView: View {
                 }
             }
             if let note = detail.note { InlineNote(note, icon: .comment) }
+            CardSignalsView(detail: detail, actions: actions)
             FlowRow(spacing: Space.xs) {
                 Tag(detail.machine)
                 Tag(detail.project)

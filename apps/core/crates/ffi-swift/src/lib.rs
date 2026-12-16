@@ -1,3 +1,6 @@
+#[cfg(all(feature = "e2e", orrery_release_channel))]
+compile_error!("feature e2e is forbidden when ORRERY_CHANNEL is preview or stable");
+
 mod cancel;
 mod dto;
 mod e2e;

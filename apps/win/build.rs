@@ -73,6 +73,11 @@ fn main() {
     println!("cargo:rerun-if-changed=build.rs");
     println!("cargo:rerun-if-changed=assets/app.ico");
     println!("cargo:rerun-if-env-changed=ORRERY_WIN_MANIFEST");
+    println!("cargo:rerun-if-env-changed=ORRERY_CHANNEL");
+    println!("cargo:rustc-check-cfg=cfg(orrery_release_channel)");
+    if env::var("ORRERY_CHANNEL").is_ok_and(|v| v == "preview" || v == "stable") {
+        println!("cargo:rustc-cfg=orrery_release_channel");
+    }
     let target_windows = env::var("CARGO_CFG_TARGET_OS").is_ok_and(|v| v == "windows");
     let host_windows = env::var("HOST").is_ok_and(|v| v.contains("windows"));
     if !(target_windows && host_windows) {

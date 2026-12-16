@@ -7,6 +7,7 @@ use crate::cancel::CancelToken;
 use crate::dto::{HostConfigDto, WebBootDto};
 use crate::effects::{MacEffectsBridge, UiEffectsCallback};
 use crate::error::OrreryError;
+use crate::event_tap::{ChannelEventCallback, EventTap};
 use crate::shell::BoundsDto;
 use crate::monitor::{forward, MonitorObserver, MonitorTapFfi};
 use crate::term::TermHubFfi;
@@ -17,6 +18,7 @@ use crate::vm::VmHandleFfi;
 pub struct CoreHandle {
     core: Arc<HostCore>,
     hub: OnceLock<Arc<TermHubFfi>>,
+    tap: Arc<EventTap>,
 }
 
 impl CoreHandle {
@@ -33,7 +35,7 @@ pub fn host_config(cfg: &HostConfigDto) -> Result<HostConfig, OrreryError> {
 #[uniffi::export]
 pub async fn core_prepare(cfg: HostConfigDto) -> Result<Arc<CoreHandle>, OrreryError> {
     let core = host_core::facade::prepare(host_config(&cfg)?)?;
-    Ok(Arc::new(CoreHandle { core, hub: OnceLock::new() }))
+    Ok(Arc::new(CoreHandle { core, hub: OnceLock::new(), tap: Arc::new(EventTap::default()) }))
 }
 
 #[uniffi::export]
@@ -41,7 +43,7 @@ pub async fn core_prepare_env(cfg: HostConfigDto, env: HashMap<String, String>, 
     let get = |k: &str| env.get(k).cloned().or_else(|| if inherit { std::env::var(k).ok() } else { None });
     let hc = host_core::facade::config_from(&cfg.version, &cfg.args, &get).map_err(|reason| OrreryError::Config { reason })?;
     let core = host_core::facade::prepare(hc)?;
-    Ok(Arc::new(CoreHandle { core, hub: OnceLock::new() }))
+    Ok(Arc::new(CoreHandle { core, hub: OnceLock::new(), tap: Arc::new(EventTap::default()) }))
 }
 
 impl CoreHandle {
@@ -70,7 +72,15 @@ fn api_error(code: &str, detail: Option<String>) -> OrreryError {
 #[uniffi::export]
 impl CoreHandle {
     pub fn attach(&self, ui: Arc<dyn HostUiCallback>, fx: Arc<dyn UiEffectsCallback>) {
-        host_core::facade::attach(&self.core, Arc::new(MacUiBridge::new(ui)), Arc::new(MacEffectsBridge::new(fx)));
+        host_core::facade::attach(&self.core, Arc::new(MacUiBridge::with_tap(ui, self.tap.clone())), Arc::new(MacEffectsBridge::new(fx)));
+    }
+
+    pub fn channel_events_listen(&self, names: Vec<String>, cb: Arc<dyn ChannelEventCallback>) {
+        self.tap.set(names, cb);
+    }
+
+    pub fn channel_events_clear(&self) {
+        self.tap.clear();
     }
 
     pub fn boot(&self) -> Result<(), OrreryError> {

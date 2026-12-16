@@ -96,18 +96,16 @@ struct RecentPanel: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             SectionLabel(L.s("history.recent"))
-            LazyVStack(spacing: 0) {
-                ForEach(rows) { r in
-                    HStack(spacing: Space.sm) {
-                        KitIcon(Icon.status(r.status), tone: .status(r.status))
-                        KitText(r.title, .small).frame(maxWidth: .infinity, alignment: .leading)
-                        KitText(r.project, .caption, tone: .tertiary).frame(width: Size.sizeBar, alignment: .leading)
-                        KitText(r.minutes.map { L.f("history.minutes", $0) } ?? "-", .caption, tone: .tertiary).frame(width: Size.statColumn, alignment: .trailing)
-                        KitButton(L.s(r.live ? "history.open" : "history.view"), variant: .ghost) { open(r.id) }
-                    }
-                    .frame(height: Size.row)
-                    .accessibilityElement(children: .contain)
+            KitBigList(rows, name: "history", spacing: 0, scrolls: false, maxHeight: 480) { r in
+                HStack(spacing: Space.sm) {
+                    KitIcon(Icon.status(r.status), tone: .status(r.status))
+                    KitText(r.title, .small).frame(maxWidth: .infinity, alignment: .leading)
+                    KitText(r.project, .caption, tone: .tertiary).frame(width: Size.sizeBar, alignment: .leading)
+                    KitText(r.minutes.map { L.f("history.minutes", $0) } ?? "-", .caption, tone: .tertiary).frame(width: Size.statColumn, alignment: .trailing)
+                    KitButton(L.s(r.live ? "history.open" : "history.view"), variant: .ghost) { open(r.id) }
                 }
+                .frame(height: Size.row)
+                .accessibilityElement(children: .contain)
             }
         }
     }

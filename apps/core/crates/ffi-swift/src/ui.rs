@@ -5,6 +5,7 @@ use std::time::Duration;
 use host_core::facade::{Attention, Capture, Confirm, HostUi, Notice, Pick, SaveAs, Target, UserDir};
 use serde_json::{Map, Value};
 
+use crate::event_tap::EventTap;
 use crate::dto::{AttentionDto, CaptureDto, ConfirmDto, NoticeDto, PickDto, SaveAsDto, TargetDto, UserDirDto};
 
 #[uniffi::export(with_foreign)]
@@ -42,11 +43,16 @@ pub trait HostUiCallback: Send + Sync {
 
 pub struct MacUiBridge {
     cb: Arc<dyn HostUiCallback>,
+    tap: Arc<EventTap>,
 }
 
 impl MacUiBridge {
     pub fn new(cb: Arc<dyn HostUiCallback>) -> MacUiBridge {
-        MacUiBridge { cb }
+        MacUiBridge { cb, tap: Arc::new(EventTap::default()) }
+    }
+
+    pub fn with_tap(cb: Arc<dyn HostUiCallback>, tap: Arc<EventTap>) -> MacUiBridge {
+        MacUiBridge { cb, tap }
     }
 }
 
@@ -56,7 +62,9 @@ fn text(p: &Path) -> String {
 
 impl HostUi for MacUiBridge {
     fn emit(&self, target: Target, event: &str, payload: Value) {
-        self.cb.emit(target.into(), event.to_owned(), payload.to_string());
+        let json = payload.to_string();
+        self.tap.forward(event, &json);
+        self.cb.emit(target.into(), event.to_owned(), json);
     }
     fn is_ui_thread(&self) -> bool {
         self.cb.is_ui_thread()

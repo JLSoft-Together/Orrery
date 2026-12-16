@@ -22,17 +22,25 @@ public struct LogList: View {
     }
 
     public var body: some View {
-        ScrollView(.vertical) {
-            LazyVStack(alignment: .leading, spacing: 0) {
-                ForEach(lines) { line in
-                    KitText(line.text, .monoSmall, tone: line.tone, lines: 1, truncation: .tail)
-                        .frame(maxWidth: .infinity, minHeight: Size.logRow, alignment: .leading)
-                        .padding(.horizontal, Space.md)
+        if KitListThreshold.usesTable(count: lines.count) {
+            KitTable(lines, name: "log", rowHeight: Size.logRow, anchorBottom: follow) { line, _ in
+                logText(line)
+            }
+        } else {
+            ScrollView(.vertical) {
+                LazyVStack(alignment: .leading, spacing: 0) {
+                    ForEach(lines) { logText($0) }
                 }
             }
+            .defaultScrollAnchor(follow ? .bottom : .top)
+            .scrollIndicators(.automatic)
         }
-        .defaultScrollAnchor(follow ? .bottom : .top)
-        .scrollIndicators(.automatic)
+    }
+
+    private func logText(_ line: LogLine) -> some View {
+        KitText(line.text, .monoSmall, tone: line.tone, lines: 1, truncation: .tail)
+            .frame(maxWidth: .infinity, minHeight: Size.logRow, alignment: .leading)
+            .padding(.horizontal, Space.md)
     }
 }
 

@@ -1,0 +1,27 @@
+import Foundation
+@preconcurrency import OrreryFFI
+
+public final class ChannelEventBridge: ChannelEventCallback {
+    public static let updateEvent = "ccm:update-event"
+
+    private let deliver: @MainActor @Sendable (ChannelEvent) -> Void
+
+    public init(deliver: @escaping @MainActor @Sendable (ChannelEvent) -> Void) {
+        self.deliver = deliver
+    }
+
+    public func onEvent(name: String, payloadJson: String) {
+        let event = ChannelEvent(name: name, payload: JSONValue.parse(payloadJson) ?? .null)
+        MainHop.post { [deliver] in deliver(event) }
+    }
+}
+
+public extension CoreHost {
+    func forwardChannelEvents(_ names: [String], to deliver: @escaping @MainActor @Sendable (ChannelEvent) -> Void) {
+        handle.channelEventsListen(names: names, cb: ChannelEventBridge(deliver: deliver))
+    }
+
+    func stopChannelEvents() {
+        handle.channelEventsClear()
+    }
+}

@@ -32,7 +32,7 @@ public struct FilesView: View {
         case .failed(let f):
             EmptyState(.error, title: L.s("files.failed"), message: L.s(f.messageKey))
         case .ready:
-            KitList(model.rows) { row in
+            KitBigList(model.rows, name: "files", spacing: Space.xxs) { row in
                 ListRow(
                     row.entry.name, depth: row.depth, fold: row.entry.isDirectory ? row.expanded : nil,
                     selected: model.openPath == row.entry.path,

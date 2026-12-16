@@ -7,8 +7,6 @@ import OrreryUI
 @Observable
 public final class UpdateModel {
     public static let eventName = "ccm:update-event"
-    public static let pollSeconds = 1.0
-    nonisolated(unsafe) public static var pollSecondsOverride: Double?
 
     public private(set) var load: Load<UpdateSnapshot> = .idle
     public private(set) var checking = false
@@ -18,7 +16,6 @@ public final class UpdateModel {
         didSet { if hub == nil { stopListening() } }
     }
     @ObservationIgnored private var listener: UUID?
-    @ObservationIgnored private var poll: Task<Void, Never>?
 
     public init(hub: ChannelHub? = nil) {
         self.hub = hub
@@ -70,14 +67,11 @@ public final class UpdateModel {
         guard v["phase"]?.string != nil else { return }
         load = .ready(UpdateSnapshot(v))
         callError = nil
-        schedulePoll()
     }
 
     public func stopListening() {
         if let listener, let hub { hub.unlisten(listener) }
         listener = nil
-        poll?.cancel()
-        poll = nil
     }
 
     private func call(_ channel: String, _ args: [JSONValue]) async {
@@ -100,25 +94,5 @@ public final class UpdateModel {
             guard ev.name == Self.eventName else { return }
             self?.apply(ev.payload)
         }
-    }
-
-    private func schedulePoll() {
-        guard poll == nil, snapshot?.downloading == true else { return }
-        poll = KitTimer.every({ .seconds(Self.pollSecondsOverride ?? Self.pollSeconds) }) { [weak self] in
-            guard let self else { return false }
-            guard self.snapshot?.downloading == true else {
-                self.poll = nil
-                return false
-            }
-            if let hub = self.hub, case .success(let v) = await hub.call("ccm:update-state", []) {
-                self.applyPolled(v)
-            }
-            return true
-        }
-    }
-
-    private func applyPolled(_ v: JSONValue) {
-        guard v["phase"]?.string != nil else { return }
-        load = .ready(UpdateSnapshot(v))
     }
 }

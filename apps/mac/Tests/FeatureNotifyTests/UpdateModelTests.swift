@@ -133,17 +133,22 @@ final class UpdateModelTests: XCTestCase {
         XCTAssertEqual(fake.called("ccm:update-state"), 1)
     }
 
-    func testPollingFollowsDownloadAndStops() async {
-        UpdateModel.pollSecondsOverride = 0.05
-        defer { UpdateModel.pollSecondsOverride = nil }
+    func testPushedEventsFollowDownloadWithoutPolling() async {
         let (m, fake) = make(["ccm:update-state": state("downloading", progress: (100, 1000))])
         await m.refresh()
-        fake.set("ccm:update-state", state("ready"))
-        try? await Task.sleep(for: .milliseconds(400))
+        XCTAssertEqual(m.snapshot?.phase, "downloading")
+        m.hub?.emit(ChannelEvent(name: UpdateModel.eventName, payload: state("downloading", progress: (600, 1000))))
+        XCTAssertEqual(m.snapshot?.percent, 60)
+        m.hub?.emit(ChannelEvent(name: UpdateModel.eventName, payload: state("ready")))
         XCTAssertEqual(m.snapshot?.phase, "ready")
-        let n = fake.called("ccm:update-state")
-        try? await Task.sleep(for: .milliseconds(200))
-        XCTAssertEqual(fake.called("ccm:update-state"), n)
+        m.hub?.emit(ChannelEvent(name: UpdateModel.eventName, payload: state("error", error: "digest")))
+        XCTAssertEqual(m.snapshot?.errorKey, "upd.error.digest")
+        m.hub?.emit(ChannelEvent(name: "ccm:other", payload: state("none")))
+        XCTAssertEqual(m.snapshot?.phase, "error")
+        try? await Task.sleep(for: .milliseconds(1_300))
+        XCTAssertEqual(fake.called("ccm:update-state"), 1)
         m.stopListening()
+        m.hub?.emit(ChannelEvent(name: UpdateModel.eventName, payload: state("ready")))
+        XCTAssertEqual(m.snapshot?.phase, "error")
     }
 }

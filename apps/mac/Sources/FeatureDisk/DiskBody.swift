@@ -32,6 +32,7 @@ struct DiskBanners: View {
 }
 
 struct DiskBody: View {
+    static let tableMaxHeight: CGFloat = 640
     let model: DiskModel
 
     var body: some View {
@@ -75,10 +76,8 @@ struct DiskBody: View {
     }
 
     private func rows(_ items: [DiskEntry], parent: Double) -> some View {
-        LazyVStack(spacing: 0) {
-            ForEach(items) { e in
-                DiskRow(model: model, entry: e, parent: parent)
-            }
+        KitBigList(items, name: "disk", spacing: 0, scrolls: false, maxHeight: Self.tableMaxHeight) { e in
+            DiskRow(model: model, entry: e, parent: parent)
         }
     }
 }

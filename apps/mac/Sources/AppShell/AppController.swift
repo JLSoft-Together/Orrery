@@ -213,9 +213,10 @@ public final class AppController: NSObject {
         core.window(visible: main?.isShown ?? false, focused: main?.isShown ?? false)
         offerMove()
         let slot = core.slot
-        Task { @MainActor [links] in
+        Task { @MainActor [links, weak app] in
             guard let host = await slot.wait() else { return }
             links.attach { host.handle.noticeAction(actionId: $0) }
+            host.forwardChannelEvents([ChannelEventBridge.updateEvent]) { [weak app] in app?.channels.emit($0) }
         }
     }
 

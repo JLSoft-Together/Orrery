@@ -167,3 +167,33 @@ fn the_ui_bridge_converts_both_ways() {
     let storage = bridge.read_page_storage(std::time::Duration::from_millis(5)).unwrap();
     assert_eq!(storage.get("ccm.a").and_then(|v| v.as_str()), Some("1"));
 }
+
+#[derive(Default)]
+struct Events(Mutex<Vec<(String, String)>>);
+
+impl ChannelEventCallback for Events {
+    fn on_event(&self, name: String, payload_json: String) {
+        self.0.lock().unwrap().push((name, payload_json));
+    }
+}
+
+#[test]
+fn the_event_tap_forwards_only_listed_events_and_stops_when_cleared() {
+    use host_core::facade::{HostUi, Target};
+    let ui = Arc::new(Ui::default());
+    let tap = Arc::new(EventTap::default());
+    let bridge = MacUiBridge::with_tap(ui.clone(), tap.clone());
+    let got = Arc::new(Events::default());
+    bridge.emit(Target::Pages, "ccm:update-event", serde_json::json!({ "phase": "none" }));
+    tap.set(vec!["ccm:update-event".into()], got.clone());
+    bridge.emit(Target::Pages, "ccm:update-event", serde_json::json!({ "phase": "downloading" }));
+    bridge.emit(Target::Pages, "ccm:other", serde_json::json!(1));
+    bridge.emit(Target::Pages, "ccm:update-event", serde_json::json!({ "phase": "ready" }));
+    tap.clear();
+    bridge.emit(Target::Pages, "ccm:update-event", serde_json::json!({ "phase": "error" }));
+    assert_eq!(
+        got.0.lock().unwrap().clone(),
+        vec![("ccm:update-event".to_owned(), "{\"phase\":\"downloading\"}".to_owned()), ("ccm:update-event".to_owned(), "{\"phase\":\"ready\"}".to_owned())]
+    );
+    assert_eq!(ui.emits.lock().unwrap().len(), 5);
+}

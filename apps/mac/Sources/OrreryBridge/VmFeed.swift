@@ -21,6 +21,8 @@ public final class FfiVmFeed: VmObserver, DerivedFeed, Sendable {
         var rail: String?
         var inbox: String?
         var usage: String?
+        var seq = FrameSequencer()
+        var resync: (@Sendable () -> Void)?
     }
 
     private let state = Mutex(State())
@@ -41,6 +43,7 @@ public final class FfiVmFeed: VmObserver, DerivedFeed, Sendable {
         let contexts = state.withLock { s -> (String?, String?, String?) in
             s.vm = vm
             s.sink = entities
+            s.seq.reset()
             return (s.rail, s.inbox, s.usage)
         }
         vm.start(observer: self)
@@ -62,7 +65,27 @@ public final class FfiVmFeed: VmObserver, DerivedFeed, Sendable {
         vm?.stop()
     }
 
+    func setResync(_ hook: (@Sendable () -> Void)?) {
+        state.withLock { $0.resync = hook }
+    }
+
+    private func requestResync() {
+        let hook = state.withLock { s -> (@Sendable () -> Void)? in
+            if let r = s.resync { return r }
+            guard let vm = s.vm else { return nil }
+            return { vm.resync() }
+        }
+        hook?()
+    }
+
     public func onFrame(frame: FrameDto) {
+        switch state.withLock({ $0.seq.accept(frame) }) {
+        case .drop: return
+        case .gap:
+            requestResync()
+            return
+        case .apply: break
+        }
         let entities = CoreEntities(frame: frame)
         let sink = state.withLock { s -> EntitySink? in
             s.derived.apply(frame)

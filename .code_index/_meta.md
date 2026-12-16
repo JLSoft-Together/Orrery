@@ -35,3 +35,4 @@ Mỗi dòng 1-2 câu: gì, rồi file / symbol chính. Lịch sử trước v110
 - 2026-12-16 WP-06.2: mac `OrreryBridge/{MacUi,MacEffects,MacDialogs,ErrorMap,Log}.swift` (HostUiCallback 29 phương thức, hooks inject, LoginItem), `OrreryBridgeTests/MacUiTests`; xem `mac-core.md`
 - 2026-12-16 WP-06.7: mac menu bar dựng từ MenuSpec (`Menu/MainMenu`, `CommandRouter`, `MenuTarget.validateMenuItem`, `MenuController`), test `MainMenuTests`; xem `mac-windows.md`
 - 2026-12-16 WP-10.4 win: `host-core/autostart/win_io.rs` (Run + StartupApproved I/O), `os/win/login.rs` qua host-core, `aumid()` theo kênh thay hằng `dev.ccm.monitor`; xem `host-core-identity.md`
+- 2026-12-16 WP-06.3: mac `OrreryBridge/FrameBridge.swift` (FrameSequencer resync khi lệch rev, CancelScope, ViewObservation), `FfiVmFeed.onFrame` qua sequencer, test `FrameBridgeTests`; xem `mac-core.md`

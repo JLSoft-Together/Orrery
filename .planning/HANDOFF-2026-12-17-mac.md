@@ -6,7 +6,7 @@ Nhật ký: `.planning/PROGRESS.md` (cuối file mới nhất). Trạng thái WP
 ## 1. Đang ở đâu
 - Chủ nhân chốt 16/12: làm xong mac trước; win + Compose Android làm sau trên máy Windows. Manager max 6 agent, thực tế giữ 3 gói mac chạy cùng lúc (nhiều hơn thì build chung vỡ chéo + CodeSign tranh chấp).
 - 20 commit từ af618604; đã push tới 4615fe18; còn 10 commit chưa push (push cần chủ nhân nói mỗi lần).
-- Lúc viết còn chạy 2 agent: MAC-WIRE-LOG (Log vào Router + mac ghi `ccm.workspace.panes` để `ws_wake` có tác dụng; file mới `WorkspaceMirrorWriter.swift`), MAC-P4.10-11b (board MON-005/006/016/021/024/026/027, được dặn re-record scene orbit). Report sẽ ở `.planning/native-ui/wp/MAC-WIRE-LOG-report.md`, `MAC-P4.10-11b-report.md`.
+- Cập nhật cuối: 2 agent cuối đã về và commit (6c318967 board done, b907ce49 Log trong app + mac ghi `ccm.workspace.panes`). Không còn agent chạy. 15 commit chưa push. Chủ nhân đã duyệt 66 baseline scene + git.diff.inline + git.log. `ws_wake` vẫn trả `[]` vì mac chưa có pane parked thật (cần lazy spawn / restore parked).
 
 ## 2. Đã làm (commit)
 - core-vm Files p2 490d3408; Settings pages ccaab9a0; board p1 65158a21; rail + chrome 38945f5f; SwiftTerm 03.10M-a c9b91db0; Inbox ba5b6e6c; canvas 316ab4eb; Appearance/Update/Shortcuts b872766d; terminal input 03.10M-b 4615fe18; DiffView 733c8a12; Usage/History 7b9928c3; MAC-WIRE d9758e7c; ThemeStore fix 1d6e5243; Log git 2d724623; history in-process + ws_wake de65e5a6; Devices 09bf9755; Jump e4814ce9; scene snapshots 86e1cb6d.

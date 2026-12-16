@@ -119,6 +119,7 @@ for (const f of changed) {
 const tsGen = changed.some((f) => /^apps\/core\/crates\/ui-api\/src\/.*\.rs$|^packages\/shared\/src\/gen\/|^scripts\/ts-gen\.mjs$/.test(f))
 const i18nExport = changed.some((f) => /^apps\/web\/src\/(.*\/)?i18n\/|^apps\/core\/crates\/ui-base\/(i18n\/|tests\/golden\/i18n)|^scripts\/i18n-export\.mjs$/.test(f))
 const lintUi = changed.some((f) => /^apps\/win\/src\/.*\.rs$|^apps\/mac\/Sources\/.*\.swift$|^apps\/core\/crates\/ui-base\/i18n\/|^scripts\/lint-ui-strings\./.test(f))
+const lintFeedback = changed.some((f) => /^apps\/win\/src\/features\/.*\.rs$|^apps\/mac\/Sources\/Feature[^/]*\/.*\.swift$|^scripts\/lint-feedback\./.test(f))
 const lintIds = changed.some((f) => /^apps\/win\/src\/.*\.rs$|^apps\/mac\/Sources\/.*\.swift$|^apps\/e2e-native\/scenarios\/|^scripts\/lint-test-ids\./.test(f))
 const bridgeScan = changed.some((f) => /^scripts\/check-no-bridge\./.test(f))
 const e2eNative = changed.some((f) => /^apps\/e2e-native\/(lib|perf)\//.test(f))
@@ -143,7 +144,7 @@ const plan = [
   `vitest related: ${Object.entries(relatedBy).map(([w, l]) => `${WS[w]} (${l.length})`).join(', ') || '-'}`,
   `cargo test: ${flag('no-cargo') ? 'bỏ' : [...[...crates].map((c) => `-p ${c}`), shell ? 'apps/shell' : ''].filter(Boolean).join(', ') || '-'}`,
   `ts-gen parity: ${tsGen && !flag('no-cargo') ? 'ui-api -> packages/shared/src/gen' : '-'}`,
-  `native checks: ${[i18nExport && 'i18n-export', lintUi && 'lint-ui-strings', lintIds && 'lint-test-ids', bridgeScan && 'check-no-bridge', e2eNative && 'e2e-native lib'].filter(Boolean).join(', ') || '-'}`,
+  `native checks: ${[i18nExport && 'i18n-export', lintUi && 'lint-ui-strings', lintIds && 'lint-test-ids', lintFeedback && 'lint-feedback', bridgeScan && 'check-no-bridge', e2eNative && 'e2e-native lib'].filter(Boolean).join(', ') || '-'}`,
   `native (${platform}): ${describeNative(nativeSteps)}`,
   `E2E (tauri, ${jobs} song song): ${[...e2e].join(', ') || '-'}${e2e.size && webChanged ? ' · vite build' : ''}${needShellBuild ? ' · cargo build shell' : ''}`,
 ]
@@ -181,6 +182,7 @@ if (tsGen && !flag('no-cargo')) checks.push(() => run('ts-gen parity', process.e
 if (i18nExport) checks.push(() => run('i18n-export check', process.execPath, ['scripts/i18n-export.mjs', '--check']))
 if (lintUi) checks.push(() => run('lint-ui-strings', process.execPath, ['--test', 'scripts/lint-ui-strings.test.mjs']).then(() => run('lint-ui-strings scan', process.execPath, ['scripts/lint-ui-strings.mjs'])))
 if (lintIds) checks.push(() => run('lint-test-ids', process.execPath, ['--test', 'scripts/lint-test-ids.test.mjs']).then(() => run('lint-test-ids scan', process.execPath, ['scripts/lint-test-ids.mjs'])))
+if (lintFeedback) checks.push(() => run('lint-feedback', process.execPath, ['--test', 'scripts/lint-feedback.test.mjs']).then(() => run('lint-feedback scan', process.execPath, ['scripts/lint-feedback.mjs'])))
 if (bridgeScan) checks.push(() => run('check-no-bridge', process.execPath, ['--test', 'scripts/check-no-bridge.test.mjs']))
 if (e2eNative) checks.push(() => run('e2e-native lib', process.execPath, ['--test', 'lib/*.test.mjs', 'perf/*.test.mjs'], { cwd: path.join(REPO, 'apps/e2e-native') }))
 if (!flag('no-cargo')) {

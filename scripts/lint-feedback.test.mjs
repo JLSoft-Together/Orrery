@@ -52,3 +52,33 @@ test('test files skipped', () => {
   assert.ok(isTestFile('apps/mac/Sources/FeatureX/XTests.swift'))
   assert.ok(!isTestFile('apps/win/src/features/x/view.rs'))
 })
+
+test('cli: violating sample caught, compliant sample passes', async () => {
+  const { mkdtempSync, mkdirSync, writeFileSync, rmSync, copyFileSync, realpathSync } = await import('node:fs')
+  const { spawnSync } = await import('node:child_process')
+  const { tmpdir } = await import('node:os')
+  const { dirname, join } = await import('node:path')
+  const { fileURLToPath } = await import('node:url')
+  const here = dirname(fileURLToPath(import.meta.url))
+  const root = realpathSync(mkdtempSync(join(tmpdir(), 'lint-feedback-')))
+  try {
+    mkdirSync(join(root, 'scripts'), { recursive: true })
+    copyFileSync(join(here, 'lint-feedback.mjs'), join(root, 'scripts/lint-feedback.mjs'))
+    const win = join(root, 'apps/win/src/features/x')
+    const mac = join(root, 'apps/mac/Sources/FeatureX')
+    mkdirSync(win, { recursive: true })
+    mkdirSync(mac, { recursive: true })
+    writeFileSync(join(win, 'ok.rs'), 'h_flex().child(Spinner::new()).child(label)\n')
+    writeFileSync(join(mac, 'Ok.swift'), 'HStack { ProgressView().controlSize(.small) }\n')
+    const clean = spawnSync(process.execPath, [join(root, 'scripts/lint-feedback.mjs')], { encoding: 'utf8' })
+    assert.equal(clean.status, 0, clean.stderr)
+    writeFileSync(join(win, 'bad.rs'), 'div().size_full().child(Spinner::new())\n')
+    writeFileSync(join(mac, 'Bad.swift'), 'try? await Task.sleep(for: .seconds(1))\n')
+    const dirty = spawnSync(process.execPath, [join(root, 'scripts/lint-feedback.mjs')], { encoding: 'utf8' })
+    assert.equal(dirty.status, 1)
+    assert.match(dirty.stderr, /bad\.rs:1 fullscreen-spinner/)
+    assert.match(dirty.stderr, /Bad\.swift:1 own-timer/)
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
+})

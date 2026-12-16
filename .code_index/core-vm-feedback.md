@@ -18,3 +18,5 @@ Win dùng qua `apps/win/src/ui/kit/feedback.rs` (`native-win.md`).
 - Ngoại lệ hợp lệ (hover delay, poll nền): ghi `scripts/lint-feedback.allow`, mỗi dòng `đường-dẫn luật` (bỏ luật = cả file).
 
 Report `.planning/native-ui/wp/WP-04.13-04.16-shared-report.md`.
+
+WP-09.18: `scripts/qa-fast.mjs` chạy `lint-feedback.test.mjs` rồi `lint-feedback.mjs` khi diff chạm `apps/win/src/features/**/*.rs`, `apps/mac/Sources/Feature*/**/*.swift` hoặc `scripts/lint-feedback.*` (cờ `lintFeedback`, dòng "native checks" của `--dry`). Test có case CLI: copy script vào temp dir, mẫu đúng exit 0, mẫu sai exit 1 (win + mac). Checklist tay G4: `.planning/native-ui/qa/feedback-timing.md` (`QA-FB-01..22`).

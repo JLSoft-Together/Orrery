@@ -14,6 +14,7 @@ mod handle;
 pub mod hot;
 mod git_diff;
 mod git_diff_split;
+mod git_log_ffi;
 mod history_ffi;
 mod i18n;
 mod instance;
@@ -67,6 +68,7 @@ pub use git_diff_split::{
 };
 pub use history_ffi::{history_filter_sessions, history_heat_grid, history_heat_level, history_resume_state, history_tool_stats, recap_build, recap_csv_text};
 pub use usage_ffi::{usage_cache_hit_rate, usage_change, usage_limits_stale, usage_select_day, usage_toggle_series};
+pub use git_log_ffi::{git_log_contains, git_log_diff, git_log_run, GitLogFfi};
 pub use i18n::i18n_t;
 pub use instance::{instance_acquire, CtlEventDto, InstanceAskCallback, InstanceEventCallback, InstanceFfi, InstanceKindDto, InstanceRequestDto, InstanceStartDto, PeerHelloDto};
 pub use kit_geom::{

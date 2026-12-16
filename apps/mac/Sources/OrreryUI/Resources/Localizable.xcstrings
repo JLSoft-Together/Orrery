@@ -26382,6 +26382,1702 @@
           }
         }
       }
+    },
+    "devices.connect.pairToggle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pair with code"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ghép nối bằng mã"
+          }
+        }
+      }
+    },
+    "devices.connect.pairCode": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pairing code"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mã ghép nối"
+          }
+        }
+      }
+    },
+    "devices.connect.codeLength": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter all 6 digits"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nhập đủ 6 chữ số"
+          }
+        }
+      }
+    },
+    "devices.connect.pairedHint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paired. Now enter the address shown under Wireless debugging and connect."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã ghép nối. Giờ nhập địa chỉ hiện ở mục Gỡ lỗi không dây rồi kết nối."
+          }
+        }
+      }
+    },
+    "devices.connect.remembered": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connect remembered"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kết nối thiết bị đã lưu"
+          }
+        }
+      }
+    },
+    "devices.connect.autoConnect": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auto-connect on launch"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tự kết nối khi mở app"
+          }
+        }
+      }
+    },
+    "devices.discover": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Discover"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tìm thiết bị"
+          }
+        }
+      }
+    },
+    "devices.state.ready": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ready"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sẵn sàng"
+          }
+        }
+      }
+    },
+    "devices.state.unauthorized": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unauthorized"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chưa cho phép"
+          }
+        }
+      }
+    },
+    "devices.state.offline": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Offline"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ngoại tuyến"
+          }
+        }
+      }
+    },
+    "devices.state.unknown": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unknown"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không rõ"
+          }
+        }
+      }
+    },
+    "devices.state.unauthorizedHint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Accept the USB debugging prompt on the phone"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bấm Cho phép ở hộp thoại gỡ lỗi USB trên điện thoại"
+          }
+        }
+      }
+    },
+    "devices.transport.usb": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "USB"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "USB"
+          }
+        }
+      }
+    },
+    "devices.transport.wifi": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wi-Fi"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wi-Fi"
+          }
+        }
+      }
+    },
+    "devices.transport.emulator": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Emulator"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Máy ảo"
+          }
+        }
+      }
+    },
+    "devices.action.toWifi": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Switch to Wi-Fi"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chuyển sang Wi-Fi"
+          }
+        }
+      }
+    },
+    "devices.action.disconnect": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disconnect"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ngắt kết nối"
+          }
+        }
+      }
+    },
+    "devices.action.reconnect": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reconnect"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kết nối lại"
+          }
+        }
+      }
+    },
+    "devices.action.forget": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Forget"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quên"
+          }
+        }
+      }
+    },
+    "workspace.browser.device": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Device"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thiết bị"
+          }
+        }
+      }
+    },
+    "workspace.browser.deviceMenu": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Device and zoom"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thiết bị và thu phóng"
+          }
+        }
+      }
+    },
+    "workspace.browser.rotate": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rotate"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Xoay"
+          }
+        }
+      }
+    },
+    "workspace.browser.zoom": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zoom"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thu phóng"
+          }
+        }
+      }
+    },
+    "workspace.browser.zoomIn": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zoom in"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Phóng to"
+          }
+        }
+      }
+    },
+    "workspace.browser.zoomOut": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zoom out"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thu nhỏ"
+          }
+        }
+      }
+    },
+    "workspace.browser.zoomReset": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Actual size"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kích thước thật"
+          }
+        }
+      }
+    },
+    "deviceTools.capture.button": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Screenshot"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chụp màn hình"
+          }
+        }
+      }
+    },
+    "deviceTools.uiTest.button": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Test UI"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thử UI"
+          }
+        }
+      }
+    },
+    "appData.button": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "App data"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dữ liệu app"
+          }
+        }
+      }
+    },
+    "devPerf.button": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Performance"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hiệu năng"
+          }
+        }
+      }
+    },
+    "devFiles.button": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Files"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "File"
+          }
+        }
+      }
+    },
+    "devices.error.adb-missing": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "adb not found."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không tìm thấy adb."
+          }
+        }
+      }
+    },
+    "devices.error.capture-failed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not capture the screen."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không chụp được màn hình."
+          }
+        }
+      }
+    },
+    "devices.error.connect-failed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not connect to the device."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không kết nối được với thiết bị."
+          }
+        }
+      }
+    },
+    "devices.error.denied": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not available here."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không dùng được ở đây."
+          }
+        }
+      }
+    },
+    "devices.error.dump-failed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not read the view tree. Wait for the screen to settle, or the app may block it."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không đọc được cây view. Đợi màn hình đứng yên rồi thử lại, hoặc app đang chặn."
+          }
+        }
+      }
+    },
+    "devices.error.invalid": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "That value is not valid."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Giá trị không hợp lệ."
+          }
+        }
+      }
+    },
+    "devices.error.launch-failed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The device could not open it."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Máy không mở được."
+          }
+        }
+      }
+    },
+    "devices.error.mdns-unavailable": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "adb has no mDNS support. Update platform-tools (31 or newer) and try again."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "adb không bật mDNS. Cập nhật platform-tools (≥ 31) rồi thử lại."
+          }
+        }
+      }
+    },
+    "devices.error.no-devices": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No devices found on the network."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không tìm thấy thiết bị nào trong mạng."
+          }
+        }
+      }
+    },
+    "devices.error.no-ip": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not find the device’s Wi-Fi address. Make sure it is on Wi-Fi."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không lấy được địa chỉ Wi-Fi của thiết bị. Kiểm tra máy đã bật Wi-Fi chưa."
+          }
+        }
+      }
+    },
+    "devices.error.no-manifest": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No AndroidManifest.xml found in this project."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không tìm thấy AndroidManifest.xml trong dự án này."
+          }
+        }
+      }
+    },
+    "devices.error.not-connected": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The device is not connected."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thiết bị chưa được kết nối."
+          }
+        }
+      }
+    },
+    "devices.error.pair-failed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pairing failed. Check the code and the pairing port."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ghép nối không thành công. Kiểm tra lại mã và cổng ghép nối."
+          }
+        }
+      }
+    },
+    "devices.error.secure": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This screen is secure: Android does not allow capturing it."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Màn hình này được bảo mật: Android không cho chụp."
+          }
+        }
+      }
+    },
+    "devices.error.tcpip-failed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not switch the device to Wi-Fi."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không chuyển được thiết bị sang Wi-Fi."
+          }
+        }
+      }
+    },
+    "devices.error.timeout": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "adb did not answer in time."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "adb không phản hồi kịp."
+          }
+        }
+      }
+    },
+    "devices.error.unsupported": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This device does not support that setting."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Máy này không hỗ trợ cài đặt đó."
+          }
+        }
+      }
+    },
+    "devices.qr.button": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pair with QR code"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ghép nối bằng mã QR"
+          }
+        }
+      }
+    },
+    "devices.qr.cancel": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancel"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Huỷ"
+          }
+        }
+      }
+    },
+    "devices.qr.cancelled": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancelled."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã huỷ."
+          }
+        }
+      }
+    },
+    "devices.qr.close": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Close"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đóng"
+          }
+        }
+      }
+    },
+    "devices.qr.connected": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connected."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã kết nối."
+          }
+        }
+      }
+    },
+    "devices.qr.connecting": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connecting…"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đang kết nối…"
+          }
+        }
+      }
+    },
+    "devices.qr.failed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pairing failed."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ghép nối không thành công."
+          }
+        }
+      }
+    },
+    "devices.qr.help": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On the phone: Developer options → Wireless debugging → Pair device with QR code"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trên điện thoại: Tuỳ chọn nhà phát triển → Gỡ lỗi không dây → Ghép nối thiết bị bằng mã QR"
+          }
+        }
+      }
+    },
+    "devices.qr.pairing": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pairing…"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đang ghép nối…"
+          }
+        }
+      }
+    },
+    "devices.qr.retry": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Try again"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thử lại"
+          }
+        }
+      }
+    },
+    "devices.qr.timeout": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No phone scanned the code in time."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hết thời gian mà chưa có điện thoại nào quét mã."
+          }
+        }
+      }
+    },
+    "devices.qr.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pair with QR code"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ghép nối bằng mã QR"
+          }
+        }
+      }
+    },
+    "devices.qr.waiting": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Waiting for the phone to scan…"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đang chờ điện thoại quét mã…"
+          }
+        }
+      }
+    },
+    "workspace.browser.devices.desktop": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desktop"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Máy bàn"
+          }
+        }
+      }
+    },
+    "workspace.browser.devices.ipad": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPad"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPad"
+          }
+        }
+      }
+    },
+    "workspace.browser.devices.iphone": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhone"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iPhone"
+          }
+        }
+      }
+    },
+    "workspace.browser.devices.laptop": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Laptop"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Laptop"
+          }
+        }
+      }
+    },
+    "workspace.browser.devices.responsive": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Responsive"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tự co giãn"
+          }
+        }
+      }
+    },
+    "log.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Log" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Log" } }
+      }
+    },
+    "log.refs.head": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "HEAD (Current Branch)" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "HEAD (branch hiện tại)" } }
+      }
+    },
+    "log.filter.text": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Text or hash" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Nội dung hoặc hash" } }
+      }
+    },
+    "log.filter.regex": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Regex" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Regex" } }
+      }
+    },
+    "log.filter.matchCase": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Match case" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Phân biệt hoa thường" } }
+      }
+    },
+    "log.filter.branch": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Branch" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Branch" } }
+      }
+    },
+    "log.filter.allBranches": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "All branches" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Mọi branch" } }
+      }
+    },
+    "log.filter.user": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "User" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Người dùng" } }
+      }
+    },
+    "log.filter.anyUser": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "All users" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Mọi người" } }
+      }
+    },
+    "log.filter.me": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Me (%@)" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Tôi (%@)" } }
+      }
+    },
+    "log.filter.date": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Date" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Ngày" } }
+      }
+    },
+    "log.filter.dates.any": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Any time" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Mọi lúc" } }
+      }
+    },
+    "log.filter.dates.24h": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Last 24 hours" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "24 giờ qua" } }
+      }
+    },
+    "log.filter.dates.7d": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Last 7 days" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "7 ngày qua" } }
+      }
+    },
+    "log.filter.dates.30d": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Last 30 days" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "30 ngày qua" } }
+      }
+    },
+    "log.filter.dates.custom": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Range…" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Khoảng ngày…" } }
+      }
+    },
+    "log.filter.from": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "From" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Từ" } }
+      }
+    },
+    "log.filter.to": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "To" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đến" } }
+      }
+    },
+    "log.filter.paths": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Paths" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đường dẫn" } }
+      }
+    },
+    "log.filter.anyPath": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "All paths" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Mọi đường dẫn" } }
+      }
+    },
+    "log.filter.pathsN": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "%d paths" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "%d đường dẫn" } }
+      }
+    },
+    "log.filter.addFile": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Add file…" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Thêm tệp…" } }
+      }
+    },
+    "log.filter.addFolder": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Add folder…" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Thêm thư mục…" } }
+      }
+    },
+    "log.filter.outside": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "That path is outside this repository." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đường dẫn này nằm ngoài repository." } }
+      }
+    },
+    "log.filter.removePath": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Remove %@" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Bỏ %@" } }
+      }
+    },
+    "log.filter.refresh": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Refresh" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Làm mới" } }
+      }
+    },
+    "log.filter.clear": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Clear filters" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Xoá bộ lọc" } }
+      }
+    },
+    "log.filter.flatNote": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Graph hidden while filtering by user, date, text or path" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Graph được ẩn khi lọc theo người dùng, ngày, nội dung hoặc đường dẫn" } }
+      }
+    },
+    "log.table.empty": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "No commits match these filters." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Không có commit nào khớp bộ lọc." } }
+      }
+    },
+    "log.table.emptyRepo": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "This repository has no commits yet." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Repository này chưa có commit nào." } }
+      }
+    },
+    "log.table.retry": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Retry" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Thử lại" } }
+      }
+    },
+    "log.table.errorHint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "A filter may be the cause, for example an incomplete regular expression." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Có thể do bộ lọc, ví dụ biểu thức chính quy chưa hoàn chỉnh." } }
+      }
+    },
+    "log.table.head": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "HEAD" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "HEAD" } }
+      }
+    },
+    "log.table.merge": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "merge" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "merge" } }
+      }
+    },
+    "log.table.copied": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Copied %@" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đã copy %@" } }
+      }
+    },
+    "log.table.loadingMore": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Loading more…" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đang tải thêm…" } }
+      }
+    },
+    "log.details.select": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Select a commit to see its files and details." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Chọn một commit để xem tệp và chi tiết." } }
+      }
+    },
+    "log.details.files": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "%d files" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "%d tệp" } }
+      }
+    },
+    "log.details.noFiles": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "No file changes in this commit." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Commit này không đổi tệp nào." } }
+      }
+    },
+    "log.details.truncated": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Only the first %d files are listed." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Chỉ liệt kê %d tệp đầu tiên." } }
+      }
+    },
+    "log.details.mergeNote": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Merge commit: files are compared with the first parent." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Commit merge: tệp được so với parent đầu tiên." } }
+      }
+    },
+    "log.details.committedBy": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Committed by %@ on %@" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "%@ commit lúc %@" } }
+      }
+    },
+    "log.details.on": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "on %@" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "lúc %@" } }
+      }
+    },
+    "log.details.inBranches": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "In %d branches" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Có trong %d branch" } }
+      }
+    },
+    "log.details.showBranches": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Show branches" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Xem branch" } }
+      }
+    },
+    "log.details.branchesLoading": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Finding branches…" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đang tìm branch…" } }
+      }
+    },
+    "log.details.notInBranch": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Not on any branch" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Không thuộc branch nào" } }
+      }
+    },
+    "log.details.copyHash": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Copy hash %@" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Copy hash %@" } }
+      }
+    },
+    "log.details.copyEmail": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Copy email" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Copy email" } }
+      }
+    },
+    "log.details.loading": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Loading commit…" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đang tải commit…" } }
+      }
+    },
+    "log.menu.copyHash": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Copy hash" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Copy hash" } }
+      }
+    },
+    "log.menu.copyMessage": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Copy message" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Copy message" } }
+      }
+    },
+    "log.menu.showDiff": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Show diff" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Xem diff" } }
+      }
+    },
+    "log.menu.openCurrent": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Open current version" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Mở bản hiện tại" } }
+      }
+    },
+    "log.menu.copyPath": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Copy path" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Copy đường dẫn" } }
+      }
+    },
+    "log.diff.back": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Back to the log" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Quay lại log" } }
+      }
+    },
+    "log.diff.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "%@ in %@" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "%@ trong %@" } }
+      }
+    },
+    "log.diff.prevFile": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Previous file" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Tệp trước" } }
+      }
+    },
+    "log.diff.nextFile": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Next file" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Tệp sau" } }
+      }
+    },
+    "log.diff.position": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "%d of %d" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "%d / %d" } }
+      }
+    },
+    "log.diff.binary": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Binary file, no text diff." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Tệp nhị phân, không có diff dạng chữ." } }
+      }
+    },
+    "log.diff.tooLarge": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "The diff is too large to show." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Diff quá lớn để hiển thị." } }
+      }
+    },
+    "log.diff.empty": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "No text changes in this file." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Tệp này không có thay đổi dạng chữ." } }
+      }
+    },
+    "log.diff.newerCommit": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Newer commit" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Commit mới hơn" } }
+      }
+    },
+    "log.diff.olderCommit": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Older commit" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Commit cũ hơn" } }
+      }
+    },
+    "log.diff.layout": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Diff layout" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Kiểu hiển thị diff" } }
+      }
+    },
+    "log.diff.expand": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Open full diff" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Mở diff toàn khung" } }
+      }
+    },
+    "log.diff.showPreview": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Show the diff of the selected file below the log" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Hiện diff của tệp đang chọn ngay dưới log" } }
+      }
+    },
+    "log.diff.hidePreview": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Hide the diff preview" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Ẩn xem trước diff" } }
+      }
+    },
+    "log.diff.noParent": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "none" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "không có" } }
+      }
+    },
+    "log.error.not-repo": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "This folder is not in a git repository." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Thư mục này không nằm trong git repository." } }
+      }
+    },
+    "log.error.no-git": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Git is not installed or not on PATH." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Git chưa được cài hoặc không có trong PATH." } }
+      }
+    },
+    "log.error.denied": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "This folder is not readable here." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Không đọc được thư mục này ở đây." } }
+      }
+    },
+    "log.error.failed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Git could not read the history." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Git không đọc được lịch sử." } }
+      }
+    },
+    "log.error.missing": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "That commit or file no longer exists." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Commit hoặc tệp này không còn tồn tại." } }
+      }
+    },
+    "log.error.unavailable": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "The git log needs the desktop app." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Git log cần ứng dụng desktop." } }
+      }
+    },
+    "log.kind.added": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Added" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Thêm mới" } }
+      }
+    },
+    "log.kind.modified": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Modified" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đã sửa" } }
+      }
+    },
+    "log.kind.deleted": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Deleted" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đã xoá" } }
+      }
+    },
+    "log.kind.renamed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Renamed" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đổi tên" } }
+      }
+    },
+    "log.kind.copied": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Copied" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Sao chép" } }
+      }
+    },
+    "log.kind.typechange": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Type changed" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đổi kiểu" } }
+      }
     }
   },
   "version": "1.0"

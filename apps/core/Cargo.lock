@@ -1164,6 +1164,7 @@ dependencies = [
 name = "ffi-swift"
 version = "0.1.0"
 dependencies = [
+ "core-desk",
  "core-http",
  "core-store",
  "core-syntax",

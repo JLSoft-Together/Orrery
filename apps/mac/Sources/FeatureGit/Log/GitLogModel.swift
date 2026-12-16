@@ -1,0 +1,177 @@
+import AppKit
+import Foundation
+import Observation
+import OrreryBridge
+import OrreryUI
+
+public enum LogEmpty: Sendable, Equatable {
+    case none, filtered, repo
+}
+
+public enum LogBranches: Sendable, Equatable {
+    case idle, loading, failed
+    case found([String])
+}
+
+@MainActor
+@Observable
+public final class GitLogModel {
+    public let repo: String
+    public internal(set) var snap = GitLogSnapshot.empty
+    public internal(set) var rows: [GitLogRow] = []
+    public internal(set) var shown: GitCommitFile?
+    public internal(set) var selectedPath: String?
+    public internal(set) var diffFull = false
+    public internal(set) var diffPhase: LogDiffPhase = .idle
+    public internal(set) var diffItems: [DiffViewItem] = []
+    public internal(set) var diffSplit: DiffSplit = .empty
+    public internal(set) var diffInline: DiffInline = .empty
+    public internal(set) var diffLayout: DiffLayoutMode = .inline
+    public internal(set) var currentBlock = 0
+    public internal(set) var branches: LogBranches = .idle
+    public internal(set) var copied: String?
+    public var previewOpen: Bool { didSet { defaults.set(previewOpen, forKey: Keys.preview) } }
+    public var popupBlock: Int?
+    public var note: GitNote?
+    @ObservationIgnored public var openCurrent: ((String) -> Void)?
+    @ObservationIgnored let engine: GitLogEngine
+    @ObservationIgnored let defaults: UserDefaults
+    @ObservationIgnored var debounce: Task<Void, Never>?
+    @ObservationIgnored var needFull = true
+    @ObservationIgnored var wantPath: String?
+    @ObservationIgnored var diffToken = 0
+    @ObservationIgnored var diffText = ""
+    @ObservationIgnored var diffExpanded: Set<String> = []
+    @ObservationIgnored var branchToken = 0
+    @ObservationIgnored var started = false
+    @ObservationIgnored var loadedKey: String?
+    @ObservationIgnored var pendingFull = false
+
+    enum Keys {
+        static let preview = "ccm.mac.log.v1.preview"
+        static let layout = "ccm.mac.log.v1.layout"
+    }
+
+    public init(repo: String, defaults: UserDefaults = .standard) {
+        self.repo = repo
+        self.defaults = defaults
+        engine = GitLogEngine(cwd: repo)
+        previewOpen = defaults.object(forKey: Keys.preview) as? Bool ?? true
+        diffLayout = DiffLayoutMode(rawValue: defaults.string(forKey: Keys.layout) ?? "") ?? .inline
+    }
+
+    public var selected: String? { snap.selected }
+    public var filters: GitLogFilters { snap.filters }
+    public var flat: Bool { snap.mode == "flat" }
+    public var headHash: String? { snap.head?.hash }
+    public var detail: GitCommitDetail? { snap.detail?.ok == true ? snap.detail : nil }
+    public var files: [GitCommitFile] { detail?.files ?? [] }
+    public var selectedIndex: Int? { rows.firstIndex { $0.hash == snap.selected } }
+    public var fatal: String? { rows.isEmpty && !snap.loading ? snap.error : nil }
+    public var diffOpen: Bool { shown != nil && (previewOpen || diffFull) }
+
+    public var empty: LogEmpty {
+        if snap.loading || !rows.isEmpty { return .none }
+        return snap.filters.hasAny ? .filtered : .repo
+    }
+
+    public var hasNewer: Bool { (selectedIndex ?? 0) > 0 }
+    public var hasOlder: Bool { selectedIndex.map { $0 < rows.count - 1 || snap.more } ?? false }
+    public var rootCommit: Bool { detail.map { ($0.parents ?? []).isEmpty } ?? false }
+
+    public var shownIndex: Int { files.firstIndex { $0.path == shown?.path } ?? 0 }
+
+    public func start() {
+        guard !started else { return }
+        started = true
+        drive(engine.start())
+    }
+
+    public func stop() {
+        debounce?.cancel()
+        drive(engine.dispose())
+        started = false
+    }
+
+    public func reload() { drive(engine.reload()) }
+
+    public func refreshIfMoved() { drive(engine.refreshIfMoved()) }
+
+    public func setFilters(_ patch: [String: Any]) { drive(engine.setFilters(patch)) }
+
+    public func clearFilters() { setFilters(GitLogFilters.clearPatch) }
+
+    public func select(_ hash: String?) {
+        guard hash != snap.selected else { return }
+        branches = .idle
+        drive(engine.select(hash))
+    }
+
+    public func rowAppeared(_ hash: String) {
+        guard snap.more, !snap.loadingMore, !snap.loading, rows.suffix(GitLogMetrics.loadMoreAhead).contains(where: { $0.hash == hash }) else { return }
+        drive(engine.loadMore())
+    }
+
+    func drive(_ cmds: [GitLogCmd]) {
+        for cmd in cmds {
+            switch cmd.kind {
+            case .debounce:
+                debounce?.cancel()
+                let ms = cmd.ms
+                debounce = Task { [weak self] in
+                    try? await Task.sleep(for: .milliseconds(ms))
+                    guard !Task.isCancelled, let self else { return }
+                    self.drive(self.engine.debounceFired())
+                }
+            case .cancelDebounce:
+                debounce?.cancel()
+            case .refs, .page, .commit:
+                execute(cmd)
+            case .watch, .unwatch:
+                break
+            }
+        }
+        sync()
+    }
+
+    private func execute(_ cmd: GitLogCmd) {
+        Task { [weak self] in
+            let reply = await Task.detached(priority: .userInitiated) { GitLogEngine.run(cmd) }.value
+            self?.finish(cmd, reply: reply)
+        }
+    }
+
+    private func finish(_ cmd: GitLogCmd, reply: String) {
+        let next: [GitLogCmd]
+        switch cmd.kind {
+        case .refs: next = engine.onRefs(cmd, reply: reply)
+        case .page:
+            if !cmd.append { needFull = true }
+            next = engine.onPage(cmd, reply: reply)
+        case .commit: next = engine.onCommit(cmd, reply: reply)
+        default: next = []
+        }
+        drive(next)
+    }
+
+    func sync() {
+        let s = engine.snapshot()
+        let before = rows.count
+        if needFull || s.count < before {
+            rows = s.count > 0 ? engine.rows(0..<s.count) : []
+            needFull = false
+        } else if s.count > before {
+            rows.append(contentsOf: engine.rows(before..<s.count))
+        }
+        snap = s
+        if s.selected == nil {
+            shown = nil
+            diffFull = false
+            selectedPath = nil
+            diffPhase = .idle
+            loadedKey = nil
+        } else {
+            syncDetail()
+        }
+    }
+}

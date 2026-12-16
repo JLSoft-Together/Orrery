@@ -44,7 +44,7 @@ public struct KitTable<Item: Identifiable>: NSViewRepresentable where Item.ID: H
         table.allowsEmptySelection = true
         table.allowsMultipleSelection = false
         table.usesAutomaticRowHeights = false
-        table.columnAutoresizingStyle = .lastColumnOnlyAutoresizingStyle
+        table.columnAutoresizingStyle = .uniformColumnAutoresizingStyle
         table.setAccessibilityIdentifier(KitID.make("table", name))
         table.setAccessibilityLabel(name)
         for c in columns {
@@ -158,7 +158,13 @@ public final class KitTableCoordinator<Item: Identifiable>: NSObject, NSTableVie
         let current = table.selectedRow >= 0 ? table.selectedRow : nil
         guard row != current else { return }
         applyingSelection = true
-        if let row { table.selectRowIndexes([row], byExtendingSelection: false) } else { table.deselectAll(nil) }
+        if let row {
+            table.selectRowIndexes([row], byExtendingSelection: false)
+            let shown = table.rows(in: table.visibleRect)
+            if shown.length > 0, row < shown.location || row >= shown.location + shown.length { table.scrollRowToVisible(row) }
+        } else {
+            table.deselectAll(nil)
+        }
         applyingSelection = false
     }
 

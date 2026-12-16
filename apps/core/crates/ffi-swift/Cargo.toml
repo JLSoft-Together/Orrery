@@ -20,6 +20,7 @@ required-features = ["bindgen"]
 [dependencies]
 host-core = { path = "../host-core" }
 core-vm = { path = "../core-vm" }
+core-desk = { path = "../core-desk" }
 core-syntax = { path = "../core-syntax" }
 core-store = { path = "../core-store" }
 ui-base = { path = "../ui-base" }

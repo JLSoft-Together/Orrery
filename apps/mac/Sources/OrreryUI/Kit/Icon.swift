@@ -131,6 +131,7 @@ public enum Icon: String, Sendable, CaseIterable {
     case bookmark = "bookmark"
     case bookmarkOn = "bookmark.fill"
     case chevronRight = "chevron.right"
+    case chevronLeft = "chevron.left"
     case check = "checkmark"
     case zoom = "magnifyingglass.circle"
 

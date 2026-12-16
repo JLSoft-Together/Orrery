@@ -87,7 +87,12 @@ let package = Package(
         .testTarget(name: "FeatureInboxTests", dependencies: ["FeatureInbox", "OrreryBridge"], swiftSettings: strict),
         .testTarget(name: "FeatureLaunchTests", dependencies: ["FeatureLaunch", "OrreryBridge"], swiftSettings: strict),
         .testTarget(name: "FeatureTerminalTests", dependencies: ["FeatureTerminal", "OrreryBridge"], swiftSettings: strict),
-        .testTarget(name: "FeatureGitTests", dependencies: ["FeatureGit", "OrreryBridge"], swiftSettings: strict),
+        .testTarget(
+            name: "FeatureGitTests",
+            dependencies: ["FeatureGit", "OrreryBridge", "OrreryUI", .product(name: "SnapshotTesting", package: "swift-snapshot-testing")],
+            exclude: ["__Snapshots__"],
+            swiftSettings: strict
+        ),
         .testTarget(name: "FeatureFilesTests", dependencies: ["FeatureFiles", "OrreryBridge"], swiftSettings: strict),
         .testTarget(name: "FeatureNotifyTests", dependencies: ["FeatureNotify", "FeatureSettings", "OrreryBridge", "OrreryUI"], swiftSettings: strict),
         .testTarget(name: "FeatureOrbitTests", dependencies: ["FeatureOrbit", "FeatureRail", "OrreryBridge", "OrreryUI"], swiftSettings: strict),

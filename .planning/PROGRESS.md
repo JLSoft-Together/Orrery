@@ -101,3 +101,4 @@ Plan: `.planning/PLAN-v110-modules.md`. Pipeline `v110-modules`.
 - [x] Commit 86e1cb6d MAC-09.7 scene snapshots (partial, 66 baseline chờ duyệt).
 - [x] Handoff mới: .planning/HANDOFF-2026-12-17-mac.md (cũ sang archive/).
 - [x] Chủ nhân duyệt 66 baseline scene mac + git.diff.inline + git.log.
+- [x] Commit 6c318967 MAC-P4.10-11b (P4.10/11 done), b907ce49 MAC-WIRE-LOG (Log trong app, mac ghi ccm.workspace.panes; wake vẫn [] vì mac chưa có pane parked thật). Không còn agent chạy.

@@ -2,7 +2,6 @@
 
 Mỗi dòng 1-2 câu: gì, rồi file / symbol chính. Lịch sử trước v110: `archive/_meta-pre-v110.md`; 10/11 đến 21/11: `archive/_meta-v110-v114.md`, 23/11 đến 02/12: `archive/_meta-v111-v117.md` (đường dẫn trong đó có thể đã chết: collector, desktop, web components / lib / stores cũ); 12/2026 cũ: `archive/_meta-2026-12.md`.
 
-- 2026-12-16 WP-01.16: host-core `workspace/service/{acts,telegram,agent_calls,phone,summary,checklist,agent_status,extras,text}.rs`, `ModelMirror::dispatch` + persist, `ServiceIo` thêm 14 hàm, `tick` từ `services/push.rs`; xem `host-core-workspace.md`
 - 2026-12-16 WP-01.18: `RoutedWorkspace::phase()` native = P5 (40 action `Native`, `ready()` = service), Tauri giữ P4; test headless / core / links cập nhật
 - 2026-12-16 MC-H3: `scripts/dist-tauri.mjs` `phoneBackend` / `phoneLayout` (flutter mặc định, `--compose` hoặc `ORRERY_PHONE_BUILD=compose` build `apps/android` bằng gradlew assembleRelease), `remote-apk.mjs --dry`, job `android` trong `test.yml`
 - 2026-12-16 WP-08.P8.2: core-vm `prompts/`, `chat/{model,markdown,inline,view,target,commit}.rs`, `secret/`, `deepseek/{gate,status_cache}.rs` (palette đã có ở `search/`); golden 12 target 108 case + 12 unit; xem `core-vm-p8.md`
@@ -32,7 +31,8 @@ Mỗi dòng 1-2 câu: gì, rồi file / symbol chính. Lịch sử trước v110
 - 2026-12-16 FFI-SHELL: `ffi-swift/src/shell.rs` export bounds `shell-appearance.json` (+ hidden notice) + LaunchAgent + `channel_version/name`; `host-core-identity.md`, `mac-core.md`
 - 2026-12-16 WP-06.2: mac bridge gom `MacUi` / `MacEffects` / `MacDialogs` / `LoginItem` / `MainHop` + `ErrorMap` / `Log` vào `OrreryBridge` (hooks public, `NoticeDto` map ở `AppController.makeHooks`), test `MacUiTests`; `mac-core.md`
 - 2026-12-16 WP-05.6: tray native win (`TrayModel`, gate 1 s, `OsEvent::OpenCompact`); `win-tray.md`
-- 2026-12-16 WP-06.2: mac `OrreryBridge/{MacUi,MacEffects,MacDialogs,ErrorMap,Log}.swift` (HostUiCallback 29 phương thức, hooks inject, LoginItem), `OrreryBridgeTests/MacUiTests`; xem `mac-core.md`
+- 2026-12-16 WP-06.2: mac `OrreryBridge/{MacUi,MacEffects,MacDialogs,ErrorMap,Log}.swift` (HostUiCallback 29 phương thức, hooks inject, LoginItem), `OrreryBridgeTests/MacUiTests`; xem `mac-windows.md`
 - 2026-12-16 WP-06.7: mac menu bar dựng từ MenuSpec (`Menu/MainMenu`, `CommandRouter`, `MenuTarget.validateMenuItem`, `MenuController`), test `MainMenuTests`; xem `mac-windows.md`
 - 2026-12-16 WP-10.4 win: `host-core/autostart/win_io.rs` (Run + StartupApproved I/O), `os/win/login.rs` qua host-core, `aumid()` theo kênh thay hằng `dev.ccm.monitor`; xem `host-core-identity.md`
-- 2026-12-16 WP-06.3: mac `OrreryBridge/FrameBridge.swift` (FrameSequencer resync khi lệch rev, CancelScope, ViewObservation), `FfiVmFeed.onFrame` qua sequencer, test `FrameBridgeTests`; xem `mac-core.md`
+- 2026-12-16 WP-06.3: mac `OrreryBridge/FrameBridge.swift` (FrameSequencer resync khi lệch rev, CancelScope, ViewObservation), `FfiVmFeed.onFrame` qua sequencer, test `FrameBridgeTests`; xem `mac-windows.md`
+- 2026-12-16 WP-06.5: mac `AppShell/Links/{LinkRoute,LinkIntake}.swift` (Apple Event `kAEGetURL`, hàng đợi max 10 tới khi core sẵn sàng), `InstancePolicy.askQuit` (khoá i18n hộp thoại khác kênh), test `LinkTests`; xem `mac-windows.md`

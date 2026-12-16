@@ -31,3 +31,7 @@ Index kế: `mac.md`, `mac-core.md` (core / instance / quit). Report: `.planning
 | `AppShell/Menu/MenuController.swift` | `install()` dựng lại `mainMenu` từ `menuSpecJson`; `trackLanguage` gọi lại khi đổi locale |
 
 Command core chưa có handler Swift (wsFind, wsRecent...) hiện disabled. Rebind phím: chưa có UI đổi, overrides đang `nil`.
+
+## Link (WP-06.5)
+
+| `AppShell/Links/LinkRoute.swift`, `LinkIntake.swift` | WP-06.5: `LinkRouter.route` (thuần: scheme `agent-monitor`, `open` cần `cwd` tuyệt đối max 1024 không control / `//`, preset claude / codex / deepseek / shell; `focus` cần `k`; `menu`, `snooze`; sai thì nil), `LinkQueue` (max 10, bỏ cũ nhất, `markReady` xả theo thứ tự). `LinkIntake` (`@MainActor`): `install` đăng ký `NSAppleEventManager` `kAEGetURL` ở đầu `acquireInstance` (trước `didFinishLaunching`, link mở lạnh không mất); link sai bị bỏ + log; chưa có core thì giữ, `attach` sau `CoreSlot.wait` giao qua `CoreHandle.noticeAction` (Rust `links::handle`, tự xếp hàng tới khi workspace sẵn sàng). Link lúc app khác instance do Rust `Ctl.link` xử lý, Swift chỉ `reopen`. `InstancePolicy.askQuit` = khoá i18n hộp thoại khác kênh (`instance.askQuit.*`, `action.cancel`). Chưa làm: đặt handler mặc định `NSWorkspace.setDefaultApplication` (R1A-32). Test `LinkTests` |

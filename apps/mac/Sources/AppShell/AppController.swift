@@ -26,12 +26,14 @@ public final class AppController: NSObject {
     private var replyInput: HubPaneInput?
     private var instance: InstanceHold?
     private var peerQuit = false
+    private let links = LinkIntake()
 
     public override init() {
         super.init()
     }
 
     public func acquireInstance() {
+        links.install()
         let env = ProcessInfo.processInfo.environment
         guard InstancePolicy.shouldAcquire(env: env, core: SourceFactory.kind(env) == .core) else { return }
         instance = InstanceGate.acquire(version: appVersion, args: Array(CommandLine.arguments.dropFirst()))
@@ -181,6 +183,11 @@ public final class AppController: NSObject {
             CoreLifecycle.alert(error)
         }
         core.window(visible: main?.isShown ?? false, focused: main?.isShown ?? false)
+        let slot = core.slot
+        Task { @MainActor [links] in
+            guard let host = await slot.wait() else { return }
+            links.attach { host.handle.noticeAction(actionId: $0) }
+        }
     }
 
     private func makeHooks(app: AppModel) -> MacUiHooks {

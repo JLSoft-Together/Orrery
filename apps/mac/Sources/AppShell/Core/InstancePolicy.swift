@@ -12,7 +12,18 @@ public enum InstanceEventAction: Equatable, Sendable {
     case quit
 }
 
+public struct AskQuitCopy: Equatable, Sendable {
+    public let title: String
+    public let message: String
+    public let confirm: String
+    public let cancel: String
+}
+
 public enum InstancePolicy {
+    public static func askQuit(channel: String, version: String, s: (String) -> String, f: (String, String, String) -> String) -> AskQuitCopy {
+        AskQuitCopy(title: s("instance.askQuit.title"), message: f("instance.askQuit.message", channel, version), confirm: s("instance.askQuit.confirm"), cancel: s("action.cancel"))
+    }
+
     public static func action(for kind: InstanceKindDto) -> InstanceAction {
         switch kind {
         case .owner: .keep

@@ -80,10 +80,11 @@ public enum InstanceGate {
     static func ask(_ peer: PeerHelloDto) -> Bool {
         let alert = NSAlert()
         alert.alertStyle = .warning
-        alert.messageText = L.s("instance.askQuit.title")
-        alert.informativeText = L.f("instance.askQuit.message", peer.channel, peer.version)
-        alert.addButton(withTitle: L.s("instance.askQuit.confirm"))
-        alert.addButton(withTitle: L.s("action.cancel"))
+        let copy = InstancePolicy.askQuit(channel: peer.channel, version: peer.version, s: { L.s($0) }, f: { L.f($0, $1, $2) })
+        alert.messageText = copy.title
+        alert.informativeText = copy.message
+        alert.addButton(withTitle: copy.confirm)
+        alert.addButton(withTitle: copy.cancel)
         return alert.runModal() == .alertFirstButtonReturn
     }
 }

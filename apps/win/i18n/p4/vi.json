@@ -1,2 +1,6 @@
 {
+  "inbox.snooze": "Hoãn 15 phút",
+  "inbox.reply": "Gõ câu trả lời",
+  "inbox.send": "Gửi",
+  "inbox.noneAsked": "Không có session nào đang chờ trả lời"
 }

@@ -1,2 +1,6 @@
 {
+  "inbox.snooze": "Snooze 15 min",
+  "inbox.reply": "Type a reply",
+  "inbox.send": "Send",
+  "inbox.noneAsked": "No session is waiting for an answer"
 }

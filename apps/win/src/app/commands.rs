@@ -15,6 +15,7 @@ pub enum Command {
     ToggleView,
     CloseTab,
     Inbox,
+    NextAsked,
     Jump,
     Find,
     Theme(ThemeId),

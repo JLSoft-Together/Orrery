@@ -24,6 +24,11 @@ impl Root {
                 InboxEvent::OpenSession(id) => this.open_session(id, window, cx),
                 InboxEvent::ViewDiff(id) => this.view_diff(id, window, cx),
                 InboxEvent::Review(id) => this.review(id, window, cx),
+                InboxEvent::Close => {
+                    if !this.close_top_toast(cx) {
+                        this.show_page(Page::Workspace, window, cx);
+                    }
+                }
             });
             self.inbox = Some((view, sub));
         }
@@ -54,6 +59,12 @@ impl Root {
             && let Some((o, _)) = &self.orbit
         {
             let h = o.focus_handle(cx);
+            window.focus(&h, cx);
+        }
+        if page == Page::Inbox
+            && let Some((v, _)) = &self.inbox
+        {
+            let h = v.focus_handle(cx);
             window.focus(&h, cx);
         }
         if page == Page::Workspace {
@@ -197,6 +208,15 @@ impl Root {
         match cmd {
             Command::NewSession => self.open_launcher(window, cx),
             Command::Inbox => self.show_page(if self.page == Page::Inbox { Page::Workspace } else { Page::Inbox }, window, cx),
+            Command::NextAsked => {
+                let prev = self.page;
+                self.show_page(Page::Inbox, window, cx);
+                let found = self.inbox.as_ref().map(|(v, _)| v.clone()).and_then(|v| v.update(cx, |v, cx| v.select_next_waiting(cx)));
+                if found.is_none() {
+                    self.show_page(prev, window, cx);
+                    self.note_toast(t(cx, "inbox.noneAsked").to_string(), cx);
+                }
+            }
             Command::Orbit => self.show_page(if self.page == Page::Orbit { Page::Workspace } else { Page::Orbit }, window, cx),
             Command::Usage => self.show_page(if self.page == Page::Usage { Page::Workspace } else { Page::Usage }, window, cx),
             Command::Jump => self.open_palette(PaletteKind::Jump, window, cx),

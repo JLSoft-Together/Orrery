@@ -161,6 +161,9 @@ pub struct InboxState {
     pub filter: Option<String>,
     pub dismissed: HashSet<String>,
     pub answers: HashMap<String, AnswerState>,
+    pub selected: Option<String>,
+    pub editing: Option<String>,
+    pub drafts: HashMap<String, String>,
 }
 
 impl InboxState {

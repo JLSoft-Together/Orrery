@@ -331,7 +331,12 @@ impl Render for Root {
                 let rail = this.rail.clone();
                 rail.update(cx, |r, cx| r.focus_rail(window, cx));
             }))
-            .on_action(cx.listener(|_, _: &Quit, _, cx| cx.quit()));
+            .on_action(cx.listener(|_, _: &Quit, _, cx| cx.quit()))
+            .on_key_down(cx.listener(|this, ev: &gpui::KeyDownEvent, _, cx| {
+                if ev.keystroke.key == "escape" && this.overlay.is_none() && this.page != Page::Workspace {
+                    this.close_top_toast(cx);
+                }
+            }));
         let frame = frame.on_drop(cx.listener(|this, paths: &gpui::ExternalPaths, window, cx| this.drop_files(paths.paths(), window, cx)));
         let sky = crate::ui::backdrop::sky_layer(crate::ui::backdrop::layers_for(crate::ui::theme::theme(cx)));
         super::keymap_cmd::attach(frame, cx)

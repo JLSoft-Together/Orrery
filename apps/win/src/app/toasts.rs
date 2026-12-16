@@ -33,6 +33,10 @@ pub fn parse(payload: &Value) -> Vec<ToastRow> {
     list.iter().filter_map(|v| serde_json::from_value(v.clone()).ok()).collect()
 }
 
+pub fn esc_closable(row: &ToastRow) -> bool {
+    row.input.actions.is_empty()
+}
+
 pub fn look(kind: ToastKind) -> (Icon, Status) {
     match kind {
         ToastKind::Info => (Icon::Info, Status::Idle),
@@ -87,7 +91,8 @@ impl Root {
         &self.toasts
     }
 
-    pub fn set_toasts(&mut self, rows: Vec<ToastRow>, cx: &mut Context<Self>) {
+    pub fn set_toasts(&mut self, mut rows: Vec<ToastRow>, cx: &mut Context<Self>) {
+        rows.drain(..rows.len().saturating_sub(core_vm::toasts::MAX_VISIBLE));
         if self.toasts != rows {
             self.toasts = rows;
             cx.notify();
@@ -104,6 +109,21 @@ impl Root {
         }
         self.toasts.retain(|t| t.id != id);
         cx.notify();
+    }
+
+    pub fn note_toast(&mut self, text: String, cx: &mut Context<Self>) {
+        let input = ToastInput { id: None, kind: ToastKind::Info, text, title: None, detail: None, meta: None, art: None, timeout_ms: None, actions: Vec::new() };
+        self.toasts.retain(|t| t.id != "inbox-none");
+        self.toasts.push(ToastRow { id: "inbox-none".into(), input });
+        let keep = self.toasts.len().saturating_sub(core_vm::toasts::MAX_VISIBLE);
+        self.toasts.drain(..keep);
+        cx.notify();
+    }
+
+    pub fn close_top_toast(&mut self, cx: &mut Context<Self>) -> bool {
+        let Some(id) = self.toasts.iter().rev().find(|t| esc_closable(t)).map(|t| t.id.clone()) else { return false };
+        self.close_toast(&id, cx);
+        true
     }
 
     pub fn act_toast(&mut self, id: &str, action: &str, cx: &mut Context<Self>) {
@@ -140,6 +160,15 @@ mod tests {
         assert_eq!(rows[0].input.actions[0].id, "snooze");
         assert!(rows[0].input.actions[0].primary);
         assert_eq!(rows[1].input.title.as_deref(), Some("Done"));
+    }
+
+    #[test]
+    fn esc_skips_toasts_that_wait_for_an_answer() {
+        let rows = parse(&json!({ "toasts": [
+            { "id": "q", "input": { "kind": "warning", "text": "Allow?", "actions": [{ "id": "1", "label": "Allow", "primary": true }] } },
+            { "id": "i", "input": { "kind": "info", "text": "Saved" } }
+        ] }));
+        assert!(!esc_closable(&rows[0]) && esc_closable(&rows[1]));
     }
 
     #[test]

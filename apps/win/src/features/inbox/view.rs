@@ -1,14 +1,15 @@
 use super::model::{AnswerState, CardKind, Counts, InboxCard, InboxGroup, InboxState, MachineCount, MachineInput, build, counts, hide_snoozed};
 use crate::ui::i18n::{os_name, t, t_args};
 use crate::ui::icons::Icon;
-use crate::ui::kit::{self, ButtonKind, Tone};
+use crate::ui::kit::{self, ButtonKind, TextInput, Tone};
 use crate::ui::tokens::{Size, Space};
 use crate::vm::machines::MachineInfo;
 use crate::vm::model::VmModel;
 use crate::vm::pane_input::PaneInput;
 use crate::vm::status::Status;
 use crate::vm::tree::Provider;
-use gpui::{AnyElement, App, Context, Entity, EventEmitter, IntoElement, Render, SharedString, Subscription, Window, div, prelude::*};
+use gpui::{AnyElement, App, Context, Entity, EventEmitter, FocusHandle, Focusable, IntoElement, KeyDownEvent, Render, ScrollHandle, SharedString, Subscription, Window, div, prelude::*};
+use std::collections::HashMap;
 use std::rc::Rc;
 use std::sync::Arc;
 
@@ -17,22 +18,32 @@ pub enum InboxEvent {
     OpenSession(String),
     ViewDiff(String),
     Review(String),
+    Close,
 }
 
 pub struct InboxView {
-    vm: Entity<VmModel>,
-    input: Arc<dyn PaneInput>,
-    state: InboxState,
-    groups: Rc<Vec<InboxGroup>>,
+    pub(super) vm: Entity<VmModel>,
+    pub(super) input: Arc<dyn PaneInput>,
+    pub(super) state: InboxState,
+    pub(super) groups: Rc<Vec<InboxGroup>>,
+    pub(super) focus: FocusHandle,
+    pub(super) scroll: ScrollHandle,
+    pub(super) fields: HashMap<String, (Entity<TextInput>, Subscription)>,
     _obs: Subscription,
 }
 
 impl EventEmitter<InboxEvent> for InboxView {}
 
+impl Focusable for InboxView {
+    fn focus_handle(&self, _: &App) -> FocusHandle {
+        self.focus.clone()
+    }
+}
+
 impl InboxView {
     pub fn new(vm: Entity<VmModel>, input: Arc<dyn PaneInput>, cx: &mut Context<Self>) -> InboxView {
         let obs = cx.observe(&vm, |this, _, cx| this.refresh(cx));
-        let mut v = InboxView { vm, input, state: InboxState::default(), groups: Rc::new(Vec::new()), _obs: obs };
+        let mut v = InboxView { vm, input, state: InboxState::default(), groups: Rc::new(Vec::new()), focus: cx.focus_handle(), scroll: ScrollHandle::new(), fields: HashMap::new(), _obs: obs };
         v.refresh(cx);
         v
     }
@@ -50,6 +61,8 @@ impl InboxView {
         super::host::overlay(&mut next, &vm.host, &vm.local.id);
         if next != *self.groups {
             self.state.prune(&next);
+            self.state.prune_drafts(&next);
+            self.sync_fields(&next, cx);
             self.groups = Rc::new(next);
             cx.notify();
         }
@@ -72,7 +85,7 @@ impl InboxView {
         Some(AnswerState::Sending(choice.label))
     }
 
-    fn dismiss(&mut self, card_id: String, cx: &mut Context<Self>) {
+    pub(super) fn dismiss(&mut self, card_id: String, cx: &mut Context<Self>) {
         self.state.dismissed.insert(card_id);
         self.refresh(cx);
     }
@@ -178,6 +191,15 @@ impl InboxView {
             let review = kit::button(SharedString::from(format!("review-{}", card.id)), Some(Icon::Codex), t(cx, "inbox.review"), ButtonKind::Secondary, local, cx);
             buttons = buttons.child(if local { review.on_click(cx.listener(move |_, _, _, cx| cx.emit(InboxEvent::Review(rid.clone())))) } else { review });
         }
+        if card.status.needs_owner() && card.session.machine == crate::vm::machines::LOCAL_ID {
+            let zid = card.id.clone();
+            buttons = buttons.child(
+                kit::button(SharedString::from(format!("snooze-{}", card.id)), Some(Icon::Snooze), t(cx, "inbox.snooze"), ButtonKind::Ghost, true, cx)
+                    .on_click(cx.listener(move |this, _, _, cx| {
+                        this.snooze(&zid, cx);
+                    })),
+            );
+        }
         if matches!(card.kind, CardKind::Error | CardKind::Changes | CardKind::Waiting) {
             let did = card.id.clone();
             buttons = buttons.child(
@@ -185,10 +207,24 @@ impl InboxView {
                     .on_click(cx.listener(move |this, _, _, cx| this.dismiss(did.clone(), cx))),
             );
         }
+        let selected = self.state.selected.as_deref() == Some(card.id.as_str());
+        let sel_id = card.id.clone();
+        let text_row = self.text_row(card, cx);
         kit::card(tint, cx)
+            .id(SharedString::from(format!("card-{}", card.id)))
+            .when(selected, |d| d.border_color(crate::ui::theme::theme(cx).focus))
+            .on_click(cx.listener(move |this, _, window, cx| {
+                this.state.selected = Some(sel_id.clone());
+                if this.state.editing.as_deref() != Some(sel_id.as_str()) {
+                    this.state.editing = None;
+                    window.focus(&this.focus, cx);
+                }
+                cx.notify();
+            }))
             .child(title)
             .when_some(message, |d, m| d.child(kit::text(m, crate::ui::tokens::Type::BASE, Tone::Secondary, cx)))
             .when_some(detail, |d, m| d.child(kit::code_block(m, cx)))
+            .when_some(text_row, |d, r| d.child(r))
             .child(buttons)
             .when_some(self.answer_note(card, cx), |d, n| d.child(n))
             .into_any_element()
@@ -217,14 +253,14 @@ impl Render for InboxView {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let groups = self.groups.clone();
         let shown: Vec<&InboxGroup> = self.state.shown(&groups).collect();
-        let mut list = div().id("inbox-list").flex_1().min_h_0().overflow_y_scroll().px(Space::XXL + Space::XXS).py(Space::XL).flex().flex_col().gap(Space::XXL);
+        let mut list = div().id("inbox-list").track_scroll(&self.scroll).flex_1().min_h_0().overflow_y_scroll().px(Space::XXL + Space::XXS).py(Space::XL).flex().flex_col().gap(Space::XXL);
         if shown.is_empty() {
             list = list.child(kit::empty_state(Icon::Inbox, t(cx, "inbox.empty.title"), t(cx, "inbox.empty.body"), cx));
         }
         for g in shown {
             list = list.child(div().max_w(Size::INBOX_MAX).child(self.render_group(g, cx)));
         }
-        div().flex_1().min_w_0().h_full().p(Space::MD).flex().flex_col().child(
+        div().id("inbox").track_focus(&self.focus).on_key_down(cx.listener(|this, ev: &KeyDownEvent, window, cx| this.on_key(ev, window, cx))).flex_1().min_w_0().h_full().p(Space::MD).flex().flex_col().child(
             kit::panel(kit::Elevation::Raised, cx)
                 .bg(crate::ui::theme::theme(cx).surface)
                 .flex_1()

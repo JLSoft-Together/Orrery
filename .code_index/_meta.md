@@ -2,8 +2,6 @@
 
 Mỗi dòng 1-2 câu: gì, rồi file / symbol chính. Lịch sử trước v110: `archive/_meta-pre-v110.md`; 10/11 đến 21/11: `archive/_meta-v110-v114.md`, 23/11 đến 02/12: `archive/_meta-v111-v117.md` (đường dẫn trong đó có thể đã chết: collector, desktop, web components / lib / stores cũ); 12/2026 cũ: `archive/_meta-2026-12.md`.
 
-- 2026-12-16 WP-01.18: `RoutedWorkspace::phase()` native = P5 (40 action `Native`, `ready()` = service), Tauri giữ P4; test headless / core / links cập nhật
-- 2026-12-16 MC-H3: `scripts/dist-tauri.mjs` `phoneBackend` / `phoneLayout` (flutter mặc định, `--compose` hoặc `ORRERY_PHONE_BUILD=compose` build `apps/android` bằng gradlew assembleRelease), `remote-apk.mjs --dry`, job `android` trong `test.yml`
 - 2026-12-16 WP-08.P8.2: core-vm `prompts/`, `chat/{model,markdown,inline,view,target,commit}.rs`, `secret/`, `deepseek/{gate,status_cache}.rs` (palette đã có ở `search/`); golden 12 target 108 case + 12 unit; xem `core-vm-p8.md`
 - 2026-12-16 WP-02.3: `ui-api` `prompts/`, `restore.rs`, `local/` (16 kênh `LOCAL` của `host_core::ipc`), `cmdhist-remove`; `ui-api` phụ thuộc `host-core`; contract 29 kênh, legacy 165 -> 148; xem `ui-api-p3.md`
 - 2026-12-16 WP-02.20: core-vm `workspace/{stage_list,focus,overview,head_actions,pane_state,drop_compass,explorer_pin,templates,launch,tab_menu,keys}.rs`, `file_links/hover.rs`, `checks.rs`; golden 13 target 135 case + 5 unit; xem `core-vm-workspace-p54.md`
@@ -35,3 +33,4 @@ Mỗi dòng 1-2 câu: gì, rồi file / symbol chính. Lịch sử trước v110
 - 2026-12-16 WP-06.7: mac menu bar dựng từ MenuSpec (`Menu/MainMenu`, `CommandRouter`, `MenuTarget.validateMenuItem`, `MenuController`), test `MainMenuTests`; xem `mac-windows.md`
 - 2026-12-16 WP-10.4 win: `host-core/autostart/win_io.rs` (Run + StartupApproved I/O), `os/win/login.rs` qua host-core, `aumid()` theo kênh thay hằng `dev.ccm.monitor`; xem `host-core-identity.md`
 - 2026-12-16 WP-06.8 + R1A-32: mac `StatusItem/{TrayModel,StatusItemController}`, `Dock/{DockModel,DockController}`, `Links/LinkHandlerRegistrar` (handler `agent-monitor` theo kênh), `Core/QuitGuard`, test `StatusItemTests`; xem `mac-tools.md`, `mac-windows.md`
+- 2026-12-16 FFI-TRAY: `ffi-swift/src/tray.rs` export `tray_state(locale, waiting_json)` -> `TrayStateSummaryDto`, `tray_resolve`, `tray_tooltip`, `tray_row_label`, enum `TrayStateDto`; mac bỏ lặp logic Swift; xem `host-core-identity.md`, `mac-core.md`

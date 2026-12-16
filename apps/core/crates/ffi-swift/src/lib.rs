@@ -10,6 +10,7 @@ mod menu;
 mod shell;
 mod monitor;
 mod term;
+mod tray;
 mod ui;
 mod vm;
 #[macro_use]
@@ -28,6 +29,7 @@ pub use menu::menu_spec_json;
 pub use shell::{appearance_bounds, appearance_hidden_notice_shown, appearance_mark_hidden_notice, channel_name, channel_version, launch_agent_disable, launch_agent_enable, launch_agent_state, set_appearance_bounds, BoundsDto};
 pub use monitor::{MonitorObserver, MonitorTapFfi};
 pub use term::{BookmarkDto, BookmarkToggleDto, CmdEntryDto, FinishedCommandDto, MarksDto, MenuChoicesDto, MenuItemDto, TermEventDto, TermHubFfi, TermOpenDto, TermPaneFfi, TermSinkCallback};
+pub use tray::{tray_resolve, tray_row_label, tray_state, tray_tooltip, TrayStateDto, TrayStateSummaryDto, TrayWaitingRowDto};
 pub use ui::{HostUiCallback, MacUiBridge};
 pub use vm::{ObserveGuardFfi, VmHandleFfi, VmObserver, VmViewDto};
 pub use vm_dto::*;

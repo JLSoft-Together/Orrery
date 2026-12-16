@@ -50,7 +50,7 @@ Ngoài bảng: C5 Settings 10 trang, cửa sổ riêng 1040x760; C6 thêm ô gõ
 - SPEC-11 chốt 3 câu (2026-12-15): máy desktop mới ghép mặc định role `full`; bản đầu cho mở session agent mới trên máy kia (host picker, chỉ role full); dùng chung relay của điện thoại.
 - Chủ nhân 2026-12-15: cần thiết cứ fork cách làm của Orca (MIT, giữ notice, ghi nguồn), port sang Rust / GPUI / SwiftUI / Flutter.
 - Chủ nhân duyệt wireframe Orca bản đầu (2026-12-15): làm theo đúng 4 màn wireframe-orca.
-- 2026-12-15 Nhãn "thiếu MCP" + nút "Nạp lại MCP": chỉ làm ở native, ghi vào SPEC-08a P5.5a (PHD-013, PHD-014), gói WP-08.P5.6/P5.9/P5.13.
+- 2026-12-15 Nhãn "thiếu MCP" + nút "Nạp lại MCP": chỉ làm ở native, ghi vào SPEC-08a P5.5a (PHD-015, PHD-014), gói WP-08.P5.6/P5.9/P5.13.
 - 2026-12-15 Chủ nhân: dựng sớm khung app native mac (SwiftUI) theo wireframe Orca, chạy song song P1, để xem UI mới sớm; dữ liệu tạm qua core-serve dev + demo-fixture, FFI thay sau.
 - 2026-12-15 Chủ nhân: dựng khung app Windows GPUI (apps/win) theo wireframe Orca song song với khung mac; dev + chụp QA trên mac qua backend gpui macos, kiểm Windows sau.
 - 2026-12-15 Chủ nhân: theme galaxy bản native nền đen thuần #000, không sao, không trang trí.
@@ -75,3 +75,5 @@ Chủ nhân chọn qua Telegram: theme next (galaxy, orrery, mist...) trên cả
 - 2026-12-16: editor mac giữ TextKit 1 (NSTextView); S7 đo trên TextKit 1, không bắt buộc TextKit 2 (lệch R3 C9).
 - 2026-12-16: Panel mac giữ elevation cũ, không đổi sang chrome WP-04.15 (giữ snapshot cũ); .chromeElevation chỉ dùng cho view mới.
 - 2026-12-16: test id Segmented thống nhất kind `kit.segmented.<id>.<value>` cả win và mac (win đổi từ `kit.segment.*`).
+- 2026-12-16 · Chủ nhân: làm xong mac trước, win + Compose Android làm sau trên máy Windows. Bỏ ràng buộc lệch max 1 phase giữa 2 nửa (`wp-next.mjs --no-lag`). Manager max 6 agent; nhiều agent cùng apps/mac được, mỗi agent 1 thư mục Feature riêng (đĩa còn ~106 GB, không tách worktree build riêng). WP webview 07.2 đến 07.10, 07.12, 07.13, 06.14 đánh skip theo quyết định bỏ webview.
+- 2026-12-16 · Chủ nhân: YAML trong `parse_json_tree` (core-vm) giữ nguyên, không thêm crate yaml. Đừng đề xuất lại.

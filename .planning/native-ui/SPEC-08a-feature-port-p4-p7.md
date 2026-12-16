@@ -945,7 +945,7 @@ Nguồn: lỗi Windows "không có tool `mcp__orrery__*`" (fix nền ở commit 
 
 | id | hành vi | làm ở |
 |---|---|---|
-| PHD-013 | Pane Claude / Codex mà server MCP `orrery` chưa nối (pane mở trước khi MCP chạy, agent chạy ngoài shim, phiên `claude -c` cũ) hiện nhãn "thiếu MCP" ở header (icon + chữ, không chỉ màu), tooltip nói lý do | model `core-vm::workspace::pane_state` (WP-08.P5.6), header Win WP-08.P5.9, mac WP-08.P5.13 |
+| PHD-015 | Pane Claude / Codex mà server MCP `orrery` chưa nối (pane mở trước khi MCP chạy, agent chạy ngoài shim, phiên `claude -c` cũ) hiện nhãn "thiếu MCP" ở header (icon + chữ, không chỉ màu), tooltip nói lý do | model `core-vm::workspace::pane_state` (WP-08.P5.6), header Win WP-08.P5.9, mac WP-08.P5.13 |
 | PHD-014 | Nút "Nạp lại MCP" trong menu "Thao tác khác" của pane đó: chỉ chạy khi chủ nhân bấm, gõ `/mcp` reconnect hoặc mở lại pane qua shim; không tự gõ vào pane | WP-08.P5.6 (action), WP-08.P5.9, WP-08.P5.13 (UI) |
 
 Dữ liệu: host-core biết pane nào được cấp `ORRERY_TOKEN` và token nào đã gọi `/mcp` ít nhất 1 lần; pane có token mà sau 30 s chưa gọi thì coi là thiếu. Test: E2E `menu-bar` thêm kịch bản pane không có MCP.

@@ -1,5 +1,4 @@
-dup-id PHD-013 SPEC-08a dong 546 va 948 trung id: sua trong SPEC-08a (doi dong 948 thanh PHD-0xx moi), bo allow sau khi sua
-no-machine-check PHD-013 bang 2 cot (dong 948) khong co cot Kiem bang
+no-machine-check PHD-015 bang 2 cot (dong 948) khong co cot Kiem bang
 no-machine-check PHD-014 bang 2 cot (dong 949) khong co cot Kiem bang
 no-machine-check SVC-015 L0 may trang thai, test Rust khong gan ma G/E/S/U
 no-machine-check INB-011 ghi chu pham vi, khong phai dong kiem

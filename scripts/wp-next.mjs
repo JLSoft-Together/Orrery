@@ -208,7 +208,7 @@ export function currentPhase(wps, status, machine) {
   return best
 }
 
-export function computeNext({ wps, status, touches = new Map(), raw = new Map(), critical = [], machine, limit = Infinity }) {
+export function computeNext({ wps, status, touches = new Map(), raw = new Map(), critical = [], machine, limit = Infinity, noLag = false }) {
   const byId = new Map(wps.map((w) => [w.id, w]))
   const cpIdx = new Map(critical.map((id, i) => [id, i]))
   const other = machine === 'win' ? 'mac' : 'win'
@@ -260,7 +260,7 @@ export function computeNext({ wps, status, touches = new Map(), raw = new Map(),
       continue
     }
     const pi = phaseIdx(w.phase)
-    if (q !== 'any' && pi != null && pi >= 0 && otherPhase != null && pi > otherPhase + 1) {
+    if (!noLag && q !== 'any' && pi != null && pi >= 0 && otherPhase != null && pi > otherPhase + 1) {
       excluded.push({ id: w.id, reason: 'phase-lag', phase: w.phase, otherPhase: PHASES[otherPhase] })
       continue
     }
@@ -325,10 +325,11 @@ function loadInputs() {
 }
 
 export function parseArgs(argv) {
-  const o = { machine: null, json: false, limit: Infinity }
+  const o = { machine: null, json: false, limit: Infinity, noLag: false }
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i]
     if (a === '--json') o.json = true
+    else if (a === '--no-lag') o.noLag = true
     else if (a === '--machine') o.machine = argv[++i]
     else if (a.startsWith('--machine=')) o.machine = a.slice(10)
     else if (a === '--limit') o.limit = Number(argv[++i])
@@ -354,11 +355,11 @@ export function formatText(r) {
 function main() {
   const o = parseArgs(process.argv.slice(2))
   if (!MACHINES.includes(o.machine)) {
-    console.error('dùng: node scripts/wp-next.mjs --machine mac|win [--json] [--limit N]')
+    console.error('dùng: node scripts/wp-next.mjs --machine mac|win [--json] [--limit N] [--no-lag]')
     process.exit(2)
   }
   const inp = loadInputs()
-  const r = computeNext({ ...inp, machine: o.machine, limit: Number.isFinite(o.limit) && o.limit > 0 ? o.limit : Infinity })
+  const r = computeNext({ ...inp, machine: o.machine, noLag: o.noLag, limit: Number.isFinite(o.limit) && o.limit > 0 ? o.limit : Infinity })
   console.log(o.json ? JSON.stringify(r, null, 2) : formatText(r))
 }
 

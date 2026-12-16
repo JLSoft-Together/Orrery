@@ -65,3 +65,16 @@ Plan: `.planning/PLAN-v110-modules.md`. Pipeline `v110-modules`.
 - [~] 2026-12-16 Commit 93b6112c WP-09.11 phần 1, 1d2434b4 MAC-P8.4 Palette, d8eb346e WIN-P10.4. Đang chạy: WP-09.11 phần 2 (mcp matrix, fixture phone/telegram, qa-remote selftest), MAC-PALETTE-FFI (ffi-swift export search core-vm), WIN-GAPS-1216 (list_row test id, search 190 mục core-vm, palette bucket + 52 px + nút xoá). Chờ chủ nhân: tên kind test id segment vs segmented.
 - [~] 2026-12-16 Commit 7f2126e0 WP-09.11 phần 2, 0c0ffafa WIN-GAPS-1216 (kit.segmented theo chủ nhân), 1938b2bd E2E-OPS (+ SPEC-09 4.2), 8ba83fcf MAC-PALETTE-FFI. Đợt mới 3 gói sonnet: WIN-E2E-OPS (apps/win + hook host-core e2e cho seed telegram/phone), MAC-E2E-OPS (ffi-swift + apps/mac, không seed telegram/phone), WP-02.21 Model P6 Files (core-vm).
 - [x] 2026-12-16 17:48 Commit c8c8befb WP-02.21 phần 1, 99db94a8 WP-06.13 mac, a938e880 MAC-E2E-OPS, 63101141 WIN-E2E-OPS. Không còn agent. Handoff mới: .planning/HANDOFF-2026-12-16-1748.md
+
+## Phiên 2026-12-16 (sau HANDOFF-1748), chủ nhân chốt: làm mac trước, win + compose android để sau làm trên máy Windows
+- [~] Giao 2 gói sonnet: MAC-P10.4 (Settings pages nửa mac, apps/mac + ffi-swift), WP-02.21 phần 2 (core-vm Files). Report .planning/native-ui/wp/{MAC-P10.4,WP-02.21}-report.md
+- [x] Main sửa spec: PHD-013 trùng (SPEC-08a dòng 948, nhãn "thiếu MCP") đổi thành PHD-015, cập nhật DECISIONS, WP-08.P5.6-report, .code_index/core-vm-workspace-p56.md, bỏ dup-id khỏi scripts/parity-ids-check.allow; parity-ids-check 0 lỗi. Chưa commit.
+- [x] wp-next thêm `--no-lag`; wp-status đánh skip 12 WP webview (07.2-07.10, 07.12, 07.13, 06.14); DECISIONS ghi "mac trước, max 6 agent".
+- [~] Chế độ manager 6 gói (sonnet): MAC-P10.4, WP-02.21 p2 (core-vm), MAC-P4.10-11 board, MAC-P4.12-13 rail + chrome, MAC-P4.14 Inbox/toast, MAC-P7.5 DiffView (+P7.7 nếu kịp). Report .planning/native-ui/wp/<tên>-report.md. Hàng đợi sau: P5.12 canvas, 03.10M-a SwiftTerm, P10.5, P10.13, P11.8, P11.9, P9.8, P8.15, 04.12, 09.7@mac, 10.11@mac.
+- [x] MAC-P10.4 về: swift test 0 fail, 13 test pref; không comment; wp-status mac done. Nợ win: shellDoneSeconds dùng seconds_label (ms) hiện "0.0 s".
+- [ ] MAC-P10.5-13 (Appearance + Update/Tips/Shortcuts/menu bar) chưa giao: hook resource-guard chặn (CPU 95%), giao khi 1 agent khác về.
+- [x] MAC-P4.10-11 về: partial (còn MON-005/006/016/021/024/026/027), swift test 0 fail, BoardCardInfoTests 10. Gói nợ sau: MAC-P4.10-11b.
+- [x] WP-02.21 p2 về: partial, cargo test core-vm 43 binary ok, clippy sạch. Treo: minimap/session/find cần tách từ .vue, YAML cần crate (hỏi chủ nhân).
+- [~] Giao MAC-P10.5-13 (Appearance + Update/Tips/Shortcuts/menu bar), MAC-P5.12 canvas, MAC-03.10M-a SwiftTerm. Đang chạy 6: rail P4.12-13, Inbox P4.14, DiffView P7.5, P10.5-13, P5.12, 03.10M-a.
+- [x] Chủ nhân chốt: không thêm crate YAML cho parse_json_tree (DECISIONS).
+- [x] Commit 490d3408 WP-02.21 p2, ccaab9a0 MAC-P10.4, 65158a21 MAC-P4.10-11 (RootView chỉ stage hunk stale), commit planning (wp-next --no-lag, skip webview, PHD-015).

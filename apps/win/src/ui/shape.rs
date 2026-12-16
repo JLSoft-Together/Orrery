@@ -1,4 +1,5 @@
 use super::fonts;
+use super::tokens::Radius;
 use super::theme::{hsla, theme};
 use gpui::{App, BoxShadow, Div, Hsla, Pixels, SharedString, point, prelude::*, px};
 use ui_base::term_palette::Rgba8;
@@ -13,6 +14,14 @@ pub enum Corner {
 
 pub fn radius(c: Corner, cx: &App) -> Pixels {
     let s = &theme(cx).shape;
+    if s.is_frame() {
+        return match c {
+            Corner::Tag => Radius::TAG,
+            Corner::Control => Radius::CONTROL,
+            Corner::Card => Radius::CARD,
+            Corner::Dialog => Radius::DIALOG,
+        };
+    }
     px(f32::from(match c {
         Corner::Tag => s.radius_inner,
         Corner::Control => s.radius_control,

@@ -2,6 +2,7 @@ use gpui::TestAppContext;
 use orrery_win::ui::kit::{Elevation, shadow};
 use orrery_win::ui::shape::{self, Corner, parse_shadow};
 use orrery_win::ui::theme::{ThemeId, set_theme, theme};
+use orrery_win::ui::tokens::Radius;
 use std::fs;
 use std::path::Path;
 use ui_base::theme::generated;
@@ -35,10 +36,15 @@ fn corners_and_density_follow_shape(cx: &mut TestAppContext) {
         for id in ThemeId::ALL {
             set_theme(id, cx);
             let s = theme(cx).shape;
-            assert_eq!(f32::from(shape::radius(Corner::Tag, cx)), f32::from(s.radius_inner));
-            assert_eq!(f32::from(shape::radius(Corner::Control, cx)), f32::from(s.radius_control));
-            assert_eq!(f32::from(shape::radius(Corner::Card, cx)), f32::from(s.radius_card));
-            assert_eq!(f32::from(shape::radius(Corner::Dialog, cx)), f32::from(s.radius_window));
+            let want = if s.is_frame() {
+                [Radius::TAG, Radius::CONTROL, Radius::CARD, Radius::DIALOG].map(f32::from)
+            } else {
+                [s.radius_inner, s.radius_control, s.radius_card, s.radius_window].map(f32::from)
+            };
+            assert_eq!(f32::from(shape::radius(Corner::Tag, cx)), want[0]);
+            assert_eq!(f32::from(shape::radius(Corner::Control, cx)), want[1]);
+            assert_eq!(f32::from(shape::radius(Corner::Card, cx)), want[2]);
+            assert_eq!(f32::from(shape::radius(Corner::Dialog, cx)), want[3]);
             assert_eq!(f32::from(shape::row_h(cx)), f32::from(s.row));
             assert_eq!(f32::from(shape::tab_h(cx)), f32::from(s.tab));
             assert_eq!(f32::from(shape::pane_head_h(cx)), f32::from(s.pane_head));

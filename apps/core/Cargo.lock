@@ -1126,6 +1126,7 @@ dependencies = [
  "core-vm",
  "host-core",
  "serde_json",
+ "ui-base",
  "uniffi",
 ]
 
@@ -1551,6 +1552,7 @@ dependencies = [
  "tokio",
  "tokio-tungstenite",
  "trash",
+ "ui-base",
  "ureq",
  "url",
  "vt100",

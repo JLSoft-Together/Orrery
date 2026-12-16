@@ -159,14 +159,14 @@ fn mcp_confirm_kill(core: &HostCore, p: &Value) -> bool {
     let t = desk_text(&core.locale());
     let items = field(p, "items").as_array().cloned().unwrap_or_default();
     let pane = field(p, "pane").as_str().unwrap_or("");
-    core.ask_ok(&t.free_port_title(pane, num(field(p, "port"))), &t.free_port_detail(&t.kill_lines(&items)), t.free_port_confirm(), t.cancel)
+    core.ask_ok(&t.free_port_title(pane, num(field(p, "port"))), &t.free_port_detail(&t.kill_lines(&items)), &t.free_port_confirm(), t.cancel)
 }
 
 fn mcp_confirm(core: &HostCore, p: &Value) -> i64 {
     let t = desk_text(&core.locale());
     let pane = field(p, "pane").as_str().unwrap_or("");
     let owner = field(p, "owner").as_str().unwrap_or("");
-    index(core.ask_ok(&t.tg_receive_title(pane), &t.tg_receive_detail(owner), t.tg_receive_confirm(), t.cancel))
+    index(core.ask_ok(&t.tg_receive_title(pane), &t.tg_receive_detail(owner), &t.tg_receive_confirm(), t.cancel))
 }
 
 fn agent_confirm(core: &HostCore, p: &Value) -> i64 {

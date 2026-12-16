@@ -30,3 +30,4 @@ Path tính từ gốc repo. Chi tiết từng crate ở file module cùng tên.
 | Khung app Windows GPUI, kit `ui/kit`, nguồn WS dev / fixture | `apps/win/src/window/main_win.rs`, `apps/win/src/ui/kit/mod.rs`, `apps/win/src/vm/source.rs` (`win.md`) |
 | Monitor state thuần, seq gate, flush, pump trong process | `apps/core/crates/core-vm/src/state.rs::MonitorState::apply`, `apps/core/crates/core-vm/src/client.rs::Client`, `apps/core/crates/host-core/src/monitor/pump.rs::Pump` (`core-vm.md`) |
 | Diff parse / blocks / split, commit graph view-model | `apps/core/crates/core-vm/src/diff/parse.rs::parse_unified_diff`, `apps/core/crates/core-vm/src/diff/split.rs::split_model`, `apps/core/crates/core-vm/src/graph.rs::extend_graph` (`core-vm.md`) |
+| i18n chuỗi host (tray / menu / dialog), `HostL10n` mac | `apps/core/crates/host-core/src/{strings.rs,text/desk.rs}`, `ffi-swift/src/i18n.rs`, `apps/mac/Sources/OrreryUI/L10n/HostL10n.swift` (`host-core-i18n.md`, `mac-i18n.md`) |

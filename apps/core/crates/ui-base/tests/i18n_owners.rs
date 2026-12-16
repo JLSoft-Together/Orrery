@@ -12,6 +12,7 @@ fn owners() -> serde_json::Map<String, Value> {
 fn namespaces(locale: Locale) -> BTreeSet<String> {
     Catalog::load()
         .keys(locale)
+        .filter(|k| !k.starts_with("host."))
         .map(|k| k.split('.').next().unwrap().to_string())
         .collect()
 }

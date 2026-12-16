@@ -22,7 +22,7 @@ fn i18n_keys_match_web_snapshot() {
     let mut want: Vec<&str> = snap.lines().collect();
     want.sort_unstable();
     let c = catalog();
-    let mut got: Vec<&str> = c.keys(Locale::En).collect();
+    let mut got: Vec<&str> = c.keys(Locale::En).filter(|k| !k.starts_with("host.")).collect();
     got.sort_unstable();
     assert_eq!(got, want);
 }

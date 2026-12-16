@@ -18,6 +18,7 @@ core-vm = { path = "../core-vm" }
 core-store = { path = "../core-store" }
 core-http = { path = "../core-http" }
 term-core = { path = "../term-core" }
+ui-base = { path = "../ui-base" }
 base64 = "0.22"
 getrandom = "0.3"
 image = { version = "0.25", default-features = false, features = ["png", "jpeg", "gif", "webp"] }

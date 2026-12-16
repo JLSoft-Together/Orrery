@@ -12,7 +12,7 @@ public enum L {
 
     public static var language: AppLanguage {
         get { box.get().0 }
-        set { box.set(newValue) }
+        set { box.set(newValue); HostL10n.invalidate() }
     }
 
     public static func s(_ key: String) -> String {

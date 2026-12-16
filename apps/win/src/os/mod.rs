@@ -1,9 +1,11 @@
 mod attention;
+pub mod autostart;
 mod badge;
+pub mod deeplink;
 pub mod dwm;
 mod instance;
 mod links;
-mod login;
+pub mod power;
 mod theme;
 mod toast;
 #[cfg(feature = "host")]
@@ -19,7 +21,7 @@ pub use attention::{Flash, flash_flags, overlay_count};
 pub use badge::badge_rgba;
 pub use instance::class_name;
 pub use links::{PROTOCOL, PROTOCOL_KEY, RegValue, event_for_args, parse_session_url, protocol_values, session_url};
-pub use login::{RUN_KEY, is_enabled, run_command, run_value_name};
+pub use autostart::{RUN_KEY, is_enabled, run_command, run_value_name};
 pub use theme::colorref;
 pub use toast::{ACTIONS_MAX, tag_of, toast_group, toast_tag, toast_xml};
 
@@ -129,13 +131,24 @@ pub fn notifier(_aumid: &str) -> Arc<dyn crate::vm::notify::Notifier> {
 
 #[cfg(windows)]
 pub fn login_item(set: Option<bool>) -> Option<bool> {
-    win::login::apply(set, run_value_name(!cfg!(debug_assertions)))
+    win::autostart::apply(set, run_value_name(!cfg!(debug_assertions)))
 }
 
 #[cfg(not(windows))]
 pub fn login_item(_set: Option<bool>) -> Option<bool> {
     None
 }
+
+#[cfg(windows)]
+pub fn heal_autostart() {
+    let release = !cfg!(debug_assertions);
+    if autostart::heal_enabled(release, crate::boot::single::no_single()) && win::autostart::heal(run_value_name(release)) {
+        crate::boot::log::line("autostart: rewrote own Run value to this exe");
+    }
+}
+
+#[cfg(not(windows))]
+pub fn heal_autostart() {}
 
 #[cfg(test)]
 mod tests {

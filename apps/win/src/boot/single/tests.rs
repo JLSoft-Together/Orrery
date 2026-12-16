@@ -14,8 +14,10 @@ fn links_map_to_events() {
     assert!(is_link("orrery://session/m/1"));
     assert!(!is_link("--hidden"));
     assert!(!is_link("http://x"));
-    assert_eq!(event_for_link("orrery://session/m/1"), OsEvent::OpenSession { machine: "m".into(), id: "1".into() });
-    assert_eq!(event_for_link("agent-monitor://focus?k=a"), OsEvent::ShowMain);
+    assert_eq!(event_for_link("orrery://session/m/1"), Some(OsEvent::OpenSession { machine: "m".into(), id: "1".into() }));
+    assert_eq!(event_for_link("agent-monitor://focus?k=a"), Some(OsEvent::ShowMain));
+    assert_eq!(event_for_link("agent-monitor://menu?x=1"), None);
+    assert_eq!(event_for_link("agent-monitor://snooze?id=a"), None);
 }
 
 #[test]
@@ -29,10 +31,11 @@ fn channel_and_product_names() {
 #[test]
 fn ctl_events_map_to_os_events() {
     use host_core::facade::CtlEvent;
-    assert_eq!(backend::event_for_ctl(CtlEvent::Show), OsEvent::ShowMain);
-    assert_eq!(backend::event_for_ctl(CtlEvent::Link("orrery://session/m/1".into())), OsEvent::OpenSession { machine: "m".into(), id: "1".into() });
-    assert_eq!(backend::event_for_ctl(CtlEvent::Link("agent-monitor://focus?k=a".into())), OsEvent::ShowMain);
-    assert_eq!(backend::event_for_ctl(CtlEvent::Quit), OsEvent::Quit);
+    assert_eq!(backend::event_for_ctl(CtlEvent::Show), Some(OsEvent::ShowMain));
+    assert_eq!(backend::event_for_ctl(CtlEvent::Link("orrery://session/m/1".into())), Some(OsEvent::OpenSession { machine: "m".into(), id: "1".into() }));
+    assert_eq!(backend::event_for_ctl(CtlEvent::Link("agent-monitor://focus?k=a".into())), Some(OsEvent::ShowMain));
+    assert_eq!(backend::event_for_ctl(CtlEvent::Link("agent-monitor://snooze?id=a".into())), None);
+    assert_eq!(backend::event_for_ctl(CtlEvent::Quit), Some(OsEvent::Quit));
 }
 
 #[cfg(feature = "host")]

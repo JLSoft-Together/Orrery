@@ -25,8 +25,9 @@ pub fn links_in(args: &[String]) -> Vec<String> {
 
 pub fn event_for(args: &[String]) -> Option<OsEvent> {
     let kept = filter_args(args, &is_link);
-    if kept.iter().any(|a| a != HIDDEN_ARG) {
-        return Some(crate::os::event_for_args(&kept));
+    let links: Vec<&String> = kept.iter().filter(|a| *a != HIDDEN_ARG).collect();
+    if !links.is_empty() {
+        return links.iter().find_map(|u| crate::os::deeplink::link_event(u));
     }
     if kept.is_empty() { Some(OsEvent::ShowMain) } else { None }
 }

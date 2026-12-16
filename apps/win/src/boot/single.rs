@@ -70,8 +70,8 @@ pub fn is_link(arg: &str) -> bool {
     crate::os::parse_session_url(arg).is_some() || agent_link(arg)
 }
 
-pub fn event_for_link(url: &str) -> OsEvent {
-    crate::os::event_for_args(&[url.to_owned()])
+pub fn event_for_link(url: &str) -> Option<OsEvent> {
+    crate::os::deeplink::link_event(url)
 }
 
 pub fn product_name(channel: &str) -> &'static str {
@@ -151,23 +151,26 @@ mod backend {
         if let Err(e) = instance.publish_headless(sink(), None) {
             eprintln!("orrery-win: instance ctl: {e}");
         }
+        crate::os::deeplink::deliver_os(crate::os::deeplink::take_startup(), &sender());
         if tauri_compat::enabled() {
             tauri_compat::hold(sender(), Arc::new(|_| {}));
         }
     }
 
-    pub fn event_for_ctl(ev: CtlEvent) -> OsEvent {
+    pub fn event_for_ctl(ev: CtlEvent) -> Option<OsEvent> {
         match ev {
-            CtlEvent::Show => OsEvent::ShowMain,
+            CtlEvent::Show => Some(OsEvent::ShowMain),
             CtlEvent::Link(url) => event_for_link(&url),
-            CtlEvent::Quit => OsEvent::Quit,
+            CtlEvent::Quit => Some(OsEvent::Quit),
         }
     }
 
     fn sink() -> CtlSink {
         let tx = sender();
         Arc::new(move |ev| {
-            let _ = tx.try_send(event_for_ctl(ev));
+            if let Some(ev) = event_for_ctl(ev) {
+                let _ = tx.try_send(ev);
+            }
         })
     }
 
@@ -216,8 +219,13 @@ mod backend {
                 eprintln!("orrery-win: instance ctl: {e}");
             }
             if tauri_compat::enabled() {
-                let on_link: tauri_compat::OnLink = Arc::new(move |url| host_core::links::handle(&core, url));
+                let hold_core = core.clone();
+                let on_link: tauri_compat::OnLink = Arc::new(move |url| host_core::links::handle(&hold_core, url));
                 tauri_compat::hold(sender(), on_link);
+            }
+            drop(g);
+            for url in crate::os::deeplink::deliver_os(crate::os::deeplink::take_startup(), &sender()) {
+                host_core::links::handle(&core, &url);
             }
         });
         if let Err(e) = spawned {
@@ -261,7 +269,9 @@ mod backend {
         }
 
         fn link(&self, url: &str) {
-            let _ = self.tx.try_send(event_for_link(url));
+            if let Some(ev) = event_for_link(url) {
+                let _ = self.tx.try_send(ev);
+            }
         }
 
         fn show(&self) {

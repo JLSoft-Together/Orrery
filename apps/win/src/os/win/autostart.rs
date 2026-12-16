@@ -13,6 +13,28 @@ pub fn apply(set: Option<bool>, name: &str) -> Option<bool> {
     win_io::state(&win_io::KEYS, name, &exe).ok().map(|s| s == State::On)
 }
 
+#[cfg(feature = "host")]
+pub fn heal(name: &str) -> bool {
+    use host_core::autostart::win_io;
+    let Ok(exe) = std::env::current_exe().map(|p| p.to_string_lossy().into_owned()) else { return false };
+    let local = std::env::var("LOCALAPPDATA").ok();
+    let files = std::env::var("ProgramFiles").ok();
+    let dirs = crate::os::autostart::install_dirs(&exe, local.as_deref(), files.as_deref());
+    let refs: Vec<&str> = dirs.iter().map(String::as_str).collect();
+    match win_io::rewrite_if_own(&win_io::KEYS, name, &exe, &refs) {
+        Ok(changed) => changed,
+        Err(e) => {
+            eprintln!("orrery-win: autostart heal: {e}");
+            false
+        }
+    }
+}
+
+#[cfg(not(feature = "host"))]
+pub fn heal(_name: &str) -> bool {
+    false
+}
+
 #[cfg(not(feature = "host"))]
 pub fn apply(set: Option<bool>, name: &str) -> Option<bool> {
     use crate::os::{RUN_KEY, is_enabled, run_command};

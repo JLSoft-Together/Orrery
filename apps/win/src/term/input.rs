@@ -115,6 +115,12 @@ impl TerminalView {
         let bracketed = s.model().term().mode().contains(TermMode::BRACKETED_PASTE);
         self.send(&paste_bytes(&text, bracketed), cx);
     }
+
+    pub fn paste_text(&mut self, text: &str, cx: &mut Context<Self>) {
+        let Some(s) = &self.session else { return };
+        let bracketed = s.model().term().mode().contains(TermMode::BRACKETED_PASTE);
+        self.send(&paste_bytes(text, bracketed), cx);
+    }
 }
 
 impl EntityInputHandler for TerminalView {

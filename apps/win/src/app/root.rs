@@ -329,6 +329,7 @@ impl Render for Root {
                 rail.update(cx, |r, cx| r.focus_rail(window, cx));
             }))
             .on_action(cx.listener(|_, _: &Quit, _, cx| cx.quit()));
+        let frame = frame.on_drop(cx.listener(|this, paths: &gpui::ExternalPaths, window, cx| this.drop_files(paths.paths(), window, cx)));
         super::keymap_cmd::attach(frame, cx)
             .child(div().flex_1().min_h_0().flex().when(!hide_rail, |d| d.child(self.rail.clone())).child(main))
             .when(!compact, |d| d.child(sbar))

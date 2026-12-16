@@ -7,7 +7,7 @@ use windows::Win32::UI::Shell::{NIF_ICON, NIF_MESSAGE, NIF_TIP, NIM_ADD, NIM_DEL
 use windows::Win32::UI::WindowsAndMessaging::{
     AppendMenuW, CreatePopupMenu, CreateWindowExW, DefWindowProcW, DestroyMenu, DestroyWindow, GetCursorPos, HICON, HWND_MESSAGE, MF_CHECKED, MF_GRAYED, MF_SEPARATOR, MF_STRING,
     PostMessageW, RegisterClassW, RegisterWindowMessageW, SetForegroundWindow, TPM_NONOTIFY, TPM_RETURNCMD, TPM_RIGHTBUTTON, TrackPopupMenu, UnregisterClassW, WINDOW_EX_STYLE,
-    WINDOW_STYLE, WM_APP, WM_CONTEXTMENU, WM_LBUTTONUP, WM_NULL, WM_RBUTTONUP, WNDCLASSW,
+    WINDOW_STYLE, WM_APP, WM_CONTEXTMENU, WM_LBUTTONUP, WM_NULL, WM_POWERBROADCAST, WM_RBUTTONUP, WNDCLASSW,
 };
 use windows::core::{HSTRING, PCWSTR, w};
 
@@ -126,6 +126,12 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wparam: WPARAM, lparam: 
             }
             LRESULT(0)
         }
+        WM_POWERBROADCAST => {
+            if let Some(ev) = crate::os::power::from_wparam(wparam.0 as u32) {
+                crate::os::power::on_event(ev);
+            }
+            LRESULT(1)
+        }
         m if m != 0 && m == taskbar_created() => {
             readd();
             LRESULT(0)
@@ -138,6 +144,7 @@ pub struct MsgWindow {
     hwnd: HWND,
     class: HSTRING,
     hinst: HINSTANCE,
+    _power: Option<super::power::Registration>,
 }
 
 impl MsgWindow {
@@ -163,7 +170,8 @@ impl MsgWindow {
             eprintln!("orrery-win: tray icon add failed");
         }
         STATE.with(|s| *s.borrow_mut() = Some(state));
-        Some(MsgWindow { hwnd, class, hinst })
+        let _power = super::power::register(hwnd);
+        Some(MsgWindow { hwnd, class, hinst, _power })
     }
 
     pub fn apply(&self, view: &TrayView) {

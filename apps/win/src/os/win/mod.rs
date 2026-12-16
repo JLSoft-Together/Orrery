@@ -1,7 +1,8 @@
 pub mod appid;
+pub mod autostart;
 pub mod dialog;
 pub mod icon;
-pub mod login;
+pub mod power;
 pub mod protocol;
 pub mod shell;
 pub mod taskbar;

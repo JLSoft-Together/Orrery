@@ -25,6 +25,7 @@ fn preflight(_opts: &StartOpts) {}
 pub fn run() {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let opts = args::parse_env(args.clone());
+    crate::os::deeplink::set_startup(&args);
     if single::start(&args) == single::Boot::Exit {
         return;
     }
@@ -34,5 +35,6 @@ pub fn run() {
     preflight(&opts);
     crate::os::set_app_id(crate::app::os_hub::aumid());
     crate::os::register_protocol();
+    crate::os::heal_autostart();
     crate::window::main_win::run(opts);
 }

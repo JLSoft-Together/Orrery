@@ -12,6 +12,7 @@ pub mod notify_hub;
 pub mod os_hub;
 pub mod root;
 mod root_agent;
+pub mod root_drop;
 mod root_host;
 mod root_modes;
 mod root_ops;

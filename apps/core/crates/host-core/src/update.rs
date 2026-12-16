@@ -5,8 +5,17 @@ use std::time::Duration;
 
 use serde_json::{json, Value};
 
+use crate::channel::Channel;
 use crate::core::HostCore;
 use crate::sync::lock;
+
+pub mod error;
+pub mod feed;
+pub mod plan;
+pub mod verify;
+
+use error::UpdateError;
+use plan::{Runner, SysRunner};
 
 const RESTART_DELAY: Duration = Duration::from_millis(200);
 
@@ -38,6 +47,19 @@ pub fn env_value(debug: bool, windows: bool, test_feed: bool) -> Value {
     json!({ "kind": kind, "assetKind": asset, "canDownload": if kind == "dev" { test_feed } else { true }, "arch": arch() })
 }
 
+pub fn feed_url(channel: Channel) -> Option<String> {
+    channel.feed().map(|tag| format!("https://github.com/JLSoft-Together/Orrery/releases/download/{tag}/latest.json"))
+}
+
+pub fn env_for(channel: Channel, debug: bool, windows: bool, test_feed: bool) -> Value {
+    let mut v = env_value(debug, windows, test_feed);
+    if let (Some(url), Some(o)) = (feed_url(channel), v.as_object_mut()) {
+        o.insert("feed".into(), json!(url));
+        o.insert("channel".into(), json!(channel.id()));
+    }
+    v
+}
+
 pub fn sh_quote(s: &str) -> String {
     format!("'{}'", s.replace('\'', "'\\''"))
 }
@@ -47,22 +69,7 @@ pub fn mac_bundle_of(exe: &str) -> Option<String> {
 }
 
 pub fn mac_script(pid: u32, mount: &str, src_app: &str, dest_app: &str) -> String {
-    let next = format!("{dest_app}.ccm-new");
-    [
-        "#!/bin/sh".to_owned(),
-        format!("while kill -0 {pid} 2>/dev/null; do sleep 0.5; done"),
-        format!("rm -rf {}", sh_quote(&next)),
-        format!("if ditto {} {}; then", sh_quote(src_app), sh_quote(&next)),
-        format!("  rm -rf {} && mv {} {}", sh_quote(dest_app), sh_quote(&next), sh_quote(dest_app)),
-        "fi".to_owned(),
-        format!("rm -rf {}", sh_quote(&next)),
-        format!("xattr -dr com.apple.quarantine {} 2>/dev/null", sh_quote(dest_app)),
-        format!("hdiutil detach {} -quiet || hdiutil detach {} -force -quiet", sh_quote(mount), sh_quote(mount)),
-        format!("open {}", sh_quote(dest_app)),
-        "rm -f \"$0\"".to_owned(),
-        String::new(),
-    ]
-    .join("\n")
+    plan::render_sh(&plan::mac_apply_plan(pid, Path::new(mount), Path::new(src_app), Path::new(dest_app)))
 }
 
 pub fn nsis_args() -> [&'static str; 3] {
@@ -80,14 +87,28 @@ pub fn update_name_ok(name: &str, windows: bool) -> bool {
     sized(prefix) || native_ok
 }
 
+pub fn preview_name_ok(name: &str, windows: bool) -> bool {
+    let lower = name.to_ascii_lowercase();
+    let (prefix, suffix) = if windows { ("orrery_preview_setup_", ".exe") } else { ("orrery_preview_", ".dmg") };
+    name.bytes().all(|b| b.is_ascii_alphanumeric() || matches!(b, b'-' | b'.' | b'_'))
+        && lower.len() > prefix.len() + suffix.len()
+        && lower.starts_with(prefix)
+        && lower.ends_with(suffix)
+        && lower.as_bytes()[prefix.len()].is_ascii_digit()
+}
+
 pub fn accept_update_file(raw: &str, data_dir: &Path, windows: bool) -> Option<PathBuf> {
+    accept_file_with(raw, data_dir, |n| update_name_ok(n, windows))
+}
+
+fn accept_file_with(raw: &str, data_dir: &Path, name_ok: impl Fn(&str) -> bool) -> Option<PathBuf> {
     if raw.is_empty() {
         return None;
     }
     let root = std::fs::canonicalize(data_dir.join("updates")).ok()?;
     let file = std::fs::canonicalize(raw).ok()?;
     let name = file.file_name()?.to_str()?;
-    (file.parent()? == root && file.is_file() && update_name_ok(name, windows)).then_some(file)
+    (file.parent()? == root && file.is_file() && name_ok(name)).then_some(file)
 }
 
 pub fn inside_data_dir(raw: &str, data_dir: &Path) -> Option<PathBuf> {
@@ -109,10 +130,6 @@ fn writable(p: &Path) -> bool {
         let _ = std::fs::remove_file(&probe);
         ok
     }
-}
-
-fn run(cmd: &str, args: &[&str]) -> bool {
-    Command::new(cmd).args(args).stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null()).status().is_ok_and(|s| s.success())
 }
 
 #[cfg(unix)]
@@ -150,7 +167,7 @@ pub fn write_private_new(path: &Path, text: &str) -> std::io::Result<()> {
     o.open(path)?.write_all(text.as_bytes())
 }
 
-fn prepare_mac(file: &Path, data_dir: &Path) -> Result<Prepared, &'static str> {
+fn prepare_mac(file: &Path, data_dir: &Path, expected_bundle: Option<&str>) -> Result<Prepared, &'static str> {
     let exe = std::env::current_exe().map_err(|_| "install")?;
     let bundle = mac_bundle_of(&exe.to_string_lossy()).ok_or("install")?;
     let bundle = PathBuf::from(bundle);
@@ -167,33 +184,54 @@ fn prepare_mac(file: &Path, data_dir: &Path) -> Result<Prepared, &'static str> {
     }
     let mount = work.join(format!("mnt-{pid}-{stamp}"));
     make_private_dir(&mount).map_err(|_| "install")?;
-    let m = mount.to_string_lossy().into_owned();
-    if !run("hdiutil", &["attach", "-nobrowse", "-readonly", "-noautoopen", "-mountpoint", &m, &file.to_string_lossy()]) {
-        return Err("install");
-    }
-    let app = std::fs::read_dir(&mount).ok().and_then(|d| d.flatten().map(|e| e.file_name().to_string_lossy().into_owned()).find(|n| n.ends_with(".app")));
-    let script = app.map(|a| mac_script(pid, &m, &mount.join(a).to_string_lossy(), &bundle.to_string_lossy()));
+    let mut runner = SysRunner;
+    let steps = plan::mac_prepare(&mut runner, file, &mount, pid, &bundle, expected_bundle).map_err(UpdateError::code)?;
     let sh = work.join(format!("install-{pid}-{stamp}.sh"));
-    let written = script.is_some_and(|s| write_private_new(&sh, &s).is_ok());
-    if !written {
-        run("hdiutil", &["detach", &m, "-force", "-quiet"]);
+    if write_private_new(&sh, &plan::render_sh(&steps)).is_err() {
+        runner.exec(&plan::Step::Detach(mount));
         return Err("install");
     }
     Ok(Prepared::Mac(sh))
 }
 
+fn native_prepare_check(channel: Channel, file: &Path, p: &Value, current: &str, work: &Path) -> Result<PathBuf, UpdateError> {
+    let text = |k: &str| p.get(k).and_then(Value::as_str).unwrap_or_default();
+    let name = file.file_name().and_then(|n| n.to_str()).ok_or(UpdateError::BadName)?;
+    let version = text("version");
+    if !core_desk::update::semver::is_newer(version, current) {
+        return Err(UpdateError::NotNewer);
+    }
+    feed::check_downloaded_name(channel, feed::Os::current(), arch(), version, name)?;
+    let key = verify::pubkey_for(channel)?;
+    let stamp = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_millis());
+    let stage = work.join(format!("stage-{}-{stamp}", std::process::id()));
+    make_private_dir(&stage).map_err(|_| UpdateError::Io)?;
+    let staged = stage.join(name);
+    let r = verify::verify_and_stage(&key, text("signature"), p.get("sha256").and_then(Value::as_str), file, name, &staged);
+    if r.is_err() {
+        let _ = std::fs::remove_dir_all(&stage);
+    }
+    r.map(|_| staged)
+}
+
 pub fn prepare_file(data_dir: &Path, p: &Value) -> Result<Prepared, &'static str> {
+    prepare_channel(data_dir, p, Channel::Tauri, "")
+}
+
+pub fn prepare_channel(data_dir: &Path, p: &Value, channel: Channel, current: &str) -> Result<Prepared, &'static str> {
     let raw = p.get("file").and_then(Value::as_str).unwrap_or_default();
-    let file = accept_update_file(raw, data_dir, cfg!(windows)).ok_or("install")?;
+    let windows = cfg!(windows);
+    let file = accept_file_with(raw, data_dir, |n| update_name_ok(n, windows) || (channel == Channel::Preview && preview_name_ok(n, windows))).ok_or("install")?;
+    let file = if channel.is_native() { native_prepare_check(channel, &file, p, current, &data_dir.join("updates")).map_err(UpdateError::code)? } else { file };
     if cfg!(windows) {
         Ok(Prepared::Nsis(file))
     } else {
-        prepare_mac(&file, data_dir)
+        prepare_mac(&file, data_dir, channel.is_native().then(|| channel.bundle_dir()))
     }
 }
 
 fn prepare(core: &HostCore, p: &Value) -> Value {
-    match prepare_file(&core.data_dir, p) {
+    match prepare_channel(&core.data_dir, p, Channel::current(), crate::channel::version()) {
         Ok(prep) => {
             *lock(&core.hosts.prepared) = Some(prep);
             json!({ "ok": true })
@@ -265,7 +303,7 @@ fn open(core: &HostCore, target: &str) {
 pub fn call(core: &HostCore, method: &str, p: &Value) -> Option<Value> {
     let text = |k: &str| p.get(k).and_then(Value::as_str).unwrap_or_default().to_owned();
     Some(match method {
-        "update.env" => env_value(cfg!(debug_assertions), cfg!(windows), std::env::var("CCM_UPDATE_FEED").is_ok_and(|v| !v.is_empty())),
+        "update.env" => env_for(Channel::current(), cfg!(debug_assertions), cfg!(windows), cfg!(debug_assertions) && std::env::var("CCM_UPDATE_FEED").is_ok_and(|v| !v.is_empty())),
         "update.prepare" => prepare(core, p),
         "update.restart" => json!(restart(core, p)),
         "update.open" => {
@@ -285,3 +323,6 @@ pub fn call(core: &HostCore, method: &str, p: &Value) -> Option<Value> {
 
 #[cfg(test)]
 mod tests;
+
+#[cfg(test)]
+mod native_tests;

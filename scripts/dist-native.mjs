@@ -89,6 +89,11 @@ export function winPackagerVars(v, info, dirs, env = {}) {
   }
 }
 
+export function updaterKeyEnv(channel, env = {}) {
+  const name = `ORRERY_UPDATER_PUBKEY_${channel.toUpperCase()}`
+  return { [name]: env[name] ?? env.ORRERY_UPDATER_PUBKEY ?? '' }
+}
+
 export function feedUrl(v, assetName) {
   return `${REPO_URL}/releases/download/${v.tag}/${encodeURIComponent(assetName)}`
 }
@@ -216,7 +221,7 @@ export function winSteps(c) {
     cmdStep('core', 'Build orrery-core + orrery-bridge', 'cargo', ['build', '--release', '--locked', '-p', 'core-bin', '-p', 'core-bridge', '-j', c.j, '--target', WIN_TRIPLE], { cwd: CORE }),
     cmdStep('fonts', 'Kiểm font native (đã nhúng vào binary)', 'node', [path.join(ROOT, 'scripts', 'gen-fonts-native.mjs'), '--check']),
     stageResourcesStep(c),
-    cmdStep('win', `Build apps/win (ORRERY_CHANNEL=${c.o.channel})`, 'cargo', ['build', '--release', '--locked', '-j', c.j], { cwd: WIN, env: { ORRERY_CHANNEL: c.o.channel, ORRERY_UPDATER_PUBKEY: process.env.ORRERY_UPDATER_PUBKEY ?? '', CARGO_BUILD_JOBS: c.j } }),
+    cmdStep('win', `Build apps/win (ORRERY_CHANNEL=${c.o.channel})`, 'cargo', ['build', '--release', '--locked', '-j', c.j], { cwd: WIN, env: { ORRERY_CHANNEL: c.o.channel, ...updaterKeyEnv(c.o.channel, process.env), CARGO_BUILD_JOBS: c.j } }),
     jsStep('stage', `Chép exe + sidecar vào ${posix(path.relative(ROOT, d.stage))}, sinh hooks + Packager theo kênh`, () => stageWin(c, d)),
     cmdStep('packager', 'cargo packager (NSIS)', 'cargo', ['packager', '--release', '--config', d.config, '--formats', 'nsis'], { cwd: WIN }),
     jsStep('rename', `Đổi tên thành ${name}, kiểm tên + cỡ`, () => renameWin(c, d, final)),
@@ -275,7 +280,7 @@ export function macSteps(c) {
     const name = dmgName(c.o.channel, c.v.version, arch.label)
     const dmg = path.join(d.release, name)
     steps.push(
-      cmdStep('core', `[${arch.label}] mac-core --release (xcframework + sidecar)`, 'node', [path.join(ROOT, 'scripts', 'mac-core.mjs'), '--release'], { spec: 2, env: { NATIVE_ARCH_ACTUAL: arch.xcode } }),
+      cmdStep('core', `[${arch.label}] mac-core --release (xcframework + sidecar)`, 'node', [path.join(ROOT, 'scripts', 'mac-core.mjs'), '--release'], { spec: 2, env: { NATIVE_ARCH_ACTUAL: arch.xcode, ORRERY_CHANNEL: c.o.channel, ...updaterKeyEnv(c.o.channel, process.env) } }),
       cmdStep('xcodegen', `[${arch.label}] xcodegen generate`, 'xcodegen', ['generate'], { spec: 3, cwd: MAC }),
       cmdStep('archive', `[${arch.label}] xcodebuild archive ${c.info.scheme}`, 'xcodebuild', ['-project', 'Orrery.xcodeproj', '-scheme', c.info.scheme, '-configuration', 'Release', '-arch', arch.xcode, '-destination', 'generic/platform=macOS', 'ONLY_ACTIVE_ARCH=NO', 'CODE_SIGN_IDENTITY=-', '-archivePath', d.archive, 'archive'], { spec: 3, cwd: MAC }),
       jsStep('embed', `[${arch.label}] Chép app từ archive, nhúng apk + layout-daemon vào Resources`, () => embedMac(d), { spec: 4 }),

@@ -1,5 +1,6 @@
 use super::download::{download_asset, Progress};
 use super::github::{fetch_latest, Feed};
+use super::native::{expected_name, fetch_native, is_native_feed, platform_key};
 use super::pick::{pick_asset, FeedAsset};
 use super::semver::{compare_versions, is_newer};
 use crate::{Emitter, HostLink};
@@ -52,6 +53,7 @@ pub struct Cfg {
     pub asset_kind: String,
     pub can_download: bool,
     pub arch: String,
+    pub channel: Option<String>,
     pub feed: String,
     pub allow_local: bool,
     pub data_dir: PathBuf,
@@ -173,7 +175,11 @@ impl Core {
 
     fn find_downloaded(&self) -> Option<PathBuf> {
         let rd = std::fs::read_dir(&self.dir).ok()?;
-        rd.filter_map(Result::ok).map(|e| e.file_name().to_string_lossy().to_string()).find(|n| !n.ends_with(".part") && n != PENDING_FILE).map(|n| self.dir.join(n))
+        rd.filter_map(Result::ok)
+            .filter(|e| e.file_type().is_ok_and(|t| t.is_file()))
+            .map(|e| e.file_name().to_string_lossy().to_string())
+            .find(|n| n.starts_with("Orrery") && (n.ends_with(".exe") || n.ends_with(".dmg")))
+            .map(|n| self.dir.join(n))
     }
 
     pub fn start(self: &Arc<Self>) {
@@ -267,7 +273,13 @@ impl Core {
     fn run_check(self: &Arc<Self>) {
         let incomplete = self.st.lock().unwrap().error.as_deref() == Some("incomplete");
         self.set(Patch { phase: Some("checking"), error: Some(None), ..Default::default() });
-        let res = fetch_latest(&self.cfg.feed, self.cfg.allow_local, Duration::from_secs(15));
+        let native = is_native_feed(&self.cfg.feed, self.cfg.allow_local);
+        let timeout = Duration::from_secs(15);
+        let res = if native {
+            fetch_native(&self.cfg.feed, self.cfg.allow_local, timeout, platform_key(&self.cfg.asset_kind, &self.cfg.arch))
+        } else {
+            fetch_latest(&self.cfg.feed, self.cfg.allow_local, timeout)
+        };
         self.st.lock().unwrap().checked_at = Some(crate::util::now_ms());
         if self.st.lock().unwrap().auto_check {
             self.schedule(CHECK_EVERY_MS);
@@ -285,17 +297,24 @@ impl Core {
             return;
         };
         let blocked = blocked_by_min_os(&self.cfg.asset_kind, rel.min_macos, macos_major());
-        let asset = pick_asset(&rel.assets, &rel.version, &self.cfg.asset_kind, &self.cfg.arch).filter(|_| !blocked);
+        let picked = if native { rel.assets.first().cloned() } else { pick_asset(&rel.assets, &rel.version, &self.cfg.asset_kind, &self.cfg.arch) };
+        let name_bad = native
+            && picked.as_ref().is_some_and(|a| expected_name(self.cfg.channel.as_deref().unwrap_or(""), &self.cfg.asset_kind, &self.cfg.arch, &rel.version).as_deref() != Some(a.name.as_str()));
+        let asset = picked.filter(|_| !blocked && !name_bad);
         *self.asset.lock().unwrap() = asset.clone();
         let release = Release { version: rel.version.clone(), name: rel.name.clone(), date: rel.date.clone(), notes: rel.notes.clone(), url: rel.url.clone(), asset: asset.as_ref().map(|a| (a.name.clone(), a.size)) };
         let error = if !self.cfg.can_download {
             None
         } else if blocked {
             Some("min-os")
+        } else if name_bad {
+            Some("asset-name")
         } else if asset.is_none() {
             Some("no-asset")
         } else if asset.as_ref().is_some_and(|a| a.sha256.is_none()) {
             Some("no-digest")
+        } else if native && asset.as_ref().is_some_and(|a| a.signature.is_none()) {
+            Some("signature")
         } else {
             None
         };
@@ -316,7 +335,9 @@ impl Core {
         self.set(Patch { phase: Some("downloading"), error: Some(None), progress: Some(Some((0.0, asset.size, 0.0))), ..Default::default() });
         let me = self.clone();
         let mine = cancel.clone();
-        let res = download_asset(&asset, &self.dir, self.cfg.allow_local, &cancel, &mut |p: Progress| {
+        let _ = std::fs::remove_dir_all(&self.dir);
+        let native = is_native_feed(&self.cfg.feed, self.cfg.allow_local);
+        let res = download_asset(&asset, &self.dir, self.cfg.allow_local, native, &cancel, &mut |p: Progress| {
             let current = me.abort.lock().unwrap().as_ref().is_some_and(|a| Arc::ptr_eq(a, &mine));
             if current {
                 me.set(Patch { progress: Some(Some((p.received, p.total, p.bps))), ..Default::default() });
@@ -361,7 +382,9 @@ impl Core {
             return self.state();
         }
         self.set(Patch { phase: Some("installing"), error: Some(None), ..Default::default() });
-        let prepared = self.host.call("update.prepare", json!({"file": path})).unwrap_or_else(|_| json!({"ok": false, "error": "install"}));
+        let asset = self.asset.lock().unwrap().clone();
+        let request = json!({"file": path, "version": version, "signature": asset.as_ref().and_then(|a| a.signature.clone()), "sha256": asset.as_ref().and_then(|a| a.sha256.clone())});
+        let prepared = self.host.call("update.prepare", request).unwrap_or_else(|_| json!({"ok": false, "error": "install"}));
         if prepared["ok"] != Value::Bool(true) {
             let error = prepared["error"].as_str().unwrap_or("install").to_string();
             let readonly = error == "mac-readonly";
@@ -391,5 +414,12 @@ impl Core {
         if let Some(f) = file {
             let _ = self.host.call("update.reveal", json!({"file": f.to_string_lossy()}));
         }
+    }
+}
+
+#[cfg(test)]
+impl Core {
+    pub fn cfg_for_test(&self) -> Cfg {
+        self.cfg.clone()
     }
 }

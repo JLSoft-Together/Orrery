@@ -6,6 +6,7 @@ pub struct FeedAsset {
     pub size: f64,
     pub url: String,
     pub sha256: Option<String>,
+    pub signature: Option<String>,
 }
 
 fn major(version: &str) -> u32 {
@@ -40,7 +41,7 @@ mod tests {
     use super::*;
 
     fn a(name: &str) -> FeedAsset {
-        FeedAsset { name: name.into(), size: 10.0, url: "https://github.com/x".into(), sha256: None }
+        FeedAsset { name: name.into(), size: 10.0, url: "https://github.com/x".into(), sha256: None, signature: None }
     }
 
     #[test]

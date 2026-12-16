@@ -1,4 +1,5 @@
 use super::core::{Cfg, Core};
+use super::pick::FeedAsset;
 use crate::{DeskError, Emitter, HostLink};
 use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
@@ -89,6 +90,7 @@ fn mk(port: u16, kind: &str, dir: &std::path::Path, current: &str, restart: bool
         asset_kind: "nsis".into(),
         can_download: true,
         arch: "x64".into(),
+        channel: Some("stable".into()),
         feed: format!("http://127.0.0.1:{port}/feed"),
         allow_local: true,
         data_dir: dir.to_path_buf(),
@@ -336,4 +338,109 @@ fn macos_version_parses_and_garbage_fails_closed() {
     assert_eq!(parse_major(""), None);
     assert_eq!(parse_major("abc"), None);
     assert!(blocked_by_min_os("mac", Some(15), parse_major("garbage")));
+}
+
+const NATIVE_NAME: &str = "Orrery_Setup_5.0.1.exe";
+
+fn native_server(body: &[u8], digest: &str, signature: Option<&str>) -> Server {
+    let (body, digest, signature) = (body.to_vec(), digest.to_string(), signature.map(str::to_string));
+    serve(move |port| {
+        let mut entry = json!({"url": format!("http://127.0.0.1:{port}/{NATIVE_NAME}"), "sha256": digest});
+        if let Some(s) = &signature {
+            entry["signature"] = json!(s);
+        }
+        let feed = json!({"version": "5.0.1", "notes": "n", "platforms": {"windows-x86_64": entry}}).to_string().into_bytes();
+        vec![(format!("/{NATIVE_NAME}"), body.clone(), 0), ("/latest.json".into(), feed, 0)]
+    })
+}
+
+fn native_core(port: u16, dir: &std::path::Path) -> (Arc<Core>, Calls) {
+    let (core, calls, _) = mk(port, "nsis", dir, "5.0.0", true, json!({"ok": true}));
+    let mut cfg = core.cfg_for_test();
+    cfg.feed = format!("http://127.0.0.1:{port}/latest.json");
+    let host = HostLink::default();
+    let c = calls.clone();
+    host.set(Arc::new(move |method, params| {
+        c.lock().unwrap().push((method.to_string(), params.clone()));
+        Ok(match method {
+            "update.prepare" => json!({"ok": true}),
+            "update.restart" => Value::Bool(true),
+            _ => Value::Null,
+        })
+    }));
+    (Core::new(cfg, Emitter::default(), host), calls)
+}
+
+#[test]
+fn native_feed_flow_passes_signature_and_digest_to_the_host() {
+    let b = bytes();
+    let srv = native_server(&b, &sha(&b), Some("c2ln"));
+    let dir = tmp("native");
+    let (core, calls) = native_core(srv.port, &dir);
+    let s = core.check();
+    assert_eq!((s["phase"].clone(), s["release"]["version"].clone(), s["error"].clone()), (json!("available"), json!("5.0.1"), Value::Null));
+    assert_eq!(s["release"]["asset"]["name"], NATIVE_NAME);
+    assert_eq!(core.download()["phase"], "ready");
+    assert_eq!(core.install()["phase"], "installing");
+    let prepare = calls.lock().unwrap()[0].1.clone();
+    assert_eq!((prepare["version"].clone(), prepare["signature"].clone(), prepare["sha256"].clone()), (json!("5.0.1"), json!("c2ln"), json!(sha(&b))));
+}
+
+#[test]
+fn native_feed_without_signature_cannot_be_installed() {
+    let b = bytes();
+    let srv = native_server(&b, &sha(&b), None);
+    let dir = tmp("native-nosig");
+    let (core, _) = native_core(srv.port, &dir);
+    let s = core.check();
+    assert_eq!((s["phase"].clone(), s["error"].clone()), (json!("available"), json!("signature")));
+}
+
+#[test]
+fn native_feed_with_a_wrong_digest_fails_the_download() {
+    let b = bytes();
+    let srv = native_server(&b, &"0".repeat(64), Some("c2ln"));
+    let dir = tmp("native-badsha");
+    let (core, _) = native_core(srv.port, &dir);
+    core.check();
+    let s = core.download();
+    assert_eq!((s["phase"].clone(), s["error"].clone()), (json!("error"), json!("digest")));
+}
+
+#[test]
+fn native_feed_asset_of_another_name_or_channel_is_not_downloadable() {
+    let b = bytes();
+    let srv = native_server(&b, &sha(&b), Some("c2ln"));
+    let dir = tmp("native-name");
+    let (core, _) = native_core(srv.port, &dir);
+    let mut cfg = core.cfg_for_test();
+    cfg.channel = Some("preview".into());
+    let (core, _) = (Core::new(cfg.clone(), Emitter::default(), HostLink::default()), 0);
+    let s = core.check();
+    assert_eq!(s["error"], "asset-name");
+    assert_eq!(core.download()["phase"], "available");
+    cfg.channel = None;
+    let core = Core::new(cfg, Emitter::default(), HostLink::default());
+    assert_eq!(core.check()["error"], "asset-name");
+}
+
+#[test]
+fn a_download_clears_the_updates_folder_first() {
+    let b = bytes();
+    let srv = native_server(&b, &sha(&b), Some("c2ln"));
+    let dir = tmp("native-clean");
+    let (core, _) = native_core(srv.port, &dir);
+    core.check();
+    std::fs::create_dir_all(dir.join("updates")).unwrap();
+    std::fs::write(dir.join("updates").join("Orrery_Setup_1.0.0.exe"), b"old").unwrap();
+    assert_eq!(core.download()["phase"], "ready");
+    assert!(!dir.join("updates").join("Orrery_Setup_1.0.0.exe").exists());
+}
+
+#[test]
+fn an_asset_size_over_the_hard_max_is_refused() {
+    let asset = FeedAsset { name: "Orrery_Setup_5.0.1.exe".into(), size: super::download::MAX_BYTES + 1.0, url: "http://127.0.0.1:1/x".into(), sha256: Some("a".repeat(64)), signature: None };
+    let dir = tmp("big");
+    let r = super::download::download_asset(&asset, &dir, true, true, &std::sync::atomic::AtomicBool::new(false), &mut |_| {});
+    assert_eq!(r, Err("download"));
 }

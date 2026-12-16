@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
-import { MAC_ARCHS, assetNameOk, channelInfo, codesignPlan, dmgLayoutScript, dmgName, feedFragment, feedUrl, installerName, isAdhoc, jobs, legacyMatches, parseArgs, plan, renderPackager, winPackagerVars } from './dist-native.mjs'
+import { MAC_ARCHS, assetNameOk, channelInfo, codesignPlan, dmgLayoutScript, dmgName, feedFragment, feedUrl, installerName, isAdhoc, jobs, legacyMatches, parseArgs, plan, renderPackager, updaterKeyEnv, winPackagerVars } from './dist-native.mjs'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 
@@ -157,4 +157,10 @@ test('feed fragment carries url, version and platforms', () => {
   assert.equal(f.version, '5.0.0')
   assert.equal(f.minOs, '15.0')
   assert.deepEqual(Object.keys(f.platforms), ['darwin-aarch64'])
+})
+
+test('updater key env is named per channel', () => {
+  assert.deepEqual(updaterKeyEnv('preview', { ORRERY_UPDATER_PUBKEY: 'P' }), { ORRERY_UPDATER_PUBKEY_PREVIEW: 'P' })
+  assert.deepEqual(updaterKeyEnv('stable', { ORRERY_UPDATER_PUBKEY_STABLE: 'S', ORRERY_UPDATER_PUBKEY: 'P' }), { ORRERY_UPDATER_PUBKEY_STABLE: 'S' })
+  assert.deepEqual(updaterKeyEnv('stable', {}), { ORRERY_UPDATER_PUBKEY_STABLE: '' })
 })

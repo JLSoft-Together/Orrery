@@ -1,4 +1,4 @@
-use super::github::is_allowed_download;
+use super::github::{is_allowed_download, is_allowed_native_download, is_allowed_native_hop};
 use super::net;
 use super::pick::FeedAsset;
 use sha2::{Digest, Sha256};
@@ -11,6 +11,8 @@ use url::Url;
 const PROGRESS_MS: u128 = 250;
 const SPEED_WINDOW_MS: u128 = 3_000;
 const MAX_HOPS: usize = 6;
+pub const MAX_BYTES: f64 = 512.0 * 1024.0 * 1024.0;
+const BODY_DEADLINE: std::time::Duration = std::time::Duration::from_secs(20 * 60);
 
 pub struct Progress {
     pub received: f64,
@@ -24,14 +26,15 @@ pub fn local_name(name: &str) -> Option<String> {
     ok.then(|| base.to_string())
 }
 
-fn fetch(url: &str, allow_local: bool, cancel: &AtomicBool) -> Result<ureq::http::Response<ureq::Body>, &'static str> {
-    let agent = net::agent(None, 0);
+fn fetch(url: &str, allow_local: bool, native: bool, cancel: &AtomicBool) -> Result<ureq::http::Response<ureq::Body>, &'static str> {
+    let agent = net::agent(Some(BODY_DEADLINE), 0);
     let mut current = url.to_string();
     for _ in 0..MAX_HOPS {
         if cancel.load(Ordering::SeqCst) {
             return Err("cancelled");
         }
-        if !is_allowed_download(&current, allow_local) {
+        let allowed = if native { is_allowed_native_hop(&current, allow_local) } else { is_allowed_download(&current, allow_local) };
+        if !allowed {
             return Err("download");
         }
         let res = match agent.get(&current).call() {
@@ -54,10 +57,11 @@ fn fetch(url: &str, allow_local: bool, cancel: &AtomicBool) -> Result<ureq::http
     Err("download")
 }
 
-pub fn download_asset(asset: &FeedAsset, dir: &Path, allow_local: bool, cancel: &AtomicBool, on_progress: &mut dyn FnMut(Progress)) -> Result<PathBuf, &'static str> {
+pub fn download_asset(asset: &FeedAsset, dir: &Path, allow_local: bool, native: bool, cancel: &AtomicBool, on_progress: &mut dyn FnMut(Progress)) -> Result<PathBuf, &'static str> {
     let Some(name) = local_name(&asset.name) else { return Err("no-asset") };
     let Some(expected) = asset.sha256.as_deref() else { return Err("no-digest") };
-    if !is_allowed_download(&asset.url, allow_local) {
+    let url_ok = if native { is_allowed_native_download(&asset.url, allow_local) } else { is_allowed_download(&asset.url, allow_local) };
+    if !url_ok || asset.size > MAX_BYTES {
         return Err("download");
     }
     let fin = dir.join(&name);
@@ -65,11 +69,11 @@ pub fn download_asset(asset: &FeedAsset, dir: &Path, allow_local: bool, cancel: 
     if std::fs::create_dir_all(dir).is_err() || (part.exists() && std::fs::remove_file(&part).is_err()) {
         return Err("disk");
     }
-    let mut res = fetch(&asset.url, allow_local, cancel)?;
+    let mut res = fetch(&asset.url, allow_local, native, cancel)?;
     let total = asset.size;
     let mut out = std::fs::File::create(&part).map_err(|_| "disk")?;
     let mut hash = Sha256::new();
-    let mut reader = res.body_mut().with_config().limit(u64::MAX).reader();
+    let mut reader = res.body_mut().with_config().limit(MAX_BYTES as u64 + 1).reader();
     let start = Instant::now();
     let mut samples: Vec<(u128, f64)> = vec![(0, 0.0)];
     let mut received = 0.0f64;
@@ -90,7 +94,7 @@ pub fn download_asset(asset: &FeedAsset, dir: &Path, allow_local: bool, cancel: 
             }
         };
         received += n as f64;
-        if received > total {
+        if received > if total > 0.0 { total.min(MAX_BYTES) } else { MAX_BYTES } {
             fail = Some("download");
             break;
         }
@@ -123,9 +127,10 @@ pub fn download_asset(asset: &FeedAsset, dir: &Path, allow_local: bool, cancel: 
     drop(out);
     on_progress(Progress { received, total, bps: 0.0 });
     let digest: String = hash.finalize().iter().map(|b| format!("{b:02x}")).collect();
-    if received != total || digest != expected {
+    let size_bad = total > 0.0 && received != total;
+    if size_bad || digest != expected {
         let _ = std::fs::remove_file(&part);
-        return Err(if received != total { "download" } else { "digest" });
+        return Err(if size_bad { "download" } else { "digest" });
     }
     let _ = std::fs::remove_file(&fin);
     if std::fs::rename(&part, &fin).is_err() {

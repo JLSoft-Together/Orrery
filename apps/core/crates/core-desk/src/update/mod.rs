@@ -1,6 +1,7 @@
 pub mod core;
 pub mod download;
 pub mod github;
+pub mod native;
 pub mod net;
 pub mod pick;
 pub mod semver;
@@ -36,15 +37,16 @@ impl Lazy {
         }
         let env = self.host.call("update.env", Value::Null).unwrap_or(Value::Null);
         let text = |k: &str, d: &str| env.get(k).and_then(Value::as_str).unwrap_or(d).to_string();
-        let test_feed = std::env::var("CCM_UPDATE_FEED").ok().filter(|v| !v.is_empty());
+        let test_feed = std::env::var("CCM_UPDATE_FEED").ok().filter(|v| cfg!(debug_assertions) && !v.is_empty());
         let cfg = Cfg {
             current: self.current.clone(),
             kind: text("kind", "unsupported"),
             asset_kind: text("assetKind", "unsupported"),
             can_download: env.get("canDownload") == Some(&Value::Bool(true)),
             arch: text("arch", arch()),
+            channel: env.get("channel").and_then(Value::as_str).map(str::to_string),
             allow_local: test_feed.is_some(),
-            feed: test_feed.unwrap_or_else(|| github::DEFAULT_FEED.to_string()),
+            feed: test_feed.or_else(|| env.get("feed").and_then(Value::as_str).map(str::to_string)).unwrap_or_else(|| github::DEFAULT_FEED.to_string()),
             data_dir: self.data_dir.clone(),
         };
         Ok(self.cell.get_or_init(|| Core::new(cfg, self.emitter.clone(), self.host.clone())).clone())

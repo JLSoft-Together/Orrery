@@ -2,6 +2,7 @@ import Foundation
 import OrreryBridge
 import OrreryUI
 import FeatureRail
+import FeaturePalette
 
 extension AppModel {
     public func commandItems() -> [PaletteItem] {
@@ -58,6 +59,19 @@ extension AppModel {
 
     public var paletteHints: [(String, String)] {
         [("⇥", L.s("palette.hint.scope")), ("@", L.s("palette.scope.sessions")), (">", L.s("palette.scope.commands")), (":", L.s("palette.scope.projects")), (";", L.s("palette.scope.prompts"))]
+    }
+
+    public func paletteModel() -> PaletteModel {
+        let model = PaletteModel(items: paletteItems())
+        let root = toolCwd
+        if let root, !root.isEmpty {
+            model.loadFiles = { await Task.detached(priority: .userInitiated) { PaletteFiles.walk(root: root).files }.value }
+        } else {
+            model.setFiles([])
+        }
+        model.openFile = { [weak self] _ in self?.openTool(.files, cwd: root) }
+        model.dismiss = { [weak self] in self?.overlay = nil }
+        return model
     }
 
     public func paletteItems() -> [PaletteItem] {

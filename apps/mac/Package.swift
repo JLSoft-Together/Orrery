@@ -54,6 +54,7 @@ let package = Package(
         .target(name: "FeatureOrbit", dependencies: ["OrreryUI", "OrreryBridge"], swiftSettings: strict),
         .target(name: "FeatureUsage", dependencies: ["OrreryUI", "OrreryBridge"], swiftSettings: strict),
         .target(name: "FeatureAgentTools", dependencies: ["OrreryUI", "OrreryBridge"], swiftSettings: strict),
+        .target(name: "FeaturePalette", dependencies: ["OrreryUI", "OrreryBridge"], swiftSettings: strict),
         .target(name: "FeatureDisk", dependencies: ["OrreryUI", "OrreryBridge"], swiftSettings: strict),
         .target(name: "FeatureRun", dependencies: ["OrreryUI", "OrreryBridge"], swiftSettings: strict),
         .target(
@@ -66,7 +67,7 @@ let package = Package(
             dependencies: [
                 "OrreryUI", "OrreryBridge", "FeatureRail", "FeatureWorkspace", "FeatureTerminal", "FeatureInbox", "FeatureLaunch",
                 "FeatureGit", "FeatureFiles", "FeatureSettings", "FeatureNotify", "FeatureOrbit", "FeatureUsage",
-                "FeatureRun", "FeatureDisk", "FeatureAgentTools",
+                "FeatureRun", "FeatureDisk", "FeatureAgentTools", "FeaturePalette",
             ],
             swiftSettings: strict
         ),
@@ -92,6 +93,7 @@ let package = Package(
         .testTarget(name: "FeatureOrbitTests", dependencies: ["FeatureOrbit", "FeatureRail", "OrreryBridge", "OrreryUI"], swiftSettings: strict),
         .testTarget(name: "FeatureUsageTests", dependencies: ["FeatureUsage", "OrreryBridge"], swiftSettings: strict),
         .testTarget(name: "FeatureAgentToolsTests", dependencies: ["FeatureAgentTools", "OrreryBridge"], swiftSettings: strict),
+        .testTarget(name: "FeaturePaletteTests", dependencies: ["FeaturePalette", "OrreryBridge", "OrreryUI"], swiftSettings: strict),
         .testTarget(name: "FeatureDiskTests", dependencies: ["FeatureDisk", "OrreryBridge"], swiftSettings: strict),
         .testTarget(name: "FeatureRunTests", dependencies: ["FeatureRun", "OrreryBridge"], swiftSettings: strict),
         .testTarget(

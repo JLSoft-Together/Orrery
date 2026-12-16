@@ -1,9 +1,5 @@
 # _meta: thay đổi gần đây
 
-- 2026-12-16 WP-04.13 + 04.16 phần chung: crate mới `core-syntax` (tree-sitter 17 ngôn ngữ, `highlight(lang, text, range)`, `Highlighter::edit` tăng dần, ngưỡng FPN-011), `core-vm/src/feedback.rs` (`phase`, `shown`, `Pending`), `scripts/lint-feedback.mjs`; xem `core-syntax.md`, `core-vm-feedback.md`
-- 2026-12-16 WP-10.8 mac UI: Settings > Dữ liệu có khối cập nhật (`FeatureSettings/{UpdateSnapshot,UpdateModel,UpdatePanel}.swift`, kênh `ccm:update-*` + `ccm:update-event`, size 0 = progress không xác định, dialog thoát để cài, chuỗi `upd.*` en + vi gồm 9 mã lỗi mới, ghi chú Keychain); xem `mac-tools.md`
-- 2026-12-16 MAC-SHAPE-KITGEOM: `ffi-swift/src/{kit_geom.rs,shell.rs}` (QR / markdown / chart geom, `appearance_zoom`), mac `Theme/{Shape,ShadowCss,ZoomStore}.swift` + `Kit/{QR,Markdown,Chart,ChartSmall}.swift` + `OrreryBridge/KitGeomBridge.swift`; xem `mac-kit-widgets.md`, `mac-appearance.md`
-- 2026-12-16 WP-03.9: `ffi-swift` đường nóng byte C ABI (`hot.rs`: `orrery_term_{set,clear}_byte_cb`, `pause_read` / `resume_read`, `include/orrery_term.h`), `TermHubFfi::open_hot`, `tests/term_hot.rs` (8 test), `benches/term_hot.rs` (64 KiB x 10 000); xem `host-core-native.md`
 - 2026-12-16 FFI-SHELL: `ffi-swift/src/shell.rs` export bounds `shell-appearance.json` (+ hidden notice) + LaunchAgent + `channel_version/name`; `host-core-identity.md`, `mac-core.md`
 - 2026-12-16 WP-05.6: tray native win (`TrayModel`, gate 1 s, `OsEvent::OpenCompact`); `win-tray.md`
 - 2026-12-16 WP-10.4 win: `host-core/autostart/win_io.rs` (Run + StartupApproved I/O), `os/win/login.rs` qua host-core, `aumid()` theo kênh thay hằng `dev.ccm.monitor`; xem `host-core-identity.md`
@@ -30,3 +26,5 @@
 
 - 2026-12-16 MAC-P10.3: `FeatureSettings/{SettingsGate,SettingsForceWeb,SettingsForceWebCard}.swift`, page lock / trang nhớ `ccm.settings.page` / Enter nhảy hit đầu + flash 1,4 s / switch Notifications header / Preview forceWeb (debug), alias `github` -> `integrations`; xem `mac-tools.md`
 - 2026-12-16 WIN-P8.4: palette win nối `core_vm::search` (rank, prefix, cycle, file match), list ảo hoá `uniform_list`, tách `render.rs`, test id `kit.*.palette`, `tests/palette_win.rs`; xem `win-agent.md`
+- 2026-12-16 WP-09.11: `docs/qa/native/e2e-map.md` (130 script cũ -> kịch bản mới), `scripts/e2e-coverage.mjs`, `scripts/parity-ids-check.mjs` (+allow, test), kịch bản `shell/*`, `settings-pages`, `settings-search`, `agent-palette`; xem `e2e-map.md`
+- 2026-12-16 MAC-P8.4: target `FeaturePalette` (PaletteKind prefix + cycle, PaletteRank gập dấu + file match + cap, PaletteModel, PaletteView) thay CommandPalette cho Cmd+K, test id `kit.*.palette`, 14 test; xem `mac-palette.md`

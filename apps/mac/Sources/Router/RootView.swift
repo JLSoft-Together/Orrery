@@ -10,6 +10,7 @@ import FeatureGit
 import FeatureFiles
 import FeatureOrbit
 import FeatureUsage
+import FeaturePalette
 
 public struct RootView: View {
     @Bindable var app: AppModel
@@ -111,7 +112,7 @@ public struct RootView: View {
     @ViewBuilder private var overlay: some View {
         switch app.overlay {
         case .commands:
-            CommandPalette(items: app.paletteItems(), scopes: app.paletteScopes, hints: app.paletteHints) { app.overlay = nil }
+            PaletteView(model: app.paletteModel())
         case .jump:
             CommandPalette(placeholder: L.s("jump.placeholder"), items: app.jumpItems()) { app.overlay = nil }
         case .confirm(let request):

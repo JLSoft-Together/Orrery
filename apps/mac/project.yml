@@ -170,6 +170,7 @@ schemes:
         - package: OrreryKit/FeatureRunTests
         - package: OrreryKit/FeatureDiskTests
         - package: OrreryKit/FeatureAgentToolsTests
+        - package: OrreryKit/FeaturePaletteTests
         - package: OrreryKit/AppShellTests
   OrreryPreview:
     build:

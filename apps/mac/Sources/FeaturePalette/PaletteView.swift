@@ -1,0 +1,127 @@
+import SwiftUI
+import OrreryUI
+
+public struct PaletteView: View {
+    @Environment(ThemeStore.self) private var theme
+    @State private var model: PaletteModel
+    let placeholder: String
+
+    public init(model: PaletteModel, placeholder: String = L.s("palette.placeholder")) {
+        _model = State(initialValue: model)
+        self.placeholder = placeholder
+    }
+
+    private var hints: [(String, String)] {
+        [("⇥", L.s("palette.hint.scope"))] + PaletteKind.allCases.compactMap { k in k.prefix.map { (String($0), L.s(k.titleKey)) } }
+    }
+
+    private var scopeBinding: Binding<String> {
+        Binding(get: { model.scope.rawValue }, set: { model.setTab(PaletteKind(rawValue: $0) ?? .all) })
+    }
+
+    public var body: some View {
+        ZStack(alignment: .top) {
+            theme.palette.scrim.onTapGesture { model.dismiss() }
+            PopoverCard(width: Size.palette) {
+                HStack(spacing: Space.md) {
+                    KitTextField(placeholder, text: $model.query, icon: .search, autoFocus: true, id: "palette") { model.handle($0) }
+                    KeyHint("esc")
+                }
+                .padding(.horizontal, Space.xxl)
+                .frame(height: Size.field)
+                .hairline(.bottom)
+                scopeBar
+                list
+                hintBar
+            }
+            .padding(.top, Size.field * 2)
+        }
+        .onExitCommand { model.dismiss() }
+    }
+
+    private var scopeBar: some View {
+        HStack {
+            Segmented(
+                PaletteKind.tabs.map { ($0.rawValue, "\(L.s($0.titleKey)) \(model.count($0))") },
+                selection: scopeBinding, role: .tablist, id: "palette-scope"
+            )
+            Spacer(minLength: 0)
+        }
+        .padding(.horizontal, Space.lg)
+        .padding(.vertical, Space.xs)
+        .hairline(.bottom)
+    }
+
+    @ViewBuilder private var list: some View {
+        if model.rows.isEmpty {
+            KitText(L.s("palette.empty"), .small, tone: .tertiary)
+                .padding(Space.x3)
+                .frame(maxWidth: .infinity)
+                .kitID("empty", "palette")
+        } else {
+            ScrollViewReader { proxy in
+                KitBigList(model.rows, name: "palette", maxHeight: Size.paletteList) { row in
+                    PaletteRowView(row: row, on: row.pos == model.selected)
+                        .onTapGesture { model.activate(row.pos) }
+                        .onHover { if $0 { model.hover(row.pos) } }
+                        .kitID("row", "palette.\(row.pos)")
+                }
+                .padding(Space.sm)
+                .frame(maxHeight: Size.paletteList)
+                .kitID("list", "palette")
+                .onChange(of: model.selected) { _, i in
+                    if model.rows.indices.contains(i) { proxy.scrollTo(model.rows[i].id) }
+                }
+            }
+        }
+    }
+
+    private var hintBar: some View {
+        HStack(spacing: Space.lg) {
+            ForEach(Array(hints.enumerated()), id: \.offset) { _, h in
+                HStack(spacing: Space.xs) {
+                    KeyHint(h.0)
+                    KitText(h.1, .small, tone: .tertiary)
+                }
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(.horizontal, Space.xl)
+        .padding(.vertical, Space.sm)
+        .hairline(.top)
+    }
+}
+
+struct PaletteRowView: View {
+    @Environment(ThemeStore.self) private var theme
+    let row: PaletteRowEntry
+    let on: Bool
+
+    var body: some View {
+        HStack(spacing: Space.lg) {
+            switch row.kind {
+            case .more(_, let n):
+                KitIcon(.more, size: .md, tone: .tertiary)
+                KitText(L.f("palette.more", n), .small, tone: .tertiary)
+            case .file(let path):
+                KitIcon(.file, size: .md, tone: .secondary)
+                KitText((path as NSString).lastPathComponent, .body)
+                KitText(path, .small, tone: .tertiary, truncation: .middle)
+            case .item:
+                if let item = row.item {
+                    KitIcon(item.icon, size: .md, tone: item.tone)
+                    KitText(item.title, .body)
+                    if let s = item.subtitle { KitText(s, .small, tone: .tertiary, truncation: .middle) }
+                    if let b = item.badge { Tag(b) }
+                    Spacer(minLength: Space.md)
+                    if let k = item.shortcut { KeyHint(k) }
+                }
+            }
+            if case .item = row.kind {} else { Spacer(minLength: Space.md) }
+        }
+        .padding(.horizontal, Space.lg)
+        .frame(height: Size.row)
+        .background(on ? theme.palette.selected.color : Color.clear, in: KitShape.control)
+        .accessibilityAddTraits(on ? [.isButton, .isSelected] : .isButton)
+    }
+}

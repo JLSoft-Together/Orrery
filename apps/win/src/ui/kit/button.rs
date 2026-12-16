@@ -1,10 +1,12 @@
 use super::controls::ButtonKind;
 use super::e2e::{e2e_id, mark};
-use super::text::{Tone, icon};
+use super::feedback::Feedback;
+use super::text::{Tone, icon, text_width};
 use crate::ui::icons::Icon;
 use crate::ui::theme::{Theme, theme};
 use crate::ui::shape::{self, Corner};
 use crate::ui::tokens::{Size, Space, Type};
+use gpui::Pixels;
 use gpui::{App, FocusHandle, FontWeight, Hsla, IntoElement, KeyDownEvent, RenderOnce, SharedString, Window, div, prelude::*};
 use std::rc::Rc;
 
@@ -28,6 +30,11 @@ pub struct ButtonPaint {
 
 pub fn activatable(state: ButtonState) -> bool {
     !matches!(state, ButtonState::Disabled | ButtonState::Loading)
+}
+
+pub fn idle_width(label: Pixels, glyph: bool) -> Pixels {
+    let icon = if glyph { Size::ICON + Space::SM } else { Size::NONE };
+    Space::XL * 2.0 + Size::HAIRLINE * 2.0 + icon + label
 }
 
 pub fn is_activation_key(key: &str) -> bool {
@@ -70,6 +77,7 @@ pub struct Button {
     a11y: SharedString,
     disabled: bool,
     loading: bool,
+    feedback: Feedback,
     focus: Option<FocusHandle>,
     on_click: Option<Handler>,
 }
@@ -77,11 +85,11 @@ pub struct Button {
 impl Button {
     pub fn new(name: impl Into<SharedString>, label: impl Into<SharedString>) -> Button {
         let label = label.into();
-        Button { name: name.into(), kind: ButtonKind::Secondary, glyph: None, a11y: label.clone(), label: Some(label), disabled: false, loading: false, focus: None, on_click: None }
+        Button { name: name.into(), kind: ButtonKind::Secondary, glyph: None, a11y: label.clone(), label: Some(label), disabled: false, loading: false, feedback: Feedback::IDLE, focus: None, on_click: None }
     }
 
     pub fn icon_only(name: impl Into<SharedString>, glyph: Icon, a11y_label: impl Into<SharedString>) -> Button {
-        Button { name: name.into(), kind: ButtonKind::Ghost, glyph: Some(glyph), label: None, a11y: a11y_label.into(), disabled: false, loading: false, focus: None, on_click: None }
+        Button { name: name.into(), kind: ButtonKind::Ghost, glyph: Some(glyph), label: None, a11y: a11y_label.into(), disabled: false, loading: false, feedback: Feedback::IDLE, focus: None, on_click: None }
     }
 
     pub fn kind(mut self, kind: ButtonKind) -> Button {
@@ -104,6 +112,11 @@ impl Button {
         self
     }
 
+    pub fn feedback(mut self, fb: Feedback) -> Button {
+        self.feedback = fb;
+        self
+    }
+
     pub fn focus(mut self, handle: FocusHandle) -> Button {
         self.focus = Some(handle);
         self
@@ -121,7 +134,7 @@ impl Button {
     pub fn state(&self) -> ButtonState {
         if self.disabled {
             ButtonState::Disabled
-        } else if self.loading {
+        } else if self.loading || self.feedback.blocks_input() {
             ButtonState::Loading
         } else {
             ButtonState::Default
@@ -139,6 +152,10 @@ impl RenderOnce for Button {
         let (hover, pressed) = (paint(self.kind, ButtonState::Hover, &th), paint(self.kind, ButtonState::Pressed, &th));
         let live = activatable(base);
         let icon_only = self.label.is_none();
+        let fb = self.feedback;
+        let held = (fb.holds_width() && !icon_only).then(|| idle_width(self.label.as_ref().map_or(Size::NONE, |l| text_width(window, l, Type::SM)), self.glyph.is_some()));
+        let spin = self.loading || fb.spinner();
+        let label_hidden = fb.spinner() && !self.loading && self.glyph.is_none() && !icon_only;
         let mut d = div()
             .id(e2e_id("button", &self.name))
             .flex()
@@ -149,6 +166,7 @@ impl RenderOnce for Button {
             .h(Size::CONTROL)
             .when(icon_only, |d| d.w(Size::CONTROL))
             .when(!icon_only, |d| d.px(Space::XL))
+            .when_some(held, |d, w| d.w(w).overflow_hidden())
             .rounded(shape::radius(Corner::Control, cx))
             .border_1()
             .border_color(p.border)
@@ -178,13 +196,13 @@ impl RenderOnce for Button {
         } else {
             d = d.cursor_not_allowed();
         }
-        if self.loading {
+        if spin {
             d = d.child(super::spinner::glyph(&self.name, p.ink, cx));
         } else if let Some(g) = self.glyph {
             d = d.child(icon(g, Tone::Tertiary, cx).text_color(p.ink));
         }
         let node = mark(e2e_id("button", &self.name), "button").label(self.label.clone().unwrap_or_else(|| self.a11y.clone())).enabled(live);
-        d.children(self.label).children(node)
+        d.children(self.label.filter(|_| !label_hidden)).children(node)
     }
 }
 
@@ -229,5 +247,21 @@ mod tests {
         assert_eq!(b.a11y_label().as_ref(), "Đóng");
         assert_eq!(Button::new("x", "Lưu").disabled(true).state(), ButtonState::Disabled);
         assert_eq!(Button::new("x", "Lưu").loading(true).state(), ButtonState::Loading);
+    }
+
+    #[test]
+    fn feedback_blocks_input_from_100ms_and_never_overrides_disabled() {
+        assert_eq!(Button::new("x", "A").feedback(Feedback::at(50)).state(), ButtonState::Default);
+        assert_eq!(Button::new("x", "A").feedback(Feedback::at(100)).state(), ButtonState::Loading);
+        assert!(!activatable(Button::new("x", "A").feedback(Feedback::at(100)).state()));
+        assert_eq!(Button::new("x", "A").disabled(true).feedback(Feedback::at(100)).state(), ButtonState::Disabled);
+    }
+
+    #[test]
+    fn idle_width_adds_padding_border_and_icon_slot() {
+        let label = gpui::px(40.0);
+        let plain = idle_width(label, false);
+        assert_eq!(plain, Space::XL * 2.0 + Size::HAIRLINE * 2.0 + label);
+        assert_eq!(idle_width(label, true), plain + Size::ICON + Space::SM);
     }
 }

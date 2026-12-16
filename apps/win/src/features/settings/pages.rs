@@ -138,7 +138,7 @@ impl SettingsView {
         div().size_full().flex().flex_col().gap(Space::SM).child(kit::caption(t(cx, "settings.shortcuts.hint"), cx)).child(list).into_any_element()
     }
 
-    pub(super) fn about_page(&self, cx: &mut Context<Self>) -> AnyElement {
+    pub(super) fn about_page(&mut self, cx: &mut Context<Self>) -> AnyElement {
         let a = &self.about;
         let row = |label: SharedString, value: String, cx: &App| {
             div().flex().items_center().justify_between().gap(Space::XL).min_h(Size::OPTION_COMPACT).child(kit::body(label, cx)).child(kit::mono(

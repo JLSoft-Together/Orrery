@@ -8,6 +8,8 @@
 - `Pending { begin(now), end(), phase(now), shown(now), next_change_ms(now) }`: vỏ hẹn lần vẽ kế bằng `next_change_ms`, feature không tự đặt timer.
 - Test `feedback_phase_boundaries` (99, 100, 999, 1000, 3000, 3001), `feedback_defer_200ms`, `feedback_pending_*`.
 
+Win dùng qua `apps/win/src/ui/kit/feedback.rs` (`native-win.md`).
+
 ## Lint feature
 
 `scripts/lint-feedback.mjs` quét `apps/win/src/features` và `apps/mac/Sources/Feature*` (bỏ file test), test `scripts/lint-feedback.test.mjs`.

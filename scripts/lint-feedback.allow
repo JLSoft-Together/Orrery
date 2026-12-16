@@ -1,1 +1,2 @@
 # path rule (rule bỏ trống = mọi luật). Rule: fullscreen-spinner, own-timer
+apps/win/src/features/rail/peek.rs own-timer

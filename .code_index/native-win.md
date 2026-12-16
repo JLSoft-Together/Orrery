@@ -44,6 +44,13 @@ Nhóm 2 (list ảo hoá, tree, command, tabstrip, splitter, colorpicker, keycapt
 - Lưu ý chưa có motion (WP-04.5 phần win chưa nối): không có thumb trượt Segmented, không fade toast, spinner Loading chỉ đổi icon; `Empty::motion_full(bool)` do caller truyền, shimmer chỉ khi true.
 - Chưa có: kéo chuột Slider, click ngoài cho Select trong Dialog lồng, scroll nội bộ Textarea (chỉ cửa sổ `max_lines` bám caret).
 
+## Phản hồi theo thời gian (WP-04.16 win)
+
+`kit/feedback.rs`: `Feedback` (từ `core_vm::feedback::{phase, shown}`: `blocks_input` từ 100 ms, `spinner` từ 1200 ms, `step_label` từ 3201 ms, `holds_width`), `Wait` (bọc `Pending` + đồng hồ `now_ms`; `begin`, `end`, `feedback`, `next_delay`), `delayed(cx, d, f)` (timer duy nhất cho feature), `follow(cx, get, next)` (vẽ lại ở mỗi mốc phase). Feature không tự đặt timer, `scripts/lint-feedback.mjs` giữ.
+- `Button::feedback(fb)`: khoá click từ 100 ms (`ButtonState::Loading`), spinner từ 1200 ms (nút không icon thì spinner thay chữ), giữ bề rộng `button::idle_width` (padding + border + icon + chữ đo bằng `text_width`).
+- `Dialog::feedback(fb, step)`: busy (chặn Esc / scrim) + spinner ở chân, nhãn bước từ 3201 ms. `VirtualList::feedback(fb)`: bỏ click / phím, mờ 0.7, spinner góc phải.
+- Ngoại lệ `scripts/lint-feedback.allow`: `features/rail/peek.rs` (hover delay, không phải chờ việc).
+
 ## Liên kết
 
 Plan `.planning/native-ui/SPEC-04-design-system.md` mục 5; report `.planning/native-ui/wp/WP-04.8-report.md`, `WP-04.9-report.md`; token `win-kit.md`; focus `core-vm/src/focus.rs`.

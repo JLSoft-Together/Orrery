@@ -31,7 +31,7 @@ Trang công cụ, dialog agent, Settings đầy đủ. Dữ liệu qua kênh `cc
 
 ## Settings (P10)
 
-`features/settings/`: 11 trang (`vm/settings_reg.rs::PAGES`, alias trang cũ, tìm bỏ dấu 30 mục + nhảy + nháy 1.4s). `data.rs` (`page_channels`, `fetch`, `act`, `Then {Store, Refetch, Note}`), `page_general.rs` (ngôn ngữ, agent mặc định, login item, awake), `page_workspace.rs` (secret guard, queue tự điền, prompt CRUD qua `prompts-get` / `-set`), `page_notify.rs` (Telegram bước + bật + gửi thử, điện thoại, toast clash), `page_remote.rs` (bật có xác nhận, thu hồi có xác nhận, thiết bị), `page_more.rs` (account chọn, GitHub, DeepSeek, capture, backup, cập nhật).
+`features/settings/`: 11 trang (`vm/settings_reg.rs::PAGES`, alias trang cũ, tìm bỏ dấu 30 mục + nhảy + nháy 1.4s). `data.rs` (`page_channels`, `fetch`, `act`, `Then {Store, Refetch, Note}`), `page_general.rs` (ngôn ngữ, agent mặc định, login item, awake), `page_workspace.rs` (secret guard, queue tự điền, prompt CRUD qua `prompts-get` / `-set`), `page_notify.rs` (Telegram bước + bật + gửi thử, điện thoại, toast clash), `page_remote.rs` (bật có xác nhận, thu hồi có xác nhận, thiết bị), `page_more.rs` (account chọn, GitHub, DeepSeek, capture, backup), cập nhật ở trang Giới thiệu: `update_model.rs` (`UpdateSnapshot::from_value`, size 0 thì `percent()` = None, `page_only`, `error_key` -> `upd.error.<mã>` (mã lạ `unknown`), `checked_label`), `update_view.rs` (`update_card`, `update_call` 1 lệnh một lúc, nghe `ccm:update-event` qua `EventBus`, cài là 2 bước `request_install` -> Dialog `update-quit` -> `confirm_install`, Esc đóng dialog trước). Chuỗi `upd.*` ở `apps/win/i18n/r10`; test `tests/update_ui.rs`.
 
 ## Invariant
 

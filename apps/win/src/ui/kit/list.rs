@@ -1,4 +1,5 @@
 use super::e2e::{e2e_id, e2e_part, mark};
+use super::feedback::Feedback;
 use super::list_row::list_row;
 use crate::ui::theme::theme;
 use gpui::{AnyElement, App, FocusHandle, KeyDownEvent, Modifiers, ScrollStrategy, SharedString, UniformListScrollHandle, Window, div, prelude::*, px, uniform_list};
@@ -205,18 +206,24 @@ pub struct VirtualList {
     selected: Rc<BTreeSet<usize>>,
     focus: Option<FocusHandle>,
     row: RowFn,
+    feedback: Feedback,
     on_key: Option<KeyCb>,
     on_pick: Option<PickCb>,
 }
 
 impl VirtualList {
     pub fn new(name: impl Into<SharedString>, count: usize, row_h: gpui::Pixels, scroll: UniformListScrollHandle, row: RowFn) -> VirtualList {
-        VirtualList { name: name.into(), count, row_h, scroll, active: None, selected: Rc::new(BTreeSet::new()), focus: None, row, on_key: None, on_pick: None }
+        VirtualList { name: name.into(), count, row_h, scroll, active: None, selected: Rc::new(BTreeSet::new()), focus: None, row, feedback: Feedback::IDLE, on_key: None, on_pick: None }
     }
 
     pub fn state(mut self, active: Option<usize>, selected: Rc<BTreeSet<usize>>) -> VirtualList {
         self.active = active;
         self.selected = selected;
+        self
+    }
+
+    pub fn feedback(mut self, fb: Feedback) -> VirtualList {
+        self.feedback = fb;
         self
     }
 
@@ -243,7 +250,9 @@ pub fn reveal(handle: &UniformListScrollHandle, ix: usize) {
 impl RenderOnce for VirtualList {
     fn render(self, _: &mut Window, cx: &mut App) -> impl IntoElement {
         let th = theme(cx).clone();
-        let (name, row, on_pick, active, selected, row_h) = (self.name.clone(), self.row, self.on_pick, self.active, self.selected, self.row_h);
+        let fb = self.feedback;
+        let (on_pick, on_key) = if fb.blocks_input() { (None, None) } else { (self.on_pick, self.on_key) };
+        let (name, row, active, selected, row_h) = (self.name.clone(), self.row, self.active, self.selected, self.row_h);
         let items = uniform_list(e2e_part("list", &self.name, "rows"), self.count, move |range: Range<usize>, window, cx| {
             range
                 .map(|ix| {
@@ -265,11 +274,11 @@ impl RenderOnce for VirtualList {
         })
         .track_scroll(&self.scroll)
         .size_full();
-        let mut root = div().id(e2e_id("list", &self.name)).size_full().min_h(px(0.0)).child(items);
+        let mut root = div().id(e2e_id("list", &self.name)).relative().size_full().min_h(px(0.0)).when(fb.blocks_input(), |d| d.opacity(0.7)).child(items).when(fb.spinner(), |d| d.child(div().absolute().top_2().right_2().child(super::spinner::glyph(&self.name, th.ink_muted, cx))));
         if let Some(f) = &self.focus {
             root = root.track_focus(f);
         }
-        if let Some(h) = self.on_key {
+        if let Some(h) = on_key {
             root = root.on_key_down(move |ev: &KeyDownEvent, window, cx| {
                 if let Some(k) = list_key_of(&ev.keystroke.key) {
                     cx.stop_propagation();

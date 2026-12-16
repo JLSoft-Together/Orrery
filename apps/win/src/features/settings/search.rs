@@ -28,14 +28,10 @@ impl SettingsView {
             self.set_query("", cx);
             self.set_page(p, cx);
             self.flash = Some(e.id);
-            cx.spawn(async move |this, cx| {
-                cx.background_executor().timer(Duration::from_millis(1400)).await;
-                let _ = this.update(cx, |v, cx| {
-                    v.flash = None;
-                    cx.notify();
-                });
-            })
-            .detach();
+            kit::delayed(cx, Duration::from_millis(1400), |v, cx| {
+                v.flash = None;
+                cx.notify();
+            });
         }
     }
 

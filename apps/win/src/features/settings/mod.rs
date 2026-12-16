@@ -7,6 +7,8 @@ mod page_workspace;
 mod pages;
 mod pair_qr;
 mod search;
+mod update_model;
+mod update_view;
 mod view;
 
 pub use data::{Then, page_channels};
@@ -16,4 +18,5 @@ pub use page_remote::{Paired, paired};
 pub use page_workspace::prompt_rows;
 pub use pages::{AboutInfo, SettingsPage, ShortcutItem};
 pub use pair_qr::PhonePairSheet;
+pub use update_model::{UpdateSnapshot, error_key as update_error_key, megabytes};
 pub use view::{SettingsView, apply_locale, apply_theme, locale_id, step_term_size};

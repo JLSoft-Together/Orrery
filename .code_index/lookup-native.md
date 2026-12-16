@@ -40,3 +40,4 @@ Path tính từ gốc repo. Chi tiết từng crate ở file module cùng tên.
 | Bridge E2E adapter GPUI (server WS `e2e-host`, registry `mark`, click / type / key / scroll, metrics, screenshot, `vm`, `status-item`, `answer`, `notify-log`) | `apps/win/src/e2e/{bridge,exec,registry,mark,query,slices,probe}.rs` (`win-e2e.md`) |
 | Tô cú pháp tree-sitter (17 ngôn ngữ, span tăng dần, ngưỡng FPN-011) | `apps/core/crates/core-syntax/src/lib.rs::highlight`, `engine.rs::Highlighter` (`core-syntax.md`) |
 | Phản hồi theo thời gian O6 (phase 100 ms / 1 s / 3 s, hoãn 200 ms), lint | `apps/core/crates/core-vm/src/feedback.rs::{phase,shown,Pending}`, `scripts/lint-feedback.mjs` (`core-vm-feedback.md`) |
+| Updater win (Settings > Giới thiệu), phản hồi theo thời gian của kit win | `apps/win/src/features/settings/{update_model,update_view}.rs`, `apps/win/src/ui/kit/feedback.rs` (`win-tools.md`, `native-win.md`) |

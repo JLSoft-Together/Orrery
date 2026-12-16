@@ -4,7 +4,7 @@ use crate::ui::i18n::{t, t_args};
 use crate::ui::icons::Icon;
 use crate::ui::kit::{self, ButtonKind, Tone};
 use crate::ui::tokens::{Size, Space};
-use crate::vm::channels::{bool_of, list_of, num_of, str_of};
+use crate::vm::channels::{bool_of, list_of, str_of};
 use gpui::{AnyElement, Context, Div, IntoElement, SharedString, div, prelude::*};
 use serde_json::{Value, json};
 
@@ -170,26 +170,5 @@ impl SettingsView {
         let disk = self.flash_row("disk", kit::notice(t(cx, "set.data.diskOpen"), cx), cx);
         let access = self.flash_row("access", kit::notice(t(cx, "set.data.accessNote"), cx), cx);
         div().flex().flex_col().gap(Space::XXL).child(card_of(vec![backup], cx)).child(agent).child(disk).child(access).into_any_element()
-    }
-
-    pub(super) fn update_card(&self, cx: &mut Context<Self>) -> Div {
-        let load = self.data("ccm:update-state");
-        let col = kit::section(t(cx, "set.about.update"), cx);
-        if let Some(s) = state_line(load, cx) {
-            return col.child(s);
-        }
-        let v = load.ready().cloned().unwrap_or(Value::Null);
-        let latest = v.get("release").and_then(|r| str_of(r, "version")).map(str::to_owned);
-        let phase = str_of(&v, "phase").unwrap_or("idle").to_owned();
-        let checked = num_of(&v, "checkedAt").is_some();
-        let check = kit::button("settings-update-check", Some(Icon::Refresh), t(cx, "set.about.check"), ButtonKind::Secondary, self.busy.is_none(), cx)
-            .on_click(cx.listener(|this, _, _, cx| this.act("ccm:update-check", Vec::new(), Then::Store("ccm:update-state"), cx)));
-        let rows = vec![
-            label_value(t(cx, "set.about.current"), str_of(&v, "current").unwrap_or("-").to_owned(), cx),
-            label_value(t(cx, "set.about.latest"), latest.unwrap_or_else(|| t(cx, if checked { "set.about.upToDate" } else { "set.about.notChecked" }).to_string()), cx),
-            label_value(t(cx, "set.about.phase"), phase, cx),
-            div().flex().justify_end().child(check),
-        ];
-        self.flash_row("update", col.child(card_of(rows, cx)), cx)
     }
 }

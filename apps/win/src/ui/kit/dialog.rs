@@ -1,5 +1,6 @@
 use super::controls::kbd;
 use super::e2e::{e2e_id, mark};
+use super::feedback::Feedback;
 use super::overlay::{OverlayModel, OverlayOutcome};
 use super::surface::{Elevation, panel, scrim};
 use super::text::{Tone, caption, icon, icon_lg};
@@ -166,6 +167,8 @@ pub struct Dialog {
     footer: AnyElement,
     danger: bool,
     busy: bool,
+    feedback: Feedback,
+    step: Option<SharedString>,
     focus: Option<FocusHandle>,
     stops: Vec<FocusHandle>,
     on_close: Option<Close>,
@@ -182,6 +185,8 @@ impl Dialog {
             footer: footer.into_any_element(),
             danger: false,
             busy: false,
+            feedback: Feedback::IDLE,
+            step: None,
             focus: None,
             stops: Vec::new(),
             on_close: None,
@@ -203,6 +208,12 @@ impl Dialog {
         self
     }
 
+    pub fn feedback(mut self, fb: Feedback, step: Option<SharedString>) -> Dialog {
+        self.feedback = fb;
+        self.step = step;
+        self
+    }
+
     pub fn focus(mut self, handle: FocusHandle, stops: Vec<FocusHandle>) -> Dialog {
         self.focus = Some(handle);
         self.stops = stops;
@@ -218,7 +229,7 @@ impl Dialog {
 impl RenderOnce for Dialog {
     fn render(self, _: &mut Window, cx: &mut App) -> impl IntoElement {
         let th = theme(cx).clone();
-        let (busy, danger) = (self.busy, self.danger);
+        let (busy, danger) = (self.busy || self.feedback.blocks_input(), self.danger);
         let tone = if danger { Tone::Status(crate::vm::status::Status::Error) } else { Tone::Secondary };
         let head = div()
             .flex()
@@ -231,7 +242,12 @@ impl RenderOnce for Dialog {
             .child(icon_lg(self.glyph, tone, cx).size(Size::ICON))
             .child(div().flex_1().text_size(Type::LG).font_weight(FontWeight::SEMIBOLD).text_color(th.ink).child(self.title))
             .child(kbd("Esc", cx));
-        let foot = div().flex().items_center().justify_end().gap(Space::MD).px(Space::X3L).py(Space::XL).border_t_1().border_color(th.line).child(self.footer);
+        let waiting = self.feedback.spinner().then(|| {
+            let label = self.step.clone().filter(|_| self.feedback.step_label());
+            let row = div().mr_auto().flex().items_center().gap(Space::SM).child(super::spinner::glyph(&self.name, th.ink_muted, cx));
+            row.children(label.map(|l| caption(l, cx)))
+        });
+        let foot = div().flex().items_center().justify_end().gap(Space::MD).px(Space::X3L).py(Space::XL).border_t_1().border_color(th.line).children(waiting).child(self.footer);
         let mut frame = panel(Elevation::Floating, cx)
             .id(e2e_id("dialog", &self.name))
             .children(mark(e2e_id("dialog", &self.name), "dialog").label(self.name.clone()))

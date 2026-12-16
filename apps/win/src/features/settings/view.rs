@@ -1,11 +1,11 @@
 use super::pages::{AboutInfo, SettingsPage, ShortcutItem};
 use crate::ui::i18n::{set_locale, t};
 use crate::ui::icons::Icon;
-use crate::ui::kit::{self, Tone};
+use crate::ui::kit::{self, Tone, Wait};
 use crate::ui::kit::{InputEvent, TextInput};
 use crate::ui::theme::{ThemeId, set_theme};
 use crate::ui::tokens::{Size, Space};
-use crate::vm::channels::{ChannelError, Load};
+use crate::vm::channels::{self, ChannelError, ChannelEvent, Load};
 use crate::vm::launch::LaunchAgent;
 use crate::vm::prefs::{FONT_MAX, FONT_MIN};
 use crate::vm::prefs_store;
@@ -26,6 +26,9 @@ pub struct SettingsView {
     pub(super) search: Entity<TextInput>,
     pub(super) query: String,
     pub(super) flash: Option<&'static str>,
+    pub(super) update_wait: Wait,
+    pub(super) update_confirm: bool,
+    pub(super) update_channel: Option<&'static str>,
     pub(super) prompt_title: Entity<TextInput>,
     pub(super) prompt_body: Entity<TextInput>,
     _subs: Vec<Subscription>,
@@ -70,6 +73,10 @@ impl SettingsView {
         });
         let prompt_title = cx.new(|cx| TextInput::new(t(cx, "set.prompts.title"), None, cx));
         let prompt_body = cx.new(|cx| TextInput::new(t(cx, "set.prompts.body"), None, cx));
+        let mut subs = vec![sub];
+        if let Some(bus) = channels::bus(cx) {
+            subs.push(cx.subscribe(&bus, |this, _, ev: &ChannelEvent, cx| this.on_update_event(ev, cx)));
+        }
         let mut v = SettingsView {
             focus: cx.focus_handle(),
             page,
@@ -82,9 +89,12 @@ impl SettingsView {
             search,
             query: String::new(),
             flash: None,
+            update_wait: Wait::default(),
+            update_confirm: false,
+            update_channel: None,
             prompt_title,
             prompt_body,
-            _subs: vec![sub],
+            _subs: subs,
         };
         v.load_page(cx);
         v
@@ -180,13 +190,19 @@ impl Render for SettingsView {
         };
         let nav = self.nav(cx);
         let status = self.status_line(cx);
+        let dialog = self.update_dialog(cx);
         kit::canvas_fill(cx)
             .id("settings")
             .key_context("Settings")
             .track_focus(&self.focus)
-            .on_key_down(cx.listener(|_, ev: &KeyDownEvent, window, _| {
+            .relative()
+            .on_key_down(cx.listener(|this, ev: &KeyDownEvent, window, cx| {
                 if ev.keystroke.key == "escape" {
-                    window.remove_window();
+                    if this.update_confirm_open() {
+                        this.dismiss_install(cx);
+                    } else {
+                        window.remove_window();
+                    }
                 }
             }))
             .flex()
@@ -197,5 +213,6 @@ impl Render for SettingsView {
                     div().id("settings-body").flex_1().min_w_0().h_full().overflow_y_scroll().p(Space::X3L).flex().flex_col().gap(Space::XL).children(status).child(content),
                 ),
             )
+            .children(dialog)
     }
 }

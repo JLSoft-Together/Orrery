@@ -8,6 +8,7 @@ mod model_inline;
 pub mod model_opts;
 mod opts;
 mod render_opts;
+mod row;
 mod render_split;
 mod render;
 mod render_conflict;

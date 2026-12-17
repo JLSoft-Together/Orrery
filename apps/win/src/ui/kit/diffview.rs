@@ -1,4 +1,5 @@
-use super::code::{CodeLine, LineExt, LineTone, code_line_ext, row_fill};
+use super::code::{CodeLine, LineExt, LineTone};
+use super::diff_line::{diff_code_line, diff_fill, diff_word};
 use super::diff_model::{DiffKind, DiffRowItem};
 use super::diff_select::snap_nearest;
 use super::text::{Tone, caption, icon, mono};
@@ -12,7 +13,6 @@ use gpui::{AnyElement, App, Div, ElementId, Hsla, Pixels, SharedString, Stateful
 use std::ops::Range;
 
 pub const CURRENT_TINT: f32 = 0.10;
-pub const MARK_TINT: f32 = 0.38;
 pub const SELECT_MIN_CONTRAST: f32 = 1.25;
 pub const SELECT_INK_MIN: f32 = 4.5;
 
@@ -30,8 +30,8 @@ const SELECT_TO: f32 = 0.90;
 const SELECT_STEP: f32 = 0.004;
 
 fn select_backdrops(th: &Theme) -> [Hsla; 5] {
-    let row = |tone| row_fill(tone, false, th).row.unwrap_or(th.surface);
-    [th.surface, row(LineTone::Added), row(LineTone::Removed), mix(th.surface, th.diff_add, MARK_TINT), mix(th.surface, th.diff_del, MARK_TINT)]
+    let row = |tone| diff_fill(tone, false, th).row.unwrap_or(th.surface);
+    [th.surface, row(LineTone::Added), row(LineTone::Removed), diff_word(LineTone::Added, th).unwrap_or(th.surface), diff_word(LineTone::Removed, th).unwrap_or(th.surface)]
 }
 
 fn select_margin(th: &Theme, c: Hsla, backdrops: &[Hsla; 5]) -> f32 {
@@ -83,8 +83,8 @@ pub fn tone_of(kind: DiffKind) -> LineTone {
 
 pub fn mark_color(kind: DiffKind, th: &Theme) -> Option<Hsla> {
     match kind {
-        DiffKind::Add => Some(mix(th.surface, th.diff_add, MARK_TINT)),
-        DiffKind::Del => Some(mix(th.surface, th.diff_del, MARK_TINT)),
+        DiffKind::Add => diff_word(LineTone::Added, th),
+        DiffKind::Del => diff_word(LineTone::Removed, th),
         _ => None,
     }
 }
@@ -108,7 +108,7 @@ pub fn diff_row(id: impl Into<ElementId>, row: &DiffRowItem, paint: RowPaint<'_>
     };
     let select = paint.text_sel.filter(|r| r.start < r.end).map(|r| (r, select_color(th)));
     let ext = LineExt { lead: paint.action, mark_color: mark_color(row.kind, th), select };
-    let el = code_line_ext(id, line, ext, cx);
+    let el = diff_code_line(id, line, ext, cx);
     if !paint.current {
         return el;
     }
@@ -186,7 +186,7 @@ mod tests {
             };
             for k in [DiffKind::Add, DiffKind::Del] {
                 let m = mark_color(k, &th).expect("mark");
-                let row = super::super::code::row_fill(tone_of(k), false, &th).row.expect("row");
+                let row = super::super::diff_line::diff_fill(tone_of(k), false, &th).row.expect("row");
                 assert!(dist(m, th.surface) > dist(row, th.surface), "{} {k:?}", id.as_str());
             }
             assert!(mark_color(DiffKind::Ctx, &th).is_none());
@@ -200,7 +200,7 @@ mod tests {
             let th = Theme::load(id);
             let sel = select_color(&th);
             assert!(contrast_ratio(th.ink, sel) >= SELECT_INK_MIN, "{} ink on selection {}", id.as_str(), contrast_ratio(th.ink, sel));
-            let row = |k: DiffKind| super::super::code::row_fill(tone_of(k), false, &th).row.expect("row");
+            let row = |k: DiffKind| super::super::diff_line::diff_fill(tone_of(k), false, &th).row.expect("row");
             let backdrops = [th.surface, row(DiffKind::Add), row(DiffKind::Del), mark_color(DiffKind::Add, &th).expect("add"), mark_color(DiffKind::Del, &th).expect("del")];
             for (i, bg) in backdrops.into_iter().enumerate() {
                 assert!(contrast_ratio(sel, bg) >= SELECT_MIN_CONTRAST, "{} selection vs backdrop {i}: {}", id.as_str(), contrast_ratio(sel, bg));

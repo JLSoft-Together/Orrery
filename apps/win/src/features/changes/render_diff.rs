@@ -48,7 +48,7 @@ impl ChangesView {
             wrap: self.wrap(cx),
             selected: self.state.is_selected(ix),
         };
-        let mut el = kit::code_line(("chg-row", ix), line, cx);
+        let mut el = kit::diff_code_line(("chg-row", ix), line, kit::LineExt::default(), cx);
         if is_code(r.kind) {
             el = el.cursor_pointer().on_click(cx.listener(move |this, ev: &ClickEvent, window, cx| this.click_row(ix, ev.modifiers().shift, window, cx)));
         }

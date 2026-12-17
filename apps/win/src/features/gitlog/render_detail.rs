@@ -145,7 +145,7 @@ impl LogView {
         let wrap = prefs_store::try_get(cx).is_some_and(|p| p.code_wrap);
         let gutters = [r.old_line, r.new_line];
         let line = CodeLine { gutters: &gutters, text: &r.text, tone: line_tone(r.kind), marks: &[], current: None, spans: &spans, wrap, selected: false };
-        kit::code_line(("log-dl", ix), line, cx).into_any_element()
+        kit::diff_code_line(("log-dl", ix), line, kit::LineExt::default(), cx).into_any_element()
     }
 
     fn diff_panel(&mut self, cx: &mut Context<Self>) -> AnyElement {

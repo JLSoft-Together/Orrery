@@ -8,22 +8,22 @@ fn edge(from: usize, to: usize, color: u32, half: Half) -> GraphEdge {
 
 #[test]
 fn lane_geometry_matches_the_spec() {
-    assert_eq!(lane_x(0), 8.0);
-    assert_eq!(lane_x(2), 32.0);
-    assert_eq!(graph_width(1), 16.0);
-    assert_eq!(graph_width(3), 40.0);
-    assert_eq!(graph_width(0), 16.0);
+    assert_eq!(lane_x(0), 11.0);
+    assert_eq!(lane_x(2), 33.0);
+    assert_eq!(graph_width(1), 22.0);
+    assert_eq!(graph_width(3), 44.0);
+    assert_eq!(graph_width(0), 22.0);
     assert_eq!(graph_width(500), graph_width(MAX_LANES));
     assert_eq!(lane_x(500), lane_x(MAX_LANES - 1));
-    assert_eq!((LANE_W, DOT_R, ROW_H), (12.0, 3.5, 24.0));
+    assert_eq!((LANE_W, DOT_R, ROW_H), (11.0, 3.5, 24.0));
 }
 
 #[test]
-fn colors_wrap_over_eight_slots() {
+fn colors_wrap_over_five_slots() {
     assert_eq!(color_slot(0), 0);
-    assert_eq!(color_slot(7), 7);
-    assert_eq!(color_slot(8), 0);
-    assert_eq!(color_slot(19), 3);
+    assert_eq!(color_slot(4), 4);
+    assert_eq!(color_slot(5), 0);
+    assert_eq!(color_slot(19), 4);
 }
 
 #[test]
@@ -31,7 +31,7 @@ fn segments_split_at_the_row_middle_and_drop_duplicates() {
     let row = GraphRow {
         lane: 1,
         color: 1,
-        edges: vec![edge(0, 0, 0, Half::Top), edge(0, 0, 8, Half::Top), edge(1, 1, 1, Half::Top), edge(1, 0, 1, Half::Bottom), edge(1, 1, 1, Half::Bottom)],
+        edges: vec![edge(0, 0, 0, Half::Top), edge(0, 0, 5, Half::Top), edge(1, 1, 1, Half::Top), edge(1, 0, 1, Half::Bottom), edge(1, 1, 1, Half::Bottom)],
         width: 2,
     };
     let segs = segments(&row, 24.0);

@@ -94,3 +94,11 @@ Nhật ký chạy dần, mới nhất ở cuối. Trạng thái từng WP: `wp-s
 - [x] Full 15: win 76 suite / 1576, core 98 / 2679 (chạy lại core-desk + ui-api 1343 sau khi sửa clippy), shell 50, web 4578 + 1 chập chờn (telegramTyped, chạy riêng xanh 3/3), pwa 388, relay 538; clippy sạch, typecheck sạch. Merge --no-ff vào master local, CHƯA push.
 - Test web chập chờn khi máy nặng: `DevicesView.test.ts` (qr popover), `telegramTyped.test.ts` (shell pane counts). Cần sửa cách chờ.
 - [~] Giao PUSH-PHONE11 (opus) + WIN-FIX12 (sonnet) trên nhánh `feat/push-phone-fixes`.
+- [x] 18/12 chủ nhân duyệt, đã push `master` `dbb253b3` (9 commit). Lần push sau vẫn phải hỏi.
+- [~] Chủ nhân giao con tự bấm thử app: WIN-TRY13 (sonnet), chạy app thật cách ly.
+- [~] PUSH-PHONE11 về (opus): cổng ở `host-core/src/remote/secret_gate.rs`, 475 test remote xanh. Đang review bảo mật. Hở: lỗi push sau xác nhận bị app điện thoại cũ nuốt im lặng.
+- Review PUSH-PHONE11 (opus): 0 HIGH, 5 MED, 5 LOW. Main cho sửa trước khi merge. Đáng chú ý, lỗi CÓ SẴN ở lõi: quét secret bỏ sót im lặng file `.env` trong thư mục có dấu cách, file bị `.gitattributes` đánh dấu nhị phân, file > 1 MB, dòng > 4096 byte (`core-desk/preview/secrets.rs`). Đang chờ kiểm bộ quét riêng của `apps/win`.
+- [x] WIN-FIX12 về, main đọc code phần chính, nhận: Push ở màn turn và Changes mở chung dialog Push có xem trước; hộp quá hạn tự đóng + báo; Tab đi hết các điểm; màu chọn chữ đạt ink 4.5 / nền 1.25 (test số); CI theo hash đã push. CHƯA: panel PR native. LOW: \`gitlog/wanted.rs\` giữ yêu cầu nếu refs không nạp được, lần mở Git Log sau của repo đó tự bật dialog Push (không tự push).
+- [ ] CHƯA AI NHÌN ảnh \`.jin/shots-fix12/sheet.png\` (màu chọn chữ 3 theme + dialog Push): hook max 60 ảnh / phiên đã đầy. Phiên mới mở đầu tiên.
+- 18/12 CHỦ NHÂN CHỐT: commit liên tục không cần hỏi; 07:00 sáng 18/12 PUSH `master` (một lần, chỉ phần đã merge và test xanh; dò secret trước; chưa xanh thì push bản master xanh gần nhất và báo).
+- [~] Giao WIN-FILESEL14 (sonnet): chọn chép chữ trong Files, cây tự cập nhật.

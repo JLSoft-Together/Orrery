@@ -8,3 +8,8 @@
 - Model: sonnet. Mỗi mục test đỏ trước, có test bấm chuột / phím thật. Report: `WIN-FIX12-report.md`.
 
 ## Nhật ký
+- 1218 mục 1: test đỏ `commit_and_push_on_the_turn_sheet_opens_the_git_log_push_dialog` (turn gửi git-push thẳng), sửa: turn mở Git Log + dialog Push chung (`wanted.rs`, `Root::open_log_push`), thêm nút Push ở panel Changes sạch; xanh.
+- 1218 mục 2: test đỏ `a_confirm_dialog_older_than_the_core_deadline_closes_and_says_so` (core không nhận None), sửa: `app/dialog_wait.rs::within` + `host_pump::relay` huỷ hộp sau DIALOG_WAIT và báo toast; xanh.
+- 1218 mục 3: test đỏ `dialog_tab_walks_every_stop_when_the_stops_are_not_tab_stops`, sửa: `core-vm focus::trap_step` + `OverlayModel::tab_step` + `tab_trap`, bỏ `tabbed` của gitlog; xanh.
+- 1218 mục 4: test đỏ `selected_text_stays_legible_and_visible_on_plain_added_and_removed_rows` (orrery-light backdrop 1 = 1.26 < 1.3), sửa `select_color` dùng token selection chỉnh độ sáng đủ tương phản.
+- 1218 mục 5: test đỏ `rejections_and_the_ci_hook_keep_their_shape` (thiếu `sha`), sửa: hook gửi `sha` đã push, `pushed_sha` ưu tiên sha; xanh 40 + 15 test.

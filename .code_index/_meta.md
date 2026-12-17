@@ -17,3 +17,4 @@
 - 2026-12-17 MAC-04.12: a11y Kit mac (A11yText, nhãn tone / status / %, ListRow action fold, nhãn vùng bảng, StatusIcon hết bị ẩn), A11yKitTests, e2e `a11y-keyboard-only`, checklist `qa/a11y.md`; xem `mac-focus.md`
 - 2026-12-17 WIN-09.7b: harness `apps/win/tests/scene_shots.rs` (24 scene win khớp tên mac + 13 `win-*`, vi + en longText x 3 theme core), `shots.mjs --harness`; xem `win-e2e.md`
 - 2026-12-17 WIN-NTF11, WIN-RAIL15, WIN-LCH7, WIN-MON16, WIN-DIFFSEL: trả lời chữ từ toast / Inbox (`host-core-answer.md`, `term-core-menu.md`), gộp / tách rail (`win-rail.md`), resume + hàng mở nhanh launch (`win-launch.md`), dòng 2 thẻ board (`win-board-turn.md`), chọn chữ diff (`win-git.md`). CHƯA COMPILE, CHƯA TEST.
+- 2026-12-17 WIN-LOG11, WIN-SPLIT6, WIN-GIT8, WIN-FIND6: Git Log, diff 2 cột, luồng commit / stash / conflict (`win-git.md`), mở nhanh + tìm + TODO (`win-find.md`), `term::LocalPty` cho test

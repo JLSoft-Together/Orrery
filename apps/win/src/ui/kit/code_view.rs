@@ -74,7 +74,7 @@ impl CodeScroll {
 }
 
 pub fn widest_line<S: AsRef<str>>(lines: &[S]) -> usize {
-    lines.iter().enumerate().max_by_key(|(_, l)| l.as_ref().len()).map_or(0, |(i, _)| i)
+    lines.iter().enumerate().max_by_key(|(_, l)| l.as_ref().len().min(super::code_select::LINE_SHOW_MAX + 1)).map_or(0, |(i, _)| i)
 }
 
 pub fn code_view<V: 'static>(
@@ -116,5 +116,8 @@ mod tests {
     fn widest_picks_longest() {
         assert_eq!(widest_line(&["a", "abcd", "ab"]), 1);
         assert_eq!(widest_line::<&str>(&[]), 0);
+        let huge = "x".repeat(5_000_000);
+        let mid = "y".repeat(super::super::code_select::LINE_SHOW_MAX + 1);
+        assert_eq!(widest_line(&[mid.as_str(), huge.as_str()]), 1);
     }
 }

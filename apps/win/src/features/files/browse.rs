@@ -1,5 +1,5 @@
 use super::doc::Ask;
-use super::load::hub_of;
+use super::load::{hub_of, settle};
 use super::view::{FilesView, TreePhase};
 use crate::vm::channels::request;
 use crate::vm::doc_links::in_root_spelling;
@@ -10,7 +10,7 @@ use gpui::{AppContext, Context, ScrollStrategy};
 use serde_json::{Value, json};
 use std::rc::Rc;
 
-type Listed = Result<Vec<FileEntry>, ReadError>;
+pub(super) type Listed = Result<Vec<FileEntry>, ReadError>;
 pub(super) type ThenOpen = Option<(String, Option<u32>, u64)>;
 
 fn phase_of(e: ReadError) -> TreePhase {
@@ -42,6 +42,10 @@ impl FilesView {
                     Err(e) => phase_of(e),
                 };
                 v.rows = Rc::new(v.tree.rows());
+                if matches!(v.phase, TreePhase::Ready | TreePhase::Empty) {
+                    let root = v.tree.root.clone();
+                    settle(&v.tree_watch, Some(root), cx);
+                }
                 cx.notify();
             });
         })

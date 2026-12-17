@@ -114,3 +114,5 @@ Nhật ký chạy dần, mới nhất ở cuối. Trạng thái từng WP: `wp-s
 - [x] Reviewer PHONE11 vòng 2: MERGE được, 0 HIGH, 2 MED + LOW. Main tự sửa A B C D E + hỏi khi file allow đổi; 4 test đỏ trước. CÒN HỞ (đã biết): merge commit và file UTF-16 không được quét, im lặng.
 - [~] WIN-FIX16 (sonnet), ORCA-OP1 (opus), WIN-FILESEL14 (sonnet) đang chạy.
 - [x] PHONE11 commit: 40 suite 2628 pass, clippy sạch, gateway 16 pass. Chưa thử trên điện thoại thật.
+- [x] WIN-FILESEL14 về, main đọc code, nhận: chọn chép chữ code + markdown, cây tự cập nhật, dòng dài. Test agent chạy xanh; suite tổng chạy ở lượt 16. CHƯA NHÌN `.jin/shots-filesel14/`. Nợ: Changes còn bản `plan_press` / `edge_hold` trùng kit (gộp ở OP6).
+- [~] Main vá tiếp: quét merge commit (`--cc`) + báo `partial` cho UTF-16.

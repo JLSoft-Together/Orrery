@@ -7,6 +7,7 @@ mod chart_small;
 mod chip;
 mod code;
 mod code_editor;
+mod code_select;
 mod code_view;
 mod colorpicker;
 mod command;
@@ -64,6 +65,7 @@ pub use card::{button_row, card, code_block, filter_chip, group_header, page_hea
 pub use code::{CodeLine, LineExt, LineTone, code_line, code_line_ext, merge_highlights, syntax_color};
 pub use diff_model::{BlockSpan, CONTEXT as DIFF_CONTEXT, DiffItem, DiffKind, DiffModel, DiffRowItem, InlineOpts, build_cached as diff_build_cached, build_text as diff_build_text, inline_base as diff_inline_base, copy_text as diff_copy_text, fold_key as diff_fold_key, step_block, trim_cr};
 pub use diff_select::{
+    snap_nearest as diff_snap,
     DiffSel, TextPos, edge_rows as diff_edge_rows, rows_sel as diff_rows_sel, select_all as diff_select_all, select_line as diff_select_line, select_word as diff_select_word,
     selection_text as diff_selection_text, selection_valid as diff_selection_valid, step_head as diff_step_head,
 };
@@ -71,6 +73,7 @@ pub use diffview::{RowPaint, col_at_x as diff_col_at, diff_row, fold_row, gap_ro
 pub use split_select::{SplitItems, side_items as split_side_items, split_items, text_left as split_text_left};
 pub use split_diff::{gutter_space as split_gutter_space, SideMarks, SplitPaint, SplitScroll, frag_at as split_frag_at, gutter as split_gutter, revert_block_at as split_revert_at, row_block as split_row_block, side_marks, split_row};
 pub use code_editor::{CodeEditor, EditorEvent};
+pub use code_select::{ELLIPSIS, LINE_SHOW_MAX, Press, caret_at, clamp_pos_to_line, clamp_range, edge_hold, plan_press, sel_valid_in, shown_end, text_items, text_left as code_text_left};
 pub use code_view::{CodeScroll, code_view, visible_rows, widest_line};
 pub use editor_buf::{Buffer, Pos};
 pub use editor_state::{Change, EditorState, Sel};
@@ -120,7 +123,7 @@ pub use command::{Command, CommandItem, CommandModel, CommandRow};
 pub use imagecompare::{DIFF_BLOCK, DIFF_THRESHOLD, CompareMode, CompareModel, DiffBlock, DiffReport, ImageCompare, diff_blocks};
 pub use keycapture::{CaptureModel, CaptureOutcome, CaptureState, CaptureStatus, KeyCapture, KeyInput, keys_of};
 pub use list::{ListKey, ListModel, Pick, RowFn, VirtualList, list_key_of, reveal};
-pub use markdown::Markdown;
+pub use markdown::{Markdown, mono_holder};
 pub use splitter::{Axis, PaneDrag, Splitter, SplitterModel};
 pub use stepper::{StepItem, StepState, Stepper, StepperModel};
 pub use tabstrip::{DraggedTab, Overflow, TabEvent, TabItem, TabStrip, TabStripModel};

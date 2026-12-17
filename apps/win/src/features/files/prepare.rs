@@ -3,7 +3,7 @@ use super::parsed::{Parsed, parse_json};
 use super::tree::split_lines;
 use super::view::Viewer;
 use super::yaml::parse_yaml;
-use crate::ui::kit::{MinimapRow, MinimapTone, widest_line};
+use crate::ui::kit::{DiffItem, MinimapRow, MinimapTone, text_items, widest_line};
 use crate::ui::syntax::CodeSyntax;
 use crate::vm::channels::Channels;
 use crate::vm::file_view::{FileKind, Loaded, ReadError, kind_of, read_view};
@@ -19,6 +19,7 @@ pub(super) struct Prepared {
     pub viewer: Viewer,
     pub kind: FileKind,
     pub lines: Vec<String>,
+    pub items: Vec<DiffItem>,
     pub syntax: CodeSyntax,
     pub widest: usize,
     pub mini: Vec<MinimapRow>,
@@ -35,7 +36,7 @@ fn stamp_of(tag: &str, data: impl Hash) -> u64 {
 }
 
 fn bare(stamp: u64, viewer: Viewer, kind: FileKind) -> Prepared {
-    Prepared { stamp, viewer, kind, lines: Vec::new(), syntax: CodeSyntax::new("", ""), widest: 0, mini: Vec::new(), md: None, data: None, picture: None }
+    Prepared { stamp, viewer, kind, lines: Vec::new(), items: Vec::new(), syntax: CodeSyntax::new("", ""), widest: 0, mini: Vec::new(), md: None, data: None, picture: None }
 }
 
 fn image_issue(issue: ImageIssue) -> Viewer {
@@ -66,6 +67,7 @@ fn picture(real: &str, known: Option<u64>) -> Option<Prepared> {
 fn text(path: &str, text: &str, stamp: u64, kind: FileKind) -> Prepared {
     let lines = split_lines(text);
     let widest = widest_line(&lines);
+    let items = text_items(&lines);
     let mini = lines.iter().map(|l| MinimapRow::of_line(l, MinimapTone::Plain)).collect();
     let md = (kind == FileKind::Markdown).then(|| md_doc(layout_local(text)));
     let data = match kind {
@@ -73,7 +75,7 @@ fn text(path: &str, text: &str, stamp: u64, kind: FileKind) -> Prepared {
         FileKind::Yaml => Some(parse_yaml(text)),
         _ => None,
     };
-    Prepared { stamp, viewer: Viewer::Text, kind, syntax: CodeSyntax::new(path, text), lines, widest, mini, md, data, picture: None }
+    Prepared { stamp, viewer: Viewer::Text, kind, syntax: CodeSyntax::new(path, text), items, lines, widest, mini, md, data, picture: None }
 }
 
 pub(super) fn prepare_if_new(hub: Option<Arc<dyn Channels>>, src: Arc<dyn FileSource>, path: &str, known: Option<u64>) -> Option<Prepared> {

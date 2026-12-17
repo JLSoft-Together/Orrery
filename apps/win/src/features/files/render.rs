@@ -1,13 +1,15 @@
 use super::view::{FilesView, FindInFile, ToggleSidePanel, ToggleWrap, TreePhase};
 use crate::ui::i18n::{t, t_args};
 use crate::ui::icons::Icon;
-use crate::ui::kit::{self, ButtonKind, CodeLine, LineTone, SplitSpec, Tone};
+use crate::ui::kit::{self, ButtonKind, CodeLine, LineExt, LineTone, SplitSpec, Tone};
+use crate::ui::syntax::Span;
+use crate::ui::theme::theme;
 use crate::ui::tokens::{Size, Space};
 use crate::vm::doc_links::below;
 use crate::vm::file_view::ReadError;
 use crate::vm::files::FileError;
 use crate::vm::tree::project_name;
-use gpui::{AnyElement, Context, IntoElement, KeyDownEvent, Render, SharedString, Window, div, prelude::*, uniform_list};
+use gpui::{AnyElement, Context, IntoElement, KeyDownEvent, MouseButton, MouseDownEvent, MouseMoveEvent, MouseUpEvent, Render, SharedString, Window, div, prelude::*, uniform_list};
 use std::ops::Range;
 
 pub(super) fn error_key(e: FileError) -> &'static str {
@@ -53,15 +55,31 @@ impl FilesView {
             .collect()
     }
 
+    pub fn shown_len(&self, ix: usize) -> usize {
+        self.lines.get(ix).map_or(0, |l| kit::shown_end(l))
+    }
+
     pub(super) fn code_row(&mut self, ix: usize, cx: &mut Context<Self>) -> AnyElement {
         let Some(l) = self.lines.get(ix).cloned() else { return div().into_any_element() };
-        let marks = self.find.on_line(ix);
-        let cur = self.find.current().filter(|m| m.line == ix).map(|m| m.range.clone());
+        let end = kit::shown_end(&l);
+        let cut = end < l.len();
+        let clamp = |r: &Range<usize>| if cut { kit::clamp_range(r, end) } else { Some(r.clone()) };
+        let marks: Vec<Range<usize>> = self.find.on_line(ix).iter().filter_map(clamp).collect();
+        let cur = self.find.current().filter(|m| m.line == ix).and_then(|m| clamp(&m.range));
         let tone = if self.target == Some(ix) { LineTone::Target } else { LineTone::Plain };
         let gutters = [u32::try_from(ix + 1).ok()];
-        let spans = self.syntax.line(ix, &l);
+        let shown = &l[..end];
+        let spans: Vec<Span> = self.syntax.line(ix, shown).into_iter().filter_map(|s| clamp(&s.range).map(|range| Span { range, ..s })).collect();
         let wrap = self.wrap(cx);
-        kit::code_line(("fv-line", ix), CodeLine { gutters: &gutters, text: &l, tone, marks: &marks, current: cur, spans: &spans, wrap, selected: false }, cx).into_any_element()
+        let color = kit::diff_select_color(theme(cx));
+        let select = self.fsel.sel.and_then(|s| s.span(ix, l.len())).and_then(|r| clamp(&r)).filter(|r| r.start < r.end).map(|r| (r, color));
+        let text = if cut { format!("{shown}{}", kit::ELLIPSIS) } else { l.clone() };
+        let line = CodeLine { gutters: &gutters, text: &text, tone, marks: &marks, current: cur, spans: &spans, wrap, selected: false };
+        kit::code_line_ext(("fv-line", ix), line, LineExt { select, ..LineExt::default() }, cx)
+            .cursor_text()
+            .on_mouse_down(MouseButton::Left, cx.listener(move |this, ev: &MouseDownEvent, window, cx| this.text_press(ix, ev, window, cx)))
+            .on_mouse_move(cx.listener(move |this, ev: &MouseMoveEvent, window, cx| this.text_drag(ix, ev, window, cx)))
+            .into_any_element()
     }
 
     pub(super) fn tree_panel(&mut self, cx: &mut Context<Self>) -> AnyElement {
@@ -152,6 +170,14 @@ impl Render for FilesView {
             .id("files")
             .key_context("Files")
             .track_focus(&self.focus)
+            .on_key_down(cx.listener(|this, ev: &KeyDownEvent, window, cx| {
+                if this.code_key(ev, window, cx) {
+                    cx.stop_propagation();
+                }
+            }))
+            .on_mouse_move(cx.listener(|this, ev: &MouseMoveEvent, _, cx| this.text_track(ev, cx)))
+            .on_mouse_up(MouseButton::Left, cx.listener(|this, _: &MouseUpEvent, _, cx| this.finish_drag(cx)))
+            .on_mouse_up_out(MouseButton::Left, cx.listener(|this, _: &MouseUpEvent, _, cx| this.finish_drag(cx)))
             .on_action(cx.listener(|this, _: &FindInFile, window, cx| this.focus_find(window, cx)))
             .on_action(cx.listener(|this, _: &ToggleSidePanel, _, cx| this.toggle_side(cx)))
             .on_action(cx.listener(|this, _: &ToggleWrap, _, cx| this.toggle_wrap(cx)))

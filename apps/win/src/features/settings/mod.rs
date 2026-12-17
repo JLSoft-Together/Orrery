@@ -24,4 +24,4 @@ pub use pages::{AboutInfo, SettingsPage, ShortcutItem};
 pub use pair_qr::PhonePairSheet;
 pub use registry::{FLASH_MS, first_hit, hit_visible, load_page, lock_of, visible_pages, win_env};
 pub use update_model::{UpdateSnapshot, error_key as update_error_key, megabytes};
-pub use view::{SettingsView, apply_locale, apply_theme, locale_id, step_term_size};
+pub use view::{SettingsEvent, SettingsView, apply_locale, apply_theme, locale_id, step_term_size};

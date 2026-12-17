@@ -198,6 +198,7 @@
   "settings.termFont": "Cỡ chữ terminal",
   "settings.defaultAgent": "Agent mặc định",
   "settings.notifications": "Thông báo",
+  "settings.back": "Quay lại ứng dụng",
   "settings.on": "Bật",
   "settings.off": "Tắt",
   "inbox.review": "Review bằng Codex",

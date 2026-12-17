@@ -331,10 +331,9 @@ pub fn run(opts: StartOpts) {
                 cx.update(|cx| crate::e2e::attach(handle, cx));
                 let _handle: gpui::AnyWindowHandle = handle.into();
                 if let Some(page) = opts3.overlay.as_deref().and_then(settings_page) {
-                    cx.update(|cx| crate::app::settings_win::open_settings(cx, page, shot));
-                } else {
-                    cx.update(|cx| shot(_handle, cx));
+                    let _ = handle.update(cx, |root, window, cx| root.open_settings_page(page, window, cx));
                 }
+                cx.update(|cx| shot(_handle, cx));
             }
             Err(e) => {
                 eprintln!("orrery-win: window failed: {e}");

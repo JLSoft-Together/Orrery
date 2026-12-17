@@ -7,7 +7,7 @@ use crate::features::launch::NewSessionView;
 use crate::features::orbit::OrbitView;
 use crate::features::palette::PaletteView;
 use crate::features::rail::{RailEvent, RailView};
-use crate::features::settings::{apply_locale, apply_theme};
+use crate::features::settings::{SettingsView, apply_locale, apply_theme};
 use crate::features::usage::UsageView;
 use crate::features::workspace::{WorkspaceEvent, WorkspaceView};
 use crate::ui::theme::{ThemeId, theme};
@@ -28,6 +28,7 @@ pub enum Page {
     Devices,
     Disk,
     History,
+    Settings,
 }
 
 pub enum Overlay {
@@ -47,6 +48,8 @@ pub struct Root {
     pub(super) orbit: Option<(Entity<OrbitView>, Subscription)>,
     pub(super) usage: Option<Entity<UsageView>>,
     pub(super) tool_pages: Vec<(Page, gpui::AnyView)>,
+    pub(super) settings: Option<(Entity<SettingsView>, Subscription)>,
+    pub(super) settings_back: Page,
     pub(super) clash_seen: std::collections::BTreeSet<String>,
     pub(super) last_status: std::collections::HashMap<String, String>,
     pub(super) quota: crate::vm::quota::QuotaForecast,
@@ -153,6 +156,7 @@ impl Root {
         let h = workspace.focus_handle(cx);
         window.focus(&h, cx);
         let hub = NotifyHub::new(services.notifier.clone());
+        super::settings_win::bind_route(window, cx);
         Root {
             vm,
             rail,
@@ -161,6 +165,8 @@ impl Root {
             orbit: None,
             usage: None,
             tool_pages: Vec::new(),
+            settings: None,
+            settings_back: Page::Workspace,
             clash_seen: Default::default(),
             last_status: Default::default(),
             quota: Default::default(),
@@ -219,6 +225,10 @@ impl Root {
 
     pub fn usage(&self) -> Option<&Entity<UsageView>> {
         self.usage.as_ref()
+    }
+
+    pub fn settings(&self) -> Option<&Entity<SettingsView>> {
+        self.settings.as_ref().map(|(v, _)| v)
     }
 
     pub fn rail(&self) -> &Entity<RailView> {

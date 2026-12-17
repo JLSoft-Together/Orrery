@@ -143,9 +143,9 @@ impl Root {
             ToolCmd::Prompts => {
                 let vars = self.active_vars(cx);
                 let view = cx.new(|cx| crate::features::agent::PromptPickerView::new(vars, cx));
-                let sub = cx.subscribe(&view, |this, _, ev: &crate::features::agent::PickerEvent, cx| match ev {
+                let sub = cx.subscribe_in(&view, window, |this, _, ev: &crate::features::agent::PickerEvent, window, cx| match ev {
                     crate::features::agent::PickerEvent::Insert(text) => this.fill_active_agent(text.clone(), cx),
-                    crate::features::agent::PickerEvent::New => super::settings_win::open_settings(cx, crate::features::settings::SettingsPage::Workspace, |_, _| {}),
+                    crate::features::agent::PickerEvent::New => this.open_settings_page(crate::features::settings::SettingsPage::Workspace, window, cx),
                 });
                 self.keep(sub);
                 self.open_dialog("prompts", view, window, cx);

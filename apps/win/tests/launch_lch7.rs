@@ -156,7 +156,7 @@ fn disabled_rows_are_skipped_by_the_arrows(cx: &mut TestAppContext) {
     }
     assert!(!seen.contains(&Some(NavKey::Quick(QuickKind::DevUrl))));
     assert!(!seen.contains(&Some(NavKey::Quick(QuickKind::Browser))));
-    assert!(!seen.contains(&Some(NavKey::Quick(QuickKind::Log))));
+    assert!(seen.contains(&Some(NavKey::Quick(QuickKind::Log))));
     assert!(seen.contains(&Some(NavKey::Quick(QuickKind::OpenFile))));
     assert!(seen.contains(&Some(NavKey::Quick(QuickKind::Browse))));
 }

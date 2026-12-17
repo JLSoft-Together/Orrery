@@ -28,6 +28,12 @@ pub struct Size;
 
 impl Size {
     pub const ICON: Pixels = px(14.0);
+    pub const LOG_ROW: Pixels = px(24.0);
+    pub const LOG_AUTHOR: Pixels = px(130.0);
+    pub const LOG_DATE: Pixels = px(140.0);
+    pub const LOG_SEARCH_MIN: Pixels = px(180.0);
+    pub const LOG_DAY: Pixels = px(110.0);
+    pub const BRANCH_MAX: Pixels = px(96.0);
     pub const ICON_LG: Pixels = px(24.0);
     pub const DOT: Pixels = px(8.0);
     pub const ROW: Pixels = px(32.0);

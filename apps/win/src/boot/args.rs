@@ -38,6 +38,7 @@ pub struct StartOpts {
     pub query: Option<String>,
     pub find: Option<String>,
     pub prefs: bool,
+    pub pty: bool,
     pub tool: Option<String>,
     pub reveal: Option<String>,
     pub select: Option<String>,
@@ -70,6 +71,7 @@ impl Default for StartOpts {
             query: None,
             find: None,
             prefs: true,
+            pty: false,
             tool: None,
             reveal: None,
             select: None,
@@ -98,7 +100,7 @@ fn parse_load(v: &str) -> SourceKind {
 }
 
 pub fn parse<I: IntoIterator<Item = String>>(args: I) -> StartOpts {
-    let mut o = StartOpts::default();
+    let mut o = StartOpts { pty: true, ..Default::default() };
     for a in args {
         let (k, v) = a.split_once('=').map_or((a.as_str(), ""), |(k, v)| (k, v));
         match k {
@@ -157,7 +159,7 @@ mod tests {
 
     #[test]
     fn defaults_to_the_in_process_core_and_env_can_pick_dev() {
-        assert_eq!(p(&[]), StartOpts::default());
+        assert_eq!(p(&[]), StartOpts { pty: true, ..Default::default() });
         assert_eq!(p(&[]).source, default_source());
         assert_eq!(source_override(SourceKind::Core, Some("dev")), SourceKind::DevCore(None));
         assert_eq!(source_override(SourceKind::Core, Some("x")), SourceKind::Core);

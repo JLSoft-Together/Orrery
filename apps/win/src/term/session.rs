@@ -43,6 +43,10 @@ pub trait RemotePty: Send + Sync {
     fn close(&self);
 }
 
+pub struct LocalPty(pub bool);
+
+impl gpui::Global for LocalPty {}
+
 #[derive(Clone)]
 pub struct TermFeed {
     model: Arc<Mutex<TermModel>>,

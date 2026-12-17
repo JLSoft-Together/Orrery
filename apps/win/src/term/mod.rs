@@ -20,4 +20,5 @@ mod view;
 pub use find::{FindHit, FindState};
 pub use remote::{LocalFallback, PaneHost, PaneHosts, PaneOpen, pane_host};
 pub use session::{RemotePty, TermError, TermFeed, TermSession};
+pub use session::LocalPty;
 pub use view::{Copy, Find, LinkKind, Paste, TermEvent, TerminalView};

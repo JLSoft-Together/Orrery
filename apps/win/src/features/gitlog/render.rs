@@ -1,8 +1,8 @@
-use super::graph::{graph_cell, palette};
-use super::model::{AUTHOR_W, DATE_W, ROW_H, SPLIT_DEFAULT, clamp_split, columns_for, graph_width, split_from_drag, wants_more};
+use super::model::{SPLIT_DEFAULT, clamp_split, columns_for, graph_width, split_from_drag, wants_more};
 use super::view::{LogView, Menu};
 use crate::ui::i18n::{I18n, t, t_args};
 use crate::ui::icons::Icon;
+use crate::ui::kit::log_graph::{graph_cell, palette};
 use crate::ui::kit::{self, Tone};
 use crate::ui::theme::theme;
 use crate::ui::tokens::{Size, Space};
@@ -13,7 +13,7 @@ use crate::vm::tree::project_name;
 use core_vm::git_refs::{DatePreset, RefKind, has_filters, label_text, parse_decorations};
 use core_vm::git_view::short_date;
 use gpui::{
-    AnyElement, ClickEvent, Context, DragMoveEvent, EmptyView, FontWeight, IntoElement, KeyDownEvent, MouseButton, MouseDownEvent, Render, SharedString, Window, canvas, div, prelude::*, px,
+    AnyElement, ClickEvent, Context, DragMoveEvent, EmptyView, FontWeight, IntoElement, KeyDownEvent, MouseButton, MouseDownEvent, Render, SharedString, Window, canvas, div, prelude::*,
     relative, uniform_list,
 };
 use std::ops::Range;
@@ -48,7 +48,7 @@ impl LogView {
                 let is_head = head.as_deref() == Some(c.hash.as_str());
                 let inner = if sel { th.fill_strong } else { th.surface };
                 let mut row = kit::list_row(("log-row", ix), sel, cx)
-                    .h(px(ROW_H))
+                    .h(Size::LOG_ROW)
                     .gap(Space::SM)
                     .child(graph_cell(graph, lanes, colors, is_head, inner));
                 if c.parents.len() > 1 {
@@ -61,7 +61,7 @@ impl LogView {
                         _ => Tone::Accent,
                     };
                     let text = if l.kind == RefKind::Head { t(cx, "log.table.head") } else { SharedString::from(label_text(&l)) };
-                    row = row.child(kit::tone_chip(None, text, tone, cx).h(px(18.0)));
+                    row = row.child(kit::tone_chip(None, text, tone, cx).h(Size::KBD));
                 }
                 let mut subject = kit::truncate(SharedString::from(c.subject.clone())).text_color(th.ink);
                 if is_head {
@@ -69,10 +69,10 @@ impl LogView {
                 }
                 row = row.child(subject);
                 if cols.author {
-                    row = row.child(kit::truncate(SharedString::from(c.author.clone())).flex_none().w(px(AUTHOR_W)));
+                    row = row.child(kit::truncate(SharedString::from(c.author.clone())).flex_none().w(Size::LOG_AUTHOR));
                 }
                 if cols.date {
-                    row = row.child(kit::truncate(SharedString::from(short_date(c.time * 1000, locale, &zone))).flex_none().w(px(DATE_W)));
+                    row = row.child(kit::truncate(SharedString::from(short_date(c.time * 1000, locale, &zone))).flex_none().w(Size::LOG_DATE));
                 }
                 row.on_click(cx.listener(move |this, _, window, cx| {
                     this.select_index(ix, cx);
@@ -85,8 +85,13 @@ impl LogView {
     }
 
     pub(super) fn request_more_later(&self, cx: &mut Context<Self>) {
+        let seen = self.state.commits.len();
         cx.spawn(async move |this, cx| {
-            let _ = this.update(cx, |v, cx| v.request_more(cx));
+            let _ = this.update(cx, |v, cx| {
+                if v.state.commits.len() == seen {
+                    v.request_more(cx);
+                }
+            });
         })
         .detach();
     }
@@ -121,13 +126,13 @@ impl LogView {
             .py(Space::SM)
             .border_b_1()
             .border_color(theme(cx).line)
-            .child(div().flex_1().min_w(px(180.0)).child(self.text_input.clone()))
+            .child(div().flex_1().min_w(Size::LOG_SEARCH_MIN).child(self.text_input.clone()))
             .child(toggles)
             .child(kit::chip("log-branch", Some(Icon::Branch), branch_label, cx).cursor_pointer().on_click(cx.listener(|this, _, _, cx| this.toggle_menu(Menu::Branch, cx))))
             .child(kit::chip("log-user", Some(Icon::Account), user_label, cx).cursor_pointer().on_click(cx.listener(|this, _, _, cx| this.toggle_menu(Menu::User, cx))))
             .child(dates)
             .when(f.date == DatePreset::Custom, |d| {
-                d.child(div().w(px(110.0)).child(self.from_input.clone())).child(div().w(px(110.0)).child(self.to_input.clone()))
+                d.child(div().w(Size::LOG_DAY).child(self.from_input.clone())).child(div().w(Size::LOG_DAY).child(self.to_input.clone()))
             })
             .child(div().w(Size::SIDE_MIN).child(self.path_input.clone()))
             .when(any, |d| d.child(kit::icon_button("log-clear", Icon::Close, cx).tooltip(kit::tip(t(cx, "log.filter.clear"))).on_click(cx.listener(|this, _, _, cx| this.clear_filters(cx)))))

@@ -192,7 +192,7 @@ impl RailView {
         }
         let key = self.drag_hint?;
         let label = t(cx, key);
-        let blocked = key.starts_with("rail.why.");
+        let blocked = key != HINT_MERGE && key != HINT_DETACH;
         Some(if blocked {
             kit::banner(Icon::Error, Status::Error, cx).child(kit::truncate(label)).into_any_element()
         } else {

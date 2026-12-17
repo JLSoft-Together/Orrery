@@ -1,5 +1,5 @@
 use core_vm::git_refs::{DatePreset, GraphMode, LogPage, LogQuery, RefsOk};
-use gpui::{AppContext, Entity, Focusable, TestAppContext, VisualTestContext, point, px, size};
+use gpui::{AppContext, Entity, Focusable, IntoElement, TestAppContext, VisualTestContext, point, px, size};
 use orrery_win::app::commands::Command;
 use orrery_win::app::root::Root;
 use orrery_win::boot::args::StartOpts;
@@ -133,8 +133,11 @@ fn reaching_the_end_loads_the_next_page(cx: &mut TestAppContext) {
     let (view, _, cx) = mount(cx, 1200);
     assert_eq!(count(&view, cx), SAMPLE_PAGE);
     press(&view, cx, "end");
-    press(&view, cx, "end");
     assert_eq!(count(&view, cx), SAMPLE_PAGE * 2);
+    press(&view, cx, "end");
+    assert_eq!(count(&view, cx), 1200);
+    press(&view, cx, "end");
+    assert_eq!(count(&view, cx), 1200);
 }
 
 #[gpui::test]

@@ -80,12 +80,19 @@ fn caret_and_stale_selections_copy_nothing(cx: &mut TestAppContext) {
 }
 
 #[gpui::test]
-fn reload_and_clear_drop_the_selection(cx: &mut TestAppContext) {
+fn an_identical_reload_keeps_the_selection_and_another_file_or_clear_drops_it(cx: &mut TestAppContext) {
     let (view, cx) = mount(cx);
     assert!(view.update(cx, |v, cx| v.select_all_text(cx)));
+    let before = view.read_with(cx, |v, _| v.text_selection_string());
     view.update(cx, |v, cx| v.select(ROWS, true, cx));
     cx.run_until_parked();
+    assert_eq!(view.read_with(cx, |v, _| v.text_selection_string()), before);
+    let other = view.read_with(cx, |v, _| v.state().files.iter().map(|f| f.path.clone()).find(|p| p != ROWS)).expect("another file");
+    view.update(cx, |v, cx| v.select(&other, false, cx));
+    cx.run_until_parked();
     assert!(view.read_with(cx, |v, _| v.text_selection().is_none()));
+    view.update(cx, |v, cx| v.select(ROWS, false, cx));
+    cx.run_until_parked();
     assert!(view.update(cx, |v, cx| v.select_all_text(cx)));
     view.update(cx, |v, cx| v.clear_text_selection(cx));
     assert!(view.read_with(cx, |v, _| v.text_selection().is_none()));

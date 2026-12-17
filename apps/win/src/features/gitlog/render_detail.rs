@@ -106,7 +106,7 @@ impl LogView {
         if let Some(list) = self.contains.as_ref().filter(|l| !l.is_empty()) {
             let mut chips = kit::button_row();
             for b in list.iter().take(6) {
-                chips = chips.child(kit::tone_chip(Some(Icon::Branch), SharedString::from(b.clone()), Tone::Tertiary, cx).h(px_chip()));
+                chips = chips.child(kit::tone_chip(Some(Icon::Branch), SharedString::from(b.clone()), Tone::Tertiary, cx).h(Size::KBD));
             }
             if list.len() > 6 {
                 chips = chips.child(kit::caption(format!("+{}", list.len() - 6), cx));
@@ -187,8 +187,4 @@ impl LogView {
         let (side, main) = (self.side_panel(cx), self.diff_panel(cx));
         kit::resizable_split(spec, side, main, cx, |this: &mut LogView, w, cx| this.set_side_width(w, cx)).into_any_element()
     }
-}
-
-fn px_chip() -> gpui::Pixels {
-    gpui::px(18.0)
 }

@@ -230,6 +230,10 @@ fn connector_color(kind: BlockType, c: &ConnectorColors) -> Hsla {
     }
 }
 
+pub fn gutter_space() -> Div {
+    div().w(px(GUTTER_W)).flex_none()
+}
+
 pub fn gutter(split: Arc<SplitModel>, scroll: &SplitScroll, current: Option<usize>, cx: &App) -> Div {
     let th = theme(cx);
     let colors = ConnectorColors { add: th.diff_add, del: th.diff_del, modified: th.accent };

@@ -5,7 +5,7 @@ use crate::ui::kit::{self, SplitPaint};
 use crate::ui::syntax::{Lang, START, tokenize};
 use crate::ui::tokens::{Size, Space};
 use core_vm::diff::{DiffHighlight, DiffLayout, Side, SplitRow};
-use gpui::{AnyElement, ClickEvent, Context, Div, IntoElement, SharedString, Window, div, prelude::*, px, uniform_list};
+use gpui::{AnyElement, ClickEvent, Context, Div, IntoElement, SharedString, Window, div, prelude::*, uniform_list};
 use std::ops::Range;
 
 fn pane(list: impl IntoElement) -> Div {
@@ -90,7 +90,7 @@ impl ChangesView {
             .items_center()
             .h(Size::GROUP_HEAD)
             .child(head("diff.split.head", cx))
-            .child(div().w(px(kit::SPLIT_GUTTER_W)).flex_none())
+            .child(kit::split_gutter_space())
             .child(head("diff.split.work", cx));
         let body = div().flex_1().min_h_0().flex().child(pane(left)).child(kit::split_gutter(diff.split.clone(), &self.split, self.state.current, cx)).child(pane(right));
         div().size_full().flex().flex_col().child(titles).child(body).into_any_element()

@@ -148,7 +148,7 @@ fn session() -> NewSession {
         term("t3", Some(C), "/w/b", None, Some("2026-12-13T09:00:00Z")),
     ]);
     let (resumes, live_sessions) = collect(&s, &HashSet::new());
-    let extras = Extras { resumes, live_sessions, repos: ["/w/a".to_owned()].into_iter().collect(), ..Default::default() };
+    let extras = Extras { resumes, live_sessions, repos: [core_vm::entities::dir_key("/w/a")].into_iter().collect(), ..Default::default() };
     NewSession::new(machines, Some("/w/a"), LaunchAgent::Claude, BTreeMap::new()).with_extras(extras)
 }
 

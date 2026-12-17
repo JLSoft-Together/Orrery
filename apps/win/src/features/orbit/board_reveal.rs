@@ -7,9 +7,8 @@ use crate::ui::shape::{self, Corner};
 use crate::ui::theme::theme;
 use crate::ui::tokens::{Size, Space, Type};
 use crate::vm::machines::SessionRef;
-use gpui::{AnyElement, Context, IntoElement, SharedString, div, prelude::*, px};
+use gpui::{AnyElement, Context, IntoElement, SharedString, div, prelude::*};
 
-pub const BRANCH_MAX_W: f32 = 96.0;
 
 pub fn turn_label_key(files: usize) -> &'static str {
     if files == 1 { "board.turn.one" } else { "board.turn.many" }
@@ -25,7 +24,7 @@ impl OrbitView {
         };
         let mut line = div().flex().items_center().gap(Space::SM).min_w_0().overflow_hidden().text_size(Type::SM);
         if let Some(b) = branch {
-            line = line.child(kit::icon(Icon::Branch, Tone::Tertiary, cx)).child(kit::truncate(SharedString::from(b)).flex_none().max_w(px(BRANCH_MAX_W)).text_color(th.ink_muted));
+            line = line.child(kit::icon(Icon::Branch, Tone::Tertiary, cx)).child(kit::truncate(SharedString::from(b)).flex_none().max_w(Size::BRANCH_MAX).text_color(th.ink_muted));
         }
         match turn {
             Some(tn) => line = self.turn_parts(line, r, &tn, sk, cx),

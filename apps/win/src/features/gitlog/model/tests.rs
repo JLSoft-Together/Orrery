@@ -1,5 +1,6 @@
 use super::*;
-use core_vm::graph::{GraphEdge, Half};
+use crate::ui::kit::log_graph::{CURVE_STEPS, DOT_R, LANE_W, Seg, color_slot, lane_x, segments};
+use core_vm::graph::{GraphEdge, GraphRow, Half, MAX_LANES};
 
 fn edge(from: usize, to: usize, color: u32, half: Half) -> GraphEdge {
     GraphEdge { from, to, color, half }
@@ -55,8 +56,8 @@ fn a_curve_runs_from_the_start_lane_to_the_end_lane() {
 fn author_and_date_columns_hide_when_narrow() {
     let g = graph_width(2);
     assert_eq!(columns_for(300.0, g), Columns { author: false, date: false });
-    assert_eq!(columns_for(g + SUBJECT_MIN + AUTHOR_W, g), Columns { author: true, date: false });
-    assert_eq!(columns_for(g + SUBJECT_MIN + AUTHOR_W + DATE_W, g), Columns { author: true, date: true });
+    assert_eq!(columns_for(g + SUBJECT_MIN + f32::from(Size::LOG_AUTHOR), g), Columns { author: true, date: false });
+    assert_eq!(columns_for(g + SUBJECT_MIN + f32::from(Size::LOG_AUTHOR) + f32::from(Size::LOG_DATE), g), Columns { author: true, date: true });
     assert_eq!(columns_for(2000.0, g), Columns { author: true, date: true });
 }
 

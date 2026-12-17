@@ -12,5 +12,8 @@ Ghi chú theo SPEC-05 mục 3. Chạy được trên mac (test thuần + `#[gpui
 | `window/compact.rs` | Cửa sổ compact 440x720 min 320x360, cùng `VmModel`, `Root::set_compact(true)`; mở 1 cái, đóng = đóng thật; bounds compact chưa lưu (host-core `Appearance` chưa có field) |
 | `window/monitors_win.rs` | cfg windows: `EnumDisplayMonitors` -> rect vật lý + primary theo HMONITOR; scale = vật lý / logical width của gpui display cùng id |
 | `os/dwm.rs` | `plan(build, dark, caption, text)` thuần (Win11 build >= 22000 mới có caption / text color), `apply`, `apply_to_window` |
+| `window/deliver.rs::Door` | Giao việc cho cửa sổ từ task nền: app đang bận thì thử lại, chỉ dừng khi cửa sổ đã đóng |
+
+Bất biến: pump dài (tray, host, wake) đi qua `Door::deliver`, không `break` khi `update_in` lỗi (lỗi đó gồm cả "app đang bận"). `WM_CLOSE` của main bị `os/win/tray.rs::close_guard` chặn trước GPUI rồi vào `close::request`. Cửa sổ tray là top-level ẩn để nhận `TaskbarCreated`. Hiện cửa sổ qua `visibility::present` (kéo về màn chính nếu nằm ngoài). Lúc thoát: `mark_quitting`, `begin_close`, ẩn cửa sổ, rồi core mới dừng.
 
 Bất biến: đóng main chỉ ẩn khi nguồn `Core` (dev / fixture vẫn thoát khi đóng cửa sổ cuối); file `shell-appearance.json` giữ đơn vị vật lý, không đổi tên key; zoom `[-3, 3]` bước 0,5 dùng `host_core::appearance`.

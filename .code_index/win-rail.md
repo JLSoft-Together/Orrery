@@ -1,6 +1,6 @@
 # win-rail: gộp / tách tab, menu hàng, kéo thả trên rail (`apps/win`, WIN-RAIL15)
 
-Chưa compile, chưa test (2026-12-17). Rail và board: `win-monitor.md`. Layout nhóm (cột, strip tab): `features/workspace/layout.rs`.
+Rail và board: `win-monitor.md`. Layout nhóm (cột, strip tab): `features/workspace/layout.rs`.
 
 | File | Vai trò |
 |---|---|
@@ -17,9 +17,17 @@ Chưa compile, chưa test (2026-12-17). Rail và board: `win-monitor.md`. Layout
 | `apps/win/src/features/rail/dnd.rs::drop_target` | Gắn đích thả lên từng hàng |
 | `apps/win/src/app/root_ops.rs::Root::regroup` | Nối thao tác gộp / tách vào workspace |
 | `apps/win/src/app/root_ops.rs::Root::drop_project_on_canvas` | Thả đầu project lên canvas: mở project |
+| `apps/win/src/features/rail/geom.rs::RailGeom` | Chiều cao + vị trí từng loại hàng, `range` (hàng đang thấy), `reveal`; `card_group`, `subtree` |
+| `apps/win/src/features/rail/list.rs` | Danh sách ảo tự tính vị trí (thay `uniform_list`), thẻ đang mở, chuyển động mở nhánh, thanh cuộn |
+| `apps/win/src/features/rail/beat.rs::Beat` | Nhịp quay chung 12 bước / giây; dừng khi không thấy hàng đang chạy, ẩn, mất focus 30s, giảm chuyển động |
+| `apps/win/src/features/rail/mark.rs::status_mark` | Icon trạng thái theo Orca, tương phản min 3.0 |
+| `apps/win/src/features/rail/head.rs` | Mục nav, đầu nhóm, ô lọc, chân rail |
+
+Test: `tests/rail_orca4.rs` (bounds thật), `tests/rail_orca4_motion.rs`.
 
 ## Bất biến
 
+- Thêm loại hàng thì khai chiều cao trong `geom.rs::measure`; hàng vẽ ra phải cao đúng số đó, không thì cuộn và kéo thả lệch.
 - Gộp, tách, chuyển chỉ dùng `move_tab`, `drop_to_new_group`, `drop_session`, giữ `TabId`. Shell và scrollback không bị tạo lại. Không gọi close, trừ "Đóng" qua hộp xác nhận.
 - Khác project hoặc khác máy: chặn có nhãn. Hàng máy khác disabled "Máy khác".
 - Id trùng giữa hai máy bị chặn ở mọi thao tác.

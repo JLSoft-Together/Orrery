@@ -21,3 +21,4 @@
 - 2026-12-17 Ô gõ toast cho agent rảnh (`host-core-answer.md`), trang Thông báo Windows nối core (`win-settings.md`), conflict web: `mergeConflicts.ts::hasMarkers`
 - 2026-12-18 Xem file (`win-files.md`), refs / push / branch / stash, chọn chữ 2 cột (`win-git.md`), push chốt 1 hash + quét bị cắt thì chặn (`core-desk-preview.md`)
 - 2026-12-18 Push / commit từ điện thoại quét secret ở host: `remote/secret_gate.rs` (`shell-remote.md`), docs `remote-integration.md` 4.6.1
+- 2026-12-18 Rail theo Orca (`win-rail.md`), mở lại cửa sổ từ tray / lần hai (`win-window.md`, `core-instance-turnover.md`)

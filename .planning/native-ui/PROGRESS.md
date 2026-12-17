@@ -138,3 +138,7 @@ Nhật ký chạy dần, mới nhất ở cuối. Trạng thái từng WP: `wp-s
 - [~] WIN-REOPEN18 (opus), ORCA-OP4 (opus) đang chạy. Sau REOPEN18: WIN-DATA17 + ORCA-OP3.
 - [x] 03:59 Windows Update khởi động lại máy; agent REOPEN18 và OP4 dừng giữa chừng, diff còn nguyên. REOPEN18 còn 2 lỗi clippy; OP4 còn 2 test đỏ + clippy.
 - [x] 04:10 Handoff mới: `.planning/HANDOFF-2026-12-18-0410-win.md`.
+- [x] 04:20 WIN-REOPEN18 commit `a90c1cef`. 04:25 ORCA-OP4 commit `8dc580ef` (còn kéo đổi độ rộng, kéo thanh cuộn, chuyển động gập).
+- [x] Máy chủ nhân cài 2 bản Orrery: 4.1.0 (`AppData/Local`) và 3.4.0 cũ (`Program Files`, icon Desktop trỏ vào đây). Đã báo, chủ nhân tự gỡ.
+- [~] Lượt 17 trên `8dc580ef` ở worktree `D:/work/_full17` (`.jin/logs/full3.sh`). WIN-DATA17 (opus), ORCA-OP3 (opus) đang chạy ở cây chính.
+- [ ] Lượt 17 xanh -> merge `8dc580ef` vào `master` -> push 1 lần lúc 07:00.

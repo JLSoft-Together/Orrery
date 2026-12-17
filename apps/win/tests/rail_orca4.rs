@@ -61,10 +61,9 @@ fn the_worktree_card_is_one_line_open_and_two_lines_folded(cx: &mut TestAppConte
 #[gpui::test]
 fn the_nav_rows_the_group_label_and_the_foot_match(cx: &mut TestAppContext) {
     let (_root, cx) = stage(ThemeId::NeutralDark, Mode::Off, cx);
-    for id in ["rail-search"] {
-        near(id, bounds(cx, id).size.height, 32.0);
-        near(id, bounds(cx, id).origin.x - bounds(cx, "rail").origin.x, 8.0);
-    }
+    let id = "rail-search";
+    near(id, bounds(cx, id).size.height, 32.0);
+    near(id, bounds(cx, id).origin.x - bounds(cx, "rail").origin.x, 8.0);
     near("group", bounds(cx, "rail-tree.group").size.height, 32.0);
     near("foot", bounds(cx, "rail-tree.foot").size.height, 45.0);
     near("foot end", bounds(cx, "rail-tree.foot").bottom() - bounds(cx, "rail").bottom(), 0.0);

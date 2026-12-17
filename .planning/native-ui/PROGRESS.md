@@ -56,3 +56,4 @@ Nhật ký chạy dần, mới nhất ở cuối. Trạng thái từng WP: `wp-s
 - [~] WIN-GIT8 vòng 2 báo sửa hết 23 lỗi, test của gói xanh. Giao opus review vòng 2. Main chạy các suite agent chưa chạy. Ghi nhớ: `mergeConflicts.ts` (app Tauri) còn M3, M4, ngoài phạm vi.
 - [x] Suite main chạy sau GIT8 vòng 2: apps/win 11 suite 79 pass, core-vm 43 suite 456 pass, 0 fail. Đã commit nhánh. Chờ review vòng 2 và FIND6 vòng 2.
 - [~] Review GIT8 vòng 2: CHƯA MERGE, còn 1 HIGH (patch 1 hunk áp nhầm đoạn lặp), 3 MED, 4 LOW. Main tự sửa.
+- [x] Main sửa review GIT8 vòng 2 (V2-H1, M1, M2, M3, L1, L2), test `tests/changes_git8_round2.rs` đỏ trước xanh sau. Để lại LOW: V2-L3 (U+FFFD), V2-L4 (staged > 8 MB). FIND6 vòng 2 xong. Đang chạy lượt kiểm tổng *-9.

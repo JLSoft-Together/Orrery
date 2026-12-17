@@ -14,7 +14,7 @@ pub use super::git_exec::{GitOutput, MAX_OUTPUT};
 
 pub const GIT_TIMEOUT: Duration = Duration::from_secs(10);
 pub const COMMIT_TIMEOUT: Duration = Duration::from_secs(180);
-const DIFF: [&str; 7] = ["diff", "--no-color", "--no-ext-diff", "--no-textconv", "--submodule=short", "--src-prefix=a/", "--dst-prefix=b/"];
+const DIFF: [&str; 8] = ["diff", "-U3", "--no-color", "--no-ext-diff", "--no-textconv", "--submodule=short", "--src-prefix=a/", "--dst-prefix=b/"];
 
 pub struct ProcessGitSource {
     pub(super) timeout: Duration,

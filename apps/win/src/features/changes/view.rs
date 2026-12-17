@@ -165,7 +165,7 @@ impl ChangesView {
                     return;
                 }
                 v.state.flow.settling = false;
-                let amended = v.state.flow.head.as_ref().filter(|_| v.state.flow.amend).map(|h| h.message.clone());
+                let amended = v.amended_text();
                 v.state.flow.set_stamp(stamp.filter(|_| result.is_ok()));
                 v.drop_amend_text(amended, cx);
                 v.state.branches = branches;
@@ -187,7 +187,9 @@ impl ChangesView {
             let _ = this.update(cx, |v, cx| {
                 if v.status_token == mine {
                     v.state.flow.merge = merge;
+                    let amended = v.amended_text();
                     v.state.flow.set_head(head);
+                    v.drop_amend_text(amended, cx);
                     cx.notify();
                 }
             });

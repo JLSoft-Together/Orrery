@@ -128,3 +128,17 @@ fn crlf_survives_a_hunk_discard_with_autocrlf_on(cx: &mut TestAppContext) {
     confirm(&view, cx);
     assert_eq!(r.bytes("a.txt"), b"one\r\ntwo\r\nthree\r\n");
 }
+
+#[gpui::test]
+fn a_user_config_without_context_lines_cannot_move_a_hunk(cx: &mut TestAppContext) {
+    let r = repo("r2-context");
+    r.git(&["config", "diff.context", "0"]);
+    let (view, cx) = mount(cx, &r, Arc::new(ProcessGitSource::default()));
+    pick(&view, cx, "a.txt");
+    view.read_with(cx, |v, _| assert!(v.state().diff.patch.hunks[1].iter().any(|l| l.starts_with(' '))));
+    view.update(cx, |v, cx| v.hunk_action(1, GitPatchAction::Discard, cx));
+    confirm(&view, cx);
+    let mut want = edited();
+    want[ADDED + 22] = "e".into();
+    assert_eq!(r.read("a.txt"), text(&want));
+}

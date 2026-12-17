@@ -88,6 +88,10 @@ impl ChangesView {
         }
     }
 
+    pub(super) fn amended_text(&self) -> Option<String> {
+        self.state.flow.head.as_ref().filter(|_| self.state.flow.amend).map(|h| h.message.clone())
+    }
+
     pub(super) fn drop_amend_text(&mut self, amended: Option<String>, cx: &mut Context<Self>) {
         if let Some(old) = amended
             && !self.state.flow.amend

@@ -261,5 +261,19 @@ fn the_old_message_leaves_the_box_when_head_moves_and_amend_turns_off(cx: &mut T
     r.save("Made elsewhere");
     view.update(cx, |v, cx| v.refresh(cx));
     cx.run_until_parked();
-    view.read_with(cx, |v, cx| assert_eq!((v.state().flow.amend, v.commit_message(cx)), (false, String::new())));
+    view.read_with(cx, |v, cx| assert_eq!((v.state().flow.amend, v.commit_message(cx)), (false, "")));
+}
+
+#[gpui::test]
+fn the_old_message_leaves_the_box_when_the_commit_gets_pushed(cx: &mut TestAppContext) {
+    let r = two_commits("amend-then-push");
+    r.git(&["init", "-q", "--bare", ".git/far"]);
+    r.git(&["remote", "add", "origin", ".git/far"]);
+    let (view, cx) = mount(cx, &r, real());
+    view.update(cx, |v, cx| v.toggle_amend(cx));
+    view.read_with(cx, |v, cx| assert!(!v.commit_message(cx).is_empty()));
+    r.git(&["push", "-q", "origin", "main"]);
+    view.update(cx, |v, cx| v.refresh(cx));
+    cx.run_until_parked();
+    view.read_with(cx, |v, cx| assert_eq!((v.state().flow.amend, v.commit_message(cx)), (false, "")));
 }

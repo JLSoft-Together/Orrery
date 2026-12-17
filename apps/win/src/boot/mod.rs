@@ -1,6 +1,8 @@
 pub mod args;
 pub mod crash;
 pub mod fatal;
+pub mod first_backup;
+pub mod first_run;
 pub mod log;
 pub mod single;
 pub mod tauri_compat;
@@ -32,8 +34,9 @@ pub fn run() {
         return;
     }
     let dir = single::data_dir();
-    log::start(single::VERSION, single::channel_id(), std::process::id());
-    crash::install(&dir, single::VERSION);
+    first_run::backup_or_stop(&dir);
+    log::start(single::version(), single::channel_id(), std::process::id());
+    crash::install(&dir, single::version());
     preflight(&opts);
     crate::os::set_app_id(crate::app::os_hub::aumid());
     if core_env::may_register(core_env::current(), core_env::is_release(), &|k| std::env::var(k).ok()) {

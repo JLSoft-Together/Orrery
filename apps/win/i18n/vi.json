@@ -353,6 +353,8 @@
   "instance.notQuit": "Bản kia chưa thoát.",
   "instance.notResponding": "Orrery đang chạy nhưng không trả lời.",
   "instance.legacy": "Đóng Orrery 4.x trước rồi mở lại.",
+  "firstRun.backupFailed": "Orrery chưa sao lưu được dữ liệu trước lần mở đầu nên đã dừng, chưa đổi gì. Lý do: {reason}. Thư mục: {dir}. Sửa xong thì mở lại Orrery.",
+  "firstRun.diskFull": "Ổ đĩa đã đầy. Dọn bớt chỗ để sao lưu {dir} rồi mở lại Orrery. Chưa có gì bị đổi.",
   "settings.page.accounts": "Account",
   "settings.accounts.note": "Đổi account sẽ có khi nối core native. Hiện agent dùng đăng nhập của máy này.",
   "settings.accounts.claude": "CLAUDE",

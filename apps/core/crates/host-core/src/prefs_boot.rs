@@ -7,6 +7,10 @@ pub const LEGACY_MARKERS: [&str; 6] = ["shell-webview", "shell.log", "shell-appe
 pub const REPO_URL: &str = "https://github.com/JLSoft-Together/Orrery";
 const LEVELDB_SUB: [&str; 4] = ["EBWebView", "Default", "Local Storage", "leveldb"];
 
+#[path = "prefs_boot_import.rs"]
+mod import;
+pub use import::{import_into, ImportStep};
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Platform {
     Windows,
@@ -82,6 +86,14 @@ pub fn has_prefs(data_dir: &Path) -> bool {
     PREFS_FILES.iter().any(|f| data_dir.join(f).exists())
 }
 
+fn marked(path: &Path) -> bool {
+    std::fs::read(path).ok().and_then(|b| serde_json::from_slice::<serde_json::Value>(&b).ok()).is_some_and(|v| v.get("imported").is_some_and(serde_json::Value::is_object))
+}
+
+pub fn imported(data_dir: &Path) -> bool {
+    PREFS_FILES.iter().any(|f| marked(&data_dir.join(f)))
+}
+
 pub fn has_legacy_state(data_dir: &Path, webview_dir: &Path) -> bool {
     webview_dir.exists() || LEGACY_MARKERS.iter().any(|m| data_dir.join(m).exists())
 }
@@ -102,7 +114,7 @@ fn read_windows(p: &Probe) -> Option<Entries> {
 }
 
 pub fn plan(p: &Probe) -> BootPlan {
-    if has_prefs(p.data_dir) {
+    if imported(p.data_dir) {
         return BootPlan::Ready;
     }
     if p.platform == Platform::Windows {
@@ -161,9 +173,37 @@ mod tests {
     #[test]
     fn an_existing_prefs_file_means_ready_and_nothing_is_read() {
         let data = tmp("ready");
-        std::fs::write(data.join("prefs.json"), "{}").unwrap();
+        std::fs::write(data.join("prefs.json"), MARKED).unwrap();
         let web = data.join("shell-webview");
+        seed_leveldb(&web, ORIGIN, &[("ccm.theme", "dark")]);
         assert_eq!(plan(&probe(&data, &web, Platform::Windows, "x64", &bridge())), BootPlan::Ready);
+        let _ = std::fs::remove_dir_all(data);
+    }
+
+    const MARKED: &str = r#"{"format":"orrery-prefs","version":1,"imported":{"from":"localStorage","at":"2026-12-18T00:00:00.000Z","count":1},"values":{}}"#;
+    const UNMARKED: &str = r#"{"format":"orrery-prefs","version":1,"rev":3,"values":{"ccm.rail.tree":"x"}}"#;
+
+    #[test]
+    fn a_prefs_file_the_native_app_wrote_before_any_import_still_imports() {
+        let data = tmp("unmarked");
+        std::fs::write(data.join("prefs.json"), UNMARKED).unwrap();
+        let web = data.join("shell-webview");
+        seed_leveldb(&web, ORIGIN, &[("ccm.theme", "dark")]);
+        let BootPlan::Import(got) = plan(&probe(&data, &web, Platform::Windows, "x64", &bridge())) else { panic!("expected import") };
+        assert_eq!(got["ccm.theme"], "dark");
+        assert_eq!(std::fs::read_to_string(data.join("prefs.json")).unwrap(), UNMARKED);
+        let _ = std::fs::remove_dir_all(data);
+    }
+
+    #[test]
+    fn the_import_mark_in_the_backup_copy_counts_and_junk_does_not() {
+        let data = tmp("marks");
+        assert!(!imported(&data));
+        std::fs::write(data.join("prefs.json"), "{not json").unwrap();
+        assert!(!imported(&data));
+        std::fs::write(data.join("prefs.json.bak"), MARKED).unwrap();
+        assert!(imported(&data));
+        assert_eq!(std::fs::read_to_string(data.join("prefs.json")).unwrap(), "{not json");
         let _ = std::fs::remove_dir_all(data);
     }
 

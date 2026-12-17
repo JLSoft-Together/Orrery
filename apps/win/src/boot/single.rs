@@ -46,6 +46,16 @@ pub fn sender() -> async_channel::Sender<OsEvent> {
 
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 
+#[cfg(feature = "host")]
+pub fn version() -> &'static str {
+    host_core::channel::version()
+}
+
+#[cfg(not(feature = "host"))]
+pub fn version() -> &'static str {
+    VERSION
+}
+
 pub fn data_dir() -> PathBuf {
     crate::vm::core_env::data_dir()
 }

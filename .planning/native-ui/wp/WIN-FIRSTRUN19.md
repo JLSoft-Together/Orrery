@@ -14,3 +14,7 @@
 - Model: opus. Report: `WIN-FIRSTRUN19-report.md`.
 
 ## Nhật ký
+- 05:07 host-core: plan() dùng dấu `imported` trong prefs.json thay vì file tồn tại; thêm `prefs_boot_import.rs::import_into` (đỏ compile trước, xanh 17/17 `--lib prefs_boot`).
+- 05:13 apps/win: thêm boot/first_backup.rs, boot/first_run.rs, host/keychain.rs, key i18n firstRun.*; test os_hub data_dir đỏ (runtime) trước khi sửa.
+- 05:23 Nối: boot::run gọi first_run::backup_or_stop sau single::start; core_source cài keychain + nhập prefs; os_hub::data_dir và VERSION theo channel. Xanh: firstrun19 9/9, lib 27/27, data_release+boot+core_host+os_links 27/27, prefs_boot 17/17, clippy 2 crate sạch; arch đỏ do file features/workspace của agent khác.
+- 05:23 Viết WIN-FIRSTRUN19-report.md (DONE mục 1,2,3,4,6; mục 5 chỉ đề xuất; đọc LevelDB thật CHƯA KIỂM).

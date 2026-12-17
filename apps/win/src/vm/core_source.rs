@@ -114,7 +114,7 @@ pub fn host_config_with(get: &dyn Fn(&str) -> Option<String>) -> Result<HostConf
     if let Some(service) = shield_keyring(id, release, get) {
         host_core::legacy::isolate_keyring(&service);
     }
-    facade::config_from(env!("CARGO_PKG_VERSION"), &[], &|k| shield(id, release, get, &base, k))
+    facade::config_from(host_core::channel::version(), &[], &|k| shield(id, release, get, &base, k))
 }
 
 pub type Resync = Arc<dyn Fn() + Send + Sync>;
@@ -210,6 +210,8 @@ impl CoreSource {
                 return None;
             }
         };
+        crate::host::keychain::install_os(&core);
+        crate::boot::first_run::import_prefs_on_start(&core);
         let _ = self.slot.core.set(core.clone());
         facade::attach(&core, self.ui.clone(), self.fx.clone());
         host_core::preview::ipc::install(&core);

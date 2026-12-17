@@ -353,6 +353,8 @@
   "instance.notQuit": "The other Orrery did not quit.",
   "instance.notResponding": "Orrery is already running but does not answer.",
   "instance.legacy": "Close Orrery 4.x first, then open this one.",
+  "firstRun.backupFailed": "Orrery could not back up your data before its first start, so it stopped and changed nothing. Reason: {reason}. Folder: {dir}. Fix this, then open Orrery again.",
+  "firstRun.diskFull": "The disk is full. Free some space for the backup of {dir}, then open Orrery again. Nothing was changed.",
   "settings.page.accounts": "Accounts",
   "settings.accounts.note": "Account switching comes with the native core. For now agents use the login of this machine.",
   "settings.accounts.claude": "CLAUDE",

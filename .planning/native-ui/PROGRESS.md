@@ -50,10 +50,16 @@ Nhật ký chạy dần, mới nhất ở cuối. Trạng thái từng WP: `wp-s
 - [x] apps/win: CẢ BỘ TEST XANH, 62 suite, 1342 pass, 0 fail (`.jin/logs/win-test-6.log`). Sửa: Git Log tải thừa trang, test không mở PTY thật nữa (`term::LocalPty`, StartOpts.pty), đồ thị commit sang `ui/kit/log_graph.rs`. Đã commit. Tiếp: clippy, review FIND6, GIT8 vòng 2.
 - [x] Clippy apps/win: phần của main sạch (cài component clippy + rustfmt cho 1.100.1). Còn lỗi ở test GIT8 đang viết dở.
 - [x] Clippy apps/core (term-core, core-vm, host-core, ffi-swift) sạch với -D warnings. Đang check apps/shell.
-- [x] apps/shell check OK. Review FIND6 + sửa của main (sonnet): 0 HIGH, 3 MED, 9 LOW (MED: git grep LC_ALL=C không gập chữ hoa có dấu; mở thư mục không phải repo ghi đè tab đã nhớ; Alt+Shift+F ngoài repo mất focus). Đang chụp 7 cảnh mới (`tests/scene_support/tools.rs`).
+- [x] (SAI: lượt check apps/shell này thật ra hỏng ở Cargo.lock, xem dòng dưới) Review FIND6 + sửa của main (sonnet): 0 HIGH, 3 MED, 9 LOW (MED: git grep LC_ALL=C không gập chữ hoa có dấu; mở thư mục không phải repo ghi đè tab đã nhớ; Alt+Shift+F ngoài repo mất focus). Đang chụp 7 cảnh mới (`tests/scene_support/tools.rs`).
 - [x] Chụp 14 ảnh 7 màn mới (`.jin/shots-1217`), main đã xem 7 màn: sửa harness thiếu icon (`with_assets`), menu Options bị ép dòng, tiêu đề hunk đè dòng code, cột TODO. Ảnh mẫu cũ (baseline, không icon) CHƯA ghi lại, chờ chủ nhân duyệt.
 - Chủ nhân DUYỆT chụp đè bộ ảnh mẫu (`apps/win/tests/shots/baseline`, có icon) và các màn mới. Chụp lại toàn bộ sau khi GIT8 + FIND6 vòng 2 xong, trước khi merge. Lời duyệt này chỉ cho ảnh, không gồm push hay ô gõ toast.
 - [~] WIN-GIT8 vòng 2 báo sửa hết 23 lỗi, test của gói xanh. Giao opus review vòng 2. Main chạy các suite agent chưa chạy. Ghi nhớ: `mergeConflicts.ts` (app Tauri) còn M3, M4, ngoài phạm vi.
 - [x] Suite main chạy sau GIT8 vòng 2: apps/win 11 suite 79 pass, core-vm 43 suite 456 pass, 0 fail. Đã commit nhánh. Chờ review vòng 2 và FIND6 vòng 2.
 - [~] Review GIT8 vòng 2: CHƯA MERGE, còn 1 HIGH (patch 1 hunk áp nhầm đoạn lặp), 3 MED, 4 LOW. Main tự sửa.
 - [x] Main sửa review GIT8 vòng 2 (V2-H1, M1, M2, M3, L1, L2), test `tests/changes_git8_round2.rs` đỏ trước xanh sau. Để lại LOW: V2-L3 (U+FFFD), V2-L4 (staged > 8 MB). FIND6 vòng 2 xong. Đang chạy lượt kiểm tổng *-9.
+- [x] Review GIT8 vòng 3 (cùng người vòng 2): MERGE ĐƯỢC. Sửa thêm `-U3` cho mọi diff dùng làm patch và xoá message Amend sau khi push (41e97201). Đang chạy lượt kiểm tổng *-11; xanh thì chụp baseline, handoff, merge --no-ff vào master.
+- [x] Lượt kiểm tổng *-11: apps/win 67 suite 1408 pass; apps/core 81 suite 2511 pass; clippy cả hai sạch; 0 fail. ĐÍNH CHÍNH: apps/shell CHƯA từng compile trong đợt này, 2 lần báo OK là sai (lock thiếu `qrcode` từ trước đợt). Đã `cargo update --workspace` (thêm đúng qrcode 0.15.0), đang check lại, log `shell-check-12.log`.
+- [x] apps/shell: `toast.rs` gọi `post_to_serve` sai chỗ từ 15/12, sửa; test 50 pass, 0 fail (`shell-test-13.log`).
+- [x] Chụp đè baseline 207 ảnh (chủ nhân đã duyệt). Nhìn ảnh ra 2 lỗi: tab có 2 dấu X (sửa `ui/kit/tab.rs`), 2 cảnh hộp thoại chụp không ra hộp thoại (sửa `scene_support/launch.rs`). Clippy apps/win sạch lại.
+- [x] Handoff mới: .planning/HANDOFF-2026-12-17-2000-win.md. Chạy lại test apps/win lần cuối (`win-test-12.log`), xanh thì commit và merge.
+- [x] Lượt 12 apps/win: 67 suites 1408 pass 0 fail. Commit và merge --no-ff vào master local, chưa push.

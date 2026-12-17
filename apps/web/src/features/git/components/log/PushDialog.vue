@@ -19,6 +19,7 @@ const { t, locale } = useI18n()
 const ui = useUiStore()
 const settings = useSettingsStore()
 const guard = shallowRef<SecretBlock | null>(null)
+let guardHead: string | null = null
 const scanning = ref(false)
 const L = (k: string, named?: Record<string, unknown>, plural?: number): string =>
   plural === undefined ? t(`workspace.log.branches.${k}`, named ?? {}) : t(`workspace.log.branches.${k}`, named ?? {}, plural)
@@ -135,6 +136,7 @@ watch(
     failure.value = null
     authFailed.value = false
     guard.value = null
+    guardHead = null
     await load()
     await nextTick()
     ;(pushBtn.value && !pushBtn.value.disabled ? pushBtn.value : sheet.value?.querySelector<HTMLElement>('[data-push-cancel]'))?.focus()
@@ -161,10 +163,10 @@ function close(): void {
 
 function pushAnyway(): void {
   guard.value = null
-  void submit(true)
+  void submit(true, guardHead)
 }
 
-async function submit(force = false): Promise<void> {
+async function submit(force = false, pinned: string | null = null): Promise<void> {
   const req = props.request
   const p = ok.value
   if (!req || !p || !canPush.value) return
@@ -174,18 +176,21 @@ async function submit(force = false): Promise<void> {
   const name = `${p.local} → ${target.value}`
   const scan = settings.secretGuard && !force
   const stopNotice = scan ? laterNotice(() => (scanning.value = true)) : () => undefined
-  const res = await gitPush(req.root, req.ref, remote.value, branch.value, setUpstream.value, { scan })
+  const head = pinned ?? p.head
+  const res = await gitPush(req.root, req.ref, remote.value, branch.value, setUpstream.value, { scan, ...(head ? { head } : {}) })
   stopNotice()
   scanning.value = false
   busy.value = false
   if (props.request !== req) return
   if (isSecretBlock(res)) {
+    guardHead = head ?? null
     guard.value = res
     return
   }
+  guardHead = null
   if (res.ok || res.error === 'cancelled') return emit('done', res, name)
   const text = res.error === 'non-ff' ? L('pushError.non-ff', { name: target.value }) : L(`error.${res.error}`, { name: target.value })
-  failure.value = [text, res.detail].filter(Boolean).join(' - ')
+  failure.value = res.error === 'stale' ? L('error.stale', { name: target.value }) : [text, res.detail].filter(Boolean).join(' - ')
   authFailed.value = res.error === 'auth'
   void load(remote.value, branch.value)
 }

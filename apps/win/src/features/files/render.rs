@@ -1,14 +1,16 @@
-use super::view::{FilesView, FindInFile, ToggleSidePanel, ToggleWrap, TreePhase, Viewer};
+use super::view::{FilesView, FindInFile, ToggleSidePanel, ToggleWrap, TreePhase};
 use crate::ui::i18n::{t, t_args};
 use crate::ui::icons::Icon;
-use crate::ui::kit::{self, CodeLine, LineTone, SplitSpec, Tone};
+use crate::ui::kit::{self, ButtonKind, CodeLine, LineTone, SplitSpec, Tone};
 use crate::ui::tokens::{Size, Space};
+use crate::vm::doc_links::below;
+use crate::vm::file_view::ReadError;
 use crate::vm::files::FileError;
 use crate::vm::tree::project_name;
 use gpui::{AnyElement, Context, IntoElement, KeyDownEvent, Render, SharedString, Window, div, prelude::*, uniform_list};
 use std::ops::Range;
 
-fn error_key(e: FileError) -> &'static str {
+pub(super) fn error_key(e: FileError) -> &'static str {
     match e {
         FileError::NotFound => "files.err.notFound",
         FileError::Denied => "files.err.denied",
@@ -16,7 +18,7 @@ fn error_key(e: FileError) -> &'static str {
     }
 }
 
-fn size_label(n: u64) -> String {
+pub(super) fn size_label(n: u64) -> String {
     if n >= 1 << 20 { format!("{:.1} MB", n as f64 / f64::from(1u32 << 20)) } else { format!("{} KB", n.div_ceil(1024)) }
 }
 
@@ -51,7 +53,7 @@ impl FilesView {
             .collect()
     }
 
-    fn code_row(&mut self, ix: usize, cx: &mut Context<Self>) -> AnyElement {
+    pub(super) fn code_row(&mut self, ix: usize, cx: &mut Context<Self>) -> AnyElement {
         let Some(l) = self.lines.get(ix).cloned() else { return div().into_any_element() };
         let marks = self.find.on_line(ix);
         let cur = self.find.current().filter(|m| m.line == ix).map(|m| m.range.clone());
@@ -66,38 +68,30 @@ impl FilesView {
         let body: AnyElement = match &self.phase {
             TreePhase::Loading => kit::shimmer(6, cx).into_any_element(),
             TreePhase::Empty => kit::caption(t(cx, "files.emptyDir"), cx).p(Space::MD).into_any_element(),
-            TreePhase::Failed(e) => kit::caption(t(cx, error_key(*e)), cx).p(Space::MD).into_any_element(),
+            TreePhase::NotReady => self.tree_state(t(cx, "files.access.notReady"), true, cx),
+            TreePhase::Failed(FileError::Denied) => self.tree_denied(cx),
+            TreePhase::Failed(e) => self.tree_state(t(cx, error_key(*e)), true, cx),
             TreePhase::Ready => uniform_list("files-tree", self.rows.len(), cx.processor(|this, r: Range<usize>, _, cx| this.tree_rows_el(r, cx)))
                 .track_scroll(&self.tree_scroll)
                 .size_full()
                 .into_any_element(),
         };
-        body
-    }
-
-    fn viewer_panel(&mut self, cx: &mut Context<Self>) -> AnyElement {
-        let msg = |icon, title: SharedString, body: SharedString, cx: &mut Context<Self>| kit::empty_state(icon, title, body, cx).into_any_element();
-        match &self.viewer {
-            Viewer::None => msg(Icon::File, t(cx, "files.pick.title"), t(cx, "files.pick.body"), cx),
-            Viewer::Loading => kit::shimmer(10, cx).p(Space::XL).into_any_element(),
-            Viewer::Binary(n) => msg(Icon::File, t(cx, "files.binary"), SharedString::from(size_label(*n)), cx),
-            Viewer::TooLarge(n) => msg(Icon::File, t(cx, "files.tooLarge"), SharedString::from(size_label(*n)), cx),
-            Viewer::Failed(e) => msg(Icon::Error, t(cx, "files.err.title"), t(cx, error_key(*e)), cx),
-            Viewer::Text => {
-                let (widest, wrap) = (self.widest, self.wrap(cx));
-                let mut scroll = std::mem::take(&mut self.code);
-                let view = kit::code_view("files-code", widest, wrap, &mut scroll, cx, |this, ix, _, cx| this.code_row(ix, cx));
-                self.code = scroll;
-                let notice = self.syntax.is_limited().then(|| kit::caption(t(cx, "files.plain"), cx).px(Space::LG).py(Space::XS));
-                let (visible, entity) = (self.code.visible(wrap), cx.entity());
-                let map = kit::Minimap::new("files-minimap", self.mini.clone(), visible).on_seek(move |line, _, cx| entity.update(cx, |v, cx| v.seek(line, cx)));
-                let code = div().flex_1().min_h_0().flex().child(div().flex_1().min_w_0().child(view)).child(map);
-                div().size_full().flex().flex_col().py(Space::SM).children(notice).child(code).into_any_element()
-            }
-        }
+        let Some((dir, why)) = self.tree_note.clone() else { return body };
+        let text = match why {
+            ReadError::NotReady => "files.access.notReady",
+            ReadError::File(FileError::Denied) => "files.access.denied",
+            ReadError::File(e) => error_key(e),
+        };
+        let name = below(&self.tree.root, &dir).unwrap_or(&dir).to_owned();
+        let note = kit::notice(format!("{name}: {}", t(cx, text)), cx).flex_none();
+        let again = kit::button("files-tree-again", Some(Icon::Refresh), t(cx, "files.retry"), ButtonKind::Ghost, true, cx).on_click(cx.listener(|this, _, _, cx| this.retry_tree(cx)));
+        div().size_full().flex().flex_col().child(note).child(div().flex_none().child(again)).child(div().flex_1().min_h_0().child(body)).into_any_element()
     }
 
     fn find_label(&self, cx: &mut Context<Self>) -> SharedString {
+        if let Some(j) = self.doc.json.as_ref().filter(|_| self.doc.tree_on()) {
+            return if j.no_match() { t(cx, "find.none") } else { SharedString::default() };
+        }
         let n = self.find.matches.len();
         if self.query.is_empty() {
             return SharedString::default();
@@ -123,7 +117,7 @@ impl FilesView {
 
 impl Render for FilesView {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let name = self.open.as_deref().map(|p| p.strip_prefix(self.tree.root.as_str()).unwrap_or(p).trim_start_matches(['/', '\\']).to_owned()).unwrap_or_default();
+        let name = self.open.as_deref().map(|p| below(&self.tree.root, p).unwrap_or(p).to_owned()).unwrap_or_default();
         let label = self.find_label(cx);
         let (side, wrap) = (self.side(cx), self.wrap(cx));
         let head = kit::pane_header(cx)

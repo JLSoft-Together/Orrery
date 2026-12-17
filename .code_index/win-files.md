@@ -1,0 +1,17 @@
+# win-files: xem file (`apps/win`, WIN-VIEW8) và quyền file (WIN-ACCESS9)
+
+| File | Vai trò |
+|---|---|
+| `apps/win/src/vm/file_view.rs::read_view` | Đọc qua `ccm:read-file`; có hub thì KHÔNG đọc thẳng đĩa |
+| `apps/win/src/vm/file_list.rs` | Liệt kê qua `ccm:list-dir` |
+| `apps/win/src/vm/doc_links.rs::link_action` | Giải link markdown lúc bấm: http(s) ra ngoài, tương đối phải trong root, còn lại bỏ |
+| `apps/win/src/vm/image_load.rs` | Giải mã ảnh ở nền, giới hạn pixel x frame; SVG không đọc file / mạng |
+| `apps/win/src/features/files/load.rs` | Nạp có token, bỏ kết quả muộn, gỡ ảnh cũ |
+| `apps/win/src/features/files/yaml.rs` | YAML trên `granit-parser`, max 100 tầng, 500.000 giá trị; mơ hồ thì báo lỗi |
+| `apps/win/src/features/files/md_rows.rs` | Markdown ảo hoá |
+| `apps/win/src/features/files/watch.rs::FolderWatch` | `ccm:watch` / `ccm:unwatch`, nghe `ccm:preview-changed` |
+| `apps/win/src/features/settings/access.rs` | Công tắc toàn quyền, quên thư mục; kênh ở `vm/file_access.rs` |
+
+- File mở ra là dữ liệu không tin cậy: parser đệ quy phải có max độ sâu (tràn stack ở thread nền vẫn tắt cả app).
+- `core_vm::markdown` mặc định chỉ nhận link web; link tương đối chỉ qua `layout_local`.
+- Chưa có: chọn chép chữ, sửa / lưu, cây tự thêm file mới.

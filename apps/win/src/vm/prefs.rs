@@ -27,6 +27,12 @@ pub struct Prefs {
     pub files_side: SidePanel,
     pub log_side: SidePanel,
     pub log_split: Option<f32>,
+    #[serde(deserialize_with = "or_default")]
+    pub log_favorites: Option<String>,
+    #[serde(deserialize_with = "or_default")]
+    pub log_refs_view: Option<String>,
+    #[serde(deserialize_with = "or_default")]
+    pub log_refs: SidePanel,
     pub code_wrap: bool,
     pub explorer_tab: Option<String>,
     pub quick_recent: Vec<core_vm::nav::RecentFile>,
@@ -119,6 +125,9 @@ impl Default for Prefs {
             files_side: SidePanel::default(),
             log_side: SidePanel::default(),
             log_split: None,
+            log_favorites: None,
+            log_refs_view: None,
+            log_refs: SidePanel::default(),
             code_wrap: false,
             explorer_tab: None,
             quick_recent: Vec::new(),
@@ -164,6 +173,8 @@ impl Prefs {
         self.files_side = self.files_side.sanitized();
         self.log_side = self.log_side.sanitized();
         self.log_split = self.log_split.filter(|f| f.is_finite()).map(|f| f.clamp(0.2, 0.8));
+        self.log_refs = self.log_refs.sanitized();
+        self.log_refs_view = self.log_refs_view.map(|s| core_vm::git_refs::write_refs_view(core_vm::git_refs::read_refs_view(Some(s.as_str()))));
         self.diff_opts = self.diff_opts.map(|s| core_vm::diff::write_diff_opts(&core_vm::diff::read_diff_opts(Some(s.as_str()), None)));
         self.clash_ignored.retain(|p| !p.is_empty() && p.len() <= 4096);
         let over = self.clash_ignored.len().saturating_sub(super::clash::IGNORE_MAX);
@@ -212,6 +223,11 @@ impl Prefs {
     pub fn set_model(&mut self, agent: LaunchAgent, model: &str) {
         self.models.insert(agent.id().to_owned(), model.to_owned());
     }
+}
+
+fn or_default<'de, D: serde::Deserializer<'de>, T: Default + serde::de::DeserializeOwned>(d: D) -> Result<T, D::Error> {
+    let raw = serde_json::Value::deserialize(d)?;
+    Ok(serde_json::from_value(raw).unwrap_or_default())
 }
 
 pub fn dir() -> Option<PathBuf> {
@@ -270,6 +286,29 @@ mod tests {
         std::fs::write(dir.join(FILE), "{\"ui_font\": \"inter\", \"code_font\": \"nope\"}").expect("write");
         let fonts = load_from(&dir);
         assert_eq!((fonts.ui_font.as_deref(), fonts.code_font.as_deref()), (Some("inter"), None));
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn log_fields_round_trip_and_bad_values_keep_the_rest() {
+        use core_vm::git_refs::{RefsView, read_favorites, read_refs_view, write_favorites, write_refs_view};
+        let dir = std::env::temp_dir().join(format!("orrery-win-prefs-log-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).expect("dir");
+        std::fs::write(dir.join(FILE), "{\"term_font\": 15, \"log_split\": 0.3}").expect("write");
+        let mut p = load_from(&dir);
+        assert_eq!((p.term_font, p.log_split, p.log_favorites.clone(), p.log_refs), (15, Some(0.3), None, SidePanel::default()));
+        p.log_favorites = Some(write_favorites(None, "C:/r/app", &["refs/heads/a".to_owned()], false));
+        p.log_refs_view = Some(write_refs_view(RefsView { group: false, tags: true }));
+        p.log_refs = SidePanel { width: Some(260.0), collapsed: true };
+        save_to(&dir, &p).expect("save");
+        let back = load_from(&dir);
+        assert!(read_favorites(back.log_favorites.as_deref(), "C:/r/app", &[], false).contains("refs/heads/a"));
+        assert_eq!(read_refs_view(back.log_refs_view.as_deref()), RefsView { group: false, tags: true });
+        assert_eq!(back.log_refs, SidePanel { width: Some(260.0), collapsed: true });
+        std::fs::write(dir.join(FILE), "{\"term_font\": 15, \"log_favorites\": 5, \"log_refs_view\": \"junk\", \"log_refs\": \"wide\"}").expect("write");
+        let bad = load_from(&dir);
+        assert_eq!((bad.term_font, bad.log_favorites.clone(), bad.log_refs), (15, None, SidePanel::default()));
+        assert_eq!(read_refs_view(bad.log_refs_view.as_deref()), RefsView { group: true, tags: true });
         let _ = std::fs::remove_dir_all(&dir);
     }
 }

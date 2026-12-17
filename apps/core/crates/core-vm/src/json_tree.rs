@@ -9,6 +9,7 @@ pub const CHILD_PAGE: usize = 200;
 pub const ROW_LIMIT: usize = 3000;
 const MATCH_VISIT_LIMIT: usize = 200_000;
 const PREVIEW_MAX: usize = 160;
+const SAFE_INT: u64 = (1 << 53) - 1;
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(untagged)]
@@ -95,6 +96,11 @@ fn utf16_len(s: &str) -> usize {
     s.encode_utf16().count()
 }
 
+fn exact_int(n: &serde_json::Number) -> bool {
+    let size = n.as_u64().or_else(|| n.as_i64().map(i64::unsigned_abs));
+    size.is_some_and(|v| v > SAFE_INT)
+}
+
 pub fn preview_of(v: &Value) -> String {
     match v {
         Value::Object(_) => format!("{{{}}}", size_of(v)),
@@ -109,6 +115,7 @@ pub fn preview_of(v: &Value) -> String {
                 q
             }
         }
+        Value::Number(n) if exact_int(n) => n.to_string(),
         Value::Number(n) => n.as_f64().map_or_else(|| n.to_string(), js_num),
         Value::Bool(b) => b.to_string(),
     }

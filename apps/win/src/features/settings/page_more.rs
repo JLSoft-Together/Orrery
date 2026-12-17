@@ -168,7 +168,10 @@ impl SettingsView {
             agent = self.flash_row("agentData", agent.child(card_of(rows, cx)), cx);
         }
         let disk = self.flash_row("disk", kit::notice(t(cx, "set.data.diskOpen"), cx), cx);
-        let access = self.flash_row("access", kit::notice(t(cx, "set.data.accessNote"), cx), cx);
-        div().flex().flex_col().gap(Space::XXL).child(card_of(vec![backup], cx)).child(agent).child(disk).child(access).into_any_element()
+        let mut col = div().flex().flex_col().gap(Space::XXL).child(card_of(vec![backup], cx)).child(agent).child(disk);
+        if self.env.grants {
+            col = col.child(self.access_section(cx));
+        }
+        col.into_any_element()
     }
 }

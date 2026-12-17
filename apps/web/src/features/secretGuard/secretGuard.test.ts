@@ -98,6 +98,20 @@ describe('SecretGuardDialog', () => {
     expect(document.querySelector('[data-secret-proceed]')?.textContent).toContain('Push anyway')
     w.unmount()
   })
+
+  it('a push cut at the commit limit says how many were checked and can still push anyway', async () => {
+    const cut: SecretBlock = { ok: false, error: 'secrets', hits: [], scanError: 'partial', scanned: 200, truncated: true }
+    const w = mount(SecretGuardDialog, { props: { block: cut, mode: 'push' }, global: { plugins: [i18n] }, attachTo: document.body })
+    expect(document.querySelector('[data-secret-partial]')?.textContent?.trim()).toBe('Only the newest 200 commits were checked. Older commits in this push were not, so the push is held. Cancel, or push anyway if you are sure.')
+    expect(document.body.textContent).not.toContain('(partial)')
+    expect(document.querySelector('[data-secret-proceed]')?.textContent).toContain('Push anyway')
+    expect(isEmptyBlock(cut)).toBe(false)
+    i18n.global.locale.value = 'vi'
+    await w.vm.$nextTick()
+    expect(document.querySelector('[data-secret-partial]')?.textContent).toContain('200 commit mới nhất')
+    i18n.global.locale.value = 'en'
+    w.unmount()
+  })
 })
 
 describe('CommitBox secret guard', () => {

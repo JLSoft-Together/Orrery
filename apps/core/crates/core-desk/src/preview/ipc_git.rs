@@ -162,12 +162,22 @@ pub fn register(desk: &mut Desk) {
     desk.on(MODULE, "ccm:git-push", move |ctx, args| {
         let req = arg(args, 0);
         let Some(repo) = gate::repo_of(ctx, field(req, "root")) else { return Ok(denied()) };
+        let head = branches::push_head(&repo, field(req, "ref"));
+        let seen = field(req, "head");
+        if !seen.is_null() {
+            match &head {
+                None => return Ok(denied()),
+                Some(h) if seen != &json!(h.hash) => return Ok(json!({"ok": false, "error": "stale"})),
+                Some(_) => {}
+            }
+        }
         if wants_scan(req) {
-            if let Some(stop) = secrets::blocked(&secrets::scan_push(&repo, field(req, "ref"), field(req, "remote"), field(req, "branch"))) {
+            if let Some(stop) = secrets::blocked(&secrets::scan_push(&repo, head.as_ref(), field(req, "remote"), field(req, "branch"))) {
                 return Ok(stop);
             }
         }
-        let out = run_auth(ctx, &repo, |a| branches::push_branch(&repo, field(req, "ref"), field(req, "remote"), field(req, "branch"), field(req, "setUpstream"), a));
+        let Some(head) = head else { return Ok(denied()) };
+        let out = run_auth(ctx, &repo, |a| branches::push_commit(&repo, &head, field(req, "remote"), field(req, "branch"), field(req, "setUpstream"), a));
         if out.get("ok") == Some(&json!(true)) {
             let hook = json!([{"root": repo, "remote": field(req, "remote"), "branch": field(req, "branch"), "ref": field(req, "ref")}]);
             let _ = push_hook.call(ctx, "desk:gh-ci-push", hook);

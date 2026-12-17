@@ -29,6 +29,7 @@ export type BranchOpError =
   | 'auth'
   | 'timeout'
   | 'cancelled'
+  | 'stale'
   | 'failed'
 
 /** `detail`: one sanitized line of git's stderr (no credentials). */
@@ -45,6 +46,7 @@ export const PUSH_PREVIEW_MAX = 100
 export type PushPreview =
   | {
       ok: true
+      head?: string
       local: string
       remotes: string[]
       remote: string

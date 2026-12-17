@@ -1,8 +1,10 @@
 use super::detail::{CommitInfo, parse_detail, tree_rows};
 use super::filediff::FileDiff;
+use super::ops::OpsState;
 use crate::ui::i18n::t;
 use crate::ui::icons::Icon;
 use crate::ui::kit::{CodeScroll, InputEvent, TextInput, Timer};
+use crate::vm::git_remote::Access;
 use crate::vm::git_log::{GitLogSource, LogReply, deliver, local_offset_min, now_ms, run_cmd};
 use crate::vm::watch::RepoWatcher;
 use core_vm::derive::local::Zone;
@@ -53,6 +55,7 @@ pub struct LogView {
     pub(super) focus: FocusHandle,
     pub(super) pending_refresh: bool,
     pub(super) refreshes: usize,
+    pub(super) ops: OpsState,
     debounce: Timer,
     diff_token: u64,
     contains_token: u64,
@@ -84,12 +87,12 @@ impl LogView {
                 InputEvent::Changed(q) => this.set_day("to", q, cx),
             }),
             cx.subscribe(&text_input, |this, _, ev: &InputEvent, cx| match ev {
-                InputEvent::Changed(q) => this.patch(json!({ "text": q }), cx),
+                InputEvent::Changed(q) => this.patch_new(json!({ "text": q }), cx),
             }),
             cx.subscribe(&path_input, |this, _, ev: &InputEvent, cx| match ev {
                 InputEvent::Changed(q) => {
                     let paths: Vec<String> = Some(q.trim()).filter(|p| !p.is_empty()).map(str::to_owned).into_iter().collect();
-                    this.patch(json!({ "paths": paths }), cx)
+                    this.patch_new(json!({ "paths": paths }), cx)
                 }
             }),
         ];
@@ -118,6 +121,7 @@ impl LogView {
             focus: cx.focus_handle(),
             pending_refresh: false,
             refreshes: 0,
+            ops: OpsState::new(cx),
             debounce: Timer::default(),
             diff_token: 0,
             contains_token: 0,
@@ -199,9 +203,15 @@ impl LogView {
     }
 
     fn on_reply(&mut self, reply: LogReply, cx: &mut Context<Self>) {
+        let refs = matches!(reply, LogReply::Refs { .. });
         let next = deliver(&mut self.state, reply, now_ms(), &zone());
+        if refs {
+            self.rebuild_refs(cx);
+            self.sync_stash_root(cx);
+        }
         self.after_state(cx);
         self.dispatch(next, cx);
+        self.check_reveal(cx);
     }
 
     pub(super) fn after_state(&mut self, cx: &mut Context<Self>) {
@@ -305,6 +315,8 @@ impl LogView {
         self.refreshes += 1;
         let cmds = self.state.changes_updated(&root, true, false);
         self.dispatch(cmds, cx);
+        self.load_stashes(Access::Quiet, cx);
+        self.reload_preview(Access::Quiet, cx);
     }
 
     pub fn reload(&mut self, cx: &mut Context<Self>) {
@@ -316,6 +328,14 @@ impl LogView {
         let map: Map<String, Value> = patch.as_object().cloned().unwrap_or_default();
         let cmds = self.state.set_filters(&map);
         self.dispatch(cmds, cx);
+    }
+
+    pub(super) fn patch_new(&mut self, patch: Value, cx: &mut Context<Self>) {
+        let cur = serde_json::to_value(&self.state.filters).unwrap_or(Value::Null);
+        let same = patch.as_object().is_some_and(|p| p.iter().all(|(k, v)| cur.get(k) == Some(v)));
+        if !same {
+            self.patch(patch, cx);
+        }
     }
 
     pub(super) fn request_more(&mut self, cx: &mut Context<Self>) {

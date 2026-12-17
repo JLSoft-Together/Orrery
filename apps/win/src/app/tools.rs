@@ -111,7 +111,12 @@ impl ToolPanes for AppToolPanes {
             }
             ToolTab::Log { repo } => {
                 let (repo, deps) = (repo.clone(), LogDeps { src: self.services.git_log.clone(), watcher: self.services.watcher.clone() });
-                cx.new(|cx| LogView::new(repo, deps, cx)).into()
+                cx.new(|cx| {
+                    let mut v = LogView::new(repo, deps, cx);
+                    v.set_manage_accounts(std::rc::Rc::new(|cx| super::settings_win::open_settings(cx, crate::features::settings::SettingsPage::Integrations, |_, _| {})));
+                    v
+                })
+                .into()
             }
         }
     }

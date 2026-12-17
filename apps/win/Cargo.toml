@@ -36,8 +36,10 @@ parking_lot = "0.12"
 dirs = "6"
 notify = "9"
 qrcode = { version = "0.15", default-features = false }
+granit-parser = "1.3"
+resvg = { version = "0.49", default-features = false, features = ["memmap-fonts", "raster-images", "system-fonts", "text"] }
 gpui-platform = { package = "gpui-pre-platform", version = "=0.3.16", optional = true }
-image = { version = "0.25", default-features = false, features = ["png"] }
+image = { version = "0.25", default-features = false, features = ["bmp", "gif", "ico", "jpeg", "png", "webp"] }
 e2e-host = { path = "../core/crates/e2e-host", optional = true }
 e2e-proto = { path = "../core/crates/e2e-proto", optional = true }
 tokio = { version = "1", default-features = false, features = ["rt", "net", "sync", "time"], optional = true }

@@ -161,9 +161,11 @@ export interface SecretBlock {
   skipped?: string[]
   truncated?: boolean
   scanError?: string
+  scanned?: number
 }
 export interface SecretScanOpts {
   scan?: boolean
+  head?: string
 }
 export type CommitResult = { ok: true; hash: string; subject: string } | { ok: false; error: CommitError; detail?: string } | SecretBlock
 export type PushResult = BranchOpResult | SecretBlock

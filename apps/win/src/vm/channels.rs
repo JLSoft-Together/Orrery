@@ -154,7 +154,7 @@ pub struct Bus(pub Entity<EventBus>);
 
 impl Global for Bus {}
 
-pub const FORWARDED: [&str; 17] = [
+pub const FORWARDED: [&str; 18] = [
     "ccm:run-event",
     "ccm:diskclean-progress",
     "ccm:diskmap-dupes-done",
@@ -172,6 +172,7 @@ pub const FORWARDED: [&str; 17] = [
     "ccm:awake-event",
     "ccm:prompts-changed",
     "ccm:remote-changed",
+    "ccm:preview-changed",
 ];
 
 pub fn forwarded(event: &str) -> bool {

@@ -1,13 +1,15 @@
 use super::exec::{exec_git, ExecOpts, ExecResult};
-use super::log::{parse_log, ref_ok, LOG_FORMAT};
+use super::log::ref_ok;
 use regex::Regex;
 use serde_json::{json, Value};
 use std::path::Path;
 use std::sync::OnceLock;
 
-pub type Auth<'a> = Option<&'a dyn Fn(&str) -> Option<Vec<(String, String)>>>;
+mod push;
 
-pub const PUSH_PREVIEW_MAX: usize = 100;
+pub use push::{push_commit, push_head, push_preview, push_range, push_rejection, PushHead, PUSH_PREVIEW_MAX};
+
+pub type Auth<'a> = Option<&'a dyn Fn(&str) -> Option<Vec<(String, String)>>>;
 
 fn re(cell: &'static OnceLock<Regex>, pat: &str) -> &'static Regex {
     cell.get_or_init(|| Regex::new(pat).expect("regex"))
@@ -226,138 +228,6 @@ pub fn remote_url(root: &str, remote: &Value) -> Option<String> {
     } else {
         None
     }
-}
-
-fn local_branch_of(root: &str, r: &Value) -> Option<String> {
-    let s = r.as_str().filter(|s| ref_ok(r) && s.starts_with("refs/heads/"))?;
-    let name = &s["refs/heads/".len()..];
-    if !check_branch_name(&json!(name)) {
-        return None;
-    }
-    let spec = format!("{s}^{{commit}}");
-    if git(root, &["rev-parse", "--verify", "-q", &spec], &local()).ok() {
-        Some(name.to_string())
-    } else {
-        None
-    }
-}
-
-fn valid_branch_name(root: &str, name: &Value) -> bool {
-    check_branch_name(name) && git(root, &["check-ref-format", "--branch", name.as_str().unwrap_or("")], &local()).ok()
-}
-
-fn not_arg(root: &str, target: &str, to: &str) -> (String, bool) {
-    let tracking = format!("refs/remotes/{target}/{to}");
-    let exists = git(root, &["rev-parse", "--verify", "-q", &format!("{tracking}^{{commit}}")], &local()).ok();
-    let not = if exists {
-        tracking
-    } else if target.contains(['?', '*', '[']) {
-        "--remotes".to_string()
-    } else {
-        format!("--remotes={target}")
-    };
-    (not, exists)
-}
-
-pub fn push_range(root: &str, r: &Value, remote: &Value, branch: &Value) -> Option<(String, String)> {
-    local_branch_of(root, r)?;
-    let remotes = list_remotes(root);
-    let target = remote.as_str().filter(|x| remotes.iter().any(|r| r == x))?;
-    if !valid_branch_name(root, branch) {
-        return None;
-    }
-    let (not, _) = not_arg(root, target, branch.as_str()?);
-    Some((r.as_str()?.to_string(), not))
-}
-
-pub fn push_preview(root: &str, r: &Value, remote: &Value, branch: &Value) -> Value {
-    let Some(local_name) = local_branch_of(root, r) else { return denied() };
-    let s = r.as_str().unwrap_or("");
-    let remotes = list_remotes(root);
-    if remotes.is_empty() {
-        return json!({"ok": false, "error": "no-remote"});
-    }
-    let up = git(root, &["for-each-ref", "--format=%(upstream:remotename)%1f%(upstream:remoteref)%1f%(push:remotename)", s], &local());
-    let line = up.stdout.trim().to_string();
-    let mut it = line.split('\x1f');
-    let (up_remote, up_ref, push_remote) = (it.next().unwrap_or(""), it.next().unwrap_or(""), it.next().unwrap_or(""));
-    let up_branch = up_ref.strip_prefix("refs/heads/").unwrap_or("");
-    let has = |n: &str| remotes.iter().any(|r| r == n);
-    let has_upstream = has(up_remote) && !up_branch.is_empty();
-    let target: Value = if remote.is_null() {
-        json!(if has_upstream {
-            up_remote.to_string()
-        } else if has(push_remote) {
-            push_remote.to_string()
-        } else if has("origin") {
-            "origin".to_string()
-        } else {
-            remotes[0].clone()
-        })
-    } else {
-        remote.clone()
-    };
-    let Some(target) = target.as_str().filter(|t| has(t)).map(String::from) else { return invalid() };
-    let to: Value = if branch.is_null() { json!(if has_upstream && target == up_remote { up_branch.to_string() } else { local_name.clone() }) } else { branch.clone() };
-    if !valid_branch_name(root, &to) {
-        return invalid();
-    }
-    let to = to.as_str().unwrap_or("").to_string();
-    let (not, exists) = not_arg(root, &target, &to);
-    let fmt = format!("--format={LOG_FORMAT}");
-    let n = (PUSH_PREVIEW_MAX + 1).to_string();
-    let log = git(root, &["log", "-z", &fmt, "-n", &n, s, "--not", &not, "--"], &local());
-    if !log.ok() {
-        return json!({"ok": false, "error": if log.timed_out { "timeout" } else { "failed" }, "detail": sanitize_git_error(&log.stderr)});
-    }
-    let commits = parse_log(&log.stdout);
-    let more = commits.len() > PUSH_PREVIEW_MAX;
-    json!({
-        "ok": true, "local": local_name, "remotes": remotes, "remote": target, "branch": to,
-        "upstream": has_upstream && target == up_remote && to == up_branch, "hasUpstream": has_upstream, "exists": exists,
-        "commits": commits.into_iter().take(PUSH_PREVIEW_MAX).collect::<Vec<_>>(), "more": more,
-    })
-}
-
-pub fn push_rejection(stdout: &str) -> Option<Value> {
-    static PAREN: OnceLock<Regex> = OnceLock::new();
-    let line = stdout.split('\n').map(|l| l.trim_end_matches('\r')).find(|l| l.starts_with("!\t"))?;
-    let summary = line.split('\t').nth(2).unwrap_or("");
-    if summary.to_lowercase().contains("remote rejected") {
-        let inner = re(&PAREN, r"\((.*)\)").captures(summary).map(|c| c[1].to_string()).unwrap_or_else(|| summary.to_string());
-        return Some(json!({"ok": false, "error": "remote-rejected", "detail": sanitize_git_error(&inner)}));
-    }
-    Some(json!({"ok": false, "error": "non-ff", "detail": sanitize_git_error(summary)}))
-}
-
-pub fn push_branch(root: &str, r: &Value, remote: &Value, branch: &Value, set_upstream: &Value, auth: Auth) -> Value {
-    let Some(local_name) = local_branch_of(root, r) else { return denied() };
-    let remotes = list_remotes(root);
-    if remotes.is_empty() {
-        return json!({"ok": false, "error": "no-remote"});
-    }
-    let Some(remote) = remote.as_str().filter(|x| remotes.iter().any(|r| r == x)) else { return invalid() };
-    if !valid_branch_name(root, branch) {
-        return invalid();
-    }
-    let b = branch.as_str().unwrap_or("");
-    let spec = format!("refs/heads/{local_name}:refs/heads/{b}");
-    let mut args = vec!["push", "--porcelain"];
-    if set_upstream == &json!(true) {
-        args.push("--set-upstream");
-    }
-    args.push(remote);
-    args.push(&spec);
-    let res = git(root, &args, &net(auth, Some(remote)));
-    if res.ok() {
-        return json!({"ok": true});
-    }
-    if !res.timed_out {
-        if let Some(v) = push_rejection(&res.stdout) {
-            return v;
-        }
-    }
-    failed(&res, "failed")
 }
 
 #[cfg(test)]

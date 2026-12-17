@@ -175,6 +175,11 @@ impl CoreSource {
         self
     }
 
+    pub fn with_options(mut self, options: BootOptions) -> CoreSource {
+        self.options = options;
+        self
+    }
+
     pub fn headless(mut self) -> CoreSource {
         self.options = BootOptions::headless();
         self
@@ -196,6 +201,7 @@ impl CoreSource {
         };
         let _ = self.slot.core.set(core.clone());
         facade::attach(&core, self.ui.clone(), self.fx.clone());
+        host_core::preview::ipc::install(&core);
         let mut attempt = 0u32;
         while !self.slot.stopped() {
             match facade::boot_with(&core, self.options) {

@@ -1,6 +1,6 @@
 use serde::{Deserialize, Serialize};
 
-use super::inline::{parse_inline, Inline};
+use super::inline::{parse_inline_with, Inline, LinkRule};
 use crate::js::{js_space, js_trim};
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -157,6 +157,10 @@ fn norm_lines(src: &str) -> Vec<String> {
 }
 
 pub fn parse_markdown(src: &str) -> Vec<Block> {
+    parse_markdown_with(src, LinkRule::Web)
+}
+
+pub fn parse_markdown_with(src: &str, links: LinkRule) -> Vec<Block> {
     let lines = norm_lines(src);
     let get = |i: usize| lines.get(i).map(String::as_str);
     let mut blocks = Vec::new();
@@ -184,16 +188,16 @@ pub fn parse_markdown(src: &str) -> Vec<Block> {
             continue;
         }
         if let Some((level, text)) = heading(line) {
-            blocks.push(Block::H { level, c: parse_inline(&text) });
+            blocks.push(Block::H { level, c: parse_inline_with(&text, links) });
             i += 1;
             continue;
         }
         if line.contains('|') && i + 1 < lines.len() && table_sep(&lines[i + 1]) && lines[i + 1].contains('-') {
-            let head = cells(line).iter().map(|c| parse_inline(c)).collect();
+            let head = cells(line).iter().map(|c| parse_inline_with(c, links)).collect();
             let mut rows = Vec::new();
             i += 2;
             while i < lines.len() && lines[i].contains('|') && !js_trim(&lines[i]).is_empty() {
-                rows.push(cells(&lines[i]).iter().map(|c| parse_inline(c)).collect());
+                rows.push(cells(&lines[i]).iter().map(|c| parse_inline_with(c, links)).collect());
                 i += 1;
             }
             blocks.push(Block::Table { head, rows });
@@ -206,7 +210,7 @@ pub fn parse_markdown(src: &str) -> Vec<Block> {
                 body.push(q);
                 i += 1;
             }
-            blocks.push(Block::Quote { c: parse_inline(&body.join(" ")) });
+            blocks.push(Block::Quote { c: parse_inline_with(&body.join(" "), links) });
             continue;
         }
         let is_bullet = bullet(line).is_some();
@@ -234,7 +238,7 @@ pub fn parse_markdown(src: &str) -> Vec<Block> {
                 }
                 break;
             }
-            blocks.push(Block::List { ordered: !is_bullet, start, items: items.iter().map(|x| parse_inline(x)).collect() });
+            blocks.push(Block::List { ordered: !is_bullet, start, items: items.iter().map(|x| parse_inline_with(x, links)).collect() });
             continue;
         }
         let mut para = vec![js_trim(line).to_string()];
@@ -243,7 +247,7 @@ pub fn parse_markdown(src: &str) -> Vec<Block> {
             para.push(js_trim(&lines[i]).to_string());
             i += 1;
         }
-        blocks.push(Block::P { c: parse_inline(&para.join("\n")) });
+        blocks.push(Block::P { c: parse_inline_with(&para.join("\n"), links) });
     }
     blocks
 }

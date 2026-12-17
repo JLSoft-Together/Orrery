@@ -40,6 +40,8 @@ fn settings() -> Vec<(&'static str, Value)> {
         ("ccm:deepseek-status", json!({ "installed": true, "version": "0.4.2", "loggedIn": true })),
         ("ccm:capture-get", json!({ "config": { "enabled": false }, "active": false, "problem": null })),
         ("ccm:agentdata-state", json!({ "places": [{ "agent": "claude", "root": "~/.claude", "exists": true }, { "agent": "codex", "root": "~/.codex", "exists": true }] })),
+        ("ccm:full-access", json!(false)),
+        ("ccm:forget-grants", json!(true)),
         ("ccm:update-state", json!({ "current": "0.120.0", "phase": "idle", "release": null, "checkedAt": 1765800000000u64 })),
     ]
 }

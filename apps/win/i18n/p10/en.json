@@ -237,7 +237,6 @@
   "set.data.disk": "Disk",
   "set.data.diskOpen": "Open the Disk page from Ctrl+K to scan, search and clean.",
   "set.data.access": "Access",
-  "set.data.accessNote": "Folder grants and sensitive-file rules are managed in the web app for now.",
   "set.about.update": "Updates",
   "set.about.check": "Check now",
   "set.about.current": "Installed",

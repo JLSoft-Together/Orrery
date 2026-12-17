@@ -1,5 +1,5 @@
 use super::model::{ChangesState, DiffBuild, build_diff_opts, build_fetched};
-use super::text_sel::TextSel;
+use super::sel_state::TextSel;
 use crate::ui::i18n::t;
 use crate::ui::icons::Icon;
 use crate::ui::kit::{CodeScroll, SplitScroll, TextArea, TextAreaEvent, TextInput};

@@ -2,7 +2,7 @@ mod about;
 mod general;
 mod notify;
 mod reminders;
-mod rows;
+pub(super) mod rows;
 mod workspace;
 
 use super::view::SettingsView;

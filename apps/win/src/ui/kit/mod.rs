@@ -44,6 +44,7 @@ mod side_sheet;
 mod spinner;
 mod split;
 mod split_diff;
+mod split_select;
 mod splitter;
 mod status;
 mod stepper;
@@ -67,6 +68,7 @@ pub use diff_select::{
     selection_text as diff_selection_text, selection_valid as diff_selection_valid, step_head as diff_step_head,
 };
 pub use diffview::{RowPaint, col_at_x as diff_col_at, diff_row, fold_row, gap_row, revert_button, select_color as diff_select_color, text_left as diff_text_left};
+pub use split_select::{SplitItems, side_items as split_side_items, split_items, text_left as split_text_left};
 pub use split_diff::{gutter_space as split_gutter_space, SideMarks, SplitPaint, SplitScroll, frag_at as split_frag_at, gutter as split_gutter, revert_block_at as split_revert_at, row_block as split_row_block, side_marks, split_row};
 pub use code_editor::{CodeEditor, EditorEvent};
 pub use code_view::{CodeScroll, code_view, visible_rows, widest_line};

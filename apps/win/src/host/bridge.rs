@@ -256,7 +256,9 @@ mod tests {
         assert!(matches!(route_emit("ccm:select", &Value::from("t1")), Some(UiCall::Select(id)) if id == "t1"));
         assert!(route_emit("ccm:select", &Value::from("")).is_none());
         assert!(route_emit("ccm:select", &serde_json::json!({"id": 1})).is_none());
-        assert!(route_emit("ccm:preview-changed", &Value::Null).is_none());
+        assert!(route_emit("ccm:changes-updated", &Value::Null).is_none());
+        let changed = serde_json::json!({"root": "/r", "paths": ["/r/a.md"]});
+        assert!(matches!(route_emit("ccm:preview-changed", &changed), Some(UiCall::Event(name, p)) if name == "ccm:preview-changed" && p == changed));
     }
 
     #[test]

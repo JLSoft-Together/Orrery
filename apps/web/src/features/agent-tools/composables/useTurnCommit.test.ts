@@ -117,4 +117,35 @@ describe('useTurnCommit', () => {
     expect(c.committed.value).toBe(true)
     expect(c.notice.value).toMatchObject({ ok: false, key: 'v117commit.noBranch' })
   })
+
+  it('pushes the hash the preview named', async () => {
+    m.gitPushPreview.mockResolvedValue({ ok: true, head: 'aaa111', remote: 'origin', branch: 'main', hasUpstream: true, remotes: ['origin'] })
+    const { c } = make()
+    await c.submit(true)
+    expect(m.gitPush).toHaveBeenCalledWith('F:/work/x', 'refs/heads/main', 'origin', 'main', false, { scan: true, head: 'aaa111' })
+  })
+
+  it('push anyway keeps the hash that was held and does not push a newer one', async () => {
+    m.gitPushPreview.mockResolvedValueOnce({ ok: true, head: 'aaa111', remote: 'origin', branch: 'main', hasUpstream: true, remotes: ['origin'] })
+    m.gitPushPreview.mockResolvedValueOnce({ ok: true, head: 'bbb222', remote: 'origin', branch: 'main', hasUpstream: true, remotes: ['origin'] })
+    m.gitPush.mockResolvedValueOnce({ ok: false, error: 'secrets', hits: [], scanError: 'partial', scanned: 200, truncated: true })
+    m.gitPush.mockResolvedValueOnce({ ok: false, error: 'stale' })
+    const { c } = make()
+    await c.submit(true)
+    expect(c.block.value).not.toBeNull()
+    c.proceed(true)
+    await vi.waitFor(() => expect(m.gitPush).toHaveBeenCalledTimes(2))
+    expect(m.gitPush).toHaveBeenLastCalledWith('F:/work/x', 'refs/heads/main', 'origin', 'main', false, { scan: false, head: 'aaa111' })
+    await vi.waitFor(() => expect(c.notice.value).toMatchObject({ ok: false, key: 'workspace.log.branches.error.stale' }))
+    expect(c.block.value).toBeNull()
+  })
+
+  it('a stale answer to a first push asks to check again and pushes nothing else', async () => {
+    m.gitPushPreview.mockResolvedValue({ ok: true, head: 'aaa111', remote: 'origin', branch: 'main', hasUpstream: true, remotes: ['origin'] })
+    m.gitPush.mockResolvedValueOnce({ ok: false, error: 'stale' })
+    const { c } = make()
+    await c.submit(true)
+    expect(m.gitPush).toHaveBeenCalledTimes(1)
+    expect(c.notice.value).toMatchObject({ ok: false, key: 'workspace.log.branches.error.stale' })
+  })
 })

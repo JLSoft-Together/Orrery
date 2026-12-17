@@ -1,5 +1,5 @@
 use super::model::is_code;
-use crate::ui::kit::{DiffItem, DiffModel, InlineOpts, diff_build_cached, diff_inline_base, side_marks, trim_cr, widest_line};
+use crate::ui::kit::{DiffItem, DiffModel, InlineOpts, SplitItems, diff_build_cached, diff_inline_base, side_marks, split_items, trim_cr, widest_line};
 use crate::ui::syntax::{Lang, LineState, line_states};
 use crate::vm::diff::{DiffRow, DiffRowKind, parse_diff};
 use crate::vm::git::GitError;
@@ -25,6 +25,7 @@ pub struct DiffBuild {
     pub opts: Option<core_vm::diff::DiffOpts>,
     pub split: std::sync::Arc<core_vm::diff::SplitModel>,
     pub split_marks: std::sync::Arc<(crate::ui::kit::SideMarks, crate::ui::kit::SideMarks)>,
+    pub split_items: std::sync::Arc<SplitItems>,
     pub hidden_imports: usize,
     pub failed: Option<&'static str>,
     pub lossy: bool,
@@ -49,7 +50,7 @@ pub fn build_diff_opts(text: &str, path: &str, opts: &core_vm::diff::DiffOpts) -
         .collect();
     let hunk_row = rows.iter().enumerate().filter(|(_, r)| r.kind == DiffRowKind::Hunk).map(|(i, _)| i).collect::<Vec<_>>();
     let states = Lang::detect(path).map(|l| line_states(l, rows.iter().map(|r| r.text.as_str()))).unwrap_or_default();
-    let mut build = DiffBuild { rows, hunk_of_row, patch: DiffPatch::parse(text), states, widest: 0, text: std::sync::Arc::from(text), hunk_row, inline: DiffModel::default(), file: Default::default(), base: Default::default(), opts: Some(*opts), split: Default::default(), split_marks: Default::default(), hidden_imports: 0, failed: None, lossy: is_lossy(text) };
+    let mut build = DiffBuild { rows, hunk_of_row, patch: DiffPatch::parse(text), states, widest: 0, text: std::sync::Arc::from(text), hunk_row, inline: DiffModel::default(), file: Default::default(), base: Default::default(), opts: Some(*opts), split: Default::default(), split_marks: Default::default(), split_items: Default::default(), hidden_imports: 0, failed: None, lossy: is_lossy(text) };
     build.parse_inline();
     build
 }
@@ -105,11 +106,13 @@ impl DiffBuild {
         if o.layout != DiffLayout::Split {
             self.split = Default::default();
             self.split_marks = Default::default();
+            self.split_items = Default::default();
             return;
         }
         let so = SplitOpts { collapse: o.collapse, context: o.context as usize, expanded: expanded.to_vec(), align: o.align };
         let split = core_vm::diff::split_model(&self.file, &self.base.blocks, &so);
         self.split_marks = std::sync::Arc::new(side_marks(&self.file, &self.base, &split));
+        self.split_items = std::sync::Arc::new(split_items(&split));
         self.split = std::sync::Arc::new(split);
     }
 

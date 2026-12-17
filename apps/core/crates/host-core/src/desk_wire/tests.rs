@@ -154,3 +154,42 @@ fn the_io_host_passes_the_caller_and_the_scoped_allow_wins() {
     assert_eq!(*calls.lock().unwrap(), vec![(Some("compact".to_owned()), "run.owner".to_owned(), json!({ "key": "k" }))]);
     let _ = std::fs::remove_dir_all(dir);
 }
+
+#[test]
+fn shutdown_runs_the_desk_close_hooks_once_and_releases_the_core() {
+    let (dir, core, _, _, _) = wired("close");
+    let runs = Arc::new(Mutex::new(0));
+    let r = runs.clone();
+    core.desk().unwrap().on_close(Arc::new(move || *r.lock().unwrap() += 1));
+    core.shutdown();
+    core.shutdown();
+    assert_eq!(*runs.lock().unwrap(), 1);
+    assert_eq!(Arc::strong_count(&core), 1);
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+#[test]
+fn a_stuck_close_hook_does_not_hold_the_shutdown() {
+    let (dir, core, _, _, _) = wired("stuck");
+    let (tx, rx) = std::sync::mpsc::channel::<()>();
+    let rx = Mutex::new(rx);
+    core.desk().unwrap().on_close(Arc::new(move || {
+        let _ = rx.lock().unwrap().recv();
+    }));
+    let start = std::time::Instant::now();
+    core.shutdown();
+    let took = start.elapsed();
+    drop(tx);
+    assert!(took < std::time::Duration::from_secs(8), "{took:?}");
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+#[test]
+fn device_lists_stay_empty_after_shutdown_instead_of_starting_a_daemon() {
+    let (dir, core, _, _, _) = wired("devices");
+    core.shutdown();
+    let start = std::time::Instant::now();
+    assert_eq!(core.call_inside("ccm:run-devices", json!([])), Ok(json!([])));
+    assert!(start.elapsed() < std::time::Duration::from_secs(1));
+    let _ = std::fs::remove_dir_all(dir);
+}

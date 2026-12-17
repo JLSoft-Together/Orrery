@@ -34,6 +34,15 @@ impl Inner {
         (f, a)
     }
 
+    fn is_closed(&self) -> bool {
+        self.state.lock().unwrap().closed
+    }
+
+    pub fn close(self: &Arc<Self>) {
+        self.state.lock().unwrap().closed = true;
+        self.kill_all();
+    }
+
     pub fn restart_devices(self: &Arc<Self>, sync: bool) {
         let (f, a) = {
             let mut g = self.state.lock().unwrap();
@@ -88,6 +97,9 @@ impl Inner {
     }
 
     pub fn devices(self: &Arc<Self>) -> Vec<RunDevice> {
+        if self.is_closed() {
+            return Vec::new();
+        }
         let (f, a) = self.ensure_devices();
         let t = std::thread::spawn(move || a.list());
         let flutter_list = f.list();
@@ -101,6 +113,9 @@ impl Inner {
     }
 
     pub fn emulators(self: &Arc<Self>) -> Vec<RunEmulator> {
+        if self.is_closed() {
+            return Vec::new();
+        }
         let (f, a) = self.ensure_devices();
         let t = std::thread::spawn(move || a.emulators());
         let flutter_list = f.emulators();

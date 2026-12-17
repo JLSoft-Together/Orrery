@@ -39,6 +39,7 @@ pub struct State {
     pub pub_gets: HashMap<String, PubSlot>,
     pub pub_pids: HashSet<u32>,
     pub flush_scheduled: bool,
+    pub closed: bool,
     pub flutter_devices: Option<Arc<dyn DeviceService>>,
     pub adb_devices: Option<Arc<dyn DeviceService>>,
     pub last_flutter: Vec<RunDevice>,

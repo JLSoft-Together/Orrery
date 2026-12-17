@@ -1,8 +1,10 @@
+use super::head::head_pill;
 use super::layout::TabId;
 use super::view::WorkspaceView;
 use crate::ui::i18n::{t, t_args};
 use crate::ui::icons::Icon;
 use crate::ui::kit::{self, Tone};
+use crate::ui::theme::theme;
 use crate::ui::tokens::{Size, Space};
 use crate::vm::clash::{Clash, add_ignore, clashes_for, summarize, visible};
 use crate::vm::prefs_store;
@@ -66,7 +68,13 @@ impl WorkspaceView {
                     if this.clash_open() == Some(sid.as_str()) { this.close_clash(cx) } else { this.open_clash(&sid, ev.position, cx) }
                 }),
             )
-            .child(kit::tone_chip(Some(Icon::Shield), t_args(cx, "pane.clash", &[("count", n.to_string())]), Tone::Status(Status::Waiting), cx));
+            .child(head_pill(
+                ("pane-clash-pill", id.0),
+                Some(Icon::Shield),
+                t_args(cx, "pane.clash", &[("count", n.to_string())]),
+                Tone::Status(Status::Waiting).color(theme(cx)),
+                cx,
+            ));
         Some(chip.into_any_element())
     }
 

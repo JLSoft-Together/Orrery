@@ -7,7 +7,7 @@ use std::path::{Path, PathBuf};
 pub const FILE: &str = "prefs-v1.json";
 pub const FONT_MIN: u8 = 10;
 pub const FONT_MAX: u8 = 22;
-pub const FONT_DEFAULT: u8 = 13;
+pub const FONT_DEFAULT: u8 = 14;
 pub const PINNED_MAX: usize = 200;
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]

@@ -1,13 +1,15 @@
 use super::chat::chat_view;
 use super::layout::{TabKind, ViewMode};
-use super::pane::{TabInfo, header_left, mode_label, tab_info, tab_lead};
-use super::view::{DraggedTab, SeamDrag, WorkspaceEvent, WorkspaceView};
+use super::look::{body_opacity, takes_term_bg};
+use super::pane::{TabInfo, tab_info, tab_lead};
+use super::view::{DraggedTab, SeamDrag, WorkspaceView};
 use crate::ui::i18n::{t, t_args};
 use crate::ui::icons::Icon;
-use crate::ui::kit::{self, DraggedSession, Elevation};
+use crate::ui::kit::{self, DraggedSession};
 use crate::ui::theme::theme;
-use crate::ui::tokens::{Size, Space};
-use gpui::{AnyElement, ClickEvent, Context, DragMoveEvent, EmptyView, IntoElement, Render, SharedString, Window, div, prelude::*};
+use crate::ui::tokens::Size;
+use crate::ui::tokens::shell::Tabs;
+use gpui::{AnyElement, ClickEvent, Context, DragMoveEvent, EmptyView, Hsla, IntoElement, Render, SharedString, Window, div, prelude::*};
 
 impl WorkspaceView {
     fn pane_body(&mut self, g: usize, window: &mut Window, cx: &mut Context<Self>) -> AnyElement {
@@ -41,34 +43,46 @@ impl WorkspaceView {
         }
     }
 
-    fn render_strip(&mut self, g: usize, infos: &[TabInfo], cx: &mut Context<Self>) -> gpui::Stateful<gpui::Div> {
+    fn render_strip(&mut self, g: usize, infos: &[TabInfo], bg: Option<Hsla>, cx: &mut Context<Self>) -> gpui::Stateful<gpui::Div> {
         let group = self.layout.groups[g].clone();
         let focus = theme(cx).focus;
-        let mut strip = kit::tab_strip(cx).id(("strip", g));
+        let group_focused = g == self.layout.focused || self.layout.groups.len() < 2;
+        let len = group.tabs.len();
+        let mut tabs = div().id(("strip-tabs", g)).flex().items_center().gap(Tabs::STRIP_GAP).min_w_0().h_full().overflow_x_scroll();
         for (i, (tab, info)) in group.tabs.iter().zip(infos).enumerate() {
             let id = tab.id;
-            let close = kit::icon_button(("tab-close", id.0), Icon::Close, cx).on_click(cx.listener(move |this, _, window, cx| {
-                cx.stop_propagation();
-                this.close_tab(id, window, cx);
-            }));
+            let close =
+                kit::icon_button(("tab-close", id.0), Icon::Close, cx).debug_selector(move || format!("ws.tab.{g}.{i}.close")).on_click(cx.listener(move |this, _, window, cx| {
+                    cx.stop_propagation();
+                    this.close_tab(id, window, cx);
+                }));
             let lead = if info.status.is_some() { Icon::Terminal } else { info.lead };
-            let pill = kit::tab(("tab", id.0), tab_lead(info, cx), info.label.clone(), i == group.active, close, cx)
+            let divider = i + 1 < len && i != group.active && i + 1 != group.active;
+            let pill = kit::tab(("tab", id.0), tab_lead(info, cx), info.label.clone(), (i == group.active, group_focused, divider), close, cx)
+                .debug_selector(move || format!("ws.tab.{g}.{i}"))
                 .on_click(cx.listener(move |this, _, window, cx| {
                     this.layout.activate(id);
                     this.after_change(window, cx);
                 }))
                 .on_drag(DraggedTab { id }, kit::drag_ghost_at(info.label.clone(), lead))
-                .drag_over::<DraggedTab>(move |s, _, _, _| s.border_color(focus))
+                .drag_over::<DraggedTab>(move |s, _, _, _| s.border_l(Tabs::DROP_W).border_color(focus))
                 .on_drop(cx.listener(move |this, d: &DraggedTab, window, cx| this.move_tab(d.id, g, i, window, cx)));
-            strip = strip.child(pill);
+            tabs = tabs.child(pill);
         }
         let end = group.tabs.len();
-        strip
-            .child(div().flex_1().h_full())
-            .child(kit::icon_button(("tab-new", g), Icon::Plus, cx).on_click(cx.listener(move |this, _, window, cx| {
+        let add =
+            kit::icon_button(("tab-new", g), Icon::Plus, cx).size(Tabs::ADD).debug_selector(move || format!("ws.add.{g}")).on_click(cx.listener(move |this, _, window, cx| {
                 this.layout.focused = g;
                 this.new_shell(window, cx);
-            })))
+            }));
+        let mut strip = kit::tab_strip(cx).id(("strip", g)).debug_selector(move || format!("ws.strip.{g}"));
+        if let Some(bg) = bg {
+            strip = strip.bg(bg);
+        }
+        strip
+            .child(tabs)
+            .child(add)
+            .child(div().flex_1().h_full())
             .on_drop(cx.listener(move |this, d: &DraggedTab, window, cx| this.move_tab(d.id, g, end, window, cx)))
             .drag_over::<DraggedSession>(move |s, _, _, _| s.border_color(focus))
             .on_drop(cx.listener(move |this, d: &DraggedSession, window, cx| this.drop_session(&d.0, g, window, cx)))
@@ -80,47 +94,18 @@ impl WorkspaceView {
             let vm = self.vm.read(cx);
             group.tabs.iter().map(|tab| tab_info(tab, vm, cx)).collect()
         };
-        let strip = self.render_strip(g, &infos, cx);
-        let mut header = kit::pane_header(cx);
-        if let (Some(tab), Some(info)) = (group.active_tab(), infos.get(group.active)) {
-            header = header.child(header_left(info, cx)).child(div().flex_1());
-            if let (TabKind::Session(sid), Some(status)) = (&tab.kind, info.status) {
-                let (term_l, chat_l, chat_on) = mode_label(tab.mode, cx);
-                let id = tab.id;
-                if let Some(n) = info.changes {
-                    let sid = sid.clone();
-                    header = header.child(
-                        kit::chip(("pane-changes", id.0), Some(Icon::Diff), t_args(cx, "pane.viewChanges", &[("count", n.to_string())]), cx)
-                            .cursor_pointer()
-                            .on_click(cx.listener(move |_, _, _, cx| cx.emit(WorkspaceEvent::ViewDiff(sid.clone())))),
-                    );
-                }
-                header = header.children(self.clash_chip(id, sid, cx));
-                header = header
-                    .child(kit::status_badge(status, cx))
-                    .child(
-                        kit::segmented(cx)
-                            .child(kit::segment(("seg-term", id.0), term_l, !chat_on, cx).on_click(cx.listener(move |this, _, w, cx| this.set_mode(id, ViewMode::Terminal, w, cx))))
-                            .child(kit::segment(("seg-chat", id.0), chat_l, chat_on, cx).on_click(cx.listener(move |this, _, w, cx| this.set_mode(id, ViewMode::Chat, w, cx)))),
-                    )
-                    .child(kit::kbd("Ctrl+Alt+V", cx));
-            }
-        }
-        if self.in_focus_mode() && g == self.layout.focused {
-            header = header.child(
-                kit::chip(("focus-exit", g), Some(Icon::Focus), t(cx, "ws.focus.exit"), cx)
-                    .cursor_pointer()
-                    .on_click(cx.listener(|this, _, window, cx| this.toggle_focus_mode(window, cx))),
-            );
-        }
-        let bar = match group.active_tab().map(|t| (t.id, t.kind.clone())) {
-            Some((id, TabKind::Session(sid))) => self.agent_bar(id, &sid, cx),
-            _ => None,
+        let terminal = group.active_tab().is_some_and(|t| t.mode == ViewMode::Terminal && !matches!(t.kind, TabKind::Tool(_)));
+        let bg = {
+            let term_bg = crate::term::surface(cx);
+            (terminal && takes_term_bg(term_bg, theme(cx).canvas)).then_some(term_bg)
         };
+        let strip = self.render_strip(g, &infos, bg, cx);
+        let header = self.render_head(g, &group, &infos, bg, cx);
         let body = self.pane_body(g, window, cx);
-        kit::panel(Elevation::Hairline, cx)
-            .rounded_none()
-            .border_0()
+        let dim = body_opacity(g, self.layout.focused, self.layout.groups.len(), terminal);
+        let canvas = theme(cx).canvas;
+        div()
+            .bg(canvas)
             .flex_grow(group.weight)
             .flex_basis(Size::NONE)
             .min_w_0()
@@ -129,9 +114,15 @@ impl WorkspaceView {
             .flex_col()
             .child(strip)
             .child(header)
-            .children(bar)
             .child(
-                div().id(("pane-drop", g)).flex_1().min_h_0().on_drop(cx.listener(move |this, d: &DraggedSession, window, cx| this.drop_session(&d.0, g, window, cx))).child(body),
+                div()
+                    .id(("pane-drop", g))
+                    .debug_selector(move || format!("ws.body.{g}"))
+                    .flex_1()
+                    .min_h_0()
+                    .opacity(dim)
+                    .on_drop(cx.listener(move |this, d: &DraggedSession, window, cx| this.drop_session(&d.0, g, window, cx)))
+                    .child(body),
             )
             .into_any_element()
     }
@@ -143,7 +134,7 @@ impl WorkspaceView {
                 this.weights_changed(cx);
             }
         }));
-        kit::seam(hit, cx)
+        kit::seam(hit, cx).debug_selector(move || format!("ws.seam.{g}"))
     }
 
     fn edge(&self, right: bool, cx: &mut Context<Self>) -> gpui::Stateful<gpui::Div> {
@@ -158,18 +149,22 @@ impl WorkspaceView {
 
 impl Render for WorkspaceView {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let root = div().id("workspace").key_context("Workspace").track_focus(&self.focus).flex_1().min_w_0().h_full().p(Space::MD).flex().flex_col();
+        let root = div().id("workspace").key_context("Workspace").track_focus(&self.focus).debug_selector(|| "workspace".into()).flex_1().min_w_0().h_full().flex().flex_col();
         if self.layout.is_empty() {
             let focus = theme(cx).focus;
-            let empty = kit::panel(Elevation::Hairline, cx)
+            let empty = div()
                 .id("ws-empty")
+                .bg(theme(cx).canvas)
+                .flex()
+                .border_1()
+                .border_color(gpui::transparent_black())
                 .flex_1()
                 .drag_over::<DraggedSession>(move |s, _, _, _| s.border_color(focus))
                 .on_drop(cx.listener(|this, d: &DraggedSession, window, cx| this.drop_session(&d.0, 0, window, cx)))
                 .child(kit::empty_state(Icon::Split, t(cx, "ws.empty.title"), t(cx, "ws.empty.body"), cx));
             return root.child(empty);
         }
-        let mut shell = kit::panel(Elevation::Raised, cx).id("ws-shell").relative().flex_1().min_h_0().flex().overflow_hidden().on_drag_move(cx.listener(
+        let mut shell = div().id("ws-shell").debug_selector(|| "ws-shell".into()).relative().flex_1().min_h_0().flex().overflow_hidden().on_drag_move(cx.listener(
             |this, ev: &DragMoveEvent<SeamDrag>, _, cx| {
                 let w = f32::from(ev.bounds.size.width);
                 if w > 0.0 {

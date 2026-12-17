@@ -1,10 +1,12 @@
+use super::head::head_pill;
 use super::layout::TabId;
 use super::view::{WorkspaceEvent, WorkspaceView};
 use crate::ui::i18n::{t, t_args};
 use crate::ui::icons::Icon;
 use crate::ui::kit::{self, Tone};
 use crate::ui::theme::theme;
-use crate::ui::tokens::{Size, Space};
+use crate::ui::tokens::Space;
+use crate::ui::tokens::shell::{PaneHead, StatusBar};
 use crate::vm::ctx_meter::{MeterTone, compact_tokens, meter_state};
 use crate::vm::prefs_store;
 use crate::vm::resume::{reset_at_of, reset_label};
@@ -109,17 +111,18 @@ impl WorkspaceView {
         move |_, _, _, cx| cx.emit(WorkspaceEvent::Agent(tool, sid.clone()))
     }
 
-    pub(super) fn agent_bar(&self, id: TabId, sid: &str, cx: &mut Context<Self>) -> Option<AnyElement> {
+    pub(super) fn agent_items(&self, id: TabId, sid: &str, cx: &mut Context<Self>) -> Vec<AnyElement> {
+        let mut out: Vec<AnyElement> = Vec::new();
         let (term, agent) = {
             let vm = self.vm.read(cx);
-            let term = vm.state.terminal(sid)?.clone();
+            let Some(term) = vm.state.terminal(sid) else { return out };
             (term.clone(), vm.state.main_agent(sid).cloned())
         };
         if term.ended_at.is_some() {
-            return None;
+            return out;
         }
+        let th = theme(cx).clone();
         let now = jiff::Timestamp::now().as_millisecond();
-        let mut bar = div().id(("agent-bar", id.0)).flex().flex_none().items_center().gap(Space::SM).px(Space::MD).h(Size::ROW).border_b_1().border_color(theme(cx).line);
         if let Some(m) = agent.as_ref().and_then(|a| meter_state(a.context_tokens, a.context_window)) {
             let tone = match m.tone {
                 MeterTone::Ok => Tone::Tertiary,
@@ -130,15 +133,16 @@ impl WorkspaceView {
             let mut meter = div()
                 .id(("agent-meter", id.0))
                 .flex()
+                .flex_none()
                 .items_center()
-                .gap(Space::SM)
-                .w(Size::CTX_METER_W)
-                .child(kit::progress(m.fill, tone, cx))
-                .child(kit::caption(label, cx).flex_none());
+                .gap(Space::XS)
+                .tooltip(kit::tip(label))
+                .child(div().w(StatusBar::QUOTA_W).child(kit::progress(m.fill, tone, cx)))
+                .child(div().text_size(PaneHead::BADGE_TEXT).text_color(tone.color(&th)).child(format!("{:.0}%", m.ratio * 100.0)));
             if m.tone != MeterTone::Ok {
                 meter = meter.cursor_pointer().on_click(cx.listener(Self::emit_tool(AgentTool::Compact, sid.to_owned())));
             }
-            bar = bar.child(meter);
+            out.push(meter.into_any_element());
         }
         if let Some(at) = reset_at_of(term.limit_hit.as_ref(), now) {
             let scheduled = prefs_store::try_get(cx).and_then(|p| p.resume.iter().find(|e| e.pane == sid).map(|e| e.at));
@@ -146,32 +150,26 @@ impl WorkspaceView {
                 Some(s) => t_args(cx, "agent.resume.scheduled", &[("time", reset_text(s, cx))]),
                 None => t_args(cx, "agent.resume.chip", &[("time", reset_text(at, cx))]),
             };
-            bar = bar.child(div().id(("agent-limit", id.0)).cursor_pointer().on_click(cx.listener(Self::emit_tool(AgentTool::Resume, sid.to_owned()))).child(kit::tone_chip(
-                Some(Icon::Clock),
-                label,
-                Tone::Status(Status::Waiting),
-                cx,
-            )));
+            let pill = head_pill(("agent-limit", id.0), Some(Icon::Clock), label, Tone::Status(Status::Waiting).color(&th), cx);
+            out.push(pill.cursor_pointer().on_click(cx.listener(Self::emit_tool(AgentTool::Resume, sid.to_owned()))).into_any_element());
         }
         if term.denied_count.unwrap_or(0) > 0 {
             let n = term.denied_count.unwrap_or(0).to_string();
-            bar =
-                bar.child(div().id(("agent-denied", id.0)).cursor_pointer().on_click(cx.listener(Self::emit_tool(AgentTool::PermAdvisor, sid.to_owned()))).child(kit::tone_chip(
-                    Some(Icon::Shield),
-                    t_args(cx, "agent.perm.chip", &[("count", n)]),
-                    Tone::Status(Status::Error),
-                    cx,
-                )));
+            let pill = head_pill(("agent-denied", id.0), Some(Icon::Shield), t_args(cx, "agent.perm.chip", &[("count", n)]), Tone::Status(Status::Error).color(&th), cx);
+            out.push(pill.cursor_pointer().on_click(cx.listener(Self::emit_tool(AgentTool::PermAdvisor, sid.to_owned()))).into_any_element());
         }
-        bar = bar.child(div().flex_1());
         let queued = prefs_store::try_get(cx).and_then(|p| p.queues.get(sid).map(|q| q.len())).unwrap_or(0);
         let q_label: SharedString = if queued > 0 { t_args(cx, "queue.buttonCount", &[("count", queued.to_string())]) } else { t(cx, AgentTool::Queue.key()) };
-        bar = bar.child(
-            kit::chip((AgentTool::Queue.id(), id.0), Some(Icon::Queue), q_label, cx).cursor_pointer().on_click(cx.listener(Self::emit_tool(AgentTool::Queue, sid.to_owned()))),
-        );
+        let queue = head_pill((AgentTool::Queue.id(), id.0), Some(Icon::Queue), q_label, th.ink_muted, cx);
+        out.push(queue.cursor_pointer().on_click(cx.listener(Self::emit_tool(AgentTool::Queue, sid.to_owned()))).into_any_element());
         for tool in AgentTool::BAR {
-            bar = bar.child(kit::icon_button((tool.id(), id.0), tool.icon(), cx).tooltip(kit::tip(t(cx, tool.key()))).on_click(cx.listener(Self::emit_tool(tool, sid.to_owned()))));
+            out.push(
+                kit::icon_button((tool.id(), id.0), tool.icon(), cx)
+                    .tooltip(kit::tip(t(cx, tool.key())))
+                    .on_click(cx.listener(Self::emit_tool(tool, sid.to_owned())))
+                    .into_any_element(),
+            );
         }
-        Some(bar.into_any_element())
+        out
     }
 }

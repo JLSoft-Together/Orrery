@@ -24,6 +24,7 @@
   "conn.cached": "Cached, connecting",
   "pane.terminal": "Terminal",
   "pane.chat": "Chat",
+  "pane.modeTip": "Switch terminal / chat ({key})",
   "pane.local": "Local {os}",
   "tab.shell": "shell",
   "term.notAttached.title": "Terminal not attached",

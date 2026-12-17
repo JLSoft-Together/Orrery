@@ -2,7 +2,8 @@ use super::layout::{Tab, TabKind, ToolTab, ViewMode};
 use crate::ui::i18n::{os_name, t, t_args};
 use crate::ui::icons::Icon;
 use crate::ui::kit::{self, Tone};
-use crate::ui::tokens::{Space, Type};
+use crate::ui::tokens::Space;
+use crate::ui::tokens::shell::PaneHead;
 use crate::vm::launch::LaunchAgent;
 use crate::vm::model::VmModel;
 use crate::vm::status::Status;
@@ -76,7 +77,7 @@ pub fn header_left(info: &TabInfo, cx: &App) -> Div {
     };
     let mut crumb = div().flex().items_center().gap(Space::XS).min_w_0().overflow_hidden().whitespace_nowrap().child(place);
     if let Some(p) = &info.project {
-        crumb = crumb.child(kit::crumb_sep(cx)).child(kit::text(SharedString::from(p.clone()), Type::SM, Tone::Primary, cx).font_weight(FontWeight::MEDIUM));
+        crumb = crumb.child(kit::crumb_sep(cx)).child(kit::text(SharedString::from(p.clone()), PaneHead::TEXT, Tone::Primary, cx).font_weight(FontWeight::MEDIUM));
     }
     if let Some(b) = &info.branch {
         crumb = crumb.child(kit::crumb_sep(cx)).child(kit::icon(Icon::Branch, Tone::Tertiary, cx)).child(kit::truncate(SharedString::from(b.clone())));

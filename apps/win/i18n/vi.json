@@ -24,6 +24,7 @@
   "conn.cached": "Bản lưu, đang kết nối",
   "pane.terminal": "Terminal",
   "pane.chat": "Chat",
+  "pane.modeTip": "Chuyển terminal / chat ({key})",
   "pane.local": "Local {os}",
   "tab.shell": "shell",
   "term.notAttached.title": "Chưa gắn terminal",

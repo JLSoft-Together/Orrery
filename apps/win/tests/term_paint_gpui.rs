@@ -127,7 +127,7 @@ fn many_frames_stay_cheap(cx: &mut TestAppContext) {
 fn scrolled_view_rehashes_everything_when_history_is_full(cx: &mut TestAppContext) {
     let cx = setup(cx);
     let mut model = term_core::TermModel::new(term_core::ModelConfig { scrollback: 5, ..term_core::ModelConfig::new(30, 6) });
-    orrery_win::term::session::bar_cursor_default(&mut model, 5);
+    orrery_win::term::session::default_cursor(&mut model, 5);
     let lines: String = (0..3000).map(|i| format!("l{i}\r\n")).collect();
     model.feed(lines.as_bytes());
     let view = cx.new(|cx| TerminalView::with_model(orrery_win::term::TermSession::from_model(model), false, cx));
@@ -172,17 +172,19 @@ fn two_views_on_one_shared_feed_both_see_new_rows(cx: &mut TestAppContext) {
 }
 
 #[gpui::test]
-fn steady_block_stays_block_and_default_is_blinking_bar(_cx: &mut TestAppContext) {
+fn steady_bar_stays_bar_and_default_is_blinking_block(_cx: &mut TestAppContext) {
     use alacritty_terminal::vte::ansi::CursorShape;
     use orrery_win::term::element::{CursorKind, cursor_kind};
     let s = orrery_win::term::TermSession::bytes(b"$ ", 20, 3);
     let def = s.model().term().cursor_style();
-    assert_eq!((def.shape, def.blinking), (CursorShape::Beam, true));
-    assert_eq!(cursor_kind(def), Some(CursorKind::Bar));
-    let steady = orrery_win::term::TermSession::bytes(b"\x1b[2 q$ ", 20, 3);
+    assert_eq!((def.shape, def.blinking), (CursorShape::Block, true));
+    assert_eq!(cursor_kind(def), Some(CursorKind::Block));
+    let steady = orrery_win::term::TermSession::bytes(b"\x1b[6 q$ ", 20, 3);
     let st = steady.model().term().cursor_style();
-    assert_eq!((st.shape, st.blinking), (CursorShape::Block, false));
-    assert_eq!(cursor_kind(st), Some(CursorKind::Block));
-    let reset = orrery_win::term::TermSession::bytes(b"\x1b[2 q\x1b[0 q", 20, 3);
-    assert_eq!(cursor_kind(reset.model().term().cursor_style()), Some(CursorKind::Bar));
+    assert_eq!((st.shape, st.blinking), (CursorShape::Beam, false));
+    assert_eq!(cursor_kind(st), Some(CursorKind::Bar));
+    let block = orrery_win::term::TermSession::bytes(b"\x1b[2 q$ ", 20, 3);
+    assert_eq!(cursor_kind(block.model().term().cursor_style()), Some(CursorKind::Block));
+    let reset = orrery_win::term::TermSession::bytes(b"\x1b[6 q\x1b[0 q", 20, 3);
+    assert_eq!(cursor_kind(reset.model().term().cursor_style()), Some(CursorKind::Block));
 }

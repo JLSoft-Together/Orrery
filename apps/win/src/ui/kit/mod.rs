@@ -14,6 +14,7 @@ mod command;
 mod controls;
 mod diff_model;
 mod diff_select;
+mod diff_line;
 mod diffview;
 mod dialog;
 mod drag;
@@ -50,6 +51,7 @@ mod splitter;
 mod status;
 mod stepper;
 mod surface;
+pub mod quick_look;
 mod tab;
 mod tabstrip;
 mod text;
@@ -69,6 +71,7 @@ pub use diff_select::{
     DiffSel, TextPos, edge_rows as diff_edge_rows, rows_sel as diff_rows_sel, select_all as diff_select_all, select_line as diff_select_line, select_word as diff_select_word,
     selection_text as diff_selection_text, selection_valid as diff_selection_valid, step_head as diff_step_head,
 };
+pub use diff_line::{diff_code_line, diff_fill, diff_word};
 pub use diffview::{RowPaint, col_at_x as diff_col_at, diff_row, fold_row, gap_row, revert_button, select_color as diff_select_color, text_left as diff_text_left};
 pub use split_select::{SplitItems, side_items as split_side_items, split_items, text_left as split_text_left};
 pub use split_diff::{gutter_space as split_gutter_space, SideMarks, SplitPaint, SplitScroll, frag_at as split_frag_at, gutter as split_gutter, revert_block_at as split_revert_at, row_block as split_row_block, side_marks, split_row};

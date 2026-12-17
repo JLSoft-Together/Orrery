@@ -293,6 +293,7 @@ pub fn run(opts: StartOpts) {
         let use_saved = matches!(opts.source, SourceKind::Core) && opts.prefs && opts.size == StartOpts::default().size;
         let options = super::frame::main_options(cx, &frame, use_saved, (w, h));
         if opts.page.as_deref() == Some("gallery") {
+            let options = gpui::WindowOptions { titlebar: Some(gpui::TitlebarOptions { title: Some("Orrery".into()), ..Default::default() }), ..options };
             let g = cx.open_window(options, |_, cx| cx.new(|_| super::gallery::KitGallery));
             cx.spawn(async move |cx| {
                 if let Ok(h) = g.await {

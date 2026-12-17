@@ -3,12 +3,14 @@ use super::registry::{lock_of, load_page};
 use super::view::SettingsView;
 use crate::ui::i18n::t;
 use crate::ui::icons::Icon;
-use crate::ui::kit::{self, ButtonKind, e2e_id, mark};
+use crate::ui::kit::{self, ButtonKind, Tone, e2e_id, mark};
+use crate::ui::theme::theme;
+use crate::ui::tokens::parts::SettingsPage as S;
 use crate::ui::tokens::Space;
 use crate::vm::prefs_store;
 use crate::vm::route_gate::{NATIVE_ROUTES, gate_open, set_force_web};
 use core_vm::settings::PageLock;
-use gpui::{AnyElement, App, Context, Div, IntoElement, SharedString, div, prelude::*};
+use gpui::{AnyElement, App, Context, Div, FontWeight, IntoElement, SharedString, div, prelude::*};
 
 impl SettingsView {
     pub fn remembered_page(cx: &App) -> SettingsPage {
@@ -28,7 +30,11 @@ impl SettingsView {
         lock_of(p, &self.env).is_some()
     }
 
-    pub(super) fn header_bar(&self, cx: &mut Context<Self>) -> Div {
+    pub(super) fn crumb_bar(&self, cx: &mut Context<Self>) -> Div {
+        let (chrome, line, ink, muted, faint) = {
+            let th = theme(cx);
+            (th.chrome, th.line, th.ink, th.ink_muted, th.ink_faint)
+        };
         let on = prefs_store::get(cx).notifications;
         let node = mark(e2e_id("switch", "settings-notifications"), "switch").value(if on { "on" } else { "off" });
         let sw = kit::switch("settings-notifications", on, true, cx).children(node).on_click(cx.listener(move |_, _, _, cx| {
@@ -36,12 +42,22 @@ impl SettingsView {
             cx.refresh_windows();
         }));
         div()
+            .debug_selector(|| "set-crumb".into())
+            .flex_none()
+            .h(S::CRUMB_H)
+            .px(S::CRUMB_PAD_X)
             .flex()
             .items_center()
-            .justify_end()
             .gap(Space::MD)
-            .px(Space::XXL)
-            .py(Space::XS)
+            .bg(chrome)
+            .border_b_1()
+            .border_color(line)
+            .text_size(S::CRUMB_TEXT)
+            .child(kit::icon(Icon::Gear, Tone::Secondary, cx))
+            .child(div().text_color(muted).child(t(cx, "settings.title")))
+            .child(div().text_color(faint).child(SharedString::from("/")))
+            .child(div().font_weight(FontWeight::MEDIUM).text_color(ink).child(t(cx, self.page.key())))
+            .child(div().flex_1())
             .child(kit::caption(t(cx, "settings.notifications"), cx))
             .child(sw)
     }
@@ -70,6 +86,6 @@ impl SettingsView {
             }));
             rows.push(kit::setting_row(SharedString::from(route), None, sw, cx));
         }
-        Some(kit::field_group(t(cx, "set.preview.title"), super::data::card_of(rows, cx), cx).child(kit::caption(t(cx, "set.preview.hint"), cx)))
+        Some(crate::features::settings::look::field(t(cx, "set.preview.title"), super::data::card_of(rows, cx), cx).child(kit::caption(t(cx, "set.preview.hint"), cx)))
     }
 }

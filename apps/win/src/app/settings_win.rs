@@ -11,7 +11,7 @@ impl Global for SettingsWindow {}
 
 pub fn about_info() -> AboutInfo {
     AboutInfo {
-        version: env!("CARGO_PKG_VERSION").to_owned(),
+        version: crate::boot::single::version().to_owned(),
         build: format!("{} {}", if cfg!(debug_assertions) { "debug" } else { "release" }, std::env::consts::ARCH),
         prefs_dir: crate::vm::prefs::dir().map(|d| d.to_string_lossy().into_owned()),
         gpui: "gpui-pre 0.3.16, gpui-kit 0.13.0".to_owned(),

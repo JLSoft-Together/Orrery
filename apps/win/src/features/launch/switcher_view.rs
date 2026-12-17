@@ -2,9 +2,14 @@ use super::switcher::{Esc, SwitchEntry, Switcher};
 use crate::ui::i18n::{t, t_args};
 use crate::ui::icons::Icon;
 use crate::ui::kit::{self, Dismiss, InputEvent, TextInput, Tone};
-use crate::ui::tokens::{Size, Space};
+use crate::ui::tokens::parts::Palette;
+use crate::ui::tokens::{Space, Type};
 use crate::vm::status::Status;
 use gpui::{App, AppContext, Context, Entity, EventEmitter, FocusHandle, Focusable, IntoElement, KeyDownEvent, Render, SharedString, Subscription, Window, div, prelude::*};
+
+fn row_h() -> gpui::Pixels {
+    Palette::ROW_PAD_Y * 2.0 + Type::MD_LINE
+}
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum SwitcherEvent {
@@ -100,7 +105,7 @@ impl ProjectSwitcherView {
         if let Some(b) = &e.branch {
             main = main.child(kit::caption(SharedString::from(b.clone()), cx));
         }
-        let mut row = kit::menu_item(("switch-row", i), selected, cx).child(kit::icon(Icon::Folder, Tone::Secondary, cx)).child(main);
+        let mut row = kit::menu_item(("switch-row", i), selected, cx).min_h(row_h()).when(i == 0, |r| r.debug_selector(|| "swi-row".into())).child(kit::icon(Icon::Folder, Tone::Secondary, cx)).child(main);
         if e.needs > 0 {
             row = row.child(kit::status_label(Status::Waiting, SharedString::from(e.needs.to_string()), cx));
         }
@@ -117,11 +122,11 @@ impl ProjectSwitcherView {
 }
 
 impl Render for ProjectSwitcherView {
-    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+    fn render(&mut self, win: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let window = self.model.window();
         let selected = self.model.selected();
         let rows: Vec<(usize, SwitchEntry)> = self.model.filtered().into_iter().enumerate().skip(window.start).take(window.len()).map(|(i, e)| (i, e.clone())).collect();
-        let mut list = div().id("switch-list").max_h(Size::PALETTE_LIST).flex().flex_col().overflow_hidden();
+        let mut list = div().id("switch-list").debug_selector(|| "swi-list".into()).max_h(Palette::LIST_MAX_MAIN).flex().flex_col().overflow_hidden();
         if let Some(key) = self.model.empty_kind() {
             list = list.child(kit::caption(t(cx, key), cx).p(Space::MD));
         }
@@ -134,7 +139,8 @@ impl Render for ProjectSwitcherView {
             .key_context("ProjectSwitcher")
             .capture_key_down(cx.listener(|this, ev: &KeyDownEvent, _, cx| this.on_key(ev, cx)))
             .on_mouse_down(gpui::MouseButton::Left, |_, _, cx| cx.stop_propagation())
-            .w(Size::PALETTE_W)
+            .w(Palette::W.min(win.viewport_size().width * 0.9))
+            .debug_selector(|| "swi-frame".into())
             .child(div().px(Space::MD).child(self.input.clone()))
             .child(kit::rule(cx).my(Space::XS))
             .child(list)

@@ -93,6 +93,6 @@ impl SettingsView {
 
     pub(super) fn access_section(&self, cx: &mut Context<Self>) -> Div {
         let rows = vec![self.full_access_row(cx), self.forget_row(cx)];
-        kit::section(t(cx, "set.data.access"), cx).child(card_of(rows, cx))
+        crate::features::settings::look::group(t(cx, "set.data.access"), cx).child(card_of(rows, cx))
     }
 }

@@ -138,3 +138,22 @@ Nhật ký chạy dần, mới nhất ở cuối. Trạng thái từng WP: `wp-s
 - [~] WIN-REOPEN18 (opus), ORCA-OP4 (opus) đang chạy. Sau REOPEN18: WIN-DATA17 + ORCA-OP3.
 - [x] 03:59 Windows Update khởi động lại máy; agent REOPEN18 và OP4 dừng giữa chừng, diff còn nguyên. REOPEN18 còn 2 lỗi clippy; OP4 còn 2 test đỏ + clippy.
 - [x] 04:10 Handoff mới: `.planning/HANDOFF-2026-12-18-0410-win.md`.
+- [x] 04:20 WIN-REOPEN18 commit `a90c1cef`. 04:25 ORCA-OP4 commit `8dc580ef` (còn kéo đổi độ rộng, kéo thanh cuộn, chuyển động gập).
+- [x] Máy chủ nhân cài 2 bản Orrery: 4.1.0 (`AppData/Local`) và 3.4.0 cũ (`Program Files`, icon Desktop trỏ vào đây). Đã báo, chủ nhân tự gỡ.
+- [~] Lượt 17 trên `8dc580ef` ở worktree `D:/work/_full17` (`.jin/logs/full3.sh`). WIN-DATA17 (opus), ORCA-OP3 (opus) đang chạy ở cây chính.
+- [ ] Lượt 17 xanh -> merge `8dc580ef` vào `master` -> push 1 lần lúc 07:00.
+- [x] 04:53 WIN-DATA17 commit (test gói xanh, chưa qua lượt toàn bộ; lượt 18 kiểm). Bản release native CHƯA được chạy trên dữ liệu thật tới khi xong `wp/WIN-FIRSTRUN19.md` (backup lần đầu, nhập cài đặt Tauri, keychain).
+- [~] 04:44 CPU 99% vì 3 lượt cargo cùng lúc: ORCA-OP3 tạm ngừng build tới khi lượt 17 xong.
+- [x] 04:56 ORCA-OP3 commit tách 2 phần: 3A `2e0c0408` (từ bản lưu `.jin/tmp/op3/3A/` + `peek.rs`), 3B `46107e79` (titlebar). CHƯA đo perf_orbit, CHƯA bấm thật, CHƯA NHÌN ảnh: chờ lượt 17 xong (`.jin/op3/live.ps1`).
+- [~] 04:58 giao song song, cargo -j 2: WIN-FIRSTRUN19 (opus, bỏ mục 5 vì `vm/prefs.rs` thuộc OP5), ORCA-OP5 (opus), ORCA-OP6 (sonnet).
+- [ ] Việc nhỏ OP3 để lại: bỏ mục trùng app rail ở `features/rail/head.rs`, bỏ `border_r_1` ở `rail/view.rs`; sidebar phải (Changes / Files / Git log) chưa có gói.
+- [x] 05:12 Lượt 17 trên `8dc580ef`: apps/win 88 bộ 1676 / 0 đỏ, clippy sạch; core 242 bộ 4296 / 1 đỏ (`perf-probe::allocator_counts_live_bytes`, đỏ ngẫu nhiên vì bộ đếm chung với test song song: chạy lại 5 / 5 đạt, đã sửa test `probe-fix` 7 / 7); core clippy sạch; arch 1 lỗi cũ (`generated.rs`); index 0 lỗi.
+- [x] 05:15 Merge `--no-ff` `8dc580ef` vào `master` = `db3cfeea` (ở worktree `D:/work/_full17`), nội dung trùng bản đã test. Quét secret 2 chuỗi giả trong test. Chờ push 07:01.
+- [x] 05:20 ORCA-OP6 commit (PARTIAL: thứ tự hàng file, cung r5, node incoming / outgoing, ghi chú diff chưa làm; CHƯA NHÌN ảnh).
+- [x] 05:24 WIN-FIRSTRUN19 commit `1dd47f5a`: backup lần đầu (`*.json` gốc + `remote/`), dấu `imported` trong `prefs.json`, nhập localStorage WebView2 (đọc LevelDB thật CHƯA KIỂM), keychain, tray mở đúng `ccm`, version thật. Còn: mục 5 (thư mục prefs `orrery-win` của debug tách khỏi release, cần `vm/prefs.rs` sau OP5), `settings_win.rs` / `e2e/bridge.rs` còn `0.1.0`.
+- [x] 05:40 ORCA-OP9 commit (rail bỏ mục trùng app rail + viền; Inbox phẳng; 2 số đo riêng cần token mới ở `ui/tokens`; test 375 mới đo khung; `RailEvent::Open{Inbox,Orbit,Settings}` còn thừa).
+- [x] 05:47 Tắt 1 `tail -f` treo (log op5-g1 đã xong từ 05:13).
+- [x] 05:50 ORCA-OP5 commit: tab, header, đường chia, chat theo Orca; terminal dòng 1.0 + con trỏ khối nhấp nháy; cỡ chữ đã lưu giữ nguyên, mặc định mới 14; perf gõ không đổi (0.226 / 0.223 ms). Main chạy lại 3 bộ 17 / 17. CHƯA NHÌN ảnh, CHƯA bấm thật, dấu tiếng Việt trong terminal chưa nhìn.
+- [ ] Quyết định treo: dòng 1.0 + đệm 4 áp cho cả người đã lưu cỡ chữ (số hàng / cột PTY đổi nhẹ); đang giữ theo Orca.
+- [x] 06:12 ORCA-OP8 commit (Settings vẫn là cửa sổ riêng, thành trang cần `app/root*`; clippy CHƯA chạy, kiểm ở lượt sau).
+- [x] 06:15 ORCA-OP7 commit (code viewer còn 12 / 18 vì `Size::CODE_ROW` dùng chung diff; git status, icon loại file, minimap, bảng markdown chưa làm; CHƯA NHÌN).

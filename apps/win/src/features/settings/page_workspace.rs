@@ -34,12 +34,12 @@ pub fn prompt_rows(v: &Value) -> Vec<(String, String, String)> {
 impl SettingsView {
     fn prompts_card(&self, cx: &mut Context<Self>) -> Div {
         let load = self.data("ccm:prompts-get");
-        let mut col = kit::section(t(cx, "set.workspace.prompts"), cx);
+        let mut col = crate::features::settings::look::group(t(cx, "set.workspace.prompts"), cx);
         if let Some(s) = state_line(load, cx) {
             return col.child(s);
         }
         let rows = load.ready().map(prompt_rows).unwrap_or_default();
-        let mut card = kit::card(None, cx).gap(Space::XXS);
+        let mut card = super::look::card(cx);
         if rows.is_empty() {
             card = card.child(kit::caption(t(cx, "set.prompts.empty"), cx));
         }
@@ -52,7 +52,7 @@ impl SettingsView {
                         .flex()
                         .items_center()
                         .gap(Space::MD)
-                        .min_h(crate::ui::tokens::Size::ROW)
+                        .min_h(crate::ui::tokens::parts::SettingsPage::ROW_MIN_H).py(crate::ui::tokens::parts::SettingsPage::ROW_PAD_Y).when(i > 0, |d| d.border_t_1().border_color(crate::ui::theme::theme(cx).line))
                         .child(kit::icon(Icon::Prompt, Tone::Tertiary, cx))
                         .child(div().flex_1().min_w_0().flex().flex_col().child(kit::truncate(SharedString::from(title))).child(kit::caption(SharedString::from(preview), cx)))
                         .child(kit::icon_button(("set-prompt-del", i), Icon::Trash, cx).tooltip(kit::tip(t(cx, "set.prompts.delete"))).on_click(
@@ -95,10 +95,10 @@ impl SettingsView {
         );
         let n = prefs_store::get(cx).queues.values().map(|q| q.len()).sum::<usize>();
         let queued = kit::caption(t_args(cx, "set.workspace.queued", &[("count", n.to_string())]), cx);
-        let mut page = div().flex().flex_col().gap(Space::XXL);
+        let mut page = div().flex().flex_col().gap(crate::ui::tokens::parts::SettingsPage::GROUP_GAP);
         for (title, rows) in self.workspace_groups(cx) {
             page = page.child(self.group_card(title, rows, cx));
         }
-        page.child(kit::field_group(t(cx, "set.workspace.agent"), card_of(vec![queue, queued], cx), cx)).child(self.prompts_card(cx)).into_any_element()
+        page.child(crate::features::settings::look::field(t(cx, "set.workspace.agent"), card_of(vec![queue, queued], cx), cx)).child(self.prompts_card(cx)).into_any_element()
     }
 }

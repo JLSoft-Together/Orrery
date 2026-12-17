@@ -48,9 +48,10 @@ impl LogView {
                 let is_head = head.as_deref() == Some(c.hash.as_str());
                 let inner = if sel { th.fill_strong } else { th.surface };
                 let mut row = kit::list_row(("log-row", ix), sel, cx)
+                    .debug_selector(move || format!("log-row-{ix}"))
                     .h(Size::LOG_ROW)
                     .gap(Space::SM)
-                    .child(graph_cell(graph, lanes, colors, is_head, inner));
+                    .child(graph_cell(graph, lanes, colors, is_head, c.parents.len() > 1, inner));
                 if c.parents.len() > 1 {
                     row = row.child(kit::icon(Icon::Branch, Tone::Tertiary, cx));
                 }

@@ -188,7 +188,7 @@ impl Render for DiskView {
             _ => None,
         };
         let banners = self.banners(cx);
-        kit::canvas_fill(cx).flex().flex_col().child(kit::page_header(Icon::Disk, t(cx, "disk.title"), cx)).child(
+        kit::canvas_fill(cx).debug_selector(|| "page.disk".into()).flex().flex_col().child(kit::page_header(Icon::Disk, t(cx, "disk.title"), cx).debug_selector(|| "page.disk.head".into())).child(
             div()
                 .id("disk-body")
                 .flex_1()

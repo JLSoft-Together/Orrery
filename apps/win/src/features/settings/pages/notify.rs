@@ -95,7 +95,7 @@ impl SettingsView {
     }
 
     pub(in crate::features::settings) fn group_card(&self, title: SharedString, rows: Vec<Div>, cx: &mut Context<Self>) -> Div {
-        kit::field_group(title, card_of(rows, cx), cx)
+        crate::features::settings::look::field(title, card_of(rows, cx), cx)
     }
 }
 

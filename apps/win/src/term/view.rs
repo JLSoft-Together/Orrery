@@ -9,6 +9,7 @@ use crate::ui::i18n::{t, t_args};
 use crate::ui::icons::Icon;
 use crate::ui::kit::{self, InputEvent, TextInput, Tone};
 use crate::ui::theme::{hsla, theme};
+use crate::ui::tokens::shell::PaneHead;
 use crate::ui::tokens::{Size, Space};
 use alacritty_terminal::grid::Scroll;
 use gpui::{
@@ -344,7 +345,7 @@ impl Render for TerminalView {
         let blink = blink_on(active, self.last_input.elapsed());
         let fixed = self.fixed;
         let show_cursor = self.cursor_always || session_has_pty(self.session.as_deref());
-        let root = div().id("terminal").key_context("Terminal").track_focus(&self.focus).relative().size_full().bg(well).px(Space::XL).py(Space::MD);
+        let root = div().id("terminal").key_context("Terminal").track_focus(&self.focus).relative().size_full().bg(well).p(PaneHead::TERM_PAD);
         let Some(session) = self.session.clone() else { return root };
         let (st, bounds_slot, focus, entity) = (self.paint.clone(), self.bounds.clone(), self.focus.clone(), cx.entity());
         let marked = self.ime.marked().to_owned();

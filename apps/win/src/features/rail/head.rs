@@ -98,7 +98,6 @@ impl RailView {
     }
 
     pub(super) fn header(&self, cx: &mut Context<Self>) -> impl IntoElement {
-        let waiting = self.tree.waiting;
         let icons = self.mode == RailMode::Icons;
         let mut col = div().flex().flex_none().flex_col().gap(Space::XXS).px(if icons { Space::XS } else { SideTree::NAV_PAD_X }).pt(Space::MD).pb(Space::XS);
         if icons {
@@ -107,16 +106,6 @@ impl RailView {
         col.child(self.search_row(icons, cx))
             .when(!icons, |c| c.child(self.status_tabs(cx)))
             .when(!icons && self.tree.session_count > 0, |c| c.child(div().on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation()).child(self.filter.clone())))
-            .child(
-                self.nav_row("rail-inbox", Icon::Inbox, "rail.inbox", RailNav::Inbox, cx)
-                    .when(waiting > 0 && !icons, |r| r.child(kit::attention_badge(waiting, cx)))
-                    .on_click(cx.listener(|_, _, _, cx| cx.emit(RailEvent::OpenInbox))),
-            )
-            .child(
-                self.nav_row("rail-orbit", Icon::Orbit, "rail.orbit", RailNav::Orbit, cx)
-                    .when(!icons, |r| r.child(kit::count(self.tree.session_count, cx)))
-                    .on_click(cx.listener(|_, _, _, cx| cx.emit(RailEvent::OpenOrbit))),
-            )
             .when(!icons, |c| c.child(self.nav_row("rail-tasks", Icon::Tasks, "rail.tasks", RailNav::None, cx)).child(self.group_label(cx)))
             .when(icons, |c| c.child(kit::rule(cx).my(Space::XS)))
     }
@@ -138,8 +127,7 @@ impl RailView {
 
     pub(super) fn footer(&self, cx: &mut Context<Self>) -> impl IntoElement {
         let icons = self.mode == RailMode::Icons;
-        let gear = self.nav_row("rail-settings", Icon::Gear, "rail.settings", RailNav::None, cx).on_click(cx.listener(|_, _, _, cx| cx.emit(RailEvent::OpenSettings)));
-        let help = nav_shell("rail-help", false, cx).child(nav_icon(Icon::Help, false, cx)).tooltip(kit::tip(t(cx, "rail.help")));
+        let help = nav_shell("rail-help", false, cx).min_h(Type::BASE_LINE + SideTree::NAV_PAD_Y * 2.0).child(nav_icon(Icon::Help, false, cx)).tooltip(kit::tip(t(cx, "rail.help")));
         let foot = div()
             .debug_selector(|| "rail-tree.foot".into())
             .flex()
@@ -149,7 +137,7 @@ impl RailView {
             .py(SideTree::FOOT_PAD_Y)
             .border_t_1()
             .border_color(theme(cx).extra.side_divider);
-        if icons { foot.flex_col().child(gear).child(help.justify_center().px(Size::NONE)) } else { foot.items_center().child(gear.flex_1().min_w_0()).child(help) }
+        if icons { foot.flex_col().child(help.justify_center().px(Size::NONE)) } else { foot.items_center().child(help) }
     }
 
     pub(super) fn no_match(&self, cx: &mut Context<Self>) -> AnyElement {

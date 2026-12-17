@@ -1,4 +1,5 @@
-use super::code::{CodeLine, LineExt, LineTone, code_line_ext};
+use super::code::{CodeLine, LineExt, LineTone};
+use super::diff_line::diff_code_line;
 use super::diff_model::{DiffKind, byte_marks, trim_cr};
 use super::diffview::{CURRENT_TINT, mark_color, select_color, tone_of};
 use super::text::{Tone, caption, mono};
@@ -308,9 +309,9 @@ pub fn split_row(id: impl Into<ElementId>, row: &SplitRow, paint: SplitPaint<'_>
             let cl = CodeLine { gutters: &gutters, text: trim_cr(&line.text), tone, marks: paint.marks, current: None, spans: paint.spans, wrap: false, selected: false };
             let select = paint.text_sel.filter(|r| r.start < r.end).map(|r| (r, select_color(th)));
             let ext = LineExt { lead: Some(paint.action), mark_color: if paint.tint { mark_color(kind, th) } else { None }, select };
-            code_line_ext(id, cl, ext, cx)
+            diff_code_line(id, cl, ext, cx)
         }
-        SplitRow::Note { text } => code_line_ext(id, CodeLine::plain(&[None], text, LineTone::Meta), LineExt { lead: Some(None), ..LineExt::default() }, cx),
+        SplitRow::Note { text } => diff_code_line(id, CodeLine::plain(&[None], text, LineTone::Meta), LineExt { lead: Some(None), ..LineExt::default() }, cx),
         SplitRow::Fold { count, .. } => {
             let label = paint.label.unwrap_or_else(|| SharedString::from(count.to_string()));
             let (bg, hover) = (th.hover.opacity(0.5), th.hover);

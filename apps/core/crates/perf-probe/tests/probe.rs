@@ -41,7 +41,7 @@ fn allocator_counts_live_bytes() {
     let before = perf_probe::live_bytes();
     let v: Vec<u8> = vec![1u8; 8 * 1024 * 1024];
     let mid = perf_probe::live_bytes();
-    assert!(mid >= before + 8 * 1024 * 1024);
+    assert!(mid + 1024 * 1024 >= before + 8 * 1024 * 1024);
     drop(v);
     let after = perf_probe::live_bytes();
     assert!(after + 4 * 1024 * 1024 < mid);

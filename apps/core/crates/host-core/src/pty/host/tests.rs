@@ -21,6 +21,15 @@ fn a_shell_spawn_is_resolved_in_home_and_counted() {
 }
 
 #[test]
+fn without_mcp_the_accounts_come_from_the_data_dir_of_this_core() {
+    let data = std::env::temp_dir().join("orrery-own-data");
+    assert_eq!(accounts_for(None, Some(&data)), data.join("accounts"));
+    let core = std::env::temp_dir().join("missing-core");
+    let host = PtyHost::new(Weak::new(), core, Vec::new(), "1".into(), data.join("pty.log"));
+    assert_eq!(host.fresh_panes().data.as_deref(), Some(data.as_path()));
+}
+
+#[test]
 fn bad_spawns_are_refused_with_the_core_error_names() {
     let home = std::env::temp_dir();
     let msg = |m: Value| resolve("r", &m, 0, &home, None).0["message"].clone();

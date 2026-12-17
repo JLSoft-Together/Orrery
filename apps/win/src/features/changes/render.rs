@@ -30,10 +30,11 @@ impl ChangesView {
                 let stage = kit::toggle_button(("chg-stage", ix), stage_icon, f.staged, cx)
                     .tooltip(kit::tip(t(cx, stage_key)))
                     .on_click(cx.listener(move |this, _, _, cx| this.toggle_stage(&p2, cx)));
-                let mut row = kit::list_row(("chg-file", ix), sel, cx)
+                let mut row = super::row::file_row(("chg-file", ix), sel, cx)
+                    .debug_selector(move || format!("chg-file-{ix}"))
                     .tooltip(kit::tip(SharedString::from(tip)))
                     .child(stage)
-                    .child(kit::strong(f.kind.letter(), kind_tone(f.kind), cx).w(Space::LG).flex_none())
+                    .child(kit::strong(f.kind.letter(), kind_tone(f.kind), cx).w(Size::TAG).flex_none().text_center())
                     .child(kit::path_label(&f.path, chars, cx))
                     .on_click(cx.listener(move |this, _, _, cx| this.select(&p1, false, cx)));
                 if f.unstaged && !super::flow::is_conflict(&f) {

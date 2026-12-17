@@ -2,7 +2,8 @@ use crate::ui::i18n::{t, t_args};
 use crate::ui::icons::Icon;
 use crate::ui::kit::{self, Tone};
 use crate::ui::theme::ThemeId;
-use crate::ui::tokens::{Size, Space, Type};
+use crate::ui::tokens::shell::StatusBar;
+use crate::ui::tokens::{Space, Type};
 use crate::vm::dto::PlanLimits;
 use crate::vm::machines::MachineReach;
 use crate::vm::model::VmModel;
@@ -27,7 +28,7 @@ pub fn conn_status(c: &Conn) -> (Status, &'static str) {
 }
 
 fn item(cx: &App) -> Div {
-    div().flex().flex_none().items_center().gap(Space::SM).whitespace_nowrap().text_size(Type::SM).text_color(Tone::Secondary.color(crate::ui::theme::theme(cx)))
+    div().flex().flex_none().items_center().gap(Space::SM).whitespace_nowrap().text_size(StatusBar::TEXT).line_height(Type::SM_LINE).text_color(Tone::Secondary.color(crate::ui::theme::theme(cx)))
 }
 
 pub fn full_label(at: i64, tz: &jiff::tz::TimeZone) -> String {
@@ -62,8 +63,7 @@ pub fn statusbar(
         _ => t(cx, key),
     };
     let live = vm.host.live_terminals().unwrap_or_else(|| vm.state.terminals.iter().filter(|t| t.ended_at.is_none()).count());
-    let mut bar = kit::chrome_bar(Size::STATUS_BAR, cx).id("statusbar").gap(Space::XXL).px(Space::XL).border_t_1().border_color(crate::ui::theme::theme(cx).line);
-    let mut quotas = item(cx).id("sbar-usage").cursor_pointer().gap(Space::XXL).on_click(on_usage).tooltip(kit::tip(t(cx, "sbar.openUsage")));
+    let mut quotas = item(cx).id("sbar-usage").debug_selector(|| "status-bar.usage".into()).cursor_pointer().gap(StatusBar::QUOTA_GAP).text_size(StatusBar::QUOTA_TEXT).on_click(on_usage).tooltip(kit::tip(t(cx, "sbar.openUsage")));
     if let Some(q) = quota(Icon::Claude, t(cx, "sbar.claude"), vm.state.limits.as_ref(), full_at[0], Tone::Status(Status::Working), cx) {
         quotas = quotas.child(q);
     }
@@ -71,24 +71,36 @@ pub fn statusbar(
         quotas = quotas.child(q);
     }
     let volume = vm.host.today_volume().map(|n| t_args(cx, "sbar.todayVolume", &[("value", compact(n))]));
-    bar = bar.child(quotas.child(kit::icon(Icon::Chart, Tone::Tertiary, cx)).when_some(volume, |d, v| d.child(v)));
-    bar = bar.child(div().flex_1());
+    let usage = div().flex_1().min_w(Space::PAD * 4.0).overflow_hidden().child(div().flex().child(quotas.child(kit::icon(Icon::Chart, Tone::Tertiary, cx)).when_some(volume, |d, v| d.child(v))));
+    let mut facts = div().flex().flex_none().items_center().gap(StatusBar::QUOTA_GAP);
     if let Some(ram) = vm.state.ram_bytes {
-        bar = bar.child(item(cx).child(kit::icon(Icon::Mem, Tone::Secondary, cx)).child(t_args(cx, "sbar.ram", &[("value", format_bytes(ram))]))).child(kit::vrule(cx));
+        facts = facts.child(item(cx).child(kit::icon(Icon::Mem, Tone::Secondary, cx)).child(t_args(cx, "sbar.ram", &[("value", format_bytes(ram))])));
     }
-    bar.child(item(cx).child(kit::icon(Icon::Terminal, Tone::Secondary, cx)).child(t_args(cx, "sbar.terminals", &[("count", live.to_string())])))
-        .child(kit::vrule(cx))
+    let facts = facts
+        .child(item(cx).child(kit::icon(Icon::Terminal, Tone::Secondary, cx)).child(t_args(cx, "sbar.terminals", &[("count", live.to_string())])))
         .child(item(cx).child(kit::icon(Icon::Split, Tone::Secondary, cx)).child(t_args(cx, "sbar.shells", &[("count", shells.to_string())])))
         .when(!vm.peers.is_empty(), |b| {
             let online = 1 + vm.peers.iter().filter(|p| p.info.reach == MachineReach::Online).count();
-            b.child(kit::vrule(cx)).child(item(cx).child(kit::icon(Icon::Desktop, Tone::Secondary, cx)).child(t_args(cx, "sbar.hosts", &[("count", online.to_string())])))
+            b.child(item(cx).child(kit::icon(Icon::Desktop, Tone::Secondary, cx)).child(t_args(cx, "sbar.hosts", &[("count", online.to_string())])))
         })
-        .child(kit::vrule(cx))
         .child(kit::status_label(st, conn_text, cx))
-        .child(kit::vrule(cx))
         .child(
-            item(cx).id("sbar-theme").cursor_pointer().on_click(on_theme).child(kit::icon(Icon::Theme, Tone::Secondary, cx)).child(crate::ui::theme::theme_label(theme_id, cx)),
-        )
+            item(cx)
+                .id("sbar-theme")
+                .debug_selector(|| "status-bar.theme".into())
+                .cursor_pointer()
+                .on_click(on_theme)
+                .child(kit::icon(Icon::Theme, Tone::Secondary, cx))
+                .child(crate::ui::theme::theme_label(theme_id, cx)),
+        );
+    kit::chrome_bar(StatusBar::H, cx)
+        .id("statusbar")
+        .debug_selector(|| "status-bar".into())
+        .gap(StatusBar::GAP)
+        .px(StatusBar::PAD_X)
+        .whitespace_nowrap()
+        .child(usage)
+        .child(div().id("sbar-facts").debug_selector(|| "status-bar.facts".into()).min_w_0().overflow_x_scroll().child(facts))
 }
 
 #[cfg(test)]

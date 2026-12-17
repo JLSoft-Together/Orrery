@@ -211,9 +211,10 @@ impl NewSessionView {
 }
 
 impl Render for NewSessionView {
-    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let vp = window.viewport_size();
         if let (Some(body), Some(footer)) = (self.form_body(cx), self.form_footer(cx)) {
-            return self.shell(kit::dialog_sized(kit::DialogSize::Xl, Icon::Edit, t(cx, "tpl.title"), body, footer, cx), cx);
+            return self.shell(kit::dialog_sized(kit::DialogSize::Xl, Icon::Edit, t(cx, "tpl.title"), body, footer, cx), vp, cx);
         }
         let can = self.model.request().is_some() && !self.busy();
         let note = match (self.model.block(), &self.error) {
@@ -247,18 +248,22 @@ impl Render for NewSessionView {
             .child(self.quick_section(cx))
             .children(self.soon_note(cx));
         let footer = div().flex().flex_1().items_center().justify_between().gap(Space::MD).child(div().min_w_0().child(note)).child(buttons);
-        self.shell(kit::dialog_sized(kit::DialogSize::Xl, Icon::Plus, t(cx, "launch.title"), body, footer, cx), cx)
+        self.shell(kit::dialog_sized(kit::DialogSize::Xl, Icon::Plus, t(cx, "launch.title"), body, footer, cx), vp, cx)
     }
 }
 
 impl NewSessionView {
-    fn shell(&self, dialog: gpui::Div, cx: &mut Context<Self>) -> gpui::Stateful<gpui::Div> {
+    fn shell(&self, dialog: gpui::Div, vp: gpui::Size<gpui::Pixels>, cx: &mut Context<Self>) -> gpui::Stateful<gpui::Div> {
         div()
             .id("new-session")
             .key_context("NewSession")
             .track_focus(&self.focus)
             .on_key_down(cx.listener(|this, ev: &KeyDownEvent, window, cx| this.on_key(ev, window, cx)))
             .on_mouse_down(gpui::MouseButton::Left, |_, _, cx| cx.stop_propagation())
-            .child(dialog)
+            .w(crate::ui::tokens::parts::Dialog::W_XL / 0.96)
+            .max_w(gpui::relative(1.0))
+            .flex()
+            .justify_center()
+            .child(dialog.max_h(vp.height * 0.92))
     }
 }

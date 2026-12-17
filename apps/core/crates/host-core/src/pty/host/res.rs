@@ -6,8 +6,12 @@ pub(super) fn home() -> PathBuf {
 
 pub(super) type Prepare<'a> = &'a dyn Fn(Provider, &str) -> std::io::Result<Option<PathBuf>>;
 
+pub(super) fn accounts_for(mcp: Option<&McpLink>, data: Option<&Path>) -> PathBuf {
+    mcp.and_then(|m| m.config.as_deref()).and_then(Path::parent).or(data).map_or_else(|| accounts_dir(&data_dir_from_env()), accounts_dir)
+}
+
 pub fn resolve(rid: &str, msg: &Value, live: usize, home: &Path, mcp: Option<&McpLink>) -> (Value, Option<String>) {
-    let dir = mcp.and_then(|m| m.config.as_deref()).and_then(Path::parent).map_or_else(|| accounts_dir(&data_dir_from_env()), |p| p.join("accounts"));
+    let dir = accounts_for(mcp, None);
     resolve_with(rid, msg, live, home, mcp, &dir, &|p, id| prepare_for_spawn(&dir, p, id))
 }
 
@@ -121,7 +125,8 @@ pub(super) fn answer(msg: &Value, panes: &mut Panes, home: &Path, mcp: Option<&M
     match t {
         "resolve" => {
             let live = panes.live.values().filter(|alive| **alive).count();
-            let (reply, id) = resolve(rid, msg.get("msg").unwrap_or(&Value::Null), live, home, mcp);
+            let dir = accounts_for(mcp, panes.data.as_deref());
+            let (reply, id) = resolve_with(rid, msg.get("msg").unwrap_or(&Value::Null), live, home, mcp, &dir, &|p, id| prepare_for_spawn(&dir, p, id));
             if let Some(id) = id {
                 let cwd = reply.get("cwd").and_then(Value::as_str).unwrap_or("").to_owned();
                 panes.dirs.insert(id.clone(), PaneDir { cwd, live_cwd: None, exited: false });

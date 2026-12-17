@@ -1,4 +1,5 @@
 use std::path::{Path, PathBuf};
+use std::sync::OnceLock;
 
 use crate::vault::{LegacyKey, LegacySource};
 
@@ -20,14 +21,24 @@ pub fn electron_user_data() -> Option<PathBuf> {
     if let Some(p) = var("CCM_ELECTRON_USER_DATA") {
         return Some(PathBuf::from(p));
     }
-    if cfg!(debug_assertions) {
+    if cfg!(debug_assertions) || ISOLATED.get().is_some() {
         return None;
     }
     default_user_data(var("APPDATA").as_deref(), var("HOME").as_deref())
 }
 
+static ISOLATED: OnceLock<String> = OnceLock::new();
+
+pub fn isolate_keyring(service: &str) -> bool {
+    ISOLATED.set(service.to_owned()).is_ok()
+}
+
+pub fn service_from(isolated: Option<&str>, env: Option<String>, debug: bool) -> String {
+    isolated.map(str::to_owned).or(env).unwrap_or_else(|| if debug { "Orrery Dev".into() } else { "Orrery".into() })
+}
+
 pub fn keyring_service() -> String {
-    var("CCM_KEYRING_SERVICE").unwrap_or_else(|| if cfg!(debug_assertions) { "Orrery Dev".into() } else { "Orrery".into() })
+    service_from(ISOLATED.get().map(String::as_str), var("CCM_KEYRING_SERVICE"), cfg!(debug_assertions))
 }
 
 #[cfg(any(windows, test))]
@@ -95,6 +106,15 @@ mod tests {
         if std::env::var("CCM_KEYRING_SERVICE").is_err() {
             assert_eq!(keyring_service(), "Orrery Dev");
         }
+    }
+
+    #[test]
+    fn an_isolated_process_never_gets_the_real_keyring_even_in_release() {
+        assert_eq!(service_from(Some("Orrery Win Dev"), None, false), "Orrery Win Dev");
+        assert_eq!(service_from(Some("Orrery Win Dev"), Some("Orrery".into()), false), "Orrery Win Dev");
+        assert_eq!(service_from(None, None, false), "Orrery");
+        assert_eq!(service_from(None, Some("Mine".into()), false), "Mine");
+        assert_eq!(service_from(None, None, true), "Orrery Dev");
     }
 
     #[test]

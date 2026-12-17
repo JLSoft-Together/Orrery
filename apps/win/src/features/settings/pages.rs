@@ -9,6 +9,7 @@ use super::view::SettingsView;
 use crate::ui::i18n::t;
 use crate::ui::icons::Icon;
 use crate::ui::kit::{self, Tone};
+use crate::ui::tokens::parts::SettingsPage as S;
 use crate::ui::tokens::{Size, Space};
 use gpui::{AnyElement, Context, SharedString, div, prelude::*, uniform_list};
 use std::ops::Range;
@@ -102,13 +103,20 @@ pub struct AboutInfo {
 
 impl SettingsView {
     pub(super) fn nav(&self, cx: &mut Context<Self>) -> AnyElement {
-        let mut col = kit::sidebar(cx).w(Size::SETTINGS_NAV).flex_none().h_full().flex().flex_col().gap(Space::XXS).p(Space::SM).child(self.search_box(cx));
+        let mut col = kit::sidebar(cx).w(Size::SETTINGS_NAV).flex_none().h_full().flex().flex_col().gap(Space::XXS).p(Space::MD).child(self.search_box(cx));
         for p in SettingsPage::ALL {
             let locked = self.nav_locked(p);
             col = col.child(
                 kit::row(&format!("settings-page-{}", p.id()), t(cx, p.key()), p == self.page, cx)
+                    .min_h(S::NAV_MIN_H)
+                    .rounded(S::NAV_RADIUS)
+                    .px(S::NAV_PAD_X)
+                    .py(S::NAV_PAD_Y)
+                    .text_size(S::NAV_TEXT)
+                    .line_height(S::NAV_LINE)
+                    .when(p == self.page, |d| d.font_weight(gpui::FontWeight::MEDIUM).debug_selector(|| "set-nav-active".into()))
                     .when(locked, |d| d.opacity(0.5))
-                    .child(kit::icon(p.icon(), Tone::Tertiary, cx))
+                    .child(kit::icon(p.icon(), Tone::Tertiary, cx).size(S::NAV_ICON))
                     .child(kit::truncate(t(cx, p.key())))
                     .on_click(cx.listener(move |this, _, _, cx| this.set_page(p, cx))),
             );
@@ -132,7 +140,7 @@ impl SettingsView {
                             .flex()
                             .items_center()
                             .gap(Space::MD)
-                            .h(Size::OPTION_COMPACT)
+                            .h(S::ROW_MIN_H)
                             .px(Space::MD)
                             .child(kit::body(t(cx, &r.key), cx).flex_1().min_w_0())
                             .child(div().w(Size::KEYS_W).flex().justify_end().child(kit::kbd(SharedString::from(r.keys.clone()), cx))),

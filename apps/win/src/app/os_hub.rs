@@ -27,7 +27,7 @@ pub fn aumid() -> &'static str {
 }
 
 pub fn data_dir() -> String {
-    std::env::var("CCM_DATA_DIR").ok().or_else(|| crate::vm::prefs::dir().map(|d| d.to_string_lossy().into_owned())).unwrap_or_default()
+    crate::boot::single::data_dir().to_string_lossy().into_owned()
 }
 
 pub fn instance_key() -> String {
@@ -380,5 +380,12 @@ mod tests {
     #[test]
     fn key_carries_app_id() {
         assert!(instance_key().starts_with(aumid()));
+    }
+
+    #[test]
+    fn the_tray_opens_the_same_data_folder_the_app_writes() {
+        let dir = crate::boot::single::data_dir();
+        assert_eq!(data_dir(), dir.to_string_lossy());
+        assert!(instance_key().ends_with(&*dir.to_string_lossy()));
     }
 }

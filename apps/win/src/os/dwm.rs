@@ -30,6 +30,10 @@ mod imp {
         })
     }
 
+    pub fn win11() -> bool {
+        build_number() >= super::WIN11_BUILD
+    }
+
     fn set<T>(hwnd: HWND, attr: DWMWINDOWATTRIBUTE, value: &T) {
         let res = unsafe { DwmSetWindowAttribute(hwnd, attr, (value as *const T).cast(), size_of::<T>() as u32) };
         if let Err(e) = res {
@@ -55,7 +59,12 @@ mod imp {
 }
 
 #[cfg(windows)]
-pub use imp::{apply, hwnd_of};
+pub use imp::{apply, hwnd_of, win11};
+
+#[cfg(not(windows))]
+pub fn win11() -> bool {
+    false
+}
 
 #[cfg(windows)]
 pub fn apply_to_window(window: &gpui::Window, dark: bool, caption: u32, text: u32) {

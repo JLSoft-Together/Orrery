@@ -1,4 +1,4 @@
-use gpui::{App, AppContext, Bounds, Global, TitlebarOptions, WindowBounds, WindowHandle, WindowOptions, px, size};
+use gpui::{App, AppContext, Bounds, Global, WindowBounds, WindowHandle, WindowOptions, px, size};
 
 use super::bounds::{self, COMPACT_MIN, COMPACT_SIZE};
 use super::frame::{app_id, monitors};
@@ -20,7 +20,7 @@ pub fn options(cx: &App) -> WindowOptions {
         None => WindowBounds::Windowed(Bounds::centered(None, size(px(COMPACT_SIZE.0), px(COMPACT_SIZE.1)), cx)),
     };
     WindowOptions {
-        titlebar: Some(TitlebarOptions { title: Some("Orrery".into()), ..Default::default() }),
+        titlebar: Some(super::chrome::titlebar("Orrery")),
         window_bounds: Some(window_bounds),
         window_min_size: Some(size(px(COMPACT_MIN.0), px(COMPACT_MIN.1))),
         app_id: Some(app_id().into()),

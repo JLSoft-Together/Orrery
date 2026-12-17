@@ -112,7 +112,7 @@ impl InboxView {
 
     fn header(&self, cx: &mut Context<Self>) -> impl IntoElement {
         let Counts { waiting, total, machines } = counts(&self.groups);
-        let mut h = kit::page_header(Icon::Pin, t(cx, "inbox.title"), cx);
+        let mut h = kit::page_header(Icon::Pin, t(cx, "inbox.title"), cx).debug_selector(|| "page.inbox.head".into()).min_w_0().overflow_hidden();
         if waiting > 0 {
             h = h.child(kit::tone_chip(None, t_args(cx, "inbox.waiting", &[("count", waiting.to_string())]), Tone::Status(Status::Waiting), cx));
         }
@@ -278,16 +278,17 @@ impl Render for InboxView {
         for g in shown {
             list = list.child(div().max_w(Size::INBOX_MAX).child(self.render_group(g, cx)));
         }
-        div().id("inbox").track_focus(&self.focus).on_key_down(cx.listener(|this, ev: &KeyDownEvent, window, cx| this.on_key(ev, window, cx))).flex_1().min_w_0().h_full().p(Space::MD).flex().flex_col().child(
-            kit::panel(kit::Elevation::Raised, cx)
-                .bg(crate::ui::theme::theme(cx).surface)
-                .flex_1()
-                .min_h_0()
-                .flex()
-                .flex_col()
-                .overflow_hidden()
-                .child(self.header(cx))
-                .child(list),
-        )
+        kit::canvas_fill(cx)
+            .id("inbox")
+            .debug_selector(|| "page.inbox".into())
+            .track_focus(&self.focus)
+            .on_key_down(cx.listener(|this, ev: &KeyDownEvent, window, cx| this.on_key(ev, window, cx)))
+            .flex_1()
+            .min_w_0()
+            .flex()
+            .flex_col()
+            .overflow_hidden()
+            .child(self.header(cx))
+            .child(list)
     }
 }

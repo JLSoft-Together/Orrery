@@ -5,6 +5,7 @@ mod explore_render;
 mod json;
 mod json_view;
 mod load;
+mod look;
 mod md_inline;
 mod md_rows;
 mod md_select;
@@ -23,6 +24,7 @@ mod yaml;
 
 pub use doc::{Ask, Gate, ViewMode};
 pub use load::gate_of;
+pub use look::heading_scale;
 
 pub use explore::SearchOpt;
 pub use view::{FilesView, FindInFile, ToggleSidePanel, ToggleWrap, TreePhase, Viewer};

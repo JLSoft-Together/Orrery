@@ -61,10 +61,9 @@ fn the_worktree_card_is_one_line_open_and_two_lines_folded(cx: &mut TestAppConte
 #[gpui::test]
 fn the_nav_rows_the_group_label_and_the_foot_match(cx: &mut TestAppContext) {
     let (_root, cx) = stage(ThemeId::NeutralDark, Mode::Off, cx);
-    for id in ["rail-search", "rail-inbox", "rail-orbit", "rail-settings"] {
-        near(id, bounds(cx, id).size.height, 32.0);
-        near(id, bounds(cx, id).origin.x - bounds(cx, "rail").origin.x, 8.0);
-    }
+    let id = "rail-search";
+    near(id, bounds(cx, id).size.height, 32.0);
+    near(id, bounds(cx, id).origin.x - bounds(cx, "rail").origin.x, 8.0);
     near("group", bounds(cx, "rail-tree.group").size.height, 32.0);
     near("foot", bounds(cx, "rail-tree.foot").size.height, 45.0);
     near("foot end", bounds(cx, "rail-tree.foot").bottom() - bounds(cx, "rail").bottom(), 0.0);
@@ -171,4 +170,28 @@ fn a_long_name_is_cut_in_the_row_and_whole_in_the_tooltip(cx: &mut TestAppContex
     cx.executor().advance_clock(std::time::Duration::from_millis(20));
     cx.run_until_parked();
     assert!(bounds(cx, "kit.tooltip").size.width > line.size.width);
+}
+
+#[gpui::test]
+fn the_tree_leaves_inbox_orbit_and_settings_to_the_app_rail(cx: &mut TestAppContext) {
+    for mode in [RailMode::Full, RailMode::Compact, RailMode::Icons] {
+        let (root, cx) = stage(ThemeId::NeutralDark, Mode::Off, cx);
+        let rail = rail_of(&root, cx);
+        rail.update(cx, |r, cx| r.set_mode(mode, cx));
+        cx.run_until_parked();
+        for id in ["rail-inbox", "rail-orbit", "rail-settings"] {
+            assert!(cx.debug_bounds(id).is_none(), "{id} is still in the tree in {mode:?}");
+        }
+        for id in ["app-rail.inbox", "app-rail.orbit", "app-rail.settings"] {
+            assert!(cx.debug_bounds(id).is_some(), "{id} is missing in {mode:?}");
+        }
+    }
+}
+
+#[gpui::test]
+fn the_tree_filter_sits_right_under_the_search_row(cx: &mut TestAppContext) {
+    let (_root, cx) = stage(ThemeId::NeutralDark, Mode::Off, cx);
+    let (search, group) = (bounds(cx, "rail-search"), bounds(cx, "rail-tree.group"));
+    assert!(group.origin.y > search.bottom(), "{search:?} {group:?}");
+    assert!(f32::from(group.origin.y - search.bottom()) < 120.0, "{search:?} {group:?}");
 }

@@ -1,13 +1,17 @@
-use crate::ui::theme::{Theme, hsla_of};
+use crate::ui::theme::Theme;
 use core_vm::graph::{GraphRow, MAX_LANES};
 use gpui::{Bounds, Hsla, PathBuilder, Window, canvas, fill, point, prelude::*, px, size};
 
 pub const ROW_H: f32 = 24.0;
-pub const LANE_W: f32 = 12.0;
-pub const GRAPH_PAD: f32 = 8.0;
+pub const LANE_W: f32 = 11.0;
+pub const GRAPH_PAD: f32 = 11.0;
 pub const DOT_R: f32 = 3.5;
 pub const STROKE: f32 = 1.5;
-pub const PALETTE: usize = 8;
+pub const PALETTE: usize = 5;
+pub const HEAD_R: f32 = 6.5;
+pub const HEAD_DOT_R: f32 = 1.5;
+pub const MERGE_R: f32 = 4.5;
+pub const MERGE_HOLE_R: f32 = 2.0;
 pub const CURVE_STEPS: usize = 8;
 
 pub fn lane_x(i: usize) -> f32 {
@@ -70,11 +74,11 @@ pub fn segments(row: &GraphRow, height: f32) -> Vec<Seg> {
 }
 
 pub fn palette(th: &Theme) -> [Hsla; PALETTE] {
-    let t = th.tokens.as_ref();
-    [t.model_1, t.model_2, t.model_3, t.model_4, t.model_5, t.model_6, t.model_7, t.model_8].map(hsla_of)
+    let e = &th.extra;
+    [e.graph_1, e.graph_2, e.graph_3, e.graph_4, e.graph_5]
 }
 
-pub fn graph_cell(row: GraphRow, lanes: usize, colors: [Hsla; PALETTE], head: bool, inner: Hsla) -> impl IntoElement {
+pub fn graph_cell(row: GraphRow, lanes: usize, colors: [Hsla; PALETTE], head: bool, merge: bool, inner: Hsla) -> impl IntoElement {
     canvas(
         |_, _, _| (),
         move |b, _, window, _| {
@@ -97,9 +101,14 @@ pub fn graph_cell(row: GraphRow, lanes: usize, colors: [Hsla; PALETTE], head: bo
                 let rect = Bounds { origin: point(cx - px(r), cy - px(r)), size: size(px(r * 2.0), px(r * 2.0)) };
                 window.paint_quad(fill(rect, c).corner_radii(px(r)));
             };
-            dot(DOT_R, ring, window);
             if head {
-                dot(DOT_R - STROKE, inner, window);
+                dot(HEAD_R, ring, window);
+                dot(HEAD_DOT_R, inner, window);
+            } else if merge {
+                dot(MERGE_R, ring, window);
+                dot(MERGE_HOLE_R, inner, window);
+            } else {
+                dot(DOT_R, ring, window);
             }
         },
     )

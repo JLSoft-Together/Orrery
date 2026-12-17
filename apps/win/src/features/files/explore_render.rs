@@ -1,4 +1,5 @@
 use super::explore::SearchOpt;
+use super::look;
 use super::view::FilesView;
 use crate::ui::i18n::{t, t_args};
 use crate::ui::icons::Icon;
@@ -8,6 +9,7 @@ use crate::ui::tokens::{Size, Space, Type};
 use crate::vm::explorer_find::Phase;
 use crate::vm::explorer_tabs::{ExplorerTab, enabled, next_tab};
 use crate::vm::status::Status;
+use crate::vm::tree::project_name;
 use core_vm::search_view::{HitRun, SearchRow, hit_runs};
 use core_vm::todo_view::TODO_TAGS;
 use gpui::{AnyElement, Context, FontWeight, IntoElement, KeyDownEvent, SharedString, div, prelude::*, uniform_list};
@@ -28,7 +30,7 @@ impl FilesView {
             ExplorerTab::Todo => self.todo_panel(cx),
         };
         let reason = (self.explore.repo == Some(false)).then(|| kit::caption(t(cx, "files.tab.noRepo"), cx).px(Space::MD).pb(Space::XS));
-        div().size_full().flex().flex_col().child(self.tabs_el(cx)).children(reason).child(div().flex_1().min_h_0().child(body)).into_any_element()
+        div().size_full().flex().flex_col().child(look::tree_toolbar(SharedString::from(project_name(&self.tree.root)), cx)).child(self.tabs_el(cx)).children(reason).child(div().flex_1().min_h_0().child(body)).into_any_element()
     }
 
     fn tabs_el(&mut self, cx: &mut Context<Self>) -> AnyElement {

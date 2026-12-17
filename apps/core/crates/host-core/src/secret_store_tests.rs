@@ -117,6 +117,49 @@ fn old_items_move_into_one_bundle_and_are_deleted() {
     assert_eq!(n(&os.writes), 1);
 }
 
+fn keeping(os: &Os) -> Arc<SecretStore> {
+    Arc::new(SecretStore::new(Box::new(os.clone())).keeping_old_items())
+}
+
+#[test]
+fn the_app_store_leaves_the_items_an_older_orrery_still_reads() {
+    let os = Os::default();
+    for (i, name) in BUNDLED.iter().enumerate() {
+        lock(&os.items).insert((*name).into(), format!("v{i}"));
+    }
+    let s = keeping(&os);
+    assert_eq!(found(s.fetch(vault::MASTER)).as_deref(), Some("v0"));
+    assert_eq!(os.bundle().len(), BUNDLED.len());
+    assert!(s.put(keys::RELAY_SECRET, Some("new")));
+    for (i, name) in BUNDLED.iter().enumerate() {
+        assert_eq!(lock(&os.items).get(*name), Some(&format!("v{i}")), "{name}");
+    }
+    assert_eq!(n(&os.deletes), 0);
+    assert_eq!(found(keeping(&os).fetch(keys::RELAY_SECRET)).as_deref(), Some("new"));
+}
+
+#[test]
+fn kept_items_survive_a_bundle_write_that_failed_first() {
+    let os = Os::default();
+    lock(&os.items).insert(vault::MASTER.into(), "m".into());
+    os.fail_write.store(true, Ordering::SeqCst);
+    let s = keeping(&os);
+    assert_eq!(found(s.fetch(vault::MASTER)).as_deref(), Some("m"));
+    os.fail_write.store(false, Ordering::SeqCst);
+    assert!(s.put(keys::SIGN_SECRET, Some("s")));
+    assert_eq!(lock(&os.items).get(vault::MASTER).cloned().as_deref(), Some("m"));
+}
+
+#[test]
+fn a_secret_the_user_removes_is_also_removed_from_the_old_item() {
+    let os = Os::default();
+    lock(&os.items).insert(keys::CF_TOKEN_SECRET.into(), "tok".into());
+    let s = keeping(&os);
+    assert!(s.put(keys::CF_TOKEN_SECRET, None));
+    assert!(!os.bundle().contains_key(keys::CF_TOKEN_SECRET));
+    assert!(!lock(&os.items).contains_key(keys::CF_TOKEN_SECRET));
+}
+
 #[test]
 fn a_failed_read_during_migration_writes_and_deletes_nothing() {
     let os = Os::default();

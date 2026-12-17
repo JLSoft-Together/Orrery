@@ -1,27 +1,27 @@
 use super::marks::SharedMarks;
 use crate::vm::launch::launch_argv;
+use alacritty_terminal::term::Config;
+use alacritty_terminal::vte::ansi::{CursorShape, CursorStyle};
 use parking_lot::{Mutex, MutexGuard};
 use portable_pty::{Child, CommandBuilder, MasterPty, PtySize, native_pty_system};
 use std::io::{Read, Write};
 use std::path::PathBuf;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
-use alacritty_terminal::term::Config;
-use alacritty_terminal::vte::ansi::{CursorShape, CursorStyle};
 use term_core::{DEFAULT_SCROLLBACK, ModelConfig, ModelEvent, SLACK_LINES, TermModel};
 use thiserror::Error;
 
 const READ_CHUNK: usize = 16 * 1024;
 
-pub fn bar_cursor_default(model: &mut TermModel, scrollback: usize) {
-    let config = Config { scrolling_history: scrollback + SLACK_LINES, default_cursor_style: CursorStyle { shape: CursorShape::Beam, blinking: true }, ..Config::default() };
+pub fn default_cursor(model: &mut TermModel, scrollback: usize) {
+    let config = Config { scrolling_history: scrollback + SLACK_LINES, default_cursor_style: CursorStyle { shape: CursorShape::Block, blinking: true }, ..Config::default() };
     model.term_mut().set_options(config);
     let _ = model.take_events();
 }
 
 fn new_model(cols: u16, rows: u16) -> TermModel {
     let mut model = TermModel::new(ModelConfig::new(cols, rows));
-    bar_cursor_default(&mut model, DEFAULT_SCROLLBACK);
+    default_cursor(&mut model, DEFAULT_SCROLLBACK);
     model
 }
 

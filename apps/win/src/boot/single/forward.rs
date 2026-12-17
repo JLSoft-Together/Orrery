@@ -17,7 +17,7 @@ pub fn forward_second_in(dir: &Path, args: &[String]) -> i32 {
     let is = |a: &str| is_link(a);
     let opened = core_instance::opened_from(&core_instance::compat::filter_args(args, &is), &is);
     if peer.hello().is_ok() {
-        let me = AppInfo::new(CHANNEL, VERSION);
+        let me = AppInfo::new(channel_id(), VERSION);
         return match core_instance::second_instance(&peer, &me, &opened, false, &|_| false) {
             Second::Done => 0,
             _ => 1,
@@ -69,7 +69,7 @@ mod tests {
 
     fn owner(d: &Path, spy: Arc<Spy>) -> Guard {
         let Outcome::Owner(mut g) = core_instance::acquire(d).unwrap() else { panic!("not owner") };
-        g.publish(AppInfo::new(CHANNEL, VERSION), spy).unwrap();
+        g.publish(AppInfo::new(channel_id(), VERSION), spy).unwrap();
         g
     }
 

@@ -1,7 +1,7 @@
 use super::commands::Command;
 use super::root::{Overlay, Page, Root};
 use crate::ui::i18n::{t, t_args};
-use crate::ui::kit::{InputEvent, TextInput};
+use crate::ui::kit::{FieldSize, InputEvent, TextInput};
 use crate::vm::layouts::{clean_name, upsert};
 use crate::vm::machines::{LOCAL_ID, SessionRef};
 use crate::vm::prefs_store;
@@ -117,7 +117,7 @@ impl Root {
 
     pub fn open_save_layout(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let n = prefs_store::try_get(cx).map_or(0, |p| p.layouts.len()) + 1;
-        let input = cx.new(|cx| TextInput::new(t(cx, "layout.nameHint"), None, cx));
+        let input = cx.new(|cx| TextInput::new(t(cx, "layout.nameHint"), None, cx).framed(FieldSize::Lg));
         let default = t_args(cx, "layout.defaultName", &[("n", n.to_string())]).to_string();
         input.update(cx, |i, cx| i.set_text(&default, cx));
         let sub = cx.subscribe_in(&input, window, |_, _, _: &InputEvent, _, _| {});

@@ -1,4 +1,5 @@
 pub mod bounds;
+pub mod chrome;
 pub mod close;
 pub mod compact;
 #[cfg(feature = "host")]

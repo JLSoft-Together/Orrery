@@ -7,7 +7,20 @@ use super::tauri_compat;
 use crate::os::OsEvent;
 use crate::ui::i18n::{I18n, locale_from_env};
 
-pub const CHANNEL: &str = if cfg!(debug_assertions) { "dev" } else { "stable" };
+pub fn channel_for(debug: bool, build: &'static str) -> &'static str {
+    if debug { "dev" } else { build }
+}
+
+#[cfg(feature = "host")]
+pub fn channel_id() -> &'static str {
+    channel_for(cfg!(debug_assertions), host_core::channel::Channel::current().id())
+}
+
+#[cfg(not(feature = "host"))]
+pub fn channel_id() -> &'static str {
+    channel_for(cfg!(debug_assertions), "stable")
+}
+
 pub const NO_SINGLE_ENV: &str = "ORRERY_E2E_NO_SINGLE";
 
 #[derive(Debug, PartialEq, Eq)]
@@ -33,9 +46,18 @@ pub fn sender() -> async_channel::Sender<OsEvent> {
 
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 
+#[cfg(feature = "host")]
+pub fn version() -> &'static str {
+    host_core::channel::version()
+}
+
+#[cfg(not(feature = "host"))]
+pub fn version() -> &'static str {
+    VERSION
+}
+
 pub fn data_dir() -> PathBuf {
-    use crate::vm::core_env::{DATA_FOLDER, app_support, lookup};
-    lookup("CCM_DATA_DIR").filter(|d| !d.trim().is_empty()).map(PathBuf::from).unwrap_or_else(|| app_support().join(DATA_FOLDER))
+    crate::vm::core_env::data_dir()
 }
 
 pub const JUST_CLOSED: std::time::Duration = std::time::Duration::from_secs(15);
@@ -216,7 +238,7 @@ mod backend {
 
     pub fn start(args: &[String]) -> Boot {
         let dir = data_dir();
-        let mut opts = InstanceOptions::new(dir.clone(), CHANNEL, VERSION, args.to_vec(), legacy());
+        let mut opts = InstanceOptions::new(dir.clone(), channel_id(), VERSION, args.to_vec(), legacy());
         opts.no_single = no_single();
         match instance_acquire(&opts, &|h| ask_switch(&h.channel)) {
             Err(e) => {

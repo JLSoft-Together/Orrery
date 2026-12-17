@@ -1,10 +1,10 @@
 use super::drag::drag_ghost_at;
 use super::e2e::{e2e_id, e2e_part, mark};
-use super::tab::{tab, tab_strip};
+use super::tab::{divider_between, tab, tab_strip};
 use super::text::{Tone, icon};
 use crate::ui::icons::Icon;
 use crate::ui::theme::theme;
-use crate::ui::tokens::{Size, Space};
+use crate::ui::tokens::shell::Tabs;
 use gpui::{App, ElementId, FocusHandle, KeyDownEvent, SharedString, Window, div, prelude::*};
 use std::ops::Range;
 use std::rc::Rc;
@@ -213,8 +213,8 @@ impl TabStrip {
 impl RenderOnce for TabStrip {
     fn render(self, _: &mut Window, cx: &mut App) -> impl IntoElement {
         let th = theme(cx).clone();
-        let range = self.avail.map_or(0..self.model.tabs.len(), |w| self.model.overflow(w, f32::from(Size::TAB_MAX)).range());
-        let mut strip = tab_strip(cx).id(e2e_id("tabstrip", &self.name)).gap(Space::XS).px(Space::MD).overflow_hidden();
+        let range = self.avail.map_or(0..self.model.tabs.len(), |w| self.model.overflow(w, f32::from(Tabs::MAX + Tabs::STRIP_GAP)).range());
+        let mut strip = tab_strip(cx).id(e2e_id("tabstrip", &self.name)).overflow_hidden();
         if let Some(f) = &self.focus {
             strip = strip.track_focus(f);
         }
@@ -241,10 +241,19 @@ impl RenderOnce for TabStrip {
             });
         }
         let target = self.model.drag_target();
+        let len = self.model.tabs.len();
+        let tab_hover = th.extra.tab_hover;
         for i in range {
             let item = &self.model.tabs[i];
             let tab_id: ElementId = e2e_part("tabstrip", &self.name, &item.id).into();
-            let mut close = div().id(e2e_part("tabstrip", &self.name, &format!("{}.close", item.id))).flex_none().cursor_pointer();
+            let mut close = div()
+                .id(e2e_part("tabstrip", &self.name, &format!("{}.close", item.id)))
+                .flex()
+                .items_center()
+                .justify_center()
+                .cursor_pointer()
+                .hover(move |s| s.bg(tab_hover))
+                .child(icon(Icon::Close, Tone::Tertiary, cx).size(Tabs::CLOSE_ICON));
             if let Some(h) = self.on_event.clone() {
                 close = close.on_click(move |_, window, cx| {
                     cx.stop_propagation();
@@ -252,7 +261,9 @@ impl RenderOnce for TabStrip {
                 });
             }
             let lead = if item.attention { icon(Icon::Waiting, Tone::Status(crate::vm::status::Status::Waiting), cx) } else { icon(Icon::Terminal, Tone::Tertiary, cx) };
-            let mut t = tab(tab_id, lead, item.label.clone(), i == self.model.active, close, cx).children(mark(e2e_part("tabstrip", &self.name, &item.id), "tab").label(item.label.clone()).value(if i == self.model.active { "selected" } else { "" }));
+            let look = (i == self.model.active, true, divider_between(self.model.active, len, i));
+            let mut t = tab(tab_id, lead, item.label.clone(), look, close, cx)
+                .children(mark(e2e_part("tabstrip", &self.name, &item.id), "tab").label(item.label.clone()).value(if i == self.model.active { "selected" } else { "" }));
             if let Some(h) = self.on_event.clone() {
                 let h2 = h.clone();
                 let payload = DraggedTab { strip: self.name.clone(), from: i, label: item.label.clone() };

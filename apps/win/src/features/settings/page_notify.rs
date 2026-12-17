@@ -23,7 +23,7 @@ pub fn tele_steps(v: &Value) -> TeleStep {
 impl SettingsView {
     fn telegram_card(&self, cx: &mut Context<Self>) -> Div {
         let load = self.data("ccm:telegram-state");
-        let col = kit::section(t(cx, "set.tele.title"), cx);
+        let col = crate::features::settings::look::group(t(cx, "set.tele.title"), cx);
         if let Some(s) = state_line(load, cx) {
             return col.child(s);
         }
@@ -64,7 +64,7 @@ impl SettingsView {
 
     fn phone_card(&self, cx: &mut Context<Self>) -> Div {
         let load = self.data("ccm:phone-state");
-        let col = kit::section(t(cx, "set.notify.phone"), cx);
+        let col = crate::features::settings::look::group(t(cx, "set.notify.phone"), cx);
         if let Some(s) = state_line(load, cx) {
             return col.child(s);
         }
@@ -81,7 +81,7 @@ impl SettingsView {
     }
 
     pub(super) fn notify_page(&mut self, cx: &mut Context<Self>) -> AnyElement {
-        let mut page = div().flex().flex_col().gap(Space::XXL);
+        let mut page = div().flex().flex_col().gap(crate::ui::tokens::parts::SettingsPage::GROUP_GAP);
         for (title, rows) in self.notify_groups(cx) {
             page = page.child(self.group_card(title, rows, cx));
         }

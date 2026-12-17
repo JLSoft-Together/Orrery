@@ -16,3 +16,11 @@
 - Nhìn thấy được: có. Report: `WIN-REFS13-report.md`.
 
 ## Nhật ký
+
+- 17/12 tối: nền `vm/git_remote.rs` (đăng ký repo với core, thử lại đúng 1 lần khi `denied`) + 3 trường prefs, test lib pass.
+- 17/12 tối: cây refs (`refs_model.rs`, `refs.rs`, `render_refs.rs`), test model pass. Lệch quy trình: code hiển thị của cả 5 phần viết liền rồi mới chạy test giao diện chung, không tách từng phần như brief yêu cầu.
+- 17/12 tối: thanh công cụ dọc + menu More + Compare (`ops.rs`, `render_ops.rs`).
+- 17/12 tối: dialog Push (`push_model.rs`, `push.rs`, `render_push.rs`), 9 test model pass.
+- 17/12 tối: dialog New branch (`branch.rs`) và menu Stash (`stash.rs`, `render_stash.rs`).
+- 17/12 tối: nối dây thật (`core_source.rs` 1 dòng, main đồng ý), test core thật, 4 cảnh đã xem, report xong.
+- 17/12 khuya: sửa theo review 1: push chốt theo hash ở core (`preview/branches/push.rs`), `stale`, khoá Push khi đang lưu tài khoản, L1 đến L3, test `push_safety.rs` + `wiring.rs` + `push_tests.rs`. Chi tiết ở report.

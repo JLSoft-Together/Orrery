@@ -21,8 +21,8 @@ Phần Git và Changes của `win.md`. Khung app: `win.md`. Core in-process: `wi
 | `apps/win/src/ui/kit/diff_select.rs::selection_text` | Chuỗi copy, bỏ gap, fold, ghi chú |
 | `apps/win/src/ui/kit/diff_select.rs::step_head` | Di chuyển đầu chọn; `edge_rows` tính số hàng tự cuộn |
 | `apps/win/src/ui/kit/diffview.rs::col_at_x` | Cột từ toạ độ x (shape một dòng) |
-| `apps/win/src/features/changes/text_sel.rs::TextSel` | Trạng thái kéo, bấm đúp (từ), bấm ba (dòng), Shift+bấm |
-| `apps/win/src/features/changes/text_sel.rs::plan_press` | Quyết định Grow, Line, Word hoặc Caret |
+| `apps/win/src/features/changes/sel_state.rs::TextSel` | Trạng thái kéo, bấm đúp (từ), bấm ba (dòng), Shift+bấm |
+| `apps/win/src/features/changes/sel_state.rs::plan_press` | Quyết định Grow, Line, Word hoặc Caret |
 
 - Click thường (không kéo) vẫn chạy `click_item`: ghi chú, revert, F7 giữ nguyên.
 - Ctrl+C và Ctrl+A chỉ khi diff có focus. Ctrl+C chỉ copy chữ, không copy số dòng hay +/-.
@@ -34,7 +34,7 @@ Phần Git và Changes của `win.md`. Khung app: `win.md`. Core in-process: `wi
 
 | File | Vai trò |
 |---|---|
-| `apps/win/src/features/gitlog/view.rs::LogView` | Pane Git Log chỉ đọc, nối `core_vm::git_refs::LogState` |
+| `apps/win/src/features/gitlog/view.rs::LogView` | Pane Git Log, nối `core_vm::git_refs::LogState` |
 | `apps/win/src/vm/git_log.rs::GitLogSource` | Nguồn refs / page / commit / diff; bản host ở `vm/git_log_host.rs` |
 | `apps/core/crates/host-core/src/git_log.rs::refs` | Đưa cwd về gốc repo trước khi đọc, nếu không diff file ra rỗng |
 | `apps/win/src/ui/kit/split_diff.rs::SplitScroll` | 2 danh sách cuộn đồng bộ + gutter nối |
@@ -62,3 +62,20 @@ Phần Git và Changes của `win.md`. Khung app: `win.md`. Core in-process: `wi
 - Patch chỉ áp khi diff đọc lại giống bản đang hiện. Diff không phải UTF-8 thì khoá ghi theo hunk.
 - `GIT_LITERAL_PATHSPECS=1` cho lệnh nhận path, KHÔNG đặt cho `commit` (hook của user nhận env này).
 - Không reset, push, `--force`, `--no-verify`; squash không có Abort vì cần reset.
+
+## Refs, push, branch, stash (WIN-REFS13) và chọn chữ 2 cột (WIN-SPLITSEL)
+
+| File | Vai trò |
+|---|---|
+| `apps/win/src/vm/git_remote.rs` | Mọi kênh `ccm:git-*` ghi / mạng; gọi trong `background_spawn` vì core có hộp xác nhận |
+| `apps/win/src/features/gitlog/refs.rs`, `refs_model.rs`, `render_refs.rs` | Cây branch / tag, yêu thích, so sánh; nhớ ở `vm/prefs.rs` |
+| `apps/win/src/features/gitlog/push.rs`, `push_model.rs`, `render_push.rs` | Dialog Push: gửi `head` đã xem, `stale` thì xem lại, khoá khi đang lưu tài khoản |
+| `apps/win/src/features/gitlog/branch.rs`, `stash.rs` | Tạo / xoá branch, menu stash |
+| `apps/core/crates/core-desk/src/preview/branches/push.rs` | `push_head` chốt 1 hash; preview, quét secret và push dùng chung; upstream đặt riêng sau push |
+| `apps/win/src/ui/kit/split_select.rs` | Đổi mỗi cột Split thành `DiffItem` để dùng lại `diff_select` |
+
+- KHÔNG push theo tên ref: commit chen giữa quét và push sẽ lên remote mà chưa quét.
+- Quét bị cắt (200 commit / 16 MB) trả `scanError: "partial"`, phải chặn. Merge commit chưa được quét.
+- `canvas` đo bounds phải có `top_0().left_0()`, thiếu thì nằm dưới phần tử trước nó.
+- App native phải gọi `host_core::preview::ipc::install` (`vm/core_source.rs`), thiếu thì mọi kênh git / file bị từ chối.
+- Test core thật: KHÔNG dùng `CoreSource::headless()` (tắt desk), dùng mặc định hoặc `with_options`.

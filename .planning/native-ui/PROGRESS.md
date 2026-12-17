@@ -68,3 +68,29 @@ Nhật ký chạy dần, mới nhất ở cuối. Trạng thái từng WP: `wp-s
 - [x] Review ô gõ toast (opus): CHƯA MERGE, 3 HIGH (ô không hiện trong app thật), 1 MED. Đã sửa Windows: `pane_index` không để key tab đè id pty; trạng thái lúc gửi đọc thẳng store (`turn_of`); trang Thông báo nối core 2 chiều (`vm/notify_sync.rs`, trước đây chỉ ghi pref riêng), test vòng thật ở `tests/core_host.rs`. Mac CHƯA hỗ trợ: backend `electron` làm `toast.show` thiếu body, `parse_full` trả None; cần máy Mac để sửa và thử.
 - LOW để lại: session có shell nền thoát sau khi xong lượt thì toast cũ bị từ chối; dòng trích dẫn `>>>>>>> chữ` trong Markdown bị coi là dấu conflict.
 - [x] Full 14 + chạy lại phần sửa: win 67 suite, core 98 suite, shell 50, web / pwa / relay xanh, clippy sạch. Commit 4, merge --no-ff vào master local, CHƯA push. Giao WIN-REFS13 + WIN-SPLITSEL trên nhánh `feat/win-git-refs`.
+- [~] Giao thêm WIN-VIEW8 (sonnet, xem ảnh / markdown / JSON, chỉ đọc). 3 agent đang chạy: REFS13, SPLITSEL, VIEW8. Master local e9ee2db0 chưa push.
+- Phát hiện (REFS13): app native Windows chưa gọi `preview::ipc::install`, mọi kênh Git / file qua core bị từ chối trong app thật. Main cho sửa `vm/core_source.rs`. Mac cũng không gọi: cần sửa và thử trên Mac.
+- [~] WIN-SPLITSEL về vòng 1: code + 11 test xanh, ảnh đạt; TRẢ LẠI vì chưa có test chuột thật qua hit-test. Màu chọn ở theme tối gần màu nền xoá (chung với Inline), để xử lý riêng.
+- [~] WIN-VIEW8 về vòng 1: 46 test xanh nhưng TRẢ LẠI. `ccm:read-file` NotPorted là do test dùng `.headless()` (desk tắt), app thật có desk. Phải bỏ đường đọc thẳng đĩa khi có hub, test core thật assert chặt, nghe file đổi, giải mã ảnh từng loại, test chuột thật.
+- [~] WIN-REFS13 về: agent báo 16/17, thiếu mở Push từ PR panel / Explorer. Đang review độc lập (opus).
+- [x] WIN-SPLITSEL vòng 2: 17 test chuột thật, bỏ dòng nối thì 11 đỏ; sửa thêm lỗi canvas đo bounds lệch (cả Inline). CHƯA: tự cuộn khi chuột ra hẳn ngoài cửa sổ. Chờ full run.
+- [~] Giao WIN-ACCESS9 (sonnet): công tắc toàn quyền file trong Cài đặt.
+- [~] Review WIN-REFS13 (opus): CHƯA MERGE. H1 "Vẫn push" đẩy commit chưa quét; M1 preview cũ; M2 push bằng tài khoản cũ. Main xác nhận trong code; core (`ipc_git.rs:162`) quét và push đều theo tên nên Tauri cũng dính. TRẢ LẠI: chốt 1 hash cho preview, quét, push.
+- Lỗi có sẵn, để gói sau: `features/agent/turn.rs:170` push không gửi `ref` nên luôn `denied`; hộp xác nhận quá 300 giây bấm không tác dụng và không báo; kit `Dialog` Tab kẹt khi có từ 3 điểm dừng; mở Push từ PR panel / Changes (PSH-001).
+- [~] WIN-VIEW8 vòng 2 về: core thật assert chặt, bỏ đọc thẳng đĩa, YAML báo lỗi thay vì đoán. CHƯA: nghe file đổi (native chưa forward `ccm:preview-changed`: `vm/channels.rs:157`, `host/bridge.rs:76`), chọn chép chữ, cây thư mục còn `read_dir` thẳng (có từ trước). Đang review (sonnet).
+- [x] WIN-ACCESS9: công tắc toàn quyền + quên thư mục trong Cài đặt > Dữ liệu, main đã đọc code, xem ảnh. Giữ sau khi mở lại: có test ở core `preview/grants.rs`, chưa thử qua app. Chờ full run.
+- Cần làm tiếp sau VIEW8: cây thư mục và danh sách file còn `read_dir` thẳng (`features/files/view.rs:141,178`), nên TẮT toàn quyền vẫn xem được TÊN file ở thư mục ngoài; chuyển sang `ccm:list-dir`.
+- [~] Review WIN-VIEW8 (sonnet): CHƯA MERGE, 3 HIGH (YAML lồng sâu làm tắt app, markdown nhiều link treo, ảnh động ăn RAM), 6 MED. Giao agent mới (opus) sửa + thêm liệt kê thư mục qua core và nghe file đổi.
+- [x] Review vòng 2 WIN-REFS13: MERGE ĐƯỢC. Đang dọn 3 lỗi nhẹ.
+- [~] Giao PUSH-SCAN10 (sonnet): web gửi `head`, quét bị cắt thì phải cảnh báo.
+- [x] WIN-VIEW8 vòng 3 (opus) về: 11/11 mục, CHƯA chọn chép chữ. Đang review lại.
+- [ ] Main CHƯA nhìn ảnh VIEW8 vòng 3 (hook giới hạn số ảnh / 10 phút): mở 1 lần `.jin/logs/v8c-sheet.png` (4 cảnh: denied, svg, json, markdown) trước khi commit.
+- [x] Review vòng 2 WIN-VIEW8: mọi HIGH / MED đã đóng. MED "mất watch khi core khởi động lại" main bác: `CoreSource::boot` tạo HostCore 1 lần, `slot.core` và `install` là set-once, sau Ok không boot lại; "unwatch thả nhầm view khác" bác: `Subs` đếm ref (`preview/watch.rs:213`). LOW để lại: SVG filter nặng không có timeout; số nguyên lớn lệch web.
+- ĐÓNG BĂNG code: không mở gói mới tới khi REFS13 + PUSH-SCAN10 về, chạy full 15, commit. Gói sau: lỗi nhỏ gom (turn.rs push, Dialog Tab, hộp xác nhận 300 s, PSH-001, màu chọn theme tối), chọn chép chữ trong Files.
+- [x] PUSH-SCAN10 về: web gửi `head`, quét bị cắt thì chặn (core-desk + ui-api 1343, vitest 522, typecheck sạch). Main đang soát.
+- LỖI CÓ SẴN, ưu tiên gói sau (PUSH-PHONE11): push từ điện thoại (`branches_page.dart` -> `branch.push` -> `viewer_map`) KHÔNG quét secret. Ép quét ở host-core phải kèm sửa Dart: app điện thoại cũ hiểu lỗi `secrets` thành push xong. Merge commit cũng chưa được quét.
+- [~] Full 15 đang chạy (log `.jin/logs/*-15.log`), không sửa code tới khi xong.
+- Brief sẵn cho đợt sau: PUSH-PHONE11 (opus, bảo mật, vá ở host-core bằng `needsConfirm`), WIN-FIX12 (sonnet).
+- [x] Full 15: win 76 suite / 1576, core 98 / 2679 (chạy lại core-desk + ui-api 1343 sau khi sửa clippy), shell 50, web 4578 + 1 chập chờn (telegramTyped, chạy riêng xanh 3/3), pwa 388, relay 538; clippy sạch, typecheck sạch. Merge --no-ff vào master local, CHƯA push.
+- Test web chập chờn khi máy nặng: `DevicesView.test.ts` (qr popover), `telegramTyped.test.ts` (shell pane counts). Cần sửa cách chờ.
+- [~] Giao PUSH-PHONE11 (opus) + WIN-FIX12 (sonnet) trên nhánh `feat/push-phone-fixes`.

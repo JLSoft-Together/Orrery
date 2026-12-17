@@ -12,4 +12,6 @@
 - Model: opus. Report: `ORCA-OP1-report.md`.
 
 ## Nhật ký
-- Việc 1: theme neutral-light / neutral-dark sinh từ `ui-base/src/theme/native-themes.json`, khoá phụ ở `theme/extra.rs` (57 khoá), bóng nhiều lớp, 28 biến thể cũ khớp golden lấy từ HEAD; test ui-base 79 đạt, 1 đỏ có sẵn (`i18n_keys_match_web_snapshot`, thiếu khoá so với web, không thuộc gói).
+- Việc 1: theme neutral-light / neutral-dark sinh từ `ui-base/src/theme/native-themes.json`, khoá phụ ở `theme/extra.rs` (57 khoá), bóng nhiều lớp, 28 biến thể cũ khớp golden lấy từ HEAD; test ui-base 79 đạt, 1 đỏ ngoài gói (`i18n_keys_match_web_snapshot`: khoá i18n agent khác vừa thêm, chưa có trong snapshot web).
+- Việc 3: Geist + Geist Mono v1.8.2 (bản 1.802, đúng bản Orca dùng) qua gen-fonts-native, ghim SHA-256, `--check` đạt.
+- Việc 4: `ui/tokens/{shell,parts}.rs` khai số đo SPEC-12b, `Type` thêm bậc 10/11/12.5/18/20/24 và line-height. Việc 5: `THIRD_PARTY_NOTICES`.

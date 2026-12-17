@@ -4,9 +4,9 @@ Nhật ký chạy dần, mới nhất ở cuối. Trạng thái từng WP: `wp-s
 
 ## Tóm tắt hiện tại
 
-- Handoff: `.planning/HANDOFF-2026-12-17-1815-win.md`. 7 gói win code xong, CHƯA COMPILE, CHƯA TEST, CHƯA NHÌN, chưa commit.
-- Đang chạy: WIN-GIT8 (opus), WIN-FIND6 (sonnet); nhật ký ở cuối brief trong `wp/`.
-- 17/12 ~18:25 chủ nhân CHO BUILD + TEST. Main là nơi duy nhất chạy cargo (`-j 6`, debug=0, incremental=0; dừng nếu ổ D < 80 GB). Log ở `.jin/logs/`.
+- Handoff: `.planning/HANDOFF-2026-12-18-0230-win.md`. Nhánh `feat/push-phone-fixes`, chưa merge, chưa push; hẹn push 07:00 18/12.
+- Mục tiêu: UI native giống hệt Orca (`SPEC-12`, gói OP1..OP10). Đang chạy: ORCA-OP1, WIN-FIX16.
+- Kế: nhận 2 gói, lượt test 16 (lần đầu chạy đủ mọi crate core), merge `--no-ff`, push, rồi OP2.
 
 ## Lưu trữ
 
@@ -116,3 +116,6 @@ Nhật ký chạy dần, mới nhất ở cuối. Trạng thái từng WP: `wp-s
 - [x] PHONE11 commit: 40 suite 2628 pass, clippy sạch, gateway 16 pass. Chưa thử trên điện thoại thật.
 - [x] WIN-FILESEL14 về, main đọc code, nhận: chọn chép chữ code + markdown, cây tự cập nhật, dòng dài. Test agent chạy xanh; suite tổng chạy ở lượt 16. CHƯA NHÌN `.jin/shots-filesel14/`. Nợ: Changes còn bản `plan_press` / `edge_hold` trùng kit (gộp ở OP6).
 - [~] Main vá tiếp: quét merge commit (`--cc`) + báo `partial` cho UTF-16.
+- BUG QUY TRÌNH: `full2.sh` chỉ chạy 7 / 30 crate core nên sót test đỏ `ui-base::i18n_keys_match_web_snapshot` (thiếu 6 chuỗi, đã nằm trong bản push dbb253b3). Đã thêm chuỗi, đổi script sang `--workspace`; lượt 16 là lượt đầu chạy đủ.
+- [x] Main vá quét merge commit + UTF-16 (2 test đỏ trước, 225 pass, clippy sạch) và 6 chuỗi i18n; đã commit.
+- [x] 02:30 Handoff mới: `.planning/HANDOFF-2026-12-18-0230-win.md`.

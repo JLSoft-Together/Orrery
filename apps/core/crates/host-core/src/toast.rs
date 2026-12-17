@@ -18,6 +18,12 @@ pub struct Answer {
     pub url: String,
 }
 
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct IdleTurn {
+    pub terminal_id: String,
+    pub since: String,
+}
+
 #[derive(Debug, Clone, PartialEq)]
 pub struct Toast {
     pub tag: String,
@@ -29,6 +35,7 @@ pub struct Toast {
     pub persistent: bool,
     pub snooze: Option<(String, String)>,
     pub answers: Vec<Answer>,
+    pub idle: Option<IdleTurn>,
 }
 
 pub fn tag_of(key: &str) -> String {
@@ -69,7 +76,13 @@ pub fn parse_full(v: &Value) -> Option<Toast> {
         persistent,
         snooze: snooze_url.zip(snooze_label).map(|(u, l)| (u.to_owned(), l.to_owned())),
         answers: Vec::new(),
+        idle: idle_of(&v["idle"]),
     })
+}
+
+fn idle_of(v: &Value) -> Option<IdleTurn> {
+    let id = |k: &str| text(&v[k], MAX_ID).filter(|s| !s.is_empty()).map(str::to_owned);
+    Some(IdleTurn { terminal_id: id("terminalId")?, since: id("since")? })
 }
 
 pub fn esc(v: &str) -> String {

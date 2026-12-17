@@ -82,7 +82,9 @@ fn entries(items: &[host_core::facade::InboxItem]) -> Vec<InboxEntry> {
 }
 
 pub fn host_feed(vf: &Frame, snap: &VmSnapshot) -> HostFeed {
+    let extras = vf.frame.full || vf.frame.changes.slices.contains(SliceMask::SNAPSHOT) || vf.frame.changes.slices.contains(SliceMask::EXTRAS);
     HostFeed {
+        notify: snap.state.extras.notify.as_ref().filter(|_| extras).and_then(val).map(Box::new),
         stale: vf.frame.changes.slices.contains(SliceMask::STALE).then_some(snap.stale),
         order: vf.frame.terminal_order.as_ref().map(|o| o.iter().map(|s| s.to_string()).collect()),
         header: vf.frame.header.as_ref().and_then(val).and_then(|v| serde_json::from_value::<HostHeader>(v).ok()),

@@ -30,9 +30,18 @@ pub fn try_get(cx: &App) -> Option<&Prefs> {
 }
 
 pub fn update(cx: &mut App, f: impl FnOnce(&mut Prefs)) {
-    if !cx.has_global::<PrefsStore>() {
-        return;
+    let Some(before) = try_get(cx).cloned() else { return };
+    change(cx, f);
+    super::notify_sync::push(&before, get(cx), cx);
+}
+
+pub fn mirror_notify(cx: &mut App, settings: &serde_json::Value) {
+    if cx.has_global::<PrefsStore>() {
+        change(cx, |p| super::notify_sync::mirror(p, settings));
     }
+}
+
+fn change(cx: &mut App, f: impl FnOnce(&mut Prefs)) {
     let store = cx.global_mut::<PrefsStore>();
     let before = store.prefs.clone();
     f(&mut store.prefs);

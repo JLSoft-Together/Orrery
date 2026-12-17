@@ -223,7 +223,11 @@ impl VmModel {
                         got_events = true;
                     }
                 }
-                SourceMsg::Host(feed) => {
+                SourceMsg::Host(mut feed) => {
+                    if let Some(n) = feed.notify.take() {
+                        super::prefs_store::mirror_notify(cx, &n);
+                        changed = true;
+                    }
                     let host_changed = self.host.apply(feed);
                     host_dirty |= host_changed;
                     changed |= host_changed;

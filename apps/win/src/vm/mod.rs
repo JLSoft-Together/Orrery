@@ -65,6 +65,7 @@ pub mod model;
 mod model_marks;
 pub mod notes;
 pub mod notify;
+pub mod notify_sync;
 pub mod orbit;
 pub mod orbit_detail;
 pub mod orbit_lanes;

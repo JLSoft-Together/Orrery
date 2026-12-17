@@ -88,6 +88,8 @@ const en = {
   conflicts: {
     left: '{n} conflict left | {n} conflicts left',
     none: 'No conflict markers left',
+    broken: 'Conflict markers left that cannot be split',
+    brokenHint: 'Conflict markers are left or broken. Edit the file by hand.',
     doneHint: 'All conflicts in this file are resolved. Mark it resolved to stage it.',
     markResolved: 'Mark resolved',
     block: 'Conflict at line {line}',
@@ -773,6 +775,8 @@ const vi: typeof en = {
   conflicts: {
     left: 'Còn {n} xung đột',
     none: 'Không còn dấu xung đột',
+    broken: 'Còn dấu xung đột không tách được',
+    brokenHint: 'Dấu xung đột còn sót hoặc bị hỏng. Hãy sửa file bằng tay.',
     doneHint: 'Đã giải hết xung đột trong file này. Bấm Đánh dấu đã giải để stage.',
     markResolved: 'Đánh dấu đã giải',
     block: 'Xung đột ở dòng {line}',

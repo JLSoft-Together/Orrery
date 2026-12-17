@@ -10,6 +10,13 @@ use crate::util::{name_of, toast_tag};
 
 #[derive(Debug, Clone, PartialEq, Serialize)]
 #[serde(rename_all = "camelCase")]
+pub struct IdleTurn {
+    pub terminal_id: String,
+    pub since: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Serialize)]
+#[serde(rename_all = "camelCase")]
 pub struct ToastContent {
     pub tag: String,
     pub title: String,
@@ -22,6 +29,8 @@ pub struct ToastContent {
     pub snooze_url: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub snooze_label: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub idle: Option<IdleTurn>,
 }
 
 #[derive(Debug, Clone, PartialEq, Default, Serialize)]
@@ -132,6 +141,7 @@ pub fn toast_content(terminal: &TerminalSession, locale: ToastLocale, url: &str,
         persistent: true,
         snooze_url: None,
         snooze_label: None,
+        idle: None,
     }
 }
 
@@ -140,7 +150,7 @@ mod tests {
     use super::*;
 
     fn content() -> ToastContent {
-        ToastContent { tag: "t".into(), title: "Title".into(), body: "secret".into(), url: "http://x".into(), open: "o".into(), dismiss: "d".into(), persistent: true, snooze_url: None, snooze_label: None }
+        ToastContent { tag: "t".into(), title: "Title".into(), body: "secret".into(), url: "http://x".into(), open: "o".into(), dismiss: "d".into(), persistent: true, snooze_url: None, snooze_label: None, idle: None }
     }
 
     #[test]

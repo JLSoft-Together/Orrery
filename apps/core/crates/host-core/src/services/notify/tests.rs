@@ -113,3 +113,29 @@ fn raise_applies_quiet_level_throttle_focus_and_share_mode() {
     assert_eq!(crate::sync::lock(&ui.notices)[1].title, text(&core.locale()).hidden_toast);
     let _ = std::fs::remove_dir_all(dir);
 }
+
+#[test]
+fn a_finished_agent_gets_a_reply_box_unless_its_screen_shows_something_else() {
+    let t = text("en");
+    let turn = IdleTurn { terminal_id: "t1".into(), since: "2026-12-17T00:00:00.000Z".into() };
+    let pane = |running, screen| Some(BoardPane { id: "pty-1".into(), pid: 7, running, screen, menu: None });
+    for screen in [ScreenAsk::Unread, ScreenAsk::Clear] {
+        let r = idle_reply(&turn, pane(true, screen), t).expect("reply");
+        assert_eq!((r.pane_key.as_str(), r.item_id.as_str(), r.stamp.as_str()), ("pty-1", "idle:t1", "idle|2026-12-17T00:00:00.000Z"));
+        assert_eq!(r.placeholder, t.reply_next);
+    }
+    for screen in [ScreenAsk::Menu, ScreenAsk::Draft, ScreenAsk::Unsure] {
+        assert!(idle_reply(&turn, pane(true, screen), t).is_none());
+    }
+    assert!(idle_reply(&turn, pane(false, ScreenAsk::Clear), t).is_none() && idle_reply(&turn, None, t).is_none());
+}
+
+#[test]
+fn the_idle_turn_is_read_from_the_toast_and_needs_both_fields() {
+    let mut v = show("abc");
+    assert!(parse_full(&v).unwrap().idle.is_none());
+    v["idle"] = json!({ "terminalId": "t1" });
+    assert!(parse_full(&v).unwrap().idle.is_none());
+    v["idle"] = json!({ "terminalId": "t1", "since": "s" });
+    assert_eq!(parse_full(&v).unwrap().idle, Some(IdleTurn { terminal_id: "t1".into(), since: "s".into() }));
+}

@@ -2,6 +2,7 @@ use std::sync::Arc;
 
 use serde_json::Value;
 
+use core_store::model::TerminalStatus;
 use core_store::ServerMessage;
 
 use crate::client::{parse_client_message, ClientMessage};
@@ -134,6 +135,10 @@ pub struct TrustedTap {
 }
 
 impl TrustedTap {
+    pub fn turn_of(&self, id: &str) -> Option<(TerminalStatus, Option<String>)> {
+        self.tap.store.with(|s| s.get_terminal(id).map(|t| (t.status, t.status_since.clone())))
+    }
+
     pub(crate) fn new(tap: StoreTap) -> TrustedTap {
         TrustedTap { tap }
     }

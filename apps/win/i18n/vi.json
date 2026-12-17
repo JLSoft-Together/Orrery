@@ -326,7 +326,7 @@
   "notify.kind.security": "Xin quyền",
   "notify.open": "Mở",
   "notify.reply.title": "Chưa gửi câu trả lời",
-  "notify.reply.changed": "Câu hỏi đã đổi hoặc đã được trả lời.",
+  "notify.reply.changed": "Agent đã chạy tiếp, hoặc câu hỏi đã được trả lời.",
   "notify.reply.gone": "Pane đã đóng.",
   "notify.reply.busy": "Pane đang bận, hãy thử lại.",
   "notify.reply.tooLong": "Câu trả lời dài quá 2000 ký tự.",

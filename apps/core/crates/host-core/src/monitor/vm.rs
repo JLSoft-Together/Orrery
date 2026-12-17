@@ -44,7 +44,7 @@ impl VmSink for Forward {
 
 pub struct VmHandle {
     inputs: Arc<VmInputs>,
-    monitor: Mutex<Option<Monitor>>,
+    pub(super) monitor: Mutex<Option<Monitor>>,
     sink: Mutex<Option<Arc<Forward>>>,
     pump: Mutex<Option<Pump>>,
     inbox: Arc<Mutex<Arc<Vec<InboxItem>>>>,

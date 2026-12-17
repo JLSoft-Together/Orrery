@@ -261,6 +261,7 @@ pub fn run(opts: StartOpts) {
         #[cfg(feature = "e2e")]
         let notifier = crate::e2e::probe::wrap_notifier(notifier);
         let (src, commands, wiring) = pick_source(&opts.source, notifier.clone(), cx);
+        cx.set_global(crate::vm::notify_sync::NotifyLink(commands.clone()));
         let vm = cx.new(|cx| {
             let mut m = VmModel::start(src, persist, cx);
             m.set_commands(commands);

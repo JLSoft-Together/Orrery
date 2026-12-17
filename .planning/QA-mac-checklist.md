@@ -105,3 +105,4 @@ Chủ nhân 2026-11-19: mọi phần cần test trên Mac ghi hết vào file n�
 - [ ] Rê chuột hoặc giữ ⌘ lên link file trong terminal -> popover 8 dòng; `.env` không đọc.
 - [ ] Dải chip lệnh hay dùng dưới pane shell (zsh có shell integration), bấm chip chỉ điền, không chạy.
 - [ ] `shell.log` có dòng `[mem]` sau 5 phút, có số RAM máy.
+- [ ] Toast trả lời khi agent rảnh: bật backend toast đầy đủ cho app native (host-core/src/config.rs, core-serve/src/config.rs toast_full), thử toast có ô nhập.

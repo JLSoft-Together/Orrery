@@ -8,7 +8,9 @@ use serde_json::Value;
 use super::facts::{flag, Facts, KEY_NOTIFY};
 use super::text::{text, Text};
 use crate::core::HostCore;
-use crate::toast::{notice_of, parse_full, tag_of, Toast};
+use crate::monitor::idle_item;
+use crate::term_hub::{wall_ms, BoardPane, ScreenAsk};
+use crate::toast::{notice_of, parse_full, tag_of, IdleTurn, Toast};
 use crate::ui::{Notice, NoticeReply};
 
 pub const THROTTLE_MS: i64 = 30_000;
@@ -53,6 +55,12 @@ pub fn reply_in(items: &[InboxItem], plan_of: &dyn Fn(&str) -> Option<InboxAnswe
     Some(NoticeReply { pane_key: item.pane_key.clone()?, item_id: item.id.clone(), stamp, placeholder: t.reply_placeholder.to_owned(), send_label: t.reply_send.to_owned() })
 }
 
+pub fn idle_reply(turn: &IdleTurn, pane: Option<BoardPane>, t: &Text) -> Option<NoticeReply> {
+    let pane = pane.filter(|p| p.running && p.menu.is_none() && matches!(p.screen, ScreenAsk::Unread | ScreenAsk::Clear))?;
+    let item = idle_item(&turn.terminal_id, &turn.since, &pane.id);
+    Some(NoticeReply { pane_key: pane.id, item_id: item.id, stamp: item.stamp, placeholder: t.reply_next.to_owned(), send_label: t.reply_send.to_owned() })
+}
+
 pub fn notice_for(core: &HostCore, toast: &Toast) -> Notice {
     let t = text(&core.locale());
     let mut n = notice_of(toast);
@@ -60,7 +68,10 @@ pub fn notice_for(core: &HostCore, toast: &Toast) -> Notice {
         mask_for_share(t, &mut n);
     } else if core.is_native() {
         let vm = core.vm();
-        n.reply = reply_in(&vm.inbox(), &|id| vm.answer_plan(id), &toast.tag, t);
+        n.reply = match &toast.idle {
+            Some(turn) => idle_reply(turn, vm.pane_of(&turn.terminal_id).and_then(|k| vm.inputs().board.pane_now(&k, wall_ms())), t),
+            None => reply_in(&vm.inbox(), &|id| vm.answer_plan(id), &toast.tag, t),
+        };
     }
     n
 }

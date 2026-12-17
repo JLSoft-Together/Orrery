@@ -1,6 +1,7 @@
 pub struct Text {
     pub hidden_toast: &'static str,
     pub reply_placeholder: &'static str,
+    pub reply_next: &'static str,
     pub reply_send: &'static str,
     pub break_title: &'static str,
     pub break_body: &'static str,
@@ -32,6 +33,7 @@ pub struct Text {
 const EN: Text = Text {
     hidden_toast: "New notification (content hidden while sharing the screen)",
     reply_placeholder: "Type a reply",
+    reply_next: "Type the next prompt",
     reply_send: "Send",
     break_title: "Time for a short break",
     break_body: "Drink some water, stand up and walk around for a few minutes. Next reminder in {n} minutes.",
@@ -50,7 +52,7 @@ const EN: Text = Text {
     bug_title: "Send logs?",
     bug_crash: "Orrery closed unexpectedly last time. Send logs to help the developer fix it?",
     bug_open: "Send logs…",
-    reply_changed: "Reply not sent: the question changed or was already answered.",
+    reply_changed: "Reply not sent: the agent moved on, or the question was already answered.",
     reply_gone: "Reply not sent: the session is no longer open.",
     reply_busy: "Reply not sent: the session is busy.",
     reply_empty: "Reply not sent: the text is empty.",
@@ -63,6 +65,7 @@ const EN: Text = Text {
 const VI: Text = Text {
     hidden_toast: "Có thông báo mới (ẩn nội dung khi đang chia sẻ màn hình)",
     reply_placeholder: "Nhập câu trả lời",
+    reply_next: "Nhập prompt tiếp theo",
     reply_send: "Gửi",
     break_title: "Nghỉ một chút nhé",
     break_body: "Uống một cốc nước, đứng dậy đi lại vài phút. {n} phút nữa sẽ nhắc tiếp.",
@@ -81,7 +84,7 @@ const VI: Text = Text {
     bug_title: "Gửi log?",
     bug_crash: "Orrery đã bị tắt đột ngột lần trước. Gửi log giúp dev sửa lỗi?",
     bug_open: "Gửi log…",
-    reply_changed: "Chưa gửi câu trả lời: câu hỏi đã đổi hoặc đã được trả lời.",
+    reply_changed: "Chưa gửi câu trả lời: agent đã chạy tiếp, hoặc câu hỏi đã được trả lời.",
     reply_gone: "Chưa gửi câu trả lời: session không còn mở.",
     reply_busy: "Chưa gửi câu trả lời: session đang bận.",
     reply_empty: "Chưa gửi câu trả lời: nội dung trống.",

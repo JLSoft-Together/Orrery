@@ -47,7 +47,7 @@ Contracts: on connect one `snapshot`, then incremental events (`packages/shared/
 7. v97 Orrery Remote: paired, end-to-end encrypted phone may open / close panes, type, edit files, run git / commands; prompts submit immediately; off by default; v120 role per phone (view / chat / full); secrets never leave the machine (§11au).
 8. v98 push: notifications carry agent, session, project, pending question, masked, max 120 characters; per-phone "Include content" (`remote-integration.md` §7.6).
 9. v117 Review with Codex: ChangesPane button opens a Codex pane running `codex review` on uncommitted changes, only on the owner's click.
-10. Native UI toast reply (2026-12-09): text the owner types in a waiting pane's OS notification and sends is written into that pane plus Enter.
+10. Native UI toast reply (2026-12-09): text the owner types in the OS notification of a waiting pane, or (2026-12-17) of an agent that just finished and sits idle at an empty prompt, and sends is written into that pane plus Enter; refused once that turn moved on.
 11. v120 F18 read-only share link `/app/g#<code>` for chosen panes (30 min to 24 h, one-time ticket); guest sees only pane list, status, masked chat.
 12. v120 G14: Run pane builds a release APK / AAB only on the owner's click, after a green preflight.
 13. v120 G16: an owner-picked APK / AAB goes to a paired phone over LAN or relay with a one-time, expiring token.

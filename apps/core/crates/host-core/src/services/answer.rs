@@ -9,9 +9,9 @@ use core_vm::toasts::{ToastInput, ToastKind};
 
 use super::text::{text, Text};
 use crate::core::HostCore;
-use crate::monitor::{answer_plan, InboxItem};
+use crate::monitor::{answer_plan, is_idle_item, InboxItem};
 use crate::sync::lock;
-use crate::term_hub::{wall_ms, BoardPane, KeysError, KeysGuard, KeysRoute, ScreenAsk, Typed, Typist, KEYS_READY_MAX};
+use crate::term_hub::{is_clear, wall_ms, BoardPane, KeysError, KeysGuard, KeysRoute, ScreenAsk, Typed, Typist, KEYS_READY_MAX};
 use crate::ui::NoticeReplyEvent;
 
 pub const REFUSED_TOAST: &str = "reply-refused";
@@ -19,6 +19,7 @@ pub const REPLY_TEXT_MAX: usize = 2_000;
 pub const SETTLE_STEP: Duration = Duration::from_millis(50);
 const REFUSED_MS: u64 = 6_000;
 const WAITING: &str = "waiting";
+const IDLE: &str = "idle";
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum TextResult {
@@ -159,7 +160,10 @@ fn locate(world: &World<'_>, ask: &Ask<'_>) -> Result<(InboxItem, BoardPane), Te
     let key = item.pane_key.clone().filter(|k| !k.is_empty()).ok_or(TextResult::Changed)?;
     let pane = (world.pane)(&key).filter(|p| p.running).ok_or(TextResult::Gone)?;
     let status = item.terminal_id.as_deref().and_then(world.status);
-    if item.reason != InboxReason::Question || status.as_deref() != Some(WAITING) {
+    let idle = is_idle_item(&item);
+    let want = if idle { IDLE } else { WAITING };
+    let allowed = if idle { ask.pane_key.is_some() } else { item.reason == InboxReason::Question };
+    if !allowed || status.as_deref() != Some(want) {
         return Err(TextResult::Changed);
     }
     Ok((item, pane))
@@ -169,6 +173,7 @@ fn check(world: &World<'_>, ask: &Ask<'_>) -> Result<(), TextResult> {
     let (item, pane) = locate(world, ask)?;
     match answer_plan(&item, Some(&pane)) {
         Some(InboxAnswerPlan::Text { .. }) => Ok(()),
+        _ if is_idle_item(&item) && is_clear(Some(&pane)) && pane.menu.is_none() => Ok(()),
         _ if pane.screen == ScreenAsk::Draft => Err(TextResult::Draft),
         _ => Err(TextResult::Changed),
     }
@@ -255,10 +260,14 @@ pub fn send_text(core: &Arc<HostCore>, item_id: &str, stamp: &str, raw: &str) ->
 pub fn send_checked(core: &Arc<HostCore>, ask: &Ask<'_>) -> TextResult {
     let svc = core.services();
     let vm = core.vm();
-    let items = || vm.inbox();
+    let items = || {
+        let mut all = vm.inbox().as_ref().clone();
+        all.extend(vm.idle_items());
+        Arc::new(all)
+    };
     let pane = |k: &str| vm.inputs().board.pane_now(k, wall_ms());
     let typed = |k: &str, text: &str| vm.inputs().board.typed_now(k, text, wall_ms());
-    let status = |id: &str| vm.snapshot().state.terminals.values().find(|t| t.id == id).map(|t| t.status.as_str().to_owned());
+    let status = |id: &str| vm.turn_of(id).map(|(s, _)| s.as_str().to_owned());
     let world = World { items: &items, pane: &pane, typed: &typed, status: &status };
     let route_override = svc.key_route();
     let route: &KeysRoute<'_> = &|key, bytes, guard| match &route_override {

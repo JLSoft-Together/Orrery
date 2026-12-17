@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { parseConflicts, resolveConflict } from './mergeConflicts'
+import { hasMarkers, parseConflicts, resolveConflict } from './mergeConflicts'
 
 const file = ['top', '<<<<<<< HEAD', 'mine', '=======', 'yours', '>>>>>>> feat', 'mid', '<<<<<<< ours', 'a', '||||||| base', 'o', '=======', 'b', '>>>>>>> theirs', 'end'].join('\r\n')
 
@@ -24,5 +24,18 @@ describe('conflicts', () => {
   it('ignores stray markers that do not close', () => {
     expect(parseConflicts('a\n<<<<<<< x\nb\n').count).toBe(0)
     expect(parseConflicts('=======\n').count).toBe(0)
+  })
+
+  it('never splits a block that holds a second separator line', () => {
+    const odd = '<<<<<<< HEAD\nTitle\n=======\nmine\n=======\ntheirs\n>>>>>>> side\n'
+    expect(parseConflicts(odd).count).toBe(0)
+    for (const pick of ['ours', 'theirs', 'both'] as const) expect(resolveConflict(odd, 0, pick)).toBe(odd)
+    expect(hasMarkers(odd)).toBe(true)
+  })
+
+  it('still sees markers of another size', () => {
+    expect(hasMarkers('<<<<<<<<< HEAD\na\n=========\nb\n>>>>>>>>> side\n')).toBe(true)
+    expect(hasMarkers('x\r\n>>>>>>> side\r\n')).toBe(true)
+    expect(hasMarkers('Title\n=======\n<<<<< five\n<<<<<<<x\n')).toBe(false)
   })
 })

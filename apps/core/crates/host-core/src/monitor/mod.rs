@@ -7,6 +7,7 @@ mod rail_feed;
 mod source;
 mod status_feed;
 mod tree_feed;
+mod turns;
 mod vm;
 mod zone;
 #[cfg(test)]
@@ -21,7 +22,7 @@ use std::sync::Arc;
 use core_serve::{TapError, TapGuard, TrustedTap};
 pub use derived::DerivedOut;
 pub use entities::{entity_parts, EntityParts, HistoryParts};
-pub use inbox_feed::{answer_menu, answer_plan, build_inbox, menu_kind, terminal_of_pid, InboxContext};
+pub use inbox_feed::{answer_menu, answer_plan, build_inbox, idle_item, is_idle_item, menu_kind, terminal_of_pid, InboxContext};
 pub use inputs::{VmInputs, HEADER_EVERY_MS};
 pub use pump::{ObserveGuard, Pump, PumpConfig, VmFrame, VmSink, CHANNEL_CAPACITY};
 pub use rail_feed::{probe_facts, RailCheckoutHead, RailContext, RailFeed, RailFrame, RailHead};
@@ -39,6 +40,7 @@ pub use core_vm::derive::rail_tree::fold::TreeFold;
 pub use core_vm::derive::rail_tree::{AppPage, RailTree, TreeKind, TreeNode};
 pub use core_vm::derive::statusbar::{Cell, CellId, Metric, UpdateInfo};
 pub use source::{Listener, PumpSource, VmError};
+use core_store::model::TerminalStatus;
 use serde_json::Value;
 
 use crate::core::HostCore;
@@ -56,6 +58,10 @@ impl Monitor {
 
     pub fn send(&self, msg: Value, reply: impl Fn(Arc<str>) + Send + Sync + 'static) -> Result<Option<String>, TapError> {
         self.tap.send(msg, reply)
+    }
+
+    pub fn turn_of(&self, id: &str) -> Option<(TerminalStatus, Option<String>)> {
+        self.tap.turn_of(id)
     }
 
     pub fn snapshot(&self) -> String {

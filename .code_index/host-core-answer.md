@@ -33,3 +33,10 @@ Chưa compile, chưa test (2026-12-17). Đường vào: `facade::inbox_send_text
 ## Liên kết
 
 `term-core-menu.md` (đọc màn), `win-inbox.md` (phía win), `win-tray.md` (toast OS), `host-core-services.md` (dịch vụ nền).
+
+## Agent rảnh (17/12)
+
+- Toast `done:<id>` mang `idle {terminalId, since}` (`core-toast` `IdleTurn`, chỉ 1 session, không khi gộp / chia sẻ) -> `notify.rs::idle_reply` -> item `idle:<id>`, stamp `idle|<since>`; `answer.rs::locate` chỉ nhận khi có `pane_key` và status `idle`.
+- Trạng thái lúc gửi đọc thẳng store: `monitor/turns.rs::{turn_of, idle_items, pane_of}`. KHÔNG dùng snapshot của pump, nó trễ tới 1 giây khi cửa sổ ẩn.
+- `inbox_feed.rs::prefer`: key ngoài board (tab `t5`) không được đè id pty.
+- Mac chưa nhận: backend `electron` gửi `toast.show` thiếu `body`.

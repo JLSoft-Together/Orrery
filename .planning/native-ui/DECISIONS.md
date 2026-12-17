@@ -96,3 +96,4 @@ Chủ nhân chọn qua Telegram: theme next (galaxy, orrery, mist...) trên cả
   6. Contrast terminal giữ 4.5; ANSI giữ màu gốc Orca, test đổi sang kiểm màu SAU `minimum_contrast` (màu người dùng thật sự thấy), không hạ ngưỡng.
   7. Thụt lề cây giữ 10. 8. Màu cú pháp Monaco để sau.
   - Màu chữ Orca không đạt 4.5: dùng màu thay ở SPEC-12a 1.3.
+  - LƯU Ý: câu 2 và 4 trái với C9 (titlebar hệ thống) và C5 (Settings cửa sổ riêng 1040x760) chủ nhân chốt trước đó. Main hiểu "giống hệt Orca" (18/12) là yêu cầu mới hơn nên theo Orca; CHƯA được chủ nhân xác nhận riêng. Làm 2 phần này ở commit tách riêng để gỡ được, và hỏi lại khi chủ nhân thức.

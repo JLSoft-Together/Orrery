@@ -245,8 +245,8 @@ contextBridge.exposeInMainWorld('ccmDesktop', {
   gitFetch: (root: string): Promise<unknown> => ipcRenderer.invoke('ccm:git-fetch', root),
   gitBranchUpdate: (root: string, ref: string): Promise<unknown> => ipcRenderer.invoke('ccm:git-branch-update', { root, ref }),
   gitPushPreview: (root: string, ref: string, remote?: string, branch?: string): Promise<unknown> => ipcRenderer.invoke('ccm:git-push-preview', { root, ref, remote, branch }),
-  gitPush: (root: string, ref: string, remote: string, branch: string, setUpstream: boolean, opts?: { scan?: boolean }): Promise<unknown> =>
-    ipcRenderer.invoke('ccm:git-push', { root, ref, remote, branch, setUpstream, scan: opts?.scan === true }),
+  gitPush: (root: string, ref: string, remote: string, branch: string, setUpstream: boolean, opts?: { scan?: boolean; head?: string }): Promise<unknown> =>
+    ipcRenderer.invoke('ccm:git-push', { root, ref, remote, branch, setUpstream, scan: opts?.scan === true, head: opts?.head }),
   ghRepoAccount: (root: string, remote: string): Promise<unknown> => ipcRenderer.invoke('ccm:gh-repo-account', { root, remote }),
   ghRepoAccountSet: (root: string, choice: string): Promise<unknown> => ipcRenderer.invoke('ccm:gh-repo-account-set', { root, choice }),
   ghPr: (req: unknown): Promise<unknown> => ipcRenderer.invoke('ccm:gh-pr', req),

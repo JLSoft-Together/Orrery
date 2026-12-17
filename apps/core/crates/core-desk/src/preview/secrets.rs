@@ -1,4 +1,4 @@
-use super::branches::push_range;
+use super::branches::{push_range, PushHead};
 use super::exec::{exec_git, ExecOpts};
 use crate::claude::mask::named_secrets;
 use core_transcript::mask::find_tokens;
@@ -10,7 +10,7 @@ const MAX_DIFF: usize = 16 * 1024 * 1024;
 const MAX_FILE_ADDED: usize = 1024 * 1024;
 const MAX_LINE: usize = 4096;
 const MAX_HITS: usize = 200;
-const MAX_COMMITS: &str = "200";
+const MAX_COMMITS: usize = 200;
 const MAX_ALLOW: u64 = 64 * 1024;
 const SCAN_BUDGET: Duration = Duration::from_secs(20);
 pub const ALLOW_FILE: &str = ".orrery-secret-allow";
@@ -41,6 +41,7 @@ pub struct Scan {
     pub hits: Vec<Hit>,
     pub skipped: Vec<String>,
     pub truncated: bool,
+    pub commits: usize,
 }
 
 #[derive(Debug, Default)]
@@ -222,6 +223,11 @@ pub fn scan_diff(diff: &str, allow: &Allow, deadline: Instant) -> Result<Scan, &
         }
         let line = raw.strip_suffix('\r').unwrap_or(raw);
         if let Some(c) = line.strip_prefix('\u{1}') {
+            if scan.commits >= MAX_COMMITS {
+                scan.truncated = true;
+                return Ok(scan);
+            }
+            scan.commits += 1;
             commit = Some(c.trim().to_owned());
             in_hunk = false;
             skip = true;
@@ -310,11 +316,12 @@ pub fn scan_staged(root: &str) -> Value {
     run_scan(root, &args)
 }
 
-pub fn scan_push(root: &str, r: &Value, remote: &Value, branch: &Value) -> Value {
-    let Some((from, not)) = push_range(root, r, remote, branch) else { return json!({"ok": false, "error": "failed"}) };
-    let mut args = vec!["log", "-p", "--no-merges", "--format=%x01%h", "-n", MAX_COMMITS];
+pub fn scan_push(root: &str, head: Option<&PushHead>, remote: &Value, branch: &Value) -> Value {
+    let Some((head, not)) = head.zip(push_range(root, remote, branch)) else { return json!({"ok": false, "error": "failed"}) };
+    let limit = (MAX_COMMITS + 1).to_string();
+    let mut args = vec!["log", "-p", "--no-merges", "--format=%x01%h", "-n", limit.as_str()];
     args.extend(DIFF_FLAGS);
-    args.extend([from.as_str(), "--not", not.as_str(), "--"]);
+    args.extend([head.hash.as_str(), "--not", not.as_str(), "--"]);
     run_scan(root, &args)
 }
 
@@ -330,15 +337,29 @@ pub fn report(s: &Scan, truncated: bool) -> Value {
             v
         })
         .collect();
-    json!({"ok": true, "hits": hits, "skipped": s.skipped, "truncated": truncated || s.truncated})
+    let mut out = json!({"ok": true, "hits": hits, "skipped": s.skipped, "truncated": truncated || s.truncated});
+    if s.commits > 0 {
+        out["scanned"] = json!(s.commits);
+    }
+    out
 }
 
 pub fn blocked(scan: &Value) -> Option<Value> {
     if scan["ok"] != json!(true) {
         return Some(json!({"ok": false, "error": "secrets", "hits": [], "scanError": scan["error"].clone()}));
     }
-    let hits = scan["hits"].as_array().filter(|h| !h.is_empty())?;
-    Some(json!({"ok": false, "error": "secrets", "hits": hits, "skipped": scan["skipped"].clone(), "truncated": scan["truncated"].clone()}))
+    let hits = scan["hits"].as_array().filter(|h| !h.is_empty());
+    if hits.is_none() && scan["truncated"] != json!(true) {
+        return None;
+    }
+    let mut out = json!({"ok": false, "error": "secrets", "hits": hits.cloned().unwrap_or_default(), "skipped": scan["skipped"].clone(), "truncated": scan["truncated"].clone()});
+    if hits.is_none() {
+        out["scanError"] = json!("partial");
+    }
+    if let Some(n) = scan.get("scanned") {
+        out["scanned"] = n.clone();
+    }
+    Some(out)
 }
 
 #[cfg(test)]

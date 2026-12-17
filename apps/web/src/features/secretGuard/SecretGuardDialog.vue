@@ -14,6 +14,12 @@ const cancelBtn = ref<HTMLButtonElement | null>(null)
 const files = computed(() => groupHits(props.block?.hits ?? []))
 const count = computed(() => props.block?.hits.length ?? 0)
 const title = computed(() => (props.block?.scanError ? t('secretGuard.titleError') : t('secretGuard.title', { n: count.value }, count.value)))
+const partial = computed(() => {
+  const b = props.block
+  if (!b || b.scanError !== 'partial') return null
+  if (props.mode === 'commit') return t('secretGuard.partialCommit')
+  return b.scanned ? t('secretGuard.partialPush', { n: b.scanned }) : t('secretGuard.partialPushCut')
+})
 const skipped = computed(() => (props.block?.skipped ?? []).join(', '))
 
 watch(
@@ -54,8 +60,8 @@ function trap(e: KeyboardEvent): void {
           <ShieldAlert :size="16" class="shrink-0 text-warning" aria-hidden="true" />
           <div class="min-w-0 flex-1">
             <h2 id="secret-guard-title" class="truncate text-sm font-semibold text-ink" data-secret-title>{{ title }}</h2>
-            <p id="secret-guard-sub" class="text-xs text-ink-muted">
-              {{ block.scanError ? t('secretGuard.scanError', { reason: block.scanError }) : mode === 'push' ? t('secretGuard.subtitlePush') : t('secretGuard.subtitleCommit') }}
+            <p id="secret-guard-sub" class="text-xs text-ink-muted" :data-secret-partial="partial ? '' : undefined">
+              {{ partial ? partial : block.scanError ? t('secretGuard.scanError', { reason: block.scanError }) : mode === 'push' ? t('secretGuard.subtitlePush') : t('secretGuard.subtitleCommit') }}
             </p>
           </div>
           <button type="button" class="ccm-btn-plain shrink-0" :title="t('secretGuard.cancel')" :aria-label="t('secretGuard.cancel')" @click="emit('cancel')">
@@ -90,7 +96,7 @@ function trap(e: KeyboardEvent): void {
               </li>
             </ul>
           </section>
-          <p v-if="block.truncated" class="text-2xs text-ink-faint">{{ t('secretGuard.truncated') }}</p>
+          <p v-if="block.truncated && !partial" class="text-2xs text-ink-faint">{{ t('secretGuard.truncated') }}</p>
           <p v-if="skipped" class="truncate text-2xs text-ink-faint" :title="skipped">{{ t('secretGuard.skipped', { files: skipped }) }}</p>
           <p v-if="note" class="text-2xs text-ink-muted" role="status" data-secret-note>{{ note }}</p>
           <p v-if="!block.scanError" class="text-2xs text-ink-faint">{{ t('secretGuard.allowHint') }}</p>

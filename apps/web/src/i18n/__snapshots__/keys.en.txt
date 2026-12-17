@@ -5524,6 +5524,9 @@ secretGuard.kind.other
 secretGuard.kind.private-key
 secretGuard.kind.slack
 secretGuard.location
+secretGuard.partialCommit
+secretGuard.partialPush
+secretGuard.partialPushCut
 secretGuard.pushAnyway
 secretGuard.scanError
 secretGuard.scanning
@@ -8395,6 +8398,7 @@ workspace.log.branches.error.no-upstream
 workspace.log.branches.error.non-ff
 workspace.log.branches.error.not-merged
 workspace.log.branches.error.remote-rejected
+workspace.log.branches.error.stale
 workspace.log.branches.error.timeout
 workspace.log.branches.expandAll
 workspace.log.branches.favorite

@@ -23,6 +23,7 @@ export function useTurnCommit(deps: TurnCommitDeps) {
   const blockMode = ref<'commit' | 'push'>('commit')
   const unstaging = ref<string | null>(null)
   const guardNote = ref<{ key: string; path: string } | null>(null)
+  const heldHead = ref<string | null>(null)
 
   const canCommit = computed(() => !busy.value && !committed.value && !!deps.message.value.trim() && deps.paths().length > 0)
 
@@ -38,13 +39,16 @@ export function useTurnCommit(deps: TurnCommitDeps) {
       notice.value = { ok: false, key: `workspace.log.branches.error.${preview.error}`, params: { name: status.branch } }
       return
     }
-    const res = await gitPush(root, ref, preview.remote, preview.branch, !preview.hasUpstream, { scan: deps.scan() && !force })
+    const head = force && heldHead.value ? heldHead.value : preview.head
+    const res = await gitPush(root, ref, preview.remote, preview.branch, !preview.hasUpstream, { scan: deps.scan() && !force, ...(head ? { head } : {}) })
     if (isSecretBlock(res)) {
       blockMode.value = 'push'
       guardNote.value = null
+      heldHead.value = head ?? null
       block.value = res
       return
     }
+    heldHead.value = null
     notice.value = res.ok
       ? { ok: true, key: 'v117commit.pushed', params: { target: `${preview.remote}/${preview.branch}` } }
       : { ok: false, key: `workspace.log.branches.error.${res.error}`, params: { name: `${preview.remote}/${preview.branch}` } }
@@ -91,6 +95,7 @@ export function useTurnCommit(deps: TurnCommitDeps) {
 
   function proceed(push: boolean): void {
     const mode = blockMode.value
+    if (mode === 'commit') heldHead.value = null
     block.value = null
     void submit(push || mode === 'push', true)
   }

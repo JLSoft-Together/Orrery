@@ -168,3 +168,64 @@ fn scans_staged_changes_in_a_repo() {
     assert!(scan_staged(&root)["hits"].as_array().unwrap().is_empty());
     let _ = std::fs::remove_dir_all(&dir);
 }
+
+fn run(dir: &std::path::Path, args: &[&str]) {
+    assert!(exec_git(dir, args, &ExecOpts::timeout(60_000)).ok(), "{args:?}");
+}
+
+fn repo_with_commits(name: &str, n: usize) -> (PathBuf, String) {
+    let dir = temp_repo(name);
+    let bare = dir.join("bare.git");
+    std::fs::create_dir_all(&bare).unwrap();
+    run(&bare, &["init", "-q", "--bare"]);
+    run(&dir, &["remote", "add", "origin", &bare.to_string_lossy()]);
+    let mut stream = String::new();
+    for i in 1..=n {
+        stream.push_str(&format!("commit refs/heads/main\nmark :{i}\ncommitter t <t@t.t> {i} +0000\ndata 2\nc\n"));
+        if i > 1 {
+            stream.push_str(&format!("from :{}\n", i - 1));
+        }
+        stream.push_str(&format!("M 100644 inline f.txt\ndata {}\n{i}\n\n", i.to_string().len() + 1));
+    }
+    let file = dir.join("stream.txt");
+    std::fs::write(&file, stream).unwrap();
+    let res = std::process::Command::new("git").arg("-C").arg(&dir).args(["fast-import", "--quiet"]).stdin(std::fs::File::open(&file).unwrap()).output().unwrap();
+    assert!(res.status.success(), "{}", String::from_utf8_lossy(&res.stderr));
+    let _ = std::fs::remove_file(&file);
+    (dir.clone(), dir.to_string_lossy().to_string())
+}
+
+fn push_scan(root: &str) -> Value {
+    let head = crate::preview::branches::push_head(root, &json!("refs/heads/main"));
+    scan_push(root, head.as_ref(), &json!("origin"), &json!("main"))
+}
+
+#[test]
+fn a_push_of_more_than_the_commit_limit_is_held_as_not_fully_scanned() {
+    let (dir, root) = repo_with_commits("cap", 205);
+    let stop = blocked(&push_scan(&root)).expect("held");
+    let _ = std::fs::remove_dir_all(&dir);
+    assert_eq!(stop["error"], "secrets");
+    assert_eq!(stop["scanError"], "partial");
+    assert_eq!(stop["truncated"], true);
+    assert_eq!(stop["scanned"], 200);
+    assert_eq!(stop["hits"], json!([]));
+}
+
+#[test]
+fn a_push_of_exactly_the_commit_limit_is_scanned_fully() {
+    let (dir, root) = repo_with_commits("exact", 200);
+    let scan = push_scan(&root);
+    let _ = std::fs::remove_dir_all(&dir);
+    assert_eq!(scan["truncated"], false);
+    assert!(blocked(&scan).is_none());
+}
+
+#[test]
+fn a_cut_diff_without_hits_is_held_not_waved_through() {
+    let cut = report(&Scan::default(), true);
+    let stop = blocked(&cut).expect("held");
+    assert_eq!(stop["scanError"], "partial");
+    assert_eq!(stop["truncated"], true);
+    assert!(blocked(&report(&Scan::default(), false)).is_none());
+}

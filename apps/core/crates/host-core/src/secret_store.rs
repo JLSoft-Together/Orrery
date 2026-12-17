@@ -26,6 +26,7 @@ pub struct SecretStore {
     clock: Clock,
     failed_at: Mutex<Option<Instant>>,
     corrupt_logged: AtomicBool,
+    keep_old: bool,
 }
 
 fn bundled(name: &str) -> bool {
@@ -48,7 +49,12 @@ impl SecretStore {
     }
 
     pub fn with_clock(backend: Box<dyn KeyStore>, clock: Clock) -> SecretStore {
-        SecretStore { backend, cache: Mutex::new(None), stale: Mutex::new(Vec::new()), clock, failed_at: Mutex::new(None), corrupt_logged: AtomicBool::new(false) }
+        SecretStore { backend, cache: Mutex::new(None), stale: Mutex::new(Vec::new()), clock, failed_at: Mutex::new(None), corrupt_logged: AtomicBool::new(false), keep_old: false }
+    }
+
+    pub fn keeping_old_items(mut self) -> SecretStore {
+        self.keep_old = true;
+        self
     }
 
     fn ensure(&self, slot: &mut Option<Map>) {
@@ -94,8 +100,10 @@ impl SecretStore {
         }
         let old: Vec<String> = map.keys().cloned().collect();
         if self.save(&map) {
-            self.forget(&old);
-        } else {
+            if !self.keep_old {
+                self.forget(&old);
+            }
+        } else if !self.keep_old {
             *lock(&self.stale) = old;
         }
         Some(map)
@@ -141,6 +149,7 @@ impl SecretStore {
         self.ensure(&mut slot);
         let Some(map) = slot.as_mut() else { return false };
         if map.get(name).map(|v| v.as_str()) == value {
+            self.drop_removed(name, value);
             return true;
         }
         let mut next = map.clone();
@@ -154,7 +163,14 @@ impl SecretStore {
         *map = next;
         let old = std::mem::take(&mut *lock(&self.stale));
         self.forget(&old);
+        self.drop_removed(name, value);
         true
+    }
+
+    fn drop_removed(&self, name: &str, value: Option<&str>) {
+        if self.keep_old && value.is_none() {
+            let _ = self.backend.delete(name);
+        }
     }
 }
 
@@ -195,7 +211,7 @@ fn backend() -> Box<dyn KeyStore> {
 
 pub fn shared() -> Arc<SecretStore> {
     static SHARED: OnceLock<Arc<SecretStore>> = OnceLock::new();
-    SHARED.get_or_init(|| Arc::new(SecretStore::new(backend()))).clone()
+    SHARED.get_or_init(|| Arc::new(SecretStore::new(backend()).keeping_old_items())).clone()
 }
 
 #[cfg(test)]

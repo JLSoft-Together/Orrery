@@ -4,13 +4,14 @@ use core_instance::compat::{HIDDEN_ARG, RELEASE_ID, TauriNames, filter_args, tau
 
 use super::single::{is_link, no_single};
 use crate::os::OsEvent;
+use crate::vm::core_env;
 
 pub fn enabled_for(release: bool, no_single: bool) -> bool {
     release && !no_single
 }
 
 pub fn enabled() -> bool {
-    enabled_for(!cfg!(debug_assertions), no_single())
+    enabled_for(core_env::current() == core_env::Identity::Real, no_single())
 }
 
 pub fn names() -> TauriNames {

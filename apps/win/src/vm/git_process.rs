@@ -38,9 +38,7 @@ impl ProcessGitSource {
     }
 
     pub(super) fn data_dir(&self) -> PathBuf {
-        use super::core_env::{DATA_FOLDER, app_support, lookup};
-        let own = || lookup("CCM_DATA_DIR").filter(|d| !d.trim().is_empty()).map(PathBuf::from).unwrap_or_else(|| app_support().join(DATA_FOLDER));
-        self.data_dir.clone().unwrap_or_else(own)
+        self.data_dir.clone().unwrap_or_else(super::core_env::data_dir)
     }
 
     pub fn exec(&self, repo: &str, args: &[&str], input: Option<&str>, timeout: Duration) -> Result<GitOutput, GitError> {

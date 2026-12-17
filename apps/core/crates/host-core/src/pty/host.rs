@@ -47,6 +47,7 @@ struct Panes {
     live: HashMap<String, bool>,
     dirs: HashMap<String, PaneDir>,
     census: Vec<mpsc::Sender<Vec<Value>>>,
+    data: Option<PathBuf>,
 }
 
 impl Panes {
@@ -89,6 +90,10 @@ pub fn init_message(token: &str, origins: &[String], version: &str) -> Value {
 impl PtyHost {
     pub fn new(core: Weak<HostCore>, bin: PathBuf, origins: Vec<String>, version: String, log: PathBuf) -> PtyHost {
         PtyHost { core, bin, origins, version, log, host: Mutex::new(None), stopped: Mutex::new(false), panes: Arc::new(Mutex::new(Panes::default())) }
+    }
+
+    fn fresh_panes(&self) -> Panes {
+        Panes { data: self.log.parent().map(Path::to_path_buf), ..Panes::default() }
     }
 
     pub fn pane_roots(&self) -> Vec<String> {
@@ -136,7 +141,7 @@ impl PtyHost {
         send(&stdin, &init_message(&token, &self.origins, &self.version));
         let (tx, rx) = mpsc::channel::<u16>();
         let writer = stdin.clone();
-        *lock(&self.panes) = Panes::default();
+        *lock(&self.panes) = self.fresh_panes();
         let core = self.core.upgrade();
         if let Some(link) = core.as_ref().and_then(HostCore::mcp_link) {
             link.reg.reset();

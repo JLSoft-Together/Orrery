@@ -25,6 +25,8 @@ fn channel_and_product_names() {
     assert_eq!(product_name("preview"), "Orrery Preview");
     assert_eq!(product_name("stable"), "Orrery");
     assert!(data_dir().is_absolute());
+    assert_eq!(channel_for(true, "stable"), "dev");
+    assert_eq!((channel_for(false, "stable"), channel_for(false, "preview")), ("stable", "preview"));
 }
 
 #[cfg(feature = "host")]

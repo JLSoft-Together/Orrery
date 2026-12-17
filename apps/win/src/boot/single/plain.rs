@@ -11,7 +11,7 @@ fn held() -> &'static Mutex<Option<Guard>> {
 }
 
 fn app_info() -> AppInfo {
-    AppInfo::new(CHANNEL, VERSION)
+    AppInfo::new(channel_id(), VERSION)
 }
 
 pub struct Ctl {

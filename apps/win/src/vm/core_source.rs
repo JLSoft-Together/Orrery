@@ -109,7 +109,12 @@ pub fn host_config() -> Result<HostConfig, String> {
 }
 
 pub fn host_config_with(get: &dyn Fn(&str) -> Option<String>) -> Result<HostConfig, String> {
-    facade::config_from(env!("CARGO_PKG_VERSION"), &[], get)
+    use super::core_env::{app_support, current, is_release, shield, shield_keyring};
+    let (id, release, base) = (current(), is_release(), app_support());
+    if let Some(service) = shield_keyring(id, release, get) {
+        host_core::legacy::isolate_keyring(&service);
+    }
+    facade::config_from(env!("CARGO_PKG_VERSION"), &[], &|k| shield(id, release, get, &base, k))
 }
 
 pub type Resync = Arc<dyn Fn() + Send + Sync>;

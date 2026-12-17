@@ -78,3 +78,12 @@ Chủ nhân chọn qua Telegram: theme next (galaxy, orrery, mist...) trên cả
 - 2026-12-16 · Chủ nhân: làm xong mac trước, win + Compose Android làm sau trên máy Windows. Bỏ ràng buộc lệch max 1 phase giữa 2 nửa (`wp-next.mjs --no-lag`). Manager max 6 agent; nhiều agent cùng apps/mac được, mỗi agent 1 thư mục Feature riêng (đĩa còn ~106 GB, không tách worktree build riêng). WP webview 07.2 đến 07.10, 07.12, 07.13, 06.14 đánh skip theo quyết định bỏ webview.
 - 2026-12-16 · Chủ nhân: YAML trong `parse_json_tree` (core-vm) giữ nguyên, không thêm crate yaml. Đừng đề xuất lại.
 - 2026-12-17 · Chủ nhân duyệt ảnh: 66 baseline SceneSnapshotTests mac (86e1cb6d), git.diff.inline (733c8a12), git.log (2d724623).
+
+## 2026-12-18 (chủ nhân, trước khi đi ngủ)
+- "nhớ UI làm giống hệt Orca cho anh" (https://github.com/stablyai/orca). Nâng từ "hướng Orca" lên GIỐNG HỆT cho bản native: token màu, font, cỡ chữ, khoảng cách, bố cục, trạng thái, chuyển động. Nguồn đối chiếu: mã nguồn Orca commit `d58d4e16` ở `D:\work\ref\orca` (chỉ đọc, không chạy), không đo bằng mắt.
+- Main quyết (chủ nhân giao "em tự quyết định đi"), đổi được khi chủ nhân xem:
+  - Áp cho Windows native trước, mac theo sau cùng token. UI Vue giữ nguyên như chốt 15/12.
+  - Thêm 2 theme `mono-dark` / `mono-light` lấy đúng token Orca, làm MẶC ĐỊNH cho bản native khi người dùng chưa tự chọn; mọi theme cũ vẫn giữ và chọn được (quyết định 15/12). Ai đã tự chọn theme thì không đổi.
+  - KHÔNG chép: tên, logo, icon thương hiệu, ảnh, thú cưng, chữ quảng bá của Orca. App vẫn là Orrery. Chép token / cấu trúc / logic thì ghi công MIT trong `THIRD_PARTY_NOTICES`.
+  - Tính năng Orrery có mà Orca không có (Quỹ đạo, Disk, Telegram, Remote role...) giữ lại, mặc theo ngôn ngữ giao diện Orca. Tính năng Orca có mà Orrery không có (Bots, Automations, Tasks, browser pane...) KHÔNG làm trong đợt này.
+  - Khác nhau giữa Orca và luật cũ (wireframe 15/12, mật độ rail, diff full width, màu trạng thái luôn kèm icon + chữ): phần hình thức theo Orca; luật dữ liệu, an toàn, tiếp cận và các góp ý riêng của chủ nhân (thụt lề hẹp, dòng diff full width) giữ.

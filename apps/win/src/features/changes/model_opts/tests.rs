@@ -17,8 +17,7 @@ fn change(p: &str) -> GitFileChange {
 }
 
 fn loaded(opts: DiffOpts) -> ChangesState {
-    let mut s = ChangesState::default();
-    s.opts = opts;
+    let mut s = ChangesState { opts, ..Default::default() };
     s.set_files(Ok(vec![change("a.rs"), change("b.rs")]));
     s.begin_diff("a.rs");
     s.set_diff(build_diff_opts(SAMPLE_DIFF, "a.rs", &opts));
@@ -125,8 +124,7 @@ fn split_folds_expand_with_their_own_keys() {
     let long: String = (0..30).map(|i| format!(" c{i}\n")).collect();
     let text = format!("--- a/x.txt\n+++ b/x.txt\n@@ -1,31 +1,31 @@\n-a\n+b\n{long}");
     let opts = split_opts();
-    let mut s = ChangesState::default();
-    s.opts = opts;
+    let mut s = ChangesState { opts, ..Default::default() };
     s.set_files(Ok(vec![change("x.txt")]));
     s.begin_diff("x.txt");
     s.set_diff(build_diff_opts(&text, "x.txt", &opts));

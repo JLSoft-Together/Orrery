@@ -36,10 +36,10 @@ impl LogView {
         let head = self.state.refs.as_ref().and_then(|r| r.head.hash.clone());
         let locale = cx.global::<I18n>().locale().as_str();
         let zone = super::view::zone();
-        if let Some(last) = range.end.checked_sub(1) {
-            if wants_more(last, self.state.commits.len()) {
-                self.request_more_later(cx);
-            }
+        if let Some(last) = range.end.checked_sub(1)
+            && wants_more(last, self.state.commits.len())
+        {
+            self.request_more_later(cx);
         }
         range
             .filter_map(|ix| Some((ix, self.state.commits.get(ix)?.clone(), self.state.rows.get(ix)?.clone())))

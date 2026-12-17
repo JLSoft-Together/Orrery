@@ -39,7 +39,7 @@ pub fn source_at(repo: &str, rel: &str) -> Option<(String, String)> {
     Path::new(repo).ancestors().find(|dir| dir.join(".git").exists()).map(|dir| (dir, dir.join(rel))).filter(|(_, file)| file.is_file()).map(|(dir, file)| (dir.to_string_lossy().into_owned(), file.to_string_lossy().into_owned()))
 }
 
-fn open_source(handle: AnyWindowHandle) -> Rc<dyn Fn(&str, &str, usize, &mut App)> {
+fn open_source(handle: AnyWindowHandle) -> crate::features::changes::OpenSourceFn {
     Rc::new(move |repo: &str, path: &str, line: usize, cx: &mut App| {
         let Some(root) = handle.downcast::<Root>() else { return };
         let (repo, path) = (repo.to_owned(), path.to_owned());
@@ -54,7 +54,7 @@ fn open_source(handle: AnyWindowHandle) -> Rc<dyn Fn(&str, &str, usize, &mut App
     })
 }
 
-fn open_log(handle: AnyWindowHandle) -> Rc<dyn Fn(&str, &mut App)> {
+fn open_log(handle: AnyWindowHandle) -> crate::features::changes::OpenLogFn {
     Rc::new(move |repo: &str, cx: &mut App| {
         let Some(root) = handle.downcast::<Root>() else { return };
         let repo = repo.to_owned();

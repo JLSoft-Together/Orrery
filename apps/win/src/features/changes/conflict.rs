@@ -106,7 +106,7 @@ impl ChangesView {
 
     pub fn edit_conflict(&mut self, line: usize, cx: &mut Context<Self>) {
         let (Some(open), Some(path)) = (self.open_source.clone(), self.state.selected.clone()) else { return };
-        open(&self.repo, &path, line, &mut **cx);
+        open(&self.repo, &path, line, cx);
     }
 
     fn fill_guard(&mut self, cx: &mut Context<Self>) {

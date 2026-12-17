@@ -24,7 +24,7 @@ impl ChangesView {
 
     pub fn open_log_now(&mut self, cx: &mut Context<Self>) {
         if let Some(open) = self.open_log.clone() {
-            open(&self.repo, &mut **cx);
+            open(&self.repo, cx);
         }
     }
 
@@ -115,7 +115,7 @@ impl ChangesView {
     pub fn open_source_now(&mut self, cx: &mut Context<Self>) {
         let (Some(open), Some(path)) = (self.open_source.clone(), self.state.selected.clone()) else { return };
         let line = self.state.current.and_then(|b| self.state.diff.inline.blocks.get(b)).map_or(1, |b| (b.line1 + 1).max(1) as usize);
-        open(&self.repo, &path, line, &mut **cx);
+        open(&self.repo, &path, line, cx);
     }
 
     pub(super) fn diff_nav_key(&mut self, ev: &KeyDownEvent, window: &Window, cx: &mut Context<Self>) -> bool {
@@ -150,10 +150,10 @@ impl ChangesView {
                 true
             }
             "enter" | "space" => {
-                if let Some(OptRow::Item(item)) = self.opt_ix.and_then(|ix| rows.get(ix).copied()) {
-                    if item.enabled {
-                        self.run_option(item.action, cx);
-                    }
+                if let Some(OptRow::Item(item)) = self.opt_ix.and_then(|ix| rows.get(ix).copied())
+                    && item.enabled
+                {
+                    self.run_option(item.action, cx);
                 }
                 true
             }

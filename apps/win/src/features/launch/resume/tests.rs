@@ -26,9 +26,7 @@ fn term(id: &str, session: Option<&str>, cwd: &str, provider: Option<&str>, ende
 }
 
 fn state(list: Vec<Terminal>) -> MonitorState {
-    let mut s = MonitorState::default();
-    s.terminals = list;
-    s
+    MonitorState { terminals: list, ..Default::default() }
 }
 
 fn ids(items: &[ResumeItem]) -> Vec<&str> {
@@ -155,12 +153,12 @@ fn session() -> NewSession {
 #[test]
 fn resumes_follow_project_and_agent() {
     let mut m = session();
-    assert_eq!(ids(&m.resumes_here()), [A]);
+    assert_eq!(ids(m.resumes_here()), [A]);
     m.set_agent(LaunchAgent::Codex);
-    assert_eq!(ids(&m.resumes_here()), [B]);
+    assert_eq!(ids(m.resumes_here()), [B]);
     m.set_agent(LaunchAgent::Claude);
     m.select_project("/w/b");
-    assert_eq!(ids(&m.resumes_here()), [C]);
+    assert_eq!(ids(m.resumes_here()), [C]);
     m.set_agent(LaunchAgent::Shell);
     assert!(!m.show_resume());
     assert!(m.resumes_here().is_empty());

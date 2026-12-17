@@ -19,4 +19,4 @@ mod text_sel;
 mod view;
 
 pub use text_sel::TextSel;
-pub use view::{ChangesDeps, ChangesView, CommitStaged, Menu, ToggleChangesSide, ToggleChangesWrap, ToggleDiffOptions};
+pub use view::{ChangesDeps, ChangesView, CommitStaged, Menu, OpenLogFn, OpenSourceFn, ToggleChangesSide, ToggleChangesWrap, ToggleDiffOptions};

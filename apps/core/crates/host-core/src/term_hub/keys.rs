@@ -1,7 +1,7 @@
 use super::*;
 
 pub const SEND_KEYS_MAX: usize = 2_000 * 4 + 1;
-pub const SUBMIT_DELAY: Duration = Duration::from_millis(core_vm::workspace::pane_life::SUBMIT_DELAY_MS);
+pub const SUBMIT_DELAY: Duration = Duration::from_millis(crate::workspace::service::pane_life::SUBMIT_DELAY_MS);
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum KeysError {

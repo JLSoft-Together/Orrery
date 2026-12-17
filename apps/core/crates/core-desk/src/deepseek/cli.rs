@@ -182,6 +182,7 @@ pub fn install_plan(env: &Env, home: &str, win: bool) -> Option<Plan> {
 mod tests {
     use super::*;
 
+    #[cfg_attr(not(unix), allow(dead_code))]
     fn tmp(name: &str) -> PathBuf {
         let d = std::env::temp_dir().join(format!("core-desk-ds-{name}-{}", crate::util::uuid()));
         std::fs::create_dir_all(&d).unwrap();

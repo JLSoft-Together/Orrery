@@ -163,7 +163,7 @@ async fn a_typed_tap_gets_the_same_snapshot_and_batches_as_the_json_tap() {
     assert_eq!(serde_json::to_string(&snapshot).unwrap(), json_snapshot);
     assert_eq!(serde_json::to_string(&trusted.snapshot_message()).unwrap(), trusted.snapshot());
     store.with(|s| s.upsert_terminal(terminal("t1", "one")));
-    wait_for(|| typed_got.lock().unwrap().len() >= 1 && json_got.lock().unwrap().len() >= 1).await;
+    wait_for(|| !typed_got.lock().unwrap().is_empty() && !json_got.lock().unwrap().is_empty()).await;
     store.with(|s| s.upsert_terminal(terminal("t2", "two")));
     wait_for(|| typed_got.lock().unwrap().len() >= 2 && json_got.lock().unwrap().len() >= 2).await;
     let typed: Vec<String> = typed_got.lock().unwrap().iter().map(|m| serde_json::to_string(m.as_ref()).unwrap()).collect();

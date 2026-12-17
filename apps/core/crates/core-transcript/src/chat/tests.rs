@@ -144,7 +144,7 @@ fn paging_walks_the_whole_file_without_gaps_or_repeats() {
     loop {
         let pg = page(&p, Agent::Claude, ROOT, before, 7, &Fake, false).unwrap();
         assert_eq!(pg.items.first().unwrap()["k"], "me");
-        assert!(pg.items.len() % 3 == 0 && (pg.items.len() >= 7 || pg.older.is_none()));
+        assert!(pg.items.len().is_multiple_of(3) && (pg.items.len() >= 7 || pg.older.is_none()));
         if let Some(b) = before {
             assert!(pg.items.iter().all(|i| i["seq"].as_u64().unwrap() < b));
         }

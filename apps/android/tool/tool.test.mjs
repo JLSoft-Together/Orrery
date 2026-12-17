@@ -3,6 +3,7 @@ import { mkdtempSync, readFileSync } from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { test } from 'node:test'
+import { fileURLToPath } from 'node:url'
 import { convert, convertEntry, escapeXml, formatText, readArb, snakeName } from './arb2xml.mjs'
 import { parseArgs } from './build-rust.mjs'
 import { plan } from './build.mjs'
@@ -62,7 +63,7 @@ test('arb2xml turns ICU plurals into plurals plus a zero string', () => {
 })
 
 test('arb2xml converts the real arb with matching key sets', () => {
-  const dir = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../../mobile/lib/l10n')
+  const dir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../mobile/lib/l10n')
   const out = convert(readArb(path.join(dir, 'app_en.arb')), readArb(path.join(dir, 'app_vi.arb')))
   assert.deepEqual(out.en.map((e) => e.name), out.vi.map((e) => e.name))
   assert.equal(out.en.filter((e) => e.kind === 'plurals').length + out.en.filter((e) => e.kind === 'string' && !e.name.endsWith('_zero')).length >= 849, true)

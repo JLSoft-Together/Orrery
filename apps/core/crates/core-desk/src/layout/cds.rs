@@ -80,6 +80,7 @@ fn rm(file: &Path) {
         let _ = fs::set_permissions(file, fs::Permissions::from_mode(0o666));
     }
     #[cfg(not(unix))]
+    #[allow(clippy::permissions_set_readonly_false)]
     if let Ok(m) = fs::metadata(file) {
         let mut p = m.permissions();
         p.set_readonly(false);

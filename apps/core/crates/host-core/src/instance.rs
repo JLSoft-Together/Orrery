@@ -4,6 +4,7 @@ use std::sync::atomic::Ordering;
 use std::sync::{mpsc, Arc, Mutex, Weak};
 use std::time::Duration;
 
+#[cfg(unix)]
 use core_instance::compat::HIDDEN_ARG;
 use core_instance::{AppInfo, Guard, Handler, HelloReply, Outcome, Second};
 
@@ -187,6 +188,7 @@ impl Handler for Ctl {
     }
 }
 
+#[cfg(unix)]
 fn forward(ctl: &Ctl, args: Vec<String>) {
     let links: Vec<&String> = args.iter().filter(|a| a.as_str() != HIDDEN_ARG).collect();
     if !links.is_empty() {

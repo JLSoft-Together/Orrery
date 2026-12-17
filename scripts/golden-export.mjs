@@ -99,12 +99,12 @@ function hashRef(ref) {
 function runVitest(tz, vmode, outTmp) {
   const files = [...new Set(GOLDEN_TARGETS.filter((t) => !only || t.module === only).flatMap((t) => t.tests))]
   const r = spawnSync(
-    'npx',
-    ['vitest', 'run', ...files, '--reporter=dot', `--maxWorkers=${process.env.JIN_MAX_THREADS || 2}`],
+    process.execPath,
+    [join(ROOT, 'node_modules/vitest/vitest.mjs'), 'run', ...files, '--reporter=dot', `--maxWorkers=${process.env.JIN_MAX_THREADS || 2}`],
     { cwd: WEB, env: { ...process.env, TZ: tz, ORRERY_GOLDEN: vmode, ORRERY_GOLDEN_OUT: outTmp }, encoding: 'utf8' },
   )
   if (r.status !== 0) {
-    process.stderr.write(`${r.stdout}\n${r.stderr}\n`)
+    process.stderr.write(`${r.stdout}\n${r.stderr}\n${r.error ?? ''}\n`)
     throw new Error(`vitest failed under TZ=${tz}`)
   }
   const records = []

@@ -66,7 +66,7 @@ fn put(file: &DiffFile, out: &mut Marks, block: &Block, dels: &[DiffLine], adds:
     let add_ix = kind_indices(file, adds_block, LineType::Add);
     for k in 0..dels.len().max(adds.len()) {
         let (marks_old, marks_new) = match (dels.get(k), adds.get(k)) {
-            (Some(d), Some(a)) => match word_diff(&[d.text.clone()], &[a.text.clone()], mode) {
+            (Some(d), Some(a)) => match word_diff(std::slice::from_ref(&d.text), std::slice::from_ref(&a.text), mode) {
                 Some(w) => (w.old.into_iter().next().unwrap_or_default(), w.new.into_iter().next().unwrap_or_default()),
                 None => continue,
             },

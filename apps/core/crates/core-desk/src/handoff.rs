@@ -199,6 +199,7 @@ mod tests {
         let d = temp("real");
         let d = fs::canonicalize(&d).unwrap();
         fs::write(d.join("a.txt"), "x").unwrap();
+        #[cfg(unix)]
         let file = path_str(&d.join("a.txt"));
         #[cfg(unix)]
         {

@@ -1,3 +1,4 @@
+#![cfg_attr(not(unix), allow(dead_code, unused_imports))]
 use super::*;
 use crate::run::android::env::{android_env_with, AndroidEnvOpts};
 use crate::run::android::fake_deps::FakeDeps;

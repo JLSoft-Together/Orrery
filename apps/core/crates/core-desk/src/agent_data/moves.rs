@@ -202,6 +202,7 @@ pub fn parse_mount_line(line: &str) -> Option<(String, String)> {
     None
 }
 
+#[cfg(any(not(windows), test))]
 fn network_fs(ty: &str) -> bool {
     matches!(ty.to_lowercase().as_str(), "smbfs" | "nfs" | "nfs4" | "afpfs" | "webdav" | "cifs" | "fuse.sshfs" | "9p" | "ftp")
 }

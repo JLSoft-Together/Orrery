@@ -221,11 +221,11 @@ fn plain_line(line: &str) -> String {
                 }
             }
             out.push('[');
-            rest = &tail[1..];
-        } else if tail.starts_with("**") || tail.starts_with("__") {
-            rest = &tail[2..];
-        } else if tail.starts_with('`') {
-            rest = &tail[1..];
+            rest = tail.strip_prefix('[').unwrap_or(tail);
+        } else if let Some(r) = tail.strip_prefix("**").or_else(|| tail.strip_prefix("__")) {
+            rest = r;
+        } else if let Some(r) = tail.strip_prefix('`') {
+            rest = r;
         } else {
             let c = &tail[..1];
             let prev = out.chars().last();

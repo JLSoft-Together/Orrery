@@ -95,6 +95,7 @@ fn pump_lines_raw(mut r: Box<dyn std::io::Read + Send>, out: Arc<Mutex<String>>,
 
 #[cfg(test)]
 mod tests {
+    #[cfg_attr(not(unix), allow(unused_imports))]
     use super::*;
 
     #[cfg(unix)]

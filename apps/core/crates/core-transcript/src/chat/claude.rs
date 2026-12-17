@@ -187,10 +187,8 @@ pub fn last_reply(lines: &[(u64, &[u8])]) -> Option<(String, Option<i64>)> {
                     return Some((text, ms_of(s(&rec["timestamp"]))));
                 }
             }
-            Some("user") if ended => {
-                if rec["isMeta"] != Value::Bool(true) && prompt_text(&rec["message"]["content"]).is_some() {
-                    ended = false;
-                }
+            Some("user") if ended && rec["isMeta"] != Value::Bool(true) && prompt_text(&rec["message"]["content"]).is_some() => {
+                ended = false;
             }
             _ => {}
         }

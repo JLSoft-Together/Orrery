@@ -144,3 +144,8 @@ Nhật ký chạy dần, mới nhất ở cuối. Trạng thái từng WP: `wp-s
 - [ ] Lượt 17 xanh -> merge `8dc580ef` vào `master` -> push 1 lần lúc 07:00.
 - [x] 04:53 WIN-DATA17 commit (test gói xanh, chưa qua lượt toàn bộ; lượt 18 kiểm). Bản release native CHƯA được chạy trên dữ liệu thật tới khi xong `wp/WIN-FIRSTRUN19.md` (backup lần đầu, nhập cài đặt Tauri, keychain).
 - [~] 04:44 CPU 99% vì 3 lượt cargo cùng lúc: ORCA-OP3 tạm ngừng build tới khi lượt 17 xong.
+- [x] 04:56 ORCA-OP3 commit tách 2 phần: 3A `2e0c0408` (từ bản lưu `.jin/tmp/op3/3A/` + `peek.rs`), 3B `46107e79` (titlebar). CHƯA đo perf_orbit, CHƯA bấm thật, CHƯA NHÌN ảnh: chờ lượt 17 xong (`.jin/op3/live.ps1`).
+- [~] 04:58 giao song song, cargo -j 2: WIN-FIRSTRUN19 (opus, bỏ mục 5 vì `vm/prefs.rs` thuộc OP5), ORCA-OP5 (opus), ORCA-OP6 (sonnet).
+- [ ] Việc nhỏ OP3 để lại: bỏ mục trùng app rail ở `features/rail/head.rs`, bỏ `border_r_1` ở `rail/view.rs`; sidebar phải (Changes / Files / Git log) chưa có gói.
+- [x] 05:12 Lượt 17 trên `8dc580ef`: apps/win 88 bộ 1676 / 0 đỏ, clippy sạch; core 242 bộ 4296 / 1 đỏ (`perf-probe::allocator_counts_live_bytes`, đỏ ngẫu nhiên vì bộ đếm chung với test song song: chạy lại 5 / 5 đạt, đã sửa test `probe-fix` 7 / 7); core clippy sạch; arch 1 lỗi cũ (`generated.rs`); index 0 lỗi.
+- [x] 05:15 Merge `--no-ff` `8dc580ef` vào `master` = `db3cfeea` (ở worktree `D:/work/_full17`), nội dung trùng bản đã test. Quét secret 2 chuỗi giả trong test. Chờ push 07:01.

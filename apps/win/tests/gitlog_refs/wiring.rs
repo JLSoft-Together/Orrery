@@ -3,7 +3,8 @@ use gpui::{AnyView, Context, IntoElement, ParentElement, Render, Styled, TestApp
 use orrery_win::app::tools::AppToolPanes;
 use orrery_win::boot::args::StartOpts;
 use orrery_win::features::gitlog::LogView;
-use orrery_win::features::settings::{SettingsPage, SettingsView};
+use orrery_win::app::root::{Page, Root};
+use orrery_win::features::settings::SettingsPage;
 use orrery_win::features::workspace::ToolPanes;
 use orrery_win::features::workspace::layout::ToolTab;
 use orrery_win::vm::pane_input::DevPaneInput;
@@ -35,7 +36,9 @@ fn manage_accounts_in_an_app_made_log_opens_the_integrations_page(cx: &mut TestA
         cx.set_global(ChannelHub(shared));
         cx.new(|cx| VmModel::start(Box::new(FixtureSource::new()), false, cx))
     });
-    let panes = AppToolPanes { services: Services::with_input(Arc::new(DevPaneInput::default())), vm: vm.downgrade() };
+    let services = Services::with_input(Arc::new(DevPaneInput::default()));
+    let (root, _) = cx.add_window_view(|window, cx| Root::new(vm.clone(), services.clone(), window, cx));
+    let panes = AppToolPanes { services, vm: vm.downgrade() };
     let (host, vcx) = cx.add_window_view(|window, cx| Host(panes.create(&ToolTab::Log { repo: "/r/app".into() }, window, cx)));
     vcx.simulate_resize(size(px(1200.0), px(860.0)));
     let settle = |cx: &mut gpui::VisualTestContext| {
@@ -51,9 +54,10 @@ fn manage_accounts_in_an_app_made_log_opens_the_integrations_page(cx: &mut TestA
     log.update_in(vcx, |v, _, cx| v.manage_accounts(cx));
     settle(vcx);
     assert!(log.read_with(vcx, |v, _| v.push_form().is_none()));
-    let pages: Vec<SettingsPage> = vcx.update(|_, cx| {
-        let windows = cx.windows();
-        windows.into_iter().filter_map(|w| w.downcast::<SettingsView>()).filter_map(|w| w.update(cx, |v, _, _| v.page()).ok()).collect()
+    let (page, settings) = vcx.update(|_, cx| {
+        let r = root.read(cx);
+        (r.page(), r.settings().map(|s| s.read(cx).page()))
     });
-    assert_eq!(pages, [SettingsPage::Integrations]);
+    assert_eq!(page, Page::Settings);
+    assert_eq!(settings, Some(SettingsPage::Integrations));
 }

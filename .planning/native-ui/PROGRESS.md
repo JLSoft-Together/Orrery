@@ -125,3 +125,4 @@ Nhật ký chạy dần, mới nhất ở cuối. Trạng thái từng WP: `wp-s
 - [~] ORCA-OP2 giao opus.
 - [x] WIN-FIX16 về, main đọc diff, nhận, commit. Gốc lỗi Changes / Git Log không tự nạp: closure chỉ bắt `h.ticks` nên `_guard` bị drop, watcher chết ngay; nay dùng `WatchHandle::tick()`. CHƯA NHÌN thông báo trống ở tab Staged.
 - [~] Lượt 16: apps/win chạy ở worktree `D:/work/_full16/wt` (target riêng, XOÁ khi xong), core + shell + web chạy ở repo chính.
+- [x] 02:43 kiểm shell: không có cái nào treo.

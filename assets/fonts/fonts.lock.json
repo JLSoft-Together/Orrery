@@ -47,10 +47,11 @@
       "sha256": "66a80e79d17e4c7cabd162e2916578a4cc08fd19eef6e2a643305eae9c567b2b",
       "bytes": 183700
     },
-    "ofl/geistmono/GeistMono[wght].ttf": {
-      "url": "https://raw.githubusercontent.com/google/fonts/99c71a05dd6b9e1224bd42d3ecef52ad91f72f65/ofl/geistmono/GeistMono%5Bwght%5D.ttf",
-      "sha256": "d00e590b8eb3a59acc329b2d044fd143ae935090b7da33199ebee27cc7de8196",
-      "bytes": 171948
+    "vercel/geist-font@v1.8.2/geist-font/GeistMono/variable/GeistMono[wght].ttf": {
+      "url": "https://github.com/vercel/geist-font/releases/download/v1.8.2/geist-font-v1.8.2.zip",
+      "archive_sha256": "43ffb66912b1c49e40c371d96e86b3b3dab42db83eb2d0c8a17321210394c4c7",
+      "sha256": "4d2bad39b04d4e994500de6d2a70d2a74beb61de24cd127394294258f55e8c7f",
+      "bytes": 171200
     },
     "ufl/ubuntumono/UbuntuMono-Regular.ttf": {
       "url": "https://raw.githubusercontent.com/google/fonts/99c71a05dd6b9e1224bd42d3ecef52ad91f72f65/ufl/ubuntumono/UbuntuMono-Regular.ttf",
@@ -126,6 +127,12 @@
       "url": "https://raw.githubusercontent.com/google/fonts/99c71a05dd6b9e1224bd42d3ecef52ad91f72f65/ofl/bevietnampro/BeVietnamPro-Bold.ttf",
       "sha256": "7f738fe5c43c8872807b20e2d30d42163618de8a4daf7f48a939adac32c16847",
       "bytes": 140300
+    },
+    "vercel/geist-font@v1.8.2/geist-font/Geist/variable/Geist[wght].ttf": {
+      "url": "https://github.com/vercel/geist-font/releases/download/v1.8.2/geist-font-v1.8.2.zip",
+      "archive_sha256": "43ffb66912b1c49e40c371d96e86b3b3dab42db83eb2d0c8a17321210394c4c7",
+      "sha256": "98c7f53f48cb74b8b89e012e3902f0c11d12ae361c67db8da35d5969cfaa610d",
+      "bytes": 169056
     }
   },
   "outputs": {
@@ -166,8 +173,8 @@
       "bytes": 91660
     },
     "geist-mono.ttf": {
-      "sha256": "19214e3e9c6fe2ffc58f1f2b982619608058530a4adff1f08000172829cc0ab8",
-      "bytes": 103032
+      "sha256": "4d2bad39b04d4e994500de6d2a70d2a74beb61de24cd127394294258f55e8c7f",
+      "bytes": 171200
     },
     "ubuntu-mono-regular.ttf": {
       "sha256": "cc3dc7d496a4643bb8ca53c6aa5b19b082708764d1e6bdb2257e35a46ad59a06",
@@ -228,6 +235,10 @@
     "be-vietnam-pro-bold.ttf": {
       "sha256": "59a13a9559cdf4641ca271b059dab8524469c95b151dbaf7b4bb38347582d41f",
       "bytes": 126872
+    },
+    "geist.ttf": {
+      "sha256": "98c7f53f48cb74b8b89e012e3902f0c11d12ae361c67db8da35d5969cfaa610d",
+      "bytes": 169056
     }
   }
 }

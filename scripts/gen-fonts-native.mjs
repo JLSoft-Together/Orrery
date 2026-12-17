@@ -4,6 +4,7 @@ import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync,
 import os from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { inflateRawSync } from 'node:zlib'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const OUT = path.join(ROOT, 'assets/fonts')
@@ -14,6 +15,12 @@ const CACHE = process.env.FONTS_CACHE ?? path.join(os.tmpdir(), 'orrery-fonts-na
 const MAX_BYTES = 8 * 1024 * 1024
 const GF_COMMIT = '99c71a05dd6b9e1224bd42d3ecef52ad91f72f65'
 const RAW = `https://raw.githubusercontent.com/google/fonts/${GF_COMMIT}`
+const GEIST = {
+  key: 'vercel/geist-font@v1.8.2',
+  url: 'https://github.com/vercel/geist-font/releases/download/v1.8.2/geist-font-v1.8.2.zip',
+  sha256: '43ffb66912b1c49e40c371d96e86b3b3dab42db83eb2d0c8a17321210394c4c7',
+  license: ['geist-font/OFL.txt', 'geist-OFL.txt'],
+}
 const UNICODES = [
   '0000-00FF', '0131', '0152-0153', '02BB-02BC', '02C6', '02DA', '02DC', '0304', '0308', '0329', '2000-206F', '20AC', '2122',
   '2191', '2193', '2212', '2215', 'FEFF', 'FFFD', '0100-02BA', '02BD-02C5', '02C7-02CC', '02CE-02D7', '02DD-02FF',
@@ -24,6 +31,7 @@ const VI_SAMPLE = 'AaĂăÂâÊêÔôƠơƯưĐđạảấầẩẫậắằẳ�
 
 const v = (id, name, kind, dir, file, drop = []) => ({ id, name, kind, family: name, dir, files: [[file, null]], drop, variable: true })
 const s = (id, name, kind, dir, files) => ({ id, name, kind, family: name, dir, files, drop: [], variable: false })
+const z = (id, name, kind, release, entry) => ({ id, name, kind, family: name, release, files: [[entry, null]], drop: [], variable: true })
 const SOURCES = [
   v('cascadia-code', 'Cascadia Code', 'code', 'ofl/cascadiacode', 'CascadiaCode[wght].ttf'),
   v('jetbrains-mono', 'JetBrains Mono', 'code', 'ofl/jetbrainsmono', 'JetBrainsMono[wght].ttf'),
@@ -32,7 +40,7 @@ const SOURCES = [
   v('source-code-pro', 'Source Code Pro', 'code', 'ofl/sourcecodepro', 'SourceCodePro[wght].ttf'),
   s('ibm-plex-mono', 'IBM Plex Mono', 'code', 'ofl/ibmplexmono', [['IBMPlexMono-Regular.ttf', 400], ['IBMPlexMono-Medium.ttf', 500], ['IBMPlexMono-SemiBold.ttf', 600]]),
   v('roboto-mono', 'Roboto Mono', 'code', 'ofl/robotomono', 'RobotoMono[wght].ttf'),
-  v('geist-mono', 'Geist Mono', 'code', 'ofl/geistmono', 'GeistMono[wght].ttf'),
+  z('geist-mono', 'Geist Mono', 'code', GEIST, 'geist-font/GeistMono/variable/GeistMono[wght].ttf'),
   s('ubuntu-mono', 'Ubuntu Mono', 'code', 'ufl/ubuntumono', [['UbuntuMono-Regular.ttf', 400], ['UbuntuMono-Bold.ttf', 700]]),
   v('inconsolata', 'Inconsolata', 'code', 'ofl/inconsolata', 'Inconsolata[wdth,wght].ttf', ['wdth']),
   v('google-sans-flex', 'Google Sans Flex', 'ui', 'ofl/googlesansflex', 'GoogleSansFlex[ROND,opsz,slnt,wdth,wght].ttf', ['ROND', 'opsz', 'slnt', 'wdth']),
@@ -45,6 +53,9 @@ const SOURCES = [
   v('open-sans', 'Open Sans', 'ui', 'ofl/opensans', 'OpenSans[wdth,wght].ttf', ['wdth']),
   s('be-vietnam-pro', 'Be Vietnam Pro', 'ui', 'ofl/bevietnampro', [['BeVietnamPro-Regular.ttf', 400], ['BeVietnamPro-Medium.ttf', 500], ['BeVietnamPro-SemiBold.ttf', 600], ['BeVietnamPro-Bold.ttf', 700]]),
 ]
+
+const APP_SOURCES = [z('geist', 'Geist', 'ui', GEIST, 'geist-font/Geist/variable/Geist[wght].ttf')]
+const only = process.argv.find((a) => a.startsWith('--only='))?.slice(7).split(',')
 
 const viCovered = (info) => [...VI_SAMPLE].every((ch) => info.cps.has(ch.codePointAt(0)))
 const sha = (b) => createHash('sha256').update(b).digest('hex')
@@ -127,6 +138,58 @@ function tool(bin, args) {
   return r.stdout
 }
 
+function unzip(zip, name) {
+  let end = zip.length - 22
+  while (end >= 0 && zip.readUInt32LE(end) !== 0x06054b50) end--
+  if (end < 0) throw new Error('not a zip')
+  let at = zip.readUInt32LE(end + 16)
+  for (let i = zip.readUInt16LE(end + 10); i > 0; i--) {
+    const [method, size, full] = [zip.readUInt16LE(at + 10), zip.readUInt32LE(at + 20), zip.readUInt32LE(at + 24)]
+    const [n, extra, comment, head] = [zip.readUInt16LE(at + 28), zip.readUInt16LE(at + 30), zip.readUInt16LE(at + 32), zip.readUInt32LE(at + 42)]
+    if (zip.toString('utf8', at + 46, at + 46 + n) === name) {
+      const start = head + 30 + zip.readUInt16LE(head + 26) + zip.readUInt16LE(head + 28)
+      const body = zip.subarray(start, start + size)
+      const out = method === 8 ? inflateRawSync(body, { maxOutputLength: MAX_BYTES }) : body
+      if (out.length !== full) throw new Error(`bad size ${name}`)
+      return out
+    }
+    at += 46 + n + extra + comment
+  }
+  throw new Error(`missing in zip: ${name}`)
+}
+
+async function fetchRelease(rel) {
+  const cached = path.join(CACHE, '_release', path.basename(rel.url))
+  if (existsSync(cached)) {
+    const buf = readFileSync(cached)
+    if (sha(buf) === rel.sha256) return buf
+  }
+  const res = await fetch(rel.url)
+  if (!res.ok) throw new Error(`download ${rel.url}: ${res.status}`)
+  const buf = Buffer.from(await res.arrayBuffer())
+  if (sha(buf) !== rel.sha256) throw new Error(`hash mismatch ${rel.url}`)
+  mkdirSync(path.dirname(cached), { recursive: true })
+  writeFileSync(cached, buf)
+  return buf
+}
+
+async function buildRelease(src, next) {
+  const zip = await fetchRelease(src.release)
+  const [entry] = src.files[0]
+  const bytes = unzip(zip, entry)
+  const out = `${src.id}.ttf`
+  writeFileSync(path.join(OUT, out), bytes)
+  const [license, licenseOut] = src.release.license
+  writeFileSync(path.join(OUT, licenseOut), unzip(zip, license))
+  next.sources[`${src.release.key}/${entry}`] = { url: src.release.url, archive_sha256: src.release.sha256, sha256: sha(bytes), bytes: bytes.length }
+  next.outputs[out] = { sha256: sha(bytes), bytes: bytes.length }
+  const info = inspect(path.join(OUT, out))
+  if (info.family !== src.family) throw new Error(`${out}: family ${info.family} != ${src.family}`)
+  const w = info.axes.find((a) => a.tag === 'wght')
+  const files = [{ file: out, weight: [Math.round(w.min), Math.round(w.max)], postscript: info.ps, style: info.style }]
+  return { id: src.id, name: src.name, kind: src.kind, family: src.family, variable: true, vietnamese: viCovered(info), files }
+}
+
 async function fetchPinned(src, name, lock) {
   const url = `${RAW}/${src.dir}/${encodeURIComponent(name)}`
   const cached = path.join(CACHE, src.id, name)
@@ -143,12 +206,33 @@ async function fetchPinned(src, name, lock) {
 
 async function build() {
   const lock = existsSync(LOCK) ? JSON.parse(readFileSync(LOCK, 'utf8')) : { sources: {}, outputs: {} }
-  const next = { commit: GF_COMMIT, fonttools: tool('python3', ['-c', 'import fontTools;print(fontTools.version)']).trim(), sources: {}, outputs: {} }
+  const kept = only ? JSON.parse(readFileSync(MANIFEST, 'utf8')) : { fonts: [], app: [] }
+  const needTools = SOURCES.some((x) => !x.release && (!only || only.includes(x.id)))
+  const next = {
+    commit: GF_COMMIT,
+    fonttools: needTools ? tool('python3', ['-c', 'import fontTools;print(fontTools.version)']).trim() : lock.fonttools,
+    sources: {},
+    outputs: {},
+  }
   mkdirSync(OUT, { recursive: true })
   const work = path.join(CACHE, '_work')
   mkdirSync(work, { recursive: true })
   const families = []
   for (const src of SOURCES) {
+    const old = kept.fonts.find((f) => f.id === src.id)
+    if (only && old && !only.includes(src.id)) {
+      for (const [name] of src.files) {
+        const key = src.release ? `${src.release.key}/${name}` : `${src.dir}/${name}`
+        next.sources[key] = lock.sources[key]
+      }
+      for (const f of old.files) next.outputs[f.file] = lock.outputs[f.file]
+      families.push(old)
+      continue
+    }
+    if (src.release) {
+      families.push(await buildRelease(src, next))
+      continue
+    }
     const files = []
     let vietnamese = true
     for (const [name, weight] of src.files) {
@@ -172,10 +256,12 @@ async function build() {
     }
     families.push({ id: src.id, name: src.name, kind: src.kind, family: src.family, variable: src.variable, vietnamese, files })
   }
+  const app = []
+  for (const src of APP_SOURCES) app.push(await buildRelease(src, next))
   writeFileSync(LOCK, `${JSON.stringify(next, null, 2)}\n`)
-  writeFileSync(MANIFEST, `${JSON.stringify({ version: 1, fonts: families }, null, 2)}\n`)
+  writeFileSync(MANIFEST, `${JSON.stringify({ version: 1, fonts: families, app }, null, 2)}\n`)
   copyFileSync(path.join(ROOT, 'apps/web/public/fonts-LICENSES.txt'), path.join(OUT, 'LICENSES.txt'))
-  writeWinData(families)
+  writeWinData([...families, ...app])
   rmSync(work, { recursive: true, force: true })
 }
 
@@ -198,10 +284,16 @@ function check() {
   const want = SOURCES.map((x) => x.id)
   const have = man.fonts.map((f) => f.id)
   if (JSON.stringify(want) !== JSON.stringify(have)) errs.push(`family ids differ from SOURCES: ${have.join(',')}`)
-  for (const [k, p] of Object.entries(lock.sources)) if (!/^[0-9a-f]{64}$/.test(p.sha256) || !p.url.includes(lock.commit)) errs.push(`bad pin ${k}`)
+  const app = man.app ?? []
+  if (JSON.stringify(APP_SOURCES.map((x) => x.id)) !== JSON.stringify(app.map((f) => f.id))) errs.push(`app font ids differ from APP_SOURCES: ${app.map((f) => f.id).join(',')}`)
+  for (const [k, p] of Object.entries(lock.sources)) {
+    const pinned = k.startsWith(GEIST.key) ? p.url === GEIST.url && p.archive_sha256 === GEIST.sha256 : p.url.includes(lock.commit)
+    if (!/^[0-9a-f]{64}$/.test(p.sha256) || !pinned) errs.push(`bad pin ${k}`)
+  }
+  if (!existsSync(path.join(OUT, GEIST.license[1]))) errs.push(`${GEIST.license[1]} missing`)
   let total = 0
   const listed = new Set()
-  for (const f of man.fonts) {
+  for (const f of [...man.fonts, ...app]) {
     for (const x of f.files) {
       listed.add(x.file)
       const p = path.join(OUT, x.file)
@@ -227,7 +319,7 @@ function check() {
     for (const x of listed) if (!data.includes(`/${x}"`)) errs.push(`fonts_data.rs lacks ${x}`)
   }
   if (total > MAX_BYTES) errs.push(`total ${total} B > ${MAX_BYTES} B`)
-  if (statSync(OUT).isDirectory() && errs.length === 0) console.log(`fonts ok: ${man.fonts.length} families, ${listed.size} files, ${(total / 1048576).toFixed(2)} MB`)
+  if (statSync(OUT).isDirectory() && errs.length === 0) console.log(`fonts ok: ${man.fonts.length} families + ${app.length} app, ${listed.size} files, ${(total / 1048576).toFixed(2)} MB`)
   for (const e of errs) console.error(e)
   process.exit(errs.length ? 1 : 0)
 }

@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 export const SRC_JSON = path.join(ROOT, 'packages/mist-tokens/dist/themes.json')
+export const SRC_NATIVE = path.join(ROOT, 'apps/core/crates/ui-base/src/theme/native-themes.json')
 export const OUT_RUST = path.join(ROOT, 'apps/core/crates/ui-base/src/theme/generated.rs')
 export const OUT_DTO = path.join(ROOT, 'apps/core/crates/ffi-swift/src/theme_dto.rs')
 export const OUT_SWIFT = path.join(ROOT, 'apps/mac/Sources/OrreryUI/Theme/Tokens+Color.swift')
@@ -98,9 +99,41 @@ function shapeLit(theme) {
   return `Shape { ${parts.join(', ')} }`
 }
 
+const LAYERS = ['menu', 'popover', 'dialog', 'palette', 'toast', 'floating', 'control', 'card']
+const CORNERS = ['menu', 'palette', 'toast']
+
+function layerLit(s) {
+  return `LayerSpec { dy: ${s.dy}, blur: ${s.blur}, spread: ${s.spread}, color: ${rgba(s.color)}, inset: ${s.inset} }`
+}
+
+function nativeLits(db) {
+  const L = []
+  for (const [id, t] of Object.entries(db.themes)) {
+    if (t.kind !== 'native') continue
+    for (const scheme of t.schemes) {
+      const extra = t.extra[scheme]
+      for (const [k, v] of Object.entries(extra)) if (!HEX.test(v)) throw new Error(`${id} ${scheme} extra ${k}: ${v}`)
+      L.push('    NativeDef {')
+      L.push(`        theme: ${lit(id)},`)
+      L.push(`        scheme: Scheme::${scheme === 'light' ? 'Light' : 'Dark'},`)
+      L.push('        extra: Extra {')
+      for (const [k, v] of Object.entries(extra)) L.push(`            ${snake(k)}: ${rgba(v)},`)
+      L.push('        },')
+      L.push('        shadows: Shadows {')
+      for (const k of LAYERS) L.push(`            ${k}: &[${t.shadows[scheme][k].map(layerLit).join(', ')}],`)
+      L.push('        },')
+      L.push(`        corners: Corners { ${CORNERS.map((k) => `${k}: ${t.corners[k]}`).join(', ')} },`)
+      L.push('    },')
+    }
+  }
+  return L
+}
+
 export function genRust(db) {
   const { sets, colors, strings } = splitKeys(db)
   const L = []
+  L.push('use super::elevation::LayerSpec;')
+  L.push('use super::extra::{Corners, Extra, NativeDef, Shadows};')
   L.push('use super::rgba::Rgba;')
   L.push('use super::{Scheme, Tokens as TokenMap};')
   L.push('use std::borrow::Cow;')
@@ -172,6 +205,7 @@ export function genRust(db) {
   L.push('    Palette,')
   L.push('    Legacy,')
   L.push('    Generated,')
+  L.push('    Native,')
   L.push('}')
   L.push('')
   L.push('#[derive(Debug)]')
@@ -202,7 +236,7 @@ export function genRust(db) {
   const variants = []
   for (const id of ids) {
     const t = db.themes[id]
-    const kind = t.kind === 'palette' ? 'Palette' : t.kind === 'legacy' ? 'Legacy' : 'Generated'
+    const kind = { palette: 'Palette', legacy: 'Legacy', native: 'Native' }[t.kind] ?? 'Generated'
     const schemes = t.schemes.map((s) => `Scheme::${s === 'light' ? 'Light' : 'Dark'}`).join(', ')
     const ref = (sc) => (t[sc] && t.kind !== 'generated' ? `Some(&${upper(id)}_${sc.toUpperCase()})` : 'None')
     L.push('    ThemeDef {')
@@ -224,6 +258,11 @@ export function genRust(db) {
   L.push('')
   L.push(`pub static VARIANTS: [Variant; ${variants.length}] = [`)
   for (const v of variants) L.push(`    Variant { key: ${lit(v.key)}, theme: ${lit(v.theme)}, scheme: Scheme::${v.scheme === 'light' ? 'Light' : 'Dark'} },`)
+  L.push('];')
+  L.push('')
+  const natives = nativeLits(db)
+  L.push(`pub static NATIVE: [NativeDef; ${natives.filter((l) => l === '    NativeDef {').length}] = [`)
+  L.push(...natives)
   L.push('];')
   L.push('')
   const aliases = Object.entries(db.aliases)
@@ -347,8 +386,15 @@ export function genSwift(db) {
   return L.join('\n')
 }
 
-export function outputs() {
+export function loadDb() {
   const db = JSON.parse(fs.readFileSync(SRC_JSON, 'utf8'))
+  const native = JSON.parse(fs.readFileSync(SRC_NATIVE, 'utf8'))
+  for (const id of Object.keys(native.themes)) if (db.themes[id] || db.aliases[id]) throw new Error(`native theme ${id} already exists`)
+  return { ...db, themes: { ...db.themes, ...native.themes } }
+}
+
+export function outputs() {
+  const db = loadDb()
   return [
     [OUT_RUST, genRust(db)],
     [OUT_DTO, genDto(db)],

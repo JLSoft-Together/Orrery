@@ -2,7 +2,9 @@ pub mod minimum;
 pub mod rgba;
 pub mod xterm;
 
+use crate::theme::extra::native;
 use crate::theme::resolve::{db, resolve, ThemeInputs};
+use crate::theme::rgba::Rgba;
 use crate::theme::{Scheme, Tokens};
 
 pub use minimum::minimum_contrast;
@@ -38,6 +40,10 @@ pub struct TermPalette {
     pub mark_fail: Rgba8,
 }
 
+fn from_token(c: Rgba) -> Rgba8 {
+    Rgba8::rgb(c.r(), c.g(), c.b()).with_alpha(c.a())
+}
+
 fn pick(t: &Tokens, key: &str) -> Option<Rgba8> {
     Rgba8::parse(t.get(key)?)
 }
@@ -67,7 +73,11 @@ impl TermPalette {
 
     pub fn for_theme(id: &str, scheme: Scheme, inputs: &ThemeInputs, sky_well: bool) -> Option<TermPalette> {
         let tokens = resolve(db(), id, scheme, inputs)?;
-        TermPalette::from_tokens(&tokens, sky_well)
+        let palette = TermPalette::from_tokens(&tokens, sky_well)?;
+        Some(match native(id, scheme) {
+            Some(n) => TermPalette { cursor: from_token(n.extra.term_cursor), ..palette },
+            None => palette,
+        })
     }
 
     pub fn resolve(&self, color: TermColor, role: Role) -> Rgba8 {

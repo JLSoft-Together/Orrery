@@ -416,5 +416,26 @@
         }
       ]
     }
+  ],
+  "app": [
+    {
+      "id": "geist",
+      "name": "Geist",
+      "kind": "ui",
+      "family": "Geist",
+      "variable": true,
+      "vietnamese": true,
+      "files": [
+        {
+          "file": "geist.ttf",
+          "weight": [
+            100,
+            900
+          ],
+          "postscript": "Geist-Regular",
+          "style": "Regular"
+        }
+      ]
+    }
   ]
 }

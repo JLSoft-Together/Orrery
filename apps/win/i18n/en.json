@@ -63,6 +63,8 @@
   "theme.orrery-light": "Orrery Light",
   "theme.orrery-dark": "Orrery Dark",
   "theme.galaxy": "Galaxy",
+  "theme.neutral-light": "Neutral Light",
+  "theme.neutral-dark": "Neutral Dark",
   "locale.en": "English",
   "locale.vi": "Tiếng Việt",
   "sbar.terminals": "{count} terminals",

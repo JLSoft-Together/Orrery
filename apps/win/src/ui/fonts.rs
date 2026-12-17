@@ -7,6 +7,8 @@ use std::sync::{Mutex, OnceLock};
 #[path = "fonts_data.rs"]
 mod data;
 
+pub const UI: &str = "Geist";
+const UI_ID: &str = "geist";
 pub const MONO: &str = "Cascadia Mono";
 pub const TERM_SIZE: f32 = 12.5;
 
@@ -38,7 +40,7 @@ pub fn term_size(cx: &App) -> f32 {
 }
 
 pub fn ui_family() -> &'static str {
-    if cfg!(target_os = "windows") { "Segoe UI Variable Text" } else { ".SystemUIFont" }
+    UI
 }
 
 pub fn installed(family: &str) -> bool {
@@ -156,7 +158,7 @@ pub fn apply_prefs(cx: &mut App) {
 }
 
 pub fn register(cx: &mut App) {
-    let fonts = FILES.iter().map(|b| Cow::Borrowed(*b)).collect();
+    let fonts = FILES.iter().chain(data::bundled_files(UI_ID)).map(|b| Cow::Borrowed(*b)).collect();
     if let Err(e) = cx.text_system().add_fonts(fonts) {
         eprintln!("orrery-win: bundled fonts not loaded: {e}");
     }
@@ -174,6 +176,7 @@ mod tests {
             assert_eq!(bytes.len(), e.files.len(), "{}", e.id);
             assert!(bytes.iter().all(|b| b.len() > 1000 && (b.starts_with(&[0, 1, 0, 0]) || b.starts_with(b"true"))), "{}", e.id);
         }
+        assert_eq!(data::bundled_files(UI_ID).len(), 1);
         assert!(data::bundled_files("nope").is_empty());
     }
 
@@ -185,7 +188,8 @@ mod tests {
         pick(Kind::Ui, "system");
         pick(Kind::Code, "system");
         assert_eq!(mono().family.as_ref(), MONO);
-        assert_eq!(ui().family.as_ref(), ui_family());
+        assert_eq!(ui().family.as_ref(), "Geist");
+        assert_eq!(ui_family(), UI);
     }
 
     #[test]

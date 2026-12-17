@@ -27,6 +27,7 @@ fn kind_str(k: Kind) -> &'static str {
         Kind::Palette => "palette",
         Kind::Legacy => "legacy",
         Kind::Generated => "generated",
+        Kind::Native => "native",
     }
 }
 
@@ -102,7 +103,7 @@ mod tests {
     #[test]
     fn every_variant_resolves() {
         let all = theme_variants();
-        assert_eq!(all.len(), 28);
+        assert_eq!(all.len(), 30);
         for v in &all {
             let t = theme_resolve(v.key.clone(), None, None).unwrap_or_else(|| panic!("{}", v.key));
             assert_ne!(t.canvas, 0, "{}", v.key);

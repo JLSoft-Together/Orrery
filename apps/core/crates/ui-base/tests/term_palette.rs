@@ -22,7 +22,7 @@ fn palettes(sky: bool) -> Vec<(String, Scheme, TermPalette)> {
 #[test]
 fn palette_every_theme_and_alias_resolves() {
     let n = palettes(false).len();
-    assert_eq!(n, 26 * 2);
+    assert_eq!(n, 27 * 2);
 }
 
 #[test]

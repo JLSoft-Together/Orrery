@@ -1,13 +1,13 @@
 mod support;
-use ui_base::theme::contrast::contrast_report;
+use ui_base::theme::contrast::{contrast_report, contrast_report_rendered};
 use ui_base::theme::resolve::*;
 use ui_base::theme::Scheme;
 
 #[test]
-fn theme_resolve_loads_22_ids_4_aliases() {
+fn theme_resolve_loads_23_ids_4_aliases() {
     let d = db();
     assert_eq!(d.schema, 1);
-    assert_eq!(d.ids().count(), 22);
+    assert_eq!(d.ids().count(), 23);
     assert_eq!(d.alias_ids().count(), 4);
     assert_eq!(d.canonical("nebula"), "mist");
     assert_eq!(d.canonical("console-next"), "graphite");
@@ -29,7 +29,7 @@ fn theme_resolve_fixed_sets_have_all_keys() {
             sets += 1;
         }
     }
-    assert_eq!(sets, 24);
+    assert_eq!(sets, 26);
 }
 
 #[test]
@@ -66,7 +66,8 @@ fn failing_rows() -> (usize, Vec<String>) {
         }
         for sc in &def.schemes {
             sets += 1;
-            for c in contrast_report(d.tokens(id, *sc).unwrap()).into_iter().filter(|c| !c.passes()) {
+            let check = if def.kind == "native" { contrast_report_rendered } else { contrast_report };
+            for c in check(d.tokens(id, *sc).unwrap()).into_iter().filter(|c| !c.passes()) {
                 bad.push(format!("{id}/{} {} on {}", sc.as_str(), c.fg, c.bg));
             }
         }
@@ -76,9 +77,9 @@ fn failing_rows() -> (usize, Vec<String>) {
 }
 
 #[test]
-fn theme_contrast_report_24_sets_pass() {
+fn theme_contrast_report_26_sets_pass() {
     let (sets, bad) = failing_rows();
-    assert_eq!(sets, 24);
+    assert_eq!(sets, 26);
     assert!(bad.is_empty(), "{} failing rows: {bad:?}", bad.len());
 }
 

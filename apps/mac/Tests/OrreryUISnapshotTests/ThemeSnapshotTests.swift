@@ -38,7 +38,7 @@ final class ThemeSnapshotTests: XCTestCase {
     }
 
     func testEveryThemeIdAndAlias() {
-        XCTAssertEqual(ThemeId.allCases.count, 28)
+        XCTAssertEqual(ThemeId.allCases.count, 30)
         for id in ThemeId.allCases {
             assertSnapshot(of: host(id), as: .image(precision: 0.99, perceptualPrecision: 0.98), named: id.rawValue)
         }

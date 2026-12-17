@@ -3,6 +3,7 @@ use super::tokens::Radius;
 use super::theme::{hsla, theme};
 use gpui::{App, BoxShadow, Div, Hsla, Pixels, SharedString, point, prelude::*, px};
 use ui_base::term_palette::Rgba8;
+use ui_base::theme::extra;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Corner {
@@ -10,23 +11,49 @@ pub enum Corner {
     Control,
     Card,
     Dialog,
+    Menu,
+    Palette,
+    Toast,
+}
+
+fn base(c: Corner) -> Corner {
+    match c {
+        Corner::Menu | Corner::Toast => Corner::Card,
+        Corner::Palette => Corner::Dialog,
+        other => other,
+    }
+}
+
+fn own_corner(c: Corner, cx: &App) -> Option<u16> {
+    let (src, scheme) = theme(cx).id.source();
+    let own = extra::native(src, scheme)?.corners;
+    match c {
+        Corner::Menu => Some(own.menu),
+        Corner::Palette => Some(own.palette),
+        Corner::Toast => Some(own.toast),
+        _ => None,
+    }
 }
 
 pub fn radius(c: Corner, cx: &App) -> Pixels {
+    if let Some(r) = own_corner(c, cx) {
+        return px(f32::from(r));
+    }
+    let c = base(c);
     let s = &theme(cx).shape;
     if s.is_frame() {
         return match c {
             Corner::Tag => Radius::TAG,
             Corner::Control => Radius::CONTROL,
-            Corner::Card => Radius::CARD,
-            Corner::Dialog => Radius::DIALOG,
+            Corner::Dialog | Corner::Palette => Radius::DIALOG,
+            _ => Radius::CARD,
         };
     }
     px(f32::from(match c {
         Corner::Tag => s.radius_inner,
         Corner::Control => s.radius_control,
-        Corner::Card => s.radius_card,
-        Corner::Dialog => s.radius_window,
+        Corner::Dialog | Corner::Palette => s.radius_window,
+        _ => s.radius_card,
     }))
 }
 

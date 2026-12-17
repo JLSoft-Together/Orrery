@@ -1,6 +1,7 @@
 use super::theme::{Theme, hsla_of};
 use gpui::{App, BoxShadow, Hsla, Pixels, point, px};
-use ui_base::theme::elevation::{Chrome, Level, ShadowSpec};
+use ui_base::theme::elevation::{Chrome, LayerSpec, Level, ShadowSpec};
+use ui_base::theme::extra::{self, Layer};
 use ui_base::theme::pane::{PaneChrome, PaneColors};
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -26,7 +27,26 @@ pub struct Tints {
 }
 
 pub fn box_shadow(s: ShadowSpec) -> BoxShadow {
-    BoxShadow { color: hsla_of(s.color), offset: point(px(0.0), px(f32::from(s.dy))), blur_radius: px(f32::from(s.blur)), spread_radius: px(f32::from(s.spread)), inset: false }
+    layer_box(&s.into())
+}
+
+fn layer_box(s: &LayerSpec) -> BoxShadow {
+    BoxShadow { color: hsla_of(s.color), offset: point(px(0.0), px(f32::from(s.dy))), blur_radius: px(f32::from(s.blur)), spread_radius: px(f32::from(s.spread)), inset: s.inset }
+}
+
+pub fn level_for(layer: Layer) -> Level {
+    match layer {
+        Layer::Control | Layer::Card => Level::Raised,
+        Layer::Menu | Layer::Popover | Layer::Dialog | Layer::Palette | Layer::Toast | Layer::Floating => Level::Floating,
+    }
+}
+
+pub fn layer_shadow(th: &Theme, layer: Layer) -> Vec<BoxShadow> {
+    let (src, scheme) = th.id.source();
+    match extra::native(src, scheme) {
+        Some(n) => n.shadows.get(layer).iter().map(layer_box).collect(),
+        None => level_shadow(&th.elev, level_for(layer)),
+    }
 }
 
 pub fn level_shadow(chrome: &Chrome, level: Level) -> Vec<BoxShadow> {

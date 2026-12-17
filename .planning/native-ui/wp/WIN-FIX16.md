@@ -9,3 +9,7 @@ Nguồn: `WIN-TRY13-report.md` (cách tái hiện).
 - Model: sonnet. Report: `WIN-FIX16-report.md`.
 
 ## Nhật ký
+- Mục 1 xong: nguyên nhân thật là `WatchHandle._guard` (notify watcher) bị drop ngay vì closure `cx.spawn` chỉ bắt field `h.ticks` (capture rời), watcher chết; sửa bằng `WatchHandle::tick()` (changes + gitlog view). Test đỏ trước: `view::an_external_git_change_reloads_the_open_view` (refreshes 0).
+- Mục 2 xong: core mặc định locale vi vì UI không bao giờ báo; `CoreSource::with_locale` lúc boot + `notify_sync::push_locale` khi đổi. Test `fix_1216_core` (3 test).
+- Mục 3 xong: `empty_keys` chọn thông báo noStaged / noUnstaged (en + vi); test `the_staged_tab_...`.
+- Mục 4 xong: ô nhập chưa có chọn hết; thêm Ctrl+A (chọn hết, gõ thay thế, Backspace/Delete xoá, mũi tên bỏ chọn, Ctrl+C copy); test `ctrl_a_selects_...`.

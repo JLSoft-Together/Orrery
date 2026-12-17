@@ -148,6 +148,8 @@
   "set.theme.orrery-light": "Light, calm",
   "set.theme.orrery-dark": "Dark, soft contrast",
   "set.theme.galaxy": "Pure black",
+  "set.theme.neutral-light": "Light, neutral gray",
+  "set.theme.neutral-dark": "Dark, neutral gray",
   "set.appearance.rail": "Sidebar width",
   "set.appearance.layout": "Layout",
   "set.appearance.more": "The other 19 themes, custom theme and random palette are not ported to the native app yet.",

@@ -249,6 +249,7 @@ describe('MachineConnection', () => {
     })
     const conn = make(vi.fn(), testConfig({ keepaliveMs: 1000, deadAfterMs: 3_600_000 }))
     conn.connect()
+    await tick(10)
     for (let i = 0; i < 5; i++) {
       sockets[0]!.lastActivity = Date.now()
       await tick(1000)

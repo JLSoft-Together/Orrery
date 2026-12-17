@@ -23,6 +23,10 @@ pub struct Text {
     pub reply_gone: &'static str,
     pub reply_busy: &'static str,
     pub reply_empty: &'static str,
+    pub reply_too_long: &'static str,
+    pub reply_text_only: &'static str,
+    pub reply_failed: &'static str,
+    pub reply_draft: &'static str,
 }
 
 const EN: Text = Text {
@@ -50,6 +54,10 @@ const EN: Text = Text {
     reply_gone: "Reply not sent: the session is no longer open.",
     reply_busy: "Reply not sent: the session is busy.",
     reply_empty: "Reply not sent: the text is empty.",
+    reply_too_long: "Reply not sent: the text is longer than 2000 characters.",
+    reply_text_only: "The reply was typed but Enter was not pressed because the screen changed. Check the pane.",
+    reply_failed: "Reply not sent: the pane did not take the text. Try again.",
+    reply_draft: "Reply not sent: the input box already holds unsent text. Check the pane.",
 };
 
 const VI: Text = Text {
@@ -77,6 +85,10 @@ const VI: Text = Text {
     reply_gone: "Chưa gửi câu trả lời: session không còn mở.",
     reply_busy: "Chưa gửi câu trả lời: session đang bận.",
     reply_empty: "Chưa gửi câu trả lời: nội dung trống.",
+    reply_too_long: "Chưa gửi câu trả lời: nội dung dài quá 2000 ký tự.",
+    reply_text_only: "Đã gõ chữ nhưng chưa bấm Enter vì màn hình đã đổi. Hãy kiểm tra pane.",
+    reply_failed: "Chưa gửi câu trả lời: pane không nhận chữ. Hãy thử lại.",
+    reply_draft: "Chưa gửi câu trả lời: ô nhập của pane đang có chữ chưa gửi. Hãy kiểm tra pane.",
 };
 
 pub fn text(locale: &str) -> &'static Text {

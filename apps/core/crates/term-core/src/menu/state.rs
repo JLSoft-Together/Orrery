@@ -1,7 +1,9 @@
+use super::composer::{find_composer, without_composer};
 use super::keys::menu_state_key;
 use super::parse::{parse_term_menu, TermMenu};
 use super::question::menu_question;
 use super::screen::Screen;
+use super::text::blank;
 
 pub const MENU_THROTTLE_MS: u64 = 100;
 pub const HIDDEN_MENU_THROTTLE_MS: u64 = 1000;
@@ -22,24 +24,49 @@ pub struct Gate {
 pub struct Tick {
     pub menu_changed: bool,
     pub seen_changed: bool,
+    pub ask_changed: bool,
+}
+
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub enum ScreenAsk {
+    #[default]
+    Unread,
+    Clear,
+    Draft,
+    Unsure,
+    Menu,
+}
+
+pub fn scan_screen(screen: &Screen) -> (ScreenAsk, Option<SeenMenu>) {
+    if screen.lines.iter().all(|l| blank(l)) {
+        return (ScreenAsk::Unread, None);
+    }
+    let composer = find_composer(screen);
+    let rest = composer.as_ref().and_then(|c| without_composer(screen, c));
+    let lines = rest.as_ref().unwrap_or(&screen.lines);
+    match parse_term_menu(lines, Some(screen.cursor)) {
+        Some(menu) if menu.confident => {
+            let question = menu_question(lines, &menu);
+            (ScreenAsk::Menu, Some(SeenMenu { menu, question }))
+        }
+        Some(_) => (ScreenAsk::Unsure, None),
+        None => match composer.filter(|_| rest.is_some()) {
+            Some(c) if c.is_empty() => (ScreenAsk::Clear, None),
+            Some(_) => (ScreenAsk::Draft, None),
+            None => (ScreenAsk::Unsure, None),
+        },
+    }
 }
 
 pub fn parse_screen(screen: &Screen) -> Option<SeenMenu> {
-    let found = parse_term_menu(&screen.lines, Some(screen.cursor))?;
-    if !found.confident {
-        return None;
-    }
-    let question = menu_question(&screen.lines, &found);
-    Some(SeenMenu {
-        menu: found,
-        question,
-    })
+    scan_screen(screen).1
 }
 
 #[derive(Debug, Default)]
 pub struct MenuState {
     menu: Option<TermMenu>,
     seen: Option<SeenMenu>,
+    ask: ScreenAsk,
     shown_key: String,
     seen_key: String,
     deadline: Option<u64>,
@@ -57,6 +84,10 @@ impl MenuState {
 
     pub fn seen(&self) -> Option<&SeenMenu> {
         self.seen.as_ref()
+    }
+
+    pub fn ask(&self) -> ScreenAsk {
+        self.ask
     }
 
     pub fn deadline(&self) -> Option<u64> {
@@ -98,10 +129,11 @@ impl MenuState {
             return Tick {
                 menu_changed: self.apply(None),
                 seen_changed: self.apply_seen(None),
+                ask_changed: self.apply_ask(ScreenAsk::Unread),
             };
         }
         let screen = read();
-        let found = parse_screen(&screen);
+        let (ask, found) = scan_screen(&screen);
         let menu_next = if want_bar && screen.at_bottom {
             found.as_ref().map(|s| s.menu.clone())
         } else {
@@ -111,6 +143,7 @@ impl MenuState {
         Tick {
             menu_changed: self.apply(menu_next),
             seen_changed,
+            ask_changed: self.apply_ask(ask),
         }
     }
 
@@ -119,6 +152,7 @@ impl MenuState {
         Tick {
             menu_changed: self.apply(None),
             seen_changed: self.apply_seen(None),
+            ask_changed: self.apply_ask(ScreenAsk::Unread),
         }
     }
 
@@ -126,6 +160,10 @@ impl MenuState {
         let t = self.detach();
         self.disposed = true;
         t
+    }
+
+    fn apply_ask(&mut self, next: ScreenAsk) -> bool {
+        std::mem::replace(&mut self.ask, next) != next
     }
 
     fn apply(&mut self, next: Option<TermMenu>) -> bool {

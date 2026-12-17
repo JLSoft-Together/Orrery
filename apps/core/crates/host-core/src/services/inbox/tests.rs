@@ -8,7 +8,7 @@ use crate::menu_toast::parse_sync;
 use crate::monitor::VmInputs;
 use crate::services::facts::Term;
 use crate::services::text::text;
-use crate::term_hub::BoardMenu;
+use crate::term_hub::{BoardMenu, ScreenAsk};
 
 fn menu(kind: TermMenuKind, n: u32) -> TermMenu {
     TermMenu {
@@ -24,7 +24,7 @@ fn menu(kind: TermMenuKind, n: u32) -> TermMenu {
 }
 
 fn pane(id: &str, pid: u32, question: &str, m: Option<TermMenu>) -> BoardPane {
-    BoardPane { id: id.into(), pid, running: true, menu: m.map(|menu| BoardMenu { menu, question: question.into(), since_ms: 1 }) }
+    BoardPane { id: id.into(), pid, running: true, screen: ScreenAsk::Unread, menu: m.map(|menu| BoardMenu { menu, question: question.into(), since_ms: 1 }) }
 }
 
 fn facts() -> Facts {

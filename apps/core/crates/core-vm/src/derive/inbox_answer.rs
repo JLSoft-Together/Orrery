@@ -111,7 +111,7 @@ pub fn toast_options(menu: &AnswerMenu) -> Option<Vec<ToastOption>> {
     Some(items.iter().map(|i| ToastOption { index: i.index, label: i.label.clone() }).collect())
 }
 
-pub fn inbox_answer_plan(item: &InboxItem, entry: Option<&InboxAnswerEntry>, pane_running: bool) -> Option<InboxAnswerPlan> {
+pub fn inbox_answer_plan(item: &InboxItem, entry: Option<&InboxAnswerEntry>, pane_running: bool, screen_clear: bool) -> Option<InboxAnswerPlan> {
     if item.pane_key.as_deref().is_none_or(str::is_empty) || !pane_running {
         return None;
     }
@@ -124,7 +124,7 @@ pub fn inbox_answer_plan(item: &InboxItem, entry: Option<&InboxAnswerEntry>, pan
                 options: options.into_iter().enumerate().map(|(n, o)| InboxAnswerOption { index: o.index, label: o.label, primary: n == 0 }).collect(),
             })
         }
-        (InboxReason::Question, None) => Some(InboxAnswerPlan::Text { stamp: item.stamp.clone() }),
+        (InboxReason::Question, None) if screen_clear => Some(InboxAnswerPlan::Text { stamp: item.stamp.clone() }),
         _ => None,
     }
 }

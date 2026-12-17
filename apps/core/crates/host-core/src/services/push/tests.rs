@@ -3,7 +3,7 @@ use term_core::menu::{TermMenu, TermMenuItem, TermMenuKind};
 use super::*;
 use crate::services::badge::tests::item;
 use crate::services::facts::Term;
-use crate::term_hub::BoardMenu;
+use crate::term_hub::{BoardMenu, ScreenAsk};
 
 fn menu(n: u32) -> TermMenu {
     TermMenu {
@@ -19,7 +19,7 @@ fn menu(n: u32) -> TermMenu {
 }
 
 fn pane(id: &str, pid: u32, running: bool, m: Option<TermMenu>) -> BoardPane {
-    BoardPane { id: id.into(), pid, running, menu: m.map(|menu| BoardMenu { menu, question: "Run it?".into(), since_ms: 1 }) }
+    BoardPane { id: id.into(), pid, running, screen: ScreenAsk::Unread, menu: m.map(|menu| BoardMenu { menu, question: "Run it?".into(), since_ms: 1 }) }
 }
 
 fn facts() -> Facts {

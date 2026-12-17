@@ -2,7 +2,7 @@ use super::marks::CmdMark;
 use super::remote::{PaneHost, PaneOpen};
 use super::session::{RemotePty, TermFeed};
 use crate::vm::core_source::CoreSlot;
-use crate::vm::pane_input::MenuItem;
+use crate::vm::pane_input::{MenuAnswerOutcome, MenuItem, MenuSeen};
 use host_core::facade::{TermEvent, TermOpen, TermPane, TermSink};
 use std::sync::Arc;
 use std::time::Duration;
@@ -23,7 +23,7 @@ pub fn term_open(what: &PaneOpen) -> TermOpen {
     match what {
         PaneOpen::Attach(id) => TermOpen::Attach { id: id.clone(), view: false },
         PaneOpen::Shell(cwd) => TermOpen::Shell { cwd: cwd.clone() },
-        PaneOpen::Agent { preset, cwd, model } => TermOpen::Agent { preset: preset.clone(), cwd: cwd.clone(), model: model.clone() },
+        PaneOpen::Agent { preset, cwd, model, permission, effort } => TermOpen::Agent { preset: preset.clone(), cwd: cwd.clone(), model: model.clone(), permission: permission.clone(), effort: effort.clone() },
     }
 }
 
@@ -101,6 +101,28 @@ impl PaneHost for HubHost {
         Some(choices.items.iter().map(|i| MenuItem { index: i.index, label: i.label.clone() }).collect())
     }
 
+    fn menu_seen(&self, owner: &str) -> Option<MenuSeen> {
+        let hub = self.slot.wait_hub(READY_WAIT)?;
+        let c = hub.menu_choices(owner)?;
+        let items = c.items.iter().map(|i| core_vm::derive::inbox_answer::AnswerMenuItem { index: i64::from(i.index), label: i.label.clone(), row: i.row as i64, is_other: i.is_other, is_submit: i.is_submit }).collect();
+        let menu = core_vm::derive::inbox_answer::AnswerMenu { kind: host_core::monitor::menu_kind(c.kind), agent: c.agent, items, numbered: c.numbered };
+        Some(MenuSeen { pane_key: c.owner, menu, question: c.question, since_ms: c.since_ms })
+    }
+
+    fn answer_menu_sig(&self, pane_key: &str, sig: &str, index: i64) -> MenuAnswerOutcome {
+        let Some(hub) = self.slot.wait_hub(READY_WAIT) else { return MenuAnswerOutcome::Unavailable };
+        let Ok(index) = u8::try_from(index) else { return MenuAnswerOutcome::Changed };
+        let pane = hub.panes().into_iter().find(|p| p.id == pane_key);
+        match host_core::services::inbox::answer_keys_for(pane, sig, index) {
+            Ok((owner, at)) => match hub.answer_menu(&owner, at) {
+                Ok(()) => MenuAnswerOutcome::Sent,
+                Err(_) => MenuAnswerOutcome::Unavailable,
+            },
+            Err(e) if matches!(e.as_str(), "menu changed" | "no menu on screen" | "no such choice") => MenuAnswerOutcome::Changed,
+            Err(_) => MenuAnswerOutcome::Unavailable,
+        }
+    }
+
     fn answer_menu(&self, owner: &str, item: usize) -> bool {
         let Some(hub) = self.slot.wait_hub(READY_WAIT) else { return false };
         hub.answer_menu(owner, item).is_ok()
@@ -134,8 +156,8 @@ mod tests {
     fn shells_spawn_and_sessions_attach_as_owner() {
         assert_eq!(term_open(&PaneOpen::Attach("p1".into())), TermOpen::Attach { id: "p1".into(), view: false });
         assert_eq!(term_open(&PaneOpen::Shell(Some("/tmp".into()))), TermOpen::Shell { cwd: Some("/tmp".into()) });
-        let agent = PaneOpen::Agent { preset: "codex".into(), cwd: Some("/r".into()), model: Some("gpt-5".into()) };
-        assert_eq!(term_open(&agent), TermOpen::Agent { preset: "codex".into(), cwd: Some("/r".into()), model: Some("gpt-5".into()) });
+        let agent = PaneOpen::Agent { preset: "codex".into(), cwd: Some("/r".into()), model: Some("gpt-5".into()), permission: Some("read-only".into()), effort: None };
+        assert_eq!(term_open(&agent), TermOpen::Agent { preset: "codex".into(), cwd: Some("/r".into()), model: Some("gpt-5".into()), permission: Some("read-only".into()), effort: None });
         assert!(agent.kills_on_close() && PaneOpen::Shell(None).kills_on_close() && !PaneOpen::Attach("p".into()).kills_on_close());
         let (tx, rx) = std::sync::mpsc::channel();
         let v = view_sink(tx);

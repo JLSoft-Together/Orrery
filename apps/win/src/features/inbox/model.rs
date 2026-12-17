@@ -154,6 +154,7 @@ pub enum AnswerState {
     Sent(String),
     Unavailable,
     Refused,
+    Changed,
 }
 
 #[derive(Default)]

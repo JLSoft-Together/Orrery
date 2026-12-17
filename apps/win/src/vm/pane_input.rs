@@ -38,6 +38,16 @@ pub fn clean_paste(text: &str) -> String {
     clean.trim_end().to_owned()
 }
 
+pub fn submit_bytes(text: &str) -> Option<Vec<u8>> {
+    let clean = core_vm::derive::inbox_answer::clean_answer_text(text);
+    if clean.is_empty() {
+        return None;
+    }
+    let mut out = clean.into_bytes();
+    out.push(b'\r');
+    Some(out)
+}
+
 pub fn paste_bytes(text: &str) -> Option<Vec<u8>> {
     let clean = clean_paste(text);
     if clean.trim().is_empty() {
@@ -66,11 +76,39 @@ impl PidBook {
     }
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum MenuAnswerOutcome {
+    Sent,
+    Changed,
+    Unavailable,
+    Refused,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct MenuSeen {
+    pub pane_key: String,
+    pub menu: core_vm::derive::inbox_answer::AnswerMenu,
+    pub question: String,
+    pub since_ms: u64,
+}
+
 pub trait PaneInput: Send + Sync {
     fn answer(&self, target: &SessionRef, key: &str) -> AnswerOutcome;
 
     fn insert(&self, _target: &SessionRef, _text: &str) -> AnswerOutcome {
         AnswerOutcome::Unavailable
+    }
+
+    fn submit(&self, _target: &SessionRef, _text: &str) -> AnswerOutcome {
+        AnswerOutcome::Unavailable
+    }
+
+    fn menu(&self, _target: &SessionRef) -> Option<MenuSeen> {
+        None
+    }
+
+    fn answer_menu_sig(&self, _target: &SessionRef, _pane_key: &str, _sig: &str, _index: i64) -> MenuAnswerOutcome {
+        MenuAnswerOutcome::Unavailable
     }
 }
 
@@ -105,6 +143,17 @@ impl PaneInput for DevPaneInput {
         eprintln!("orrery-win: pane-input insert (dev stub) {}/{} {} chars", target.machine, target.id, text.chars().count());
         self.sent.lock().push(format!("{}/{}+{text}", target.machine, target.id));
         AnswerOutcome::Sent
+    }
+
+    fn submit(&self, target: &SessionRef, text: &str) -> AnswerOutcome {
+        match submit_bytes(text) {
+            Some(_) => {
+                eprintln!("orrery-win: pane-input submit (dev stub) {}/{} {} chars", target.machine, target.id, text.chars().count());
+                self.sent.lock().push(format!("{}/{}!{text}", target.machine, target.id));
+                AnswerOutcome::Sent
+            }
+            None => AnswerOutcome::Refused,
+        }
     }
 }
 

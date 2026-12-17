@@ -12,6 +12,7 @@ pub enum InboxKey {
     Open,
     Dismiss,
     Snooze,
+    NextMenu,
     Close,
 }
 
@@ -22,6 +23,7 @@ pub fn map_key(key: &str) -> Option<InboxKey> {
         "enter" => Some(InboxKey::Open),
         "e" => Some(InboxKey::Dismiss),
         "s" => Some(InboxKey::Snooze),
+        "m" => Some(InboxKey::NextMenu),
         "escape" => Some(InboxKey::Close),
         _ => None,
     }
@@ -104,7 +106,7 @@ impl InboxState {
 
     pub fn send_text(&mut self, card: &InboxCard, input: &dyn PaneInput) -> Option<AnswerState> {
         let (qid, text) = self.begin_text(card)?;
-        let out = input.insert(&card.session, &text);
+        let out = input.submit(&card.session, &text);
         Some(self.finish_text(&card.id, &qid, &text, out))
     }
 
@@ -147,7 +149,7 @@ mod tests {
         fn answer(&self, _: &SessionRef, _: &str) -> AnswerOutcome {
             AnswerOutcome::Unavailable
         }
-        fn insert(&self, t: &SessionRef, text: &str) -> AnswerOutcome {
+        fn submit(&self, t: &SessionRef, text: &str) -> AnswerOutcome {
             self.0.lock().push(format!("{}={text}", t.id));
             self.1
         }

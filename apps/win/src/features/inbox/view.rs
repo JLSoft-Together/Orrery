@@ -31,6 +31,11 @@ pub struct InboxView {
     pub(super) fields: HashMap<String, (Entity<TextInput>, Subscription)>,
     pub(super) snooze_timer: kit::Timer,
     pub(super) snooze_due: Vec<i64>,
+    pub(super) menus: super::menu_board::MenuBoard,
+    pub(super) menu_asked: std::collections::HashSet<String>,
+    pub(super) menu_notes: HashMap<String, AnswerState>,
+    pub(super) menu_sent: HashMap<String, String>,
+    pub(super) menu_timer: kit::Timer,
     _obs: Subscription,
 }
 
@@ -45,7 +50,7 @@ impl Focusable for InboxView {
 impl InboxView {
     pub fn new(vm: Entity<VmModel>, input: Arc<dyn PaneInput>, cx: &mut Context<Self>) -> InboxView {
         let obs = cx.observe(&vm, |this, _, cx| this.refresh(cx));
-        let mut v = InboxView { vm, input, state: InboxState::default(), groups: Rc::new(Vec::new()), focus: cx.focus_handle(), scroll: ScrollHandle::new(), fields: HashMap::new(), snooze_timer: Default::default(), snooze_due: Vec::new(), _obs: obs };
+        let mut v = InboxView { vm, input, state: InboxState::default(), groups: Rc::new(Vec::new()), focus: cx.focus_handle(), scroll: ScrollHandle::new(), fields: HashMap::new(), snooze_timer: Default::default(), snooze_due: Vec::new(), menus: Default::default(), menu_asked: Default::default(), menu_notes: HashMap::new(), menu_sent: HashMap::new(), menu_timer: Default::default(), _obs: obs };
         v.refresh(cx);
         v
     }
@@ -66,6 +71,7 @@ impl InboxView {
             self.state.prune_drafts(&next);
             self.sync_fields(&next, cx);
             self.groups = Rc::new(next);
+            self.sync_menus(cx);
             cx.notify();
         }
     }
@@ -132,12 +138,13 @@ impl InboxView {
     }
 
     fn answer_note(&self, card: &InboxCard, cx: &App) -> Option<AnyElement> {
-        let state = card.question_id.as_ref().and_then(|q| self.state.answers.get(q));
+        let state = card.question_id.as_ref().and_then(|q| self.state.answers.get(q)).or_else(|| self.menu_note(card));
         let el = match state {
             Some(AnswerState::Sending(label)) => kit::status_label(Status::Working, t_args(cx, "inbox.sending", &[("choice", label.clone())]), cx),
             Some(AnswerState::Sent(label)) => kit::status_label(Status::Done, t_args(cx, "inbox.sent", &[("choice", label.clone())]), cx),
             Some(AnswerState::Unavailable) => kit::status_label(Status::Stale, t(cx, "inbox.unavailable"), cx),
             Some(AnswerState::Refused) => kit::status_label(Status::Error, t(cx, "inbox.refused"), cx),
+            Some(AnswerState::Changed) => kit::status_label(Status::Stale, t(cx, "inbox.menu.changed"), cx),
             None if !card.can_answer && !card.choices.is_empty() => kit::status_label(Status::Stale, t(cx, "inbox.readOnly"), cx),
             None => return None,
         };
@@ -180,8 +187,9 @@ impl InboxView {
                 b
             });
         }
+        buttons = self.menu_buttons(card, buttons, cx);
         let open_key = if card.kind == CardKind::Changes { "inbox.viewDiff" } else { "inbox.openPane" };
-        let open_kind = if card.choices.is_empty() { ButtonKind::Primary } else { ButtonKind::Secondary };
+        let open_kind = if card.choices.is_empty() && !self.menus.has(&card.session) { ButtonKind::Primary } else { ButtonKind::Secondary };
         let sid = card.session.clone();
         let changes = card.kind == CardKind::Changes;
         let open_ev = move || if changes { InboxEvent::ViewDiff(sid.clone()) } else { InboxEvent::OpenSession(sid.clone()) };

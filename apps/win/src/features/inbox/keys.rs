@@ -89,7 +89,7 @@ impl InboxView {
         let (qid, text) = self.state.begin_text(&card)?;
         let (input, target, cid, sent) = (self.input.clone(), card.session.clone(), card.id.clone(), text.clone());
         cx.spawn(async move |this, cx| {
-            let out = cx.background_spawn(async move { input.insert(&target, &sent) }).await;
+            let out = cx.background_spawn(async move { input.submit(&target, &sent) }).await;
             let _ = this.update(cx, |v, cx| {
                 let done = v.state.finish_text(&cid, &qid, &text, out);
                 if done == AnswerState::Sent(text.clone())
@@ -150,6 +150,9 @@ impl InboxView {
                 if let Some(s) = sel {
                     self.snooze_at(s, &ids, cx);
                 }
+            }
+            InboxKey::NextMenu => {
+                self.select_next_menu(cx);
             }
             InboxKey::Close => {
                 if self.state.selected.take().is_none() {

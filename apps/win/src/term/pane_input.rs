@@ -1,6 +1,6 @@
 use super::remote::PaneHost;
 use crate::vm::machines::{LOCAL_ID, SessionRef};
-use crate::vm::pane_input::{AnswerOutcome, PaneInput, PidBook, answer_key_allowed, item_for_key, paste_bytes};
+use crate::vm::pane_input::{AnswerOutcome, MenuAnswerOutcome, MenuSeen, PaneInput, PidBook, answer_key_allowed, item_for_key, paste_bytes, submit_bytes};
 use std::sync::Arc;
 
 pub struct HubPaneInput {
@@ -62,6 +62,34 @@ impl PaneInput for HubPaneInput {
             None => AnswerOutcome::Refused,
         }
     }
+
+    fn submit(&self, target: &SessionRef, text: &str) -> AnswerOutcome {
+        let Some(bytes) = submit_bytes(text) else { return AnswerOutcome::Refused };
+        let owner = match self.owner_of(target) {
+            Ok(o) => o,
+            Err(out) => return out,
+        };
+        if self.host.menu_seen(&owner).is_some() {
+            return AnswerOutcome::Refused;
+        }
+        if self.host.send_keys(&owner, &bytes) { AnswerOutcome::Sent } else { AnswerOutcome::Unavailable }
+    }
+
+    fn answer_menu_sig(&self, target: &SessionRef, pane_key: &str, sig: &str, index: i64) -> MenuAnswerOutcome {
+        if target.machine != LOCAL_ID {
+            return MenuAnswerOutcome::Refused;
+        }
+        match self.owner_of(target) {
+            Ok(owner) if owner == pane_key => self.host.answer_menu_sig(pane_key, sig, index),
+            Ok(_) => MenuAnswerOutcome::Changed,
+            Err(_) => MenuAnswerOutcome::Unavailable,
+        }
+    }
+
+    fn menu(&self, target: &SessionRef) -> Option<MenuSeen> {
+        let owner = self.owner_of(target).ok()?;
+        self.host.menu_seen(&owner)
+    }
 }
 
 #[cfg(test)]
@@ -81,6 +109,7 @@ mod tests {
         log: Arc<Log>,
         ready: bool,
         menu: Option<Vec<MenuItem>>,
+        seen: Mutex<std::collections::VecDeque<Option<MenuSeen>>>,
     }
 
     impl PaneHost for FakeHost {
@@ -92,6 +121,18 @@ mod tests {
         }
         fn menu_items(&self, _: &str) -> Option<Vec<MenuItem>> {
             self.menu.clone()
+        }
+        fn menu_seen(&self, _: &str) -> Option<MenuSeen> {
+            self.seen.lock().pop_front().flatten()
+        }
+        fn answer_menu_sig(&self, pane_key: &str, sig: &str, index: i64) -> MenuAnswerOutcome {
+            match self.seen.lock().pop_front().flatten() {
+                Some(m) if core_vm::derive::inbox_answer::menu_sig(&m.menu, &m.question) == sig => {
+                    self.log.0.lock().push(format!("sig:{pane_key}:{index}"));
+                    MenuAnswerOutcome::Sent
+                }
+                _ => MenuAnswerOutcome::Changed,
+            }
         }
         fn answer_menu(&self, owner: &str, item: usize) -> bool {
             self.log.0.lock().push(format!("menu:{owner}:{item}"));
@@ -115,7 +156,54 @@ mod tests {
         state.terminals.push(Terminal { id: "t1".into(), process_id: Some(42), ..Default::default() });
         state.terminals.push(Terminal { id: "t2".into(), process_id: Some(9), ..Default::default() });
         book.sync(&state);
-        (HubPaneInput::new(Arc::new(FakeHost { log: log.clone(), ready, menu }), book), log)
+        (HubPaneInput::new(Arc::new(FakeHost { log: log.clone(), ready, menu, seen: Default::default() }), book), log)
+    }
+
+    fn seen_menu(q: &str) -> MenuSeen {
+        use core_vm::derive::inbox_answer::{AnswerMenu, AnswerMenuItem, MenuKind};
+        let items = ["Yes", "No"].iter().enumerate().map(|(i, l)| AnswerMenuItem { index: i as i64 + 1, label: (*l).into(), row: i as i64, is_other: false, is_submit: false }).collect();
+        MenuSeen { pane_key: "pane-1".into(), menu: AnswerMenu { kind: MenuKind::Permission, agent: "claude".into(), items, numbered: true }, question: q.into(), since_ms: 1 }
+    }
+
+    fn rig_seen(reads: Vec<Option<MenuSeen>>) -> (HubPaneInput, Arc<Log>) {
+        let log = Arc::new(Log::default());
+        let book = PidBook::default();
+        let mut state = MonitorState::default();
+        state.terminals.push(Terminal { id: "t1".into(), process_id: Some(42), ..Default::default() });
+        book.sync(&state);
+        (HubPaneInput::new(Arc::new(FakeHost { log: log.clone(), ready: true, menu: None, seen: Mutex::new(reads.into()) }), book), log)
+    }
+
+    #[test]
+    fn menu_answer_is_atomic_and_never_falls_back_to_raw_keys() {
+        use core_vm::derive::inbox_answer::menu_sig;
+        let t = SessionRef::new(LOCAL_ID, "t1");
+        let m = seen_menu("Run?");
+        let sig = menu_sig(&m.menu, &m.question);
+        let (ok, log) = rig_seen(vec![Some(m.clone())]);
+        assert_eq!(ok.answer_menu_sig(&t, "pane-1", &sig, 2), MenuAnswerOutcome::Sent);
+        assert_eq!(*log.0.lock(), ["sig:pane-1:2"]);
+        for second in [None, Some(seen_menu("Another?"))] {
+            let (input, log) = rig_seen(vec![second]);
+            assert_eq!(input.answer_menu_sig(&t, "pane-1", &sig, 2), MenuAnswerOutcome::Changed);
+            assert!(log.0.lock().is_empty());
+        }
+        let (other, log) = rig_seen(vec![Some(m.clone())]);
+        assert_eq!(other.answer_menu_sig(&t, "pane-9", &sig, 2), MenuAnswerOutcome::Changed);
+        assert_eq!(other.answer_menu_sig(&SessionRef::new("peer", "t1"), "pane-1", &sig, 2), MenuAnswerOutcome::Refused);
+        assert_eq!(other.answer_menu_sig(&SessionRef::new(LOCAL_ID, "gone"), "pane-1", &sig, 2), MenuAnswerOutcome::Unavailable);
+        assert!(log.0.lock().is_empty());
+    }
+
+    #[test]
+    fn submit_is_refused_while_a_menu_is_on_screen() {
+        let t = SessionRef::new(LOCAL_ID, "t1");
+        let (input, log) = rig_seen(vec![Some(seen_menu("Run?"))]);
+        assert_eq!(input.submit(&t, "yes"), AnswerOutcome::Refused);
+        assert!(log.0.lock().is_empty());
+        let (clear, log) = rig_seen(vec![None]);
+        assert_eq!(clear.submit(&t, "yes"), AnswerOutcome::Sent);
+        assert_eq!(log.0.lock().len(), 2);
     }
 
     #[test]
@@ -140,6 +228,20 @@ mod tests {
         assert_eq!(input.insert(&SessionRef::new(LOCAL_ID, "t1"), " "), AnswerOutcome::Refused);
         let (late, _) = rig(false);
         assert_eq!(late.answer(&SessionRef::new(LOCAL_ID, "t1"), "1"), AnswerOutcome::Unavailable);
+    }
+
+    #[test]
+    fn submit_types_clean_text_with_enter_for_a_local_ready_pane_only() {
+        let (input, log) = rig(true);
+        let t = SessionRef::new(LOCAL_ID, "t1");
+        assert_eq!(input.submit(&t, "yes\x07 please\n"), AnswerOutcome::Sent);
+        assert_eq!(*log.0.lock(), ["keys:pane-1", "in:yes please\r"]);
+        assert_eq!(input.submit(&t, "  \n"), AnswerOutcome::Refused);
+        assert_eq!(input.submit(&SessionRef::new("peer", "t1"), "x"), AnswerOutcome::Refused);
+        assert_eq!(input.submit(&SessionRef::new(LOCAL_ID, "gone"), "x"), AnswerOutcome::Unavailable);
+        assert_eq!(log.0.lock().len(), 2);
+        let (late, _) = rig(false);
+        assert_eq!(late.submit(&t, "x"), AnswerOutcome::Unavailable);
     }
 
     #[test]

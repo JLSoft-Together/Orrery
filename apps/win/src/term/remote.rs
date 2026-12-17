@@ -1,6 +1,6 @@
 use super::session::{RemotePty, TermFeed, TermSession};
 use super::view::TerminalView;
-use crate::vm::pane_input::MenuItem;
+use crate::vm::pane_input::{MenuAnswerOutcome, MenuItem, MenuSeen};
 use gpui::{App, AsyncApp, Context, Global, WeakEntity};
 use std::path::PathBuf;
 use std::rc::Rc;
@@ -13,7 +13,7 @@ pub const ROWS: u16 = 24;
 pub enum PaneOpen {
     Attach(String),
     Shell(Option<String>),
-    Agent { preset: String, cwd: Option<String>, model: Option<String> },
+    Agent { preset: String, cwd: Option<String>, model: Option<String>, permission: Option<String>, effort: Option<String> },
 }
 
 impl PaneOpen {
@@ -30,6 +30,12 @@ pub trait PaneHost: Send + Sync {
     }
     fn menu_items(&self, _owner: &str) -> Option<Vec<MenuItem>> {
         None
+    }
+    fn menu_seen(&self, _owner: &str) -> Option<MenuSeen> {
+        None
+    }
+    fn answer_menu_sig(&self, _pane_key: &str, _sig: &str, _index: i64) -> MenuAnswerOutcome {
+        MenuAnswerOutcome::Unavailable
     }
     fn answer_menu(&self, _owner: &str, _item: usize) -> bool {
         false

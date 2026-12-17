@@ -104,6 +104,7 @@ struct Walk<'a> {
     deleted: bool,
     skip: bool,
     in_hunk: bool,
+    cols: usize,
     line_no: u32,
     deadline: Instant,
 }
@@ -153,6 +154,7 @@ impl Walk<'_> {
     fn header(&mut self, line: &str) -> bool {
         if line.starts_with("@@") {
             self.in_hunk = self.path.is_some();
+            self.cols = line.bytes().take_while(|b| *b == b'@').count() - 1;
             self.line_no = hunk_start(line);
         } else if let Some(h) = line.strip_prefix("+++ ") {
             self.path = side_path(h, "b/");
@@ -193,11 +195,18 @@ impl Walk<'_> {
             self.named = header_path(rest);
             return Ok(true);
         }
+        if let Some(rest) = line.strip_prefix("diff --cc ") {
+            (self.in_hunk, self.skip, self.deleted, self.path) = (false, true, false, None);
+            self.named = Some(unquote(rest));
+            return Ok(true);
+        }
         if self.in_hunk {
-            if let Some(text) = line.strip_prefix('+') {
-                return self.added(text);
+            let marks = line.as_bytes().get(..self.cols).unwrap_or(line.as_bytes());
+            if marks.len() == self.cols && marks.iter().all(|b| *b == b'+') {
+                return self.added(&line[self.cols..]);
             }
-            if line.starts_with(['-', '\\', ' ']) {
+            if line.starts_with('\\') || (!marks.is_empty() && marks.iter().all(|b| b"+- ".contains(b))) {
+                self.line_no += u32::from(!line.starts_with('\\') && !marks.contains(&b'-'));
                 return Ok(true);
             }
             self.in_hunk = false;
@@ -207,7 +216,7 @@ impl Walk<'_> {
 }
 
 pub fn walk(diff: &str, rules: Rules, deadline: Instant) -> Result<Scan, &'static str> {
-    let mut w = Walk { rules, scan: Scan::default(), commit: None, full: String::new(), path: None, named: None, deleted: false, skip: true, in_hunk: false, line_no: 0, deadline };
+    let mut w = Walk { rules, scan: Scan::default(), commit: None, full: String::new(), path: None, named: None, deleted: false, skip: true, in_hunk: false, cols: 1, line_no: 0, deadline };
     let mut seen = CHECK_EVERY;
     for raw in diff.split('\n') {
         seen += raw.len() + 1;

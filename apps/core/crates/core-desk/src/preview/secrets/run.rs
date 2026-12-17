@@ -140,7 +140,7 @@ pub fn scan_push_strict(root: &str, head: Option<&PushHead>, remote: &Value, bra
 
 fn push(root: &str, head: &str, not: &str, allow: &Allow, strict: bool) -> Value {
     let limit = (MAX_COMMITS + 1).to_string();
-    let mut args = vec!["log", "-p", "--root", "--no-merges", "--format=%x01%H %h", "-n", limit.as_str()];
+    let mut args = vec!["log", "-p", "--root", "--cc", "--format=%x01%H %h", "-n", limit.as_str()];
     args.extend(DIFF_FLAGS);
     args.extend([head, "--not", not, "--"]);
     run_scan(root, &args, allow, strict)

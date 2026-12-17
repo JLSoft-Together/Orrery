@@ -32,7 +32,13 @@ fn cat(root: &str) -> Option<Cat> {
     cmd.stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::null()).spawn().ok().map(Cat)
 }
 
-fn sniff(out: &mut impl BufRead, deadline: Instant) -> Option<bool> {
+enum Seen {
+    Text,
+    Wide,
+    Binary,
+}
+
+fn sniff(out: &mut impl BufRead, deadline: Instant) -> Option<Seen> {
     let mut head = Vec::new();
     out.read_until(b'\n', &mut head).ok().filter(|n| *n > 0)?;
     let line = String::from_utf8_lossy(&head);
@@ -51,7 +57,11 @@ fn sniff(out: &mut impl BufRead, deadline: Instant) -> Option<bool> {
         let n = std::io::copy(&mut out.by_ref().take(left.min(STEP)), &mut std::io::sink()).ok().filter(|n| *n > 0)?;
         left -= n;
     }
-    Some(!first.contains(&0))
+    Some(match first.as_slice() {
+        [0xFF, 0xFE, ..] | [0xFE, 0xFF, ..] => Seen::Wide,
+        b if b.contains(&0) => Seen::Binary,
+        _ => Seen::Text,
+    })
 }
 
 pub fn hidden_text(root: &str, blobs: &[Blob], deadline: Instant) -> Found {
@@ -73,8 +83,9 @@ pub fn hidden_text(root: &str, blobs: &[Blob], deadline: Instant) -> Found {
     let mut out = BufReader::with_capacity(64 * 1024, stdout);
     for b in want {
         match sniff(&mut out, deadline) {
-            Some(true) => drop(found.text.insert(b.clone())),
-            Some(false) => {}
+            Some(Seen::Text) => drop(found.text.insert(b.clone())),
+            Some(Seen::Wide) => found.complete = false,
+            Some(Seen::Binary) => {}
             None => {
                 found.complete = false;
                 break;

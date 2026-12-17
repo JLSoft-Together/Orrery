@@ -210,3 +210,45 @@ fn repo_settings_cannot_hide_the_first_commit_or_small_text() {
     let _ = std::fs::remove_dir_all(&dir);
     assert_eq!(places(&v), [at("k.ts", 1, "github")]);
 }
+
+fn conflict(name: &str, resolved: &str) -> (PathBuf, String) {
+    let (dir, root) = repo_with_commits(name, 1);
+    run(&dir, &["checkout", "-q", "-f", "main"]);
+    put(&dir, "k.ts", b"one\nbase\nend\n");
+    run(&dir, &["add", "k.ts"]);
+    run(&dir, &["commit", "-q", "-m", "a"]);
+    run(&dir, &["checkout", "-q", "-b", "side"]);
+    put(&dir, "k.ts", b"one\nside\nend\n");
+    run(&dir, &["commit", "-q", "-am", "b"]);
+    run(&dir, &["checkout", "-q", "main"]);
+    put(&dir, "k.ts", b"one\nmain\nend\n");
+    run(&dir, &["commit", "-q", "-am", "c"]);
+    let _ = std::process::Command::new("git").arg("-C").arg(&dir).args(["merge", "-q", "side"]).output().unwrap();
+    put(&dir, "k.ts", resolved.as_bytes());
+    run(&dir, &["add", "k.ts"]);
+    run(&dir, &["commit", "-q", "-m", "m"]);
+    (dir, root)
+}
+
+#[test]
+fn a_secret_typed_while_resolving_a_conflict_is_found_on_its_line() {
+    let (dir, root) = conflict("merge-bad", &format!("one\nmain\nside\nlet b = '{GH}'\nend\n"));
+    let v = push_scan(&root);
+    let _ = std::fs::remove_dir_all(&dir);
+    assert_eq!(places(&v), [at("k.ts", 4, "github")]);
+}
+
+#[test]
+fn a_clean_conflict_resolution_is_not_asked_about() {
+    let (dir, root) = conflict("merge-ok", "one\nmain\nside\nboth\nend\n");
+    let v = push_scan(&root);
+    let _ = std::fs::remove_dir_all(&dir);
+    assert!(blocked(&v).is_none(), "{v}");
+}
+
+#[test]
+fn a_utf16_file_is_reported_as_not_fully_checked() {
+    let (dir, v) = staged("utf16", &[("a.strings", utf16(&format!("k = {GH}\n")))]);
+    let _ = std::fs::remove_dir_all(dir);
+    assert_eq!(blocked(&v).unwrap()["scanError"], "partial");
+}

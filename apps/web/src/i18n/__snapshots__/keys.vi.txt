@@ -7847,6 +7847,8 @@ workspace.conflicts.abort
 workspace.conflicts.abortFailed
 workspace.conflicts.base
 workspace.conflicts.block
+workspace.conflicts.broken
+workspace.conflicts.brokenHint
 workspace.conflicts.changedOnDisk
 workspace.conflicts.doneHint
 workspace.conflicts.edit

@@ -2,7 +2,7 @@
 import { computed, ref, shallowRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { CircleCheck, FileWarning, PencilLine, TriangleAlert } from 'lucide-vue-next'
-import { parseConflicts, resolveConflict, type ConflictBlock, type Pick } from '../lib/mergeConflicts'
+import { hasMarkers, parseConflicts, resolveConflict, type ConflictBlock, type Pick } from '../lib/mergeConflicts'
 import { fileWrite, gitStage, readFile } from '../../../core/lib/preview'
 
 const props = defineProps<{ root: string; path: string; abs: string }>()
@@ -20,6 +20,7 @@ let seq = 0
 
 const blocks = computed<ConflictBlock[]>(() => parsed.value?.segments.flatMap((s) => (s.kind === 'conflict' ? [s.block] : [])) ?? [])
 const left = computed(() => parsed.value?.count ?? 0)
+const broken = computed(() => !left.value && text.value != null && hasMarkers(text.value))
 
 async function load(): Promise<void> {
   const run = ++seq
@@ -73,12 +74,12 @@ const sideLabel = (key: 'ours' | 'theirs', label: string): string => t(`workspac
 <template>
   <div class="flex min-h-0 flex-1 flex-col" data-conflict-view>
     <div class="flex h-8 shrink-0 items-center gap-2 border-b border-well-line px-3 text-xs text-well-ink">
-      <component :is="left ? TriangleAlert : CircleCheck" :size="13" class="shrink-0" :class="left ? 'text-warning' : 'text-success'" aria-hidden="true" />
+      <component :is="left || broken ? TriangleAlert : CircleCheck" :size="13" class="shrink-0" :class="left || broken ? 'text-warning' : 'text-success'" aria-hidden="true" />
       <span class="min-w-0 flex-1 truncate" aria-live="polite" data-conflict-left>{{
-        left ? t('workspace.conflicts.left', { n: left }, left) : t('workspace.conflicts.none')
+        left ? t('workspace.conflicts.left', { n: left }, left) : t(broken ? 'workspace.conflicts.broken' : 'workspace.conflicts.none')
       }}</span>
       <button
-        v-if="state === 'ready' && !left"
+        v-if="state === 'ready' && !left && !broken"
         type="button"
         class="well-btn ccm-btn-plain shrink-0 gap-1 text-2xs"
         :disabled="busy"
@@ -94,6 +95,12 @@ const sideLabel = (key: 'ours' | 'theirs', label: string): string => t(`workspac
     <div class="ccm-scroll min-h-0 flex-1 overflow-auto">
       <div v-if="state === 'loading'" class="grid size-full place-items-center text-xs text-well-ink" role="status">{{ t('workspace.changes.loading') }}</div>
       <div v-else-if="state === 'error'" class="grid size-full place-items-center p-6 text-sm text-well-ink">{{ t('workspace.conflicts.readFailed') }}</div>
+      <div v-else-if="broken" class="flex size-full flex-col items-center justify-center gap-2 p-6 text-center text-sm text-well-ink" data-conflict-broken>
+        <p>{{ t('workspace.conflicts.brokenHint') }}</p>
+        <button type="button" class="well-btn ccm-btn-plain gap-1 text-2xs" @click="emit('open', abs)">
+          <PencilLine :size="12" aria-hidden="true" />{{ t('workspace.conflicts.edit') }}
+        </button>
+      </div>
       <div v-else-if="!left" class="grid size-full place-items-center p-6 text-center text-sm text-well-ink">{{ t('workspace.conflicts.doneHint') }}</div>
       <ol v-else class="flex flex-col gap-3 p-3">
         <li v-for="(b, i) in blocks" :key="`${b.line}:${i}`" class="flex flex-col overflow-hidden rounded-inner border border-well-line" :data-conflict-block="i">

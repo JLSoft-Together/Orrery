@@ -52,12 +52,21 @@ export function parseConflicts(text: string): { segments: Segment[]; count: numb
   return { segments, count, eol }
 }
 
+const LEFTOVER = /^(?:<{7,}|>{7,})(?: .*)?$/
+
+export function hasMarkers(text: string): boolean {
+  return text.split(/\r\n|\n/).some((l) => LEFTOVER.test(l))
+}
+
 function findBlockEnd(lines: readonly string[], start: number): number {
   let mid = false
   for (let j = start + 1; j < lines.length; j++) {
     const l = lines[j]!
     if (OPEN.test(l)) return -1
-    if (MID.test(l)) mid = true
+    if (MID.test(l)) {
+      if (mid) return -1
+      mid = true
+    }
     else if (CLOSE.test(l)) return mid ? j : -1
   }
   return -1

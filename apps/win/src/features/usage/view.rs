@@ -147,11 +147,12 @@ impl UsageView {
 impl Render for UsageView {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let scan = self.data.scan.clone().filter(|s| s.state != "done" && s.files_total > 0);
-        let header = kit::page_header(Icon::Chart, t(cx, "usage.title"), cx).child(div().flex_1()).when_some(scan, |h, s| {
+        let header = kit::page_header(Icon::Chart, t(cx, "usage.title"), cx).debug_selector(|| "page.usage.head".into()).child(div().flex_1()).when_some(scan, |h, s| {
             h.child(kit::status_label(Status::Working, t_args(cx, "usage.scanning", &[("done", s.files_done.to_string()), ("total", s.files_total.to_string())]), cx))
         });
         kit::canvas_fill(cx)
             .id("usage")
+            .debug_selector(|| "page.usage".into())
             .flex_1()
             .min_w_0()
             .flex()

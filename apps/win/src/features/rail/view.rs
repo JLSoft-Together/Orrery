@@ -297,7 +297,7 @@ impl Render for RailView {
         let pmenu = self.project_menu_layer(cx);
         let peek = self.peek_layer(window, cx);
         let hint = self.drag_hint_layer(cx);
-        let (bg, line) = (theme(cx).chrome, theme(cx).extra.side_divider);
+        let bg = theme(cx).chrome;
         div()
             .id("rail")
             .debug_selector(|| "rail".into())
@@ -307,8 +307,6 @@ impl Render for RailView {
             .flex()
             .flex_col()
             .bg(bg)
-            .border_r_1()
-            .border_color(line)
             .track_focus(&self.focus)
             .key_context("Rail")
             .on_key_down(cx.listener(|this, ev: &KeyDownEvent, window, cx| this.on_key(ev, window, cx)))

@@ -235,9 +235,10 @@ impl Render for RunView {
                 .into_any_element()
         };
         kit::canvas_fill(cx)
+            .debug_selector(|| "page.run".into())
             .flex()
             .flex_col()
-            .child(kit::page_header(Icon::Play, t(cx, "run.title"), cx))
+            .child(kit::page_header(Icon::Play, t(cx, "run.title"), cx).debug_selector(|| "page.run.head".into()))
             .child(div().id("run-body").flex_1().min_h_0().overflow_y_scroll().p(Space::X3L).child(body))
     }
 }

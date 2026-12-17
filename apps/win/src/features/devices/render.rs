@@ -153,9 +153,10 @@ impl Render for DevicesView {
         }
         body = body.child(kit::card(None, cx).p(Space::XS).child(self.list(cx))).child(kit::caption(t(cx, "devices.gaps"), cx));
         kit::canvas_fill(cx)
+            .debug_selector(|| "page.devices".into())
             .flex()
             .flex_col()
-            .child(kit::page_header(Icon::Device, t(cx, "devices.title"), cx))
+            .child(kit::page_header(Icon::Device, t(cx, "devices.title"), cx).debug_selector(|| "page.devices.head".into()))
             .child(div().id("devices-body").flex_1().min_h_0().overflow_y_scroll().p(Space::X3L).child(body))
     }
 }

@@ -133,9 +133,10 @@ impl Render for HistoryView {
                 .into_any_element()
         };
         kit::canvas_fill(cx)
+            .debug_selector(|| "page.history".into())
             .flex()
             .flex_col()
-            .child(kit::page_header(Icon::History, t(cx, "history.title"), cx))
+            .child(kit::page_header(Icon::History, t(cx, "history.title"), cx).debug_selector(|| "page.history.head".into()))
             .child(div().id("history-body").flex_1().min_h_0().overflow_y_scroll().p(Space::X3L).child(body))
     }
 }

@@ -195,7 +195,7 @@ impl OrbitView {
 impl Render for OrbitView {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         self.sync_focus(window, cx);
-        let mut header = kit::page_header(Icon::Orbit, t(cx, "orbit.title"), cx).child(div().flex_1()).child(self.summary(cx));
+        let mut header = kit::page_header(Icon::Orbit, t(cx, "orbit.title"), cx).debug_selector(|| "page.orbit.head".into()).child(div().flex_1()).child(self.summary(cx));
         if self.compact {
             header = header.child(
                 kit::button("orbit-expand", Some(Icon::Expand), t(cx, "orbit.expand"), kit::ButtonKind::Secondary, true, cx)
@@ -218,6 +218,7 @@ impl Render for OrbitView {
         let layers = [self.menu_layer(cx), self.subagent_layer(cx), self.project_layer(cx), self.note_layer(cx), self.notice_layer(cx)];
         kit::canvas_fill(cx)
             .id("orbit")
+            .debug_selector(|| "page.orbit".into())
             .key_context("Orbit")
             .track_focus(&self.focus)
             .relative()

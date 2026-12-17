@@ -155,3 +155,5 @@ Nhật ký chạy dần, mới nhất ở cuối. Trạng thái từng WP: `wp-s
 - [x] 05:47 Tắt 1 `tail -f` treo (log op5-g1 đã xong từ 05:13).
 - [x] 05:50 ORCA-OP5 commit: tab, header, đường chia, chat theo Orca; terminal dòng 1.0 + con trỏ khối nhấp nháy; cỡ chữ đã lưu giữ nguyên, mặc định mới 14; perf gõ không đổi (0.226 / 0.223 ms). Main chạy lại 3 bộ 17 / 17. CHƯA NHÌN ảnh, CHƯA bấm thật, dấu tiếng Việt trong terminal chưa nhìn.
 - [ ] Quyết định treo: dòng 1.0 + đệm 4 áp cho cả người đã lưu cỡ chữ (số hàng / cột PTY đổi nhẹ); đang giữ theo Orca.
+- [x] 06:12 ORCA-OP8 commit (Settings vẫn là cửa sổ riêng, thành trang cần `app/root*`; clippy CHƯA chạy, kiểm ở lượt sau).
+- [x] 06:15 ORCA-OP7 commit (code viewer còn 12 / 18 vì `Size::CODE_ROW` dùng chung diff; git status, icon loại file, minimap, bảng markdown chưa làm; CHƯA NHÌN).

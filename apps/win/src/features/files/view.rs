@@ -1,12 +1,17 @@
+use super::doc::{Ask, Doc, ViewMode};
 use super::explore::ExplorePane;
-use super::tree::{FileTree, FindCursor, TreeRow, find, split_lines};
+use super::tree::{FileTree, FindCursor, TreeRow, find};
+use super::watch::FolderWatch;
 use crate::ui::i18n::t;
 use crate::ui::icons::Icon;
-use crate::ui::kit::{CodeScroll, InputEvent, MinimapRow, MinimapTone, TextInput, widest_line};
+use crate::ui::kit::{CodeScroll, InputEvent, MinimapRow, MinimapTone, TextInput};
 use crate::ui::syntax::CodeSyntax;
-use crate::vm::files::{FileError, FileRead, FileSource, READ_LIMIT};
+use crate::vm::channels::{ChannelEvent, bus};
+use crate::vm::file_view::ReadError;
+use crate::vm::files::{FileError, FileSource};
+use crate::vm::image_load::ImageInfo;
 use crate::vm::prefs_store;
-use gpui::{App, AppContext, Context, Entity, FocusHandle, Focusable, ScrollStrategy, Subscription, UniformListScrollHandle, Window, actions};
+use gpui::{App, AppContext, Context, Entity, FocusHandle, Focusable, RenderImage, Subscription, UniformListScrollHandle, Window, actions};
 use std::rc::Rc;
 use std::sync::Arc;
 
@@ -19,6 +24,10 @@ pub enum Viewer {
     Text,
     Binary(u64),
     TooLarge(u64),
+    Image(ImageInfo),
+    ImageLimit { bytes: u64, width: u32, height: u32 },
+    ImageUnsupported(u64),
+    NotReady,
     Failed(FileError),
 }
 
@@ -27,6 +36,7 @@ pub enum TreePhase {
     Loading,
     Ready,
     Empty,
+    NotReady,
     Failed(FileError),
 }
 
@@ -50,10 +60,23 @@ pub struct FilesView {
     pub(super) code: CodeScroll,
     pub(super) focus: FocusHandle,
     pub(super) explore: ExplorePane,
-    token: u64,
-    reveal_token: u64,
+    pub(super) doc: Doc,
+    pub(super) json_scroll: UniformListScrollHandle,
+    pub(super) json_focus: FocusHandle,
+    pub(super) token: u64,
+    pub(super) reveal_token: u64,
+    pub(super) tree_token: u64,
+    pub(super) tree_note: Option<(String, ReadError)>,
+    pub(super) tree_ask: Ask,
+    pub(super) watch: Arc<FolderWatch>,
+    pub(super) stamp: Option<u64>,
+    pub(super) stale: bool,
+    pub(super) refreshing: bool,
+    pub(super) reloads: usize,
+    pub(super) md_drawn: usize,
+    pub(super) picture: Option<Arc<RenderImage>>,
     search_token: u64,
-    _sub: Subscription,
+    _subs: Vec<Subscription>,
 }
 
 impl Focusable for FilesView {
@@ -65,9 +88,12 @@ impl Focusable for FilesView {
 impl FilesView {
     pub fn new(root: String, src: Arc<dyn FileSource>, cx: &mut Context<Self>) -> FilesView {
         let input = cx.new(|cx| TextInput::new(t(cx, "files.find"), Some(Icon::Search), cx));
-        let sub = cx.subscribe(&input, |this, _, ev: &InputEvent, cx| match ev {
+        let mut subs = vec![cx.subscribe(&input, |this, _, ev: &InputEvent, cx| match ev {
             InputEvent::Changed(q) => this.search(q, cx),
-        });
+        }), cx.on_release(|v, cx| v.close(cx))];
+        if let Some(bus) = bus(cx) {
+            subs.push(cx.subscribe(&bus, |this, _, ev: &ChannelEvent, cx| this.on_event(ev, cx)));
+        }
         let mut v = FilesView {
             src,
             tree: FileTree::new(&root),
@@ -88,10 +114,23 @@ impl FilesView {
             code: CodeScroll::default(),
             focus: cx.focus_handle(),
             explore: ExplorePane::new(cx),
+            doc: Doc::default(),
+            json_scroll: UniformListScrollHandle::new(),
+            json_focus: cx.focus_handle(),
             token: 0,
             reveal_token: 0,
+            tree_token: 0,
+            tree_note: None,
+            tree_ask: Ask::Idle,
+            watch: Arc::default(),
+            stamp: None,
+            stale: false,
+            refreshing: false,
+            reloads: 0,
+            md_drawn: 0,
+            picture: None,
             search_token: 0,
-            _sub: sub,
+            _subs: subs,
         };
         v.load_root(cx);
         v
@@ -125,138 +164,35 @@ impl FilesView {
         &self.rows
     }
 
-    fn load_root(&mut self, cx: &mut Context<Self>) {
-        let (src, root) = (self.src.clone(), self.tree.root.clone());
-        let task = cx.background_spawn(async move { src.list(&root) });
-        cx.spawn(async move |this, cx| {
-            let result = task.await;
-            let _ = this.update(cx, |v, cx| {
-                v.phase = match result {
-                    Ok(list) => {
-                        let empty = list.is_empty();
-                        v.tree.children.insert(v.tree.root.clone(), list);
-                        if empty { TreePhase::Empty } else { TreePhase::Ready }
-                    }
-                    Err(e) => TreePhase::Failed(e),
-                };
-                v.rows = Rc::new(v.tree.rows());
-                cx.notify();
-            });
-        })
-        .detach();
-    }
-
-    pub fn toggle(&mut self, path: &str, cx: &mut Context<Self>) {
-        if self.tree.expanded.remove(path) {
-            self.rows = Rc::new(self.tree.rows());
-            cx.notify();
-            return;
-        }
-        self.expand(vec![path.to_owned()], None, cx);
-    }
-
-    fn expand(&mut self, dirs: Vec<String>, then_open: Option<(String, Option<u32>, u64)>, cx: &mut Context<Self>) {
-        let missing: Vec<String> = dirs.iter().filter(|d| !self.tree.children.contains_key(*d)).cloned().collect();
-        for d in &dirs {
-            self.tree.expanded.insert(d.clone());
-        }
-        self.tree.loading.extend(missing.iter().cloned());
-        self.rows = Rc::new(self.tree.rows());
-        cx.notify();
-        let src = self.src.clone();
-        let task = cx.background_spawn(async move { missing.into_iter().map(|d| (d.clone(), src.list(&d).unwrap_or_default())).collect::<Vec<_>>() });
-        cx.spawn(async move |this, cx| {
-            let lists = task.await;
-            let _ = this.update(cx, |v, cx| {
-                for (d, list) in lists {
-                    v.tree.loading.remove(&d);
-                    v.tree.children.insert(d, list);
-                }
-                v.rows = Rc::new(v.tree.rows());
-                if let Some((p, line, asked)) = then_open
-                    && asked == v.reveal_token
-                {
-                    v.open_file(&p, line, cx);
-                    if let Some(ix) = v.rows.iter().position(|r| r.entry.path == p) {
-                        v.tree_scroll.scroll_to_item(ix, ScrollStrategy::Center);
-                    }
-                }
-                cx.notify();
-            });
-        })
-        .detach();
-    }
-
-    pub fn reveal(&mut self, path: &str, line: Option<u32>, cx: &mut Context<Self>) {
-        let dirs = self.tree.ancestors(path);
-        self.reveal_token += 1;
-        let asked = self.reveal_token;
-        self.expand(dirs, Some((path.to_owned(), line, asked)), cx);
-    }
-
     pub fn open_file(&mut self, path: &str, line: Option<u32>, cx: &mut Context<Self>) {
         self.target = line.map(|l| l.saturating_sub(1) as usize);
         if self.open.as_deref() == Some(path) && self.viewer == Viewer::Text {
+            if line.is_some() {
+                self.set_doc_mode(ViewMode::Source, cx);
+            }
             self.scroll_to_target();
             cx.notify();
             return;
         }
-        self.open = Some(path.to_owned());
-        self.viewer = Viewer::Loading;
-        self.lines = Arc::new(Vec::new());
-        self.find = FindCursor::default();
-        self.token += 1;
-        let mine = self.token;
-        let (src, p) = (self.src.clone(), path.to_owned());
-        self.syntax = CodeSyntax::new("", "");
-        self.mini_base.clear();
-        self.mini = Rc::new(Vec::new());
-        let task = cx.background_spawn(async move {
-            let (viewer, lines, syntax) = match src.read(&p, READ_LIMIT) {
-                Ok(FileRead::Text(text)) => (Viewer::Text, split_lines(&text), CodeSyntax::new(&p, &text)),
-                Ok(FileRead::Binary(n)) => (Viewer::Binary(n), Vec::new(), CodeSyntax::new("", "")),
-                Ok(FileRead::TooLarge(n)) => (Viewer::TooLarge(n), Vec::new(), CodeSyntax::new("", "")),
-                Err(e) => (Viewer::Failed(e), Vec::new(), CodeSyntax::new("", "")),
-            };
-            let widest = widest_line(&lines);
-            let mini: Vec<MinimapRow> = lines.iter().map(|l| MinimapRow::of_line(l, MinimapTone::Plain)).collect();
-            (viewer, lines, syntax, widest, mini)
-        });
-        cx.spawn(async move |this, cx| {
-            let (viewer, lines, syntax, widest, mini) = task.await;
-            let _ = this.update(cx, |v, cx| {
-                if v.token != mine {
-                    return;
-                }
-                v.viewer = viewer;
-                v.code.sync(lines.len());
-                v.lines = Arc::new(lines);
-                v.syntax = syntax;
-                v.widest = widest;
-                v.mini_base = mini;
-                v.mini = Rc::new(v.mini_base.clone());
-                let q = v.query.clone();
-                let scroll = v.target.is_none();
-                v.run_find(&q, scroll, cx);
-                v.scroll_to_target();
-                cx.notify();
-            });
-        })
-        .detach();
-        cx.notify();
+        self.start_load(path, cx);
     }
 
-    fn scroll_to_target(&self) {
+    pub(super) fn scroll_to_target(&self) {
         if let Some(l) = self.target.filter(|l| *l < self.lines.len()) {
             self.code.scroll_to(l);
         }
     }
 
     pub fn search(&mut self, query: &str, cx: &mut Context<Self>) {
+        if self.doc.tree_on() {
+            query.clone_into(&mut self.query);
+            self.filter_tree(query, cx);
+            return;
+        }
         self.run_find(query, true, cx);
     }
 
-    fn run_find(&mut self, query: &str, scroll: bool, cx: &mut Context<Self>) {
+    pub(super) fn run_find(&mut self, query: &str, scroll: bool, cx: &mut Context<Self>) {
         query.clone_into(&mut self.query);
         self.search_token += 1;
         let mine = self.search_token;
@@ -310,6 +246,9 @@ impl FilesView {
     }
 
     pub fn focus_find(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if self.doc.md_on() {
+            self.set_doc_mode(ViewMode::Source, cx);
+        }
         let h = self.input.focus_handle(cx);
         window.focus(&h, cx);
     }

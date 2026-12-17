@@ -1,7 +1,7 @@
+use crate::vm::doc_links::{below, under_root};
 use crate::vm::files::FileEntry;
 use std::collections::{HashMap, HashSet};
 use std::ops::Range;
-use std::path::Path;
 
 pub const MAX_ROWS: usize = 20_000;
 pub const MAX_MATCHES: usize = 5000;
@@ -47,10 +47,9 @@ impl FileTree {
     }
 
     pub fn ancestors(&self, path: &str) -> Vec<String> {
-        let root = Path::new(&self.root);
-        let mut out: Vec<String> = Path::new(path).ancestors().skip(1).take_while(|a| a.starts_with(root) && *a != root).map(|a| a.to_string_lossy().into_owned()).collect();
-        out.reverse();
-        out
+        let Some(rest) = below(&self.root, path) else { return Vec::new() };
+        let segs: Vec<&str> = rest.split(['/', '\\']).filter(|s| !s.is_empty()).collect();
+        (1..segs.len()).map(|n| under_root(&self.root, &segs[..n])).collect()
     }
 }
 
@@ -137,7 +136,8 @@ mod tests {
         let rows = t.rows();
         assert_eq!(rows.len(), 3);
         assert_eq!((rows[1].entry.path.as_str(), rows[1].depth), ("/r/src/b.rs", 1));
-        assert_eq!(t.ancestors("/r/src/ui/x.rs"), ["/r/src", "/r/src/ui"]);
+        let src = crate::vm::files::join("/r", "src");
+        assert_eq!(t.ancestors("/r/src/ui/x.rs"), [src.clone(), crate::vm::files::join(&src, "ui")]);
         assert!(t.ancestors("/r/a.rs").is_empty());
     }
 

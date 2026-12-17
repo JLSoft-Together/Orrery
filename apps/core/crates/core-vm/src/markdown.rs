@@ -1,5 +1,5 @@
-use crate::chat::inline::Inline;
-use crate::chat::markdown::{Block, parse_markdown};
+use crate::chat::inline::{Inline, LinkRule};
+use crate::chat::markdown::{Block, parse_markdown_with};
 use serde::Serialize;
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize)]
@@ -71,13 +71,13 @@ pub fn plain(spans: &[Span]) -> String {
 
 fn weights(head: &[Vec<Span>], rows: &[Vec<Vec<Span>>]) -> Vec<f64> {
     let cols = rows.iter().map(Vec::len).chain([head.len()]).max().unwrap_or(0);
-    let mut w: Vec<f64> = (0..cols)
-        .map(|c| {
-            let len = |cell: Option<&Vec<Span>>| cell.map_or(0, |s| plain(s).chars().count());
-            let widest = rows.iter().map(|r| len(r.get(c))).chain([len(head.get(c))]).max().unwrap_or(0);
-            widest.clamp(4, 40) as f64
-        })
-        .collect();
+    let mut widest = vec![0usize; cols];
+    for row in rows.iter().map(Vec::as_slice).chain([head]) {
+        for (w, cell) in widest.iter_mut().zip(row) {
+            *w = (*w).max(cell.iter().map(|s| s.text.chars().count()).sum());
+        }
+    }
+    let mut w: Vec<f64> = widest.into_iter().map(|n| n.clamp(4, 40) as f64).collect();
     let total: f64 = w.iter().sum();
     if total > 0.0 {
         for x in &mut w {
@@ -88,7 +88,15 @@ fn weights(head: &[Vec<Span>], rows: &[Vec<Vec<Span>>]) -> Vec<f64> {
 }
 
 pub fn layout(src: &str) -> Vec<MdBlock> {
-    parse_markdown(src)
+    layout_with(src, LinkRule::Web)
+}
+
+pub fn layout_local(src: &str) -> Vec<MdBlock> {
+    layout_with(src, LinkRule::Local)
+}
+
+fn layout_with(src: &str, rule: LinkRule) -> Vec<MdBlock> {
+    parse_markdown_with(src, rule)
         .iter()
         .map(|b| match b {
             Block::P { c } => MdBlock::Para { spans: spans(c) },

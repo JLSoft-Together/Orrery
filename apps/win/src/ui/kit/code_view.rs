@@ -32,6 +32,16 @@ impl CodeScroll {
         }
     }
 
+    pub fn resync(&mut self, count: usize) {
+        if self.count == count {
+            self.list.remeasure();
+            return;
+        }
+        let top = self.list.logical_scroll_top();
+        self.sync(count);
+        self.list.scroll_to(top);
+    }
+
     pub fn visible(&self, wrap: bool) -> Range<usize> {
         let row = f32::from(Size::CODE_ROW);
         if wrap {

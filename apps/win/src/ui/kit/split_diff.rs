@@ -1,6 +1,6 @@
 use super::code::{CodeLine, LineExt, LineTone, code_line_ext};
 use super::diff_model::{DiffKind, byte_marks, trim_cr};
-use super::diffview::{CURRENT_TINT, mark_color, tone_of};
+use super::diffview::{CURRENT_TINT, mark_color, select_color, tone_of};
 use super::text::{Tone, caption, mono};
 use crate::ui::syntax::Span;
 use crate::ui::theme::{mix, theme};
@@ -162,6 +162,16 @@ impl SplitScroll {
         self.echo[slot(side)] = true;
     }
 
+    pub fn top(&self, side: Side) -> f32 {
+        scroll_top(self.handle(side))
+    }
+
+    pub fn reveal(&self, side: Side, row: usize) {
+        if row < self.counts[slot(side)] {
+            self.handle(side).scroll_to_item(row, ScrollStrategy::Nearest);
+        }
+    }
+
     pub fn reveal_fragment(&mut self, f: &Fragment) {
         self.center_on(Side::Left, f.l1_start);
         self.center_on(Side::Right, f.l2_start);
@@ -272,6 +282,7 @@ pub struct SplitPaint<'a> {
     pub current: bool,
     pub action: Option<AnyElement>,
     pub label: Option<SharedString>,
+    pub text_sel: Option<Range<usize>>,
 }
 
 fn bare(id: ElementId) -> Stateful<Div> {
@@ -295,7 +306,8 @@ pub fn split_row(id: impl Into<ElementId>, row: &SplitRow, paint: SplitPaint<'_>
             let gutters = [number.and_then(|n| u32::try_from(n).ok())];
             let tone = if paint.tint { tone_of(kind) } else { LineTone::Plain };
             let cl = CodeLine { gutters: &gutters, text: trim_cr(&line.text), tone, marks: paint.marks, current: None, spans: paint.spans, wrap: false, selected: false };
-            let ext = LineExt { lead: Some(paint.action), mark_color: if paint.tint { mark_color(kind, th) } else { None }, select: None };
+            let select = paint.text_sel.filter(|r| r.start < r.end).map(|r| (r, select_color(th)));
+            let ext = LineExt { lead: Some(paint.action), mark_color: if paint.tint { mark_color(kind, th) } else { None }, select };
             code_line_ext(id, cl, ext, cx)
         }
         SplitRow::Note { text } => code_line_ext(id, CodeLine::plain(&[None], text, LineTone::Meta), LineExt { lead: Some(None), ..LineExt::default() }, cx),

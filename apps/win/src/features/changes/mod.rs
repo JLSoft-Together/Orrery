@@ -15,8 +15,9 @@ mod render_diff;
 mod render_flow;
 mod render_inline;
 mod secret;
+mod sel_state;
 mod text_sel;
 mod view;
 
-pub use text_sel::TextSel;
+pub use sel_state::TextSel;
 pub use view::{ChangesDeps, ChangesView, CommitStaged, Menu, OpenLogFn, OpenSourceFn, ToggleChangesSide, ToggleChangesWrap, ToggleDiffOptions};

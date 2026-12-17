@@ -32,6 +32,10 @@ pub enum FileError {
 pub trait FileSource: Send + Sync {
     fn list(&self, dir: &str) -> Result<Vec<FileEntry>, FileError>;
     fn read(&self, path: &str, limit: u64) -> Result<FileRead, FileError>;
+
+    fn is_sample(&self) -> bool {
+        false
+    }
 }
 
 pub const HIDDEN: [&str; 3] = [".git", ".DS_Store", "Thumbs.db"];
@@ -93,6 +97,10 @@ impl FileSource for LocalFileSource {
 pub struct SampleFileSource;
 
 impl FileSource for SampleFileSource {
+    fn is_sample(&self) -> bool {
+        true
+    }
+
     fn list(&self, dir: &str) -> Result<Vec<FileEntry>, FileError> {
         let names: &[(&str, bool)] = if dir.ends_with("/src") || dir.ends_with("/rail") {
             &[("rail", true), ("fold.rs", false), ("prefs.rs", false), ("tree_cache.rs", false)]

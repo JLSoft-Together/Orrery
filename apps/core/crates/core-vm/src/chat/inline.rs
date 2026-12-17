@@ -29,6 +29,57 @@ fn push_text(out: &mut Vec<Inline>, v: &str) {
     }
 }
 
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum LinkRule {
+    #[default]
+    Web,
+    Local,
+}
+
+#[derive(Clone, Copy, Default)]
+struct Memo {
+    known: bool,
+    from: usize,
+    hit: Option<usize>,
+}
+
+impl Memo {
+    fn get(&mut self, from: usize, find: impl FnOnce() -> Option<usize>) -> Option<usize> {
+        let fresh = self.known && from >= self.from && self.hit.is_none_or(|h| h > from);
+        if !fresh {
+            *self = Memo { known: true, from, hit: find() };
+        }
+        self.hit
+    }
+}
+
+struct Ticks {
+    run: Vec<u32>,
+    longest: Vec<u32>,
+}
+
+impl Ticks {
+    fn of(src: &[char]) -> Ticks {
+        if !src.contains(&'`') {
+            return Ticks { run: Vec::new(), longest: Vec::new() };
+        }
+        let mut t = Ticks { run: vec![0; src.len() + 1], longest: vec![0; src.len() + 1] };
+        for i in (0..src.len()).rev() {
+            t.run[i] = if src[i] == '`' { t.run[i + 1] + 1 } else { 0 };
+            t.longest[i] = t.longest[i + 1].max(t.run[i]);
+        }
+        t
+    }
+
+    fn close(&self, from: usize, ticks: usize) -> Option<usize> {
+        let want = u32::try_from(ticks).ok()?;
+        if *self.longest.get(from)? < want {
+            return None;
+        }
+        (from..self.run.len()).find(|p| self.run[*p] >= want)
+    }
+}
+
 fn index_of(src: &[char], needle: &[char], from: usize) -> Option<usize> {
     if needle.is_empty() || src.len() < needle.len() {
         return None;
@@ -62,12 +113,20 @@ fn code_span(inner: &[char]) -> String {
 }
 
 pub fn parse_inline(src: &str) -> Vec<Inline> {
-    let chars: Vec<char> = src.chars().collect();
-    inline_at(&chars, 0)
+    parse_inline_with(src, LinkRule::Web)
 }
 
-fn inline_at(src: &[char], depth: usize) -> Vec<Inline> {
+pub fn parse_inline_with(src: &str, rule: LinkRule) -> Vec<Inline> {
+    let chars: Vec<char> = src.chars().collect();
+    inline_at(&chars, 0, rule)
+}
+
+fn inline_at(src: &[char], depth: usize, rule: LinkRule) -> Vec<Inline> {
     let mut out = Vec::new();
+    let tick_runs = Ticks::of(src);
+    let pairs = if rule == LinkRule::Local { super::link_local::bracket_pairs(src) } else { Vec::new() };
+    let (mut strong, mut em) = ([Memo::default(); 2], [Memo::default(); 2]);
+    let (mut bracket, mut paren_at) = (Memo::default(), Memo::default());
     let mut i = 0;
     let mut plain = String::new();
     macro_rules! flush {
@@ -84,12 +143,8 @@ fn inline_at(src: &[char], depth: usize) -> Vec<Inline> {
             continue;
         }
         if ch == '`' {
-            let mut ticks = 1;
-            while src.get(i + ticks) == Some(&'`') {
-                ticks += 1;
-            }
-            let marker = vec!['`'; ticks];
-            if let Some(end) = index_of(src, &marker, i + ticks) {
+            let ticks = tick_runs.run[i] as usize;
+            if let Some(end) = tick_runs.close(i + ticks, ticks) {
                 flush!();
                 out.push(Inline::Code { v: code_span(&src[i + ticks..end]) });
                 i = end + ticks;
@@ -98,10 +153,10 @@ fn inline_at(src: &[char], depth: usize) -> Vec<Inline> {
         }
         if depth < 4 && i + 1 < src.len() && (ch == '*' || ch == '_') && src[i + 1] == ch {
             let marker = [ch, ch];
-            if let Some(end) = find_close(src, i + 2, &marker) {
+            if let Some(end) = strong[usize::from(ch == '_')].get(i + 2, || find_close(src, i + 2, &marker)) {
                 if end > i + 2 && src[i + 2] != ' ' {
                     flush!();
-                    out.push(Inline::Strong { c: inline_at(&src[i + 2..end], depth + 1) });
+                    out.push(Inline::Strong { c: inline_at(&src[i + 2..end], depth + 1, rule) });
                     i = end + 2;
                     continue;
                 }
@@ -109,25 +164,42 @@ fn inline_at(src: &[char], depth: usize) -> Vec<Inline> {
         }
         if depth < 4 && (ch == '*' || ch == '_') && src.get(i + 1) != Some(&' ') && src.get(i + 1) != Some(&ch) {
             let word_before = ch == '_' && i > 0 && is_word(src[i - 1]);
-            let end = if word_before { None } else { find_close(src, i + 1, &[ch]) };
+            let end = if word_before { None } else { em[usize::from(ch == '_')].get(i + 1, || find_close(src, i + 1, &[ch])) };
             if let Some(end) = end.filter(|e| *e > i + 1) {
                 if !(ch == '_' && src.get(end + 1).is_some_and(|c| is_word(*c))) {
                     flush!();
-                    out.push(Inline::Em { c: inline_at(&src[i + 1..end], depth + 1) });
+                    out.push(Inline::Em { c: inline_at(&src[i + 1..end], depth + 1, rule) });
                     i = end + 1;
                     continue;
                 }
             }
         }
-        if ch == '[' {
-            if let Some(close) = index_of(src, &[']'], i + 1) {
+        if ch == '[' && rule == LinkRule::Local {
+            if let Some(l) = super::link_local::link_at(src, i, &pairs) {
+                let label = &src[i + 1..l.close];
+                if plain.ends_with('!') {
+                    plain.pop();
+                    plain.extend(label);
+                } else {
+                    flush!();
+                    let inner = if depth < 4 { inline_at(label, depth + 1, rule) } else { vec![Inline::Text { v: label.iter().collect() }] };
+                    match l.href {
+                        Some(href) => out.push(Inline::Link { href, c: inner }),
+                        None => out.extend(inner),
+                    }
+                }
+                i = l.end;
+                continue;
+            }
+        } else if ch == '[' {
+            if let Some(close) = bracket.get(i + 1, || index_of(src, &[']'], i + 1)) {
                 if src.get(close + 1) == Some(&'(') {
-                    if let Some(paren) = index_of(src, &[')'], close + 2).filter(|p| *p > close) {
+                    if let Some(paren) = paren_at.get(close + 2, || index_of(src, &[')'], close + 2)).filter(|p| *p > close) {
                         let href_raw: String = src[close + 2..paren].iter().collect();
                         let label = &src[i + 1..close];
                         flush!();
                         match safe_href(&href_raw) {
-                            Some(href) => out.push(Inline::Link { href, c: inline_at(label, depth + 1) }),
+                            Some(href) => out.push(Inline::Link { href, c: inline_at(label, depth + 1, rule) }),
                             None => push_text(&mut out, &label.iter().collect::<String>()),
                         }
                         i = paren + 1;

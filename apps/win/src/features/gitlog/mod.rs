@@ -1,9 +1,23 @@
 mod actions;
+mod branch;
 pub mod detail;
 pub mod filediff;
 pub mod model;
+mod ops;
+mod push;
+pub mod push_model;
+mod refs;
+pub mod refs_model;
 mod render;
 mod render_detail;
+mod render_menu;
+mod render_ops;
+mod render_push;
+mod render_refs;
+mod render_stash;
+mod stash;
 mod view;
 
+pub use ops::Op;
+pub use stash::StashOp;
 pub use view::{LogDeps, LogView, Menu};

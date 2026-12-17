@@ -1,0 +1,85 @@
+use super::super::Scene;
+use gpui::{AnyView, App, AppContext, Window};
+use orrery_win::features::files::{FilesView, ViewMode};
+use orrery_win::vm::channels::{ChannelHub, FakeChannels};
+use orrery_win::vm::files::SampleFileSource;
+use serde_json::{Value, json};
+use std::sync::Arc;
+
+const MARKDOWN: &str = "# Orrery files\n\nA **read-only** viewer with `inline code`, *emphasis* and a [relative link](docs/guide.md) next to an [external one](https://example.com).\n\n## Checklist\n\n- Images fit the frame\n- Markdown renders blocks\n- JSON opens as a tree\n\n> Raw <b>HTML</b> stays plain text.\n\n| Kind | Limit |\n|---|---|\n| Text | 2 MB |\n| Image | 32 MB |\n\n```rust\nfn main() {\n    println!(\"hello\");\n}\n```\n\n---\n\nThe end.\n";
+
+const JSON: &str = r#"{"name": "orrery", "name": "orrery", "big": 123456789012345678901234567890, "version": "1.4.0", "private": true, "scripts": {"dev": "vite", "build": "vite build", "test": "vitest run"}, "workspaces": ["apps/*", "packages/*"], "config": {"port": 4317, "retries": null, "nested": {"deep": {"leaf": 1.5}}}}"#;
+
+fn view_with(path: &'static str, reply: Value, cx: &mut App) -> gpui::Entity<FilesView> {
+    cx.set_global(ChannelHub(Arc::new(FakeChannels::default().with("ccm:read-file", reply))));
+    cx.new(|cx| {
+        let mut v = FilesView::new("/r".into(), Arc::new(SampleFileSource), cx);
+        v.open_file(path, None, cx);
+        v
+    })
+}
+
+fn text(path: &'static str, body: &str, cx: &mut App) -> AnyView {
+    view_with(path, json!({"kind": "text", "text": body}), cx).into()
+}
+
+fn image(_: &mut Window, cx: &mut App) -> AnyView {
+    let file = std::env::temp_dir().join("orrery-scene-image.png");
+    image::RgbaImage::from_fn(480, 300, |x, y| image::Rgba([(x * 255 / 480) as u8, (y * 255 / 300) as u8, 180, 255])).save(&file).expect("png");
+    view_with("/r/preview.png", json!({"kind": "image", "path": file.to_string_lossy(), "size": 90_000}), cx).into()
+}
+
+fn markdown(_: &mut Window, cx: &mut App) -> AnyView {
+    text("/r/README.md", MARKDOWN, cx)
+}
+
+fn json_tree(_: &mut Window, cx: &mut App) -> AnyView {
+    text("/r/package.json", JSON, cx)
+}
+
+fn to_tree(view: &AnyView, _: &mut Window, cx: &mut App) {
+    if let Ok(v) = view.clone().downcast::<FilesView>() {
+        v.update(cx, |v, cx| {
+            v.set_doc_mode(ViewMode::Preview, cx);
+            v.tree_toggle("scripts", cx);
+            v.tree_toggle("config", cx);
+        });
+    }
+}
+
+fn too_large(_: &mut Window, cx: &mut App) -> AnyView {
+    view_with("/r/dump.log", json!({"kind": "too-large", "size": 3_500_000}), cx).into()
+}
+
+fn binary(_: &mut Window, cx: &mut App) -> AnyView {
+    view_with("/r/app.exe", json!({"kind": "binary", "size": 48_231}), cx).into()
+}
+
+fn svg(_: &mut Window, cx: &mut App) -> AnyView {
+    let file = std::env::temp_dir().join("orrery-scene-image.svg");
+    std::fs::write(&file, "<svg xmlns='http://www.w3.org/2000/svg' width='320' height='200'><rect width='320' height='200' rx='16' fill='#2563eb'/><circle cx='100' cy='100' r='60' fill='#f59e0b' fill-opacity='0.8'/><text x='180' y='110' font-size='32' font-family='Arial' fill='white'>Orrery</text></svg>").expect("svg");
+    view_with("/r/logo.svg", json!({"kind": "image", "path": file.to_string_lossy(), "size": 400}), cx).into()
+}
+
+fn denied(_: &mut Window, cx: &mut App) -> AnyView {
+    let hub = FakeChannels::default().with("ccm:read-file", json!({"kind": "denied"})).with("ccm:list-dir", Value::Null).with("ccm:project-root", Value::Null);
+    cx.set_global(ChannelHub(Arc::new(hub)));
+    cx.new(|cx| {
+        let mut v = FilesView::new("/r/private".into(), Arc::new(SampleFileSource), cx);
+        v.open_file("/r/private/notes.txt", None, cx);
+        v
+    })
+    .into()
+}
+
+pub fn scenes() -> Vec<Scene> {
+    vec![
+        Scene::new("win-files-image", image),
+        Scene::new("win-files-markdown", markdown),
+        Scene::new("win-files-json", json_tree).then(to_tree),
+        Scene::new("win-files-toolarge", too_large),
+        Scene::new("win-files-binary", binary),
+        Scene::new("win-files-svg", svg),
+        Scene::new("win-files-denied", denied),
+    ]
+}

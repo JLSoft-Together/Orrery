@@ -3,7 +3,7 @@ use super::view::{LogView, Menu};
 use crate::ui::i18n::{I18n, t, t_args};
 use crate::ui::icons::Icon;
 use crate::ui::kit::log_graph::{graph_cell, palette};
-use crate::ui::kit::{self, Tone};
+use crate::ui::kit::{self, SplitSpec, Tone};
 use crate::ui::theme::theme;
 use crate::ui::tokens::{Size, Space};
 use crate::vm::git_log::UNAVAILABLE;
@@ -202,49 +202,6 @@ impl LogView {
             .children(self.copied.then(|| div().absolute().bottom_0().right_0().p(Space::MD).child(kit::tag(t(cx, "log.copied"), cx))))
             .into_any_element()
     }
-
-    fn menu_layer(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
-        let menu = self.menu.clone()?;
-        match menu {
-            Menu::Row { at, ix } => {
-                let item = |id: &'static str, key: &str, cx: &mut Context<Self>, f: fn(&mut LogView, usize, &mut Context<LogView>)| {
-                    kit::menu_item(id, false, cx).child(kit::body(t(cx, key), cx)).on_click(cx.listener(move |this, _, _, cx| f(this, ix, cx)))
-                };
-                let body = div()
-                    .flex()
-                    .flex_col()
-                    .child(item("log-m-hash", "log.menu.copyHash", cx, |v, i, cx| v.copy_hash(Some(i), cx)))
-                    .child(item("log-m-msg", "log.menu.copyMessage", cx, |v, i, cx| v.copy_message(i, cx)))
-                    .child(item("log-m-diff", "log.menu.showDiff", cx, |v, i, cx| v.show_diff(i, cx)));
-                Some(kit::context_menu(at, body, cx))
-            }
-            Menu::Branch => {
-                let mut pop = kit::popover(cx).absolute().top(Size::PANE_HEAD + Size::CONTROL).left(Space::XL).w(Size::MENU_W).max_h(Size::PALETTE_LIST).overflow_hidden();
-                pop = pop.child(kit::menu_item("log-b-all", self.state.filters.branch.is_none(), cx).child(kit::body(t(cx, "log.filter.branch.all"), cx)).on_click(cx.listener(|this, _, _, cx| this.set_branch(None, cx))));
-                let mut refs: Vec<(String, String)> = Vec::new();
-                if let Some(r) = &self.state.refs {
-                    refs.extend(r.local.iter().map(|l| (l.reference.clone(), l.name.clone())));
-                    refs.extend(r.remotes.iter().flat_map(|g| g.refs.iter().map(|x| (x.reference.clone(), format!("{}/{}", g.name, x.name)))));
-                    refs.extend(r.tags.iter().map(|x| (x.reference.clone(), x.name.clone())));
-                }
-                for (i, (full, name)) in refs.into_iter().enumerate().take(200) {
-                    let sel = self.state.filters.branch.as_deref() == Some(full.as_str());
-                    pop = pop.child(kit::menu_item(("log-b", i), sel, cx).child(kit::truncate(SharedString::from(name))).on_click(cx.listener(move |this, _, _, cx| this.set_branch(Some(full.clone()), cx))));
-                }
-                Some(pop.into_any_element())
-            }
-            Menu::User => {
-                let mut pop = kit::popover(cx).absolute().top(Size::PANE_HEAD + Size::CONTROL).left(Space::XL).w(Size::MENU_W).max_h(Size::PALETTE_LIST).overflow_hidden();
-                pop = pop.child(kit::menu_item("log-u-all", self.state.filters.author.is_none(), cx).child(kit::body(t(cx, "log.filter.user.all"), cx)).on_click(cx.listener(|this, _, _, cx| this.set_user(None, cx))));
-                for (i, name) in self.state.authors().into_iter().enumerate().take(200) {
-                    let sel = self.state.filters.author.as_deref() == Some(name.as_str());
-                    let n = name.clone();
-                    pop = pop.child(kit::menu_item(("log-u", i), sel, cx).child(kit::truncate(SharedString::from(name))).on_click(cx.listener(move |this, _, _, cx| this.set_user(Some(n.clone()), cx))));
-                }
-                Some(pop.into_any_element())
-            }
-        }
-    }
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -274,9 +231,55 @@ impl LogView {
     }
 }
 
+impl LogView {
+    fn body(&self, full: bool, frac: f32, table: AnyElement, detail: AnyElement, cx: &mut Context<Self>) -> AnyElement {
+        let main = div()
+            .id("gitlog-body")
+            .size_full()
+            .flex()
+            .flex_col()
+            .on_drag_move(cx.listener(|this, ev: &DragMoveEvent<RowDrag>, _: &mut Window, cx| {
+                if ev.drag(cx).0 != "log-rows" {
+                    return;
+                }
+                let (y, h) = (f32::from(ev.event.position.y - ev.bounds.top()), f32::from(ev.bounds.size.height));
+                this.set_split(split_from_drag(y, h), cx);
+            }))
+            .when(!full, |d| {
+                d.child(
+                    div()
+                        .id("log-table-box")
+                        .track_focus(&self.focus)
+                        .on_key_down(cx.listener(|this, ev: &KeyDownEvent, window, cx| this.on_key(ev, window, cx)))
+                        .h(relative(frac))
+                        .flex_none()
+                        .child(table),
+                )
+                .child(self.row_divider(cx))
+            })
+            .child(
+                div()
+                    .id("log-detail-box")
+                    .flex_1()
+                    .min_h_0()
+                    .when(full, |d| d.track_focus(&self.focus).on_key_down(cx.listener(|this, ev: &KeyDownEvent, window, cx| this.on_key(ev, window, cx))))
+                    .child(detail),
+            );
+        if full {
+            return div().flex_1().min_h_0().child(main).into_any_element();
+        }
+        let width = self.ops.refs.width.or_else(|| prefs_store::try_get(cx).and_then(|p| p.log_refs.width));
+        let (bar, open) = (self.refs_toolbar(cx), self.refs_open(cx));
+        let side = if open { self.refs_panel(cx) } else { div().into_any_element() };
+        let split = kit::resizable_split(SplitSpec { id: "log-refs-split", width, collapsed: !open }, side, main.into_any_element(), cx, |v: &mut LogView, w, cx| v.set_refs_width(w, cx));
+        div().flex_1().min_h_0().flex().child(bar).child(div().flex_1().min_w_0().h_full().child(split)).into_any_element()
+    }
+}
+
 impl Render for LogView {
-    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         self.tick_refresh_later(cx);
+        self.settle_focus(window, cx);
         let frac = prefs_store::try_get(cx).and_then(|p| p.log_split).map_or(SPLIT_DEFAULT, clamp_split);
         let summary = match &self.state.refs {
             Some(r) => SharedString::from(r.head.branch.clone().unwrap_or_default()),
@@ -287,10 +290,13 @@ impl Render for LogView {
             .child(kit::strong(SharedString::from(project_name(&self.repo)), Tone::Primary, cx).flex_none())
             .child(kit::crumb_sep(cx))
             .child(kit::truncate(summary))
-            .children(Some(self.state.commits.len()).filter(|n| *n > 0).map(|n| kit::caption(t_args(cx, "log.count", &[("count", n.to_string())]), cx)));
+            .children(Some(self.state.commits.len()).filter(|n| *n > 0).map(|n| kit::caption(t_args(cx, "log.count", &[("count", n.to_string())]), cx)))
+            .children(self.stash_button(cx));
         let (detail, menu) = (self.detail_panel(cx), self.menu_layer(cx));
         let full = self.diff_full;
+        let (banners, layers) = (self.ops_banners(cx), [self.stash_layer(cx), self.push_layer(cx), self.branch_layer(cx)]);
         let table = if full { div().into_any_element() } else { self.table(cx) };
+        let body = self.body(full, frac, table, detail, cx);
         div()
             .id("gitlog")
             .key_context("GitLog")
@@ -298,6 +304,8 @@ impl Render for LogView {
             .size_full()
             .flex()
             .flex_col()
+            .capture_any_mouse_down(cx.listener(|this, _, _, _| this.ops.pressed_out = None))
+            .on_key_down(cx.listener(|this, ev: &KeyDownEvent, window, cx| this.on_tab(ev, window, cx)))
             .on_mouse_down(MouseButton::Left, cx.listener(|this, _, _, cx| {
                 if matches!(this.menu, Some(Menu::Row { .. })) {
                     this.menu = None;
@@ -306,41 +314,9 @@ impl Render for LogView {
             }))
             .child(head)
             .child(self.filter_bar(cx))
-            .child(
-                div()
-                    .id("gitlog-body")
-                    .flex_1()
-                    .min_h_0()
-                    .flex()
-                    .flex_col()
-                    .on_drag_move(cx.listener(|this, ev: &DragMoveEvent<RowDrag>, _: &mut Window, cx| {
-                        if ev.drag(cx).0 != "log-rows" {
-                            return;
-                        }
-                        let (y, h) = (f32::from(ev.event.position.y - ev.bounds.top()), f32::from(ev.bounds.size.height));
-                        this.set_split(split_from_drag(y, h), cx);
-                    }))
-                    .when(!full, |d| {
-                        d.child(
-                            div()
-                                .id("log-table-box")
-                                .track_focus(&self.focus)
-                                .on_key_down(cx.listener(|this, ev: &KeyDownEvent, window, cx| this.on_key(ev, window, cx)))
-                                .h(relative(frac))
-                                .flex_none()
-                                .child(table),
-                        )
-                        .child(self.row_divider(cx))
-                    })
-                    .child(
-                        div()
-                            .id("log-detail-box")
-                            .flex_1()
-                            .min_h_0()
-                            .when(full, |d| d.track_focus(&self.focus).on_key_down(cx.listener(|this, ev: &KeyDownEvent, window, cx| this.on_key(ev, window, cx))))
-                            .child(detail),
-                    ),
-            )
+            .children(banners)
+            .child(body)
             .children(menu)
+            .children(layers.into_iter().flatten())
     }
 }

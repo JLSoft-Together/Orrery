@@ -86,7 +86,7 @@ impl LogView {
         if ok {
             let mut one = serde_json::Map::new();
             one.insert(key.to_owned(), Value::String(q.trim().to_owned()));
-            self.patch(Value::Object(one), cx);
+            self.patch_new(Value::Object(one), cx);
         }
     }
 

@@ -25,7 +25,7 @@ pub fn page_channels(page: &str) -> &'static [&'static str] {
         "devices" => &["ccm:dev-snapshot"],
         "accounts" => &["ccm:accounts-list"],
         "integrations" => &["ccm:gh-accounts", "ccm:deepseek-status", "ccm:capture-get"],
-        "data" => &["ccm:agentdata-state"],
+        "data" => &["ccm:agentdata-state", crate::vm::file_access::FULL_ACCESS],
         "about" => &["ccm:update-state"],
         _ => &[],
     }
@@ -34,6 +34,7 @@ pub fn page_channels(page: &str) -> &'static [&'static str] {
 fn read_args(channel: &str) -> Vec<Value> {
     match channel {
         "ccm:login-item" => vec![Value::Null],
+        crate::vm::file_access::FULL_ACCESS => crate::vm::file_access::read_args(),
         _ => Vec::new(),
     }
 }

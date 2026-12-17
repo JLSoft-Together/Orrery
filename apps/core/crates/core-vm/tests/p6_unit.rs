@@ -37,6 +37,16 @@ fn json_text_parse_strips_bom_and_reports_errors() {
 }
 
 #[test]
+fn whole_numbers_past_the_safe_range_keep_every_digit() {
+    let row = |t: &str| core_vm::json_tree::preview_of(&parse_json_tree(t).unwrap());
+    assert_eq!(row("9007199254740993"), "9007199254740993");
+    assert_eq!(row("-9007199254740993"), "-9007199254740993");
+    assert_eq!(row("18446744073709551615"), "18446744073709551615");
+    assert_eq!(row("9007199254740991"), "9007199254740991");
+    assert_eq!(row("1.50"), "1.5");
+}
+
+#[test]
 fn env_file_rejects_non_objects_and_stringifies_values() {
     assert!(parse_env_file("[1]").is_none());
     assert!(parse_env_file("nope").is_none());

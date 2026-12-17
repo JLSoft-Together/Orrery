@@ -9,3 +9,9 @@
 ## Nhật ký
 - Nút: XONG. 4 cỡ 36 / 32 / 28 / 24 (`ButtonSize`), mặc định 32 (Orca dùng `sm` 957 lần, nhiều nhất), nút icon mặc định 24. Đỏ trước rồi xanh: 2 test số đo, 7 unit test.
 - Menu: XONG. Hàng 26 (nội dung 2 dòng thì cao thêm), đệm 6, rộng min 176, menu dài cuộn trong cửa sổ; sửa `timeline.rs` theo đồng ý của main.
+- Dialog: XONG. 420 / 480 / 520 / 680, đệm 20, bỏ vạch, X góc phải khi có `on_close`, thân cuộn, chân luôn trong cửa sổ, vào bằng mờ dần. CHƯA: phóng từ 95% (GPUI không scale được div).
+- Tooltip: XONG. Nền `ink` chữ `canvas`, trễ 600 cho nút / chip / hàng menu của kit. CHƯA: mũi tên.
+- Toast: XONG trong kit (416, nút 32, X tròn 24). `app/toasts.rs` tự vẽ riêng, để OP3.
+- Switch / checkbox / radio: XONG. 36x20, gọn 24x14, 16, 16.
+- Badge, phím tắt, segmented: XONG. 22, 20x24, 28 / 24.
+- Trống / tải / lỗi: XONG. Vòng 48, spinner vòng cung 12 bước, `field_error`.

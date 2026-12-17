@@ -342,12 +342,16 @@ public final class AppController: NSObject {
             NSApp.activate()
             if changes { app.viewDiff(ref) } else { app.openSession(ref) }
         }
-        poster.onReply = { [weak self] ref, text in
+        poster.onReply = { [weak self, weak poster] ref, text in
             guard let self, let input = self.replyInput else { return }
             let target = self.app?.noticeTarget(for: ref)
             let notice = FfiNoticeReply(slot: self.core.slot)
             Task {
-                if let target, let paneKey = target.paneKey, await notice.send(paneKey: paneKey, itemId: target.id, stamp: target.stamp, text: text) { return }
+                if let target, let paneKey = target.paneKey {
+                    let sent = await notice.send(paneKey: paneKey, itemId: target.id, stamp: target.stamp, text: text)
+                    if !sent { await poster?.post(notice: NoticeMapping.replyRefused()) }
+                    return
+                }
                 _ = await input.reply(text, session: ref)
             }
         }

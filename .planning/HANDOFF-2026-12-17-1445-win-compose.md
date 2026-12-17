@@ -37,7 +37,7 @@
 - LCH-007 (resume list), LCH-008 (hàng mở nhanh): thiếu host action trên win.
 - P4.5 board: MON-016 diff lượt gần nhất, fork / star / VS Code. P7.4 DiffView: chọn text mức ký tự. P4.7 rail: RAIL-015/016/020/021.
 - Snapshot harness: thiếu scene git-log, inbox có nháp / có menu, card focus, hover; giờ tương đối chưa tiêm clock.
-- qa-fast còn FAIL ngoài phạm vi: native-arch `ffi-swift/vm_dto.rs` 619 dòng + `ui-base/theme/generated.rs`, lint-ui-strings 3 lỗi Swift mac, own-timer mac 6.
+- qa-fast còn FAIL ngoài phạm vi: native-arch `ui-base/theme/generated.rs` (sinh tự động) + `apps/win/src/vm/model.rs` 303 dòng (max 300, tách 1 phần); `vm_dto.rs` đã tách (FFI-SPLIT-1217), lint-ui-strings 3 lỗi Swift mac, own-timer mac 6.
 
 ## Lưu ý máy
 

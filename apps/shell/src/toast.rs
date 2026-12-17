@@ -55,7 +55,7 @@ pub fn refresh_health(app: &AppHandle) {
     let (id, handle) = (app_id_for(app), app.clone());
     run(Box::new(move || {
         let health = native::health(&id);
-        handle.state::<Shell>().post_to_serve(&json!({ "type": "toast.health", "health": health }));
+        handle.state::<Shell>().core.post_to_serve(&json!({ "type": "toast.health", "health": health }));
     }));
 }
 

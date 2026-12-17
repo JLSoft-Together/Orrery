@@ -125,7 +125,7 @@ impl GitSource for SampleGitSource {
     }
 
     fn amend_target(&self, _: &str) -> Result<Option<HeadInfo>, GitError> {
-        Ok(Some(HeadInfo { hash: SAMPLE_HEAD.into(), label: format!("{SAMPLE_HEAD} Flatten rail rows") }))
+        Ok(Some(HeadInfo { hash: SAMPLE_HEAD.into(), label: format!("{SAMPLE_HEAD} Flatten rail rows"), message: "Flatten rail rows".into() }))
     }
 
     fn tree_guard(&self, repo: &str) -> Result<TreeGuard, GitError> {

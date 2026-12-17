@@ -1,7 +1,5 @@
 pub const SECRET_KINDS: [&str; 8] = ["github", "aws", "openai", "slack", "cloudflare", "private-key", "env", "assignment"];
 pub const SCAN_NOTICE_MS: u64 = 300;
-const MAX_HITS: usize = 200;
-const MAX_LINE: usize = 4096;
 const PLACEHOLDERS: [&str; 14] = ["example", "xxx", "changeme", "change_me", "placeholder", "your_", "your-", "yourkey", "dummy", "redacted", "sample", "****", "...", "fake"];
 const CONFIG_EXT: [&str; 10] = [".properties", ".ini", ".cfg", ".conf", ".toml", ".yaml", ".yml", ".json", ".xml", ".plist"];
 const CONFIG_NAMES: [&str; 4] = [".npmrc", ".pypirc", ".netrc", ".git-credentials"];
@@ -144,15 +142,15 @@ fn named_secrets(line: &str) -> Vec<(String, String)> {
     out
 }
 
-fn base_name(path: &str) -> String {
+pub(super) fn base_name(path: &str) -> String {
     path.rsplit('/').next().unwrap_or(path).to_ascii_lowercase()
 }
 
-fn is_template(path: &str) -> bool {
+pub(super) fn is_template(path: &str) -> bool {
     TEMPLATE_SUFFIX.iter().any(|s| base_name(path).ends_with(s))
 }
 
-fn is_env(path: &str) -> bool {
+pub(super) fn is_env(path: &str) -> bool {
     let b = base_name(path);
     b == ".env" || b.starts_with(".env.") || b.ends_with(".env")
 }
@@ -201,90 +199,6 @@ pub fn scan_line(path: &str, line: &str) -> Vec<(&'static str, String)> {
         out.extend(named_secrets(line).into_iter().filter_map(|(name, value)| Some((named_kind(path, &value)?, mask(&name)))));
     }
     out
-}
-
-fn diff_path(header: &str) -> Option<String> {
-    let p = header.trim_end_matches('\r').trim_matches('"');
-    (p != "/dev/null").then(|| p.strip_prefix("b/").unwrap_or(p).to_owned())
-}
-
-fn hunk_start(line: &str) -> u32 {
-    line.split(' ').find_map(|part| part.strip_prefix('+')).and_then(|s| s.split(',').next()).and_then(|s| s.parse().ok()).unwrap_or(1)
-}
-
-#[derive(Default)]
-struct Walker {
-    hits: Vec<SecretHit>,
-    path: Option<String>,
-    skip: bool,
-    in_hunk: bool,
-    line_no: u32,
-    first_added: Option<u32>,
-    env_file: bool,
-}
-
-impl Walker {
-    fn push(&mut self, path: &str, line: u32, kind: &'static str, masked: String) {
-        if self.hits.len() < MAX_HITS && !self.hits.iter().any(|h| h.path == path && h.line == line && h.kind == kind) {
-            self.hits.push(SecretHit { path: path.to_owned(), line, kind, masked });
-        }
-    }
-
-    fn finish_file(&mut self) {
-        if let (true, Some(path)) = (self.env_file, self.path.clone()) {
-            self.push(&path, self.first_added.unwrap_or(1), "env", mask(&base_name(&path)));
-        }
-        *self = Walker { hits: std::mem::take(&mut self.hits), ..Walker::default() };
-    }
-
-    fn added_line(&mut self, text: &str) {
-        let at = self.line_no;
-        self.line_no += 1;
-        self.first_added.get_or_insert(at);
-        if !self.skip && text.len() <= MAX_LINE {
-            let path = self.path.clone().unwrap_or_default();
-            for (kind, masked) in scan_line(&path, text) {
-                self.push(&path, at, kind, masked);
-            }
-        }
-    }
-}
-
-pub fn scan_diff(diff: &str) -> Vec<SecretHit> {
-    let mut w = Walker { skip: true, ..Walker::default() };
-    for raw in diff.split('\n') {
-        let line = raw.strip_suffix('\r').unwrap_or(raw);
-        if let Some(header) = line.strip_prefix("diff --git ") {
-            w.finish_file();
-            let path = header.rsplit_once(" b/").map(|(_, p)| p.to_owned());
-            w.skip = path.as_deref().is_none_or(is_template);
-            w.env_file = path.as_deref().is_some_and(|p| is_env(p) && !is_template(p));
-            w.path = path;
-            continue;
-        }
-        if w.in_hunk {
-            if let Some(text) = line.strip_prefix('+') {
-                w.added_line(text);
-                continue;
-            }
-            if line.starts_with(['-', '\\', ' ']) {
-                continue;
-            }
-            w.in_hunk = line.starts_with("@@");
-        }
-        if line.starts_with("@@") {
-            w.in_hunk = w.path.is_some();
-            w.line_no = hunk_start(line);
-        } else if line.starts_with("deleted file mode") {
-            w.env_file = false;
-        } else if let Some(h) = line.strip_prefix("+++ ") {
-            w.path = diff_path(h);
-            w.skip = w.path.as_deref().is_none_or(is_template);
-            w.env_file = w.env_file && w.path.is_some();
-        }
-    }
-    w.finish_file();
-    w.hits
 }
 
 pub fn group_hits(hits: &[SecretHit]) -> Vec<SecretFile> {
@@ -355,46 +269,5 @@ mod tests {
         assert_eq!(scan_line("b.sh", AWS)[0].1, "AKIA****");
         assert_eq!(scan_line(".env", "STRIPE_SECRET=Zq81kLmn02pX")[0].1, "STRI****");
         assert_eq!(scan_line("k", "-----BEGIN PRIVATE KEY-----")[0].1, "----****");
-    }
-
-    #[rustfmt::skip]
-    fn sample() -> String {
-        let rows = [
-            "diff --git a/.env b/.env", "new file mode 100644", "--- /dev/null", "+++ b/.env", "@@ -0,0 +1,3 @@", "+DEBUG=1", "+NAME=demo", "+STRIPE_SECRET=Zq81kLmn02pX",
-            "diff --git a/src/api.ts b/src/api.ts", "+++ b/src/api.ts", "@@ -10,0 +11,2 @@ fn x()", &format!("+const a = '{GH}'"), "-old line", "@@ -40 +42 @@", &format!("+++ AWS {AWS}"),
-            "diff --git a/.env.example b/.env.example", "+++ b/.env.example", "@@ -0,0 +1 @@", "+STRIPE_SECRET=Zq81kLmn02pX",
-        ];
-        rows.join("\n")
-    }
-
-    #[test]
-    fn scans_added_lines_with_numbers() {
-        let hits = scan_diff(&sample());
-        let got: Vec<_> = hits.iter().map(|h| (h.path.as_str(), h.line, h.kind)).collect();
-        assert_eq!(got, [(".env", 3, "env"), (".env", 1, "env"), ("src/api.ts", 11, "github"), ("src/api.ts", 42, "aws")]);
-        let text = format!("{hits:?}");
-        assert!(!text.contains("Zq81kLmn") && !text.contains(&GH[4..]) && !text.contains(&AWS[4..]));
-    }
-
-    #[test]
-    fn staged_env_file_flagged_without_secret_lines() {
-        let d = "diff --git a/apps/.env.local b/apps/.env.local\nnew file mode 100644\n--- /dev/null\n+++ b/apps/.env.local\n@@ -0,0 +1,2 @@\n+A=1\n+B=2\n";
-        assert_eq!(scan_diff(d), [SecretHit { path: "apps/.env.local".into(), line: 1, kind: "env", masked: ".env****".into() }]);
-        assert_eq!(scan_diff("diff --git a/.env b/.env\nnew file mode 100644\nindex 0000000..e69de29\n").len(), 1);
-        assert!(scan_diff("diff --git a/.env b/.env\ndeleted file mode 100644\n--- a/.env\n+++ /dev/null\n@@ -1 +0,0 @@\n-A=1\n").is_empty());
-        assert!(scan_diff("diff --git a/.env.sample b/.env.sample\nnew file mode 100644\n").is_empty());
-        assert!(scan_diff("diff --git a/.env.template b/.env.template\n--- /dev/null\n+++ b/.env.template\n@@ -0,0 +1 @@\n+K=1\n").is_empty());
-    }
-
-    #[test]
-    fn group_without_notice_kind() {
-        let hits = scan_diff(&sample());
-        let files = group_hits(&hits);
-        assert_eq!(files.iter().map(|f| f.path.as_str()).collect::<Vec<_>>(), [".env", "src/api.ts"]);
-        assert_eq!(files[0].hits.iter().map(|h| h.line).collect::<Vec<_>>(), [1, 3]);
-        let rest = without_path(&hits, "src/api.ts");
-        assert!(rest.iter().all(|h| h.path == ".env") && without_path(&rest, ".env").is_empty());
-        assert!(!later_notice(300) && later_notice(301));
-        assert_eq!((kind_key("aws").as_str(), kind_key("mystery").as_str()), ("secretGuard.kind.aws", "secretGuard.kind.other"));
     }
 }

@@ -73,7 +73,12 @@ impl ChangesView {
         Some(bar.into_any_element())
     }
 
-    pub(super) fn empty_body(&self, cx: &mut Context<Self>) -> AnyElement {
+    pub(super) fn empty_panel(&self, cx: &mut Context<Self>) -> AnyElement {
+        let commit = self.state.shows_commit_box().then(|| div().flex_none().child(kit::rule(cx)).child(self.commit_box(cx)));
+        div().size_full().flex().flex_col().child(div().flex_1().min_h_0().child(self.empty_body(cx))).children(self.note_line(cx)).children(commit).into_any_element()
+    }
+
+    fn empty_body(&self, cx: &mut Context<Self>) -> AnyElement {
         let open = self.open_log.is_some().then(|| {
             kit::button("chg-open-log", Some(Icon::History), t(cx, "changes.openLog"), ButtonKind::Secondary, true, cx).on_click(cx.listener(|this, _, _, cx| this.open_log_now(cx)))
         });

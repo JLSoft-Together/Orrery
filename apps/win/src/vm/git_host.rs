@@ -1,8 +1,9 @@
 use super::git::GitError;
-use super::git_flow::{ConflictFile, MISSING, MOVED, NOT_FILE, NOT_TEXT, NO_MERGE, TOO_LARGE, WRITE_BUSY};
+use super::git_flow::{ConflictFile, MISSING, MOVED, NO_BACKUP, NOT_FILE, NOT_TEXT, NO_MERGE, TOO_LARGE, WRITE_BUSY};
 use super::git_write::first_lines;
 use host_core::git_ops::{self, TextFile};
 use serde_json::Value;
+use std::path::Path;
 
 pub fn head_unpushed(top: &str) -> bool {
     git_ops::head_unpushed(top)
@@ -52,6 +53,7 @@ fn io_error(code: &str) -> GitError {
         "too-large" => GitError::Blocked(TOO_LARGE),
         "binary" | "encoding" => GitError::Blocked(NOT_TEXT),
         "busy" => GitError::Blocked(WRITE_BUSY),
+        "no-backup" => GitError::Blocked(NO_BACKUP),
         other => GitError::Rejected(other.to_owned()),
     }
 }
@@ -64,7 +66,7 @@ pub fn read_text(path: &str) -> Result<ConflictFile, GitError> {
     git_ops::read_text(path).map(from_host).map_err(io_error)
 }
 
-pub fn write_text(top: &str, path: &str, seen: &ConflictFile, next: &str) -> Result<ConflictFile, GitError> {
+pub fn write_text(top: &str, path: &str, seen: &ConflictFile, next: &str, data_dir: &Path) -> Result<ConflictFile, GitError> {
     let seen = TextFile { text: seen.text.clone(), bom: seen.bom, mtime_ms: seen.mtime_ms };
-    git_ops::write_text(top, path, &seen, next).map(from_host).map_err(|e| io_error(&e))
+    git_ops::write_text(top, path, &seen, next, data_dir).map(from_host).map_err(|e| io_error(&e))
 }

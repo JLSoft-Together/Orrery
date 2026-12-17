@@ -1,4 +1,5 @@
-use super::git_flow::{CancelFlag, CommitReq, ConflictFile, HeadInfo, IndexStamp, TreeGuard};
+use super::git_flow::{CancelFlag, CommitReq, ConflictFile, HeadInfo, HunkSeen, INTENT, IndexStamp, LOSSY, MOVED, TreeGuard, is_lossy};
+use super::secret_guard::SecretHit;
 use core_vm::diff::DiffWhitespace;
 use thiserror::Error;
 
@@ -137,6 +138,28 @@ pub trait GitSource: Send + Sync {
 
     fn apply(&self, _repo: &str, _patch: &str, _action: GitPatchAction) -> Result<(), GitError> {
         Err(GitError::Unavailable)
+    }
+
+    fn intent_to_add(&self, _repo: &str, _change: &GitFileChange) -> Result<bool, GitError> {
+        Ok(false)
+    }
+
+    fn apply_seen(&self, repo: &str, change: &GitFileChange, seen: &HunkSeen, patch: &str, action: GitPatchAction) -> Result<(), GitError> {
+        if is_lossy(&seen.diff) {
+            return Err(GitError::Blocked(LOSSY));
+        }
+        if action == GitPatchAction::Discard && self.intent_to_add(repo, change)? {
+            return Err(GitError::Blocked(INTENT));
+        }
+        if self.diff_side_ws(repo, change, seen.side, seen.ws)? != *seen.diff {
+            return Err(GitError::Blocked(MOVED));
+        }
+        self.apply(repo, patch, action)
+    }
+
+    fn scan_staged(&self, repo: &str, cancel: &CancelFlag) -> Result<Vec<SecretHit>, GitError> {
+        let files: Vec<GitFileChange> = self.status(repo)?.into_iter().filter(|f| f.staged).collect();
+        super::secret_staged::scan_files(self, repo, &files, cancel)
     }
 
     fn file_guard(&self, _repo: &str, _change: &GitFileChange) -> Result<u64, GitError> {

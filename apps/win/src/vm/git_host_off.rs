@@ -29,6 +29,6 @@ pub fn read_text(_: &str) -> Result<ConflictFile, GitError> {
     Err(GitError::Unavailable)
 }
 
-pub fn write_text(_: &str, _: &str, _: &ConflictFile, _: &str) -> Result<ConflictFile, GitError> {
+pub fn write_text(_: &str, _: &str, _: &ConflictFile, _: &str, _: &std::path::Path) -> Result<ConflictFile, GitError> {
     Err(GitError::Unavailable)
 }

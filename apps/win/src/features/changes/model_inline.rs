@@ -3,7 +3,7 @@ use crate::ui::kit::{DiffItem, DiffModel, InlineOpts, diff_build_cached, diff_in
 use crate::ui::syntax::{Lang, LineState, line_states};
 use crate::vm::diff::{DiffRow, DiffRowKind, parse_diff};
 use crate::vm::git::GitError;
-use crate::vm::git_flow::TOO_LARGE;
+use crate::vm::git_flow::{TOO_LARGE, is_lossy};
 use crate::vm::git_patch::DiffPatch;
 use crate::vm::git_process::MAX_OUTPUT;
 use core_vm::diff::{DiffLayout, DiffOpts, DiffWhitespace, SplitOpts, read_diff_opts};
@@ -27,6 +27,7 @@ pub struct DiffBuild {
     pub split_marks: std::sync::Arc<(crate::ui::kit::SideMarks, crate::ui::kit::SideMarks)>,
     pub hidden_imports: usize,
     pub failed: Option<&'static str>,
+    pub lossy: bool,
 }
 
 pub fn build_diff(text: &str, path: &str) -> DiffBuild {
@@ -48,7 +49,7 @@ pub fn build_diff_opts(text: &str, path: &str, opts: &core_vm::diff::DiffOpts) -
         .collect();
     let hunk_row = rows.iter().enumerate().filter(|(_, r)| r.kind == DiffRowKind::Hunk).map(|(i, _)| i).collect::<Vec<_>>();
     let states = Lang::detect(path).map(|l| line_states(l, rows.iter().map(|r| r.text.as_str()))).unwrap_or_default();
-    let mut build = DiffBuild { rows, hunk_of_row, patch: DiffPatch::parse(text), states, widest: 0, text: std::sync::Arc::from(text), hunk_row, inline: DiffModel::default(), file: Default::default(), base: Default::default(), opts: Some(*opts), split: Default::default(), split_marks: Default::default(), hidden_imports: 0, failed: None };
+    let mut build = DiffBuild { rows, hunk_of_row, patch: DiffPatch::parse(text), states, widest: 0, text: std::sync::Arc::from(text), hunk_row, inline: DiffModel::default(), file: Default::default(), base: Default::default(), opts: Some(*opts), split: Default::default(), split_marks: Default::default(), hidden_imports: 0, failed: None, lossy: is_lossy(text) };
     build.parse_inline();
     build
 }

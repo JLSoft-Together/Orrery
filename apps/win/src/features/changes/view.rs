@@ -165,7 +165,7 @@ impl ChangesView {
                     return;
                 }
                 v.state.flow.settling = false;
-                v.state.flow.set_stamp(stamp);
+                v.state.flow.set_stamp(stamp.filter(|_| result.is_ok()));
                 v.state.branches = branches;
                 if let Some(keep) = v.state.set_files(result) {
                     v.select(&keep.path, true, cx);

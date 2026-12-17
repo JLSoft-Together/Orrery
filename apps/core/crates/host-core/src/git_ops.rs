@@ -1,6 +1,9 @@
+use core_desk::preview::history::LocalHistory;
+use core_desk::preview::paths::real_or_null;
 use core_desk::preview::{commit, files, gitmisc, stash};
 use core_desk::util::mtime_ms;
 use serde_json::{json, Value};
+use std::path::Path;
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct TextFile {
@@ -49,9 +52,20 @@ pub fn read_text(path: &str) -> Result<TextFile, &'static str> {
     Ok(TextFile { text, bom: files::has_bom(&bytes), mtime_ms: mtime_ms(&meta) })
 }
 
-pub fn write_text(root: &str, path: &str, seen: &TextFile, next: &str) -> Result<TextFile, String> {
+fn keep_copy(data_dir: &Path, path: &str, text: &str) -> bool {
+    let Some(real) = real_or_null(path) else { return false };
+    let history = LocalHistory::new(data_dir.to_path_buf());
+    history.record(&real, text);
+    let newest = history.list(&real)["versions"][0]["id"].clone();
+    history.read(&real, &newest)["text"] == json!(text)
+}
+
+pub fn write_text(root: &str, path: &str, seen: &TextFile, next: &str, data_dir: &Path) -> Result<TextFile, String> {
     if read_text(path)? != *seen {
         return Err("conflict".into());
+    }
+    if !keep_copy(data_dir, path, &seen.text) {
+        return Err("no-backup".into());
     }
     let req = json!({ "path": path, "text": next, "expectedMtime": seen.mtime_ms });
     let res = files::write_text_file(&req, &[root.to_string()], &|_, _| {});
@@ -88,12 +102,21 @@ mod tests {
         let seen = read_text(&path).expect("read");
         assert!(seen.bom);
         assert_eq!(seen.text, "one\r\ntwo\r\n");
-        let after = write_text(&root, &path, &seen, "one\r\n").expect("save");
+        let data = dir("write-data");
+        let after = write_text(&root, &path, &seen, "one\r\n", &data).expect("save");
+        let history = LocalHistory::new(data.clone());
+        let real = real_or_null(&path).expect("real");
+        let kept = history.list(&real);
+        assert_eq!(history.read(&real, &kept["versions"][0]["id"])["text"], "one\r\ntwo\r\n");
         assert_eq!(after.text, "one\r\n");
         assert_eq!(std::fs::read(&file).expect("bytes"), b"\xef\xbb\xbfone\r\n");
         std::fs::write(&file, "someone else\n").expect("outside edit");
-        assert_eq!(write_text(&root, &path, &after, "mine\n"), Err("conflict".to_string()));
+        assert_eq!(write_text(&root, &path, &after, "mine\n", &data), Err("conflict".to_string()));
         assert_eq!(std::fs::read_to_string(&file).expect("text"), "someone else\n");
+        let now = read_text(&path).expect("read");
+        assert_eq!(write_text(&root, &path, &now, "mine\n", &file), Err("no-backup".to_string()));
+        assert_eq!(std::fs::read_to_string(&file).expect("text"), "someone else\n");
+        let _ = std::fs::remove_dir_all(&data);
         let _ = std::fs::remove_dir_all(&d);
     }
 
@@ -111,7 +134,7 @@ mod tests {
         assert_eq!(read_text(&p("repo")), Err("not-file"));
         assert_eq!(read_text(&p("gone")), Err("missing"));
         let seen = read_text(&p("out.txt")).expect("read");
-        assert_eq!(write_text(&inner.to_string_lossy(), &p("out.txt"), &seen, "y\n"), Err("denied".to_string()));
+        assert_eq!(write_text(&inner.to_string_lossy(), &p("out.txt"), &seen, "y\n", &d.join("data")), Err("denied".to_string()));
         let _ = std::fs::remove_dir_all(&d);
     }
 

@@ -1,4 +1,5 @@
-use super::git::GitError;
+use super::git::{GitDiffSide, GitError};
+use core_vm::diff::DiffWhitespace;
 use core_vm::merge::{Conflicts, Pick, parse_conflicts, resolve_conflict};
 use std::sync::Arc;
 use std::sync::atomic::AtomicBool;
@@ -18,6 +19,11 @@ pub const TOO_LARGE: &str = "changes.block.tooLarge";
 pub const MARKERS: &str = "changes.block.markers";
 pub const MIXED_EOL: &str = "changes.block.mixedEol";
 pub const WRITE_BUSY: &str = "changes.block.writeBusy";
+pub const INTENT: &str = "changes.block.intent";
+pub const LOSSY: &str = "changes.block.encoding";
+pub const NO_BACKUP: &str = "changes.block.noBackup";
+pub const STOPPED: &str = "changes.block.stopped";
+pub const MARKER_SIZE: usize = 7;
 
 pub type CancelFlag = Arc<AtomicBool>;
 
@@ -40,6 +46,18 @@ pub struct CommitReq {
 pub struct HeadInfo {
     pub hash: String,
     pub label: String,
+    pub message: String,
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub struct HunkSeen {
+    pub side: GitDiffSide,
+    pub ws: DiffWhitespace,
+    pub diff: Arc<str>,
+}
+
+pub fn is_lossy(diff: &str) -> bool {
+    diff.contains(char::REPLACEMENT_CHARACTER)
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -79,7 +97,16 @@ pub fn uniform_eol(text: &str) -> bool {
 }
 
 pub fn has_markers(text: &str) -> bool {
-    text.lines().any(|l| ["<<<<<<<", ">>>>>>>"].iter().any(|m| l.strip_prefix(m).is_some_and(|rest| rest.is_empty() || rest.starts_with(' '))))
+    has_markers_of(text, MARKER_SIZE)
+}
+
+pub fn has_markers_of(text: &str, min: usize) -> bool {
+    text.lines().any(|l| {
+        ['<', '>'].iter().any(|m| {
+            let rest = l.trim_start_matches(*m);
+            l.len() - rest.len() >= min.max(1) && (rest.is_empty() || rest.starts_with(' '))
+        })
+    })
 }
 
 pub fn pick_block(text: &str, index: usize, pick: Pick) -> Result<String, GitError> {
@@ -129,7 +156,8 @@ mod tests {
         let doc = ConflictDoc::new(ConflictFile { text: "<<<<<<< HEAD\nmine\n".into(), bom: false, mtime_ms: 1.0 });
         assert_eq!(doc.parsed.count, 0);
         assert!(doc.markers && !doc.mixed);
-        assert!(!has_markers("<<<<<<<<< nine\n======= \ntext >>>>>>> x\n"));
+        assert!(has_markers("<<<<<<<<< nine\n") && !has_markers("<<<<< five\n") && has_markers_of("<<<<< five\n", 5));
+        assert!(!has_markers("======= \ntext >>>>>>> x\n<<<<<<<x\n"));
         assert!(has_markers("x\r\n>>>>>>> side\r\n"));
     }
 }

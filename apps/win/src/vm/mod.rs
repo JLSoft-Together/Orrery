@@ -35,6 +35,7 @@ pub mod find_sample;
 pub mod fold;
 pub mod feed;
 pub mod git;
+pub mod git_exec;
 pub mod git_flow;
 #[cfg(feature = "host")]
 pub mod git_host;
@@ -86,7 +87,9 @@ pub mod run_crash;
 pub mod run_crash_parse;
 pub mod run_dto;
 pub mod run_log;
+pub mod secret_diff;
 pub mod secret_guard;
+pub mod secret_staged;
 pub mod sequencer;
 pub mod services;
 pub mod route_gate;

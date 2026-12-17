@@ -1,5 +1,6 @@
 use super::git::{GitChangeKind, GitError, GitFileChange, GitPatchAction, GitSource, commit_summary, is_valid_ref_name};
-use super::git_flow::{CONFLICTS, CancelFlag, CommitReq, MOVED, NOTHING, PUSHED};
+use super::git_exec::{Env, Run, exec};
+use super::git_flow::{CANCELLED, CONFLICTS, CancelFlag, CommitReq, LOSSY, MOVED, NOTHING, PUSHED, STOPPED, is_lossy};
 use super::git_host;
 use super::git_process::{COMMIT_TIMEOUT, ProcessGitSource};
 
@@ -9,16 +10,22 @@ pub const WORKTREE_COMMAND: &str = "worktree";
 pub const WORKTREE_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(130);
 pub const COMMIT_MAX: usize = 20_000;
 
-pub fn stage_args(paths: &[String]) -> Vec<String> {
-    ["add", "--"].iter().map(|s| (*s).to_owned()).chain(paths.iter().cloned()).collect()
+const PATHS_FROM_STDIN: [&str; 2] = ["--pathspec-from-file=-", "--pathspec-file-nul"];
+
+fn with_stdin_paths(args: &[&str]) -> Vec<String> {
+    args.iter().chain(&PATHS_FROM_STDIN).map(|s| (*s).to_owned()).collect()
 }
 
-pub fn unstage_args(paths: &[String]) -> Vec<String> {
-    ["restore", "--staged", "--"].iter().map(|s| (*s).to_owned()).chain(paths.iter().cloned()).collect()
+pub fn stage_args() -> Vec<String> {
+    with_stdin_paths(&["add"])
 }
 
-pub fn unstage_fallback_args(paths: &[String]) -> Vec<String> {
-    ["rm", "--cached", "-q", "--"].iter().map(|s| (*s).to_owned()).chain(paths.iter().cloned()).collect()
+pub fn unstage_args() -> Vec<String> {
+    with_stdin_paths(&["restore", "--staged"])
+}
+
+pub fn unstage_first_args() -> Vec<String> {
+    with_stdin_paths(&["rm", "--cached", "-q"])
 }
 
 pub fn apply_args(action: GitPatchAction) -> Vec<String> {
@@ -83,20 +90,22 @@ impl ProcessGitSource {
         if paths.is_empty() {
             return Ok(());
         }
-        self.write(repo, &stage_args(paths), None).map(drop)
+        self.write(repo, &stage_args(), Some(&paths.join("\0"))).map(drop)
     }
 
     pub(super) fn unstage_paths(&self, repo: &str, paths: &[String]) -> Result<(), GitError> {
         if paths.is_empty() {
             return Ok(());
         }
-        match self.write(repo, &unstage_args(paths), None) {
-            Err(GitError::Rejected(_)) => self.write(repo, &unstage_fallback_args(paths), None).map(drop),
-            other => other.map(drop),
-        }
+        let first = self.head_id(&self.top_level(repo)?)?.is_empty();
+        let args = if first { unstage_first_args() } else { unstage_args() };
+        self.write(repo, &args, Some(&paths.join("\0"))).map(drop)
     }
 
     pub(super) fn apply_patch(&self, repo: &str, patch: &str, action: GitPatchAction) -> Result<(), GitError> {
+        if is_lossy(patch) {
+            return Err(GitError::Blocked(LOSSY));
+        }
         self.write(repo, &apply_args(action), Some(patch)).map(drop)
     }
 
@@ -128,17 +137,17 @@ impl ProcessGitSource {
             return Err(GitError::Blocked(NOTHING));
         }
         let refs: Vec<&str> = args.iter().map(String::as_str).collect();
-        match self.exec_until(&top, &refs, None, COMMIT_TIMEOUT, Some(cancel.as_ref())) {
+        match exec(&Run { repo: &top, args: &refs, input: None, timeout: COMMIT_TIMEOUT, cancel: Some(cancel.as_ref()), env: Env::Hooks }) {
             Ok(o) if o.code == 0 => Ok(self.head_line(&top).unwrap_or_else(|_| commit_summary(&o.out))),
             Ok(o) => {
                 let msg = [&o.err, &o.out].into_iter().map(|s| first_lines(s)).find(|m| !m.is_empty());
                 Err(GitError::Rejected(msg.unwrap_or_else(|| format!("git commit exit {}", o.code))))
             }
             Err(e) => {
-                if self.landed(&top, &now.head, &req.message) {
+                if self.landed(&top, &now.head, req.amend) {
                     return self.head_line(&top);
                 }
-                Err(e)
+                Err(if e == GitError::Blocked(CANCELLED) { GitError::Blocked(STOPPED) } else { e })
             }
         }
     }
@@ -168,9 +177,9 @@ mod tests {
     #[test]
     fn writes_only_use_allowed_commands() {
         let all = [
-            stage_args(&["a".into()]),
-            unstage_args(&["a".into()]),
-            unstage_fallback_args(&["a".into()]),
+            stage_args(),
+            unstage_args(),
+            unstage_first_args(),
             apply_args(GitPatchAction::Stage),
             apply_args(GitPatchAction::Unstage),
             apply_args(GitPatchAction::Discard),

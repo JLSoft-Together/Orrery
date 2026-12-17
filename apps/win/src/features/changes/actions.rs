@@ -1,9 +1,9 @@
-use super::flow::{DiscardPlan, discard_preview, is_conflict, stage_targets};
+use super::flow::{DiscardPlan, discard_preview, is_conflict, stage_paths, stage_targets};
 use super::model::{Confirm, Note, error_key};
 use super::view::ChangesView;
 use crate::ui::i18n::t;
 use crate::vm::git::{GitDiffSide, GitError, GitPatchAction, GitSource, GitStageState};
-use crate::vm::git_flow::CONFLICTS;
+use crate::vm::git_flow::{CONFLICTS, HunkSeen};
 use gpui::{AppContext, Context};
 use std::sync::Arc;
 
@@ -29,9 +29,13 @@ impl ChangesView {
         self.state.busy = true;
         self.state.note = None;
         let (git, repo): (Arc<dyn GitSource>, String) = (self.deps.git.clone(), self.repo.clone());
+        let done_repo = repo.clone();
         let task = cx.background_spawn(async move { op(git.as_ref(), &repo) });
         cx.spawn(async move |this, cx| {
             let result = task.await;
+            if let Ok(WriteDone::Commit { message, .. }) = &result {
+                cx.update(|cx| super::commit::drop_draft(&done_repo, message, cx));
+            }
             let _ = this.update(cx, |v, cx| {
                 v.state.busy = false;
                 v.state.flow.settling = true;
@@ -57,8 +61,9 @@ impl ChangesView {
             cx.notify();
             return;
         }
-        let paths = f.paths();
-        if f.stage_state() == GitStageState::Staged {
+        let undo = f.stage_state() == GitStageState::Staged;
+        let paths = stage_paths(&f, !undo);
+        if undo {
             self.write(cx, move |g, r| g.unstage(r, &paths).map(|_| WriteDone::Plain));
         } else {
             self.write(cx, move |g, r| g.stage(r, &paths).map(|_| WriteDone::Plain));
@@ -87,11 +92,17 @@ impl ChangesView {
             cx.notify();
             return;
         }
-        self.write(cx, move |g, r| g.apply(r, &text, action).map(|_| WriteDone::Plain));
+        self.apply_patch(text, action, cx);
     }
 
     pub(super) fn apply_patch(&mut self, text: String, action: GitPatchAction, cx: &mut Context<Self>) {
-        self.write(cx, move |g, r| g.apply(r, &text, action).map(|_| WriteDone::Plain));
+        let Some(change) = self.state.current().cloned() else {
+            self.state.note = Some(Note::Key("changes.err.moved"));
+            cx.notify();
+            return;
+        };
+        let seen = HunkSeen { side: self.state.side, ws: self.state.diff.opts().whitespace, diff: self.state.diff.text.clone() };
+        self.write(cx, move |g, r| g.apply_seen(r, &change, &seen, &text, action).map(|_| WriteDone::Plain));
     }
 
     pub fn request_discard(&mut self, path: &str, cx: &mut Context<Self>) {

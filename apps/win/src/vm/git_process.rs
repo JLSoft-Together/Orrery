@@ -1,110 +1,50 @@
-use super::git_flow::{CANCELLED, CancelFlag, CommitReq, ConflictFile, HeadInfo, IndexStamp, TreeGuard};
 use super::git::{GitBranch, GitChangeKind, GitDiffSide, GitError, GitFileChange, GitPatchAction, GitSource, GitWorktree, parse_branches, parse_status, parse_worktrees, whitespace_args};
+use super::git_exec::{Env, Run, exec_stream};
+use super::git_flow::{CancelFlag, CommitReq, ConflictFile, HeadInfo, IndexStamp, TreeGuard};
+use super::secret_diff::scan_reader;
+use super::secret_guard::SecretHit;
+use super::secret_staged::SCAN_FAILED;
 use core_vm::diff::DiffWhitespace;
 use parking_lot::Mutex;
 use std::collections::HashMap;
-use std::io::{Read, Write};
-use std::process::{Child, Command, Stdio};
-use std::sync::atomic::{AtomicBool, Ordering};
-use std::time::{Duration, Instant};
+use std::path::{Path, PathBuf};
+use std::time::Duration;
+
+pub use super::git_exec::{GitOutput, MAX_OUTPUT};
 
 pub const GIT_TIMEOUT: Duration = Duration::from_secs(10);
 pub const COMMIT_TIMEOUT: Duration = Duration::from_secs(180);
-pub const MAX_OUTPUT: usize = 8 << 20;
-const MAX_ERR: usize = 1 << 14;
-const POLL: Duration = Duration::from_millis(15);
+const DIFF: [&str; 7] = ["diff", "--no-color", "--no-ext-diff", "--no-textconv", "--submodule=short", "--src-prefix=a/", "--dst-prefix=b/"];
 
 pub struct ProcessGitSource {
     pub(super) timeout: Duration,
-    tops: Mutex<HashMap<String, String>>,
+    tops: Mutex<HashMap<String, (PathBuf, String)>>,
+    data_dir: Option<PathBuf>,
 }
 
 impl Default for ProcessGitSource {
     fn default() -> Self {
-        ProcessGitSource { timeout: GIT_TIMEOUT, tops: Mutex::new(HashMap::new()) }
+        ProcessGitSource { timeout: GIT_TIMEOUT, tops: Mutex::new(HashMap::new()), data_dir: None }
     }
 }
 
-pub struct GitOutput {
-    pub code: i32,
-    pub out: String,
-    pub err: String,
-}
-
-fn command(repo: &str, args: &[&str], with_input: bool) -> Command {
-    let mut c = Command::new("git");
-    c.arg("-C").arg(repo).args(args);
-    c.env("GIT_OPTIONAL_LOCKS", "0").env("GIT_TERMINAL_PROMPT", "0").env("GIT_EDITOR", "true").env("GIT_LITERAL_PATHSPECS", "1").env("LC_ALL", "C");
-    c.stdin(if with_input { Stdio::piped() } else { Stdio::null() }).stdout(Stdio::piped()).stderr(Stdio::piped());
-    #[cfg(windows)]
-    {
-        use std::os::windows::process::CommandExt;
-        c.creation_flags(0x0800_0000);
-    }
-    c
-}
-
-#[cfg(windows)]
-fn kill_tree(child: &mut Child) {
-    use std::os::windows::process::CommandExt;
-    let _ = Command::new("taskkill")
-        .args(["/PID", &child.id().to_string(), "/T", "/F"])
-        .creation_flags(0x0800_0000)
-        .stdin(Stdio::null())
-        .stdout(Stdio::null())
-        .stderr(Stdio::null())
-        .status();
-    let _ = child.kill();
-    let _ = child.wait();
-}
-
-#[cfg(not(windows))]
-fn kill_tree(child: &mut Child) {
-    let _ = child.kill();
-    let _ = child.wait();
-}
-
-fn drain(mut r: impl Read + Send + 'static, cap: usize) -> std::thread::JoinHandle<Vec<u8>> {
-    std::thread::spawn(move || {
-        let mut buf = Vec::new();
-        let _ = r.by_ref().take(cap as u64).read_to_end(&mut buf);
-        let _ = std::io::copy(&mut r, &mut std::io::sink());
-        buf
-    })
+fn repo_marker(repo: &str) -> Option<PathBuf> {
+    Path::new(repo).ancestors().find(|p| p.join(".git").exists()).map(Path::to_path_buf)
 }
 
 impl ProcessGitSource {
-    pub fn exec(&self, repo: &str, args: &[&str], input: Option<&str>, timeout: Duration) -> Result<GitOutput, GitError> {
-        self.exec_until(repo, args, input, timeout, None)
+    pub fn with_data_dir(dir: PathBuf) -> ProcessGitSource {
+        ProcessGitSource { data_dir: Some(dir), ..ProcessGitSource::default() }
     }
 
-    pub fn exec_until(&self, repo: &str, args: &[&str], input: Option<&str>, timeout: Duration, cancel: Option<&AtomicBool>) -> Result<GitOutput, GitError> {
-        let mut child = command(repo, args, input.is_some()).spawn().map_err(|_| GitError::Unavailable)?;
-        if let (Some(text), Some(mut stdin)) = (input.map(str::to_owned), child.stdin.take()) {
-            std::thread::spawn(move || {
-                let _ = stdin.write_all(text.as_bytes());
-            });
-        }
-        let out = drain(child.stdout.take().ok_or(GitError::Unavailable)?, MAX_OUTPUT);
-        let err = drain(child.stderr.take().ok_or(GitError::Unavailable)?, MAX_ERR);
-        let deadline = Instant::now() + timeout;
-        let status = loop {
-            match child.try_wait() {
-                Ok(Some(s)) => break s,
-                Ok(None) if cancel.is_some_and(|c| c.load(Ordering::SeqCst)) => {
-                    kill_tree(&mut child);
-                    return Err(GitError::Blocked(CANCELLED));
-                }
-                Ok(None) if Instant::now() >= deadline => {
-                    kill_tree(&mut child);
-                    return Err(GitError::TimedOut);
-                }
-                Ok(None) => std::thread::sleep(POLL),
-                Err(_) => return Err(GitError::Unavailable),
-            }
-        };
-        let text = |h: std::thread::JoinHandle<Vec<u8>>| String::from_utf8_lossy(&h.join().unwrap_or_default()).into_owned();
-        Ok(GitOutput { code: status.code().unwrap_or(-1), out: text(out), err: text(err) })
+    pub(super) fn data_dir(&self) -> PathBuf {
+        use super::core_env::{DATA_FOLDER, app_support, lookup};
+        let own = || lookup("CCM_DATA_DIR").filter(|d| !d.trim().is_empty()).map(PathBuf::from).unwrap_or_else(|| app_support().join(DATA_FOLDER));
+        self.data_dir.clone().unwrap_or_else(own)
+    }
+
+    pub fn exec(&self, repo: &str, args: &[&str], input: Option<&str>, timeout: Duration) -> Result<GitOutput, GitError> {
+        super::git_exec::exec(&Run { repo, args, input: input.map(str::to_owned), timeout, cancel: None, env: Env::Plain })
     }
 
     pub fn run(&self, repo: &str, args: &[&str], ok_codes: &[i32]) -> Result<String, GitError> {
@@ -119,25 +59,30 @@ impl ProcessGitSource {
     }
 
     pub fn top_level(&self, repo: &str) -> Result<String, GitError> {
-        if let Some(t) = self.tops.lock().get(repo) {
-            return Ok(t.clone());
+        let marker = repo_marker(repo);
+        if let (Some(m), Some((at, top))) = (&marker, self.tops.lock().get(repo))
+            && m == at
+        {
+            return Ok(top.clone());
         }
         let top = self.run(repo, &["rev-parse", "--show-toplevel"], &[0])?.trim().to_owned();
         if top.is_empty() {
             return Err(GitError::NotRepository);
         }
-        self.tops.lock().insert(repo.to_owned(), top.clone());
+        if let Some(m) = marker {
+            self.tops.lock().insert(repo.to_owned(), (m, top.clone()));
+        }
         Ok(top)
     }
 
     fn side_diff(&self, top: &str, change: &GitFileChange, side: GitDiffSide, ws: &[&str]) -> Result<String, GitError> {
         if change.kind == GitChangeKind::Untracked {
             return match side {
-                GitDiffSide::Unstaged => self.run(top, &["diff", "--no-color", "--no-index", "--", "/dev/null", &change.path], &[0, 1]),
+                GitDiffSide::Unstaged => self.run(top, &[&DIFF[..], &["--no-index", "--", "/dev/null", &change.path]].concat(), &[0, 1]),
                 GitDiffSide::Staged => Ok(String::new()),
             };
         }
-        let mut args = vec!["diff", "--no-color", "-M"];
+        let mut args = [&DIFF[..], &["-M"]].concat();
         args.extend_from_slice(ws);
         if side == GitDiffSide::Staged {
             args.push("--cached");
@@ -162,13 +107,13 @@ impl GitSource for ProcessGitSource {
         if change.kind == GitChangeKind::Untracked {
             return self.side_diff(&top, change, GitDiffSide::Unstaged, &[]);
         }
-        let mut args = vec!["diff", "--no-color", "-M", "HEAD", "--"];
+        let mut args = [&DIFF[..], &["-M", "HEAD", "--"]].concat();
         if let Some(old) = &change.old_path {
             args.push(old);
         }
         args.push(&change.path);
         match self.run(&top, &args, &[0]) {
-            Err(GitError::Failed(_)) => self.run(&top, &["diff", "--no-color", "--cached", "--", &change.path], &[0]),
+            Err(GitError::Failed(_)) => self.run(&top, &[&DIFF[..], &["--cached", "--", &change.path]].concat(), &[0]),
             other => other,
         }
     }
@@ -201,6 +146,17 @@ impl GitSource for ProcessGitSource {
 
     fn apply(&self, repo: &str, patch: &str, action: GitPatchAction) -> Result<(), GitError> {
         self.apply_patch(repo, patch, action)
+    }
+
+    fn intent_to_add(&self, repo: &str, change: &GitFileChange) -> Result<bool, GitError> {
+        self.is_intent(repo, change)
+    }
+
+    fn scan_staged(&self, repo: &str, cancel: &CancelFlag) -> Result<Vec<SecretHit>, GitError> {
+        let top = self.top_level(repo)?;
+        let args = [&DIFF[..], &["--cached", "-M", "--text", "--unified=0"]].concat();
+        let run = Run { repo: &top, args: &args, input: None, timeout: COMMIT_TIMEOUT, cancel: Some(cancel.as_ref()), env: Env::Plain };
+        exec_stream(&run, scan_reader)?.map_err(|_| GitError::Blocked(SCAN_FAILED))
     }
 
     fn file_guard(&self, repo: &str, change: &GitFileChange) -> Result<u64, GitError> {

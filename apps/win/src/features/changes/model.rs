@@ -205,7 +205,7 @@ impl ChangesState {
     }
 
     pub fn can_apply_hunks(&self) -> bool {
-        !self.locked() && self.diff.patch.can_apply() && self.current().is_some_and(|c| !matches!(c.kind, GitChangeKind::Untracked | GitChangeKind::Conflicted | GitChangeKind::Renamed))
+        !self.locked() && !self.diff.lossy && self.diff.patch.can_apply() && self.current().is_some_and(|c| !matches!(c.kind, GitChangeKind::Untracked | GitChangeKind::Conflicted | GitChangeKind::Renamed))
     }
 
     pub fn current_branch(&self) -> Option<&str> {

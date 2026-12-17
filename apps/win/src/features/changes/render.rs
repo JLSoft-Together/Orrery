@@ -240,7 +240,7 @@ impl Render for ChangesView {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let body: AnyElement = match &self.state.phase {
             Phase::Loading => kit::shimmer(6, cx).p(Space::XL).into_any_element(),
-            Phase::Empty if self.state.flow.merge.as_deref() != Some("merge") => self.empty_body(cx),
+            Phase::Empty if self.state.flow.merge.as_deref() != Some("merge") => self.empty_panel(cx),
             Phase::Failed(e) => kit::empty_state(Icon::Error, t(cx, "changes.err.title"), t(cx, error_key(e)), cx).into_any_element(),
             Phase::Ready | Phase::Empty => {
                 let side = self.side_panel(cx);

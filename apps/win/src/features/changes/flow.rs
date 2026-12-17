@@ -1,4 +1,4 @@
-use super::model::{ChangesState, Confirm};
+use super::model::{ChangesState, Confirm, Phase};
 use crate::vm::git::{GitChangeKind, GitError, GitFileChange};
 use crate::vm::git_flow::{CommitReq, ConflictDoc, HeadInfo, IndexStamp, MOVED, TreeGuard};
 use crate::vm::git_patch::DiffPatch;
@@ -90,8 +90,12 @@ pub fn is_conflict(f: &GitFileChange) -> bool {
     f.kind == GitChangeKind::Conflicted
 }
 
+pub fn stage_paths(f: &GitFileChange, stage: bool) -> Vec<String> {
+    if stage && f.staged { vec![f.path.clone()] } else { f.paths() }
+}
+
 pub fn stage_targets(files: &[GitFileChange], stage: bool) -> Vec<String> {
-    files.iter().filter(|f| !is_conflict(f) && if stage { f.unstaged } else { f.staged }).flat_map(|f| f.paths()).collect()
+    files.iter().filter(|f| !is_conflict(f) && if stage { f.unstaged } else { f.staged }).flat_map(|f| stage_paths(f, stage)).collect()
 }
 
 pub fn discard_preview(diff: &str) -> Vec<String> {
@@ -133,7 +137,11 @@ impl ChangesState {
 
     pub fn can_commit(&self, message: &str) -> bool {
         let content = self.staged_count() > 0 || self.flow.amending() || self.flow.merge.as_deref() == Some("merge");
-        !self.busy && !self.flow.settling && content && !self.has_conflicts() && !message.trim().is_empty()
+        !self.busy && !self.flow.settling && !matches!(self.phase, Phase::Failed(_)) && content && !self.has_conflicts() && !message.trim().is_empty()
+    }
+
+    pub fn shows_commit_box(&self) -> bool {
+        !self.files.is_empty() || self.flow.committing || self.flow.can_amend() || self.flow.merge.as_deref() == Some("merge")
     }
 
     pub fn can_stash(&self) -> bool {
@@ -187,14 +195,35 @@ mod tests {
     fn amend_is_dropped_when_head_moves() {
         let mut f = FlowState::default();
         f.set_stamp(Some(stamp("aaa")));
-        f.set_head(Some(HeadInfo { hash: "aaa".into(), label: "aaa one".into() }));
+        let head = HeadInfo { hash: "aaa".into(), label: "aaa one".into(), message: "one".into() };
+        f.set_head(Some(head.clone()));
         f.amend = true;
         f.set_stamp(Some(stamp("aaa")));
         assert!(f.amending());
         f.set_stamp(Some(stamp("bbb")));
         assert!(!f.amending() && !f.amend);
-        f.set_head(Some(HeadInfo { hash: "aaa".into(), label: "aaa one".into() }));
+        f.set_head(Some(head));
         assert!(!f.can_amend());
+    }
+
+    #[test]
+    fn a_clean_tree_keeps_the_commit_box_while_the_last_commit_can_be_amended() {
+        let mut s = ChangesState::default();
+        s.set_files(Ok(vec![]));
+        s.flow.set_stamp(Some(stamp("aaa")));
+        assert!(!s.shows_commit_box());
+        s.flow.set_head(Some(HeadInfo { hash: "aaa".into(), label: "aaa one".into(), message: "one".into() }));
+        assert!(s.shows_commit_box() && !s.can_commit("msg"));
+        s.flow.amend = true;
+        assert!(s.can_commit("msg"));
+    }
+
+    #[test]
+    fn a_renamed_file_sends_its_old_path_only_when_git_still_knows_it() {
+        let moved = |staged, unstaged| GitFileChange { old_path: Some("old".into()), ..file("new", GitChangeKind::Renamed, staged, unstaged) };
+        assert_eq!(stage_paths(&moved(true, true), true), ["new"]);
+        assert_eq!(stage_paths(&moved(false, true), true), ["new", "old"]);
+        assert_eq!(stage_paths(&moved(true, false), false), ["new", "old"]);
     }
 
     #[test]

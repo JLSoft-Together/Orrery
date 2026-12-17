@@ -24,6 +24,12 @@ pub fn keep_draft(repo: &str, text: &str, cx: &mut App) {
     }
 }
 
+pub(super) fn drop_draft(repo: &str, message: &str, cx: &mut App) {
+    if draft(repo, cx) == message {
+        keep_draft(repo, "", cx);
+    }
+}
+
 impl ChangesView {
     pub(super) fn begin_commit(&mut self) -> CancelFlag {
         let flag = CancelFlag::default();
@@ -83,7 +89,14 @@ impl ChangesView {
     }
 
     pub fn toggle_amend(&mut self, cx: &mut Context<Self>) {
-        self.state.flow.amend = self.state.flow.can_amend() && !self.state.flow.amend;
+        let Some(old) = self.state.flow.head.as_ref().filter(|_| self.state.flow.can_amend()).map(|h| h.message.clone()) else { return };
+        self.state.flow.amend = !self.state.flow.amend;
+        let text = self.commit_input.read(cx).text();
+        if self.state.flow.amend && text.trim().is_empty() {
+            self.commit_input.update(cx, |i, cx| i.set_text(&old, cx));
+        } else if !self.state.flow.amend && text == old {
+            self.commit_input.update(cx, |i, cx| i.set_text("", cx));
+        }
         cx.notify();
     }
 }

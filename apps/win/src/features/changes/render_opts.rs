@@ -37,7 +37,7 @@ impl ChangesView {
                     let action = it.action;
                     let tone = if it.enabled { Tone::Accent } else { Tone::Tertiary };
                     let lead = if it.checked == Some(true) { kit::icon(Icon::Check, tone, cx).into_any_element() } else { div().w(Size::ICON).flex_none().into_any_element() };
-                    let mut el = kit::menu_item(("chg-opt", ix), self.opt_ix == Some(ix), cx).child(lead).child(kit::truncate(t(cx, it.label)));
+                    let mut el = kit::menu_item(("chg-opt", ix), self.opt_ix == Some(ix), cx).flex_none().child(lead).child(kit::truncate(t(cx, it.label)));
                     if !it.hint.is_empty() {
                         el = el.child(kit::caption(SharedString::from(it.hint), cx));
                     }
@@ -61,7 +61,7 @@ impl ChangesView {
     pub(super) fn opts_note(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
         let hidden = self.state.diff.hidden_imports;
         let hint = self.hint_text(cx);
-        if !self.state.locked() && hidden == 0 && hint.is_none() {
+        if !self.state.locked() && !self.state.diff.lossy && hidden == 0 && hint.is_none() {
             return None;
         }
         let mut row = div().flex().flex_none().items_center().gap(Space::SM).px(Space::MD).py(Space::XXS);
@@ -73,6 +73,9 @@ impl ChangesView {
         }
         if self.state.locked() {
             row = row.child(kit::caption(t(cx, "diff.ws.locked"), cx));
+        }
+        if self.state.diff.lossy {
+            row = row.child(kit::caption(t(cx, "changes.block.encoding"), cx));
         }
         Some(row.into_any_element())
     }

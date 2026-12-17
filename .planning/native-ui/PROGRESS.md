@@ -44,3 +44,11 @@ Nhật ký chạy dần, mới nhất ở cuối. Trạng thái từng WP: `wp-s
 - [x] Test `apps/core` (term-core, core-vm, host-core): 75 suite, 1804 pass, 0 fail, 10 ignored; gồm git_ops, find, git_log, answer. Log `.jin/logs/core-test-1217.log`.
 - [x] Review WIN-GIT8 (opus): 8 HIGH, 8 MED, 7 LOW, CHƯA ĐẠT, danh sách `wp/WIN-GIT8-review.md`. KHÔNG dùng nút ghi của Changes trên repo thật trước khi sửa. `cargo check` apps/win: lib sạch sau khi thêm import `AppContext`, còn lỗi lifetime `tests/find_win6.rs:22`.
 - [~] Chủ nhân treo máy cho con tự chạy liên tục. Thứ tự: test apps/win (`.jin/logs/win-build-3.log`, `win-test-1.log`) -> sửa fail -> giao sửa WIN-GIT8 theo `wp/WIN-GIT8-review.md` (opus) -> review FIND6 + lượt sửa LOG11/SPLIT6 -> clippy -> chụp scene_shots -> wp-status, index, handoff. Commit vẫn CHƯA được phép.
+- [x] Chủ nhân cho phép commit. Đã commit local lên nhánh `feat/win-native-1217` (4 commit, master giữ nguyên d6fb08ff), CHƯA push. Push vẫn cần chủ nhân cho phép.
+- Chủ nhân chốt: khi đợt này xong thì merge `feat/win-native-1217` vào master, KHÔNG squash (giữ từng commit). Điều kiện con tự đặt: test + clippy xanh và WIN-GIT8 hết HIGH. Push chưa được phép.
+- [x] apps/win compile sạch, chạy cả bộ: 61 suite, 1329 pass, 6 fail, 3 file test dừng giữa chừng (rail_win15, ui_round3, ui_round5). Main sửa. WIN-GIT8 vòng 2 giao lại opus.
+- [x] apps/win: CẢ BỘ TEST XANH, 62 suite, 1342 pass, 0 fail (`.jin/logs/win-test-6.log`). Sửa: Git Log tải thừa trang, test không mở PTY thật nữa (`term::LocalPty`, StartOpts.pty), đồ thị commit sang `ui/kit/log_graph.rs`. Đã commit. Tiếp: clippy, review FIND6, GIT8 vòng 2.
+- [x] Clippy apps/win: phần của main sạch (cài component clippy + rustfmt cho 1.100.1). Còn lỗi ở test GIT8 đang viết dở.
+- [x] Clippy apps/core (term-core, core-vm, host-core, ffi-swift) sạch với -D warnings. Đang check apps/shell.
+- [x] apps/shell check OK. Review FIND6 + sửa của main (sonnet): 0 HIGH, 3 MED, 9 LOW (MED: git grep LC_ALL=C không gập chữ hoa có dấu; mở thư mục không phải repo ghi đè tab đã nhớ; Alt+Shift+F ngoài repo mất focus). Đang chụp 7 cảnh mới (`tests/scene_support/tools.rs`).
+- [x] Chụp 14 ảnh 7 màn mới (`.jin/shots-1217`), main đã xem 7 màn: sửa harness thiếu icon (`with_assets`), menu Options bị ép dòng, tiêu đề hunk đè dòng code, cột TODO. Ảnh mẫu cũ (baseline, không icon) CHƯA ghi lại, chờ chủ nhân duyệt.

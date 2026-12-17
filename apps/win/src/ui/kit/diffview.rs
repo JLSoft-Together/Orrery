@@ -135,6 +135,8 @@ pub fn gap_row(id: impl Into<ElementId>, content: impl IntoElement, cx: &App) ->
         .items_center()
         .gap(Space::SM)
         .px(Space::MD)
+        .text_size(Type::SM)
+        .text_color(theme(cx).ink_muted)
         .child(mono(SharedString::from("\u{22EF}"), Tone::Tertiary, cx))
         .child(content)
 }

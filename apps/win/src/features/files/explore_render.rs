@@ -145,11 +145,17 @@ impl FilesView {
 
     fn match_row(&self, ix: usize, id: &'static str, at: (&str, f64), runs: Vec<HitRun>, lead: Option<AnyElement>, cx: &mut Context<Self>) -> AnyElement {
         let (rel, ln) = (at.0.to_owned(), at.1);
-        let body = self.marked(runs, cx);
+        let body = if let [only] = runs.as_slice()
+            && !only.hit
+        {
+            kit::truncate(SharedString::from(only.text.clone())).into_any_element()
+        } else {
+            self.marked(runs, cx)
+        };
         kit::list_row((id, ix), false, cx)
             .pl(kit::indent(1))
             .children(lead)
-            .child(kit::caption(SharedString::from((ln as u64).to_string()), cx).w(Size::GUTTER).flex_none())
+            .child(kit::caption(SharedString::from((ln as u64).to_string()), cx).w(Size::AGE).flex_none())
             .child(body)
             .on_click(cx.listener(move |this, _, _, cx| this.open_hit(&rel, ln, cx)))
             .into_any_element()
@@ -217,7 +223,7 @@ impl FilesView {
                 SearchRow::Match { path, line, text, index } => {
                     let tag = self.explore.todo.shown.get(index).map(|m| m.tag.clone()).unwrap_or_default();
                     let tone = if tag == "TODO" { Tone::Accent } else { Tone::Status(Status::Waiting) };
-                    let lead = kit::strong(SharedString::from(tag), tone, cx).flex_none().into_any_element();
+                    let lead = kit::strong(SharedString::from(tag), tone, cx).w(Size::METER_W).flex_none().into_any_element();
                     let runs = vec![HitRun { text: text.trim_start().to_owned(), hit: false }];
                     self.match_row(ix, "ft-todo-match", (&path, line), runs, Some(lead), cx)
                 }

@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { parseUnifiedDiff, type DiffFile } from '../features/git/lib/diff'
 
-const load = (name: string): string => readFileSync(join(process.cwd(), 'src/golden/fixtures/real-diffs', `${name}.diff`), 'utf8')
+const load = (name: string): string => readFileSync(join(process.cwd(), 'src/golden/fixtures/real-diffs', `${name}.diff`), 'utf8').replace(/\r\n/g, '\n')
 
 const summary = (files: DiffFile[]) => ({
   digest: createHash('sha1').update(JSON.stringify(files)).digest('hex').slice(0, 12),

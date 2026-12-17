@@ -102,7 +102,7 @@ fn h3_the_write_layer_refuses_a_patch_with_lost_bytes() {
     let git = ProcessGitSource::default();
     let change = GitFileChange::new("a.txt", GitChangeKind::Modified, false);
     let diff = git.diff_side(&r.path(), &change, GitDiffSide::Unstaged).expect("diff");
-    let patch = DiffPatch::parse(&diff).patch(0).expect("hunk");
+    let patch = DiffPatch::parse(&diff).patch(0, GitPatchAction::Stage).expect("hunk");
     assert!(git.apply(&r.path(), &patch, GitPatchAction::Stage).is_err());
     assert_eq!(r.git(&["diff", "--cached", "--name-only"]), "");
 }

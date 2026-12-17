@@ -7,7 +7,9 @@ use orrery_win::ui::kit::Dismiss;
 use orrery_win::vm::explorer_find::Phase;
 use orrery_win::vm::explorer_tabs::ExplorerTab;
 use orrery_win::vm::files::SampleFileSource;
-use orrery_win::vm::find::{FindError, FindSource, UnavailableFindSource, join_rel};
+use core_vm::devices::inspect::SearchQuery;
+use orrery_win::vm::find::{FileList, FindError, FindSource, SearchHits, UnavailableFindSource, join_rel};
+use orrery_win::vm::prefs_store;
 use orrery_win::vm::find_sample::SampleFindSource;
 use orrery_win::vm::fixture::FixtureSource;
 use orrery_win::vm::model::VmModel;
@@ -15,6 +17,7 @@ use orrery_win::window::main_win::install_globals;
 use std::cell::RefCell;
 use std::rc::Rc;
 use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::time::Duration;
 
 type Log = Rc<RefCell<Vec<String>>>;
@@ -39,12 +42,39 @@ fn quick<'a>(root: Option<&str>, src: Arc<dyn FindSource>, recent: Vec<String>, 
     (view, log, vcx)
 }
 
+struct Counting {
+    inner: SampleFindSource,
+    searches: AtomicUsize,
+}
+
+impl FindSource for Counting {
+    fn files(&self, root: &str) -> Result<FileList, FindError> {
+        self.inner.files(root)
+    }
+
+    fn search(&self, root: &str, query: &SearchQuery, cancel: Arc<AtomicBool>) -> Result<SearchHits, FindError> {
+        self.searches.fetch_add(1, Ordering::SeqCst);
+        self.inner.search(root, query, cancel)
+    }
+
+    fn is_repo(&self, root: &str) -> bool {
+        self.inner.is_repo(root)
+    }
+}
+
 fn files_view(src: SampleFindSource, cx: &mut TestAppContext) -> (Entity<FilesView>, BackgroundExecutor, &mut VisualTestContext) {
+    files_view_with(Arc::new(src), None, cx)
+}
+
+fn files_view_with<'a>(src: Arc<dyn FindSource>, pref: Option<&str>, cx: &'a mut TestAppContext) -> (Entity<FilesView>, BackgroundExecutor, &'a mut VisualTestContext) {
     cx.update(|cx| install_globals(&StartOpts { prefs: false, ..Default::default() }, false, cx));
+    if let Some(tab) = pref {
+        cx.update(|cx| prefs_store::update(cx, |p| p.explorer_tab = Some(tab.to_owned())));
+    }
     let exec = cx.executor();
     let (view, vcx) = cx.add_window_view(|_, cx| {
         let mut v = FilesView::new("/r".into(), Arc::new(SampleFileSource), cx);
-        v.set_find_source(Arc::new(src), cx);
+        v.set_find_source(src, cx);
         v
     });
     vcx.run_until_parked();
@@ -220,4 +250,63 @@ fn two_thousand_hits_stay_one_flat_list_and_report_the_cut(cx: &mut TestAppConte
     });
     view.update(cx, |v, cx| v.toggle_hit_file("src/flood.rs", cx));
     view.read_with(cx, |v, _| assert_eq!(v.search_model().rows.len(), 1));
+}
+
+#[gpui::test]
+fn a_forced_tab_change_outside_a_repo_keeps_the_saved_tab_preference(cx: &mut TestAppContext) {
+    let (view, _, cx) = files_view_with(Arc::new(SampleFindSource::plain()), Some("todo"), cx);
+    view.read_with(cx, |v, _| assert_eq!(v.tab(), ExplorerTab::Files));
+    let saved = cx.update(|_, cx| prefs_store::try_get(cx).and_then(|p| p.explorer_tab.clone()));
+    assert_eq!(saved.as_deref(), Some("todo"));
+    view.update(cx, |v, cx| v.set_tab(ExplorerTab::Files, cx));
+    let saved = cx.update(|_, cx| prefs_store::try_get(cx).and_then(|p| p.explorer_tab.clone()));
+    assert_eq!(saved.as_deref(), Some("files"));
+}
+
+#[gpui::test]
+fn reopening_the_todo_tab_scans_again(cx: &mut TestAppContext) {
+    let src = Arc::new(Counting { inner: SampleFindSource::default(), searches: AtomicUsize::new(0) });
+    let (view, _, cx) = files_view_with(src.clone(), None, cx);
+    view.update(cx, |v, cx| v.set_tab(ExplorerTab::Todo, cx));
+    cx.run_until_parked();
+    assert_eq!(src.searches.load(Ordering::SeqCst), 1);
+    view.update(cx, |v, cx| v.set_tab(ExplorerTab::Todo, cx));
+    cx.run_until_parked();
+    assert_eq!(src.searches.load(Ordering::SeqCst), 1);
+    view.update(cx, |v, cx| v.set_tab(ExplorerTab::Files, cx));
+    view.update(cx, |v, cx| v.set_tab(ExplorerTab::Todo, cx));
+    cx.run_until_parked();
+    assert_eq!(src.searches.load(Ordering::SeqCst), 2);
+}
+
+#[gpui::test]
+fn the_last_of_two_quick_reveals_wins(cx: &mut TestAppContext) {
+    let (view, _, cx) = files_view(SampleFindSource::default(), cx);
+    view.update(cx, |v, cx| {
+        v.reveal(&join_rel("/r", "src/main.rs"), Some(1), cx);
+        v.reveal(&join_rel("/r", "src/lib.rs"), Some(1), cx);
+    });
+    cx.run_until_parked();
+    view.read_with(cx, |v, _| assert_eq!(v.open_path(), Some(join_rel("/r", "src/lib.rs").as_str())));
+}
+
+#[gpui::test]
+fn fast_typing_in_quick_open_keeps_only_the_last_result(cx: &mut TestAppContext) {
+    let (view, _, cx) = quick(Some("/r"), Arc::new(SampleFindSource::default()), Vec::new(), cx);
+    view.update(cx, |v, cx| {
+        v.set_query("a", cx);
+        v.set_query("ma", cx);
+        v.set_query("lib", cx);
+    });
+    cx.run_until_parked();
+    view.read_with(cx, |v, _| assert_eq!(v.list().result.hits[0].path, "src/lib.rs"));
+}
+
+#[gpui::test]
+fn opening_a_hit_keeps_the_target_line_even_with_an_active_in_file_find(cx: &mut TestAppContext) {
+    let (view, _, cx) = files_view(SampleFindSource::default(), cx);
+    view.update(cx, |v, cx| v.set_query("fold", cx));
+    view.update(cx, |v, cx| v.open_hit("src/main.rs", 120.0, cx));
+    cx.run_until_parked();
+    view.read_with(cx, |v, _| assert_eq!((v.target_line(), v.matches().matches.is_empty()), (Some(119), false)));
 }

@@ -171,6 +171,43 @@ impl Layout {
     }
 }
 
+impl Layout {
+    pub fn open_tool_right(&mut self, tool: ToolTab) -> TabId {
+        let kind = TabKind::Tool(tool);
+        if self.groups.is_empty() {
+            return self.push_tab(kind);
+        }
+        let len = self.groups.len();
+        let target = if self.focused + 1 < len {
+            self.focused + 1
+        } else if len < MAX_GROUPS {
+            len
+        } else {
+            len - 1
+        };
+        let existing = self.groups.iter().flat_map(|g| g.tabs.iter()).find(|t| t.kind == kind).map(|t| t.id);
+        if let Some(id) = existing {
+            let moved = if target == len { self.drop_to_new_group(id, target) } else { self.move_tab(id, target, self.groups[target].tabs.len()) };
+            if !moved {
+                self.activate(id);
+            }
+            return id;
+        }
+        if target == len {
+            if let Some(id) = self.split_right(kind.clone(), 1.0) {
+                return id;
+            }
+            return self.push_tab(kind);
+        }
+        let id = self.new_id();
+        let group = &mut self.groups[target];
+        group.tabs.push(Tab { id, kind, mode: ViewMode::Terminal });
+        group.active = group.tabs.len() - 1;
+        self.focused = target;
+        id
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -260,5 +297,65 @@ mod tests {
             Some(SavedTab::Shell { cwd }) => assert_eq!(cwd.as_deref(), Some("/r")),
             other => panic!("{other:?}"),
         }
+    }
+}
+
+#[cfg(test)]
+mod right_tests {
+    use super::*;
+
+    fn files(root: &str) -> ToolTab {
+        ToolTab::Files { root: root.to_owned() }
+    }
+
+    #[test]
+    fn a_file_opens_in_a_new_right_group_when_there_is_none() {
+        let mut l = Layout::default();
+        l.open_session("s1");
+        let id = l.open_tool_right(files("/r"));
+        assert_eq!((l.groups.len(), l.focused), (2, 1));
+        assert_eq!(l.groups[1].tabs[0].id, id);
+    }
+
+    #[test]
+    fn an_existing_right_group_receives_the_tab() {
+        let mut l = Layout::default();
+        l.open_session("s1");
+        l.split_right(TabKind::Session("s2".into()), 1.0);
+        l.focused = 0;
+        let id = l.open_tool_right(files("/r"));
+        assert_eq!((l.groups.len(), l.focused, l.groups[1].tabs.len()), (2, 1, 2));
+        assert_eq!(l.groups[1].tabs[1].id, id);
+    }
+
+    #[test]
+    fn a_full_layout_reuses_the_last_group() {
+        let mut l = Layout::default();
+        l.open_session("s0");
+        for i in 1..MAX_GROUPS {
+            l.split_right(TabKind::Session(format!("s{i}")), 1.0);
+        }
+        assert_eq!((l.groups.len(), l.focused), (MAX_GROUPS, MAX_GROUPS - 1));
+        l.open_tool_right(files("/r"));
+        assert_eq!((l.groups.len(), l.groups[MAX_GROUPS - 1].tabs.len()), (MAX_GROUPS, 2));
+    }
+
+    #[test]
+    fn the_same_file_tool_is_moved_not_duplicated() {
+        let mut l = Layout::default();
+        l.open_session("s1");
+        l.new_shell();
+        let id = l.open_tool(files("/r"));
+        let again = l.open_tool_right(files("/r"));
+        assert_eq!(again, id);
+        assert_eq!(l.tab_ids().filter(|t| *t == id).count(), 1);
+        assert_eq!((l.groups.len(), l.focused), (2, 1));
+    }
+
+    #[test]
+    fn an_empty_layout_just_opens_the_tab() {
+        let mut l = Layout::default();
+        l.open_tool_right(files("/r"));
+        assert_eq!(l.groups.len(), 1);
     }
 }

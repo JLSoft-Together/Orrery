@@ -70,9 +70,11 @@ pub fn parse_grep(out: &str, max: usize) -> (Vec<Value>, bool) {
             break;
         }
         let raw = raw.strip_suffix('\r').unwrap_or(raw);
-        let start = (col - 1.0 - 60.0).max(0.0) as usize;
+        let byte = (col - 1.0).max(0.0) as usize;
+        let lead = raw.get(..byte).map_or(byte, |head| head.encode_utf16().count());
+        let start = lead.saturating_sub(60);
         let text = format!("{}{}", if start > 0 { "…" } else { "" }, utf16_sub(raw, start, start + MAX_TEXT));
-        let col_out = col - start as f64 + if start > 0 { 1.0 } else { 0.0 };
+        let col_out = (lead + 1 - start) as f64 + if start > 0 { 1.0 } else { 0.0 };
         matches.push(json!({"path": p.replace('\\', "/"), "line": line as i64, "col": col_out as i64, "text": text}));
     }
     (matches, truncated)
@@ -204,5 +206,17 @@ mod tests {
         assert_eq!(m[0]["col"], 3);
         assert_eq!(describe("---\ntitle: x\ndescription: \"Do it\"\n---\n# H"), "Do it");
         assert_eq!(describe("\n## Heading here\nmore"), "Heading here");
+    }
+
+    #[test]
+    fn columns_are_converted_from_bytes_to_utf16_so_long_vietnamese_lines_are_cut_in_place() {
+        let line = format!("{}hit", "\u{1ec7}".repeat(80));
+        let byte_col = "\u{1ec7}".len() * 80 + 1;
+        let (m, _) = parse_grep(&format!("a.txt\x001\x00{byte_col}\x00{line}\n"), 10);
+        assert_eq!(m[0]["col"], 62);
+        let text = m[0]["text"].as_str().unwrap_or_default();
+        assert!(text.starts_with('\u{2026}') && text.contains("hit"));
+        let (a, _) = parse_grep(&format!("a.txt\x001\x0090\x00{}x\n", "a".repeat(89)), 10);
+        assert_eq!(a[0]["col"], 62);
     }
 }

@@ -236,21 +236,43 @@ impl Root {
     }
 
     fn on_quick_open(&mut self, ev: &crate::features::quickopen::QuickEvent, window: &mut Window, cx: &mut Context<Self>) {
-        let crate::features::quickopen::QuickEvent::Open { root, rel, path, line, .. } = ev;
+        let crate::features::quickopen::QuickEvent::Open { root, rel, path, line, right } = ev;
         let (r, f, at) = (root.clone(), rel.clone(), jiff::Timestamp::now().as_millisecond() as f64);
         crate::vm::prefs_store::update(cx, |p| p.quick_recent = crate::vm::quick_open::remember(&p.quick_recent, &r, &f, at));
-        self.open_source(root, path, *line, window, cx);
+        if *right {
+            self.show_page(Page::Workspace, window, cx);
+            self.workspace.update(cx, |w, cx| w.open_file_right(root, path, *line, window, cx));
+        } else {
+            self.open_source(root, path, *line, window, cx);
+        }
     }
 
     pub fn open_search_here(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(cwd) = self.workspace.read(cx).active_cwd(cx).or_else(|| dirs::home_dir().map(|h| h.to_string_lossy().into_owned())) else { return };
+        let (src, root) = (self.services.find.clone(), cwd.clone());
+        let task = cx.background_spawn(async move { src.is_repo(&root) });
+        cx.spawn_in(window, async move |this, cx| {
+            let repo = task.await;
+            let _ = this.update_in(cx, |r, window, cx| {
+                if repo {
+                    r.show_search_tab(&cwd, window, cx);
+                } else {
+                    let text = crate::ui::i18n::t(cx, "files.search.noRepoToast").to_string();
+                    r.note_toast(text, cx);
+                }
+            });
+        })
+        .detach();
+    }
+
+    pub fn show_search_tab(&mut self, cwd: &str, window: &mut Window, cx: &mut Context<Self>) {
         use crate::features::files::registry;
         use crate::vm::explorer_tabs::ExplorerTab;
-        let Some(cwd) = self.workspace.read(cx).active_cwd(cx).or_else(|| dirs::home_dir().map(|h| h.to_string_lossy().into_owned())) else { return };
-        registry::want_search(&cwd, cx);
+        registry::want_search(cwd, cx);
         self.show_page(Page::Workspace, window, cx);
-        self.workspace.update(cx, |w, cx| w.open_tool(crate::features::workspace::layout::ToolTab::Files { root: cwd.clone() }, window, cx));
-        if let Some(view) = registry::for_root(&cwd, cx)
-            && registry::take_wanted(&cwd, cx)
+        self.workspace.update(cx, |w, cx| w.open_tool(crate::features::workspace::layout::ToolTab::Files { root: cwd.to_owned() }, window, cx));
+        if let Some(view) = registry::for_root(cwd, cx)
+            && registry::take_wanted(cwd, cx)
         {
             view.update(cx, |f, cx| f.set_tab(ExplorerTab::Search, cx));
             let h = view.read(cx).search_focus_handle(cx);

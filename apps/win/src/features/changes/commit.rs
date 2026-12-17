@@ -88,6 +88,15 @@ impl ChangesView {
         }
     }
 
+    pub(super) fn drop_amend_text(&mut self, amended: Option<String>, cx: &mut Context<Self>) {
+        if let Some(old) = amended
+            && !self.state.flow.amend
+            && self.commit_input.read(cx).text() == old
+        {
+            self.commit_input.update(cx, |i, cx| i.set_text("", cx));
+        }
+    }
+
     pub fn toggle_amend(&mut self, cx: &mut Context<Self>) {
         let Some(old) = self.state.flow.head.as_ref().filter(|_| self.state.flow.can_amend()).map(|h| h.message.clone()) else { return };
         self.state.flow.amend = !self.state.flow.amend;

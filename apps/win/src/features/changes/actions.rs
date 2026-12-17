@@ -82,7 +82,7 @@ impl ChangesView {
         if !self.state.can_apply_hunks() {
             return;
         }
-        let (Some(text), Some(path)) = (self.state.diff.patch.patch(hunk), self.state.selected.clone()) else { return };
+        let (Some(text), Some(path)) = (self.state.diff.patch.patch(hunk, action), self.state.selected.clone()) else { return };
         let side = self.state.side;
         if !self.is_shown(&path, side) {
             return;
@@ -164,7 +164,7 @@ impl ChangesView {
             Confirm::AbortMerge { guard: Some(seen), .. } => self.write(cx, move |g, r| g.abort_merge(r, &seen).map(|_| WriteDone::Plain)),
             Confirm::DiscardFile(_) | Confirm::AbortMerge { .. } => {}
             Confirm::DiscardHunk { path, hunk, side, patch, .. } => {
-                let same = self.is_shown(&path, side) && self.state.can_apply_hunks() && self.state.diff.patch.patch(hunk).as_deref() == Some(patch.as_str());
+                let same = self.is_shown(&path, side) && self.state.can_apply_hunks() && self.state.diff.patch.patch(hunk, GitPatchAction::Discard).as_deref() == Some(patch.as_str());
                 if same {
                     self.apply_patch(patch, GitPatchAction::Discard, cx);
                 } else {

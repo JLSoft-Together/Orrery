@@ -248,6 +248,15 @@ impl WorkspaceView {
         panes.reveal(&view, path, line, window, cx);
     }
 
+    pub fn open_file_right(&mut self, root: &str, path: &str, line: Option<u32>, window: &mut Window, cx: &mut Context<Self>) {
+        let tool = ToolTab::Files { root: root.to_owned() };
+        let id = self.layout.open_tool_right(tool.clone());
+        self.after_change(window, cx);
+        let view = self.tool_for(id, &tool, window, cx);
+        let panes = self.panes.clone();
+        panes.reveal(&view, path, line, window, cx);
+    }
+
     pub fn open_tool(&mut self, tool: ToolTab, window: &mut Window, cx: &mut Context<Self>) {
         self.layout.open_tool(tool);
         self.after_change(window, cx);

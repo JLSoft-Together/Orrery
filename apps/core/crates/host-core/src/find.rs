@@ -5,7 +5,14 @@ use std::sync::Arc;
 use std::sync::atomic::AtomicBool;
 
 pub fn files(root: &str, max: usize) -> Value {
-    crate::preview::files::list_files(root, max)
+    let mut listed = crate::preview::files::list_files(root, max);
+    if listed["source"] == "git" {
+        if let Some(files) = listed.get_mut("files").and_then(Value::as_array_mut) {
+            let base = std::path::Path::new(root);
+            files.retain(|f| f.as_str().is_some_and(|p| base.join(p).is_file()));
+        }
+    }
+    listed
 }
 
 pub fn search(dir: &str, query: &Value, signal: Arc<AtomicBool>) -> Value {
@@ -55,6 +62,28 @@ mod tests {
         let sub = dir.join("src").to_string_lossy().into_owned();
         let in_sub = search(&sub, &json!({ "q": "FIXME" }), Arc::new(AtomicBool::new(false)));
         assert_eq!(in_sub["matches"][0]["path"], "b.rs");
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn deleted_files_and_submodule_entries_are_not_listed() {
+        let dir = repo("gone");
+        let root = dir.to_string_lossy().into_owned();
+        std::fs::remove_file(dir.join("a.txt")).expect("rm");
+        git(&dir, &["update-index", "--add", "--cacheinfo", "160000,0123456789012345678901234567890123456789,vendor/sub"]);
+        let listed = files(&root, 100);
+        assert_eq!(listed["files"], json!(["src/b.rs"]));
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn case_insensitive_fixed_search_folds_vietnamese_letters_under_the_forced_c_locale() {
+        let dir = repo("vi");
+        std::fs::write(dir.join("v.txt"), "\u{110}\u{103}ng nh\u{1ead}p\n\u{111}\u{103}ng xu\u{1ea5}t\n").expect("write");
+        git(&dir, &["add", "."]);
+        let root = dir.to_string_lossy().into_owned();
+        let hit = search(&root, &json!({ "q": "\u{111}\u{103}ng" }), Arc::new(AtomicBool::new(false)));
+        assert_eq!(hit["matches"].as_array().map(Vec::len), Some(2), "{hit}");
         let _ = std::fs::remove_dir_all(&dir);
     }
 

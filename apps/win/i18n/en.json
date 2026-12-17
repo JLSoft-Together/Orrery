@@ -549,6 +549,8 @@
   "rail.why.project": "Different project, cannot join",
   "rail.drop.merge": "Drop to join this tab",
   "rail.drop.detach": "Drop to open in its own tab",
+  "files.search.noRepoToast": "Search needs a git repository, this folder is not one",
+  "files.gone": "That file no longer exists",
   "files.tab.files": "Files",
   "files.tab.search": "Search",
   "files.tab.todo": "TODO",

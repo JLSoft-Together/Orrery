@@ -32,3 +32,11 @@
 - L7 `vm/git_process.rs:121-131`: cache `top_level` vĩnh viễn.
 
 Chưa soát: render_diff, render_opts, render_split, text_sel, comments, Recycle Bin trên ổ mạng, LFS / filter, symlink, kill giữa stash / abort.
+
+# Vòng 2 (opus mới, 17/12 tối): CHƯA MERGE ĐƯỢC. 18/23 đã sửa, H4 / H8 / M1 chưa hết
+
+- V2-H1 `vm/git_patch.rs:28` THỬ: patch 1 hunk giữ `@@ -20 +29 @@`, git tìm từ số dòng đã lệch nên áp nhầm đoạn lặp. Stage: cả hai = `old_start`; Discard / Unstage: cả hai = `new_start`.
+- V2-M1 `vm/git_write.rs:27` THỬ: chưa có commit, file `AM`, `rm --cached` thiếu `-f`.
+- V2-M2 `vm/git_write.rs:164`, `worktree_add` THỬ: hook `post-checkout` nhận `GIT_LITERAL_PATHSPECS`; hook để process nền thì báo timeout sai. Dùng `Env::Hooks`.
+- V2-M3 `vm/git_write.rs:75` THỬ lock: `add` / `switch` bị kill ở 10s để lại `index.lock`. Tăng timeout, báo rõ khi còn lock.
+- V2-L1 Amend tự tắt mà message cũ còn trong ô. V2-L2 `C` (copy) unstage kéo theo file gốc. V2-L3 file UTF-8 có sẵn U+FFFD bị khoá hunk. V2-L4 danh sách staged > 8 MB không commit được.

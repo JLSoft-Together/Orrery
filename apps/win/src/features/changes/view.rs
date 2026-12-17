@@ -165,7 +165,9 @@ impl ChangesView {
                     return;
                 }
                 v.state.flow.settling = false;
+                let amended = v.state.flow.head.as_ref().filter(|_| v.state.flow.amend).map(|h| h.message.clone());
                 v.state.flow.set_stamp(stamp.filter(|_| result.is_ok()));
+                v.drop_amend_text(amended, cx);
                 v.state.branches = branches;
                 if let Some(keep) = v.state.set_files(result) {
                     v.select(&keep.path, true, cx);

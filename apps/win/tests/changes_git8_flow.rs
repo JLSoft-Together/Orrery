@@ -251,3 +251,15 @@ fn abort_merge_needs_a_confirm_and_the_same_tree(cx: &mut TestAppContext) {
     pick(&view, cx, "a.txt");
     view.read_with(cx, |v, _| assert_eq!(v.state().flow.merge, None));
 }
+
+#[gpui::test]
+fn the_old_message_leaves_the_box_when_head_moves_and_amend_turns_off(cx: &mut TestAppContext) {
+    let r = two_commits("amend-stale");
+    let (view, cx) = mount(cx, &r, real());
+    view.update(cx, |v, cx| v.toggle_amend(cx));
+    r.write("b.txt", "other\n");
+    r.save("Made elsewhere");
+    view.update(cx, |v, cx| v.refresh(cx));
+    cx.run_until_parked();
+    view.read_with(cx, |v, cx| assert_eq!((v.state().flow.amend, v.commit_message(cx)), (false, String::new())));
+}

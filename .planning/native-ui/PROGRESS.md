@@ -54,3 +54,5 @@ Nhật ký chạy dần, mới nhất ở cuối. Trạng thái từng WP: `wp-s
 - [x] Chụp 14 ảnh 7 màn mới (`.jin/shots-1217`), main đã xem 7 màn: sửa harness thiếu icon (`with_assets`), menu Options bị ép dòng, tiêu đề hunk đè dòng code, cột TODO. Ảnh mẫu cũ (baseline, không icon) CHƯA ghi lại, chờ chủ nhân duyệt.
 - Chủ nhân DUYỆT chụp đè bộ ảnh mẫu (`apps/win/tests/shots/baseline`, có icon) và các màn mới. Chụp lại toàn bộ sau khi GIT8 + FIND6 vòng 2 xong, trước khi merge. Lời duyệt này chỉ cho ảnh, không gồm push hay ô gõ toast.
 - [~] WIN-GIT8 vòng 2 báo sửa hết 23 lỗi, test của gói xanh. Giao opus review vòng 2. Main chạy các suite agent chưa chạy. Ghi nhớ: `mergeConflicts.ts` (app Tauri) còn M3, M4, ngoài phạm vi.
+- [x] Suite main chạy sau GIT8 vòng 2: apps/win 11 suite 79 pass, core-vm 43 suite 456 pass, 0 fail. Đã commit nhánh. Chờ review vòng 2 và FIND6 vòng 2.
+- [~] Review GIT8 vòng 2: CHƯA MERGE, còn 1 HIGH (patch 1 hunk áp nhầm đoạn lặp), 3 MED, 4 LOW. Main tự sửa.

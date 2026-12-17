@@ -48,6 +48,11 @@ fn open_source(handle: AnyWindowHandle) -> crate::features::changes::OpenSourceF
             if let Some((dir, file)) = task.await {
                 let line = u32::try_from(line).ok();
                 let _ = root.update(cx, |r, window, cx| r.open_source(&dir, &file, line, window, cx));
+            } else {
+                let _ = root.update(cx, |r, _, cx| {
+                    let text = crate::ui::i18n::t(cx, "files.gone").to_string();
+                    r.note_toast(text, cx);
+                });
             }
         })
         .detach();

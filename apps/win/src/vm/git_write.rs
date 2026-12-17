@@ -7,7 +7,7 @@ use super::git_process::{COMMIT_TIMEOUT, ProcessGitSource};
 pub const WRITE_COMMANDS: [&str; 5] = ["add", "restore", "rm", "apply", "commit"];
 pub const SWITCH_COMMAND: &str = "switch";
 pub const WORKTREE_COMMAND: &str = "worktree";
-pub const WORKTREE_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(130);
+pub const WRITE_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(130);
 pub const COMMIT_MAX: usize = 20_000;
 
 const PATHS_FROM_STDIN: [&str; 2] = ["--pathspec-from-file=-", "--pathspec-file-nul"];
@@ -25,7 +25,7 @@ pub fn unstage_args() -> Vec<String> {
 }
 
 pub fn unstage_first_args() -> Vec<String> {
-    with_stdin_paths(&["rm", "--cached", "-q"])
+    with_stdin_paths(&["rm", "--cached", "-f", "-q"])
 }
 
 pub fn apply_args(action: GitPatchAction) -> Vec<String> {
@@ -72,13 +72,13 @@ pub(super) fn first_lines(s: &str) -> String {
 
 impl ProcessGitSource {
     pub(super) fn write(&self, repo: &str, args: &[String], input: Option<&str>) -> Result<String, GitError> {
-        self.write_for(repo, args, input, self.timeout)
+        self.write_for(repo, args, input, Env::Plain)
     }
 
-    fn write_for(&self, repo: &str, args: &[String], input: Option<&str>, limit: std::time::Duration) -> Result<String, GitError> {
+    fn write_for(&self, repo: &str, args: &[String], input: Option<&str>, env: Env) -> Result<String, GitError> {
         let top = self.top_level(repo)?;
         let refs: Vec<&str> = args.iter().map(String::as_str).collect();
-        let o = self.exec(&top, &refs, input, limit)?;
+        let o = exec(&Run { repo: &top, args: &refs, input: input.map(str::to_owned), timeout: WRITE_TIMEOUT, cancel: None, env })?;
         if o.code != 0 {
             let msg = first_lines(&o.err);
             return Err(GitError::Rejected(if msg.is_empty() { format!("git {} exit {}", refs[0], o.code) } else { msg }));
@@ -158,12 +158,12 @@ impl ProcessGitSource {
         }
         let existing = self.branches(repo).map(|b| b.iter().any(|b| b.name == branch)).unwrap_or(false);
         let args = worktree_add_args(path, branch, existing).ok_or(GitError::InvalidName)?;
-        self.write_for(repo, &args, None, WORKTREE_TIMEOUT).map(drop)
+        self.write_for(repo, &args, None, Env::Hooks).map(drop)
     }
 
     pub(super) fn switch_to(&self, repo: &str, name: &str) -> Result<(), GitError> {
         let args = switch_args(name).ok_or(GitError::InvalidName)?;
-        self.write(repo, &args, None).map(drop)
+        self.write_for(repo, &args, None, Env::Hooks).map(drop)
     }
 }
 
@@ -231,12 +231,12 @@ mod tests {
         let change = git.status(&repo).expect("status").remove(0);
         let patch = DiffPatch::parse(&git.diff_side(&repo, &change, GitDiffSide::Unstaged).expect("diff"));
         assert_eq!(patch.hunks.len(), 2);
-        git.apply(&repo, &patch.patch(0).expect("hunk"), GitPatchAction::Stage).expect("apply");
+        git.apply(&repo, &patch.patch(0, GitPatchAction::Stage).expect("hunk"), GitPatchAction::Stage).expect("apply");
         let after = git.status(&repo).expect("status").remove(0);
         assert!(after.staged && after.unstaged);
         let staged = DiffPatch::parse(&git.diff_side(&repo, &after, GitDiffSide::Staged).expect("cached"));
         assert_eq!(staged.hunks.len(), 1);
-        git.apply(&repo, &staged.patch(0).expect("hunk"), GitPatchAction::Unstage).expect("unstage hunk");
+        git.apply(&repo, &staged.patch(0, GitPatchAction::Unstage).expect("hunk"), GitPatchAction::Unstage).expect("unstage hunk");
         assert!(!git.status(&repo).expect("status")[0].staged);
         let seen = git.file_guard(&repo, &after).expect("guard");
         git.discard(&repo, &after, seen).expect("discard");

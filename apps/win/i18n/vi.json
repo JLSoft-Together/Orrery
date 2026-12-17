@@ -549,6 +549,8 @@
   "rail.why.project": "Khác project, không gộp được",
   "rail.drop.merge": "Thả để gộp vào tab này",
   "rail.drop.detach": "Thả để mở thành tab riêng",
+  "files.search.noRepoToast": "Tìm cần git repo, thư mục này không phải repo",
+  "files.gone": "File này không còn nữa",
   "files.tab.files": "File",
   "files.tab.search": "Tìm",
   "files.tab.todo": "TODO",

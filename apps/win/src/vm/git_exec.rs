@@ -12,7 +12,7 @@ pub const MAX_OUTPUT: usize = 8 << 20;
 pub const PIPE_GRACE: Duration = Duration::from_secs(3);
 const MAX_ERR: usize = 1 << 14;
 const POLL: Duration = Duration::from_millis(15);
-const CONFIG: [&str; 8] = ["-c", "core.quotePath=false", "-c", "diff.suppressBlankEmpty=false", "-c", "color.ui=false", "-c", "apply.ignoreWhitespace=no"];
+const CONFIG: [&str; 10] = ["-c", "status.renames=true", "-c", "core.quotePath=false", "-c", "diff.suppressBlankEmpty=false", "-c", "color.ui=false", "-c", "apply.ignoreWhitespace=no"];
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Env {

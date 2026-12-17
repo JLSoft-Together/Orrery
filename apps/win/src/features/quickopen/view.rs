@@ -2,9 +2,10 @@ use crate::ui::i18n::t;
 use crate::ui::icons::Icon;
 use crate::ui::kit::{Dismiss, InputEvent, TextInput};
 use crate::vm::find::{FindError, FindSource, join_rel};
-use crate::vm::quick_open::{Esc, PAGE, QuickList, escape, rank};
+use crate::vm::quick_open::{Esc, PAGE, QuickList, escape, rank_unless};
 use gpui::{App, AppContext, Context, Entity, EventEmitter, FocusHandle, Focusable, KeyDownEvent, Subscription};
 use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, Ordering};
 
 pub const ID: &str = "quickopen";
 
@@ -32,6 +33,7 @@ pub struct QuickOpenView {
     recent: Vec<String>,
     query: String,
     token: u64,
+    cancel: Arc<AtomicBool>,
     _sub: Subscription,
 }
 
@@ -61,6 +63,7 @@ impl QuickOpenView {
             recent,
             query: String::new(),
             token: 0,
+            cancel: Arc::new(AtomicBool::new(false)),
             _sub: sub,
         };
         if let Some(root) = root {
@@ -113,16 +116,19 @@ impl QuickOpenView {
     fn refilter(&mut self, cx: &mut Context<Self>) {
         self.token += 1;
         let mine = self.token;
+        self.cancel.store(true, Ordering::SeqCst);
+        self.cancel = Arc::new(AtomicBool::new(false));
         if self.phase != QuickPhase::Ready {
             cx.notify();
             return;
         }
         let (files, input, recent) = (self.files.clone(), self.query.clone(), self.recent.clone());
-        let task = cx.background_spawn(async move { rank(&files, &input, &recent) });
+        let flag = self.cancel.clone();
+        let task = cx.background_spawn(async move { rank_unless(&files, &input, &recent, &flag) });
         cx.spawn(async move |this, cx| {
             let result = task.await;
             let _ = this.update(cx, |v, cx| {
-                if v.token == mine {
+                if let Some(result) = result.filter(|_| v.token == mine) {
                     v.list.set(result);
                     cx.notify();
                 }

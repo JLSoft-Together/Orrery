@@ -1,6 +1,7 @@
 use core_vm::nav::{RecentFile, push_recent, same_path};
 use core_vm::search::fuzzy::{FilterOpts, Run, fuzzy_filter, highlight_runs, parse_quick_open};
 use std::collections::{BTreeSet, HashSet};
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::ops::Range;
 
 pub const QUICK_MAX: usize = 200;
@@ -34,6 +35,13 @@ pub fn rank(files: &[String], input: &str, recent: &[String]) -> QuickResult {
     };
     let hits = raw.into_iter().map(|h| QuickHit { path: h.item, positions: h.positions }).collect();
     QuickResult { hits, line: parsed.line.map(super::find::line_of), recent: recent_count }
+}
+
+pub fn rank_unless(files: &[String], input: &str, recent: &[String], cancel: &AtomicBool) -> Option<QuickResult> {
+    if cancel.load(Ordering::SeqCst) {
+        return None;
+    }
+    Some(rank(files, input, recent))
 }
 
 fn aligned(text: &str) -> bool {
@@ -214,6 +222,15 @@ mod tests {
         l.move_by(-(PAGE as isize) * 3);
         assert_eq!(l.selected, 22);
         assert!(l.window().contains(&22));
+    }
+
+    #[test]
+    fn a_cancelled_rank_does_nothing_and_a_live_one_matches_rank() {
+        let list = files(&["a.rs", "b.rs"]);
+        let flag = AtomicBool::new(true);
+        assert_eq!(rank_unless(&list, "a", &[], &flag), None);
+        flag.store(false, Ordering::SeqCst);
+        assert_eq!(rank_unless(&list, "a", &[], &flag), Some(rank(&list, "a", &[])));
     }
 
     #[test]

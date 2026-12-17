@@ -114,7 +114,7 @@ impl FilesView {
                 if tab == v.explore.tab {
                     v.ensure_todo(cx);
                 } else {
-                    v.set_tab(tab, cx);
+                    v.apply_tab(tab, false, cx);
                 }
                 cx.notify();
             });
@@ -123,13 +123,22 @@ impl FilesView {
     }
 
     pub fn set_tab(&mut self, tab: ExplorerTab, cx: &mut Context<Self>) {
+        self.apply_tab(tab, true, cx);
+    }
+
+    fn apply_tab(&mut self, tab: ExplorerTab, persist: bool, cx: &mut Context<Self>) {
         if !enabled(tab, self.explore.repo) {
             return;
         }
+        let changed = self.explore.tab != tab;
         self.explore.tab = tab;
-        let id = tab.id().to_owned();
-        prefs_store::update(cx, |p| p.explorer_tab = Some(id));
-        self.ensure_todo(cx);
+        if persist {
+            let id = tab.id().to_owned();
+            prefs_store::update(cx, |p| p.explorer_tab = Some(id));
+        }
+        if changed {
+            self.ensure_todo(cx);
+        }
         cx.notify();
     }
 
@@ -193,7 +202,7 @@ impl FilesView {
     }
 
     pub(super) fn ensure_todo(&mut self, cx: &mut Context<Self>) {
-        if self.explore.tab == ExplorerTab::Todo && self.explore.repo == Some(true) && self.explore.todo.phase == Phase::Idle {
+        if self.explore.tab == ExplorerTab::Todo && self.explore.repo == Some(true) {
             self.scan_todo(cx);
         }
     }

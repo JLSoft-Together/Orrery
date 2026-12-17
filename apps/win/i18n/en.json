@@ -596,5 +596,8 @@
   "quick.line": "line {line}",
   "quick.count": "{shown} of {total}",
   "quick.cut": "File list cut, refine the name",
-  "quick.hint": "Up Down move, Enter open, Esc clear or close"
+  "quick.hint": "Up Down move, Enter open, Esc clear or close",
+  "quick.foot.open": "Open",
+  "quick.foot.close": "Close",
+  "quick.foot.move": "Move"
 }

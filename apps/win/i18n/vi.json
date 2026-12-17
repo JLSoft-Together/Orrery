@@ -596,5 +596,8 @@
   "quick.line": "dòng {line}",
   "quick.count": "{shown} / {total}",
   "quick.cut": "Danh sách file bị cắt bớt, gõ rõ tên hơn",
-  "quick.hint": "Lên Xuống chọn, Enter mở, Esc xoá hoặc đóng"
+  "quick.hint": "Lên Xuống chọn, Enter mở, Esc xoá hoặc đóng",
+  "quick.foot.open": "Mở",
+  "quick.foot.close": "Đóng",
+  "quick.foot.move": "Chọn"
 }

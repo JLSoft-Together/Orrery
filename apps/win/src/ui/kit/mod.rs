@@ -51,6 +51,7 @@ mod splitter;
 mod status;
 mod stepper;
 mod surface;
+pub mod quick_look;
 mod tab;
 mod tabstrip;
 mod text;

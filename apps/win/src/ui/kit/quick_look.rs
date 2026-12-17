@@ -1,0 +1,20 @@
+use gpui::{Pixels, px};
+
+pub const W: Pixels = px(660.0);
+pub const W_SHARE: f32 = 0.9;
+pub const RADIUS: Pixels = px(10.0);
+pub const FIELD_H: Pixels = px(36.0);
+pub const FIELD_PAD_X: Pixels = px(12.0);
+pub const LIST_PAD: Pixels = px(8.0);
+pub const LIST_MAX: Pixels = px(400.0);
+pub const ROW_H: Pixels = px(28.0);
+pub const ROW_PAD_X: Pixels = px(12.0);
+pub const ROW_GAP: Pixels = px(8.0);
+pub const ROW_RADIUS: Pixels = px(6.0);
+pub const ROW_TEXT: Pixels = px(14.0);
+pub const ROW_ICON: Pixels = px(14.0);
+pub const FOOT_PAD_X: Pixels = px(14.0);
+pub const FOOT_PAD_Y: Pixels = px(10.0);
+pub const FOOT_TEXT: Pixels = px(11.0);
+pub const FOOT_GAP: Pixels = px(8.0);
+pub const FOOT_LINE_ALPHA: f32 = 0.6;

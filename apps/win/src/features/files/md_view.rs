@@ -1,4 +1,5 @@
 use super::md_inline::{Ink, LinkFn, code_text, inline};
+use super::look;
 use super::md_rows::{MdRow, cell_bases};
 use super::view::FilesView;
 use crate::ui::i18n::t;
@@ -11,6 +12,8 @@ use gpui::{AnyElement, App, Context, FontWeight, MouseButton, MouseDownEvent, Mo
 use std::rc::Rc;
 
 pub const MD_MAX_COLS: f32 = 768.0;
+const BODY_LINE: f32 = 1.7;
+const HEAD_LINE: f32 = 1.3;
 
 fn boxed(row: MdRow, cx: &App) -> gpui::Div {
     let th = theme(cx);
@@ -52,9 +55,9 @@ fn block_row(row: MdRow, b: &MdBlock, ink: &Ink, cx: &App) -> AnyElement {
     let th = theme(cx);
     let id = format!("files.md.{}.{}", row.block, row.part);
     match b {
-        MdBlock::Heading { scale, spans, .. } => div().text_size(Type::BASE * (*scale as f32)).font_weight(FontWeight::SEMIBOLD).text_color(th.ink).child(inline(id, spans, 0, ink, cx)).into_any_element(),
-        MdBlock::Para { spans } => div().text_size(Type::BASE).text_color(th.ink).child(inline(id, spans, 0, ink, cx)).into_any_element(),
-        MdBlock::Quote { spans } => div().pl(Space::XL).border_l_2().border_color(th.line_strong).text_size(Type::BASE).text_color(th.ink_muted).child(inline(id, spans, 0, ink, cx)).into_any_element(),
+        MdBlock::Heading { level, spans, .. } => div().text_size(Type::BASE * look::heading_scale(*level)).line_height(relative(HEAD_LINE)).font_weight(look::heading_weight(*level)).text_color(th.ink).child(inline(id, spans, 0, ink, cx)).into_any_element(),
+        MdBlock::Para { spans } => div().text_size(Type::BASE).line_height(relative(BODY_LINE)).text_color(th.ink).child(inline(id, spans, 0, ink, cx)).into_any_element(),
+        MdBlock::Quote { spans } => div().pl(Space::XL).border_l_2().border_color(th.line_strong).text_size(Type::BASE).line_height(relative(BODY_LINE)).text_color(th.ink_muted).child(inline(id, spans, 0, ink, cx)).into_any_element(),
         MdBlock::Rule => div().h(Size::HAIRLINE).w_full().bg(th.line).into_any_element(),
         MdBlock::Code { lines, .. } => {
             let text = lines.get(row.part).cloned().unwrap_or_default();
@@ -72,6 +75,7 @@ fn block_row(row: MdRow, b: &MdBlock, ink: &Ink, cx: &App) -> AnyElement {
                 .flex()
                 .gap(Space::MD)
                 .text_size(Type::BASE)
+                .line_height(relative(BODY_LINE))
                 .text_color(th.ink)
                 .child(div().flex_none().min_w(Space::X3L).text_color(th.ink_muted).child(gpui::SharedString::from(it.marker.clone())))
                 .child(div().flex_1().min_w_0().child(inline(id, &it.spans, 0, ink, cx)))

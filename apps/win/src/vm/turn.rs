@@ -1,5 +1,7 @@
+use super::channels::{list_of, num_of, str_of};
 use super::dto::ToolSpan;
 use super::resume::parse_ms;
+use serde_json::Value;
 use std::collections::BTreeSet;
 
 pub const TURN_FALLBACK_MS: i64 = 600_000;
@@ -122,6 +124,20 @@ pub struct TurnSummary {
     pub more: usize,
 }
 
+pub fn parse_files(v: &Value) -> Vec<TurnFile> {
+    list_of(v, "files")
+        .iter()
+        .filter_map(|f| {
+            Some(TurnFile {
+                path: str_of(f, "path")?.to_owned(),
+                status: str_of(f, "status").unwrap_or("M").to_owned(),
+                added: num_of(f, "added").map(|n| n as u64),
+                removed: num_of(f, "removed").map(|n| n as u64),
+            })
+        })
+        .collect()
+}
+
 pub fn turn_summary(files: &[TurnFile]) -> Option<TurnSummary> {
     if files.is_empty() {
         return None;
@@ -163,6 +179,16 @@ mod tests {
         let long = "word ".repeat(30);
         let out = suggest_commit_message(Some(&long));
         assert!(out.chars().count() <= COMMIT_SUBJECT_MAX && !out.ends_with(' '));
+    }
+
+    #[test]
+    fn parse_files_reads_status_and_counts() {
+        let v = serde_json::json!({ "ok": true, "files": [{ "path": "a.rs", "status": "A", "added": 4, "removed": 0 }, { "path": "b.bin" }, { "status": "M" }] });
+        let f = parse_files(&v);
+        assert_eq!(f.len(), 2);
+        assert_eq!((f[0].status.as_str(), f[0].added, f[0].removed), ("A", Some(4), Some(0)));
+        assert_eq!((f[1].status.as_str(), f[1].added), ("M", None));
+        assert!(parse_files(&serde_json::json!({ "ok": false })).is_empty());
     }
 
     #[test]

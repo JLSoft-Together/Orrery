@@ -94,6 +94,7 @@ impl NewSessionView {
             Ok((list, id)) => {
                 self.model.replace_templates(list.clone());
                 self.model.set_agent(form.draft.agent);
+                self.sel = None;
                 self.model.set_template(Some(&id));
                 self.form = None;
                 cx.emit(LaunchEvent::Templates(list));

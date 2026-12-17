@@ -44,6 +44,7 @@ pub struct RailPart {
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct InboxEntry {
     pub id: String,
+    pub stamp: String,
     pub reason: String,
     pub terminal_id: Option<String>,
     pub pane_key: Option<String>,
@@ -169,7 +170,7 @@ mod tests {
     use serde_json::json;
 
     fn entry(id: &str, reason: &str, terminal: &str, pane: Option<&str>) -> InboxEntry {
-        InboxEntry { id: id.into(), reason: reason.into(), terminal_id: Some(terminal.into()), pane_key: pane.map(Into::into), question: None }
+        InboxEntry { id: id.into(), stamp: String::new(), reason: reason.into(), terminal_id: Some(terminal.into()), pane_key: pane.map(Into::into), question: None }
     }
 
     #[test]

@@ -1,13 +1,12 @@
-use crate::ui::kit::{DiffModel, LineTone, Tone, step_block};
-use crate::ui::syntax::{Lang, LineState, line_states};
+use crate::ui::kit::{LineTone, Tone, step_block};
 use crate::vm::comments::{DiffComment, is_stale};
-use crate::vm::diff::{DiffRow, DiffRowKind, diff_counts, parse_diff};
+use crate::vm::diff::{DiffRowKind, diff_counts};
 use crate::vm::git::{GitBranch, GitChangeKind, GitDiffSide, GitError, GitFileChange};
-use crate::vm::git_patch::DiffPatch;
 use crate::vm::status::Status;
 use std::rc::Rc;
 
 mod tones;
+pub use super::model_inline::{DiffBuild, build_diff, build_diff_opts, build_fetched};
 pub use tones::*;
 
 #[derive(Clone, Debug, PartialEq)]
@@ -20,54 +19,29 @@ pub enum Phase {
 
 #[derive(Clone, Debug, PartialEq)]
 pub enum Confirm {
-    DiscardFile(GitFileChange),
-    DiscardHunk { path: String, hunk: usize, preview: Vec<String> },
+    DiscardFile(super::flow::DiscardPlan),
+    AbortMerge { kind: String, guard: Option<crate::vm::git_flow::TreeGuard> },
+    DiscardHunk { path: String, hunk: usize, side: GitDiffSide, patch: String, preview: Vec<String> },
     RevertBlock { path: String, block: usize, side: GitDiffSide, patch: String, preview: Vec<String> },
     SwitchBranch(String),
-    Secrets { message: String, hits: Vec<crate::vm::secret_guard::SecretHit> },
+    Secrets { req: crate::vm::git_flow::CommitReq, hits: Vec<crate::vm::secret_guard::SecretHit> },
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Note {
     Key(&'static str),
     Committed(String),
+    Stashed(String),
     Failed(String),
     Sent(usize),
     Sending,
+    Hint(&'static str),
 }
 
-#[derive(Clone, Debug, Default, PartialEq)]
-pub struct DiffBuild {
-    pub rows: Vec<DiffRow>,
-    pub hunk_of_row: Vec<Option<usize>>,
-    pub patch: DiffPatch,
-    pub states: Vec<LineState>,
-    pub widest: usize,
-    pub text: std::sync::Arc<str>,
-    pub hunk_row: Vec<usize>,
-    pub inline: DiffModel,
-    pub file: std::sync::Arc<core_vm::diff::DiffFile>,
-    pub base: std::sync::Arc<core_vm::diff::InlineBase>,
-}
-
-pub fn build_diff(text: &str, path: &str) -> DiffBuild {
-    let rows = parse_diff(text);
-    let mut hunk = None;
-    let hunk_of_row = rows
-        .iter()
-        .map(|r| {
-            if r.kind == DiffRowKind::Hunk {
-                hunk = Some(hunk.map_or(0, |h| h + 1));
-                return hunk;
-            }
-            None
-        })
-        .collect();
-    let hunk_row = rows.iter().enumerate().filter(|(_, r)| r.kind == DiffRowKind::Hunk).map(|(i, _)| i).collect::<Vec<_>>();
-    let states = Lang::detect(path).map(|l| line_states(l, rows.iter().map(|r| r.text.as_str()))).unwrap_or_default();
-    let mut build = DiffBuild { rows, hunk_of_row, patch: DiffPatch::parse(text), states, widest: 0, text: std::sync::Arc::from(text), hunk_row, inline: DiffModel::default(), file: Default::default(), base: Default::default() };
-    build.parse_inline();
-    build
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum EdgeJump {
+    First,
+    Last,
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -89,6 +63,11 @@ pub struct ChangesState {
     pub next_id: u64,
     pub current: Option<usize>,
     pub expanded: Vec<String>,
+    pub opts: core_vm::diff::DiffOpts,
+    pub expanded_split: Vec<String>,
+    pub edge: Option<i32>,
+    pub jump: Option<EdgeJump>,
+    pub flow: super::flow::FlowState,
 }
 
 impl Default for ChangesState {
@@ -111,6 +90,11 @@ impl Default for ChangesState {
             next_id: 1,
             current: None,
             expanded: Vec::new(),
+            opts: core_vm::diff::read_diff_opts(None, None),
+            expanded_split: Vec::new(),
+            edge: None,
+            jump: None,
+            flow: Default::default(),
         }
     }
 }
@@ -162,6 +146,8 @@ impl ChangesState {
             self.sel = None;
             self.current = None;
             self.expanded.clear();
+            self.expanded_split.clear();
+            self.edge = None;
         }
         self.selected = Some(path.to_owned());
         self.diff_loading = true;
@@ -175,8 +161,16 @@ impl ChangesState {
         if !self.expanded.is_empty() {
             build.set_expanded(&self.expanded);
         }
+        if !self.expanded_split.is_empty() {
+            build.build_split(&self.expanded_split);
+        }
         self.diff = Rc::new(build);
         self.current = self.current.filter(|c| *c < blocks).or((blocks > 0).then_some(0));
+        match self.jump.take() {
+            Some(EdgeJump::First) => self.current = (blocks > 0).then_some(0),
+            Some(EdgeJump::Last) => self.current = blocks.checked_sub(1),
+            None => {}
+        }
         self.added = a;
         self.removed = r;
         self.diff_loading = false;
@@ -207,15 +201,11 @@ impl ChangesState {
     }
 
     pub fn staged_count(&self) -> usize {
-        self.files.iter().filter(|f| f.staged).count()
-    }
-
-    pub fn can_commit(&self, message: &str) -> bool {
-        !self.busy && self.staged_count() > 0 && !message.trim().is_empty()
+        self.files.iter().filter(|f| f.staged && f.kind != GitChangeKind::Conflicted).count()
     }
 
     pub fn can_apply_hunks(&self) -> bool {
-        self.diff.patch.can_apply() && self.current().is_some_and(|c| !matches!(c.kind, GitChangeKind::Untracked | GitChangeKind::Conflicted | GitChangeKind::Renamed))
+        !self.locked() && self.diff.patch.can_apply() && self.current().is_some_and(|c| !matches!(c.kind, GitChangeKind::Untracked | GitChangeKind::Conflicted | GitChangeKind::Renamed))
     }
 
     pub fn current_branch(&self) -> Option<&str> {
@@ -257,6 +247,7 @@ impl ChangesState {
     pub fn focus_block(&mut self, block: usize) {
         if block < self.diff.inline.block_count() {
             self.current = Some(block);
+            self.edge = None;
         }
     }
 
@@ -267,6 +258,8 @@ impl ChangesState {
     fn clear_diff(&mut self) {
         self.current = None;
         self.expanded.clear();
+        self.expanded_split.clear();
+        self.edge = None;
         self.selected = None;
         self.diff = Rc::new(DiffBuild::default());
         self.added = 0;

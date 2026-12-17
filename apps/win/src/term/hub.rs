@@ -2,8 +2,8 @@ use super::marks::CmdMark;
 use super::remote::{PaneHost, PaneOpen};
 use super::session::{RemotePty, TermFeed};
 use crate::vm::core_source::CoreSlot;
-use crate::vm::pane_input::{MenuAnswerOutcome, MenuItem, MenuSeen};
-use host_core::facade::{TermEvent, TermOpen, TermPane, TermSink};
+use crate::vm::pane_input::{AnswerOutcome, ItemKey, MenuAnswerOutcome, MenuItem, MenuSeen};
+use host_core::facade::{TermEvent, TermOpen, TermPane, TermSink, TextResult, inbox_send_text};
 use std::sync::Arc;
 use std::time::Duration;
 
@@ -23,7 +23,7 @@ pub fn term_open(what: &PaneOpen) -> TermOpen {
     match what {
         PaneOpen::Attach(id) => TermOpen::Attach { id: id.clone(), view: false },
         PaneOpen::Shell(cwd) => TermOpen::Shell { cwd: cwd.clone() },
-        PaneOpen::Agent { preset, cwd, model, permission, effort } => TermOpen::Agent { preset: preset.clone(), cwd: cwd.clone(), model: model.clone(), permission: permission.clone(), effort: effort.clone() },
+        PaneOpen::Agent { preset, cwd, model, permission, effort, resume } => TermOpen::Agent { preset: preset.clone(), cwd: cwd.clone(), model: model.clone(), permission: permission.clone(), effort: effort.clone(), resume: resume.clone() },
     }
 }
 
@@ -95,6 +95,23 @@ impl PaneHost for HubHost {
         hub.send_keys(owner, bytes).is_ok()
     }
 
+    fn screen_clear(&self, owner: &str) -> bool {
+        self.slot.wait_hub(READY_WAIT).is_some_and(|hub| hub.screen_clear(owner))
+    }
+
+    fn answer_item(&self, item: &ItemKey, text: &str) -> AnswerOutcome {
+        let Some(core) = self.slot.wait_ready(READY_WAIT) else { return AnswerOutcome::Unavailable };
+        match inbox_send_text(core, &item.id, &item.stamp, text) {
+            TextResult::Sent => AnswerOutcome::Sent,
+            TextResult::TextOnly => AnswerOutcome::TextOnly,
+            TextResult::Changed => AnswerOutcome::Changed,
+            TextResult::Busy => AnswerOutcome::Busy,
+            TextResult::Draft => AnswerOutcome::Draft,
+            TextResult::Empty | TextResult::TooLong => AnswerOutcome::Refused,
+            TextResult::Gone | TextResult::Failed => AnswerOutcome::Unavailable,
+        }
+    }
+
     fn menu_items(&self, owner: &str) -> Option<Vec<MenuItem>> {
         let hub = self.slot.wait_hub(READY_WAIT)?;
         let choices = hub.menu_choices(owner)?;
@@ -156,8 +173,10 @@ mod tests {
     fn shells_spawn_and_sessions_attach_as_owner() {
         assert_eq!(term_open(&PaneOpen::Attach("p1".into())), TermOpen::Attach { id: "p1".into(), view: false });
         assert_eq!(term_open(&PaneOpen::Shell(Some("/tmp".into()))), TermOpen::Shell { cwd: Some("/tmp".into()) });
-        let agent = PaneOpen::Agent { preset: "codex".into(), cwd: Some("/r".into()), model: Some("gpt-5".into()), permission: Some("read-only".into()), effort: None };
-        assert_eq!(term_open(&agent), TermOpen::Agent { preset: "codex".into(), cwd: Some("/r".into()), model: Some("gpt-5".into()), permission: Some("read-only".into()), effort: None });
+        let agent = PaneOpen::Agent { preset: "codex".into(), cwd: Some("/r".into()), model: Some("gpt-5".into()), permission: Some("read-only".into()), effort: None, resume: None };
+        assert_eq!(term_open(&agent), TermOpen::Agent { preset: "codex".into(), cwd: Some("/r".into()), model: Some("gpt-5".into()), permission: Some("read-only".into()), effort: None, resume: None });
+        let resumed = PaneOpen::Agent { preset: "claude".into(), cwd: Some("/r".into()), model: None, permission: None, effort: None, resume: Some("0f8fad5b-d9cb-469f-a165-70867728950e".into()) };
+        assert_eq!(term_open(&resumed), TermOpen::Agent { preset: "claude".into(), cwd: Some("/r".into()), model: None, permission: None, effort: None, resume: Some("0f8fad5b-d9cb-469f-a165-70867728950e".into()) });
         assert!(agent.kills_on_close() && PaneOpen::Shell(None).kills_on_close() && !PaneOpen::Attach("p".into()).kills_on_close());
         let (tx, rx) = std::sync::mpsc::channel();
         let v = view_sink(tx);

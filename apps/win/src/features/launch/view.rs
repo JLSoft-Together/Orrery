@@ -1,5 +1,6 @@
 use super::extras::parse_accounts;
 use super::model::{NewSession, WorktreeMode};
+use super::quick::{NavKey, QuickAction};
 use super::template_form::FormState;
 use crate::ui::i18n::t;
 use crate::ui::icons::Icon;
@@ -14,6 +15,7 @@ use std::sync::Arc;
 pub enum LaunchEvent {
     Create(Box<LaunchRequest>),
     Templates(Vec<core_vm::workspace::templates::LaunchTemplate>),
+    Quick(QuickAction),
     Dismiss,
 }
 
@@ -22,9 +24,13 @@ pub struct NewSessionView {
     pub(super) branch: Option<(Entity<TextInput>, Subscription)>,
     git: Arc<dyn GitSource>,
     creating: bool,
-    error: Option<SharedString>,
+    pub(super) checking: bool,
+    pub(super) error: Option<SharedString>,
     pub(super) focus: FocusHandle,
     pub(super) form: Option<FormState>,
+    pub(super) sel: Option<NavKey>,
+    pub(super) more: bool,
+    pub(super) browsing: bool,
 }
 
 fn git_error(e: &GitError, cx: &App) -> SharedString {
@@ -52,11 +58,15 @@ impl NewSessionView {
                 cx.notify();
             }
         });
-        NewSessionView { model, branch: None, git, creating: false, error: None, focus: cx.focus_handle(), form: None }
+        NewSessionView { model, branch: None, git, creating: false, checking: false, error: None, focus: cx.focus_handle(), form: None, sel: None, more: false, browsing: false }
     }
 
     pub fn creating(&self) -> bool {
         self.creating
+    }
+
+    pub(super) fn busy(&self) -> bool {
+        self.creating || self.checking
     }
 
     pub fn error(&self) -> Option<&SharedString> {
@@ -69,6 +79,14 @@ impl NewSessionView {
 
     pub fn set_agent(&mut self, agent: LaunchAgent, cx: &mut Context<Self>) {
         self.model.set_agent(agent);
+        self.sel = None;
+        cx.notify();
+    }
+
+    pub(super) fn pick_project(&mut self, path: &str, cx: &mut Context<Self>) {
+        self.model.select_project(path);
+        self.sel = None;
+        self.more = false;
         cx.notify();
     }
 
@@ -89,12 +107,15 @@ impl NewSessionView {
 
     pub fn select_machine(&mut self, id: &str, cx: &mut Context<Self>) {
         if self.model.select_machine(id) {
+            self.sel = None;
+            self.more = false;
             cx.notify();
         }
     }
 
     pub fn set_mode(&mut self, mode: WorktreeMode, window: &mut Window, cx: &mut Context<Self>) {
         self.model.set_mode(mode);
+        self.sel = None;
         if mode == WorktreeMode::New {
             let input = self.branch_input(cx);
             let h = input.focus_handle(cx);
@@ -119,6 +140,7 @@ impl NewSessionView {
             InputEvent::Changed(v) => {
                 this.model.set_branch(v);
                 this.error = None;
+                this.sel = None;
                 cx.notify();
             }
         });
@@ -127,7 +149,7 @@ impl NewSessionView {
     }
 
     pub fn create(&mut self, cx: &mut Context<Self>) {
-        if self.creating {
+        if self.busy() {
             return;
         }
         let Some(r) = self.model.request() else { return };
@@ -163,7 +185,21 @@ impl NewSessionView {
         let ks = &ev.keystroke;
         match ks.key.as_str() {
             "escape" => cx.emit(LaunchEvent::Dismiss),
-            "enter" => self.create(cx),
+            "enter" => {
+                let own = self.focus.is_focused(window);
+                if !(own && self.run_selected(cx)) {
+                    self.sel = None;
+                    self.create(cx);
+                }
+            }
+            "up" | "down" => {
+                if !self.focus.is_focused(window) {
+                    self.sel = None;
+                    cx.notify();
+                    return;
+                }
+                self.move_sel(ks.key == "up", cx);
+            }
             "m" if ks.modifiers.alt => {
                 self.model.cycle_model();
                 cx.notify();
@@ -179,7 +215,7 @@ impl Render for NewSessionView {
         if let (Some(body), Some(footer)) = (self.form_body(cx), self.form_footer(cx)) {
             return self.shell(kit::dialog(Icon::Edit, t(cx, "tpl.title"), body, footer, cx), cx);
         }
-        let can = self.model.request().is_some() && !self.creating;
+        let can = self.model.request().is_some() && !self.busy();
         let note = match (self.model.block(), &self.error) {
             (_, Some(e)) => kit::status_label(crate::vm::status::Status::Error, e.clone(), cx),
             (Some(b), None) => kit::status_label(crate::vm::status::Status::Stale, t(cx, b.key()), cx),
@@ -207,6 +243,8 @@ impl Render for NewSessionView {
             .child(div().flex().gap(Space::XL).child(self.agents(cx)).child(self.models(cx)))
             .children(self.templates_row(cx))
             .children(self.accounts_row(cx))
+            .children(self.resume_section(cx))
+            .child(self.quick_section(cx))
             .children(self.soon_note(cx));
         let footer = div().flex().flex_1().items_center().justify_between().gap(Space::MD).child(div().min_w_0().child(note)).child(buttons);
         self.shell(kit::dialog(Icon::Plus, t(cx, "launch.title"), body, footer, cx), cx)

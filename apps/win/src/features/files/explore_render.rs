@@ -1,0 +1,227 @@
+use super::explore::SearchOpt;
+use super::view::FilesView;
+use crate::ui::i18n::{t, t_args};
+use crate::ui::icons::Icon;
+use crate::ui::kit::{self, Tone};
+use crate::ui::theme::theme;
+use crate::ui::tokens::{Size, Space, Type};
+use crate::vm::explorer_find::Phase;
+use crate::vm::explorer_tabs::{ExplorerTab, enabled, next_tab};
+use crate::vm::status::Status;
+use core_vm::search_view::{HitRun, SearchRow, hit_runs};
+use core_vm::todo_view::TODO_TAGS;
+use gpui::{AnyElement, Context, FontWeight, IntoElement, KeyDownEvent, SharedString, div, prelude::*, uniform_list};
+use std::ops::Range;
+
+fn split_name(path: &str) -> (String, String) {
+    match path.rsplit_once('/') {
+        Some((dir, name)) => (name.to_owned(), dir.to_owned()),
+        None => (path.to_owned(), String::new()),
+    }
+}
+
+impl FilesView {
+    pub(super) fn side_panel(&mut self, cx: &mut Context<Self>) -> AnyElement {
+        let body = match self.explore.tab {
+            ExplorerTab::Files => self.tree_panel(cx),
+            ExplorerTab::Search => self.search_panel(cx),
+            ExplorerTab::Todo => self.todo_panel(cx),
+        };
+        let reason = (self.explore.repo == Some(false)).then(|| kit::caption(t(cx, "files.tab.noRepo"), cx).px(Space::MD).pb(Space::XS));
+        div().size_full().flex().flex_col().child(self.tabs_el(cx)).children(reason).child(div().flex_1().min_h_0().child(body)).into_any_element()
+    }
+
+    fn tabs_el(&mut self, cx: &mut Context<Self>) -> AnyElement {
+        let faint = theme(cx).ink_faint;
+        let mut strip = kit::segmented(cx);
+        for tab in ExplorerTab::ALL {
+            let label = t(cx, tab.key());
+            let id = ("files-tab", tab as usize);
+            if enabled(tab, self.explore.repo) {
+                strip = strip.child(kit::segment(id, label, tab == self.explore.tab, cx).on_click(cx.listener(move |this, _, window, cx| {
+                    window.focus(&this.explore.tabs_focus, cx);
+                    this.set_tab(tab, cx);
+                })));
+            } else {
+                strip = strip.child(div().id(id).px(Space::MD).h(Size::SEG).flex().items_center().text_size(Type::SM).text_color(faint).tooltip(kit::tip(t(cx, "files.tab.noRepo"))).child(label));
+            }
+        }
+        div()
+            .id("files-tabs")
+            .track_focus(&self.explore.tabs_focus)
+            .on_key_down(cx.listener(|this, ev: &KeyDownEvent, _, cx| {
+                let forward = match ev.keystroke.key.as_str() {
+                    "right" => true,
+                    "left" => false,
+                    _ => return,
+                };
+                let next = next_tab(this.explore.tab, this.explore.repo, forward);
+                this.set_tab(next, cx);
+                cx.stop_propagation();
+            }))
+            .flex_none()
+            .px(Space::MD)
+            .py(Space::XS)
+            .child(strip)
+            .into_any_element()
+    }
+
+    fn opt_chip(&self, id: &'static str, label: &'static str, on: bool, opt: SearchOpt, tip_key: &str, cx: &mut Context<Self>) -> AnyElement {
+        kit::filter_chip(id, None, label, None, on, cx).tooltip(kit::tip(t(cx, tip_key))).on_click(cx.listener(move |this, _, _, cx| this.toggle_opt(opt, cx))).into_any_element()
+    }
+
+    fn search_status(&self, cx: &mut Context<Self>) -> SharedString {
+        let s = &self.explore.search;
+        match s.phase {
+            Phase::Idle => t(cx, "files.search.hint"),
+            Phase::Busy => t(cx, "files.search.busy"),
+            Phase::Failed(e) => t(cx, e.key()),
+            Phase::Done => {
+                let (n, files) = s.summary();
+                let mut text = if n == 0 { t(cx, "files.search.none").to_string() } else { t_args(cx, "files.search.summary", &[("n", n.to_string()), ("files", files.to_string())]).to_string() };
+                if s.truncated {
+                    text.push_str(" - ");
+                    text.push_str(&t(cx, "files.search.cut"));
+                }
+                SharedString::from(text)
+            }
+        }
+    }
+
+    fn search_panel(&mut self, cx: &mut Context<Self>) -> AnyElement {
+        let o = self.explore.search.opts;
+        let toggles = div()
+            .flex()
+            .items_center()
+            .gap(Space::XS)
+            .child(self.opt_chip("files-opt-case", "Aa", o.case, SearchOpt::Case, "files.search.case", cx))
+            .child(self.opt_chip("files-opt-word", "ab", o.word, SearchOpt::Word, "files.search.word", cx))
+            .child(self.opt_chip("files-opt-regex", ".*", o.regex, SearchOpt::Regex, "files.search.regex", cx));
+        let status = kit::caption(self.search_status(cx), cx).px(Space::MD).py(Space::XS);
+        let list = uniform_list("files-search-list", self.explore.search.rows.len(), cx.processor(|this, r: Range<usize>, _, cx| this.search_rows_el(r, cx)))
+            .track_scroll(&self.explore.search_scroll)
+            .size_full();
+        div()
+            .size_full()
+            .flex()
+            .flex_col()
+            .child(div().flex_none().px(Space::MD).child(self.explore.input.clone()))
+            .child(div().flex_none().px(Space::MD).py(Space::XS).child(toggles))
+            .child(status)
+            .child(div().flex_1().min_h_0().child(list))
+            .into_any_element()
+    }
+
+    fn file_row(&self, ix: usize, id: &'static str, path: &str, count: usize, collapsed: bool, cx: &mut Context<Self>) -> AnyElement {
+        let (name, dir) = split_name(path);
+        let p = path.to_owned();
+        kit::list_row((id, ix), false, cx)
+            .child(kit::icon(if collapsed { Icon::ChevronRight } else { Icon::ChevronDown }, Tone::Tertiary, cx))
+            .child(kit::icon(Icon::File, Tone::Tertiary, cx))
+            .child(kit::strong(SharedString::from(name), Tone::Primary, cx).flex_none())
+            .child(kit::caption(SharedString::from(dir), cx).flex_1().min_w_0().overflow_hidden())
+            .child(kit::count(count, cx))
+            .on_click(cx.listener(move |this, _, _, cx| this.toggle_hit_file(&p, cx)))
+            .into_any_element()
+    }
+
+    fn hit_text(&self, text: &str) -> Vec<HitRun> {
+        let text = text.trim_start();
+        match &self.explore.search.searched {
+            Some(q) => hit_runs(text, q),
+            None => vec![HitRun { text: text.to_owned(), hit: false }],
+        }
+    }
+
+    fn marked(&self, runs: Vec<HitRun>, cx: &mut Context<Self>) -> AnyElement {
+        let accent = theme(cx).accent;
+        let mut body = div().flex().flex_1().min_w_0().overflow_hidden().whitespace_nowrap();
+        for r in runs {
+            let piece = div().child(SharedString::from(r.text));
+            body = body.child(if r.hit { piece.text_color(accent).font_weight(FontWeight::SEMIBOLD) } else { piece });
+        }
+        body.into_any_element()
+    }
+
+    fn match_row(&self, ix: usize, id: &'static str, at: (&str, f64), runs: Vec<HitRun>, lead: Option<AnyElement>, cx: &mut Context<Self>) -> AnyElement {
+        let (rel, ln) = (at.0.to_owned(), at.1);
+        let body = self.marked(runs, cx);
+        kit::list_row((id, ix), false, cx)
+            .pl(kit::indent(1))
+            .children(lead)
+            .child(kit::caption(SharedString::from((ln as u64).to_string()), cx).w(Size::GUTTER).flex_none())
+            .child(body)
+            .on_click(cx.listener(move |this, _, _, cx| this.open_hit(&rel, ln, cx)))
+            .into_any_element()
+    }
+
+    fn search_rows_el(&self, range: Range<usize>, cx: &mut Context<Self>) -> Vec<AnyElement> {
+        range
+            .filter_map(|ix| self.explore.search.rows.get(ix).cloned().map(|r| (ix, r)))
+            .map(|(ix, row)| match row {
+                SearchRow::File { path, count, collapsed, .. } => self.file_row(ix, "fs-file", &path, count, collapsed, cx),
+                SearchRow::Match { path, line, text, .. } => {
+                    let runs = self.hit_text(&text);
+                    self.match_row(ix, "fs-match", (&path, line), runs, None, cx)
+                }
+            })
+            .collect()
+    }
+
+    fn todo_status(&self, cx: &mut Context<Self>) -> SharedString {
+        let t0 = &self.explore.todo;
+        match t0.phase {
+            Phase::Idle | Phase::Busy => t(cx, "files.todo.scanning"),
+            Phase::Failed(e) => t(cx, e.key()),
+            Phase::Done => {
+                let (n, files) = t0.summary();
+                let mut text = if t0.items.is_empty() { t(cx, "files.todo.none").to_string() } else { t_args(cx, "files.todo.summary", &[("n", n.to_string()), ("files", files.to_string())]).to_string() };
+                if t0.truncated {
+                    text.push_str(" - ");
+                    text.push_str(&t(cx, "files.search.cut"));
+                }
+                SharedString::from(text)
+            }
+        }
+    }
+
+    fn todo_panel(&mut self, cx: &mut Context<Self>) -> AnyElement {
+        let busy = self.explore.todo.phase == Phase::Busy;
+        let all_on = self.explore.todo.tag.is_none();
+        let mut chips = div().flex().flex_wrap().items_center().gap(Space::XS).child(
+            kit::filter_chip("files-todo-all", None, t(cx, "files.todo.all"), Some(self.explore.todo.items.len()), all_on, cx).on_click(cx.listener(|this, _, _, cx| this.pick_todo_tag(None, cx))),
+        );
+        for (i, tag) in TODO_TAGS.into_iter().enumerate() {
+            let on = self.explore.todo.tag.as_deref() == Some(tag);
+            chips = chips.child(
+                kit::filter_chip(("files-todo-tag", i), None, tag, Some(self.explore.todo.count_of(tag)), on, cx)
+                    .on_click(cx.listener(move |this, _, _, cx| this.pick_todo_tag(Some(tag), cx))),
+            );
+        }
+        let refresh = kit::icon_button("files-todo-refresh", if busy { Icon::Working } else { Icon::Refresh }, cx)
+            .tooltip(kit::tip(t(cx, "files.todo.refresh")))
+            .on_click(cx.listener(|this, _, _, cx| this.scan_todo(cx)));
+        let head = div().flex_none().px(Space::MD).py(Space::XS).flex().items_start().gap(Space::XS).child(div().flex_1().min_w_0().child(chips)).child(refresh);
+        let status = kit::caption(self.todo_status(cx), cx).px(Space::MD).py(Space::XS);
+        let list = uniform_list("files-todo-list", self.explore.todo.rows.len(), cx.processor(|this, r: Range<usize>, _, cx| this.todo_rows_el(r, cx)))
+            .track_scroll(&self.explore.todo_scroll)
+            .size_full();
+        div().size_full().flex().flex_col().child(head).child(status).child(div().flex_1().min_h_0().child(list)).into_any_element()
+    }
+
+    fn todo_rows_el(&self, range: Range<usize>, cx: &mut Context<Self>) -> Vec<AnyElement> {
+        range
+            .filter_map(|ix| self.explore.todo.rows.get(ix).cloned().map(|r| (ix, r)))
+            .map(|(ix, row)| match row {
+                SearchRow::File { path, count, collapsed, .. } => self.file_row(ix, "ft-todo-file", &path, count, collapsed, cx),
+                SearchRow::Match { path, line, text, index } => {
+                    let tag = self.explore.todo.shown.get(index).map(|m| m.tag.clone()).unwrap_or_default();
+                    let tone = if tag == "TODO" { Tone::Accent } else { Tone::Status(Status::Waiting) };
+                    let lead = kit::strong(SharedString::from(tag), tone, cx).flex_none().into_any_element();
+                    let runs = vec![HitRun { text: text.trim_start().to_owned(), hit: false }];
+                    self.match_row(ix, "ft-todo-match", (&path, line), runs, Some(lead), cx)
+                }
+            })
+            .collect()
+    }
+}

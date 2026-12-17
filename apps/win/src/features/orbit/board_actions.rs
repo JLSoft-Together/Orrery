@@ -110,9 +110,10 @@ impl OrbitView {
         let s = &self.data.sessions[next];
         let (r, id) = (SessionRef::new(&s.machine, &s.id), s.id.clone());
         self.scroll_to(next);
-        self.selected = Some(r);
+        self.selected = Some(r.clone());
         self.menu = None;
         self.update_detail(cx);
+        self.arm_turn(r, cx);
         cx.notify();
         Some(id)
     }

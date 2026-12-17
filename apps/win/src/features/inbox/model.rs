@@ -1,6 +1,6 @@
 use crate::vm::dto::{GitDiffStat, Terminal};
 use crate::vm::machines::{AnswerChoice, MachineInfo, QuestionKind, Questions, SessionRef};
-use crate::vm::pane_input::{AnswerOutcome, PaneInput};
+use crate::vm::pane_input::{AnswerOutcome, ItemKey, PaneInput};
 use crate::vm::state::MonitorState;
 use crate::vm::status::Status;
 use crate::vm::tree::{Provider, age_label, project_name, session_status, session_title};
@@ -38,6 +38,7 @@ pub struct InboxCard {
     pub detail: Option<String>,
     pub choices: Vec<AnswerChoice>,
     pub question_id: Option<String>,
+    pub item: Option<ItemKey>,
     pub age: Option<String>,
     pub can_answer: bool,
     pub can_open_pane: bool,
@@ -85,6 +86,7 @@ fn card(t: &Terminal, m: &MachineInput<'_>, now: Timestamp) -> Option<InboxCard>
         detail: None,
         choices: Vec::new(),
         question_id: None,
+        item: None,
         age: secs(t, now).map(age_label),
         can_answer: m.info.can_answer(),
         can_open_pane: m.info.can_open_pane(),
@@ -155,6 +157,10 @@ pub enum AnswerState {
     Unavailable,
     Refused,
     Changed,
+    TextOnly,
+    QuestionChanged,
+    Busy,
+    Draft,
 }
 
 #[derive(Default)]
@@ -174,7 +180,7 @@ impl InboxState {
     }
 
     pub fn can_send(&self, card: &InboxCard) -> bool {
-        card.can_answer && card.question_id.as_ref().is_some_and(|q| !matches!(self.answers.get(q), Some(AnswerState::Sent(_) | AnswerState::Sending(_))))
+        card.can_answer && card.question_id.as_ref().is_some_and(|q| !matches!(self.answers.get(q), Some(AnswerState::Sent(_) | AnswerState::Sending(_) | AnswerState::TextOnly)))
     }
 
     pub fn begin(&mut self, card: &InboxCard, choice: &AnswerChoice) -> Option<String> {
@@ -191,6 +197,10 @@ impl InboxState {
             AnswerOutcome::Sent => AnswerState::Sent(label.to_owned()),
             AnswerOutcome::Unavailable => AnswerState::Unavailable,
             AnswerOutcome::Refused => AnswerState::Refused,
+            AnswerOutcome::TextOnly => AnswerState::TextOnly,
+            AnswerOutcome::Changed => AnswerState::QuestionChanged,
+            AnswerOutcome::Busy => AnswerState::Busy,
+            AnswerOutcome::Draft => AnswerState::Draft,
         };
         if matches!(self.answers.get(qid), Some(AnswerState::Sending(_))) {
             self.answers.insert(qid.to_owned(), state.clone());

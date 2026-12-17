@@ -32,10 +32,13 @@ pub struct InboxView {
     pub(super) snooze_timer: kit::Timer,
     pub(super) snooze_due: Vec<i64>,
     pub(super) menus: super::menu_board::MenuBoard,
+    pub(super) text_ready: std::collections::HashSet<SessionRef>,
     pub(super) menu_asked: std::collections::HashSet<String>,
     pub(super) menu_notes: HashMap<String, AnswerState>,
     pub(super) menu_sent: HashMap<String, String>,
     pub(super) menu_timer: kit::Timer,
+    pub(super) text_timer: kit::Timer,
+    pub(super) text_retry: super::menu_ui::Retry,
     _obs: Subscription,
 }
 
@@ -50,7 +53,7 @@ impl Focusable for InboxView {
 impl InboxView {
     pub fn new(vm: Entity<VmModel>, input: Arc<dyn PaneInput>, cx: &mut Context<Self>) -> InboxView {
         let obs = cx.observe(&vm, |this, _, cx| this.refresh(cx));
-        let mut v = InboxView { vm, input, state: InboxState::default(), groups: Rc::new(Vec::new()), focus: cx.focus_handle(), scroll: ScrollHandle::new(), fields: HashMap::new(), snooze_timer: Default::default(), snooze_due: Vec::new(), menus: Default::default(), menu_asked: Default::default(), menu_notes: HashMap::new(), menu_sent: HashMap::new(), menu_timer: Default::default(), _obs: obs };
+        let mut v = InboxView { vm, input, state: InboxState::default(), groups: Rc::new(Vec::new()), focus: cx.focus_handle(), scroll: ScrollHandle::new(), fields: HashMap::new(), snooze_timer: Default::default(), snooze_due: Vec::new(), menus: Default::default(), text_ready: Default::default(), menu_asked: Default::default(), menu_notes: HashMap::new(), menu_sent: HashMap::new(), menu_timer: Default::default(), text_timer: Default::default(), text_retry: Default::default(), _obs: obs };
         v.refresh(cx);
         v
     }
@@ -145,6 +148,10 @@ impl InboxView {
             Some(AnswerState::Unavailable) => kit::status_label(Status::Stale, t(cx, "inbox.unavailable"), cx),
             Some(AnswerState::Refused) => kit::status_label(Status::Error, t(cx, "inbox.refused"), cx),
             Some(AnswerState::Changed) => kit::status_label(Status::Stale, t(cx, "inbox.menu.changed"), cx),
+            Some(AnswerState::TextOnly) => kit::status_label(Status::Error, t(cx, "inbox.textOnly"), cx),
+            Some(AnswerState::QuestionChanged) => kit::status_label(Status::Stale, t(cx, "inbox.reply.changed"), cx),
+            Some(AnswerState::Busy) => kit::status_label(Status::Stale, t(cx, "inbox.reply.busy"), cx),
+            Some(AnswerState::Draft) => kit::status_label(Status::Error, t(cx, "inbox.reply.draft"), cx),
             None if !card.can_answer && !card.choices.is_empty() => kit::status_label(Status::Stale, t(cx, "inbox.readOnly"), cx),
             None => return None,
         };
@@ -261,6 +268,7 @@ impl InboxView {
 
 impl Render for InboxView {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        self.retry_text_later(cx);
         let groups = self.groups.clone();
         let shown: Vec<&InboxGroup> = self.state.shown(&groups).collect();
         let mut list = div().id("inbox-list").track_scroll(&self.scroll).flex_1().min_h_0().overflow_y_scroll().px(Space::XXL + Space::XXS).py(Space::XL).flex().flex_col().gap(Space::XXL);

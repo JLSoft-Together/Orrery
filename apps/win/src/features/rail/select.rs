@@ -1,5 +1,6 @@
 use super::menu::BulkItem;
 use super::rows::{RowKind, range_ids};
+use super::shape::RegroupOp;
 use super::view::{RailEvent, RailView};
 use crate::vm::machines::{LOCAL_ID, SessionRef};
 use gpui::{Context, Modifiers};
@@ -76,6 +77,14 @@ impl RailView {
                 let closable: Vec<String> = ids.into_iter().filter(|id| self.facts(id, cx).is_some_and(|f| (f.open && !f.ended) || (f.ended && f.local))).collect();
                 if !closable.is_empty() {
                     cx.emit(RailEvent::CloseMany(closable));
+                }
+            }
+            BulkItem::Group | BulkItem::Ungroup => {
+                let all_local = ids.iter().all(|id| self.facts(id, cx).is_some_and(|f| f.local));
+                let gate = super::menu::bulk_gate(item, all_local, &ids, &self.shape);
+                if gate.is_on() {
+                    let op = if item == BulkItem::Group { RegroupOp::Merge(ids) } else { RegroupOp::Split(ids) };
+                    cx.emit(RailEvent::Regroup(op));
                 }
             }
             BulkItem::Clear => self.multi.clear(),

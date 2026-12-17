@@ -62,7 +62,7 @@ impl FilesView {
         kit::code_line(("fv-line", ix), CodeLine { gutters: &gutters, text: &l, tone, marks: &marks, current: cur, spans: &spans, wrap, selected: false }, cx).into_any_element()
     }
 
-    fn tree_panel(&mut self, cx: &mut Context<Self>) -> AnyElement {
+    pub(super) fn tree_panel(&mut self, cx: &mut Context<Self>) -> AnyElement {
         let body: AnyElement = match &self.phase {
             TreePhase::Loading => kit::shimmer(6, cx).into_any_element(),
             TreePhase::Empty => kit::caption(t(cx, "files.emptyDir"), cx).p(Space::MD).into_any_element(),
@@ -152,7 +152,7 @@ impl Render for FilesView {
             )
             .child(kit::toggle_button("files-wrap", Icon::Wrap, wrap, cx).tooltip(kit::tip(t(cx, "code.wrap"))).on_click(cx.listener(|this, _, _, cx| this.toggle_wrap(cx))));
         let spec = SplitSpec { id: "files-split", width: side.width, collapsed: side.collapsed };
-        let (tree, viewer) = (self.tree_panel(cx), self.viewer_panel(cx));
+        let (tree, viewer) = (self.side_panel(cx), self.viewer_panel(cx));
         let body = kit::resizable_split(spec, tree, viewer, cx, |this: &mut FilesView, w, cx| this.set_side_width(w, cx));
         div()
             .id("files")

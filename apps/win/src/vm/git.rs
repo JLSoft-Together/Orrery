@@ -1,3 +1,5 @@
+use super::git_flow::{CancelFlag, CommitReq, ConflictFile, HeadInfo, IndexStamp, TreeGuard};
+use core_vm::diff::DiffWhitespace;
 use thiserror::Error;
 
 pub use super::git_parse::{commit_summary, parse_branches, parse_status, parse_worktrees};
@@ -102,6 +104,10 @@ pub enum GitError {
     Rejected(String),
     #[error("invalid name")]
     InvalidName,
+    #[error("{0}")]
+    Blocked(&'static str),
+    #[error("stash failed ({0})")]
+    Stash(String),
 }
 
 pub trait GitSource: Send + Sync {
@@ -111,6 +117,10 @@ pub trait GitSource: Send + Sync {
 
     fn diff_side(&self, repo: &str, change: &GitFileChange, _side: GitDiffSide) -> Result<String, GitError> {
         self.diff(repo, change)
+    }
+
+    fn diff_side_ws(&self, repo: &str, change: &GitFileChange, side: GitDiffSide, _ws: DiffWhitespace) -> Result<String, GitError> {
+        self.diff_side(repo, change, side)
     }
 
     fn branches(&self, _repo: &str) -> Result<Vec<GitBranch>, GitError> {
@@ -129,11 +139,51 @@ pub trait GitSource: Send + Sync {
         Err(GitError::Unavailable)
     }
 
-    fn discard(&self, _repo: &str, _change: &GitFileChange) -> Result<(), GitError> {
+    fn file_guard(&self, _repo: &str, _change: &GitFileChange) -> Result<u64, GitError> {
         Err(GitError::Unavailable)
     }
 
-    fn commit(&self, _repo: &str, _message: &str) -> Result<String, GitError> {
+    fn discard(&self, _repo: &str, _change: &GitFileChange, _seen: u64) -> Result<(), GitError> {
+        Err(GitError::Unavailable)
+    }
+
+    fn stamp(&self, _repo: &str) -> Result<IndexStamp, GitError> {
+        Err(GitError::Unavailable)
+    }
+
+    fn commit(&self, _repo: &str, _req: &CommitReq, _cancel: &CancelFlag) -> Result<String, GitError> {
+        Err(GitError::Unavailable)
+    }
+
+    fn amend_target(&self, _repo: &str) -> Result<Option<HeadInfo>, GitError> {
+        Ok(None)
+    }
+
+    fn merge_state(&self, _repo: &str) -> Result<Option<String>, GitError> {
+        Ok(None)
+    }
+
+    fn tree_guard(&self, _repo: &str) -> Result<TreeGuard, GitError> {
+        Err(GitError::Unavailable)
+    }
+
+    fn abort_merge(&self, _repo: &str, _seen: &TreeGuard) -> Result<(), GitError> {
+        Err(GitError::Unavailable)
+    }
+
+    fn stash(&self, _repo: &str, _name: &str, _untracked: bool, _seen: &TreeGuard) -> Result<(), GitError> {
+        Err(GitError::Unavailable)
+    }
+
+    fn read_conflict(&self, _repo: &str, _path: &str) -> Result<ConflictFile, GitError> {
+        Err(GitError::Unavailable)
+    }
+
+    fn write_conflict(&self, _repo: &str, _path: &str, _seen: &ConflictFile, _next: &str) -> Result<ConflictFile, GitError> {
+        Err(GitError::Unavailable)
+    }
+
+    fn mark_resolved(&self, _repo: &str, _path: &str, _seen: &ConflictFile) -> Result<(), GitError> {
         Err(GitError::Unavailable)
     }
 
@@ -143,6 +193,15 @@ pub trait GitSource: Send + Sync {
 
     fn add_worktree(&self, _repo: &str, _path: &str, _branch: &str) -> Result<(), GitError> {
         Err(GitError::Unavailable)
+    }
+}
+
+pub fn whitespace_args(ws: DiffWhitespace) -> &'static [&'static str] {
+    match ws {
+        DiffWhitespace::None | DiffWhitespace::Imports => &[],
+        DiffWhitespace::Eol => &["--ignore-space-at-eol"],
+        DiffWhitespace::All => &["-w"],
+        DiffWhitespace::AllBlank => &["-w", "--ignore-blank-lines"],
     }
 }
 
@@ -200,6 +259,15 @@ mod tests {
         c.old_path = Some("b.rs".into());
         assert_eq!(c.paths(), ["a.rs", "b.rs"]);
         assert_eq!(GitFileChange::new("x", GitChangeKind::Untracked, false).stage_state(), GitStageState::Unstaged);
+    }
+
+    #[test]
+    fn whitespace_flags_follow_the_option() {
+        assert!(whitespace_args(DiffWhitespace::None).is_empty());
+        assert!(whitespace_args(DiffWhitespace::Imports).is_empty());
+        assert_eq!(whitespace_args(DiffWhitespace::Eol), ["--ignore-space-at-eol"]);
+        assert_eq!(whitespace_args(DiffWhitespace::All), ["-w"]);
+        assert_eq!(whitespace_args(DiffWhitespace::AllBlank), ["-w", "--ignore-blank-lines"]);
     }
 
     #[test]

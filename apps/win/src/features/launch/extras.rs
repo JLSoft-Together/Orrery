@@ -8,10 +8,7 @@ use std::collections::BTreeMap;
 pub const SOON_SECS: i64 = 30 * 60;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
-pub struct AccountChoice {
-    pub id: String,
-    pub label: String,
-}
+pub struct AccountChoice { pub id: String, pub label: String }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Soon {
@@ -29,6 +26,9 @@ pub struct Extras {
     pub picks: BTreeMap<String, String>,
     pub full_at: [Option<i64>; 2],
     pub now: i64,
+    pub resumes: Vec<super::resume::SessionTerm>,
+    pub live_sessions: std::collections::BTreeSet<String>,
+    pub repos: std::collections::BTreeSet<String>,
 }
 
 pub fn parse_accounts(v: &Value) -> (BTreeMap<String, Vec<AccountChoice>>, BTreeMap<String, String>) {
@@ -60,6 +60,7 @@ impl NewSession {
     pub fn with_extras(mut self, extras: Extras) -> NewSession {
         self.extras = extras;
         self.apply_default();
+        self.refresh_resumes();
         self
     }
 
@@ -160,7 +161,7 @@ impl NewSession {
     }
 
     pub fn remembered(&self, defaults: &ProjectDefaults) -> Option<ProjectDefaults> {
-        let path = self.project.as_deref().filter(|_| self.machine().is_some_and(|m| m.info.is_local()))?;
+        let path = self.project.as_deref().filter(|_| self.remember && self.machine().is_some_and(|m| m.info.is_local()))?;
         let choice = core_vm::workspace::templates::Choice { agent: self.agent.id().to_owned(), template: self.selected_template().cloned() };
         Some(remember_choice(defaults, path, &choice))
     }

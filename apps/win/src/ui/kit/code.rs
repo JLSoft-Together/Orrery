@@ -97,6 +97,7 @@ pub fn row_fill(tone: LineTone, selected: bool, th: &Theme) -> RowFill {
 pub struct LineExt {
     pub lead: Option<Option<AnyElement>>,
     pub mark_color: Option<Hsla>,
+    pub select: Option<(Range<usize>, Hsla)>,
 }
 
 pub fn code_line(id: impl Into<ElementId>, line: CodeLine<'_>, cx: &App) -> Stateful<Div> {
@@ -140,7 +141,10 @@ pub fn code_line_ext(id: impl Into<ElementId>, line: CodeLine<'_>, ext: LineExt,
     let marker = if line.tone == LineTone::Added { th.diff_add } else { th.diff_del };
     row = row.child(div().w(Space::LG).flex_none().text_color(marker).child(SharedString::from(sign)));
     let (find, active) = (hsla(th.term.find_match), hsla(th.term.find_active));
-    let backs: Vec<(Range<usize>, Hsla)> = line.marks.iter().map(|r| (r.clone(), ext.mark_color.unwrap_or(if Some(r) == line.current.as_ref() { active } else { find }))).collect();
+    let mut backs: Vec<(Range<usize>, Hsla)> = line.marks.iter().map(|r| (r.clone(), ext.mark_color.unwrap_or(if Some(r) == line.current.as_ref() { active } else { find }))).collect();
+    if let Some(chosen) = ext.select {
+        backs.push(chosen);
+    }
     let colors: Vec<(Range<usize>, Hsla)> =
         if matches!(line.tone, LineTone::Meta | LineTone::Hunk) { Vec::new() } else { line.spans.iter().map(|s| (s.range.clone(), syntax_color(s.kind, &th.syntax))).collect() };
     let hl = merge_highlights(line.text, &colors, &backs);

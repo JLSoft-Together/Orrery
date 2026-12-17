@@ -1,13 +1,16 @@
-use super::git::{GitBranch, GitChangeKind, GitDiffSide, GitError, GitFileChange, GitPatchAction, GitSource, GitWorktree, parse_branches, parse_status, parse_worktrees};
+use super::git_flow::{CANCELLED, CancelFlag, CommitReq, ConflictFile, HeadInfo, IndexStamp, TreeGuard};
+use super::git::{GitBranch, GitChangeKind, GitDiffSide, GitError, GitFileChange, GitPatchAction, GitSource, GitWorktree, parse_branches, parse_status, parse_worktrees, whitespace_args};
+use core_vm::diff::DiffWhitespace;
 use parking_lot::Mutex;
 use std::collections::HashMap;
 use std::io::{Read, Write};
-use std::process::{Command, Stdio};
+use std::process::{Child, Command, Stdio};
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, Instant};
 
 pub const GIT_TIMEOUT: Duration = Duration::from_secs(10);
-pub const COMMIT_TIMEOUT: Duration = Duration::from_secs(60);
-const MAX_OUTPUT: usize = 8 << 20;
+pub const COMMIT_TIMEOUT: Duration = Duration::from_secs(180);
+pub const MAX_OUTPUT: usize = 8 << 20;
 const MAX_ERR: usize = 1 << 14;
 const POLL: Duration = Duration::from_millis(15);
 
@@ -31,7 +34,7 @@ pub struct GitOutput {
 fn command(repo: &str, args: &[&str], with_input: bool) -> Command {
     let mut c = Command::new("git");
     c.arg("-C").arg(repo).args(args);
-    c.env("GIT_OPTIONAL_LOCKS", "0").env("GIT_TERMINAL_PROMPT", "0").env("GIT_EDITOR", "true").env("LC_ALL", "C");
+    c.env("GIT_OPTIONAL_LOCKS", "0").env("GIT_TERMINAL_PROMPT", "0").env("GIT_EDITOR", "true").env("GIT_LITERAL_PATHSPECS", "1").env("LC_ALL", "C");
     c.stdin(if with_input { Stdio::piped() } else { Stdio::null() }).stdout(Stdio::piped()).stderr(Stdio::piped());
     #[cfg(windows)]
     {
@@ -39,6 +42,26 @@ fn command(repo: &str, args: &[&str], with_input: bool) -> Command {
         c.creation_flags(0x0800_0000);
     }
     c
+}
+
+#[cfg(windows)]
+fn kill_tree(child: &mut Child) {
+    use std::os::windows::process::CommandExt;
+    let _ = Command::new("taskkill")
+        .args(["/PID", &child.id().to_string(), "/T", "/F"])
+        .creation_flags(0x0800_0000)
+        .stdin(Stdio::null())
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
+        .status();
+    let _ = child.kill();
+    let _ = child.wait();
+}
+
+#[cfg(not(windows))]
+fn kill_tree(child: &mut Child) {
+    let _ = child.kill();
+    let _ = child.wait();
 }
 
 fn drain(mut r: impl Read + Send + 'static, cap: usize) -> std::thread::JoinHandle<Vec<u8>> {
@@ -52,9 +75,15 @@ fn drain(mut r: impl Read + Send + 'static, cap: usize) -> std::thread::JoinHand
 
 impl ProcessGitSource {
     pub fn exec(&self, repo: &str, args: &[&str], input: Option<&str>, timeout: Duration) -> Result<GitOutput, GitError> {
+        self.exec_until(repo, args, input, timeout, None)
+    }
+
+    pub fn exec_until(&self, repo: &str, args: &[&str], input: Option<&str>, timeout: Duration, cancel: Option<&AtomicBool>) -> Result<GitOutput, GitError> {
         let mut child = command(repo, args, input.is_some()).spawn().map_err(|_| GitError::Unavailable)?;
-        if let (Some(text), Some(mut stdin)) = (input, child.stdin.take()) {
-            let _ = stdin.write_all(text.as_bytes());
+        if let (Some(text), Some(mut stdin)) = (input.map(str::to_owned), child.stdin.take()) {
+            std::thread::spawn(move || {
+                let _ = stdin.write_all(text.as_bytes());
+            });
         }
         let out = drain(child.stdout.take().ok_or(GitError::Unavailable)?, MAX_OUTPUT);
         let err = drain(child.stderr.take().ok_or(GitError::Unavailable)?, MAX_ERR);
@@ -62,9 +91,12 @@ impl ProcessGitSource {
         let status = loop {
             match child.try_wait() {
                 Ok(Some(s)) => break s,
+                Ok(None) if cancel.is_some_and(|c| c.load(Ordering::SeqCst)) => {
+                    kill_tree(&mut child);
+                    return Err(GitError::Blocked(CANCELLED));
+                }
                 Ok(None) if Instant::now() >= deadline => {
-                    let _ = child.kill();
-                    let _ = child.wait();
+                    kill_tree(&mut child);
                     return Err(GitError::TimedOut);
                 }
                 Ok(None) => std::thread::sleep(POLL),
@@ -98,7 +130,7 @@ impl ProcessGitSource {
         Ok(top)
     }
 
-    fn side_diff(&self, top: &str, change: &GitFileChange, side: GitDiffSide) -> Result<String, GitError> {
+    fn side_diff(&self, top: &str, change: &GitFileChange, side: GitDiffSide, ws: &[&str]) -> Result<String, GitError> {
         if change.kind == GitChangeKind::Untracked {
             return match side {
                 GitDiffSide::Unstaged => self.run(top, &["diff", "--no-color", "--no-index", "--", "/dev/null", &change.path], &[0, 1]),
@@ -106,6 +138,7 @@ impl ProcessGitSource {
             };
         }
         let mut args = vec!["diff", "--no-color", "-M"];
+        args.extend_from_slice(ws);
         if side == GitDiffSide::Staged {
             args.push("--cached");
         }
@@ -127,7 +160,7 @@ impl GitSource for ProcessGitSource {
     fn diff(&self, repo: &str, change: &GitFileChange) -> Result<String, GitError> {
         let top = self.top_level(repo)?;
         if change.kind == GitChangeKind::Untracked {
-            return self.side_diff(&top, change, GitDiffSide::Unstaged);
+            return self.side_diff(&top, change, GitDiffSide::Unstaged, &[]);
         }
         let mut args = vec!["diff", "--no-color", "-M", "HEAD", "--"];
         if let Some(old) = &change.old_path {
@@ -146,7 +179,12 @@ impl GitSource for ProcessGitSource {
 
     fn diff_side(&self, repo: &str, change: &GitFileChange, side: GitDiffSide) -> Result<String, GitError> {
         let top = self.top_level(repo)?;
-        self.side_diff(&top, change, side)
+        self.side_diff(&top, change, side, &[])
+    }
+
+    fn diff_side_ws(&self, repo: &str, change: &GitFileChange, side: GitDiffSide, ws: DiffWhitespace) -> Result<String, GitError> {
+        let top = self.top_level(repo)?;
+        self.side_diff(&top, change, side, whitespace_args(ws))
     }
 
     fn branches(&self, repo: &str) -> Result<Vec<GitBranch>, GitError> {
@@ -165,12 +203,52 @@ impl GitSource for ProcessGitSource {
         self.apply_patch(repo, patch, action)
     }
 
-    fn discard(&self, repo: &str, change: &GitFileChange) -> Result<(), GitError> {
-        self.discard_change(repo, change)
+    fn file_guard(&self, repo: &str, change: &GitFileChange) -> Result<u64, GitError> {
+        self.guard_file(repo, change)
     }
 
-    fn commit(&self, repo: &str, message: &str) -> Result<String, GitError> {
-        self.commit_message(repo, message)
+    fn discard(&self, repo: &str, change: &GitFileChange, seen: u64) -> Result<(), GitError> {
+        self.discard_change(repo, change, seen)
+    }
+
+    fn stamp(&self, repo: &str) -> Result<IndexStamp, GitError> {
+        self.index_stamp(repo)
+    }
+
+    fn commit(&self, repo: &str, req: &CommitReq, cancel: &CancelFlag) -> Result<String, GitError> {
+        self.commit_seen(repo, req, cancel)
+    }
+
+    fn amend_target(&self, repo: &str) -> Result<Option<HeadInfo>, GitError> {
+        self.local_head(repo)
+    }
+
+    fn merge_state(&self, repo: &str) -> Result<Option<String>, GitError> {
+        self.merge_kind(repo)
+    }
+
+    fn tree_guard(&self, repo: &str) -> Result<TreeGuard, GitError> {
+        self.guard_tree(repo)
+    }
+
+    fn abort_merge(&self, repo: &str, seen: &TreeGuard) -> Result<(), GitError> {
+        self.abort_seen(repo, seen)
+    }
+
+    fn stash(&self, repo: &str, name: &str, untracked: bool, seen: &TreeGuard) -> Result<(), GitError> {
+        self.stash_seen(repo, name, untracked, seen)
+    }
+
+    fn read_conflict(&self, repo: &str, path: &str) -> Result<ConflictFile, GitError> {
+        self.conflict_read(repo, path)
+    }
+
+    fn write_conflict(&self, repo: &str, path: &str, seen: &ConflictFile, next: &str) -> Result<ConflictFile, GitError> {
+        self.conflict_write(repo, path, seen, next)
+    }
+
+    fn mark_resolved(&self, repo: &str, path: &str, seen: &ConflictFile) -> Result<(), GitError> {
+        self.conflict_done(repo, path, seen)
     }
 
     fn switch_branch(&self, repo: &str, name: &str) -> Result<(), GitError> {
@@ -201,5 +279,36 @@ mod tests {
         }
         let tmp = std::env::temp_dir();
         assert!(matches!(git.status(&tmp.to_string_lossy()), Err(GitError::NotRepository | GitError::Unavailable)));
+    }
+
+    #[test]
+    fn whitespace_flags_reach_git_diff() {
+        let dir = std::env::temp_dir().join(format!("orrery-win-git-ws-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).expect("dir");
+        let sh = |args: &[&str]| std::process::Command::new("git").arg("-C").arg(&dir).args(args).output().is_ok_and(|o| o.status.success());
+        if !sh(&["init", "-q", "-b", "main"]) {
+            return;
+        }
+        sh(&["config", "user.email", "t@example.com"]);
+        sh(&["config", "user.name", "t"]);
+        sh(&["config", "commit.gpgsign", "false"]);
+        std::fs::write(dir.join("a.txt"), "one\ntwo\nthree\n").expect("write");
+        let repo = dir.to_string_lossy().into_owned();
+        let git = ProcessGitSource::default();
+        git.stage(&repo, &["a.txt".into()]).expect("stage");
+        let req = CommitReq { message: "init".into(), amend: false, seen: git.stamp(&repo).expect("stamp") };
+        git.commit(&repo, &req, &CancelFlag::default()).expect("commit");
+        std::fs::write(dir.join("a.txt"), "one  \ntwo\nthree\n").expect("edit");
+        let change = git.status(&repo).expect("status").remove(0);
+        let plain = git.diff_side_ws(&repo, &change, GitDiffSide::Unstaged, DiffWhitespace::None).expect("plain");
+        assert!(plain.contains("+one  "), "{plain}");
+        for ws in [DiffWhitespace::Eol, DiffWhitespace::All, DiffWhitespace::AllBlank] {
+            let text = git.diff_side_ws(&repo, &change, GitDiffSide::Unstaged, ws).expect("ws");
+            assert!(!text.contains("@@"), "{ws:?} {text}");
+        }
+        let imports = git.diff_side_ws(&repo, &change, GitDiffSide::Unstaged, DiffWhitespace::Imports).expect("imports");
+        assert_eq!(imports, plain);
+        let _ = std::fs::remove_dir_all(&dir);
     }
 }

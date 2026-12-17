@@ -23,6 +23,7 @@ pub enum Command {
     OpenSession(String),
     Changes,
     Files,
+    GitLog,
     Settings,
     CycleTheme,
     Orbit,
@@ -193,6 +194,7 @@ pub fn commands(cx: &App) -> Vec<(Command, PaletteItem)> {
         cmd(Command::CloseTab, "cmd.closeTab", Icon::Close, "Ctrl+Shift+W"),
         cmd(Command::Changes, "cmd.changes", Icon::Diff, "Ctrl+Shift+G"),
         cmd(Command::Files, "cmd.files", Icon::File, "Ctrl+Shift+E"),
+        cmd(Command::GitLog, "cmd.log", Icon::Commit, ""),
         cmd(Command::Settings, "cmd.settings", Icon::Gear, "Ctrl+,"),
     ];
     for tc in ToolCmd::ALL {

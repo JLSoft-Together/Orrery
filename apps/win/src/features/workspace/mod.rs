@@ -6,6 +6,7 @@ pub mod layout_ops;
 mod ops;
 mod overview;
 mod pane;
+mod regroup;
 mod render;
 pub mod tools;
 mod view;

@@ -1,16 +1,28 @@
-use super::model::{Confirm, Note};
+use super::flow::{DiscardPlan, discard_preview, is_conflict, stage_targets};
+use super::model::{Confirm, Note, error_key};
 use super::view::ChangesView;
-use crate::vm::git::{GitError, GitPatchAction, GitSource, GitStageState};
+use crate::ui::i18n::t;
+use crate::vm::git::{GitDiffSide, GitError, GitPatchAction, GitSource, GitStageState};
+use crate::vm::git_flow::CONFLICTS;
 use gpui::{AppContext, Context};
 use std::sync::Arc;
 
 pub enum WriteDone {
     Plain,
-    Commit(String),
+    Commit { summary: String, message: String },
+    Stash(String),
+}
+
+pub(super) fn error_note(e: &GitError, cx: &gpui::App) -> Note {
+    match e {
+        GitError::Rejected(msg) => Note::Failed(msg.clone()),
+        GitError::Stash(code) => Note::Failed(t(cx, &core_vm::git_view::stash_error_key(code)).to_string()),
+        other => Note::Key(error_key(other)),
+    }
 }
 
 impl ChangesView {
-    fn write(&mut self, cx: &mut Context<Self>, op: impl FnOnce(&dyn GitSource, &str) -> Result<WriteDone, GitError> + Send + 'static) {
+    pub(super) fn write(&mut self, cx: &mut Context<Self>, op: impl FnOnce(&dyn GitSource, &str) -> Result<WriteDone, GitError> + Send + 'static) {
         if self.state.busy {
             return;
         }
@@ -22,14 +34,13 @@ impl ChangesView {
             let result = task.await;
             let _ = this.update(cx, |v, cx| {
                 v.state.busy = false;
+                v.state.flow.settling = true;
+                v.end_commit();
                 match result {
-                    Ok(WriteDone::Commit(summary)) => {
-                        v.state.note = Some(Note::Committed(summary));
-                        v.commit_input.update(cx, |i, cx| i.set_text("", cx));
-                    }
+                    Ok(WriteDone::Commit { summary, message }) => v.committed(summary, &message, cx),
+                    Ok(WriteDone::Stash(name)) => v.state.note = Some(Note::Stashed(name)),
                     Ok(WriteDone::Plain) => {}
-                    Err(GitError::Rejected(msg)) => v.state.note = Some(Note::Failed(msg)),
-                    Err(e) => v.state.note = Some(Note::Key(super::model::error_key(&e))),
+                    Err(e) => v.state.note = Some(error_note(&e, cx)),
                 }
                 v.load(cx);
                 cx.notify();
@@ -41,6 +52,11 @@ impl ChangesView {
 
     pub fn toggle_stage(&mut self, path: &str, cx: &mut Context<Self>) {
         let Some(f) = self.state.change(path).cloned() else { return };
+        if is_conflict(&f) {
+            self.state.note = Some(Note::Key(CONFLICTS));
+            cx.notify();
+            return;
+        }
         let paths = f.paths();
         if f.stage_state() == GitStageState::Staged {
             self.write(cx, move |g, r| g.unstage(r, &paths).map(|_| WriteDone::Plain));
@@ -50,7 +66,7 @@ impl ChangesView {
     }
 
     pub fn stage_all(&mut self, stage: bool, cx: &mut Context<Self>) {
-        let paths: Vec<String> = self.state.files.iter().filter(|f| if stage { f.unstaged } else { f.staged }).flat_map(|f| f.paths()).collect();
+        let paths: Vec<String> = stage_targets(&self.state.files, stage);
         if paths.is_empty() {
             return;
         }
@@ -62,8 +78,12 @@ impl ChangesView {
             return;
         }
         let (Some(text), Some(path)) = (self.state.diff.patch.patch(hunk), self.state.selected.clone()) else { return };
+        let side = self.state.side;
+        if !self.is_shown(&path, side) {
+            return;
+        }
         if action == GitPatchAction::Discard {
-            self.state.confirm = Some(Confirm::DiscardHunk { path, hunk, preview: self.state.diff.patch.preview(hunk, 12) });
+            self.state.confirm = Some(Confirm::DiscardHunk { path, hunk, side, patch: text, preview: self.state.diff.patch.preview(hunk, 12) });
             cx.notify();
             return;
         }
@@ -75,10 +95,37 @@ impl ChangesView {
     }
 
     pub fn request_discard(&mut self, path: &str, cx: &mut Context<Self>) {
-        if let Some(f) = self.state.change(path).filter(|f| f.unstaged).cloned() {
-            self.state.confirm = Some(Confirm::DiscardFile(f));
-            cx.notify();
-        }
+        let Some(change) = self.state.change(path).filter(|f| f.unstaged && !is_conflict(f)).cloned() else { return };
+        self.state.confirm = Some(Confirm::DiscardFile(DiscardPlan { change: change.clone(), guard: None, preview: Vec::new() }));
+        self.confirm_seq += 1;
+        let mine = self.confirm_seq;
+        let (git, repo) = (self.deps.git.clone(), self.repo.clone());
+        let task = cx.background_spawn(async move {
+            let guard = git.file_guard(&repo, &change)?;
+            Ok::<_, GitError>((guard, discard_preview(&git.diff_side(&repo, &change, GitDiffSide::Unstaged)?)))
+        });
+        cx.spawn(async move |this, cx| {
+            let res = task.await;
+            let _ = this.update(cx, |v, cx| {
+                if v.confirm_seq != mine {
+                    return;
+                }
+                let Some(Confirm::DiscardFile(plan)) = v.state.confirm.as_mut() else { return };
+                match res {
+                    Ok((guard, preview)) => {
+                        plan.guard = Some(guard);
+                        plan.preview = preview;
+                    }
+                    Err(e) => {
+                        v.state.confirm = None;
+                        v.state.note = Some(error_note(&e, cx));
+                    }
+                }
+                cx.notify();
+            });
+        })
+        .detach();
+        cx.notify();
     }
 
     pub fn request_switch(&mut self, name: &str, cx: &mut Context<Self>) {
@@ -97,41 +144,35 @@ impl ChangesView {
     }
 
     pub fn confirm_pending(&mut self, cx: &mut Context<Self>) {
+        if self.state.busy || !self.state.confirm.as_ref().is_some_and(Confirm::ready) {
+            return;
+        }
         let Some(pending) = self.state.confirm.take() else { return };
         match pending {
-            Confirm::DiscardFile(f) => self.write(cx, move |g, r| g.discard(r, &f).map(|_| WriteDone::Plain)),
-            Confirm::DiscardHunk { path, hunk, .. } => {
-                if self.state.selected.as_deref() != Some(path.as_str()) {
-                    return;
+            Confirm::DiscardFile(DiscardPlan { change, guard: Some(seen), .. }) => self.write(cx, move |g, r| g.discard(r, &change, seen).map(|_| WriteDone::Plain)),
+            Confirm::AbortMerge { guard: Some(seen), .. } => self.write(cx, move |g, r| g.abort_merge(r, &seen).map(|_| WriteDone::Plain)),
+            Confirm::DiscardFile(_) | Confirm::AbortMerge { .. } => {}
+            Confirm::DiscardHunk { path, hunk, side, patch, .. } => {
+                let same = self.is_shown(&path, side) && self.state.can_apply_hunks() && self.state.diff.patch.patch(hunk).as_deref() == Some(patch.as_str());
+                if same {
+                    self.apply_patch(patch, GitPatchAction::Discard, cx);
+                } else {
+                    self.state.note = Some(Note::Key("changes.err.moved"));
+                    cx.notify();
                 }
-                let Some(text) = self.state.diff.patch.patch(hunk) else { return };
-                self.write(cx, move |g, r| g.apply(r, &text, GitPatchAction::Discard).map(|_| WriteDone::Plain));
             }
             Confirm::RevertBlock { path, block, side, patch, .. } => self.apply_revert(&path, block, side, patch, cx),
             Confirm::SwitchBranch(name) => self.write(cx, move |g, r| g.switch_branch(r, &name).map(|_| WriteDone::Plain)),
-            Confirm::Secrets { message, .. } => self.commit_now(message, cx),
+            Confirm::Secrets { req, .. } => {
+                self.begin_commit();
+                self.commit_now(req, cx);
+            }
         }
     }
 
     pub fn cancel_pending(&mut self, cx: &mut Context<Self>) {
         self.state.confirm = None;
         cx.notify();
-    }
-
-    pub fn commit(&mut self, cx: &mut Context<Self>) {
-        let message = self.commit_input.read(cx).text().to_owned();
-        if !self.state.can_commit(&message) {
-            return;
-        }
-        if crate::vm::prefs_store::try_get(cx).is_none_or(|p| p.secret_guard) {
-            self.scan_then_commit(message, cx);
-        } else {
-            self.commit_now(message, cx);
-        }
-    }
-
-    pub(super) fn commit_now(&mut self, message: String, cx: &mut Context<Self>) {
-        self.write(cx, move |g, r| g.commit(r, &message).map(WriteDone::Commit));
     }
 
     pub fn dismiss_note(&mut self, cx: &mut Context<Self>) {

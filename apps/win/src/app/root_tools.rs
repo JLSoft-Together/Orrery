@@ -215,5 +215,46 @@ fn clash_notice(keys: &[String], cx: &gpui::App) -> crate::vm::notify::Notificat
         security: false,
         open_label: crate::ui::i18n::t(cx, "notify.open").to_string(),
         actions: Vec::new(),
+        reply: None,
+    }
+}
+
+impl Root {
+    pub fn open_quick_open(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        use crate::features::quickopen::{ID, QuickEvent, QuickOpenView};
+        if self.dialog_id() == Some(ID) {
+            self.close_overlay(window, cx);
+            return;
+        }
+        let root = self.workspace.read(cx).active_cwd(cx);
+        let recent = root.as_deref().and_then(|r| crate::vm::prefs_store::try_get(cx).map(|p| crate::vm::quick_open::recent_for(&p.quick_recent, r))).unwrap_or_default();
+        let src = self.services.find.clone();
+        let view = cx.new(|cx| QuickOpenView::new(root, src, recent, cx));
+        let sub = cx.subscribe_in(&view, window, |this, _, ev: &QuickEvent, window, cx| this.on_quick_open(ev, window, cx));
+        self.open_dialog(ID, view, window, cx);
+        self.attach_dialog_sub(sub);
+    }
+
+    fn on_quick_open(&mut self, ev: &crate::features::quickopen::QuickEvent, window: &mut Window, cx: &mut Context<Self>) {
+        let crate::features::quickopen::QuickEvent::Open { root, rel, path, line, .. } = ev;
+        let (r, f, at) = (root.clone(), rel.clone(), jiff::Timestamp::now().as_millisecond() as f64);
+        crate::vm::prefs_store::update(cx, |p| p.quick_recent = crate::vm::quick_open::remember(&p.quick_recent, &r, &f, at));
+        self.open_source(root, path, *line, window, cx);
+    }
+
+    pub fn open_search_here(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        use crate::features::files::registry;
+        use crate::vm::explorer_tabs::ExplorerTab;
+        let Some(cwd) = self.workspace.read(cx).active_cwd(cx).or_else(|| dirs::home_dir().map(|h| h.to_string_lossy().into_owned())) else { return };
+        registry::want_search(&cwd, cx);
+        self.show_page(Page::Workspace, window, cx);
+        self.workspace.update(cx, |w, cx| w.open_tool(crate::features::workspace::layout::ToolTab::Files { root: cwd.clone() }, window, cx));
+        if let Some(view) = registry::for_root(&cwd, cx)
+            && registry::take_wanted(&cwd, cx)
+        {
+            view.update(cx, |f, cx| f.set_tab(ExplorerTab::Search, cx));
+            let h = view.read(cx).search_focus_handle(cx);
+            window.focus(&h, cx);
+        }
     }
 }

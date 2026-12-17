@@ -1,5 +1,7 @@
 use crate::features::changes::{ChangesDeps, ChangesView};
+use crate::app::root::Root;
 use crate::features::files::FilesView;
+use crate::features::gitlog::{LogDeps, LogView};
 use crate::features::workspace::ToolPanes;
 use crate::features::workspace::layout::ToolTab;
 use crate::vm::comments::CommentTarget;
@@ -7,7 +9,7 @@ use crate::vm::machines::SessionRef;
 use crate::vm::model::VmModel;
 use crate::vm::services::Services;
 use crate::vm::tree::{project_name, session_title};
-use gpui::{AnyView, App, AppContext, Entity, Focusable, WeakEntity, Window};
+use gpui::{AnyView, AnyWindowHandle, App, AppContext, Entity, Focusable, WeakEntity, Window};
 use std::path::Path;
 use std::rc::Rc;
 
@@ -33,6 +35,36 @@ pub fn comment_targets(vm: &VmModel, repo: &str) -> Vec<CommentTarget> {
         .collect()
 }
 
+pub fn source_at(repo: &str, rel: &str) -> Option<(String, String)> {
+    Path::new(repo).ancestors().find(|dir| dir.join(".git").exists()).map(|dir| (dir, dir.join(rel))).filter(|(_, file)| file.is_file()).map(|(dir, file)| (dir.to_string_lossy().into_owned(), file.to_string_lossy().into_owned()))
+}
+
+fn open_source(handle: AnyWindowHandle) -> Rc<dyn Fn(&str, &str, usize, &mut App)> {
+    Rc::new(move |repo: &str, path: &str, line: usize, cx: &mut App| {
+        let Some(root) = handle.downcast::<Root>() else { return };
+        let (repo, path) = (repo.to_owned(), path.to_owned());
+        let task = cx.background_spawn(async move { source_at(&repo, &path) });
+        cx.spawn(async move |cx| {
+            if let Some((dir, file)) = task.await {
+                let line = u32::try_from(line).ok();
+                let _ = root.update(cx, |r, window, cx| r.open_source(&dir, &file, line, window, cx));
+            }
+        })
+        .detach();
+    })
+}
+
+fn open_log(handle: AnyWindowHandle) -> Rc<dyn Fn(&str, &mut App)> {
+    Rc::new(move |repo: &str, cx: &mut App| {
+        let Some(root) = handle.downcast::<Root>() else { return };
+        let repo = repo.to_owned();
+        cx.spawn(async move |cx| {
+            let _ = root.update(cx, |r, window, cx| r.open_log(&repo, window, cx));
+        })
+        .detach();
+    })
+}
+
 impl AppToolPanes {
     fn changes_deps(&self, repo: &str) -> ChangesDeps {
         let (vm, repo) = (self.vm.clone(), repo.to_owned());
@@ -42,15 +74,39 @@ impl AppToolPanes {
 }
 
 impl ToolPanes for AppToolPanes {
-    fn create(&self, tool: &ToolTab, _: &mut Window, cx: &mut App) -> AnyView {
+    fn create(&self, tool: &ToolTab, window: &mut Window, cx: &mut App) -> AnyView {
         match tool {
             ToolTab::Changes { repo } => {
                 let (repo, deps) = (repo.clone(), self.changes_deps(repo));
-                cx.new(|cx| ChangesView::new(repo, deps, cx)).into()
+                let open = open_source(window.window_handle());
+                let log = open_log(window.window_handle());
+                cx.new(|cx| {
+                    let mut v = ChangesView::new(repo, deps, cx);
+                    v.set_open_source(open);
+                    v.set_open_log(log);
+                    v
+                })
+                .into()
             }
             ToolTab::Files { root } => {
-                let (root, files) = (root.clone(), self.services.files.clone());
-                cx.new(|cx| FilesView::new(root, files, cx)).into()
+                let (root, files, find) = (root.clone(), self.services.files.clone(), self.services.find.clone());
+                let wanted = root.clone();
+                let view = cx.new(|cx| {
+                    let mut v = FilesView::new(root, files, cx);
+                    v.set_find_source(find, cx);
+                    v
+                });
+                crate::features::files::registry::register(&view, cx);
+                if crate::features::files::registry::take_wanted(&wanted, cx) {
+                    view.update(cx, |f, cx| f.set_tab(crate::vm::explorer_tabs::ExplorerTab::Search, cx));
+                    let h = view.read(cx).search_focus_handle(cx);
+                    window.focus(&h, cx);
+                }
+                view.into()
+            }
+            ToolTab::Log { repo } => {
+                let (repo, deps) = (repo.clone(), LogDeps { src: self.services.git_log.clone(), watcher: self.services.watcher.clone() });
+                cx.new(|cx| LogView::new(repo, deps, cx)).into()
             }
         }
     }
@@ -66,6 +122,8 @@ impl ToolPanes for AppToolPanes {
             v.focus_handle(cx)
         } else if let Ok(v) = view.clone().downcast::<ChangesView>() {
             v.focus_handle(cx)
+        } else if let Ok(v) = view.clone().downcast::<LogView>() {
+            v.focus_handle(cx)
         } else {
             return false;
         };
@@ -77,6 +135,20 @@ impl ToolPanes for AppToolPanes {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn source_paths_resolve_from_the_repo_top_and_skip_missing_files() {
+        let top = std::env::temp_dir().join(format!("orrery-src-{}", std::process::id()));
+        std::fs::create_dir_all(top.join(".git")).expect("git dir");
+        std::fs::create_dir_all(top.join("src")).expect("src dir");
+        std::fs::write(top.join("src").join("a.rs"), "x").expect("file");
+        let sub = top.join("src").to_string_lossy().into_owned();
+        let (dir, file) = source_at(&sub, "src/a.rs").expect("found");
+        assert_eq!(Path::new(&dir), top);
+        assert!(Path::new(&file).is_file());
+        assert_eq!(source_at(&sub, "src/gone.rs"), None);
+        let _ = std::fs::remove_dir_all(top);
+    }
 
     #[test]
     fn related_paths_either_direction() {

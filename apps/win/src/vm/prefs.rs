@@ -25,7 +25,12 @@ pub struct Prefs {
     pub notifications: bool,
     pub changes_side: SidePanel,
     pub files_side: SidePanel,
+    pub log_side: SidePanel,
+    pub log_split: Option<f32>,
     pub code_wrap: bool,
+    pub explorer_tab: Option<String>,
+    pub quick_recent: Vec<core_vm::nav::RecentFile>,
+    pub diff_opts: Option<String>,
     pub pinned: Vec<String>,
     pub notes: BTreeMap<String, String>,
     pub layouts: Vec<SavedLayout>,
@@ -112,7 +117,12 @@ impl Default for Prefs {
             notifications: true,
             changes_side: SidePanel::default(),
             files_side: SidePanel::default(),
+            log_side: SidePanel::default(),
+            log_split: None,
             code_wrap: false,
+            explorer_tab: None,
+            quick_recent: Vec::new(),
+            diff_opts: None,
             pinned: Vec::new(),
             notes: BTreeMap::new(),
             layouts: Vec::new(),
@@ -152,9 +162,15 @@ impl Prefs {
         self.group_weights.truncate(8);
         self.changes_side = self.changes_side.sanitized();
         self.files_side = self.files_side.sanitized();
+        self.log_side = self.log_side.sanitized();
+        self.log_split = self.log_split.filter(|f| f.is_finite()).map(|f| f.clamp(0.2, 0.8));
+        self.diff_opts = self.diff_opts.map(|s| core_vm::diff::write_diff_opts(&core_vm::diff::read_diff_opts(Some(s.as_str()), None)));
         self.clash_ignored.retain(|p| !p.is_empty() && p.len() <= 4096);
         let over = self.clash_ignored.len().saturating_sub(super::clash::IGNORE_MAX);
         self.clash_ignored.drain(..over);
+        self.explorer_tab = self.explorer_tab.filter(|t| super::explorer_tabs::ExplorerTab::parse(t).is_some());
+        self.quick_recent.retain(|f| !f.path.is_empty() && f.path.len() <= 1024 && f.cwd.as_deref().is_some_and(|c| !c.is_empty() && c.len() <= 1024));
+        self.quick_recent.truncate(super::quick_open::RECENT_MAX * super::quick_open::RECENT_ROOTS);
         self.pinned.retain(|p| !p.is_empty() && p.len() <= 256);
         self.pinned.dedup();
         let extra = self.pinned.len().saturating_sub(PINNED_MAX);
@@ -242,6 +258,13 @@ mod tests {
         assert_eq!(back.group_weights.len(), 2);
         assert_eq!(back.changes_side, SidePanel { width: None, collapsed: true });
         assert_eq!(back.files_side.width, Some(300.0));
+        p.diff_opts = Some("{\"layout\":\"split\",\"context\":10,\"whitespace\":\"nope\",\"highlight\":\"chars\"}".into());
+        save_to(&dir, &p).expect("save");
+        let opts = core_vm::diff::read_diff_opts(load_from(&dir).diff_opts.as_deref(), None);
+        assert_eq!((opts.layout, opts.context, opts.whitespace, opts.highlight), (core_vm::diff::DiffLayout::Split, 10, core_vm::diff::DiffWhitespace::None, core_vm::diff::DiffHighlight::Chars));
+        p.diff_opts = Some("garbage".into());
+        save_to(&dir, &p).expect("save");
+        assert_eq!(core_vm::diff::read_diff_opts(load_from(&dir).diff_opts.as_deref(), None), core_vm::diff::read_diff_opts(None, None));
         std::fs::write(dir.join(FILE), "{\"term_font\": 15, \"unknown\": 1}").expect("write");
         assert_eq!(load_from(&dir).term_font, 15);
         std::fs::write(dir.join(FILE), "{\"ui_font\": \"inter\", \"code_font\": \"nope\"}").expect("write");

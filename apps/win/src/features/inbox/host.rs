@@ -1,5 +1,6 @@
 use super::model::{CardKind, InboxCard, InboxGroup};
 use crate::vm::host_view::{HostView, InboxEntry};
+use crate::vm::pane_input::ItemKey;
 use crate::vm::status::Status;
 
 fn needs_host(kind: CardKind) -> bool {
@@ -14,6 +15,7 @@ fn retag(card: &mut InboxCard, entry: &InboxEntry) {
         "permission" | "menu" => card.kind = CardKind::Permission,
         "question" => {
             card.kind = CardKind::Question;
+            card.question_id = Some(format!("{}|{}", entry.id, entry.stamp));
             if card.message.is_none() {
                 card.message = entry.question.clone();
             }
@@ -33,6 +35,7 @@ pub fn overlay(groups: &mut Vec<InboxGroup>, host: &HostView, local: &str) {
             }
             match host.entry_for(&c.session.id) {
                 Some(e) => {
+                    c.item = Some(ItemKey { id: e.id.clone(), stamp: e.stamp.clone() });
                     retag(c, e);
                     true
                 }
@@ -66,7 +69,7 @@ mod tests {
     }
 
     fn entry(reason: &str, terminal: &str, q: Option<&str>) -> InboxEntry {
-        InboxEntry { id: terminal.into(), reason: reason.into(), terminal_id: Some(terminal.into()), pane_key: None, question: q.map(Into::into) }
+        InboxEntry { id: terminal.into(), stamp: "s1".into(), reason: reason.into(), terminal_id: Some(terminal.into()), pane_key: None, question: q.map(Into::into) }
     }
 
     fn host(entries: Vec<InboxEntry>) -> HostView {
@@ -111,6 +114,32 @@ mod tests {
         overlay(&mut g, &host(vec![entry("question", &id, Some("Which file?"))]), "local");
         let card = &g.iter().find(|x| x.cards[0].session.id == id).expect("kept").cards[0];
         assert_eq!(card.kind, CardKind::Question);
+        assert_eq!(card.item, Some(ItemKey { id: id.clone(), stamp: "s1".into() }));
         assert!(card.message.is_some());
+        assert!(crate::features::inbox::nav::is_text_card(card));
+        let mut st = crate::features::inbox::model::InboxState::default();
+        st.set_draft(&card.id, "the second one");
+        assert!(st.can_send_text(card));
+        st.begin_text(card).expect("sends");
+        assert!(!st.can_send_text(card));
+        let mut later = build(&inputs, &HashSet::new(), now);
+        let next = InboxEntry { stamp: "s2".into(), ..entry("question", &id, Some("Which folder?")) };
+        overlay(&mut later, &host(vec![next]), "local");
+        let card = &later.iter().find(|x| x.cards[0].session.id == id).expect("kept").cards[0];
+        st.set_draft(&card.id, "src");
+        assert!(st.can_send_text(card), "a new stamp is a new question");
+    }
+
+    #[test]
+    fn a_permission_never_becomes_a_text_card() {
+        let now = jiff::Timestamp::now();
+        let state = MonitorState::from_snapshot(snapshot(now));
+        let id = state.terminals.iter().find(|t| t.status == "waiting").map(|t| t.id.clone()).expect("waiting");
+        let local = MachineInfo::local();
+        let q = crate::vm::machines::Questions::new();
+        let mut g = build(&[MachineInput { info: &local, state: &state, questions: &q }], &HashSet::new(), now);
+        overlay(&mut g, &host(vec![entry("permission", &id, None)]), "local");
+        let card = &g.iter().find(|x| x.cards[0].session.id == id).expect("kept").cards[0];
+        assert!(!crate::features::inbox::nav::is_text_card(card));
     }
 }

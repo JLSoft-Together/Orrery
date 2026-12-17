@@ -33,6 +33,7 @@ pub fn tab_info(tab: &Tab, vm: &VmModel, cx: &App) -> TabInfo {
             let (key, lead, path) = match tool {
                 ToolTab::Changes { repo } => ("tab.changes", Icon::Diff, repo),
                 ToolTab::Files { root } => ("tab.files", Icon::File, root),
+                ToolTab::Log { repo } => ("tab.log", Icon::Commit, repo),
             };
             TabInfo { label: t(cx, key), status: None, machine: None, project: Some(project_name(path)), branch: None, lead, changes: None }
         }

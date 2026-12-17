@@ -19,6 +19,7 @@ use std::rc::Rc;
 pub enum OrbitEvent {
     OpenSession(SessionRef),
     ViewDiff(SessionRef),
+    TurnReview { session: SessionRef, root: String, before: String, after: String },
     ExitCompact,
     OpenWorkspace,
 }
@@ -175,12 +176,14 @@ impl OrbitView {
 
     pub fn set_board_mode(&mut self, on: bool, cx: &mut Context<Self>) {
         self.board_mode = on;
+        self.reset_hover();
         prefs_store::update(cx, |p| p.orbit_board = on);
         cx.notify();
     }
 
     pub fn toggle_board_compact(&mut self, cx: &mut Context<Self>) {
         self.board_compact = !self.board_compact;
+        self.reset_hover();
         let on = self.board_compact;
         prefs_store::update(cx, |p| p.board_compact = on);
         cx.notify();
@@ -199,6 +202,7 @@ impl OrbitView {
 
     pub fn set_compact(&mut self, on: bool, cx: &mut Context<Self>) {
         self.compact = on;
+        self.reset_hover();
         cx.notify();
     }
 

@@ -1,6 +1,6 @@
 use super::session::{RemotePty, TermFeed, TermSession};
 use super::view::TerminalView;
-use crate::vm::pane_input::{MenuAnswerOutcome, MenuItem, MenuSeen};
+use crate::vm::pane_input::{AnswerOutcome, ItemKey, MenuAnswerOutcome, MenuItem, MenuSeen};
 use gpui::{App, AsyncApp, Context, Global, WeakEntity};
 use std::path::PathBuf;
 use std::rc::Rc;
@@ -13,7 +13,7 @@ pub const ROWS: u16 = 24;
 pub enum PaneOpen {
     Attach(String),
     Shell(Option<String>),
-    Agent { preset: String, cwd: Option<String>, model: Option<String>, permission: Option<String>, effort: Option<String> },
+    Agent { preset: String, cwd: Option<String>, model: Option<String>, permission: Option<String>, effort: Option<String>, resume: Option<String> },
 }
 
 impl PaneOpen {
@@ -27,6 +27,12 @@ pub trait PaneHost: Send + Sync {
     fn open(&self, what: &PaneOpen, cols: u16, rows: u16, feed: TermFeed) -> Result<Box<dyn RemotePty>, String>;
     fn send_keys(&self, _owner: &str, _bytes: &[u8]) -> bool {
         false
+    }
+    fn screen_clear(&self, _owner: &str) -> bool {
+        false
+    }
+    fn answer_item(&self, _item: &ItemKey, _text: &str) -> AnswerOutcome {
+        AnswerOutcome::Unavailable
     }
     fn menu_items(&self, _owner: &str) -> Option<Vec<MenuItem>> {
         None
@@ -90,8 +96,8 @@ impl TerminalView {
         TerminalView::remote(Some(PaneOpen::Shell(cwd)), Some(fallback), Vec::new(), host, cx)
     }
 
-    pub fn hub_agent(open: PaneOpen, fallback: LocalFallback, host: Arc<dyn PaneHost>, cx: &mut Context<Self>) -> TerminalView {
-        TerminalView::remote(Some(open), Some(fallback), Vec::new(), host, cx)
+    pub fn hub_agent(open: PaneOpen, fallback: Option<LocalFallback>, host: Arc<dyn PaneHost>, cx: &mut Context<Self>) -> TerminalView {
+        TerminalView::remote(Some(open), fallback, Vec::new(), host, cx)
     }
 
     fn remote(open: Option<PaneOpen>, fallback: Option<LocalFallback>, pids: Vec<u32>, host: Arc<dyn PaneHost>, cx: &mut Context<Self>) -> TerminalView {

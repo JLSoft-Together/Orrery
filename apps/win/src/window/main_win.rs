@@ -112,6 +112,7 @@ fn apply_start_tool(r: &mut Root, opts: &StartOpts, window: &mut Window, cx: &mu
     match opts.tool.as_deref() {
         Some("changes") => r.run(crate::app::commands::Command::Changes, window, cx),
         Some("files") => r.run(crate::app::commands::Command::Files, window, cx),
+        Some("log") => r.run(crate::app::commands::Command::GitLog, window, cx),
         Some(spec) if spec.starts_with("diff:") => r.view_diff(&spec[5..], window, cx),
         Some(spec) if spec.starts_with("changes:") => {
             let ws = r.workspace().clone();

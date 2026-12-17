@@ -1,5 +1,5 @@
 use crate::ui::tokens::Size;
-use gpui::{AnyElement, Context, ListAlignment, ListHorizontalSizingBehavior, ListState, ScrollStrategy, UniformListScrollHandle, Window, list, prelude::*, uniform_list};
+use gpui::{AnyElement, Context, ListAlignment, ListHorizontalSizingBehavior, ListState, Pixels, ScrollStrategy, UniformListScrollHandle, Window, list, prelude::*, uniform_list};
 use std::ops::Range;
 use std::rc::Rc;
 
@@ -42,6 +42,17 @@ impl CodeScroll {
         let st = self.uniform.0.borrow();
         let (off, bounds) = (st.base_handle.offset(), st.base_handle.bounds());
         visible_rows(f32::from(off.y), f32::from(bounds.size.height), row, self.count)
+    }
+
+    pub fn offset_x(&self) -> Pixels {
+        self.uniform.0.borrow().base_handle.offset().x
+    }
+
+    pub fn reveal(&self, ix: usize) {
+        if ix < self.count {
+            self.uniform.scroll_to_item(ix, ScrollStrategy::Nearest);
+            self.list.scroll_to_reveal_item(ix);
+        }
     }
 
     pub fn scroll_to(&self, ix: usize) {

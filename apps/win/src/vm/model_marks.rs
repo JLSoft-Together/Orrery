@@ -1,8 +1,9 @@
 use super::commands::{CoreCommand, clean_alias};
 use super::dto::Event;
-use super::machines::SessionRef;
+use super::machines::{Questions, SessionRef};
 use super::marks::{clean_note, migrate_pin_keys, move_pin, pin_key, set_local_note};
 use super::model::VmModel;
+use super::state::MonitorState;
 use super::tree::RailTree;
 use gpui::Context;
 
@@ -11,6 +12,20 @@ fn now_ms() -> i64 {
 }
 
 impl VmModel {
+    pub fn state_for(&self, r: &SessionRef) -> Option<&MonitorState> {
+        if r.machine == self.local.id {
+            return self.state.terminal(&r.id).map(|_| &self.state);
+        }
+        self.peers.iter().find(|p| p.info.id == r.machine && p.state.terminal(&r.id).is_some()).map(|p| &p.state)
+    }
+
+    pub fn questions_of(&self, machine: &str) -> Option<&Questions> {
+        if machine == self.local.id {
+            return Some(&self.questions);
+        }
+        self.peers.iter().find(|p| p.info.id == machine).map(|p| &p.questions)
+    }
+
     pub fn set_pinned(&mut self, ids: impl IntoIterator<Item = String>, cx: &mut Context<Self>) {
         self.pin_order = ids.into_iter().collect();
         self.pinned = self.pin_order.iter().cloned().collect();

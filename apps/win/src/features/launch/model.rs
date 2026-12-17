@@ -109,6 +109,8 @@ pub struct NewSession {
     pub extras: super::extras::Extras,
     pub template: Option<String>,
     pub account: Option<String>,
+    pub remember: bool,
+    pub(super) resume_cache: Vec<super::resume::ResumeItem>,
     saved: BTreeMap<String, String>,
 }
 
@@ -125,8 +127,9 @@ impl NewSession {
         let projects = first.map(|m| m.projects.as_slice()).unwrap_or_default();
         let project = projects.iter().find(|p| Some(p.path.as_str()) == preferred_project).or(projects.first()).map(|p| p.path.clone());
         let model = saved_model(agent, &saved);
-        let mut s = NewSession { machines, machine_id, project, agent, model, mode: WorktreeMode::Root, existing: None, branch: String::new(), extras: Default::default(), template: None, account: None, saved };
+        let mut s = NewSession { machines, machine_id, project, agent, model, mode: WorktreeMode::Root, existing: None, branch: String::new(), extras: Default::default(), template: None, account: None, remember: true, resume_cache: Vec::new(), saved };
         s.reset_existing();
+        s.refresh_resumes();
         s
     }
 
@@ -134,6 +137,7 @@ impl NewSession {
         self.agent = agent;
         self.model = saved_model(agent, &self.saved);
         self.drop_mismatched();
+        self.refresh_resumes();
     }
 
     pub fn set_model(&mut self, model: &str) {
@@ -207,6 +211,7 @@ impl NewSession {
         self.machine_id = id.to_owned();
         self.reset_existing();
         self.apply_default();
+        self.refresh_resumes();
         true
     }
 
@@ -215,6 +220,7 @@ impl NewSession {
             self.project = Some(path.to_owned());
             self.reset_existing();
             self.apply_default();
+            self.refresh_resumes();
         }
     }
 
@@ -260,6 +266,7 @@ impl NewSession {
             prefill,
             account: self.account_change(),
             project: self.project.clone(),
+            resume: None,
         })
     }
 }

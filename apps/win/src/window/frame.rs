@@ -122,6 +122,7 @@ pub fn hidden_notice(frame: &MainFrame, cx: &App) {
         security: false,
         open_label: t(cx, "os.trayOpen").to_string(),
         actions: Vec::new(),
+        reply: None,
     });
 }
 

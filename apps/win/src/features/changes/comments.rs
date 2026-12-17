@@ -121,7 +121,7 @@ impl ChangesView {
                         v.persist_notes(cx);
                         Note::Sent(sent_ids.len())
                     }
-                    AnswerOutcome::Unavailable => Note::Key("changes.comment.unavailable"),
+                    AnswerOutcome::Unavailable | AnswerOutcome::TextOnly | AnswerOutcome::Changed | AnswerOutcome::Busy | AnswerOutcome::Draft => Note::Key("changes.comment.unavailable"),
                     AnswerOutcome::Refused => Note::Key("changes.comment.refused"),
                 });
                 cx.notify();
@@ -139,6 +139,10 @@ impl ChangesView {
 
     pub fn set_commit_message(&mut self, text: &str, cx: &mut Context<Self>) {
         self.commit_input.update(cx, |i, cx| i.set_text(text, cx));
+    }
+
+    pub fn commit_message<'a>(&self, cx: &'a gpui::App) -> &'a str {
+        self.commit_input.read(cx).text()
     }
 
     pub fn menu(&self) -> Option<&Menu> {

@@ -1,13 +1,31 @@
+use super::actions::error_note;
 use super::model::{Confirm, Note};
 use super::view::ChangesView;
 use crate::ui::i18n::{t, t_args};
 use crate::ui::icons::Icon;
 use crate::ui::kit::{self, ButtonKind, Tone};
 use crate::ui::tokens::Space;
-use crate::vm::git::GitDiffSide;
+use crate::vm::git::{GitDiffSide, GitError, GitFileChange, GitSource};
+use crate::vm::git_flow::{CANCELLED, CommitReq, MOVED};
+use crate::vm::git_process::MAX_OUTPUT;
 use crate::vm::secret_guard::{SecretHit, group_hits, kind_key, later_notice, scan_diff, without_path};
 use gpui::{AnyElement, AppContext, Context, IntoElement, MouseButton, SharedString, div, prelude::*};
+use std::sync::atomic::Ordering;
 use std::time::Instant;
+
+pub const SCAN_FAILED: &str = "changes.err.scan";
+
+pub fn scan_staged(git: &dyn GitSource, repo: &str, files: &[GitFileChange]) -> Result<Vec<SecretHit>, GitError> {
+    let mut parts = Vec::with_capacity(files.len());
+    for f in files {
+        let diff = git.diff_side(repo, f, GitDiffSide::Staged)?;
+        if diff.len() >= MAX_OUTPUT {
+            return Err(GitError::Blocked(SCAN_FAILED));
+        }
+        parts.push((f.path.clone(), diff));
+    }
+    Ok(scan_diff(&staged_patch(&parts)))
+}
 
 pub fn staged_patch(parts: &[(String, String)]) -> String {
     let mut out = String::new();
@@ -24,29 +42,34 @@ pub fn staged_patch(parts: &[(String, String)]) -> String {
 }
 
 impl ChangesView {
-    pub(super) fn scan_then_commit(&mut self, message: String, cx: &mut Context<Self>) {
-        if self.state.busy {
-            return;
-        }
+    pub(super) fn scan_then_commit(&mut self, req: CommitReq, cx: &mut Context<Self>) {
+        let cancel = self.begin_commit();
         let staged: Vec<_> = self.state.files.iter().filter(|f| f.staged).cloned().collect();
         let (git, repo) = (self.deps.git.clone(), self.repo.clone());
         self.state.busy = true;
         let start = Instant::now();
-        let task = cx.background_spawn(async move {
-            let parts: Vec<(String, String)> = staged.iter().map(|f| (f.path.clone(), git.diff_side(&repo, f, GitDiffSide::Staged).unwrap_or_default())).collect();
-            scan_diff(&staged_patch(&parts))
-        });
+        let task = cx.background_spawn(async move { scan_staged(git.as_ref(), &repo, &staged) });
         cx.spawn(async move |this, cx| {
-            let hits = task.await;
+            let found = task.await;
             let _ = this.update(cx, |v, cx| {
                 v.state.busy = false;
                 if later_notice(start.elapsed().as_millis() as u64) {
                     v.state.note = Some(Note::Key("secretGuard.scanned"));
                 }
-                if hits.is_empty() {
-                    v.commit_now(message, cx);
-                } else {
-                    v.state.confirm = Some(Confirm::Secrets { message, hits });
+                match found {
+                    _ if cancel.load(Ordering::SeqCst) => {
+                        v.end_commit();
+                        v.state.note = Some(Note::Key(CANCELLED));
+                    }
+                    Ok(hits) if hits.is_empty() => v.commit_now(req, cx),
+                    Ok(hits) => {
+                        v.end_commit();
+                        v.state.confirm = Some(Confirm::Secrets { req, hits });
+                    }
+                    Err(_) => {
+                        v.end_commit();
+                        v.state.note = Some(Note::Key(SCAN_FAILED));
+                    }
                 }
                 cx.notify();
             });
@@ -56,14 +79,40 @@ impl ChangesView {
     }
 
     pub fn unstage_secret(&mut self, path: &str, cx: &mut Context<Self>) {
-        let Some(Confirm::Secrets { message, hits }) = self.state.confirm.take() else { return };
-        let left = without_path(&hits, path);
-        if !left.is_empty() {
-            self.state.confirm = Some(Confirm::Secrets { message, hits: left });
+        if self.state.busy {
+            return;
         }
-        let paths = vec![path.to_owned()];
+        let Some(Confirm::Secrets { req, .. }) = &self.state.confirm else { return };
+        let (seen, path) = (req.seen.clone(), path.to_owned());
+        let paths = self.state.change(&path).map(|f| f.paths()).unwrap_or_else(|| vec![path.clone()]);
         let (git, repo) = (self.deps.git.clone(), self.repo.clone());
-        cx.background_spawn(async move { git.unstage(&repo, &paths) }).detach();
+        self.state.busy = true;
+        let task = cx.background_spawn(async move {
+            if git.stamp(&repo)? != seen {
+                return Err(GitError::Blocked(MOVED));
+            }
+            git.unstage(&repo, &paths)?;
+            git.stamp(&repo)
+        });
+        cx.spawn(async move |this, cx| {
+            let res = task.await;
+            let _ = this.update(cx, |v, cx| {
+                v.state.busy = false;
+                v.state.flow.settling = true;
+                match (res, v.state.confirm.take()) {
+                    (Ok(stamp), Some(Confirm::Secrets { mut req, hits })) => {
+                        let left = without_path(&hits, &path);
+                        req.seen = stamp;
+                        v.state.confirm = (!left.is_empty()).then_some(Confirm::Secrets { req, hits: left });
+                    }
+                    (Err(e), _) => v.state.note = Some(error_note(&e, cx)),
+                    (Ok(_), other) => v.state.confirm = other,
+                }
+                v.load(cx);
+                cx.notify();
+            });
+        })
+        .detach();
         cx.notify();
     }
 
@@ -109,6 +158,30 @@ impl ChangesView {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    struct Broken(Result<String, GitError>);
+
+    impl GitSource for Broken {
+        fn status(&self, _: &str) -> Result<Vec<GitFileChange>, GitError> {
+            Ok(Vec::new())
+        }
+
+        fn diff(&self, _: &str, _: &GitFileChange) -> Result<String, GitError> {
+            self.0.clone()
+        }
+
+        fn worktrees(&self, _: &str) -> Result<Vec<crate::vm::git::GitWorktree>, GitError> {
+            Ok(Vec::new())
+        }
+    }
+
+    #[test]
+    fn a_failed_or_cut_diff_is_an_error_not_a_clean_scan() {
+        let files = [GitFileChange::new("a", crate::vm::git::GitChangeKind::Modified, true)];
+        assert_eq!(scan_staged(&Broken(Err(GitError::TimedOut)), "/r", &files), Err(GitError::TimedOut));
+        assert!(scan_staged(&Broken(Ok("x".repeat(MAX_OUTPUT))), "/r", &files).is_err());
+        assert_eq!(scan_staged(&Broken(Ok("@@ -0,0 +1 @@\n+let x = 1;\n".into())), "/r", &files), Ok(Vec::new()));
+    }
 
     #[test]
     fn staged_patch_adds_headers_so_hits_carry_the_path() {

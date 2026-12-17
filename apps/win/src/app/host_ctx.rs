@@ -64,6 +64,7 @@ pub fn pane_spec(tab: &Tab, term_of: &dyn Fn(&str) -> Option<TermInfo>) -> PaneS
         },
         TabKind::Tool(ToolTab::Changes { repo }) => PaneSpec { key, kind: "changes", preset: "changes".into(), terminal_id: None, path: Some(repo.clone()), cwd: Some(repo.clone()), label: None },
         TabKind::Tool(ToolTab::Files { root }) => PaneSpec { key, kind: "file", preset: "file".into(), terminal_id: None, path: Some(root.clone()), cwd: Some(root.clone()), label: None },
+        TabKind::Tool(ToolTab::Log { repo }) => PaneSpec { key, kind: "log", preset: "log".into(), terminal_id: None, path: Some(repo.clone()), cwd: Some(repo.clone()), label: None },
     }
 }
 

@@ -1,5 +1,6 @@
 use super::menu_board::{MenuAnswer, answer_confirmed};
 use super::model::{AnswerState, InboxCard};
+use super::nav::is_text_card;
 use super::view::InboxView;
 use crate::ui::kit::{self, ButtonKind};
 use crate::vm::machines::{LOCAL_ID, SessionRef};
@@ -8,6 +9,32 @@ use std::collections::HashSet;
 use std::time::Duration;
 
 const MENU_REQUERY_MS: u64 = 1500;
+pub const TEXT_RETRY_MAX: u8 = 20;
+
+#[derive(Debug, Default)]
+pub struct Retry {
+    used: u8,
+    armed: bool,
+}
+
+impl Retry {
+    pub fn arm(&mut self, missing: bool) -> bool {
+        let go = missing && !self.armed && self.used < TEXT_RETRY_MAX;
+        if go {
+            self.armed = true;
+            self.used += 1;
+        }
+        go
+    }
+
+    pub fn fired(&mut self) {
+        self.armed = false;
+    }
+
+    pub fn reset(&mut self) {
+        self.used = 0;
+    }
+}
 
 impl InboxView {
     fn menu_candidates(&self) -> Vec<InboxCard> {
@@ -22,19 +49,28 @@ impl InboxView {
         self.menu_asked.retain(|id| ids.contains(id));
         self.menu_notes.retain(|id, _| ids.contains(id));
         self.menu_sent.retain(|id, _| ids.contains(id));
-        let fresh: Vec<SessionRef> = cards.iter().filter(|c| self.menu_asked.insert(c.id.clone())).map(|c| c.session.clone()).collect();
+        self.text_ready.retain(|s| live.contains(s));
+        if cards.iter().any(|c| is_text_card(c) && !self.menu_asked.contains(&c.id)) {
+            self.text_retry.reset();
+        }
+        let fresh: Vec<SessionRef> = cards.iter().filter(|c| self.menu_asked.insert(c.id.clone()) || self.text_missing(c)).map(|c| c.session.clone()).collect();
         if fresh.is_empty() {
             return;
         }
         let input = self.input.clone();
         cx.spawn(async move |this, cx| {
             let seen = cx
-                .background_spawn(async move { fresh.into_iter().map(|s| (input.menu(&s), s)).collect::<Vec<_>>() })
+                .background_spawn(async move { fresh.into_iter().map(|s| (input.menu(&s), input.text_ready(&s), s)).collect::<Vec<_>>() })
                 .await;
             let _ = this.update(cx, |v, cx| {
                 let live: HashSet<SessionRef> = v.menu_candidates().into_iter().map(|c| c.session).collect();
-                for (menu, session) in seen {
+                for (menu, ready, session) in seen {
                     if live.contains(&session) {
+                        if ready {
+                            v.text_ready.insert(session.clone());
+                        } else {
+                            v.text_ready.remove(&session);
+                        }
                         v.menus.report(&session, menu);
                     }
                 }
@@ -42,6 +78,20 @@ impl InboxView {
             });
         })
         .detach();
+    }
+
+    fn text_missing(&self, card: &InboxCard) -> bool {
+        is_text_card(card) && !self.text_ready.contains(&card.session)
+    }
+
+    pub(super) fn retry_text_later(&mut self, cx: &mut Context<Self>) {
+        let missing = self.menu_candidates().iter().any(|c| self.text_missing(c));
+        if self.text_retry.arm(missing) {
+            self.text_timer.set(cx, Duration::from_millis(MENU_REQUERY_MS), |v, cx| {
+                v.text_retry.fired();
+                v.sync_menus(cx);
+            });
+        }
     }
 
     fn requery_menus_later(&mut self, cx: &mut Context<Self>) {
@@ -110,6 +160,14 @@ impl InboxView {
         self.fields.get(card_id).map(|(f, _)| f.clone())
     }
 
+    pub fn shows_reply_field(&self, card_id: &str) -> bool {
+        self.card(card_id).is_some_and(|c| self.takes_text(&c))
+    }
+
+    pub(super) fn takes_text(&self, card: &InboxCard) -> bool {
+        is_text_card(card) && card.can_answer && self.text_ready.contains(&card.session) && !self.menus.has(&card.session)
+    }
+
     pub fn menu_count(&self) -> usize {
         self.menus.count()
     }
@@ -147,5 +205,23 @@ impl InboxView {
             });
         }
         row
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_text_retry_runs_one_timer_at_a_time_and_stops_at_the_limit() {
+        let mut r = Retry::default();
+        assert!(!r.arm(false));
+        for _ in 0..TEXT_RETRY_MAX {
+            assert!(r.arm(true) && !r.arm(true));
+            r.fired();
+        }
+        assert!(!r.arm(true));
+        r.reset();
+        assert!(r.arm(true));
     }
 }

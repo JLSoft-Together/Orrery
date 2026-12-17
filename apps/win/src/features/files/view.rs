@@ -1,3 +1,4 @@
+use super::explore::ExplorePane;
 use super::tree::{FileTree, FindCursor, TreeRow, find, split_lines};
 use crate::ui::i18n::t;
 use crate::ui::icons::Icon;
@@ -48,6 +49,7 @@ pub struct FilesView {
     pub(super) tree_scroll: UniformListScrollHandle,
     pub(super) code: CodeScroll,
     pub(super) focus: FocusHandle,
+    pub(super) explore: ExplorePane,
     token: u64,
     search_token: u64,
     _sub: Subscription,
@@ -84,6 +86,7 @@ impl FilesView {
             tree_scroll: UniformListScrollHandle::new(),
             code: CodeScroll::default(),
             focus: cx.focus_handle(),
+            explore: ExplorePane::new(cx),
             token: 0,
             search_token: 0,
             _sub: sub,

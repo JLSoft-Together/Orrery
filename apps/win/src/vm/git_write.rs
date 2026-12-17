@@ -1,7 +1,9 @@
 use super::git::{GitChangeKind, GitError, GitFileChange, GitPatchAction, GitSource, commit_summary, is_valid_ref_name};
+use super::git_flow::{CONFLICTS, CancelFlag, CommitReq, MOVED, NOTHING, PUSHED};
+use super::git_host;
 use super::git_process::{COMMIT_TIMEOUT, ProcessGitSource};
 
-pub const WRITE_COMMANDS: [&str; 6] = ["add", "restore", "rm", "apply", "clean", "commit"];
+pub const WRITE_COMMANDS: [&str; 5] = ["add", "restore", "rm", "apply", "commit"];
 pub const SWITCH_COMMAND: &str = "switch";
 pub const WORKTREE_COMMAND: &str = "worktree";
 pub const WORKTREE_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(130);
@@ -29,13 +31,20 @@ pub fn apply_args(action: GitPatchAction) -> Vec<String> {
 }
 
 pub fn discard_args(change: &GitFileChange) -> Vec<String> {
-    let a: &[&str] = if change.kind == GitChangeKind::Untracked { &["clean", "-f", "-q", "--"] } else { &["restore", "--worktree", "--"] };
-    a.iter().map(|s| (*s).to_owned()).chain(std::iter::once(change.path.clone())).collect()
+    ["restore", "--worktree", "--"].iter().map(|s| (*s).to_owned()).chain(std::iter::once(change.path.clone())).collect()
 }
 
-pub fn commit_args(message: &str) -> Option<Vec<String>> {
+pub fn commit_args(message: &str, amend: bool) -> Option<Vec<String>> {
     let m = message.trim();
-    (!m.is_empty() && m.len() <= COMMIT_MAX).then(|| vec!["commit".to_owned(), "-m".to_owned(), m.to_owned()])
+    if m.is_empty() || m.len() > COMMIT_MAX || m.contains('\0') {
+        return None;
+    }
+    let mut a = vec!["commit".to_owned()];
+    if amend {
+        a.push("--amend".to_owned());
+    }
+    a.extend(["-m".to_owned(), m.to_owned()]);
+    Some(a)
 }
 
 pub fn switch_args(name: &str) -> Option<Vec<String>> {
@@ -50,13 +59,13 @@ pub fn worktree_add_args(path: &str, branch: &str, existing: bool) -> Option<Vec
     Some(a.into_iter().map(str::to_owned).collect())
 }
 
-fn first_lines(s: &str) -> String {
+pub(super) fn first_lines(s: &str) -> String {
     s.lines().filter(|l| !l.trim().is_empty()).take(3).collect::<Vec<_>>().join("\n")
 }
 
 impl ProcessGitSource {
-    pub(super) fn write(&self, repo: &str, args: &[String], input: Option<&str>, long: bool) -> Result<String, GitError> {
-        self.write_for(repo, args, input, if long { COMMIT_TIMEOUT } else { self.timeout })
+    pub(super) fn write(&self, repo: &str, args: &[String], input: Option<&str>) -> Result<String, GitError> {
+        self.write_for(repo, args, input, self.timeout)
     }
 
     fn write_for(&self, repo: &str, args: &[String], input: Option<&str>, limit: std::time::Duration) -> Result<String, GitError> {
@@ -74,30 +83,64 @@ impl ProcessGitSource {
         if paths.is_empty() {
             return Ok(());
         }
-        self.write(repo, &stage_args(paths), None, false).map(drop)
+        self.write(repo, &stage_args(paths), None).map(drop)
     }
 
     pub(super) fn unstage_paths(&self, repo: &str, paths: &[String]) -> Result<(), GitError> {
         if paths.is_empty() {
             return Ok(());
         }
-        match self.write(repo, &unstage_args(paths), None, false) {
-            Err(GitError::Rejected(_)) => self.write(repo, &unstage_fallback_args(paths), None, false).map(drop),
+        match self.write(repo, &unstage_args(paths), None) {
+            Err(GitError::Rejected(_)) => self.write(repo, &unstage_fallback_args(paths), None).map(drop),
             other => other.map(drop),
         }
     }
 
     pub(super) fn apply_patch(&self, repo: &str, patch: &str, action: GitPatchAction) -> Result<(), GitError> {
-        self.write(repo, &apply_args(action), Some(patch), false).map(drop)
+        self.write(repo, &apply_args(action), Some(patch)).map(drop)
     }
 
-    pub(super) fn discard_change(&self, repo: &str, change: &GitFileChange) -> Result<(), GitError> {
-        self.write(repo, &discard_args(change), None, false).map(drop)
+    pub(super) fn discard_change(&self, repo: &str, change: &GitFileChange, seen: u64) -> Result<(), GitError> {
+        if change.kind == GitChangeKind::Conflicted {
+            return Err(GitError::Blocked(CONFLICTS));
+        }
+        if self.guard_file(repo, change)? != seen {
+            return Err(GitError::Blocked(MOVED));
+        }
+        if change.kind == GitChangeKind::Untracked {
+            return git_host::trash(&self.abs(repo, &change.path)?);
+        }
+        self.write(repo, &discard_args(change), None).map(drop)
     }
 
-    pub(super) fn commit_message(&self, repo: &str, message: &str) -> Result<String, GitError> {
-        let args = commit_args(message).ok_or(GitError::InvalidName)?;
-        self.write(repo, &args, None, true).map(|out| commit_summary(&out))
+    pub(super) fn commit_seen(&self, repo: &str, req: &CommitReq, cancel: &CancelFlag) -> Result<String, GitError> {
+        let args = commit_args(&req.message, req.amend).ok_or(GitError::InvalidName)?;
+        let top = self.top_level(repo)?;
+        let merge = git_host::merge_state(&top)?;
+        if req.amend && (merge.is_some() || !git_host::head_unpushed(&top)) {
+            return Err(GitError::Blocked(PUSHED));
+        }
+        let now = self.index_stamp(repo)?;
+        if now != req.seen {
+            return Err(GitError::Blocked(MOVED));
+        }
+        if !req.amend && !now.staged && merge.as_deref() != Some("merge") {
+            return Err(GitError::Blocked(NOTHING));
+        }
+        let refs: Vec<&str> = args.iter().map(String::as_str).collect();
+        match self.exec_until(&top, &refs, None, COMMIT_TIMEOUT, Some(cancel.as_ref())) {
+            Ok(o) if o.code == 0 => Ok(self.head_line(&top).unwrap_or_else(|_| commit_summary(&o.out))),
+            Ok(o) => {
+                let msg = [&o.err, &o.out].into_iter().map(|s| first_lines(s)).find(|m| !m.is_empty());
+                Err(GitError::Rejected(msg.unwrap_or_else(|| format!("git commit exit {}", o.code))))
+            }
+            Err(e) => {
+                if self.landed(&top, &now.head, &req.message) {
+                    return self.head_line(&top);
+                }
+                Err(e)
+            }
+        }
     }
 
     pub(super) fn worktree_add(&self, repo: &str, path: &str, branch: &str) -> Result<(), GitError> {
@@ -111,7 +154,7 @@ impl ProcessGitSource {
 
     pub(super) fn switch_to(&self, repo: &str, name: &str) -> Result<(), GitError> {
         let args = switch_args(name).ok_or(GitError::InvalidName)?;
-        self.write(repo, &args, None, false).map(drop)
+        self.write(repo, &args, None).map(drop)
     }
 }
 
@@ -124,7 +167,6 @@ mod tests {
 
     #[test]
     fn writes_only_use_allowed_commands() {
-        let c = GitFileChange::new("a", GitChangeKind::Untracked, false);
         let all = [
             stage_args(&["a".into()]),
             unstage_args(&["a".into()]),
@@ -132,13 +174,13 @@ mod tests {
             apply_args(GitPatchAction::Stage),
             apply_args(GitPatchAction::Unstage),
             apply_args(GitPatchAction::Discard),
-            discard_args(&c),
             discard_args(&GitFileChange::new("a", GitChangeKind::Modified, false)),
-            commit_args("msg").unwrap_or_default(),
+            commit_args("msg", false).unwrap_or_default(),
+            commit_args("msg", true).unwrap_or_default(),
         ];
         for a in all {
             assert!(WRITE_COMMANDS.contains(&a[0].as_str()), "{a:?}");
-            assert!(!a.iter().any(|x| x == "--force" || x == "-D" || x == "push" || x == "reset"));
+            assert!(!a.iter().any(|x| x == "--force" || x == "-D" || x == "push" || x == "reset" || x == "--no-verify" || x == "clean"));
         }
         assert_eq!(switch_args("feat/x").map(|a| a[0].clone()).as_deref(), Some(SWITCH_COMMAND));
         let p = if cfg!(windows) { "C:/w/a-wt/x" } else { "/w/a-wt/x" };
@@ -146,7 +188,12 @@ mod tests {
         assert_eq!(worktree_add_args(p, "x", true).unwrap_or_default(), ["worktree", "add", p, "x"]);
         assert!(worktree_add_args("rel/x", "x", false).is_none() && worktree_add_args(p, "-f", false).is_none());
         assert!(switch_args("-f").is_none());
-        assert!(commit_args("   ").is_none());
+        assert!(commit_args("   ", true).is_none());
+    }
+
+    fn commit(git: &ProcessGitSource, repo: &str, message: &str) -> Result<String, GitError> {
+        let req = CommitReq { message: message.into(), amend: false, seen: git.stamp(repo)? };
+        git.commit(repo, &req, &CancelFlag::default())
     }
 
     fn sh(dir: &Path, args: &[&str]) -> bool {
@@ -169,7 +216,7 @@ mod tests {
         let repo = dir.to_string_lossy().into_owned();
         let git = ProcessGitSource::default();
         git.stage(&repo, &["a.txt".into()]).expect("stage");
-        let first = git.commit(&repo, "init").expect("commit");
+        let first = commit(&git, &repo, "init").expect("commit");
         assert!(first.ends_with("init"), "{first}");
         std::fs::write(dir.join("a.txt"), body.replace("line 2\n", "line two\n").replace("line 28\n", "line 28b\n")).expect("edit");
         let change = git.status(&repo).expect("status").remove(0);
@@ -182,13 +229,14 @@ mod tests {
         assert_eq!(staged.hunks.len(), 1);
         git.apply(&repo, &staged.patch(0).expect("hunk"), GitPatchAction::Unstage).expect("unstage hunk");
         assert!(!git.status(&repo).expect("status")[0].staged);
-        git.discard(&repo, &after).expect("discard");
+        let seen = git.file_guard(&repo, &after).expect("guard");
+        git.discard(&repo, &after, seen).expect("discard");
         assert!(git.status(&repo).expect("status").is_empty());
         assert!(sh(&dir, &["branch", "side"]));
         git.switch_branch(&repo, "side").expect("switch");
         assert!(git.branches(&repo).expect("branches").iter().any(|b| b.current && b.name == "side"));
-        assert_eq!(git.commit(&repo, "  "), Err(GitError::InvalidName));
-        assert!(matches!(git.commit(&repo, "nothing"), Err(GitError::Rejected(_))));
+        assert_eq!(commit(&git, &repo, "  "), Err(GitError::InvalidName));
+        assert_eq!(commit(&git, &repo, "nothing"), Err(GitError::Blocked(NOTHING)));
         let wt = crate::vm::git::worktree_path(&repo, "feat/wt");
         git.add_worktree(&repo, &wt, "feat/wt").expect("worktree add");
         assert!(Path::new(&wt).join("a.txt").exists());

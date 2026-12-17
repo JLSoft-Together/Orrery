@@ -76,11 +76,12 @@ pub struct LaunchRequest {
     pub prefill: Option<String>,
     pub account: Option<String>,
     pub project: Option<String>,
+    pub resume: Option<String>,
 }
 
 impl LaunchRequest {
     pub fn local(cwd: Option<String>, agent: LaunchAgent) -> LaunchRequest {
-        LaunchRequest { machine: crate::vm::machines::LOCAL_ID.into(), cwd, agent, model: None, worktree: WorktreeChoice::Root, options: LaunchOptions::default(), prefill: None, account: None, project: None }
+        LaunchRequest { machine: crate::vm::machines::LOCAL_ID.into(), cwd, agent, model: None, worktree: WorktreeChoice::Root, options: LaunchOptions::default(), prefill: None, account: None, project: None, resume: None }
     }
 
     pub fn model_arg(&self) -> Option<String> {
@@ -92,6 +93,9 @@ impl LaunchRequest {
     }
 
     pub fn command(&self) -> Option<String> {
+        if let Some(id) = &self.resume {
+            return resume_command(self.agent, id);
+        }
         let mut cmd = self.agent.program()?.to_owned();
         if let Some(m) = self.model_value() {
             cmd.push_str(&format!(" {} {m}", self.agent.model_flag()));
@@ -111,6 +115,18 @@ impl LaunchRequest {
             _ => self.cwd.clone(),
         }
     }
+}
+
+pub fn resume_command(agent: LaunchAgent, id: &str) -> Option<String> {
+    if !core_vm::workspace::clean::is_agent_session_id(id) {
+        return None;
+    }
+    let cmd = match agent {
+        LaunchAgent::Claude => format!("claude --resume {id}"),
+        LaunchAgent::Codex => format!("codex resume {id}"),
+        LaunchAgent::Shell => return None,
+    };
+    is_safe(&cmd).then_some(cmd)
 }
 
 pub fn is_safe(command: &str) -> bool {
@@ -139,6 +155,24 @@ mod tests {
         assert_eq!(launch_argv("codex", false, Some("/bin/zsh")), ["/bin/zsh", "-l", "-c", "codex; exec /bin/zsh -l"]);
         assert_eq!(launch_argv("codex", false, None)[0], "/bin/sh");
         assert_eq!(LaunchAgent::Shell.program(), None);
+    }
+
+    #[test]
+    fn resume_replaces_the_flags_and_needs_a_bare_uuid() {
+        let id = "11111111-2222-3333-4444-555555555555";
+        let mut r = LaunchRequest::local(Some("/r".into()), LaunchAgent::Claude);
+        r.model = Some("opus".into());
+        r.resume = Some(id.into());
+        assert_eq!(r.command().as_deref(), Some("claude --resume 11111111-2222-3333-4444-555555555555"));
+        r.agent = LaunchAgent::Codex;
+        assert_eq!(r.command().as_deref(), Some("codex resume 11111111-2222-3333-4444-555555555555"));
+        r.agent = LaunchAgent::Shell;
+        assert_eq!(r.command(), None);
+        r.agent = LaunchAgent::Claude;
+        r.resume = Some("1; rm -rf /".into());
+        assert_eq!(r.command(), None);
+        r.resume = Some(format!("{id}x"));
+        assert_eq!(r.command(), None);
     }
 
     #[test]

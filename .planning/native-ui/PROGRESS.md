@@ -104,3 +104,9 @@ Nhật ký chạy dần, mới nhất ở cuối. Trạng thái từng WP: `wp-s
 - [~] Giao WIN-FILESEL14 (sonnet): chọn chép chữ trong Files, cây tự cập nhật.
 - 18/12 01:40 chủ nhân: "anh duyệt hết các thứ, em tự quyết định đi, anh đi ngủ". Main hiểu: tự chọn gói, tự nhận ảnh / màn mới, commit, merge, push 07:01 (cron một lần trong phiên; phiên tắt thì hẹn mất). KHÔNG tự suy ra được làm: MC-H5 cutover, đổi repo / quyền GitHub, đụng dữ liệu thật hay app đang chạy, nâng phiên bản / phát hành.
 - 18/12 chủ nhân: UI native GIỐNG HỆT Orca. Quyết định ở `DECISIONS.md` mục 2026-12-18; gói đo: ORCA-SPEC15 (opus, chỉ đọc), sau đó mới code theo gói.
+- [~] PHONE11 vòng 2 về (report còn để trống số test `@@TESTS@@`, main tự chạy: log `phone11-main`, `phone11-clippy`). Main đã đọc `secret_gate*`, `ipc_guard`, `secrets/*`: chưa thấy lỗi; bộ lọc nhanh `maybe_secret` bao trùm đủ `find_tokens` + `named_secrets`. Còn: reviewer độc lập (`a62d1c17828851817`) kiểm lại khi có chỗ trống (đang đủ 3 agent: TRY13, FILESEL14, ORCA-SPEC15), rồi mới commit.
+- [~] ORCA-SPEC15 đang chạy (opus), kết quả `SPEC-12-orca-parity.md`.
+- [x] PHONE11: main chạy lại 40 suite 2621 pass, clippy sạch. Còn review độc lập + test gateway Android.
+- [x] ORCA-SPEC15 về: SPEC-12 / 12a / 12b, 230 token, 36 điểm lệch, 10 gói OP1..OP10. Main chốt 8 câu ở DECISIONS.
+- Thứ tự Orca: OP1 (token, theme, font) -> OP2 (kit) -> OP3 OP4 OP5 OP6 OP9 -> OP7 OP8 -> OP10. OP1 brief `wp/ORCA-OP1.md`, giao khi có chỗ trống.
+- [~] PHONE11: reviewer đang kiểm vòng 2.

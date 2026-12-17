@@ -13,3 +13,8 @@
 - Model: opus. Không sửa code, không cargo.
 
 ## Nhật ký
+- 18/12 phần 1 + 2 xong: `SPEC-12a-orca-token-chu.md`, 230 token giải ra hex, 169 vào bảng; Geist đủ chữ tiếng Việt, thiếu 4 ký hiệu.
+- 18/12 phần 3 xong: `SPEC-12b-orca-vung.md`, 11 nhóm vùng, 4 mục CHƯA RÕ.
+- 18/12 phần 4 xong: bảng chênh lệch 36 dòng (10 cao, 17 vừa, 9 thấp) ở `SPEC-12-orca-parity.md`.
+- 18/12 phần 5 xong: chia OP1 tới OP10, kèm nghiệm thu, scene, rủi ro. Phát hiện `mono-light` / `mono-dark` đã có sẵn.
+- 18/12 phần 6 xong: cách kiểm bằng test và danh sách chỉ kiểm được bằng mắt.

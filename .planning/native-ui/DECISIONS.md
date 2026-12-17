@@ -87,3 +87,12 @@ Chủ nhân chọn qua Telegram: theme next (galaxy, orrery, mist...) trên cả
   - KHÔNG chép: tên, logo, icon thương hiệu, ảnh, thú cưng, chữ quảng bá của Orca. App vẫn là Orrery. Chép token / cấu trúc / logic thì ghi công MIT trong `THIRD_PARTY_NOTICES`.
   - Tính năng Orrery có mà Orca không có (Quỹ đạo, Disk, Telegram, Remote role...) giữ lại, mặc theo ngôn ngữ giao diện Orca. Tính năng Orca có mà Orrery không có (Bots, Automations, Tasks, browser pane...) KHÔNG làm trong đợt này.
   - Khác nhau giữa Orca và luật cũ (wireframe 15/12, mật độ rail, diff full width, màu trạng thái luôn kèm icon + chữ): phần hình thức theo Orca; luật dữ liệu, an toàn, tiếp cận và các góp ý riêng của chủ nhân (thụt lề hẹp, dòng diff full width) giữ.
+- 18/12 main chốt 8 câu của SPEC-12 (chủ nhân giao tự quyết, đổi được):
+  1. Theme mới id `neutral-dark` / `neutral-light` (sửa chỗ ghi `mono-*` ở trên: `mono-*` đã tồn tại với màu khác, giữ nguyên). Mặc định chỉ đổi ở bản native, khi người dùng chưa lưu theme.
+  2. Titlebar tự vẽ h36: làm thử trước ở OP3; hỏng kéo / snap / DPI thì giữ titlebar Windows tô màu khung.
+  3. Changes / Files / Git log vào sidebar phải, vẫn mở thành tab được.
+  4. Settings thành trang trong cửa sổ chính.
+  5. Terminal 14px, con trỏ khối, dòng 1.0: chỉ cho người chưa chỉnh; dấu tiếng Việt bị cắt thì tăng dòng lên mức nhỏ nhất không cắt.
+  6. Contrast terminal giữ 4.5; ANSI giữ màu gốc Orca, test đổi sang kiểm màu SAU `minimum_contrast` (màu người dùng thật sự thấy), không hạ ngưỡng.
+  7. Thụt lề cây giữ 10. 8. Màu cú pháp Monaco để sau.
+  - Màu chữ Orca không đạt 4.5: dùng màu thay ở SPEC-12a 1.3.

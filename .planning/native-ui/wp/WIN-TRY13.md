@@ -24,3 +24,8 @@
 - Màn 1 (mở lần đầu): e2e.json sau 1228 ms lần đầu, 677 ms lần 2; rail + Monitor hiện, 2 frame đầu p50 67 ms.
 - Màn 6 (terminal): shell cmd.exe mở ở HOME THẬT (`C:\Users\dauph`) dù USERPROFILE đã đổi (dirs::home_dir); gõ tiếng Việt qua bridge OK; split / resize / đóng pane OK.
 - Màn 2 (Git Log): mở bằng Ctrl+K "git log" OK, cây refs, Fetch (thấy commit mới từ clone khác), Push xem trước + push lên bare OK, secret thật (ghp_ giả không chứa "fake"/"example") bị chặn "Push anyway / Back" OK, branch tạo / huỷ OK, xoá (hộp native -d rồi -D) OK, stash apply / pop / drop OK.
+
+### 2026-12-18 02:05
+- Màn 3 (Files): md render (bảng, code, tiêu đề), link tương đối mở được, link ra ngoài root bị bỏ qua, sửa file bên ngoài thì viewer tự cập nhật sau ~3s, json (Tree/Code), yaml, yaml hỏng báo lỗi rõ, png / svg vẽ đúng (đếm pixel), nhị phân "Binary file, not shown", file > 2 MB "File over 2 MB, not shown". Tắt "Open files in every folder" ghi `preview-full-access.json` `{"full":false}`.
+- Màn 4 (Changes): stage hunk, commit tiếng Việt, chặn secret lúc commit staged ("Commit anyway"), conflict (Take both, Mark resolved, commit merge) OK; chọn chữ Inline + Split + Ctrl+C OK (triple click = cả dòng, double click = từ, kéo ra mép dưới tự cuộn). LỖI: view Changes KHÔNG tự tải lại khi file / index đổi bên ngoài (phải bấm nút làm mới) dù đang hiện; nghi `vm/watch.rs` hoặc `features/changes/view.rs:99`.
+- Màn 5 (Cài đặt): cửa sổ riêng "Settings"; công tắc toast / in-app lưu vào `prefs-v1.json` và toast kind xuống `notify.json` OK. Nhắc: hộp xác nhận native (TaskDialog) hiện tiếng Việt dù UI tiếng Anh.

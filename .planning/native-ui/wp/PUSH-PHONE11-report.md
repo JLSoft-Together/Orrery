@@ -23,7 +23,7 @@
 - Mục 2 đến 7: test viết sau code, nên kiểm bằng cách gỡ các lớp bảo vệ rồi chạy lại: 4 / 4 test `ipc_guard` và 12 test `secret_gate` đỏ. Trả code lại thì xanh. Không phải đỏ trước đúng nghĩa.
 
 ## Số test
-@@TESTS@@
+Main chạy lại 18/12: `host-core` + `core-desk` + `ui-api` 40 suite, 2621 pass, 0 fail, 3 ignored; clippy `-D warnings` sạch. Gateway Android: xem log `phone11-gateway`.
 
 ## Số đo (bản debug, Windows)
 - Push `package-lock.json` 2,1 MB + bundle JS 1 dòng 1,5 MB: không bị chặn, quét 752 ms (trước khi thêm bộ lọc nhanh: 15 766 ms).

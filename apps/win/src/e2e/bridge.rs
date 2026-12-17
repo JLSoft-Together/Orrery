@@ -36,7 +36,7 @@ struct Bridge {
 
 impl Adapter for Bridge {
     fn info(&self) -> AppInfo {
-        AppInfo { app: "orrery-win".into(), version: crate::boot::single::VERSION.into(), os: std::env::consts::OS.into(), build: if cfg!(debug_assertions) { "debug".into() } else { "qa".into() } }
+        AppInfo { app: "orrery-win".into(), version: crate::boot::single::version().into(), os: std::env::consts::OS.into(), build: if cfg!(debug_assertions) { "debug".into() } else { "qa".into() } }
     }
 
     fn targets_agent_pane(&self, cmd: &Cmd) -> bool {

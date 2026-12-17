@@ -345,3 +345,20 @@ impl Scrollbar {
     pub const THUMB_MIN: Pixels = px(28.0);
     pub const EDITOR_LANE: Pixels = px(14.0);
 }
+
+pub struct SettingRow;
+
+impl SettingRow {
+    pub const LABEL: Pixels = px(14.0);
+    pub const LABEL_LINE: Pixels = px(20.0);
+    pub const HINT: Pixels = px(12.0);
+    pub const HINT_LINE: Pixels = px(16.0);
+    pub const TEXT_GAP: Pixels = px(4.0);
+}
+
+pub struct CodeView;
+
+impl CodeView {
+    pub const ROW: Pixels = px(19.0);
+    pub const TEXT: Pixels = px(14.0);
+}

@@ -94,7 +94,7 @@ pub use status::{attention_badge, count, dot, meter, status_badge, status_icon, 
 pub use surface::{
     Elevation, banner, canvas_fill, chrome_bar, empty_state, menu_item, menu_item_danger, menu_rule, menu_section, panel, popover, rule, scrim, shadow, shimmer, sidebar, sidebar_w, split_divider, vrule,
 };
-pub use tab::{crumb_sep, pane_header, tab, tab_strip};
+pub use tab::{TabLook, crumb_sep, divider_between, pane_header, tab, tab_strip};
 pub use text::{Tone, body, caption, heading, icon, icon_lg, mono, tag_width, text, text_width, truncate};
 pub use timeline::{context_menu, floating, seg_color, timeline_strip};
 pub use tip::tip;

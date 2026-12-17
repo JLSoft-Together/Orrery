@@ -1,7 +1,8 @@
 use crate::ui::fonts;
 use crate::ui::syntax::{Span, SyntaxKind};
 use crate::ui::theme::{SyntaxColors, Theme, hsla, mix, theme};
-use crate::ui::tokens::{Size, Space, Type};
+use crate::ui::tokens::parts::CodeView;
+use crate::ui::tokens::{Size, Space};
 use gpui::{AnyElement, App, Div, ElementId, HighlightStyle, Hsla, SharedString, Stateful, StyledText, div, prelude::*};
 use std::ops::Range;
 
@@ -113,8 +114,8 @@ pub fn code_line_ext(id: impl Into<ElementId>, line: CodeLine<'_>, ext: LineExt,
     };
     let fill = row_fill(line.tone, line.selected, th);
     let bg = fill.row;
-    let mut row = div().id(id).w_full().min_w_full().flex().flex_none().rounded_none().font(fonts::mono()).text_size(Type::SM);
-    row = if line.wrap { row.min_h(Size::CODE_ROW).items_start() } else { row.h(Size::CODE_ROW).items_center().whitespace_nowrap() };
+    let mut row = div().id(id).w_full().min_w_full().flex().flex_none().rounded_none().font(fonts::mono()).text_size(CodeView::TEXT);
+    row = if line.wrap { row.min_h(CodeView::ROW).items_start() } else { row.h(CodeView::ROW).items_center().whitespace_nowrap() };
     if let Some(bg) = bg {
         row = row.bg(bg);
     }
@@ -132,7 +133,7 @@ pub fn code_line_ext(id: impl Into<ElementId>, line: CodeLine<'_>, ext: LineExt,
         _ => "",
     };
     if let Some(lead) = ext.lead {
-        let mut cell = div().w(Size::CODE_ROW).h(Size::CODE_ROW).flex_none().flex().items_center().justify_center();
+        let mut cell = div().w(CodeView::ROW).h(CodeView::ROW).flex_none().flex().items_center().justify_center();
         if let Some(child) = lead {
             cell = cell.child(child);
         }

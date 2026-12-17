@@ -4,7 +4,6 @@ use gpui::{Bounds, Entity, Modifiers, MouseButton, MouseDownEvent, Pixels, Point
 use orrery_win::boot::args::StartOpts;
 use orrery_win::features::files::FilesView;
 use orrery_win::ui::kit::code_text_left;
-use orrery_win::ui::tokens::Size;
 use orrery_win::vm::channels::{ChannelHub, Channels, FakeChannels};
 use orrery_win::vm::files::LocalFileSource;
 use orrery_win::window::main_win::install_globals;
@@ -56,7 +55,7 @@ pub fn area(view: &Entity<FilesView>, cx: &VisualTestContext) -> Bounds<Pixels> 
 
 pub fn spot(view: &Entity<FilesView>, cx: &VisualTestContext, ix: usize, col: Col) -> Point<Pixels> {
     let b = area(view, cx);
-    let y = b.origin.y + px(f32::from(Size::CODE_ROW) * (ix as f32 + 0.5));
+    let y = b.origin.y + px(f32::from(orrery_win::ui::tokens::parts::CodeView::ROW) * (ix as f32 + 0.5));
     let x = match col {
         Col::Start => b.origin.x + code_text_left() + px(1.0),
         Col::End => b.origin.x + b.size.width - px(40.0),

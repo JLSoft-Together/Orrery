@@ -1,7 +1,6 @@
 use super::md_rows::selection_text;
 use super::view::{FilesView, Viewer};
 use crate::ui::kit::{self, DiffItem, DiffSel, Press, TextPos};
-use crate::ui::tokens::Size;
 use gpui::{AnyElement, App, Bounds, ClipboardItem, Context, KeyDownEvent, MouseButton, MouseDownEvent, MouseMoveEvent, Pixels, Point, Task, Window, canvas, div, prelude::*};
 use std::cell::Cell;
 use std::rc::Rc;
@@ -249,7 +248,7 @@ impl FilesView {
             return true;
         }
         let (top, bottom) = (f32::from(area.origin.y), f32::from(area.origin.y + area.size.height));
-        let mut rows = kit::diff_edge_rows(f32::from(mouse.y), top, bottom, f32::from(Size::CODE_ROW));
+        let mut rows = kit::diff_edge_rows(f32::from(mouse.y), top, bottom, self.code.row());
         if rows == 0 {
             rows = self.fsel.hold;
         }

@@ -10,7 +10,7 @@ mod data;
 pub const UI: &str = "Geist";
 const UI_ID: &str = "geist";
 pub const MONO: &str = "Cascadia Mono";
-pub const TERM_SIZE: f32 = 12.5;
+pub const TERM_SIZE: f32 = 14.0;
 
 const FILES: [&[u8]; 3] = [
     include_bytes!("../../assets/fonts/CascadiaMono-Terminal.ttf"),

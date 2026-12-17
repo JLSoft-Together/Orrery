@@ -24,7 +24,7 @@ impl DiskView {
     pub(super) fn treemap(&self, items: &[DiskEntry], cx: &mut Context<Self>) -> Div {
         let sizes: Vec<f64> = items.iter().map(|e| e.size).collect();
         let tiles = layout(&sizes, MAP_W, MAP_H);
-        let mut root = div().relative().w_full().h(Size::TREEMAP_H * 2.0).flex_none();
+        let mut root = div().relative().w_full().h(Size::TREEMAP_FULL_H).flex_none();
         for t in tiles {
             let Some(e) = items.get(t.index) else { continue };
             let (path, dir) = (e.path.clone(), e.dir);

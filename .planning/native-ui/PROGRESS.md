@@ -52,3 +52,4 @@ Nhật ký chạy dần, mới nhất ở cuối. Trạng thái từng WP: `wp-s
 - [x] Clippy apps/core (term-core, core-vm, host-core, ffi-swift) sạch với -D warnings. Đang check apps/shell.
 - [x] apps/shell check OK. Review FIND6 + sửa của main (sonnet): 0 HIGH, 3 MED, 9 LOW (MED: git grep LC_ALL=C không gập chữ hoa có dấu; mở thư mục không phải repo ghi đè tab đã nhớ; Alt+Shift+F ngoài repo mất focus). Đang chụp 7 cảnh mới (`tests/scene_support/tools.rs`).
 - [x] Chụp 14 ảnh 7 màn mới (`.jin/shots-1217`), main đã xem 7 màn: sửa harness thiếu icon (`with_assets`), menu Options bị ép dòng, tiêu đề hunk đè dòng code, cột TODO. Ảnh mẫu cũ (baseline, không icon) CHƯA ghi lại, chờ chủ nhân duyệt.
+- Chủ nhân DUYỆT chụp đè bộ ảnh mẫu (`apps/win/tests/shots/baseline`, có icon) và các màn mới. Chụp lại toàn bộ sau khi GIT8 + FIND6 vòng 2 xong, trước khi merge. Lời duyệt này chỉ cho ảnh, không gồm push hay ô gõ toast.

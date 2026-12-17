@@ -77,7 +77,10 @@ pub fn core_source(notifier: Arc<dyn Notifier>, cx: &mut App) -> (Box<dyn Sessio
     cx.set_global(crate::app::toasts::ToastPorts(Arc::new(crate::app::toasts_core::CoreToasts::new(slot.clone()))));
     cx.set_global(crate::vm::channels::ChannelHub(Arc::new(crate::vm::core_source::CoreChannels::new(slot.clone()))));
     let stop = slot.clone();
-    cx.on_app_quit(move |_| {
+    cx.on_app_quit(move |cx| {
+        super::close::mark_quitting();
+        crate::boot::single::begin_close();
+        super::visibility::conceal_all(cx);
         stop.shutdown();
         async {}
     })

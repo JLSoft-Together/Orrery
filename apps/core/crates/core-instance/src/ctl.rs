@@ -5,7 +5,7 @@ use std::thread::JoinHandle;
 use std::time::Duration;
 
 use crate::info::{ct_eq, AppInfo};
-use crate::proto::{decode_request, encode_reply, HelloReply, Op, Reply, ERR_DECLINED, ERR_TOKEN, LINE_MAX};
+use crate::proto::{decode_request, encode_reply, HelloReply, Op, Reply, ERR_CLOSING, ERR_DECLINED, ERR_TOKEN, LINE_MAX};
 
 pub const CONN_MAX: usize = 8;
 
@@ -21,6 +21,7 @@ pub struct Shared {
     pub pid: u32,
     pub handler: Arc<dyn Handler>,
     pub stop: AtomicBool,
+    pub closing: AtomicBool,
     pub active: AtomicUsize,
 }
 
@@ -31,6 +32,9 @@ pub fn answer(line: &str, shared: &Shared) -> Reply {
     };
     if !ct_eq(&req.token, &shared.token) {
         return Reply::Error(ERR_TOKEN.into());
+    }
+    if shared.closing.load(Ordering::SeqCst) {
+        return Reply::Error(ERR_CLOSING.into());
     }
     match req.op {
         Op::Hello => Reply::Hello(HelloReply { channel: shared.app.channel.clone(), version: shared.app.version.clone(), pid: shared.pid }),
@@ -145,7 +149,7 @@ mod tests {
     }
 
     fn shared(h: Arc<Seen>) -> Shared {
-        Shared { token: "secret".into(), app: AppInfo::new("stable", "5.0.0"), pid: 7, handler: h, stop: AtomicBool::new(false), active: AtomicUsize::new(0) }
+        Shared { token: "secret".into(), app: AppInfo::new("stable", "5.0.0"), pid: 7, handler: h, stop: AtomicBool::new(false), closing: AtomicBool::new(false), active: AtomicUsize::new(0) }
     }
 
     fn line(op: Op, token: &str) -> String {

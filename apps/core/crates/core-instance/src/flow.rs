@@ -1,13 +1,15 @@
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use crate::compat::HIDDEN_ARG;
 use crate::info::AppInfo;
 use crate::peer::{Peer, QuitAnswer};
 use crate::proto::HelloReply;
-use crate::Guard;
+use crate::turnover::turning;
+use crate::{Guard, Outcome};
 
 pub const HELLO_TRIES: u32 = 5;
 pub const HELLO_GAP: Duration = Duration::from_millis(200);
+pub const TURN_WAIT: Duration = Duration::from_secs(20);
 pub const QUIT_WAIT: Duration = Duration::from_secs(30);
 pub const QUIT_POLL: Duration = Duration::from_millis(200);
 pub const QUIT_REASON: &str = "channel-switch";
@@ -61,32 +63,60 @@ pub fn plan(me: &AppInfo, peer: Option<&HelloReply>, opened: &Opened, legacy: bo
     }
 }
 
+enum Greeting {
+    Hello(HelloReply),
+    Free(Guard),
+    Silent,
+}
+
+fn greet(peer: &Peer, legacy: bool, until: Instant) -> Greeting {
+    let mut tries = 0;
+    loop {
+        let e = match peer.hello() {
+            Ok(h) => return Greeting::Hello(h),
+            Err(e) => e,
+        };
+        tries += 1;
+        if !legacy && turning(&e) && Instant::now() < until {
+            if let Ok(Outcome::Owner(g)) = crate::acquire(&peer.layout().dir) {
+                return Greeting::Free(g);
+            }
+        } else if tries >= HELLO_TRIES {
+            return Greeting::Silent;
+        }
+        std::thread::sleep(HELLO_GAP);
+    }
+}
+
+fn quit_and_take(peer: &Peer) -> std::io::Result<Second> {
+    Ok(match peer.quit(QUIT_REASON, QUIT_WAIT) {
+        Ok(QuitAnswer::Quitting) => peer.wait_released(QUIT_WAIT, QUIT_POLL).map_or(Second::Declined, Second::Proceed),
+        Err(e) if turning(&e) => return Err(e),
+        Ok(QuitAnswer::Declined) | Err(_) => Second::Declined,
+    })
+}
+
 pub fn second_instance(peer: &Peer, me: &AppInfo, opened: &Opened, legacy: bool, ask_quit: &dyn Fn(&HelloReply) -> bool) -> Second {
-    let hello = peer.hello_retry(HELLO_TRIES, HELLO_GAP);
-    match plan(me, hello.as_ref(), opened, legacy) {
-        Plan::Link(url) => {
-            let _ = peer.link(&url);
-            Second::Done
-        }
-        Plan::Show => {
-            let _ = peer.show();
-            Second::Done
-        }
-        Plan::Exit => Second::Done,
-        Plan::LegacyRunning => Second::LegacyRunning,
-        Plan::NotResponding => Second::NotResponding,
-        Plan::AskQuit => {
-            let Some(h) = hello else { return Second::NotResponding };
-            if !ask_quit(&h) {
-                return Second::Done;
-            }
-            match peer.quit(QUIT_REASON, QUIT_WAIT) {
-                Ok(QuitAnswer::Quitting) => match peer.wait_released(QUIT_WAIT, QUIT_POLL) {
-                    Some(g) => Second::Proceed(g),
-                    None => Second::Declined,
-                },
-                Ok(QuitAnswer::Declined) | Err(_) => Second::Declined,
-            }
+    let until = Instant::now() + TURN_WAIT;
+    loop {
+        let hello = match greet(peer, legacy, until) {
+            Greeting::Free(g) => return Second::Proceed(g),
+            Greeting::Hello(h) => Some(h),
+            Greeting::Silent => None,
+        };
+        let told = match plan(me, hello.as_ref(), opened, legacy) {
+            Plan::Link(url) => peer.link(&url).map(|()| Second::Done),
+            Plan::Show => peer.show().map(|()| Second::Done),
+            Plan::Exit => Ok(Second::Done),
+            Plan::LegacyRunning => Ok(Second::LegacyRunning),
+            Plan::NotResponding => Ok(Second::NotResponding),
+            Plan::AskQuit if hello.as_ref().is_some_and(ask_quit) => quit_and_take(peer),
+            Plan::AskQuit => Ok(Second::Done),
+        };
+        match told {
+            Ok(second) => return second,
+            Err(e) if turning(&e) && Instant::now() < until => std::thread::sleep(HELLO_GAP),
+            Err(_) => return Second::NotResponding,
         }
     }
 }

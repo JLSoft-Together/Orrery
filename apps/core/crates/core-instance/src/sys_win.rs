@@ -144,6 +144,10 @@ fn open_client(pipe: &str, until: Instant) -> io::Result<File> {
     }
 }
 
+pub fn allow_foreground(pid: u32) {
+    unsafe { windows_sys::Win32::UI::WindowsAndMessaging::AllowSetForegroundWindow(pid) };
+}
+
 pub fn exchange(pipe: &str, line: &str, _read: Duration) -> io::Result<String> {
     let mut f = open_client(pipe, Instant::now() + Duration::from_secs(2))?;
     f.write_all(line.as_bytes())?;

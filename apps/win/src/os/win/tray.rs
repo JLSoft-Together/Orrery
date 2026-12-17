@@ -3,11 +3,11 @@ use std::sync::OnceLock;
 
 use windows::Win32::Foundation::{HINSTANCE, HWND, LPARAM, LRESULT, POINT, WPARAM};
 use windows::Win32::System::LibraryLoader::GetModuleHandleW;
-use windows::Win32::UI::Shell::{NIF_ICON, NIF_MESSAGE, NIF_TIP, NIM_ADD, NIM_DELETE, NIM_MODIFY, NOTIFY_ICON_MESSAGE, NOTIFYICONDATAW, Shell_NotifyIconW};
+use windows::Win32::UI::Shell::{DefSubclassProc, NIF_ICON, NIF_MESSAGE, NIF_TIP, NIM_ADD, NIM_DELETE, NIM_MODIFY, NOTIFY_ICON_MESSAGE, NOTIFYICONDATAW, RemoveWindowSubclass, SetWindowSubclass, Shell_NotifyIconW};
 use windows::Win32::UI::WindowsAndMessaging::{
-    AppendMenuW, CreatePopupMenu, CreateWindowExW, DefWindowProcW, DestroyMenu, DestroyWindow, GetCursorPos, HICON, HWND_MESSAGE, MF_CHECKED, MF_GRAYED, MF_SEPARATOR, MF_STRING,
-    PostMessageW, RegisterClassW, RegisterWindowMessageW, SetForegroundWindow, TPM_NONOTIFY, TPM_RETURNCMD, TPM_RIGHTBUTTON, TrackPopupMenu, UnregisterClassW, WINDOW_EX_STYLE,
-    WINDOW_STYLE, WM_APP, WM_CONTEXTMENU, WM_LBUTTONUP, WM_NULL, WM_POWERBROADCAST, WM_RBUTTONUP, WNDCLASSW,
+    AppendMenuW, ChangeWindowMessageFilterEx, CreatePopupMenu, CreateWindowExW, DefWindowProcW, DestroyMenu, DestroyWindow, GetCursorPos, HICON, MF_CHECKED, MF_GRAYED, MF_SEPARATOR,
+    MF_STRING, MSGFLT_ALLOW, PostMessageW, RegisterClassW, RegisterWindowMessageW, SetForegroundWindow, TPM_NONOTIFY, TPM_RETURNCMD, TPM_RIGHTBUTTON, TrackPopupMenu, UnregisterClassW,
+    WM_APP, WM_CLOSE, WM_CONTEXTMENU, WM_LBUTTONUP, WM_NCDESTROY, WM_NULL, WM_POWERBROADCAST, WM_RBUTTONUP, WNDCLASSW, WS_EX_NOACTIVATE, WS_EX_TOOLWINDOW, WS_POPUP,
 };
 use windows::core::{HSTRING, PCWSTR, w};
 
@@ -16,10 +16,12 @@ use crate::os::OsEvent;
 use crate::os::instance::class_name;
 use crate::os::tray_icons;
 use crate::os::tray_menu::{MenuItemModel, TrayView, event_of};
+use crate::window::{close, visibility};
 
 const WM_TRAY: u32 = WM_APP + 0x51;
 const TRAY_ID: u32 = 1;
 const CMD_BASE: usize = 100;
+const CLOSE_GUARD: usize = 1;
 
 struct State {
     hwnd: HWND,
@@ -69,11 +71,20 @@ fn current(s: &State) -> HICON {
 }
 
 fn readd() {
-    STATE.with(|s| {
-        if let Some(s) = s.borrow().as_ref() {
-            notify(NIM_ADD, s.hwnd, current(s), &s.tip);
-        }
-    });
+    let Some((hwnd, icon, tip)) = STATE.with(|s| s.borrow().as_ref().map(|s| (s.hwnd, current(s), s.tip.clone()))) else { return };
+    let added = notify(NIM_ADD, hwnd, icon, &tip);
+    crate::boot::log::line(&format!("tray: taskbar created, icon added {added}"));
+}
+
+unsafe extern "system" fn close_guard(hwnd: HWND, msg: u32, wparam: WPARAM, lparam: LPARAM, _id: usize, _data: usize) -> LRESULT {
+    if msg == WM_CLOSE && !close::quitting() {
+        close::request(close::Ask::Close);
+        return LRESULT(0);
+    }
+    if msg == WM_NCDESTROY {
+        let _ = unsafe { RemoveWindowSubclass(hwnd, Some(close_guard), CLOSE_GUARD) };
+    }
+    unsafe { DefSubclassProc(hwnd, msg, wparam, lparam) }
 }
 
 fn menu_label(label: &str) -> HSTRING {
@@ -126,6 +137,13 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wparam: WPARAM, lparam: 
             }
             LRESULT(0)
         }
+        visibility::WM_PRESENT => {
+            if let Some(main) = STATE.with(|s| s.borrow().as_ref().map(|s| s.main)) {
+                visibility::present(main);
+            }
+            LRESULT(0)
+        }
+        WM_CLOSE => LRESULT(0),
         WM_POWERBROADCAST => {
             if let Some(ev) = crate::os::power::from_wparam(wparam.0 as u32) {
                 crate::os::power::on_event(ev);
@@ -155,7 +173,7 @@ impl MsgWindow {
         if unsafe { RegisterClassW(&wc) } == 0 {
             eprintln!("orrery-win: register tray class failed");
         }
-        let hwnd = unsafe { CreateWindowExW(WINDOW_EX_STYLE(0), &class, w!("Orrery"), WINDOW_STYLE(0), 0, 0, 0, 0, Some(HWND_MESSAGE), None, Some(hinst), None) };
+        let hwnd = unsafe { CreateWindowExW(WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE, &class, w!("Orrery tray"), WS_POPUP, 0, 0, 0, 0, None, None, Some(hinst), None) };
         let hwnd = match hwnd {
             Ok(h) => h,
             Err(e) => {
@@ -164,28 +182,35 @@ impl MsgWindow {
                 return None;
             }
         };
-        taskbar_created();
+        let _ = unsafe { ChangeWindowMessageFilterEx(hwnd, taskbar_created(), MSGFLT_ALLOW, None) };
+        if !unsafe { SetWindowSubclass(main, Some(close_guard), CLOSE_GUARD, 0) }.as_bool() {
+            eprintln!("orrery-win: close guard failed");
+        }
         let state = State { hwnd, main, tx, app_icon: app_icon(), icon: None, tip: "Orrery".into(), items: Vec::new() };
         if !notify(NIM_ADD, hwnd, state.app_icon, &state.tip) {
             eprintln!("orrery-win: tray icon add failed");
         }
         STATE.with(|s| *s.borrow_mut() = Some(state));
+        visibility::set_presenter(Some(hwnd));
         let _power = super::power::register(hwnd);
         Some(MsgWindow { hwnd, class, hinst, _power })
     }
 
     pub fn apply(&self, view: &TrayView) {
         let icon = png_icon(tray_icons::bytes(view.icon), tray_icons::pixel_size(view.icon) as i32);
-        STATE.with(|s| {
+        let next = STATE.with(|s| {
             let mut guard = s.borrow_mut();
-            let Some(state) = guard.as_mut() else { return };
+            let state = guard.as_mut()?;
             state.items = view.items.clone();
             state.tip = view.tooltip.clone();
-            if icon.is_some() {
-                state.icon = icon;
-            }
-            notify(NIM_MODIFY, state.hwnd, current(state), &state.tip);
+            let old = icon.and_then(|i| state.icon.replace(i));
+            Some((state.hwnd, current(state), state.tip.clone(), old))
         });
+        if let Some((hwnd, icon, tip, _old)) = next
+            && !notify(NIM_MODIFY, hwnd, icon, &tip)
+        {
+            notify(NIM_ADD, hwnd, icon, &tip);
+        }
     }
 }
 
@@ -195,6 +220,7 @@ impl Drop for MsgWindow {
         unsafe {
             let _ = Shell_NotifyIconW(NIM_DELETE, &data);
         }
+        visibility::set_presenter(None);
         STATE.with(|s| s.borrow_mut().take());
         unsafe {
             let _ = DestroyWindow(self.hwnd);

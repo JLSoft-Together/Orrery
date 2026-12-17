@@ -38,6 +38,16 @@ pub fn data_dir() -> PathBuf {
     lookup("CCM_DATA_DIR").filter(|d| !d.trim().is_empty()).map(PathBuf::from).unwrap_or_else(|| app_support().join(DATA_FOLDER))
 }
 
+pub const JUST_CLOSED: std::time::Duration = std::time::Duration::from_secs(15);
+
+pub fn begin_close() {
+    core_instance::begin_close(&data_dir());
+}
+
+pub fn just_closed() -> bool {
+    core_instance::closed_within(&data_dir(), JUST_CLOSED)
+}
+
 pub fn no_single_gate(e2e_build: bool, isolated: bool, flag: Option<&str>) -> bool {
     e2e_build && isolated && flag == Some("1")
 }
@@ -121,10 +131,11 @@ pub use forward::{deliver_link, forward_second, forward_second_in};
 
 #[cfg(feature = "host")]
 mod backend {
+    use std::sync::atomic::Ordering;
     use std::sync::{Arc, Mutex};
     use std::time::Duration;
 
-    use host_core::facade::{CtlEvent, CtlSink, HostCore, Instance, InstanceOptions, InstanceStart, instance_acquire};
+    use host_core::facade::{CtlEvent, CtlSink, HostCore, Instance, InstanceOptions, InstanceStart, QuitAsk, instance_acquire};
 
     use super::*;
     use crate::vm::core_source::CoreSlot;
@@ -238,28 +249,62 @@ mod backend {
         }
         let slot = slot.clone();
         let spawned = std::thread::Builder::new().name("instance-publish".into()).spawn(move || {
-            let Some(core) = slot.wait_ready(PUBLISH_WAIT).cloned() else {
-                eprintln!("orrery-win: instance ctl: core not ready");
-                return;
-            };
-            let Ok(g) = held().lock() else { return };
-            let Some(instance) = g.as_ref() else { return };
-            if let Err(e) = instance.publish(&core, sink()) {
+            if let Some(Err(e)) = held().lock().ok().and_then(|g| g.as_ref().map(|i| i.publish_headless(slot_sink(&slot), Some(quit_ask(&slot))))) {
                 eprintln!("orrery-win: instance ctl: {e}");
             }
             if tauri_compat::enabled() {
-                let hold_core = core.clone();
-                let on_link: tauri_compat::OnLink = Arc::new(move |url| host_core::links::handle(&hold_core, url));
-                tauri_compat::hold(sender(), on_link);
+                let links = slot.clone();
+                tauri_compat::hold(sender(), Arc::new(move |url| core_link(&links, url.to_owned(), || {})));
             }
-            drop(g);
+            if slot.wait_ready(PUBLISH_WAIT).is_none() {
+                eprintln!("orrery-win: startup links: core not ready");
+            }
             for url in crate::os::deeplink::deliver_os(crate::os::deeplink::take_startup(), &sender()) {
-                host_core::links::handle(&core, &url);
+                core_link(&slot, url, || {});
             }
         });
         if let Err(e) = spawned {
             eprintln!("orrery-win: instance publish thread: {e}");
         }
+    }
+
+    fn core_link(slot: &Arc<CoreSlot>, url: String, then: impl FnOnce() + Send + 'static) {
+        let slot = slot.clone();
+        let spawned = std::thread::Builder::new().name("instance-link".into()).spawn(move || {
+            match slot.wait_ready(PUBLISH_WAIT) {
+                Some(core) => host_core::links::handle(core, &url),
+                None => eprintln!("orrery-win: link dropped: core not ready"),
+            }
+            then();
+        });
+        if let Err(e) = spawned {
+            eprintln!("orrery-win: instance link thread: {e}");
+        }
+    }
+
+    pub fn slot_sink(slot: &Arc<CoreSlot>) -> CtlSink {
+        let (slot, next) = (slot.clone(), sink());
+        Arc::new(move |ev| match ev {
+            CtlEvent::Link(url) => {
+                let next = next.clone();
+                core_link(&slot, url.clone(), move || next(CtlEvent::Link(url)));
+            }
+            other => next(other),
+        })
+    }
+
+    pub fn quit_ask(slot: &Arc<CoreSlot>) -> QuitAsk {
+        let slot = slot.clone();
+        Arc::new(move |max| {
+            let Some(core) = slot.core().filter(|c| !slot.stopped() && !c.quitting.load(Ordering::SeqCst)) else { return true };
+            let (tx, rx) = std::sync::mpsc::channel();
+            let asked = core.confirm_quit(move |ok| {
+                if tx.send(ok).is_err() && ok {
+                    let _ = sender().try_send(OsEvent::Quit);
+                }
+            });
+            asked && rx.recv_timeout(max).unwrap_or(false)
+        })
     }
 
     pub fn release() {
@@ -271,118 +316,8 @@ mod backend {
 }
 
 #[cfg(not(feature = "host"))]
-mod backend {
-    use std::sync::{Arc, Mutex};
-    use std::time::Duration;
-
-    use core_instance::{AppInfo, Guard, Handler, Outcome, Second};
-
-    use super::*;
-
-    fn held() -> &'static Mutex<Option<Guard>> {
-        static G: Mutex<Option<Guard>> = Mutex::new(None);
-        &G
-    }
-
-    fn app_info() -> AppInfo {
-        AppInfo::new(CHANNEL, VERSION)
-    }
-
-    pub struct Ctl {
-        pub tx: async_channel::Sender<OsEvent>,
-    }
-
-    impl Handler for Ctl {
-        fn quit(&self, _reason: &str, _timeout: Duration) -> bool {
-            self.tx.try_send(OsEvent::Quit).is_ok()
-        }
-
-        fn link(&self, url: &str) {
-            if let Some(ev) = event_for_link(url) {
-                let _ = self.tx.try_send(ev);
-            }
-        }
-
-        fn show(&self) {
-            let _ = self.tx.try_send(OsEvent::ShowMain);
-        }
-    }
-
-    #[cfg(feature = "e2e")]
-    pub fn deliver(url: &str) {
-        if let Some(ev) = event_for_link(url) {
-            let _ = sender().try_send(ev);
-        }
-    }
-
-    fn keep(guard: Guard) {
-        if let Ok(mut g) = held().lock() {
-            *g = Some(guard);
-        }
-    }
-
-    pub fn start(args: &[String]) -> Boot {
-        let dir = data_dir();
-        let outcome = match core_instance::acquire(&dir) {
-            Ok(o) => o,
-            Err(e) => {
-                eprintln!("orrery-win: instance lock {}: {e}", dir.display());
-                return Boot::Run;
-            }
-        };
-        match outcome {
-            Outcome::Owner(guard) => {
-                if legacy() {
-                    return exit_with("instance.legacy");
-                }
-                keep(guard);
-                Boot::Run
-            }
-            Outcome::Other(peer) => {
-                if no_single() {
-                    eprintln!("orrery-win: data dir {} already in use", dir.display());
-                    return Boot::Exit;
-                }
-                let opened = core_instance::opened_from(&core_instance::compat::filter_args(args, &is_link), &is_link);
-                match core_instance::second_instance(&peer, &app_info(), &opened, legacy(), &|h| ask_switch(&h.channel)) {
-                    Second::Done => Boot::Exit,
-                    Second::Proceed(guard) => {
-                        keep(guard);
-                        Boot::Run
-                    }
-                    Second::Declined => exit_with("instance.notQuit"),
-                    Second::NotResponding => exit_with("instance.notResponding"),
-                    Second::LegacyRunning => exit_with("instance.legacy"),
-                }
-            }
-        }
-    }
-
-    pub fn publish() {
-        let Ok(mut g) = held().lock() else { return };
-        let Some(guard) = g.as_mut() else { return };
-        if no_single() || guard.is_published() {
-            return;
-        }
-        if let Err(e) = guard.publish(app_info(), Arc::new(Ctl { tx: sender() })) {
-            eprintln!("orrery-win: instance ctl: {e}");
-        }
-        if tauri_compat::enabled() {
-            tauri_compat::hold(sender(), Arc::new(|_| {}));
-        }
-    }
-
-    pub fn request_quit() {
-        let _ = sender().try_send(OsEvent::Quit);
-    }
-
-    pub fn release() {
-        tauri_compat::release();
-        if let Ok(mut g) = held().lock() {
-            g.take();
-        }
-    }
-}
+#[path = "single/plain.rs"]
+mod backend;
 
 #[cfg(feature = "host")]
 pub use backend::publish_headless;

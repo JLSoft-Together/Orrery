@@ -5,6 +5,7 @@ use crate::ui::theme::{Theme, theme};
 use crate::vm::model::VmModel;
 use crate::vm::status::Status;
 use crate::vm::tree::session_status;
+use crate::window::deliver::Door;
 use gpui::{App, Context, Window};
 use std::time::Duration;
 #[cfg(feature = "host")]
@@ -199,16 +200,20 @@ impl Root {
     }
 
     fn pump_wake(&mut self, wake: async_channel::Receiver<Duration>, window: &mut Window, cx: &mut Context<Self>) {
+        let door = Door::of(window, cx);
         cx.spawn_in(window, async move |this, cx| {
             while let Ok(d) = wake.recv().await {
                 cx.background_executor().timer(d).await;
-                let alive = this.update_in(cx, |root, _, cx| {
-                    let vm = root.vm.clone();
-                    if let Some(o) = root.os.as_mut() {
-                        o.tick(vm.read(cx));
-                    }
+                let root = this.clone();
+                let sent = door.deliver(cx, move |_, cx| {
+                    let _ = root.update(cx, |root, cx| {
+                        let vm = root.vm.clone();
+                        if let Some(o) = root.os.as_mut() {
+                            o.tick(vm.read(cx));
+                        }
+                    });
                 });
-                if alive.is_err() {
+                if sent.await.is_err() {
                     break;
                 }
             }
@@ -224,27 +229,35 @@ impl Root {
         }
     }
 
+    fn on_os(&mut self, ev: OsEvent, window: &mut Window, cx: &mut Context<Self>) {
+        match ev {
+            OsEvent::ShowMain => {
+                crate::window::visibility::reveal(window);
+                crate::ui::motion::refresh_os(cx);
+            }
+            OsEvent::OpenSession { id, .. } => {
+                crate::window::visibility::reveal(window);
+                self.open_session(&id, window, cx);
+            }
+            OsEvent::OpenCompact => crate::window::compact::open(cx, self.vm.clone(), self.services.clone()),
+            OsEvent::OpenLogs => {
+                cx.open_with_system(std::path::Path::new(&data_dir()));
+            }
+            OsEvent::SetLogin(on) => self.set_login(on, cx),
+            OsEvent::QuitRequest => crate::boot::single::request_quit(),
+            OsEvent::Quit => cx.quit(),
+        }
+    }
+
     fn pump_os(&mut self, events: async_channel::Receiver<OsEvent>, window: &mut Window, cx: &mut Context<Self>) {
+        let door = Door::of(window, cx);
         cx.spawn_in(window, async move |this, cx| {
             while let Ok(ev) = events.recv().await {
-                let alive = this.update_in(cx, |root, window, cx| match ev {
-                    OsEvent::ShowMain => {
-                        crate::window::visibility::reveal(window);
-                        crate::ui::motion::refresh_os(cx);
-                    }
-                    OsEvent::OpenSession { id, .. } => {
-                        crate::window::visibility::reveal(window);
-                        root.open_session(&id, window, cx);
-                    }
-                    OsEvent::OpenCompact => crate::window::compact::open(cx, root.vm.clone(), root.services.clone()),
-                    OsEvent::OpenLogs => {
-                        cx.open_with_system(std::path::Path::new(&data_dir()));
-                    }
-                    OsEvent::SetLogin(on) => root.set_login(on, cx),
-                    OsEvent::QuitRequest => crate::boot::single::request_quit(),
-                    OsEvent::Quit => cx.quit(),
+                let root = this.clone();
+                let sent = door.deliver(cx, move |window, cx| {
+                    let _ = root.update(cx, |root, cx| root.on_os(ev, window, cx));
                 });
-                if alive.is_err() {
+                if sent.await.is_err() {
                     break;
                 }
             }

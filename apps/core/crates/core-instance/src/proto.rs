@@ -38,6 +38,7 @@ pub const ERR_TOKEN: &str = "token";
 pub const ERR_BAD: &str = "bad-request";
 pub const ERR_DECLINED: &str = "declined";
 pub const ERR_VERSION: &str = "version";
+pub const ERR_CLOSING: &str = "closing";
 
 pub fn encode_request(req: &Request) -> String {
     let mut v = json!({"v": VERSION, "token": req.token});

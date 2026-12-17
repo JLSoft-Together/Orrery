@@ -13,6 +13,7 @@ mod sys_unix;
 mod sys_win;
 #[doc(hidden)]
 pub mod testdir;
+mod turnover;
 
 use std::io;
 use std::path::Path;
@@ -20,12 +21,13 @@ use std::sync::atomic::{AtomicBool, AtomicUsize};
 use std::sync::Arc;
 
 pub use ctl::Handler;
-pub use flow::{opened_from, plan, second_instance, Opened, Plan, Second, HELLO_GAP, HELLO_TRIES, QUIT_POLL, QUIT_WAIT};
+pub use flow::{opened_from, plan, second_instance, Opened, Plan, Second, HELLO_GAP, HELLO_TRIES, QUIT_POLL, QUIT_WAIT, TURN_WAIT};
 pub use info::{ct_eq, now_ms, read_info, AppInfo, InstanceInfo};
 pub use paths::{hash8, hash8_of, mutex_name, pipe_name, socket_path, Layout, INFO_FILE, LOCK_FILE, SOCKET_FILE};
 pub use peer::{Peer, QuitAnswer};
 pub use proto::{HelloReply, Op, Reply, Request};
 pub use sha::sha256;
+pub use turnover::{begin_close, closed_within, turning, CLOSED_FILE};
 
 pub enum Outcome {
     Owner(Guard),
@@ -57,7 +59,8 @@ impl Guard {
         }
         let token = info::new_token()?;
         let pid = std::process::id();
-        let shared = Arc::new(ctl::Shared { token: token.clone(), app: app.clone(), pid, handler, stop: AtomicBool::new(false), active: AtomicUsize::new(0) });
+        let shared = Arc::new(ctl::Shared { token: token.clone(), app: app.clone(), pid, handler, stop: AtomicBool::new(false), closing: AtomicBool::new(false), active: AtomicUsize::new(0) });
+        turnover::track(&self.layout.dir, &shared);
         #[cfg(unix)]
         let server = sys_unix::start(&self.layout.socket(), shared)?;
         #[cfg(windows)]
@@ -74,6 +77,7 @@ impl Drop for Guard {
         if self.server.take().is_some() {
             let _ = std::fs::remove_file(self.layout.info());
         }
+        turnover::stamp(&self.layout.dir);
     }
 }
 

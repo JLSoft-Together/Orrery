@@ -2,6 +2,7 @@ use super::root::Root;
 use crate::features::settings::SettingsPage;
 use super::dialog_wait::{Waited, within};
 use crate::host::bridge::{DIALOG_WAIT, UiCall, UiFlags};
+use crate::window::deliver::Door;
 use gpui::{App, AsyncWindowContext, ClipboardEntry, ClipboardItem, Context, Image, ImageFormat, PathPromptOptions, PromptLevel, WeakEntity, Window};
 use host_core::facade::{DialogKind, Pick, SaveAs};
 use std::path::PathBuf;
@@ -140,9 +141,13 @@ fn png_of(item: ClipboardItem) -> Option<Vec<u8>> {
     })
 }
 
-async fn pump(rx: async_channel::Receiver<UiCall>, this: WeakEntity<Root>, cx: &mut AsyncWindowContext) {
+async fn pump(rx: async_channel::Receiver<UiCall>, door: Door, this: WeakEntity<Root>, cx: &mut AsyncWindowContext) {
     while let Ok(call) = rx.recv().await {
-        if this.update_in(cx, |root, window, cx| handle(root, call, window, cx)).is_err() {
+        let root = this.clone();
+        let sent = door.deliver(cx, move |window, cx| {
+            let _ = root.update(cx, |root, cx| handle(root, call, window, cx));
+        });
+        if sent.await.is_err() {
             break;
         }
     }
@@ -155,6 +160,7 @@ impl Root {
             flags.focused.store(window.is_window_active(), Ordering::SeqCst);
         });
         self.keep(sub);
-        cx.spawn_in(window, async move |this, cx| pump(rx, this, cx).await).detach();
+        let door = Door::of(window, cx);
+        cx.spawn_in(window, async move |this, cx| pump(rx, door, this, cx).await).detach();
     }
 }

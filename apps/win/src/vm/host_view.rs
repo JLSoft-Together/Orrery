@@ -53,6 +53,7 @@ pub struct InboxEntry {
 
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct HostFeed {
+    pub notify: Option<Box<Value>>,
     pub stale: Option<bool>,
     pub order: Option<Vec<String>>,
     pub header: Option<HostHeader>,

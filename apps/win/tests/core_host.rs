@@ -99,6 +99,18 @@ fn paste_reaches_the_shell_without_enter(slot: &Arc<CoreSlot>, session: &TermSes
     session.write(b"\x03");
 }
 
+fn done_toasts(rx: &async_channel::Receiver<SourceMsg>, want: bool) -> bool {
+    let deadline = Instant::now() + Duration::from_secs(15);
+    while Instant::now() < deadline {
+        match rx.try_recv() {
+            Ok(SourceMsg::Host(h)) if h.notify.as_ref().is_some_and(|n| n["kinds"]["done"] == want) => return true,
+            Ok(_) => {}
+            Err(_) => std::thread::sleep(Duration::from_millis(40)),
+        }
+    }
+    false
+}
+
 #[test]
 fn in_process_core_boots_serves_the_monitor_and_runs_a_hub_shell() {
     let dir = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join(format!("core-host-{}", std::process::id()));
@@ -114,6 +126,10 @@ fn in_process_core_boots_serves_the_monitor_and_runs_a_hub_shell() {
     assert!(wait(&rx, &mut state, |_, s| s.rev > 0, &mut conn), "no vm frame reached the monitor state");
     assert!(slot.core().is_some_and(|c| c.data_dir == dir));
     assert!(commands.send(CoreCommand::ToolSpans { since: "2026-01-01T00:00:00Z".into() }));
+    for want in [true, false, true] {
+        assert!(commands.send(CoreCommand::Notify(serde_json::json!({ "kinds": { "done": want } }))));
+        assert!(done_toasts(&rx, want), "the core never confirmed done = {want}");
+    }
     let hub = HubHost::new(slot.clone());
     if core_bin().is_file() {
         let (wake, woke) = async_channel::bounded(64);
@@ -142,5 +158,8 @@ fn in_process_core_boots_serves_the_monitor_and_runs_a_hub_shell() {
     }
     assert!(std::net::TcpListener::bind(("127.0.0.1", port)).is_ok(), "port still held after shutdown");
     assert!(hub.owner(&[1]).is_none());
+    let saved = std::fs::read_to_string(dir.join("notify.json")).unwrap_or_default();
+    let saved: serde_json::Value = serde_json::from_str(&saved).unwrap_or_default();
+    assert_eq!(saved["kinds"]["done"], true, "{saved}");
     let _ = std::fs::remove_dir_all(dir);
 }

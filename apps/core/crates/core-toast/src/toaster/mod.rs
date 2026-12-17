@@ -15,7 +15,7 @@ use core_store::persist::notify_file::{NotifyFile, NotifyPrefs, ToastLocale, IDL
 use indexmap::IndexMap;
 use serde_json::{Map, Value};
 
-use crate::message::{HostMessage, PhoneEpisode, ToastContent};
+use crate::message::{IdleTurn, HostMessage, PhoneEpisode, ToastContent};
 use crate::text::Text;
 use crate::util::{encode_uri_component, in_quiet_hours, random_key, same_key, toast_tag};
 
@@ -178,7 +178,7 @@ impl Toaster {
             return TestOutcome { result: ToastTestResult::Unsupported, health: None };
         }
         let text = self.text();
-        let content = ToastContent { tag: toast_tag("test"), title: text.test_title(), body: text.test_body(), url: self.link_for(None), open: text.open_dashboard(), dismiss: text.dismiss(), persistent: false, snooze_url: None, snooze_label: None };
+        let content = ToastContent { tag: toast_tag("test"), title: text.test_title(), body: text.test_body(), url: self.link_for(None), open: text.open_dashboard(), dismiss: text.dismiss(), persistent: false, snooze_url: None, snooze_label: None, idle: None };
         self.outbox.push(HostMessage::Show(content));
         let health = self.refresh_health();
         TestOutcome { result: ToastTestResult::Ok, health }
@@ -333,6 +333,11 @@ impl Toaster {
         self.outbox.push(HostMessage::Phone(m));
     }
 
+    fn idle_turn(&self, key: &str) -> Option<IdleTurn> {
+        let t = key.strip_prefix("done:").and_then(|id| self.terms.get(id)).filter(|t| t.status == TerminalStatus::Idle && !self.sharing())?;
+        Some(IdleTurn { terminal_id: t.id.clone(), since: t.status_since.clone().filter(|s| !s.is_empty())? })
+    }
+
     pub(crate) fn show(&mut self, key: &str, mut d: Draft) {
         let text = self.text();
         if self.sharing() {
@@ -346,7 +351,7 @@ impl Toaster {
             }
             false => (None, None),
         };
-        let content = ToastContent { tag: toast_tag(key), title: d.title, body: d.body, url: d.url, open: d.open, dismiss: text.dismiss(), persistent: d.persistent, snooze_url, snooze_label };
+        let content = ToastContent { tag: toast_tag(key), title: d.title, body: d.body, url: d.url, open: d.open, dismiss: text.dismiss(), persistent: d.persistent, snooze_url, snooze_label, idle: self.idle_turn(key) };
         self.shown.insert(key.to_string(), content.tag.clone());
         self.outbox.push(HostMessage::Show(content));
     }

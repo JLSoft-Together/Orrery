@@ -332,3 +332,47 @@ fn the_key_route_can_be_swapped_for_the_workspace_service() {
     assert!(core.services().key_route().is_none());
     let _ = std::fs::remove_dir_all(dir);
 }
+
+fn idle_rig() -> Rig {
+    Rig { items: vec![item("idle:t1", "done", "t1", None)], status: Some("idle"), ..Rig::new() }
+}
+
+#[test]
+fn a_notification_sends_the_next_prompt_to_an_idle_agent() {
+    let r = idle_rig();
+    assert_eq!(r.ask_item("idle:t1", "s-idle:t1", "run the tests", Some("pane-t1")), TextResult::Sent);
+    assert_eq!(*lock(&r.sent), vec![("pane-t1".to_owned(), b"run the tests".to_vec()), ("pane-t1".to_owned(), b"\r".to_vec())]);
+    assert_eq!(r.ask_item("idle:t1", "s-idle:t1", "again", Some("pane-t1")), TextResult::Changed);
+}
+
+#[test]
+fn an_idle_reply_is_refused_when_anything_moved_on() {
+    let ask = |r: &Rig, stamp: &str, pane: Option<&str>| r.ask_item("idle:t1", stamp, "go", pane);
+    for status in ["working", "waiting", "error"] {
+        let r = Rig { status: Some(status), ..idle_rig() };
+        assert_eq!(ask(&r, "s-idle:t1", Some("pane-t1")), TextResult::Changed, "{status}");
+        assert!(lock(&r.sent).is_empty());
+    }
+    let r = idle_rig();
+    assert_eq!(ask(&r, "idle|older turn", Some("pane-t1")), TextResult::Changed);
+    assert_eq!(ask(&r, "s-idle:t1", Some("other-pane")), TextResult::Changed);
+    assert_eq!(ask(&r, "s-idle:t1", None), TextResult::Changed);
+    assert!(lock(&r.sent).is_empty());
+    for (screen, want) in [(ScreenAsk::Draft, TextResult::Draft), (ScreenAsk::Unsure, TextResult::Changed), (ScreenAsk::Unread, TextResult::Changed)] {
+        let r = Rig { pane: Some(with_screen(screen)), ..idle_rig() };
+        assert_eq!(ask(&r, "s-idle:t1", Some("pane-t1")), want, "{screen:?}");
+        assert!(lock(&r.sent).is_empty());
+    }
+    let menu = Rig { pane: Some(pane(true, true)), ..idle_rig() };
+    assert_eq!(ask(&menu, "s-idle:t1", Some("pane-t1")), TextResult::Changed);
+    let gone = Rig { pane: Some(pane(false, false)), ..idle_rig() };
+    assert_eq!(ask(&gone, "s-idle:t1", Some("pane-t1")), TextResult::Gone);
+    assert!(lock(&menu.sent).is_empty() && lock(&gone.sent).is_empty());
+}
+
+#[test]
+fn an_ordinary_done_item_never_takes_text() {
+    let r = Rig { items: vec![item("a", "done", "t1", None)], status: Some("idle"), ..Rig::new() };
+    assert_eq!(r.ask("s-a", "go", Some("pane-t1")), TextResult::Changed);
+    assert!(lock(&r.sent).is_empty());
+}

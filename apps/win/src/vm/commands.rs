@@ -10,6 +10,7 @@ pub enum CoreCommand {
     ToolSpans { since: String },
     Note { id: String, note: Option<String> },
     Snooze { id: String, minutes: Option<i64> },
+    Notify(serde_json::Value),
 }
 
 impl CoreCommand {
@@ -20,6 +21,11 @@ impl CoreCommand {
             CoreCommand::ToolSpans { since } => json!({"type": "toolSpans.get", "since": since}),
             CoreCommand::Note { id, note } => json!({"type": "terminal.note", "terminalId": id, "note": note}),
             CoreCommand::Snooze { id, minutes } => json!({"type": "terminal.snooze", "terminalId": id, "minutes": minutes}),
+            CoreCommand::Notify(patch) => {
+                let mut v = patch.clone();
+                v["type"] = json!(super::dto::NOTIFY_UPDATE);
+                v
+            }
         }
         .to_string()
     }

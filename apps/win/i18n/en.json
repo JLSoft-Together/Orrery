@@ -326,7 +326,7 @@
   "notify.kind.security": "Permission request",
   "notify.open": "Open",
   "notify.reply.title": "Reply not sent",
-  "notify.reply.changed": "The question changed or was already answered.",
+  "notify.reply.changed": "The agent moved on, or the question was already answered.",
   "notify.reply.gone": "The pane is closed.",
   "notify.reply.busy": "The pane is busy, try again.",
   "notify.reply.tooLong": "The reply is longer than 2000 characters.",

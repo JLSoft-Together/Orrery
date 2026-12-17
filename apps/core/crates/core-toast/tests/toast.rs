@@ -465,3 +465,20 @@ fn share_mode_hides_toast_content_for_every_toast() {
     r.see(&[term("a", "working", json!({})), term("b", "waiting", json!({ "waitingFor": "permission" }))]);
     assert_eq!(r.shown.last().map(|c| c.title.as_str()), Some("title-b đang chờ chủ nhân"));
 }
+
+#[test]
+fn only_the_toast_of_one_finished_agent_names_the_idle_turn() {
+    let mut r = Rig::new(true);
+    r.t.update(&kinds(&[("done", true)]));
+    let since = |id: &str, status: &str| term(id, status, json!({ "statusSince": "2026-12-17T00:00:00.000Z" }));
+    r.see(&[since("a", "working"), since("b", "working")]);
+    r.see(&[since("a", "idle"), since("b", "working")]);
+    let idle = r.shown[0].idle.clone().expect("idle turn");
+    assert_eq!((idle.terminal_id.as_str(), idle.since.as_str()), ("a", "2026-12-17T00:00:00.000Z"));
+    r.see(&[since("a", "idle"), since("b", "idle")]);
+    assert_eq!(r.shown.last().unwrap().title, "2 session xong");
+    assert!(r.shown.last().unwrap().idle.is_none());
+    r.advance(20_000);
+    r.see(&[since("a", "waiting"), since("b", "idle")]);
+    assert!(r.shown.last().unwrap().idle.is_none());
+}

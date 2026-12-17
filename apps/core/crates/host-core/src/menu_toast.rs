@@ -245,6 +245,7 @@ pub fn toast_of(c: &Content) -> Toast {
         persistent: c.persistent,
         snooze: None,
         answers: c.answers.iter().take(MAX_ANSWERS).cloned().collect(),
+        idle: None,
     }
 }
 

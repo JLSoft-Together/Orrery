@@ -1,6 +1,6 @@
 # win-host: app Windows GPUI chạy trên core thật (`apps/win`, round 7-8)
 
-`apps/win` dùng `apps/core/crates/host-core` in-process (path dep, feature `host` bật mặc định). Chỉ gọi `host_core::facade`; không sửa host-core / ffi-swift / core-vm / core-http / term-core. Khung app: `win.md`, kit: `win-kit.md`, monitor + workspace: `win-monitor.md`. Report: `.planning/native-ui/wp/WIN-SKELETON-report.md` (Round 7).
+`apps/win` dùng `apps/core/crates/host-core` in-process (path dep, feature `host` bật mặc định). Chỉ gọi `host_core::facade`; không sửa host-core / ffi-swift / core-vm / core-http / term-core. Khung app: `win.md`, kit: `win-kit.md`, monitor + workspace: `win-monitor.md`, terminal qua TermHub: `win-host-term.md`. Report: `.planning/native-ui/wp/WIN-SKELETON-report.md` (Round 7).
 
 ## Nguồn dữ liệu
 
@@ -18,21 +18,6 @@
 `host/bridge.rs`: `WinUi` gửi `UiCall` về main thread; `ask` chờ trả lời (`recv_timeout`) chỉ khi không ở UI thread: clipboard max 2s, confirm / pick / save_as max 300s. `emit` chỉ `ccm:select` -> mở session; `notify` -> `Notifier` của `os/`; `open_url` chỉ `http(s)`. `WinEffects`: `focus_window`, `reveal_pane` -> mở session, `open_dialog` -> cửa sổ Settings.
 `host/filters.rs`: `picked` lọc đuôi theo `Pick.filters`, `saved` thêm đuôi; Test: `tests/host_ui.rs`.
 `app/host_pump.rs`: `Root::attach_host` (cờ `focused` theo `observe_window_activation`, task nhận `UiCall`: `window.prompt`, `prompt_for_paths`, `prompt_for_new_path`, clipboard GPUI, `open_url`, `open_with_system`, `reveal_path`, `open_settings`, `quit`).
-
-## Terminal qua TermHub
-
-- `term/session.rs`: `RemotePty` (input / resize / close) + `TermFeed` (model + exited + wake, `data` / `end`); `TermSession::remote(feed, pty)`; `Drop` gọi `close`.
-- `term/remote.rs`: `PaneOpen { Attach(owner), Shell(cwd) }`, trait `PaneHost { owner(pids), open(..), send_keys(owner, bytes), view(..) }`, global `PaneHosts`, `TerminalView::attach(pids, host)` / `hub_shell(cwd, host)`: mở ở background (`owner_of(pid)` của hub, chặn max 3s), `pending` -> "Đang gắn terminal", không có owner -> `unowned` (empty state "chạy ngoài terminal của Orrery"), shell hub lỗi -> shell `portable-pty` local.
-- `term/hub.rs` (cfg `host`): `HubHost` dùng `CoreSlot::wait_hub(8s)`; `menu_items` = `TermHub::menu_choices(owner)`, `answer_menu` = `TermHub::answer_menu(owner, item)`; sink ghi `Ready` / `Resized` cols x rows + `Marks` (lệnh xong, đang chạy) vào `term/marks.rs::PaneMarks` (`TermFeed::marks()` / `TermSession::marks()`, chưa có UI hiển thị); session gắn `Attach { view: false }`, đóng tab = `detach`; shell `TermOpen::Shell`, đóng tab = `kill`.
-- `features/workspace/view.rs::term_for`: tab session không có screen mẫu + có `processId` / `parentProcessId` (`Terminal::pids`) + có `PaneHosts` -> attach; tab shell local không có command + có `PaneHosts` -> hub shell; còn lại như cũ.
-
-## Round 8
-
-- **PaneInput qua hub**: `term/pane_input.rs::HubPaneInput` (gắn trong `main_win::run` khi có `PaneHosts`) tra pid qua `vm/pane_input.rs::PidBook` (đồng bộ từ `cx.observe(vm)`), `PaneHost::owner` (`TermHub::owner_of(pid)`) -> `PaneHost::send_keys` (`TermHub::send_keys`). Trả lời "Cần bạn": 1 ký tự ASCII chữ / số (`answer_key_allowed`), chỉ máy local; lượt 2: có menu trên màn thì `item_for_key` (số = `TermMenuItem.index`, chữ = nhãn chứa `(y)`) -> `answer_menu(owner, vị trí)`, không khớp = `Refused`, chưa thấy menu thì mới `send_keys` ký tự như cũ. Ghi chú diff: `paste_bytes` = bracketed paste (`ESC[200~` ... `ESC[201~`), bỏ ký tự điều khiển + khoảng trắng cuối, không Enter. Inbox / Changes gọi ở `background_spawn` (trạng thái `Sending`, bấm lại bị chặn).
-- **Agent qua hub**: `features/workspace/view.rs::hub_agent(LocalLaunch)` -> `PaneOpen::Agent { preset, cwd, model }` -> `TermOpen::Agent` (shim, model chỉ khi khác default); đóng tab = kill; hub lỗi thì `LocalFallback` chạy `portable-pty` như cũ. Review with Codex vẫn local. `LocalLaunch.model`, `LaunchRequest::model_arg`.
-- **PTY host dev**: `config_from` tự chọn `orrery-core` debug mới nhất.
-- **HostUi**: `withdraw` -> `Notifier::withdraw`; `badge` / `attention` / `tray_refresh` -> `UiCall::{Badge, Flash, TrayRefresh}` -> `OsHub`; clipboard ảnh PNG (kiểm magic); `login_item` -> `os::login_item` (HKCU `Run`); `read_page_storage` -> `host/extras.rs::page_storage` (khoá `ccm.native.win.prefs`); `resource` -> file cạnh exe (chặn `..`). Chưa có: `capture`, `font_installed`, `window_background`.
-- **OS (`os/`)**: thuần `attention.rs` (`Flash`, `overlay_count`), `autostart.rs` (trước là `login.rs`), `deeplink.rs`, `power.rs`; Windows `os/win/{taskbar,autostart,power}.rs` (overlay badge, `FlashWindowEx`, HKCU `Run`); tray: `win-tray.md`. `OsShell` thêm `set_badge`, `flash`, `set_tray` (mặc định no-op); `OsHub::sync_waiting` cập nhật tray + overlay (bỏ session snooze).
 
 ## Bất biến
 

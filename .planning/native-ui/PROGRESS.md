@@ -142,3 +142,5 @@ Nhật ký chạy dần, mới nhất ở cuối. Trạng thái từng WP: `wp-s
 - [x] Máy chủ nhân cài 2 bản Orrery: 4.1.0 (`AppData/Local`) và 3.4.0 cũ (`Program Files`, icon Desktop trỏ vào đây). Đã báo, chủ nhân tự gỡ.
 - [~] Lượt 17 trên `8dc580ef` ở worktree `D:/work/_full17` (`.jin/logs/full3.sh`). WIN-DATA17 (opus), ORCA-OP3 (opus) đang chạy ở cây chính.
 - [ ] Lượt 17 xanh -> merge `8dc580ef` vào `master` -> push 1 lần lúc 07:00.
+- [x] 04:53 WIN-DATA17 commit (test gói xanh, chưa qua lượt toàn bộ; lượt 18 kiểm). Bản release native CHƯA được chạy trên dữ liệu thật tới khi xong `wp/WIN-FIRSTRUN19.md` (backup lần đầu, nhập cài đặt Tauri, keychain).
+- [~] 04:44 CPU 99% vì 3 lượt cargo cùng lúc: ORCA-OP3 tạm ngừng build tới khi lượt 17 xong.

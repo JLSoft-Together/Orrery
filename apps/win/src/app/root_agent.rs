@@ -37,6 +37,7 @@ impl Root {
                 this.close_overlay(window, cx);
                 this.workspace.update(cx, |w, cx| w.open_file_link(path, None, cwd.as_deref(), window, cx));
             }
+            SheetEvent::Event("git.push", repo) => this.open_log_push(repo, window, cx),
             SheetEvent::Event(tag, payload) => this.sheet_event(tag, payload, &sid, cx),
         });
         self.keep(sub);

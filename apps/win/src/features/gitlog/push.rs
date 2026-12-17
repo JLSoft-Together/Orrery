@@ -51,8 +51,24 @@ impl LogView {
         if !self.allowed().push {
             return;
         }
+        self.open_push_for(None, window, cx);
+    }
+
+    pub(super) fn open_wanted_push(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if !super::wanted::take_push(&self.repo, cx) {
+            return;
+        }
+        let head = self.state.refs.as_ref().and_then(|r| r.head.branch.clone()).filter(|b| !b.is_empty());
+        let free = self.state.root.is_some() && self.ops.busy.is_none() && !self.ops.dialog_open();
+        match head.filter(|_| free) {
+            Some(branch) => self.open_push_for(Some(format!("refs/heads/{branch}")), window, cx),
+            None => self.say(t(cx, "log.push.noBranch"), true, cx),
+        }
+    }
+
+    fn open_push_for(&mut self, forced: Option<String>, window: &mut Window, cx: &mut Context<Self>) {
         let (Some(root), Some(refs)) = (self.state.root.clone(), self.state.refs.as_ref()) else { return };
-        let Some(reference) = push_ref(self.picked().as_ref(), refs) else { return };
+        let Some(reference) = forced.or_else(|| push_ref(self.picked().as_ref(), refs)) else { return };
         self.ops.remember_focus(window, cx);
         self.ops.notice = None;
         let input = cx.new(|cx| TextInput::new(SharedString::default(), Some(Icon::Branch), cx).named("log-push-branch"));

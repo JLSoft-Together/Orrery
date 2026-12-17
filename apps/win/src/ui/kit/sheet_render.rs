@@ -130,10 +130,10 @@ impl<M: SheetModel> SheetView<M> {
         }
         for (j, a) in self.model.foot(&sel, &field, cx).into_iter().enumerate() {
             let act = a.id;
-            foot = foot.child(
+            foot = foot.child(div().debug_selector(move || format!("sheet-foot-{act}")).child(
                 button(("sheet-foot", j), a.icon, a.label, a.kind, a.enabled && !self.busy, cx)
                     .on_click(cx.listener(move |this, _, window, cx| this.trigger(act, None, Some(window), cx))),
-            );
+            ));
         }
         foot
     }

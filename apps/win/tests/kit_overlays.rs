@@ -24,6 +24,7 @@ struct Overlays {
     size: DialogSize,
     frame: FocusHandle,
     stops: Vec<FocusHandle>,
+    bare: bool,
     closes: Rc<Cell<u32>>,
     returned: Rc<RefCell<Vec<Option<String>>>>,
     banner: BannerModel,
@@ -35,7 +36,10 @@ impl Render for Overlays {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let me = cx.entity();
         let closes = self.closes.clone();
-        let body = div().flex().gap_2().children(self.stops.iter().enumerate().map(|(i, f)| Button::new(format!("b{i}"), "B").focus(f.clone())));
+        let bare = self.bare;
+        let body = div().flex().gap_2().children(self.stops.iter().enumerate().map(|(i, f)| {
+            if bare { div().id(("bare", i)).track_focus(f).size_4().into_any_element() } else { Button::new(format!("b{i}"), "B").focus(f.clone()).into_any_element() }
+        }));
         let layer: Option<AnyElement> = match (self.mode, self.open) {
             (Mode::Dialog, true) => Some(
                 Dialog::new("quit", Icon::Info, "Thoát", body, div())
@@ -127,6 +131,7 @@ fn overlays(mode: Mode, cx: &mut TestAppContext) -> (gpui::Entity<Overlays>, &mu
             size: DialogSize::Md,
             frame: cx.focus_handle(),
             stops,
+            bare: false,
             closes: Rc::new(Cell::new(0)),
             returned: Rc::new(RefCell::new(Vec::new())),
             banner: BannerModel::new(BannerKind::Warning, true),
@@ -169,6 +174,27 @@ fn dialog_tab_traps_focus_at_both_edges(cx: &mut TestAppContext) {
     assert_eq!(focused(&v, cx), vec![false, false, true]);
     cx.simulate_keystrokes("tab");
     assert_eq!(focused(&v, cx), vec![true, false, false]);
+}
+
+#[gpui::test]
+fn dialog_tab_walks_every_stop_when_the_stops_are_not_tab_stops(cx: &mut TestAppContext) {
+    let (v, cx) = overlays(Mode::Dialog, cx);
+    v.update(cx, |o, cx| {
+        o.bare = true;
+        o.stops.push(cx.focus_handle());
+        cx.notify();
+    });
+    cx.run_until_parked();
+    cx.update(|window, cx| {
+        let first = v.read(cx).stops[0].clone();
+        window.focus(&first, cx);
+    });
+    cx.simulate_keystrokes("tab");
+    assert_eq!(focused(&v, cx), vec![false, true, false, false]);
+    cx.simulate_keystrokes("tab");
+    assert_eq!(focused(&v, cx), vec![false, false, true, false]);
+    cx.simulate_keystrokes("shift-tab");
+    assert_eq!(focused(&v, cx), vec![false, true, false, false]);
 }
 
 #[gpui::test]

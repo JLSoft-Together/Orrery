@@ -1,6 +1,7 @@
 use super::root::Root;
 use crate::features::settings::SettingsPage;
-use crate::host::bridge::{UiCall, UiFlags};
+use super::dialog_wait::{Waited, within};
+use crate::host::bridge::{DIALOG_WAIT, UiCall, UiFlags};
 use gpui::{App, AsyncWindowContext, ClipboardEntry, ClipboardItem, Context, Image, ImageFormat, PathPromptOptions, PromptLevel, WeakEntity, Window};
 use host_core::facade::{DialogKind, Pick, SaveAs};
 use std::path::PathBuf;
@@ -21,6 +22,21 @@ fn pick_options(p: &Pick) -> PathPromptOptions {
 
 fn save_dir(s: &SaveAs) -> PathBuf {
     s.start.clone().or_else(dirs::home_dir).unwrap_or_default()
+}
+
+fn relay<X: Send + 'static>(answer: impl std::future::Future<Output = Option<X>> + Send + 'static, send: impl FnOnce(Option<X>) + 'static, cx: &mut Context<Root>) {
+    let exec = cx.background_executor().clone();
+    cx.spawn(async move |this, cx| match within(answer, DIALOG_WAIT, &exec).await {
+        Waited::Done(got) => send(got),
+        Waited::Expired => {
+            send(None);
+            let _ = this.update(cx, |root, cx| {
+                let text = crate::ui::i18n::t(cx, "host.dialog.expired").to_string();
+                root.note_toast(text, cx);
+            });
+        }
+    })
+    .detach();
 }
 
 fn handle(root: &mut Root, call: UiCall, window: &mut Window, cx: &mut Context<Root>) {
@@ -49,11 +65,9 @@ fn handle(root: &mut Root, call: UiCall, window: &mut Window, cx: &mut Context<R
             let buttons: Vec<&str> = req.buttons.iter().map(String::as_str).collect();
             let detail = (!req.detail.is_empty()).then_some(req.detail.as_str());
             let answer = window.prompt(level(req.kind), &req.title, detail, &buttons, cx);
-            cx.background_executor()
-                .spawn(async move {
-                    let _ = reply.send(answer.await.ok());
-                })
-                .detach();
+            relay(async move { answer.await.ok() }, move |picked| {
+                let _ = reply.send(picked);
+            }, cx);
         }
         UiCall::Pick(req, reply) => {
             #[cfg(feature = "e2e")]
@@ -63,12 +77,13 @@ fn handle(root: &mut Root, call: UiCall, window: &mut Window, cx: &mut Context<R
             }
             let answer = cx.prompt_for_paths(pick_options(&req));
             let (filters, folder) = (req.filters.clone(), req.folder);
-            cx.background_executor()
-                .spawn(async move {
-                    let paths = answer.await.ok().and_then(Result::ok).flatten();
+            relay(
+                async move { answer.await.ok().and_then(Result::ok).flatten() },
+                move |paths| {
                     let _ = reply.send(paths.and_then(|p| crate::host::filters::picked(p, &filters, folder)));
-                })
-                .detach();
+                },
+                cx,
+            );
         }
         UiCall::SaveAs(req, reply) => {
             #[cfg(feature = "e2e")]
@@ -78,12 +93,13 @@ fn handle(root: &mut Root, call: UiCall, window: &mut Window, cx: &mut Context<R
             }
             let answer = cx.prompt_for_new_path(&save_dir(&req), req.name.as_deref());
             let filters = req.filters.clone();
-            cx.background_executor()
-                .spawn(async move {
-                    let path = answer.await.ok().and_then(Result::ok).flatten();
+            relay(
+                async move { answer.await.ok().and_then(Result::ok).flatten() },
+                move |path| {
                     let _ = reply.send(path.map(|p| crate::host::filters::saved(p, &filters)));
-                })
-                .detach();
+                },
+                cx,
+            );
         }
         UiCall::Settings(page) => {
             let page = page.as_deref().and_then(SettingsPage::parse).unwrap_or(SettingsPage::General);

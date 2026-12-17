@@ -167,7 +167,7 @@ impl SheetModel for TurnReviewSheet {
             ("undo", _) => Step::Seq(vec![Step::Note(t(cx, "agent.turn.undone")), Step::Reload]),
             (_, Stage::Push) if str_of(v, "hash").is_some() => {
                 self.stage = Stage::Commit;
-                Step::Seq(vec![Step::Note(t(cx, "agent.turn.pushing")), Step::Call { channel: "ccm:git-push", args: vec![json!({ "root": self.root })] }])
+                Step::Seq(vec![Step::Note(t(cx, "agent.turn.pushing")), Step::Event("git.push", self.root.clone())])
             }
             (_, Stage::Commit) if str_of(v, "hash").is_some() => {
                 Step::Seq(vec![Step::Field(String::new()), Step::Note(t_args(cx, "agent.turn.committed", &[("hash", str_of(v, "hash").unwrap_or("").chars().take(8).collect())]))])

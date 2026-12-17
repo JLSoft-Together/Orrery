@@ -8,7 +8,6 @@ use crate::ui::icons::Icon;
 use crate::ui::theme::theme;
 use crate::ui::shape::{self, Corner};
 use crate::ui::tokens::{Size, Space, Type};
-use core_vm::focus::TrapMove;
 use gpui::{AnyElement, App, Div, ElementId, FocusHandle, FontWeight, IntoElement, KeyDownEvent, MouseButton, Pixels, RenderOnce, SharedString, Stateful, Window, div, prelude::*, relative};
 use std::rc::Rc;
 
@@ -144,12 +143,12 @@ type Close = Rc<dyn Fn(&mut Window, &mut App)>;
 
 pub fn tab_trap(stops: &[FocusHandle], shift: bool, window: &mut Window, cx: &mut App, model: &OverlayModel) -> bool {
     let at = stops.iter().position(|f| f.is_focused(window));
-    match model.tab(at, stops.len(), shift) {
-        TrapMove::To(i) => {
+    match model.tab_step(at, stops.len(), shift) {
+        Some(i) => {
             window.focus(&stops[i], cx);
             true
         }
-        TrapMove::Root | TrapMove::Default => false,
+        None => false,
     }
 }
 

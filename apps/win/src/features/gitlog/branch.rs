@@ -1,6 +1,6 @@
 use super::ops::{Op, error_text};
 use super::push_model::problem_key;
-use super::render_ops::tabbed;
+use super::render_ops::column;
 use super::view::LogView;
 use crate::ui::i18n::{t, t_args};
 use crate::ui::icons::Icon;
@@ -142,7 +142,7 @@ impl LogView {
                     .loading(busy)
                     .on_click(move |_, cx| yes.update(cx, |v, cx| v.create_branch(cx))),
             );
-        let dialog = Dialog::new("log-branch", Icon::Branch, t(cx, "log.branches.newTitle"), tabbed(body, &f.stops), super::render_ops::no_repeat(tabbed(footer, &f.stops)))
+        let dialog = Dialog::new("log-branch", Icon::Branch, t(cx, "log.branches.newTitle"), column(body), super::render_ops::no_repeat(column(footer)))
             .size(DialogSize::Sm)
             .focus(f.focus.clone(), f.stops.clone())
             .busy(busy)

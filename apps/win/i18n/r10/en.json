@@ -135,7 +135,7 @@
   "agent.turn.commit": "Commit",
   "agent.turn.commitPush": "Commit and push",
   "agent.turn.committed": "Committed {hash}",
-  "agent.turn.pushing": "Committed, pushing",
+  "agent.turn.pushing": "Committed, opening Push",
   "agent.turn.pushed": "Pushed",
   "agent.turn.secrets": "Commit stopped: {count} possible secrets",
   "agent.turn.failed": "Git failed: {error}",
@@ -410,5 +410,7 @@
   "upd.error.install": "The installer could not be started. Show the file and open it yourself.",
   "upd.error.incomplete": "The last update did not finish. Show the file and open it yourself, or download it again.",
   "upd.error.denied": "The update could not be started from this window.",
-  "upd.error.unknown": "The update failed. Try again later."
+  "upd.error.unknown": "The update failed. Try again later.",
+  "host.dialog.expired": "A request waited too long for your answer and was cancelled.",
+  "log.push.noBranch": "Nothing to push: HEAD is not on a branch."
 }

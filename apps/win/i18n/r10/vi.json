@@ -135,7 +135,7 @@
   "agent.turn.commit": "Commit",
   "agent.turn.commitPush": "Commit và push",
   "agent.turn.committed": "Đã commit {hash}",
-  "agent.turn.pushing": "Đã commit, đang push",
+  "agent.turn.pushing": "Đã commit, mở hộp Push",
   "agent.turn.pushed": "Đã push",
   "agent.turn.secrets": "Dừng commit: {count} chỗ giống secret",
   "agent.turn.failed": "Git lỗi: {error}",
@@ -410,5 +410,7 @@
   "upd.error.install": "Không mở được trình cài đặt. Hãy hiện file và tự mở.",
   "upd.error.incomplete": "Lần cập nhật trước chưa xong. Hãy hiện file và tự mở, hoặc tải lại.",
   "upd.error.denied": "Không thể bắt đầu cập nhật từ cửa sổ này.",
-  "upd.error.unknown": "Cập nhật không thành công. Thử lại sau."
+  "upd.error.unknown": "Cập nhật không thành công. Thử lại sau.",
+  "host.dialog.expired": "Một yêu cầu chờ câu trả lời quá lâu nên đã bị huỷ.",
+  "log.push.noBranch": "Không có gì để push: HEAD không nằm trên branch nào."
 }

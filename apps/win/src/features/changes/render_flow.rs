@@ -82,7 +82,12 @@ impl ChangesView {
         let open = self.open_log.is_some().then(|| {
             kit::button("chg-open-log", Some(Icon::History), t(cx, "changes.openLog"), ButtonKind::Secondary, true, cx).on_click(cx.listener(|this, _, _, cx| this.open_log_now(cx)))
         });
-        kit::empty_state(Icon::Done, t(cx, "changes.empty.title"), t(cx, "changes.empty.body"), cx).children(open).into_any_element()
+        let push = self.open_push.is_some().then(|| {
+            div().debug_selector(|| "chg-push".into()).child(
+                kit::button("chg-push", Some(Icon::Upload), t(cx, "log.branches.push"), ButtonKind::Primary, true, cx).on_click(cx.listener(|this, _, _, cx| this.open_push_now(cx))),
+            )
+        });
+        kit::empty_state(Icon::Done, t(cx, "changes.empty.title"), t(cx, "changes.empty.body"), cx).children(push).children(open).into_any_element()
     }
 
     pub(super) fn stash_layer(&self, cx: &mut Context<Self>) -> Option<AnyElement> {

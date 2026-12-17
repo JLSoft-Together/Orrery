@@ -22,6 +22,16 @@ impl ChangesView {
         self.open_log = Some(open);
     }
 
+    pub fn set_open_push(&mut self, open: super::view::OpenLogFn) {
+        self.open_push = Some(open);
+    }
+
+    pub fn open_push_now(&mut self, cx: &mut Context<Self>) {
+        if let Some(open) = self.open_push.clone() {
+            open(&self.repo, cx);
+        }
+    }
+
     pub fn open_log_now(&mut self, cx: &mut Context<Self>) {
         if let Some(open) = self.open_log.clone() {
             open(&self.repo, cx);

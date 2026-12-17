@@ -17,3 +17,10 @@
 - Model: sonnet.
 
 ## Nhật ký
+
+### 2026-12-18 01:50 (subagent QA)
+- Dựng: worktree `D:\work\_try13\wt` (master dbb253b3), build debug `--features e2e` target `D:\work\_try13\target` (38m45s, -j 4, BelowNormal). Cách ly: TEMP/HOME/USERPROFILE/LOCALAPPDATA/APPDATA/CCM_DATA_DIR/prefs/cache/keyring riêng dưới `D:\work\_try13\run`, `CCM_PORT=0`, feed 127.0.0.1:9, `ORRERY_WIN_PROTOCOL=0`; log app: collector chỉ theo dõi `run\home\.claude`, data dir `run\tmp\data`; snapshot registry + `%LOCALAPPDATA%\ccm` trước/sau: không đổi (chỉ thêm khoá AppUserModelId dev do chính app thử tạo).
+- Điều khiển: bridge e2e (WS, trong tiến trình) cho phím + node có `mark`; chuột bằng PostMessage vào đúng HWND của PID thử (không cần foreground, không đụng cửa sổ khác: foreground đang bị hộp Windows Firewall của hệ thống giữ); hộp xác nhận native (TaskDialog) bấm bằng BM_CLICK. Ảnh: không mở được thêm (hook max 60 ảnh), đọc chữ + toạ độ bằng OCR Windows (`ocr.ps1`).
+- Màn 1 (mở lần đầu): e2e.json sau 1228 ms lần đầu, 677 ms lần 2; rail + Monitor hiện, 2 frame đầu p50 67 ms.
+- Màn 6 (terminal): shell cmd.exe mở ở HOME THẬT (`C:\Users\dauph`) dù USERPROFILE đã đổi (dirs::home_dir); gõ tiếng Việt qua bridge OK; split / resize / đóng pane OK.
+- Màn 2 (Git Log): mở bằng Ctrl+K "git log" OK, cây refs, Fetch (thấy commit mới từ clone khác), Push xem trước + push lên bare OK, secret thật (ghp_ giả không chứa "fake"/"example") bị chặn "Push anyway / Back" OK, branch tạo / huỷ OK, xoá (hộp native -d rồi -D) OK, stash apply / pop / drop OK.

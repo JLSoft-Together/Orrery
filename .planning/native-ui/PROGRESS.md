@@ -102,3 +102,4 @@ Nhật ký chạy dần, mới nhất ở cuối. Trạng thái từng WP: `wp-s
 - [ ] CHƯA AI NHÌN ảnh \`.jin/shots-fix12/sheet.png\` (màu chọn chữ 3 theme + dialog Push): hook max 60 ảnh / phiên đã đầy. Phiên mới mở đầu tiên.
 - 18/12 CHỦ NHÂN CHỐT: commit liên tục không cần hỏi; 07:00 sáng 18/12 PUSH `master` (một lần, chỉ phần đã merge và test xanh; dò secret trước; chưa xanh thì push bản master xanh gần nhất và báo).
 - [~] Giao WIN-FILESEL14 (sonnet): chọn chép chữ trong Files, cây tự cập nhật.
+- 18/12 01:40 chủ nhân: "anh duyệt hết các thứ, em tự quyết định đi, anh đi ngủ". Main hiểu: tự chọn gói, tự nhận ảnh / màn mới, commit, merge, push 07:01 (cron một lần trong phiên; phiên tắt thì hẹn mất). KHÔNG tự suy ra được làm: MC-H5 cutover, đổi repo / quyền GitHub, đụng dữ liệu thật hay app đang chạy, nâng phiên bản / phát hành.

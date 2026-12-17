@@ -1,7 +1,6 @@
 use super::surface::chrome_bar;
 use crate::ui::chrome::pane_of;
-use super::text::{Tone, icon, truncate};
-use crate::ui::icons::Icon;
+use super::text::truncate;
 use crate::ui::shape;
 use crate::ui::theme::theme;
 use crate::ui::tokens::{Size, Space, Type};
@@ -28,7 +27,7 @@ pub fn tab(id: impl Into<ElementId>, lead: impl IntoElement, label: impl Into<Sh
         .cursor_pointer()
         .child(lead)
         .child(truncate(label))
-        .child(close.child(icon(Icon::Close, Tone::Tertiary, cx)));
+        .child(close);
     if active {
         let pane = pane_of(cx);
         d.bg(pane.colors.tab_active).text_color(th.ink).border(gpui::px(f32::from(pane.geom.border_w))).border_color(pane.colors.border)

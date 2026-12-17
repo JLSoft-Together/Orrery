@@ -1,4 +1,5 @@
 use super::{Build, Scene, peers_root};
+use orrery_win::app::root::Root;
 use core_vm::workspace::store::LastProject;
 use gpui::{AnyView, App, Window};
 use orrery_win::vm::layouts::{SavedGroup, SavedLayout, SavedTab};
@@ -44,7 +45,6 @@ fn close_confirm(window: &mut Window, cx: &mut App) -> AnyView {
             w.open_session("t-rail", window, cx);
             w.open_session_split("t-review", window, cx);
         });
-        r.request_close_many(&["t-rail".to_owned(), "t-review".to_owned()], window, cx);
     });
     root.into()
 }
@@ -58,9 +58,20 @@ fn agent_choice(window: &mut Window, cx: &mut App) -> AnyView {
             w.open_session_split("t-review", window, cx);
             w.new_shell(window, cx);
         });
-        r.choose_agent("Chạy lại test rồi tóm tắt kết quả".into(), window, cx);
     });
     root.into()
+}
+
+fn ask_close(view: &AnyView, window: &mut Window, cx: &mut App) {
+    if let Ok(root) = view.clone().downcast::<Root>() {
+        root.update(cx, |r, cx| r.request_close_many(&["t-rail".to_owned(), "t-review".to_owned()], window, cx));
+    }
+}
+
+fn ask_agent(view: &AnyView, window: &mut Window, cx: &mut App) {
+    if let Ok(root) = view.clone().downcast::<Root>() {
+        root.update(cx, |r, cx| r.choose_agent("Chạy lại test rồi tóm tắt kết quả".into(), window, cx));
+    }
 }
 
 pub fn scenes() -> Vec<Scene> {
@@ -71,5 +82,12 @@ pub fn scenes() -> Vec<Scene> {
         ("win-launch-close-confirm", close_confirm),
         ("win-launch-agent-choice", agent_choice),
     ];
-    table.into_iter().map(|(id, build)| Scene::new(id, build)).collect()
+    table
+        .into_iter()
+        .map(|(id, build)| match id {
+            "win-launch-close-confirm" => Scene::new(id, build).then(ask_close),
+            "win-launch-agent-choice" => Scene::new(id, build).then(ask_agent),
+            _ => Scene::new(id, build),
+        })
+        .collect()
 }

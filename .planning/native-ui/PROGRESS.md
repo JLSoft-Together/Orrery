@@ -123,3 +123,5 @@ Nhật ký chạy dần, mới nhất ở cuối. Trạng thái từng WP: `wp-s
 - [x] ORCA-OP1 về, main soát, nhận, commit. CHƯA NHÌN `.jin/shots-op1/`, CHƯA BUILD MAC. Chưa chạy đủ `apps/win` với theme mặc định mới (lượt 16).
 - [x] `flutter daemon` sót: do `prompts_tests.rs` gọi `run.devices` với SDK thật; đã đổi lệnh, đếm sau host-core / ui-api = 0.
 - [~] ORCA-OP2 giao opus.
+- [x] WIN-FIX16 về, main đọc diff, nhận, commit. Gốc lỗi Changes / Git Log không tự nạp: closure chỉ bắt `h.ticks` nên `_guard` bị drop, watcher chết ngay; nay dùng `WatchHandle::tick()`. CHƯA NHÌN thông báo trống ở tab Staged.
+- [~] Lượt 16: apps/win chạy ở worktree `D:/work/_full16/wt` (target riêng, XOÁ khi xong), core + shell + web chạy ở repo chính.

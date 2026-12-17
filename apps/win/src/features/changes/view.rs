@@ -99,7 +99,7 @@ impl ChangesView {
         ];
         let watch = deps.watcher.watch(&repo).map(|h| {
             cx.spawn(async move |this, cx| {
-                while h.ticks.recv().await.is_ok() {
+                while h.tick().await {
                     if this.update(cx, |v, cx| v.refresh(cx)).is_err() {
                         break;
                     }

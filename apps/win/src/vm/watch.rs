@@ -13,6 +13,12 @@ pub struct WatchHandle {
     _guard: Box<dyn Send>,
 }
 
+impl WatchHandle {
+    pub async fn tick(&self) -> bool {
+        self.ticks.recv().await.is_ok()
+    }
+}
+
 pub trait RepoWatcher: Send + Sync {
     fn watch(&self, root: &str) -> Option<WatchHandle>;
 }

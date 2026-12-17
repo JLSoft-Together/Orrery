@@ -143,6 +143,14 @@ impl ChangesView {
         Some(kit::card(None, cx).m(Space::MD).gap(Space::SM).child(head).child(list).into_any_element())
     }
 
+    pub fn empty_keys(&self) -> (&'static str, &'static str) {
+        match (self.state.side, self.state.current()) {
+            (GitDiffSide::Staged, Some(c)) if !c.staged => ("changes.noStaged.title", "changes.noStaged.body"),
+            (GitDiffSide::Unstaged, Some(c)) if !c.unstaged => ("changes.noUnstaged.title", "changes.noUnstaged.body"),
+            _ => ("changes.noDiff.title", "changes.noDiff.body"),
+        }
+    }
+
     pub(super) fn diff_panel(&mut self, cx: &mut Context<Self>) -> AnyElement {
         let note = if self.side_panel(cx).collapsed { self.note_line(cx) } else { None };
         if let Some(panel) = self.conflict_panel(cx) {
@@ -155,7 +163,8 @@ impl ChangesView {
         } else if self.state.diff.inline.binary {
             kit::empty_state(Icon::File, t(cx, "changes.binary.title"), t(cx, "changes.binary.body"), cx).into_any_element()
         } else if self.state.diff.rows.is_empty() || (self.state.diff.hidden_imports > 0 && self.state.diff.inline.items.is_empty()) {
-            kit::empty_state(Icon::Diff, t(cx, "changes.noDiff.title"), t(cx, "changes.noDiff.body"), cx).into_any_element()
+            let (title, body) = self.empty_keys();
+            kit::empty_state(Icon::Diff, t(cx, title), t(cx, body), cx).id("chg-nodiff").into_any_element()
         } else if self.split_active() {
             self.split_view(cx)
         } else {

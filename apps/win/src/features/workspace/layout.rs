@@ -28,12 +28,14 @@ pub struct LocalLaunch {
     pub cwd: Option<String>,
     pub command: Option<String>,
     pub model: Option<String>,
+    pub permission: Option<String>,
+    pub effort: Option<String>,
     pub review: bool,
 }
 
 impl LocalLaunch {
     pub fn shell() -> LocalLaunch {
-        LocalLaunch { agent: LaunchAgent::Shell, cwd: None, command: None, model: None, review: false }
+        LocalLaunch { agent: LaunchAgent::Shell, cwd: None, command: None, model: None, permission: None, effort: None, review: false }
     }
 
     pub fn shell_in(cwd: Option<String>) -> LocalLaunch {
@@ -41,11 +43,11 @@ impl LocalLaunch {
     }
 
     pub fn from_request(r: &LaunchRequest) -> LocalLaunch {
-        LocalLaunch { agent: r.agent, cwd: r.cwd(), command: r.command(), model: r.model_arg(), review: false }
+        LocalLaunch { agent: r.agent, cwd: r.cwd(), command: r.command(), model: r.model_value(), permission: r.options.permission.clone(), effort: r.options.effort.clone().filter(|_| r.agent == LaunchAgent::Claude), review: false }
     }
 
     pub fn review(cwd: String) -> LocalLaunch {
-        LocalLaunch { agent: LaunchAgent::Codex, cwd: Some(cwd), command: Some(REVIEW_COMMAND.to_owned()), model: None, review: true }
+        LocalLaunch { agent: LaunchAgent::Codex, cwd: Some(cwd), command: Some(REVIEW_COMMAND.to_owned()), model: None, permission: None, effort: None, review: true }
     }
 }
 

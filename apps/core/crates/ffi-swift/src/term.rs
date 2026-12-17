@@ -157,7 +157,7 @@ impl From<TermOpenDto> for TermOpen {
         match d {
             TermOpenDto::Attach { id, view } => TermOpen::Attach { id, view },
             TermOpenDto::Shell { cwd } => TermOpen::Shell { cwd },
-            TermOpenDto::Agent { preset, cwd, model } => TermOpen::Agent { preset, cwd, model },
+            TermOpenDto::Agent { preset, cwd, model } => TermOpen::Agent { preset, cwd, model, permission: None, effort: None },
         }
     }
 }

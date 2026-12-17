@@ -229,7 +229,8 @@ fn close_confirm_lists_every_busy_pane_and_esc_closes_nothing(cx: &mut TestAppCo
 }
 
 #[test]
-fn agent_choice_text_never_carries_line_breaks() {
-    assert_eq!(orrery_win::app::root_launch::single_line("a\r\nb\n\nc\r"), "a b c");
-    assert_eq!(orrery_win::app::root_launch::single_line("\n"), "");
+fn agent_choice_text_keeps_every_line_and_inner_spaces() {
+    assert_eq!(orrery_win::app::root_launch::fill_text("a\r\nb\n\nc \r"), "a\nb\n\nc ");
+    assert_eq!(orrery_win::app::root_launch::fill_text("\n"), "");
+    assert_eq!(orrery_win::app::root_launch::fill_text("x\u{1b}[31my\u{0}"), "x[31my");
 }

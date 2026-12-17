@@ -106,6 +106,9 @@ pub struct NewSession {
     pub mode: WorktreeMode,
     pub existing: Option<String>,
     pub branch: String,
+    pub extras: super::extras::Extras,
+    pub template: Option<String>,
+    pub account: Option<String>,
     saved: BTreeMap<String, String>,
 }
 
@@ -122,7 +125,7 @@ impl NewSession {
         let projects = first.map(|m| m.projects.as_slice()).unwrap_or_default();
         let project = projects.iter().find(|p| Some(p.path.as_str()) == preferred_project).or(projects.first()).map(|p| p.path.clone());
         let model = saved_model(agent, &saved);
-        let mut s = NewSession { machines, machine_id, project, agent, model, mode: WorktreeMode::Root, existing: None, branch: String::new(), saved };
+        let mut s = NewSession { machines, machine_id, project, agent, model, mode: WorktreeMode::Root, existing: None, branch: String::new(), extras: Default::default(), template: None, account: None, saved };
         s.reset_existing();
         s
     }
@@ -130,6 +133,7 @@ impl NewSession {
     pub fn set_agent(&mut self, agent: LaunchAgent) {
         self.agent = agent;
         self.model = saved_model(agent, &self.saved);
+        self.drop_mismatched();
     }
 
     pub fn set_model(&mut self, model: &str) {
@@ -202,6 +206,7 @@ impl NewSession {
         self.project = m.projects.first().map(|p| p.path.clone());
         self.machine_id = id.to_owned();
         self.reset_existing();
+        self.apply_default();
         true
     }
 
@@ -209,6 +214,7 @@ impl NewSession {
         if self.projects().iter().any(|p| p.path == path) {
             self.project = Some(path.to_owned());
             self.reset_existing();
+            self.apply_default();
         }
     }
 
@@ -243,12 +249,17 @@ impl NewSession {
 
     pub fn request(&self) -> Option<LaunchRequest> {
         let ready = self.mode != WorktreeMode::New || self.new_worktree_path().is_some();
+        let (options, prefill) = self.launch_extras();
         (ready && self.machine().is_some() && self.block().is_none()).then(|| LaunchRequest {
             machine: self.machine_id.clone(),
             cwd: self.project.clone(),
             agent: self.agent,
             model: self.model.clone(),
             worktree: self.choice(),
+            options,
+            prefill,
+            account: self.account_change(),
+            project: self.project.clone(),
         })
     }
 }

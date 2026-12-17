@@ -1,10 +1,13 @@
 pub mod agent_choice;
+pub mod extras;
 pub mod layouts_dialog;
 mod layouts_view;
 pub mod model;
+mod extras_parts;
 mod parts;
 pub mod restore_view;
 pub mod switcher;
+mod template_form;
 mod switcher_view;
 mod view;
 

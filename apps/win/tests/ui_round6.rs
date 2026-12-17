@@ -1,5 +1,5 @@
 use gpui::{AppContext, Modifiers, TestAppContext, VisualTestContext};
-use orrery_win::app::commands::{Command, PaletteKind};
+use orrery_win::app::commands::Command;
 use orrery_win::app::keymap::OpenOrbit;
 use orrery_win::ui::keymap::WsReopen;
 use orrery_win::app::root::{Page, Root};

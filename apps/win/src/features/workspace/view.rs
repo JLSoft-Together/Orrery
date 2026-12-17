@@ -22,7 +22,7 @@ pub fn hub_agent(l: &LocalLaunch) -> Option<PaneOpen> {
     if l.review || l.command.is_none() {
         return None;
     }
-    l.agent.program().map(|preset| PaneOpen::Agent { preset: preset.to_owned(), cwd: l.cwd.clone(), model: l.model.clone() })
+    l.agent.program().map(|preset| PaneOpen::Agent { preset: preset.to_owned(), cwd: l.cwd.clone(), model: l.model.clone(), permission: l.permission.clone(), effort: l.effort.clone() })
 }
 
 #[derive(Clone, Debug)]

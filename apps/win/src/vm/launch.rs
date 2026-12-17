@@ -1,3 +1,4 @@
+use core_vm::workspace::templates::{LaunchOptions, is_model_id};
 use serde::{Deserialize, Serialize};
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash, Serialize, Deserialize)]
@@ -47,6 +48,10 @@ impl LaunchAgent {
         }
     }
 
+    pub fn parse(id: &str) -> Option<LaunchAgent> {
+        LaunchAgent::ALL.into_iter().find(|a| a.id() == id)
+    }
+
     fn model_flag(self) -> &'static str {
         if self == LaunchAgent::Codex { "-m" } else { "--model" }
     }
@@ -67,21 +72,35 @@ pub struct LaunchRequest {
     pub agent: LaunchAgent,
     pub model: Option<String>,
     pub worktree: WorktreeChoice,
+    pub options: LaunchOptions,
+    pub prefill: Option<String>,
+    pub account: Option<String>,
+    pub project: Option<String>,
 }
 
 impl LaunchRequest {
     pub fn local(cwd: Option<String>, agent: LaunchAgent) -> LaunchRequest {
-        LaunchRequest { machine: crate::vm::machines::LOCAL_ID.into(), cwd, agent, model: None, worktree: WorktreeChoice::Root }
+        LaunchRequest { machine: crate::vm::machines::LOCAL_ID.into(), cwd, agent, model: None, worktree: WorktreeChoice::Root, options: LaunchOptions::default(), prefill: None, account: None, project: None }
     }
 
     pub fn model_arg(&self) -> Option<String> {
         self.model.clone().filter(|m| m != DEFAULT_MODEL && self.agent.models().contains(&m.as_str()))
     }
 
+    pub fn model_value(&self) -> Option<String> {
+        self.options.model.clone().filter(|m| is_model_id(m) && m != DEFAULT_MODEL && is_safe(m)).or_else(|| self.model_arg())
+    }
+
     pub fn command(&self) -> Option<String> {
         let mut cmd = self.agent.program()?.to_owned();
-        if let Some(m) = self.model_arg() {
+        if let Some(m) = self.model_value() {
             cmd.push_str(&format!(" {} {m}", self.agent.model_flag()));
+        }
+        if let Some(p) = &self.options.permission {
+            cmd.push_str(&format!(" {} {p}", if self.agent == LaunchAgent::Codex { "-s" } else { "--permission-mode" }));
+        }
+        if let Some(e) = self.options.effort.as_ref().filter(|_| self.agent == LaunchAgent::Claude) {
+            cmd.push_str(&format!(" --effort {e}"));
         }
         is_safe(&cmd).then_some(cmd)
     }

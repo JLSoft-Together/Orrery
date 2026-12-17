@@ -36,6 +36,9 @@ pub struct Prefs {
     pub project_order: Vec<String>,
     pub start_layout: Option<String>,
     pub last_layout: Option<SavedLayout>,
+    pub launch_templates: Vec<core_vm::workspace::templates::LaunchTemplate>,
+    pub project_defaults: core_vm::workspace::templates::ProjectDefaults,
+    pub project_mru: Vec<super::launch_prefs::MruEntry>,
     pub secret_guard: bool,
     pub queue_auto: bool,
     pub clash_toast: bool,
@@ -120,6 +123,9 @@ impl Default for Prefs {
             project_order: Vec::new(),
             start_layout: None,
             last_layout: None,
+            launch_templates: Vec::new(),
+            project_defaults: core_vm::workspace::templates::ProjectDefaults::default(),
+            project_mru: Vec::new(),
             secret_guard: true,
             queue_auto: true,
             clash_toast: true,
@@ -160,6 +166,9 @@ impl Prefs {
         }
         sanitize_all(&mut self.layouts);
         self.last_layout = self.last_layout.map(SavedLayout::sanitized).filter(|l| l.tab_count() > 0);
+        self.launch_templates = super::launch_prefs::sanitize_templates(&self.launch_templates);
+        self.project_defaults = super::launch_prefs::sanitize_defaults(&self.project_defaults, &self.launch_templates);
+        self.project_mru = super::launch_prefs::sanitize_mru(std::mem::take(&mut self.project_mru));
         self.resume = super::resume::sanitize(&self.resume, jiff::Timestamp::now().as_millisecond());
         self.resume_text = self.resume_text.map(|t| super::resume::clean_text(&t)).filter(|t| !t.is_empty());
         self.context_warn = super::ctx_meter::clamp_warn(self.context_warn);

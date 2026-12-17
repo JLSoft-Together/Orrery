@@ -28,6 +28,10 @@ impl Focusable for ProjectSwitcherView {
 
 impl ProjectSwitcherView {
     pub fn new(entries: Vec<SwitchEntry>, cx: &mut Context<Self>) -> ProjectSwitcherView {
+        ProjectSwitcherView::with_model(Switcher::new(entries), cx)
+    }
+
+    pub fn with_model(model: Switcher, cx: &mut Context<Self>) -> ProjectSwitcherView {
         let input = cx.new(|cx| TextInput::new(t(cx, "switch.search"), Some(Icon::Search), cx));
         let sub = cx.subscribe(&input, |this, _, ev: &InputEvent, cx| match ev {
             InputEvent::Changed(q) => {
@@ -35,7 +39,7 @@ impl ProjectSwitcherView {
                 cx.notify();
             }
         });
-        ProjectSwitcherView { model: Switcher::new(entries), input, _sub: sub }
+        ProjectSwitcherView { model, input, _sub: sub }
     }
 
     pub fn model(&self) -> &Switcher {

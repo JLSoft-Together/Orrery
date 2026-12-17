@@ -1,4 +1,6 @@
+use super::extras::parse_accounts;
 use super::model::{NewSession, WorktreeMode};
+use super::template_form::FormState;
 use crate::ui::i18n::t;
 use crate::ui::icons::Icon;
 use crate::ui::kit::{self, ButtonKind, InputEvent, TextInput};
@@ -10,7 +12,8 @@ use std::sync::Arc;
 
 #[derive(Clone, Debug, PartialEq)]
 pub enum LaunchEvent {
-    Create(LaunchRequest),
+    Create(Box<LaunchRequest>),
+    Templates(Vec<core_vm::workspace::templates::LaunchTemplate>),
     Dismiss,
 }
 
@@ -20,7 +23,8 @@ pub struct NewSessionView {
     git: Arc<dyn GitSource>,
     creating: bool,
     error: Option<SharedString>,
-    focus: FocusHandle,
+    pub(super) focus: FocusHandle,
+    pub(super) form: Option<FormState>,
 }
 
 fn git_error(e: &GitError, cx: &App) -> SharedString {
@@ -41,7 +45,14 @@ impl Focusable for NewSessionView {
 
 impl NewSessionView {
     pub fn new(model: NewSession, git: Arc<dyn GitSource>, cx: &mut Context<Self>) -> NewSessionView {
-        NewSessionView { model, branch: None, git, creating: false, error: None, focus: cx.focus_handle() }
+        crate::vm::channels::request(cx, "ccm:accounts-list", Vec::new(), |this: &mut NewSessionView, r, cx| {
+            if let Ok(v) = r {
+                let (accounts, picks) = parse_accounts(&v);
+                this.model.set_accounts(accounts, picks);
+                cx.notify();
+            }
+        });
+        NewSessionView { model, branch: None, git, creating: false, error: None, focus: cx.focus_handle(), form: None }
     }
 
     pub fn creating(&self) -> bool {
@@ -58,6 +69,16 @@ impl NewSessionView {
 
     pub fn set_agent(&mut self, agent: LaunchAgent, cx: &mut Context<Self>) {
         self.model.set_agent(agent);
+        cx.notify();
+    }
+
+    pub fn set_account(&mut self, id: &str, cx: &mut Context<Self>) {
+        self.model.set_account(id);
+        cx.notify();
+    }
+
+    pub fn toggle_template(&mut self, id: &str, cx: &mut Context<Self>) {
+        self.model.toggle_template(id);
         cx.notify();
     }
 
@@ -111,7 +132,7 @@ impl NewSessionView {
         }
         let Some(r) = self.model.request() else { return };
         let WorktreeChoice::New(branch) = r.worktree.clone() else {
-            cx.emit(LaunchEvent::Create(r));
+            cx.emit(LaunchEvent::Create(Box::new(r)));
             return;
         };
         let (Some(path), Some(repo)) = (self.model.new_worktree_path(), r.cwd.clone()) else { return };
@@ -125,7 +146,7 @@ impl NewSessionView {
             let _ = this.update(cx, |v, cx| {
                 v.creating = false;
                 match result {
-                    Ok(()) => cx.emit(LaunchEvent::Create(LaunchRequest { cwd: Some(path.clone()), worktree: WorktreeChoice::Existing(path), ..r })),
+                    Ok(()) => cx.emit(LaunchEvent::Create(Box::new(LaunchRequest { cwd: Some(path.clone()), worktree: WorktreeChoice::Existing(path), ..r }))),
                     Err(e) => v.error = Some(git_error(&e, cx)),
                 }
                 cx.notify();
@@ -134,7 +155,11 @@ impl NewSessionView {
         .detach();
     }
 
-    fn on_key(&mut self, ev: &KeyDownEvent, cx: &mut Context<Self>) {
+    fn on_key(&mut self, ev: &KeyDownEvent, window: &mut Window, cx: &mut Context<Self>) {
+        if self.form.is_some() {
+            self.form_key(ev, window, cx);
+            return;
+        }
         let ks = &ev.keystroke;
         match ks.key.as_str() {
             "escape" => cx.emit(LaunchEvent::Dismiss),
@@ -151,6 +176,9 @@ impl NewSessionView {
 
 impl Render for NewSessionView {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        if let (Some(body), Some(footer)) = (self.form_body(cx), self.form_footer(cx)) {
+            return self.shell(kit::dialog(Icon::Edit, t(cx, "tpl.title"), body, footer, cx), cx);
+        }
         let can = self.model.request().is_some() && !self.creating;
         let note = match (self.model.block(), &self.error) {
             (_, Some(e)) => kit::status_label(crate::vm::status::Status::Error, e.clone(), cx),
@@ -174,15 +202,25 @@ impl Render for NewSessionView {
             .gap(Space::XXL)
             .child(self.machines(cx))
             .child(self.projects(cx))
+            .children(self.recent_row(cx))
             .child(self.worktree(cx))
-            .child(div().flex().gap(Space::XL).child(self.agents(cx)).child(self.models(cx)));
+            .child(div().flex().gap(Space::XL).child(self.agents(cx)).child(self.models(cx)))
+            .children(self.templates_row(cx))
+            .children(self.accounts_row(cx))
+            .children(self.soon_note(cx));
         let footer = div().flex().flex_1().items_center().justify_between().gap(Space::MD).child(div().min_w_0().child(note)).child(buttons);
+        self.shell(kit::dialog(Icon::Plus, t(cx, "launch.title"), body, footer, cx), cx)
+    }
+}
+
+impl NewSessionView {
+    fn shell(&self, dialog: gpui::Div, cx: &mut Context<Self>) -> gpui::Stateful<gpui::Div> {
         div()
             .id("new-session")
             .key_context("NewSession")
             .track_focus(&self.focus)
-            .on_key_down(cx.listener(|this, ev: &KeyDownEvent, _, cx| this.on_key(ev, cx)))
+            .on_key_down(cx.listener(|this, ev: &KeyDownEvent, window, cx| this.on_key(ev, window, cx)))
             .on_mouse_down(gpui::MouseButton::Left, |_, _, cx| cx.stop_propagation())
-            .child(kit::dialog(Icon::Plus, t(cx, "launch.title"), body, footer, cx))
+            .child(dialog)
     }
 }

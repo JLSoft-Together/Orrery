@@ -32,7 +32,7 @@ pub const SEND_KEYS_MAX: usize = 4096;
 pub enum TermOpen {
     Attach { id: String, view: bool },
     Shell { cwd: Option<String> },
-    Agent { preset: String, cwd: Option<String>, model: Option<String> },
+    Agent { preset: String, cwd: Option<String>, model: Option<String>, permission: Option<String>, effort: Option<String> },
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -80,11 +80,12 @@ impl TermOpen {
             TermOpen::Attach { id, view } if !id.is_empty() => Some(Launch::Attach { id: id.clone(), mode: if *view { AttachMode::View } else { AttachMode::Own } }),
             TermOpen::Attach { .. } => None,
             TermOpen::Shell { cwd } => Some(Launch::Spawn(Box::new(SpawnSpec { cwd: cwd.clone(), integrate: Some(true), ..SpawnSpec::shell() }))),
-            TermOpen::Agent { preset, cwd, model } => {
+            TermOpen::Agent { preset, cwd, model, permission, effort } => {
                 if preset != "claude" && preset != "codex" {
                     return None;
                 }
-                let launch = model.clone().filter(|m| !m.is_empty()).map(|m| LaunchOpts { model: Some(m), ..LaunchOpts::default() });
+                let opts = LaunchOpts { model: model.clone().filter(|m| !m.is_empty()), permission: permission.clone().filter(|m| !m.is_empty()), effort: effort.clone().filter(|m| !m.is_empty()) };
+                let launch = (opts != LaunchOpts::default()).then_some(opts);
                 Some(Launch::Spawn(Box::new(SpawnSpec { preset: preset.clone(), cwd: cwd.clone(), shim: Some(true), launch, ..SpawnSpec::default() })))
             }
         }

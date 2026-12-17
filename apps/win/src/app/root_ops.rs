@@ -11,7 +11,7 @@ use crate::features::settings::apply_theme;
 use crate::features::usage::UsageView;
 use crate::features::workspace::layout::{LocalLaunch, ToolTab};
 use crate::ui::i18n::t;
-use crate::vm::launch::{LaunchAgent, LaunchRequest};
+use crate::vm::launch::LaunchAgent;
 use crate::vm::machines::{LOCAL_ID, SessionRef};
 use crate::vm::prefs_store;
 use gpui::{AppContext, Context, Focusable, Window};
@@ -186,36 +186,35 @@ impl Root {
         let preferred = repo.or_else(|| self.workspace.read(cx).active_session().and_then(|id| vm.state_of(&id).and_then(|(_, s)| s.terminal(&id)).and_then(|t| t.cwd.clone())));
         let (agent, saved) = prefs_store::try_get(cx).map(|p| (p.launch_agent(), p.models.clone())).unwrap_or((LaunchAgent::Claude, Default::default()));
         let model = NewSessionModel::new(machines_from(&vm.tree, &vm.worktrees.table), preferred.as_deref(), agent, saved);
+        let model = model.with_extras(self.launch_extras(cx));
         let git = self.services.git.clone();
         let view = cx.new(|cx| NewSessionView::new(model, git, cx));
         let sub = cx.subscribe_in(&view, window, |this, view, ev: &LaunchEvent, window, cx| {
             let models = view.read(cx).model().saved_models().clone();
             prefs_store::update(cx, |p| p.models.extend(models));
             let req = match ev {
-                LaunchEvent::Create(r) => Some(r.clone()),
+                LaunchEvent::Templates(list) => {
+                    let list = list.clone();
+                    prefs_store::update(cx, |p| p.launch_templates = list);
+                    return;
+                }
+                LaunchEvent::Create(r) => {
+                    if let Some(next) = view.read(cx).model().remembered(&prefs_store::try_get(cx).map(|p| p.project_defaults.clone()).unwrap_or_default()) {
+                        prefs_store::update(cx, |p| p.project_defaults = next);
+                    }
+                    Some((**r).clone())
+                }
                 LaunchEvent::Dismiss => None,
             };
             this.close_overlay(window, cx);
             if let Some(r) = req {
-                this.launch(&r, window, cx);
+                this.launch_with_account(r, window, cx);
             }
         });
         let h = view.focus_handle(cx);
         window.focus(&h, cx);
         self.overlay = Some(Overlay::Launch(view, sub));
         cx.notify();
-    }
-
-    fn launch(&mut self, req: &LaunchRequest, window: &mut Window, cx: &mut Context<Self>) {
-        let (agent, model) = (req.agent, req.model.clone());
-        prefs_store::update(cx, |p| {
-            p.last_agent = Some(agent);
-            if let Some(m) = &model {
-                p.set_model(agent, m);
-            }
-        });
-        self.show_page(Page::Workspace, window, cx);
-        self.workspace.update(cx, |w, cx| w.launch(req, window, cx));
     }
 
     pub(super) fn close_overlay(&mut self, window: &mut Window, cx: &mut Context<Self>) {

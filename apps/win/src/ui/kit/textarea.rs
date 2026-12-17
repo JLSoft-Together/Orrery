@@ -61,6 +61,10 @@ impl TextArea {
         self.changed(cx);
     }
 
+    pub fn is_composing(&self) -> bool {
+        self.edit.is_composing()
+    }
+
     pub fn line_count(&self) -> usize {
         self.edit.text().split('\n').count()
     }

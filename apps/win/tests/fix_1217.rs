@@ -262,5 +262,5 @@ fn workspace_changes_are_remembered_and_unclean_start_opens_the_restore_picker(c
     assert_eq!(root.read_with(cx, |r, _| r.dialog_id()), Some("restore"));
     cx.simulate_keystrokes("enter");
     cx.run_until_parked();
-    assert_eq!(root.read_with(cx, |r, cx| r.workspace().read(cx).layout().is_empty()), false);
+    assert!(!root.read_with(cx, |r, cx| r.workspace().read(cx).layout().is_empty()));
 }

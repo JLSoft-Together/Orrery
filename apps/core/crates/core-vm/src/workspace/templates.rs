@@ -81,11 +81,11 @@ pub struct Choice {
     pub template: Option<LaunchTemplate>,
 }
 
-fn permissions(agent: &str) -> &'static [&'static str] {
+pub fn permissions(agent: &str) -> &'static [&'static str] {
     if agent == "claude" { &CLAUDE_PERMS } else { &CODEX_PERMS }
 }
 
-fn efforts(agent: &str) -> &'static [&'static str] {
+pub fn efforts(agent: &str) -> &'static [&'static str] {
     if agent == "claude" { &CLAUDE_EFFORTS } else { &[] }
 }
 

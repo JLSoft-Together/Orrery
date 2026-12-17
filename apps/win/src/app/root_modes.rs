@@ -179,6 +179,7 @@ impl Root {
         if first.is_none() && !(local && !path.is_empty()) {
             return;
         }
+        self.touch_project(machine, path, cx);
         self.show_page(Page::Workspace, window, cx);
         if local && self.workspace.update(cx, |w, cx| w.focus_project(path, window, cx)) {
             return;

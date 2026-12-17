@@ -116,6 +116,10 @@ impl TerminalView {
         self.send(&paste_bytes(&text, bracketed), cx);
     }
 
+    pub fn bracketed_paste(&self) -> bool {
+        self.session.as_ref().is_some_and(|s| s.model().term().mode().contains(TermMode::BRACKETED_PASTE))
+    }
+
     pub fn paste_text(&mut self, text: &str, cx: &mut Context<Self>) {
         let Some(s) = &self.session else { return };
         let bracketed = s.model().term().mode().contains(TermMode::BRACKETED_PASTE);

@@ -7,9 +7,18 @@ fn launches_map_to_hub_messages() {
     assert!((TermOpen::Attach { id: String::new(), view: false }).launch().is_none());
     let Some(Launch::Spawn(spec)) = (TermOpen::Shell { cwd: Some("/tmp".into()) }).launch() else { panic!() };
     assert_eq!((spec.preset.as_str(), spec.cwd.as_deref()), ("shell", Some("/tmp")));
-    let Some(Launch::Spawn(spec)) = (TermOpen::Agent { preset: "claude".into(), cwd: None, model: Some("opus".into()) }).launch() else { panic!() };
+    let Some(Launch::Spawn(spec)) = (TermOpen::Agent { preset: "claude".into(), cwd: None, model: Some("opus".into()), permission: None, effort: None }).launch() else { panic!() };
     assert_eq!(spec.launch.and_then(|l| l.model).as_deref(), Some("opus"));
-    assert!((TermOpen::Agent { preset: "rm".into(), cwd: None, model: None }).launch().is_none());
+    assert!((TermOpen::Agent { preset: "rm".into(), cwd: None, model: None, permission: None, effort: None }).launch().is_none());
+}
+
+#[test]
+fn agent_launch_carries_permission_and_effort() {
+    let Some(Launch::Spawn(spec)) = (TermOpen::Agent { preset: "claude".into(), cwd: None, model: None, permission: Some("plan".into()), effort: Some("high".into()) }).launch() else { panic!() };
+    let l = spec.launch.expect("opts");
+    assert_eq!((l.model, l.permission.as_deref(), l.effort.as_deref()), (None, Some("plan"), Some("high")));
+    let Some(Launch::Spawn(spec)) = (TermOpen::Agent { preset: "codex".into(), cwd: None, model: None, permission: Some(String::new()), effort: None }).launch() else { panic!() };
+    assert!(spec.launch.is_none());
 }
 
 #[test]

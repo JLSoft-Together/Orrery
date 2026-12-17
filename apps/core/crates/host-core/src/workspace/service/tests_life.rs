@@ -32,7 +32,7 @@ fn client_events_map_to_pty_events() {
     assert_eq!(pty_event_of(&ClientEvent::Reattaching { attempt: 1 }), None);
     assert_eq!(pty_event_of(&ClientEvent::Owners(json!({}))), None);
     assert_eq!(pty_event_of(&ClientEvent::Worktree(json!({}))), None);
-    assert_eq!(open_failure_event(&TermOpen::Agent { preset: "deepseek".into(), cwd: None, model: None }), PtyEvent::PresetOff);
+    assert_eq!(open_failure_event(&TermOpen::Agent { preset: "deepseek".into(), cwd: None, model: None, permission: None, effort: None }), PtyEvent::PresetOff);
     assert_eq!(open_failure_event(&TermOpen::Attach { id: String::new(), view: false }), PtyEvent::OpenFailed);
 }
 
@@ -97,7 +97,7 @@ fn pane_tap_forwards_effects_and_skips_data_events() {
     tap.on_client(&ready("pty-c", false));
     assert_eq!(seen.lock().unwrap().len(), 1);
     assert!(seen.lock().unwrap()[0].contains(&LifeEffect::Connected(true)));
-    tap.open_failed(&TermOpen::Agent { preset: "deepseek".into(), cwd: None, model: None });
+    tap.open_failed(&TermOpen::Agent { preset: "deepseek".into(), cwd: None, model: None, permission: None, effort: None });
     assert_eq!(state_of(&s, "c").as_deref(), Some("error"));
     assert!(io.typed_text().is_empty());
 }

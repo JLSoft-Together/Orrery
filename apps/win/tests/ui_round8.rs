@@ -57,13 +57,24 @@ fn setup(cx: &mut TestAppContext, host: Option<Arc<FakeHost>>) -> (gpui::Entity<
 fn only_agent_launches_map_to_hub_agents() {
     let mut req = LaunchRequest::local(Some("/r".into()), LaunchAgent::Codex);
     req.model = Some("gpt-5".into());
-    assert_eq!(hub_agent(&LocalLaunch::from_request(&req)), Some(PaneOpen::Agent { preset: "codex".into(), cwd: Some("/r".into()), model: Some("gpt-5".into()) }));
+    assert_eq!(hub_agent(&LocalLaunch::from_request(&req)), Some(PaneOpen::Agent { preset: "codex".into(), cwd: Some("/r".into()), model: Some("gpt-5".into()), permission: None, effort: None }));
     req.agent = LaunchAgent::Claude;
     req.model = Some("default".into());
-    assert_eq!(hub_agent(&LocalLaunch::from_request(&req)), Some(PaneOpen::Agent { preset: "claude".into(), cwd: Some("/r".into()), model: None }));
+    assert_eq!(hub_agent(&LocalLaunch::from_request(&req)), Some(PaneOpen::Agent { preset: "claude".into(), cwd: Some("/r".into()), model: None, permission: None, effort: None }));
     assert_eq!(hub_agent(&LocalLaunch::review("/r".into())), None);
     assert_eq!(hub_agent(&LocalLaunch::shell()), None);
     assert!(LocalLaunch::review("/r".into()).command.as_deref() == Some(REVIEW_COMMAND));
+}
+
+#[test]
+fn template_permission_and_effort_reach_the_hub_open_request() {
+    let mut req = LaunchRequest::local(Some("/r".into()), LaunchAgent::Claude);
+    req.options.permission = Some("plan".into());
+    req.options.effort = Some("high".into());
+    assert_eq!(hub_agent(&LocalLaunch::from_request(&req)), Some(PaneOpen::Agent { preset: "claude".into(), cwd: Some("/r".into()), model: None, permission: Some("plan".into()), effort: Some("high".into()) }));
+    req.agent = LaunchAgent::Codex;
+    req.options.permission = Some("read-only".into());
+    assert_eq!(hub_agent(&LocalLaunch::from_request(&req)), Some(PaneOpen::Agent { preset: "codex".into(), cwd: Some("/r".into()), model: None, permission: Some("read-only".into()), effort: None }));
 }
 
 #[gpui::test]
@@ -78,7 +89,7 @@ fn launching_an_agent_opens_it_in_the_core_pty_host(cx: &mut TestAppContext) {
     ws.update_in(cx, |w, window, cx| w.new_shell(window, cx));
     cx.run_until_parked();
     let opened = host.opened.lock().clone();
-    assert_eq!(opened[0], PaneOpen::Agent { preset: "claude".into(), cwd: Some("/tmp".into()), model: Some("opus".into()) });
+    assert_eq!(opened[0], PaneOpen::Agent { preset: "claude".into(), cwd: Some("/tmp".into()), model: Some("opus".into()), permission: None, effort: None });
     assert!(matches!(opened[1], PaneOpen::Shell(_)));
     assert_eq!(opened.len(), 2);
 }

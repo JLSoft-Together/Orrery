@@ -176,3 +176,27 @@ fn try_lock_until_gets_a_free_or_poisoned_lock() {
     .join();
     assert!(crash::try_lock_until(&m, Duration::from_millis(10)).is_some());
 }
+
+#[test]
+fn a_port_still_held_by_the_copy_that_just_quit_is_waited_for() {
+    let l = std::net::TcpListener::bind(("127.0.0.1", 0)).unwrap();
+    let port = l.local_addr().unwrap().port();
+    let t = std::thread::spawn(move || {
+        std::thread::sleep(Duration::from_millis(900));
+        drop(l);
+    });
+    let start = Instant::now();
+    assert!(fatal::port_frees(port, fatal::port_wait(true)));
+    assert!(start.elapsed() >= Duration::from_millis(600) && start.elapsed() < Duration::from_secs(5));
+    t.join().unwrap();
+}
+
+#[test]
+fn a_port_held_by_another_app_is_still_reported_at_once() {
+    let l = std::net::TcpListener::bind(("127.0.0.1", 0)).unwrap();
+    let port = l.local_addr().unwrap().port();
+    let start = Instant::now();
+    assert!(!fatal::port_frees(port, fatal::port_wait(false)));
+    assert!(start.elapsed() < Duration::from_secs(2));
+    drop(l);
+}

@@ -4,7 +4,7 @@ use std::time::{Duration, Instant};
 use crate::ctl::exchange_with_deadline;
 use crate::info::{read_info, InstanceInfo};
 use crate::paths::Layout;
-use crate::proto::{decode_reply, encode_request, HelloReply, Op, Reply, Request, ERR_DECLINED, ERR_TOKEN};
+use crate::proto::{decode_reply, encode_request, HelloReply, Op, Reply, Request, ERR_CLOSING, ERR_DECLINED, ERR_TOKEN};
 
 const OP_DEADLINE: Duration = Duration::from_secs(5);
 const QUIT_SLACK: Duration = Duration::from_secs(5);
@@ -21,7 +21,11 @@ pub struct Peer {
 }
 
 fn refused(e: &str) -> io::Error {
-    let kind = if e == ERR_TOKEN { io::ErrorKind::PermissionDenied } else { io::ErrorKind::Other };
+    let kind = match e {
+        ERR_TOKEN => io::ErrorKind::PermissionDenied,
+        ERR_CLOSING => io::ErrorKind::NotConnected,
+        _ => io::ErrorKind::Other,
+    };
     io::Error::new(kind, format!("ctl refused: {e}"))
 }
 
@@ -65,18 +69,6 @@ impl Peer {
         }
     }
 
-    pub fn hello_retry(&self, tries: u32, gap: Duration) -> Option<HelloReply> {
-        for i in 0..tries.max(1) {
-            if let Ok(h) = self.hello() {
-                return Some(h);
-            }
-            if i + 1 < tries {
-                std::thread::sleep(gap);
-            }
-        }
-        None
-    }
-
     fn done(&self, op: Op) -> io::Result<()> {
         match self.call(op, OP_DEADLINE)? {
             Reply::Done => Ok(()),
@@ -85,11 +77,20 @@ impl Peer {
         }
     }
 
+    fn yield_foreground(&self) {
+        #[cfg(windows)]
+        if let Some(info) = self.info() {
+            crate::sys_win::allow_foreground(info.pid);
+        }
+    }
+
     pub fn show(&self) -> io::Result<()> {
+        self.yield_foreground();
         self.done(Op::Show)
     }
 
     pub fn link(&self, url: &str) -> io::Result<()> {
+        self.yield_foreground();
         self.done(Op::Link { url: url.to_owned() })
     }
 

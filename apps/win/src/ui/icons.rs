@@ -84,6 +84,7 @@ pub enum Icon {
     Upload,
     Download,
     Checklist,
+    Question,
 }
 
 macro_rules! icon_table {
@@ -113,7 +114,7 @@ icon_table! {
     Account => "account", Orbit => "orbit", Chart => "chart", More => "more", Filter => "filter", Trash => "trash",
     Snooze => "snooze", Board => "board", Grid => "grid", Layout => "layout", Focus => "focus", Expand => "expand", List => "list",
     Play => "play", Stop => "stop", Device => "device", Disk => "disk", History => "history", Tool => "tool", Phone => "phone", Key => "key",
-    Plug => "plug", Queue => "queue", Prompt => "prompt", Telegram => "telegram", Upload => "upload", Download => "download", Checklist => "checklist",
+    Plug => "plug", Queue => "queue", Prompt => "prompt", Telegram => "telegram", Upload => "upload", Download => "download", Checklist => "checklist", Question => "question",
 }
 
 impl Icon {

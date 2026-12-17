@@ -47,6 +47,17 @@ fn quit_request_without_a_core_quits_at_once() {
     assert!(rx.try_recv().is_err());
 }
 
+#[cfg(feature = "host")]
+#[test]
+fn a_second_open_is_shown_and_may_quit_before_the_core_is_ready() {
+    use host_core::facade::CtlEvent;
+    let slot = crate::vm::core_source::CoreSlot::new();
+    while events().try_recv().is_ok() {}
+    backend::slot_sink(&slot)(CtlEvent::Show);
+    assert_eq!(events().try_recv(), Ok(OsEvent::ShowMain));
+    assert!(backend::quit_ask(&slot)(std::time::Duration::from_millis(1)));
+}
+
 #[cfg(not(feature = "host"))]
 #[test]
 fn ctl_handler_forwards_events() {

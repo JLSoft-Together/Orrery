@@ -13,7 +13,7 @@ fn preflight(opts: &StartOpts) {
         return;
     }
     match crate::vm::core_source::host_config() {
-        Ok(cfg) if !fatal::port_free(cfg.port) => fatal::fail_port(cfg.port),
+        Ok(cfg) if !fatal::port_frees(cfg.port, fatal::port_wait(single::just_closed())) => fatal::fail_port(cfg.port),
         Ok(_) => {}
         Err(e) => fatal::fail_start(&e),
     }

@@ -1,6 +1,11 @@
+mod beat;
 mod dnd;
 mod filter;
+pub mod geom;
+mod head;
 mod keys;
+mod list;
+mod mark;
 pub mod menu;
 mod menu_ui;
 mod peek;
@@ -11,8 +16,10 @@ mod select;
 pub mod shape;
 mod view;
 
+pub use beat::{BLUR_SLEEP, STEP};
 pub use dnd::{Aim, RowInfo, Target, aim, project_above, row_infos};
 pub use keys::{NavKey, nav_key, step_session};
+pub use mark::quiet_ink;
 pub use menu::{BulkItem, MenuEntry, MenuFacts, MenuItem, bulk_gate, menu_items};
 pub use filter::filter_text;
 pub use peek::{Peek, PeekFacts};

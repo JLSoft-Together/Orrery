@@ -2,13 +2,21 @@ use super::menu::{BulkItem, MenuFacts, MenuItem, bulk_gate, menu_items};
 use super::shape::{Gate, RailAgent, RegroupOp};
 use super::view::{RailEvent, RailView};
 use crate::ui::i18n::{t, t_args};
-use crate::ui::kit::{self, TextInput, Tone};
+use crate::ui::icons::{Icon, sized};
+use crate::ui::kit::{self, TextInput};
+use crate::ui::theme::theme;
+use crate::ui::tokens::parts::Menu;
 use crate::vm::machines::{LOCAL_ID, SessionRef};
 use crate::vm::marks::{SNOOZE_LONG_MIN, SNOOZE_SHORT_MIN};
-use crate::vm::status::Status;
-use gpui::{AnyElement, AppContext, Context, Focusable, Pixels, Point, SharedString, Window, div, prelude::*};
+use gpui::{AnyElement, App, AppContext, Context, Div, Focusable, Pixels, Point, SharedString, Stateful, Window, div, prelude::*};
 
 const DISABLED_OPACITY: f32 = 0.5;
+
+pub(super) fn menu_row(id: (&'static str, usize), icon: Icon, label: SharedString, danger: bool, cx: &App) -> Stateful<Div> {
+    let th = theme(cx);
+    let (row, ink) = if danger { (kit::menu_item_danger(id, false, cx), th.extra.menu_danger) } else { (kit::menu_item(id, false, cx), th.ink_muted) };
+    row.child(sized(icon, ink, Menu::ICON)).child(kit::truncate(label))
+}
 
 impl RailView {
     fn target_ref(&self, id: &str) -> SessionRef {
@@ -164,8 +172,7 @@ impl RailView {
         let all_local = ids.iter().all(|id| self.facts(id, cx).is_some_and(|f| f.local));
         let mut col = div().flex().flex_col().child(kit::menu_section(t_args(cx, "rail.bulk.title", &[("count", n)]), cx));
         for (i, item) in BulkItem::ALL.into_iter().enumerate() {
-            let tone = if item == BulkItem::Close { Tone::Status(Status::Error) } else { Tone::Secondary };
-            let row = kit::menu_item(("rail-bulk", i), false, cx).child(kit::icon(item.icon(), tone, cx)).child(kit::truncate(t(cx, item.key())));
+            let row = menu_row(("rail-bulk", i), item.icon(), t(cx, item.key()), item == BulkItem::Close, cx);
             col = col.child(match bulk_gate(item, all_local, &ids, &self.shape) {
                 Gate::On => row.on_click(cx.listener(move |this, _, _, cx| this.bulk(item, cx))),
                 Gate::Off(why) => row.opacity(DISABLED_OPACITY).child(kit::caption(t(cx, why), cx)),
@@ -193,9 +200,8 @@ impl RailView {
                 }
                 _ => t(cx, item.key()),
             };
-            let tone = if item.danger() { Tone::Status(Status::Error) } else { Tone::Secondary };
             let pick = id.clone();
-            let row = kit::menu_item(("rail-menu", i), false, cx).child(kit::icon(item.icon(), tone, cx)).child(kit::truncate(label));
+            let row = menu_row(("rail-menu", i), item.icon(), label, item.danger(), cx);
             col = col.child(match entry.gate {
                 Gate::On => row.on_click(cx.listener(move |this, _, window, cx| this.pick(&pick, item, window, cx))),
                 Gate::Off(why) => row.opacity(DISABLED_OPACITY).child(kit::caption(t(cx, why), cx)),

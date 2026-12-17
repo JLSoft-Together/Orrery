@@ -6,7 +6,8 @@ use std::time::Duration;
 use gpui::{App, Bounds, Entity, TitlebarOptions, Window, WindowBounds, WindowOptions, point, px, size};
 
 use super::bounds::{self, DEFAULT_SIZE, Debounce, MAIN_MIN, Monitor, PhysRect, Placement};
-use super::close::{self, CloseAction};
+use super::close::{self, Ask, CloseAction};
+use super::deliver::Door;
 use super::look::{self, LookStore, SlotRef};
 use super::visibility;
 use crate::app::root::Root;
@@ -141,6 +142,24 @@ fn on_should_close(frame: &MainFrame, window: &mut Window, cx: &mut App) -> bool
     }
 }
 
+fn pump_asks(frame: MainFrame, window: &mut Window, cx: &mut App) {
+    let (asked, door) = (close::requested(), Door::of(window, cx));
+    window
+        .spawn(cx, async move |cx| {
+            while let Ok(ask) = asked.recv().await {
+                let done = door.deliver(cx, |window, cx| match ask {
+                    Ask::Activate => window.activate_window(),
+                    Ask::Close if on_should_close(&frame, window, cx) => window.remove_window(),
+                    Ask::Close => {}
+                });
+                if done.await.is_err() {
+                    break;
+                }
+            }
+        })
+        .detach();
+}
+
 fn reapply_caption(window: &Window, cx: &App) {
     let th = theme(cx);
     crate::os::dwm::apply_to_window(window, th.is_dark(), crate::os::colorref(th.chrome), crate::os::colorref(th.ink));
@@ -151,6 +170,10 @@ pub fn install_main(root: &Entity<Root>, window: &mut Window, cx: &mut App, fram
     window.set_rem_size(px(look::rem_px(frame.look.zoom())));
     let f = frame.clone();
     window.on_window_should_close(cx, move |window, cx| on_should_close(&f, window, cx));
+    pump_asks(frame.clone(), window, cx);
+    if frame.hide_on_close {
+        close::watch_main(cx, window.window_handle().window_id(), |cx| cx.quit());
+    }
     window.observe_window_appearance(|window, cx| reapply_caption(window, cx)).detach();
 
     let last: Rc<Cell<(Option<PhysRect>, bool)>> = Rc::new(Cell::new(snapshot(window)));

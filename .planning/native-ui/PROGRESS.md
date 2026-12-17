@@ -134,3 +134,7 @@ Nhật ký chạy dần, mới nhất ở cuối. Trạng thái từng WP: `wp-s
 - [x] `GAP-win-native.md`: 61 nhóm tính năng, 25 đủ, 13 một phần, 18 chưa có. Chặn thay Tauri: G1 thư mục / cổng / keyring dev trong bản release, G2 cài đè Tauri, G3 chưa dựng bản phát hành và chưa thử thật.
 - [ ] Tiếp: commit OP2 -> merge -> OP3 + OP4 + G1 (G1 không đụng vùng OP).
 - [~] Chủ nhân báo bug: đóng cửa sổ xong tray không mở lại được, mở app báo cổng bận. Gốc ở Tauri 4.1.0 (xem `wp/WIN-REOPEN18.md`), native có vài chỗ nghi tương tự: giao WIN-REOPEN18 (opus), làm trước OP3 vì chung `app/` + `window/`.
+- [x] 03:27 `perf_orbit` lúc máy rảnh: 6 / 6 đạt, 46 đến 53ms (ngưỡng 60). Đã merge `--no-ff` `9e104682` vào `master` local, CHƯA push. Chưa chạy lại `apps/win` với bản sửa shutdown `77de49b1` (core đã test đủ): lượt 17 trước 07:00 phải chạy.
+- [~] WIN-REOPEN18 (opus), ORCA-OP4 (opus) đang chạy. Sau REOPEN18: WIN-DATA17 + ORCA-OP3.
+- [x] 03:59 Windows Update khởi động lại máy; agent REOPEN18 và OP4 dừng giữa chừng, diff còn nguyên. REOPEN18 còn 2 lỗi clippy; OP4 còn 2 test đỏ + clippy.
+- [x] 04:10 Handoff mới: `.planning/HANDOFF-2026-12-18-0410-win.md`.

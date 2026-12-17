@@ -368,7 +368,7 @@ mod tests {
     #[test]
     fn worktree_rows_find_their_project_header() {
         let mut r = rows();
-        r.insert(2, RailRow { key: "w".into(), depth: 2, foldable: true, open: true, kind: RowKind::Worktree { branch: None, count: 1 } });
+        r.insert(2, RailRow { key: "w".into(), depth: 2, foldable: true, open: true, kind: RowKind::Worktree { branch: None, count: 1, status: Status::Idle } });
         assert_eq!(project_above(&r, 2), Some(("local".to_owned(), "/a".to_owned())));
         assert_eq!(project_above(&r, 0), Some(("local".to_owned(), "/a".to_owned())));
         assert_eq!(project_above(&r, 99), None);

@@ -8,3 +8,10 @@
 - Model: opus. Report: `ORCA-OP4-report.md`.
 
 ## Nhật ký
+- 18/12: đọc brief, report OP2, SPEC-12/12b, mã nguồn rail và Orca; đang build bản trước khi sửa để đo tốc độ.
+- 18/12: test số đo rail_orca4 chạy đỏ trên code cũ (7 đỏ, 2 đạt).
+- 18/12: viết xong geom/list/mark/beat/head/render, rail_orca4 9/9 xanh; còn 2 test motion/tương phản đỏ, đang sửa.
+- 18/12: đo xen kẽ 16 lượt, cây không chậm hơn (board 44.3 trước, 43.2 sau; riêng rail 1.73 trước, 1.69 sau).
+- 18/12: menu rail dùng hàng Orca, tooltip mang tên đầy đủ; đang chạy các bộ test.
+- 19/12 04:08: sau khi máy khởi động lại: đổi tên selector trùng tiền tố i18n, màu dấu đạt 3.0 trên hàng chọn.
+- 19/12 04:26: xong, report đã ghi; 1155 test đạt ở bản cuối, clippy sạch, 10 ảnh CHƯA NHÌN.

@@ -3,6 +3,7 @@ pub mod close;
 pub mod compact;
 #[cfg(feature = "host")]
 pub mod core_boot;
+pub mod deliver;
 pub mod frame;
 pub mod gallery;
 #[cfg(feature = "host")]

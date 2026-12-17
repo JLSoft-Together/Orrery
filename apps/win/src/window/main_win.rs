@@ -261,6 +261,11 @@ pub fn run(opts: StartOpts) {
         #[cfg(feature = "e2e")]
         let notifier = crate::e2e::probe::wrap_notifier(notifier);
         let (src, commands, wiring) = pick_source(&opts.source, notifier.clone(), cx);
+        cx.on_app_quit(|_| {
+            crate::boot::single::release();
+            async {}
+        })
+        .detach();
         cx.set_global(crate::vm::notify_sync::NotifyLink(commands.clone()));
         let vm = cx.new(|cx| {
             let mut m = VmModel::start(src, persist, cx);
@@ -306,11 +311,6 @@ pub fn run(opts: StartOpts) {
             super::frame::install_main(&root, window, cx, &frame);
             #[cfg(not(feature = "host"))]
             crate::boot::single::publish();
-            cx.on_app_quit(|_| {
-                crate::boot::single::release();
-                async {}
-            })
-            .detach();
             attach_wiring(&root, wiring, window, cx);
             apply_start_layout(&root, &opts2, window, cx);
             if opts2.prefs && opts2.open.is_empty() && !opts2.shell {

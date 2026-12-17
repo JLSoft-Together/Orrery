@@ -16,3 +16,9 @@ Nguyên văn: "khi anh close thoát giao diện Orrery, thì ở tray icon khôn
 - Model: opus. Report: `WIN-REOPEN18-report.md`.
 
 ## Nhật ký
+- 18/12: đọc xong brief, luật, code; build bản gốc để tái hiện trước khi sửa.
+- 18/12 03:40: core-instance: test đỏ 3/3 rồi xanh (chờ bản đầu publish, chờ bản cũ thoát, nhường foreground). Bấm thật bản gốc: mở lần hai lúc đang khởi động báo 'không trả lời' (2/2), cửa sổ ngoài màn hình không kéo về, cửa sổ tray không phải top-level.
+- 18/12 04:05: apps/win: test đỏ rồi xanh cho pump tray bị bận; sửa pump, X, reveal, tray top-level, preflight chờ cổng, publish sớm. Đang build để bấm thật.
+- 18/12 03:52: bấm thật bản sửa: vòng 5 lần, pane, compact, Settings, quit rồi mở ngay 9/9, kill, cổng bị app lạ giữ đều đạt; foreground chưa kiểm được vì hộp Windows Update đang giữ foreground.
+- 18/12 04:15: chạy tiếp sau khi máy khởi động lại; foreground đạt ở lần mở exe lần hai 2/2; đã dọn thư mục, process, khoá registry thử; đang chạy nốt test + clippy.
+- 18/12 04:22: test 72 + 88 + 17 + 32 + 10 xanh, clippy sạch, đã viết report. Xong.

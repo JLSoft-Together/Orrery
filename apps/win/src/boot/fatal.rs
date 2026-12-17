@@ -1,4 +1,5 @@
 use std::net::TcpListener;
+use std::time::{Duration, Instant};
 
 use ui_base::i18n::{Args, Locale, host_t};
 
@@ -14,6 +15,25 @@ pub fn start_message(locale: Locale, reason: &str) -> String {
 
 pub fn port_free(port: u16) -> bool {
     TcpListener::bind(("127.0.0.1", port)).is_ok()
+}
+
+pub const PORT_GRACE: Duration = Duration::from_millis(500);
+pub const PORT_WAIT: Duration = Duration::from_secs(10);
+const PORT_POLL: Duration = Duration::from_millis(100);
+
+pub fn port_wait(just_closed: bool) -> Duration {
+    if just_closed { PORT_WAIT } else { PORT_GRACE }
+}
+
+pub fn port_frees(port: u16, wait: Duration) -> bool {
+    let until = Instant::now() + wait;
+    while !port_free(port) {
+        if Instant::now() >= until {
+            return false;
+        }
+        std::thread::sleep(PORT_POLL);
+    }
+    true
 }
 
 pub fn fail(message: &str) -> ! {

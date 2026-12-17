@@ -4,6 +4,7 @@ use crate::ui::icons::Icon;
 use crate::ui::kit::{self, Tone, Wait};
 use crate::ui::kit::{InputEvent, TextInput};
 use crate::ui::theme::{ThemeId, set_theme};
+use crate::ui::tokens::parts::SettingsPage as S;
 use crate::ui::tokens::{Size, Space};
 use crate::vm::channels::{self, ChannelError, ChannelEvent, Load};
 use crate::vm::launch::LaunchAgent;
@@ -129,7 +130,7 @@ impl SettingsView {
     }
 
     pub(super) fn row(label: SharedString, control: impl IntoElement, cx: &App) -> gpui::Div {
-        div().flex().items_center().justify_between().gap(Space::XL).min_h(Size::OPTION_COMPACT).child(kit::body(label, cx)).child(control)
+        div().flex().items_center().justify_between().gap(Space::XL).min_h(crate::ui::tokens::parts::SettingsPage::ROW_MIN_H).child(kit::body(label, cx)).child(control)
     }
 
     pub(super) fn locale_row(&self, cx: &mut Context<Self>) -> gpui::Div {
@@ -194,10 +195,32 @@ impl Render for SettingsView {
             Some(lock) => self.locked_view(lock, cx),
             None => content,
         };
-        let header_bar = self.header_bar(cx);
+        let crumb = self.crumb_bar(cx);
         let nav = self.nav(cx);
         let status = self.status_line(cx);
         let dialog = self.update_dialog(cx);
+        let searching = !self.query.trim().is_empty();
+        let fill = !searching && self.page == SettingsPage::Shortcuts;
+        let title = (!searching).then(|| super::look::page_title(t(cx, self.page.key()), cx));
+        let column = div()
+            .debug_selector(|| "set-column".into())
+            .w_full()
+            .max_w(S::COLUMN)
+            .flex()
+            .flex_col()
+            .gap(Space::X4L)
+            .when(fill, |d| d.h_full())
+            .children(title)
+            .children(status)
+            .child(content);
+        let body = div()
+            .id("settings-body")
+            .debug_selector(|| "set-body".into())
+            .flex_1()
+            .min_w_0()
+            .h_full()
+            .overflow_y_scroll()
+            .child(div().w_full().flex().justify_center().px(S::COLUMN_MARGIN).py(Space::X4L).when(fill, |d| d.h_full()).child(column));
         kit::canvas_fill(cx)
             .id("settings")
             .key_context("Settings")
@@ -216,13 +239,8 @@ impl Render for SettingsView {
             }))
             .flex()
             .flex_col()
-            .child(kit::page_header(Icon::Gear, t(cx, "settings.title"), cx))
-            .child(header_bar)
-            .child(
-                div().flex_1().min_h_0().flex().child(nav).child(
-                    div().id("settings-body").flex_1().min_w_0().h_full().overflow_y_scroll().p(Space::X3L).flex().flex_col().gap(Space::XL).children(status).child(content),
-                ),
-            )
+            .child(crumb)
+            .child(div().flex_1().min_h_0().flex().child(nav).child(body))
             .children(dialog)
     }
 }

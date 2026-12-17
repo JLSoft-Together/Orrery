@@ -2,7 +2,7 @@ use super::view::SettingsView;
 use crate::ui::i18n::{t, t_args};
 use crate::ui::kit;
 use crate::vm::channels::{self, Load};
-use gpui::{App, Context, Div, IntoElement, prelude::*};
+use gpui::{App, Context, Div};
 use serde_json::Value;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -103,10 +103,7 @@ pub fn label_value(label: gpui::SharedString, value: impl Into<gpui::SharedStrin
     kit::setting_row(label, None, kit::mono(value.into(), kit::Tone::Secondary, cx), cx)
 }
 
+
 pub fn card_of(rows: Vec<Div>, cx: &App) -> Div {
-    let mut c = kit::card(None, cx).gap(crate::ui::tokens::Space::XS);
-    for r in rows {
-        c = c.child(r.into_any_element());
-    }
-    c
+    super::look::card_of(rows, cx)
 }

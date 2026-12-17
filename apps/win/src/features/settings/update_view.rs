@@ -173,7 +173,7 @@ impl SettingsView {
 
     pub(super) fn update_card(&mut self, cx: &mut Context<Self>) -> Div {
         let load = self.data(STATE).clone();
-        let col = kit::section(t(cx, "set.about.update"), cx);
+        let col = crate::features::settings::look::group(t(cx, "set.about.update"), cx);
         if let Some(line) = super::data::state_line(&load, cx) {
             return col.child(line);
         }

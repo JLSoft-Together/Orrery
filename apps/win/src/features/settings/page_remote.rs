@@ -81,11 +81,11 @@ impl SettingsView {
 
     fn paired_list(&self, v: &Value, cx: &mut Context<Self>) -> Div {
         let list = paired(v);
-        let mut col = kit::section(t_args(cx, "set.remote.devicesCount", &[("count", list.len().to_string())]), cx);
+        let mut col = crate::features::settings::look::group(t_args(cx, "set.remote.devicesCount", &[("count", list.len().to_string())]), cx);
         if list.is_empty() {
             return col.child(kit::empty_state(Icon::Phone, t(cx, "set.remote.emptyTitle"), t(cx, "set.remote.emptyBody"), cx).h(Size::OVERVIEW_H));
         }
-        let mut card = kit::card(None, cx).gap(Space::XXS);
+        let mut card = super::look::card(cx);
         for (i, d) in list.into_iter().enumerate() {
             let id = d.id.clone();
             let name = d.name.clone();
@@ -96,7 +96,7 @@ impl SettingsView {
                     .flex()
                     .items_center()
                     .gap(Space::MD)
-                    .min_h(Size::ROW)
+                    .min_h(crate::ui::tokens::parts::SettingsPage::ROW_MIN_H).py(crate::ui::tokens::parts::SettingsPage::ROW_PAD_Y).when(i > 0, |d| d.border_t_1().border_color(crate::ui::theme::theme(cx).line))
                     .child(kit::icon(Icon::Phone, Tone::Secondary, cx))
                     .child(div().flex_1().min_w_0().flex().flex_col().child(kit::truncate(SharedString::from(d.name))).child(kit::caption(SharedString::from(d.platform), cx)))
                     .child(kit::tag(t(cx, &format!("set.remote.role.{}", d.role)), cx))
@@ -116,7 +116,7 @@ impl SettingsView {
 
     pub(super) fn remote_page(&mut self, cx: &mut Context<Self>) -> AnyElement {
         let load = self.data("ccm:remote-status").clone();
-        let mut col = div().flex().flex_col().gap(Space::XXL).child(kit::notice(t(cx, "set.remote.note"), cx));
+        let mut col = div().flex().flex_col().gap(crate::ui::tokens::parts::SettingsPage::GROUP_GAP).child(kit::notice(t(cx, "set.remote.note"), cx));
         if let Some(s) = state_line(&load, cx) {
             return col.child(s).into_any_element();
         }
@@ -127,7 +127,7 @@ impl SettingsView {
 
     pub(super) fn devices_page(&mut self, cx: &mut Context<Self>) -> AnyElement {
         let load = self.data("ccm:dev-snapshot").clone();
-        let mut col = div().flex().flex_col().gap(Space::XXL).child(kit::notice(t(cx, "set.devices.open"), cx));
+        let mut col = div().flex().flex_col().gap(crate::ui::tokens::parts::SettingsPage::GROUP_GAP).child(kit::notice(t(cx, "set.devices.open"), cx));
         if let Some(s) = state_line(&load, cx) {
             return col.child(s).into_any_element();
         }

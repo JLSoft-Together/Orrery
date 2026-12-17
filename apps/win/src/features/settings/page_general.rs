@@ -14,7 +14,7 @@ pub const AWAKE_MODES: [&str; 3] = ["off", "running", "plugged"];
 
 impl SettingsView {
     fn group(title: SharedString, rows: Vec<Div>, cx: &App) -> Div {
-        kit::field_group(title, card_of(rows, cx), cx)
+        crate::features::settings::look::field(title, card_of(rows, cx), cx)
     }
 
     fn login_row(&self, cx: &mut Context<Self>) -> Div {
@@ -55,7 +55,7 @@ impl SettingsView {
         div()
             .flex()
             .flex_col()
-            .gap(Space::XXL)
+            .gap(crate::ui::tokens::parts::SettingsPage::GROUP_GAP)
             .child(Self::group(t(cx, "set.general.app"), app, cx))
             .child(Self::group(t(cx, "settings.sessions"), vec![agent], cx))
             .child(Self::group(t(cx, "set.general.system"), sys, cx))
@@ -95,13 +95,13 @@ impl SettingsView {
     }
 
     pub(super) fn appearance_page(&mut self, cx: &mut Context<Self>) -> AnyElement {
-        let theme = self.flash_row("theme", kit::section(t(cx, "settings.theme"), cx).child(self.theme_cards(cx)), cx);
+        let theme = self.flash_row("theme", crate::features::settings::look::group(t(cx, "settings.theme"), cx).child(self.theme_cards(cx)), cx);
         let font = self.flash_row("termFont", self.font_row(cx), cx);
         let rail = self.rail_row(cx);
         div()
             .flex()
             .flex_col()
-            .gap(Space::XXL)
+            .gap(crate::ui::tokens::parts::SettingsPage::GROUP_GAP)
             .child(theme)
             .child(Self::group(t(cx, "settings.terminal"), vec![font], cx))
             .child(Self::group(t(cx, "set.appearance.layout"), vec![rail], cx))

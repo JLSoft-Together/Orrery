@@ -3,7 +3,7 @@ use super::view::SettingsView;
 use crate::ui::i18n::{t, t_args};
 use crate::ui::icons::Icon;
 use crate::ui::kit::{self, ButtonKind, Tone};
-use crate::ui::tokens::{Size, Space};
+use crate::ui::tokens::Space;
 use crate::vm::channels::{bool_of, list_of, str_of};
 use gpui::{AnyElement, Context, Div, IntoElement, SharedString, div, prelude::*};
 use serde_json::{Value, json};
@@ -37,7 +37,7 @@ pub fn account_group(v: &Value, provider: &str) -> (String, Vec<AccountRow>) {
 impl SettingsView {
     fn account_card(&self, v: &Value, provider: &'static str, cx: &mut Context<Self>) -> Div {
         let (pick, rows) = account_group(v, provider);
-        let mut card = kit::card(None, cx).gap(Space::XXS);
+        let mut card = super::look::card(cx);
         let mut choices: Vec<(String, SharedString, Option<String>)> = vec![(PICK_AUTO.to_owned(), t(cx, "set.accounts.auto"), None)];
         for r in &rows {
             let name = if r.id == "system" { t(cx, "settings.accounts.thisMachine").to_string() } else { r.email.clone().unwrap_or_else(|| r.id.clone()) };
@@ -56,7 +56,7 @@ impl SettingsView {
                     .flex()
                     .items_center()
                     .gap(Space::MD)
-                    .min_h(Size::ROW)
+                    .min_h(crate::ui::tokens::parts::SettingsPage::ROW_MIN_H).py(crate::ui::tokens::parts::SettingsPage::ROW_PAD_Y).when(i > 0, |d| d.border_t_1().border_color(crate::ui::theme::theme(cx).line))
                     .cursor_pointer()
                     .child(kit::radio(on, cx))
                     .child(div().flex_1().min_w_0().flex().flex_col().child(kit::truncate(name)).children(sub.map(|s| kit::caption(SharedString::from(s), cx))))
@@ -67,12 +67,12 @@ impl SettingsView {
                     })),
             );
         }
-        kit::field_group(t(cx, &format!("settings.accounts.{provider}")), card, cx)
+        crate::features::settings::look::field(t(cx, &format!("settings.accounts.{provider}")), card, cx)
     }
 
     pub(super) fn accounts_page(&mut self, cx: &mut Context<Self>) -> AnyElement {
         let load = self.data("ccm:accounts-list").clone();
-        let mut col = div().flex().flex_col().gap(Space::XXL).child(kit::caption(t(cx, "settings.accounts.note"), cx));
+        let mut col = div().flex().flex_col().gap(crate::ui::tokens::parts::SettingsPage::GROUP_GAP).child(kit::caption(t(cx, "settings.accounts.note"), cx));
         if let Some(s) = state_line(&load, cx) {
             return col.child(s).into_any_element();
         }
@@ -83,7 +83,7 @@ impl SettingsView {
 
     fn github_card(&self, cx: &mut Context<Self>) -> Div {
         let load = self.data("ccm:gh-accounts");
-        let col = kit::section(t(cx, "set.int.github"), cx);
+        let col = crate::features::settings::look::group(t(cx, "set.int.github"), cx);
         if let Some(s) = state_line(load, cx) {
             return col.child(s);
         }
@@ -97,7 +97,6 @@ impl SettingsView {
                     .flex()
                     .items_center()
                     .gap(Space::MD)
-                    .min_h(Size::ROW)
                     .child(kit::icon(Icon::Account, Tone::Secondary, cx))
                     .child(kit::truncate(SharedString::from(login)).flex_1())
                     .when(def, |d| d.child(kit::tag(t(cx, "set.int.default"), cx))),
@@ -111,7 +110,7 @@ impl SettingsView {
 
     fn deepseek_card(&self, cx: &mut Context<Self>) -> Div {
         let load = self.data("ccm:deepseek-status");
-        let col = kit::section(t(cx, "set.int.deepseek"), cx);
+        let col = crate::features::settings::look::group(t(cx, "set.int.deepseek"), cx);
         if let Some(s) = state_line(load, cx) {
             return col.child(s);
         }
@@ -128,7 +127,7 @@ impl SettingsView {
 
     fn capture_card(&self, cx: &mut Context<Self>) -> Div {
         let load = self.data("ccm:capture-get");
-        let col = kit::section(t(cx, "set.int.capture"), cx);
+        let col = crate::features::settings::look::group(t(cx, "set.int.capture"), cx);
         if let Some(s) = state_line(load, cx) {
             return col.child(s);
         }
@@ -142,7 +141,7 @@ impl SettingsView {
     }
 
     pub(super) fn integrations_page(&mut self, cx: &mut Context<Self>) -> AnyElement {
-        div().flex().flex_col().gap(Space::XXL).child(self.github_card(cx)).child(self.deepseek_card(cx)).child(self.capture_card(cx)).into_any_element()
+        div().flex().flex_col().gap(crate::ui::tokens::parts::SettingsPage::GROUP_GAP).child(self.github_card(cx)).child(self.deepseek_card(cx)).child(self.capture_card(cx)).into_any_element()
     }
 
     pub(super) fn data_page(&mut self, cx: &mut Context<Self>) -> AnyElement {
@@ -150,7 +149,7 @@ impl SettingsView {
             .on_click(cx.listener(|this, _, _, cx| this.act("ccm:backup-export", Vec::new(), Then::Note, cx)));
         let backup = self.flash_row("backup", kit::setting_row(t(cx, "set.data.backup"), Some(t(cx, "set.data.backupHint")), backup, cx), cx);
         let load = self.data("ccm:agentdata-state").clone();
-        let mut agent = kit::section(t(cx, "set.data.agent"), cx);
+        let mut agent = crate::features::settings::look::group(t(cx, "set.data.agent"), cx);
         if let Some(s) = state_line(&load, cx) {
             agent = agent.child(s);
         } else {
@@ -168,7 +167,7 @@ impl SettingsView {
             agent = self.flash_row("agentData", agent.child(card_of(rows, cx)), cx);
         }
         let disk = self.flash_row("disk", kit::notice(t(cx, "set.data.diskOpen"), cx), cx);
-        let mut col = div().flex().flex_col().gap(Space::XXL).child(card_of(vec![backup], cx)).child(agent).child(disk);
+        let mut col = div().flex().flex_col().gap(crate::ui::tokens::parts::SettingsPage::GROUP_GAP).child(card_of(vec![backup], cx)).child(agent).child(disk);
         if self.env.grants {
             col = col.child(self.access_section(cx));
         }

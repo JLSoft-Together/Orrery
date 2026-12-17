@@ -25,6 +25,7 @@ mod root_tools;
 mod root_view;
 pub mod settings_win;
 pub mod shell_card;
+pub mod titlebar;
 pub mod toasts;
 #[cfg(feature = "host")]
 pub mod toasts_core;

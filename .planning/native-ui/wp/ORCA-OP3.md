@@ -10,3 +10,8 @@
 - Model: opus. Report: `ORCA-OP3-report.md`.
 
 ## Nhật ký
+- 04:35 (3A) tách `root.rs` -> `root_view.rs`; thêm `app_rail.rs`, `shell_card.rs`; toast, banner, status bar theo số đo Orca; test `window_orca_frame.rs` viết xong, chưa chạy.
+- 04:47 (3A) `window_orca_frame` 7/7; 33 bộ liên quan 224 đạt, 1 đỏ `perf_orbit` (máy bận, số đo bỏ). Main bảo ngừng cargo: đã dừng lượt của gói, viết tiếp 3B.
+- 04:55 (3B) viết xong `titlebar.rs`, `window/chrome.rs`, test `window_titlebar.rs`, script bấm thật `.jin/op3/live.ps1`; CHƯA COMPILE. Report đã viết, chờ main cho build.
+- 04:53 check sạch; sửa `rail/peek.rs:44` (đỏ trước 280/320); op3b 21 bộ 153 đạt 0 đỏ.
+- 04:55 `--lib` 1102 đạt; clippy sạch; report cập nhật danh sách 3A / 3B. Chờ main báo máy rảnh để đo perf, chạy `live.ps1`, chụp ảnh.

@@ -55,7 +55,7 @@ impl Root {
             Overlay::DeleteLayout(name) => (super::banners::delete_layout_dialog(name, cx), false),
             Overlay::Dialog(v, ..) => (v.clone().into_any_element(), false),
         };
-        let layer = kit::scrim(cx).flex().justify_center().on_mouse_down(gpui::MouseButton::Left, cx.listener(|this, _, window, cx| this.close_overlay(window, cx)));
+        let layer = kit::scrim(cx).occlude().flex().justify_center().on_mouse_down(gpui::MouseButton::Left, cx.listener(|this, _, window, cx| this.close_overlay(window, cx)));
         let layer = if top { layer.pt(Space::X4L * 4.0) } else { layer.items_center() };
         Some(layer.child(child).into_any_element())
     }
@@ -88,6 +88,8 @@ impl Render for Root {
         });
         let overlay = self.overlay_layer(cx);
         let toasts = self.toast_layer(cx);
+        let bar = self.title_bar(!hide_rail, window, cx);
+        let caption = self.caption_buttons(window, cx);
         let side = (!hide_rail).then(|| self.app_rail(true, cx));
         let frame = kit::canvas_fill(cx)
             .bg(theme(cx).chrome)
@@ -118,9 +120,11 @@ impl Render for Root {
             }));
         let frame = frame.on_drop(cx.listener(|this, paths: &gpui::ExternalPaths, window, cx| this.drop_files(paths.paths(), window, cx)));
         super::keymap_cmd::attach(frame, cx)
+            .children(bar)
             .child(div().flex_1().min_h_0().flex().children(side).when(!hide_rail, |d| d.child(self.rail.clone())).child(main))
             .when(!compact, |d| d.child(sbar))
             .when_some(toasts, |d, o| d.child(o))
             .when_some(overlay, |d, o| d.child(o))
+            .children(caption)
     }
 }

@@ -3,7 +3,7 @@ use std::rc::Rc;
 use std::sync::Arc;
 use std::time::Duration;
 
-use gpui::{App, Bounds, Entity, TitlebarOptions, Window, WindowBounds, WindowOptions, point, px, size};
+use gpui::{App, Bounds, Entity, Window, WindowBounds, WindowOptions, point, px, size};
 
 use super::bounds::{self, DEFAULT_SIZE, Debounce, MAIN_MIN, Monitor, PhysRect, Placement};
 use super::close::{self, Ask, CloseAction};
@@ -77,7 +77,7 @@ pub fn main_options(cx: &App, frame: &MainFrame, use_saved: bool, fallback: (f32
     let placed = if use_saved { window_bounds(&placement(frame, &monitors, true)) } else { None };
     let window_bounds = placed.unwrap_or_else(|| WindowBounds::Windowed(Bounds::centered(None, size(px(fallback.0), px(fallback.1)), cx)));
     WindowOptions {
-        titlebar: Some(TitlebarOptions { title: Some("Orrery".into()), ..Default::default() }),
+        titlebar: Some(super::chrome::titlebar("Orrery")),
         window_bounds: Some(window_bounds),
         window_min_size: Some(size(px(MAIN_MIN.0), px(MAIN_MIN.1))),
         app_id: Some(app_id().into()),

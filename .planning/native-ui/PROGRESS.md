@@ -158,3 +158,4 @@ Nhật ký chạy dần, mới nhất ở cuối. Trạng thái từng WP: `wp-s
 - [x] 06:12 ORCA-OP8 commit (Settings vẫn là cửa sổ riêng, thành trang cần `app/root*`; clippy CHƯA chạy, kiểm ở lượt sau).
 - [x] 06:15 ORCA-OP7 commit (code viewer còn 12 / 18 vì `Size::CODE_ROW` dùng chung diff; git status, icon loại file, minimap, bảng markdown chưa làm; CHƯA NHÌN).
 - [x] 06:16 Lượt 18 trên `0f40c364`: apps/win 97 bộ 1740 / 0, core 242 bộ 4310 / 0, core clippy sạch, win clippy 1 lỗi test (`rail_orca4.rs:64`, đã sửa `bac7eae9`). Lượt 19 trên HEAD bắt đầu.
+- [x] 06:31 Lượt 19 trên `b28abd33`: apps/win 101 bộ 1758 / 0, core 242 bộ 4310 / 0, clippy cả hai sạch, arch 1 lỗi cũ. Merge `--no-ff` vào `master` = `2060ef86` (45 commit trên origin/master, quét secret 2 chuỗi giả, 0 trailer). Chờ push 07:01.

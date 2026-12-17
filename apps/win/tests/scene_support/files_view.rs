@@ -47,6 +47,18 @@ fn to_tree(view: &AnyView, _: &mut Window, cx: &mut App) {
     }
 }
 
+fn code(_: &mut Window, cx: &mut App) -> AnyView {
+    text("/r/src/main.rs", "fn main() {\n    let name = \"Vie\u{0302}\u{0323}t\";\n    println!(\"hello {name}\");\n}\n\nfn helper() -> u32 {\n    42\n}\n", cx)
+}
+
+fn select_all(view: &AnyView, _: &mut Window, cx: &mut App) {
+    if let Ok(v) = view.clone().downcast::<FilesView>() {
+        v.update(cx, |v, cx| {
+            v.select_all_text(cx);
+        });
+    }
+}
+
 fn too_large(_: &mut Window, cx: &mut App) -> AnyView {
     view_with("/r/dump.log", json!({"kind": "too-large", "size": 3_500_000}), cx).into()
 }
@@ -76,6 +88,8 @@ pub fn scenes() -> Vec<Scene> {
     vec![
         Scene::new("win-files-image", image),
         Scene::new("win-files-markdown", markdown),
+        Scene::new("win-files-select-code", code).then(select_all),
+        Scene::new("win-files-select-md", markdown).then(select_all),
         Scene::new("win-files-json", json_tree).then(to_tree),
         Scene::new("win-files-toolarge", too_large),
         Scene::new("win-files-binary", binary),

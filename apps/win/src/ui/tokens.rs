@@ -1,5 +1,8 @@
 use gpui::{Pixels, px};
 
+pub mod parts;
+pub mod shell;
+
 pub struct Space;
 
 impl Space {
@@ -10,7 +13,9 @@ impl Space {
     pub const LG: Pixels = px(10.0);
     pub const XL: Pixels = px(12.0);
     pub const XXL: Pixels = px(14.0);
+    pub const PAD: Pixels = px(16.0);
     pub const X3L: Pixels = px(18.0);
+    pub const PAD_LG: Pixels = px(20.0);
     pub const X4L: Pixels = px(24.0);
     pub const TREE_INDENT: Pixels = px(10.0);
 }
@@ -137,4 +142,19 @@ impl Type {
     pub const MD: Pixels = px(14.0);
     pub const LG: Pixels = px(15.0);
     pub const TERM: Pixels = px(12.5);
+    pub const X3S: Pixels = px(10.0);
+    pub const X2S: Pixels = px(11.0);
+    pub const DETAIL: Pixels = px(12.5);
+    pub const XL: Pixels = px(18.0);
+    pub const XXL: Pixels = px(20.0);
+    pub const X3L: Pixels = px(24.0);
+    pub const X3S_LINE: Pixels = px(14.0);
+    pub const X2S_LINE: Pixels = px(16.0);
+    pub const SM_LINE: Pixels = px(16.0);
+    pub const BASE_LINE: Pixels = px(20.0);
+    pub const MD_LINE: Pixels = px(20.0);
+    pub const LG_LINE: Pixels = px(21.0);
+    pub const XL_LINE: Pixels = px(28.0);
+    pub const XXL_LINE: Pixels = px(28.0);
+    pub const X3L_LINE: Pixels = px(32.0);
 }

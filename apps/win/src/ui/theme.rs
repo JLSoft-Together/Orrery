@@ -4,6 +4,7 @@ use gpui::{App, Global, Hsla, Rgba, SharedString};
 use std::sync::Arc;
 use ui_base::term_palette::{Rgba8, TermPalette};
 use ui_base::theme::elevation::Chrome;
+use ui_base::theme::extra::{self, Extra};
 use ui_base::theme::generated::{self, Shape, Tokens, Variant};
 use ui_base::theme::label::variant_label;
 use ui_base::theme::resolve::{ThemeInputs, resolve_default};
@@ -54,7 +55,9 @@ impl ThemeId {
     pub const OrreryLight: ThemeId = find("orrery-light");
     pub const OrreryDark: ThemeId = find("orrery-dark");
     pub const Galaxy: ThemeId = find("galaxy");
-    pub const CORE: [ThemeId; 3] = [ThemeId::OrreryLight, ThemeId::OrreryDark, ThemeId::Galaxy];
+    pub const NeutralLight: ThemeId = find("neutral-light");
+    pub const NeutralDark: ThemeId = find("neutral-dark");
+    pub const CORE: [ThemeId; 5] = [ThemeId::OrreryLight, ThemeId::OrreryDark, ThemeId::Galaxy, ThemeId::NeutralLight, ThemeId::NeutralDark];
     pub const ALL: [ThemeId; generated::VARIANTS.len()] = all();
 
     pub fn variant(self) -> &'static Variant {
@@ -89,7 +92,7 @@ impl ThemeId {
     }
 
     pub fn for_os(dark: bool) -> ThemeId {
-        if dark { ThemeId::Galaxy } else { ThemeId::OrreryLight }
+        if dark { ThemeId::NeutralDark } else { ThemeId::NeutralLight }
     }
 
     pub fn display_name(self) -> String {
@@ -135,6 +138,7 @@ pub struct Theme {
     pub term: TermPalette,
     pub tokens: Arc<Tokens>,
     pub shape: Shape,
+    pub extra: Extra<Hsla>,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -241,6 +245,7 @@ impl Theme {
             .readable_on(c(t.surface)),
             term,
             shape: *generated::shape(src),
+            extra: extra::extra(src, scheme, t).map(hsla_of),
             tokens,
         }
         .galaxy_black()
@@ -253,6 +258,7 @@ impl Theme {
             self.chrome = black;
             self.surface = black;
             self.well = black;
+            self.extra = Extra { editor_surface: black, app_canvas: black, side_right: black, chat_bg: black, chat_code: black, ..self.extra };
         }
         self
     }
@@ -365,7 +371,7 @@ mod tests {
             let t = ThemeId::parse(id).unwrap_or_else(|| panic!("{id}"));
             assert!(!t.display_name().is_empty());
         }
-        assert_eq!(ThemeId::ALL.len(), 28);
+        assert_eq!(ThemeId::ALL.len(), 30);
     }
 
     #[test]

@@ -78,3 +78,25 @@ Chủ nhân chọn qua Telegram: theme next (galaxy, orrery, mist...) trên cả
 - 2026-12-16 · Chủ nhân: làm xong mac trước, win + Compose Android làm sau trên máy Windows. Bỏ ràng buộc lệch max 1 phase giữa 2 nửa (`wp-next.mjs --no-lag`). Manager max 6 agent; nhiều agent cùng apps/mac được, mỗi agent 1 thư mục Feature riêng (đĩa còn ~106 GB, không tách worktree build riêng). WP webview 07.2 đến 07.10, 07.12, 07.13, 06.14 đánh skip theo quyết định bỏ webview.
 - 2026-12-16 · Chủ nhân: YAML trong `parse_json_tree` (core-vm) giữ nguyên, không thêm crate yaml. Đừng đề xuất lại.
 - 2026-12-17 · Chủ nhân duyệt ảnh: 66 baseline SceneSnapshotTests mac (86e1cb6d), git.diff.inline (733c8a12), git.log (2d724623).
+
+## 2026-12-18 (chủ nhân, trước khi đi ngủ)
+- "nhớ UI làm giống hệt Orca cho anh" (https://github.com/stablyai/orca). Nâng từ "hướng Orca" lên GIỐNG HỆT cho bản native: token màu, font, cỡ chữ, khoảng cách, bố cục, trạng thái, chuyển động. Nguồn đối chiếu: mã nguồn Orca commit `d58d4e16` ở `D:\work\ref\orca` (chỉ đọc, không chạy), không đo bằng mắt.
+- Main quyết (chủ nhân giao "em tự quyết định đi"), đổi được khi chủ nhân xem:
+  - Áp cho Windows native trước, mac theo sau cùng token. UI Vue giữ nguyên như chốt 15/12.
+  - Thêm 2 theme `mono-dark` / `mono-light` lấy đúng token Orca, làm MẶC ĐỊNH cho bản native khi người dùng chưa tự chọn; mọi theme cũ vẫn giữ và chọn được (quyết định 15/12). Ai đã tự chọn theme thì không đổi.
+  - KHÔNG chép: tên, logo, icon thương hiệu, ảnh, thú cưng, chữ quảng bá của Orca. App vẫn là Orrery. Chép token / cấu trúc / logic thì ghi công MIT trong `THIRD_PARTY_NOTICES`.
+  - Tính năng Orrery có mà Orca không có (Quỹ đạo, Disk, Telegram, Remote role...) giữ lại, mặc theo ngôn ngữ giao diện Orca. Tính năng Orca có mà Orrery không có (Bots, Automations, Tasks, browser pane...) KHÔNG làm trong đợt này.
+  - Khác nhau giữa Orca và luật cũ (wireframe 15/12, mật độ rail, diff full width, màu trạng thái luôn kèm icon + chữ): phần hình thức theo Orca; luật dữ liệu, an toàn, tiếp cận và các góp ý riêng của chủ nhân (thụt lề hẹp, dòng diff full width) giữ.
+- 18/12 main chốt 8 câu của SPEC-12 (chủ nhân giao tự quyết, đổi được):
+  1. Theme mới id `neutral-dark` / `neutral-light` (sửa chỗ ghi `mono-*` ở trên: `mono-*` đã tồn tại với màu khác, giữ nguyên). Mặc định chỉ đổi ở bản native, khi người dùng chưa lưu theme.
+  2. Titlebar tự vẽ h36: làm thử trước ở OP3; hỏng kéo / snap / DPI thì giữ titlebar Windows tô màu khung.
+  3. Changes / Files / Git log vào sidebar phải, vẫn mở thành tab được.
+  4. Settings thành trang trong cửa sổ chính.
+  5. Terminal 14px, con trỏ khối, dòng 1.0: chỉ cho người chưa chỉnh; dấu tiếng Việt bị cắt thì tăng dòng lên mức nhỏ nhất không cắt.
+  6. Contrast terminal giữ 4.5; ANSI giữ màu gốc Orca, test đổi sang kiểm màu SAU `minimum_contrast` (màu người dùng thật sự thấy), không hạ ngưỡng.
+  7. Thụt lề cây giữ 10. 8. Màu cú pháp Monaco để sau.
+  - Màu chữ Orca không đạt 4.5: dùng màu thay ở SPEC-12a 1.3.
+  - LƯU Ý: câu 2 và 4 trái với C9 (titlebar hệ thống) và C5 (Settings cửa sổ riêng 1040x760) chủ nhân chốt trước đó. Main hiểu "giống hệt Orca" (18/12) là yêu cầu mới hơn nên theo Orca; CHƯA được chủ nhân xác nhận riêng. Làm 2 phần này ở commit tách riêng để gỡ được, và hỏi lại khi chủ nhân thức.
+- 18/12 chủ nhân nhắc lại: "anh đang đổi hết sạch sang native gpui mà (macos thì swift)". Main áp dụng: app Tauri (`apps/shell`) + UI Vue (`apps/web`) ĐÓNG BĂNG, không thêm tính năng, không làm đẹp; chỉ vá lỗi mất dữ liệu / lộ secret vì đây là bản đang dùng hằng ngày. Gỡ hẳn ở G12 (SPEC-10 mục 1 và danh sách xoá), sau khi bản native dùng hằng ngày được và chủ nhân xác nhận. CHƯA xoá gì. Core Rust còn đọc file của web / packages trong test và token (`themes.json`, `palettes.css`, `keys.en.txt`, `fonts.ts`): phải dời sang nguồn native trước khi xoá.
+- Chủ nhân 18/12: "anh có bản build sẵn rồi nên cứ làm đi k cần phải verify tauri với web". KHÔNG chạy test / typecheck / build / QA cho `apps/shell` (Tauri), `apps/web`, `packages/*`; không chờ chúng xanh mới merge hay push. Không thêm tính năng, không sửa giao diện ở đó. Chỉ kiểm native (`apps/win`, `apps/mac`) và core Rust (`apps/core --workspace`). Hệ quả: sửa core có thể làm hỏng bản Tauri mà không ai biết; đổi kênh `ccm:*` hoặc DTO thì ghi vào report. Chưa xoá code.
+- 18/12 chủ nhân chốt: "sẽ không build lại tauri nữa em nhé, làm đến khi hoàn toàn thay sang native gpui". Áp dụng: không còn bản Tauri nào nữa, kể cả 4.2.x và bản cầu trong SPEC-10; core được đổi kênh / DTO theo nhu cầu native, không phải giữ cho Tauri (vẫn giữ cho điện thoại và mac). Đích đợt này: app Windows native đủ việc để thay hẳn bản đang cài. Xoá `apps/shell`, `apps/web` vẫn hỏi chủ nhân trước khi làm.

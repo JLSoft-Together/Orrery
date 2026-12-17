@@ -63,6 +63,9 @@ pub fn bundled_files(id: &str) -> &'static [&'static [u8]] {
             include_bytes!("../../../../assets/fonts/be-vietnam-pro-semibold.ttf"),
             include_bytes!("../../../../assets/fonts/be-vietnam-pro-bold.ttf"),
         ],
+        "geist" => &[
+            include_bytes!("../../../../assets/fonts/geist.ttf"),
+        ],
         _ => &[],
     }
 }

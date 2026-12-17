@@ -23,6 +23,21 @@ pub struct ShadowSpec {
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct LayerSpec {
+    pub dy: i16,
+    pub blur: u16,
+    pub spread: i16,
+    pub color: Rgba,
+    pub inset: bool,
+}
+
+impl From<ShadowSpec> for LayerSpec {
+    fn from(s: ShadowSpec) -> LayerSpec {
+        LayerSpec { dy: s.dy, blur: s.blur, spread: s.spread, color: s.color, inset: false }
+    }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Chrome {
     pub hairline: Rgba,
     pub shadow_raised: Rgba,

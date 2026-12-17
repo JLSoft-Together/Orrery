@@ -51,6 +51,10 @@ fn is_regional(c: char) -> bool {
     matches!(c as u32, 0x1F1E6..=0x1F1FF)
 }
 
+pub fn starts_cluster(prev: Option<char>, c: char) -> bool {
+    !is_extend(c) && !is_regional(c) && prev != Some('\u{200D}') && prev != Some('\r')
+}
+
 fn class_of(c: char) -> Class {
     if c.is_alphanumeric() || c == '_' {
         Class::Word

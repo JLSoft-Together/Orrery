@@ -25,7 +25,7 @@ pub(super) fn hub_of(cx: &App) -> Option<Arc<dyn Channels>> {
     cx.try_global::<ChannelHub>().map(|h| h.0.clone())
 }
 
-fn settle(watch: &Arc<FolderWatch>, dir: Option<String>, cx: &App) {
+pub(super) fn settle(watch: &Arc<FolderWatch>, dir: Option<String>, cx: &App) {
     if !watch.want(dir) {
         return;
     }
@@ -40,6 +40,8 @@ impl FilesView {
         self.open = Some(path.to_owned());
         self.viewer = Viewer::Loading;
         self.lines = Arc::new(Vec::new());
+        self.items = Arc::new(Vec::new());
+        self.fsel.reset();
         self.find = FindCursor::default();
         self.token += 1;
         self.stale = false;
@@ -79,10 +81,11 @@ impl FilesView {
     }
 
     fn show(&mut self, p: Prepared, cx: &mut Context<Self>, put: impl FnOnce(&mut Doc, FileKind, Option<MdDoc>, Option<Result<Parsed, String>>)) {
-        let Prepared { stamp, viewer, kind, lines, syntax, widest, mini, md, data, picture } = p;
+        let Prepared { stamp, viewer, kind, lines, items, syntax, widest, mini, md, data, picture } = p;
         self.stamp = Some(stamp);
         self.viewer = viewer;
         self.lines = Arc::new(lines);
+        self.items = Arc::new(items);
         self.syntax = syntax;
         self.widest = widest;
         self.mini_base = mini;
@@ -96,9 +99,13 @@ impl FilesView {
     }
 
     pub(super) fn on_event(&mut self, ev: &ChannelEvent, cx: &mut Context<Self>) {
-        if ev.name == "ccm:preview-changed" && self.open.as_deref().is_some_and(|p| touches(&ev.payload, p)) {
+        if ev.name != "ccm:preview-changed" {
+            return;
+        }
+        if self.open.as_deref().is_some_and(|p| touches(&ev.payload, p)) {
             self.refresh(cx);
         }
+        self.tree_changed(&ev.payload, cx);
     }
 
     fn refresh(&mut self, cx: &mut Context<Self>) {
@@ -126,6 +133,7 @@ impl FilesView {
     fn reload(&mut self, p: Prepared, cx: &mut Context<Self>) {
         self.show(p, cx, |doc, kind, md, data| doc.replace(kind, md, data));
         self.code.resync(self.lines.len());
+        self.fsel.reset();
         self.reloads += 1;
         let q = self.query.clone();
         if self.doc.tree_on() {
@@ -144,6 +152,7 @@ impl FilesView {
     pub(super) fn close(&mut self, cx: &mut App) {
         self.drop_picture(cx);
         settle(&self.watch, None, cx);
+        settle(&self.tree_watch, None, cx);
     }
 
     pub fn picture(&self) -> Option<&Arc<RenderImage>> {
@@ -189,6 +198,7 @@ impl FilesView {
 
     pub fn set_doc_mode(&mut self, mode: ViewMode, cx: &mut Context<Self>) {
         self.doc.set_mode(mode);
+        self.fsel.reset();
         if self.doc.tree_on() {
             let q = self.query.clone();
             self.filter_tree(&q, cx);

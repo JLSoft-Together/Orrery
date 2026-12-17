@@ -280,6 +280,10 @@ impl Render for LogView {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         self.tick_refresh_later(cx);
         self.settle_focus(window, cx);
+        if self.state.refs.is_some() && self.ops.push.is_none() && super::wanted::wants_push(&self.repo, cx) {
+            let this = cx.entity();
+            window.defer(cx, move |w, cx| this.update(cx, |v, cx| v.open_wanted_push(w, cx)));
+        }
         let frac = prefs_store::try_get(cx).and_then(|p| p.log_split).map_or(SPLIT_DEFAULT, clamp_split);
         let summary = match &self.state.refs {
             Some(r) => SharedString::from(r.head.branch.clone().unwrap_or_default()),

@@ -17,7 +17,9 @@ mod render_refs;
 mod render_stash;
 mod stash;
 mod view;
+pub mod wanted;
 
 pub use ops::Op;
 pub use stash::StashOp;
 pub use view::{LogDeps, LogView, Menu};
+pub use wanted::want_push;

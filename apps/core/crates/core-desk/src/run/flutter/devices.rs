@@ -99,6 +99,7 @@ struct St {
     starts: Vec<Instant>,
     daemon: Option<Arc<Daemon>>,
     one_shots: Vec<u32>,
+    closed: bool,
 }
 
 struct Inner {
@@ -148,11 +149,21 @@ impl Inner {
     }
 
     fn collect(&self, args: &[&str], timeout_ms: u64) -> (Option<i32>, String) {
+        if self.st.lock().unwrap().closed {
+            return (None, String::new());
+        }
         let Some(root) = self.sdk() else { return (None, String::new()) };
         let argv: Vec<String> = args.iter().map(|a| a.to_string()).collect();
         let Some(mut child) = self.spawn_flutter(&root, &argv, false) else { return (None, String::new()) };
         let pid = child.id();
-        self.st.lock().unwrap().one_shots.push(pid);
+        let closed = {
+            let mut s = self.st.lock().unwrap();
+            s.one_shots.push(pid);
+            s.closed
+        };
+        if closed {
+            kill_pid(pid, true);
+        }
         let out = child.stdout.take().map(|mut s| {
             std::thread::spawn(move || {
                 let mut buf = Vec::new();
@@ -233,6 +244,9 @@ impl Inner {
 
     fn start_daemon(self: &Arc<Self>) -> Option<Arc<Daemon>> {
         let mut s = self.st.lock().unwrap();
+        if s.closed {
+            return None;
+        }
         if let Some(d) = s.daemon.as_ref().filter(|d| d.alive.load(Ordering::SeqCst)) {
             return Some(d.clone());
         }
@@ -372,6 +386,7 @@ impl DeviceService for FlutterDevices {
     fn stop(&self, sync: bool) {
         let (shots, d) = {
             let mut s = self.inner.st.lock().unwrap();
+            s.closed = true;
             let shots = std::mem::take(&mut s.one_shots);
             let d = s.daemon.take();
             if d.is_some() {

@@ -42,12 +42,16 @@ fn the_folder_is_watched_while_a_file_is_open(cx: &mut TestAppContext) {
         view.update(cx, |v, cx| v.open_file(path, None, cx));
         cx.run_until_parked();
     }
-    assert_eq!(watch_log(&f), ["ccm:watch /r", "ccm:unwatch /r", "ccm:watch /r/sub"]);
+    let mut log = watch_log(&f);
+    log.sort();
+    assert_eq!(log, ["ccm:unwatch /r", "ccm:watch /r", "ccm:watch /r", "ccm:watch /r/sub"], "the folder tree and the open file each hold one watch");
     drop(view);
     cx.update(|window, _| window.remove_window());
     (**cx).update(|_| {});
     cx.run_until_parked();
-    assert_eq!(watch_log(&f).last().map(String::as_str), Some("ccm:unwatch /r/sub"));
+    let mut log = watch_log(&f);
+    log.sort();
+    assert_eq!(log, ["ccm:unwatch /r", "ccm:unwatch /r", "ccm:unwatch /r/sub", "ccm:watch /r", "ccm:watch /r", "ccm:watch /r/sub"]);
 }
 
 #[gpui::test]

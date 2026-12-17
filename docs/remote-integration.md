@@ -150,22 +150,34 @@ Bảng cố định (lệnh ngoài bảng → `denied`); path luôn tuyệt đ�
 | `fs.watch` / `fs.unwatch` | `{root}` | `ccm:watch` / `unwatch` | `true` / `false` |
 | `git.status` · `git.diff` · `git.file` | `{root}` · `{root, path, opts?}` · `{path}` | `ccm:changes-status` / `changes-diff` / `changes-file` | như desktop |
 | `git.watch` / `git.unwatch` | `{root}` | `ccm:changes-watch` / `changes-unwatch` | `true` / `false` |
-| `git.stage` · `git.unstage` · `git.commit` | `{root, paths[]|hunk}` · `{root, paths[]}` · `{root, message, amend?}` | `ccm:git-stage` / `git-unstage` / `git-commit` | `{ok, …}`; amend hỏi xác nhận |
+| `git.stage` · `git.unstage` · `git.commit` | `{root, paths[]|hunk}` · `{root, paths[]}` · `{root, message, amend?}` | `ccm:git-stage` / `git-unstage` / `git-commit` | `{ok, …}`; amend hỏi xác nhận; commit có quét secret (4.6.1), 120 s |
 | `git.discard` | `{root, path, hunk?}` | `ccm:changes-discard` | luôn hỏi xác nhận trước (gateway) |
 | `log.refs` · `log.page` · `log.commit` · `log.diff` | `{root}` · `{root, query}` · `{root, hash}` · `{root, hash, path}` | `ccm:log-refs` / `log-page` / `log-commit` / `log-diff` | như desktop |
 | `branch.create` · `branch.update` · `branch.fetch` · `branch.push-preview` | `{root, …}` | `ccm:git-branch-create` / `git-branch-update` / `git-fetch` / `git-push-preview` | timeout 60 s với update / fetch |
 | `branch.delete` | `{root, ref}` | `ccm:git-branch-delete` | hỏi xác nhận (kể cả force khi chưa merge) |
-| `branch.push` | `{root, ref, remote?, branch?, setUpstream?}` | `ccm:git-push` | luôn hỏi xác nhận trước (gateway), 60 s |
+| `branch.push` | `{root, ref, remote?, branch?, setUpstream?}` | `ccm:git-push` | luôn hỏi xác nhận trước (gateway), quét secret (4.6.1), 60 s |
 | `run.configs` · `run.devices` · `run.sessions` | `{root}` · — · — | `ccm:run-configs` / `run-devices` / `run-sessions` | list |
 | `run.start` | `{root, configId, deviceId?}` | `ccm:run-start` | config chưa trust → hỏi xác nhận |
 | `run.stop` · `run.reload` | `{sessionId}` · `{sessionId, hot?}` | `ccm:run-stop` / `run-reload` | |
 
-Reply thành công `{re, ok:true, data}` (`data` là kết quả nguyên của desk; lỗi nghiệp vụ nằm trong `data.ok === false` + `data.error`: `conflict`, `not-merged`, `failed`…); từ chối / ngoài root → `{ok:false, error:"denied"}`; thiếu / sai field → `invalid`; reply quá ~900 000 byte → `limit` (proto 1 MiB / message); desktop không phản hồi → `timeout` (15 s, 60 s với fetch / push / run.start) hoặc `offline`. Max 120 lệnh viewer / phút / thiết bị, `fs.write` 20 / phút, 8 watch / phiên (thứ 9 → `limit`), 4 lệnh chờ / phiên (`busy`).
+Reply thành công `{re, ok:true, data}` (`data` là kết quả nguyên của desk; lỗi nghiệp vụ nằm trong `data.ok === false` + `data.error`: `conflict`, `not-merged`, `failed`…); từ chối / ngoài root → `{ok:false, error:"denied"}`; thiếu / sai field → `invalid`; reply quá ~900 000 byte → `limit` (proto 1 MiB / message); desktop không phản hồi → `timeout` (15 s, 60 s với fetch / push / run.start, 120 s với commit) hoặc `offline`. Max 120 lệnh viewer / phút / thiết bị, `fs.write` 20 / phút, 8 watch / phiên (thứ 9 → `limit`), 4 lệnh chờ / phiên (`busy`).
 Event (chỉ tới phiên đã đăng ký, gom 100 ms): `fs.changed {root, paths[], more?}` (sau `fs.watch`; mỗi event max 64 KB hoặc 200 path, bị cắt thì `more: true`, điện thoại tự `fs.list` lại), `git.changed {root}` (sau `git.watch`), `run.event {event}` (`event` = payload `ccm:run-event`; tự đăng ký khi phiên gọi `run.sessions` / `run.start`). Phiên đóng → mọi watch nhả.
 Xác nhận (4.6) dùng cho `branch.delete`, `git.discard`, `branch.push`, `git.commit` amend, `run.start` config lạ: không hộp native nào hiện trên desktop; có thể có 2 lượt `confirm.ask` liên tiếp (vd xoá nhánh chưa merge → xoá cưỡng bức). `run.start` mà build Android cần gỡ bản cũ khác key (`reinstall`) chạy ở thread runner: host nhận `origin` = owner của phiên điện thoại (`run.origin`) nên gửi event `confirm.ask {re:"run.reinstall"}` tới đúng điện thoại đó, không hộp native; `confirm.answer` đánh thức runner, không trả lời trong 60 s / phiên đóng → coi như huỷ. Từ desktop vẫn hộp native.
 
 ### 4.6 Xác nhận
 Lệnh cần xác nhận trả ngay `{re, ok:true, confirm: cid}`; event `confirm.ask {cid, re, title, detail, ok, cancel}` chỉ tới thiết bị gửi lệnh; lệnh `confirm.answer {cid, ok}` (`cid` dùng 1 lần); từ chối / quá 60 s / phiên đóng → lệnh gốc kết thúc `{cancelled:true}`. `confirmed` chỉ gateway đặt. Trả lời `confirm.answer` ok chạy lệnh gốc rồi trả đúng phản hồi của nó (`{ok:true,...}`), từ chối trả `{ok:true, cancelled:true}`; web app dựa vào đó để hiện Hoàn tác sau `ws.close` đã xác nhận (WP-65), không có trường mới.
+
+#### 4.6.1 Quét secret khi push / commit từ điện thoại
+Host (`remote/secret_gate.rs`) và core (`core-desk/src/preview/ipc_guard.rs`, kênh nội bộ `desk:git-*`, điện thoại không gọi thẳng được) tự quyết, không cần app điện thoại mới:
+- `scan`, `tree`, `target` do điện thoại gửi luôn bị bỏ. Host bật quét theo `ccm.secretGuard` của máy tính (chưa đặt = bật, `"0"` = tắt). **Bản Tauri không gọi `HostCore::use_prefs`, nên tắt quét ở đó không có tác dụng với điện thoại (vẫn quét).**
+- Hai bước: `desk:git-push-check` / `git-commit-check` quét và trả dấu vân tay; kiểm lại quyền của máy; `git-push-pinned` / `git-commit-pinned` chỉ chạy khi dấu vân tay còn khớp. Push chốt hash + SHA-256 của push URL. Commit chốt SHA-256 của HEAD + `git diff --cached --raw`; lệch thì quét lại, max 3 lần rồi hỏi.
+- Allow: chỉ nhận `.orrery-secret-allow` ở nhánh remote đang theo dõi, hoặc ở commit gốc của phần chưa push. Dòng có `orrery-secret-allow` và chính file allow đều bị quét. Push / commit từ máy tính giữ cách cũ. File allow đổi trong phần push / commit thì hỏi ("Tắt bớt kiểm secret").
+- Merge commit: quét dòng không có ở nhánh cha nào (`--cc`). File UTF-16 (có BOM) không đọc được nên báo "chưa kiểm hết"; UTF-16 không BOM vẫn bị coi là nhị phân, không cảnh báo.
+- Bị chặn (có chỗ nghi, quét một phần, quá giờ, quét lỗi) → thêm một lượt `confirm.ask`: số chỗ, max 3 dòng `đường dẫn:dòng (loại)`. Không gửi `hits` gốc, đoạn chữ trùng, kể cả bản đã che.
+- Lượt đồng ý gắn với phiên của máy, root, ref, remote, branch, upstream, message, amend và dấu vân tay; `cid` dùng 1 lần, hạn 60 s, nằm trong bộ nhớ host. Lệch lệnh → `denied`; lệch dấu vân tay → hỏi "Nhánh hoặc remote vừa thay đổi", đồng ý thì quét lại từ đầu.
+- Lỗi sau khi đã xác nhận → `confirm.ask` "Push chưa xong: <lý do>" / "Commit chưa xong: <lý do>" (Thử lại / Đóng), vì các app hiện có không đọc `data.ok === false` trong câu trả lời `confirm.answer`.
+- Gửi lại `git.commit` cùng root + message + amend: lệnh đầu còn chạy thì chờ và trả cùng kết quả; đã xong trong 5 phút và phần stage chưa đổi thì trả lại kết quả đó, không tạo commit thứ hai.
+- Lệnh `branch.*` chậm: 1 lệnh / root cho mọi điện thoại (`busy`), root so không phân biệt hoa thường và dấu gạch trên Windows.
 
 ### 4.7 Chat (v107 C3)
 Spec đầy đủ: `.planning/SPEC-v107-chat-protocol.md`. Gateway Rust tự xử lý (không qua renderer), tính vào hạn mức viewer 120 / phút / thiết bị.

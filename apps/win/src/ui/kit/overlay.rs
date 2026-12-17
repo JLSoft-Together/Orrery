@@ -1,4 +1,4 @@
-use core_vm::focus::{FocusScope, FocusStack, ScopeKind, TrapMove, trap_tab};
+use core_vm::focus::{FocusScope, FocusStack, ScopeKind, TrapMove, trap_step, trap_tab};
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum OverlayOutcome {
@@ -93,6 +93,10 @@ impl OverlayModel {
 
     pub fn tab(&self, at: Option<usize>, count: usize, shift: bool) -> TrapMove {
         if self.is_open() && self.is_modal() { trap_tab(at, count, shift) } else { TrapMove::Default }
+    }
+
+    pub fn tab_step(&self, at: Option<usize>, count: usize, shift: bool) -> Option<usize> {
+        if self.is_open() && self.is_modal() { trap_step(at, count, shift) } else { None }
     }
 }
 

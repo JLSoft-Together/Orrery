@@ -1,4 +1,5 @@
 use super::e2e::{e2e_id, e2e_part, mark};
+use super::form::{FieldSize, field_look};
 use super::text::{Tone, icon};
 use crate::ui::icons::Icon;
 use crate::ui::text_edit::TextEdit;
@@ -27,6 +28,8 @@ pub struct TextInput {
     search: bool,
     invalid: bool,
     disabled: bool,
+    all: bool,
+    frame: Option<FieldSize>,
 }
 
 impl EventEmitter<InputEvent> for TextInput {}
@@ -49,6 +52,8 @@ impl TextInput {
             search: false,
             invalid: false,
             disabled: false,
+            all: false,
+            frame: None,
         }
     }
 
@@ -86,7 +91,17 @@ impl TextInput {
         self.disabled
     }
 
+    pub fn framed(mut self, size: FieldSize) -> TextInput {
+        self.frame = Some(size);
+        self
+    }
+
+    pub fn is_all_selected(&self) -> bool {
+        self.all
+    }
+
     pub fn clear(&mut self, cx: &mut Context<Self>) {
+        self.all = false;
         self.edit.set("");
         self.changed(cx);
     }
@@ -96,6 +111,7 @@ impl TextInput {
     }
 
     pub fn set_text(&mut self, text: &str, cx: &mut Context<Self>) {
+        self.all = false;
         self.edit.set(text);
         self.changed(cx);
     }
@@ -120,15 +136,32 @@ impl TextInput {
             return;
         }
         let secondary = if cfg!(target_os = "macos") { ks.modifiers.platform } else { ks.modifiers.control };
+        let all = std::mem::take(&mut self.all);
         let edited = match ks.key.as_str() {
+            "a" if secondary && !ks.modifiers.shift => {
+                self.all = !self.edit.text().is_empty();
+                false
+            }
+            "backspace" | "delete" if all => {
+                self.edit.set("");
+                true
+            }
             "backspace" => self.edit.backspace(),
             "delete" => self.edit.delete(),
             "left" => {
-                self.edit.left();
+                if all {
+                    self.edit.home();
+                } else {
+                    self.edit.left();
+                }
                 false
             }
             "right" => {
-                self.edit.right();
+                if all {
+                    self.edit.end();
+                } else {
+                    self.edit.right();
+                }
                 false
             }
             "home" => {
@@ -141,16 +174,26 @@ impl TextInput {
             }
             "v" if secondary => match cx.read_from_clipboard().and_then(|c| c.text()) {
                 Some(t) => {
+                    if all {
+                        self.edit.set("");
+                    }
                     self.edit.commit(None, &t.replace(['\r', '\n'], " "));
                     true
                 }
-                None => false,
+                None => {
+                    self.all = all;
+                    false
+                }
             },
-            "c" if secondary && ks.modifiers.shift => {
+            "c" if secondary && (ks.modifiers.shift || all) => {
+                self.all = all;
                 cx.write_to_clipboard(ClipboardItem::new_string(self.edit.text().to_owned()));
                 false
             }
-            _ => return,
+            _ => {
+                self.all = all;
+                return;
+            }
         };
         cx.stop_propagation();
         if edited {
@@ -172,11 +215,15 @@ impl Render for TextInput {
         if empty {
             row = row.child(caret).child(div().text_color(th.ink_faint).child(self.placeholder.clone()));
         } else {
-            row = row.child(SharedString::from(before.to_owned()));
-            if self.edit.is_composing() {
-                row = row.child(div().border_b_1().border_color(th.ink).child(SharedString::from(self.edit.marked().to_owned())));
+            if self.all {
+                row = row.child(div().bg(th.accent.opacity(0.35)).child(SharedString::from(format!("{before}{after}")))).child(caret);
+            } else {
+                row = row.child(SharedString::from(before.to_owned()));
+                if self.edit.is_composing() {
+                    row = row.child(div().border_b_1().border_color(th.ink).child(SharedString::from(self.edit.marked().to_owned())));
+                }
+                row = row.child(caret).child(SharedString::from(after.to_owned()));
             }
-            row = row.child(caret).child(SharedString::from(after.to_owned()));
         }
         let (focus, slot, entity) = (self.focus.clone(), self.bounds.clone(), cx.entity());
         let hook = canvas(
@@ -194,7 +241,8 @@ impl Render for TextInput {
         let node = mark(e2e_id("input", self.name.as_deref().unwrap_or("text-input")), "textfield").value(self.edit.text().to_string()).enabled(!self.disabled).focused(self.focus.is_focused(window));
         let show_clear = self.search && !self.edit.text().is_empty() && !self.disabled;
         let mut d = div()
-            .id(id)
+            .id(id.clone())
+            .debug_selector(|| id.to_string())
             .track_focus(&self.focus)
             .relative()
             .flex()
@@ -205,7 +253,9 @@ impl Render for TextInput {
             .cursor_text()
             .on_key_down(cx.listener(|this, ev: &KeyDownEvent, _, cx| this.on_key(ev, cx)))
             .on_mouse_down(gpui::MouseButton::Left, cx.listener(|this, _, window, cx| if !this.disabled { window.focus(&this.focus, cx) }));
-        if self.invalid {
+        if let Some(size) = self.frame {
+            d = field_look(d.w_full().h(size.height()).px(size.pad_x()).text_size(size.text()).line_height(size.line()), focused && !self.disabled, self.invalid, cx);
+        } else if self.invalid {
             d = d.border_b_1().border_color(th.error);
         }
         if self.disabled {
@@ -257,6 +307,9 @@ impl EntityInputHandler for TextInput {
         if self.disabled || text.chars().any(char::is_control) {
             return;
         }
+        if std::mem::take(&mut self.all) {
+            self.edit.set("");
+        }
         self.edit.commit(range, text);
         self.changed(cx);
     }
@@ -264,6 +317,9 @@ impl EntityInputHandler for TextInput {
     fn replace_and_mark_text_in_range(&mut self, _: Option<Range<usize>>, text: &str, _: Option<Range<usize>>, _: &mut Window, cx: &mut Context<Self>) {
         if self.disabled {
             return;
+        }
+        if std::mem::take(&mut self.all) {
+            self.edit.set("");
         }
         self.edit.mark(text);
         cx.notify();

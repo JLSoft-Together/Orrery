@@ -9,8 +9,8 @@ final class ThemeStoreTests: XCTestCase {
 
     func testEveryVariantInThemesJsonResolves() {
         let all = ThemeId.allCases
-        XCTAssertEqual(all.count, 28)
-        XCTAssertEqual(Set(all.map(\.rawValue)).count, 28)
+        XCTAssertEqual(all.count, 30)
+        XCTAssertEqual(Set(all.map(\.rawValue)).count, 30)
         for id in all {
             let t = id.tokens
             XCTAssertNotEqual(t.canvas, 0, id.rawValue)

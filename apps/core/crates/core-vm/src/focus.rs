@@ -144,6 +144,18 @@ pub fn trap_tab(at: Option<usize>, count: usize, shift: bool) -> TrapMove {
     }
 }
 
+pub fn trap_step(at: Option<usize>, count: usize, shift: bool) -> Option<usize> {
+    if count == 0 {
+        return None;
+    }
+    Some(match (at, shift) {
+        (None, false) => 0,
+        (None, true) => count - 1,
+        (Some(a), false) => (a + 1) % count,
+        (Some(a), true) => (a + count - 1) % count,
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -232,5 +244,17 @@ mod tests {
         assert_eq!(trap_tab(None, 3, false), TrapMove::To(0));
         assert_eq!(trap_tab(None, 3, true), TrapMove::To(2));
         assert_eq!(trap_tab(None, 0, false), TrapMove::Root);
+    }
+
+    #[test]
+    fn trap_step_walks_every_stop_and_wraps() {
+        assert_eq!(trap_step(Some(1), 4, false), Some(2));
+        assert_eq!(trap_step(Some(1), 4, true), Some(0));
+        assert_eq!(trap_step(Some(3), 4, false), Some(0));
+        assert_eq!(trap_step(Some(0), 4, true), Some(3));
+        assert_eq!(trap_step(None, 4, false), Some(0));
+        assert_eq!(trap_step(None, 4, true), Some(3));
+        assert_eq!(trap_step(Some(0), 1, false), Some(0));
+        assert_eq!(trap_step(None, 0, false), None);
     }
 }

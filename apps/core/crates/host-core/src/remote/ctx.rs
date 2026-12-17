@@ -67,6 +67,9 @@ pub trait Host: Send + Sync + 'static {
     fn control(&self) -> bool {
         true
     }
+    fn secret_guard(&self) -> bool {
+        true
+    }
     fn changed(&self, status: Value);
     fn event(&self, _name: &str, _payload: Value) {}
     fn awake(&self, on: bool);
@@ -135,6 +138,7 @@ pub struct Ctx {
     pub probes: super::check::Probes,
     pub guests: super::guest_link::Guests,
     pub apk_relay: super::apk_relay::Book,
+    pub commits: super::secret_gate::memo::Memo,
 }
 
 impl Ctx {
@@ -177,6 +181,7 @@ impl Ctx {
             probes: super::check::Probes::default(),
             guests: super::guest_link::Guests::default(),
             apk_relay: super::apk_relay::Book::default(),
+            commits: super::secret_gate::memo::Memo::default(),
         }
     }
 

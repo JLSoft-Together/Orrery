@@ -12,3 +12,7 @@
 - Model: opus (bảo mật). Report: `PUSH-PHONE11-report.md`.
 
 ## Nhật ký
+- 18/12: lần theo app cũ. Câu trả lời `confirm.answer` có `data.ok === false` bị cả 3 app bỏ qua (Flutter `store.dart:367`, Android `MachineStore.kt:92`, PWA `RemoteConfirmHost.vue:29`), nên lỗi `secrets` / `stale` sau khi xác nhận phải thành `confirm.ask` lượt 2. Lượt 2 đã chạy thật với `branch.delete`, app cũ hiện được: hướng trong brief dùng được, không sửa Dart / Kotlin.
+- Test đỏ trước: 6 / 8 test giao thức đỏ vì secret bị push / commit thẳng; 2 test luồng sạch xanh từ đầu.
+- Sửa: `remote/secret_gate.rs` + `secret_gate_text.rs`, setting qua `Host::secret_guard`, `git.commit` lên 60 s. Gateway giả lập: ref / message có chữ `leak` thì hỏi lượt 2.
+- Xanh: host-core `remote::` 475 pass, 3 ignored; gateway 16 pass. Không chạy full suite.

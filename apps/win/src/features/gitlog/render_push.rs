@@ -2,7 +2,7 @@ use super::ops::error_text;
 use super::push::PushDialog;
 use super::push_model::{PushForm, SPOTS_SHOWN, account_note, problem_key};
 use super::refs_model::short_ref;
-use super::render_ops::{check_line, error_line, no_repeat, tabbed};
+use super::render_ops::{check_line, error_line, column, no_repeat};
 use super::view::LogView;
 use crate::ui::i18n::{t, t_args};
 use crate::ui::icons::Icon;
@@ -180,7 +180,7 @@ impl LogView {
             }
         };
         let (view, stops) = (cx.entity(), self.push_stops(d, cx));
-        let dialog = Dialog::new("log-push", Icon::Upload, t(cx, "log.push.title"), tabbed(body, &stops), no_repeat(tabbed(footer, &stops)))
+        let dialog = Dialog::new("log-push", Icon::Upload, t(cx, "log.push.title"), column(body), no_repeat(column(footer)))
             .size(DialogSize::Md)
             .danger(f.blocked.is_some())
             .busy(f.busy)

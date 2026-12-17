@@ -1,4 +1,4 @@
-use super::code::{CodeLine, LineExt, LineTone, code_line_ext};
+use super::code::{CodeLine, LineExt, LineTone, code_line_ext, row_fill};
 use super::diff_model::{DiffKind, DiffRowItem};
 use super::diff_select::snap_nearest;
 use super::text::{Tone, caption, icon, mono};
@@ -6,14 +6,15 @@ use super::tip::tip;
 use crate::ui::fonts;
 use crate::ui::icons::Icon;
 use crate::ui::syntax::Span;
-use crate::ui::theme::{Theme, mix, theme};
+use crate::ui::theme::{Theme, contrast_ratio, mix, theme};
 use crate::ui::tokens::{Size, Space, Type};
 use gpui::{AnyElement, App, Div, ElementId, Hsla, Pixels, SharedString, Stateful, TextRun, Window, div, prelude::*};
 use std::ops::Range;
 
 pub const CURRENT_TINT: f32 = 0.10;
 pub const MARK_TINT: f32 = 0.38;
-pub const TEXT_SELECT_TINT: f32 = 0.34;
+pub const SELECT_MIN_CONTRAST: f32 = 1.25;
+pub const SELECT_INK_MIN: f32 = 4.5;
 
 pub struct RowPaint<'a> {
     pub spans: &'a [Span],
@@ -24,8 +25,37 @@ pub struct RowPaint<'a> {
     pub text_sel: Option<Range<usize>>,
 }
 
+const SELECT_FROM: f32 = 0.20;
+const SELECT_TO: f32 = 0.90;
+const SELECT_STEP: f32 = 0.004;
+
+fn select_backdrops(th: &Theme) -> [Hsla; 5] {
+    let row = |tone| row_fill(tone, false, th).row.unwrap_or(th.surface);
+    [th.surface, row(LineTone::Added), row(LineTone::Removed), mix(th.surface, th.diff_add, MARK_TINT), mix(th.surface, th.diff_del, MARK_TINT)]
+}
+
+fn select_margin(th: &Theme, c: Hsla, backdrops: &[Hsla; 5]) -> f32 {
+    let ink = contrast_ratio(th.ink, c) / SELECT_INK_MIN;
+    let seen = backdrops.iter().map(|b| contrast_ratio(c, *b)).fold(f32::MAX, f32::min) / SELECT_MIN_CONTRAST;
+    ink.min(seen)
+}
+
 pub fn select_color(th: &Theme) -> Hsla {
-    mix(th.surface, th.focus, TEXT_SELECT_TINT)
+    let backdrops = select_backdrops(th);
+    let mut best = (f32::MIN, mix(th.surface, th.focus, SELECT_FROM));
+    let mut t = SELECT_FROM;
+    while t <= SELECT_TO {
+        let c = mix(th.surface, th.focus, t);
+        let margin = select_margin(th, c, &backdrops);
+        if margin >= 1.0 {
+            return c;
+        }
+        if margin > best.0 {
+            best = (margin, c);
+        }
+        t += SELECT_STEP;
+    }
+    best.1
 }
 
 pub fn text_left(has_lead: bool) -> Pixels {
@@ -160,6 +190,21 @@ mod tests {
                 assert!(dist(m, th.surface) > dist(row, th.surface), "{} {k:?}", id.as_str());
             }
             assert!(mark_color(DiffKind::Ctx, &th).is_none());
+        }
+    }
+
+    #[test]
+    fn selected_text_stays_legible_and_visible_on_plain_added_and_removed_rows() {
+        use crate::ui::theme::contrast_ratio;
+        for id in ThemeId::CORE {
+            let th = Theme::load(id);
+            let sel = select_color(&th);
+            assert!(contrast_ratio(th.ink, sel) >= SELECT_INK_MIN, "{} ink on selection {}", id.as_str(), contrast_ratio(th.ink, sel));
+            let row = |k: DiffKind| super::super::code::row_fill(tone_of(k), false, &th).row.expect("row");
+            let backdrops = [th.surface, row(DiffKind::Add), row(DiffKind::Del), mark_color(DiffKind::Add, &th).expect("add"), mark_color(DiffKind::Del, &th).expect("del")];
+            for (i, bg) in backdrops.into_iter().enumerate() {
+                assert!(contrast_ratio(sel, bg) >= SELECT_MIN_CONTRAST, "{} selection vs backdrop {i}: {}", id.as_str(), contrast_ratio(sel, bg));
+            }
         }
     }
 

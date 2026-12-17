@@ -19,6 +19,7 @@ pub mod i18n;
 pub mod i18n_parse;
 pub mod ipc_files;
 pub mod ipc_git;
+pub mod ipc_guard;
 pub mod ipc_tools;
 pub mod ipc_wt;
 pub mod log;

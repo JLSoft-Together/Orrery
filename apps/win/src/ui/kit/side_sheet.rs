@@ -5,8 +5,11 @@ use super::surface::{Elevation, panel, scrim};
 use super::text::{Tone, icon};
 use crate::ui::icons::Icon;
 use crate::ui::theme::theme;
-use crate::ui::tokens::{Size, Space, Type};
-use gpui::{AnyElement, App, FocusHandle, FontWeight, IntoElement, KeyDownEvent, MouseButton, Pixels, RenderOnce, SharedString, Window, div, prelude::*};
+use crate::ui::motion;
+use crate::ui::tokens::parts::{Dialog, Sheet};
+use crate::ui::tokens::{Size, Type};
+use core_vm::motion::{Ease, Token};
+use gpui::{AnimationExt, AnyElement, App, FocusHandle, FontWeight, IntoElement, KeyDownEvent, MouseButton, Pixels, RenderOnce, SharedString, Window, div, prelude::*};
 use std::rc::Rc;
 
 type Close = Rc<dyn Fn(&mut Window, &mut App)>;
@@ -65,9 +68,7 @@ impl RenderOnce for SideSheet {
             .items_center()
             .justify_between()
             .h(Size::PAGE_HEAD)
-            .px(Space::X3L)
-            .border_b_1()
-            .border_color(th.line)
+            .px(Dialog::PAD)
             .child(div().text_size(Type::LG).font_weight(FontWeight::SEMIBOLD).text_color(th.ink).child(self.title))
             .child(close_btn);
         let mut frame = panel(Elevation::Floating, cx)
@@ -76,14 +77,14 @@ impl RenderOnce for SideSheet {
             .top_0()
             .bottom_0()
             .right_0()
-            .w(self.width)
+            .w(self.width.min(Sheet::MAX_W))
             .bg(th.raised)
             .rounded(Size::NONE)
             .flex()
             .flex_col()
             .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
             .child(head)
-            .child(div().flex_1().min_h_0().overflow_hidden().p(Space::X3L).child(self.body));
+            .child(div().flex_1().min_h_0().overflow_hidden().px(Dialog::PAD).pb(Dialog::PAD).child(self.body));
         if let Some(f) = &self.focus {
             frame = frame.track_focus(f);
         }
@@ -108,6 +109,12 @@ impl RenderOnce for SideSheet {
         if let (Some(c), false) = (on_close, busy) {
             shade = shade.on_click(move |_, window, cx| c(window, cx));
         }
-        div().absolute().inset_0().child(shade).child(frame)
+        let prefs = motion::prefs(cx);
+        let slide = self.width * if prefs.shift() > 0.0 { 1.0 } else { 0.0 };
+        let frame = match motion::animation_for(&prefs, Token::Slow, Ease::Enter) {
+            Some(a) => frame.with_animation(e2e_id("sheet.enter", &self.name), a, move |d, t| d.right(slide * (t - 1.0)).opacity(t)).into_any_element(),
+            None => frame.into_any_element(),
+        };
+        div().absolute().inset_0().overflow_hidden().child(shade).child(frame)
     }
 }

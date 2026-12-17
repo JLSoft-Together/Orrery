@@ -297,7 +297,7 @@ impl LogView {
     fn start_watch(&mut self, root: &str, cx: &mut Context<Self>) {
         let Some(handle) = self.deps.watcher.watch(root) else { return };
         self.watch = Some(cx.spawn(async move |this, cx| {
-            while handle.ticks.recv().await.is_ok() {
+            while handle.tick().await {
                 if this.update(cx, |v, cx| v.on_tick(cx)).is_err() {
                     break;
                 }

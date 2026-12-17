@@ -4,7 +4,9 @@ use super::tree::{FileTree, FindCursor, TreeRow, find};
 use super::watch::FolderWatch;
 use crate::ui::i18n::t;
 use crate::ui::icons::Icon;
-use crate::ui::kit::{CodeScroll, InputEvent, MinimapRow, MinimapTone, TextInput};
+use super::md_inline::Layouts;
+use super::select::FileSel;
+use crate::ui::kit::{CodeScroll, DiffItem, InputEvent, MinimapRow, MinimapTone, TextInput};
 use crate::ui::syntax::CodeSyntax;
 use crate::vm::channels::{ChannelEvent, bus};
 use crate::vm::file_view::ReadError;
@@ -12,6 +14,7 @@ use crate::vm::files::{FileError, FileSource};
 use crate::vm::image_load::ImageInfo;
 use crate::vm::prefs_store;
 use gpui::{App, AppContext, Context, Entity, FocusHandle, Focusable, RenderImage, Subscription, UniformListScrollHandle, Window, actions};
+use std::collections::BTreeSet;
 use std::rc::Rc;
 use std::sync::Arc;
 
@@ -48,6 +51,9 @@ pub struct FilesView {
     pub(super) open: Option<String>,
     pub(super) viewer: Viewer,
     pub(super) lines: Arc<Vec<String>>,
+    pub(super) items: Arc<Vec<DiffItem>>,
+    pub(super) fsel: FileSel,
+    pub(super) md_layouts: Layouts,
     pub(super) syntax: CodeSyntax,
     pub(super) widest: usize,
     pub(super) mini_base: Vec<MinimapRow>,
@@ -69,6 +75,10 @@ pub struct FilesView {
     pub(super) tree_note: Option<(String, ReadError)>,
     pub(super) tree_ask: Ask,
     pub(super) watch: Arc<FolderWatch>,
+    pub(super) tree_watch: Arc<FolderWatch>,
+    pub(super) dirty_dirs: BTreeSet<String>,
+    pub(super) tree_syncing: bool,
+    pub(super) tree_syncs: usize,
     pub(super) stamp: Option<u64>,
     pub(super) stale: bool,
     pub(super) refreshing: bool,
@@ -102,6 +112,9 @@ impl FilesView {
             open: None,
             viewer: Viewer::None,
             lines: Arc::new(Vec::new()),
+            items: Arc::new(Vec::new()),
+            fsel: FileSel::default(),
+            md_layouts: Layouts::default(),
             syntax: CodeSyntax::new("", ""),
             widest: 0,
             mini_base: Vec::new(),
@@ -123,6 +136,10 @@ impl FilesView {
             tree_note: None,
             tree_ask: Ask::Idle,
             watch: Arc::default(),
+            tree_watch: Arc::default(),
+            dirty_dirs: BTreeSet::new(),
+            tree_syncing: false,
+            tree_syncs: 0,
             stamp: None,
             stale: false,
             refreshing: false,

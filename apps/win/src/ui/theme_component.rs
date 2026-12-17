@@ -14,7 +14,7 @@ pub fn component_colors(th: &Theme) -> ThemeColor {
     k.ring = th.focus;
     k.caret = th.accent;
     k.selection = c(t.selection);
-    k.link = th.accent;
+    k.link = th.extra.link;
     k.link_hover = c(t.accent_hi);
     k.link_active = c(t.accent_hi);
     k.muted = th.fill;
@@ -62,8 +62,8 @@ pub fn component_colors(th: &Theme) -> ThemeColor {
     k.table_active_border = c(t.line_accent);
     k.table_row_border = th.line;
     k.scrollbar = Hsla { a: 0.0, ..th.canvas };
-    k.scrollbar_thumb = th.fill_strong;
-    k.scrollbar_thumb_hover = th.line_strong;
+    k.scrollbar_thumb = th.extra.scroll_thumb;
+    k.scrollbar_thumb_hover = th.extra.scroll_thumb_hover;
     k.overlay = th.scrim;
     k.window_border = th.line_strong;
     k.skeleton = th.fill;

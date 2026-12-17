@@ -24,7 +24,7 @@ fn generated_static_tokens_match_themes_json() {
             sets += 1;
         }
     }
-    assert_eq!(sets, 24);
+    assert_eq!(sets, 26);
     assert_eq!(COLOR_KEYS.len() + STRING_KEYS.len(), 132);
 }
 
@@ -35,9 +35,9 @@ fn every_id_and_alias_in_themes_json_resolves() {
         assert!(generated::theme(id).is_some(), "{id}");
         assert!(generated::tokens(id, Scheme::Dark).is_some() || d.get(id).unwrap().is_generated(), "{id}");
     }
-    assert_eq!(generated::THEMES.len(), 22);
+    assert_eq!(generated::THEMES.len(), 23);
     assert_eq!(generated::ALIASES.len(), 4);
-    assert_eq!(generated::VARIANTS.len(), 28);
+    assert_eq!(generated::VARIANTS.len(), 30);
 }
 
 #[test]
@@ -62,7 +62,7 @@ fn variant_keys_keep_existing_ids() {
 
 #[test]
 fn next_palette_uses_frame() {
-    for t in generated::THEMES.iter().filter(|t| t.kind != Kind::Legacy) {
+    for t in generated::THEMES.iter().filter(|t| !matches!(t.kind, Kind::Legacy | Kind::Native)) {
         assert_eq!(*generated::shape(t.id), generated::FRAME_SHAPE, "{}", t.id);
         assert!(!shape::has_own_shape(t.id), "{}", t.id);
     }
@@ -85,7 +85,13 @@ fn legacy_theme_has_shape() {
         assert!(t.shape.card_shadow.is_some(), "{}", t.id);
         assert_eq!(t.shape.row, generated::frame::SIZE_ROW, "{}", t.id);
     }
-    for t in generated::THEMES.iter().filter(|t| t.kind != Kind::Legacy) {
+    let native: Vec<_> = generated::THEMES.iter().filter(|t| t.kind == Kind::Native).collect();
+    assert_eq!(native.iter().map(|t| t.id).collect::<Vec<_>>(), ["neutral"]);
+    for t in native {
+        assert!(d.get(t.id).unwrap().shape.as_ref().unwrap().matches(&t.shape), "{}", t.id);
+        assert!(!t.shape.is_frame() && !shape::has_own_shape(t.id), "{}", t.id);
+    }
+    for t in generated::THEMES.iter().filter(|t| !matches!(t.kind, Kind::Legacy | Kind::Native)) {
         assert!(d.get(t.id).unwrap().shape.is_none(), "{}", t.id);
     }
 }
@@ -164,7 +170,7 @@ fn tint_derives_from_tokens() {
             sets += 1;
         }
     }
-    assert_eq!(sets, 24);
+    assert_eq!(sets, 26);
 }
 
 #[test]
@@ -190,7 +196,12 @@ fn pane_chrome_follows_shape_without_theme_branch() {
     assert_eq!(dracula.card_radius, 12);
     for def in generated::THEMES.iter() {
         let p = PaneChrome::of(shape::shape(def.id));
-        assert!(p.tab_h > 0 && p.head_h >= p.tab_h && p.card_radius > 0, "{}", def.id);
+        assert!(p.tab_h > 0 && p.card_radius > 0, "{}", def.id);
+        if def.id == "neutral" {
+            assert_eq!((p.head_h, p.tab_h), (24, 26));
+        } else {
+            assert!(p.head_h >= p.tab_h, "{}", def.id);
+        }
     }
 }
 

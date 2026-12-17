@@ -18,6 +18,8 @@
 | `apps/core/crates/core-desk/src/preview/explorer.rs` | cây Explorer, list-dir |
 | `apps/core/crates/core-desk/src/preview/search.rs` | tìm trong file, tìm session |
 | `apps/core/crates/core-desk/src/preview/secrets.rs` | `scan_staged`, `scan_push` (chặn lộ token khi commit / push) |
+| `.../preview/secrets/{walk,blobs,run}.rs` | đọc diff (đường dẫn octal, dòng dài theo đoạn 16 KB chồng 1 KB), đọc thử mọi blob git báo nhị phân (`cat-file --batch`, không lọc theo attr), text thì quét lại với `--text --full-history`; thiếu blob nào thì `partial`, chạy quét trong 16 MB / 20 s; bản `_strict` chỉ nhận allow đã có trên remote |
+| `.../preview/ipc_guard.rs` | kênh nội bộ `desk:git-{push,commit}-{check,pinned}` cho điện thoại: quét, trả dấu vân tay, chỉ chạy khi còn khớp |
 | `apps/core/crates/core-desk/src/preview/deny.rs`, `perm.rs` | quyền deny / permission advisor |
 | `apps/core/crates/core-desk/src/preview/i18n.rs` | quét chuỗi i18n dự án |
 | `apps/core/crates/core-desk/src/preview/envcheck.rs`, `scripts.rs`, `checks.rs` | .env, Scripts, kiểm dự án |

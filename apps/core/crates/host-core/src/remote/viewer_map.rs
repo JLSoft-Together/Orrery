@@ -21,6 +21,7 @@ pub mod pipeline_state;
 pub const MAX_PATH: usize = 4096;
 pub const FAST: u64 = 15;
 pub const SLOW: u64 = 60;
+pub const LONG: u64 = 120;
 pub const CHECK_RUN: &str = "ccm:checklist-run";
 pub const RUN_LOG: &str = "ccm:remote-run-log";
 pub const RUN_WATCH: &str = "ccm:remote-run-watch";
@@ -79,6 +80,9 @@ impl Spec {
     const fn slow(self) -> Spec {
         Spec { secs: SLOW, ..self }
     }
+    const fn long(self) -> Spec {
+        Spec { secs: LONG, ..self }
+    }
     const fn write(self) -> Spec {
         Spec { write: true, ..self }
     }
@@ -111,7 +115,7 @@ pub const SPECS: [Spec; 46] = [
     s("git.unwatch", "ccm:changes-unwatch", Arg::Str("root")).watch(Watch::GitDrop),
     s("git.stage", "ccm:git-stage", Arg::Obj),
     s("git.unstage", "ccm:git-unstage", Arg::Obj),
-    s("git.commit", "ccm:git-commit", Arg::Obj),
+    s("git.commit", "ccm:git-commit", Arg::Obj).long(),
     s("git.discard", "ccm:changes-discard", Arg::Obj).pre(Pre::Discard),
     s("log.refs", "ccm:log-refs", Arg::Str("root")),
     s("log.page", "ccm:log-page", Arg::Obj),
@@ -254,15 +258,22 @@ pub fn build_args(spec: &Spec, cmd: &Value) -> Option<Value> {
     })
 }
 
+pub fn root_key(root: &str) -> String {
+    let root = root.trim_end_matches(['/', '\\']);
+    if cfg!(windows) {
+        root.to_lowercase().replace('/', "\\")
+    } else {
+        root.to_owned()
+    }
+}
+
 pub fn watch_key(spec: &Spec, cmd: &Value) -> Option<String> {
     let kind = match spec.watch {
         Watch::No | Watch::RunAdd | Watch::RunDrop => return None,
         Watch::FsAdd | Watch::FsDrop => "fs",
         Watch::GitAdd | Watch::GitDrop => "git",
     };
-    let root = text(cmd, "root")?.trim_end_matches(['/', '\\']);
-    let root = if cfg!(windows) { root.to_lowercase().replace('/', "\\") } else { root.to_owned() };
-    Some(format!("{kind}:{root}"))
+    Some(format!("{kind}:{}", root_key(text(cmd, "root")?)))
 }
 
 pub fn outcome(env: &Value) -> Value {

@@ -70,6 +70,17 @@ fn open_log(handle: AnyWindowHandle) -> crate::features::changes::OpenLogFn {
     })
 }
 
+fn open_log_push(handle: AnyWindowHandle) -> crate::features::changes::OpenLogFn {
+    Rc::new(move |repo: &str, cx: &mut App| {
+        let Some(root) = handle.downcast::<Root>() else { return };
+        let repo = repo.to_owned();
+        cx.spawn(async move |cx| {
+            let _ = root.update(cx, |r, window, cx| r.open_log_push(&repo, window, cx));
+        })
+        .detach();
+    })
+}
+
 impl AppToolPanes {
     fn changes_deps(&self, repo: &str) -> ChangesDeps {
         let (vm, repo) = (self.vm.clone(), repo.to_owned());
@@ -85,10 +96,12 @@ impl ToolPanes for AppToolPanes {
                 let (repo, deps) = (repo.clone(), self.changes_deps(repo));
                 let open = open_source(window.window_handle());
                 let log = open_log(window.window_handle());
+                let push = open_log_push(window.window_handle());
                 cx.new(|cx| {
                     let mut v = ChangesView::new(repo, deps, cx);
                     v.set_open_source(open);
                     v.set_open_log(log);
+                    v.set_open_push(push);
                     v
                 })
                 .into()

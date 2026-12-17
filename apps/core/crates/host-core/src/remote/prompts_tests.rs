@@ -323,7 +323,7 @@ fn a_phone_manages_prompts_end_to_end_through_the_real_desk_and_hears_changes() 
         assert_eq!(listed["data"]["items"][0]["text"], "Review api on feat/x");
         assert_eq!(listed["data"]["items"][0]["body"], "Review {project} on {branch}");
 
-        let _ = ask(&mut ws2, &mut t2, "x", json!({ "t": "run.devices" })).await;
+        let _ = ask(&mut ws2, &mut t2, "x", json!({ "t": "run.sessions" })).await;
         ctx.viewer.push_prompts(2);
         let ev = until_json(&mut ws, &mut t, |v| v["t"] == "prompts").await;
         assert_eq!(ev["count"], 2);

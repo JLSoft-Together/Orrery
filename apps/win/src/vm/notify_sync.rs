@@ -66,7 +66,20 @@ pub fn mirror(p: &mut Prefs, settings: &Value) {
     }
 }
 
+pub const LOCALE: &str = "ccm:locale";
+
+fn push_locale(before: &Prefs, after: &Prefs, cx: &App) {
+    let Some(locale) = after.locale.clone().filter(|l| before.locale.as_ref() != Some(l)) else { return };
+    let hub = super::channels::hub(cx);
+    cx.background_executor()
+        .spawn(async move {
+            let _ = hub.call(LOCALE, &[json!(locale)]);
+        })
+        .detach();
+}
+
 pub fn push(before: &Prefs, after: &Prefs, cx: &App) {
+    push_locale(before, after, cx);
     let Some(link) = cx.try_global::<NotifyLink>() else { return };
     if let Some(patch) = patch(before, after) {
         link.0.send(CoreCommand::Notify(patch));

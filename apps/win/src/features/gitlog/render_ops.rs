@@ -52,9 +52,8 @@ pub(super) fn cycle_tab(stops: &[FocusHandle], ev: &KeyDownEvent, window: &mut W
     window.refresh();
 }
 
-pub(super) fn tabbed(part: impl IntoElement, stops: &[FocusHandle]) -> Div {
-    let stops = stops.to_vec();
-    div().min_h_0().flex().flex_col().on_key_down(move |ev, window, cx| cycle_tab(&stops, ev, window, cx)).child(part)
+pub(super) fn column(part: impl IntoElement) -> Div {
+    div().min_h_0().flex().flex_col().child(part)
 }
 
 pub(super) fn no_repeat<E: InteractiveElement>(part: E) -> E {

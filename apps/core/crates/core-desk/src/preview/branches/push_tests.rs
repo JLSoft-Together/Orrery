@@ -233,7 +233,7 @@ fn rejections_and_the_ci_hook_keep_their_shape() {
     let rig = Rig::new();
     assert_eq!(rig.push(json!({})), json!({"ok": true}));
     let root = rig.root().to_string_lossy().to_string();
-    assert_eq!(*rig.hooks.lock().unwrap(), vec![json!({"root": root, "remote": "origin", "branch": "main", "ref": MAIN})]);
+    assert_eq!(*rig.hooks.lock().unwrap(), vec![json!({"root": root, "remote": "origin", "branch": "main", "ref": MAIN, "sha": rig.head()})]);
     let first = rig.head();
     sh(rig.root(), &["commit", "-q", "--amend", "-m", "rewritten"]);
     let out = rig.push(json!({"setUpstream": true}));

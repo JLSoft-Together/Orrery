@@ -1,3 +1,4 @@
+use crate::term_palette::{minimum_contrast, Rgba8, MIN_CONTRAST};
 use super::color::{contrast, over, parse_color, Rgb, BLACK};
 use super::Tokens;
 
@@ -37,6 +38,21 @@ fn flat(t: &Tokens, key: &str, backdrop: Rgb) -> Option<Rgb> {
 }
 
 pub fn contrast_report(t: &Tokens) -> Vec<Check> {
+    report(t, false)
+}
+
+pub fn contrast_report_rendered(t: &Tokens) -> Vec<Check> {
+    report(t, true)
+}
+
+fn rendered(fg: Rgb, bg: Rgb) -> Rgb {
+    let byte = |v: f64| (v * 255.0).round().clamp(0.0, 255.0) as u8;
+    let pack = |c: Rgb| Rgba8::rgb(byte(c[0]), byte(c[1]), byte(c[2]));
+    let c = minimum_contrast(pack(fg), pack(bg), MIN_CONTRAST);
+    [c.r, c.g, c.b].map(|v| f64::from(v) / 255.0)
+}
+
+fn report(t: &Tokens, ansi_rendered: bool) -> Vec<Check> {
     let mut rows = Vec::new();
     let Some(canvas) = flat(t, "canvas", BLACK) else {
         return rows;
@@ -73,7 +89,8 @@ pub fn contrast_report(t: &Tokens) -> Vec<Check> {
     well_keys.extend(WELL_ANSI.iter().map(|i| format!("ansi-{i}")));
     well_keys.extend(WELL_SYN.iter().map(|k| k.to_string()));
     for k in well_keys {
-        push(&k, "well", well.and_then(|w| flat(t, &k, w)), well, 4.5);
+        let fg = well.and_then(|w| flat(t, &k, w).map(|c| if ansi_rendered && k.starts_with("ansi-") { rendered(c, w) } else { c }));
+        push(&k, "well", fg, well, 4.5);
     }
     rows
 }

@@ -41,6 +41,10 @@ pub fn runs(spans: &[Span]) -> Runs {
     out
 }
 
+pub fn mono_holder(cx: &App) -> gpui::Div {
+    div().text_size(Type::SM).text_color(theme(cx).ink).font(crate::ui::fonts::mono()).whitespace_nowrap()
+}
+
 fn highlights(r: &Runs, accent: Hsla, code_bg: Hsla) -> Vec<(Range<usize>, HighlightStyle)> {
     r.styles
         .iter()

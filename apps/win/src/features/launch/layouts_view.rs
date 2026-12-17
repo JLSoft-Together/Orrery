@@ -233,7 +233,7 @@ impl Render for LayoutsDialogView {
             .child(kit::button("layouts-start", None, t(cx, "layouts.start"), ButtonKind::Secondary, has, cx).on_click(cx.listener(|this, _, _, cx| this.toggle_start_current(cx))))
             .child(kit::button("layouts-delete", Some(Icon::Trash), t(cx, "layout.delete"), ButtonKind::Secondary, has, cx).on_click(cx.listener(|this, _, _, cx| this.arm_delete(cx))))
             .child(kit::button("layouts-open", Some(Icon::Layout), t(cx, "layouts.open"), ButtonKind::Primary, has, cx).on_click(cx.listener(|this, _, _, cx| this.open(cx))));
-        kit::dialog(Icon::Layout, t(cx, "layouts.title"), body, footer, cx)
+        kit::dialog_sized(kit::DialogSize::Xl, Icon::Layout, t(cx, "layouts.title"), body, footer, cx)
             .id("layouts-dialog")
             .key_context("LayoutsDialog")
             .track_focus(&self.focus)

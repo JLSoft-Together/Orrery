@@ -93,3 +93,18 @@ fn hooks_are_quiet_until_the_remote_is_installed() {
     assert!(!is_viewer_owner("main"));
     let _ = std::fs::remove_dir_all(dir);
 }
+
+#[test]
+fn the_phone_secret_check_follows_the_desktop_setting_and_is_on_without_prefs() {
+    let (core, dir) = temp_core("remote-guard");
+    let host = host_for(&core);
+    assert!(host.secret_guard());
+    let prefs = Arc::new(core_prefs::Prefs::open(&dir).unwrap());
+    core.use_prefs(prefs.clone());
+    assert!(host.secret_guard());
+    for (value, on) in [("0", false), ("1", true)] {
+        prefs.apply(&[core_prefs::PrefOp::Set { key: super::super::secret_gate::PREF.into(), value: value.into() }]).unwrap();
+        assert_eq!(host.secret_guard(), on, "{value}");
+    }
+    let _ = std::fs::remove_dir_all(dir);
+}

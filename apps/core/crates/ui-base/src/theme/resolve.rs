@@ -11,6 +11,7 @@ use std::collections::BTreeMap;
 use std::sync::OnceLock;
 
 const THEMES_JSON: &str = include_str!("../../../../../../packages/mist-tokens/dist/themes.json");
+const NATIVE_JSON: &str = include_str!("native-themes.json");
 
 #[derive(Deserialize)]
 struct RawTheme {
@@ -36,6 +37,11 @@ struct RawDb {
     frame: Value,
     themes: BTreeMap<String, RawTheme>,
     aliases: BTreeMap<String, String>,
+}
+
+#[derive(Deserialize)]
+struct RawNative {
+    themes: BTreeMap<String, RawTheme>,
 }
 
 #[derive(Clone, Debug)]
@@ -79,35 +85,44 @@ pub struct ThemeDb {
 
 pub fn db() -> &'static ThemeDb {
     static DB: OnceLock<ThemeDb> = OnceLock::new();
-    DB.get_or_init(|| ThemeDb::parse(THEMES_JSON).expect("themes.json"))
+    DB.get_or_init(|| {
+        let mut db = ThemeDb::parse(THEMES_JSON).expect("themes.json");
+        db.add_native(NATIVE_JSON).expect("native-themes.json");
+        db
+    })
+}
+
+fn theme_def(id: String, r: RawTheme) -> ThemeDef {
+    ThemeDef {
+        id,
+        kind: r.kind,
+        name: r.name,
+        name_key: r.name_key,
+        pair: r.pair,
+        schemes: r.schemes.iter().filter_map(|s| Scheme::parse(s)).collect(),
+        stars: r.stars,
+        is_default: r.default,
+        shape: r.shape,
+        chrome: r.chrome,
+        sky: r.sky,
+        light: r.light,
+        dark: r.dark,
+    }
 }
 
 impl ThemeDb {
     pub fn parse(json: &str) -> Result<ThemeDb, serde_json::Error> {
         let raw: RawDb = serde_json::from_str(json)?;
-        let themes = raw
-            .themes
-            .into_iter()
-            .map(|(id, r)| {
-                let def = ThemeDef {
-                    id: id.clone(),
-                    kind: r.kind,
-                    name: r.name,
-                    name_key: r.name_key,
-                    pair: r.pair,
-                    schemes: r.schemes.iter().filter_map(|s| Scheme::parse(s)).collect(),
-                    stars: r.stars,
-                    is_default: r.default,
-                    shape: r.shape,
-                    chrome: r.chrome,
-                    sky: r.sky,
-                    light: r.light,
-                    dark: r.dark,
-                };
-                (id, def)
-            })
-            .collect();
+        let themes = raw.themes.into_iter().map(|(id, r)| (id.clone(), theme_def(id, r))).collect();
         Ok(ThemeDb { schema: raw.schema, frame: raw.frame, themes, aliases: raw.aliases })
+    }
+
+    fn add_native(&mut self, json: &str) -> Result<(), serde_json::Error> {
+        let raw: RawNative = serde_json::from_str(json)?;
+        for (id, r) in raw.themes {
+            self.themes.entry(id.clone()).or_insert_with(|| theme_def(id, r));
+        }
+        Ok(())
     }
 
     pub fn canonical<'a>(&'a self, id: &'a str) -> &'a str {

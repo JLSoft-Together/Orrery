@@ -4,9 +4,9 @@ Nhật ký chạy dần, mới nhất ở cuối. Trạng thái từng WP: `wp-s
 
 ## Tóm tắt hiện tại
 
-- Handoff: `.planning/HANDOFF-2026-12-17-1815-win.md`. 7 gói win code xong, CHƯA COMPILE, CHƯA TEST, CHƯA NHÌN, chưa commit.
-- Đang chạy: WIN-GIT8 (opus), WIN-FIND6 (sonnet); nhật ký ở cuối brief trong `wp/`.
-- 17/12 ~18:25 chủ nhân CHO BUILD + TEST. Main là nơi duy nhất chạy cargo (`-j 6`, debug=0, incremental=0; dừng nếu ổ D < 80 GB). Log ở `.jin/logs/`.
+- Handoff: `.planning/HANDOFF-2026-12-18-0230-win.md`. Nhánh `feat/push-phone-fixes`, chưa merge, chưa push; hẹn push 07:00 18/12.
+- Mục tiêu: UI native giống hệt Orca (`SPEC-12`, gói OP1..OP10). Đang chạy: ORCA-OP1, WIN-FIX16.
+- Kế: nhận 2 gói, lượt test 16 (lần đầu chạy đủ mọi crate core), merge `--no-ff`, push, rồi OP2.
 
 ## Lưu trữ
 
@@ -94,3 +94,43 @@ Nhật ký chạy dần, mới nhất ở cuối. Trạng thái từng WP: `wp-s
 - [x] Full 15: win 76 suite / 1576, core 98 / 2679 (chạy lại core-desk + ui-api 1343 sau khi sửa clippy), shell 50, web 4578 + 1 chập chờn (telegramTyped, chạy riêng xanh 3/3), pwa 388, relay 538; clippy sạch, typecheck sạch. Merge --no-ff vào master local, CHƯA push.
 - Test web chập chờn khi máy nặng: `DevicesView.test.ts` (qr popover), `telegramTyped.test.ts` (shell pane counts). Cần sửa cách chờ.
 - [~] Giao PUSH-PHONE11 (opus) + WIN-FIX12 (sonnet) trên nhánh `feat/push-phone-fixes`.
+- [x] 18/12 chủ nhân duyệt, đã push `master` `dbb253b3` (9 commit). Lần push sau vẫn phải hỏi.
+- [~] Chủ nhân giao con tự bấm thử app: WIN-TRY13 (sonnet), chạy app thật cách ly.
+- [~] PUSH-PHONE11 về (opus): cổng ở `host-core/src/remote/secret_gate.rs`, 475 test remote xanh. Đang review bảo mật. Hở: lỗi push sau xác nhận bị app điện thoại cũ nuốt im lặng.
+- Review PUSH-PHONE11 (opus): 0 HIGH, 5 MED, 5 LOW. Main cho sửa trước khi merge. Đáng chú ý, lỗi CÓ SẴN ở lõi: quét secret bỏ sót im lặng file `.env` trong thư mục có dấu cách, file bị `.gitattributes` đánh dấu nhị phân, file > 1 MB, dòng > 4096 byte (`core-desk/preview/secrets.rs`). Đang chờ kiểm bộ quét riêng của `apps/win`.
+- [x] WIN-FIX12 về, main đọc code phần chính, nhận: Push ở màn turn và Changes mở chung dialog Push có xem trước; hộp quá hạn tự đóng + báo; Tab đi hết các điểm; màu chọn chữ đạt ink 4.5 / nền 1.25 (test số); CI theo hash đã push. CHƯA: panel PR native. LOW: \`gitlog/wanted.rs\` giữ yêu cầu nếu refs không nạp được, lần mở Git Log sau của repo đó tự bật dialog Push (không tự push).
+- [ ] CHƯA AI NHÌN ảnh \`.jin/shots-fix12/sheet.png\` (màu chọn chữ 3 theme + dialog Push): hook max 60 ảnh / phiên đã đầy. Phiên mới mở đầu tiên.
+- 18/12 CHỦ NHÂN CHỐT: commit liên tục không cần hỏi; 07:00 sáng 18/12 PUSH `master` (một lần, chỉ phần đã merge và test xanh; dò secret trước; chưa xanh thì push bản master xanh gần nhất và báo).
+- [~] Giao WIN-FILESEL14 (sonnet): chọn chép chữ trong Files, cây tự cập nhật.
+- 18/12 01:40 chủ nhân: "anh duyệt hết các thứ, em tự quyết định đi, anh đi ngủ". Main hiểu: tự chọn gói, tự nhận ảnh / màn mới, commit, merge, push 07:01 (cron một lần trong phiên; phiên tắt thì hẹn mất). KHÔNG tự suy ra được làm: MC-H5 cutover, đổi repo / quyền GitHub, đụng dữ liệu thật hay app đang chạy, nâng phiên bản / phát hành.
+- 18/12 chủ nhân: UI native GIỐNG HỆT Orca. Quyết định ở `DECISIONS.md` mục 2026-12-18; gói đo: ORCA-SPEC15 (opus, chỉ đọc), sau đó mới code theo gói.
+- [~] PHONE11 vòng 2 về (report còn để trống số test `@@TESTS@@`, main tự chạy: log `phone11-main`, `phone11-clippy`). Main đã đọc `secret_gate*`, `ipc_guard`, `secrets/*`: chưa thấy lỗi; bộ lọc nhanh `maybe_secret` bao trùm đủ `find_tokens` + `named_secrets`. Còn: reviewer độc lập (`a62d1c17828851817`) kiểm lại khi có chỗ trống (đang đủ 3 agent: TRY13, FILESEL14, ORCA-SPEC15), rồi mới commit.
+- [~] ORCA-SPEC15 đang chạy (opus), kết quả `SPEC-12-orca-parity.md`.
+- [x] PHONE11: main chạy lại 40 suite 2621 pass, clippy sạch. Còn review độc lập + test gateway Android.
+- [x] ORCA-SPEC15 về: SPEC-12 / 12a / 12b, 230 token, 36 điểm lệch, 10 gói OP1..OP10. Main chốt 8 câu ở DECISIONS.
+- Thứ tự Orca: OP1 (token, theme, font) -> OP2 (kit) -> OP3 OP4 OP5 OP6 OP9 -> OP7 OP8 -> OP10. OP1 brief `wp/ORCA-OP1.md`, giao khi có chỗ trống.
+- [~] PHONE11: reviewer đang kiểm vòng 2.
+- [x] WIN-TRY13 về: 28 bước đạt, 5 lỗi (1 MED), 8 mục chưa kiểm, không HIGH; đã dọn worktree + dữ liệu thử. Chưa kiểm: IME Telex thật, Quit từ tray, fast-forward / tag / so sánh Git Log, discard / amend / F7.
+- [x] Reviewer PHONE11 vòng 2: MERGE được, 0 HIGH, 2 MED + LOW. Main tự sửa A B C D E + hỏi khi file allow đổi; 4 test đỏ trước. CÒN HỞ (đã biết): merge commit và file UTF-16 không được quét, im lặng.
+- [~] WIN-FIX16 (sonnet), ORCA-OP1 (opus), WIN-FILESEL14 (sonnet) đang chạy.
+- [x] PHONE11 commit: 40 suite 2628 pass, clippy sạch, gateway 16 pass. Chưa thử trên điện thoại thật.
+- [x] WIN-FILESEL14 về, main đọc code, nhận: chọn chép chữ code + markdown, cây tự cập nhật, dòng dài. Test agent chạy xanh; suite tổng chạy ở lượt 16. CHƯA NHÌN `.jin/shots-filesel14/`. Nợ: Changes còn bản `plan_press` / `edge_hold` trùng kit (gộp ở OP6).
+- [~] Main vá tiếp: quét merge commit (`--cc`) + báo `partial` cho UTF-16.
+- BUG QUY TRÌNH: `full2.sh` chỉ chạy 7 / 30 crate core nên sót test đỏ `ui-base::i18n_keys_match_web_snapshot` (thiếu 6 chuỗi, đã nằm trong bản push dbb253b3). Đã thêm chuỗi, đổi script sang `--workspace`; lượt 16 là lượt đầu chạy đủ.
+- [x] Main vá quét merge commit + UTF-16 (2 test đỏ trước, 225 pass, clippy sạch) và 6 chuỗi i18n; đã commit.
+- [x] 02:30 Handoff mới: `.planning/HANDOFF-2026-12-18-0230-win.md`.
+- [x] 02:30 dọn shell treo: 8 shell + 17 `flutter daemon` do test core để sót. [ ] Sửa gốc: test nào gọi `run-devices` với SDK thật (chi tiết ở handoff mục 6).
+- [x] ORCA-OP1 về, main soát, nhận, commit. CHƯA NHÌN `.jin/shots-op1/`, CHƯA BUILD MAC. Chưa chạy đủ `apps/win` với theme mặc định mới (lượt 16).
+- [x] `flutter daemon` sót: do `prompts_tests.rs` gọi `run.devices` với SDK thật; đã đổi lệnh, đếm sau host-core / ui-api = 0.
+- [~] ORCA-OP2 giao opus.
+- [x] WIN-FIX16 về, main đọc diff, nhận, commit. Gốc lỗi Changes / Git Log không tự nạp: closure chỉ bắt `h.ticks` nên `_guard` bị drop, watcher chết ngay; nay dùng `WatchHandle::tick()`. CHƯA NHÌN thông báo trống ở tab Staged.
+- [~] Lượt 16: apps/win chạy ở worktree `D:/work/_full16/wt` (target riêng, XOÁ khi xong), core + shell + web chạy ở repo chính.
+- [x] 02:43 kiểm shell: không có cái nào treo.
+- [ ] Soát khoảng trống Windows native so với app đang dùng, ra `native-ui/GAP-win-native.md`: CHƯA GIAO (hook chặn vì CPU 100%), giao sonnet ngay khi lượt 16 nhả máy.
+- [x] 03:15 kiểm shell: không cái nào treo; tắt 2 cây `flutter daemon` mồ côi (sinh 02:57, 03:10, do `host-core/tests/routing.rs`).
+- [~] LỖI THẬT (HIGH): `HostCore::shutdown` không gọi `Desk::close`, nên thoát app thì 10 việc dọn không chạy (run đang chạy, flutter daemon, layout daemon, Telegram, ghi màn hình...). Sửa: `close_desk` chờ max 5s; `RunManager::close` + `FlutterDevices.closed` chặn mở daemon mới. Test: `desk_wire/tests.rs` (3). Đang chạy `.jin/logs/close16.sh`, đo số daemon. Lần đo rò trước chỉ chạy `--lib`, kết luận "0" khi đó là thiếu.
+- [x] Lượt 16: core 4289 đạt + 1 đỏ (layer-rules, đã sửa `687a4e67`); `apps/win` ở `14d63f0c` 1622 đạt, 1 đỏ `perf_orbit::board_and_rail_modes_30x6` (ngưỡng 60ms). So xen kẽ 3 bản cũ / mới khi máy bận: ngang nhau 52 đến 95ms. PHẢI chạy lại lúc máy rảnh trước khi merge, không nới ngưỡng.
+- [~] ORCA-OP2 về, main sửa thêm hàng chật (Changes, Quỹ đạo, History) + 4 dialog launch rộng 680. Đang chạy cả bộ `apps/win` (`op2m-test`, `op2m-clippy`), xanh thì commit.
+- [x] `GAP-win-native.md`: 61 nhóm tính năng, 25 đủ, 13 một phần, 18 chưa có. Chặn thay Tauri: G1 thư mục / cổng / keyring dev trong bản release, G2 cài đè Tauri, G3 chưa dựng bản phát hành và chưa thử thật.
+- [ ] Tiếp: commit OP2 -> merge -> OP3 + OP4 + G1 (G1 không đụng vùng OP).
+- [~] Chủ nhân báo bug: đóng cửa sổ xong tray không mở lại được, mở app báo cổng bận. Gốc ở Tauri 4.1.0 (xem `wp/WIN-REOPEN18.md`), native có vài chỗ nghi tương tự: giao WIN-REOPEN18 (opus), làm trước OP3 vì chung `app/` + `window/`.

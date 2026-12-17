@@ -12,10 +12,11 @@ use super::phone_ws::{Done, MAX_IN_FLIGHT};
 use super::viewer_events::{merge, VEvent, COALESCE, QUEUE};
 use super::viewer_events::run_log;
 use super::viewer_map::fs_put::{self, FS_PUT};
+use super::secret_gate;
 use super::viewer_map::prompts;
 use super::viewer_map::qa_dev;
 use super::viewer_map::{machine_state, pipeline_state};
-use super::viewer_map::{build_args, check_run, lookup, CHECK_RUN, outcome, pre_needs, pre_of, watch_key, Spec, Watch, RUN_LOG, RUN_WATCH, SLOW};
+use super::viewer_map::{build_args, check_run, lookup, CHECK_RUN, outcome, pre_needs, pre_of, root_key, watch_key, Spec, Watch, RUN_LOG, RUN_WATCH, SLOW};
 
 pub const MAX_WATCHES: usize = 8;
 pub const MAX_REPLY: usize = 900_000;
@@ -133,8 +134,9 @@ impl Phone {
             return true;
         }
         let busy = if spec.secs == SLOW {
-            let root = cmd.get("root").and_then(Value::as_str).unwrap_or("");
-            match Busy::take(&self.ctx, format!("{}|{root}", self.device)) {
+            let root = root_key(cmd.get("root").and_then(Value::as_str).unwrap_or(""));
+            let who = if spec.t.starts_with("branch.") { "" } else { self.device.as_str() };
+            match Busy::take(&self.ctx, format!("{who}|{root}")) {
                 Some(b) => Some(b),
                 None => {
                     self.x.in_flight -= 1;
@@ -158,6 +160,7 @@ impl Phone {
         let (owner, channel, accept) = (self.x.v.owner.clone(), spec.channel, accepted(&cmd));
         let adds = matches!(spec.watch, Watch::FsAdd | Watch::GitAdd);
         let wait = Duration::from_secs(spec.secs);
+        let device = self.device.clone();
         tokio::spawn(async move {
             let work = tokio::task::spawn_blocking(move || {
                 let _busy = busy;
@@ -174,6 +177,11 @@ impl Phone {
                     machine_state::STATE => machine_state::reply(ctx.host.as_ref(), &owner, ctx.summary().as_ref()),
                     pipeline_state::PIPELINE => pipeline_state::reply(ctx.host.as_ref(), &owner, ctx.summary().as_ref()),
                     RUN_WATCH => json!({ "raw": true }),
+                    secret_gate::PUSH | secret_gate::COMMIT => {
+                        let allowed = || ctx.may(&device, spec.t);
+                        let by = secret_gate::Caller { host: ctx.host.as_ref(), owner: &owner, accept: &accept, memo: &ctx.commits, allowed: &allowed };
+                        secret_gate::run(&by, channel, &args)
+                    }
                     _ => ctx.host.viewer(&owner, channel, args, &accept),
                 };
                 if adds && !ctx.viewer.is_open(&owner) {

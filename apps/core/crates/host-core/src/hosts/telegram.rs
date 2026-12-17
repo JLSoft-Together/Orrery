@@ -16,7 +16,6 @@ use crate::workspace::{Answer, Asked, Caller, WorkspaceAction};
 
 const ASK_FIRST: Duration = Duration::from_secs(6);
 const ASK_REST: Duration = Duration::from_secs(60);
-const SUBMIT_DELAY: Duration = Duration::from_millis(200);
 const TERMINALS_MAX: usize = 32;
 const PTYS_WAIT: Duration = Duration::from_millis(1500);
 const LOG_LINES: usize = 200;
@@ -144,7 +143,7 @@ fn type_into(core: &HostCore, p: &Value) -> Value {
         return json!(false);
     }
     if submit {
-        std::thread::sleep(SUBMIT_DELAY);
+        std::thread::sleep(crate::term_hub::SUBMIT_DELAY);
         return json!(core.pty.input(pane, "\r"));
     }
     json!(true)

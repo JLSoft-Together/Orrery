@@ -1,7 +1,8 @@
 use super::*;
 use std::path::PathBuf;
+use std::time::Instant;
 
-const GH: &str = "ghp_A1b2C3d4E5f6G7h8I9j0K1l2M3n4O5p6";
+pub(super) const GH: &str = "ghp_A1b2C3d4E5f6G7h8I9j0K1l2M3n4O5p6";
 const AWS: &str = "AKIAQ3EGRTWYZ7KJ2M4N";
 
 fn kinds(path: &str, line: &str) -> Vec<&'static str> {
@@ -104,7 +105,7 @@ fn allow_file_skips_lines_and_paths() {
 }
 
 #[test]
-fn big_files_are_skipped_and_deadline_stops() {
+fn big_files_are_scanned_and_deadline_stops() {
     let mut d = String::from("diff --git a/big.txt b/big.txt\n+++ b/big.txt\n@@ -0,0 +1,2000 @@\n");
     let line = format!("+{}\n", "a".repeat(1000));
     for _ in 0..1100 {
@@ -112,8 +113,8 @@ fn big_files_are_skipped_and_deadline_stops() {
     }
     d.push_str(&format!("+{GH}\n"));
     let s = scan_diff(&d, &Allow::default(), far()).unwrap();
-    assert!(s.hits.is_empty());
-    assert_eq!(s.skipped, vec!["big.txt".to_owned()]);
+    assert_eq!(s.hits.iter().map(|h| (h.path.as_str(), h.line)).collect::<Vec<_>>(), vec![("big.txt", 1101)]);
+    assert!(s.skipped.is_empty());
     assert_eq!(scan_diff(&d, &Allow::default(), Instant::now() - Duration::from_secs(1)), Err("timeout"));
 }
 
@@ -138,7 +139,7 @@ fn report_never_carries_raw_values() {
     assert_eq!(blocked(&json!({"ok": false, "error": "timeout"})).unwrap()["scanError"], "timeout");
 }
 
-fn temp_repo(name: &str) -> PathBuf {
+pub(super) fn temp_repo(name: &str) -> PathBuf {
     let dir = std::env::temp_dir().join(format!("ccm-secret-{name}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
@@ -169,11 +170,11 @@ fn scans_staged_changes_in_a_repo() {
     let _ = std::fs::remove_dir_all(&dir);
 }
 
-fn run(dir: &std::path::Path, args: &[&str]) {
+pub(super) fn run(dir: &std::path::Path, args: &[&str]) {
     assert!(exec_git(dir, args, &ExecOpts::timeout(60_000)).ok(), "{args:?}");
 }
 
-fn repo_with_commits(name: &str, n: usize) -> (PathBuf, String) {
+pub(super) fn repo_with_commits(name: &str, n: usize) -> (PathBuf, String) {
     let dir = temp_repo(name);
     let bare = dir.join("bare.git");
     std::fs::create_dir_all(&bare).unwrap();
@@ -195,7 +196,7 @@ fn repo_with_commits(name: &str, n: usize) -> (PathBuf, String) {
     (dir.clone(), dir.to_string_lossy().to_string())
 }
 
-fn push_scan(root: &str) -> Value {
+pub(super) fn push_scan(root: &str) -> Value {
     let head = crate::preview::branches::push_head(root, &json!("refs/heads/main"));
     scan_push(root, head.as_ref(), &json!("origin"), &json!("main"))
 }

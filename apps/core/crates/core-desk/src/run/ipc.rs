@@ -47,7 +47,7 @@ pub fn register(desk: &mut Desk, env: &DeskEnv) -> Arc<SettingsStore> {
     let settings = SettingsStore::load(&env.data_dir, cfg!(windows));
     let m = make_manager(desk, env, settings.clone());
     let closing = m.clone();
-    desk.on_close(Arc::new(move || closing.kill_all()));
+    desk.on_close(Arc::new(move || closing.close()));
     on_config(desk, &m);
     on_env(desk, &m);
     on_process(desk, &m);

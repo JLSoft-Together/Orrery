@@ -54,7 +54,7 @@ impl OrbitView {
             .items_center()
             .px(Space::MD)
             .child(
-                kit::button("board-done-more", None, label, kit::ButtonKind::Ghost, true, cx)
+                kit::button_sized("board-done-more", None, label, kit::ButtonKind::Ghost, kit::ButtonSize::Xs, true, cx)
                     .on_click(cx.listener(|this, _, _, cx| this.toggle_done_expanded(cx))),
             )
             .into_any_element()

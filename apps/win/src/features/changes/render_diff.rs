@@ -15,13 +15,13 @@ impl ChangesView {
         let staged = self.state.side == GitDiffSide::Staged;
         let (key, action) = if staged { ("changes.unstageHunk", GitPatchAction::Unstage) } else { ("changes.stageHunk", GitPatchAction::Stage) };
         let mut row = kit::button_row().flex_none().px(Space::MD).child(
-            kit::button(("chg-hk", ix), Some(if staged { Icon::Minus } else { Icon::Plus }), t(cx, key), ButtonKind::Ghost, !self.state.busy, cx)
+            kit::button_sized(("chg-hk", ix), Some(if staged { Icon::Minus } else { Icon::Plus }), t(cx, key), ButtonKind::Ghost, kit::ButtonSize::Xs, !self.state.busy, cx)
                 .h(Size::CODE_ROW)
                 .on_click(cx.listener(move |this, _, _, cx| this.hunk_action(hunk, action, cx))),
         );
         if !staged {
             row = row.child(
-                kit::button(("chg-hd", ix), Some(Icon::Undo), t(cx, "changes.discardHunk"), ButtonKind::Ghost, !self.state.busy, cx)
+                kit::button_sized(("chg-hd", ix), Some(Icon::Undo), t(cx, "changes.discardHunk"), ButtonKind::Ghost, kit::ButtonSize::Xs, !self.state.busy, cx)
                     .h(Size::CODE_ROW)
                     .on_click(cx.listener(move |this, _, _, cx| this.hunk_action(hunk, GitPatchAction::Discard, cx))),
             );
@@ -71,12 +71,12 @@ impl ChangesView {
             .child(kit::icon(Icon::File, Tone::Tertiary, cx))
             .child(kit::truncate(SharedString::from(f.path.clone())).flex_1())
             .child(
-                kit::button("chg-file-stage", None, t(cx, stage_label), ButtonKind::Secondary, !self.state.busy, cx)
+                kit::button_sized("chg-file-stage", None, t(cx, stage_label), ButtonKind::Secondary, kit::ButtonSize::Xs, !self.state.busy, cx)
                     .on_click(cx.listener(move |this, _, _, cx| this.toggle_stage(&p1, cx))),
             );
         if f.unstaged {
             bar = bar.child(
-                kit::button("chg-file-discard", Some(Icon::Undo), t(cx, "changes.discard"), ButtonKind::Ghost, !self.state.busy, cx)
+                kit::button_sized("chg-file-discard", Some(Icon::Undo), t(cx, "changes.discard"), ButtonKind::Ghost, kit::ButtonSize::Xs, !self.state.busy, cx)
                     .on_click(cx.listener(move |this, _, _, cx| this.request_discard(&p2, cx))),
             );
         }
@@ -143,6 +143,14 @@ impl ChangesView {
         Some(kit::card(None, cx).m(Space::MD).gap(Space::SM).child(head).child(list).into_any_element())
     }
 
+    pub fn empty_keys(&self) -> (&'static str, &'static str) {
+        match (self.state.side, self.state.current()) {
+            (GitDiffSide::Staged, Some(c)) if !c.staged => ("changes.noStaged.title", "changes.noStaged.body"),
+            (GitDiffSide::Unstaged, Some(c)) if !c.unstaged => ("changes.noUnstaged.title", "changes.noUnstaged.body"),
+            _ => ("changes.noDiff.title", "changes.noDiff.body"),
+        }
+    }
+
     pub(super) fn diff_panel(&mut self, cx: &mut Context<Self>) -> AnyElement {
         let note = if self.side_panel(cx).collapsed { self.note_line(cx) } else { None };
         if let Some(panel) = self.conflict_panel(cx) {
@@ -155,7 +163,8 @@ impl ChangesView {
         } else if self.state.diff.inline.binary {
             kit::empty_state(Icon::File, t(cx, "changes.binary.title"), t(cx, "changes.binary.body"), cx).into_any_element()
         } else if self.state.diff.rows.is_empty() || (self.state.diff.hidden_imports > 0 && self.state.diff.inline.items.is_empty()) {
-            kit::empty_state(Icon::Diff, t(cx, "changes.noDiff.title"), t(cx, "changes.noDiff.body"), cx).into_any_element()
+            let (title, body) = self.empty_keys();
+            kit::empty_state(Icon::Diff, t(cx, title), t(cx, body), cx).id("chg-nodiff").into_any_element()
         } else if self.split_active() {
             self.split_view(cx)
         } else {

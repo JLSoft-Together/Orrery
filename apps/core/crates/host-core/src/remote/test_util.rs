@@ -28,6 +28,7 @@ pub type Ws = WebSocketStream<MaybeTlsStream<TcpStream>>;
 #[derive(Default)]
 pub struct TestHost {
     pub view_only: AtomicBool,
+    pub unguarded: AtomicBool,
     pub tap: Mutex<Option<StoreTap>>,
     pub notes: Mutex<Vec<String>>,
     pub telegrams: Mutex<Vec<String>>,
@@ -65,6 +66,9 @@ impl Host for TestHost {
     }
     fn control(&self) -> bool {
         !self.view_only.load(Ordering::SeqCst)
+    }
+    fn secret_guard(&self) -> bool {
+        !self.unguarded.load(Ordering::SeqCst)
     }
     fn changed(&self, _status: Value) {
         self.changes.fetch_add(1, Ordering::SeqCst);

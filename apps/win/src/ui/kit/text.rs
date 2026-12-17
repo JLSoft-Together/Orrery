@@ -1,7 +1,7 @@
 use crate::ui::fonts;
 use crate::ui::icons::{Icon, sized};
 use crate::ui::theme::{Theme, theme};
-use crate::ui::tokens::Space;
+use crate::ui::tokens::shell::PaneHead;
 use crate::ui::tokens::{Size, Type};
 use crate::vm::status::Status;
 use gpui::{App, Div, FontWeight, Hsla, Pixels, SharedString, Svg, TextRun, Window, div, prelude::*};
@@ -68,5 +68,5 @@ pub fn text_width(window: &Window, content: &str, size: Pixels) -> Pixels {
 }
 
 pub fn tag_width(window: &Window, content: &str) -> Pixels {
-    text_width(window, content, Type::XS) + Space::XS * 2.0 + Size::HAIRLINE * 2.0
+    text_width(window, content, Type::X3S) + PaneHead::BADGE_PAD_X * 2.0 + Size::HAIRLINE * 2.0
 }

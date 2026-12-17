@@ -2,7 +2,7 @@ use std::sync::Arc;
 
 use term_core::client::ClientEvent;
 
-pub use core_vm::workspace::pane_life::{Kill, LifeCtx, LifeEffect, PtyEvent, Reconnect, StartPlan};
+pub use core_vm::workspace::pane_life::{Kill, LifeCtx, LifeEffect, PtyEvent, SUBMIT_DELAY_MS, Reconnect, StartPlan};
 pub use core_vm::workspace::pane_state::McpFacts;
 use core_vm::workspace::{PaneState, WsAction};
 

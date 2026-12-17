@@ -2,6 +2,7 @@ pub mod color;
 pub mod contrast;
 pub mod custom;
 pub mod elevation;
+pub mod extra;
 #[rustfmt::skip]
 pub mod generated;
 pub mod label;

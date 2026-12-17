@@ -47,6 +47,7 @@ fn run_auth(ctx: &Ctx, repo: &str, f: impl FnOnce(Auth) -> Value) -> Value {
 }
 
 pub fn register(desk: &mut Desk) {
+    super::ipc_guard::register(desk);
     let push_hook = desk.caller();
     desk.on(MODULE, "ccm:changes-status", |ctx, args| {
         Ok(match gate::register_repo(ctx, arg(args, 0)) {
@@ -179,7 +180,7 @@ pub fn register(desk: &mut Desk) {
         let Some(head) = head else { return Ok(denied()) };
         let out = run_auth(ctx, &repo, |a| branches::push_commit(&repo, &head, field(req, "remote"), field(req, "branch"), field(req, "setUpstream"), a));
         if out.get("ok") == Some(&json!(true)) {
-            let hook = json!([{"root": repo, "remote": field(req, "remote"), "branch": field(req, "branch"), "ref": field(req, "ref")}]);
+            let hook = json!([{"root": repo, "remote": field(req, "remote"), "branch": field(req, "branch"), "ref": field(req, "ref"), "sha": head.hash}]);
             let _ = push_hook.call(ctx, "desk:gh-ci-push", hook);
         }
         Ok(out)

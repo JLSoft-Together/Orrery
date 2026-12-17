@@ -23,6 +23,7 @@
 | `remote/install.rs`, `install_ops.rs` | cài app điện thoại (APK); `pick_with`: Custom > Bundled > Release > Dev |
 | `remote/install_release.rs` | APK ký sẵn từ GitHub Release `remote-apk-v<ver>`, cache `<remote dir>/apk/`, tải nền (`ensure`, `busy`), fallback tag mới nhất (`latest_tag`) |
 | `remote/scope.rs`, `limits.rs`, `confirm.rs` | quyền theo nguồn, giới hạn, xác nhận |
+| `remote/secret_gate{,_text,_memo}.rs` | quét secret cho `branch.push` / `git.commit` từ điện thoại (docs 4.6.1); memo chống commit 2 lần |
 
 ## Bất biến
 

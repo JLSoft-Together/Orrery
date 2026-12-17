@@ -53,6 +53,8 @@
     { "id": "win-files-todo", "seed": null, "steps": [], "longText": true, "widths": [1280], "platforms": ["win"] },
     { "id": "win-files-image", "seed": null, "steps": [], "longText": true, "widths": [1280], "platforms": ["win"] },
     { "id": "win-files-markdown", "seed": null, "steps": [], "longText": true, "widths": [1280], "platforms": ["win"] },
+    { "id": "win-files-select-code", "seed": null, "steps": [], "longText": false, "widths": [1280], "platforms": ["win"] },
+    { "id": "win-files-select-md", "seed": null, "steps": [], "longText": false, "widths": [1280], "platforms": ["win"] },
     { "id": "win-files-json", "seed": null, "steps": [], "longText": true, "widths": [1280], "platforms": ["win"] },
     { "id": "win-files-toolarge", "seed": null, "steps": [], "longText": true, "widths": [1280], "platforms": ["win"] },
     { "id": "win-files-binary", "seed": null, "steps": [], "longText": true, "widths": [1280], "platforms": ["win"] },

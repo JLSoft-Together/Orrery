@@ -1,3 +1,4 @@
+use crate::ui::kit::{DiffItem, DiffKind, DiffRowItem, DiffSel};
 use core_vm::markdown::{Item, MdBlock, Span};
 
 pub const TEXT_MAX: usize = 6000;
@@ -18,6 +19,7 @@ pub struct MdRow {
 pub struct MdDoc {
     pub blocks: Vec<MdBlock>,
     pub rows: Vec<MdRow>,
+    pub items: Vec<DiffItem>,
     pub trimmed: bool,
 }
 
@@ -127,6 +129,68 @@ pub fn parts_of(b: &MdBlock) -> usize {
     }
 }
 
+fn plain_of(spans: &[Span]) -> String {
+    spans.iter().map(|s| s.text.as_str()).collect()
+}
+
+pub fn cell_bases(cells: &[Vec<Span>]) -> Vec<usize> {
+    let mut at = 0;
+    cells
+        .iter()
+        .map(|c| {
+            let base = at;
+            at += c.iter().map(|s| s.text.len()).sum::<usize>() + 1;
+            base
+        })
+        .collect()
+}
+
+pub fn row_text(b: &MdBlock, part: usize) -> String {
+    match b {
+        MdBlock::Heading { spans, .. } | MdBlock::Para { spans } | MdBlock::Quote { spans } => plain_of(spans),
+        MdBlock::Rule => String::new(),
+        MdBlock::Code { lines, .. } => lines.get(part).cloned().unwrap_or_default(),
+        MdBlock::List { items } => items.get(part).map(|i| plain_of(&i.spans)).unwrap_or_default(),
+        MdBlock::Table { head, rows, .. } => {
+            let cells = if part == 0 { Some(head) } else { rows.get(part - 1) };
+            cells.map(|c| c.iter().map(|s| plain_of(s)).collect::<Vec<_>>().join("\t")).unwrap_or_default()
+        }
+    }
+}
+
+fn item_of(ix: usize, kind: DiffKind, text: String) -> DiffItem {
+    DiffItem::Row(DiffRowItem { kind, hunk: 0, line: ix, old: None, new: None, text, marks: Vec::new(), block: None, first_in_block: false, src: None })
+}
+
+fn items_of(blocks: &[MdBlock], rows: &[MdRow]) -> Vec<DiffItem> {
+    rows.iter()
+        .enumerate()
+        .map(|(ix, r)| match blocks.get(r.block) {
+            Some(MdBlock::Rule) | None => item_of(ix, DiffKind::Note, String::new()),
+            Some(b) => item_of(ix, DiffKind::Ctx, row_text(b, r.part)),
+        })
+        .collect()
+}
+
+pub fn selection_text(doc: &MdDoc, sel: &DiffSel) -> String {
+    let (a, b) = sel.bounds();
+    let mut out = String::new();
+    let mut last_block: Option<usize> = None;
+    for ix in a.item..=b.item.min(doc.items.len().saturating_sub(1)) {
+        let (Some(DiffItem::Row(r)), Some(row)) = (doc.items.get(ix), doc.rows.get(ix)) else { continue };
+        if r.kind == DiffKind::Note {
+            continue;
+        }
+        let Some(span) = sel.span(ix, r.text.len()) else { continue };
+        if let Some(prev) = last_block {
+            out.push_str(if prev == row.block { "\n" } else { "\n\n" });
+        }
+        last_block = Some(row.block);
+        out.push_str(r.text.get(span).unwrap_or(""));
+    }
+    out
+}
+
 pub fn md_doc(src: Vec<MdBlock>) -> MdDoc {
     let mut doc = MdDoc { blocks: Vec::with_capacity(src.len()), ..MdDoc::default() };
     for b in src {
@@ -136,6 +200,7 @@ pub fn md_doc(src: Vec<MdBlock>) -> MdDoc {
         let n = parts_of(b);
         doc.rows.extend((0..n).map(|part| MdRow { block, part, first: part == 0, last: part + 1 == n }));
     }
+    doc.items = items_of(&doc.blocks, &doc.rows);
     doc
 }
 

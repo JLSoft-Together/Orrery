@@ -292,6 +292,12 @@ impl Root {
         self.open_log(&cwd, window, cx);
     }
 
+    pub fn open_log_push(&mut self, repo: &str, window: &mut Window, cx: &mut Context<Self>) {
+        crate::features::gitlog::want_push(repo, cx);
+        self.close_overlay(window, cx);
+        self.open_log(repo, window, cx);
+    }
+
     pub fn open_log(&mut self, repo: &str, window: &mut Window, cx: &mut Context<Self>) {
         self.show_page(Page::Workspace, window, cx);
         self.workspace.update(cx, |w, cx| w.open_tool(ToolTab::Log { repo: repo.to_owned() }, window, cx));

@@ -1,14 +1,20 @@
-use super::branches::{push_range, PushHead};
 use super::exec::{exec_git, ExecOpts};
 use crate::claude::mask::named_secrets;
 use core_transcript::mask::find_tokens;
+use regex::Regex;
 use serde_json::{json, Value};
 use std::path::Path;
-use std::time::{Duration, Instant};
+use std::sync::OnceLock;
+use std::time::Duration;
+
+mod blobs;
+mod run;
+mod walk;
+
+pub use run::{scan_push, scan_push_strict, scan_staged, scan_staged_strict};
+pub use walk::scan_diff;
 
 const MAX_DIFF: usize = 16 * 1024 * 1024;
-const MAX_FILE_ADDED: usize = 1024 * 1024;
-const MAX_LINE: usize = 4096;
 const MAX_HITS: usize = 200;
 const MAX_COMMITS: usize = 200;
 const MAX_ALLOW: u64 = 64 * 1024;
@@ -42,6 +48,8 @@ pub struct Scan {
     pub skipped: Vec<String>,
     pub truncated: bool,
     pub commits: usize,
+    pub binary: Vec<walk::Blob>,
+    pub reread: usize,
 }
 
 #[derive(Debug, Default)]
@@ -74,6 +82,15 @@ impl Allow {
         }
     }
 
+    pub fn load_at(root: &str, rev: &str) -> Self {
+        let res = exec_git(Path::new(root), &["cat-file", "blob", &format!("{rev}:{ALLOW_FILE}")], &ExecOpts::timeout(10_000).with_max(MAX_ALLOW as usize));
+        if res.ok() && !res.truncated {
+            Allow::parse(&res.stdout)
+        } else {
+            Allow::default()
+        }
+    }
+
     fn path_allowed(&self, path: &str) -> bool {
         self.paths.iter().any(|p| match p.strip_prefix('*') {
             Some(suffix) => path.ends_with(suffix),
@@ -82,8 +99,8 @@ impl Allow {
         })
     }
 
-    fn line_allowed(&self, line: &str) -> bool {
-        line.contains(INLINE_ALLOW) || self.texts.iter().any(|t| line.contains(t.as_str()))
+    fn line_allowed(&self, line: &str, strict: bool) -> bool {
+        (!strict && line.contains(INLINE_ALLOW)) || self.texts.iter().any(|t| line.contains(t.as_str()))
     }
 }
 
@@ -174,8 +191,17 @@ fn cloudflare(line: &str) -> Vec<Finding> {
     out
 }
 
+fn maybe_secret(line: &str) -> bool {
+    static HINT: OnceLock<Regex> = OnceLock::new();
+    let words = "token|secret|passw|pwd|api_?key|access_?key|private[_ ]?key|auth|credential|cookie|session";
+    HINT.get_or_init(|| Regex::new(&format!(r"(?i){words}|(?-iu:\b(?:sk-|gh[pousr]_|github_pat_|AKIA|xox[bp]-|cfut_))")).expect("regex")).is_match(line)
+}
+
 pub fn scan_line(path: &str, line: &str) -> Vec<Finding> {
     let mut out: Vec<Finding> = Vec::new();
+    if !maybe_secret(line) {
+        return out;
+    }
     if line.contains("-----BEGIN") && line.contains("PRIVATE KEY-----") {
         out.push(Finding { kind: "private-key", masked: format!("-----BEGIN PRIVATE KEY----- {MASK}") });
     }
@@ -194,135 +220,6 @@ pub fn scan_line(path: &str, line: &str) -> Vec<Finding> {
         }
     }
     out
-}
-
-fn diff_path(header: &str) -> Option<String> {
-    let p = header.trim_end_matches('\r');
-    if p == "/dev/null" {
-        return None;
-    }
-    let p = p.strip_prefix('"').and_then(|x| x.strip_suffix('"')).unwrap_or(p);
-    Some(p.strip_prefix("b/").unwrap_or(p).to_owned())
-}
-
-fn hunk_start(line: &str) -> u32 {
-    line.split(' ').find_map(|part| part.strip_prefix('+')).and_then(|s| s.split(',').next()).and_then(|s| s.parse().ok()).unwrap_or(1)
-}
-
-pub fn scan_diff(diff: &str, allow: &Allow, deadline: Instant) -> Result<Scan, &'static str> {
-    let mut scan = Scan::default();
-    let mut commit: Option<String> = None;
-    let mut path: Option<String> = None;
-    let mut skip = true;
-    let mut in_hunk = false;
-    let mut added = 0usize;
-    let mut line_no = 0u32;
-    for (n, raw) in diff.split('\n').enumerate() {
-        if n % 512 == 0 && Instant::now() > deadline {
-            return Err("timeout");
-        }
-        let line = raw.strip_suffix('\r').unwrap_or(raw);
-        if let Some(c) = line.strip_prefix('\u{1}') {
-            if scan.commits >= MAX_COMMITS {
-                scan.truncated = true;
-                return Ok(scan);
-            }
-            scan.commits += 1;
-            commit = Some(c.trim().to_owned());
-            in_hunk = false;
-            skip = true;
-            continue;
-        }
-        if line.starts_with("diff --git ") {
-            in_hunk = false;
-            skip = true;
-            path = None;
-            added = 0;
-            continue;
-        }
-        if in_hunk {
-            if let Some(text) = line.strip_prefix('+') {
-                let at = line_no;
-                line_no += 1;
-                if skip {
-                    continue;
-                }
-                added += text.len();
-                let p = path.clone().unwrap_or_default();
-                if added > MAX_FILE_ADDED {
-                    skip = true;
-                    scan.skipped.push(p);
-                    continue;
-                }
-                if text.len() > MAX_LINE || allow.line_allowed(text) {
-                    continue;
-                }
-                for f in scan_line(&p, text) {
-                    let dup = scan.hits.iter().any(|h| h.path == p && h.line == at && h.kind == f.kind && h.commit == commit);
-                    if dup {
-                        continue;
-                    }
-                    if scan.hits.len() >= MAX_HITS {
-                        scan.truncated = true;
-                        return Ok(scan);
-                    }
-                    scan.hits.push(Hit { path: p.clone(), line: at, kind: f.kind, masked: f.masked, commit: commit.clone() });
-                }
-                continue;
-            }
-            if line.starts_with('-') || line.starts_with('\\') || line.starts_with(' ') {
-                continue;
-            }
-            if !line.starts_with("@@") {
-                in_hunk = false;
-            }
-        }
-        if line.starts_with("@@") {
-            in_hunk = path.is_some();
-            line_no = hunk_start(line);
-            continue;
-        }
-        if let Some(h) = line.strip_prefix("+++ ") {
-            path = diff_path(h);
-            skip = match &path {
-                Some(p) => is_template(p) || allow.path_allowed(p) || base_name(p) == ALLOW_FILE,
-                None => true,
-            };
-        }
-    }
-    Ok(scan)
-}
-
-fn run_scan(root: &str, args: &[&str]) -> Value {
-    let started = Instant::now();
-    let res = exec_git(Path::new(root), args, &ExecOpts::timeout(SCAN_BUDGET.as_millis() as u64).with_max(MAX_DIFF));
-    if res.timed_out {
-        return json!({"ok": false, "error": "timeout"});
-    }
-    if !res.ok() && !res.truncated {
-        return json!({"ok": false, "error": "failed"});
-    }
-    match scan_diff(&res.stdout, &Allow::load(root), started + SCAN_BUDGET) {
-        Ok(s) => report(&s, res.truncated),
-        Err(e) => json!({"ok": false, "error": e}),
-    }
-}
-
-const DIFF_FLAGS: [&str; 6] = ["-U0", "--no-color", "--no-ext-diff", "--no-textconv", "--src-prefix=a/", "--dst-prefix=b/"];
-
-pub fn scan_staged(root: &str) -> Value {
-    let mut args = vec!["diff", "--cached", "--diff-filter=ACMR"];
-    args.extend(DIFF_FLAGS);
-    run_scan(root, &args)
-}
-
-pub fn scan_push(root: &str, head: Option<&PushHead>, remote: &Value, branch: &Value) -> Value {
-    let Some((head, not)) = head.zip(push_range(root, remote, branch)) else { return json!({"ok": false, "error": "failed"}) };
-    let limit = (MAX_COMMITS + 1).to_string();
-    let mut args = vec!["log", "-p", "--no-merges", "--format=%x01%h", "-n", limit.as_str()];
-    args.extend(DIFF_FLAGS);
-    args.extend([head.hash.as_str(), "--not", not.as_str(), "--"]);
-    run_scan(root, &args)
 }
 
 pub fn report(s: &Scan, truncated: bool) -> Value {
@@ -365,3 +262,16 @@ pub fn blocked(scan: &Value) -> Option<Value> {
 #[cfg(test)]
 #[path = "secrets_tests.rs"]
 mod tests;
+
+pub fn hide(text: &str) -> String {
+    let named = named_secrets(text).into_iter().map(|(_, v)| v).filter(|v| v.chars().count() >= 8);
+    let mut out = text.to_owned();
+    for v in find_tokens(text).into_iter().map(|t| t.value).chain(named) {
+        out = out.replace(&v, MASK);
+    }
+    out
+}
+
+#[cfg(test)]
+#[path = "secrets_miss_tests.rs"]
+mod miss_tests;

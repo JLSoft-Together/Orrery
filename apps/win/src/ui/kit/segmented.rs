@@ -1,8 +1,8 @@
 use super::e2e::{e2e_id, e2e_part, mark};
 use crate::ui::motion;
-use crate::ui::theme::theme;
-use crate::ui::shape::{self, Corner};
-use crate::ui::tokens::{Size, Space, Type};
+use crate::ui::theme::{hsla_of, theme};
+use super::controls::{segment_look, segmented};
+use super::surface::focus_ring;
 use core_vm::focus::{NavKey, Orientation, ScopeKind, roving_next};
 use core_vm::motion::{Ease, Token};
 use gpui::{AnimationExt, App, FocusHandle, IntoElement, KeyDownEvent, RenderOnce, SharedString, Window, div, prelude::*};
@@ -128,17 +128,7 @@ impl RenderOnce for Segmented {
         let th = theme(cx).clone();
         let focused = self.focus.as_ref().is_some_and(|f| f.is_focused(window));
         let prefs = motion::prefs(cx);
-        let mut root = div()
-            .id(e2e_id("segmented", &self.name))
-            .flex()
-            .flex_none()
-            .items_center()
-            .gap(Space::XXS)
-            .p(Space::XXS)
-            .rounded(shape::radius(Corner::Control, cx))
-            .border_1()
-            .border_color(if focused { th.focus } else { th.line_strong })
-            .bg(th.control);
+        let mut root = segmented(cx).id(e2e_id("segmented", &self.name)).when(focused, |d| d.shadow(focus_ring(&th)));
         if let Some(f) = &self.focus {
             root = root.track_focus(f);
         }
@@ -155,22 +145,17 @@ impl RenderOnce for Segmented {
         }
         for (i, item) in self.model.items.iter().enumerate() {
             let on = i == self.model.selected;
-            let mut seg = div().id(e2e_part("segmented", &self.name, &item.value)).px(Space::MD).h(Size::SEG).flex().items_center().rounded(shape::radius(Corner::Tag, cx)).text_size(Type::SM).child(item.label.clone()).children(mark(e2e_part("segmented", &self.name, &item.value), "tab").label(item.label.clone()).value(if on { "selected" } else { "" }).enabled(!item.disabled));
-            seg = if item.disabled {
-                seg.text_color(th.ink_faint).opacity(0.5).cursor_not_allowed()
-            } else if on {
-                seg.bg(th.fill_strong).text_color(th.ink).cursor_pointer()
-            } else {
-                let hover = th.hover;
-                seg.text_color(th.ink_muted).cursor_pointer().hover(move |s| s.bg(hover))
-            };
+            let id = e2e_part("segmented", &self.name, &item.value);
+            let node = mark(id.clone(), "tab").label(item.label.clone()).value(if on { "selected" } else { "" }).enabled(!item.disabled);
+            let mut seg = segment_look(div().id(id), on && !item.disabled, cx).child(item.label.clone()).children(node);
+            seg = if item.disabled { seg.opacity(0.5).cursor_not_allowed() } else { seg.cursor_pointer() };
             if let (false, Some(h)) = (item.disabled, self.on_select.clone()) {
                 seg = seg.on_click(move |_, window, cx| h(i, window, cx));
             }
             let thumb = (on && !item.disabled).then(|| motion::animation_for(&prefs, Token::Fast, Ease::Standard)).flatten();
             root = root.child(match thumb {
                 Some(a) => {
-                    let tint = th.fill_strong;
+                    let tint = hsla_of(th.tokens.seg_thumb);
                     seg.with_animation(e2e_part("segmented", &self.name, &format!("{}.thumb", item.value)), a, move |d, t| d.bg(tint.opacity(t))).into_any_element()
                 }
                 None => seg.into_any_element(),

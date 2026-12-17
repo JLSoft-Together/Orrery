@@ -116,3 +116,19 @@ pub fn commit(root: &str, c: &CleanCommit, signal: Arc<AtomicBool>) -> Value {
     let mut it = line.split('\0');
     json!({"ok": true, "hash": it.next().unwrap_or(""), "subject": it.next().unwrap_or("")})
 }
+
+pub fn digest(text: &str) -> String {
+    use sha2::{Digest, Sha256};
+    Sha256::digest(text.as_bytes()).iter().map(|b| format!("{b:02x}")).collect()
+}
+
+pub fn clean_print(head: &str) -> String {
+    digest(&format!("{head}\n"))
+}
+
+pub fn staged_print(root: &str) -> Option<String> {
+    let r = Path::new(root);
+    let head = exec_git(r, &["rev-parse", "--verify", "-q", "HEAD"], &ExecOpts::max(4096));
+    let res = exec_git(r, &["diff", "--cached", "--raw", "--no-abbrev", "--no-renames", "-z"], &ExecOpts::timeout(15_000));
+    (res.ok() && !res.truncated).then(|| digest(&format!("{}\n{}", head.stdout.trim(), res.stdout)))
+}

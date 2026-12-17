@@ -99,6 +99,7 @@ pub struct CoreSource {
     commands: Option<Receiver<CoreCommand>>,
     options: BootOptions,
     lookup: Option<Lookup>,
+    locale: Option<String>,
 }
 
 pub type Lookup = Arc<dyn Fn(&str) -> Option<String> + Send + Sync>;
@@ -162,7 +163,7 @@ fn send(vm: &VmHandle, cmd: &CoreCommand) {
 
 impl CoreSource {
     pub fn new(slot: Arc<CoreSlot>, ui: Arc<dyn HostUi>, fx: Arc<dyn UiEffects>) -> CoreSource {
-        CoreSource { slot, ui, fx, commands: None, options: BootOptions::default(), lookup: None }
+        CoreSource { slot, ui, fx, commands: None, options: BootOptions::default(), lookup: None, locale: None }
     }
 
     pub fn with_commands(mut self, rx: Receiver<CoreCommand>) -> CoreSource {
@@ -172,6 +173,11 @@ impl CoreSource {
 
     pub fn with_lookup(mut self, lookup: Lookup) -> CoreSource {
         self.lookup = Some(lookup);
+        self
+    }
+
+    pub fn with_locale(mut self, locale: &str) -> CoreSource {
+        self.locale = Some(locale.to_owned());
         self
     }
 
@@ -202,6 +208,9 @@ impl CoreSource {
         let _ = self.slot.core.set(core.clone());
         facade::attach(&core, self.ui.clone(), self.fx.clone());
         host_core::preview::ipc::install(&core);
+        if let Some(locale) = &self.locale {
+            let _ = host_core::ipc::dispatch(&core, host_core::ipc::CallerPage::Main, "ccm:locale", &[serde_json::json!(locale)]);
+        }
         let mut attempt = 0u32;
         while !self.slot.stopped() {
             match facade::boot_with(&core, self.options) {

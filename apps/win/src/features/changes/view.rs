@@ -51,6 +51,7 @@ pub struct ChangesView {
     pub(super) conflict_seq: u64,
     pub(super) stash_input: Entity<TextInput>,
     pub(super) open_log: Option<OpenLogFn>,
+    pub(super) open_push: Option<OpenLogFn>,
     pub(super) comment_input: Entity<TextInput>,
     pub(super) code: CodeScroll,
     pub(super) ctx: Option<(gpui::Point<gpui::Pixels>, usize)>,
@@ -98,7 +99,7 @@ impl ChangesView {
         ];
         let watch = deps.watcher.watch(&repo).map(|h| {
             cx.spawn(async move |this, cx| {
-                while h.ticks.recv().await.is_ok() {
+                while h.tick().await {
                     if this.update(cx, |v, cx| v.refresh(cx)).is_err() {
                         break;
                     }
@@ -116,6 +117,7 @@ impl ChangesView {
             conflict_seq: 0,
             stash_input,
             open_log: None,
+            open_push: None,
             comment_input,
             code: CodeScroll::default(),
             ctx: None,

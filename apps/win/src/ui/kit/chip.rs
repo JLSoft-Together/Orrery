@@ -2,7 +2,8 @@ use super::e2e::e2e_id;
 use super::text::{Tone, icon};
 use crate::ui::icons::Icon;
 use crate::ui::theme::{Theme, hsla_of, theme};
-use crate::ui::tokens::{Size, Space, Type};
+use crate::ui::tokens::parts::Badge;
+use crate::ui::tokens::{Space, Type};
 use gpui::{App, FontWeight, Hsla, IntoElement, RenderOnce, SharedString, Window, div, prelude::*};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -94,20 +95,24 @@ impl RenderOnce for Chip {
         let (bg, ink) = chip_colors(self.tone, theme(cx));
         let d = div()
             .id(e2e_id("chip", &self.name))
+            .debug_selector(|| e2e_id("chip", &self.name).to_string())
             .flex()
             .flex_none()
             .items_center()
             .gap(Space::XS)
-            .h(Size::TAG + Space::XXS)
-            .px(Space::SM)
+            .py(Badge::PAD_Y)
+            .px(Badge::PAD_X)
+            .border_1()
+            .border_color(gpui::transparent_black())
             .rounded_full()
             .bg(bg)
             .text_color(ink)
-            .text_size(Type::XS)
-            .font_weight(FontWeight::SEMIBOLD)
+            .text_size(Badge::TEXT)
+            .line_height(Type::SM_LINE)
+            .font_weight(FontWeight::MEDIUM)
             .whitespace_nowrap();
         let d = match self.glyph {
-            Some(g) => d.child(icon(g, Tone::Secondary, cx).text_color(ink)),
+            Some(g) => d.child(icon(g, Tone::Secondary, cx).size(Space::XL).text_color(ink)),
             None => d,
         };
         d.child(self.label)

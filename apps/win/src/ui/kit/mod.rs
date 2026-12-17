@@ -7,6 +7,7 @@ mod chart_small;
 mod chip;
 mod code;
 mod code_editor;
+mod code_select;
 mod code_view;
 mod colorpicker;
 mod command;
@@ -64,6 +65,7 @@ pub use card::{button_row, card, code_block, filter_chip, group_header, page_hea
 pub use code::{CodeLine, LineExt, LineTone, code_line, code_line_ext, merge_highlights, syntax_color};
 pub use diff_model::{BlockSpan, CONTEXT as DIFF_CONTEXT, DiffItem, DiffKind, DiffModel, DiffRowItem, InlineOpts, build_cached as diff_build_cached, build_text as diff_build_text, inline_base as diff_inline_base, copy_text as diff_copy_text, fold_key as diff_fold_key, step_block, trim_cr};
 pub use diff_select::{
+    snap_nearest as diff_snap,
     DiffSel, TextPos, edge_rows as diff_edge_rows, rows_sel as diff_rows_sel, select_all as diff_select_all, select_line as diff_select_line, select_word as diff_select_word,
     selection_text as diff_selection_text, selection_valid as diff_selection_valid, step_head as diff_step_head,
 };
@@ -71,13 +73,14 @@ pub use diffview::{RowPaint, col_at_x as diff_col_at, diff_row, fold_row, gap_ro
 pub use split_select::{SplitItems, side_items as split_side_items, split_items, text_left as split_text_left};
 pub use split_diff::{gutter_space as split_gutter_space, SideMarks, SplitPaint, SplitScroll, frag_at as split_frag_at, gutter as split_gutter, revert_block_at as split_revert_at, row_block as split_row_block, side_marks, split_row};
 pub use code_editor::{CodeEditor, EditorEvent};
+pub use code_select::{ELLIPSIS, LINE_SHOW_MAX, Press, caret_at, clamp_pos_to_line, clamp_range, edge_hold, plan_press, sel_valid_in, shown_end, text_items, text_left as code_text_left};
 pub use code_view::{CodeScroll, code_view, visible_rows, widest_line};
 pub use editor_buf::{Buffer, Pos};
 pub use editor_state::{Change, EditorState, Sel};
-pub use controls::{ButtonKind, button, chip, icon_button, kbd, segment, segmented, text_field, toggle_button};
-pub use dialog::{OptionSpec, dialog, field_box, field_group, option_card, radio};
+pub use controls::{ButtonKind, button, button_sized, chip, icon_button, icon_button_sized, kbd, kbd_compact, segment, segment_ink, segmented, text_field, toggle_button};
+pub use dialog::{OptionSpec, dialog, dialog_sized, field_box, field_group, option_card, radio};
 pub use drag::{DragGhost, DraggedSession, drag_ghost, drag_ghost_at, drop_edge, seam, seam_hit};
-pub use form::{Dismiss, bar, cell, checkbox, heat_cell, modal, modal_foot, modal_head, notice, progress, section, setting_row, stat, switch, table_head, table_row, tile};
+pub use form::{Dismiss, FieldSize, bar, cell, checkbox, field_error, heat_cell, modal, modal_foot, modal_head, notice, progress, section, setting_row, stat, switch, switch_compact, table_head, table_row, tile};
 pub use input::{InputEvent, TextInput};
 pub use list_row::{ATTENTION_TINT, MAX_DEPTH, attention, fold_slot, indent, list_row, row, status_row};
 pub use qr::{QUIET, qr, qr_named};
@@ -86,14 +89,14 @@ pub use sheet_render::SHEET_MAX_ROWS;
 pub use split::{SideDrag, SplitSpec, clamp_side, middle_ellipsis, path_chars, path_label, resizable_split, side_width, split_path};
 pub use status::{attention_badge, count, dot, meter, status_badge, status_icon, status_label, tag};
 pub use surface::{
-    Elevation, banner, canvas_fill, chrome_bar, empty_state, menu_item, menu_section, panel, popover, rule, scrim, shadow, shimmer, sidebar, sidebar_w, split_divider, vrule,
+    Elevation, banner, canvas_fill, chrome_bar, empty_state, menu_item, menu_item_danger, menu_rule, menu_section, panel, popover, rule, scrim, shadow, shimmer, sidebar, sidebar_w, split_divider, vrule,
 };
 pub use tab::{crumb_sep, pane_header, tab, tab_strip};
 pub use text::{Tone, body, caption, heading, icon, icon_lg, mono, tag_width, text, text_width, truncate};
 pub use timeline::{context_menu, floating, seg_color, timeline_strip};
 pub use tip::tip;
 pub use banner::{Banner, BannerKind, BannerModel};
-pub use button::{Button, ButtonPaint, ButtonState, activatable, is_activation_key, paint as button_paint};
+pub use button::{Button, ButtonPaint, ButtonSize, ButtonState, activatable, is_activation_key, paint as button_paint};
 pub use chip::{Chip, ChipTone, chip_colors};
 pub use dialog::{Dialog, DialogSize, outcome_closes, tab_trap};
 pub use e2e::{e2e_id, e2e_part, mark};
@@ -107,10 +110,10 @@ pub use popover::{Popover, PopoverSide};
 pub use segmented::{SegItem, SegRole, Segmented, SegmentedModel, nav_of};
 pub use select::{Select, SelectEvent, SelectModel, SelectOption};
 pub use side_sheet::SideSheet;
-pub use spinner::{Spinner, glyph as spinner_glyph};
+pub use spinner::{Spinner, arc as spinner_arc, glyph as spinner_glyph};
 pub use textarea::{DEFAULT_MAX_LINES, TextArea, TextAreaEvent, visible_window};
-pub use toast::{MAX_VISIBLE, ToastHost, ToastItem, ToastKind, ToastPhase, ToastQueue, ToastSpec};
-pub use toggle::{CheckState, Slider, SliderModel, Toggle, ToggleKind, ToggleModel};
+pub use toast::{MAX_VISIBLE, ToastHost, ToastItem, ToastKind, ToastPhase, ToastQueue, ToastSpec, toast_close, toast_frame};
+pub use toggle::{check_mark, radio_mark, switch_mark, CheckState, Slider, SliderModel, Toggle, ToggleKind, ToggleModel};
 pub use tooltip::{TOOLTIP_DELAY_MS, Tooltip, TooltipGate, TooltipTrigger, tooltip};
 pub use accordion::{Accordion, AccordionModel, AccordionSection};
 pub use chart::{Chart, paint_geom, series_color};
@@ -120,7 +123,7 @@ pub use command::{Command, CommandItem, CommandModel, CommandRow};
 pub use imagecompare::{DIFF_BLOCK, DIFF_THRESHOLD, CompareMode, CompareModel, DiffBlock, DiffReport, ImageCompare, diff_blocks};
 pub use keycapture::{CaptureModel, CaptureOutcome, CaptureState, CaptureStatus, KeyCapture, KeyInput, keys_of};
 pub use list::{ListKey, ListModel, Pick, RowFn, VirtualList, list_key_of, reveal};
-pub use markdown::Markdown;
+pub use markdown::{Markdown, mono_holder};
 pub use splitter::{Axis, PaneDrag, Splitter, SplitterModel};
 pub use stepper::{StepItem, StepState, Stepper, StepperModel};
 pub use tabstrip::{DraggedTab, Overflow, TabEvent, TabItem, TabStrip, TabStripModel};

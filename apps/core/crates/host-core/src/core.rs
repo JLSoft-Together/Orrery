@@ -25,6 +25,7 @@ pub const APPEARANCE_FILE: &str = "shell-appearance.json";
 pub const PTY_LOG: &str = "pty.log";
 const LINKS_PER_WINDOW: usize = 10;
 const LINK_WINDOW: Duration = Duration::from_secs(60);
+const DESK_CLOSE_MAX: Duration = Duration::from_secs(5);
 
 type Hook = Box<dyn FnOnce() + Send>;
 
@@ -317,6 +318,21 @@ impl HostCore {
         lock(&self.at_stop).push(Box::new(step));
     }
 
+    fn close_desk(&self) {
+        let Some(me) = self.arc().filter(|c| c.desk.get().is_some()) else { return };
+        let (tx, rx) = std::sync::mpsc::channel();
+        std::thread::spawn(move || {
+            if let Some(desk) = me.desk.get() {
+                desk.close();
+            }
+            drop(me);
+            let _ = tx.send(());
+        });
+        if rx.recv_timeout(DESK_CLOSE_MAX).is_err() {
+            eprintln!("[host] desk close did not finish in {DESK_CLOSE_MAX:?}");
+        }
+    }
+
     pub fn shutdown(&self) {
         if self.stopped.swap(true, Ordering::SeqCst) {
             return;
@@ -325,6 +341,7 @@ impl HostCore {
         for hook in hooks {
             hook();
         }
+        self.close_desk();
         let steps = std::mem::take(&mut *lock(&self.at_stop));
         for step in steps {
             step();

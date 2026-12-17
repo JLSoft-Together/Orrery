@@ -11,3 +11,35 @@ Phần Git và Changes của `win.md`. Khung app: `win.md`. Core in-process: `wi
 - Git ghi chỉ khi chủ nhân bấm; discard file / hunk và switch khi cây bẩn phải qua hộp xác nhận (`Confirm`); mọi lệnh git chạy `background_spawn`, `busy` khoá nút. Không `push`, `reset`, `--force`.
 - Ghi chú diff: `PaneInput::insert` chỉ khi bấm "Gửi cho agent" (nhiều pane thì chọn trong menu), dán không Enter (DCM-005).
 - Changes tự tải lại theo `RepoWatcher` (đã gom), không poll.
+
+## Chọn chữ trong diff (WIN-DIFFSEL, chưa compile, chưa test)
+
+| File | Vai trò |
+|---|---|
+| `apps/win/src/ui/kit/diff_select.rs::DiffSel` | Đoạn chọn theo ký tự: `TextPos` (item + byte cột), chỉ trên hàng `DiffItem::Row` |
+| `apps/win/src/ui/kit/diff_select.rs::boundaries` | Ranh giới grapheme tự viết (dấu tiếng Việt NFD, emoji ZWJ, cờ) |
+| `apps/win/src/ui/kit/diff_select.rs::selection_text` | Chuỗi copy, bỏ gap, fold, ghi chú |
+| `apps/win/src/ui/kit/diff_select.rs::step_head` | Di chuyển đầu chọn; `edge_rows` tính số hàng tự cuộn |
+| `apps/win/src/ui/kit/diffview.rs::col_at_x` | Cột từ toạ độ x (shape một dòng) |
+| `apps/win/src/features/changes/text_sel.rs::TextSel` | Trạng thái kéo, bấm đúp (từ), bấm ba (dòng), Shift+bấm |
+| `apps/win/src/features/changes/text_sel.rs::plan_press` | Quyết định Grow, Line, Word hoặc Caret |
+
+- Click thường (không kéo) vẫn chạy `click_item`: ghi chú, revert, F7 giữ nguyên.
+- Ctrl+C và Ctrl+A chỉ khi diff có focus. Ctrl+C chỉ copy chữ, không copy số dòng hay +/-.
+- Reload hoặc đổi file thì xoá chọn.
+- Chế độ wrap: chọn theo cả hàng, chưa hit-test theo ký tự.
+- Hàng `\ No newline at end of file` không vào chuỗi copy.
+
+## Git Log và diff 2 cột (WIN-LOG11, WIN-SPLIT6, chưa compile, chưa test)
+
+| File | Vai trò |
+|---|---|
+| `apps/win/src/features/gitlog/view.rs::LogView` | Pane Git Log chỉ đọc, nối `core_vm::git_refs::LogState` |
+| `apps/win/src/vm/git_log.rs::GitLogSource` | Nguồn refs / page / commit / diff; bản host ở `vm/git_log_host.rs` |
+| `apps/core/crates/host-core/src/git_log.rs::refs` | Đưa cwd về gốc repo trước khi đọc, nếu không diff file ra rỗng |
+| `apps/win/src/ui/kit/split_diff.rs::SplitScroll` | 2 danh sách cuộn đồng bộ + gutter nối |
+| `apps/win/src/features/changes/model_opts.rs::option_rows` | Menu Options, khoá ghi (`locked`), F7 qua file kế |
+| `apps/win/src/app/tools.rs::source_at` | Mở file nguồn từ diff (F4) |
+
+- Ghi (revert, stage hunk, discard hunk) chỉ khi `ChangesView::is_shown` và không `locked`; `Confirm::DiscardHunk` so lại patch + side lúc xác nhận.
+- `vm/layouts.rs::shifted` tính lại tab / group đang chọn sau khi bỏ tab lạ hoặc session đã tắt.

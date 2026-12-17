@@ -15,12 +15,22 @@ Form mở pane mới (launch) của app Windows: template, Recent, account chip,
 | `apps/win/src/features/launch/template_form.rs::FormState` | Form tạo, sửa, xoá template trong pane: `open_form`, `close_form`, `save_form`, `delete_template`, `draft`, `error`, `composing` |
 | `apps/win/src/vm/launch_prefs.rs::MRU_MAX` | MRU tối đa 60 (`MruEntry`, `mru_key`, `touch`, `order_keys`); `RECENT_MAX` 8 qua `recent_paths` |
 | `apps/win/src/vm/launch_prefs.rs::sanitize_mru` | Làm sạch khi nạp: `sanitize_mru`, `sanitize_templates`, `sanitize_defaults` (project defaults) |
+| `apps/win/src/features/launch/resume.rs::NewSession::resumes_here` | Session đã kết thúc của project (tối đa 8, còn lại "xem thêm"), lấy từ `vm.state`, không IO |
+| `apps/win/src/features/launch/resume.rs::NewSession::resume_request` | Dựng `LaunchRequest` resume, không prefill |
+| `apps/win/src/features/launch/quick.rs::rows` | Hàng mở nhanh: Trình duyệt, Mở file, Thay đổi, Git Log, Duyệt, Home; hàng thiếu đích disabled kèm lý do |
+| `apps/win/src/features/launch/quick_view.rs::browse` | Duyệt thư mục bằng `cx.prompt_for_paths`, không chặn UI |
+| `apps/win/src/vm/launch.rs::resume_command` | `claude --resume <id>` hoặc `codex resume <id>` |
+| `apps/win/src/app/root_launch.rs::launch_quick` | Mở tool Files hoặc Changes theo hàng |
+| `apps/core/crates/core-vm/src/workspace/launch.rs::launch_resumables` | Lõi lọc danh sách session resume |
 
 ## Bất biến
 
 - Dữ liệu prefs (MRU, template, project defaults) đi qua `sanitize_*` khi nạp, không tin giá trị lưu cũ.
 - Cảnh báo limit chỉ là chữ hiển thị (`Soon`), không đổi model và không dừng session.
 - Form template sửa nháp (`TemplateDraft`), chỉ ghi khi `save_form` chạy.
+- Resume dùng `claude_session_id` / `codex_session_id` của terminal (`vm/dto.rs`), không dùng `Terminal.id`. Id phải là UUID trần (`core_vm::workspace::clean::is_agent_session_id`).
+- Resume chỉ mở pane khi bấm, không gửi prompt. Session đang chạy không hiện trong danh sách.
+- Thư mục được kiểm lại lúc bấm; không còn thì báo `launch.resume.gone`.
 
 ## Liên kết
 

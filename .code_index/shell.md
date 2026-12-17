@@ -1,6 +1,6 @@
 # shell: vỏ Tauri `apps/shell`
 
-Cargo workspace riêng (`apps/shell/Cargo.toml`, target `apps/shell/target`), link `core-serve`, `core-desk` bằng path. Đường vào `apps/shell/src/main.rs`.
+Cargo workspace riêng (`apps/shell/Cargo.toml`, thư mục target của shell), link `core-serve`, `core-desk` bằng path. Đường vào `apps/shell/src/main.rs`.
 
 ## Khởi động
 

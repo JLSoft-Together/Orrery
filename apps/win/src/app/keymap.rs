@@ -1,4 +1,4 @@
-use crate::features::changes::{CommitStaged, ToggleChangesSide, ToggleChangesWrap};
+use crate::features::changes::{CommitStaged, ToggleChangesSide, ToggleChangesWrap, ToggleDiffOptions};
 use crate::features::files::{FindInFile, ToggleSidePanel, ToggleWrap};
 use crate::term::{Copy, Find, Paste};
 use crate::ui::keymap::{WsNew, WsSplitRight};
@@ -42,6 +42,7 @@ pub fn legacy_bindings(mac: bool) -> Vec<KeyBinding> {
         KeyBinding::new("ctrl-b", ToggleChangesSide, Some(CHANGES_CONTEXT)),
         KeyBinding::new("alt-z", ToggleChangesWrap, Some(CHANGES_CONTEXT)),
         KeyBinding::new("ctrl-enter", CommitStaged, Some(CHANGES_CONTEXT)),
+        KeyBinding::new("ctrl-shift-d", ToggleDiffOptions, Some(CHANGES_CONTEXT)),
     ];
     if !mac {
         v.extend([KeyBinding::new("ctrl-alt-t", WsNew, root), KeyBinding::new("ctrl-shift-d", WsSplitRight, root)]);

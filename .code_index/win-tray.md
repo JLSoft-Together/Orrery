@@ -29,7 +29,8 @@ Test: `tests/os_links.rs` (6), `os/{deeplink,autostart,power}.rs`, `app/root_dro
 | File | Nội dung |
 |---|---|
 | `os/toast.rs` | `payload_text(_for)` = `core_vm::text::mask_secrets` (home -> `~`) rồi max 2 dòng x 120 ký tự, áp trong `toast_xml` cho title + body (mọi `Notification`, ngoại lệ 8). `toast_xml_with(n, Some(&ReplyUi))`: `<input id="reply">` + nút Send `activationType="foreground"` `hint-inputId="reply"` (arguments = `reply_args`), chừa 1 trong max 5 action. `BODY_MAX` = 120 |
-| `os/reply.rs` | `reply_args` / `parse_reply_args` (`reply?pane=&item=&stamp=`), `plan(text, pane_alive)` -> `Reply::{Send, Ignored, PaneGone}`, `log_line` không chứa chữ gõ. Core đã có `facade::notice_reply(NoticeReplyEvent)` (kiểm stamp / pane); chưa nối vì thiếu COM activator (cần Windows) |
+| `os/reply.rs` | `reply_args` / `parse_reply_args` (`reply?pane=&item=&stamp=`), `submit(ask, send) -> Outcome`, `log_line` (không ghi chữ gõ). Chữ gửi qua `facade::inbox_send_text`, cùng đường với Inbox (`win-inbox.md`, `host-core-answer.md`). Ô gõ chỉ có khi pane `waiting` và màn Clear. App đã thoát thì bấm Gửi không có tác dụng |
+| `os/win/toast.rs::listen` | Sự kiện của toast có ô gõ: Activated, Dismissed, Failed |
 | `os/attention.rs` | `should_flash(kind, window_active)` (Stop luôn qua; còn lại chỉ khi cửa sổ nền, dùng ở `host_pump` `UiCall::Flash`), `badge_label(count)` ("", "1".."9", "9+", làm nhãn overlay), `overlay_count` |
 | `os/agent_link.rs` | `agent-monitor` HKCU (R1A-32): `Build::{Dev, Preview, Stable}` (`current_build`: debug = Dev, `Channel::Preview`, còn lại Stable), `should_write(build, env, existing_cmd, exe_exists)` (Stable luôn ghi, Preview chỉ khi trống / exe mất, Dev không, env `ORRERY_WIN_PROTOCOL=0` tắt hết), `agent_values`, `exe_of_command`. `os/win/protocol.rs::register_agent` đọc `...\agent-monitor\shell\open\command` rồi ghi; `os::register_protocol` gọi sau khi ghi `orrery` |
 

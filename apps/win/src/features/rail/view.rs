@@ -1,6 +1,8 @@
+use super::dnd::{RowInfo, row_infos};
 use super::peek::Peek;
 use super::filter::{expanded_for_filter, filter_text};
 use super::rows::{RailRow, RowKind, flatten_mode, toggle};
+use super::shape::{RailAgent, RailShape, RegroupOp};
 use crate::ui::i18n::t;
 use crate::ui::kit::{self, InputEvent, TextInput};
 use crate::ui::tokens::{Size, Space};
@@ -12,7 +14,7 @@ use gpui::{
     App, Context, Entity, EventEmitter, FocusHandle, IntoElement, KeyDownEvent, Modifiers, MouseButton, MouseMoveEvent, Pixels, Point, Render, ScrollEvent, Subscription, Task,
     Window, div, prelude::*,
 };
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 use std::rc::Rc;
 
 #[derive(Clone, Debug, PartialEq)]
@@ -27,6 +29,8 @@ pub enum RailEvent {
     CloseSession(String),
     CloseMany(Vec<String>),
     ShowInOrbit(String),
+    Regroup(RegroupOp),
+    Agent(RailAgent, String),
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -60,6 +64,11 @@ pub struct RailView {
     pub(super) nav: RailNav,
     pub(super) mode: RailMode,
     pub(super) open: HashSet<String>,
+    pub(super) shape: RailShape,
+    pub(super) proj: Rc<HashMap<String, RowInfo>>,
+    pub(super) drag_hint: Option<&'static str>,
+    pub(super) hint_owner: Option<super::dnd::Target>,
+    pub(super) menu_ref: Option<crate::vm::machines::SessionRef>,
     pub(super) menu: Option<(String, Point<Pixels>)>,
     pub(super) pmenu: Option<(String, Point<Pixels>)>,
     pub(super) filter: Entity<TextInput>,
@@ -102,6 +111,11 @@ impl RailView {
             nav: RailNav::None,
             mode,
             open: HashSet::new(),
+            shape: RailShape::default(),
+            proj: Rc::new(HashMap::new()),
+            drag_hint: None,
+            hint_owner: None,
+            menu_ref: None,
             menu: None,
             pmenu: None,
             filter,
@@ -135,6 +149,7 @@ impl RailView {
         };
         let rows = super::rows::filter_status(rows, self.status_filter);
         self.rows = Rc::new(if querying { filter_text(rows, &self.query) } else { rows });
+        self.proj = Rc::new(row_infos(&self.rows));
         self.prune_multi();
         if self.pmenu.as_ref().is_some_and(|(k, _)| !self.rows.iter().any(|r| r.key == *k)) {
             self.pmenu = None;
@@ -210,6 +225,19 @@ impl RailView {
         }
     }
 
+    pub fn set_shape(&mut self, shape: RailShape, cx: &mut Context<Self>) {
+        let open = shape.open_ids();
+        if self.shape != shape || self.open != open {
+            self.shape = shape;
+            self.open = open;
+            cx.notify();
+        }
+    }
+
+    pub fn shape(&self) -> &RailShape {
+        &self.shape
+    }
+
     pub fn select(&mut self, id: Option<String>, cx: &mut Context<Self>) {
         if self.selected != id {
             self.selected = id;
@@ -253,6 +281,7 @@ impl Render for RailView {
         let menu = self.menu_layer(cx);
         let pmenu = self.project_menu_layer(cx);
         let peek = self.peek_layer(window, cx);
+        let hint = self.drag_hint_layer(cx);
         let icons = self.mode == RailMode::Icons;
         let side = kit::sidebar_w(self.width(), cx);
         let side = if icons { side.px(Space::XS) } else { side };
@@ -275,6 +304,7 @@ impl Render for RailView {
             }))
             .child(self.header(cx))
             .child(div().flex_1().min_h_0().flex().flex_col().child(self.body(cx)))
+            .children(hint)
             .child(kit::rule(cx).my(Space::XS))
             .child(self.footer(cx))
             .children(menu)

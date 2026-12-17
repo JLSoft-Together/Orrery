@@ -1,6 +1,6 @@
 use super::remote::PaneHost;
 use crate::vm::machines::{LOCAL_ID, SessionRef};
-use crate::vm::pane_input::{AnswerOutcome, MenuAnswerOutcome, MenuSeen, PaneInput, PidBook, answer_key_allowed, item_for_key, paste_bytes, submit_bytes};
+use crate::vm::pane_input::{AnswerOutcome, MenuAnswerOutcome, MenuSeen, PaneInput, PidBook, TextAsk, answer_key_allowed, item_for_key, paste_bytes, submit_line};
 use std::sync::Arc;
 
 pub struct HubPaneInput {
@@ -63,16 +63,17 @@ impl PaneInput for HubPaneInput {
         }
     }
 
-    fn submit(&self, target: &SessionRef, text: &str) -> AnswerOutcome {
-        let Some(bytes) = submit_bytes(text) else { return AnswerOutcome::Refused };
-        let owner = match self.owner_of(target) {
-            Ok(o) => o,
-            Err(out) => return out,
-        };
-        if self.host.menu_seen(&owner).is_some() {
-            return AnswerOutcome::Refused;
+    fn submit(&self, ask: &TextAsk) -> AnswerOutcome {
+        let Some(line) = submit_line(&ask.text) else { return AnswerOutcome::Refused };
+        match (self.owner_of(&ask.session), &ask.item) {
+            (Ok(_), Some(item)) => self.host.answer_item(item, &line),
+            (Ok(_), None) => AnswerOutcome::Changed,
+            (Err(out), _) => out,
         }
-        if self.host.send_keys(&owner, &bytes) { AnswerOutcome::Sent } else { AnswerOutcome::Unavailable }
+    }
+
+    fn text_ready(&self, target: &SessionRef) -> bool {
+        self.owner_of(target).is_ok_and(|owner| self.host.screen_clear(&owner))
     }
 
     fn answer_menu_sig(&self, target: &SessionRef, pane_key: &str, sig: &str, index: i64) -> MenuAnswerOutcome {
@@ -96,7 +97,7 @@ impl PaneInput for HubPaneInput {
 mod tests {
     use super::*;
     use crate::term::remote::PaneOpen;
-    use crate::vm::pane_input::MenuItem;
+    use crate::vm::pane_input::{ItemKey, MenuItem};
     use crate::term::session::{RemotePty, TermFeed};
     use crate::vm::dto::Terminal;
     use crate::vm::state::MonitorState;
@@ -108,6 +109,7 @@ mod tests {
     struct FakeHost {
         log: Arc<Log>,
         ready: bool,
+        clear: bool,
         menu: Option<Vec<MenuItem>>,
         seen: Mutex<std::collections::VecDeque<Option<MenuSeen>>>,
     }
@@ -134,6 +136,16 @@ mod tests {
                 _ => MenuAnswerOutcome::Changed,
             }
         }
+        fn screen_clear(&self, _: &str) -> bool {
+            self.clear
+        }
+        fn answer_item(&self, item: &ItemKey, text: &str) -> AnswerOutcome {
+            if !self.clear {
+                return AnswerOutcome::Changed;
+            }
+            self.log.0.lock().push(format!("item:{}@{}={text}", item.id, item.stamp));
+            if self.ready { AnswerOutcome::Sent } else { AnswerOutcome::Unavailable }
+        }
         fn answer_menu(&self, owner: &str, item: usize) -> bool {
             self.log.0.lock().push(format!("menu:{owner}:{item}"));
             self.ready
@@ -156,7 +168,11 @@ mod tests {
         state.terminals.push(Terminal { id: "t1".into(), process_id: Some(42), ..Default::default() });
         state.terminals.push(Terminal { id: "t2".into(), process_id: Some(9), ..Default::default() });
         book.sync(&state);
-        (HubPaneInput::new(Arc::new(FakeHost { log: log.clone(), ready, menu, seen: Default::default() }), book), log)
+        (HubPaneInput::new(Arc::new(FakeHost { log: log.clone(), ready, clear: true, menu, seen: Default::default() }), book), log)
+    }
+
+    fn ask(machine: &str, id: &str, text: &str) -> TextAsk {
+        TextAsk { session: SessionRef::new(machine, id), item: Some(ItemKey { id: "i1".into(), stamp: "s1".into() }), text: text.into() }
     }
 
     fn seen_menu(q: &str) -> MenuSeen {
@@ -171,7 +187,7 @@ mod tests {
         let mut state = MonitorState::default();
         state.terminals.push(Terminal { id: "t1".into(), process_id: Some(42), ..Default::default() });
         book.sync(&state);
-        (HubPaneInput::new(Arc::new(FakeHost { log: log.clone(), ready: true, menu: None, seen: Mutex::new(reads.into()) }), book), log)
+        (HubPaneInput::new(Arc::new(FakeHost { log: log.clone(), ready: true, clear: false, menu: None, seen: Mutex::new(reads.into()) }), book), log)
     }
 
     #[test]
@@ -196,14 +212,18 @@ mod tests {
     }
 
     #[test]
-    fn submit_is_refused_while_a_menu_is_on_screen() {
+    fn submit_needs_the_inbox_item_and_a_screen_known_to_have_no_menu() {
         let t = SessionRef::new(LOCAL_ID, "t1");
-        let (input, log) = rig_seen(vec![Some(seen_menu("Run?"))]);
-        assert_eq!(input.submit(&t, "yes"), AnswerOutcome::Refused);
+        let (input, log) = rig_seen(vec![None]);
+        assert!(!input.text_ready(&t));
+        assert_eq!(input.submit(&ask(LOCAL_ID, "t1", "yes")), AnswerOutcome::Changed);
         assert!(log.0.lock().is_empty());
-        let (clear, log) = rig_seen(vec![None]);
-        assert_eq!(clear.submit(&t, "yes"), AnswerOutcome::Sent);
-        assert_eq!(log.0.lock().len(), 2);
+        let (clear, log) = rig(true);
+        assert!(clear.text_ready(&t) && !clear.text_ready(&SessionRef::new("peer", "t1")));
+        assert_eq!(clear.submit(&TextAsk { item: None, ..ask(LOCAL_ID, "t1", "yes") }), AnswerOutcome::Changed);
+        assert!(log.0.lock().is_empty());
+        assert_eq!(clear.submit(&ask(LOCAL_ID, "t1", "yes")), AnswerOutcome::Sent);
+        assert_eq!(log.0.lock().len(), 1);
     }
 
     #[test]
@@ -233,15 +253,14 @@ mod tests {
     #[test]
     fn submit_types_clean_text_with_enter_for_a_local_ready_pane_only() {
         let (input, log) = rig(true);
-        let t = SessionRef::new(LOCAL_ID, "t1");
-        assert_eq!(input.submit(&t, "yes\x07 please\n"), AnswerOutcome::Sent);
-        assert_eq!(*log.0.lock(), ["keys:pane-1", "in:yes please\r"]);
-        assert_eq!(input.submit(&t, "  \n"), AnswerOutcome::Refused);
-        assert_eq!(input.submit(&SessionRef::new("peer", "t1"), "x"), AnswerOutcome::Refused);
-        assert_eq!(input.submit(&SessionRef::new(LOCAL_ID, "gone"), "x"), AnswerOutcome::Unavailable);
-        assert_eq!(log.0.lock().len(), 2);
+        assert_eq!(input.submit(&ask(LOCAL_ID, "t1", "yes\x07 please\n")), AnswerOutcome::Sent);
+        assert_eq!(*log.0.lock(), ["item:i1@s1=yes please"]);
+        assert_eq!(input.submit(&ask(LOCAL_ID, "t1", "  \n")), AnswerOutcome::Refused);
+        assert_eq!(input.submit(&ask("peer", "t1", "x")), AnswerOutcome::Refused);
+        assert_eq!(input.submit(&ask(LOCAL_ID, "gone", "x")), AnswerOutcome::Unavailable);
+        assert_eq!(log.0.lock().len(), 1);
         let (late, _) = rig(false);
-        assert_eq!(late.submit(&t, "x"), AnswerOutcome::Unavailable);
+        assert_eq!(late.submit(&ask(LOCAL_ID, "t1", "x")), AnswerOutcome::Unavailable);
     }
 
     #[test]

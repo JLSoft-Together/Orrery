@@ -60,6 +60,9 @@ fn find_block_end(lines: &[String], start: usize, m: &Marks) -> Option<usize> {
             return None;
         }
         if m.mid.is_match(l) {
+            if mid {
+                return None;
+            }
             mid = true;
         } else if m.close.is_match(l) {
             return mid.then_some(j);
@@ -155,4 +158,22 @@ pub fn resolve_conflict(text: &str, index: usize, pick: Pick) -> String {
         }
     }
     out.join(&parsed.eol)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_block_with_two_separators_is_left_alone() {
+        let odd = "<<<<<<< HEAD\nTitle\n=======\nmine\n=======\ntheirs\n>>>>>>> side\n";
+        let good = "<<<<<<< HEAD\na\n=======\nb\n>>>>>>> side\n";
+        assert_eq!(parse_conflicts(odd).count, 0);
+        for pick in [Pick::Ours, Pick::Theirs, Pick::Both] {
+            assert_eq!(resolve_conflict(odd, 0, pick), odd);
+        }
+        let both = format!("{odd}mid\n{good}");
+        assert_eq!(parse_conflicts(&both).count, 1);
+        assert_eq!(resolve_conflict(&both, 0, Pick::Theirs), format!("{odd}mid\nb\n"));
+    }
 }

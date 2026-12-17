@@ -1,6 +1,6 @@
 use super::extras::{is_png, page_storage, resource_path};
 use crate::vm::machines::{LOCAL_ID, SessionRef};
-use crate::vm::notify::{Notification, Notifier, clip};
+use crate::vm::notify::{Notification, Notifier, NotifyReply, clip};
 use async_channel::{Receiver, Sender};
 use host_core::facade::{Attention, Capture, Confirm, HostUi, NativeDialog, Notice, Pick, SaveAs, Target, UiEffects, UserDir};
 use serde_json::{Map, Value};
@@ -93,6 +93,13 @@ pub fn notification(n: &Notice, seq: u64, open_label: &str) -> Notification {
         security: false,
         open_label: open_label.to_owned(),
         actions: n.actions.iter().filter(|a| host_core::links::parse(&a.id, true).is_some()).take(crate::os::ACTIONS_MAX).map(|a| (clip(&a.label, 40), a.id.clone())).collect(),
+        reply: n.reply.as_ref().map(|r| NotifyReply {
+            pane_key: r.pane_key.clone(),
+            item_id: r.item_id.clone(),
+            stamp: r.stamp.clone(),
+            placeholder: clip(&r.placeholder, 80),
+            send_label: clip(&r.send_label, 40),
+        }),
     }
 }
 

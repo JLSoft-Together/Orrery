@@ -3,7 +3,10 @@ mod board_actions;
 mod board_done;
 mod board_menu;
 mod board_model;
+mod board_peek;
+mod board_reveal;
 mod board_state;
+mod board_turn;
 mod commands;
 mod compact;
 mod compact_model;
@@ -15,6 +18,7 @@ mod view;
 
 pub use board_menu::{CardFacts, CardItem, card_items};
 pub use board_model::{BoardView, GroupBy, LaneRow, LaneView, Step};
+pub use board_turn::{LastTurn, Reveal, TurnPair};
 pub use detail::relative_path;
 pub use edit::EditKind;
 pub use signals::{Signal, signals_of};

@@ -115,7 +115,7 @@ fn record_scene_shots() {
     std::fs::create_dir_all(out_dir()).expect("out dir");
     let shots = matrix();
     let scenes = scene_support::all();
-    gpui_kit::application().with_quit_mode(gpui::QuitMode::Explicit).run(move |cx| {
+    gpui_kit::application().with_assets(orrery_win::ui::icons::Assets).with_quit_mode(gpui::QuitMode::Explicit).run(move |cx| {
         install_globals(&StartOpts { prefs: false, ..Default::default() }, false, cx);
         let bounds = Bounds::new(point(px(-30000.0), px(-30000.0)), size(px(1280.0), px(800.0)));
         let options = WindowOptions { window_bounds: Some(WindowBounds::Windowed(bounds)), focus: false, ..Default::default() };

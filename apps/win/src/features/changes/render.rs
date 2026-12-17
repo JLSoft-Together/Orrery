@@ -1,5 +1,5 @@
 use super::model::{Confirm, Note, Phase, error_key, kind_tone};
-use super::view::{ChangesView, CommitStaged, Menu, ToggleChangesSide, ToggleChangesWrap};
+use super::view::{ChangesView, CommitStaged, Menu, ToggleChangesSide, ToggleChangesWrap, ToggleDiffOptions};
 use crate::ui::i18n::{t, t_args};
 use crate::ui::icons::Icon;
 use crate::ui::kit::{self, ButtonKind, SplitSpec, Tone};
@@ -7,7 +7,7 @@ use crate::ui::tokens::{Size, Space};
 use crate::vm::git::{GitDiffSide, GitStageState};
 use crate::vm::status::Status;
 use crate::vm::tree::project_name;
-use gpui::{AnyElement, ClickEvent, Context, IntoElement, KeyDownEvent, MouseButton, Render, SharedString, Window, div, prelude::*, uniform_list};
+use gpui::{AnyElement, ClickEvent, Context, IntoElement, KeyDownEvent, MouseButton, MouseMoveEvent, MouseUpEvent, Render, SharedString, Window, div, prelude::*, uniform_list};
 use std::ops::Range;
 
 impl ChangesView {
@@ -36,7 +36,7 @@ impl ChangesView {
                     .child(kit::strong(f.kind.letter(), kind_tone(f.kind), cx).w(Space::LG).flex_none())
                     .child(kit::path_label(&f.path, chars, cx))
                     .on_click(cx.listener(move |this, _, _, cx| this.select(&p1, false, cx)));
-                if f.unstaged {
+                if f.unstaged && !super::flow::is_conflict(&f) {
                     row = row.child(
                         kit::icon_button(("chg-discard", ix), Icon::Undo, cx)
                             .tooltip(kit::tip(t(cx, "changes.discard")))
@@ -48,14 +48,16 @@ impl ChangesView {
             .collect()
     }
 
-    fn note_line(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
-        let note = self.state.note.as_ref()?;
+    pub(super) fn note_line(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
+        let note = self.state.note.as_ref().filter(|n| !matches!(n, Note::Hint(_)))?;
         let (text, tone): (SharedString, Tone) = match note {
             Note::Key(k) => (t(cx, k), Tone::Status(Status::Error)),
             Note::Failed(m) => (SharedString::from(m.clone()), Tone::Status(Status::Error)),
             Note::Committed(s) => (t_args(cx, "changes.commit.done", &[("summary", s.clone())]), Tone::Status(Status::Done)),
+            Note::Stashed(name) => (t_args(cx, "changes.stash.done", &[("name", name.clone())]), Tone::Status(Status::Done)),
             Note::Sending => (t(cx, "changes.comment.sending"), Tone::Status(Status::Working)),
             Note::Sent(n) => (t_args(cx, "changes.comment.sent", &[("count", n.to_string())]), Tone::Status(Status::Done)),
+            Note::Hint(k) => (t(cx, k), Tone::Status(Status::Waiting)),
         };
         Some(
             div()
@@ -68,25 +70,6 @@ impl ChangesView {
                 .child(kit::icon_button("chg-note-x", Icon::Close, cx).on_click(cx.listener(|this, _, _, cx| this.dismiss_note(cx))))
                 .into_any_element(),
         )
-    }
-
-    fn commit_box(&self, cx: &mut Context<Self>) -> AnyElement {
-        let msg = self.commit_input.read(cx).text().to_owned();
-        let staged = self.state.staged_count();
-        let enabled = self.state.can_commit(&msg);
-        let label = t_args(cx, "changes.commit", &[("count", staged.to_string())]);
-        div()
-            .flex()
-            .flex_col()
-            .gap(Space::SM)
-            .p(Space::MD)
-            .child(self.commit_input.clone())
-            .child(
-                kit::button("chg-commit", Some(Icon::Commit), label, ButtonKind::Primary, enabled, cx)
-                    .tooltip(kit::tip(t(cx, "changes.commit.hint")))
-                    .on_click(cx.listener(|this, _, _, cx| this.commit(cx))),
-            )
-            .into_any_element()
     }
 
     fn side_panel_el(&self, cx: &mut Context<Self>) -> AnyElement {
@@ -141,13 +124,24 @@ impl ChangesView {
             .child(kit::caption(summary, cx).flex_1().min_w_0())
             .when(s.busy, |d| d.child(kit::icon(Icon::Working, Tone::Tertiary, cx)))
             .child(seg)
+            .child(self.diff_controls(cx))
             .child(kit::toggle_button("chg-wrap", Icon::Wrap, self.wrap(cx), cx).tooltip(kit::tip(t(cx, "code.wrap"))).on_click(cx.listener(|this, _, _, cx| this.toggle_wrap(cx))))
+            .when(s.can_stash(), |d| {
+                d.child(
+                    kit::icon_button("chg-stash", Icon::Queue, cx)
+                        .tooltip(kit::tip(t(cx, "changes.stash.title")))
+                        .on_click(cx.listener(|this, _, window, cx| this.open_stash(window, cx))),
+                )
+            })
             .child(kit::icon_button("chg-reload", Icon::Refresh, cx).tooltip(kit::tip(t(cx, "changes.reload"))).on_click(cx.listener(|this, _, _, cx| this.load(cx))))
             .into_any_element()
     }
 
     fn menu_layer(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
         let menu = self.menu.clone()?;
+        if menu == Menu::Options {
+            return Some(self.options_layer(cx));
+        }
         let mut pop = kit::popover(cx).absolute().top(Size::PANE_HEAD).right(Space::XL).w(Size::CARD_MAX / 2.0).flex().flex_col().p(Space::XS);
         match menu {
             Menu::Branches => {
@@ -162,6 +156,7 @@ impl ChangesView {
                     );
                 }
             }
+            Menu::Options => {}
             Menu::Targets(targets) => {
                 pop = pop.child(kit::menu_section(t(cx, "changes.comment.pick"), cx));
                 for (i, target) in targets.into_iter().enumerate() {
@@ -184,7 +179,12 @@ impl ChangesView {
             return Some(self.secret_layer(hits.clone(), cx));
         }
         let (title, body, ok): (SharedString, SharedString, &str) = match c {
-            Confirm::DiscardFile(f) => (t(cx, "changes.confirm.discardFile"), SharedString::from(f.path.clone()), "changes.discard"),
+            Confirm::DiscardFile(f) => (t(cx, "changes.confirm.discardFile"), SharedString::from([vec![f.change.path.clone(), t(cx, super::flow::discard_reason(f.change.kind)).to_string()], f.preview.clone()].concat().join("\n")), "changes.discard"),
+            Confirm::AbortMerge { kind, guard } => (
+                t_args(cx, "changes.merge.abortTitle", &[("kind", t(cx, super::flow::merge_key(kind)).to_string())]),
+                t_args(cx, "changes.merge.abortBody", &[("count", guard.as_ref().map_or(0, |g| g.count).to_string())]),
+                "changes.merge.abort",
+            ),
             Confirm::DiscardHunk { path, preview, .. } => {
                 (t(cx, "changes.confirm.discardHunk"), SharedString::from(format!("{path}\n{}", preview.join("\n"))), "changes.discardHunk")
             }
@@ -195,7 +195,7 @@ impl ChangesView {
         let footer = kit::button_row()
             .child(kit::caption(t(cx, "changes.confirm.undoable"), cx).flex_1())
             .child(kit::button("chg-cancel", None, t(cx, "changes.cancel"), ButtonKind::Secondary, true, cx).on_click(cx.listener(|this, _, _, cx| this.cancel_pending(cx))))
-            .child(kit::button("chg-ok", None, t(cx, ok), ButtonKind::Danger, true, cx).on_click(cx.listener(|this, _, _, cx| this.confirm_pending(cx))));
+            .child(kit::button("chg-ok", None, t(cx, ok), ButtonKind::Danger, c.ready() && !self.state.busy, cx).on_click(cx.listener(|this, _, _, cx| this.confirm_pending(cx))));
         let dialog = kit::dialog(Icon::Error, title, kit::code_block(body, cx), footer, cx).on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation());
         Some(
             kit::scrim(cx)
@@ -208,7 +208,15 @@ impl ChangesView {
         )
     }
 
-    fn on_key(&mut self, ev: &KeyDownEvent, cx: &mut Context<Self>) {
+    fn on_key(&mut self, ev: &KeyDownEvent, window: &Window, cx: &mut Context<Self>) {
+        if self.diff_key(ev, window, cx) {
+            cx.stop_propagation();
+            return;
+        }
+        if self.diff_nav_key(ev, window, cx) {
+            cx.stop_propagation();
+            return;
+        }
         if ev.keystroke.key == "f7" {
             self.step_block(if ev.keystroke.modifiers.shift { -1 } else { 1 }, cx);
             cx.stop_propagation();
@@ -217,6 +225,8 @@ impl ChangesView {
         if ev.keystroke.key == "escape" {
             if self.close_ctx() {
                 cx.notify();
+            } else if self.state.flow.stash.is_some() {
+                self.close_stash(cx);
             } else if self.state.confirm.is_some() {
                 self.cancel_pending(cx);
             } else if self.menu.take().is_some() || self.state.sel.is_some() {
@@ -230,9 +240,9 @@ impl Render for ChangesView {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let body: AnyElement = match &self.state.phase {
             Phase::Loading => kit::shimmer(6, cx).p(Space::XL).into_any_element(),
-            Phase::Empty => kit::empty_state(Icon::Done, t(cx, "changes.empty.title"), t(cx, "changes.empty.body"), cx).into_any_element(),
+            Phase::Empty if self.state.flow.merge.as_deref() != Some("merge") => self.empty_panel(cx),
             Phase::Failed(e) => kit::empty_state(Icon::Error, t(cx, "changes.err.title"), t(cx, error_key(e)), cx).into_any_element(),
-            Phase::Ready => {
+            Phase::Ready | Phase::Empty => {
                 let side = self.side_panel(cx);
                 let spec = SplitSpec { id: "chg-split", width: side.width, collapsed: side.collapsed };
                 let (list, diff) = (self.side_panel_el(cx), self.diff_panel(cx));
@@ -240,6 +250,7 @@ impl Render for ChangesView {
             }
         };
         let (menu, confirm, ctx) = (self.menu_layer(cx), self.confirm_layer(cx), self.ctx_layer(cx));
+        let (merge, stash) = (self.merge_banner(cx), self.stash_layer(cx));
         div()
             .id("changes")
             .key_context("Changes")
@@ -248,15 +259,21 @@ impl Render for ChangesView {
             .size_full()
             .flex()
             .flex_col()
-            .on_key_down(cx.listener(|this, ev: &KeyDownEvent, _, cx| this.on_key(ev, cx)))
+            .on_key_down(cx.listener(|this, ev: &KeyDownEvent, window, cx| this.on_key(ev, window, cx)))
             .on_mouse_down(MouseButton::Left, cx.listener(|this, _, _, cx| if this.close_ctx() { cx.notify() }))
+            .on_mouse_move(cx.listener(|this, ev: &MouseMoveEvent, _, cx| this.text_track(ev, cx)))
+            .on_mouse_up(MouseButton::Left, cx.listener(|this, _: &MouseUpEvent, _, cx| this.finish_drag(cx)))
+            .on_mouse_up_out(MouseButton::Left, cx.listener(|this, _: &MouseUpEvent, _, cx| this.finish_drag(cx)))
             .on_action(cx.listener(|this, _: &ToggleChangesSide, _, cx| this.toggle_side(cx)))
             .on_action(cx.listener(|this, _: &ToggleChangesWrap, _, cx| this.toggle_wrap(cx)))
             .on_action(cx.listener(|this, _: &CommitStaged, _, cx| this.commit(cx)))
+            .on_action(cx.listener(|this, _: &ToggleDiffOptions, _, cx| this.toggle_options(cx)))
             .child(self.header(cx))
+            .children(merge)
             .child(div().flex_1().min_h_0().child(body))
             .children(menu)
             .children(ctx)
             .children(confirm)
+            .children(stash)
     }
 }

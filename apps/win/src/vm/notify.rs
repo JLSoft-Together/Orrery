@@ -133,6 +133,15 @@ impl NotifyPolicy {
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
+pub struct NotifyReply {
+    pub pane_key: String,
+    pub item_id: String,
+    pub stamp: String,
+    pub placeholder: String,
+    pub send_label: String,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Notification {
     pub id: String,
     pub thread: String,
@@ -142,6 +151,7 @@ pub struct Notification {
     pub security: bool,
     pub open_label: String,
     pub actions: Vec<(String, String)>,
+    pub reply: Option<NotifyReply>,
 }
 
 impl Notification {

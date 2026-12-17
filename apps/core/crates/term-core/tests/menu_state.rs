@@ -1,15 +1,15 @@
 use term_core::menu::{parse_term_menu, TermMenu};
 use term_core::menu::{
-    plan_click, ClickOutcome, Gate, MenuState, Predicted, Screen, TermCursor, CLICK_PREDICT_MS,
-    HIDDEN_MENU_THROTTLE_MS, MENU_THROTTLE_MS,
+    plan_click, scan_screen, ClickOutcome, Gate, MenuState, Predicted, Screen, ScreenAsk,
+    TermCursor, CLICK_PREDICT_MS, HIDDEN_MENU_THROTTLE_MS, MENU_THROTTLE_MS,
 };
 
 fn screen(lines: &[&str], at_bottom: bool) -> Screen {
-    Screen {
-        lines: lines.iter().map(|s| s.to_string()).collect(),
-        cursor: TermCursor { x: 0, y: 0 },
+    Screen::plain(
+        lines.iter().map(|s| s.to_string()).collect(),
+        TermCursor { x: 0, y: 0 },
         at_bottom,
-    }
+    )
 }
 
 fn permission(selected: usize) -> Screen {
@@ -108,6 +108,54 @@ fn unconfident_menu_is_ignored() {
     let none_selected = screen(&["Pick?", "  1. A", "  2. B", "Esc to cancel"], true);
     s.refresh(ON, || none_selected);
     assert!(s.menu().is_none());
+}
+
+#[test]
+fn a_screen_is_clear_only_with_an_empty_input_box_and_no_sign_of_a_menu() {
+    let ask = |lines: &[&str]| scan_screen(&screen(lines, true)).0;
+    assert_eq!(ask(&["", "  "]), ScreenAsk::Unread);
+    assert_eq!(scan_screen(&permission(1)).0, ScreenAsk::Menu);
+    let rule = "──────────";
+    assert_eq!(
+        ask(&[
+            "● Which port should I use?",
+            "  1. Keep 3000",
+            "  2. Move to 4000",
+            rule,
+            "❯ ",
+            rule,
+            "  ⏵⏵ accept edits on (shift+tab to cycle)",
+        ]),
+        ScreenAsk::Clear
+    );
+    for unsure in [
+        &["Which file?", "❯ "][..],
+        &["Pick a colour", "❯ Red", "  Blue"][..],
+        &["Pick?", "  1. A", "  2. B", "Esc to cancel"][..],
+        &["Pick?", "❯ 1. A", "  2. B", "some text under it"][..],
+        &["Pick one", "  A", "Tab/Arrow keys to navigate"][..],
+        &["☐ Port  ☐ Host  ✔ Submit", "free text"][..],
+        &["Overwrite file? [y/N]"][..],
+    ] {
+        assert_eq!(ask(unsure), ScreenAsk::Unsure, "{unsure:?}");
+    }
+}
+
+#[test]
+fn the_ask_state_follows_the_screen_and_is_unread_again_after_detach() {
+    let observe = Gate {
+        enabled: false,
+        observe: true,
+    };
+    let mut s = MenuState::new();
+    assert_eq!(s.ask(), ScreenAsk::Unread);
+    let idle = |said: &str| screen(&[said, "──────────", "❯ ", "──────────"], true);
+    assert!(s.refresh(observe, || idle("hello")).ask_changed);
+    assert_eq!(s.ask(), ScreenAsk::Clear);
+    assert!(!s.refresh(observe, || idle("again")).ask_changed);
+    assert!(s.refresh(observe, || permission(1)).ask_changed);
+    assert!(s.detach().ask_changed);
+    assert_eq!(s.ask(), ScreenAsk::Unread);
 }
 
 #[test]

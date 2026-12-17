@@ -11,14 +11,14 @@ use gpui::{Context, InteractiveElement, Window};
 pub enum Handler {
     Run(Command),
     Palette(PaletteKind),
+    QuickOpen,
+    Search,
     Noop,
 }
 
 pub const NO_OP: &[&str] = &[
     "wsSplitDown",
-    "wsSearch",
     "wsShareMode",
-    "wsQuickOpen",
     "wsRecent",
     "wsOutline",
     "wsUsages",
@@ -50,6 +50,8 @@ pub fn handler(id: &str) -> Handler {
         "wsPrompts" => Handler::Run(Command::Tool(ToolCmd::Prompts)),
         "palette" | "paletteTerm" => Handler::Palette(PaletteKind::Commands),
         "wsOldestWait" => Handler::Palette(PaletteKind::Jump),
+        "wsQuickOpen" => Handler::QuickOpen,
+        "wsSearch" => Handler::Search,
         _ => Handler::Noop,
     }
 }
@@ -59,6 +61,8 @@ impl Root {
         match handler(id) {
             Handler::Run(c) => self.run(c, window, cx),
             Handler::Palette(k) => self.open_palette(k, window, cx),
+            Handler::QuickOpen => self.open_quick_open(window, cx),
+            Handler::Search => self.open_search_here(window, cx),
             Handler::Noop => {}
         }
     }

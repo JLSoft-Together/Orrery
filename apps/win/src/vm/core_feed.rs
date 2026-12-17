@@ -72,6 +72,7 @@ fn entries(items: &[host_core::facade::InboxItem]) -> Vec<InboxEntry> {
         .iter()
         .map(|i| InboxEntry {
             id: i.id.clone(),
+            stamp: i.stamp.clone(),
             reason: val(&i.reason).and_then(|v| v.as_str().map(str::to_owned)).unwrap_or_default(),
             terminal_id: i.terminal_id.clone(),
             pane_key: i.pane_key.clone(),

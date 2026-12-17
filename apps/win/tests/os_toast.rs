@@ -13,6 +13,7 @@ fn note(title: &str, body: &str, actions: Vec<(String, String)>) -> Notification
         security: false,
         open_label: "Open".into(),
         actions,
+        reply: None,
     }
 }
 

@@ -6,7 +6,7 @@ use orrery_win::features::inbox::InboxView;
 use orrery_win::vm::fixture::FixtureSource;
 use orrery_win::vm::machines::{PendingQuestion, QuestionKind, Questions, SessionRef};
 use orrery_win::vm::model::VmModel;
-use orrery_win::vm::pane_input::{AnswerOutcome, MenuAnswerOutcome, MenuSeen, PaneInput};
+use orrery_win::vm::pane_input::{AnswerOutcome, MenuAnswerOutcome, MenuSeen, PaneInput, TextAsk};
 use orrery_win::vm::services::Services;
 use orrery_win::window::main_win::install_globals;
 use parking_lot::Mutex;
@@ -16,6 +16,8 @@ use std::sync::Arc;
 struct Pane {
     menu: Mutex<Option<MenuSeen>>,
     typed: Mutex<Vec<String>>,
+    menu_hidden: std::sync::atomic::AtomicBool,
+    asks: std::sync::atomic::AtomicUsize,
 }
 
 impl PaneInput for Pane {
@@ -35,8 +37,12 @@ impl PaneInput for Pane {
             _ => MenuAnswerOutcome::Changed,
         }
     }
-    fn submit(&self, t: &SessionRef, text: &str) -> AnswerOutcome {
-        self.typed.lock().push(format!("submit:{}:{text}", t.id));
+    fn text_ready(&self, _: &SessionRef) -> bool {
+        self.asks.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+        self.menu.lock().is_none() && !self.menu_hidden.load(std::sync::atomic::Ordering::SeqCst)
+    }
+    fn submit(&self, ask: &TextAsk) -> AnswerOutcome {
+        self.typed.lock().push(format!("submit:{}:{}", ask.session.id, ask.text));
         AnswerOutcome::Sent
     }
 }
@@ -159,6 +165,54 @@ fn a_click_without_options_does_not_start_sending(cx: &mut TestAppContext) {
     let view = inbox(&root, cx);
     let id = local_waiting(&view, cx);
     view.update(cx, |v, cx| assert!(!v.answer_menu(&id, "deadbeef", 1, cx)));
+}
+
+fn reply_field_shown(cx: &mut TestAppContext, pane: Arc<Pane>) -> bool {
+    let q = PendingQuestion { id: "q-text".into(), session_id: "t-review".into(), kind: QuestionKind::Question, prompt: "Which file?".into(), detail: None, choices: Vec::new() };
+    let (root, cx) = setup_with(cx, pane, Questions::from([("t-review".to_owned(), q)]));
+    let view = inbox(&root, cx);
+    let id = local_waiting(&view, cx);
+    view.read_with(cx, |v, _| v.shows_reply_field(&id))
+}
+
+#[gpui::test]
+fn the_reply_field_shows_on_a_clear_screen(cx: &mut TestAppContext) {
+    assert!(reply_field_shown(cx, Arc::new(Pane::default())));
+}
+
+#[gpui::test]
+fn the_reply_field_is_hidden_while_the_screen_may_hold_a_menu(cx: &mut TestAppContext) {
+    let pane = Arc::new(Pane::default());
+    pane.menu_hidden.store(true, std::sync::atomic::Ordering::SeqCst);
+    assert!(!reply_field_shown(cx, pane));
+}
+
+#[gpui::test]
+fn the_reply_field_comes_back_once_the_screen_is_clear_and_is_not_asked_for_while_hidden(cx: &mut TestAppContext) {
+    use std::sync::atomic::Ordering::SeqCst;
+    let pane = Arc::new(Pane::default());
+    pane.menu_hidden.store(true, SeqCst);
+    let q = PendingQuestion { id: "q-text".into(), session_id: "t-review".into(), kind: QuestionKind::Question, prompt: "Which file?".into(), detail: None, choices: Vec::new() };
+    let (root, cx) = setup_with(cx, pane.clone(), Questions::from([("t-review".to_owned(), q)]));
+    let view = inbox(&root, cx);
+    let id = local_waiting(&view, cx);
+    let wait = |cx: &mut VisualTestContext| {
+        cx.executor().advance_clock(std::time::Duration::from_millis(1600));
+        cx.run_until_parked();
+    };
+    root.update_in(cx, |r, window, cx| r.show_page(Page::Workspace, window, cx));
+    wait(cx);
+    let asked = pane.asks.load(SeqCst);
+    wait(cx);
+    wait(cx);
+    assert_eq!(pane.asks.load(SeqCst), asked);
+    root.update_in(cx, |r, window, cx| r.show_page(Page::Inbox, window, cx));
+    wait(cx);
+    assert!(pane.asks.load(SeqCst) > asked);
+    assert!(!view.read_with(cx, |v, _| v.shows_reply_field(&id)));
+    pane.menu_hidden.store(false, SeqCst);
+    wait(cx);
+    assert!(view.read_with(cx, |v, _| v.shows_reply_field(&id)));
 }
 
 #[gpui::test]

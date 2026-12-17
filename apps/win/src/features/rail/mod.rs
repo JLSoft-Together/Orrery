@@ -1,16 +1,21 @@
+mod dnd;
 mod filter;
 mod keys;
 pub mod menu;
+mod menu_ui;
 mod peek;
 mod project;
 mod render;
 pub mod rows;
 mod select;
+pub mod shape;
 mod view;
 
+pub use dnd::{Aim, RowInfo, Target, aim, project_above, row_infos};
 pub use keys::{NavKey, nav_key, step_session};
-pub use menu::{BulkItem, MenuFacts, MenuItem, menu_items};
+pub use menu::{BulkItem, MenuEntry, MenuFacts, MenuItem, bulk_gate, menu_items};
 pub use filter::filter_text;
 pub use peek::{Peek, PeekFacts};
 pub use project::{DraggedProject, ProjectItem, move_onto, project_items};
+pub use shape::{Gate, RailAgent, RailShape, RegroupOp};
 pub use view::{RailEvent, RailNav, RailView, mode_width};

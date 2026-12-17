@@ -22,7 +22,7 @@ pub fn call(f: &str, args: &[Value], _env: &Env) -> Outcome {
             "inboxAnswerPlan" => {
                 let item: InboxItem = arg(args, 0)?;
                 let entry: Option<InboxAnswerEntry> = opt_arg(args, 1)?;
-                val(inbox_answer_plan(&item, entry.as_ref(), arg(args, 2)?))
+                val(inbox_answer_plan(&item, entry.as_ref(), arg(args, 2)?, true))
             }
             "optionLabel" => {
                 let menu: KindOnly = arg(args, 0)?;

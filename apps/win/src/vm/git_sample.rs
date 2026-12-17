@@ -1,5 +1,9 @@
 use super::git::{GitBranch, GitChangeKind, GitDiffSide, GitError, GitFileChange, GitPatchAction, GitSource, GitWorktree, is_valid_ref_name};
+use super::git_flow::{CancelFlag, CommitReq, HeadInfo, IndexStamp, MOVED, TreeGuard};
 use parking_lot::Mutex;
+use std::hash::{DefaultHasher, Hash, Hasher};
+
+const SAMPLE_HEAD: &str = "1a2b3c4";
 
 pub const SAMPLE_DIFF: &str = "diff --git a/apps/win/src/features/rail/rows.rs b/apps/win/src/features/rail/rows.rs\n--- a/apps/win/src/features/rail/rows.rs\n+++ b/apps/win/src/features/rail/rows.rs\n@@ -40,7 +40,9 @@ pub fn flatten(tree: &RailTree, folded: &HashSet<String>) -> Vec<RailRow> {\n     let mut out = Vec::new();\n-    for m in &tree.machines {\n-        push_machine(m, folded, &mut out);\n+    for m in tree.machines.iter() {\n+        if m.session_count > 0 || !m.info.is_local() {\n+            push_machine(m, folded, &mut out);\n+        }\n     }\n     out\n }\n@@ -88,4 +90,5 @@ fn push_machine(m: &MachineNode, folded: &HashSet<String>, out: &mut Vec<RailRow>) {\n     let key = m.info.id.clone();\n+    let name = m.info.name.trim();\n     out.push(RailRow::machine(m, folded.contains(&key)));\n }\n";
 
@@ -47,6 +51,14 @@ impl SampleGitSource {
             (f.staged, f.unstaged) = (staged, !staged);
         }
     }
+}
+
+fn files_hash(files: &[GitFileChange]) -> u64 {
+    let mut h = DefaultHasher::new();
+    for f in files {
+        (&f.path, f.staged, f.unstaged).hash(&mut h);
+    }
+    h.finish()
 }
 
 impl GitSource for SampleGitSource {
@@ -101,19 +113,55 @@ impl GitSource for SampleGitSource {
         Ok(())
     }
 
-    fn discard(&self, _: &str, change: &GitFileChange) -> Result<(), GitError> {
+    fn file_guard(&self, _: &str, change: &GitFileChange) -> Result<u64, GitError> {
+        Ok(files_hash(std::slice::from_ref(change)))
+    }
+
+    fn stamp(&self, _: &str) -> Result<IndexStamp, GitError> {
+        let s = self.state.lock();
+        let staged: Vec<GitFileChange> = s.files.iter().filter(|f| f.staged).cloned().collect();
+        let branch = s.branches.iter().find(|b| b.current).map(|b| b.name.clone()).unwrap_or_default();
+        Ok(IndexStamp { head: SAMPLE_HEAD.into(), branch, index: files_hash(&staged), staged: !staged.is_empty() })
+    }
+
+    fn amend_target(&self, _: &str) -> Result<Option<HeadInfo>, GitError> {
+        Ok(Some(HeadInfo { hash: SAMPLE_HEAD.into(), label: format!("{SAMPLE_HEAD} Flatten rail rows"), message: "Flatten rail rows".into() }))
+    }
+
+    fn tree_guard(&self, repo: &str) -> Result<TreeGuard, GitError> {
+        let stamp = self.stamp(repo)?;
+        let files = self.state.lock().files.clone();
+        Ok(TreeGuard { stamp, files: files_hash(&files), count: files.len(), merge: None })
+    }
+
+    fn stash(&self, repo: &str, name: &str, untracked: bool, seen: &TreeGuard) -> Result<(), GitError> {
+        if self.tree_guard(repo)? != *seen {
+            return Err(GitError::Blocked(MOVED));
+        }
+        self.state.lock().files.retain(|f| f.kind == GitChangeKind::Untracked && !untracked);
+        self.record(format!("stash {name} untracked={untracked}"));
+        Ok(())
+    }
+
+    fn discard(&self, repo: &str, change: &GitFileChange, seen: u64) -> Result<(), GitError> {
+        if self.file_guard(repo, change)? != seen {
+            return Err(GitError::Blocked(MOVED));
+        }
         self.record(format!("discard {}", change.path));
         self.state.lock().files.retain(|f| f.path != change.path);
         Ok(())
     }
 
-    fn commit(&self, _: &str, message: &str) -> Result<String, GitError> {
-        let m = message.trim();
+    fn commit(&self, repo: &str, req: &CommitReq, _: &CancelFlag) -> Result<String, GitError> {
+        let m = req.message.trim();
         if m.is_empty() {
             return Err(GitError::InvalidName);
         }
+        if self.stamp(repo)? != req.seen {
+            return Err(GitError::Blocked(MOVED));
+        }
         let mut s = self.state.lock();
-        if !s.files.iter().any(|f| f.staged) {
+        if !req.amend && !s.files.iter().any(|f| f.staged) {
             return Err(GitError::Rejected("nothing to commit".into()));
         }
         s.files.retain(|f| f.unstaged);
@@ -121,7 +169,7 @@ impl GitSource for SampleGitSource {
             f.staged = false;
         }
         drop(s);
-        self.record(format!("commit {m}"));
+        self.record(format!("{} {m}", if req.amend { "amend" } else { "commit" }));
         Ok(format!("1a2b3c4 {}", m.lines().next().unwrap_or_default()))
     }
 
@@ -160,7 +208,7 @@ mod tests {
         let p = "apps/win/src/features/rail/rows.rs".to_owned();
         g.stage("/r", std::slice::from_ref(&p)).expect("stage");
         assert!(g.status("/r").expect("s")[0].staged);
-        assert_eq!(g.commit("/r", "Fix").expect("c"), "1a2b3c4 Fix");
+        assert_eq!(g.commit("/r", &CommitReq { message: "Fix".into(), amend: false, seen: g.stamp("/r").expect("stamp") }, &CancelFlag::default()).expect("c"), "1a2b3c4 Fix");
         assert!(g.status("/r").expect("s").iter().all(|f| !f.staged));
         assert!(g.switch_branch("/r", "fix/crop-oom").is_ok());
         assert!(g.branches("/r").expect("b").iter().any(|b| b.current && b.name == "fix/crop-oom"));

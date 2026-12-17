@@ -2,6 +2,7 @@
 
 mod launch;
 mod pages;
+mod tools;
 
 use gpui::{AnyView, App, AppContext, Window};
 use orrery_win::app::root::Root;
@@ -66,5 +67,6 @@ pub fn peers_root(window: &mut Window, cx: &mut App) -> gpui::Entity<Root> {
 pub fn all() -> Vec<Scene> {
     let mut v = pages::scenes();
     v.extend(launch::scenes());
+    v.extend(tools::scenes());
     v
 }

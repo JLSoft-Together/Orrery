@@ -87,9 +87,9 @@ impl InboxView {
     pub fn send_text(&mut self, card_id: &str, cx: &mut Context<Self>) -> Option<AnswerState> {
         let card = self.card(card_id)?;
         let (qid, text) = self.state.begin_text(&card)?;
-        let (input, target, cid, sent) = (self.input.clone(), card.session.clone(), card.id.clone(), text.clone());
+        let (input, ask, cid) = (self.input.clone(), nav::text_ask(&card, &text), card.id.clone());
         cx.spawn(async move |this, cx| {
-            let out = cx.background_spawn(async move { input.submit(&target, &sent) }).await;
+            let out = cx.background_spawn(async move { input.submit(&ask) }).await;
             let _ = this.update(cx, |v, cx| {
                 let done = v.state.finish_text(&cid, &qid, &text, out);
                 if done == AnswerState::Sent(text.clone())
@@ -176,7 +176,7 @@ impl InboxView {
     }
 
     pub(super) fn text_row(&self, card: &InboxCard, cx: &mut Context<Self>) -> Option<AnyElement> {
-        if !nav::is_text_card(card) || !card.can_answer {
+        if !self.takes_text(card) {
             return None;
         }
         let (field, _) = self.fields.get(&card.id)?;

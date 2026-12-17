@@ -4,7 +4,14 @@ use crate::ui::i18n::{t, t_args};
 use crate::ui::kit::{self, DiffItem, DiffRowItem, RowPaint};
 use crate::ui::syntax::{Lang, START, tokenize};
 use crate::vm::git::GitPatchAction;
-use gpui::{AnyElement, ClickEvent, ClipboardItem, Context, MouseButton, MouseDownEvent, Pixels, Point, SharedString, Window, div, prelude::*};
+use gpui::{AnyElement, ClickEvent, ClipboardItem, Context, MouseButton, MouseDownEvent, MouseMoveEvent, Pixels, Point, SharedString, Window, div, prelude::*};
+
+enum CopyWhat {
+    Line(String),
+    Selection,
+    Block(usize),
+    All,
+}
 
 impl ChangesView {
     pub(super) fn item_row(&mut self, ix: usize, cx: &mut Context<Self>) -> AnyElement {
@@ -51,16 +58,22 @@ impl ChangesView {
             selected: r.src.is_some_and(|s| self.state.is_selected(s)),
             current: r.block.is_some() && r.block == self.state.current,
             action,
+            text_sel: self.tsel.sel.and_then(|s| s.span(ix, r.text.len())),
         };
         let (src, block) = (r.src, r.block);
         kit::diff_row(("chg-row", ix), r, paint, cx)
-            .cursor_pointer()
+            .cursor_text()
+            .on_mouse_down(MouseButton::Left, cx.listener(move |this, ev: &MouseDownEvent, window, cx| this.text_down(ix, ev, window, cx)))
+            .on_mouse_move(cx.listener(move |this, ev: &MouseMoveEvent, window, cx| this.text_move(ix, ev, window, cx)))
             .on_click(cx.listener(move |this, ev: &ClickEvent, window, cx| this.click_item(src, block, ev.modifiers().shift, window, cx)))
             .on_mouse_down(MouseButton::Right, cx.listener(move |this, ev: &MouseDownEvent, _, cx| this.open_ctx(ev.position, ix, cx)))
             .into_any_element()
     }
 
     fn click_item(&mut self, src: Option<usize>, block: Option<usize>, extend: bool, window: &mut Window, cx: &mut Context<Self>) {
+        if self.tsel.take_handled() || self.tsel.has_text() {
+            return;
+        }
         if let Some(b) = block {
             self.state.focus_block(b);
         }
@@ -75,15 +88,9 @@ impl ChangesView {
 
     pub fn expand_fold(&mut self, key: &str, cx: &mut Context<Self>) {
         self.ctx = None;
+        self.tsel.reset();
         self.state.expand(key);
         self.code.sync(self.state.diff.list_len());
-        cx.notify();
-    }
-
-    pub fn step_block(&mut self, delta: i32, cx: &mut Context<Self>) {
-        if let Some(ix) = self.state.step_block(delta) {
-            self.code.scroll_to(ix);
-        }
         cx.notify();
     }
 
@@ -98,19 +105,23 @@ impl ChangesView {
             cx.notify();
             return;
         };
+        if !self.is_shown(&path, self.state.side) {
+            cx.notify();
+            return;
+        }
         let preview = patch.lines().filter(|l| l.starts_with(['+', '-']) && !l.starts_with("+++") && !l.starts_with("---")).take(12).map(str::to_owned).collect();
         self.state.confirm = Some(Confirm::RevertBlock { path, block, side: self.state.side, patch, preview });
         cx.notify();
     }
 
     pub(super) fn apply_revert(&mut self, path: &str, block: usize, side: crate::vm::git::GitDiffSide, patch: String, cx: &mut Context<Self>) {
-        let same = self.state.selected.as_deref() == Some(path)
-            && self.state.side == side
+        let same = self.is_shown(path, side)
             && self.state.can_revert_blocks()
             && self.state.diff.revert_patch(block).as_deref() == Some(patch.as_str());
         if same {
             self.apply_patch(patch, GitPatchAction::Discard, cx);
         } else {
+            self.state.note = Some(Note::Key("changes.err.moved"));
             cx.notify();
         }
     }
@@ -131,30 +142,45 @@ impl ChangesView {
     }
 
     fn selection_text(&self) -> Option<String> {
+        if let Some(text) = self.text_selection_string() {
+            return Some(text);
+        }
         let (a, b) = self.state.sel_range()?;
-        let picked: Vec<&str> = self.state.diff.inline.rows().filter(|r| r.src.is_some_and(|s| (a..=b).contains(&s))).map(|r| r.text.as_str()).collect();
+        let picked: Vec<&str> = self.state.diff.inline.rows().filter(|r| r.kind != kit::DiffKind::Note && r.src.is_some_and(|s| (a..=b).contains(&s))).map(|r| r.text.as_str()).collect();
         (!picked.is_empty()).then(|| picked.join("\n"))
     }
 
-    fn ctx_item(id: &'static str, key: &str, text: String, cx: &mut Context<Self>) -> AnyElement {
+    fn ctx_item(id: &'static str, key: &str, what: CopyWhat, cx: &mut Context<Self>) -> AnyElement {
         kit::menu_item(id, false, cx)
             .child(kit::body(t(cx, key), cx))
-            .on_click(cx.listener(move |this, _, _, cx| this.copy(text.clone(), cx)))
+            .on_click(cx.listener(move |this, _, _, cx| {
+                let text = this.copy_source(&what);
+                this.copy(text, cx)
+            }))
             .into_any_element()
+    }
+
+    fn copy_source(&self, what: &CopyWhat) -> String {
+        match what {
+            CopyWhat::Line(text) => text.clone(),
+            CopyWhat::Selection => self.selection_text().unwrap_or_default(),
+            CopyWhat::Block(b) => self.state.diff.inline.copy_block(*b),
+            CopyWhat::All => self.state.diff.inline.copy_all(),
+        }
     }
 
     pub(super) fn ctx_layer(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
         let (at, ix) = self.ctx?;
         let diff = self.state.diff.clone();
         let Some(DiffItem::Row(r)) = diff.inline.items.get(ix) else { return None };
-        let mut items = div().flex().flex_col().child(Self::ctx_item("chg-cp-line", "diff.copy.line", r.text.clone(), cx));
-        if let Some(sel) = self.selection_text() {
-            items = items.child(Self::ctx_item("chg-cp-sel", "diff.copy.selection", sel, cx));
+        let mut items = div().flex().flex_col().child(Self::ctx_item("chg-cp-line", "diff.copy.line", CopyWhat::Line(r.text.clone()), cx));
+        if self.has_text_selection() || self.state.sel_range().is_some() {
+            items = items.child(Self::ctx_item("chg-cp-sel", "diff.copy.selection", CopyWhat::Selection, cx));
         }
         if let Some(b) = r.block {
-            items = items.child(Self::ctx_item("chg-cp-block", "diff.copy.block", diff.inline.copy_block(b), cx));
+            items = items.child(Self::ctx_item("chg-cp-block", "diff.copy.block", CopyWhat::Block(b), cx));
         }
-        items = items.child(Self::ctx_item("chg-cp-all", "diff.copy.all", diff.inline.copy_all(), cx));
+        items = items.child(Self::ctx_item("chg-cp-all", "diff.copy.all", CopyWhat::All, cx));
         Some(kit::context_menu(at, items, cx))
     }
 }

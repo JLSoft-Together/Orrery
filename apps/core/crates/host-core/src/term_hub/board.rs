@@ -4,7 +4,7 @@ use std::sync::{Arc, Mutex, Weak};
 
 use super::track::Track;
 use term_core::client::PtyClient;
-use term_core::menu::{SeenMenu, TermMenu};
+use term_core::menu::{ScreenAsk, SeenMenu, TermMenu};
 
 use crate::sync::lock;
 
@@ -20,6 +20,7 @@ pub struct BoardPane {
     pub id: String,
     pub pid: u32,
     pub running: bool,
+    pub screen: ScreenAsk,
     pub menu: Option<BoardMenu>,
 }
 
@@ -28,6 +29,7 @@ struct Entry {
     links: usize,
     running: bool,
     own: Option<Weak<PtyClient>>,
+    screen: ScreenAsk,
     menu: Option<BoardMenu>,
     track: Option<Weak<Mutex<Track>>>,
     exit: Option<i64>,
@@ -62,7 +64,7 @@ impl TermBoard {
     pub fn register(&self, id: &str, pid: u32, own: Option<Weak<PtyClient>>, track: Option<Weak<Mutex<Track>>>) {
         {
             let mut map = lock(&self.entries);
-            let e = map.entry(id.to_owned()).or_insert(Entry { pid, links: 0, running: true, own: None, menu: None, track: None, exit: None });
+            let e = map.entry(id.to_owned()).or_insert(Entry { pid, links: 0, running: true, own: None, screen: ScreenAsk::Unread, menu: None, track: None, exit: None });
             e.pid = pid;
             e.links += 1;
             e.running = true;
@@ -70,8 +72,10 @@ impl TermBoard {
             if own.is_some() {
                 e.own = own;
                 e.track = track;
+                e.screen = ScreenAsk::Unread;
             } else if e.track.as_ref().is_none_or(|t| t.strong_count() == 0) {
                 e.track = track;
+                e.screen = ScreenAsk::Unread;
             }
         }
         self.changed();
@@ -81,6 +85,7 @@ impl TermBoard {
         let hit = lock(&self.entries).get_mut(id).map(|e| {
             e.running = false;
             e.exit = Some(code);
+            e.screen = ScreenAsk::Unread;
             e.menu = None;
         });
         if hit.is_some() {
@@ -105,9 +110,10 @@ impl TermBoard {
         }
     }
 
-    pub fn set_menu(&self, id: &str, seen: Option<SeenMenu>, now_ms: u64) {
+    pub fn set_screen(&self, id: &str, screen: ScreenAsk, seen: Option<SeenMenu>, now_ms: u64) {
         let hit = lock(&self.entries).get_mut(id).map(|e| {
             let since = e.menu.as_ref().filter(|m| seen.as_ref().is_some_and(|s| s.menu == m.menu)).map_or(now_ms, |m| m.since_ms);
+            e.screen = screen;
             e.menu = seen.map(|s| BoardMenu { menu: s.menu, question: s.question, since_ms: since });
         });
         if hit.is_some() {
@@ -123,11 +129,24 @@ impl TermBoard {
     }
 
     pub fn pane(&self, id: &str) -> Option<BoardPane> {
-        lock(&self.entries).get(id).map(|e| BoardPane { id: id.to_owned(), pid: e.pid, running: e.running, menu: e.menu.clone() })
+        lock(&self.entries).get(id).map(|e| BoardPane { id: id.to_owned(), pid: e.pid, running: e.running, screen: e.screen, menu: e.menu.clone() })
+    }
+
+    pub fn pane_now(&self, id: &str, now_ms: u64) -> Option<BoardPane> {
+        let mut pane = self.pane(id)?;
+        let (screen, seen) = self.track_of(id).map(|t| lock(&t).read_now(now_ms)).unwrap_or_default();
+        let since_ms = pane.menu.as_ref().map_or(now_ms, |m| m.since_ms);
+        pane.screen = screen;
+        pane.menu = seen.map(|s| BoardMenu { menu: s.menu, question: s.question, since_ms });
+        Some(pane)
+    }
+
+    pub fn typed_now(&self, id: &str, text: &str, now_ms: u64) -> bool {
+        self.pane(id).is_some_and(|p| p.running) && self.track_of(id).is_some_and(|t| lock(&t).typed_now(text, now_ms))
     }
 
     pub fn panes(&self) -> Vec<BoardPane> {
-        let mut out: Vec<BoardPane> = lock(&self.entries).iter().map(|(id, e)| BoardPane { id: id.clone(), pid: e.pid, running: e.running, menu: e.menu.clone() }).collect();
+        let mut out: Vec<BoardPane> = lock(&self.entries).iter().map(|(id, e)| BoardPane { id: id.clone(), pid: e.pid, running: e.running, screen: e.screen, menu: e.menu.clone() }).collect();
         out.sort_by(|a, b| a.id.cmp(&b.id));
         out
     }
@@ -179,6 +198,34 @@ mod tests {
         assert!(board.pane("p1").is_none());
         assert_eq!(calls.load(Ordering::SeqCst), 4);
         assert!(board.client("p1").is_none());
+    }
+
+    #[test]
+    fn the_live_screen_is_unread_until_the_output_is_quiet_and_after_a_reset() {
+        let board = TermBoard::default();
+        let track = Arc::new(Mutex::new(Track::new(60, 8)));
+        board.register("p1", 7, None, Some(Arc::downgrade(&track)));
+        let ask = |now| board.pane_now("p1", now).map(|p| p.screen);
+        assert_eq!(ask(5_000), Some(ScreenAsk::Unread));
+        let rule = "\u{2500}".repeat(30);
+        lock(&track).feed(format!("Which port?\r\n{rule}\r\n\u{276f} \r\n{rule}").as_bytes(), 1_000);
+        assert_eq!(ask(1_050), Some(ScreenAsk::Unread));
+        assert_eq!(ask(1_100), Some(ScreenAsk::Clear));
+        lock(&track).feed(b"\x1b[3;3H3000", 1_110);
+        assert_eq!(ask(1_150), Some(ScreenAsk::Unread));
+        assert!(!board.typed_now("p1", "3000", 1_150));
+        assert_eq!(ask(1_210), Some(ScreenAsk::Draft));
+        assert!(board.typed_now("p1", "3000", 1_210) && !board.typed_now("p1", "30", 1_210));
+        lock(&track).feed("\x1b[2J\x1b[HGo on?\r\n\u{276f} 1. Yes\r\n  2. No\r\nEsc to cancel".as_bytes(), 1_300);
+        assert_eq!(ask(1_301), Some(ScreenAsk::Unread));
+        let now = board.pane_now("p1", 1_400).unwrap();
+        assert_eq!((now.screen, now.menu.is_some()), (ScreenAsk::Menu, true));
+        assert_eq!(board.pane("p1").unwrap().screen, ScreenAsk::Unread);
+        lock(&track).reset();
+        assert_eq!(ask(9_000), Some(ScreenAsk::Unread));
+        drop(track);
+        assert_eq!(ask(9_000), Some(ScreenAsk::Unread));
+        assert!(board.pane_now("nope", 1).is_none());
     }
 
     #[test]

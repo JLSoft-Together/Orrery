@@ -13,7 +13,7 @@ fn kind(x: char, y: char) -> GitChangeKind {
     if x == 'D' || y == 'D' {
         return GitChangeKind::Deleted;
     }
-    if x == 'A' {
+    if x == 'A' || y == 'A' {
         return GitChangeKind::Added;
     }
     if x == 'T' || y == 'T' {

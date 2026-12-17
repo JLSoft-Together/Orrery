@@ -1,11 +1,22 @@
 mod actions;
 mod comments;
+mod commit;
+mod conflict;
+pub mod flow;
 pub mod model;
 mod model_inline;
+pub mod model_opts;
+mod opts;
+mod render_opts;
+mod render_split;
 mod render;
+mod render_conflict;
 mod render_diff;
+mod render_flow;
 mod render_inline;
 mod secret;
+mod text_sel;
 mod view;
 
-pub use view::{ChangesDeps, ChangesView, CommitStaged, Menu, ToggleChangesSide, ToggleChangesWrap};
+pub use text_sel::TextSel;
+pub use view::{ChangesDeps, ChangesView, CommitStaged, Menu, OpenLogFn, OpenSourceFn, ToggleChangesSide, ToggleChangesWrap, ToggleDiffOptions};

@@ -16,6 +16,10 @@ pub struct Terminal {
     pub cwd: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub provider: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub claude_session_id: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub codex_session_id: Option<String>,
     pub status: String,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub status_since: Option<String>,

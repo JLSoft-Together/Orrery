@@ -1,0 +1,27 @@
+# win-rail: gộp / tách tab, menu hàng, kéo thả trên rail (`apps/win`, WIN-RAIL15)
+
+Chưa compile, chưa test (2026-12-17). Rail và board: `win-monitor.md`. Layout nhóm (cột, strip tab): `features/workspace/layout.rs`.
+
+| File | Vai trò |
+|---|---|
+| `apps/win/src/features/workspace/regroup.rs::Layout::merge_sessions` | Gộp nhiều session vào một nhóm; cùng bộ có `split_sessions`, `detach_session`, `split_beside` (chỉ shell), `move_session`, `session_peers` |
+| `apps/win/src/features/workspace/regroup.rs::WorkspaceView::merge_sessions` | Bọc `Layout` và gọi `after_change` để focus theo tab vừa chuyển |
+| `apps/win/src/features/workspace/layout.rs::Layout::drop_to_new_group` | Thả ra nhóm mới (có sẵn) |
+| `apps/win/src/features/rail/shape.rs::RailShape` | Hình layout cho rail: `is_open`, `can_split_more` |
+| `apps/win/src/features/rail/shape.rs::Gate` | On, hoặc Off kèm lý do (khoá `WHY_*`) |
+| `apps/win/src/features/rail/shape.rs::RegroupOp` | Thao tác gộp / tách / chuyển gửi xuống workspace |
+| `apps/win/src/features/rail/menu.rs::menu_items` | Menu hàng đủ mục; mục không đích có `Gate` Off kèm lý do |
+| `apps/win/src/features/rail/menu_ui.rs` | Phần render menu của `RailView` (mục disabled hiện lý do) |
+| `apps/win/src/features/rail/dnd.rs::aim` | Quyết định đích thả: Reorder, Merge, Detach, Blocked(lý do), Idle |
+| `apps/win/src/features/rail/dnd.rs::vm_dup` | Id có ở hai máy: bị chặn |
+| `apps/win/src/features/rail/dnd.rs::drop_target` | Gắn đích thả lên từng hàng |
+| `apps/win/src/app/root_ops.rs::Root::regroup` | Nối thao tác gộp / tách vào workspace |
+| `apps/win/src/app/root_ops.rs::Root::drop_project_on_canvas` | Thả đầu project lên canvas: mở project |
+
+## Bất biến
+
+- Gộp, tách, chuyển chỉ dùng `move_tab`, `drop_to_new_group`, `drop_session`, giữ `TabId`. Shell và scrollback không bị tạo lại. Không gọi close, trừ "Đóng" qua hộp xác nhận.
+- Khác project hoặc khác máy: chặn có nhãn. Hàng máy khác disabled "Máy khác".
+- Id trùng giữa hai máy bị chặn ở mọi thao tác.
+- Thả hàng ghim lên hàng ghim là đổi thứ tự ghim. Thả hàng chưa ghim lên hàng ghim là gộp.
+- Đủ 4 nhóm thì tách bị chặn kèm lý do.

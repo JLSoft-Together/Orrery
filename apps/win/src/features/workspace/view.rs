@@ -22,7 +22,7 @@ pub fn hub_agent(l: &LocalLaunch) -> Option<PaneOpen> {
     if l.review || l.command.is_none() {
         return None;
     }
-    l.agent.program().map(|preset| PaneOpen::Agent { preset: preset.to_owned(), cwd: l.cwd.clone(), model: l.model.clone(), permission: l.permission.clone(), effort: l.effort.clone() })
+    l.agent.program().map(|preset| PaneOpen::Agent { preset: preset.to_owned(), cwd: l.cwd.clone(), model: l.model.clone(), permission: l.permission.clone(), effort: l.effort.clone(), resume: l.resume.clone() })
 }
 
 #[derive(Clone, Debug)]
@@ -178,6 +178,7 @@ impl WorkspaceView {
         match &self.layout.active_tab()?.kind {
             TabKind::Tool(ToolTab::Changes { repo }) => Some(repo.clone()),
             TabKind::Tool(ToolTab::Files { root }) => Some(root.clone()),
+            TabKind::Tool(ToolTab::Log { repo }) => Some(repo.clone()),
             kind => self.tab_cwd(kind, cx),
         }
     }
@@ -199,7 +200,7 @@ impl WorkspaceView {
                 let command = l.command.clone();
                 match (pane_host(cx), hub_agent(l)) {
                     (Some(host), Some(open)) => {
-                        let fallback = LocalFallback { cwd: l.cwd.clone(), command };
+                        let fallback = l.resume.is_none().then(|| LocalFallback { cwd: l.cwd.clone(), command });
                         cx.new(|cx| TerminalView::hub_agent(open, fallback, host, cx))
                     }
                     (Some(host), None) if command.is_none() => {
@@ -241,6 +242,15 @@ impl WorkspaceView {
     pub fn open_file(&mut self, root: &str, path: &str, line: Option<u32>, window: &mut Window, cx: &mut Context<Self>) {
         let tool = ToolTab::Files { root: root.to_owned() };
         let id = self.layout.open_tool(tool.clone());
+        self.after_change(window, cx);
+        let view = self.tool_for(id, &tool, window, cx);
+        let panes = self.panes.clone();
+        panes.reveal(&view, path, line, window, cx);
+    }
+
+    pub fn open_file_right(&mut self, root: &str, path: &str, line: Option<u32>, window: &mut Window, cx: &mut Context<Self>) {
+        let tool = ToolTab::Files { root: root.to_owned() };
+        let id = self.layout.open_tool_right(tool.clone());
         self.after_change(window, cx);
         let view = self.tool_for(id, &tool, window, cx);
         let panes = self.panes.clone();

@@ -1,3 +1,4 @@
+use super::dnd::{Target, project_above, ref_at};
 use super::rows::{RailRow, RowKind, SessionFit, show_model};
 use super::view::{RailEvent, RailNav, RailView, session_avail};
 use crate::ui::i18n::{os_name, t, t_args};
@@ -25,7 +26,7 @@ fn clip_query(q: &str) -> String {
 }
 
 impl RailView {
-    fn session_row(&self, row: &RailRow, base: Stateful<gpui::Div>, window: &Window, cx: &mut Context<Self>) -> AnyElement {
+    fn session_row(&self, ix: usize, row: &RailRow, base: Stateful<gpui::Div>, window: &Window, cx: &mut Context<Self>) -> AnyElement {
         let RowKind::Session { id, title, status, provider, model, age, pinned, snoozed, note } = &row.kind else { return base.into_any_element() };
         let full = self.mode == RailMode::Full;
         let agent = if *provider == Provider::Codex { Icon::Codex } else { Icon::Claude };
@@ -44,9 +45,16 @@ impl RailView {
             None => kit::truncate(SharedString::from(title.clone())).into_any_element(),
         };
         let (menu_id, hover_id) = (id.clone(), id.clone());
+        let menu_ref = ref_at(&self.rows, ix);
         let mut r = base
             .tooltip(kit::tip(t(cx, status.key())))
-            .on_mouse_down(MouseButton::Right, cx.listener(move |this, ev: &MouseDownEvent, _, cx| this.open_menu(&menu_id, ev.position, cx)))
+            .on_mouse_down(
+                MouseButton::Right,
+                cx.listener(move |this, ev: &MouseDownEvent, _, cx| match &menu_ref {
+                    Some(r) => this.open_menu_ref(r.clone(), ev.position, cx),
+                    None => this.open_menu(&menu_id, ev.position, cx),
+                }),
+            )
             .on_hover(cx.listener(move |this, on: &bool, _, cx| this.hover_row(&hover_id, *on, cx)))
             .child(kit::status_icon(*status, cx))
             .when(full, |r| r.child(kit::icon(agent, Tone::Tertiary, cx)))
@@ -58,14 +66,7 @@ impl RailView {
             .child(kit::caption(age.clone().unwrap_or_default(), cx).w(Size::AGE).flex_none().text_right());
         let lead = if *pinned { Icon::Pin } else { Icon::Terminal };
         r = r.on_drag(DraggedSession(id.clone()), kit::drag_ghost_at(SharedString::from(title.clone()), lead));
-        if *pinned {
-            let focus = theme(cx).focus;
-            let onto = id.clone();
-            r = r
-                .drag_over::<DraggedSession>(move |s, _, _, _| s.border_t_2().border_color(focus))
-                .on_drop(cx.listener(move |this, d: &DraggedSession, _, cx| this.drop_pin(&d.0, &onto, cx)));
-        }
-        r.into_any_element()
+        self.drop_target(r, Target::Session(id.clone()), cx).into_any_element()
     }
 
     fn icon_row(&self, ix: usize, row: &RailRow, sel: bool, cx: &mut Context<Self>) -> AnyElement {
@@ -121,9 +122,13 @@ impl RailView {
             RowKind::Project { .. } => self.project_row(ix, row, base, cx),
             RowKind::Worktree { branch, count } => {
                 let name: SharedString = branch.clone().map_or_else(|| t(cx, "rail.noBranch"), SharedString::from);
-                base.child(kit::icon(Icon::Branch, Tone::Tertiary, cx)).child(kit::truncate(name)).child(kit::count(*count, cx)).into_any_element()
+                let row = base.child(kit::icon(Icon::Branch, Tone::Tertiary, cx)).child(kit::truncate(name)).child(kit::count(*count, cx));
+                match project_above(&self.rows, ix) {
+                    Some((machine, path)) => self.drop_target(row, Target::Project { machine, path }, cx).into_any_element(),
+                    None => row.into_any_element(),
+                }
             }
-            RowKind::Session { .. } => self.session_row(row, base, window, cx),
+            RowKind::Session { .. } => self.session_row(ix, row, base, window, cx),
             RowKind::Agent { label, status, tool } => base
                 .text_size(Type::SM)
                 .tooltip(kit::tip(t(cx, status.key())))

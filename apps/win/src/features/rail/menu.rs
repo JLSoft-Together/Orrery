@@ -1,11 +1,5 @@
-use super::view::{RailEvent, RailView};
-use crate::ui::i18n::{t, t_args};
+use super::shape::{Gate, RailShape, WHY_ENDED, WHY_MAX, WHY_NO_CHANGES, WHY_NO_ROWS, WHY_NO_TARGET, WHY_NOT_OPEN, WHY_NOT_YET, WHY_REMOTE};
 use crate::ui::icons::Icon;
-use crate::ui::kit::{self, TextInput, Tone};
-use crate::vm::machines::LOCAL_ID;
-use crate::vm::marks::{SNOOZE_LONG_MIN, SNOOZE_SHORT_MIN};
-use crate::vm::status::Status;
-use gpui::{AnyElement, AppContext, Context, Focusable, Pixels, Point, SharedString, Window, div, prelude::*};
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct MenuFacts {
@@ -30,17 +24,36 @@ pub enum MenuItem {
     Snooze60,
     Unsnooze,
     ViewChanges,
+    TurnReview,
     CopyCwd,
     Reveal,
+    SplitRight,
+    SplitDown,
+    MoveTo(u8),
+    MoveToNone,
+    MoveOut,
+    Compact,
+    CtxSources,
+    Fork,
+    Telegram,
     ShowInOrbit,
     ClosePane,
+    CloseOthers,
     Remove,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct MenuEntry {
+    pub item: MenuItem,
+    pub gate: Gate,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum BulkItem {
     Pin,
     Unpin,
+    Group,
+    Ungroup,
     Close,
     Clear,
 }
@@ -57,10 +70,21 @@ impl MenuItem {
             MenuItem::Snooze60 => "rail.menu.snooze60",
             MenuItem::Unsnooze => "rail.menu.unsnooze",
             MenuItem::ViewChanges => "rail.menu.viewChanges",
+            MenuItem::TurnReview => "rail.menu.turnReview",
             MenuItem::CopyCwd => "rail.menu.copyCwd",
             MenuItem::Reveal => "rail.menu.reveal",
+            MenuItem::SplitRight => "rail.menu.splitRight",
+            MenuItem::SplitDown => "rail.menu.splitDown",
+            MenuItem::MoveTo(_) => "rail.menu.moveTo",
+            MenuItem::MoveToNone => "rail.menu.moveToNone",
+            MenuItem::MoveOut => "rail.menu.moveOut",
+            MenuItem::Compact => "rail.menu.compact",
+            MenuItem::CtxSources => "rail.menu.context",
+            MenuItem::Fork => "rail.menu.fork",
+            MenuItem::Telegram => "rail.menu.telegram",
             MenuItem::ShowInOrbit => "rail.menu.orbit",
             MenuItem::ClosePane => "rail.menu.close",
+            MenuItem::CloseOthers => "rail.menu.closeOthers",
             MenuItem::Remove => "rail.menu.remove",
         }
     }
@@ -72,23 +96,32 @@ impl MenuItem {
             MenuItem::Note => Icon::Comment,
             MenuItem::Pin | MenuItem::Unpin => Icon::Pin,
             MenuItem::Snooze15 | MenuItem::Snooze60 | MenuItem::Unsnooze => Icon::Snooze,
-            MenuItem::ViewChanges => Icon::Diff,
+            MenuItem::ViewChanges | MenuItem::TurnReview => Icon::Diff,
             MenuItem::CopyCwd => Icon::Copy,
             MenuItem::Reveal => Icon::Folder,
+            MenuItem::SplitRight | MenuItem::SplitDown | MenuItem::MoveOut => Icon::Split,
+            MenuItem::MoveTo(_) | MenuItem::MoveToNone => Icon::ChevronRight,
+            MenuItem::Compact | MenuItem::CtxSources | MenuItem::Fork | MenuItem::Telegram => Icon::Agent,
             MenuItem::ShowInOrbit => Icon::Orbit,
-            MenuItem::ClosePane => Icon::Close,
+            MenuItem::ClosePane | MenuItem::CloseOthers => Icon::Close,
             MenuItem::Remove => Icon::Trash,
         }
+    }
+
+    pub fn danger(self) -> bool {
+        matches!(self, MenuItem::ClosePane | MenuItem::CloseOthers | MenuItem::Remove)
     }
 }
 
 impl BulkItem {
-    pub const ALL: [BulkItem; 4] = [BulkItem::Pin, BulkItem::Unpin, BulkItem::Close, BulkItem::Clear];
+    pub const ALL: [BulkItem; 6] = [BulkItem::Pin, BulkItem::Unpin, BulkItem::Group, BulkItem::Ungroup, BulkItem::Close, BulkItem::Clear];
 
     pub fn key(self) -> &'static str {
         match self {
             BulkItem::Pin => "rail.bulk.pin",
             BulkItem::Unpin => "rail.bulk.unpin",
+            BulkItem::Group => "rail.bulk.group",
+            BulkItem::Ungroup => "rail.bulk.ungroup",
             BulkItem::Close => "rail.bulk.close",
             BulkItem::Clear => "rail.bulk.clear",
         }
@@ -97,220 +130,174 @@ impl BulkItem {
     pub fn icon(self) -> Icon {
         match self {
             BulkItem::Pin | BulkItem::Unpin => Icon::Pin,
+            BulkItem::Group | BulkItem::Ungroup => Icon::Split,
             BulkItem::Close => Icon::Close,
             BulkItem::Clear => Icon::Minus,
         }
     }
 }
 
-pub fn menu_items(f: &MenuFacts) -> Vec<MenuItem> {
-    let mut v = vec![MenuItem::Open];
-    if f.local {
-        v.push(MenuItem::Rename);
+pub fn bulk_gate(item: BulkItem, all_local: bool, ids: &[String], shape: &RailShape) -> Gate {
+    match item {
+        BulkItem::Group => Gate::when(all_local, WHY_REMOTE).or(shape.group_gate(ids)),
+        BulkItem::Ungroup => Gate::when(all_local, WHY_REMOTE).or(shape.ungroup_gate(ids)),
+        _ => Gate::On,
     }
-    v.push(MenuItem::Note);
-    v.push(if f.pinned { MenuItem::Unpin } else { MenuItem::Pin });
-    if f.local && f.snoozed {
-        v.push(MenuItem::Unsnooze);
-    } else if f.local && f.needs {
-        v.extend([MenuItem::Snooze15, MenuItem::Snooze60]);
-    }
-    if f.local && f.diff_files > 0 {
-        v.push(MenuItem::ViewChanges);
-    }
-    if f.has_cwd {
-        v.push(MenuItem::CopyCwd);
-        if f.local {
-            v.push(MenuItem::Reveal);
-        }
-    }
-    v.push(MenuItem::ShowInOrbit);
-    if f.open && !f.ended {
-        v.push(MenuItem::ClosePane);
-    }
-    if f.ended && f.local {
-        v.push(MenuItem::Remove);
-    }
-    v
 }
 
-impl RailView {
-    pub fn facts(&self, id: &str, cx: &gpui::App) -> Option<MenuFacts> {
-        let vm = self.vm.read(cx);
-        let (m, s) = vm.state_of(id)?;
-        let term = s.terminal(id)?;
-        Some(MenuFacts {
-            local: m.id == LOCAL_ID,
-            pinned: vm.is_pinned_of(&self.ref_of(id)),
-            ended: term.ended_at.is_some(),
-            open: self.open.contains(id),
-            diff_files: term.diff.map_or(0, |d| d.files),
-            needs: crate::vm::tree::session_status(term).needs_owner(),
-            snoozed: vm.is_snoozed(id),
-            has_cwd: term.cwd.as_deref().is_some_and(|c| !c.is_empty()),
-        })
-    }
+fn on(item: MenuItem) -> MenuEntry {
+    MenuEntry { item, gate: Gate::On }
+}
 
-    pub fn open_menu(&mut self, id: &str, at: Point<Pixels>, cx: &mut Context<Self>) {
-        self.menu = Some((id.to_owned(), at));
-        self.peek = None;
-        cx.notify();
-    }
+fn gated(item: MenuItem, gate: Gate) -> MenuEntry {
+    MenuEntry { item, gate }
+}
 
-    pub fn menu_row(&self) -> Option<&str> {
-        self.menu.as_ref().map(|(id, _)| id.as_str())
+pub fn menu_items(f: &MenuFacts, shape: &RailShape, id: &str) -> Vec<MenuEntry> {
+    let ws = |g: Gate| Gate::when(f.local, WHY_REMOTE).or(g);
+    let mut v = vec![on(MenuItem::Open)];
+    if f.local {
+        v.push(on(MenuItem::Rename));
     }
-
-    pub fn close_menu(&mut self, cx: &mut Context<Self>) {
-        let had = self.menu.take().is_some() | self.pmenu.take().is_some() | self.peek.take().is_some();
-        if had {
-            cx.notify();
+    v.push(on(MenuItem::Note));
+    v.push(on(if f.pinned { MenuItem::Unpin } else { MenuItem::Pin }));
+    if f.local && f.snoozed {
+        v.push(on(MenuItem::Unsnooze));
+    } else if f.local && f.needs {
+        v.extend([on(MenuItem::Snooze15), on(MenuItem::Snooze60)]);
+    }
+    if f.local && f.diff_files > 0 {
+        v.push(on(MenuItem::ViewChanges));
+    }
+    if f.local && !f.ended {
+        v.push(gated(MenuItem::TurnReview, Gate::when(f.diff_files > 0, WHY_NO_CHANGES)));
+    }
+    if f.has_cwd {
+        v.push(on(MenuItem::CopyCwd));
+        if f.local {
+            v.push(on(MenuItem::Reveal));
         }
     }
-
-    pub fn pick(&mut self, id: &str, item: MenuItem, window: &mut Window, cx: &mut Context<Self>) {
-        self.menu = None;
-        window.focus(&self.focus, cx);
-        let id = id.to_owned();
-        match item {
-            MenuItem::Open => self.open(id, cx),
-            MenuItem::Rename => self.start_edit(&id, false, window, cx),
-            MenuItem::Note => self.start_edit(&id, true, window, cx),
-            MenuItem::Pin | MenuItem::Unpin => {
-                let r = self.ref_of(&id);
-                self.vm.update(cx, |m, cx| m.toggle_pin_of(&r, cx));
-            }
-            MenuItem::Snooze15 | MenuItem::Snooze60 | MenuItem::Unsnooze => {
-                let min = match item {
-                    MenuItem::Snooze15 => Some(SNOOZE_SHORT_MIN),
-                    MenuItem::Snooze60 => Some(SNOOZE_LONG_MIN),
-                    _ => None,
-                };
-                self.vm.update(cx, |m, cx| m.snooze(&id, min, cx));
-            }
-            MenuItem::ViewChanges => cx.emit(RailEvent::ViewDiff(id)),
-            MenuItem::CopyCwd | MenuItem::Reveal => {
-                let cwd = self.vm.read(cx).state.terminal(&id).and_then(|t| t.cwd.clone());
-                if let Some(cwd) = cwd {
-                    if item == MenuItem::CopyCwd {
-                        cx.write_to_clipboard(gpui::ClipboardItem::new_string(cwd));
-                    } else {
-                        cx.reveal_path(std::path::Path::new(&cwd));
-                    }
-                }
-            }
-            MenuItem::ShowInOrbit => cx.emit(RailEvent::ShowInOrbit(id)),
-            MenuItem::ClosePane | MenuItem::Remove => cx.emit(RailEvent::CloseSession(id)),
-        }
-        cx.notify();
+    v.push(gated(MenuItem::SplitRight, ws(Gate::when(shape.is_open(id), WHY_NOT_OPEN).or(Gate::when(shape.can_split_more(), WHY_MAX)))));
+    v.push(gated(MenuItem::SplitDown, Gate::Off(WHY_NO_ROWS)));
+    let targets = shape.move_targets(id);
+    if targets.is_empty() {
+        v.push(gated(MenuItem::MoveToNone, Gate::Off(WHY_NO_TARGET)));
+    } else {
+        v.extend(targets.into_iter().map(|g| gated(MenuItem::MoveTo(g as u8), ws(Gate::On))));
     }
-
-    pub fn start_rename(&mut self, id: &str, window: &mut Window, cx: &mut Context<Self>) {
-        self.start_edit(id, false, window, cx);
-    }
-
-    fn start_edit(&mut self, id: &str, note: bool, window: &mut Window, cx: &mut Context<Self>) {
-        let vm = self.vm.read(cx);
-        let text = if note {
-            vm.note_of(id).unwrap_or_default().to_owned()
-        } else {
-            let Some(title) = vm.state.terminal(id).map(crate::vm::tree::session_title) else { return };
-            title
-        };
-        let hint = t(cx, if note { "rail.noteHint" } else { "rail.renameHint" });
-        let input = cx.new(|cx| TextInput::new(hint, None, cx));
-        input.update(cx, |i, cx| i.set_text(&text, cx));
-        let h = input.focus_handle(cx);
-        window.focus(&h, cx);
-        self.renaming = Some((id.to_owned(), input));
-        self.noting = note;
-        cx.notify();
-    }
-
-    pub fn commit_rename(&mut self, cx: &mut Context<Self>) {
-        let Some((id, input)) = self.renaming.take() else { return };
-        let text = input.read(cx).text().to_owned();
-        if self.noting {
-            self.vm.update(cx, |m, cx| m.set_note(&id, &text, cx));
-        } else {
-            self.vm.update(cx, |m, cx| m.rename(&id, &text, cx));
-        }
-        cx.notify();
-    }
-
-    pub fn cancel_rename(&mut self, cx: &mut Context<Self>) {
-        if self.renaming.take().is_some() {
-            cx.notify();
+    v.push(gated(MenuItem::MoveOut, ws(shape.move_out_gate(id))));
+    if f.local {
+        v.push(gated(MenuItem::Compact, Gate::when(!f.ended, WHY_ENDED)));
+        if f.has_cwd {
+            v.push(on(MenuItem::CtxSources));
         }
     }
-
-    pub fn renaming(&self) -> Option<&str> {
-        self.renaming.as_ref().map(|(id, _)| id.as_str())
+    v.push(gated(MenuItem::Fork, Gate::Off(WHY_NOT_YET)));
+    v.push(gated(MenuItem::Telegram, Gate::Off(WHY_NOT_YET)));
+    v.push(on(MenuItem::ShowInOrbit));
+    if f.open && !f.ended {
+        v.push(on(MenuItem::ClosePane));
     }
-
-    fn bulk_layer(&self, at: Point<Pixels>, cx: &mut Context<Self>) -> AnyElement {
-        let n = self.multi.len().to_string();
-        let mut col = div().flex().flex_col().child(kit::menu_section(t_args(cx, "rail.bulk.title", &[("count", n)]), cx));
-        for (i, item) in BulkItem::ALL.into_iter().enumerate() {
-            let tone = if item == BulkItem::Close { Tone::Status(Status::Error) } else { Tone::Secondary };
-            col = col.child(
-                kit::menu_item(("rail-bulk", i), false, cx)
-                    .child(kit::icon(item.icon(), tone, cx))
-                    .child(kit::truncate(t(cx, item.key())))
-                    .on_click(cx.listener(move |this, _, _, cx| this.bulk(item, cx))),
-            );
-        }
-        kit::context_menu(at, col, cx)
+    if f.open {
+        v.push(gated(MenuItem::CloseOthers, ws(shape.close_others_gate(id))));
     }
-
-    pub(super) fn menu_layer(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
-        let (id, at) = self.menu.clone()?;
-        if self.multi.len() >= 2 && self.multi.contains(&id) {
-            return Some(self.bulk_layer(at, cx));
-        }
-        let facts = self.facts(&id, cx)?;
-        let title = self.vm.read(cx).state_of(&id).and_then(|(_, s)| s.terminal(&id)).map(crate::vm::tree::session_title).unwrap_or_default();
-        let mut col = div().flex().flex_col().child(kit::menu_section(SharedString::from(title), cx));
-        for (i, item) in menu_items(&facts).into_iter().enumerate() {
-            let pick = id.clone();
-            let label = match item {
-                MenuItem::ViewChanges => t_args(cx, item.key(), &[("count", facts.diff_files.to_string())]),
-                _ => t(cx, item.key()),
-            };
-            let tone = if matches!(item, MenuItem::ClosePane | MenuItem::Remove) { Tone::Status(Status::Error) } else { Tone::Secondary };
-            col = col.child(
-                kit::menu_item(("rail-menu", i), false, cx)
-                    .child(kit::icon(item.icon(), tone, cx))
-                    .child(kit::truncate(label))
-                    .on_click(cx.listener(move |this, _, window, cx| this.pick(&pick, item, window, cx))),
-            );
-        }
-        Some(kit::context_menu(at, col, cx))
+    if f.ended && f.local {
+        v.push(on(MenuItem::Remove));
     }
+    v
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::features::rail::shape::{WHY_ALONE, WHY_MAX, WHY_NO_OTHERS, WHY_SAME_TAB};
 
     fn facts(local: bool, pinned: bool, ended: bool, open: bool, diff_files: u32) -> MenuFacts {
         MenuFacts { local, pinned, ended, open, diff_files, needs: false, snoozed: false, has_cwd: false }
     }
 
+    fn shape(groups: &[&[Option<&str>]]) -> RailShape {
+        RailShape::new(groups.iter().map(|g| g.iter().map(|t| t.map(str::to_owned)).collect()).collect(), 4)
+    }
+
+    fn items(f: &MenuFacts, sh: &RailShape) -> Vec<MenuItem> {
+        menu_items(f, sh, "a").into_iter().map(|e| e.item).collect()
+    }
+
+    fn gate_of(f: &MenuFacts, sh: &RailShape, item: MenuItem) -> Gate {
+        menu_items(f, sh, "a").into_iter().find(|e| e.item == item).map(|e| e.gate).expect("item present")
+    }
+
     #[test]
     fn menu_depends_on_session_facts() {
-        let f = facts(true, false, false, true, 3);
-        assert_eq!(menu_items(&f), [MenuItem::Open, MenuItem::Rename, MenuItem::Note, MenuItem::Pin, MenuItem::ViewChanges, MenuItem::ShowInOrbit, MenuItem::ClosePane]);
-        let peer = facts(false, true, true, false, 3);
-        assert_eq!(menu_items(&peer), [MenuItem::Open, MenuItem::Note, MenuItem::Unpin, MenuItem::ShowInOrbit]);
-        assert!(menu_items(&facts(true, false, true, false, 0)).contains(&MenuItem::Remove));
+        let sh = shape(&[&[Some("a")]]);
+        let local = items(&facts(true, false, false, true, 3), &sh);
+        assert_eq!(&local[..5], [MenuItem::Open, MenuItem::Rename, MenuItem::Note, MenuItem::Pin, MenuItem::ViewChanges]);
+        assert!(local.contains(&MenuItem::ClosePane) && local.contains(&MenuItem::CloseOthers) && local.contains(&MenuItem::Compact));
+        let peer = items(&facts(false, true, true, false, 3), &sh);
+        assert_eq!(&peer[..3], [MenuItem::Open, MenuItem::Note, MenuItem::Unpin]);
+        assert!(!peer.contains(&MenuItem::Compact) && !peer.contains(&MenuItem::Rename) && !peer.contains(&MenuItem::ClosePane));
+        assert!(items(&facts(true, false, true, false, 0), &sh).contains(&MenuItem::Remove));
         let needs = MenuFacts { needs: true, ..facts(true, false, false, false, 0) };
-        assert!(menu_items(&needs).contains(&MenuItem::Snooze15) && menu_items(&needs).contains(&MenuItem::Snooze60));
+        assert!(items(&needs, &sh).contains(&MenuItem::Snooze15) && items(&needs, &sh).contains(&MenuItem::Snooze60));
         let snoozed = MenuFacts { snoozed: true, ..needs };
-        assert!(menu_items(&snoozed).contains(&MenuItem::Unsnooze) && !menu_items(&snoozed).contains(&MenuItem::Snooze15));
+        assert!(items(&snoozed, &sh).contains(&MenuItem::Unsnooze) && !items(&snoozed, &sh).contains(&MenuItem::Snooze15));
         let cwd = MenuFacts { has_cwd: true, ..facts(true, false, false, false, 0) };
-        assert!(menu_items(&cwd).contains(&MenuItem::CopyCwd) && menu_items(&cwd).contains(&MenuItem::Reveal));
+        assert!(items(&cwd, &sh).contains(&MenuItem::CopyCwd) && items(&cwd, &sh).contains(&MenuItem::Reveal));
         let peer_cwd = MenuFacts { has_cwd: true, ..facts(false, false, false, false, 0) };
-        assert!(menu_items(&peer_cwd).contains(&MenuItem::CopyCwd) && !menu_items(&peer_cwd).contains(&MenuItem::Reveal));
+        assert!(items(&peer_cwd, &sh).contains(&MenuItem::CopyCwd) && !items(&peer_cwd, &sh).contains(&MenuItem::Reveal));
+    }
+
+    #[test]
+    fn workspace_items_follow_the_layout() {
+        let f = facts(true, false, false, true, 0);
+        let one = shape(&[&[Some("a")]]);
+        assert_eq!(gate_of(&f, &one, MenuItem::SplitRight), Gate::On);
+        assert_eq!(gate_of(&f, &one, MenuItem::SplitDown), Gate::Off(WHY_NO_ROWS));
+        assert_eq!(gate_of(&f, &one, MenuItem::MoveToNone), Gate::Off(WHY_NO_TARGET));
+        assert_eq!(gate_of(&f, &one, MenuItem::MoveOut), Gate::Off(WHY_ALONE));
+        assert_eq!(gate_of(&f, &one, MenuItem::CloseOthers), Gate::Off(WHY_NO_OTHERS));
+        let two = shape(&[&[Some("a"), Some("b")], &[Some("c")]]);
+        assert_eq!(gate_of(&f, &two, MenuItem::MoveTo(1)), Gate::On);
+        assert_eq!(gate_of(&f, &two, MenuItem::MoveOut), Gate::On);
+        assert_eq!(gate_of(&f, &two, MenuItem::CloseOthers), Gate::On);
+        assert!(!items(&f, &two).contains(&MenuItem::MoveToNone) && !items(&f, &two).contains(&MenuItem::MoveTo(0)));
+        let full = RailShape::new(vec![vec![Some("a".into())], vec![None], vec![None]], 3);
+        assert_eq!(gate_of(&f, &full, MenuItem::SplitRight), Gate::Off(WHY_MAX));
+        let outside = RailShape::new(vec![vec![Some("zz".into())]], 4);
+        assert_eq!(gate_of(&f, &outside, MenuItem::SplitRight), Gate::Off(WHY_NOT_OPEN));
+        let closed = facts(true, false, false, false, 0);
+        assert_eq!(gate_of(&closed, &two, MenuItem::MoveTo(1)), Gate::On);
+        assert!(!items(&closed, &two).contains(&MenuItem::CloseOthers));
+    }
+
+    #[test]
+    fn remote_rows_lock_every_workspace_item_and_unavailable_items_say_why() {
+        let remote = facts(false, false, false, true, 0);
+        let two = shape(&[&[Some("a"), Some("b")], &[Some("c")]]);
+        for item in [MenuItem::SplitRight, MenuItem::MoveTo(1), MenuItem::MoveOut, MenuItem::CloseOthers] {
+            assert_eq!(gate_of(&remote, &two, item), Gate::Off(WHY_REMOTE), "{item:?}");
+        }
+        let local = facts(true, false, false, true, 0);
+        assert_eq!(gate_of(&local, &two, MenuItem::Fork), Gate::Off(WHY_NOT_YET));
+        assert_eq!(gate_of(&local, &two, MenuItem::Telegram), Gate::Off(WHY_NOT_YET));
+        assert_eq!(gate_of(&local, &two, MenuItem::TurnReview), Gate::Off(WHY_NO_CHANGES));
+        assert_eq!(gate_of(&facts(true, false, false, true, 2), &two, MenuItem::TurnReview), Gate::On);
+        assert_eq!(gate_of(&facts(true, false, true, false, 0), &two, MenuItem::Compact), Gate::Off(WHY_ENDED));
+    }
+
+    #[test]
+    fn bulk_group_and_ungroup_need_local_sessions_and_the_right_shape() {
+        let two = shape(&[&[Some("a"), Some("b")], &[Some("c")]]);
+        let ab: Vec<String> = vec!["a".into(), "b".into()];
+        let ac: Vec<String> = vec!["a".into(), "c".into()];
+        assert_eq!(bulk_gate(BulkItem::Group, true, &ac, &two), Gate::On);
+        assert_eq!(bulk_gate(BulkItem::Group, true, &ab, &two), Gate::Off(WHY_SAME_TAB));
+        assert_eq!(bulk_gate(BulkItem::Group, false, &ac, &two), Gate::Off(WHY_REMOTE));
+        assert_eq!(bulk_gate(BulkItem::Ungroup, true, &ab, &two), Gate::On);
+        assert_eq!(bulk_gate(BulkItem::Ungroup, false, &ab, &two), Gate::Off(WHY_REMOTE));
+        assert_eq!(bulk_gate(BulkItem::Pin, false, &ab, &two), Gate::On);
+        assert_eq!(BulkItem::ALL.len(), 6);
     }
 }

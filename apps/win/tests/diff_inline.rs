@@ -101,9 +101,14 @@ fn blocks_step_focus_and_revert_wait_for_confirm(cx: &mut TestAppContext) {
     view.update(cx, |v, cx| v.step_block(1, cx));
     assert_eq!(view.read_with(cx, |v, _| v.state().current), Some(1));
     view.update(cx, |v, cx| v.step_block(1, cx));
-    assert_eq!(view.read_with(cx, |v, _| v.state().current), Some(0));
+    assert_eq!(view.read_with(cx, |v, _| (v.state().current, v.state().edge)), (Some(1), Some(1)));
+    view.update(cx, |v, cx| v.step_block(1, cx));
+    cx.run_until_parked();
+    assert_eq!(view.read_with(cx, |v, _| (v.state().selected.clone(), v.state().current)), (Some("apps/win/src/features/rail/view.rs".to_owned()), Some(0)));
     view.update(cx, |v, cx| v.step_block(-1, cx));
-    assert_eq!(view.read_with(cx, |v, _| v.state().current), Some(1));
+    view.update(cx, |v, cx| v.step_block(-1, cx));
+    cx.run_until_parked();
+    assert_eq!(view.read_with(cx, |v, _| (v.state().selected.clone(), v.state().current)), (Some(ROWS.to_owned()), Some(1)));
     assert!(git.log().is_empty());
     view.update(cx, |v, cx| v.request_revert(1, cx));
     assert!(view.read_with(cx, |v, _| matches!(&v.state().confirm, Some(Confirm::RevertBlock { block: 1, preview, .. }) if !preview.is_empty())));
@@ -152,7 +157,7 @@ fn twenty_thousand_lines_load_fold_expand_and_render(cx: &mut TestAppContext) {
     assert!(view.read_with(cx, |v, _| v.state().diff.inline.items.len() > before));
     view.update(cx, |v, cx| v.step_block(-1, cx));
     cx.run_until_parked();
-    assert_eq!(view.read_with(cx, |v, _| v.state().current), Some(view.read_with(cx, |v, _| v.state().diff.inline.block_count()) - 1));
+    assert_eq!(view.read_with(cx, |v, _| (v.state().current, v.state().edge)), (Some(0), Some(-1)));
 }
 
 #[gpui::test]

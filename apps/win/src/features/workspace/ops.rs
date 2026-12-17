@@ -91,6 +91,7 @@ impl WorkspaceView {
             TabKind::Local(l) => l.cwd.clone(),
             TabKind::Tool(ToolTab::Changes { repo }) => Some(repo.clone()),
             TabKind::Tool(ToolTab::Files { root }) => Some(root.clone()),
+            TabKind::Tool(ToolTab::Log { repo }) => Some(repo.clone()),
         }
     }
 

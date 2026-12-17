@@ -7,7 +7,7 @@ use crate::features::inbox::InboxView;
 use crate::features::launch::NewSessionView;
 use crate::features::orbit::OrbitView;
 use crate::features::palette::PaletteView;
-use crate::features::rail::{RailEvent, RailView};
+use crate::features::rail::{DraggedProject, RailEvent, RailView};
 use crate::features::settings::{apply_locale, apply_theme};
 use crate::features::statusbar::statusbar;
 use crate::features::usage::UsageView;
@@ -108,14 +108,16 @@ impl Root {
                 RailEvent::CloseMany(ids) => this.request_close_many(ids, window, cx),
                 RailEvent::ShowInOrbit(id) => this.show_in_orbit(id, window, cx),
                 RailEvent::OpenSettings => this.run(Command::Settings, window, cx),
+                RailEvent::Regroup(op) => this.regroup(op, window, cx),
+                RailEvent::Agent(tool, id) => this.rail_agent(*tool, id, window, cx),
             }),
             cx.subscribe_in(&workspace, window, |this, _, ev: &WorkspaceEvent, window, cx| match ev {
                 WorkspaceEvent::ViewDiff(id) => this.view_diff(id, window, cx),
                 WorkspaceEvent::Focused(id) => {
-                    let open = this.workspace.read(cx).open_sessions();
+                    let shape = this.rail_shape(cx);
                     this.rail.update(cx, |r, cx| {
                         r.select(id.clone(), cx);
-                        r.set_open(open, cx);
+                        r.set_shape(shape, cx);
                     });
                 }
                 WorkspaceEvent::FocusMode(_) => cx.notify(),
@@ -317,7 +319,11 @@ impl Render for Root {
         };
         let main = page.unwrap_or_else(|| self.workspace.clone().into_any_element());
         let banners = self.banners(cx);
-        let main = div().flex_1().min_w_0().flex().flex_col().children(banners).child(main);
+        let (focus, drop_zone) = (theme(cx).focus, self.page == Page::Workspace);
+        let main = div().id("main-area").flex_1().min_w_0().flex().flex_col().children(banners).child(main).when(drop_zone, |d| {
+            d.drag_over::<DraggedProject>(move |s, _, _, _| s.bg(focus.opacity(0.06)))
+                .on_drop(cx.listener(|this, d: &DraggedProject, window, cx| this.drop_project_on_canvas(d, window, cx)))
+        });
         let overlay = self.overlay_layer(cx);
         let toasts = self.toast_layer(cx);
         let hide_rail = self.compact || (self.page == Page::Workspace && self.workspace.read(cx).in_focus_mode());

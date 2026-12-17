@@ -3,7 +3,7 @@ use std::time::{SystemTime, UNIX_EPOCH};
 use term_core::bookmarks::{Bookmark, TermBookmarks, Toggle};
 use term_core::history::{finish_plan, CmdEntry};
 use term_core::marks::{FinishedCommand, ShellMarks};
-use term_core::menu::{read_screen, Gate, MenuState, SeenMenu, MENU_THROTTLE_MS};
+use term_core::menu::{holds_only, read_screen, scan_screen, Gate, MenuState, ScreenAsk, SeenMenu, MENU_THROTTLE_MS};
 use term_core::{ModelConfig, TermModel};
 
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -23,6 +23,8 @@ impl MarksDelta {
     }
 }
 
+pub const QUIET_MS: u64 = 100;
+
 pub fn wall_ms() -> u64 {
     SystemTime::now().duration_since(UNIX_EPOCH).map_or(0, |d| d.as_millis() as u64)
 }
@@ -36,11 +38,12 @@ pub struct Track {
     last_exit: Option<i64>,
     cols: u16,
     rows: u16,
+    last_output: Option<u64>,
 }
 
 impl Track {
     pub fn new(cols: u16, rows: u16) -> Track {
-        Track { model: TermModel::new(ModelConfig::new(cols.max(2), rows.max(1))), marks: ShellMarks::new(), bookmarks: TermBookmarks::new(), menu: MenuState::new(), running: None, last_exit: None, cols: cols.max(2), rows: rows.max(1) }
+        Track { model: TermModel::new(ModelConfig::new(cols.max(2), rows.max(1))), marks: ShellMarks::new(), bookmarks: TermBookmarks::new(), menu: MenuState::new(), running: None, last_exit: None, cols: cols.max(2), rows: rows.max(1), last_output: None }
     }
 
     pub fn last_exit(&self) -> Option<i64> {
@@ -63,6 +66,8 @@ impl Track {
         self.marks.reset();
         self.bookmarks.clear();
         self.running = None;
+        self.last_output = None;
+        self.menu.detach();
         MarksDelta { dropped: self.marks.take_dropped(), bookmarks_dropped: self.bookmarks.list_mut().take_dropped(), ..MarksDelta::default() }
     }
 
@@ -102,6 +107,7 @@ impl Track {
         }
         if !at.is_empty() || !bytes.is_empty() {
             self.menu.schedule(now, MENU_THROTTLE_MS);
+            self.last_output = Some(now);
         }
         out
     }
@@ -118,10 +124,25 @@ impl Track {
         self.menu.deadline()
     }
 
-    pub fn poll_menu(&mut self, now: u64) -> Option<Option<SeenMenu>> {
+    pub fn read_now(&self, now: u64) -> (ScreenAsk, Option<SeenMenu>) {
+        if !self.quiet(now) {
+            return (ScreenAsk::Unread, None);
+        }
+        scan_screen(&read_screen(&self.model))
+    }
+
+    pub fn typed_now(&self, text: &str, now: u64) -> bool {
+        self.quiet(now) && holds_only(&read_screen(&self.model), text)
+    }
+
+    fn quiet(&self, now: u64) -> bool {
+        self.last_output.is_some_and(|at| now >= at + QUIET_MS)
+    }
+
+    pub fn poll_menu(&mut self, now: u64) -> Option<(ScreenAsk, Option<SeenMenu>)> {
         let model = &self.model;
         let tick = self.menu.poll(now, Gate { enabled: false, observe: true }, || read_screen(model))?;
-        tick.seen_changed.then(|| self.menu.seen().cloned())
+        (tick.seen_changed || tick.ask_changed).then(|| (self.menu.ask(), self.menu.seen().cloned()))
     }
 }
 
@@ -155,7 +176,7 @@ mod tests {
         let screen = "Do you want to proceed?\r\n\u{276f} 1. Yes\r\n  2. No, and tell Claude what to do differently (esc)\r\n\r\nEnter to confirm \u{b7} Esc to cancel\r\n";
         t.feed(screen.as_bytes(), 0);
         assert!(t.poll_menu(10).is_none());
-        let seen = t.poll_menu(MENU_THROTTLE_MS + 1).flatten().expect("menu");
+        let seen = t.poll_menu(MENU_THROTTLE_MS + 1).and_then(|(_, seen)| seen).expect("menu");
         assert_eq!(seen.menu.items.len(), 2);
         assert!(t.poll_menu(MENU_THROTTLE_MS * 3).is_none());
     }

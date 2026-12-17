@@ -1,7 +1,9 @@
-use super::model::{ChangesState, build_diff};
+use super::model::{ChangesState, DiffBuild, build_diff_opts, build_fetched};
+use super::text_sel::TextSel;
 use crate::ui::i18n::t;
 use crate::ui::icons::Icon;
-use crate::ui::kit::{CodeScroll, TextInput};
+use crate::ui::kit::{CodeScroll, SplitScroll, TextArea, TextAreaEvent, TextInput};
+use crate::vm::git_flow::CancelFlag;
 use crate::vm::comments::CommentTarget;
 use crate::vm::git::{GitDiffSide, GitSource};
 use crate::vm::notes::NoteStore;
@@ -9,11 +11,16 @@ use crate::vm::pane_input::PaneInput;
 use crate::vm::prefs::SidePanel;
 use crate::vm::prefs_store;
 use crate::vm::watch::RepoWatcher;
+use core_vm::diff::DiffLayout;
 use gpui::{App, AppContext, Context, Entity, FocusHandle, Focusable, Subscription, Task, actions};
 use std::rc::Rc;
 use std::sync::Arc;
 
-actions!(changes, [ToggleChangesSide, ToggleChangesWrap, CommitStaged]);
+actions!(changes, [ToggleChangesSide, ToggleChangesWrap, CommitStaged, ToggleDiffOptions]);
+
+pub type OpenSourceFn = Rc<dyn Fn(&str, &str, usize, &mut App)>;
+
+pub type OpenLogFn = Rc<dyn Fn(&str, &mut App)>;
 
 pub type TargetsFn = Rc<dyn Fn(&App) -> Vec<CommentTarget>>;
 
@@ -30,6 +37,7 @@ pub struct ChangesDeps {
 pub enum Menu {
     Branches,
     Targets(Vec<CommentTarget>),
+    Options,
 }
 
 pub struct ChangesView {
@@ -37,10 +45,20 @@ pub struct ChangesView {
     pub(super) deps: ChangesDeps,
     pub(super) state: ChangesState,
     pub(super) menu: Option<Menu>,
-    pub(super) commit_input: Entity<TextInput>,
+    pub(super) commit_input: Entity<TextArea>,
+    pub(super) cancel: Option<CancelFlag>,
+    pub(super) confirm_seq: u64,
+    pub(super) conflict_seq: u64,
+    pub(super) stash_input: Entity<TextInput>,
+    pub(super) open_log: Option<OpenLogFn>,
     pub(super) comment_input: Entity<TextInput>,
     pub(super) code: CodeScroll,
     pub(super) ctx: Option<(gpui::Point<gpui::Pixels>, usize)>,
+    pub(super) tsel: TextSel,
+    pub(super) split: SplitScroll,
+    pub(super) shown: Option<(String, GitDiffSide)>,
+    pub(super) opt_ix: Option<usize>,
+    pub(super) open_source: Option<OpenSourceFn>,
     pub(super) refreshes: usize,
     token: u64,
     status_token: u64,
@@ -57,9 +75,27 @@ impl Focusable for ChangesView {
 
 impl ChangesView {
     pub fn new(repo: String, deps: ChangesDeps, cx: &mut Context<Self>) -> ChangesView {
-        let commit_input = cx.new(|cx| TextInput::new(t(cx, "changes.commit.placeholder"), Some(Icon::Commit), cx));
+        let draft = super::commit::draft(&repo, cx);
+        let commit_input = cx.new(|cx| {
+            let mut area = TextArea::new("changes-commit", t(cx, "changes.commit.placeholder"), cx).max_lines(6);
+            if !draft.is_empty() {
+                area.set_text(&draft, cx);
+            }
+            area
+        });
         let comment_input = cx.new(|cx| TextInput::new(t(cx, "changes.comment.placeholder"), Some(Icon::Comment), cx));
-        let subs = vec![cx.observe(&commit_input, |_, _, cx| cx.notify()), cx.observe(&comment_input, |_, _, cx| cx.notify())];
+        let stash_input = cx.new(|cx| TextInput::new(t(cx, "changes.stash.name"), None, cx).named("changes-stash"));
+        let subs = vec![
+            cx.subscribe(&commit_input, |v: &mut ChangesView, _, ev: &TextAreaEvent, cx| match ev {
+                TextAreaEvent::Changed(text) => {
+                    super::commit::keep_draft(&v.repo, text, cx);
+                    cx.notify();
+                }
+                TextAreaEvent::Submit => v.commit(cx),
+            }),
+            cx.observe(&commit_input, |_, _, cx| cx.notify()),
+            cx.observe(&comment_input, |_, _, cx| cx.notify()),
+        ];
         let watch = deps.watcher.watch(&repo).map(|h| {
             cx.spawn(async move |this, cx| {
                 while h.ticks.recv().await.is_ok() {
@@ -75,9 +111,19 @@ impl ChangesView {
             state: ChangesState::default(),
             menu: None,
             commit_input,
+            cancel: None,
+            confirm_seq: 0,
+            conflict_seq: 0,
+            stash_input,
+            open_log: None,
             comment_input,
             code: CodeScroll::default(),
             ctx: None,
+            tsel: TextSel::default(),
+            split: SplitScroll::default(),
+            shown: None,
+            opt_ix: None,
+            open_source: None,
             refreshes: 0,
             token: 0,
             status_token: 0,
@@ -85,6 +131,7 @@ impl ChangesView {
             _watch: watch,
             _subs: subs,
         };
+        v.state.opts = super::opts::read_opts(cx);
         v.load_notes(cx);
         v.load(cx);
         v
@@ -107,18 +154,44 @@ impl ChangesView {
         self.status_token += 1;
         let mine = self.status_token;
         let (git, repo) = (self.deps.git.clone(), self.repo.clone());
-        let task = cx.background_spawn(async move { (git.status(&repo), git.branches(&repo).unwrap_or_default()) });
+        let task = cx.background_spawn(async move {
+            let stamp = git.stamp(&repo).ok();
+            (stamp, git.status(&repo), git.branches(&repo).unwrap_or_default())
+        });
         cx.spawn(async move |this, cx| {
-            let (result, branches) = task.await;
+            let (stamp, result, branches) = task.await;
             let _ = this.update(cx, |v, cx| {
                 if v.status_token != mine {
                     return;
                 }
+                v.state.flow.settling = false;
+                let amended = v.amended_text();
+                v.state.flow.set_stamp(stamp.filter(|_| result.is_ok()));
+                v.drop_amend_text(amended, cx);
                 v.state.branches = branches;
                 if let Some(keep) = v.state.set_files(result) {
                     v.select(&keep.path, true, cx);
                 }
+                v.load_flow(mine, cx);
                 cx.notify();
+            });
+        })
+        .detach();
+    }
+
+    fn load_flow(&mut self, mine: u64, cx: &mut Context<Self>) {
+        let (git, repo) = (self.deps.git.clone(), self.repo.clone());
+        let task = cx.background_spawn(async move { (git.merge_state(&repo).ok().flatten(), git.amend_target(&repo).ok().flatten()) });
+        cx.spawn(async move |this, cx| {
+            let (merge, head) = task.await;
+            let _ = this.update(cx, |v, cx| {
+                if v.status_token == mine {
+                    v.state.flow.merge = merge;
+                    let amended = v.amended_text();
+                    v.state.flow.set_head(head);
+                    v.drop_amend_text(amended, cx);
+                    cx.notify();
+                }
             });
         })
         .detach();
@@ -128,28 +201,70 @@ impl ChangesView {
         if !force && self.state.selected.as_deref() == Some(path) {
             return;
         }
-        let Some(change) = self.state.change(path).cloned() else { return };
+        let Some(change) = self.state.change(path).cloned() else {
+            self.state.jump = None;
+            return;
+        };
         if !force {
             self.state.side = super::model::side_for(&change);
         }
         self.state.begin_diff(path);
+        self.sync_conflict(&change, cx);
         self.token += 1;
         let mine = self.token;
-        let (git, repo, side) = (self.deps.git.clone(), self.repo.clone(), self.state.side);
-        let task = cx.background_spawn(async move { build_diff(&git.diff_side(&repo, &change, side).unwrap_or_default(), &change.path) });
+        let (git, repo, side, opts) = (self.deps.git.clone(), self.repo.clone(), self.state.side, self.state.opts);
+        let key = (change.path.clone(), side);
+        let task = cx.background_spawn(async move { build_fetched(git.diff_side_ws(&repo, &change, side, opts.whitespace), &change.path, &opts) });
+        self.await_build(task, mine, key, cx);
+        cx.notify();
+    }
+
+    pub(super) fn rebuild(&mut self, cx: &mut Context<Self>) {
+        let Some(path) = self.state.selected.clone() else { return };
+        if self.state.diff_loading || self.state.diff.failed.is_some() || super::model_opts::needs_refetch(&self.state.diff.opts(), &self.state.opts) {
+            self.select(&path, true, cx);
+            return;
+        }
+        self.token += 1;
+        let mine = self.token;
+        let (text, opts, key) = (self.state.diff.text.clone(), self.state.opts, (path.clone(), self.state.side));
+        let task = cx.background_spawn(async move { build_diff_opts(&text, &path, &opts) });
+        self.await_build(task, mine, key, cx);
+        cx.notify();
+    }
+
+    pub(super) fn is_shown(&self, path: &str, side: GitDiffSide) -> bool {
+        self.state.selected.as_deref() == Some(path) && self.state.side == side && self.shown.as_ref().is_some_and(|(p, s)| p == path && *s == side)
+    }
+
+    fn await_build(&mut self, task: Task<DiffBuild>, mine: u64, key: (String, GitDiffSide), cx: &mut Context<Self>) {
         cx.spawn(async move |this, cx| {
             let build = task.await;
             let _ = this.update(cx, |v, cx| {
-                if v.token == mine {
-                    v.ctx = None;
-                    v.code.sync(build.list_len());
-                    v.state.set_diff(build);
-                    cx.notify();
+                if v.token != mine {
+                    return;
                 }
+                let same = v.shown.as_ref() == Some(&key) && v.state.diff.text == build.text && v.state.diff.failed == build.failed && v.state.diff.opts == build.opts;
+                let moved = v.shown.as_ref().map(|k| &k.0) != Some(&key.0);
+                if !same {
+                    v.ctx = None;
+                    v.tsel.reset_swallowing();
+                }
+                v.code.sync(build.list_len());
+                v.split.set_counts(build.split.left.len(), build.split.right.len());
+                if moved {
+                    v.split.reset();
+                }
+                let jumped = v.state.jump.is_some();
+                v.state.set_diff(build);
+                v.shown = Some(key);
+                if jumped || (!same && !moved && v.state.opts.layout == DiffLayout::Split) {
+                    v.reveal_current();
+                }
+                cx.notify();
             });
         })
         .detach();
-        cx.notify();
     }
 
     pub fn set_side(&mut self, side: GitDiffSide, cx: &mut Context<Self>) {

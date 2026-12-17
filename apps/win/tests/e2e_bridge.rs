@@ -207,6 +207,7 @@ fn common_commands_vm_menu_status_answer_notify(cx: &mut TestAppContext) {
         security: false,
         open_label: "Open".into(),
         actions: vec![],
+        reply: None,
     });
     let log = call(cx, &ctx, Cmd::NotifyLog { since: None }).unwrap();
     let last = log.as_array().unwrap().last().unwrap().clone();

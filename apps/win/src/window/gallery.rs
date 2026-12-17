@@ -51,8 +51,8 @@ fn column(cx: &mut App) -> AnyElement {
                     .child(kit::segment("g-s1", t(cx, "changes.side.unstaged"), true, cx))
                     .child(kit::segment("g-s2", t(cx, "changes.side.staged"), false, cx))
                     .into_any_element(),
-                kit::tab("g-tab-a", kit::icon(Icon::Terminal, Tone::Tertiary, cx), "zsh", true, div().id("g-close-a"), cx).into_any_element(),
-                kit::tab("g-tab-b", kit::icon(Icon::Claude, Tone::Tertiary, cx), "Claude", false, div().id("g-close-b"), cx).into_any_element(),
+                kit::tab("g-tab-a", kit::icon(Icon::Terminal, Tone::Tertiary, cx), "zsh", true, kit::icon_button("g-close-a", Icon::Close, cx), cx).into_any_element(),
+                kit::tab("g-tab-b", kit::icon(Icon::Claude, Tone::Tertiary, cx), "Claude", false, kit::icon_button("g-close-b", Icon::Close, cx), cx).into_any_element(),
             ],
             cx,
         ),

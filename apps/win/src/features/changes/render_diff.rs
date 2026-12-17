@@ -144,10 +144,20 @@ impl ChangesView {
     }
 
     pub(super) fn diff_panel(&mut self, cx: &mut Context<Self>) -> AnyElement {
+        let note = if self.side_panel(cx).collapsed { self.note_line(cx) } else { None };
+        if let Some(panel) = self.conflict_panel(cx) {
+            return div().size_full().flex().flex_col().children(note).child(div().flex_1().min_h_0().child(panel)).into_any_element();
+        }
         let body: AnyElement = if self.state.diff_loading && self.state.diff.rows.is_empty() {
             kit::shimmer(8, cx).p(Space::XL).into_any_element()
-        } else if self.state.diff.rows.is_empty() {
+        } else if let Some(key) = self.state.diff.failed {
+            kit::empty_state(Icon::Error, t(cx, "changes.diffFailed"), t(cx, key), cx).into_any_element()
+        } else if self.state.diff.inline.binary {
+            kit::empty_state(Icon::File, t(cx, "changes.binary.title"), t(cx, "changes.binary.body"), cx).into_any_element()
+        } else if self.state.diff.rows.is_empty() || (self.state.diff.hidden_imports > 0 && self.state.diff.inline.items.is_empty()) {
             kit::empty_state(Icon::Diff, t(cx, "changes.noDiff.title"), t(cx, "changes.noDiff.body"), cx).into_any_element()
+        } else if self.split_active() {
+            self.split_view(cx)
         } else {
             let (widest, wrap) = (self.state.diff.widest, self.wrap(cx));
             let mut scroll = std::mem::take(&mut self.code);
@@ -163,8 +173,10 @@ impl ChangesView {
             .size_full()
             .flex()
             .flex_col()
+            .children(note)
             .children(self.file_bar(cx))
-            .child(div().flex_1().min_h_0().py(Space::SM).child(body))
+            .children(self.opts_note(cx))
+            .child(div().flex_1().min_h_0().py(Space::SM).child(self.text_stage(body, cx)))
             .children(self.composer(cx))
             .children(self.comment_bar(cx))
             .into_any_element()

@@ -49,3 +49,8 @@ Phần Monitor + Workspace thêm ở round 6. Khung app: `win.md`, kit: `win-kit
 - Phím: `ctrl-shift-t` mở lại pane, `ctrl-alt-t` terminal mới, `ctrl-tab` overview, `ctrl-shift-enter` focus, `ctrl-alt-p` project, `ctrl-shift-m` compact, `ctrl-shift-b` bề rộng rail, `` ` `` command panel (Quỹ đạo).
 - QA: `--board`, `--compact`, `--rail=`, `--peek=`, `--multi=`, `--focus`, `--away`, `--overlay=projects|layout|overview`.
 
+## File con
+
+- Gộp / tách tab, menu hàng, kéo thả trên rail: `win-rail.md`.
+- Dòng 2 thẻ board (branch, lượt gần nhất, Xem diff): `win-board-turn.md`.
+

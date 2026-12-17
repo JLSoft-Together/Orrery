@@ -2,7 +2,7 @@ use crate::ui::i18n::{t, t_args};
 use crate::ui::icons::Icon;
 use crate::ui::kit::{ButtonKind, SheetAct, SheetModel, SheetRow, Step};
 use crate::vm::channels::{Reply, bool_of, list_of, num_of, str_of};
-use crate::vm::turn::{TurnFile, turn_summary};
+use crate::vm::turn::{TurnFile, parse_files, turn_summary};
 use gpui::{App, SharedString};
 use serde_json::{Value, json};
 
@@ -17,6 +17,7 @@ enum Stage {
 pub struct TurnReviewSheet {
     pub root: String,
     pub checkpoint: Option<String>,
+    pub pair: Option<(String, String)>,
     pub files: Vec<TurnFile>,
     pub error: Option<String>,
     stage: Stage,
@@ -24,7 +25,11 @@ pub struct TurnReviewSheet {
 
 impl TurnReviewSheet {
     pub fn new(root: String) -> TurnReviewSheet {
-        TurnReviewSheet { root, checkpoint: None, files: Vec::new(), error: None, stage: Stage::State }
+        TurnReviewSheet { root, checkpoint: None, pair: None, files: Vec::new(), error: None, stage: Stage::State }
+    }
+
+    pub fn for_pair(root: String, before: String, after: String) -> TurnReviewSheet {
+        TurnReviewSheet { root, checkpoint: None, pair: Some((before, after)), files: Vec::new(), error: None, stage: Stage::Diff }
     }
 
     fn abs(&self, path: &str) -> String {
@@ -34,20 +39,6 @@ impl TurnReviewSheet {
 
 pub fn newest_checkpoint(v: &Value) -> Option<String> {
     list_of(v, "list").iter().filter_map(|c| Some((num_of(c, "at").unwrap_or(0.0) as i64, str_of(c, "id")?.to_owned()))).max_by_key(|(at, _)| *at).map(|(_, id)| id)
-}
-
-pub fn parse_files(v: &Value) -> Vec<TurnFile> {
-    list_of(v, "files")
-        .iter()
-        .filter_map(|f| {
-            Some(TurnFile {
-                path: str_of(f, "path")?.to_owned(),
-                status: str_of(f, "status").unwrap_or("M").to_owned(),
-                added: num_of(f, "added").map(|n| n as u64),
-                removed: num_of(f, "removed").map(|n| n as u64),
-            })
-        })
-        .collect()
 }
 
 impl SheetModel for TurnReviewSheet {
@@ -68,6 +59,9 @@ impl SheetModel for TurnReviewSheet {
     }
 
     fn load(&self) -> Option<(&'static str, Vec<Value>)> {
+        if let Some((before, after)) = &self.pair {
+            return Some(("ccm:cp-diff", vec![json!({ "root": self.root, "id": before, "to": after })]));
+        }
         match &self.checkpoint {
             None => Some(("ccm:cp-state", vec![json!(self.root)])),
             Some(id) => Some(("ccm:cp-diff", vec![json!({ "root": self.root, "id": id })])),
@@ -80,6 +74,10 @@ impl SheetModel for TurnReviewSheet {
             return false;
         }
         self.error = None;
+        if self.pair.is_some() {
+            self.files = parse_files(data);
+            return false;
+        }
         if self.checkpoint.is_none() {
             self.checkpoint = newest_checkpoint(data);
             self.stage = Stage::Diff;
@@ -98,33 +96,40 @@ impl SheetModel for TurnReviewSheet {
     fn hint(&self, cx: &App) -> Option<SharedString> {
         Some(match &self.error {
             Some(e) => t_args(cx, "agent.turn.error", &[("error", e.clone())]),
+            None if self.pair.is_some() => t(cx, "agent.turn.pairHint"),
             None => t(cx, "agent.turn.hint"),
         })
     }
 
     fn field(&self, cx: &App) -> Option<SharedString> {
-        Some(t(cx, "agent.turn.message"))
+        self.pair.is_none().then(|| t(cx, "agent.turn.message"))
     }
 
     fn rows(&self, cx: &App) -> Vec<SheetRow> {
         self.files
             .iter()
-            .map(|f| SheetRow {
-                id: f.path.clone(),
-                title: f.path.clone(),
-                badge: Some(SharedString::from(f.status.clone())),
-                meta: Some(format!("+{} -{}", f.added.unwrap_or(0), f.removed.unwrap_or(0))),
-                actions: vec![
-                    SheetAct::new("diff", t(cx, "agent.turn.diff"), ButtonKind::Ghost).icon(Icon::Diff),
-                    SheetAct::new("undo", t(cx, "agent.turn.undo"), ButtonKind::Danger).enabled(self.checkpoint.is_some()),
-                ],
-                ..Default::default()
+            .map(|f| {
+                let mut actions = vec![SheetAct::new("diff", t(cx, "agent.turn.diff"), ButtonKind::Ghost).icon(Icon::Diff)];
+                if self.pair.is_none() {
+                    actions.push(SheetAct::new("undo", t(cx, "agent.turn.undo"), ButtonKind::Danger).enabled(self.checkpoint.is_some()));
+                }
+                SheetRow {
+                    id: f.path.clone(),
+                    title: f.path.clone(),
+                    badge: Some(SharedString::from(f.status.clone())),
+                    meta: Some(format!("+{} -{}", f.added.unwrap_or(0), f.removed.unwrap_or(0))),
+                    actions,
+                    ..Default::default()
+                }
             })
             .collect()
     }
 
     fn foot(&self, _: &[String], field: &str, cx: &App) -> Vec<SheetAct> {
-        let ready = !self.files.is_empty() && !field.trim().is_empty();
+        if self.pair.is_some() {
+            return vec![SheetAct::new("keep", t(cx, "agent.turn.keep"), ButtonKind::Ghost)];
+        }
+        let ready = !self.files.is_empty() && !field.trim().is_empty() && self.pair.is_none();
         vec![
             SheetAct::new("keep", t(cx, "agent.turn.keep"), ButtonKind::Ghost),
             SheetAct::new("push", t(cx, "agent.turn.commitPush"), ButtonKind::Secondary).enabled(ready),
@@ -140,7 +145,7 @@ impl SheetModel for TurnReviewSheet {
                 None => Step::Nothing,
             },
             ("keep", _) => Step::Close,
-            ("commit" | "push", _) if !field.trim().is_empty() && !self.files.is_empty() => {
+            ("commit" | "push", _) if !field.trim().is_empty() && !self.files.is_empty() && self.pair.is_none() => {
                 self.stage = if act == "push" { Stage::Push } else { Stage::Commit };
                 Step::Call { channel: "ccm:git-commit", args: vec![json!({ "root": self.root, "message": field.trim(), "scan": true })] }
             }
@@ -194,5 +199,18 @@ mod tests {
         assert!(!none.parse(&json!({ "ok": true, "list": [] })));
         assert!(!none.parse(&json!({ "ok": false, "error": "denied" })));
         assert_eq!(none.error.as_deref(), Some("denied"));
+    }
+
+    #[gpui::test]
+    fn pair_sheet_diffs_before_to_after_and_blocks_commit_undo(cx: &mut gpui::TestAppContext) {
+        let mut s = TurnReviewSheet::for_pair("/r".into(), "b1".into(), "a1".into());
+        assert_eq!(s.load(), Some(("ccm:cp-diff", vec![json!({ "root": "/r", "id": "b1", "to": "a1" })])));
+        assert!(!s.parse(&json!({ "ok": true, "files": [{ "path": "src/a.rs", "status": "M", "added": 2, "removed": 1 }] })));
+        assert_eq!(s.files.len(), 1);
+        assert_eq!(s.checkpoint, None);
+        assert_eq!(cx.update(|cx| s.act("commit", None, &[], "msg", cx)), Step::Nothing);
+        assert_eq!(cx.update(|cx| s.act("undo", Some("src/a.rs"), &[], "", cx)), Step::Nothing);
+        assert!(!s.parse(&json!({ "ok": false, "error": "unknown" })));
+        assert_eq!(s.error.as_deref(), Some("unknown"));
     }
 }

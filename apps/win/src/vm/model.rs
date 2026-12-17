@@ -3,7 +3,7 @@ use super::commands::SessionCommands;
 use super::dto::Event;
 use super::git::GitSource;
 use super::host_view::HostView;
-use super::machines::{MachineInfo, PeerMachine, Questions, SessionRef};
+use super::machines::{MachineInfo, PeerMachine, Questions};
 use super::source::{Conn, SessionSource, SourceMsg};
 use super::state::MonitorState;
 use super::touched::{Touched, VmChanged};
@@ -181,20 +181,6 @@ impl VmModel {
             return Some((&self.local, &self.state));
         }
         self.peers.iter().find(|p| p.state.terminal(session).is_some()).map(|p| (&p.info, &p.state))
-    }
-
-    pub fn state_for(&self, r: &SessionRef) -> Option<&MonitorState> {
-        if r.machine == self.local.id {
-            return self.state.terminal(&r.id).map(|_| &self.state);
-        }
-        self.peers.iter().find(|p| p.info.id == r.machine && p.state.terminal(&r.id).is_some()).map(|p| &p.state)
-    }
-
-    pub fn questions_of(&self, machine: &str) -> Option<&Questions> {
-        if machine == self.local.id {
-            return Some(&self.questions);
-        }
-        self.peers.iter().find(|p| p.info.id == machine).map(|p| &p.questions)
     }
 
     fn load_cache(&mut self, cx: &mut Context<Self>) {

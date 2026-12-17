@@ -10,7 +10,7 @@ use serde::Deserialize;
 use term_core::menu::{TermMenu, TermMenuKind};
 
 use super::rail_feed::RailContext;
-use crate::term_hub::BoardPane;
+use crate::term_hub::{is_clear, BoardPane};
 
 #[derive(Clone, Debug, Default, Deserialize)]
 #[serde(rename_all = "camelCase", default)]
@@ -111,13 +111,13 @@ pub fn build_inbox(state: &MonitorState, ctx: &InboxContext, rail: Option<&RailC
 
 pub fn answer_plan(item: &InboxItem, pane: Option<&BoardPane>) -> Option<InboxAnswerPlan> {
     let entry = pane.and_then(|p| p.menu.as_ref()).map(|m| InboxAnswerEntry { menu: answer_menu(&m.menu), question: m.question.clone() });
-    inbox_answer_plan(item, entry.as_ref(), pane.is_some_and(|p| p.running))
+    inbox_answer_plan(item, entry.as_ref(), pane.is_some_and(|p| p.running), is_clear(pane))
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::term_hub::BoardMenu;
+    use crate::term_hub::{BoardMenu, ScreenAsk};
     use core_vm::derive::inbox::InboxReason;
     use core_vm::derive::inbox_answer::InboxAnswerPlan;
     use term_core::menu::TermMenuItem;
@@ -162,7 +162,7 @@ mod tests {
     #[test]
     fn a_hub_menu_turns_into_an_inbox_item_with_answer_options() {
         let st = state_with_pid(4242);
-        let board = vec![BoardPane { id: "pty-1".into(), pid: 4242, running: true, menu: Some(BoardMenu { menu: menu(), question: "Run it?".into(), since_ms: 1_000 }) }];
+        let board = vec![BoardPane { id: "pty-1".into(), pid: 4242, running: true, screen: ScreenAsk::Menu, menu: Some(BoardMenu { menu: menu(), question: "Run it?".into(), since_ms: 1_000 }) }];
         let items = build_inbox(&st, &InboxContext::default(), None, &board, 0);
         let item = items.iter().find(|i| i.reason == InboxReason::Menu).expect("menu item");
         assert_eq!(item.pane_key.as_deref(), Some("pty-1"));
@@ -173,6 +173,18 @@ mod tests {
         }
         let ended = BoardPane { running: false, ..board[0].clone() };
         assert!(answer_plan(item, Some(&ended)).is_none());
+    }
+
+    #[test]
+    fn a_question_takes_text_only_on_a_screen_known_to_have_no_menu() {
+        let item: InboxItem = serde_json::from_value(serde_json::json!({ "id": "i", "reason": "question", "terminalId": "t1", "paneKey": "pty-1", "stamp": "s" })).unwrap();
+        let pane = |screen, menu| BoardPane { id: "pty-1".into(), pid: 1, running: true, screen, menu };
+        assert!(matches!(answer_plan(&item, Some(&pane(ScreenAsk::Clear, None))), Some(InboxAnswerPlan::Text { .. })));
+        assert!(answer_plan(&item, Some(&pane(ScreenAsk::Unread, None))).is_none());
+        assert!(answer_plan(&item, Some(&pane(ScreenAsk::Unsure, None))).is_none());
+        let seen = BoardMenu { menu: menu(), question: "Run it?".into(), since_ms: 1 };
+        assert!(answer_plan(&item, Some(&pane(ScreenAsk::Menu, Some(seen)))).is_none());
+        assert!(answer_plan(&item, None).is_none());
     }
 
     #[test]

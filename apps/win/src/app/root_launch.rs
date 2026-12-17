@@ -1,6 +1,8 @@
 use super::root::Root;
 use crate::features::launch::agent_choice::{Resolve, choices_from, resolve};
 use crate::features::launch::extras::Extras;
+use crate::features::launch::{QuickAction, resume};
+use crate::features::workspace::layout::ToolTab;
 use crate::features::launch::switcher::{Switcher, current_project, entries_from, entries_ordered};
 use crate::vm::launch::LaunchRequest;
 use crate::vm::launch_prefs::{self, mru_key};
@@ -45,7 +47,21 @@ impl Root {
 
     pub(super) fn launch_extras(&self, cx: &Context<Self>) -> Extras {
         let prefs = prefs_store::try_get(cx).cloned().unwrap_or_default();
-        Extras { templates: prefs.launch_templates, defaults: prefs.project_defaults, mru: prefs.project_mru, full_at: self.full_at, now: jiff::Timestamp::now().as_second(), ..Default::default() }
+        let vm = self.vm.read(cx);
+        let (resumes, live_sessions) = resume::collect(&vm.state, &self.workspace.read(cx).open_sessions());
+        let repos = vm.worktrees.table.mains().iter().map(|m| core_vm::entities::dir_key(m)).collect();
+        Extras { templates: prefs.launch_templates, defaults: prefs.project_defaults, mru: prefs.project_mru, full_at: self.full_at, now: jiff::Timestamp::now().as_second(), resumes, live_sessions, repos, ..Default::default() }
+    }
+
+    pub(super) fn launch_quick(&mut self, action: QuickAction, window: &mut Window, cx: &mut Context<Self>) {
+        let tool = match action {
+            QuickAction::Files { root } => root.or_else(|| dirs::home_dir().map(|h| h.to_string_lossy().into_owned())).map(|root| ToolTab::Files { root }),
+            QuickAction::Changes { repo } => Some(ToolTab::Changes { repo }),
+            QuickAction::Log { repo } => Some(ToolTab::Log { repo }),
+        };
+        let Some(tool) = tool else { return };
+        self.show_page(super::root::Page::Workspace, window, cx);
+        self.workspace.update(cx, |w, cx| w.open_tool(tool, window, cx));
     }
 
     pub(super) fn launch_with_account(&mut self, req: LaunchRequest, window: &mut Window, cx: &mut Context<Self>) {

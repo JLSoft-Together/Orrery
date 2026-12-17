@@ -1,15 +1,19 @@
 use super::code::{CodeLine, LineExt, LineTone, code_line_ext};
 use super::diff_model::{DiffKind, DiffRowItem};
+use super::diff_select::snap_nearest;
 use super::text::{Tone, caption, icon, mono};
 use super::tip::tip;
+use crate::ui::fonts;
 use crate::ui::icons::Icon;
 use crate::ui::syntax::Span;
 use crate::ui::theme::{Theme, mix, theme};
-use crate::ui::tokens::{Size, Space};
-use gpui::{AnyElement, App, Div, ElementId, Hsla, SharedString, Stateful, div, prelude::*};
+use crate::ui::tokens::{Size, Space, Type};
+use gpui::{AnyElement, App, Div, ElementId, Hsla, Pixels, SharedString, Stateful, TextRun, Window, div, prelude::*};
+use std::ops::Range;
 
 pub const CURRENT_TINT: f32 = 0.10;
 pub const MARK_TINT: f32 = 0.38;
+pub const TEXT_SELECT_TINT: f32 = 0.34;
 
 pub struct RowPaint<'a> {
     pub spans: &'a [Span],
@@ -17,6 +21,25 @@ pub struct RowPaint<'a> {
     pub selected: bool,
     pub current: bool,
     pub action: Option<Option<AnyElement>>,
+    pub text_sel: Option<Range<usize>>,
+}
+
+pub fn select_color(th: &Theme) -> Hsla {
+    mix(th.surface, th.focus, TEXT_SELECT_TINT)
+}
+
+pub fn text_left(has_lead: bool) -> Pixels {
+    let lead = if has_lead { Size::CODE_ROW } else { Size::NONE };
+    Size::GUTTER * 2.0 + lead + Space::LG
+}
+
+pub fn col_at_x(window: &Window, text: &str, x: Pixels) -> usize {
+    if text.is_empty() {
+        return 0;
+    }
+    let run = TextRun { len: text.len(), font: fonts::mono(), color: gpui::black(), background_color: None, underline: None, strikethrough: None };
+    let shaped = window.text_system().shape_line(SharedString::from(text.to_owned()), Type::SM, &[run], None);
+    snap_nearest(text, shaped.closest_index_for_x(x))
 }
 
 pub fn tone_of(kind: DiffKind) -> LineTone {
@@ -53,7 +76,8 @@ pub fn diff_row(id: impl Into<ElementId>, row: &DiffRowItem, paint: RowPaint<'_>
         wrap: paint.wrap,
         selected: paint.selected,
     };
-    let ext = LineExt { lead: paint.action, mark_color: mark_color(row.kind, th) };
+    let select = paint.text_sel.filter(|r| r.start < r.end).map(|r| (r, select_color(th)));
+    let ext = LineExt { lead: paint.action, mark_color: mark_color(row.kind, th), select };
     let el = code_line_ext(id, line, ext, cx);
     if !paint.current {
         return el;
@@ -111,6 +135,8 @@ pub fn gap_row(id: impl Into<ElementId>, content: impl IntoElement, cx: &App) ->
         .items_center()
         .gap(Space::SM)
         .px(Space::MD)
+        .text_size(Type::SM)
+        .text_color(theme(cx).ink_muted)
         .child(mono(SharedString::from("\u{22EF}"), Tone::Tertiary, cx))
         .child(content)
 }
@@ -135,6 +161,24 @@ mod tests {
             }
             assert!(mark_color(DiffKind::Ctx, &th).is_none());
         }
+    }
+
+    #[test]
+    fn select_color_differs_from_surface_and_marks() {
+        for id in ThemeId::CORE {
+            let th = Theme::load(id);
+            let sel = select_color(&th);
+            assert_ne!(sel, th.surface, "{}", id.as_str());
+            for k in [DiffKind::Add, DiffKind::Del] {
+                assert_ne!(Some(sel), mark_color(k, &th), "{} {k:?}", id.as_str());
+            }
+        }
+    }
+
+    #[test]
+    fn text_left_counts_gutters_lead_and_sign() {
+        assert_eq!(text_left(false), gpui::px(98.0));
+        assert_eq!(text_left(true), gpui::px(116.0));
     }
 
     #[test]

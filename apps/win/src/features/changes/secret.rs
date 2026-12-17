@@ -1,52 +1,46 @@
+use super::actions::error_note;
 use super::model::{Confirm, Note};
 use super::view::ChangesView;
 use crate::ui::i18n::{t, t_args};
 use crate::ui::icons::Icon;
 use crate::ui::kit::{self, ButtonKind, Tone};
 use crate::ui::tokens::Space;
-use crate::vm::git::GitDiffSide;
-use crate::vm::secret_guard::{SecretHit, group_hits, kind_key, later_notice, scan_diff, without_path};
+use crate::vm::git::GitError;
+use crate::vm::git_flow::{CANCELLED, CommitReq, MOVED};
+use crate::vm::secret_guard::{SecretHit, group_hits, kind_key, later_notice, without_path};
+use crate::vm::secret_staged::SCAN_FAILED;
 use gpui::{AnyElement, AppContext, Context, IntoElement, MouseButton, SharedString, div, prelude::*};
+use std::sync::atomic::Ordering;
 use std::time::Instant;
 
-pub fn staged_patch(parts: &[(String, String)]) -> String {
-    let mut out = String::new();
-    for (path, diff) in parts {
-        if !diff.starts_with("diff --git ") {
-            out.push_str(&format!("diff --git a/{path} b/{path}\n"));
-        }
-        out.push_str(diff);
-        if !diff.ends_with('\n') {
-            out.push('\n');
-        }
-    }
-    out
-}
-
 impl ChangesView {
-    pub(super) fn scan_then_commit(&mut self, message: String, cx: &mut Context<Self>) {
-        if self.state.busy {
-            return;
-        }
-        let staged: Vec<_> = self.state.files.iter().filter(|f| f.staged).cloned().collect();
-        let (git, repo) = (self.deps.git.clone(), self.repo.clone());
+    pub(super) fn scan_then_commit(&mut self, req: CommitReq, cx: &mut Context<Self>) {
+        let cancel = self.begin_commit();
+        let (git, repo, stop) = (self.deps.git.clone(), self.repo.clone(), cancel.clone());
         self.state.busy = true;
         let start = Instant::now();
-        let task = cx.background_spawn(async move {
-            let parts: Vec<(String, String)> = staged.iter().map(|f| (f.path.clone(), git.diff_side(&repo, f, GitDiffSide::Staged).unwrap_or_default())).collect();
-            scan_diff(&staged_patch(&parts))
-        });
+        let task = cx.background_spawn(async move { git.scan_staged(&repo, &stop) });
         cx.spawn(async move |this, cx| {
-            let hits = task.await;
+            let found = task.await;
             let _ = this.update(cx, |v, cx| {
                 v.state.busy = false;
                 if later_notice(start.elapsed().as_millis() as u64) {
                     v.state.note = Some(Note::Key("secretGuard.scanned"));
                 }
-                if hits.is_empty() {
-                    v.commit_now(message, cx);
-                } else {
-                    v.state.confirm = Some(Confirm::Secrets { message, hits });
+                match found {
+                    _ if cancel.load(Ordering::SeqCst) => {
+                        v.end_commit();
+                        v.state.note = Some(Note::Key(CANCELLED));
+                    }
+                    Ok(hits) if hits.is_empty() => v.commit_now(req, cx),
+                    Ok(hits) => {
+                        v.end_commit();
+                        v.state.confirm = Some(Confirm::Secrets { req, hits });
+                    }
+                    Err(_) => {
+                        v.end_commit();
+                        v.state.note = Some(Note::Key(SCAN_FAILED));
+                    }
                 }
                 cx.notify();
             });
@@ -56,14 +50,40 @@ impl ChangesView {
     }
 
     pub fn unstage_secret(&mut self, path: &str, cx: &mut Context<Self>) {
-        let Some(Confirm::Secrets { message, hits }) = self.state.confirm.take() else { return };
-        let left = without_path(&hits, path);
-        if !left.is_empty() {
-            self.state.confirm = Some(Confirm::Secrets { message, hits: left });
+        if self.state.busy {
+            return;
         }
-        let paths = vec![path.to_owned()];
+        let Some(Confirm::Secrets { req, .. }) = &self.state.confirm else { return };
+        let (seen, path) = (req.seen.clone(), path.to_owned());
+        let paths = self.state.change(&path).map(|f| f.paths()).unwrap_or_else(|| vec![path.clone()]);
         let (git, repo) = (self.deps.git.clone(), self.repo.clone());
-        cx.background_spawn(async move { git.unstage(&repo, &paths) }).detach();
+        self.state.busy = true;
+        let task = cx.background_spawn(async move {
+            if git.stamp(&repo)? != seen {
+                return Err(GitError::Blocked(MOVED));
+            }
+            git.unstage(&repo, &paths)?;
+            git.stamp(&repo)
+        });
+        cx.spawn(async move |this, cx| {
+            let res = task.await;
+            let _ = this.update(cx, |v, cx| {
+                v.state.busy = false;
+                v.state.flow.settling = true;
+                match (res, v.state.confirm.take()) {
+                    (Ok(stamp), Some(Confirm::Secrets { mut req, hits })) => {
+                        let left = without_path(&hits, &path);
+                        req.seen = stamp;
+                        v.state.confirm = (!left.is_empty()).then_some(Confirm::Secrets { req, hits: left });
+                    }
+                    (Err(e), _) => v.state.note = Some(error_note(&e, cx)),
+                    (Ok(_), other) => v.state.confirm = other,
+                }
+                v.load(cx);
+                cx.notify();
+            });
+        })
+        .detach();
         cx.notify();
     }
 
@@ -103,24 +123,5 @@ impl ChangesView {
             .on_mouse_down(MouseButton::Left, cx.listener(|this, _, _, cx| this.cancel_pending(cx)))
             .child(dialog)
             .into_any_element()
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn staged_patch_adds_headers_so_hits_carry_the_path() {
-        let parts = vec![
-            ("a/.env".to_owned(), "@@ -0,0 +1 @@\n+TOKEN=ghp_A1b2C3d4E5f6G7h8I9j0K1l2M3n4O5p6".to_owned()),
-            ("b.rs".to_owned(), "diff --git a/b.rs b/b.rs\n@@ -1 +1 @@\n+let x = 1;\n".to_owned()),
-        ];
-        let p = staged_patch(&parts);
-        assert!(p.starts_with("diff --git a/a/.env b/a/.env\n"));
-        assert_eq!(p.matches("diff --git").count(), 2);
-        let hits = scan_diff(&p);
-        assert!(hits.iter().all(|h| h.path == "a/.env"));
-        assert!(!hits.is_empty());
     }
 }

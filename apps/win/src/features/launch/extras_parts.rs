@@ -28,8 +28,7 @@ impl NewSessionView {
             let path = p.path.clone();
             let on = self.model.project.as_deref() == Some(p.path.as_str());
             row = row.child(kit::filter_chip(SharedString::from(format!("launch-recent-{path}")), Some(Icon::Clock), SharedString::from(p.name.clone()), None, on, cx).on_click(cx.listener(move |this, _, _, cx| {
-                this.model.select_project(&path);
-                cx.notify();
+                this.pick_project(&path, cx);
             })));
         }
         Some(kit::field_group(t(cx, "launch.recent"), row, cx).into_any_element())

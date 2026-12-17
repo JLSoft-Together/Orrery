@@ -34,6 +34,8 @@ fn tab_cwd(tab: &SavedTab, session_cwd: &BTreeMap<String, String>) -> Option<Str
         SavedTab::Shell { cwd } => cwd.clone(),
         SavedTab::Changes { repo } => Some(repo.clone()),
         SavedTab::Files { root } => Some(root.clone()),
+        SavedTab::Log { repo } => Some(repo.clone()),
+        SavedTab::Unknown => None,
     }
 }
 

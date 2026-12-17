@@ -125,10 +125,18 @@ impl Root {
                 security: false,
                 open_label: t(cx, "notify.open").to_string(),
                 actions: Vec::new(),
+                reply: None,
             };
             self.services.notifier.post(&n);
             self.posted.push(n);
         }
+    }
+
+    pub fn turn_review_pair(&mut self, r: &SessionRef, root: String, before: String, after: String, window: &mut Window, cx: &mut Context<Self>) {
+        if !r.is_local() {
+            return;
+        }
+        self.open_sheet("turn", TurnReviewSheet::for_pair(root, before, after), r.id.clone(), window, cx);
     }
 
     pub fn agent_tool(&mut self, tool: AgentTool, sid: String, window: &mut Window, cx: &mut Context<Self>) {

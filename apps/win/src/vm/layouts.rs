@@ -12,6 +12,9 @@ pub enum SavedTab {
     Shell { cwd: Option<String> },
     Changes { repo: String },
     Files { root: String },
+    Log { repo: String },
+    #[serde(other)]
+    Unknown,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -36,12 +39,25 @@ pub struct SavedLayout {
     pub focused: usize,
 }
 
+pub fn shifted(active: usize, kept: &[bool]) -> usize {
+    let total = kept.iter().filter(|k| **k).count();
+    let before = kept.iter().take(active).filter(|k| **k).count();
+    before.min(total.saturating_sub(1))
+}
+
 impl SavedLayout {
     pub fn tab_count(&self) -> usize {
         self.groups.iter().map(|g| g.tabs.len()).sum()
     }
 
     pub fn sanitized(mut self) -> SavedLayout {
+        for g in &mut self.groups {
+            let kept: Vec<bool> = g.tabs.iter().map(|t| *t != SavedTab::Unknown).collect();
+            g.active = shifted(g.active, &kept);
+            g.tabs.retain(|t| *t != SavedTab::Unknown);
+        }
+        let kept: Vec<bool> = self.groups.iter().map(|g| !g.tabs.is_empty()).collect();
+        self.focused = shifted(self.focused, &kept);
         self.groups.retain(|g| !g.tabs.is_empty());
         self.groups.truncate(GROUPS_MAX);
         for g in &mut self.groups {
@@ -84,6 +100,30 @@ mod tests {
 
     fn layout(name: &str) -> SavedLayout {
         SavedLayout { name: name.into(), groups: vec![SavedGroup { tabs: vec![SavedTab::Shell { cwd: None }], active: 5, weight: f32::NAN }], focused: 3 }
+    }
+
+    #[test]
+    fn log_tabs_round_trip_and_unknown_kinds_are_dropped_not_fatal() {
+        let json = serde_json::to_string(&SavedTab::Log { repo: "/r".into() }).unwrap_or_default();
+        assert_eq!(json, r#"{"kind":"log","repo":"/r"}"#);
+        let list: Vec<SavedTab> = serde_json::from_str(r#"[{"kind":"log","repo":"/r"},{"kind":"future","x":1},{"kind":"shell","cwd":null}]"#).unwrap_or_default();
+        assert_eq!(list.len(), 3);
+        assert_eq!(list[1], SavedTab::Unknown);
+        let l = SavedLayout { name: "a".into(), groups: vec![SavedGroup { tabs: list, active: 1, weight: 1.0 }], focused: 0 }.sanitized();
+        assert_eq!(l.tab_count(), 2);
+        assert_eq!(l.groups[0].active, 1);
+    }
+
+    #[test]
+    fn dropped_tabs_and_groups_keep_the_same_tab_active() {
+        let sh = |c: &str| SavedTab::Shell { cwd: Some(c.into()) };
+        let group = |tabs, active| SavedGroup { tabs, active, weight: 1.0 };
+        let l = SavedLayout { name: "a".into(), groups: vec![group(vec![SavedTab::Unknown], 0), group(vec![SavedTab::Unknown, sh("a"), sh("b")], 1)], focused: 1 }.sanitized();
+        assert_eq!((l.groups.len(), l.focused), (1, 0));
+        assert_eq!(l.groups[0].tabs[l.groups[0].active], sh("a"));
+        assert_eq!(shifted(1, &[true, false, true]), 1);
+        assert_eq!(shifted(2, &[true, true, false]), 1);
+        assert_eq!(shifted(9, &[]), 0);
     }
 
     #[test]

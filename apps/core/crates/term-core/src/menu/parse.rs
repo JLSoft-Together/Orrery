@@ -57,7 +57,7 @@ pub struct TermCursor {
     pub y: i64,
 }
 
-static STRONG_FOOTER: LazyLock<Regex> = LazyLock::new(|| {
+pub(super) static STRONG_FOOTER: LazyLock<Regex> = LazyLock::new(|| {
     re(
         r"(?i)(?-u:\b)(?:Enter to (?:select|confirm|set)|enter (?:select|confirm)|Press enter to (?:confirm|select))(?-u:\b)",
     )
@@ -67,7 +67,7 @@ static WEAK_FOOTER: LazyLock<Regex> = LazyLock::new(|| {
         r"(?i)(?-u:\b)(?:Esc to (?:cancel|exit)|esc (?:back|exit|cancel)|ctrl[-+]?[a-z] to |Tab to amend|shift\+tab to)",
     )
 });
-static NUMBERED: LazyLock<Regex> =
+pub(super) static NUMBERED: LazyLock<Regex> =
     LazyLock::new(|| re(r"^(\s*)([❯›↑↓])?\s*([0-9]{1,2})\.\s+(\[[ ✔✓xX]\]\s+)?(\S.*?)\s*$"));
 static MARKED: LazyLock<Regex> = LazyLock::new(|| re(r"^(\s*)([❯›])\s+(\S.*?)\s*$"));
 static PLAIN: LazyLock<Regex> = LazyLock::new(|| re(r"^(\s*)(\S.*?)\s*$"));
@@ -78,7 +78,8 @@ static PLAN: LazyLock<Regex> = LazyLock::new(|| {
     re(r"(?i)Ready to code|Would you like to proceed|auto-accept edits|keep planning")
 });
 static PLAN_LABEL: LazyLock<Regex> = LazyLock::new(|| re(r"(?i)auto-accept edits|keep planning"));
-static TAB_NAV: LazyLock<Regex> = LazyLock::new(|| re(r"(?i)Tab/Arrow keys to navigate"));
+pub(super) static TAB_NAV: LazyLock<Regex> =
+    LazyLock::new(|| re(r"(?i)Tab/Arrow keys to navigate"));
 static CHECK_MARK: LazyLock<Regex> = LazyLock::new(|| re(r"[✔✓xX]"));
 static SHORT_SPLIT: LazyLock<Regex> = LazyLock::new(|| re(r"\s{2,}"));
 static TRAIL_TICK: LazyLock<Regex> = LazyLock::new(|| re(r"\s*✔$"));
@@ -97,7 +98,7 @@ struct Raw {
     col: usize,
 }
 
-fn flat(line: &str) -> String {
+pub(super) fn flat(line: &str) -> String {
     js_trim_end(&unframe(line)).to_string()
 }
 

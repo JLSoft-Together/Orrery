@@ -1,6 +1,6 @@
 use super::model::{AnswerState, CardKind, InboxCard, InboxGroup, InboxState};
 use crate::vm::machines::SessionRef;
-use crate::vm::pane_input::{AnswerOutcome, PaneInput};
+use crate::vm::pane_input::{AnswerOutcome, PaneInput, TextAsk};
 use core_vm::derive::inbox_answer::{ANSWER_TEXT_MAX, clean_answer_text};
 
 pub const SNOOZE_MINUTES: i64 = 15;
@@ -49,6 +49,10 @@ pub fn step(ids: &[String], current: Option<&str>, forward: bool) -> Option<Stri
 
 pub fn is_text_card(card: &InboxCard) -> bool {
     card.kind == CardKind::Question && card.choices.is_empty() && card.question_id.is_some()
+}
+
+pub fn text_ask(card: &InboxCard, text: &str) -> TextAsk {
+    TextAsk { session: card.session.clone(), item: card.item.clone(), text: text.to_owned() }
 }
 
 pub fn first_waiting<'a>(groups: impl Iterator<Item = &'a InboxGroup>, after: Option<&str>) -> Option<&'a InboxCard> {
@@ -106,7 +110,7 @@ impl InboxState {
 
     pub fn send_text(&mut self, card: &InboxCard, input: &dyn PaneInput) -> Option<AnswerState> {
         let (qid, text) = self.begin_text(card)?;
-        let out = input.submit(&card.session, &text);
+        let out = input.submit(&text_ask(card, &text));
         Some(self.finish_text(&card.id, &qid, &text, out))
     }
 
@@ -149,8 +153,8 @@ mod tests {
         fn answer(&self, _: &SessionRef, _: &str) -> AnswerOutcome {
             AnswerOutcome::Unavailable
         }
-        fn submit(&self, t: &SessionRef, text: &str) -> AnswerOutcome {
-            self.0.lock().push(format!("{}={text}", t.id));
+        fn submit(&self, ask: &TextAsk) -> AnswerOutcome {
+            self.0.lock().push(format!("{}/{}={}", ask.session.id, ask.item.as_ref().map_or("-", |i| i.stamp.as_str()), ask.text));
             self.1
         }
     }
@@ -236,6 +240,31 @@ mod tests {
         let rec = Rec(Mutex::new(Vec::new()), AnswerOutcome::Unavailable);
         assert_eq!(st.send_text(card, &rec), Some(AnswerState::Unavailable));
         assert_eq!(st.draft(&card.id), "answer");
+    }
+
+    #[test]
+    fn a_text_answer_carries_the_item_stamp_and_a_refusal_can_be_retried() {
+        let mut card = text_card();
+        card.item = Some(crate::vm::pane_input::ItemKey { id: "i1".into(), stamp: "s1".into() });
+        let mut st = InboxState::default();
+        st.set_draft(&card.id, "answer");
+        for (out, want) in [(AnswerOutcome::Draft, AnswerState::Draft), (AnswerOutcome::Busy, AnswerState::Busy), (AnswerOutcome::Changed, AnswerState::QuestionChanged)] {
+            let rec = Rec(Mutex::new(Vec::new()), out);
+            assert_eq!(st.send_text(&card, &rec), Some(want));
+            assert_eq!(*rec.0.lock(), [format!("{}/s1=answer", card.session.id)]);
+            assert_eq!(st.draft(&card.id), "answer");
+        }
+    }
+
+    #[test]
+    fn text_typed_without_enter_is_not_sent_again() {
+        let card = &text_card();
+        let mut st = InboxState::default();
+        st.set_draft(&card.id, "answer");
+        let rec = Rec(Mutex::new(Vec::new()), AnswerOutcome::TextOnly);
+        assert_eq!(st.send_text(card, &rec), Some(AnswerState::TextOnly));
+        assert!(st.send_text(card, &rec).is_none());
+        assert_eq!(rec.0.lock().len(), 1);
     }
 
     #[test]

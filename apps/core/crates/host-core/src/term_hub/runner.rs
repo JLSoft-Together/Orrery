@@ -75,6 +75,9 @@ impl Runner {
             }
             ClientEvent::Reattaching { .. } => {
                 let delta = lock(&self.track).reset();
+                if let Some(id) = &self.id {
+                    self.board.set_screen(id, ScreenAsk::Unread, None, wall_ms());
+                }
                 if !delta.is_empty() {
                     (self.sink)(TermEvent::Marks(delta));
                 }
@@ -101,8 +104,8 @@ impl Runner {
     pub(super) fn poll_menu(&mut self) {
         let now = wall_ms();
         let seen = lock(&self.track).poll_menu(now);
-        if let (Some(seen), Some(id)) = (seen, &self.id) {
-            self.board.set_menu(id, seen, now);
+        if let (Some((screen, seen)), Some(id)) = (seen, &self.id) {
+            self.board.set_screen(id, screen, seen, now);
         }
     }
 

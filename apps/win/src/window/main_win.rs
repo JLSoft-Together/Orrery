@@ -68,6 +68,7 @@ fn attach_wiring(_root: &Entity<Root>, _wiring: Wiring, _window: &mut Window, _c
 
 pub fn install_globals(opts: &StartOpts, os_dark: bool, cx: &mut App) {
     fonts::register(cx);
+    cx.set_global(crate::term::LocalPty(opts.pty));
     let store = if opts.prefs { PrefsStore::load(crate::vm::prefs::dir()) } else { PrefsStore::memory(Default::default()) };
     let saved_theme = store.prefs.theme.as_deref().and_then(ThemeId::parse);
     let saved_locale = store.prefs.locale.as_deref().and_then(Locale::parse);
@@ -112,6 +113,7 @@ fn apply_start_tool(r: &mut Root, opts: &StartOpts, window: &mut Window, cx: &mu
     match opts.tool.as_deref() {
         Some("changes") => r.run(crate::app::commands::Command::Changes, window, cx),
         Some("files") => r.run(crate::app::commands::Command::Files, window, cx),
+        Some("log") => r.run(crate::app::commands::Command::GitLog, window, cx),
         Some(spec) if spec.starts_with("diff:") => r.view_diff(&spec[5..], window, cx),
         Some(spec) if spec.starts_with("changes:") => {
             let ws = r.workspace().clone();

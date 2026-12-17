@@ -1,6 +1,6 @@
 use super::layout::{Group, Layout, LocalLaunch, MAX_GROUPS, Tab, TabId, TabKind, ToolTab, ViewMode};
 use crate::vm::launch::LaunchAgent;
-use crate::vm::layouts::{SavedGroup, SavedLayout, SavedTab};
+use crate::vm::layouts::{SavedGroup, SavedLayout, SavedTab, shifted};
 
 pub const CLOSED_MAX: usize = 10;
 
@@ -26,16 +26,19 @@ fn saved_tab(kind: &TabKind) -> Option<SavedTab> {
         TabKind::Local(l) => SavedTab::Shell { cwd: l.cwd.clone() },
         TabKind::Tool(ToolTab::Changes { repo }) => SavedTab::Changes { repo: repo.clone() },
         TabKind::Tool(ToolTab::Files { root }) => SavedTab::Files { root: root.clone() },
+        TabKind::Tool(ToolTab::Log { repo }) => SavedTab::Log { repo: repo.clone() },
     })
 }
 
-fn kind_of(t: &SavedTab) -> TabKind {
-    match t {
+fn kind_of(t: &SavedTab) -> Option<TabKind> {
+    Some(match t {
         SavedTab::Session { id } => TabKind::Session(id.clone()),
         SavedTab::Shell { cwd } => TabKind::Local(LocalLaunch::shell_in(cwd.clone())),
         SavedTab::Changes { repo } => TabKind::Tool(ToolTab::Changes { repo: repo.clone() }),
         SavedTab::Files { root } => TabKind::Tool(ToolTab::Files { root: root.clone() }),
-    }
+        SavedTab::Log { repo } => TabKind::Tool(ToolTab::Log { repo: repo.clone() }),
+        SavedTab::Unknown => return None,
+    })
 }
 
 fn same(a: &TabKind, b: &TabKind) -> bool {
@@ -116,8 +119,9 @@ impl Layout {
             .groups
             .iter()
             .map(|g| {
-                let tabs: Vec<SavedTab> = g.tabs.iter().filter_map(|t| saved_tab(&t.kind)).collect();
-                SavedGroup { active: g.active.min(tabs.len().saturating_sub(1)), tabs, weight: g.weight }
+                let all: Vec<Option<SavedTab>> = g.tabs.iter().map(|t| saved_tab(&t.kind)).collect();
+                let kept: Vec<bool> = all.iter().map(Option::is_some).collect();
+                SavedGroup { active: shifted(g.active, &kept), tabs: all.into_iter().flatten().collect(), weight: g.weight }
             })
             .collect();
         SavedLayout { name: name.to_owned(), groups, focused: self.focused }.sanitized()
@@ -126,15 +130,22 @@ impl Layout {
     pub fn restored(&self, saved: &SavedLayout, exists: &dyn Fn(&str) -> bool) -> Layout {
         let mut pool: Vec<Option<Tab>> = self.groups.iter().flat_map(|g| g.tabs.iter().cloned().map(Some)).collect();
         let mut out = Layout { groups: Vec::new(), focused: 0, next: self.next };
+        let mut filled = Vec::new();
         for sg in saved.groups.iter().take(MAX_GROUPS) {
             let mut tabs = Vec::new();
+            let mut kept = Vec::with_capacity(sg.tabs.len());
             for st in &sg.tabs {
                 if let SavedTab::Session { id } = st
                     && !exists(id)
                 {
+                    kept.push(false);
                     continue;
                 }
-                let kind = kind_of(st);
+                let Some(kind) = kind_of(st) else {
+                    kept.push(false);
+                    continue;
+                };
+                kept.push(true);
                 let reused = pool.iter_mut().find(|t| t.as_ref().is_some_and(|t| same(&t.kind, &kind))).and_then(Option::take);
                 let tab = match reused {
                     Some(t) => t,
@@ -142,8 +153,9 @@ impl Layout {
                 };
                 tabs.push(tab);
             }
+            filled.push(!tabs.is_empty());
             if !tabs.is_empty() {
-                let active = sg.active.min(tabs.len() - 1);
+                let active = shifted(sg.active, &kept);
                 out.groups.push(Group { tabs, active, weight: sg.weight });
             }
         }
@@ -154,8 +166,45 @@ impl Layout {
                 None => out.groups.push(Group { tabs: keep, active: 0, weight: 1.0 }),
             }
         }
-        out.focused = saved.focused.min(out.groups.len().saturating_sub(1));
+        out.focused = shifted(saved.focused, &filled);
         out
+    }
+}
+
+impl Layout {
+    pub fn open_tool_right(&mut self, tool: ToolTab) -> TabId {
+        let kind = TabKind::Tool(tool);
+        if self.groups.is_empty() {
+            return self.push_tab(kind);
+        }
+        let len = self.groups.len();
+        let target = if self.focused + 1 < len {
+            self.focused + 1
+        } else if len < MAX_GROUPS {
+            len
+        } else {
+            len - 1
+        };
+        let existing = self.groups.iter().flat_map(|g| g.tabs.iter()).find(|t| t.kind == kind).map(|t| t.id);
+        if let Some(id) = existing {
+            let moved = if target == len { self.drop_to_new_group(id, target) } else { self.move_tab(id, target, self.groups[target].tabs.len()) };
+            if !moved {
+                self.activate(id);
+            }
+            return id;
+        }
+        if target == len {
+            if let Some(id) = self.split_right(kind.clone(), 1.0) {
+                return id;
+            }
+            return self.push_tab(kind);
+        }
+        let id = self.new_id();
+        let group = &mut self.groups[target];
+        group.tabs.push(Tab { id, kind, mode: ViewMode::Terminal });
+        group.active = group.tabs.len() - 1;
+        self.focused = target;
+        id
     }
 }
 
@@ -203,6 +252,22 @@ mod tests {
     }
 
     #[test]
+    fn log_tabs_dedupe_save_and_restore() {
+        let mut l = Layout::default();
+        let a = l.open_tool(ToolTab::Log { repo: "/r".into() });
+        assert_eq!(l.open_tool(ToolTab::Log { repo: "/r".into() }), a);
+        assert_ne!(l.open_tool(ToolTab::Changes { repo: "/r".into() }), a);
+        let saved = l.to_saved("w");
+        assert!(saved.groups[0].tabs.contains(&SavedTab::Log { repo: "/r".into() }));
+        let back = Layout::default().restored(&saved, &|_| true);
+        let kinds: Vec<&TabKind> = back.groups[0].tabs.iter().map(|t| &t.kind).collect();
+        assert!(kinds.contains(&&TabKind::Tool(ToolTab::Log { repo: "/r".into() })));
+        let mut with_unknown = saved.clone();
+        with_unknown.groups[0].tabs.push(SavedTab::Unknown);
+        assert_eq!(Layout::default().restored(&with_unknown, &|_| true).groups[0].tabs.len(), 2);
+    }
+
+    #[test]
     fn dropped_sessions_open_in_the_target_group_or_a_new_edge() {
         let mut l = Layout::default();
         let a = l.drop_session("a", 0);
@@ -217,5 +282,80 @@ mod tests {
         assert_eq!(l.position(d), Some((0, 0)));
         assert_eq!(l.position(a), Some((1, 2)));
         assert_eq!(l.groups.len(), 2);
+    }
+
+    #[test]
+    fn a_resumed_agent_tab_is_never_reopened_or_restored_as_a_new_agent() {
+        let mut req = crate::vm::launch::LaunchRequest::local(Some("/r".into()), LaunchAgent::Claude);
+        req.resume = Some("0f8fad5b-d9cb-469f-a165-70867728950e".into());
+        let kind = TabKind::Local(LocalLaunch::from_request(&req));
+        match reopen_kind(&kind) {
+            TabKind::Local(l) => assert_eq!((l.agent, l.cwd.as_deref(), l.command, l.resume), (LaunchAgent::Shell, Some("/r"), None, None)),
+            other => panic!("{other:?}"),
+        }
+        match saved_tab(&kind) {
+            Some(SavedTab::Shell { cwd }) => assert_eq!(cwd.as_deref(), Some("/r")),
+            other => panic!("{other:?}"),
+        }
+    }
+}
+
+#[cfg(test)]
+mod right_tests {
+    use super::*;
+
+    fn files(root: &str) -> ToolTab {
+        ToolTab::Files { root: root.to_owned() }
+    }
+
+    #[test]
+    fn a_file_opens_in_a_new_right_group_when_there_is_none() {
+        let mut l = Layout::default();
+        l.open_session("s1");
+        let id = l.open_tool_right(files("/r"));
+        assert_eq!((l.groups.len(), l.focused), (2, 1));
+        assert_eq!(l.groups[1].tabs[0].id, id);
+    }
+
+    #[test]
+    fn an_existing_right_group_receives_the_tab() {
+        let mut l = Layout::default();
+        l.open_session("s1");
+        l.split_right(TabKind::Session("s2".into()), 1.0);
+        l.focused = 0;
+        let id = l.open_tool_right(files("/r"));
+        assert_eq!((l.groups.len(), l.focused, l.groups[1].tabs.len()), (2, 1, 2));
+        assert_eq!(l.groups[1].tabs[1].id, id);
+    }
+
+    #[test]
+    fn a_full_layout_reuses_the_last_group() {
+        let mut l = Layout::default();
+        l.open_session("s0");
+        for i in 1..MAX_GROUPS {
+            l.split_right(TabKind::Session(format!("s{i}")), 1.0);
+        }
+        assert_eq!((l.groups.len(), l.focused), (MAX_GROUPS, MAX_GROUPS - 1));
+        l.open_tool_right(files("/r"));
+        assert_eq!((l.groups.len(), l.groups[MAX_GROUPS - 1].tabs.len()), (MAX_GROUPS, 2));
+    }
+
+    #[test]
+    fn the_same_file_tool_is_moved_not_duplicated() {
+        let mut l = Layout::default();
+        l.open_session("s1");
+        l.new_shell();
+        let id = l.open_tool(files("/r"));
+        let again = l.open_tool_right(files("/r"));
+        assert_eq!(again, id);
+        assert_eq!(l.tab_ids().filter(|t| *t == id).count(), 1);
+        assert_eq!((l.groups.len(), l.focused), (2, 1));
+    }
+
+    #[test]
+    fn an_empty_layout_just_opens_the_tab() {
+        let mut l = Layout::default();
+        l.open_tool_right(files("/r"));
+        assert_eq!(l.groups.len(), 1);
     }
 }

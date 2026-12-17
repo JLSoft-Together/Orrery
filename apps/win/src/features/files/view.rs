@@ -1,3 +1,4 @@
+use super::explore::ExplorePane;
 use super::tree::{FileTree, FindCursor, TreeRow, find, split_lines};
 use crate::ui::i18n::t;
 use crate::ui::icons::Icon;
@@ -48,7 +49,9 @@ pub struct FilesView {
     pub(super) tree_scroll: UniformListScrollHandle,
     pub(super) code: CodeScroll,
     pub(super) focus: FocusHandle,
+    pub(super) explore: ExplorePane,
     token: u64,
+    reveal_token: u64,
     search_token: u64,
     _sub: Subscription,
 }
@@ -84,7 +87,9 @@ impl FilesView {
             tree_scroll: UniformListScrollHandle::new(),
             code: CodeScroll::default(),
             focus: cx.focus_handle(),
+            explore: ExplorePane::new(cx),
             token: 0,
+            reveal_token: 0,
             search_token: 0,
             _sub: sub,
         };
@@ -150,7 +155,7 @@ impl FilesView {
         self.expand(vec![path.to_owned()], None, cx);
     }
 
-    fn expand(&mut self, dirs: Vec<String>, then_open: Option<(String, Option<u32>)>, cx: &mut Context<Self>) {
+    fn expand(&mut self, dirs: Vec<String>, then_open: Option<(String, Option<u32>, u64)>, cx: &mut Context<Self>) {
         let missing: Vec<String> = dirs.iter().filter(|d| !self.tree.children.contains_key(*d)).cloned().collect();
         for d in &dirs {
             self.tree.expanded.insert(d.clone());
@@ -168,7 +173,9 @@ impl FilesView {
                     v.tree.children.insert(d, list);
                 }
                 v.rows = Rc::new(v.tree.rows());
-                if let Some((p, line)) = then_open {
+                if let Some((p, line, asked)) = then_open
+                    && asked == v.reveal_token
+                {
                     v.open_file(&p, line, cx);
                     if let Some(ix) = v.rows.iter().position(|r| r.entry.path == p) {
                         v.tree_scroll.scroll_to_item(ix, ScrollStrategy::Center);
@@ -182,7 +189,9 @@ impl FilesView {
 
     pub fn reveal(&mut self, path: &str, line: Option<u32>, cx: &mut Context<Self>) {
         let dirs = self.tree.ancestors(path);
-        self.expand(dirs, Some((path.to_owned(), line)), cx);
+        self.reveal_token += 1;
+        let asked = self.reveal_token;
+        self.expand(dirs, Some((path.to_owned(), line, asked)), cx);
     }
 
     pub fn open_file(&mut self, path: &str, line: Option<u32>, cx: &mut Context<Self>) {
@@ -227,7 +236,8 @@ impl FilesView {
                 v.mini_base = mini;
                 v.mini = Rc::new(v.mini_base.clone());
                 let q = v.query.clone();
-                v.search(&q, cx);
+                let scroll = v.target.is_none();
+                v.run_find(&q, scroll, cx);
                 v.scroll_to_target();
                 cx.notify();
             });
@@ -243,6 +253,10 @@ impl FilesView {
     }
 
     pub fn search(&mut self, query: &str, cx: &mut Context<Self>) {
+        self.run_find(query, true, cx);
+    }
+
+    fn run_find(&mut self, query: &str, scroll: bool, cx: &mut Context<Self>) {
         query.clone_into(&mut self.query);
         self.search_token += 1;
         let mine = self.search_token;
@@ -254,7 +268,9 @@ impl FilesView {
                 if v.search_token == mine {
                     v.find.set(found, near);
                     v.refresh_minimap();
-                    v.scroll_to_match();
+                    if scroll {
+                        v.scroll_to_match();
+                    }
                     cx.notify();
                 }
             });

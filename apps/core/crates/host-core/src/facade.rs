@@ -14,7 +14,7 @@ pub use crate::ui::{
     Attention, Capture, Confirm, DialogKind, HostUi, Notice, NoticeReply, NoticeReplyEvent, Pick, SaveAs, Target, ToastAction, UserDir,
 };
 pub use crate::term_hub::{
-    LifeTap, BoardPane, Bookmark, BookmarkKind, CmdEntry, FinishedCommand, MarksDelta, MenuChoices, TermEvent, TermHub, TermMenuItem, TermMenuKind, TermOpen, TermPane, TermSink, Toggle,
+    LifeTap, BoardPane, Bookmark, BookmarkKind, CmdEntry, FinishedCommand, KeysError, MarksDelta, MenuChoices, ScreenAsk, TermEvent, TermHub, TermMenuItem, TermMenuKind, TermOpen, TermPane, TermSink, Toggle,
 };
 pub use crate::instance::{CtlEvent, CtlSink, Instance, InstanceOptions, InstanceStart, QuitAsk};
 pub use crate::web::WebBoot;

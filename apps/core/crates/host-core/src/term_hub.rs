@@ -1,6 +1,7 @@
 mod runner;
 use runner::*;
 mod board;
+mod keys;
 mod track;
 
 use std::collections::HashMap;
@@ -13,26 +14,26 @@ use term_core::menu::{plan_menu_keys, MenuAfter, TermMenu};
 use tokio::runtime::Runtime;
 
 pub use board::{BoardMenu, BoardPane, TermBoard};
+pub use keys::{is_clear, keys_fit, KeysError, KeysGuard, KeysRoute, Typed, Typist, SEND_KEYS_MAX, SUBMIT_DELAY};
 pub use term_core::bookmarks::{Bookmark, BookmarkKind, Toggle};
 pub use term_core::history::CmdEntry;
 pub use term_core::marks::FinishedCommand;
-pub use term_core::menu::{TermMenuItem, TermMenuKind};
+pub use term_core::menu::{ScreenAsk, TermMenuItem, TermMenuKind};
 pub use track::{MarksDelta, Track};
 
 use crate::core::HostCore;
 use crate::sync::lock;
-use track::wall_ms;
+pub(crate) use track::wall_ms;
 
 const OWNERS_TIMEOUT: Duration = Duration::from_secs(3);
-const KEYS_READY_MAX: Duration = Duration::from_secs(3);
+pub(crate) const KEYS_READY_MAX: Duration = Duration::from_secs(3);
 const MAX_OWNER_PIDS: usize = 64;
-pub const SEND_KEYS_MAX: usize = 4096;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum TermOpen {
     Attach { id: String, view: bool },
     Shell { cwd: Option<String> },
-    Agent { preset: String, cwd: Option<String>, model: Option<String>, permission: Option<String>, effort: Option<String> },
+    Agent { preset: String, cwd: Option<String>, model: Option<String>, permission: Option<String>, effort: Option<String>, resume: Option<String> },
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -80,13 +81,14 @@ impl TermOpen {
             TermOpen::Attach { id, view } if !id.is_empty() => Some(Launch::Attach { id: id.clone(), mode: if *view { AttachMode::View } else { AttachMode::Own } }),
             TermOpen::Attach { .. } => None,
             TermOpen::Shell { cwd } => Some(Launch::Spawn(Box::new(SpawnSpec { cwd: cwd.clone(), integrate: Some(true), ..SpawnSpec::shell() }))),
-            TermOpen::Agent { preset, cwd, model, permission, effort } => {
+            TermOpen::Agent { preset, cwd, model, permission, effort, resume } => {
                 if preset != "claude" && preset != "codex" {
                     return None;
                 }
+                let resume = resume.clone().filter(|r| !r.is_empty());
                 let opts = LaunchOpts { model: model.clone().filter(|m| !m.is_empty()), permission: permission.clone().filter(|m| !m.is_empty()), effort: effort.clone().filter(|m| !m.is_empty()) };
-                let launch = (opts != LaunchOpts::default()).then_some(opts);
-                Some(Launch::Spawn(Box::new(SpawnSpec { preset: preset.clone(), cwd: cwd.clone(), shim: Some(true), launch, ..SpawnSpec::default() })))
+                let launch = (opts != LaunchOpts::default() && resume.is_none()).then_some(opts);
+                Some(Launch::Spawn(Box::new(SpawnSpec { preset: preset.clone(), cwd: cwd.clone(), shim: Some(true), launch, resume, ..SpawnSpec::default() })))
             }
         }
     }
@@ -240,40 +242,6 @@ impl TermHub {
         let menu = pane.menu.ok_or("no menu on screen")?;
         let keys = answer_keys(&menu.menu, item)?;
         self.send_keys(owner, &keys)
-    }
-
-    pub fn send_keys(&self, owner: &str, bytes: &[u8]) -> Result<(), String> {
-        if owner.is_empty() || bytes.is_empty() || bytes.len() > SEND_KEYS_MAX {
-            return Err("bad keys".into());
-        }
-        if let Some(client) = self.board().client(owner) {
-            return if client.input(bytes) { Ok(()) } else { Err("input refused".into()) };
-        }
-        let (tx, rx) = std::sync::mpsc::channel::<bool>();
-        let tx = Mutex::new(Some(tx));
-        let sink: TermSink = Arc::new(move |ev| {
-            let done = match ev {
-                TermEvent::Ready { .. } => Some(true),
-                TermEvent::Gone | TermEvent::Closed | TermEvent::Error(_) => Some(false),
-                _ => None,
-            };
-            if let Some(ok) = done {
-                if let Some(tx) = lock(&tx).take() {
-                    let _ = tx.send(ok);
-                }
-            }
-        });
-        let pane = self.open(&TermOpen::Attach { id: owner.to_owned(), view: true }, 80, 24, sink)?;
-        let ready = rx.recv_timeout(KEYS_READY_MAX).unwrap_or(false);
-        let sent = ready && pane.input(bytes);
-        pane.detach();
-        if sent {
-            Ok(())
-        } else if ready {
-            Err("input refused".into())
-        } else {
-            Err("pane not ready".into())
-        }
     }
 }
 

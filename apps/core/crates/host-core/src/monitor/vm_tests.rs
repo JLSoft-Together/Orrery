@@ -117,9 +117,9 @@ fn a_hub_menu_reaches_the_inbox_frame() {
     board.register("pty-1", 4242, None, None);
     let mut lines: Vec<String> = vec!["Do you want to proceed?".into(), "\u{276f} 1. Yes".into(), "  2. No".into(), String::new(), "Enter to confirm".into()];
     lines.resize(24, String::new());
-    let seen = term_core::menu::parse_screen(&term_core::menu::Screen { lines, cursor: term_core::menu::TermCursor { x: 0, y: 5 }, at_bottom: true });
+    let seen = term_core::menu::parse_screen(&term_core::menu::Screen::plain(lines, term_core::menu::TermCursor { x: 0, y: 5 }, true));
     assert!(seen.is_some());
-    board.set_menu("pty-1", seen, 1_000);
+    board.set_screen("pty-1", term_core::menu::ScreenAsk::Menu, seen, 1_000);
     wait_until("menu item", || rec.all().iter().filter_map(|f| f.inbox.clone()).any(|i| i.iter().any(|x| x.pane_key.as_deref() == Some("pty-1"))));
     drop(pump);
 }

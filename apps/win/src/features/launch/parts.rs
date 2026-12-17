@@ -59,8 +59,7 @@ impl NewSessionView {
             let spec = compact(SharedString::from(p.name.clone()), self.model.project.as_deref() == Some(p.path.as_str()), false);
             let path = p.path.clone();
             row = row.child(kit::option_card(SharedString::from(format!("launch-p-{path}")), spec, Some(Icon::Folder), None, cx).on_click(cx.listener(move |this, _, _, cx| {
-                this.model.select_project(&path);
-                cx.notify();
+                this.pick_project(&path, cx);
             })));
         }
         if self.model.projects().is_empty() {

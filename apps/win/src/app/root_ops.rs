@@ -6,15 +6,16 @@ use crate::features::launch::model::{NewSession as NewSessionModel, machines_fro
 use crate::features::launch::{LaunchEvent, NewSessionView};
 use crate::features::orbit::{OrbitEvent, OrbitView};
 use crate::features::palette::{PaletteEvent, PaletteView};
-use crate::features::rail::RailNav;
+use crate::features::rail::{DraggedProject, RailAgent, RailNav, RailShape, RegroupOp};
 use crate::features::settings::apply_theme;
 use crate::features::usage::UsageView;
-use crate::features::workspace::layout::{LocalLaunch, ToolTab};
+use crate::features::workspace::AgentTool;
+use crate::features::workspace::layout::{LocalLaunch, MAX_GROUPS, ToolTab};
 use crate::ui::i18n::t;
 use crate::vm::launch::LaunchAgent;
 use crate::vm::machines::{LOCAL_ID, SessionRef};
 use crate::vm::prefs_store;
-use gpui::{AppContext, Context, Focusable, Window};
+use gpui::{App, AppContext, Context, Focusable, Window};
 
 impl Root {
     pub fn show_page(&mut self, page: Page, window: &mut Window, cx: &mut Context<Self>) {
@@ -33,6 +34,7 @@ impl Root {
             let sub = cx.subscribe_in(&view, window, |this, _, ev: &OrbitEvent, window, cx| match ev {
                 OrbitEvent::OpenSession(r) => this.open_session_ref(r, window, cx),
                 OrbitEvent::ViewDiff(r) => this.view_diff_ref(r, window, cx),
+                OrbitEvent::TurnReview { session, root, before, after } => this.turn_review_pair(session, root.clone(), before.clone(), after.clone(), window, cx),
                 OrbitEvent::ExitCompact => this.set_compact(false, window, cx),
                 OrbitEvent::OpenWorkspace => this.show_page(Page::Workspace, window, cx),
             });
@@ -114,6 +116,46 @@ impl Root {
         self.workspace.update(cx, |w, cx| w.open_session(id, window, cx));
     }
 
+    pub(super) fn rail_shape(&self, cx: &App) -> RailShape {
+        RailShape::new(self.workspace.read(cx).shape(), MAX_GROUPS)
+    }
+
+    pub(super) fn regroup(&mut self, op: &RegroupOp, window: &mut Window, cx: &mut Context<Self>) {
+        self.show_page(Page::Workspace, window, cx);
+        self.workspace.update(cx, |w, cx| match op {
+            RegroupOp::Merge(ids) => {
+                w.merge_sessions(ids, window, cx);
+            }
+            RegroupOp::Split(ids) => {
+                w.split_sessions(ids, window, cx);
+            }
+            RegroupOp::MergeInto { id, onto } => w.merge_onto(id, onto, window, cx),
+            RegroupOp::MoveTo { id, group } => {
+                w.move_session(id, *group, window, cx);
+            }
+            RegroupOp::Detach(id) => {
+                w.detach_session(id, window, cx);
+            }
+            RegroupOp::Isolate(id) => w.drop_session_edge(id, true, window, cx),
+            RegroupOp::SplitBeside(id) => {
+                w.split_beside(id, window, cx);
+            }
+        });
+    }
+
+    pub(super) fn rail_agent(&mut self, tool: RailAgent, id: &str, window: &mut Window, cx: &mut Context<Self>) {
+        let tool = match tool {
+            RailAgent::Compact => AgentTool::Compact,
+            RailAgent::CtxSources => AgentTool::CtxSources,
+            RailAgent::TurnReview => AgentTool::TurnReview,
+        };
+        self.agent_tool(tool, id.to_owned(), window, cx);
+    }
+
+    pub(super) fn drop_project_on_canvas(&mut self, d: &DraggedProject, window: &mut Window, cx: &mut Context<Self>) {
+        self.open_project(&d.machine, &d.path, window, cx);
+    }
+
     fn local_cwd(&self, session: &str, cx: &Context<Self>) -> Option<(bool, Option<String>)> {
         let vm = self.vm.read(cx);
         let (m, state) = vm.state_of(session)?;
@@ -128,6 +170,11 @@ impl Root {
             }
             _ => self.open_session(session, window, cx),
         }
+    }
+
+    pub fn open_source(&mut self, root: &str, path: &str, line: Option<u32>, window: &mut Window, cx: &mut Context<Self>) {
+        self.show_page(Page::Workspace, window, cx);
+        self.workspace.update(cx, |w, cx| w.open_file(root, path, line, window, cx));
     }
 
     pub fn review(&mut self, session: &str, window: &mut Window, cx: &mut Context<Self>) {
@@ -198,7 +245,17 @@ impl Root {
                     prefs_store::update(cx, |p| p.launch_templates = list);
                     return;
                 }
+                LaunchEvent::Quick(action) => {
+                    let action = action.clone();
+                    this.close_overlay(window, cx);
+                    this.launch_quick(action, window, cx);
+                    return;
+                }
                 LaunchEvent::Create(r) => {
+                    if r.resume.as_deref().is_some_and(|id| crate::features::launch::resume::is_live(&this.vm.read(cx).state, id)) {
+                        view.update(cx, |v, cx| v.refuse_resume(cx));
+                        return;
+                    }
                     if let Some(next) = view.read(cx).model().remembered(&prefs_store::try_get(cx).map(|p| p.project_defaults.clone()).unwrap_or_default()) {
                         prefs_store::update(cx, |p| p.project_defaults = next);
                     }
@@ -228,6 +285,16 @@ impl Root {
         let tool = if files { ToolTab::Files { root: cwd } } else { ToolTab::Changes { repo: cwd } };
         self.show_page(Page::Workspace, window, cx);
         self.workspace.update(cx, |w, cx| w.open_tool(tool, window, cx));
+    }
+
+    fn open_log_here(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(cwd) = self.workspace.read(cx).active_cwd(cx).or_else(|| dirs::home_dir().map(|h| h.to_string_lossy().into_owned())) else { return };
+        self.open_log(&cwd, window, cx);
+    }
+
+    pub fn open_log(&mut self, repo: &str, window: &mut Window, cx: &mut Context<Self>) {
+        self.show_page(Page::Workspace, window, cx);
+        self.workspace.update(cx, |w, cx| w.open_tool(ToolTab::Log { repo: repo.to_owned() }, window, cx));
     }
 
     pub fn run(&mut self, cmd: Command, window: &mut Window, cx: &mut Context<Self>) {
@@ -262,6 +329,7 @@ impl Root {
             Command::OpenSession(id) => self.open_session(&id, window, cx),
             Command::Changes => self.open_tool_here(false, window, cx),
             Command::Files => self.open_tool_here(true, window, cx),
+            Command::GitLog => self.open_log_here(window, cx),
             Command::Settings => {
                 let page = crate::features::settings::SettingsView::remembered_page(cx);
                 open_settings(cx, page, |_, _| {})

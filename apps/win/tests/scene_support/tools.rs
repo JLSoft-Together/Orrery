@@ -1,0 +1,104 @@
+use super::Scene;
+use core_vm::diff::DiffLayout;
+use gpui::{AnyView, App, AppContext, Window, div, prelude::*};
+use orrery_win::features::changes::{ChangesDeps, ChangesView};
+use orrery_win::features::files::FilesView;
+use orrery_win::features::gitlog::{LogDeps, LogView};
+use orrery_win::features::quickopen::QuickOpenView;
+use orrery_win::vm::explorer_tabs::ExplorerTab;
+use orrery_win::vm::files::SampleFileSource;
+use orrery_win::vm::find_sample::SampleFindSource;
+use orrery_win::vm::git_log_sample::SampleGitLogSource;
+use orrery_win::vm::git_sample::SampleGitSource;
+use orrery_win::vm::notes::MemoryNoteStore;
+use orrery_win::vm::pane_input::DevPaneInput;
+use orrery_win::vm::watch::ManualWatcher;
+use std::rc::Rc;
+use std::sync::Arc;
+
+const DIFF_FILE: &str = "apps/win/src/features/rail/rows.rs";
+
+struct Centered(AnyView);
+
+impl Render for Centered {
+    fn render(&mut self, _: &mut Window, _: &mut gpui::Context<Self>) -> impl IntoElement {
+        div().size_full().flex().justify_center().items_start().child(self.0.clone())
+    }
+}
+
+fn git_log(_: &mut Window, cx: &mut App) -> AnyView {
+    let deps = LogDeps { src: Arc::new(SampleGitLogSource::with_total(120)), watcher: Arc::new(ManualWatcher::default()) };
+    cx.new(|cx| LogView::new("/r/orrery".into(), deps, cx)).into()
+}
+
+fn changes(layout: DiffLayout, cx: &mut App) -> AnyView {
+    let deps = ChangesDeps { git: Arc::new(SampleGitSource::default()), watcher: Arc::new(ManualWatcher::default()), input: Arc::new(DevPaneInput::default()), notes: Arc::new(MemoryNoteStore::default()), targets: Rc::new(|_| vec![]) };
+    cx.new(|cx| {
+        let mut v = ChangesView::new("/r/orrery".into(), deps, cx);
+        v.set_layout(layout, cx);
+        v.select(DIFF_FILE, false, cx);
+        v
+    })
+    .into()
+}
+
+fn diff_split(_: &mut Window, cx: &mut App) -> AnyView {
+    changes(DiffLayout::Split, cx)
+}
+
+fn diff_unified(_: &mut Window, cx: &mut App) -> AnyView {
+    changes(DiffLayout::Inline, cx)
+}
+
+fn open_options(view: &AnyView, _: &mut Window, cx: &mut App) {
+    if let Ok(v) = view.clone().downcast::<ChangesView>() {
+        v.update(cx, |v, cx| v.toggle_options(cx));
+    }
+}
+
+fn open_stash(view: &AnyView, window: &mut Window, cx: &mut App) {
+    if let Ok(v) = view.clone().downcast::<ChangesView>() {
+        v.update(cx, |v, cx| v.open_stash(window, cx));
+    }
+}
+
+fn quick_open(_: &mut Window, cx: &mut App) -> AnyView {
+    let view = cx.new(|cx| QuickOpenView::new(Some("/r".into()), Arc::new(SampleFindSource::default()), vec!["README.md".into()], cx));
+    cx.new(|_| Centered(view.into())).into()
+}
+
+fn files(_: &mut Window, cx: &mut App) -> AnyView {
+    cx.new(|cx| {
+        let mut v = FilesView::new("/r".into(), Arc::new(SampleFileSource), cx);
+        v.set_find_source(Arc::new(SampleFindSource::default()), cx);
+        v
+    })
+    .into()
+}
+
+fn search(view: &AnyView, _: &mut Window, cx: &mut App) {
+    if let Ok(v) = view.clone().downcast::<FilesView>() {
+        v.update(cx, |v, cx| {
+            v.set_tab(ExplorerTab::Search, cx);
+            v.set_search("fn", cx);
+        });
+    }
+}
+
+fn todo(view: &AnyView, _: &mut Window, cx: &mut App) {
+    if let Ok(v) = view.clone().downcast::<FilesView>() {
+        v.update(cx, |v, cx| v.set_tab(ExplorerTab::Todo, cx));
+    }
+}
+
+pub fn scenes() -> Vec<Scene> {
+    vec![
+        Scene::new("win-gitlog", git_log),
+        Scene::new("win-diff-split", diff_split),
+        Scene::new("win-diff-options", diff_unified).then(open_options),
+        Scene::new("win-changes-stash", diff_unified).then(open_stash),
+        Scene::new("win-quickopen", quick_open),
+        Scene::new("win-files-search", files).then(search),
+        Scene::new("win-files-todo", files).then(todo),
+    ]
+}

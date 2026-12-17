@@ -77,12 +77,18 @@ impl Notice {
     }
 }
 
-#[derive(Clone, Debug)]
+#[derive(Clone)]
 pub struct NoticeReplyEvent {
     pub pane_key: String,
     pub item_id: String,
     pub stamp: String,
     pub text: String,
+}
+
+impl std::fmt::Debug for NoticeReplyEvent {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("NoticeReplyEvent").field("pane_key", &self.pane_key).field("item_id", &self.item_id).field("stamp", &self.stamp).finish_non_exhaustive()
+    }
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

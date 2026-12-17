@@ -72,7 +72,7 @@ pub fn trim_cr(s: &str) -> &str {
     s.strip_suffix('\r').unwrap_or(s)
 }
 
-fn byte_marks(text: &str, marks: &[diff::WordMark]) -> Vec<Range<usize>> {
+pub(super) fn byte_marks(text: &str, marks: &[diff::WordMark]) -> Vec<Range<usize>> {
     if marks.is_empty() {
         return Vec::new();
     }
@@ -181,7 +181,7 @@ impl DiffModel {
 }
 
 pub fn copy_text<'a>(rows: impl Iterator<Item = &'a DiffRowItem>) -> String {
-    rows.map(|r| r.text.as_str()).collect::<Vec<_>>().join("\n")
+    rows.filter(|r| r.kind != DiffKind::Note).map(|r| r.text.as_str()).collect::<Vec<_>>().join("\n")
 }
 
 pub fn step_block(current: Option<usize>, count: usize, delta: i32) -> Option<usize> {

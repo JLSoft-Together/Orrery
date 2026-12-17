@@ -1,4 +1,5 @@
 use super::board_model::{self, LaneRow};
+use super::board_turn::Reveal;
 use super::render::{provider_icon, status_text};
 use super::view::OrbitView;
 use crate::ui::i18n::{t, t_args};
@@ -79,7 +80,7 @@ impl OrbitView {
         let th = theme(cx);
         let warn = crate::vm::prefs_store::try_get(cx).map_or(crate::vm::ctx_meter::CONTEXT_WARN_DEFAULT, |p| p.context_warn);
         let live = self.vm.read(cx).state_for(&r).map(|st| board_model::card_live(st, &s.id, warn)).unwrap_or_default();
-        let (r1, r2, r3, r4) = (r.clone(), r.clone(), r.clone(), r);
+        let (r1, r2, r3, r4, r5, r6) = (r.clone(), r.clone(), r.clone(), r.clone(), r.clone(), r);
         let age = kit::caption(s.idle_secs.map(age_label).unwrap_or_default(), cx).flex_none();
         let sk = board_model::skey(s);
         let id = SharedString::from(format!("board-{key}-{sk}"));
@@ -89,6 +90,9 @@ impl OrbitView {
             .child(self.track(&r4))
             .on_click(cx.listener(move |this, _, _, cx| this.select(Some(r1.clone()), cx)))
             .on_mouse_down(MouseButton::Right, cx.listener(move |this, ev: &MouseDownEvent, _, cx| this.open_menu_mouse(r2.clone(), ev.position, cx)));
+        if !self.board_compact {
+            card = card.on_hover(cx.listener(move |this, on: &bool, _, cx| this.card_hover(r5.clone(), *on, cx)));
+        }
         let marks = div()
             .flex()
             .flex_none()
@@ -116,7 +120,8 @@ impl OrbitView {
             Some(f) if s.status == Status::Working => div().flex().items_center().gap(Space::XS).child(kit::icon(Icon::File, Tone::Status(Status::Working), cx)).child(kit::truncate(SharedString::from(board_model::clip_status(&f))).text_color(th.ink_muted)).into_any_element(),
             _ => kit::status_label(s.status, SharedString::from(board_model::clip_status(&status_text(s, cx))), cx).into_any_element(),
         };
-        let line2 = div()
+        let reveal = if self.is_revealed(&r6) { self.card_reveal(&r6, cx) } else { Reveal::Normal };
+        let normal = div()
             .flex()
             .items_center()
             .gap(Space::SM)
@@ -137,6 +142,7 @@ impl OrbitView {
             }))
             .child(div().flex_1())
             .child(age);
+        let line2 = if matches!(reveal, Reveal::Normal) { normal.into_any_element() } else { self.reveal_line(&r6, reveal, &sk, cx) };
         card.h(self.row_h()).flex_col().items_stretch().justify_center().gap(Space::XS).py(Space::XS).child(line1).child(line2).into_any_element()
     }
 

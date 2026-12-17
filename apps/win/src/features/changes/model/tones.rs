@@ -30,5 +30,7 @@ pub fn error_key(e: &GitError) -> &'static str {
         GitError::TimedOut => "changes.err.timeout",
         GitError::Failed(_) | GitError::Rejected(_) => "changes.err.failed",
         GitError::InvalidName => "changes.err.invalid",
+        GitError::Blocked(key) => key,
+        GitError::Stash(_) => "changes.err.failed",
     }
 }

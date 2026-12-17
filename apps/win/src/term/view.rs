@@ -3,7 +3,7 @@ use super::ime::ImeState;
 use super::element::{BLINK, blink_idle, blink_on};
 use super::paint::{Overlay, PaintState, PaintStats, grid_size, measure, needs_measure, paint, paint_preedit};
 use super::select::{link_span, spans};
-use super::session::TermSession;
+use super::session::{LocalPty, TermSession};
 use crate::ui::fonts;
 use crate::ui::i18n::{t, t_args};
 use crate::ui::icons::Icon;
@@ -71,6 +71,9 @@ impl TerminalView {
     }
 
     pub fn spawn(cwd: Option<PathBuf>, program: Option<&str>, cx: &mut Context<Self>) -> TerminalView {
+        if cx.try_global::<LocalPty>().is_some_and(|p| !p.0) {
+            return TerminalView::screen("", cx);
+        }
         let (tx, rx) = async_channel::bounded::<()>(1);
         let mut view = TerminalView::blank(cx);
         match TermSession::spawn(80, 24, cwd, program, tx) {

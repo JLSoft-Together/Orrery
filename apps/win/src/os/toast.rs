@@ -1,5 +1,7 @@
+use super::deeplink::{LinkKind, kind_of};
 use super::instance::fnv64;
 use super::links::session_url;
+use super::reply::{parse_reply_args, reply_args};
 use crate::vm::notify::{Notification, clip};
 
 pub const TEXT_MAX: usize = 120;
@@ -55,8 +57,19 @@ pub struct ReplyUi {
     pub arguments: String,
 }
 
+pub fn reply_ui(n: &Notification) -> Option<ReplyUi> {
+    let r = n.reply.as_ref().filter(|_| !n.security)?;
+    if n.actions.iter().any(|(_, url)| kind_of(url) == Some(LinkKind::Menu)) {
+        return None;
+    }
+    let arguments = reply_args(&r.pane_key, &r.item_id, &r.stamp);
+    parse_reply_args(&arguments)?;
+    let send_label = if r.send_label.trim().is_empty() { "Send".to_owned() } else { r.send_label.clone() };
+    Some(ReplyUi { placeholder: r.placeholder.clone(), send_label, arguments })
+}
+
 pub fn toast_xml(n: &Notification) -> String {
-    toast_xml_with(n, None)
+    toast_xml_with(n, reply_ui(n).as_ref())
 }
 
 pub fn toast_xml_with(n: &Notification, reply: Option<&ReplyUi>) -> String {
@@ -102,6 +115,7 @@ mod tests {
             security: false,
             open_label: String::new(),
             actions: Vec::new(),
+            reply: None,
         }
     }
 
@@ -173,6 +187,30 @@ mod tests {
         assert_eq!(xml.matches("<action ").count(), ACTIONS_MAX);
         assert_eq!(xml.matches("activationType=\"protocol\"/>").count(), ACTIONS_MAX - 1);
         assert!(!toast_xml(&n).contains("<input"));
+    }
+
+    #[test]
+    fn reply_box_only_for_a_plain_waiting_notice() {
+        let mut n = note("Waiting", "Deploy?", "local", "abc");
+        let reply = crate::vm::notify::NotifyReply { pane_key: "p1".into(), item_id: "i1".into(), stamp: "s1".into(), placeholder: "Type".into(), send_label: " ".into() };
+        n.reply = Some(reply.clone());
+        let ui = reply_ui(&n).expect("reply");
+        assert_eq!(parse_reply_args(&ui.arguments), Some(("p1".into(), "i1".into(), "s1".into())));
+        assert_eq!(ui.send_label, "Send");
+        let xml = toast_xml(&n);
+        assert!(xml.contains("<input id=\"reply\""));
+        assert!(xml.starts_with("<toast launch=\"orrery://session/local/abc\" activationType=\"protocol\">"));
+        assert!(xml.contains("arguments=\"orrery://session/local/abc\" activationType=\"protocol\"/>"));
+        n.security = true;
+        assert!(!toast_xml(&n).contains("<input"));
+        n.security = false;
+        n.actions = vec![("Yes".into(), "agent-monitor://menu?k=a&p=p&s=s".into())];
+        assert!(!toast_xml(&n).contains("<input"));
+        n.actions.clear();
+        for broken in [String::new(), "p".repeat(2_000)] {
+            n.reply = Some(crate::vm::notify::NotifyReply { pane_key: broken, ..reply.clone() });
+            assert!(!toast_xml(&n).contains("<input"));
+        }
     }
 
     #[test]

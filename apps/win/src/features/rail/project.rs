@@ -1,3 +1,4 @@
+use super::dnd::Target;
 use super::rows::{RailRow, RowKind};
 use super::view::{RailEvent, RailView};
 use crate::ui::i18n::t;
@@ -170,7 +171,9 @@ impl RailView {
                 let at = ev.position();
                 this.open_project_menu(&row_key, at, cx);
             }));
-        base.group("proj-row")
+        let target = Target::Project { machine: machine.clone(), path: path.clone() };
+        let el = base
+            .group("proj-row")
             .on_mouse_down(MouseButton::Right, cx.listener(move |this, ev: &MouseDownEvent, _, cx| this.open_project_menu(&menu_key, ev.position, cx)))
             .child(kit::icon(Icon::Folder, Tone::Tertiary, cx))
             .child(kit::truncate(SharedString::from(name.clone())))
@@ -185,8 +188,8 @@ impl RailView {
             })
             .on_drop(cx.listener(move |this, d: &DraggedProject, _, cx| {
                 this.drop_project(d, &m_drop, &p_drop, cx);
-            }))
-            .into_any_element()
+            }));
+        self.drop_target(el, target, cx).into_any_element()
     }
 
     pub(super) fn project_menu_layer(&self, cx: &mut Context<Self>) -> Option<AnyElement> {

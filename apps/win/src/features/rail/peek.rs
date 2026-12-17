@@ -3,6 +3,7 @@ use crate::ui::i18n::{t, t_args};
 use crate::ui::icons::Icon;
 use crate::ui::kit::{self, ButtonKind, Tone};
 use crate::ui::theme::theme;
+use crate::ui::tokens::shell::AppRail;
 use crate::ui::tokens::{Size, Space, Type};
 use crate::vm::notify::clip;
 use crate::vm::orbit::ts;
@@ -41,7 +42,7 @@ impl RailView {
         if self.renaming.is_some() || self.menu.is_some() {
             return;
         }
-        self.peek = Some(Peek { id: id.to_owned(), at: point(self.width(), self.mouse.y - Space::X4L) });
+        self.peek = Some(Peek { id: id.to_owned(), at: point(AppRail::W + self.width(), self.mouse.y - Space::X4L) });
         cx.notify();
     }
 

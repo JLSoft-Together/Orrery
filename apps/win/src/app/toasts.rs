@@ -1,11 +1,16 @@
 use super::root::Root;
 use crate::ui::i18n::t;
 use crate::ui::icons::Icon;
-use crate::ui::kit::{self, ButtonKind, Elevation, Tone};
-use crate::ui::tokens::{Size, Space};
+use crate::ui::kit::{self, ButtonKind, Tone};
+use crate::ui::motion;
+use crate::ui::theme::theme;
+use crate::ui::tokens::Space;
+use crate::ui::tokens::parts::Toast as Spec;
+use crate::ui::tokens::shell::StatusBar;
 use crate::vm::status::Status;
+use core_vm::motion::{Ease, Token};
 use core_vm::toasts::{ToastInput, ToastKind};
-use gpui::{AnyElement, Context, Global, IntoElement, div, prelude::*};
+use gpui::{AnimationExt, AnyElement, Context, ElementId, FontWeight, Global, IntoElement, div, prelude::*};
 use serde::Deserialize;
 use serde_json::Value;
 use std::sync::Arc;
@@ -50,43 +55,56 @@ pub fn look(kind: ToastKind) -> (Icon, Status) {
     }
 }
 
+fn copy(row: &ToastRow) -> (String, Option<String>) {
+    match row.input.title.as_ref().filter(|s| !s.is_empty()) {
+        Some(title) => (title.clone(), Some(row.input.text.clone()).filter(|s| !s.is_empty())),
+        None => (row.input.text.clone(), None),
+    }
+}
+
 fn card(i: usize, row: &ToastRow, port: Option<Arc<dyn ToastPort>>, cx: &mut Context<Root>) -> AnyElement {
     let (ic, status) = look(row.input.kind);
-    let mut body = div().flex_1().min_w_0().flex().flex_col().gap(Space::XXS);
-    if let Some(title) = row.input.title.as_ref().filter(|s| !s.is_empty()) {
-        body = body.child(kit::strong(title.clone(), Tone::Primary, cx));
+    let muted = theme(cx).ink_muted;
+    let (title, body) = copy(row);
+    let detail = row.input.detail.clone().filter(|s| !s.is_empty());
+    let mut text = div().debug_selector(move || format!("app-toast.{i}.copy")).flex_1().min_w_0().flex().flex_col().gap(Space::SM).child(div().font_weight(FontWeight::MEDIUM).child(title));
+    for line in [body, detail].into_iter().flatten() {
+        text = text.child(div().text_color(muted).child(line));
     }
-    body = body.child(kit::body(row.input.text.clone(), cx));
-    if let Some(detail) = row.input.detail.as_ref().filter(|s| !s.is_empty()) {
-        body = body.child(kit::caption(detail.clone(), cx));
+    if !row.input.actions.is_empty() {
+        let mut actions = div().flex().flex_wrap().gap(Space::LG).pt(Space::SM);
+        for (n, action) in row.input.actions.iter().enumerate() {
+            let (toast, act) = (row.id.clone(), action.id.clone());
+            let kind = if action.primary { ButtonKind::Primary } else { ButtonKind::Secondary };
+            let b = kit::button(("toast-act", i * 8 + n), None, action.label.clone(), kind, true, cx).debug_selector(move || format!("app-toast.{i}.act.{n}"));
+            actions = actions.child(b.on_click(cx.listener(move |this, _, _, cx| this.act_toast(&toast, &act, cx))));
+        }
+        text = text.child(actions);
     }
     let id = row.id.clone();
-    let close = kit::icon_button(("toast-close", i), Icon::Close, cx)
+    let close = kit::toast_close(("toast-close", i), cx)
+        .debug_selector(move || format!("app-toast.{i}.close"))
+        .aria_label(t(cx, "toast.close"))
         .tooltip(kit::tip(t(cx, "toast.close")))
         .on_click(cx.listener(move |this, _, _, cx| this.close_toast(&id, cx)));
-    let head = div().flex().items_start().gap(Space::MD).child(kit::icon(ic, Tone::Status(status), cx)).child(body).child(close);
-    let mut actions = kit::button_row().justify_end();
-    for (n, action) in row.input.actions.iter().enumerate() {
-        let (toast, act) = (row.id.clone(), action.id.clone());
-        let kind = if action.primary { ButtonKind::Primary } else { ButtonKind::Secondary };
-        actions = actions.child(kit::button(("toast-act", i * 8 + n), None, action.label.clone(), kind, true, cx).on_click(cx.listener(move |this, _, _, cx| this.act_toast(&toast, &act, cx))));
-    }
     let hold_id = row.id.clone();
-    kit::panel(Elevation::Floating, cx)
+    let frame = kit::toast_frame(cx)
         .id(("toast", i))
-        .w(Size::TOAST_W)
-        .p(Space::XL)
-        .flex()
-        .flex_col()
-        .gap(Space::MD)
+        .debug_selector(move || format!("app-toast.{i}"))
+        .max_w(Spec::W)
+        .occlude()
         .on_hover(move |hovered, _, _| {
             if let Some(p) = &port {
                 p.hold(&hold_id, *hovered);
             }
         })
-        .child(head)
-        .when(!row.input.actions.is_empty(), |d| d.child(actions))
-        .into_any_element()
+        .child(kit::icon(ic, Tone::Status(status), cx).size(Spec::ICON).mt(Space::XXS))
+        .child(text)
+        .child(close);
+    match motion::animation_for(&motion::prefs(cx), Token::Fast, Ease::Enter) {
+        Some(a) => frame.with_animation(ElementId::Name(format!("toast-in-{}", row.id).into()), a, |d, t| d.opacity(t)).into_any_element(),
+        None => frame.into_any_element(),
+    }
 }
 
 impl Root {
@@ -146,7 +164,8 @@ impl Root {
         }
         let port = Self::port(cx);
         let cards: Vec<AnyElement> = self.toasts.iter().enumerate().map(|(i, r)| card(i, r, port.clone(), cx)).collect();
-        Some(div().absolute().right(Space::X4L).bottom(Size::STATUS_BAR + Space::X4L).flex().flex_col().gap(Space::MD).children(cards).into_any_element())
+        let foot = if self.compact { Spec::GAP } else { StatusBar::H + Spec::GAP };
+        Some(div().absolute().left(Spec::GAP).right(Spec::GAP).bottom(foot).flex().flex_col().items_end().gap(Space::XXL).children(cards).into_any_element())
     }
 }
 

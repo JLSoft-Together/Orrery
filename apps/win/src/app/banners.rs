@@ -1,7 +1,7 @@
 use super::root::Root;
 use crate::ui::i18n::{t, t_args};
 use crate::ui::icons::Icon;
-use crate::ui::kit::{self, ButtonKind, TextInput};
+use crate::ui::kit::{self, ButtonKind, ButtonSize, TextInput};
 use crate::ui::tokens::Space;
 use crate::vm::away::AwaySession;
 use crate::vm::dto_marks::PortConflict;
@@ -87,17 +87,17 @@ impl Root {
             .child(div().flex_1().min_w_0().child(kit::truncate(text)))
             .when(more > 0, |d| {
                 d.child(
-                    kit::button("port-more", None, t_args(cx, "banner.more", &[("count", more.to_string())]), ButtonKind::Ghost, true, cx)
+                    kit::button_sized("port-more", None, t_args(cx, "banner.more", &[("count", more.to_string())]), ButtonKind::Ghost, ButtonSize::Xs, true, cx)
                         .tooltip(kit::tip(t(cx, "banner.dismissAll")))
                         .on_click(cx.listener(|this, _, _, cx| this.dismiss_all_conflicts(cx))),
                 )
             })
             .child(
-                kit::button("port-open", Some(Icon::Terminal), t(cx, "port.open"), ButtonKind::Secondary, true, cx)
+                kit::button_sized("port-open", Some(Icon::Terminal), t(cx, "port.open"), ButtonKind::Secondary, ButtonSize::Xs, true, cx)
                     .on_click(cx.listener(move |this, _, window, cx| this.run(super::commands::Command::OpenSession(open.clone()), window, cx))),
             )
             .child(
-                kit::button("port-dismiss", None, t(cx, "port.dismiss"), ButtonKind::Ghost, true, cx).on_click(cx.listener(move |this, _, _, cx| this.dismiss_conflict(&key, cx))),
+                kit::button_sized("port-dismiss", None, t(cx, "port.dismiss"), ButtonKind::Ghost, ButtonSize::Xs, true, cx).debug_selector(|| "banner.dismiss".into()).on_click(cx.listener(move |this, _, _, cx| this.dismiss_conflict(&key, cx))),
             );
         Some(row.into_any_element())
     }
@@ -107,7 +107,7 @@ impl Root {
         if list.is_empty() {
             return None;
         }
-        Some(div().flex().flex_col().gap(Space::XS).px(Space::MD).pt(Space::MD).children(list).into_any_element())
+        Some(div().debug_selector(|| "shell-banners".into()).flex().flex_none().flex_col().gap(Space::XS).px(Space::MD).pt(Space::MD).children(list).into_any_element())
     }
 }
 
@@ -122,7 +122,7 @@ pub fn save_layout_dialog(input: &Entity<TextInput>, cx: &mut Context<Root>) -> 
             kit::button("layout-save", Some(Icon::Layout), t(cx, "layout.save"), ButtonKind::Primary, true, cx)
                 .on_click(cx.listener(|this, _, window, cx| this.commit_save_layout(window, cx))),
         );
-    let body = kit::field_group(t(cx, "layout.name"), kit::field_box(cx).child(div().flex_1().min_w_0().child(input.clone())), cx);
+    let body = kit::field_group(t(cx, "layout.name"), input.clone(), cx);
     kit::dialog(Icon::Layout, t(cx, "layout.saveTitle"), body, footer, cx)
         .on_key_down(cx.listener(|this, ev: &KeyDownEvent, window, cx| match ev.keystroke.key.as_str() {
             "enter" => this.commit_save_layout(window, cx),

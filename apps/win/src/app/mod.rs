@@ -1,3 +1,4 @@
+pub mod app_rail;
 pub mod banners;
 pub mod commands;
 pub mod confirm;
@@ -21,7 +22,9 @@ mod root_ops;
 pub mod root_restore;
 mod root_sheets;
 mod root_tools;
+mod root_view;
 pub mod settings_win;
+pub mod shell_card;
 pub mod toasts;
 #[cfg(feature = "host")]
 pub mod toasts_core;

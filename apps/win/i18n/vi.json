@@ -500,6 +500,7 @@
   "rail.menu.snooze15": "Tạm ẩn 15 phút",
   "rail.menu.snooze60": "Tạm ẩn 1 giờ",
   "rail.menu.unsnooze": "Bỏ tạm ẩn",
+  "rail.inboxCount": "Cần bạn: {count}",
   "rail.mode.compact": "gọn",
   "rail.mode.full": "đầy đủ",
   "rail.mode.icons": "chỉ icon",

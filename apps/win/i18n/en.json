@@ -500,6 +500,7 @@
   "rail.menu.snooze15": "Snooze 15 min",
   "rail.menu.snooze60": "Snooze 1 hour",
   "rail.menu.unsnooze": "Stop snoozing",
+  "rail.inboxCount": "Needs you: {count}",
   "rail.mode.compact": "compact",
   "rail.mode.full": "full",
   "rail.mode.icons": "icons only",

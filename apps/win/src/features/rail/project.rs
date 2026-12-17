@@ -1,13 +1,15 @@
 use super::dnd::Target;
+use super::menu_ui::menu_row;
+use super::render::ROW_GROUP;
 use super::rows::{RailRow, RowKind};
 use super::view::{RailEvent, RailView};
 use crate::ui::i18n::t;
 use crate::ui::icons::Icon;
-use crate::ui::kit::{self, Tone};
+use crate::ui::kit;
 use crate::ui::theme::theme;
 use crate::vm::project_order::{cap_keep, key, visible};
 use crate::vm::prefs_store;
-use gpui::{AnyElement, ClipboardItem, Context, MouseButton, MouseDownEvent, Pixels, Point, SharedString, Stateful, Window, div, point, prelude::*};
+use gpui::{AnyElement, ClipboardItem, Context, MouseButton, MouseDownEvent, Pixels, Point, SharedString, Window, div, point, prelude::*};
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct DraggedProject {
@@ -154,8 +156,8 @@ impl RailView {
         true
     }
 
-    pub(super) fn project_row(&self, ix: usize, row: &RailRow, base: Stateful<gpui::Div>, cx: &mut Context<Self>) -> AnyElement {
-        let RowKind::Project { name, machine, path, .. } = &row.kind else { return base.into_any_element() };
+    pub(super) fn project_row(&self, ix: usize, row: &RailRow, cx: &mut Context<Self>) -> AnyElement {
+        let RowKind::Project { name, machine, path, .. } = &row.kind else { return div().into_any_element() };
         let (row_key, menu_key) = (row.key.clone(), row.key.clone());
         let vis = visible(&self.tree, machine);
         let me = vis.iter().position(|k| *k == key(machine, path)).unwrap_or(0);
@@ -163,8 +165,8 @@ impl RailView {
         let drag = DraggedProject { machine: machine.clone(), path: path.clone() };
         let (m_over, m_drop, p_drop) = (machine.clone(), machine.clone(), path.clone());
         let more = kit::icon_button(("proj-more", ix), Icon::More, cx)
-            .opacity(0.0)
-            .group_hover("proj-row", |s| s.opacity(1.0))
+            .invisible()
+            .group_hover(ROW_GROUP, |s| s.visible())
             .tooltip(kit::tip(t(cx, "rail.project.more")))
             .on_click(cx.listener(move |this, ev: &gpui::ClickEvent, _, cx| {
                 cx.stop_propagation();
@@ -172,12 +174,12 @@ impl RailView {
                 this.open_project_menu(&row_key, at, cx);
             }));
         let target = Target::Project { machine: machine.clone(), path: path.clone() };
-        let el = base
-            .group("proj-row")
+        let el = self
+            .project_shell(ix, row, name, cx)
             .on_mouse_down(MouseButton::Right, cx.listener(move |this, ev: &MouseDownEvent, _, cx| this.open_project_menu(&menu_key, ev.position, cx)))
-            .child(kit::icon(Icon::Folder, Tone::Tertiary, cx))
             .child(kit::truncate(SharedString::from(name.clone())))
             .child(more)
+            .child(self.hover_chevron(ix, row, cx))
             .on_drag(drag, kit::drag_ghost_at(SharedString::from(name.clone()), Icon::Folder))
             .drag_over::<DraggedProject>(move |s, d, _, _| {
                 if d.machine != m_over {
@@ -202,9 +204,7 @@ impl RailView {
         for (i, item) in items.into_iter().enumerate() {
             let k = row_key.clone();
             col = col.child(
-                kit::menu_item(("rail-pmenu", i), false, cx)
-                    .child(kit::icon(item.icon(), Tone::Secondary, cx))
-                    .child(kit::truncate(t(cx, item.key())))
+                menu_row(("rail-pmenu", i), item.icon(), t(cx, item.key()), false, cx)
                     .on_click(cx.listener(move |this, _, window, cx| this.pick_project(&k, item, window, cx))),
             );
         }
@@ -214,7 +214,7 @@ impl RailView {
     pub(super) fn open_menu_for_selection(&mut self, cx: &mut Context<Self>) -> bool {
         let Some(id) = self.selected.clone() else { return false };
         let Some(ix) = super::keys::row_index(&self.rows, &id) else { return false };
-        let y = super::keys::row_mid_y(self.list_geom(), ix);
+        let y = super::keys::row_mid_y(self.list_geom(), self.geom.get(ix));
         self.open_menu(&id, point(self.width(), Pixels::from(y)), cx);
         true
     }

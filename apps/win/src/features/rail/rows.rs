@@ -8,7 +8,7 @@ use std::collections::HashSet;
 pub enum RowKind {
     Machine { id: String, name: Option<String>, count: usize, role: Option<PeerRole>, reach: MachineReach },
     Project { name: String, machine: String, path: String, local: bool },
-    Worktree { branch: Option<String>, count: usize },
+    Worktree { branch: Option<String>, count: usize, status: Status },
     Session { id: String, title: String, status: Status, provider: Provider, model: Option<String>, age: Option<String>, pinned: bool, snoozed: bool, note: bool },
     Agent { label: String, status: Status, tool: Option<String> },
 }
@@ -40,6 +40,10 @@ pub fn flatten(tree: &RailTree, folded: &HashSet<String>) -> Vec<RailRow> {
     out
 }
 
+pub fn rollup(all: impl Iterator<Item = Status>) -> Status {
+    all.min().unwrap_or(Status::Idle)
+}
+
 fn push_machine(m: &MachineNode, folded: &HashSet<String>, out: &mut Vec<RailRow>) {
     let open = |k: &str| !folded.contains(k);
     let m_open = machine_open(m, folded);
@@ -64,7 +68,7 @@ fn push_machine(m: &MachineNode, folded: &HashSet<String>, out: &mut Vec<RailRow
         for w in &p.worktrees {
             let wk = format!("w:{}:{}#{}", m.info.id, p.path, w.branch.as_deref().unwrap_or(""));
             let w_open = open(&wk);
-            out.push(RailRow { key: wk.clone(), depth: 2, foldable: true, open: w_open, kind: RowKind::Worktree { branch: w.branch.clone(), count: w.sessions.len() } });
+            out.push(RailRow { key: wk.clone(), depth: 2, foldable: true, open: w_open, kind: RowKind::Worktree { branch: w.branch.clone(), count: w.sessions.len(), status: rollup(w.sessions.iter().map(|s| s.status)) } });
             if !w_open {
                 continue;
             }
@@ -202,6 +206,17 @@ mod tests {
         assert_eq!(machines, [true, true, false]);
         let agent = rows.iter().find(|r| matches!(r.kind, RowKind::Agent { .. })).expect("agent");
         assert_eq!(agent.depth, 4);
+    }
+
+    #[test]
+    fn a_card_shows_its_most_urgent_session() {
+        assert_eq!(rollup([Status::Done, Status::Working, Status::Waiting].into_iter()), Status::Waiting);
+        assert_eq!(rollup([Status::Idle, Status::Error, Status::Working].into_iter()), Status::Error);
+        assert_eq!(rollup([Status::Done, Status::Idle].into_iter()), Status::Idle);
+        assert_eq!(rollup(std::iter::empty()), Status::Idle);
+        let t = tree();
+        let card = flatten(&t, &HashSet::new()).into_iter().find_map(|r| if let RowKind::Worktree { status, .. } = r.kind { Some(status) } else { None });
+        assert_eq!(card, t.machines[0].projects[0].worktrees[0].sessions.iter().map(|s| s.status).min());
     }
 
     #[test]

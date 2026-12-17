@@ -1,17 +1,23 @@
+use super::beat::Beat;
 use super::dnd::{RowInfo, row_infos};
 use super::peek::Peek;
+use super::geom::RailGeom;
+use super::mark::Inks;
+use super::list::{Unfold, measure};
 use super::filter::{expanded_for_filter, filter_text};
 use super::rows::{RailRow, RowKind, flatten_mode, toggle};
 use super::shape::{RailAgent, RailShape, RegroupOp};
 use crate::ui::i18n::t;
-use crate::ui::kit::{self, InputEvent, TextInput};
-use crate::ui::tokens::{Size, Space};
+use crate::ui::kit::{self, FieldSize, InputEvent, TextInput};
+use crate::ui::theme::theme;
+use crate::ui::tokens::Size;
+use crate::ui::tokens::shell::SideTree;
 use crate::vm::model::VmModel;
 use crate::vm::prefs::RailMode;
 use crate::vm::prefs_store;
 use crate::vm::tree::RailTree;
 use gpui::{
-    App, Context, Entity, EventEmitter, FocusHandle, IntoElement, KeyDownEvent, Modifiers, MouseButton, MouseMoveEvent, Pixels, Point, Render, ScrollEvent, Subscription, Task,
+    App, Context, Entity, EventEmitter, FocusHandle, IntoElement, KeyDownEvent, Modifiers, MouseButton, MouseMoveEvent, Pixels, Point, Render, ScrollEvent, ScrollHandle, Subscription, Task,
     Window, div, prelude::*,
 };
 use std::collections::{HashMap, HashSet};
@@ -43,16 +49,10 @@ pub enum RailNav {
 
 pub fn mode_width(mode: RailMode) -> Pixels {
     match mode {
-        RailMode::Full => Size::RAIL,
+        RailMode::Full => SideTree::W,
         RailMode::Compact => Size::RAIL_COMPACT,
         RailMode::Icons => Size::RAIL_ICONS,
     }
-}
-
-pub(super) fn session_avail(width: Pixels, depth: u8, agent_icon: bool) -> Pixels {
-    let gaps = Space::SM * 4.0;
-    let icons = if agent_icon { Size::ICON * 3.0 } else { Size::ICON * 2.0 };
-    width - Space::MD * 3.0 - Size::HAIRLINE - kit::indent(depth) - icons - Size::AGE - gaps
 }
 
 pub struct RailView {
@@ -82,7 +82,13 @@ pub struct RailView {
     pub(super) hover: Option<String>,
     pub(super) peek_hovered: bool,
     pub(super) mouse: Point<Pixels>,
-    pub(super) scroll: gpui::UniformListScrollHandle,
+    pub(super) scroll: ScrollHandle,
+    pub(super) geom: RailGeom,
+    pub(super) reveal: Option<usize>,
+    pub(super) unfold: Option<Unfold>,
+    folds: usize,
+    pub(super) beat: Beat,
+    pub(super) inks: Inks,
     pub(super) hover_task: Option<Task<()>>,
     pub(super) focus: FocusHandle,
     pub(super) status_filter: crate::vm::orbit::StatusFilter,
@@ -100,7 +106,7 @@ impl RailView {
         });
         let mode = prefs_store::try_get(cx).map(|p| p.rail_mode).unwrap_or_default();
         let hint = t(cx, "rail.filter.hint");
-        let filter = cx.new(|cx| TextInput::search(hint, "rail-filter", cx));
+        let filter = cx.new(|cx| TextInput::search(hint, "rail-filter", cx).framed(FieldSize::Sm));
         let filter_sub = cx.subscribe(&filter, |this, _, ev: &InputEvent, cx| this.on_filter_event(ev, cx));
         let mut v = RailView {
             vm,
@@ -129,7 +135,13 @@ impl RailView {
             hover: None,
             peek_hovered: false,
             mouse: Point::default(),
-            scroll: gpui::UniformListScrollHandle::new(),
+            scroll: ScrollHandle::new(),
+            geom: RailGeom::default(),
+            reveal: None,
+            unfold: None,
+            folds: 0,
+            beat: Beat::default(),
+            inks: Inks::of(theme(cx)),
             hover_task: None,
             focus: cx.focus_handle(),
             status_filter: Default::default(),
@@ -149,6 +161,7 @@ impl RailView {
         };
         let rows = super::rows::filter_status(rows, self.status_filter);
         self.rows = Rc::new(if querying { filter_text(rows, &self.query) } else { rows });
+        self.geom = measure(&self.rows, self.mode);
         self.proj = Rc::new(row_infos(&self.rows));
         self.prune_multi();
         if self.pmenu.as_ref().is_some_and(|(k, _)| !self.rows.iter().any(|r| r.key == *k)) {
@@ -259,8 +272,10 @@ impl RailView {
         }
         let Some(row) = self.rows.get(ix) else { return };
         if row.foldable {
-            let key = row.key.clone();
+            let (key, opens) = (row.key.clone(), !row.open);
             toggle(&mut self.folded, &key);
+            self.folds += 1;
+            self.unfold = opens.then(|| Unfold { key, seq: self.folds, since: std::time::Instant::now() });
             self.rebuild_rows();
             cx.notify();
         }
@@ -282,10 +297,18 @@ impl Render for RailView {
         let pmenu = self.project_menu_layer(cx);
         let peek = self.peek_layer(window, cx);
         let hint = self.drag_hint_layer(cx);
-        let icons = self.mode == RailMode::Icons;
-        let side = kit::sidebar_w(self.width(), cx);
-        let side = if icons { side.px(Space::XS) } else { side };
-        side.id("rail")
+        let (bg, line) = (theme(cx).chrome, theme(cx).extra.side_divider);
+        div()
+            .id("rail")
+            .debug_selector(|| "rail".into())
+            .w(self.width())
+            .flex_none()
+            .h_full()
+            .flex()
+            .flex_col()
+            .bg(bg)
+            .border_r_1()
+            .border_color(line)
             .track_focus(&self.focus)
             .key_context("Rail")
             .on_key_down(cx.listener(|this, ev: &KeyDownEvent, window, cx| this.on_key(ev, window, cx)))
@@ -305,7 +328,6 @@ impl Render for RailView {
             .child(self.header(cx))
             .child(div().flex_1().min_h_0().flex().flex_col().child(self.body(cx)))
             .children(hint)
-            .child(kit::rule(cx).my(Space::XS))
             .child(self.footer(cx))
             .children(menu)
             .children(pmenu)

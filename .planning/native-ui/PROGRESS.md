@@ -133,3 +133,4 @@ Nhật ký chạy dần, mới nhất ở cuối. Trạng thái từng WP: `wp-s
 - [~] ORCA-OP2 về, main sửa thêm hàng chật (Changes, Quỹ đạo, History) + 4 dialog launch rộng 680. Đang chạy cả bộ `apps/win` (`op2m-test`, `op2m-clippy`), xanh thì commit.
 - [x] `GAP-win-native.md`: 61 nhóm tính năng, 25 đủ, 13 một phần, 18 chưa có. Chặn thay Tauri: G1 thư mục / cổng / keyring dev trong bản release, G2 cài đè Tauri, G3 chưa dựng bản phát hành và chưa thử thật.
 - [ ] Tiếp: commit OP2 -> merge -> OP3 + OP4 + G1 (G1 không đụng vùng OP).
+- [~] Chủ nhân báo bug: đóng cửa sổ xong tray không mở lại được, mở app báo cổng bận. Gốc ở Tauri 4.1.0 (xem `wp/WIN-REOPEN18.md`), native có vài chỗ nghi tương tự: giao WIN-REOPEN18 (opus), làm trước OP3 vì chung `app/` + `window/`.

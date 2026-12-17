@@ -30,9 +30,9 @@ Main chạy lại 18/12: `host-core` + `core-desk` + `ui-api` 40 suite, 2621 pas
 - 16 MB text đã stage: 2 421 ms, báo `partial`.
 
 ## `apps/win` (chỉ đọc)
-- 1a không dính: `vm/secret_diff.rs:9` (`unquote`), `:39` (bỏ TAB).
+- 1a không dính: `vm/secret_diff.rs:8` (`unquote`), `:39` (bỏ TAB).
 - 1b không sót: `vm/git_process.rs:157` quét với `--text`. Đổi lại ảnh / file nén cũng bị quét nên có thể báo nhầm.
-- 1c không dính: `vm/secret_diff.rs:128` đọc theo đoạn, không giới hạn cỡ file. Quá 200 chỗ thì cắt im lặng (`:65`).
+- 1c không dính: `vm/secret_diff.rs:137` đọc theo đoạn, không giới hạn cỡ file. Quá 200 chỗ thì cắt im lặng (`:73`).
 
 ## Đường còn hở
 - Commit: còn vài chục ms giữa lần so cuối và lúc git ghi. Commit đúng cây đã quét phải bỏ qua hook hoặc đổi index, nên không làm.

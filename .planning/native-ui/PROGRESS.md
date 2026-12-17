@@ -119,3 +119,4 @@ Nhật ký chạy dần, mới nhất ở cuối. Trạng thái từng WP: `wp-s
 - BUG QUY TRÌNH: `full2.sh` chỉ chạy 7 / 30 crate core nên sót test đỏ `ui-base::i18n_keys_match_web_snapshot` (thiếu 6 chuỗi, đã nằm trong bản push dbb253b3). Đã thêm chuỗi, đổi script sang `--workspace`; lượt 16 là lượt đầu chạy đủ.
 - [x] Main vá quét merge commit + UTF-16 (2 test đỏ trước, 225 pass, clippy sạch) và 6 chuỗi i18n; đã commit.
 - [x] 02:30 Handoff mới: `.planning/HANDOFF-2026-12-18-0230-win.md`.
+- [x] 02:30 dọn shell treo: 8 shell + 17 `flutter daemon` do test core để sót. [ ] Sửa gốc: test nào gọi `run-devices` với SDK thật (chi tiết ở handoff mục 6).

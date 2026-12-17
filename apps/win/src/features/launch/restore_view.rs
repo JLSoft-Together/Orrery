@@ -161,7 +161,7 @@ impl Render for RestorePickerView {
             .child(kit::button("restore-skip", None, t(cx, "restore.skip"), ButtonKind::Secondary, true, cx).on_click(cx.listener(|_, _, _, cx| cx.emit(Dismiss))))
             .child(kit::button("restore-go", Some(Icon::Play), t_args(cx, primary_key, &[("count", count.to_string())]), ButtonKind::Primary, true, cx).on_click(cx.listener(|this, _, _, cx| this.confirm(cx))));
         let body = div().flex().flex_col().gap(Space::MD).child(kit::caption(t(cx, "restore.body"), cx)).child(list);
-        kit::dialog(Icon::History, t(cx, "restore.title"), body, footer, cx)
+        kit::dialog_sized(kit::DialogSize::Xl, Icon::History, t(cx, "restore.title"), body, footer, cx)
             .id("restore-picker")
             .key_context("RestorePicker")
             .track_focus(&self.focus)

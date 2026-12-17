@@ -1,12 +1,12 @@
-use super::controls::kbd;
 use super::e2e::{e2e_id, e2e_part, mark};
-use super::surface::{menu_item, menu_section, popover};
+use super::surface::{menu_item, menu_rule, menu_section, popover};
 use super::text::{Tone, icon};
 use crate::ui::icons::Icon;
 use crate::ui::theme::theme;
-use crate::ui::tokens::{Size, Space, Type};
+use crate::ui::tokens::parts::Menu as Spec;
+use crate::ui::tokens::{Size, Space};
 use super::menu_model::{ItemKind, MenuEntry, MenuModel, MenuOutcome};
-use gpui::{App, Context, EventEmitter, FocusHandle, Focusable, IntoElement, KeyDownEvent, Render, SharedString, Window, div, prelude::*};
+use gpui::{App, Context, Div, EventEmitter, FocusHandle, Focusable, IntoElement, KeyDownEvent, Render, SharedString, Stateful, Window, div, prelude::*};
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum MenuEvent {
@@ -46,27 +46,32 @@ impl Menu {
         cx.notify();
     }
 
+    fn row(&self, id: &SharedString, label: &SharedString, on: bool, lead: Option<Option<Icon>>, disabled: bool, cx: &App) -> Stateful<Div> {
+        let name = e2e_part("menu", &self.name, id);
+        menu_item(name.clone(), on, cx)
+            .debug_selector(|| name.to_string())
+            .children(mark(name, "menuitem").label(label.clone()).enabled(!disabled))
+            .children(lead.map(|l| div().size(Size::ICON).flex_none().children(l.map(|l| icon(l, Tone::Primary, cx)))))
+            .child(div().flex_auto().min_w_0().truncate().child(label.clone()))
+            .when(disabled, |d| d.opacity(Spec::DISABLED).cursor_not_allowed())
+    }
+
     fn column(&self, depth: usize, cx: &mut Context<Self>) -> impl IntoElement {
-        let th = theme(cx).clone();
-        let mut col = popover(cx).w(Size::MENU_W).flex().flex_col();
+        let name = e2e_part("menu", &self.name, &format!("level{depth}"));
+        let mut col = popover(cx).debug_selector(|| name.to_string()).min_w(Spec::MIN_W).max_w(Size::PEEK_W);
         let active = self.model.active.get(depth).copied().flatten();
+        let marks = self.model.level(depth).iter().any(|e| matches!(e, MenuEntry::Item { kind: ItemKind::Check(_) | ItemKind::Radio(_), .. }));
         for (i, e) in self.model.level(depth).iter().enumerate() {
+            let on = active == Some(i);
             col = match e {
-                MenuEntry::Separator => col.child(super::surface::rule(cx).my(Space::XS)),
+                MenuEntry::Separator => col.child(menu_rule(cx)),
                 MenuEntry::Section(l) => col.child(menu_section(l.clone(), cx)),
                 MenuEntry::Item { id, label, keys, disabled, kind } => {
-                    let mut row = menu_item(e2e_part("menu", &self.name, id), active == Some(i), cx).flex().items_center().gap(Space::MD).px(Space::MD).text_size(Type::SM).children(mark(e2e_part("menu", &self.name, id), "menuitem").label(label.clone()).enabled(!*disabled));
-                    let lead = match kind {
-                        ItemKind::Check(true) | ItemKind::Radio(true) => Some(Icon::Check),
-                        _ => None,
-                    };
-                    row = row.child(div().size(Size::ICON).flex_none().children(lead.map(|l| icon(l, Tone::Primary, cx))));
-                    row = row.child(div().flex_1().min_w_0().truncate().text_color(if *disabled { th.ink_faint } else { th.ink }).child(label.clone()));
-                    if let Some(k) = keys {
-                        row = row.child(kbd(k.clone(), cx));
-                    }
+                    let tick = matches!(kind, ItemKind::Check(true) | ItemKind::Radio(true)).then_some(Icon::Check);
+                    let row = self.row(id, label, on, marks.then_some(tick), *disabled, cx);
+                    let row = row.children(keys.clone().map(|k| div().flex_none().pl(Space::PAD).text_color(theme(cx).ink_muted).child(k)));
                     if *disabled {
-                        col.child(row.cursor_not_allowed())
+                        col.child(row)
                     } else {
                         col.child(row.on_click(cx.listener(move |this, _, _, cx| {
                             this.model.path.truncate(depth);
@@ -77,24 +82,19 @@ impl Menu {
                         })))
                     }
                 }
-                MenuEntry::Sub { id, label, .. } => {
-                    let row = menu_item(e2e_part("menu", &self.name, id), active == Some(i), cx)
-                        .flex()
-                        .items_center()
-                        .gap(Space::MD)
-                        .px(Space::MD)
-                        .text_size(Type::SM)
-                        .children(mark(e2e_part("menu", &self.name, id), "menuitem").label(label.clone()))
-                        .child(div().size(Size::ICON).flex_none())
-                        .child(div().flex_1().min_w_0().truncate().text_color(th.ink).child(label.clone()))
-                        .child(icon(Icon::ChevronRight, Tone::Tertiary, cx));
-                    col.child(row.on_click(cx.listener(move |this, _, _, cx| {
-                        this.model.path.truncate(depth);
-                        this.model.active.truncate(depth + 1);
-                        this.model.active[depth] = Some(i);
-                        this.model.open_sub();
-                        cx.notify();
-                    })))
+                MenuEntry::Sub { id, label, disabled, .. } => {
+                    let row = self.row(id, label, on, marks.then_some(None), *disabled, cx).child(icon(Icon::ChevronRight, Tone::Tertiary, cx));
+                    if *disabled {
+                        col.child(row)
+                    } else {
+                        col.child(row.on_click(cx.listener(move |this, _, _, cx| {
+                            this.model.path.truncate(depth);
+                            this.model.active.truncate(depth + 1);
+                            this.model.active[depth] = Some(i);
+                            this.model.open_sub();
+                            cx.notify();
+                        })))
+                    }
                 }
             };
         }
@@ -109,7 +109,7 @@ impl Render for Menu {
             .track_focus(&self.focus)
             .flex()
             .items_start()
-            .gap(Space::XXS)
+            .gap(Spec::GAP)
             .on_key_down(cx.listener(|this, ev: &KeyDownEvent, _, cx| {
                 let ch = ev.keystroke.key_char.as_deref().and_then(|s| s.chars().next()).filter(|c| !c.is_control());
                 let out = this.model.key(&ev.keystroke.key, ch);

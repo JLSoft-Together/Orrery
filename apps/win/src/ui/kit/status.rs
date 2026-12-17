@@ -1,7 +1,7 @@
 use super::text::{Tone, icon};
 use crate::ui::i18n::t;
 use crate::ui::theme::theme;
-use crate::ui::shape::{self, Corner};
+use crate::ui::tokens::shell::PaneHead;
 use crate::ui::tokens::{Size, Space, Type};
 use crate::vm::status::Status;
 use gpui::{App, Div, FontWeight, SharedString, Svg, div, prelude::*};
@@ -43,15 +43,18 @@ pub fn tag(content: impl Into<SharedString>, cx: &App) -> Div {
     let th = theme(cx);
     div()
         .flex_none()
-        .px(Space::XS)
+        .px(PaneHead::BADGE_PAD_X)
         .h(Size::TAG)
         .flex()
         .items_center()
-        .rounded(shape::radius(Corner::Tag, cx))
+        .rounded_full()
         .border_1()
         .border_color(th.line)
-        .text_color(th.ink_faint)
-        .text_size(Type::XS)
+        .text_color(th.ink_muted)
+        .text_size(Type::X3S)
+        .line_height(Type::X3S_LINE)
+        .font_weight(FontWeight::MEDIUM)
+        .whitespace_nowrap()
         .child(content.into())
 }
 

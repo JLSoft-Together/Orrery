@@ -1,8 +1,9 @@
 use super::e2e::e2e_id;
 use super::overlay::OverlayModel;
 use super::surface::popover as panel_base;
+use crate::ui::tokens::parts::Menu;
 use crate::ui::tokens::{Size, Space};
-use gpui::{AnyElement, App, FocusHandle, IntoElement, KeyDownEvent, MouseButton, Pixels, RenderOnce, SharedString, Window, deferred, prelude::*};
+use gpui::{AnyElement, App, FocusHandle, IntoElement, KeyDownEvent, MouseButton, Pixels, RenderOnce, SharedString, Window, deferred, div, prelude::*};
 use std::rc::Rc;
 
 type Dismiss = Rc<dyn Fn(Option<String>, &mut Window, &mut App)>;
@@ -88,5 +89,30 @@ impl RenderOnce for Popover {
                 });
         }
         deferred(d.on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation()).child(self.content)).with_priority(1)
+    }
+}
+
+#[derive(IntoElement)]
+pub struct FloatingMenu {
+    width: Pixels,
+    margin: Pixels,
+    content: AnyElement,
+}
+
+impl FloatingMenu {
+    pub fn new(width: Pixels, margin: Pixels, content: impl IntoElement) -> FloatingMenu {
+        FloatingMenu { width, margin, content: content.into_any_element() }
+    }
+}
+
+impl RenderOnce for FloatingMenu {
+    fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
+        let chrome = (self.margin + Menu::PAD + Size::HAIRLINE) * 2.0;
+        let room = (window.viewport_size().height - chrome).max(Menu::ROW_H);
+        panel_base(cx)
+            .w(self.width)
+            .debug_selector(|| "kit.floating".into())
+            .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
+            .child(div().id("kit.floating.scroll").flex().flex_col().max_h(room).overflow_y_scroll().child(div().flex_none().child(self.content)))
     }
 }

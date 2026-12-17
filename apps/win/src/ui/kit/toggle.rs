@@ -1,11 +1,15 @@
 use super::e2e::{e2e_id, mark};
+use super::surface::{control_shadow, field_fill, focus_ring, own_radius};
 use super::text::{Tone, icon};
 use crate::ui::icons::Icon;
-use crate::ui::theme::theme;
-use crate::ui::shape::{self, Corner};
+use crate::ui::shape::Corner;
+use crate::ui::theme::{Theme, theme};
+use crate::ui::tokens::parts::{Button, Toggle as Spec};
 use crate::ui::tokens::{Size, Space};
-use gpui::{App, FocusHandle, IntoElement, KeyDownEvent, RenderOnce, SharedString, Window, div, prelude::*, relative};
+use gpui::{App, Div, FocusHandle, IntoElement, KeyDownEvent, RenderOnce, SharedString, Window, div, prelude::*, relative};
 use std::rc::Rc;
+
+const OFF_LINE: f32 = 0.6;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ToggleKind {
@@ -107,19 +111,71 @@ impl SliderModel {
     }
 }
 
+fn focusable(d: Div, focused: bool, th: &Theme) -> Div {
+    if focused { d.border_color(th.focus).shadow(focus_ring(th)) } else { d }
+}
+
+pub fn switch_mark(on: bool, compact: bool, focused: bool, cx: &App) -> Div {
+    let th = theme(cx);
+    let (w, h, knob) = if compact { (Spec::W_SM, Spec::H_SM, Spec::KNOB_SM) } else { (Spec::W, Spec::H, Spec::KNOB) };
+    let pad = (h - knob) / 2.0 - Size::HAIRLINE;
+    let d = div()
+        .w(w)
+        .h(h)
+        .flex_none()
+        .flex()
+        .items_center()
+        .px(pad)
+        .rounded_full()
+        .border_1()
+        .border_color(gpui::transparent_black())
+        .bg(if on { th.ink } else { th.ink_muted.opacity(Spec::OFF) })
+        .when(on, |d| d.justify_end())
+        .child(div().size(knob).flex_none().rounded_full().bg(th.canvas).shadow(control_shadow(th)));
+    focusable(d, focused, th)
+}
+
+pub fn check_mark(state: CheckState, focused: bool, cx: &App) -> Div {
+    let th = theme(cx);
+    let d = div().size(Spec::CHECK).flex_none().flex().items_center().justify_center().rounded(own_radius(Spec::CHECK_RADIUS, Corner::Tag, cx)).border_1();
+    let glyph = match state {
+        CheckState::On => Some(Icon::Check),
+        CheckState::Mixed => Some(Icon::Minus),
+        CheckState::Off => None,
+    };
+    let d = match glyph {
+        Some(g) => d.bg(th.ink).border_color(th.ink).child(icon(g, Tone::Primary, cx).size(Space::XL).text_color(th.canvas)),
+        None => d.bg(field_fill(th)).border_color(th.ink_muted.opacity(OFF_LINE)),
+    };
+    focusable(d, focused, th)
+}
+
+pub fn radio_mark(on: bool, focused: bool, cx: &App) -> Div {
+    let th = theme(cx);
+    let d = div().size(Spec::RADIO).flex_none().flex().items_center().justify_center().rounded_full().border_1();
+    let d = if on { d.border_color(th.ink).child(div().size(Size::DOT).rounded_full().bg(th.ink)) } else { d.border_color(th.ink_muted.opacity(OFF_LINE)) };
+    focusable(d, focused, th)
+}
+
 type Handler = Rc<dyn Fn(CheckState, &mut Window, &mut App)>;
 
 #[derive(IntoElement)]
 pub struct Toggle {
     name: SharedString,
     model: ToggleModel,
+    compact: bool,
     focus: Option<FocusHandle>,
     on_change: Option<Handler>,
 }
 
 impl Toggle {
     pub fn new(name: impl Into<SharedString>, model: ToggleModel) -> Toggle {
-        Toggle { name: name.into(), model, focus: None, on_change: None }
+        Toggle { name: name.into(), model, compact: false, focus: None, on_change: None }
+    }
+
+    pub fn compact(mut self, on: bool) -> Toggle {
+        self.compact = on;
+        self
     }
 
     pub fn focus(mut self, handle: FocusHandle) -> Toggle {
@@ -135,39 +191,20 @@ impl Toggle {
 
 impl RenderOnce for Toggle {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
-        let th = theme(cx).clone();
         let m = self.model;
         let focused = self.focus.as_ref().is_some_and(|f| f.is_focused(window));
-        let ring = if focused { th.focus } else { gpui::transparent_black() };
-        let kind = match m.kind {
-            ToggleKind::Switch => "switch",
-            ToggleKind::Checkbox => "checkbox",
-            ToggleKind::Radio => "radio",
+        let kind = m.role();
+        let d = match m.kind {
+            ToggleKind::Switch => switch_mark(m.is_on(), self.compact, focused, cx),
+            ToggleKind::Checkbox => check_mark(m.state, focused, cx),
+            ToggleKind::Radio => radio_mark(m.is_on(), focused, cx),
         };
-        let mut d = div().id(e2e_id(kind, &self.name)).flex_none().flex().items_center().justify_center().border_1().border_color(ring);
-        d = match m.kind {
-            ToggleKind::Switch => {
-                let knob = div().size(Size::SWITCH_KNOB).rounded_full().bg(if m.is_on() { th.canvas } else { th.surface });
-                d.w(Size::SWITCH_W).h(Size::SWITCH_H).px(Space::XXS).rounded_full().bg(if m.is_on() { th.ink } else { th.line_strong }).when(m.is_on(), |d| d.justify_end()).child(knob)
-            }
-            ToggleKind::Checkbox => {
-                let d = d.size(Size::CHECK).rounded(shape::radius(Corner::Tag, cx));
-                match m.state {
-                    CheckState::On => d.bg(th.ink).child(icon(Icon::Check, Tone::Primary, cx).size(Size::CHECK_ICON).text_color(th.canvas)),
-                    CheckState::Mixed => d.bg(th.ink).child(icon(Icon::Minus, Tone::Primary, cx).size(Size::CHECK_ICON).text_color(th.canvas)),
-                    CheckState::Off => d.bg(th.surface).border_color(if focused { th.focus } else { th.line_strong }),
-                }
-            }
-            ToggleKind::Radio => {
-                let d = d.size(Size::RADIO).rounded_full();
-                if m.is_on() { d.border_4().border_color(th.ink) } else { d.border_color(if focused { th.focus } else { th.line_strong }) }
-            }
-        };
+        let mut d = d.id(e2e_id(kind, &self.name));
         let state = if m.is_on() { "on" } else { "off" };
         let role = if matches!(m.kind, ToggleKind::Switch) { "switch" } else { "checkbox" };
         d = d.children(mark(e2e_id(kind, &self.name), role).label(self.name.clone()).value(state).enabled(!m.disabled).focused(focused));
         if m.disabled {
-            return d.opacity(0.45).cursor_not_allowed();
+            return d.opacity(Button::DISABLED).cursor_not_allowed();
         }
         let mut d = d.cursor_pointer();
         if let Some(f) = &self.focus {
@@ -226,12 +263,12 @@ impl RenderOnce for Slider {
             .flex_1()
             .h(Size::METER_H)
             .rounded_full()
-            .bg(th.line_strong)
+            .bg(th.ink_muted.opacity(Spec::OFF))
             .child(div().h_full().w(relative(self.model.frac())).rounded_full().bg(th.ink))
-            .child(div().absolute().top(-Space::XXS).left(relative(self.model.frac())).size(Size::SWITCH_KNOB).rounded_full().bg(th.canvas).border_2().border_color(if focused { th.focus } else { th.ink }));
-        let mut d = div().id(e2e_id("slider", &self.name)).flex().items_center().w_full().h(Size::CONTROL).px(Space::XS).child(track);
+            .child(focusable(div().absolute().top((Size::METER_H - Spec::SLIDER_KNOB) / 2.0).left(relative(self.model.frac())).ml(-Spec::SLIDER_KNOB / 2.0).size(Spec::SLIDER_KNOB).rounded_full().bg(th.canvas).border_1().border_color(th.ink), focused, &th));
+        let mut d = div().id(e2e_id("slider", &self.name)).flex().items_center().w_full().h(Size::CONTROL).px(Space::MD).child(track);
         if self.model.disabled {
-            return d.opacity(0.45).cursor_not_allowed();
+            return d.opacity(Button::DISABLED).cursor_not_allowed();
         }
         if let Some(f) = &self.focus {
             d = d.track_focus(f);

@@ -1,10 +1,12 @@
-use super::controls::kbd;
+use super::surface::own_radius;
 use crate::ui::theme::theme;
-use crate::ui::shape::{self, Corner};
-use crate::ui::tokens::{Space, Type};
+use crate::ui::shape::Corner;
+use crate::ui::tokens::parts::{Keycap, Tip};
+use crate::ui::tokens::{Size, Space, Type};
 use gpui::{AnyView, App, Context, IntoElement, Render, SharedString, Window, div, prelude::*};
 
-pub const TOOLTIP_DELAY_MS: u64 = 400;
+pub const TOOLTIP_DELAY_MS: u64 = Tip::DELAY.as_millis() as u64;
+const KEY_FILL: f32 = 0.15;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum TooltipTrigger {
@@ -72,24 +74,23 @@ impl Tooltip {
 impl Render for Tooltip {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let th = theme(cx);
-        let base = div()
+        let keys = self.keys.as_ref().map(|k| div().flex_none().px(Keycap::PAD_X_SM).rounded(Keycap::RADIUS).bg(th.canvas.opacity(KEY_FILL)).text_size(Keycap::TEXT_SM).child(k.clone()));
+        div()
             .id("kit.tooltip")
+            .debug_selector(|| "kit.tooltip".into())
             .flex()
             .items_center()
             .gap(Space::MD)
-            .px(Space::MD)
-            .py(Space::XS)
-            .rounded(shape::radius(Corner::Tag, cx))
-            .border_1()
-            .border_color(th.line_strong)
-            .bg(th.control)
-            .text_color(th.ink)
-            .text_size(Type::SM)
-            .child(self.text.clone());
-        match &self.keys {
-            Some(k) => base.child(kbd(k.clone(), cx)),
-            None => base,
-        }
+            .max_w(Size::EMPTY_MAX)
+            .px(Tip::PAD_X)
+            .py(Tip::PAD_Y)
+            .rounded(own_radius(Tip::RADIUS, Corner::Control, cx))
+            .bg(th.ink)
+            .text_color(th.canvas)
+            .text_size(Tip::TEXT)
+            .line_height(Type::SM_LINE)
+            .child(div().min_w_0().child(self.text.clone()))
+            .children(keys)
     }
 }
 
@@ -102,11 +103,11 @@ mod tests {
     use super::*;
 
     #[test]
-    fn hover_needs_400ms() {
+    fn hover_needs_600ms() {
         let mut g = TooltipGate::default();
         g.enter(1000);
-        assert_eq!(g.visible(1399), None);
-        assert_eq!(g.visible(1400), Some(TooltipTrigger::Hover));
+        assert_eq!(g.visible(1599), None);
+        assert_eq!(g.visible(1600), Some(TooltipTrigger::Hover));
         g.leave();
         assert_eq!(g.visible(5000), None);
     }

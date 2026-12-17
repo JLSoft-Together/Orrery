@@ -4,6 +4,7 @@ use super::text::{Tone, icon, icon_lg, mono};
 use crate::ui::icons::Icon;
 use crate::ui::theme::{mix, theme};
 use crate::ui::shape::{self, Corner};
+use crate::ui::tokens::parts::{Badge, Tip};
 use crate::ui::tokens::{Size, Space, Type};
 use gpui::{App, Div, ElementId, FontWeight, SharedString, Stateful, div, prelude::*};
 
@@ -33,6 +34,9 @@ pub fn filter_chip(id: impl Into<ElementId>, ic: Option<Icon>, label: impl Into<
         .border_1()
         .border_color(th.line_strong)
         .text_size(Type::SM)
+        .line_height(Type::SM_LINE)
+        .font_weight(FontWeight::MEDIUM)
+        .tooltip_show_delay(Tip::DELAY)
         .cursor_pointer();
     d = if selected { d.bg(th.fill_strong).text_color(th.ink) } else { d.text_color(th.ink_muted).hover(move |s| s.bg(hover)) };
     if let Some(i) = ic {
@@ -47,11 +51,11 @@ pub fn filter_chip(id: impl Into<ElementId>, ic: Option<Icon>, label: impl Into<
 
 pub fn tone_chip(ic: Option<Icon>, label: impl Into<SharedString>, tone: Tone, cx: &App) -> Div {
     let c = tone.color(theme(cx));
-    let mut d = div().flex().flex_none().items_center().gap(Space::XS).h(Size::CHIP).px(Space::MD).rounded_full().border_1().border_color(c).text_color(c).text_size(Type::SM);
+    let mut d = div().flex().flex_none().items_center().gap(Space::XS).h(Type::SM_LINE + Badge::PAD_Y * 2.0 + Size::HAIRLINE * 2.0).px(Badge::PAD_X).rounded_full().border_1().border_color(c).text_color(c).text_size(Badge::TEXT).line_height(Type::SM_LINE).whitespace_nowrap();
     if let Some(i) = ic {
-        d = d.child(icon(i, tone, cx));
+        d = d.child(icon(i, tone, cx).size(Space::XL));
     }
-    d.child(div().font_weight(FontWeight::SEMIBOLD).child(label.into()))
+    d.child(div().font_weight(FontWeight::MEDIUM).child(label.into()))
 }
 
 pub fn page_header(ic: Icon, title: impl Into<SharedString>, cx: &App) -> Div {

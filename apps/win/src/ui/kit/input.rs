@@ -1,4 +1,5 @@
 use super::e2e::{e2e_id, e2e_part, mark};
+use super::form::{FieldSize, field_look};
 use super::text::{Tone, icon};
 use crate::ui::icons::Icon;
 use crate::ui::text_edit::TextEdit;
@@ -28,6 +29,7 @@ pub struct TextInput {
     invalid: bool,
     disabled: bool,
     all: bool,
+    frame: Option<FieldSize>,
 }
 
 impl EventEmitter<InputEvent> for TextInput {}
@@ -51,6 +53,7 @@ impl TextInput {
             invalid: false,
             disabled: false,
             all: false,
+            frame: None,
         }
     }
 
@@ -86,6 +89,11 @@ impl TextInput {
 
     pub fn is_disabled(&self) -> bool {
         self.disabled
+    }
+
+    pub fn framed(mut self, size: FieldSize) -> TextInput {
+        self.frame = Some(size);
+        self
     }
 
     pub fn is_all_selected(&self) -> bool {
@@ -233,7 +241,8 @@ impl Render for TextInput {
         let node = mark(e2e_id("input", self.name.as_deref().unwrap_or("text-input")), "textfield").value(self.edit.text().to_string()).enabled(!self.disabled).focused(self.focus.is_focused(window));
         let show_clear = self.search && !self.edit.text().is_empty() && !self.disabled;
         let mut d = div()
-            .id(id)
+            .id(id.clone())
+            .debug_selector(|| id.to_string())
             .track_focus(&self.focus)
             .relative()
             .flex()
@@ -244,7 +253,9 @@ impl Render for TextInput {
             .cursor_text()
             .on_key_down(cx.listener(|this, ev: &KeyDownEvent, _, cx| this.on_key(ev, cx)))
             .on_mouse_down(gpui::MouseButton::Left, cx.listener(|this, _, window, cx| if !this.disabled { window.focus(&this.focus, cx) }));
-        if self.invalid {
+        if let Some(size) = self.frame {
+            d = field_look(d.w_full().h(size.height()).px(size.pad_x()).text_size(size.text()).line_height(size.line()), focused && !self.disabled, self.invalid, cx);
+        } else if self.invalid {
             d = d.border_b_1().border_color(th.error);
         }
         if self.disabled {

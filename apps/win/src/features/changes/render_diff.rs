@@ -15,13 +15,13 @@ impl ChangesView {
         let staged = self.state.side == GitDiffSide::Staged;
         let (key, action) = if staged { ("changes.unstageHunk", GitPatchAction::Unstage) } else { ("changes.stageHunk", GitPatchAction::Stage) };
         let mut row = kit::button_row().flex_none().px(Space::MD).child(
-            kit::button(("chg-hk", ix), Some(if staged { Icon::Minus } else { Icon::Plus }), t(cx, key), ButtonKind::Ghost, !self.state.busy, cx)
+            kit::button_sized(("chg-hk", ix), Some(if staged { Icon::Minus } else { Icon::Plus }), t(cx, key), ButtonKind::Ghost, kit::ButtonSize::Xs, !self.state.busy, cx)
                 .h(Size::CODE_ROW)
                 .on_click(cx.listener(move |this, _, _, cx| this.hunk_action(hunk, action, cx))),
         );
         if !staged {
             row = row.child(
-                kit::button(("chg-hd", ix), Some(Icon::Undo), t(cx, "changes.discardHunk"), ButtonKind::Ghost, !self.state.busy, cx)
+                kit::button_sized(("chg-hd", ix), Some(Icon::Undo), t(cx, "changes.discardHunk"), ButtonKind::Ghost, kit::ButtonSize::Xs, !self.state.busy, cx)
                     .h(Size::CODE_ROW)
                     .on_click(cx.listener(move |this, _, _, cx| this.hunk_action(hunk, GitPatchAction::Discard, cx))),
             );
@@ -71,12 +71,12 @@ impl ChangesView {
             .child(kit::icon(Icon::File, Tone::Tertiary, cx))
             .child(kit::truncate(SharedString::from(f.path.clone())).flex_1())
             .child(
-                kit::button("chg-file-stage", None, t(cx, stage_label), ButtonKind::Secondary, !self.state.busy, cx)
+                kit::button_sized("chg-file-stage", None, t(cx, stage_label), ButtonKind::Secondary, kit::ButtonSize::Xs, !self.state.busy, cx)
                     .on_click(cx.listener(move |this, _, _, cx| this.toggle_stage(&p1, cx))),
             );
         if f.unstaged {
             bar = bar.child(
-                kit::button("chg-file-discard", Some(Icon::Undo), t(cx, "changes.discard"), ButtonKind::Ghost, !self.state.busy, cx)
+                kit::button_sized("chg-file-discard", Some(Icon::Undo), t(cx, "changes.discard"), ButtonKind::Ghost, kit::ButtonSize::Xs, !self.state.busy, cx)
                     .on_click(cx.listener(move |this, _, _, cx| this.request_discard(&p2, cx))),
             );
         }

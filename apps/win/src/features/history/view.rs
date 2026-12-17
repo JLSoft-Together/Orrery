@@ -108,7 +108,7 @@ impl HistoryView {
                     .child(kit::cell(Size::COL_MD).child(kit::caption(SharedString::from(s.project.clone()), cx)))
                     .child(kit::cell(Size::COL_SM).child(kit::caption(SharedString::from(when), cx)))
                     .child(
-                        kit::button(("hist-open", i), None, t(cx, if s.live { "history.open" } else { "history.view" }), ButtonKind::Ghost, true, cx)
+                        kit::button_sized(("hist-open", i), None, t(cx, if s.live { "history.open" } else { "history.view" }), ButtonKind::Ghost, kit::ButtonSize::Xs, true, cx)
                             .on_click(cx.listener(move |_, _, _, cx| cx.emit(HistoryEvent::OpenSession(id.clone())))),
                     ),
             );

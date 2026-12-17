@@ -1,10 +1,12 @@
-use super::controls::{ButtonKind, button, segment, segmented};
+use super::button::ButtonSize;
+use super::controls::{ButtonKind, button, button_sized, segment, segmented};
 use super::form::{Dismiss, checkbox, modal, modal_foot, modal_head, notice, progress, stat};
 use super::list_row::list_row;
 use super::sheet::{SheetModel, SheetRow, SheetState, SheetView};
 use super::status::{status_label, tag};
 use super::surface::{empty_state, shimmer};
 use super::text::{Tone, caption, truncate};
+use crate::ui::tokens::parts::Dialog;
 use crate::ui::tokens::{Size, Space};
 use gpui::{AnyElement, Context, IntoElement, KeyDownEvent, Render, SharedString, Window, div, prelude::*};
 
@@ -36,7 +38,7 @@ impl<M: SheetModel> SheetView<M> {
             let (act, rid) = (a.id, r.id.clone());
             let kind = if a.kind == ButtonKind::Primary { ButtonKind::Secondary } else { a.kind };
             row = row.child(
-                button((SharedString::from(format!("sheet-act-{i}")), j), a.icon, a.label.clone(), kind, a.enabled && !self.busy, cx)
+                button_sized((SharedString::from(format!("sheet-act-{i}")), j), a.icon, a.label.clone(), kind, ButtonSize::Xs, a.enabled && !self.busy, cx)
                     .on_click(cx.listener(move |this, _, window, cx| this.trigger(act, Some(&rid), Some(window), cx))),
             );
         }
@@ -141,7 +143,7 @@ impl<M: SheetModel> SheetView<M> {
 
 impl<M: SheetModel> Render for SheetView<M> {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let width = if self.model.wide() { Size::MODAL_W } else { Size::MODAL_SM };
+        let width = if self.model.wide() { Dialog::W_XL } else { Dialog::W_LG };
         modal(cx)
             .id(SharedString::from(format!("sheet-{}", self.model.id())))
             .track_focus(&self.focus)
@@ -160,7 +162,8 @@ impl<M: SheetModel> Render for SheetView<M> {
                     .flex_1()
                     .min_h_0()
                     .overflow_y_scroll()
-                    .p(Space::X3L)
+                    .px(Dialog::PAD)
+                    .py(Space::SM)
                     .flex()
                     .flex_col()
                     .gap(Space::XL)

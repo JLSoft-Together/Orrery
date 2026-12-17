@@ -1,21 +1,26 @@
 use super::button::Button;
 use super::controls::ButtonKind;
 use super::e2e::{e2e_id, e2e_part, mark};
-use super::surface::{Elevation, panel};
+use super::surface::{Elevation, native_look, panel};
 use super::text::{Tone, icon};
 use crate::ui::icons::Icon;
-use crate::ui::theme::theme;
-use crate::ui::tokens::{Size, Space, Type};
+use crate::ui::chrome::layer_shadow;
+use crate::ui::shape::{self, Corner};
+use crate::ui::theme::{mix, theme};
+use crate::ui::tokens::parts::Toast as Spec;
+use crate::ui::tokens::{Space, Type};
 use crate::ui::motion;
 use core_vm::motion::{Ease, Token};
-use gpui::{AnimationExt, App, IntoElement, RenderOnce, SharedString, Window, div, prelude::*};
+use gpui::{AnimationExt, App, Div, ElementId, IntoElement, RenderOnce, SharedString, Stateful, Window, div, prelude::*};
 use std::rc::Rc;
+use ui_base::theme::extra::Layer;
 
 pub const MAX_VISIBLE: usize = 3;
 pub const ENTER_MS: u64 = 160;
 pub const EXIT_MS: u64 = 140;
 pub const DEFAULT_TTL_MS: u64 = 5000;
 const EXIT_OPACITY: f32 = 0.4;
+const CLOSE_HOVER: f32 = 0.1;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ToastKind {
@@ -178,11 +183,49 @@ impl ToastHost {
     }
 }
 
+pub fn toast_frame(cx: &App) -> Div {
+    let th = theme(cx);
+    let base = if native_look(th) { div().border_1().border_color(th.extra.notice_line).shadow(layer_shadow(th, Layer::Toast)) } else { panel(Elevation::Floating, cx) };
+    base.relative()
+        .w_full()
+        .bg(th.extra.notice_bg)
+        .rounded(shape::radius(Corner::Toast, cx))
+        .flex()
+        .items_start()
+        .gap(Space::LG)
+        .px(Spec::PAD_X)
+        .py(Spec::PAD_Y)
+        .text_size(Type::BASE)
+        .line_height(Type::BASE_LINE)
+        .text_color(th.ink)
+}
+
+pub fn toast_close(id: impl Into<ElementId>, cx: &App) -> Stateful<Div> {
+    let th = theme(cx);
+    let hover = mix(th.extra.notice_bg, th.ink, CLOSE_HOVER);
+    div()
+        .id(id)
+        .absolute()
+        .top(-Space::LG)
+        .left(-Space::LG)
+        .size(Spec::CLOSE)
+        .flex()
+        .items_center()
+        .justify_center()
+        .rounded_full()
+        .border_1()
+        .border_color(if native_look(th) { th.extra.notice_line } else { th.line_strong })
+        .bg(th.extra.notice_bg)
+        .cursor_pointer()
+        .hover(move |s| s.bg(hover))
+        .child(icon(Icon::Close, Tone::Secondary, cx).size(Space::XL))
+}
+
 impl RenderOnce for ToastHost {
     fn render(self, _: &mut Window, cx: &mut App) -> impl IntoElement {
         let th = theme(cx).clone();
         let prefs = motion::prefs(cx);
-        let mut host = div().id("kit.toast.host").absolute().bottom_0().right_0().p(Space::XL).flex().flex_col().gap(Size::TOAST_GAP).w(Size::TOAST_W);
+        let mut host = div().id("kit.toast.host").absolute().bottom_0().right_0().p(Spec::GAP).flex().flex_col().gap(Spec::GAP).w(Spec::W + Spec::GAP * 2.0).max_w_full();
         for it in self.items {
             let ToastItem { spec, phase, .. } = it;
             let tone = match spec.kind {
@@ -191,39 +234,27 @@ impl RenderOnce for ToastHost {
                 ToastKind::Warning => Tone::Status(crate::vm::status::Status::Waiting),
                 ToastKind::Error => Tone::Status(crate::vm::status::Status::Error),
             };
-            let mut card = panel(Elevation::Floating, cx)
-                .id(e2e_id("toast", &spec.id))
-                .children(mark(e2e_id("toast", &spec.id), "text").label(spec.id.clone()))
-                .flex()
-                .items_start()
-                .gap(Space::MD)
-                .p(Space::XL)
-                .text_size(Type::SM)
-                .text_color(th.ink)
+            let id = e2e_id("toast", &spec.id);
+            let mut card = toast_frame(cx)
+                .id(id.clone())
+                .debug_selector(|| id.to_string())
+                .children(mark(id, "text").label(spec.id.clone()))
                 .when(phase == ToastPhase::Exiting, |d| d.opacity(EXIT_OPACITY))
-                .child(icon(spec.kind.glyph(), tone, cx));
-            let mut text = div().flex_1().min_w_0().flex().flex_col().gap(Space::XXS).child(div().font_weight(gpui::FontWeight::MEDIUM).child(spec.title.clone()));
+                .child(icon(spec.kind.glyph(), tone, cx).size(Spec::ICON).mt(Space::XXS));
+            let mut text = div().flex_1().min_w_0().flex().flex_col().gap(Space::SM).child(div().font_weight(gpui::FontWeight::MEDIUM).child(spec.title.clone()));
             if let Some(b) = &spec.body {
                 text = text.child(div().text_color(th.ink_muted).child(b.clone()));
             }
-            card = card.child(text);
             if let (Some((_, label)), Some(h)) = (&spec.action, self.on_action.clone()) {
                 let tid = spec.id.clone();
-                card = card.child(Button::new(format!("toast.{}.action", spec.id), label.clone()).kind(ButtonKind::Ghost).on_click(move |window, cx| h(&tid, window, cx)));
+                let act = Button::new(format!("toast.{}.action", spec.id), label.clone()).kind(ButtonKind::Primary).on_click(move |window, cx| h(&tid, window, cx));
+                text = text.child(div().flex().pt(Space::XS).child(act));
             }
+            card = card.child(text);
             if let Some(h) = self.on_dismiss.clone() {
                 let tid = spec.id.clone();
-                card = card.child(
-                    div()
-                        .id(e2e_part("toast", &spec.id, "close"))
-                        .size(Size::KBD)
-                        .flex()
-                        .items_center()
-                        .justify_center()
-                        .cursor_pointer()
-                        .on_click(move |_, window, cx| h(&tid, window, cx))
-                        .child(icon(Icon::Close, Tone::Tertiary, cx)),
-                );
+                let id = e2e_part("toast", &spec.id, "close");
+                card = card.child(toast_close(id.clone(), cx).debug_selector(|| id.to_string()).on_click(move |_, window, cx| h(&tid, window, cx)));
             }
             let fade = match phase {
                 ToastPhase::Entering => motion::animation_for(&prefs, Token::Fast, Ease::Enter).map(|a| (a, 0.0, 1.0)),

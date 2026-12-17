@@ -127,3 +127,9 @@ Nhật ký chạy dần, mới nhất ở cuối. Trạng thái từng WP: `wp-s
 - [~] Lượt 16: apps/win chạy ở worktree `D:/work/_full16/wt` (target riêng, XOÁ khi xong), core + shell + web chạy ở repo chính.
 - [x] 02:43 kiểm shell: không có cái nào treo.
 - [ ] Soát khoảng trống Windows native so với app đang dùng, ra `native-ui/GAP-win-native.md`: CHƯA GIAO (hook chặn vì CPU 100%), giao sonnet ngay khi lượt 16 nhả máy.
+- [x] 03:15 kiểm shell: không cái nào treo; tắt 2 cây `flutter daemon` mồ côi (sinh 02:57, 03:10, do `host-core/tests/routing.rs`).
+- [~] LỖI THẬT (HIGH): `HostCore::shutdown` không gọi `Desk::close`, nên thoát app thì 10 việc dọn không chạy (run đang chạy, flutter daemon, layout daemon, Telegram, ghi màn hình...). Sửa: `close_desk` chờ max 5s; `RunManager::close` + `FlutterDevices.closed` chặn mở daemon mới. Test: `desk_wire/tests.rs` (3). Đang chạy `.jin/logs/close16.sh`, đo số daemon. Lần đo rò trước chỉ chạy `--lib`, kết luận "0" khi đó là thiếu.
+- [x] Lượt 16: core 4289 đạt + 1 đỏ (layer-rules, đã sửa `687a4e67`); `apps/win` ở `14d63f0c` 1622 đạt, 1 đỏ `perf_orbit::board_and_rail_modes_30x6` (ngưỡng 60ms). So xen kẽ 3 bản cũ / mới khi máy bận: ngang nhau 52 đến 95ms. PHẢI chạy lại lúc máy rảnh trước khi merge, không nới ngưỡng.
+- [~] ORCA-OP2 về, main sửa thêm hàng chật (Changes, Quỹ đạo, History) + 4 dialog launch rộng 680. Đang chạy cả bộ `apps/win` (`op2m-test`, `op2m-clippy`), xanh thì commit.
+- [x] `GAP-win-native.md`: 61 nhóm tính năng, 25 đủ, 13 một phần, 18 chưa có. Chặn thay Tauri: G1 thư mục / cổng / keyring dev trong bản release, G2 cài đè Tauri, G3 chưa dựng bản phát hành và chưa thử thật.
+- [ ] Tiếp: commit OP2 -> merge -> OP3 + OP4 + G1 (G1 không đụng vùng OP).

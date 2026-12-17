@@ -15,3 +15,5 @@
 - Switch / checkbox / radio: XONG. 36x20, gọn 24x14, 16, 16.
 - Badge, phím tắt, segmented: XONG. 22, 20x24, 28 / 24.
 - Trống / tải / lỗi: XONG. Vòng 48, spinner vòng cung 12 bước, `field_error`.
+- Ô nhập, select, textarea: XONG. `TextInput::framed` 36 / 28, select mặc định 36 (`sized`), textarea min 64, vòng focus 3px, giữ Ctrl+A.
+- Soát cuối: `--lib` 1078 đạt, 11 file test 83 đạt, clippy sạch, 24 ảnh CHƯA NHÌN. Report: `ORCA-OP2-report.md`.

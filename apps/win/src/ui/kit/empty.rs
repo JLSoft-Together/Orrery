@@ -1,11 +1,13 @@
 use super::button::Button;
 use super::controls::ButtonKind;
-use super::e2e::e2e_id;
-use super::surface::shimmer;
-use super::text::{Tone, caption, heading, icon_lg};
+use super::e2e::{e2e_id, e2e_part};
+use super::spinner::arc;
+use super::surface::{empty_frame, empty_note, empty_ring, shimmer};
+use super::text::heading;
 use crate::ui::icons::Icon;
 use crate::ui::theme::theme;
-use crate::ui::tokens::{Size, Space};
+use crate::ui::tokens::Size;
+use crate::ui::tokens::parts::Chat;
 use gpui::{App, IntoElement, RenderOnce, SharedString, Window, div, prelude::*};
 use std::rc::Rc;
 
@@ -77,18 +79,16 @@ impl Empty {
 
 impl RenderOnce for Empty {
     fn render(self, _: &mut Window, cx: &mut App) -> impl IntoElement {
-        let th = theme(cx).clone();
-        let tone = if self.kind == EmptyKind::Error { Tone::Status(crate::vm::status::Status::Error) } else { Tone::Tertiary };
-        let mut d = div().id(e2e_id("empty", &self.name)).size_full().flex().flex_col().items_center().justify_center().gap(Space::MD).p(Space::X4L);
+        let mut d = empty_frame().id(e2e_id("empty", &self.name));
         if self.kind.shows_shimmer(self.motion_full) {
             d = d.child(div().w_full().max_w(Size::EMPTY_MAX).child(shimmer(4, cx)));
+        } else if self.kind == EmptyKind::Loading {
+            d = d.child(arc(&self.name, theme(cx).ink_muted, Chat::THINK_SPINNER, cx));
         } else {
-            d = d.child(icon_lg(self.kind.glyph(), tone, cx));
+            let ring = e2e_part("empty", &self.name, "ring");
+            d = d.child(empty_ring(self.kind.glyph(), self.kind == EmptyKind::Error, cx).debug_selector(|| ring.to_string()));
         }
-        d = d.child(heading(self.title, cx));
-        if let Some(b) = self.body {
-            d = d.child(caption(b, cx).max_w(Size::EMPTY_MAX).text_center().text_color(th.ink_muted));
-        }
+        d = d.child(heading(self.title, cx).text_center()).children(self.body.map(|b| empty_note(b, cx)));
         if let (true, Some((label, h))) = (self.kind.shows_retry(self.retry.is_some()), self.retry) {
             d = d.child(Button::new(format!("empty.{}.retry", self.name), label).kind(ButtonKind::Secondary).on_click(move |window, cx| h(window, cx)));
         }

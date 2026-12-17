@@ -1,8 +1,9 @@
 use super::e2e::{e2e_id, mark};
+use super::form::field_look;
 use crate::ui::text_edit::TextEdit;
 use crate::ui::theme::theme;
-use crate::ui::shape::{self, Corner};
-use crate::ui::tokens::{Size, Space, Type};
+use crate::ui::tokens::parts::Field;
+use crate::ui::tokens::{Space, Type};
 use gpui::{
     App, Bounds, ClipboardItem, Context, ElementInputHandler, EntityInputHandler, EventEmitter, FocusHandle, Focusable, IntoElement, KeyDownEvent, Pixels, Point, Render, SharedString,
     UTF16Selection, Window, canvas, div, prelude::*,
@@ -151,10 +152,10 @@ impl Render for TextArea {
         let win = visible_window(lines.len(), caret_line, self.max_lines);
         let mut col = div().flex().flex_col().w_full().min_w_0().overflow_hidden().text_color(th.ink);
         if empty {
-            col = col.child(div().h(Size::CONTROL).flex().items_center().text_color(th.ink_faint).child(self.placeholder.clone()));
+            col = col.child(div().min_h(Type::MD_LINE).flex().items_center().text_color(th.ink_faint).child(self.placeholder.clone()));
         } else {
             for line in &lines[win.clone()] {
-                col = col.child(div().min_h(Type::MD + Space::XS).whitespace_nowrap().child(SharedString::from((*line).to_owned())));
+                col = col.child(div().min_h(Type::MD_LINE).whitespace_nowrap().child(SharedString::from((*line).to_owned())));
             }
         }
         let (focus, slot, entity) = (self.focus.clone(), self.bounds.clone(), cx.entity());
@@ -170,24 +171,25 @@ impl Render for TextArea {
         .absolute()
         .size_full();
         let node = mark(e2e_id("textarea", &self.name), "textfield").value(self.edit.text().to_string()).focused(focused);
-        div()
-            .id(e2e_id("textarea", &self.name))
+        let id = e2e_id("textarea", &self.name);
+        let d = div()
+            .id(id.clone())
+            .debug_selector(|| id.to_string())
             .track_focus(&self.focus)
             .relative()
             .w_full()
-            .px(Space::XL)
+            .min_h(Field::AREA_MIN_H)
+            .px(Field::PAD_X)
             .py(Space::MD)
-            .rounded(shape::radius(Corner::Control, cx))
-            .border_1()
-            .border_color(if focused { th.focus } else { th.line_strong })
-            .bg(th.surface)
-            .text_size(Type::MD)
+            .text_size(Field::TEXT)
+            .line_height(Type::MD_LINE)
             .cursor_text()
             .on_key_down(cx.listener(|this, ev: &KeyDownEvent, _, cx| this.on_key(ev, cx)))
             .on_mouse_down(gpui::MouseButton::Left, cx.listener(|this, _, window, cx| window.focus(&this.focus, cx)))
             .child(col)
             .child(hook)
-            .children(node)
+            .children(node);
+        field_look(d, focused, false, cx)
     }
 }
 

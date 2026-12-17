@@ -1,9 +1,11 @@
 use super::e2e::{e2e_id, e2e_part, mark};
+use super::form::{FieldSize, field_look};
 use super::surface::popover;
 use super::text::{Tone, icon};
 use crate::ui::icons::Icon;
 use crate::ui::theme::theme;
 use crate::ui::shape::{self, Corner};
+use crate::ui::tokens::parts::Field;
 use crate::ui::tokens::{Size, Space, Type};
 use core_vm::focus::wrap_index;
 use gpui::{App, Context, EventEmitter, FocusHandle, Focusable, IntoElement, KeyDownEvent, Render, SharedString, Window, deferred, div, prelude::*};
@@ -132,6 +134,7 @@ pub enum SelectEvent {
 }
 
 pub struct Select {
+    size: FieldSize,
     name: SharedString,
     placeholder: SharedString,
     model: SelectModel,
@@ -149,7 +152,12 @@ impl Focusable for Select {
 
 impl Select {
     pub fn new(name: impl Into<SharedString>, placeholder: impl Into<SharedString>, model: SelectModel, cx: &mut Context<Self>) -> Select {
-        Select { name: name.into(), placeholder: placeholder.into(), model, focus: cx.focus_handle(), clock: 0 }
+        Select { size: FieldSize::Lg, name: name.into(), placeholder: placeholder.into(), model, focus: cx.focus_handle(), clock: 0 }
+    }
+
+    pub fn sized(mut self, size: FieldSize) -> Select {
+        self.size = size;
+        self
     }
 
     pub fn model(&self) -> &SelectModel {
@@ -232,20 +240,19 @@ impl Render for Select {
         let focused = self.focus.is_focused(window);
         let label = self.model.selected_label().cloned();
         let node = mark(e2e_id("select", &self.name), "button").value(label.clone().unwrap_or_default()).focused(focused);
+        let (id, size) = (e2e_id("select", &self.name), self.size);
         let trigger = div()
-            .id(e2e_id("select", &self.name))
+            .id(id.clone())
+            .debug_selector(|| id.to_string())
             .track_focus(&self.focus)
             .flex()
             .items_center()
             .justify_between()
             .gap(Space::MD)
-            .h(Size::CONTROL)
-            .px(Space::XL)
-            .rounded(shape::radius(Corner::Control, cx))
-            .border_1()
-            .border_color(if focused { th.focus } else { th.line_strong })
-            .bg(th.surface)
-            .text_size(Type::SM)
+            .h(size.height())
+            .px(size.pad_x())
+            .text_size(size.text())
+            .line_height(size.line())
             .cursor_pointer()
             .on_key_down(cx.listener(|this, ev: &KeyDownEvent, _, cx| this.on_key(ev, cx)))
             .on_click(cx.listener(|this, _, window, cx| {
@@ -256,9 +263,10 @@ impl Render for Select {
             .child(div().flex_1().min_w_0().truncate().text_color(if label.is_some() { th.ink } else { th.ink_faint }).child(label.unwrap_or_else(|| self.placeholder.clone())))
             .child(icon(if self.model.open { Icon::ChevronUp } else { Icon::ChevronDown }, Tone::Tertiary, cx))
             .children(node);
+        let trigger = field_look(trigger, focused, false, cx);
         let mut root = div().relative().w_full().child(trigger);
         if self.model.open {
-            let mut list = popover(cx).absolute().top(Size::CONTROL + Space::XS).left_0().w_full().max_h(Size::LOG_MAX).overflow_hidden().on_mouse_down_out(cx.listener(|this, _, _, cx| this.set_open(false, cx)));
+            let mut list = popover(cx).id(e2e_part("select", &self.name, "list")).p(Space::XS).rounded(shape::radius(Corner::Control, cx)).absolute().top(size.height() + Space::XS).left_0().w_full().max_h(Size::LOG_MAX).overflow_y_scroll().on_mouse_down_out(cx.listener(|this, _, _, cx| this.set_open(false, cx)));
             if !self.model.filter.is_empty() {
                 list = list.child(div().px(Space::MD).py(Space::XS).text_size(Type::SM).text_color(th.ink_muted).child(SharedString::from(self.model.filter.clone())));
             }
@@ -270,11 +278,14 @@ impl Render for Select {
                     .items_center()
                     .justify_between()
                     .gap(Space::MD)
-                    .h(Size::CONTROL)
+                    .flex_none()
                     .px(Space::MD)
+                    .py(Field::SELECT_ROW_PAD_Y)
                     .rounded(shape::radius(Corner::Tag, cx))
-                    .text_size(Type::SM)
-                    .child(o.label.clone())
+                    .text_size(Field::SELECT_ROW_TEXT)
+                    .line_height(Type::MD_LINE)
+                    .debug_selector(|| e2e_part("select", &self.name, &o.value).to_string())
+                    .child(div().min_w_0().truncate().child(o.label.clone()))
                     .children(mark(e2e_part("select", &self.name, &o.value), "menuitem").label(o.label.clone()).enabled(!o.disabled));
                 if self.model.selected == Some(i) {
                     row = row.child(icon(Icon::Check, Tone::Primary, cx));
@@ -282,12 +293,12 @@ impl Render for Select {
                 row = if o.disabled {
                     row.text_color(th.ink_faint).cursor_not_allowed()
                 } else {
-                    let hover = th.hover;
+                    let hover = th.extra.menu_hover;
                     let row = row.text_color(th.ink).cursor_pointer().hover(move |s| s.bg(hover)).on_click(cx.listener(move |this, _, _, cx| {
                         this.model.active = Some(i);
                         this.commit(cx);
                     }));
-                    if self.model.active == Some(i) { row.bg(th.hover) } else { row }
+                    if self.model.active == Some(i) { row.bg(hover) } else { row }
                 };
                 list = list.child(row);
             }

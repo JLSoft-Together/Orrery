@@ -54,7 +54,7 @@ impl Status {
             Status::Working => Icon::Working,
             Status::Waiting => Icon::Waiting,
             Status::Idle => Icon::Idle,
-            Status::Done => Icon::Done,
+            Status::Done => Icon::Check,
             Status::Error => Icon::Error,
             Status::Stale => Icon::Stale,
             Status::Unknown => Icon::Unknown,

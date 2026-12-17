@@ -213,7 +213,7 @@ impl NewSessionView {
 impl Render for NewSessionView {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         if let (Some(body), Some(footer)) = (self.form_body(cx), self.form_footer(cx)) {
-            return self.shell(kit::dialog(Icon::Edit, t(cx, "tpl.title"), body, footer, cx), cx);
+            return self.shell(kit::dialog_sized(kit::DialogSize::Xl, Icon::Edit, t(cx, "tpl.title"), body, footer, cx), cx);
         }
         let can = self.model.request().is_some() && !self.busy();
         let note = match (self.model.block(), &self.error) {
@@ -247,7 +247,7 @@ impl Render for NewSessionView {
             .child(self.quick_section(cx))
             .children(self.soon_note(cx));
         let footer = div().flex().flex_1().items_center().justify_between().gap(Space::MD).child(div().min_w_0().child(note)).child(buttons);
-        self.shell(kit::dialog(Icon::Plus, t(cx, "launch.title"), body, footer, cx), cx)
+        self.shell(kit::dialog_sized(kit::DialogSize::Xl, Icon::Plus, t(cx, "launch.title"), body, footer, cx), cx)
     }
 }
 

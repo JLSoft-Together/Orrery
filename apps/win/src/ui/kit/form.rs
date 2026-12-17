@@ -1,30 +1,75 @@
+use super::surface::{Elevation, control_shadow, field_fill, focus_ring, focus_ring_in, native_look, panel};
 use super::text::{Tone, body, caption, icon};
+use super::toggle::{CheckState, check_mark, switch_mark};
+use crate::ui::chrome::layer_shadow;
 use crate::ui::icons::Icon;
 use crate::ui::theme::{mix, theme};
 use crate::ui::shape::{self, Corner};
+use crate::ui::tokens::parts::{Button, Dialog, Field};
 use crate::ui::tokens::{Size, Space, Type};
-use gpui::{App, Div, ElementId, FontWeight, SharedString, Stateful, div, prelude::*, relative};
+use gpui::{App, Div, ElementId, FontWeight, Pixels, SharedString, Stateful, div, prelude::*, relative};
+use ui_base::theme::extra::Layer;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Dismiss;
 
-pub fn switch(id: impl Into<ElementId>, on: bool, enabled: bool, cx: &App) -> Stateful<Div> {
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum FieldSize {
+    #[default]
+    Lg,
+    Md,
+    Sm,
+}
+
+impl FieldSize {
+    pub const ALL: [FieldSize; 3] = [FieldSize::Lg, FieldSize::Md, FieldSize::Sm];
+
+    pub fn height(self) -> Pixels {
+        match self {
+            FieldSize::Lg => Field::SELECT_LG,
+            FieldSize::Md => Field::SELECT_MD,
+            FieldSize::Sm => Field::SELECT_SM,
+        }
+    }
+
+    pub fn pad_x(self) -> Pixels {
+        if self == FieldSize::Sm { Space::MD } else { Field::PAD_X }
+    }
+
+    pub fn text(self) -> Pixels {
+        if self == FieldSize::Sm { Field::TEXT_SM } else { Field::TEXT }
+    }
+
+    pub fn line(self) -> Pixels {
+        if self == FieldSize::Sm { Type::SM_LINE } else { Type::MD_LINE }
+    }
+}
+
+pub fn field_look<E: Styled>(d: E, focused: bool, invalid: bool, cx: &App) -> E {
     let th = theme(cx);
-    let track = if on { th.ink } else { th.line_strong };
-    let knob = div().size(Size::SWITCH_KNOB).rounded_full().bg(if on { th.canvas } else { th.surface });
-    let d = div().id(id).w(Size::SWITCH_W).h(Size::SWITCH_H).flex_none().flex().items_center().px(Space::XXS).rounded_full().bg(track).when(on, |d| d.justify_end()).child(knob);
-    if enabled { d.cursor_pointer() } else { d.opacity(0.45).cursor_not_allowed() }
+    let (line, shadow) = match (focused, invalid) {
+        (true, true) => (th.error, focus_ring_in(th.error)),
+        (false, true) => (th.error, control_shadow(th)),
+        (true, false) => (th.focus, focus_ring(th)),
+        (false, false) => (th.line_strong, control_shadow(th)),
+    };
+    d.rounded(shape::radius(Corner::Control, cx)).border_1().border_color(line).bg(field_fill(th)).shadow(shadow)
+}
+
+pub fn switch(id: impl Into<ElementId>, on: bool, enabled: bool, cx: &App) -> Stateful<Div> {
+    usable(switch_mark(on, false, false, cx).id(id), enabled)
+}
+
+pub fn switch_compact(id: impl Into<ElementId>, on: bool, enabled: bool, cx: &App) -> Stateful<Div> {
+    usable(switch_mark(on, true, false, cx).id(id), enabled)
 }
 
 pub fn checkbox(id: impl Into<ElementId>, on: bool, enabled: bool, cx: &App) -> Stateful<Div> {
-    let th = theme(cx);
-    let d = div().id(id).size(Size::CHECK).flex_none().flex().items_center().justify_center().rounded(shape::radius(Corner::Tag, cx));
-    let d = if on {
-        d.bg(th.ink).child(icon(Icon::Check, Tone::Primary, cx).size(Size::CHECK_ICON).text_color(th.canvas))
-    } else {
-        d.border_1().border_color(th.line_strong).bg(th.surface)
-    };
-    if enabled { d.cursor_pointer() } else { d.opacity(0.45).cursor_not_allowed() }
+    usable(check_mark(if on { CheckState::On } else { CheckState::Off }, false, cx).id(id), enabled)
+}
+
+fn usable(d: Stateful<Div>, enabled: bool) -> Stateful<Div> {
+    if enabled { d.cursor_pointer() } else { d.opacity(Button::DISABLED).cursor_not_allowed() }
 }
 
 pub fn progress(frac: f32, tone: Tone, cx: &App) -> Div {
@@ -105,27 +150,22 @@ pub fn notice(text: impl Into<SharedString>, cx: &App) -> Div {
 
 pub fn modal(cx: &App) -> Div {
     let th = theme(cx);
-    super::surface::panel(super::surface::Elevation::Floating, cx).bg(th.raised).rounded(shape::radius(Corner::Dialog, cx)).flex().flex_col().overflow_hidden()
+    let base = if native_look(th) { div().border_1().border_color(th.extra.floating_line).shadow(layer_shadow(th, Layer::Dialog)) } else { panel(Elevation::Floating, cx) };
+    base.bg(th.raised).text_color(th.ink).rounded(shape::radius(Corner::Dialog, cx)).flex().flex_col().overflow_hidden()
 }
 
-pub fn modal_head(ic: Icon, title: impl Into<SharedString>, cx: &App) -> Div {
-    let th = theme(cx);
-    div()
-        .flex()
-        .flex_none()
-        .items_center()
-        .gap(Space::MD)
-        .px(Space::X3L)
-        .h(Size::PAGE_HEAD)
-        .border_b_1()
-        .border_color(th.line)
-        .child(icon(ic, Tone::Secondary, cx))
-        .child(div().flex_1().min_w_0().text_size(Type::LG).font_weight(FontWeight::SEMIBOLD).text_color(th.ink).child(title.into()))
+pub fn modal_head(_: Icon, title: impl Into<SharedString>, cx: &App) -> Div {
+    let title = div().flex_1().min_w_0().text_size(Dialog::TITLE).line_height(Type::LG_LINE).font_weight(FontWeight::SEMIBOLD).text_color(theme(cx).ink).child(title.into());
+    div().flex().flex_none().items_center().gap(Space::MD).px(Dialog::PAD).pt(Dialog::PAD).pb(Space::SM).child(title)
 }
 
-pub fn modal_foot(cx: &App) -> Div {
-    let th = theme(cx);
-    div().flex().flex_none().items_center().justify_end().gap(Space::MD).px(Space::X3L).py(Space::LG).border_t_1().border_color(th.line)
+pub fn modal_foot(_: &App) -> Div {
+    div().flex().flex_none().items_center().justify_end().gap(Space::MD).px(Dialog::PAD).pt(Space::XXL).pb(Dialog::PAD)
+}
+
+pub fn field_error(text: impl Into<SharedString>, cx: &App) -> Div {
+    let tone = Tone::Status(crate::vm::status::Status::Error);
+    div().flex().items_start().gap(Space::SM).text_size(Dialog::ERROR_TEXT).line_height(Type::BASE_LINE).text_color(theme(cx).error).child(icon(Icon::Error, tone, cx).mt(Space::XXS)).child(div().min_w_0().child(text.into()))
 }
 
 pub fn heat_cell(level: u8, cx: &App) -> Div {

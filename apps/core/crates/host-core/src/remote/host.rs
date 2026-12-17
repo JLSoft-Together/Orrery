@@ -59,6 +59,11 @@ impl Host for CoreHost {
         Welcome { version: core.version.clone(), theme: theme(look.state.look.as_ref()), locale: look.locale().to_owned() }
     }
 
+    fn secret_guard(&self) -> bool {
+        let raw = self.core().and_then(|c| c.prefs()).and_then(|p| p.get(super::secret_gate::PREF));
+        super::secret_gate::enabled(raw.as_deref())
+    }
+
     fn changed(&self, status: Value) {
         if let Some(core) = self.core() {
             core.emit(CHANGED, status);

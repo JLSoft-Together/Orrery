@@ -10,6 +10,10 @@ use super::role::Role;
 use crate::sync::lock;
 
 impl Ctx {
+    pub fn may(&self, device: &str, t: &str) -> bool {
+        lock(&self.devices).find(device).is_some_and(|d| d.role.allows(t))
+    }
+
     pub fn record_denied(&self, device: &str, via: &'static str, ip: Option<IpAddr>) {
         let name = lock(&self.devices).find(device).map(|d| d.display_name().to_owned());
         let mut row = Entry::row(now_secs(), ip.map_or_else(|| "?".to_owned(), |ip| ip.to_string()), via, "denied", "role");

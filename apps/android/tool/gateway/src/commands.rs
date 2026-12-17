@@ -215,6 +215,9 @@ fn answer(conn: &mut Conn, g: &Gateway, session: &mut Session, command: &Value) 
     if command["ok"] != true {
         return conn.json(&json!({"re": id, "ok": true, "cancelled": true}));
     }
+    if crate::viewer::holds_secret(&pending.kind, &pending.arg) {
+        return crate::viewer::ask_secret(conn, session, id, &pending.kind, pending.arg);
+    }
     conn.json(&json!({"re": id, "ok": true, "data": {"ok": true}}));
     let mut world = g.world.lock().unwrap();
     world.note(format!("confirmed {} {}", pending.kind, pending.arg));

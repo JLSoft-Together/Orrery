@@ -92,6 +92,21 @@ pub fn confirmed(world: &mut World, kind: &str, arg: &Value) {
     }
 }
 
+pub fn holds_secret(kind: &str, arg: &Value) -> bool {
+    let field = match kind {
+        "branch.push" => "ref",
+        "git.commit" => "message",
+        _ => return false,
+    };
+    arg["_held"] != true && arg[field].as_str().is_some_and(|s| s.contains("leak"))
+}
+
+pub fn ask_secret(conn: &mut Conn, session: &mut Session, id: &Value, kind: &str, mut arg: Value) {
+    arg["_held"] = json!(true);
+    let ok = if kind == "branch.push" { "Push anyway" } else { "Commit anyway" };
+    ask(conn, session, id, kind, arg, "1 possible secret", "app.env:1 (GitHub token)", ok, "Cancel");
+}
+
 pub fn write_allowed(base: Option<u64>, mtime: u64, path: &str, touched: &mut Vec<String>) -> bool {
     let was_touched = touched.iter().any(|p| p == path);
     touched.retain(|p| p != path);
@@ -166,6 +181,8 @@ pub fn run(conn: &mut Conn, g: &Gateway, session: &mut Session, command: &Value)
         "git.commit" => {
             if command["amend"] == true {
                 ask(conn, session, id, "git.commit", command.clone(), "Amend the last commit?", "This rewrites the previous commit.", "Amend", "Cancel");
+            } else if holds_secret("git.commit", command) {
+                ask_secret(conn, session, id, "git.commit", command.clone());
             } else {
                 let mut world = g.world.lock().unwrap();
                 confirmed(&mut world, "git.commit", command);
@@ -264,6 +281,15 @@ fn run_pane(conn: &mut Conn, g: &Gateway, _session: &mut Session, command: &Valu
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_leaky_push_or_commit_is_held_once() {
+        assert!(holds_secret("branch.push", &json!({"ref": "refs/heads/leak"})));
+        assert!(holds_secret("git.commit", &json!({"message": "leak key"})));
+        assert!(!holds_secret("branch.push", &json!({"ref": "refs/heads/leak", "_held": true})));
+        assert!(!holds_secret("branch.push", &json!({"ref": "refs/heads/main"})));
+        assert!(!holds_secret("branch.delete", &json!({"ref": "refs/heads/leak"})));
+    }
 
     #[test]
     fn write_conflicts_on_stale_base_or_touched_path() {

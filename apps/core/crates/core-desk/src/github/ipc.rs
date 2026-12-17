@@ -49,6 +49,14 @@ pub fn head_sha(repo: &str, rev: &str) -> Option<String> {
     (res.ok && sha_ok(&out)).then_some(out)
 }
 
+pub fn pushed_sha(repo: &str, req: &Value) -> Option<String> {
+    let sha = s(req, "sha");
+    if sha_ok(sha) {
+        return Some(sha.to_string());
+    }
+    head_sha(repo, s(req, "ref"))
+}
+
 impl GhIpc {
     fn scope(&self, ctx: &Ctx, req: &Value) -> Result<Scope, GhErr> {
         let repo = gate::repo_of(ctx, req.get("root").unwrap_or(&Value::Null)).ok_or_else(|| GhErr::new("denied"))?;
@@ -192,8 +200,21 @@ impl GhIpc {
         if self.gh.store().accounts.is_empty() {
             return json!(false);
         }
-        let Some(sha) = head_sha(repo, s(req, "ref")) else { return json!(false) };
+        let Some(sha) = pushed_sha(repo, req) else { return json!(false) };
         let sc = Scope { repo: repo.into(), url, owner, name };
         json!(self.watch_target(&sc, branch, &sha, None).is_some())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_pushed_hash_wins_over_a_ref_that_may_have_moved() {
+        let sha = "0123456789abcdef0123456789abcdef01234567";
+        assert_eq!(pushed_sha("/missing", &json!({"ref": "refs/heads/a", "sha": sha})), Some(sha.to_string()));
+        assert_eq!(pushed_sha("/missing", &json!({"ref": "refs/heads/a", "sha": "nothex"})), None);
+        assert_eq!(pushed_sha("/missing", &json!({"ref": "refs/heads/a"})), None);
     }
 }

@@ -10,3 +10,7 @@
 - Model: sonnet. Report: `WIN-FILESEL14-report.md`.
 
 ## Nhật ký
+- 2026-12-18 mục 1 xong: `kit/code_select.rs` + `features/files/select.rs`; đỏ trước: `ctrl_a_takes_only_the_file_text_and_ctrl_c_puts_it_on_the_clipboard` (chưa nối phím), xanh sau; 7 test chuột / phím thật `tests/files_select14.rs`.
+- 2026-12-18 mục 2 xong: `md_inline.rs` + `md_select.rs`, chọn theo hàng, chép chữ thường, kéo qua link không mở link; 6 test `tests/files_select14_md.rs`; bỏ kiểm `has_text` ở `click_link` thì test link đỏ.
+- 2026-12-18 mục 3 xong: `tree_sync.rs`, watch gốc cây, chỉ nạp lại thư mục đang mở có đổi; 5 test `tests/files_select14_tree.rs`; sửa `files_view8_watch.rs` (giờ có thêm 1 watch của cây).
+- 2026-12-18 mục 4 xong: `shown_end` cắt 2000 byte + dấu "…", chép vẫn đủ 3 MB; test `a_line_of_megabytes_shows_a_cut_but_copies_every_character` đỏ khi bỏ cắt.

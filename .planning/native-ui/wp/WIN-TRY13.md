@@ -29,3 +29,8 @@
 - Màn 3 (Files): md render (bảng, code, tiêu đề), link tương đối mở được, link ra ngoài root bị bỏ qua, sửa file bên ngoài thì viewer tự cập nhật sau ~3s, json (Tree/Code), yaml, yaml hỏng báo lỗi rõ, png / svg vẽ đúng (đếm pixel), nhị phân "Binary file, not shown", file > 2 MB "File over 2 MB, not shown". Tắt "Open files in every folder" ghi `preview-full-access.json` `{"full":false}`.
 - Màn 4 (Changes): stage hunk, commit tiếng Việt, chặn secret lúc commit staged ("Commit anyway"), conflict (Take both, Mark resolved, commit merge) OK; chọn chữ Inline + Split + Ctrl+C OK (triple click = cả dòng, double click = từ, kéo ra mép dưới tự cuộn). LỖI: view Changes KHÔNG tự tải lại khi file / index đổi bên ngoài (phải bấm nút làm mới) dù đang hiện; nghi `vm/watch.rs` hoặc `features/changes/view.rs:99`.
 - Màn 5 (Cài đặt): cửa sổ riêng "Settings"; công tắc toast / in-app lưu vào `prefs-v1.json` và toast kind xuống `notify.json` OK. Nhắc: hộp xác nhận native (TaskDialog) hiện tiếng Việt dù UI tiếng Anh.
+
+### 2026-12-18 02:20 (xong)
+- Màn 1, 6, 7 đạt; session giả (`demo-fixture`) hiện đúng ở rail và Orbit; đóng app sạch tiến trình con (2 lần).
+- Màn 5: công tắc lưu xuống `prefs-v1.json` + `notify.json`, giữ sau khi mở lại.
+- Báo cáo: `.planning/native-ui/wp/WIN-TRY13-report.md` (28 đạt / 5 lỗi / 8 chưa kiểm; MED-1: Changes không tự tải lại). Đã dọn worktree, thư mục tạm, khoá registry AppUserModelId do app thử tạo, clipboard.

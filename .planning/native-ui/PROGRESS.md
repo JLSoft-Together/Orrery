@@ -110,3 +110,7 @@ Nhật ký chạy dần, mới nhất ở cuối. Trạng thái từng WP: `wp-s
 - [x] ORCA-SPEC15 về: SPEC-12 / 12a / 12b, 230 token, 36 điểm lệch, 10 gói OP1..OP10. Main chốt 8 câu ở DECISIONS.
 - Thứ tự Orca: OP1 (token, theme, font) -> OP2 (kit) -> OP3 OP4 OP5 OP6 OP9 -> OP7 OP8 -> OP10. OP1 brief `wp/ORCA-OP1.md`, giao khi có chỗ trống.
 - [~] PHONE11: reviewer đang kiểm vòng 2.
+- [x] WIN-TRY13 về: 28 bước đạt, 5 lỗi (1 MED), 8 mục chưa kiểm, không HIGH; đã dọn worktree + dữ liệu thử. Chưa kiểm: IME Telex thật, Quit từ tray, fast-forward / tag / so sánh Git Log, discard / amend / F7.
+- [x] Reviewer PHONE11 vòng 2: MERGE được, 0 HIGH, 2 MED + LOW. Main tự sửa A B C D E + hỏi khi file allow đổi; 4 test đỏ trước. CÒN HỞ (đã biết): merge commit và file UTF-16 không được quét, im lặng.
+- [~] WIN-FIX16 (sonnet), ORCA-OP1 (opus), WIN-FILESEL14 (sonnet) đang chạy.
+- [x] PHONE11 commit: 40 suite 2628 pass, clippy sạch, gateway 16 pass. Chưa thử trên điện thoại thật.

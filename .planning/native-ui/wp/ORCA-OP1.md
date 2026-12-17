@@ -12,3 +12,4 @@
 - Model: opus. Report: `ORCA-OP1-report.md`.
 
 ## Nhật ký
+- Việc 1: theme neutral-light / neutral-dark sinh từ `ui-base/src/theme/native-themes.json`, khoá phụ ở `theme/extra.rs` (57 khoá), bóng nhiều lớp, 28 biến thể cũ khớp golden lấy từ HEAD; test ui-base 79 đạt, 1 đỏ có sẵn (`i18n_keys_match_web_snapshot`, thiếu khoá so với web, không thuộc gói).

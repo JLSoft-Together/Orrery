@@ -68,6 +68,7 @@ mod relay_setup;
 mod revoke;
 mod role;
 mod role_gate;
+mod secret_gate;
 mod session;
 mod status;
 mod text;
@@ -106,6 +107,10 @@ mod chat_tests;
 mod viewer_tests;
 #[cfg(test)]
 mod viewer_guard_tests;
+#[cfg(test)]
+mod secret_gate_tests;
+#[cfg(test)]
+mod secret_gate_more_tests;
 #[cfg(test)]
 mod pty_tests;
 #[cfg(test)]

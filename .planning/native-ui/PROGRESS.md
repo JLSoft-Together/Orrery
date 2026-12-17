@@ -120,3 +120,6 @@ Nhật ký chạy dần, mới nhất ở cuối. Trạng thái từng WP: `wp-s
 - [x] Main vá quét merge commit + UTF-16 (2 test đỏ trước, 225 pass, clippy sạch) và 6 chuỗi i18n; đã commit.
 - [x] 02:30 Handoff mới: `.planning/HANDOFF-2026-12-18-0230-win.md`.
 - [x] 02:30 dọn shell treo: 8 shell + 17 `flutter daemon` do test core để sót. [ ] Sửa gốc: test nào gọi `run-devices` với SDK thật (chi tiết ở handoff mục 6).
+- [x] ORCA-OP1 về, main soát, nhận, commit. CHƯA NHÌN `.jin/shots-op1/`, CHƯA BUILD MAC. Chưa chạy đủ `apps/win` với theme mặc định mới (lượt 16).
+- [x] `flutter daemon` sót: do `prompts_tests.rs` gọi `run.devices` với SDK thật; đã đổi lệnh, đếm sau host-core / ui-api = 0.
+- [~] ORCA-OP2 giao opus.

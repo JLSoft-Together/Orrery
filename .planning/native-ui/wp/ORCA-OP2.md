@@ -7,3 +7,5 @@
 - Model: opus. Report: `ORCA-OP2-report.md`.
 
 ## Nhật ký
+- Nút: XONG. 4 cỡ 36 / 32 / 28 / 24 (`ButtonSize`), mặc định 32 (Orca dùng `sm` 957 lần, nhiều nhất), nút icon mặc định 24. Đỏ trước rồi xanh: 2 test số đo, 7 unit test.
+- Menu: XONG. Hàng 26 (nội dung 2 dòng thì cao thêm), đệm 6, rộng min 176, menu dài cuộn trong cửa sổ; sửa `timeline.rs` theo đồng ý của main.

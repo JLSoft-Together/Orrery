@@ -157,3 +157,4 @@ Nhật ký chạy dần, mới nhất ở cuối. Trạng thái từng WP: `wp-s
 - [ ] Quyết định treo: dòng 1.0 + đệm 4 áp cho cả người đã lưu cỡ chữ (số hàng / cột PTY đổi nhẹ); đang giữ theo Orca.
 - [x] 06:12 ORCA-OP8 commit (Settings vẫn là cửa sổ riêng, thành trang cần `app/root*`; clippy CHƯA chạy, kiểm ở lượt sau).
 - [x] 06:15 ORCA-OP7 commit (code viewer còn 12 / 18 vì `Size::CODE_ROW` dùng chung diff; git status, icon loại file, minimap, bảng markdown chưa làm; CHƯA NHÌN).
+- [x] 06:16 Lượt 18 trên `0f40c364`: apps/win 97 bộ 1740 / 0, core 242 bộ 4310 / 0, core clippy sạch, win clippy 1 lỗi test (`rail_orca4.rs:64`, đã sửa `bac7eae9`). Lượt 19 trên HEAD bắt đầu.

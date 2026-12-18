@@ -43,3 +43,9 @@ Nhật ký chạy dần, mới nhất ở cuối. Trạng thái từng WP: `wp-s
 - [x] `.code_index` cập nhật FIX12A..D, index-check 0 lỗi.
 - [x] Chủ nhân 18/12 "Push đi": merge `--no-ff` nhánh vào `master` (worktree `_full17`) thành `a2d1d030`, push `2060ef86..a2d1d030` (19 commit, fast-forward, 0 trailer). Lần push sau hỏi lại.
 - [x] 16:55 Handoff mới: `.planning/HANDOFF-2026-12-18-1655-win.md` (cũ sang archive/).
+
+## Phiên 2026-12-18 17:xx (xoá Tauri + web, rồi chạy liên tục)
+
+- [x] Gỡ Orrery 3.4.0 (Program Files, Electron): trình gỡ `/allusers /S` exit 0; 4.1.0 + `%LOCALAPPDATA%\ccm` còn nguyên; backup Roaming `Agent Monitor`, `Claude Code Monitor` ở `D:\work\_backup\orrery-3.4.0-uninstall-20261218`. Còn: `agent-monitor://` HKCU trỏ exe đã xoá (đưa lệnh cho chủ nhân).
+- Chủ nhân: xoá `apps/shell` + `apps/web`, push khi xong; sau đó "làm liên tục" (đợt lệch Orca nhỏ + lượt toàn bộ, rồi G2...).
+- [~] Dò phụ thuộc apps/shell, apps/web (agent sonnet Explore).

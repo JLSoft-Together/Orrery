@@ -79,6 +79,13 @@ pub fn peek_lift(before: usize) -> f32 {
     Spec::PEEK * before as f32
 }
 
+fn set_expanded(hovered: bool, cx: &mut Context<Root>) {
+    if stack_expanded(cx) != hovered {
+        cx.set_global(StackExpanded(hovered));
+        cx.notify();
+    }
+}
+
 fn card(i: usize, before: usize, row: &ToastRow, port: Option<Arc<dyn ToastPort>>, cx: &mut Context<Root>) -> AnyElement {
     let ghost = before > 0;
     let (ic, status) = look(row.input.kind);
@@ -107,6 +114,7 @@ fn card(i: usize, before: usize, row: &ToastRow, port: Option<Arc<dyn ToastPort>
         .on_click(cx.listener(move |this, _, _, cx| this.close_toast(&id, cx)));
     let hold_id = row.id.clone();
     let scale = peek_scale(before);
+    let peek_hover = cx.listener(|_, hovered: &bool, _, cx| set_expanded(*hovered, cx));
     let body = div()
         .id(("toast-body", i))
         .flex()
@@ -117,7 +125,7 @@ fn card(i: usize, before: usize, row: &ToastRow, port: Option<Arc<dyn ToastPort>
         .child(kit::icon(ic, Tone::Status(status), cx).size(Spec::ICON).mt(Space::XXS))
         .child(text);
     let frame = kit::toast_frame(cx)
-        .id(("toast", i))
+        .id(if ghost { ("toast-ghost", i) } else { ("toast", i) })
         .debug_selector(move || format!("app-toast.{i}"))
         .max_w(Spec::W)
         .when(!ghost, move |d| {
@@ -127,7 +135,7 @@ fn card(i: usize, before: usize, row: &ToastRow, port: Option<Arc<dyn ToastPort>
                 }
             })
         })
-        .when(ghost, |d| d.absolute().overflow_hidden().bottom(px(peek_lift(before))).left(relative((1.0 - scale) / 2.0)).w(relative(scale)).h(relative(scale)))
+        .when(ghost, move |d| d.on_hover(peek_hover).absolute().overflow_hidden().bottom(px(peek_lift(before))).left(relative((1.0 - scale) / 2.0)).w(relative(scale)).h(relative(scale)))
         .child(body.when(ghost, |d| d.opacity(0.0)))
         .child(close.when(ghost, |d| d.opacity(0.0)));
     match motion::animation_for(&motion::prefs(cx), Token::Fast, Ease::Enter) {
@@ -211,12 +219,7 @@ impl Root {
             .flex()
             .flex_col()
             .gap(Space::XXL)
-            .on_hover(cx.listener(|_, hovered, _, cx| {
-                if stack_expanded(cx) != *hovered {
-                    cx.set_global(StackExpanded(*hovered));
-                    cx.notify();
-                }
-            }))
+            .on_hover(cx.listener(|_, hovered: &bool, _, cx| set_expanded(*hovered, cx)))
             .children(cards);
         Some(div().absolute().left(Spec::GAP).right(Spec::GAP).bottom(foot).flex().flex_col().items_end().child(stack).into_any_element())
     }

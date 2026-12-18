@@ -1,5 +1,7 @@
 use super::{Scene, fixture_root};
 use gpui::{AnyView, App, AppContext, Window};
+use orrery_win::app::commands::PaletteKind;
+use orrery_win::app::root::Root;
 use orrery_win::app::settings_win::{about_info, shortcut_items};
 use orrery_win::app::toasts::parse;
 use orrery_win::features::settings::{SettingsPage, SettingsView};
@@ -26,6 +28,22 @@ fn editor_scroll(_: &mut Window, cx: &mut App) -> AnyView {
     cx.new(|cx| CodeEditor::new("a.rs", &text, cx)).into()
 }
 
+fn editor_hscroll(_: &mut Window, cx: &mut App) -> AnyView {
+    let mut text: String = (0..12).map(|i| format!("fn line_{i}() -> u32 {{ {i} }}\n")).collect();
+    text.push_str(&format!("const LONG: &str = \"{}\";\n", "long line ".repeat(60)));
+    cx.new(|cx| CodeEditor::new("a.rs", &text, cx)).into()
+}
+
+fn jump(window: &mut Window, cx: &mut App) -> AnyView {
+    fixture_root(window, cx).into()
+}
+
+fn open_jump(view: &AnyView, window: &mut Window, cx: &mut App) {
+    if let Ok(root) = view.clone().downcast::<Root>() {
+        root.update(cx, |r, cx| r.open_palette(PaletteKind::Jump, window, cx));
+    }
+}
+
 pub fn scenes() -> Vec<Scene> {
-    vec![Scene::new("win-toast-stack", toast_stack), Scene::new("win-settings-shortcuts", settings_shortcuts), Scene::new("win-editor-scroll", editor_scroll)]
+    vec![Scene::new("win-toast-stack", toast_stack), Scene::new("win-settings-shortcuts", settings_shortcuts), Scene::new("win-editor-scroll", editor_scroll), Scene::new("win-editor-hscroll", editor_hscroll), Scene::new("win-palette-jump", jump).then(open_jump)]
 }

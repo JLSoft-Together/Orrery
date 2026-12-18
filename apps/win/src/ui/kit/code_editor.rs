@@ -2,6 +2,7 @@ use super::code::{gutter_width, merge_highlights, syntax_color};
 use super::code_view::{visible_rows, widest_line};
 use super::editor_buf::Pos;
 use super::editor_keys::key_edit;
+use super::editor_scrollbar::{SbState, ScrollSrc, bars};
 use super::editor_state::EditorState;
 use crate::ui::fonts;
 use crate::ui::syntax::CodeSyntax;
@@ -33,7 +34,7 @@ pub struct CodeEditor {
     focus: FocusHandle,
     pub(super) scroll: UniformListScrollHandle,
     pub(super) area: Rc<Cell<Bounds<Pixels>>>,
-    pub(super) sb_drag: Option<(f32, f32)>,
+    sb: SbState,
     dragging: bool,
     widest: usize,
 }
@@ -63,7 +64,7 @@ impl CodeEditor {
             scroll: UniformListScrollHandle::new(),
             area: Rc::new(Cell::new(Bounds::default())),
             dragging: false,
-            sb_drag: None,
+            sb: SbState::default(),
         }
     }
 
@@ -91,6 +92,11 @@ impl CodeEditor {
         let st = self.scroll.0.borrow();
         let (off, b) = (st.base_handle.offset(), st.base_handle.bounds());
         visible_rows(f32::from(off.y), f32::from(b.size.height), f32::from(Editor::ROW), self.line_count())
+    }
+
+    pub fn scroll_offset(&self) -> (f32, f32) {
+        let o = self.scroll.0.borrow().base_handle.offset();
+        (f32::from(o.x), f32::from(o.y))
     }
 
     pub fn seek(&mut self, line: usize, cx: &mut Context<Self>) {
@@ -208,8 +214,20 @@ impl CodeEditor {
         self.after(false, cx);
     }
 
+    fn end_drag(&mut self) {
+        self.dragging = false;
+        self.sb.release();
+    }
+
+    fn bars(&self, cx: &App) -> Vec<AnyElement> {
+        let area = self.area.get();
+        let src = ScrollSrc::Uniform { handle: self.scroll.clone(), row: f32::from(Editor::ROW), count: self.line_count() };
+        let fallback = ((f32::from(area.size.height) - f32::from(Editor::PAD_TOP)).max(0.0), f32::from(area.size.width));
+        bars(&src, &self.sb, Editor::PAD_TOP, fallback, theme(cx).is_dark())
+    }
+
     fn on_move(&mut self, ev: &MouseMoveEvent, window: &mut Window, cx: &mut Context<Self>) {
-        if self.drag_scrollbar(ev, window, cx) {
+        if self.sb.dragging() {
             return;
         }
         if !self.dragging || ev.pressed_button != Some(MouseButton::Left) {
@@ -283,7 +301,7 @@ impl Render for CodeEditor {
         .with_width_from_item(Some(self.widest))
         .track_scroll(&self.scroll)
         .size_full();
-        let bar = self.scrollbar(cx);
+        let bar = self.bars(cx);
         let (focus, slot, entity) = (self.focus.clone(), self.area.clone(), cx.entity());
         let hook = canvas(
             |bounds, _, _| bounds,
@@ -308,8 +326,8 @@ impl Render for CodeEditor {
             .on_key_down(cx.listener(|this, ev: &KeyDownEvent, _, cx| this.on_key(ev, cx)))
             .on_mouse_down(MouseButton::Left, cx.listener(|this, ev: &MouseDownEvent, window, cx| this.on_down(ev, window, cx)))
             .on_mouse_move(cx.listener(|this, ev: &MouseMoveEvent, window, cx| this.on_move(ev, window, cx)))
-            .on_mouse_up(MouseButton::Left, cx.listener(|this, _, _, _| (this.dragging, this.sb_drag) = (false, None)))
-            .on_mouse_up_out(MouseButton::Left, cx.listener(|this, _, _, _| (this.dragging, this.sb_drag) = (false, None)))
+            .on_mouse_up(MouseButton::Left, cx.listener(|this, _, _, _| this.end_drag()))
+            .on_mouse_up_out(MouseButton::Left, cx.listener(|this, _, _, _| this.end_drag()))
             .child(list)
             .child(hook)
             .children(bar)

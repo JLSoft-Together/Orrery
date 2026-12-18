@@ -1,6 +1,8 @@
+use super::editor_scrollbar::{SbState, ScrollSrc, bars};
+use crate::ui::theme::theme;
 use crate::ui::tokens::Size;
 use crate::ui::tokens::parts::CodeView;
-use gpui::{AnyElement, Context, ListAlignment, ListHorizontalSizingBehavior, ListState, Pixels, ScrollStrategy, UniformListScrollHandle, Window, list, prelude::*, uniform_list};
+use gpui::{AnyElement, Context, ListAlignment, ListHorizontalSizingBehavior, ListState, Pixels, ScrollStrategy, UniformListScrollHandle, Window, div, list, prelude::*, px, uniform_list};
 use std::ops::Range;
 use std::rc::Rc;
 
@@ -18,6 +20,7 @@ pub struct CodeScroll {
     list: ListState,
     count: usize,
     row: f32,
+    sb: SbState,
 }
 
 impl Default for CodeScroll {
@@ -28,11 +31,15 @@ impl Default for CodeScroll {
 
 impl CodeScroll {
     pub fn with_row(row: f32) -> Self {
-        CodeScroll { uniform: UniformListScrollHandle::new(), list: ListState::new(0, ListAlignment::Top, Size::PALETTE_LIST), count: 0, row }
+        CodeScroll { uniform: UniformListScrollHandle::new(), list: ListState::new(0, ListAlignment::Top, Size::PALETTE_LIST), count: 0, row, sb: SbState::default() }
     }
 
     pub fn viewer() -> Self {
         CodeScroll::with_row(f32::from(CodeView::ROW))
+    }
+
+    pub fn src(&self, wrap: bool) -> ScrollSrc {
+        if wrap { ScrollSrc::List(self.list.clone()) } else { ScrollSrc::Uniform { handle: self.uniform.clone(), row: self.row, count: self.count } }
     }
 
     pub fn row(&self) -> f32 {
@@ -101,10 +108,24 @@ pub fn code_view<V: 'static>(
 ) -> AnyElement {
     let row = Rc::new(row);
     let count = scroll.count;
-    if wrap {
+    let body = if wrap {
         let r = row.clone();
-        return list(scroll.list.clone(), cx.processor(move |this, ix: usize, window, cx| r(this, ix, window, cx))).size_full().into_any_element();
-    }
+        list(scroll.list.clone(), cx.processor(move |this, ix: usize, window, cx| r(this, ix, window, cx))).size_full().into_any_element()
+    } else {
+        uniform_body(id, count, widest, scroll, cx, row)
+    };
+    let sb = bars(&scroll.src(wrap), &scroll.sb, px(0.0), (0.0, 0.0), theme(cx).is_dark());
+    div().relative().size_full().child(body).children(sb).into_any_element()
+}
+
+fn uniform_body<V: 'static>(
+    id: &'static str,
+    count: usize,
+    widest: usize,
+    scroll: &CodeScroll,
+    cx: &mut Context<V>,
+    row: Rc<impl Fn(&mut V, usize, &mut Window, &mut Context<V>) -> AnyElement + 'static>,
+) -> AnyElement {
     uniform_list(id, count, cx.processor(move |this, range: Range<usize>, window, cx| range.map(|ix| row(this, ix, window, cx)).collect::<Vec<_>>()))
         .with_horizontal_sizing_behavior(ListHorizontalSizingBehavior::Unconstrained)
         .with_width_from_item(Some(widest))

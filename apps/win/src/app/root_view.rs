@@ -10,8 +10,6 @@ use crate::ui::theme::{mix, theme};
 use crate::vm::tree::project_name;
 use gpui::{AnyElement, App, Context, IntoElement, Render, Window, div, prelude::*};
 
-const PALETTE_TOP: f32 = 0.2;
-
 impl Root {
     fn update_title(&mut self, window: &mut Window, cx: &App) {
         let fixed = match self.page {
@@ -49,6 +47,7 @@ impl Root {
     }
 
     fn overlay_layer(&self, window: &Window, cx: &mut Context<Self>) -> Option<AnyElement> {
+        let wide = self.palette_kind() == Some(PaletteKind::Jump);
         let (child, top): (AnyElement, bool) = match self.overlay.as_ref()? {
             Overlay::Palette(p, ..) => (p.clone().into_any_element(), true),
             Overlay::Launch(v, _) => (v.clone().into_any_element(), false),
@@ -58,7 +57,7 @@ impl Root {
             Overlay::Dialog(v, ..) => (v.clone().into_any_element(), false),
         };
         let layer = kit::scrim(cx).occlude().flex().justify_center().on_mouse_down(gpui::MouseButton::Left, cx.listener(|this, _, window, cx| this.close_overlay(window, cx)));
-        let layer = if top { layer.items_start().pt(window.viewport_size().height * PALETTE_TOP) } else { layer.items_center() };
+        let layer = if top { layer.items_start().pt(crate::features::palette::layout::top_offset(wide, window.viewport_size().height)) } else { layer.items_center() };
         Some(layer.child(child).into_any_element())
     }
 }

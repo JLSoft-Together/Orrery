@@ -9,3 +9,6 @@ WIN-GAPS-1216: `vm/settings_reg.rs` chỉ còn `PAGES` / `ALIASES` / `resolve` +
 `vm/notify_sync.rs`: trang Thông báo nối core. Core là nguồn: `HostFeed.notify` -> `prefs_store::mirror_notify` (không gửi ngược); người dùng đổi -> `prefs_store::update` -> `patch` -> `CoreCommand::Notify` (`notify.update`). Tên lệnh ở `vm/dto.rs::NOTIFY_UPDATE` (test arch coi `notify.` là khoá i18n).
 
 Orca OP8: số đo chung ở `features/settings/look.rs` (`card_of`, `group`, `field`: cột max 720, thẻ bo 14, hàng min 44), mọi trang đi qua đây; breadcrumb + công tắc thông báo ở `frame.rs`; nav mục ở `pages.rs`. Version hiện ở Giới thiệu lấy `boot::single::version()` (`app/settings_win.rs`). Settings là trang của cửa sổ chính (OP11A): `win-shell.md`. Hàng cài đặt dùng `kit::setting_row` (`win-kit.md`). Test `settings_orca8.rs`, `settings_page_op11.rs`.
+
+
+Trang Phím tắt dùng `Flat::{Head,Item}` để `uniform_list` đều 44 (FIX12C). Esc thoát Cài đặt 1 lần (chủ nhân chốt 18/12, Orca là 2).

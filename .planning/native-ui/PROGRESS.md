@@ -32,3 +32,12 @@ Nhật ký chạy dần, mới nhất ở cuối. Trạng thái từng WP: `wp-s
 - [x] Commit `fd6f934b` (code) + `366858d9` (docs). Chưa push.
 - [ ] Đang chạy: FIX11A (opus, sidebar phải), FIX11B (sonnet, hàng Changes + cung graph), FIX11C (sonnet, Files: git status, icon, markdown, editor 14/19).
 - 18/12 chiều: FIX11A (sidebar phải, phím Ctrl+Alt+B / Cmd+L, mặc định đóng), FIX11B (hàng Changes, cung graph, hàng file commit, thẻ ghi chú 420), FIX11C (Files chữ trạng thái git, icon loại file, tìm 28/20, markdown bảng / code / quote, editor 14/19) xong. Sửa thêm: `arch` (px trong `files/explore.rs`, `workspace/side_view.rs`; tách `tokens/parts_doc.rs` cho parts.rs dưới 400 dòng). Cả bộ apps/win 114 suite 1833 pass; fail chỉ do máy tải (perf_orbit, changes_git8_flow / secret chạy riêng xanh). Clippy sạch. Index cập nhật, index-check 0 lỗi.
+
+## Phiên 2026-12-18 tối (tiếp, sau commit a517d8b4)
+
+- [ ] Đang chạy: ORCA-FIX12A (opus: sidebar phải chế độ gọn, want_push, hàng file Changes icon / +a -r / nút stage khi rê), FIX12B (sonnet: lệch OP5 header phủ, vạch tab, trễ 200ms đường chia, lề chat 16, Board 1280), FIX12C (sonnet: toast gập, Esc phím tắt, vị trí dialog, header bảng markdown, thanh cuộn editor, màu M light, git status không chồng). Brief `wp/ORCA-FIX12{A,B,C}.md`.
+- [x] FIX12A/B/C xong. Main sửa thêm: selector `changes-compact` / `gitlog-compact` (arch tưởng khoá i18n), `files/kind.rs::file_icon` gọi `Icon::for_file`. Cả bộ apps/win 117 suite 1866 pass, 1 đỏ `perf_orbit` (máy tải; chạy riêng 3/3 xanh). Clippy sạch. Commit `26f5b7e1` (A), `98f526b2` (B + C). Chưa push.
+- Chủ nhân 18/12: Esc ở trang Phím tắt giữ 1 lần (ok); đầu sidebar ngang titlebar "làm luôn đi".
+- [ ] FIX12D (opus) đang chạy: brief `wp/ORCA-FIX12D.md`.
+- [x] FIX12D xong: sidebar phải cao hết cửa sổ theo Orca bản Windows (hàng đầu 36 kéo được + nút ẩn, dải tab 40 trong thẻ; titlebar / dải tab workspace dừng ở mép sidebar). 16 bộ 78 đạt, clippy sạch, ảnh đã xem. Commit `bf38f214`. Chủ nhân cần thử tay: kéo / double-click / snap / DPI (report mục "Chủ nhân cần thử tay").
+- [x] `.code_index` cập nhật FIX12A..D, index-check 0 lỗi.

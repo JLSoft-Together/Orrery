@@ -29,3 +29,7 @@
 - 2026-12-18 ORCA-FIX11A: sidebar phải 350 cho Changes / Files / Git log, Ctrl+Alt+B (mac Cmd+L), kéo rộng, nhớ prefs, mặc định đóng; `DEVIATIONS` rỗng
 - 2026-12-18 ORCA-FIX11B: hàng Changes theo Orca, cung graph + node boundary, hàng file commit, thẻ ghi chú 420, connector split tint; test `fix11b_rows`
 - 2026-12-18 ORCA-FIX11C: Files chữ trạng thái git, icon loại file, hàng tìm 28/20, markdown bảng / code / quote theo Orca, editor 14/19; test `files_fix11c`
+- 2026-12-18 ORCA-FIX12A: sidebar phải chế độ gọn cho Changes / Git log, cờ push không bị sidebar lấy, hàng Changes icon / +a -r / chấm stage
+- 2026-12-18 ORCA-FIX12B: hover vạch tab, seam trễ 200ms, lề chat 16 từ 640; test `ws_fix12b`
+- 2026-12-18 ORCA-FIX12C: toast gập, scrollbar editor, MarksGate, tiêu đề bảng in hoa, màu M/D Orca, hàng phím tắt đều
+- 2026-12-18 ORCA-FIX12D: sidebar phải cao hết cửa sổ theo Orca bản Windows, titlebar dừng ở mép sidebar

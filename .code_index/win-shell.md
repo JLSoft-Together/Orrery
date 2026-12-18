@@ -28,3 +28,6 @@ Khung ngoài của `apps/win` theo Orca. Report: `.planning/native-ui/wp/ORCA-OP
 ## Liên kết
 
 Test: `window_orca_frame.rs`, `window_titlebar.rs`, `pages_op9.rs`, `rail_orca4.rs`, `settings_page_op11.rs`. Kit: `win-kit.md`. Rail: `win-rail.md`. Cửa sổ: `win-window.md`. Settings: `win-settings.md`.
+
+- FIX12D: sidebar phải hiện thì thân = [cột trái (titlebar + hàng), cột sidebar]; titlebar dừng ở mép sidebar, bỏ chừa 138 và nút `titlebar.side-right`; nút cửa sổ vẽ sau cùng đè hàng đầu sidebar (`app/root_view.rs`, `app/titlebar.rs::title_bar`).
+- FIX12C: toast `app/toasts.rs` gập khi >= 2 (ghost nâng `Toast::PEEK` 14, co 5%), xoè khi rê `#app-toasts` (global `StackExpanded`); test `fix12c.rs`.

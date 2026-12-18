@@ -1,7 +1,10 @@
 #![allow(dead_code)]
 
+mod fix12c;
 mod launch;
+mod orca;
 mod pages;
+mod side;
 mod tools;
 
 use gpui::{AnyView, App, AppContext, Window};
@@ -68,5 +71,8 @@ pub fn all() -> Vec<Scene> {
     let mut v = pages::scenes();
     v.extend(launch::scenes());
     v.extend(tools::scenes());
+    v.extend(orca::scenes());
+    v.extend(side::scenes());
+    v.extend(fix12c::scenes());
     v
 }

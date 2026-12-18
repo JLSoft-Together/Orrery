@@ -3,7 +3,8 @@ use super::md_rows::MdDoc;
 use super::parsed::{Notes, Parsed};
 use crate::ui::tokens::Size;
 use crate::vm::file_view::FileKind;
-use gpui::{ListAlignment, ListOffset, ListState};
+use gpui::{ListAlignment, ListOffset, ListState, ScrollHandle};
+use std::collections::HashMap;
 use std::collections::BTreeSet;
 use std::rc::Rc;
 
@@ -37,6 +38,7 @@ pub(super) struct Doc {
     pub mode: ViewMode,
     pub md: Option<Rc<MdDoc>>,
     pub md_list: ListState,
+    pub tables: HashMap<usize, ScrollHandle>,
     pub json: Option<JsonDoc>,
     pub notes: Notes,
     pub parse_error: Option<String>,
@@ -48,7 +50,7 @@ pub(super) struct Doc {
 
 impl Default for Doc {
     fn default() -> Doc {
-        Doc { gate: Gate::Unknown, path: String::new(), kind: FileKind::Code, mode: ViewMode::Source, md: None, md_list: ListState::new(0, ListAlignment::Top, Size::PALETTE_LIST), json: None, notes: Notes::default(), parse_error: None, show_error: false, kept: None, ask: Ask::Idle, external: None }
+        Doc { gate: Gate::Unknown, path: String::new(), kind: FileKind::Code, mode: ViewMode::Source, md: None, md_list: ListState::new(0, ListAlignment::Top, Size::PALETTE_LIST), tables: HashMap::new(), json: None, notes: Notes::default(), parse_error: None, show_error: false, kept: None, ask: Ask::Idle, external: None }
     }
 }
 
@@ -72,6 +74,7 @@ impl Doc {
     pub fn install(&mut self, kind: FileKind, md: Option<MdDoc>, data: Option<Result<Parsed, String>>, with_line: bool) {
         self.kind = kind;
         self.md_list.reset(md.as_ref().map_or(0, |d| d.rows.len()));
+        self.tables.clear();
         self.md = md.map(Rc::new);
         self.mode = if kind == FileKind::Markdown && !with_line { ViewMode::Preview } else { ViewMode::Source };
         match data {

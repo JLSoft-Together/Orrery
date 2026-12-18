@@ -79,3 +79,7 @@ Phần Git và Changes của `win.md`. Khung app: `win.md`. Core in-process: `wi
 - `canvas` đo bounds phải có `top_0().left_0()`, thiếu thì nằm dưới phần tử trước nó.
 - App native phải gọi `host_core::preview::ipc::install` (`vm/core_source.rs`), thiếu thì mọi kênh git / file bị từ chối.
 - Test core thật: KHÔNG dùng `CoreSource::headless()` (tắt desk), dùng mặc định hoặc `with_options`.
+
+Orca OP6: dòng diff dùng `ui/kit/diff_line.rs` (`diff_code_line`, `diff_fill`, `diff_word`, màu từ `theme.extra`); hàng Changes 24 px `features/changes/row.rs::file_row`; graph Git Log 5 màu `ui/kit/log_graph.rs::palette`, `graph_cell`. Test `diff_orca.rs`, `diff_orca_rows.rs`.
+- Orca FIX11B: hàng Changes icon / tên / chữ trạng thái / slot nút ẩn tới hover, chọn, đã stage, focus (`apps/win/src/features/changes/row.rs`). Log graph `Seg::path` (dọc, cung, ngang) + `Node` (Plain/Head/Merge/Incoming/Outgoing), `node_kind` (`ui/kit/log_graph.rs`). Hàng file commit `apps/win/src/features/gitlog/file_row.rs`. Test `fix11b_rows.rs`.
+

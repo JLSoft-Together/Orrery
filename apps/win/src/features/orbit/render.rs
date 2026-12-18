@@ -36,7 +36,7 @@ impl OrbitView {
         row.into_any_element()
     }
 
-    fn toolbar(&self, cx: &mut Context<Self>) -> impl IntoElement {
+    fn toolbar(&self, cx: &mut Context<Self>) -> gpui::Div {
         let mut chips = div().flex().flex_wrap().items_center().gap(Space::SM);
         for f in StatusFilter::ALL {
             let n = self.data.counts.get(&f).copied().unwrap_or(0);
@@ -62,18 +62,32 @@ impl OrbitView {
         let density = kit::toggle_button("orbit-density", Icon::List, self.board_compact, cx)
             .tooltip(kit::tip(t(cx, "orbit.view.dense")))
             .on_click(cx.listener(|this, _, _, cx| this.toggle_board_compact(cx)));
+        let search = div().w(Size::FIND_W).flex_none().child(kit::field_box(cx).child(div().flex_1().min_w_0().child(self.search.clone())));
+        if board {
+            return div()
+                .debug_selector(|| "orbit-toolbar".into())
+                .flex()
+                .flex_none()
+                .flex_col()
+                .gap(Space::MD)
+                .px(Space::XXL)
+                .py(Space::MD)
+                .child(div().flex().flex_wrap().items_center().gap(Space::XL).child(search).child(seg).when(!self.compact, |d| d.child(views)))
+                .child(chips.debug_selector(|| "orbit-chips".into()))
+                .child(div().flex().flex_wrap().items_center().gap(Space::XL).child(self.group_controls(cx)).child(density));
+        }
         div()
+            .debug_selector(|| "orbit-toolbar".into())
             .flex()
             .flex_none()
             .items_center()
             .gap(Space::XL)
             .px(Space::XXL)
             .py(Space::MD)
-            .child(div().w(Size::FIND_W).flex_none().child(kit::field_box(cx).child(div().flex_1().min_w_0().child(self.search.clone()))))
+            .child(search)
             .child(chips.flex_1().min_w_0())
             .child(seg)
             .when(!self.compact, |d| d.child(views))
-            .when(board, |d| d.child(self.group_controls(cx)).child(density))
     }
 
     fn lane_row(&self, ix: usize, li: usize, cx: &mut Context<Self>) -> AnyElement {

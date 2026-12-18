@@ -1,4 +1,5 @@
-use super::head::head_pill;
+use super::head::fold_pill;
+use super::head_fit::{chips_in_menu, icons_only, tools_in_menu};
 use super::layout::TabId;
 use super::view::{WorkspaceEvent, WorkspaceView};
 use crate::ui::i18n::{t, t_args};
@@ -106,69 +107,101 @@ pub fn reset_text(at: i64, cx: &App) -> String {
     reset_label(at, jiff::Timestamp::now().as_millisecond(), &refs)
 }
 
+#[derive(Clone)]
+pub struct Meter {
+    pub label: SharedString,
+    pub pct: SharedString,
+    pub fill: f32,
+    pub tone: Tone,
+    pub warn: bool,
+}
+
+#[derive(Clone)]
+pub struct AgentChips {
+    pub meter: Option<Meter>,
+    pub limit: Option<SharedString>,
+    pub denied: Option<SharedString>,
+    pub queue: SharedString,
+}
+
 impl WorkspaceView {
     fn emit_tool(tool: AgentTool, sid: String) -> impl Fn(&mut WorkspaceView, &gpui::ClickEvent, &mut gpui::Window, &mut Context<WorkspaceView>) {
         move |_, _, _, cx| cx.emit(WorkspaceEvent::Agent(tool, sid.clone()))
     }
 
-    pub(super) fn agent_items(&self, id: TabId, sid: &str, cx: &mut Context<Self>) -> Vec<AnyElement> {
-        let mut out: Vec<AnyElement> = Vec::new();
+    pub(super) fn agent_chips(&self, sid: &str, cx: &App) -> Option<AgentChips> {
         let (term, agent) = {
             let vm = self.vm.read(cx);
-            let Some(term) = vm.state.terminal(sid) else { return out };
+            let term = vm.state.terminal(sid)?;
             (term.clone(), vm.state.main_agent(sid).cloned())
         };
         if term.ended_at.is_some() {
-            return out;
+            return None;
         }
-        let th = theme(cx).clone();
         let now = jiff::Timestamp::now().as_millisecond();
-        if let Some(m) = agent.as_ref().and_then(|a| meter_state(a.context_tokens, a.context_window)) {
+        let meter = agent.as_ref().and_then(|a| meter_state(a.context_tokens, a.context_window)).map(|m| {
             let tone = match m.tone {
                 MeterTone::Ok => Tone::Tertiary,
                 MeterTone::Warn => Tone::Status(Status::Waiting),
                 MeterTone::Over => Tone::Status(Status::Error),
             };
-            let label = t_args(cx, "agent.ctx.meter", &[("now", compact_tokens(m.now)), ("max", compact_tokens(m.max)), ("pct", format!("{:.0}", m.ratio * 100.0))]);
-            let mut meter = div()
-                .id(("agent-meter", id.0))
-                .flex()
-                .flex_none()
-                .items_center()
-                .gap(Space::XS)
-                .tooltip(kit::tip(label))
-                .child(div().w(StatusBar::QUOTA_W).child(kit::progress(m.fill, tone, cx)))
-                .child(div().text_size(PaneHead::BADGE_TEXT).text_color(tone.color(&th)).child(format!("{:.0}%", m.ratio * 100.0)));
-            if m.tone != MeterTone::Ok {
-                meter = meter.cursor_pointer().on_click(cx.listener(Self::emit_tool(AgentTool::Compact, sid.to_owned())));
-            }
-            out.push(meter.into_any_element());
-        }
-        if let Some(at) = reset_at_of(term.limit_hit.as_ref(), now) {
+            let pct = format!("{:.0}", m.ratio * 100.0);
+            let label = t_args(cx, "agent.ctx.meter", &[("now", compact_tokens(m.now)), ("max", compact_tokens(m.max)), ("pct", pct.clone())]);
+            Meter { label, pct: format!("{pct}%").into(), fill: m.fill, tone, warn: m.tone != MeterTone::Ok }
+        });
+        let limit = reset_at_of(term.limit_hit.as_ref(), now).map(|at| {
             let scheduled = prefs_store::try_get(cx).and_then(|p| p.resume.iter().find(|e| e.pane == sid).map(|e| e.at));
-            let label = match scheduled {
+            match scheduled {
                 Some(s) => t_args(cx, "agent.resume.scheduled", &[("time", reset_text(s, cx))]),
                 None => t_args(cx, "agent.resume.chip", &[("time", reset_text(at, cx))]),
-            };
-            let pill = head_pill(("agent-limit", id.0), Some(Icon::Clock), label, Tone::Status(Status::Waiting).color(&th), cx);
-            out.push(pill.cursor_pointer().on_click(cx.listener(Self::emit_tool(AgentTool::Resume, sid.to_owned()))).into_any_element());
-        }
-        if term.denied_count.unwrap_or(0) > 0 {
-            let n = term.denied_count.unwrap_or(0).to_string();
-            let pill = head_pill(("agent-denied", id.0), Some(Icon::Shield), t_args(cx, "agent.perm.chip", &[("count", n)]), Tone::Status(Status::Error).color(&th), cx);
-            out.push(pill.cursor_pointer().on_click(cx.listener(Self::emit_tool(AgentTool::PermAdvisor, sid.to_owned()))).into_any_element());
-        }
+            }
+        });
+        let denied = term.denied_count.filter(|n| *n > 0).map(|n| t_args(cx, "agent.perm.chip", &[("count", n.to_string())]));
         let queued = prefs_store::try_get(cx).and_then(|p| p.queues.get(sid).map(|q| q.len())).unwrap_or(0);
-        let q_label: SharedString = if queued > 0 { t_args(cx, "queue.buttonCount", &[("count", queued.to_string())]) } else { t(cx, AgentTool::Queue.key()) };
-        let queue = head_pill((AgentTool::Queue.id(), id.0), Some(Icon::Queue), q_label, th.ink_muted, cx);
-        out.push(queue.cursor_pointer().on_click(cx.listener(Self::emit_tool(AgentTool::Queue, sid.to_owned()))).into_any_element());
-        for tool in AgentTool::BAR {
-            out.push(
-                kit::icon_button((tool.id(), id.0), tool.icon(), cx)
-                    .tooltip(kit::tip(t(cx, tool.key())))
-                    .on_click(cx.listener(Self::emit_tool(tool, sid.to_owned())))
-                    .into_any_element(),
-            );
+        let queue = if queued > 0 { t_args(cx, "queue.buttonCount", &[("count", queued.to_string())]) } else { t(cx, AgentTool::Queue.key()) };
+        Some(AgentChips { meter, limit, denied, queue })
+    }
+
+    pub(super) fn agent_items(&self, id: TabId, sid: &str, chips: &AgentChips, level: u8, cx: &mut Context<Self>) -> Vec<AnyElement> {
+        let mut out: Vec<AnyElement> = Vec::new();
+        let th = theme(cx).clone();
+        let bare = icons_only(level);
+        if !chips_in_menu(level) {
+            if let Some(m) = &chips.meter {
+                let mut meter = div()
+                    .id(("agent-meter", id.0))
+                    .flex()
+                    .flex_none()
+                    .items_center()
+                    .gap(Space::XS)
+                    .tooltip(kit::tip(m.label.clone()))
+                    .child(div().w(StatusBar::QUOTA_W).child(kit::progress(m.fill, m.tone, cx)))
+                    .when(!bare, |d| d.child(div().text_size(PaneHead::BADGE_TEXT).text_color(m.tone.color(&th)).child(m.pct.clone())));
+                if m.warn {
+                    meter = meter.cursor_pointer().on_click(cx.listener(Self::emit_tool(AgentTool::Compact, sid.to_owned())));
+                }
+                out.push(meter.into_any_element());
+            }
+            if let Some(label) = &chips.limit {
+                let pill = fold_pill(("agent-limit", id.0), Icon::Clock, label.clone(), Tone::Status(Status::Waiting).color(&th), bare, cx);
+                out.push(pill.cursor_pointer().on_click(cx.listener(Self::emit_tool(AgentTool::Resume, sid.to_owned()))).into_any_element());
+            }
+            if let Some(label) = &chips.denied {
+                let pill = fold_pill(("agent-denied", id.0), Icon::Shield, label.clone(), Tone::Status(Status::Error).color(&th), bare, cx);
+                out.push(pill.cursor_pointer().on_click(cx.listener(Self::emit_tool(AgentTool::PermAdvisor, sid.to_owned()))).into_any_element());
+            }
+            let queue = fold_pill((AgentTool::Queue.id(), id.0), Icon::Queue, chips.queue.clone(), th.ink_muted, bare, cx);
+            out.push(queue.cursor_pointer().on_click(cx.listener(Self::emit_tool(AgentTool::Queue, sid.to_owned()))).into_any_element());
+        }
+        if !tools_in_menu(level) {
+            for tool in AgentTool::BAR {
+                out.push(
+                    kit::icon_button((tool.id(), id.0), tool.icon(), cx)
+                        .tooltip(kit::tip(t(cx, tool.key())))
+                        .on_click(cx.listener(Self::emit_tool(tool, sid.to_owned())))
+                        .into_any_element(),
+                );
+            }
         }
         out
     }

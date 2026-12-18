@@ -4,6 +4,7 @@ use core_vm::diff::{DiffLayout, Side};
 use diff_splitsel_kit::*;
 use gpui::{Modifiers, MouseButton, MouseDownEvent, TestAppContext, VisualTestContext, point, px};
 use orrery_win::ui::kit::{DiffSel, TextPos};
+use orrery_win::ui::tokens::parts::CodeView;
 use orrery_win::ui::tokens::Size;
 use std::rc::Rc;
 use std::sync::Arc;
@@ -244,7 +245,7 @@ fn a_real_click_on_the_revert_button_asks_to_revert_and_starts_no_text_selection
     let (view, cx) = open(cx, Fixed::new(TEXT));
     let a = row(&view, cx, Side::Right, "new alpha Vie\u{0302}\u{0323}t");
     let b = view.read_with(cx, |v, _| v.split_pane_bounds(Side::Right));
-    let at = point(b.origin.x + Size::GUTTER + Size::CODE_ROW / 2.0, b.origin.y + px(f32::from(Size::CODE_ROW) * (a as f32 + 0.5)));
+    let at = point(b.origin.x + Size::GUTTER + CodeView::ROW / 2.0, b.origin.y + px(f32::from(CodeView::ROW) * (a as f32 + 0.5)));
     LAST.with(|l| l.set(at));
     cx.simulate_event(MouseDownEvent { position: at, modifiers: Modifiers::none(), button: MouseButton::Left, click_count: 1, first_mouse: false });
     cx.simulate_mouse_up(at, MouseButton::Left, Modifiers::none());

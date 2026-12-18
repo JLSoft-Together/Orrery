@@ -1,4 +1,5 @@
 use super::diff_model::{DiffItem, DiffKind, DiffRowItem, trim_cr};
+use crate::ui::tokens::parts::CodeView;
 use crate::ui::tokens::{Size, Space};
 use core_vm::diff::{LineType, SplitModel, SplitRow};
 use gpui::Pixels;
@@ -6,7 +7,7 @@ use gpui::Pixels;
 pub type SplitItems = (Vec<DiffItem>, Vec<DiffItem>);
 
 pub fn text_left() -> Pixels {
-    Size::GUTTER + Size::CODE_ROW + Space::LG
+    Size::GUTTER + CodeView::ROW + Space::LG
 }
 
 pub fn side_items(rows: &[SplitRow]) -> Vec<DiffItem> {

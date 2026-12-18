@@ -64,7 +64,15 @@ impl PaletteView {
                 Scope::Files if self.index.loading => "palette.indexing",
                 _ => "palette.empty",
             };
-            return kit::caption(t(cx, key), cx).p(Space::MD).children(mark(e2e_id("empty", "palette"), "status")).into_any_element();
+            return div()
+                .debug_selector(|| "pal-empty".into())
+                .w_full()
+                .py(Palette::EMPTY_PAD_Y)
+                .flex()
+                .justify_center()
+                .child(kit::caption(t(cx, key), cx).text_size(Palette::ROW_TEXT))
+                .children(mark(e2e_id("empty", "palette"), "status"))
+                .into_any_element();
         }
         let h = (row_h() * self.lines.len() as f32).min(Palette::LIST_MAX_MAIN);
         let list = uniform_list("palette-list", self.lines.len(), cx.processor(|this, r: Range<usize>, _, cx| this.line_els(r, cx))).track_scroll(&self.scroll).h(h);
@@ -72,14 +80,33 @@ impl PaletteView {
     }
 
     fn tabs_el(&self, cx: &mut Context<Self>) -> AnyElement {
-        let mut tabs = kit::segmented(cx);
+        let th = crate::ui::theme::theme(cx).clone();
+        let mut chips = div().flex().items_center().gap(Space::XS);
         for s in Scope::TABS {
             let n = self.count(s);
+            let on = s == self.scope;
             let label = SharedString::from(format!("{} {}", t(cx, s.key()), n));
             let node = mark(e2e_part("segmented", "palette-scope", s.name()), "tab").label(label.clone()).value(n.to_string());
-            tabs = tabs.child(kit::segment(s.id(), label, s == self.scope, cx).children(node).on_click(cx.listener(move |this, _, _, cx| this.set_tab(s, cx))));
+            let chip = div()
+                .id(s.id())
+                .debug_selector(move || format!("pal-chip-{}", s.name()))
+                .h(Palette::CHIP_H)
+                .flex_none()
+                .px(Palette::CHIP_PAD_X)
+                .flex()
+                .items_center()
+                .rounded(Palette::CHIP_RADIUS)
+                .text_size(Palette::CHIP_TEXT)
+                .whitespace_nowrap()
+                .cursor_pointer()
+                .child(label)
+                .children(node)
+                .on_click(cx.listener(move |this, _, _, cx| this.set_tab(s, cx)));
+            let ink = th.ink;
+            let chip = if on { chip.bg(th.extra.menu_hover).text_color(th.ink) } else { chip.text_color(th.ink_muted).hover(move |h| h.text_color(ink)) };
+            chips = chips.child(chip);
         }
-        tabs.into_any_element()
+        chips.into_any_element()
     }
 }
 
@@ -117,6 +144,6 @@ impl Render for PaletteView {
             .child(kit::rule(cx).my(Space::XS))
             .child(self.list_el(cx))
             .when(cut, |p| p.child(kit::caption(t(cx, "palette.filesCut"), cx).px(Space::MD).py(Space::XS)))
-            .child(div().border_t_1().border_color(crate::ui::theme::theme(cx).line).px(Space::XL).py(Palette::FOOT_PAD_Y).text_size(Palette::FOOT_TEXT).child(kit::caption(t(cx, "palette.prefixHint"), cx)))
+            .child(div().border_t_1().border_color(crate::ui::theme::theme(cx).line).px(Space::XL).py(Palette::FOOT_PAD_Y).flex().justify_end().child(kit::caption(t(cx, "palette.prefixHint"), cx).text_size(Palette::FOOT_TEXT).line_height(gpui::relative(Palette::FOOT_LINE))))
     }
 }

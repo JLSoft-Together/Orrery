@@ -4,6 +4,7 @@ use crate::ui::i18n::{t, t_args};
 use crate::ui::icons::Icon;
 use crate::ui::kit::{self, ButtonKind, CodeLine, Tone};
 use crate::ui::syntax::{Lang, START, tokenize};
+use crate::ui::tokens::parts::{CodeView, NoteCard};
 use crate::ui::tokens::{Size, Space};
 use crate::vm::diff::DiffRowKind;
 use crate::vm::git::{GitDiffSide, GitPatchAction};
@@ -16,13 +17,13 @@ impl ChangesView {
         let (key, action) = if staged { ("changes.unstageHunk", GitPatchAction::Unstage) } else { ("changes.stageHunk", GitPatchAction::Stage) };
         let mut row = kit::button_row().flex_none().px(Space::MD).child(
             kit::button_sized(("chg-hk", ix), Some(if staged { Icon::Minus } else { Icon::Plus }), t(cx, key), ButtonKind::Ghost, kit::ButtonSize::Xs, !self.state.busy, cx)
-                .h(Size::CODE_ROW)
+                .h(CodeView::ROW)
                 .on_click(cx.listener(move |this, _, _, cx| this.hunk_action(hunk, action, cx))),
         );
         if !staged {
             row = row.child(
                 kit::button_sized(("chg-hd", ix), Some(Icon::Undo), t(cx, "changes.discardHunk"), ButtonKind::Ghost, kit::ButtonSize::Xs, !self.state.busy, cx)
-                    .h(Size::CODE_ROW)
+                    .h(CodeView::ROW)
                     .on_click(cx.listener(move |this, _, _, cx| this.hunk_action(hunk, GitPatchAction::Discard, cx))),
             );
         }
@@ -88,7 +89,8 @@ impl ChangesView {
         let label = t_args(cx, "changes.comment.on", &[("where", draft.location())]);
         Some(
             kit::card(None, cx)
-                .m(Space::MD)
+                .debug_selector(|| "chg-composer".into())
+                .m(Space::MD).max_w(NoteCard::MAX_W)
                 .gap(Space::SM)
                 .child(kit::caption(label, cx))
                 .child(div().id("chg-comment-input").on_key_down(cx.listener(|this, ev: &KeyDownEvent, _, cx| this.on_comment_key(ev, cx))).child(self.comment_input.clone()))
@@ -140,7 +142,7 @@ impl ChangesView {
                     .tooltip(kit::tip(t(cx, "changes.comment.sendHint")))
                     .on_click(cx.listener(|this, _, _, cx| this.request_send(cx))),
             );
-        Some(kit::card(None, cx).m(Space::MD).gap(Space::SM).child(head).child(list).into_any_element())
+        Some(kit::card(None, cx).debug_selector(|| "chg-notes".into()).m(Space::MD).max_w(NoteCard::MAX_W).gap(Space::SM).child(head).child(list).into_any_element())
     }
 
     pub fn empty_keys(&self) -> (&'static str, &'static str) {

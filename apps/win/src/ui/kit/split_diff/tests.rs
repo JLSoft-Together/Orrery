@@ -95,3 +95,20 @@ fn row_block_reads_lines_and_pads_only() {
         }
     }
 }
+
+#[test]
+fn connectors_use_the_light_diff_tints_not_the_full_diff_colours() {
+    use crate::ui::theme::{Theme, ThemeId};
+    for id in ThemeId::ALL {
+        let th = Theme::load(id);
+        let e = &th.extra;
+        let base = gutter_base(&th);
+        assert_eq!(connector_fill(BlockType::Added, false, &th), flatten(base, e.diff_add_bg), "{}", id.as_str());
+        assert_eq!(connector_fill(BlockType::Deleted, false, &th), flatten(base, e.diff_del_bg), "{}", id.as_str());
+        assert_eq!(connector_fill(BlockType::Added, true, &th), flatten(base, e.diff_add_gutter), "{}", id.as_str());
+        assert_ne!(connector_fill(BlockType::Added, false, &th), th.diff_add, "{}", id.as_str());
+        let m = connector_fill(BlockType::Modified, false, &th);
+        assert_ne!(m, th.accent, "{}", id.as_str());
+        assert_ne!(m, connector_fill(BlockType::Added, false, &th), "{}", id.as_str());
+    }
+}

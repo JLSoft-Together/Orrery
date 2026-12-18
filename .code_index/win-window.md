@@ -17,3 +17,5 @@ Ghi chú theo SPEC-05 mục 3. Chạy được trên mac (test thuần + `#[gpui
 Bất biến: pump dài (tray, host, wake) đi qua `Door::deliver`, không `break` khi `update_in` lỗi (lỗi đó gồm cả "app đang bận"). `WM_CLOSE` của main bị `os/win/tray.rs::close_guard` chặn trước GPUI rồi vào `close::request`. Cửa sổ tray là top-level ẩn để nhận `TaskbarCreated`. Hiện cửa sổ qua `visibility::present` (kéo về màn chính nếu nằm ngoài). Lúc thoát: `mark_quitting`, `begin_close`, ẩn cửa sổ, rồi core mới dừng.
 
 Bất biến: đóng main chỉ ẩn khi nguồn `Core` (dev / fixture vẫn thoát khi đóng cửa sổ cuối); file `shell-appearance.json` giữ đơn vị vật lý, không đổi tên key; zoom `[-3, 3]` bước 0,5 dùng `host_core::appearance`.
+
+Orca OP3: titlebar tự vẽ cao 36, nút cửa sổ 46x36, màu DWM: `app/titlebar.rs`, `window/chrome.rs::titlebar`, `os/dwm.rs`; khung ngoài và app rail: `win-shell.md`. Test `window_titlebar.rs`.

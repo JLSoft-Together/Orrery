@@ -1,5 +1,6 @@
 use gpui::{Pixels, px};
 use std::time::Duration;
+pub use super::parts_doc::{Editor, FileMark, MdPreview};
 
 pub struct Chat;
 
@@ -170,6 +171,7 @@ impl Palette {
     pub const CHIP_PAD_X: Pixels = px(6.0);
     pub const FOOT_PAD_Y: Pixels = px(10.0);
     pub const FOOT_TEXT: Pixels = px(10.0);
+    pub const FOOT_LINE: f32 = 1.5;
     pub const EMPTY_PAD_Y: Pixels = px(24.0);
     pub const SKELETON: f32 = 0.07;
     pub const SKELETON_PERIOD: Duration = Duration::from_millis(1450);
@@ -329,6 +331,8 @@ impl Toast {
     pub const ICON: Pixels = px(16.0);
     pub const BTN_H: Pixels = px(32.0);
     pub const CLOSE: Pixels = px(24.0);
+    pub const PEEK: f32 = 14.0;
+    pub const PEEK_SCALE: f32 = 0.05;
 }
 
 pub struct Card;
@@ -361,4 +365,23 @@ pub struct CodeView;
 impl CodeView {
     pub const ROW: Pixels = px(19.0);
     pub const TEXT: Pixels = px(14.0);
+}
+
+pub struct CommitFile;
+
+impl CommitFile {
+    pub const PAD_Y: Pixels = px(4.0);
+    pub const PAD_L: Pixels = px(36.0);
+    pub const EDGE: Pixels = px(1.0);
+    pub const EDGE_ALPHA: f32 = 0.6;
+    pub const TINT_ALPHA: f32 = 0.2;
+}
+
+pub struct NoteCard;
+
+impl NoteCard {
+    pub const MAX_W: Pixels = px(420.0);
+    pub const RING_ALPHA: f32 = 0.38;
+    pub const RING_GUTTER_ALPHA: f32 = 0.26;
+    pub const BAR: Pixels = px(3.0);
 }

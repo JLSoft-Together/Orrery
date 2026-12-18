@@ -1,5 +1,5 @@
 use super::commands::{Command, PaletteKind};
-use super::root::Root;
+use super::root::{Page, Root};
 use crate::ui::i18n::{t, t_args};
 use crate::ui::icons::{Icon, sized};
 use crate::ui::kit;
@@ -67,8 +67,11 @@ fn bar_button(id: &'static str, icon: Icon, size: Pixels, pad_x: Pixels, label: 
 }
 
 impl Root {
-    pub(super) fn title_bar(&self, side: bool, window: &Window, cx: &mut Context<Self>) -> Option<AnyElement> {
-        if !own_titlebar() || window.is_fullscreen() {
+    pub(super) fn title_bar(&self, side: bool, side_right: bool, window: &Window, cx: &mut Context<Self>) -> Option<AnyElement> {
+        let shown = own_titlebar() && !window.is_fullscreen();
+        let host = shown && self.page == Page::Workspace;
+        let strip = self.workspace.update(cx, |ws, cx| ws.title_strip(host, cx));
+        if !shown {
             return None;
         }
         let active = window.is_window_active();
@@ -88,7 +91,39 @@ impl Root {
             left = left.w(AppRail::W + width).child(fold);
         }
         let th = theme(cx);
-        let name = div()
+        let chrome = th.chrome;
+        let (middle, fill) = match strip {
+            Some((strip, fill)) => {
+                left = left.bg(chrome);
+                (strip, fill)
+            }
+            None => (self.title_name(active, cx), chrome),
+        };
+        let toggle = (self.page == Page::Workspace && !side_right).then(|| {
+            bar_button("titlebar.side-right", Icon::SidebarRight, Space::PAD, Frame::FOLD_PAD_X, t(cx, "side.toggle"), cx)
+                .mx(Space::XS)
+                .on_click(cx.listener(|this, _, window, cx| this.run(Command::SideRight, window, cx)))
+        });
+        let bar = div()
+            .id("titlebar")
+            .debug_selector(|| "titlebar".into())
+            .window_control_area(WindowControlArea::Drag)
+            .w_full()
+            .h(Frame::TITLEBAR_H)
+            .flex_none()
+            .flex()
+            .items_center()
+            .when(!side_right, |d| d.pr(Frame::WIN_BTN_W * Caption::ALL.len() as f32))
+            .bg(fill)
+            .child(left)
+            .child(middle)
+            .children(toggle);
+        Some(bar.into_any_element())
+    }
+
+    fn title_name(&self, active: bool, cx: &App) -> AnyElement {
+        let th = theme(cx);
+        div()
             .debug_selector(|| "titlebar.name".into())
             .flex_1()
             .min_w_0()
@@ -101,21 +136,8 @@ impl Root {
             .line_height(Frame::NAME_H)
             .font_weight(FontWeight::SEMIBOLD)
             .text_color(caption_ink(th, active))
-            .child(self.title.clone());
-        let bar = div()
-            .id("titlebar")
-            .debug_selector(|| "titlebar".into())
-            .window_control_area(WindowControlArea::Drag)
-            .w_full()
-            .h(Frame::TITLEBAR_H)
-            .flex_none()
-            .flex()
-            .items_center()
-            .pr(Frame::WIN_BTN_W * Caption::ALL.len() as f32)
-            .bg(th.chrome)
-            .child(left)
-            .child(name);
-        Some(bar.into_any_element())
+            .child(self.title.clone())
+            .into_any_element()
     }
 
     pub(super) fn caption_buttons(&self, window: &Window, cx: &App) -> Option<AnyElement> {

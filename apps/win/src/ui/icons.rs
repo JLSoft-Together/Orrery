@@ -48,6 +48,7 @@ pub enum Icon {
     Diff,
     Minus,
     Sidebar,
+    SidebarRight,
     Wrap,
     Comment,
     Commit,
@@ -85,6 +86,12 @@ pub enum Icon {
     Download,
     Checklist,
     Question,
+    ArrowLeft,
+    FileCode,
+    FileText,
+    FileImage,
+    FileData,
+    FolderOpen,
 }
 
 macro_rules! icon_table {
@@ -109,17 +116,41 @@ icon_table! {
     ChevronDown => "chevron-down", ChevronRight => "chevron-right", Agent => "agent", Split => "split",
     Theme => "theme", Globe => "globe", Shield => "shield", Desktop => "desktop", Clock => "clock",
     Pin => "pin", Link => "link", File => "file", ChevronUp => "chevron-up", Jump => "jump",
-    Copy => "copy", Bell => "bell", Diff => "diff", Minus => "minus", Sidebar => "sidebar", Wrap => "wrap",
+    Copy => "copy", Bell => "bell", Diff => "diff", Minus => "minus", Sidebar => "sidebar", SidebarRight => "sidebar-right", Wrap => "wrap",
     Comment => "comment", Commit => "commit", Undo => "undo", Check => "check", Keyboard => "keyboard", Info => "info", Refresh => "refresh",
     Account => "account", Orbit => "orbit", Chart => "chart", More => "more", Filter => "filter", Trash => "trash",
     Snooze => "snooze", Board => "board", Grid => "grid", Layout => "layout", Focus => "focus", Expand => "expand", List => "list",
     Play => "play", Stop => "stop", Device => "device", Disk => "disk", History => "history", Tool => "tool", Phone => "phone", Key => "key",
     Plug => "plug", Queue => "queue", Prompt => "prompt", Telegram => "telegram", Upload => "upload", Download => "download", Checklist => "checklist", Question => "question",
+    ArrowLeft => "arrow-left",
+    FileCode => "file-code", FileText => "file-text", FileImage => "file-image", FileData => "file-data", FolderOpen => "folder-open",
 }
 
 impl Icon {
     pub fn path(self) -> SharedString {
         SharedString::from(format!("icons/{}.svg", self.name()))
+    }
+
+    pub fn for_file(path: &str) -> Icon {
+        const CODE: &[&str] = &["rs", "ts", "tsx", "js", "jsx", "mjs", "cjs", "py", "go", "java", "kt", "kts", "swift", "c", "h", "cpp", "hpp", "cs", "rb", "php", "lua", "sh", "ps1", "bat", "html", "css", "scss", "vue", "svelte", "sql", "dart"];
+        const DATA: &[&str] = &["json", "jsonc", "yaml", "yml", "toml", "xml", "ini", "lock", "env", "csv", "plist"];
+        const TEXT: &[&str] = &["md", "mdx", "txt", "log", "rst", "pdf", "doc", "docx"];
+        const IMAGE: &[&str] = &["png", "jpg", "jpeg", "gif", "webp", "svg", "ico", "bmp", "avif"];
+        let lower = path.rsplit(['/', '\\']).next().unwrap_or(path).to_ascii_lowercase();
+        let ext = lower.rsplit_once('.').map_or("", |(_, e)| e);
+        if lower.starts_with('.') && !lower[1..].contains('.') {
+            return Icon::FileData;
+        }
+        for (set, icon) in [(CODE, Icon::FileCode), (DATA, Icon::FileData), (TEXT, Icon::FileText), (IMAGE, Icon::FileImage)] {
+            if set.contains(&ext) {
+                return icon;
+            }
+        }
+        match lower.as_str() {
+            "makefile" | "dockerfile" => Icon::FileCode,
+            "license" | "readme" | "changelog" => Icon::FileText,
+            _ => Icon::File,
+        }
     }
 }
 
@@ -159,5 +190,17 @@ mod tests {
             assert!(std::str::from_utf8(bytes).is_ok_and(|s| s.starts_with("<svg")));
         }
         assert!(Assets.load(&Icon::Waiting.path()).ok().flatten().is_some());
+    }
+
+    #[test]
+    fn file_paths_pick_the_icon_by_extension_of_the_last_segment() {
+        assert_eq!(Icon::for_file("apps/win/src/main.RS"), Icon::FileCode);
+        assert_eq!(Icon::for_file("a\\b\\package.json"), Icon::FileData);
+        assert_eq!(Icon::for_file("docs/README.md"), Icon::FileText);
+        assert_eq!(Icon::for_file("assets/logo.png"), Icon::FileImage);
+        assert_eq!(Icon::for_file("x/.gitignore"), Icon::FileData);
+        assert_eq!(Icon::for_file("Makefile"), Icon::FileCode);
+        assert_eq!(Icon::for_file("v1.2/archive.zip"), Icon::File);
+        assert_eq!(Icon::for_file("dir.d/noext"), Icon::File);
     }
 }

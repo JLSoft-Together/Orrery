@@ -1,3 +1,4 @@
+use super::git::GitChangeKind;
 use core_vm::devices::inspect::SearchQuery;
 use core_vm::todo_view::Match;
 use serde_json::Value;
@@ -56,6 +57,10 @@ pub trait FindSource: Send + Sync {
     fn files(&self, root: &str) -> Result<FileList, FindError>;
     fn search(&self, root: &str, query: &SearchQuery, cancel: Arc<AtomicBool>) -> Result<SearchHits, FindError>;
     fn is_repo(&self, root: &str) -> bool;
+
+    fn marks(&self, _root: &str) -> Vec<(String, GitChangeKind)> {
+        Vec::new()
+    }
 }
 
 pub struct UnavailableFindSource;

@@ -21,6 +21,7 @@ mod drag;
 mod e2e;
 mod editor_buf;
 mod editor_keys;
+mod editor_scrollbar;
 mod editor_state;
 mod empty;
 mod feedback;
@@ -64,7 +65,7 @@ mod tooltip;
 mod tree;
 
 pub use card::{button_row, card, code_block, filter_chip, group_header, page_header, strong, tone_chip};
-pub use code::{CodeLine, LineExt, LineTone, code_line, code_line_ext, merge_highlights, syntax_color};
+pub use code::{CodeLine, LineExt, LineTone, code_line, code_line_ext, code_line_sized, gutter_width, merge_highlights, syntax_color};
 pub use diff_model::{BlockSpan, CONTEXT as DIFF_CONTEXT, DiffItem, DiffKind, DiffModel, DiffRowItem, InlineOpts, build_cached as diff_build_cached, build_text as diff_build_text, inline_base as diff_inline_base, copy_text as diff_copy_text, fold_key as diff_fold_key, step_block, trim_cr};
 pub use diff_select::{
     snap_nearest as diff_snap,
@@ -76,13 +77,13 @@ pub use diffview::{RowPaint, col_at_x as diff_col_at, diff_row, fold_row, gap_ro
 pub use split_select::{SplitItems, side_items as split_side_items, split_items, text_left as split_text_left};
 pub use split_diff::{gutter_space as split_gutter_space, SideMarks, SplitPaint, SplitScroll, frag_at as split_frag_at, gutter as split_gutter, revert_block_at as split_revert_at, row_block as split_row_block, side_marks, split_row};
 pub use code_editor::{CodeEditor, EditorEvent};
-pub use code_select::{ELLIPSIS, LINE_SHOW_MAX, Press, caret_at, clamp_pos_to_line, clamp_range, edge_hold, plan_press, sel_valid_in, shown_end, text_items, text_left as code_text_left};
+pub use code_select::{ELLIPSIS, LINE_SHOW_MAX, Press, caret_at, clamp_pos_to_line, clamp_range, edge_hold, plan_press, sel_valid_in, shown_end, text_items, text_left as code_text_left, text_left_for as code_text_left_for};
 pub use code_view::{CodeScroll, code_view, visible_rows, widest_line};
 pub use editor_buf::{Buffer, Pos};
 pub use editor_state::{Change, EditorState, Sel};
 pub use controls::{ButtonKind, button, button_sized, chip, icon_button, icon_button_sized, kbd, kbd_compact, segment, segment_ink, segmented, text_field, toggle_button};
 pub use dialog::{OptionSpec, dialog, dialog_sized, field_box, field_group, option_card, radio};
-pub use drag::{DragGhost, DraggedSession, drag_ghost, drag_ghost_at, drop_edge, seam, seam_hit};
+pub use drag::{DragGhost, DraggedSession, drag_ghost, drag_ghost_at, drop_edge, seam, seam_hit, seam_hit_delayed};
 pub use form::{Dismiss, FieldSize, bar, cell, checkbox, field_error, heat_cell, modal, modal_foot, modal_head, notice, progress, section, setting_row, stat, switch, switch_compact, table_head, table_row, tile};
 pub use input::{InputEvent, TextInput};
 pub use list_row::{ATTENTION_TINT, MAX_DEPTH, attention, fold_slot, indent, list_row, row, status_row};

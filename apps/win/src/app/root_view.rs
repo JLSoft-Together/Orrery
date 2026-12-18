@@ -1,5 +1,5 @@
 use super::commands::{Command, PaletteKind};
-use super::keymap::{CycleRailMode, CycleTheme, FocusRail, Inbox, Jump, NewSession, OpenChanges, OpenOrbit, OpenUsage, Quit, ROOT_CONTEXT, ToggleCompact, ToggleView};
+use super::keymap::{CycleRailMode, CycleTheme, FocusRail, Inbox, Jump, NewSession, OpenChanges, OpenOrbit, OpenUsage, Quit, ROOT_CONTEXT, ToggleCompact, ToggleSideRight, ToggleView};
 use super::root::{Overlay, Page, Root, cycle_theme};
 use super::shell_card::{Inset, card_edge, shell_card};
 use crate::features::rail::DraggedProject;
@@ -58,7 +58,7 @@ impl Root {
             Overlay::Dialog(v, ..) => (v.clone().into_any_element(), false),
         };
         let layer = kit::scrim(cx).occlude().flex().justify_center().on_mouse_down(gpui::MouseButton::Left, cx.listener(|this, _, window, cx| this.close_overlay(window, cx)));
-        let layer = if top { layer.pt(window.viewport_size().height * PALETTE_TOP) } else { layer.items_center() };
+        let layer = if top { layer.items_start().pt(window.viewport_size().height * PALETTE_TOP) } else { layer.items_center() };
         Some(layer.child(child).into_any_element())
     }
 }
@@ -86,13 +86,14 @@ impl Render for Root {
         let hide_rail = self.compact || (self.page == Page::Workspace && self.workspace.read(cx).in_focus_mode());
         let list = !hide_rail && self.page != Page::Settings;
         let compact = self.compact;
-        let main = shell_card("main-area", Inset { left: hide_rail, bottom: compact }, cx).children(banners).child(main).child(card_edge(cx)).when(drop_zone, |d| {
+        let side_right = self.side_right_slot(hide_rail, window, cx);
+        let main = shell_card("main-area", Inset { left: hide_rail, bottom: compact, right: side_right.is_some() }, cx).children(banners).child(main).child(card_edge(cx)).when(drop_zone, |d| {
             d.drag_over::<DraggedProject>(move |s, _, _, _| s.bg(drop_tint))
                 .on_drop(cx.listener(|this, d: &DraggedProject, window, cx| this.drop_project_on_canvas(d, window, cx)))
         });
         let overlay = self.overlay_layer(window, cx);
         let toasts = self.toast_layer(cx);
-        let bar = self.title_bar(!hide_rail, window, cx);
+        let bar = self.title_bar(!hide_rail, side_right.is_some(), window, cx);
         let caption = self.caption_buttons(window, cx);
         let side = (!hide_rail).then(|| self.app_rail(true, cx));
         let frame = kit::canvas_fill(cx)
@@ -112,6 +113,7 @@ impl Render for Root {
             .on_action(cx.listener(|this, _: &OpenUsage, window, cx| this.run(Command::Usage, window, cx)))
             .on_action(cx.listener(|this, _: &ToggleCompact, window, cx| this.run(Command::Compact, window, cx)))
             .on_action(cx.listener(|this, _: &CycleRailMode, window, cx| this.run(Command::RailMode, window, cx)))
+            .on_action(cx.listener(|this, _: &ToggleSideRight, window, cx| this.run(Command::SideRight, window, cx)))
             .on_action(cx.listener(|this, _: &FocusRail, window, cx| {
                 let rail = this.rail.clone();
                 rail.update(cx, |r, cx| r.focus_rail(window, cx));
@@ -123,9 +125,13 @@ impl Render for Root {
                 }
             }));
         let frame = frame.on_drop(cx.listener(|this, paths: &gpui::ExternalPaths, window, cx| this.drop_files(paths.paths(), window, cx)));
+        let row = div().flex_1().min_h_0().flex().children(side).when(list, |d| d.child(self.rail.clone())).child(main);
+        let body = match side_right {
+            Some(panel) => div().flex_1().min_h_0().flex().child(div().flex_1().min_w_0().flex().flex_col().children(bar).child(row)).child(panel),
+            None => div().flex_1().min_h_0().flex().flex_col().children(bar).child(row),
+        };
         super::keymap_cmd::attach(frame, cx)
-            .children(bar)
-            .child(div().flex_1().min_h_0().flex().children(side).when(list, |d| d.child(self.rail.clone())).child(main))
+            .child(body)
             .when(!compact, |d| d.child(sbar))
             .when_some(toasts, |d, o| d.child(o))
             .when_some(overlay, |d, o| d.child(o))

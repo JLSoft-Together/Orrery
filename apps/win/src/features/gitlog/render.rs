@@ -2,7 +2,7 @@ use super::model::{SPLIT_DEFAULT, clamp_split, columns_for, graph_width, split_f
 use super::view::{LogView, Menu};
 use crate::ui::i18n::{I18n, t, t_args};
 use crate::ui::icons::Icon;
-use crate::ui::kit::log_graph::{graph_cell, palette};
+use crate::ui::kit::log_graph::{graph_cell, node_kind, palette};
 use crate::ui::kit::{self, SplitSpec, Tone};
 use crate::ui::theme::theme;
 use crate::ui::tokens::{Size, Space};
@@ -47,15 +47,18 @@ impl LogView {
                 let sel = self.state.selected.as_deref() == Some(c.hash.as_str());
                 let is_head = head.as_deref() == Some(c.hash.as_str());
                 let inner = if sel { th.fill_strong } else { th.surface };
+                let labels = parse_decorations(&c.refs, &remotes);
+                let incoming = !labels.is_empty() && labels.iter().all(|l| l.kind == RefKind::Remote);
+                let node = node_kind(is_head, c.parents.len() > 1, incoming, false);
                 let mut row = kit::list_row(("log-row", ix), sel, cx)
                     .debug_selector(move || format!("log-row-{ix}"))
                     .h(Size::LOG_ROW)
                     .gap(Space::SM)
-                    .child(graph_cell(graph, lanes, colors, is_head, c.parents.len() > 1, inner));
+                    .child(graph_cell(graph, lanes, colors, node, inner));
                 if c.parents.len() > 1 {
                     row = row.child(kit::icon(Icon::Branch, Tone::Tertiary, cx));
                 }
-                for l in parse_decorations(&c.refs, &remotes) {
+                for l in labels {
                     let tone = match l.kind {
                         RefKind::Tag => Tone::Status(Status::Waiting),
                         RefKind::Remote => Tone::Tertiary,
@@ -75,10 +78,7 @@ impl LogView {
                 if cols.date {
                     row = row.child(kit::truncate(SharedString::from(short_date(c.time * 1000, locale, &zone))).flex_none().w(Size::LOG_DATE));
                 }
-                row.on_click(cx.listener(move |this, _, window, cx| {
-                    this.select_index(ix, cx);
-                    window.focus(&this.focus, cx);
-                }))
+                row.on_click(cx.listener(move |this, _, window, cx| this.pick_commit(ix, window, cx)))
                 .on_mouse_down(MouseButton::Right, cx.listener(move |this, ev: &MouseDownEvent, _, cx| this.toggle_menu(Menu::Row { at: ev.position, ix }, cx)))
                 .into_any_element()
             })
@@ -233,6 +233,17 @@ impl LogView {
 }
 
 impl LogView {
+    fn compact_body(&self, table: AnyElement, cx: &mut Context<Self>) -> AnyElement {
+        div()
+            .id("log-table-box")
+            .track_focus(&self.focus)
+            .on_key_down(cx.listener(|this, ev: &KeyDownEvent, window, cx| this.on_key(ev, window, cx)))
+            .flex_1()
+            .min_h_0()
+            .child(table)
+            .into_any_element()
+    }
+
     fn body(&self, full: bool, frac: f32, table: AnyElement, detail: AnyElement, cx: &mut Context<Self>) -> AnyElement {
         let main = div()
             .id("gitlog-body")
@@ -281,10 +292,7 @@ impl Render for LogView {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         self.tick_refresh_later(cx);
         self.settle_focus(window, cx);
-        if self.state.refs.is_some() && self.ops.push.is_none() && super::wanted::wants_push(&self.repo, cx) {
-            let this = cx.entity();
-            window.defer(cx, move |w, cx| this.update(cx, |v, cx| v.open_wanted_push(w, cx)));
-        }
+        self.settle_wanted(window, cx);
         let frac = prefs_store::try_get(cx).and_then(|p| p.log_split).map_or(SPLIT_DEFAULT, clamp_split);
         let summary = match &self.state.refs {
             Some(r) => SharedString::from(r.head.branch.clone().unwrap_or_default()),
@@ -298,12 +306,13 @@ impl Render for LogView {
             .children(Some(self.state.commits.len()).filter(|n| *n > 0).map(|n| kit::caption(t_args(cx, "log.count", &[("count", n.to_string())]), cx)))
             .children(self.stash_button(cx));
         let (detail, menu) = (self.detail_panel(cx), self.menu_layer(cx));
-        let full = self.diff_full;
+        let (compact, full) = (self.compact.is_some(), self.diff_full && self.compact.is_none());
         let (banners, layers) = (self.ops_banners(cx), [self.stash_layer(cx), self.push_layer(cx), self.branch_layer(cx)]);
         let table = if full { div().into_any_element() } else { self.table(cx) };
-        let body = self.body(full, frac, table, detail, cx);
+        let body = if compact { self.compact_body(table, cx) } else { self.body(full, frac, table, detail, cx) };
         div()
             .id("gitlog")
+            .debug_selector(move || if compact { "gitlog-compact".into() } else { "gitlog".into() })
             .key_context("GitLog")
             .relative()
             .size_full()
@@ -318,7 +327,7 @@ impl Render for LogView {
                 }
             }))
             .child(head)
-            .child(self.filter_bar(cx))
+            .when(!compact, |d| d.child(self.filter_bar(cx)))
             .children(banners)
             .child(body)
             .children(menu)

@@ -22,3 +22,14 @@
 - 2026-12-18 Xem file (`win-files.md`), refs / push / branch / stash, chọn chữ 2 cột (`win-git.md`), push chốt 1 hash + quét bị cắt thì chặn (`core-desk-preview.md`)
 - 2026-12-18 Push / commit từ điện thoại quét secret ở host: `remote/secret_gate.rs` (`shell-remote.md`), docs `remote-integration.md` 4.6.1
 - 2026-12-18 Rail theo Orca (`win-rail.md`), mở lại cửa sổ từ tray / lần hai (`win-window.md`, `core-instance-turnover.md`)
+- 2026-12-18 Orca OP3-OP11 + WIN-DATA17 / FIRSTRUN19: khung win (`win-shell.md`), workspace (`win-workspace.md`), diff / files / find / settings / kit tokens, dữ liệu release vs debug + backup lần mở đầu (`win.md`, `host-core-identity.md`), bảng `lookup-native-win.md`
+- 2026-12-18 ORCA-OP10: parity test `orca_parity*.rs` + `DEVIATIONS`, cảnh ảnh Orca (`win-e2e-orca.md`), 110 ảnh neutral ở `.jin/shots-op10`, 6 lệch đo được + 8 lệch nhìn thấy trong `ORCA-OP10-report.md`
+- 2026-12-18 ORCA-FIX10A: header pane gập theo bề rộng đo thật + dải tab lên titlebar khi 1 nhóm (`win-workspace.md`, `win-shell.md`); pill trạng thái luôn icon + chữ, không có bậc icon-only; bỏ lệch `ws.strip.in-titlebar`
+- 2026-12-18 ORCA-FIX10B: ô stash framed, chip palette, diff 19, Files empty ring, chip TODO 1 hàng (`win-files.md`, `win-kit.md`), toolbar Quỹ đạo Board 3 hàng; test `fix10b_forms`
+- 2026-12-18 ORCA-FIX11A: sidebar phải 350 cho Changes / Files / Git log, Ctrl+Alt+B (mac Cmd+L), kéo rộng, nhớ prefs, mặc định đóng; `DEVIATIONS` rỗng
+- 2026-12-18 ORCA-FIX11B: hàng Changes theo Orca, cung graph + node boundary, hàng file commit, thẻ ghi chú 420, connector split tint; test `fix11b_rows`
+- 2026-12-18 ORCA-FIX11C: Files chữ trạng thái git, icon loại file, hàng tìm 28/20, markdown bảng / code / quote theo Orca, editor 14/19; test `files_fix11c`
+- 2026-12-18 ORCA-FIX12A: sidebar phải chế độ gọn cho Changes / Git log, cờ push không bị sidebar lấy, hàng Changes icon / +a -r / chấm stage
+- 2026-12-18 ORCA-FIX12B: hover vạch tab, seam trễ 200ms, lề chat 16 từ 640; test `ws_fix12b`
+- 2026-12-18 ORCA-FIX12C: toast gập, scrollbar editor, MarksGate, tiêu đề bảng in hoa, màu M/D Orca, hàng phím tắt đều
+- 2026-12-18 ORCA-FIX12D: sidebar phải cao hết cửa sổ theo Orca bản Windows, titlebar dừng ở mép sidebar

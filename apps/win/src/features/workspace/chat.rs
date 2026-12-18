@@ -8,7 +8,7 @@ use crate::vm::dto::Activity;
 use crate::vm::state::MonitorState;
 use crate::vm::status::Status;
 use crate::vm::tree::{Provider, session_status, session_title, short_model};
-use gpui::{AnyElement, App, Div, FontWeight, SharedString, div, prelude::*, relative};
+use gpui::{AnyElement, App, Div, FontWeight, Pixels, SharedString, div, prelude::*, relative};
 
 pub const MAX_TURNS: usize = 60;
 
@@ -103,7 +103,11 @@ fn waiting_card(what: Option<String>, cx: &App) -> Div {
         .when_some(what, |d, w| d.child(div().p(Chat::CARD_PAD).child(kit::caption(t_args(cx, "chat.waitingFor", &[("what", w)]), cx))))
 }
 
-fn composer(agent: SharedString, model: Option<String>, cx: &App) -> Div {
+pub fn chat_margin(viewport: Pixels) -> Pixels {
+    if viewport >= Chat::WIDE_FROM { Chat::MARGIN_WIDE } else { Chat::MARGIN }
+}
+
+fn composer(agent: SharedString, model: Option<String>, margin: Pixels, cx: &App) -> Div {
     let th = theme(cx);
     let send = kit::icon_button("chat-send", Icon::Send, cx).tooltip(kit::tip(t(cx, "chat.notWired")));
     let field = div()
@@ -113,7 +117,7 @@ fn composer(agent: SharedString, model: Option<String>, cx: &App) -> Div {
         .text_size(Composer::TEXT)
         .line_height(relative(Chat::LINE))
         .text_color(th.ink_faint)
-        .child(t_args(cx, "chat-composer", &[("agent", agent.to_string())]));
+        .child(t_args(cx, "chat.composer",&[("agent", agent.to_string())]));
     let actions = div()
         .flex()
         .items_center()
@@ -137,7 +141,7 @@ fn composer(agent: SharedString, model: Option<String>, cx: &App) -> Div {
         .bg(th.extra.composer)
         .child(field)
         .child(actions);
-    div().flex_none().flex().justify_center().px(Chat::MARGIN).pt(Composer::DOCK_PAD_TOP).pb(Composer::DOCK_PAD_BOTTOM).bg(th.extra.chat_bg).child(frame)
+    div().flex_none().flex().justify_center().px(margin).pt(Composer::DOCK_PAD_TOP).pb(Composer::DOCK_PAD_BOTTOM).bg(th.extra.chat_bg).child(frame)
 }
 
 fn empty_note(cx: &App) -> Div {
@@ -161,7 +165,8 @@ fn empty_note(cx: &App) -> Div {
         .child(div().max_w(Chat::EMPTY_TEXT_MAX).text_size(Chat::RULE_TEXT).text_color(th.ink_muted).child(t(cx, "chat.empty")))
 }
 
-pub fn chat_view(state: &MonitorState, terminal_id: &str, cx: &App) -> Div {
+pub fn chat_view(state: &MonitorState, terminal_id: &str, viewport: Pixels, cx: &App) -> Div {
+    let margin = chat_margin(viewport);
     let Some(term) = state.terminal(terminal_id) else {
         return kit::empty_state(Icon::Chat, t(cx, "ws.sessionGone"), SharedString::default(), cx);
     };
@@ -195,8 +200,8 @@ pub fn chat_view(state: &MonitorState, terminal_id: &str, cx: &App) -> Div {
     if session_status(term).needs_owner() {
         col = col.child(waiting_card(term.waiting_for.clone(), cx));
     }
-    let body = div().id("chat-turns").flex_1().min_h_0().overflow_y_scroll().px(Chat::MARGIN).py(Chat::ROW_GAP).flex().flex_col().items_center().child(col);
-    div().size_full().flex().flex_col().bg(th.extra.chat_bg).child(body).child(composer(agent, model, cx))
+    let body = div().id("chat-turns").debug_selector(|| "chat-turns".into()).flex_1().min_h_0().overflow_y_scroll().px(margin).py(Chat::ROW_GAP).flex().flex_col().items_center().child(col);
+    div().size_full().flex().flex_col().bg(th.extra.chat_bg).child(body).child(composer(agent, model, margin, cx))
 }
 #[cfg(test)]
 mod tests {

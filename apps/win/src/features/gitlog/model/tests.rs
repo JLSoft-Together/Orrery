@@ -1,5 +1,5 @@
 use super::*;
-use crate::ui::kit::log_graph::{CURVE_STEPS, DOT_R, LANE_W, Seg, color_slot, lane_x, segments};
+use crate::ui::kit::log_graph::{Cmd, DOT_R, LANE_W, Node, Seg, color_slot, lane_x, node_kind, segments};
 use core_vm::graph::{GraphEdge, GraphRow, Half, MAX_LANES};
 
 fn edge(from: usize, to: usize, color: u32, half: Half) -> GraphEdge {
@@ -41,16 +41,6 @@ fn segments_split_at_the_row_middle_and_drop_duplicates() {
     assert!(!segs[2].straight() && segs[1].straight());
 }
 
-#[test]
-fn a_curve_runs_from_the_start_lane_to_the_end_lane() {
-    let seg = Seg { x0: 8.0, y0: 12.0, x1: 20.0, y1: 24.0, slot: 0 };
-    let pts = seg.points();
-    assert_eq!(pts.len(), CURVE_STEPS + 1);
-    assert_eq!(pts[0], (8.0, 12.0));
-    let last = pts[CURVE_STEPS];
-    assert!((last.0 - 20.0).abs() < 1e-4 && (last.1 - 24.0).abs() < 1e-4);
-    assert!(pts.windows(2).all(|w| w[1].0 >= w[0].0 && w[1].1 >= w[0].1));
-}
 
 #[test]
 fn author_and_date_columns_hide_when_narrow() {
@@ -147,4 +137,38 @@ fn day_text_accepts_only_real_iso_dates_or_empty() {
     for bad in ["2026-13-01", "2026-00-10", "2026-02-29", "1900-02-29", "2026-04-31", "2026-1-01", "26-12-17", "2026/12/17", "abcd-ef-gh", "2026-12-1x", "0000-01-01"] {
         assert!(!valid_day(bad), "{bad}");
     }
+}
+
+#[test]
+fn a_merge_edge_into_the_node_is_a_vertical_then_an_arc_then_a_horizontal() {
+    let seg = Seg { x0: 33.0, y0: 0.0, x1: 11.0, y1: 12.0, slot: 0, top: true };
+    let path = seg.path();
+    assert_eq!(path[0], Cmd::Move(33.0, 0.0));
+    assert!(path.iter().any(|c| matches!(c, Cmd::Arc { r, sweep: true, .. } if (*r - LANE_W).abs() < 1e-4)));
+    assert!(matches!(path.last(), Some(Cmd::Line(x, y)) if (*x - 11.0).abs() < 1e-4 && (*y - 12.0).abs() < 1e-4));
+    assert!(!path.iter().any(|c| matches!(c, Cmd::Arc { sweep: false, .. })));
+}
+
+#[test]
+fn a_branch_edge_out_of_the_node_is_a_horizontal_then_an_arc_then_a_vertical() {
+    let seg = Seg { x0: 11.0, y0: 12.0, x1: 22.0, y1: 24.0, slot: 0, top: false };
+    let path = seg.path();
+    assert_eq!(path[0], Cmd::Move(11.0, 12.0));
+    assert!(matches!(path.last(), Some(Cmd::Arc { x, y, .. }) if (*x - 22.0).abs() < 1e-4 && (*y - 23.0).abs() < 1e-4) || matches!(path.last(), Some(Cmd::Line(x, y)) if (*x - 22.0).abs() < 1e-4 && (*y - 24.0).abs() < 1e-4));
+    assert!(path.iter().any(|c| matches!(c, Cmd::Arc { sweep: true, .. })));
+}
+
+#[test]
+fn a_straight_edge_stays_a_single_line() {
+    let seg = Seg { x0: 11.0, y0: 0.0, x1: 11.0, y1: 12.0, slot: 0, top: true };
+    assert_eq!(seg.path(), vec![Cmd::Move(11.0, 0.0), Cmd::Line(11.0, 12.0)]);
+}
+
+#[test]
+fn node_kind_prefers_head_then_boundary_then_merge() {
+    assert_eq!(node_kind(true, true, true, false), Node::Head);
+    assert_eq!(node_kind(false, true, true, false), Node::Incoming);
+    assert_eq!(node_kind(false, true, false, true), Node::Outgoing);
+    assert_eq!(node_kind(false, true, false, false), Node::Merge);
+    assert_eq!(node_kind(false, false, false, false), Node::Plain);
 }

@@ -3,7 +3,7 @@ use super::render::{error_key, size_label};
 use super::view::{FilesView, Viewer};
 use crate::ui::i18n::{t, t_args};
 use crate::ui::icons::Icon;
-use crate::ui::kit::{self, ButtonKind, Tone};
+use crate::ui::kit::{self, ButtonKind};
 use crate::ui::shape::{self, Corner};
 use crate::ui::theme::theme;
 use crate::ui::tokens::{Size, Space};
@@ -41,17 +41,7 @@ impl FilesView {
 
     fn blocked_panel(&self, icon: Icon, title: SharedString, body: SharedString, cx: &mut Context<Self>) -> AnyElement {
         let note = self.doc.external.map(|k| kit::caption(t(cx, k), cx));
-        div()
-            .size_full()
-            .flex()
-            .flex_col()
-            .items_center()
-            .justify_center()
-            .gap(Space::MD)
-            .p(Space::X4L)
-            .child(kit::icon_lg(icon, Tone::Tertiary, cx))
-            .child(kit::heading(title, cx))
-            .child(kit::caption(body, cx).text_center())
+        kit::empty_state(icon, title, body, cx)
             .child(kit::button("files-external", Some(Icon::Jump), t(cx, "files.external"), ButtonKind::Secondary, true, cx).on_click(cx.listener(|this, _, _, cx| this.open_external(cx))))
             .children(note)
             .into_any_element()
@@ -59,7 +49,7 @@ impl FilesView {
 
     fn not_ready_panel(&self, retry: bool, cx: &mut Context<Self>) -> AnyElement {
         let body = if retry { t(cx, "files.access.notReady") } else { t(cx, "files.access.checking") };
-        let mut d = div().size_full().flex().flex_col().items_center().justify_center().gap(Space::MD).p(Space::X4L).child(kit::icon_lg(Icon::Error, Tone::Tertiary, cx)).child(kit::heading(t(cx, "files.err.title"), cx)).child(kit::caption(body, cx).text_center());
+        let mut d = kit::empty_state(Icon::Error, t(cx, "files.err.title"), body, cx);
         if retry {
             d = d.child(kit::button("files-retry", Some(Icon::Refresh), t(cx, "files.retry"), ButtonKind::Secondary, true, cx).on_click(cx.listener(|this, _, _, cx| this.retry(cx))));
         }
@@ -79,17 +69,7 @@ impl FilesView {
         if self.doc.gate != Gate::Ready {
             return self.not_ready_panel(self.doc.gate == Gate::NotReady, cx);
         }
-        div()
-            .size_full()
-            .flex()
-            .flex_col()
-            .items_center()
-            .justify_center()
-            .gap(Space::MD)
-            .p(Space::X4L)
-            .child(kit::icon_lg(Icon::Shield, Tone::Tertiary, cx))
-            .child(kit::heading(t(cx, "files.err.title"), cx))
-            .child(kit::caption(t(cx, "files.access.denied"), cx).text_center())
+        kit::empty_state(Icon::Shield, t(cx, "files.err.title"), t(cx, "files.access.denied"), cx)
             .child(kit::button("files-allow", Some(Icon::Shield), t_args(cx, "files.access.allow", &[("folder", folder)]), ButtonKind::Primary, !busy, cx).on_click(cx.listener(|this, _, _, cx| this.ask_access(cx))))
             .children(note)
             .into_any_element()

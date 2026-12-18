@@ -56,6 +56,7 @@ pub struct LogView {
     pub(super) pending_refresh: bool,
     pub(super) refreshes: usize,
     pub(super) ops: OpsState,
+    pub(super) compact: Option<super::compact::OpenCommitFn>,
     debounce: Timer,
     diff_token: u64,
     contains_token: u64,
@@ -122,6 +123,7 @@ impl LogView {
             pending_refresh: false,
             refreshes: 0,
             ops: OpsState::new(cx),
+            compact: None,
             debounce: Timer::default(),
             diff_token: 0,
             contains_token: 0,
@@ -179,6 +181,7 @@ impl LogView {
                 LogCmd::CancelDebounce => self.debounce.cancel(),
                 LogCmd::Watch { root } => self.start_watch(&root, cx),
                 LogCmd::Unwatch { .. } => self.watch = None,
+                LogCmd::Commit { .. } if self.compact.is_some() => {}
                 run => self.run_async(run, cx),
             }
         }

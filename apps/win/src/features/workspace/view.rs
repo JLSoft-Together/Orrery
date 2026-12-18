@@ -47,6 +47,11 @@ pub struct WorkspaceView {
     pub(super) clash_pop: Option<(String, gpui::Point<gpui::Pixels>)>,
     pub(super) focus_tab: Option<TabId>,
     pub(super) was_focus_mode: bool,
+    pub(super) head_fit: HashMap<TabId, super::head_fit::FitSlot>,
+    pub(super) head_menu: Option<super::head_menu::HeadMenu>,
+    pub(super) head_press: super::head_menu::HeadMenuPress,
+    pub(super) title_host: bool,
+    pub(super) hover: super::hover::Hover,
     _obs: Subscription,
 }
 
@@ -75,12 +80,21 @@ impl WorkspaceView {
             clash_pop: None,
             focus_tab: None,
             was_focus_mode: false,
+            head_fit: HashMap::new(),
+            head_menu: None,
+            head_press: Default::default(),
+            title_host: false,
+            hover: Default::default(),
             _obs: obs,
         }
     }
 
     pub fn set_tool_panes(&mut self, panes: Rc<dyn ToolPanes>) {
         self.panes = panes;
+    }
+
+    pub fn tool_panes(&self) -> Rc<dyn ToolPanes> {
+        self.panes.clone()
     }
 
     pub fn set_saved_weights(&mut self, w: Vec<f32>, cx: &mut Context<Self>) {
@@ -123,6 +137,7 @@ impl WorkspaceView {
         self.tools.retain(|id, _| live.contains(id));
         self.layout.apply_weights(&self.saved_weights);
         self.touch_mru();
+        self.hover.tab = None;
         self.focus_active(window, cx);
         cx.emit(WorkspaceEvent::Focused(self.active_session()));
         let fm = self.in_focus_mode();

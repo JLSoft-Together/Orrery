@@ -1,3 +1,4 @@
+use super::marks::{GitMarks, MarksGate};
 use super::view::FilesView;
 use crate::ui::i18n::t;
 use crate::ui::kit::{InputEvent, TextInput, Timer};
@@ -5,7 +6,8 @@ use crate::vm::explorer_find::{Phase, SearchModel, TodoModel, todo_query};
 use crate::vm::explorer_tabs::{ExplorerTab, enabled, settle};
 use crate::vm::find::{FindSource, UnavailableFindSource, join_rel, line_of};
 use crate::vm::prefs_store;
-use gpui::{AppContext as _, App, Context, Entity, FocusHandle, Focusable, Subscription, UniformListScrollHandle, Window};
+use crate::ui::tokens::Size;
+use gpui::{AppContext as _, App, Context, Entity, FocusHandle, Focusable, ListAlignment, ListOffset, ListState, Subscription, Window};
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
@@ -26,9 +28,12 @@ pub(super) struct ExplorePane {
     pub search: SearchModel,
     pub todo: TodoModel,
     pub input: Entity<TextInput>,
-    pub search_scroll: UniformListScrollHandle,
-    pub todo_scroll: UniformListScrollHandle,
+    pub search_list: ListState,
+    pub todo_list: ListState,
     pub tabs_focus: FocusHandle,
+    pub todo_more: bool,
+    pub marks: GitMarks,
+    marks_gate: MarksGate,
     pub debounce: Timer,
     cancel: Arc<AtomicBool>,
     todo_cancel: Arc<AtomicBool>,
@@ -51,9 +56,12 @@ impl ExplorePane {
             search: SearchModel::default(),
             todo: TodoModel::default(),
             input,
-            search_scroll: UniformListScrollHandle::new(),
-            todo_scroll: UniformListScrollHandle::new(),
+            search_list: ListState::new(0, ListAlignment::Top, Size::PALETTE_LIST),
+            todo_list: ListState::new(0, ListAlignment::Top, Size::PALETTE_LIST),
             tabs_focus: cx.focus_handle(),
+            todo_more: false,
+            marks: GitMarks::default(),
+            marks_gate: MarksGate::default(),
             debounce: Timer::default(),
             cancel: Arc::new(AtomicBool::new(false)),
             todo_cancel: Arc::new(AtomicBool::new(false)),
@@ -110,6 +118,7 @@ impl FilesView {
             let repo = task.await;
             let _ = this.update(cx, |v, cx| {
                 v.explore.repo = Some(repo);
+                v.load_marks(cx);
                 let tab = settle(v.explore.tab, v.explore.repo);
                 if tab == v.explore.tab {
                     v.ensure_todo(cx);
@@ -120,6 +129,47 @@ impl FilesView {
             });
         })
         .detach();
+    }
+
+    pub fn load_marks(&mut self, cx: &mut Context<Self>) {
+        if self.explore.repo != Some(true) {
+            return;
+        }
+        if self.explore.marks_gate.request() {
+            self.spawn_marks(cx);
+        }
+    }
+
+    pub fn marks_running(&self) -> bool {
+        self.explore.marks_gate.running()
+    }
+
+    fn spawn_marks(&mut self, cx: &mut Context<Self>) {
+        let (src, root) = (self.explore.src.clone(), self.tree.root.clone());
+        let task = {
+            let root = root.clone();
+            cx.background_spawn(async move { src.marks(&root) })
+        };
+        cx.spawn(async move |this, cx| {
+            let found = task.await;
+            let _ = this.update(cx, |v, cx| {
+                if v.tree.root == root {
+                    let marks = GitMarks::from_paths(&root, &found);
+                    if marks != v.explore.marks {
+                        v.explore.marks = marks;
+                        cx.notify();
+                    }
+                }
+                if v.explore.marks_gate.finish() {
+                    v.spawn_marks(cx);
+                }
+            });
+        })
+        .detach();
+    }
+
+    pub fn marks(&self) -> &GitMarks {
+        &self.explore.marks
     }
 
     pub fn set_tab(&mut self, tab: ExplorerTab, cx: &mut Context<Self>) {
@@ -158,8 +208,10 @@ impl FilesView {
         if self.explore.search.query().is_none() {
             self.explore.debounce.cancel();
             self.explore.search.clear();
+            self.sync_lists();
         } else {
             self.explore.search.begin();
+            self.sync_lists();
             self.explore.debounce.set(cx, Duration::from_millis(DEBOUNCE_MS), |v, cx| v.run_search(cx));
         }
         cx.notify();
@@ -179,11 +231,13 @@ impl FilesView {
     pub fn run_search(&mut self, cx: &mut Context<Self>) {
         let Some(q) = self.explore.search.query() else {
             self.explore.search.clear();
+            self.sync_lists();
             cx.notify();
             return;
         };
         let (flag, mine) = self.explore.restart_search();
         self.explore.search.begin();
+        self.sync_lists();
         let (src, root, sent) = (self.explore.src.clone(), self.tree.root.clone(), q.clone());
         let task = cx.background_spawn(async move { src.search(&root, &sent, flag) });
         cx.spawn(async move |this, cx| {
@@ -193,7 +247,8 @@ impl FilesView {
                     return;
                 }
                 v.explore.search.finish(res, q);
-                v.explore.search_scroll.scroll_to_item(0, gpui::ScrollStrategy::Top);
+                v.sync_lists();
+                v.explore.search_list.scroll_to(ListOffset { item_ix: 0, offset_in_item: Default::default() });
                 cx.notify();
             });
         })
@@ -213,6 +268,7 @@ impl FilesView {
         }
         let (flag, mine) = self.explore.restart_scan();
         self.explore.todo.begin();
+        self.sync_lists();
         let (src, root) = (self.explore.src.clone(), self.tree.root.clone());
         let task = cx.background_spawn(async move { src.search(&root, &todo_query(), flag) });
         cx.spawn(async move |this, cx| {
@@ -222,6 +278,7 @@ impl FilesView {
                     return;
                 }
                 v.explore.todo.finish(res);
+                v.sync_lists();
                 cx.notify();
             });
         })
@@ -239,11 +296,21 @@ impl FilesView {
             ExplorerTab::Todo => self.explore.todo.toggle_file(path),
             _ => self.explore.search.toggle_file(path),
         }
+        self.sync_lists();
         cx.notify();
+    }
+
+    pub(super) fn sync_lists(&mut self) {
+        for (list, n) in [(&self.explore.search_list, self.explore.search.rows.len()), (&self.explore.todo_list, self.explore.todo.rows.len())] {
+            let top = list.logical_scroll_top();
+            list.reset(n);
+            list.scroll_to(ListOffset { item_ix: top.item_ix.min(n.saturating_sub(1)), offset_in_item: Default::default() });
+        }
     }
 
     pub fn pick_todo_tag(&mut self, tag: Option<&str>, cx: &mut Context<Self>) {
         self.explore.todo.pick_tag(tag);
+        self.sync_lists();
         cx.notify();
     }
 }

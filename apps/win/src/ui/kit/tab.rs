@@ -39,6 +39,8 @@ pub fn tab_strip(cx: &App) -> Div {
 
 pub fn tab(id: impl Into<ElementId>, lead: impl IntoElement, label: impl Into<SharedString>, look: impl Into<TabLook>, close: Stateful<Div>, cx: &App) -> Stateful<Div> {
     let look = look.into();
+    let id = id.into();
+    let divider_name = format!("{id}.divider");
     let th = theme(cx);
     let hover = th.extra.tab_hover;
     let close = close.flex_none().size(Tabs::CLOSE).rounded(Tabs::CLOSE_RADIUS);
@@ -67,12 +69,12 @@ pub fn tab(id: impl Into<ElementId>, lead: impl IntoElement, label: impl Into<Sh
         (true, false) => d.bg(th.extra.tab_active_unfocused).text_color(th.ink.opacity(Tabs::UNFOCUSED_TEXT)),
         (false, _) => d.text_color(th.ink_muted).hover(move |s| s.bg(hover)),
     };
-    if look.divider_after { d.child(tab_divider(th.extra.tab_divider)) } else { d }
+    if look.divider_after { d.child(tab_divider(th.extra.tab_divider, divider_name)) } else { d }
 }
 
-fn tab_divider(color: Hsla) -> Div {
+fn tab_divider(color: Hsla, name: String) -> Div {
     let off = -(Tabs::STRIP_GAP / 2.0 + Size::HAIRLINE / 2.0);
-    div().absolute().top(Tabs::DIVIDER_INSET).bottom(Tabs::DIVIDER_INSET).right(off).w(Size::HAIRLINE).bg(color).group_hover(TAB_GROUP, |s| s.invisible())
+    div().debug_selector(move || name).absolute().top(Tabs::DIVIDER_INSET).bottom(Tabs::DIVIDER_INSET).right(off).w(Size::HAIRLINE).bg(color).group_hover(TAB_GROUP, |s| s.invisible())
 }
 
 pub fn pane_header(cx: &App) -> Div {

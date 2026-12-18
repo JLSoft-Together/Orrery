@@ -44,6 +44,7 @@ pub struct Root {
     pub(super) vm: Entity<VmModel>,
     pub(super) rail: Entity<RailView>,
     pub(super) workspace: Entity<WorkspaceView>,
+    pub(super) side_right: Entity<crate::features::workspace::SideRightView>,
     pub(super) inbox: Option<(Entity<InboxView>, Subscription)>,
     pub(super) orbit: Option<(Entity<OrbitView>, Subscription)>,
     pub(super) usage: Option<Entity<UsageView>>,
@@ -77,6 +78,7 @@ impl Root {
     pub fn new(vm: Entity<VmModel>, services: Services, window: &mut Window, cx: &mut Context<Self>) -> Root {
         let rail = cx.new(|cx| RailView::new(vm.clone(), cx));
         let workspace = cx.new(|cx| WorkspaceView::new(vm.clone(), cx));
+        let side_right = cx.new(|cx| crate::features::workspace::SideRightView::new(workspace.clone(), cx));
         let weights = prefs_store::try_get(cx).map(|p| p.group_weights.clone()).unwrap_or_default();
         let panes = Rc::new(AppToolPanes { services: services.clone(), vm: vm.downgrade() });
         workspace.update(cx, |w, cx| {
@@ -98,13 +100,10 @@ impl Root {
                 RailEvent::OpenSession(id) => this.open_session(id, window, cx),
                 RailEvent::OpenPalette => this.open_palette(PaletteKind::Commands, window, cx),
                 RailEvent::OpenProject { machine, path } => this.open_project(machine, path, window, cx),
-                RailEvent::OpenInbox => this.show_page(Page::Inbox, window, cx),
-                RailEvent::OpenOrbit => this.show_page(Page::Orbit, window, cx),
                 RailEvent::ViewDiff(id) => this.view_diff(id, window, cx),
                 RailEvent::CloseSession(id) => this.request_close(id, window, cx),
                 RailEvent::CloseMany(ids) => this.request_close_many(ids, window, cx),
                 RailEvent::ShowInOrbit(id) => this.show_in_orbit(id, window, cx),
-                RailEvent::OpenSettings => this.run(Command::Settings, window, cx),
                 RailEvent::Regroup(op) => this.regroup(op, window, cx),
                 RailEvent::Agent(tool, id) => this.rail_agent(*tool, id, window, cx),
             }),
@@ -161,6 +160,7 @@ impl Root {
             vm,
             rail,
             workspace,
+            side_right,
             inbox: None,
             orbit: None,
             usage: None,

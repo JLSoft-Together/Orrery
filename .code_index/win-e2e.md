@@ -44,7 +44,7 @@ Widget gắn `mark` (id `kit.<kind>.<name>[.<part>]`): button (button), TextInpu
 - `seed workspace`: xem `seed.rs`; `menu` trả `unsupported`, không có session waiting thì `unsupported`.
 - `seed telegram` / `seed phone`: `unsupported` (API base Telegram là const trong `core-desk/src/telegram/api.rs`; phone cần relay + pairing loopback).
 
-Test: `tests/e2e_bridge.rs` (8, qua `run_sync` trên cửa sổ harness + Root fixture, gồm `ids_coverage`), `tests/e2e_socket.rs` (WS thật: token sai, client thứ 2, hello, vm, menu, os key), unit `e2e::*`. Spike + kết luận: `.planning/native-ui/wp/WP-09.4-report.md`.
+Parity Orca (bounds, `DEVIATIONS`) + cảnh ảnh Orca: `win-e2e-orca.md`. Test: `tests/e2e_bridge.rs` (8, qua `run_sync` trên cửa sổ harness + Root fixture, gồm `ids_coverage`), `tests/e2e_socket.rs` (WS thật: token sai, client thứ 2, hello, vm, menu, os key), unit `e2e::*`. Spike + kết luận: `.planning/native-ui/wp/WP-09.4-report.md`.
 
 ## Snapshot L4 (WP-09.7, dùng chung win + mac)
 

@@ -10,6 +10,7 @@ impl Frame {
     pub const TITLEBAR_H: Pixels = px(36.0);
     pub const WIN_BTN_W: Pixels = px(46.0);
     pub const WIN_BTN_H: Pixels = px(36.0);
+    pub const CAPTIONS_W: Pixels = px(138.0);
     pub const WIN_BTN_FADE: Duration = Duration::from_millis(100);
     pub const FOLD_PAD_Y: Pixels = px(4.0);
     pub const FOLD_PAD_X: Pixels = px(8.0);
@@ -152,6 +153,7 @@ impl PaneHead {
     pub const BADGE_TEXT: Pixels = px(10.0);
     pub const RENAME_FILL: f32 = 0.04;
     pub const TERM_PAD: Pixels = px(4.0);
+    pub const CRUMB_MIN: Pixels = px(96.0);
 }
 
 pub struct StatusBar;
@@ -186,6 +188,13 @@ impl SideRight {
     pub const TAB_GAP: Pixels = px(6.0);
     pub const DOT: Pixels = px(7.0);
     pub const DOT_LINE: Pixels = px(1.0);
+    pub const MAX: Pixels = px(2000.0);
+    pub const MAIN_MIN: Pixels = px(320.0);
+    pub const LABELS_MIN: Pixels = px(300.0);
+    pub const STRIP_PAD_X: Pixels = px(8.0);
+    pub const CACHE: usize = 6;
+    pub const CARD_STRIP_H: Pixels = px(40.0);
+    pub const TITLE_PAD_R: Pixels = px(4.0);
 }
 
 pub struct Changes;

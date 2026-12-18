@@ -40,3 +40,9 @@ Chi tiết chrome / elevation / minimap / editor: `.code_index/archive/win-kit-w
 - Files viewer (`features/files`) dùng `CodeSyntax`; diff (`changes`) vẫn lexer cũ (đoạn diff không parse được). Chưa có editor đầy đủ.
 
 `list_row.rs::row(name, label, selected, cx)` = `list_row` + id `kit.row.<name>` + `mark(..., "option")`, khớp `kitID("row", ...)` của mac. Segment id là `kit.segmented.<name>.<value>` (palette scope tab dùng `segmented`).
+
+Orca OP8 / OP11B: `dialog_sized` / `DialogSize::apply` max_w 100% (96% co theo wrapper nên lệch 403 thay 420), max_h 92% giữ nguyên; `kit::setting_row` nhãn 14 / mô tả 12 (token `tokens/parts.rs::SettingRow`; select giữ h28); code viewer ROW 19 / TEXT 14 (`parts::CodeView`, dùng ở `ui/kit/code.rs::code_line_ext`, `code_view.rs::CodeScroll::viewer`), diff dùng `CodeView::ROW` 19 (FIX10B, xem dòng dưới); terminal mặc định 14 (`ui/fonts.rs::TERM_SIZE`). Test `kit_dialog_op11b.rs`, `kit_setting_row_op11b.rs`, `kit_code_view_op11b.rs`, `term_size_op11b.rs`.
+- Orca FIX10B: dòng diff dùng `CodeView::ROW` 19 (`apps/win/src/ui/kit/diff_line.rs`, `diffview.rs`, `split_diff.rs`, `split_select.rs`). Chip palette tự vẽ theo `apps/win/src/ui/tokens/parts.rs::Palette`. Test `apps/win/tests/fix10b_forms.rs`, `kit_code_view_op11b.rs`.
+- Orca FIX11B / FIX11C: `split_diff::connector_fill` (tint từ extra diff), `diff_line` vùng chọn ghi chú 38% + vạch 3px, tokens `CommitFile`, `NoteCard`, `MdPreview`, `Editor`; `kit::gutter_width(total)` cột số dòng chung viewer + editor (`ui/kit/code_editor.rs` 14/19).
+
+- FIX12C: `ui/kit/editor_scrollbar.rs` thanh cuộn dọc editor 14 (`thumb`, `offset_after_drag`, `offset_after_page`, min `Editor::SB_MIN`), nối ở `code_editor.rs`.

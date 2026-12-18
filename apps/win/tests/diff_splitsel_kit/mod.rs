@@ -4,7 +4,7 @@ use orrery_win::boot::args::StartOpts;
 use orrery_win::features::changes::{ChangesDeps, ChangesView};
 use orrery_win::ui::kit::{DiffItem, split_text_left};
 use orrery_win::ui::theme::Theme;
-use orrery_win::ui::tokens::Size;
+use orrery_win::ui::tokens::parts::CodeView;
 use orrery_win::vm::git::{GitChangeKind, GitError, GitFileChange, GitSource, GitWorktree};
 use orrery_win::vm::notes::MemoryNoteStore;
 use orrery_win::vm::pane_input::DevPaneInput;
@@ -104,7 +104,7 @@ pub enum Col {
 pub fn spot(view: &Entity<ChangesView>, cx: &VisualTestContext, side: Side, ix: usize, col: Col) -> Point<Pixels> {
     let b: Bounds<Pixels> = view.read_with(cx, |v, _| v.split_pane_bounds(side));
     assert!(b.size.width > px(100.0) && b.size.height > px(100.0), "pane was not painted: {b:?}");
-    let y = b.origin.y + px(f32::from(Size::CODE_ROW) * (ix as f32 + 0.5));
+    let y = b.origin.y + px(f32::from(CodeView::ROW) * (ix as f32 + 0.5));
     let x = match col {
         Col::Start => b.origin.x + split_text_left() - px(2.0),
         Col::End => b.origin.x + b.size.width - px(2.0),

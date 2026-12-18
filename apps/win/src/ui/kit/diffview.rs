@@ -8,6 +8,7 @@ use crate::ui::fonts;
 use crate::ui::icons::Icon;
 use crate::ui::syntax::Span;
 use crate::ui::theme::{Theme, contrast_ratio, mix, theme};
+use crate::ui::tokens::parts::CodeView;
 use crate::ui::tokens::{Size, Space, Type};
 use gpui::{AnyElement, App, Div, ElementId, Hsla, Pixels, SharedString, Stateful, TextRun, Window, div, prelude::*};
 use std::ops::Range;
@@ -59,7 +60,7 @@ pub fn select_color(th: &Theme) -> Hsla {
 }
 
 pub fn text_left(has_lead: bool) -> Pixels {
-    let lead = if has_lead { Size::CODE_ROW } else { Size::NONE };
+    let lead = if has_lead { CodeView::ROW } else { Size::NONE };
     Size::GUTTER * 2.0 + lead + Space::LG
 }
 
@@ -90,7 +91,7 @@ pub fn mark_color(kind: DiffKind, th: &Theme) -> Option<Hsla> {
 }
 
 pub fn row_height() -> gpui::Pixels {
-    Size::CODE_ROW + Space::XS
+    CodeView::ROW + Space::XS
 }
 
 pub fn diff_row(id: impl Into<ElementId>, row: &DiffRowItem, paint: RowPaint<'_>, cx: &App) -> Stateful<Div> {
@@ -123,7 +124,7 @@ pub fn revert_button(id: impl Into<ElementId>, label: SharedString, enabled: boo
     let tone = if enabled { Tone::Secondary } else { Tone::Tertiary };
     div()
         .id(id)
-        .size(Size::CODE_ROW)
+        .size(CodeView::ROW)
         .flex()
         .flex_none()
         .items_center()
@@ -223,7 +224,7 @@ mod tests {
     #[test]
     fn text_left_counts_gutters_lead_and_sign() {
         assert_eq!(text_left(false), gpui::px(98.0));
-        assert_eq!(text_left(true), gpui::px(116.0));
+        assert_eq!(text_left(true), gpui::px(117.0));
     }
 
     #[test]

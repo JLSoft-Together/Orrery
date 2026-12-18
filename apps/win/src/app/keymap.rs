@@ -5,7 +5,7 @@ use crate::ui::keymap::{WsNew, WsSplitRight};
 use core_vm::shortcuts::Bindings;
 use gpui::{App, KeyBinding, Keystroke, NoAction, OperatingSystem, actions};
 
-actions!(orrery, [Jump, NewSession, Inbox, ToggleView, CycleTheme, Quit, OpenChanges, OpenOrbit, OpenUsage, ToggleCompact, CycleRailMode, FocusRail]);
+actions!(orrery, [Jump, NewSession, Inbox, ToggleView, CycleTheme, Quit, OpenChanges, OpenOrbit, OpenUsage, ToggleCompact, CycleRailMode, FocusRail, ToggleSideRight]);
 
 pub const ROOT_CONTEXT: &str = "Orrery";
 pub const TERMINAL_CONTEXT: &str = "Terminal";
@@ -28,6 +28,7 @@ pub fn legacy_bindings(mac: bool) -> Vec<KeyBinding> {
         KeyBinding::new("ctrl-alt-v", ToggleView, root),
         KeyBinding::new("ctrl-shift-m", ToggleCompact, root),
         KeyBinding::new("ctrl-shift-b", CycleRailMode, root),
+        KeyBinding::new("ctrl-alt-b", ToggleSideRight, root),
         KeyBinding::new("ctrl-shift-r", FocusRail, root),
         KeyBinding::new("ctrl-shift-l", CycleTheme, root),
         KeyBinding::new("ctrl-shift-g", OpenChanges, root),
@@ -52,6 +53,7 @@ pub fn legacy_bindings(mac: bool) -> Vec<KeyBinding> {
             KeyBinding::new("cmd-i", Inbox, root),
             KeyBinding::new("cmd-alt-v", ToggleView, root),
             KeyBinding::new("cmd-shift-m", ToggleCompact, root),
+            KeyBinding::new("cmd-l", ToggleSideRight, root),
             KeyBinding::new("cmd-c", Copy, term),
             KeyBinding::new("cmd-v", Paste, term),
             KeyBinding::new("cmd-f", Find, term),

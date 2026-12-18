@@ -1,4 +1,4 @@
-use super::code::{merge_highlights, syntax_color};
+use super::code::{gutter_width, merge_highlights, syntax_color};
 use super::code_view::{visible_rows, widest_line};
 use super::editor_buf::Pos;
 use super::editor_keys::key_edit;
@@ -6,7 +6,8 @@ use super::editor_state::EditorState;
 use crate::ui::fonts;
 use crate::ui::syntax::CodeSyntax;
 use crate::ui::theme::{mix, theme};
-use crate::ui::tokens::{Size, Space, Type};
+use crate::ui::tokens::parts::Editor;
+use crate::ui::tokens::{Size, Space};
 use gpui::{
     AnyElement, App, Bounds, ClipboardItem, Context, ElementInputHandler, EntityInputHandler, EventEmitter, FocusHandle, Focusable, Hsla, IntoElement, KeyDownEvent, ListHorizontalSizingBehavior,
     MouseButton, MouseDownEvent, MouseMoveEvent, Pixels, Point, Render, ScrollStrategy, SharedString, StyledText, TextRun, UTF16Selection, UniformListScrollHandle, Window, canvas, div,
@@ -30,8 +31,9 @@ pub struct CodeEditor {
     syntax: CodeSyntax,
     path: String,
     focus: FocusHandle,
-    scroll: UniformListScrollHandle,
-    area: Rc<Cell<Bounds<Pixels>>>,
+    pub(super) scroll: UniformListScrollHandle,
+    pub(super) area: Rc<Cell<Bounds<Pixels>>>,
+    pub(super) sb_drag: Option<(f32, f32)>,
     dragging: bool,
     widest: usize,
 }
@@ -61,6 +63,7 @@ impl CodeEditor {
             scroll: UniformListScrollHandle::new(),
             area: Rc::new(Cell::new(Bounds::default())),
             dragging: false,
+            sb_drag: None,
         }
     }
 
@@ -87,12 +90,16 @@ impl CodeEditor {
     pub fn visible(&self) -> Range<usize> {
         let st = self.scroll.0.borrow();
         let (off, b) = (st.base_handle.offset(), st.base_handle.bounds());
-        visible_rows(f32::from(off.y), f32::from(b.size.height), f32::from(Size::CODE_ROW), self.line_count())
+        visible_rows(f32::from(off.y), f32::from(b.size.height), f32::from(Editor::ROW), self.line_count())
     }
 
     pub fn seek(&mut self, line: usize, cx: &mut Context<Self>) {
         self.scroll.scroll_to_item(line.min(self.line_count() - 1), ScrollStrategy::Center);
         cx.notify();
+    }
+
+    pub fn gutter(&self) -> Pixels {
+        gutter_width(self.line_count())
     }
 
     fn rebuild(&mut self) {
@@ -128,21 +135,21 @@ impl CodeEditor {
 
     fn page_lines(&self) -> isize {
         let h = f32::from(self.scroll.0.borrow().base_handle.bounds().size.height);
-        ((h / f32::from(Size::CODE_ROW)) as isize - 1).max(1)
+        ((h / f32::from(Editor::ROW)) as isize - 1).max(1)
     }
 
     fn shape(&self, line: &str, window: &Window) -> gpui::ShapedLine {
         let runs = if line.is_empty() { Vec::new() } else { vec![mono_run(line.len(), gpui::black())] };
-        window.text_system().shape_line(SharedString::from(line.to_owned()), Type::SM, &runs, None)
+        window.text_system().shape_line(SharedString::from(line.to_owned()), Editor::TEXT, &runs, None)
     }
 
     fn pos_at(&self, point: Point<Pixels>, window: &Window) -> Pos {
         let b = self.area.get();
         let off = self.scroll.0.borrow().base_handle.offset();
-        let rel = f32::from(point.y - b.origin.y - off.y);
-        let line = ((rel / f32::from(Size::CODE_ROW)).floor().max(0.0) as usize).min(self.line_count() - 1);
+        let rel = f32::from(point.y - b.origin.y - Editor::PAD_TOP - off.y);
+        let line = ((rel / f32::from(Editor::ROW)).floor().max(0.0) as usize).min(self.line_count() - 1);
         let text = self.st.buf().line(line);
-        let col = self.shape(text, window).closest_index_for_x(point.x - b.origin.x - off.x - Size::GUTTER);
+        let col = self.shape(text, window).closest_index_for_x(point.x - b.origin.x - off.x - self.gutter());
         self.st.buf().clamp(Pos { line, col })
     }
 
@@ -202,6 +209,9 @@ impl CodeEditor {
     }
 
     fn on_move(&mut self, ev: &MouseMoveEvent, window: &mut Window, cx: &mut Context<Self>) {
+        if self.drag_scrollbar(ev, window, cx) {
+            return;
+        }
         if !self.dragging || ev.pressed_button != Some(MouseButton::Left) {
             self.dragging = false;
             return;
@@ -239,21 +249,21 @@ impl CodeEditor {
         }
         if focused && current {
             let x = if line.is_empty() { px(0.0) } else { self.shape(&line, window).x_for_index(sel.head.col.min(line.len())) };
-            body = body.child(div().absolute().top_0().left(x).w(Size::CARET).h(Size::CODE_ROW).bg(th.ink));
+            body = body.child(div().absolute().top_0().left(x).w(Size::CARET).h(Editor::ROW).bg(th.ink));
         }
         let gutter_ink = if current { th.ink_muted } else { th.ink_faint };
-        let gutter = div().w(Size::GUTTER).flex_none().h_full().pr(Space::MD).text_right().text_color(gutter_ink).child(SharedString::from((ix + 1).to_string()));
+        let gutter = div().w(self.gutter()).flex_none().h_full().pr(Space::MD).text_right().text_color(gutter_ink).child(SharedString::from((ix + 1).to_string()));
         div()
             .id(("ce-line", ix))
             .w_full()
             .min_w_full()
-            .h(Size::CODE_ROW)
+            .h(Editor::ROW)
             .flex()
             .flex_none()
             .items_center()
             .whitespace_nowrap()
             .font(fonts::mono())
-            .text_size(Type::SM)
+            .text_size(Editor::TEXT)
             .child(gutter)
             .child(body)
             .into_any_element()
@@ -273,6 +283,7 @@ impl Render for CodeEditor {
         .with_width_from_item(Some(self.widest))
         .track_scroll(&self.scroll)
         .size_full();
+        let bar = self.scrollbar(cx);
         let (focus, slot, entity) = (self.focus.clone(), self.area.clone(), cx.entity());
         let hook = canvas(
             |bounds, _, _| bounds,
@@ -291,15 +302,17 @@ impl Render for CodeEditor {
             .relative()
             .size_full()
             .overflow_hidden()
+            .pt(Editor::PAD_TOP)
             .bg(th.surface)
             .cursor_text()
             .on_key_down(cx.listener(|this, ev: &KeyDownEvent, _, cx| this.on_key(ev, cx)))
             .on_mouse_down(MouseButton::Left, cx.listener(|this, ev: &MouseDownEvent, window, cx| this.on_down(ev, window, cx)))
             .on_mouse_move(cx.listener(|this, ev: &MouseMoveEvent, window, cx| this.on_move(ev, window, cx)))
-            .on_mouse_up(MouseButton::Left, cx.listener(|this, _, _, _| this.dragging = false))
-            .on_mouse_up_out(MouseButton::Left, cx.listener(|this, _, _, _| this.dragging = false))
+            .on_mouse_up(MouseButton::Left, cx.listener(|this, _, _, _| (this.dragging, this.sb_drag) = (false, None)))
+            .on_mouse_up_out(MouseButton::Left, cx.listener(|this, _, _, _| (this.dragging, this.sb_drag) = (false, None)))
             .child(list)
             .child(hook)
+            .children(bar)
     }
 }
 
@@ -342,8 +355,8 @@ impl EntityInputHandler for CodeEditor {
         let p = self.st.buf().pos_of_utf16(range.start);
         let (b, off) = (self.area.get(), self.scroll.0.borrow().base_handle.offset());
         let x = self.shape(self.st.buf().line(p.line), window).x_for_index(p.col);
-        let origin = gpui::point(b.origin.x + off.x + Size::GUTTER + x, b.origin.y + off.y + Size::CODE_ROW * p.line as f32);
-        Some(Bounds::new(origin, gpui::size(Size::CARET, Size::CODE_ROW)))
+        let origin = gpui::point(b.origin.x + off.x + self.gutter() + x, b.origin.y + Editor::PAD_TOP + off.y + Editor::ROW * p.line as f32);
+        Some(Bounds::new(origin, gpui::size(Size::CARET, Editor::ROW)))
     }
 
     fn character_index_for_point(&mut self, point: Point<Pixels>, window: &mut Window, _: &mut Context<Self>) -> Option<usize> {

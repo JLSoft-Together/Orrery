@@ -16,7 +16,7 @@ fn a_code_viewer_row_is_19px_while_a_diff_row_stays_18px(cx: &mut TestAppContext
         div().w(px(600.0)).child(code).child(diff).into_any_element()
     });
     near("code row", px(wh(cx, "code").1), 19.0);
-    near("diff row", px(wh(cx, "diff").1), 18.0);
+    near("diff row", px(wh(cx, "diff").1), 19.0);
     assert_eq!(f32::from(CodeView::ROW), 19.0);
     assert_eq!(f32::from(CodeView::TEXT), 14.0);
     assert_eq!(f32::from(Size::CODE_ROW), 18.0);

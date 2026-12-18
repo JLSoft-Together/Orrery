@@ -2,7 +2,7 @@ use super::model::{ChangesState, DiffBuild, build_diff_opts, build_fetched};
 use super::sel_state::TextSel;
 use crate::ui::i18n::t;
 use crate::ui::icons::Icon;
-use crate::ui::kit::{CodeScroll, SplitScroll, TextArea, TextAreaEvent, TextInput};
+use crate::ui::kit::{CodeScroll, FieldSize, SplitScroll, TextArea, TextAreaEvent, TextInput};
 use crate::vm::git_flow::CancelFlag;
 use crate::vm::comments::CommentTarget;
 use crate::vm::git::{GitDiffSide, GitSource};
@@ -60,6 +60,7 @@ pub struct ChangesView {
     pub(super) shown: Option<(String, GitDiffSide)>,
     pub(super) opt_ix: Option<usize>,
     pub(super) open_source: Option<OpenSourceFn>,
+    pub(super) compact: Option<super::compact::OpenDiffFn>,
     pub(super) refreshes: usize,
     token: u64,
     status_token: u64,
@@ -85,7 +86,7 @@ impl ChangesView {
             area
         });
         let comment_input = cx.new(|cx| TextInput::new(t(cx, "changes.comment.placeholder"), Some(Icon::Comment), cx));
-        let stash_input = cx.new(|cx| TextInput::new(t(cx, "changes.stash.name"), None, cx).named("changes-stash"));
+        let stash_input = cx.new(|cx| TextInput::new(t(cx, "changes.stash.name"), None, cx).named("changes-stash").framed(FieldSize::Lg));
         let subs = vec![
             cx.subscribe(&commit_input, |v: &mut ChangesView, _, ev: &TextAreaEvent, cx| match ev {
                 TextAreaEvent::Changed(text) => {
@@ -126,6 +127,7 @@ impl ChangesView {
             shown: None,
             opt_ix: None,
             open_source: None,
+            compact: None,
             refreshes: 0,
             token: 0,
             status_token: 0,
@@ -171,7 +173,7 @@ impl ChangesView {
                 v.state.flow.set_stamp(stamp.filter(|_| result.is_ok()));
                 v.drop_amend_text(amended, cx);
                 v.state.branches = branches;
-                if let Some(keep) = v.state.set_files(result) {
+                if let Some(keep) = v.state.set_files(result).filter(|_| v.compact.is_none()) {
                     v.select(&keep.path, true, cx);
                 }
                 v.load_flow(mine, cx);

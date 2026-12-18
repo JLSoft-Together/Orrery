@@ -53,6 +53,7 @@ fn cut_corners(radius: Pixels, frame: Hsla) -> impl IntoElement {
 pub struct Inset {
     pub left: bool,
     pub bottom: bool,
+    pub right: bool,
 }
 
 pub fn shell_card(id: &'static str, inset: Inset, cx: &App) -> Stateful<Div> {
@@ -66,7 +67,7 @@ pub fn shell_card(id: &'static str, inset: Inset, cx: &App) -> Stateful<Div> {
         .flex()
         .flex_col()
         .p(Frame::CARD_LINE)
-        .mr(Frame::PAD_RIGHT)
+        .when(!inset.right, |d| d.mr(Frame::PAD_RIGHT))
         .when(inset.left, |d| d.ml(Frame::PAD_RIGHT))
         .when(inset.bottom, |d| d.mb(Frame::PAD_RIGHT))
         .rounded(shape::radius(Corner::Control, cx))

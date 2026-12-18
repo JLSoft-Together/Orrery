@@ -10,7 +10,7 @@ use crate::ui::tokens::shell::StatusBar;
 use crate::vm::status::Status;
 use core_vm::motion::{Ease, Token};
 use core_vm::toasts::{ToastInput, ToastKind};
-use gpui::{AnimationExt, AnyElement, Context, ElementId, FontWeight, Global, IntoElement, div, prelude::*};
+use gpui::{AnimationExt, AnyElement, App, Context, ElementId, FontWeight, Global, IntoElement, div, prelude::*, px, relative};
 use serde::Deserialize;
 use serde_json::Value;
 use std::sync::Arc;
@@ -62,7 +62,25 @@ fn copy(row: &ToastRow) -> (String, Option<String>) {
     }
 }
 
-fn card(i: usize, row: &ToastRow, port: Option<Arc<dyn ToastPort>>, cx: &mut Context<Root>) -> AnyElement {
+#[derive(Default)]
+struct StackExpanded(bool);
+
+impl Global for StackExpanded {}
+
+pub fn stack_expanded(cx: &App) -> bool {
+    cx.try_global::<StackExpanded>().is_some_and(|s| s.0)
+}
+
+pub fn peek_scale(before: usize) -> f32 {
+    1.0 - Spec::PEEK_SCALE * before as f32
+}
+
+pub fn peek_lift(before: usize) -> f32 {
+    Spec::PEEK * before as f32
+}
+
+fn card(i: usize, before: usize, row: &ToastRow, port: Option<Arc<dyn ToastPort>>, cx: &mut Context<Root>) -> AnyElement {
+    let ghost = before > 0;
     let (ic, status) = look(row.input.kind);
     let muted = theme(cx).ink_muted;
     let (title, body) = copy(row);
@@ -88,19 +106,30 @@ fn card(i: usize, row: &ToastRow, port: Option<Arc<dyn ToastPort>>, cx: &mut Con
         .tooltip(kit::tip(t(cx, "toast.close")))
         .on_click(cx.listener(move |this, _, _, cx| this.close_toast(&id, cx)));
     let hold_id = row.id.clone();
+    let scale = peek_scale(before);
+    let body = div()
+        .id(("toast-body", i))
+        .flex()
+        .items_start()
+        .gap(Space::LG)
+        .flex_1()
+        .min_w_0()
+        .child(kit::icon(ic, Tone::Status(status), cx).size(Spec::ICON).mt(Space::XXS))
+        .child(text);
     let frame = kit::toast_frame(cx)
         .id(("toast", i))
         .debug_selector(move || format!("app-toast.{i}"))
         .max_w(Spec::W)
-        .occlude()
-        .on_hover(move |hovered, _, _| {
-            if let Some(p) = &port {
-                p.hold(&hold_id, *hovered);
-            }
+        .when(!ghost, move |d| {
+            d.on_hover(move |hovered, _, _| {
+                if let Some(p) = &port {
+                    p.hold(&hold_id, *hovered);
+                }
+            })
         })
-        .child(kit::icon(ic, Tone::Status(status), cx).size(Spec::ICON).mt(Space::XXS))
-        .child(text)
-        .child(close);
+        .when(ghost, |d| d.absolute().overflow_hidden().bottom(px(peek_lift(before))).left(relative((1.0 - scale) / 2.0)).w(relative(scale)).h(relative(scale)))
+        .child(body.when(ghost, |d| d.opacity(0.0)))
+        .child(close.when(ghost, |d| d.opacity(0.0)));
     match motion::animation_for(&motion::prefs(cx), Token::Fast, Ease::Enter) {
         Some(a) => frame.with_animation(ElementId::Name(format!("toast-in-{}", row.id).into()), a, |d, t| d.opacity(t)).into_any_element(),
         None => frame.into_any_element(),
@@ -159,13 +188,37 @@ impl Root {
     }
 
     pub(super) fn toast_layer(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
-        if self.toasts.is_empty() {
-            return None;
+        if self.toasts.len() < 2 {
+            if stack_expanded(cx) {
+                cx.set_global(StackExpanded(false));
+            }
+            if self.toasts.is_empty() {
+                return None;
+            }
         }
         let port = Self::port(cx);
-        let cards: Vec<AnyElement> = self.toasts.iter().enumerate().map(|(i, r)| card(i, r, port.clone(), cx)).collect();
+        let n = self.toasts.len();
+        let fan = n > 1 && !stack_expanded(cx);
+        let cards: Vec<AnyElement> = self.toasts.iter().enumerate().map(|(i, r)| card(i, if fan { n - 1 - i } else { 0 }, r, port.clone(), cx)).collect();
         let foot = if self.compact { Spec::GAP } else { StatusBar::H + Spec::GAP };
-        Some(div().absolute().left(Spec::GAP).right(Spec::GAP).bottom(foot).flex().flex_col().items_end().gap(Space::XXL).children(cards).into_any_element())
+        let stack = div()
+            .id("app-toasts")
+            .debug_selector(|| "app-toasts".to_owned())
+            .relative()
+            .occlude()
+            .w_full()
+            .max_w(Spec::W)
+            .flex()
+            .flex_col()
+            .gap(Space::XXL)
+            .on_hover(cx.listener(|_, hovered, _, cx| {
+                if stack_expanded(cx) != *hovered {
+                    cx.set_global(StackExpanded(*hovered));
+                    cx.notify();
+                }
+            }))
+            .children(cards);
+        Some(div().absolute().left(Spec::GAP).right(Spec::GAP).bottom(foot).flex().flex_col().items_end().child(stack).into_any_element())
     }
 }
 

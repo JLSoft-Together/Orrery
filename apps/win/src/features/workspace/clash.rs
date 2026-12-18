@@ -1,4 +1,4 @@
-use super::head::head_pill;
+use super::head::fold_pill;
 use super::layout::TabId;
 use super::view::WorkspaceView;
 use crate::ui::i18n::{t, t_args};
@@ -52,7 +52,7 @@ impl WorkspaceView {
         }
     }
 
-    pub(super) fn clash_chip(&self, id: TabId, sid: &str, cx: &mut Context<Self>) -> Option<AnyElement> {
+    pub(super) fn clash_chip(&self, id: TabId, sid: &str, bare: bool, cx: &mut Context<Self>) -> Option<AnyElement> {
         let n = self.clash_count(sid, cx);
         if n == 0 {
             return None;
@@ -68,11 +68,12 @@ impl WorkspaceView {
                     if this.clash_open() == Some(sid.as_str()) { this.close_clash(cx) } else { this.open_clash(&sid, ev.position, cx) }
                 }),
             )
-            .child(head_pill(
+            .child(fold_pill(
                 ("pane-clash-pill", id.0),
-                Some(Icon::Shield),
+                Icon::Shield,
                 t_args(cx, "pane.clash", &[("count", n.to_string())]),
                 Tone::Status(Status::Waiting).color(theme(cx)),
+                bare,
                 cx,
             ));
         Some(chip.into_any_element())

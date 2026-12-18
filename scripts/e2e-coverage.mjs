@@ -5,7 +5,6 @@ import { scanScenario } from './lint-test-ids.mjs'
 import { analyze as analyzeParity, collect as collectParity, parseAllow } from './parity-ids-check.mjs'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
-const OLD_DIR = 'apps/shell/e2e'
 const SCENARIOS = 'apps/e2e-native/scenarios'
 const MAP = 'docs/qa/native/e2e-map.md'
 const PARITY_ALLOW = 'scripts/parity-ids-check.allow'
@@ -15,18 +14,11 @@ const SPECS = [
   '.planning/native-ui/SPEC-09-testing-qa.md',
 ]
 const EXEMPT_GROUPS = new Set(['smoke', 'sample', 'shots', 'shell'])
-const IGNORED_FILES = new Set([])
 const HELPERS = new Set(['cdp', 'run', 'ui-gen'])
 const EMBED_CSVS = ['docs/qa/native/e2e-baseline-4.1-mac.csv', 'docs/qa/native/e2e-baseline-4.1-win.csv']
 
 const globRe = (g) => new RegExp(`^${g.replace(/<[^>]*>/g, '*').replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*')}$`)
 const nameMatches = (a, b) => globRe(a).test(b) || globRe(b).test(a)
-
-export function oldScripts(root = ROOT) {
-  const dir = path.join(root, OLD_DIR)
-  if (!existsSync(dir)) return []
-  return readdirSync(dir).filter((f) => f.endsWith('.cjs') && !IGNORED_FILES.has(f)).map((f) => f.replace(/\.cjs$/, '')).sort()
-}
 
 export function parseMap(text) {
   const sections = text.split(/^## /m)
@@ -76,7 +68,7 @@ export function parityNames(texts) {
 export function analyze({ old, map, scenarios, names, parityErrors = [], embed = null }) {
   const errors = [...parityErrors.map((e) => ({ rule: `parity:${e.rule}`, id: e.id, where: e.where }))]
   const warnings = []
-  for (const s of old) if (!map.scripts.has(s)) errors.push({ rule: 'script-no-row', id: s, where: OLD_DIR })
+  for (const s of old) if (!map.scripts.has(s)) errors.push({ rule: 'script-no-row', id: s, where: MAP })
   for (const s of map.scripts.keys()) if (!old.includes(s)) errors.push({ rule: 'row-no-script', id: s, where: MAP })
   for (const [s, r] of map.scripts) {
     if (r.decision === 'Giữ' || r.decision === 'Mới') {
@@ -151,10 +143,11 @@ export function collect(root = ROOT) {
   const allowText = read(PARITY_ALLOW)
   const parity = analyzeParity({ ...collectParity(root), allow: allowText ? parseAllow(allowText) : [] })
   const embed = EMBED_CSVS.filter((f) => existsSync(path.join(root, f))).map((f) => [f, parseEmbed(read(f))]).filter(([, r]) => r)
+  const map = parseMap(read(MAP))
   return {
     embed: embed.length ? embed : null,
-    old: oldScripts(root),
-    map: parseMap(read(MAP)),
+    old: [...map.scripts.keys()].sort(),
+    map,
     scenarios,
     names: parityNames(SPECS.map(read)),
     parityErrors: parity.errors,

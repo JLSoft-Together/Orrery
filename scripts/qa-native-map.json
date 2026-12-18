@@ -3,8 +3,7 @@
   "goldenPaths": [
     "^apps/core/crates/core-vm/(src|tests)/",
     "^apps/core/crates/ui-api/src/",
-    "^apps/web/src/golden/",
-    "^scripts/(golden-export|lib/golden-lock)\\.m?js$",
+    "^scripts/(golden-check|lib/golden-lock)\\.m?js$",
     "^apps/core/crates/core-vm/tests/golden\\.lock"
   ],
   "swiftBridgeCrates": ["ffi-swift"],
@@ -47,6 +46,6 @@
     "^scripts/gate\\.m?js$|^docs/qa/native/gates\\.json$": "scripts/gate.test.mjs",
     "^scripts/instance-matrix\\.m?js$": "scripts/instance-matrix.test.mjs",
     "^scripts/native-arch-check\\.m?js$": "scripts/native-arch-check.test.mjs",
-    "^scripts/golden-export\\.m?js$|^scripts/lib/golden-lock\\.m?js$": "scripts/golden-lock.test.mjs"
+    "^scripts/golden-check\\.m?js$|^scripts/lib/golden-lock\\.m?js$": "scripts/golden-lock.test.mjs"
   }
 }

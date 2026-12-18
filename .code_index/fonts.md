@@ -6,7 +6,7 @@
 ## File chính
 | File | Vai trò |
 |---|---|
-| `scripts/gen-fonts-native.mjs` | `SOURCES` (19 họ, thứ tự = `apps/web/src/core/lib/fonts.ts`), tải TTF từ `google/fonts` commit ghim, `fonttools varLib.instancer` bỏ trục ngoài `wght`, `pyftsubset` latin + latin-ext + vietnamese, ghi `manifest.json`, `fonts.lock.json`, `LICENSES.txt`, `apps/win/src/ui/fonts_data.rs` |
+| `scripts/gen-fonts-native.mjs` | `SOURCES` (19 họ, thứ tự cố định trong `SOURCES`), tải TTF từ `google/fonts` commit ghim, `fonttools varLib.instancer` bỏ trục ngoài `wght`, `pyftsubset` latin + latin-ext + vietnamese, ghi `manifest.json`, `fonts.lock.json`, `LICENSES.txt`, `apps/win/src/ui/fonts_data.rs` |
 | `assets/fonts/manifest.json` | catalog: id, family (tên trong bảng `name` của TTF), `variable`, `vietnamese`, `files[{file, weight[min,max], postscript}]` |
 | `assets/fonts/fonts.lock.json` | pin: commit `google/fonts`, sha256 + url từng nguồn, sha256 + bytes từng output; `--check` so lại với file trong repo |
 | `core-vm::fonts` | `list / entry / visible / resolve / weight_for / file_for / clamp_code_size`; thêm 4 entry system (system, consolas, menlo, courier-new); test parity id với `fonts.ts` |
@@ -27,7 +27,7 @@ Kết luận: **giữ variable** (1 file / họ, trục `wght` duy nhất) cho 1
 - win (DirectWrite qua GPUI): **chưa kiểm được** trên máy mac (test platform GPUI không có text system thật); `FontWeight` của GPUI -> trục `wght` cần xem ở bước QA trên Windows. Phương án dự phòng định sẵn ở SPEC-04 R-font-1: sinh static instance 400 / 500 / 600 / 700 bằng `varLib.instancer` (thêm trường `static` vào `SOURCES`).
 
 ## Liên kết
-`.planning/native-ui/SPEC-04-design-system.md` (WP-04.4, R-font-1, Q7), `.planning/native-ui/wp/WP-04.4-report.md`, web: `apps/web/src/core/lib/fonts.ts`, `scripts/gen-fonts.mjs`.
+`.planning/native-ui/SPEC-04-design-system.md` (WP-04.4, R-font-1, Q7), `.planning/native-ui/wp/WP-04.4-report.md`.
 
 ## mac: chọn font (WP-06.11)
 

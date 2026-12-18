@@ -179,7 +179,7 @@ async fn a_typed_tap_gets_the_same_snapshot_and_batches_as_the_json_tap() {
 #[test]
 fn only_core_http_builds_a_trusted_tap() {
     let crates = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
-    let mut stack = vec![crates.clone(), crates.join("../../shell/src")];
+    let mut stack = vec![crates.clone(), crates.join("../../win/src")];
     let mut hits = Vec::new();
     while let Some(dir) = stack.pop() {
         let Ok(entries) = std::fs::read_dir(&dir) else { continue };

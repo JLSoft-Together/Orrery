@@ -18,7 +18,7 @@ fn crate_src(name: &str) -> std::path::PathBuf {
 fn manifests_follow_edge_table() {
     let list = manifests();
     assert!(list.iter().any(|m| m.rule == "host-core"));
-    assert!(list.iter().any(|m| m.rule == "apps/shell"));
+    assert!(list.iter().any(|m| m.rule == "apps/win"));
     let errs = list.iter().flat_map(|m| check_manifest(&m.path.display().to_string(), &m.rule, &read(&m.path))).collect();
     fail_on(errs);
 }
@@ -38,8 +38,8 @@ fn checker_rejects_strange_and_forbidden_edges() {
 }
 
 #[test]
-fn shell_depends_on_host_core_by_path() {
-    let text = read(&repo().join("apps/shell/Cargo.toml"));
+fn win_depends_on_host_core_by_path() {
+    let text = read(&repo().join("apps/win/Cargo.toml"));
     let d = deps(&text).expect("toml");
     assert!(d.iter().any(|d| d.name == "host-core" && d.internal));
 }
@@ -71,7 +71,6 @@ fn only_core_instance_names_instance_files() {
         .filter(|m| !m.rule.starts_with("apps/") && m.rule != "core-instance" && m.rule != "layer-rules")
         .flat_map(|m| rs_files(&crate_src(&m.rule)))
         .collect();
-    files.extend(rs_files(&repo().join("apps/shell/src")));
     files.extend(rs_files(&repo().join("apps/win/src")));
     files.retain(|f| !is_test_file(f));
     fail_on(scan(&files, tokens_in(INSTANCE_FILES)));
@@ -112,7 +111,7 @@ fn facade_exports_only_listed_functions() {
 
 #[test]
 fn lock_files_agree_on_tokio_and_serde_json_major() {
-    let locks: Vec<_> = ["apps/core/Cargo.lock", "apps/shell/Cargo.lock", "apps/win/Cargo.lock"]
+    let locks: Vec<_> = ["apps/core/Cargo.lock", "apps/win/Cargo.lock"]
         .iter()
         .map(|p| repo().join(p))
         .filter(|p| p.exists())

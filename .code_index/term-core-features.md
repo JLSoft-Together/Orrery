@@ -34,6 +34,6 @@ Dep `regex` 1 (đã khai báo ở `layer-rules/tests/support/rules.rs`). Pure, k
 - Mỗi `step` xử lý ít nhất 1 dòng rồi mới xét hết giờ; huỷ kiểm trước mỗi dòng / mỗi pane. `MultiSearch` đọc dump của pane (closure `read`) ngay trước khi tìm pane đó, chưa tới lượt thì không đọc.
 - Offset `Hit` / `Range` là chỉ số char (TS: UTF-16; khớp mọi case BMP). `row` = dòng tuyệt đối (`abs_of`). Find 1 pane với max 1000 highlight dùng `search_lines(.., limit = MAX_HIGHLIGHTS)`.
 - Khác TS: Rust `regex` không có lookaround / backreference, query regex dùng chúng báo `Err` (ok:false). `\d` trong rule problems viết `[0-9]`. `path_key` lower-case khi mac hoặc có ổ đĩa.
-- Golden: `apps/core/crates/term-core/tests/fixtures/golden/{problems,search}.json` do `apps/core/crates/term-core/tests/golden/export.mts` sinh từ TS thật (`npx tsx apps/core/crates/term-core/tests/golden/export.mts`); test `golden_problems`, `golden_search`. Test chia lát / huỷ: `search_slice`; model thật: `search_model`.
+- Golden: `apps/core/crates/term-core/tests/fixtures/golden/{problems,search}.json` là spec cố định (không còn TS để sinh lại); test `golden_problems`, `golden_search`. Test chia lát / huỷ: `search_slice`; model thật: `search_model`.
 - Bench: `cargo test --release -p term-core --test bench_search -- --ignored --nocapture` (6 pane x 3000 dòng, tìm mọi pane ~4,8 ms; limit 150 ms).
 

@@ -37,4 +37,4 @@
 ## Liên kết
 
 - Docs: `docs/claude-code-integration.md`, `docs/codex-integration.md`, `docs/deepseek-integration.md`. Plan: `.planning/PLAN-v87-step4-core-transcript.md`.
-- Phía web: `web-monitor.md`. Toast: `core-toast-bridge.md`.
+- Toast: `core-toast-bridge.md`.

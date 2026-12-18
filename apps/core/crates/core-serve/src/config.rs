@@ -95,7 +95,7 @@ impl ServeConfig {
         let bridge = get("CCM_STATUSLINE_BRIDGE").unwrap_or_default();
         Ok(ServeConfig {
             port,
-            web_dist: PathBuf::from(get("CCM_WEB_DIST").unwrap_or_else(|| "apps/web/dist".into())),
+            web_dist: get("CCM_WEB_DIST").map(PathBuf::from).unwrap_or_default(),
             app_key,
             dev,
             monitor,
@@ -192,6 +192,7 @@ mod tests {
         let off = ServeConfig::from_vars(&vars(&[("CCM_APP_KEY", "k"), ("CCM_CODEX", "0")]), false).unwrap();
         assert_eq!(off.monitor.codex_home, None);
         assert!(!off.host_rpc);
+        assert!(off.web_dist.as_os_str().is_empty());
     }
 
     #[test]

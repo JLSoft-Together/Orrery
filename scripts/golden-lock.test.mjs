@@ -5,6 +5,7 @@ import os from 'node:os'
 import path from 'node:path'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
+import { main as goldenCheck } from './golden-check.mjs'
 import { actualLock, appendChange, fieldDiff, hashModule, lockProblems, readLock, renderLock, updateLock } from './lib/golden-lock.mjs'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
@@ -69,6 +70,23 @@ test('fieldDiff lists the changed leaves', () => {
   const d = fieldDiff({ a: 1, b: [1, 2], c: { d: 'x' } }, { a: 1, b: [1, 3, 4], c: { d: 'y' }, e: true })
   assert.deepEqual(d.map((x) => x.path), ['$.b[1]', '$.b[2]', '$.c.d', '$.e'])
   assert.deepEqual(fieldDiff({ a: 1 }, { a: 1 }), [])
+})
+
+test('golden-check reports a hand edit and accepts it with a reason', () => {
+  const root = sample()
+  const out = []
+  const io = { log: (s) => out.push(s), err: (s) => out.push(s) }
+  assert.equal(goldenCheck(['--root', root], io), 0)
+  fs.writeFileSync(path.join(root, 'a/x.json'), '{"n":9}\n')
+  assert.equal(goldenCheck(['--root', root], io), 1)
+  assert.equal(goldenCheck(['--root', root, '--accept', 'a'], io), 2)
+  assert.equal(goldenCheck(['--root', root, '--accept', 'zz', '--reason', 'x'], io), 2)
+  assert.equal(goldenCheck(['--root', root, '--accept', 'a', '--reason', 'new rule'], io, '2026-12-18'), 0)
+  assert.deepEqual(lockProblems(root), [])
+  assert.match(fs.readFileSync(path.join(root, 'CHANGES.tsv'), 'utf8'), /2026-12-18\ta\t\w{12}\t\w{12}\t2\tnew rule/)
+  assert.equal(goldenCheck(['--root', root, '--accept', 'a', '--reason', 'again'], io), 0)
+  assert.match(out.at(-1), /nothing to accept/)
+  fs.rmSync(root, { recursive: true })
 })
 
 test('the committed golden.lock matches the committed cases', () => {

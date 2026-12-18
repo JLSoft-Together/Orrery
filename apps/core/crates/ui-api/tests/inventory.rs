@@ -1,57 +1,7 @@
 use core_desk::{Desk, DeskEnv};
 use std::collections::BTreeSet;
-use std::path::{Path, PathBuf};
+use std::path::Path;
 use ui_api::{ChannelState, Registry};
-
-fn root() -> PathBuf {
-    Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../..")
-}
-
-fn shim_channels() -> BTreeSet<String> {
-    let mut out = BTreeSet::new();
-    let dir = root().join("apps/shell/shim");
-    let mut files: Vec<PathBuf> = std::fs::read_dir(&dir)
-        .unwrap()
-        .map(|e| e.unwrap().path())
-        .filter(|p| p.extension().is_some_and(|x| x == "ts"))
-        .collect();
-    files.sort();
-    for file in files {
-        let text = std::fs::read_to_string(&file).unwrap();
-        let consts = const_channels(&text);
-        let mut rest = text.as_str();
-        while let Some(i) = rest.find("invoke(") {
-            rest = &rest[i + "invoke(".len()..];
-            if let Some(lit) = rest.strip_prefix('\'') {
-                if let Some(end) = lit.find('\'') {
-                    if lit[..end].starts_with("ccm:") {
-                        out.insert(lit[..end].to_string());
-                    }
-                }
-            } else {
-                let ident: String = rest.chars().take_while(|c| c.is_ascii_alphanumeric() || *c == '_').collect();
-                if let Some(channel) = consts.get(&ident) {
-                    out.insert(channel.clone());
-                }
-            }
-        }
-    }
-    out
-}
-
-fn const_channels(text: &str) -> std::collections::BTreeMap<String, String> {
-    let mut out = std::collections::BTreeMap::new();
-    for line in text.lines() {
-        let Some(rest) = line.trim_start().strip_prefix("const ") else { continue };
-        let Some((name, value)) = rest.split_once(" = '") else { continue };
-        if let Some(end) = value.find('\'') {
-            if value[..end].starts_with("ccm:") {
-                out.insert(name.trim().to_string(), value[..end].to_string());
-            }
-        }
-    }
-    out
-}
 
 fn lock_max() -> usize {
     let text = std::fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/inventory.lock")).unwrap();
@@ -59,15 +9,8 @@ fn lock_max() -> usize {
 }
 
 #[test]
-fn registry_has_exactly_the_shim_channels() {
-    let reg = Registry::standard();
-    let shim = shim_channels();
-    assert_eq!(shim.len(), 452);
-    let missing: Vec<_> = shim.iter().filter(|c| !reg.contains(c)).collect();
-    let extra: Vec<_> = reg.channels().map(|(c, _)| c).filter(|c| !shim.contains(*c)).collect();
-    assert!(missing.is_empty(), "shim channels missing from channels.tsv: {missing:?}");
-    assert!(extra.is_empty(), "channels.tsv has channels the shim never calls: {extra:?}");
-    assert_eq!(reg.len(), 452);
+fn registry_has_452_channels() {
+    assert_eq!(Registry::standard().len(), 452);
 }
 
 #[test]

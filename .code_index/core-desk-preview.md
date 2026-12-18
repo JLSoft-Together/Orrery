@@ -30,7 +30,6 @@ Phía vỏ: `apps/core/crates/host-core/src/preview/host.rs` (callback `preview.
 
 ## Bất biến
 
-- Thiếu arm `preview.*` ở `apps/shell/src/hosts.rs` thì list-dir / Git / search trả null hoặc `denied` (lỗi Explorer rỗng 4.0.x).
 - Xoá nhánh, push, ghi file ngoài root đều cần xác nhận / grant; push dùng tài khoản GitHub của repo, token không về trang.
 - File thực thi bị chặn mở (`EXECUTABLE_EXT` trong `files_ipc.rs`).
 - Watcher bỏ `node_modules`, `.git`, `build`, `.gradle`, `.dart_tool`, `dist`; debounce 150 ms.
@@ -42,5 +41,5 @@ Phía vỏ: `apps/core/crates/host-core/src/preview/host.rs` (callback `preview.
 
 ## Liên kết
 
-- Web: `web-git.md`, `web-files.md`. Plan: `.planning/PLAN-v30-git-log.md`, `PLAN-v109-*.md` (secret guard). E2E: `log`, `split-diff`, `explorer`, `v109-secret-guard`.
+- Plan: `.planning/PLAN-v30-git-log.md`, `PLAN-v109-*.md` (secret guard). E2E: `log`, `split-diff`, `explorer`, `v109-secret-guard`.
 - v117-WP-10: `wt_sweep.rs` phân loại worktree (merged vào base local hoặc origin/base, sạch, không reparse point / symlink trong cây max 200k entry, không pane mở, idle >= 14 ngày theo max(session, commit cuối)); remove quét lại + confirm `run/wtsweep` + `still_safe` ngay trước `git worktree remove` (không --force), nhánh `git branch -d` (không -D).

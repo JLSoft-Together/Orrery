@@ -2,7 +2,7 @@
 
 App desktop (Windows, macOS) để theo dõi và chạy các session Claude Code CLI cùng các lần Codex CLI do chúng gọi, ngay trong một Workspace có terminal, editor, Git và Run. Chạy hoàn toàn trên máy, không gọi API.
 
-Từ 4.0 app chạy bằng Tauri + Rust (`orrery-core`), RAM khoảng một nửa bản Electron cũ (số đo ở `docs/perf/`). Tên cũ: Claude Code Monitor, Agent Monitor, GolAIm; mã nội bộ giữ nguyên (`dev.ccm.monitor`, data `ccm`, biến `CCM_*`) nên bản cũ cập nhật thẳng.
+Từ 5.0 app là native: Windows viết bằng Rust GPUI (`apps/win`), macOS bằng SwiftUI (`apps/mac`), dùng chung core Rust (`apps/core`). Bản 4.x (Tauri + Vue) đã bỏ khỏi repo ngày 18/12/2026, chỉ còn trong lịch sử git. Tên cũ: Claude Code Monitor, Agent Monitor, GolAIm; mã nội bộ giữ nguyên (`dev.ccm.monitor`, data `ccm`, biến `CCM_*`) nên bản cũ cập nhật thẳng.
 
 ![Workspace với rail session theo project](docs/qa/v108/workspace-mono-dark.png)
 
@@ -48,17 +48,16 @@ Gặp lỗi: Cài đặt > Cập nhật & trợ giúp > Chẩn đoán, lưu file
 
 ## Build từ source
 
-Cần Node.js `20.19+` hoặc `22.12+`, Rust stable (`rustup`); macOS thêm Xcode Command Line Tools.
+Cần Rust stable (`rustup`), Node.js `20.19+` hoặc `22.12+` (script, PWA); macOS thêm Xcode và `xcodegen`.
 
 ```sh
 npm install
-npm run shell:dev   # build web rồi chạy app Tauri (dev)
-npm run dev         # chỉ làm UI: collector --dev + Vite (127.0.0.1:5173)
-npm run qa          # gate nhanh theo git diff: typecheck, vitest related, cargo test, E2E liên quan
-npm run dist        # đóng gói cho OS đang chạy (Windows: NSIS, macOS: dmg arm64 + x64), không cross build
+cd apps/win && cargo run -j 4                      # chạy app Windows (dev)
+npm run qa                                         # gate nhanh theo git diff: typecheck, vitest related, cargo test, check native
+npm run dist:native -- --win --preview             # đóng gói cho OS đang chạy (Windows: NSIS, macOS: --mac, dmg arm64 + x64)
 ```
 
-E2E (`npm run e2e -w @ccm/shell`) chạy trên Windows (WebView2) và macOS (cổng CDP giả cho WKWebView, chỉ bản dev). Bộ cài ra `apps/shell/release/`. Cấu trúc repo, E2E, app điện thoại (`apps/mobile`), relay (`apps/relay`) và mọi lệnh khác: `CLAUDE.md`.
+App macOS: `cd apps/mac && xcodegen generate` rồi mở Xcode. E2E native: `npm run e2e -w @ccm/e2e-native`. Bộ cài ra `apps/win/release/` và `apps/mac/release/`. Cấu trúc repo, E2E, app điện thoại (`apps/mobile`), relay (`apps/relay`) và mọi lệnh khác: `CLAUDE.md`.
 
 ## Biến môi trường
 
@@ -86,7 +85,7 @@ Các biến còn lại (chọn core Rust / Node, DeepSeek, test): `CLAUDE.md`.
 - [GramJS](https://github.com/gram-js/gramjs) (MIT): gửi file lớn qua Telegram MTProto.
 - [Atom Material Icons](https://github.com/AtomMaterialUI/iconGenerator) (MIT): icon file / thư mục.
 - [escrcpy](https://github.com/viarotel-org/escrcpy) (Apache-2.0): tham khảo cho tab Thiết bị, không build vào app.
-- Font mở kèm app: SIL OFL / Ubuntu Font Licence, xem `apps/web/public/fonts-LICENSES.txt`.
+- Font mở kèm app: SIL OFL / Ubuntu Font Licence, xem `assets/fonts/LICENSES.txt`.
 
 ## Giấy phép
 

@@ -4,7 +4,7 @@ import { chmodSync, copyFileSync, existsSync, mkdirSync, readdirSync, readFileSy
 import os from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { daemonKit, jobs, phoneBackend, stageApk } from './dist-tauri.mjs'
+import { APK_DIR, daemonKit, jobs, phoneBackend, stageApk } from './phone-apk.mjs'
 import { compute, nsisText, readSource } from './version.mjs'
 
 export { jobs }
@@ -13,7 +13,6 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const CORE = path.join(ROOT, 'apps', 'core')
 const WIN = path.join(ROOT, 'apps', 'win')
 const MAC = path.join(ROOT, 'apps', 'mac')
-const APK_DIR = path.join(ROOT, 'apps', 'shell', 'resources', 'apk')
 const GRADLE_INIT = path.join(ROOT, 'apps', 'layout-daemon', 'init', 'ccm-project-model.gradle')
 const REPO_URL = 'https://github.com/JLSoft-Together/Orrery'
 const SETUP_MAX_MB = 70

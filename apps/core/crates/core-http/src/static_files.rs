@@ -4,7 +4,7 @@ use crate::csp::{cache_control_for, content_security_policy};
 use crate::http::{Body, Response};
 use crate::query::percent_decode;
 
-const NOT_BUILT: &str = "Web UI not built. Run: npm run build";
+const NOT_BUILT: &str = "Web UI not bundled";
 
 pub fn mime_of(file: &Path) -> &'static str {
     match file.extension().and_then(|e| e.to_str()).map(|e| format!(".{e}")).as_deref() {
@@ -93,6 +93,9 @@ async fn is_dir(path: &Path) -> Option<bool> {
 }
 
 pub async fn serve(web_dist: &Path, target_path: &str) -> Response {
+    if web_dist.as_os_str().is_empty() {
+        return Response::text(404, "text/plain", NOT_BUILT);
+    }
     let root = std::path::absolute(web_dist).unwrap_or_else(|_| web_dist.to_path_buf());
     let Some(decoded) = percent_decode(&url_pathname(target_path), false) else { return Response::empty(400) };
     let mut file = match resolve(&root, &decoded) {

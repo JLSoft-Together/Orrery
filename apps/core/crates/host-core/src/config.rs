@@ -157,14 +157,11 @@ pub fn pick_core_bin(env: Option<String>, exe: Option<&Path>, repo: &Path) -> Pa
     pick_core_bin_for(env, exe, repo, cfg!(debug_assertions))
 }
 
-pub fn pick_web_dist(env: Option<String>, exe: Option<&Path>, repo: &Path) -> PathBuf {
+pub fn pick_web_dist(env: Option<String>, exe: Option<&Path>) -> Option<PathBuf> {
     if let Some(p) = env.filter(|p| !p.trim().is_empty()) {
-        return PathBuf::from(p);
+        return Some(PathBuf::from(p));
     }
-    if let Some(web) = crate::resources::find_resource(exe, "web/index.html").and_then(|p| p.parent().map(Path::to_path_buf)) {
-        return web;
-    }
-    repo.join("apps").join("web").join("dist")
+    crate::resources::find_resource(exe, "web/index.html").and_then(|p| p.parent().map(Path::to_path_buf))
 }
 
 impl ShellConfig {
@@ -188,7 +185,9 @@ impl ShellConfig {
         let mut over: HashMap<&str, String> = HashMap::new();
         over.insert("CCM_APP_KEY", key.clone());
         over.insert("CCM_PORT", port.to_string());
-        over.insert("CCM_WEB_DIST", pick_web_dist(var("CCM_WEB_DIST"), exe.as_deref(), &repo).to_string_lossy().into_owned());
+        if let Some(web) = pick_web_dist(var("CCM_WEB_DIST"), exe.as_deref()) {
+            over.insert("CCM_WEB_DIST", web.to_string_lossy().into_owned());
+        }
         if dev && var("CCM_DATA_DIR").is_none() {
             over.insert("CCM_DATA_DIR", std::env::temp_dir().join("orrery-shell-dev").to_string_lossy().into_owned());
         }
@@ -341,7 +340,7 @@ mod tests {
         assert_eq!(pick_core_bin(Some(" /x/core ".into()), None, &repo), PathBuf::from("/x/core"));
         let fallback = pick_core_bin_for(None, Some(Path::new("/definitely/missing")), &repo, true);
         assert_eq!(fallback, repo.join("apps").join("core").join("target").join("release").join(core_name()));
-        assert_eq!(pick_web_dist(None, None, &repo), repo.join("apps").join("web").join("dist"));
-        assert_eq!(pick_web_dist(Some("/w".into()), None, &repo), PathBuf::from("/w"));
+        assert_eq!(pick_web_dist(None, None), None);
+        assert_eq!(pick_web_dist(Some("/w".into()), None), Some(PathBuf::from("/w")));
     }
 }

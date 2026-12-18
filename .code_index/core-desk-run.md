@@ -21,7 +21,7 @@
 | `apps/core/crates/core-desk/src/flutter_preview/service.rs` | widget preview live |
 | `apps/core/crates/core-desk/src/flutter_preview/host_template.dart` | host Dart chạy widget |
 
-Host: `apps/core/crates/host-core/src/hosts/run.rs` (owner, confirm, `run.adbUse`), `apps/shell/src/hosts.rs` (`layout.urlFor`, `gate.*`), `resources.rs` (`apply_layout_env`).
+Host: `apps/core/crates/host-core/src/hosts/run.rs` (owner, confirm, `run.adbUse`), `resources.rs` (`apply_layout_env`).
 
 ## Bất biến
 
@@ -31,7 +31,7 @@ Host: `apps/core/crates/host-core/src/hosts/run.rs` (owner, confirm, `run.adbUse
 
 ## Liên kết
 
-- Web: `web-run.md`. Plan: `.planning/PLAN-v31-*.md`, `PLAN-v32-*.md`. E2E: `run-pane`, `layout-speed`, `flutter-preview`, `drawable-preview`.
+- Plan: `.planning/PLAN-v31-*.md`, `PLAN-v32-*.md`. E2E: `run-pane`, `layout-speed`, `flutter-preview`, `drawable-preview`.
 
 ## Kiểm file build + so 2 bản (G15, G20)
 

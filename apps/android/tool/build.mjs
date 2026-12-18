@@ -17,7 +17,7 @@ const STEPS = {
 export function plan(argv) {
   const step = argv.find((a) => !a.startsWith('-')) || 'all'
   if (!STEPS[step]) throw new Error(`unknown step ${step}; use ${Object.keys(STEPS).join(', ')}`)
-  if (argv.includes('--release')) throw new Error('release builds go through scripts/dist-tauri.mjs, not this script')
+  if (argv.includes('--release')) throw new Error('release builds go through scripts/remote-apk.mjs or scripts/dist-native.mjs, not this script')
   const props = []
   if (argv.includes('--same-id')) props.push('-Porrery.sameId=true')
   if (argv.includes('--skip-rust')) props.push('-Porrery.skipRust=true')

@@ -1,6 +1,6 @@
 # core-vm: P8 prompts, chat, secret, deepseek gate (WP-08.P8.2)
 
-Port thuần từ `apps/web/src/features/{prompts,chat,secretGuard,deepseek}`. Không IO, không đồng hồ, không timer: phần async (`ChatFeed`, `findTurnAt`, `fetchLastReply`, `laterNotice`, store Pinia deepseek) thành bước pure để host / `ui-api` chạy. Palette (`parsePrefix`, `bucketOf`, scope, `matchText`) đã xong ở `search/` (`core-vm-search.md`), P8.2 không làm lại. Report: `.planning/native-ui/wp/WP-08.P8.2-report.md`.
+Port thuần từ web cũ đã bỏ (prompts, chat, secretGuard, deepseek). Không IO, không đồng hồ, không timer: phần async (`ChatFeed`, `findTurnAt`, `fetchLastReply`, `laterNotice`, store Pinia deepseek) thành bước pure để host / `ui-api` chạy. Palette (`parsePrefix`, `bucketOf`, scope, `matchText`) đã xong ở `search/` (`core-vm-search.md`), P8.2 không làm lại. Report: `.planning/native-ui/wp/WP-08.P8.2-report.md`.
 
 ## prompts (`apps/core/crates/core-vm/src/prompts/`)
 - `model.rs`: `fits_draft(title, body, scope)` (độ dài đếm UTF-16, trim kiểu JS, ký tự điều khiển chặn), `to_prompt_error`, `auto_title`, `base_name`, `scope_matches`, `export_text(items, iso)`, `parse_import` (max 200 dòng, `prompts` rồi `items`), `looks_secret` (dùng `text::mask_secrets`), `normalize_body`, `strip_control_chars`.

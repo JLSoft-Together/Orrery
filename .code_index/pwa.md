@@ -41,7 +41,7 @@
 
 ## Liên kết
 
-- Gateway: `shell-remote.md`; relay: `relay.md`; docs `docs/orrery-remote.md`, `docs/remote-integration.md`. Plan: `.planning/PLAN-v98-ios-pwa.md`. Bản chi tiết cũ: `.code_index/archive/web-pwa-full.md`.
+- Relay: `relay.md`; docs `docs/orrery-remote.md`, `docs/remote-integration.md`. Plan: `.planning/PLAN-v98-ios-pwa.md`. Bản chi tiết cũ: `.code_index/archive/web-pwa-full.md`.
 
 - F14 role: `lib/role.ts` (`roleOf(hello)`, thiếu = `full`), hub `roleOf` / `canChat` / `canFull`; `viewOnlyFrom` coi `role:"view"` là chỉ xem; event `device.role` cập nhật `hello` (`machineData.ts`); lỗi `detail:"role"` không bật chỉ xem. Chip `components/RoleChip.vue` (Workspace, Terminal). Gõ terminal, Viewer sửa / git / run, tạo / quản lý pane cần `canFull`.
 - F17 deep link `/m/<m>/p/<p>` (`TerminalView.vue`): `deepLinkView` (`lib/deepLink.ts`) unpaired / waiting / gone / ready; chỉ summary mới từ phiên đang nối mới tính, max `DEEP_LINK_WAIT_MS` 20 s, khung chờ `.wait` trong stage; chưa ghép có nút Ghép.

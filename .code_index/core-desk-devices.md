@@ -29,7 +29,7 @@ Host: `apps/core/crates/host-core/src/hosts/devices.rs` (`devices.confirm`, `dev
 
 ## Liên kết
 
-- Web: `web-devices.md`. Plan: `.planning/PLAN-v61-adb-devices.md`. E2E: `devices`, `v97-device`, `v101-*` không liên quan.
+- Plan: `.planning/PLAN-v61-adb-devices.md`. E2E: `devices`, `v97-device`, `v101-*` không liên quan.
 
 ## QA lab: kịch bản, case, theo dõi crash (G17, G18, G19)
 

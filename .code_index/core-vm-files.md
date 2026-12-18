@@ -1,6 +1,6 @@
 # core-vm Files P6 (WP-02.21)
 
-Hàm thuần, không IO, port từ `apps/web/src/features/files/lib/**`; golden sinh từ vitest (`apps/web/src/golden/targets.ts`, adapter `tests/golden_fns/p6.rs`).
+Hàm thuần, không IO, port từ web cũ đã bỏ; golden JSON cố định, adapter `tests/golden_fns/p6.rs`.
 
 | Module Rust | Nguồn web | Golden module (case) |
 |---|---|---|
@@ -31,7 +31,7 @@ Quyết định / lệch so với web:
 - `build_request` nhận closure `dynamic` (uuid / timestamp do host cấp); golden dùng closure rỗng.
 - YAML (`parseTree` format yaml) chưa port: không có crate yaml; `parse_json_tree` chỉ JSON.
 - `is_mac` là tham số (golden dùng false).
-- Phần 2 không có golden sinh từ vitest (ràng buộc không sửa `apps/web`, thiếu target trong `golden/targets.ts`); thay bằng unit test Rust chép ca từ vitest gốc. Muốn golden thì thêm target + adapter `golden_fns` ở WP sau.
+- Phần 2 không có golden JSON; thay bằng unit test Rust chép ca từ vitest gốc. Muốn golden thì thêm target + adapter `golden_fns` ở WP sau.
 - `js_re::Re` thêm cờ `m` (multiline `^` / `$`) và `is_match_chars`; `mask_secrets` cần `m`.
 - `find_links` mô phỏng lookbehind của `LINK_RE` bằng tay (3 nhánh tiền tố đường dẫn); `is_loopback_url` không chuẩn hoá IPv4 rút gọn (`127.1`); `file_url_to_path` tự phân tích URL (host `localhost` thành rỗng, bỏ dot segment, giải mã % chặt).
 - `explorer_menu` trả khoá i18n (`label_key`, `name_param`, `hint_key`), host gọi `t`; cờ `disk.move` của web đặt tên `movable`.

@@ -8,8 +8,8 @@
 
 | File | Việc |
 |---|---|
-| `docs/qa/native/e2e-map.md` | mục 1: 130 dòng (mỗi `apps/shell/e2e/*.cjs` 1 dòng: nhóm, quyết định, kịch bản mới, cổng); mục 2: kịch bản gộp phủ nhiều tên `E:`; mục 3: kịch bản khung |
-| `scripts/e2e-coverage.mjs` | so `ls apps/shell/e2e/*.cjs` với mục 1; lấy tên `E:<tên>` từ SPEC-08a, 08b, 09, so với `meta.id` trong `apps/e2e-native/scenarios`; gọi `parity-ids-check` |
+| `docs/qa/native/e2e-map.md` | mục 1: 130 dòng (mỗi kịch bản E2E cũ 1 dòng: nhóm, quyết định, kịch bản mới, cổng; bộ `.cjs` Tauri đã bỏ); mục 2: kịch bản gộp phủ nhiều tên `E:`; mục 3: kịch bản khung |
+| `scripts/e2e-coverage.mjs` | đọc mục 1 của e2e-map; lấy tên `E:<tên>` từ SPEC-08a, 08b, 09, so với `meta.id` trong `apps/e2e-native/scenarios`; gọi `parity-ids-check` |
 | `scripts/parity-ids-check.mjs` | id đầu hàng SPEC-08a / 08b: trùng, prefix chung 2 file, QA prefix, dòng không "Bỏ" thiếu mã `G:E:S:U:`, mỗi `D<n>` SPEC-01 mục 13 có dòng SVC |
 | `scripts/parity-ids-check.allow` | ngoại lệ có lý do: `<rule> <id> <lý do>` |
 | `apps/e2e-native/scenarios/{shell,settings,agent}` | kịch bản khung + `settings-pages`, `settings-search`, `agent-palette` |
@@ -22,7 +22,7 @@
 ## Bất biến
 
 - `e2e-coverage.mjs` đọc cột `applies_embed` của `docs/qa/native/e2e-baseline-4.1-{mac,win}.csv`: giá trị lạ là lỗi, script lệch là cảnh báo; thiếu CSV thì ghi treo.
-- `qa-fast` chạy `e2e-coverage` khi diff chạm `scenarios/`, `apps/shell/e2e/`, `e2e-map.md`; chạy `qa-remote --selftest` khi chạm `scripts/qa-remote.*`.
+- `qa-fast` chạy `e2e-coverage` khi diff chạm `scenarios/`, `e2e-map.md`; chạy `qa-remote --selftest` khi chạm `scripts/qa-remote.*`.
 - Fixture chỉ bind loopback; `connectWsTransport` từ chối host khác 127.0.0.1 / localhost.
 - Lệnh bridge `mcp`, `seed telegram|phone`, `seed workspace {waiting, menu}` chưa có trong SPEC-09 4.2: kịch bản skip khi `unsupported`.
 

@@ -22,4 +22,4 @@ Khung chung, bất biến: `ui-api.md`. Kiểu bọc giống `ui-api-git.md`: `b
 - Kênh chạm máy (`run-env` / `run-toolchain` android, `layout-status`) chỉ so cũ / typed, không ghi fixture (đường JDK theo máy).
 - Resp ép từ `Value`: field handler cũ có mà struct thiếu sẽ rơi im lặng; shape mới phải có fixture hoặc dòng `inline()`. Phần sâu để `unknown` (`viewTree`, `diagnostics`, layout đã lưu, `scope` / `request` của `devfs-*`).
 - Số lớn (`size`, `at`, `bytes`) dùng `f64` + `ts(type = "number")`; số nguyên nhỏ `u32` / `i32`.
-- 2 kênh shell của domain devices (`ccm:capture-guest`, `ccm:capture-rect`, `apps/shell/src/ccm.rs`) chưa typed, chờ host-core.
+- 2 kênh của domain devices (`ccm:capture-guest`, `ccm:capture-rect`) chưa typed, chờ host-core.

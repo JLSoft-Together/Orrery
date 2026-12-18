@@ -25,7 +25,7 @@ Model gốc, bất biến chung: `term-core.md`. Port `shellMarks.ts`, `termBook
 
 ## Test
 
-- Golden: `apps/core/crates/term-core/tests/fixtures/golden/marks.json` do `npx tsx apps/core/crates/term-core/tests/golden/export_marks.mts` sinh (TZ UTC); test `apps/core/crates/term-core/tests/golden_marks.rs` (parse 633, escape, elapsed, redact, sanitize, output prompt, tracker 13 kịch bản, bookmark 5, history).
+- Golden: `apps/core/crates/term-core/tests/fixtures/golden/marks.json` là spec cố định, TZ UTC (không còn TS để sinh lại); test `apps/core/crates/term-core/tests/golden_marks.rs` (parse 633, escape, elapsed, redact, sanitize, output prompt, tracker 13 kịch bản, bookmark 5, history).
 - Model thật: `apps/core/crates/term-core/tests/marks_model.rs` (fixture `zsh-osc633`, `cmd-error-exit2`, nonce, replay, alt, cắt khối 7 byte, cắt scrollback, jump).
 - Bench: `cargo test --release -p term-core --test bench_marks -- --ignored --nocapture`.
 

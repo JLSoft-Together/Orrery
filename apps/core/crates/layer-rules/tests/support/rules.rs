@@ -74,23 +74,6 @@ pub const RULES: &[Rule] = &[
     rule("ffi-remote", &["core-remote-proto"], Ext::Only(&["uniffi", "base64", "chacha20poly1305", "hkdf", "sha2", "zeroize", "serde_json"])),
     rule("layer-rules", &[], Ext::Only(&[])),
     rule(
-        "apps/shell",
-        &[
-            "host-core",
-            "core-prefs",
-            "core-instance",
-            "ui-base",
-            "core-serve",
-            "core-desk",
-            "core-procs",
-            "core-monitor",
-            "core-store",
-            "core-transcript",
-            "core-remote-proto",
-        ],
-        Ext::AnyExcept(&["gpui*", "uniffi*"]),
-    ),
-    rule(
         "apps/win",
         &["ui-api", "core-vm", "ui-base", "term-core", "core-syntax", "core-instance", "host-core", "e2e-host", "e2e-proto"],
         Ext::AnyExcept(&["tauri*", "uniffi*"]),

@@ -16,6 +16,6 @@ Bất biến: transport là `Channels` (`FfiChannels` thật, `FakeChannels` / `
 
 - `Drop/DropPaths.swift`: `extract([URL])` (chỉ file URL, `standardizedFileURL`, bỏ trùng, max 200), `quote` / `text` (shell quote, không Enter).
 - `Drop/FileDrop.swift`: `DropSink`, `PaneDropSink(input: PaneInput)`, modifier `.fileDrop(into:sink:targeted:)` (`.dropDestination(for: URL.self)`). Chưa gắn vào view terminal (chờ WP-06.14 router / pane view).
-- `Lifecycle/MoveToApplications.swift`: bản Swift của `apps/shell/src/mac_move.rs` (`shouldOffer`, `target`, `removableOriginal`, `trashPath`, `offer(env:texts:now:)`), `MoveEnv` để test. `Lifecycle/SystemMoveEnv.swift`: FS thật, `ditto`, NSAlert, relaunch `sleep 1; open -n`. `AppController.offerMove` gọi sau `startCore` (+1 s), chỉ khi `SystemMoveEnv.packaged` (Release, không `CCM_E2E_ISOLATED`).
+- `Lifecycle/MoveToApplications.swift`: bản Swift của logic "move to Applications" của vỏ Tauri cũ (`shouldOffer`, `target`, `removableOriginal`, `trashPath`, `offer(env:texts:now:)`), `MoveEnv` để test. `Lifecycle/SystemMoveEnv.swift`: FS thật, `ditto`, NSAlert, relaunch `sleep 1; open -n`. `AppController.offerMove` gọi sau `startCore` (+1 s), chỉ khi `SystemMoveEnv.packaged` (Release, không `CCM_E2E_ISOLATED`).
 - Clipboard (text + ảnh PNG) đã có từ WP-06.2 trong `MacUi.swift`, không đổi.
 - Power / sleep (5.9): không code Swift, không đăng ký `willSleep` / `didWake` (C7); keep-awake ở host-core.

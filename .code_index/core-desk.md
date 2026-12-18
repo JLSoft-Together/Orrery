@@ -1,10 +1,10 @@
 # core-desk: kênh `ccm:*` của trang (tổng quan)
 
-Đường vào: `apps/core/crates/core-desk/src/lib.rs` (`Desk::standard`, `Desk::on`, `Desk::dispatch_with`, `Ctx`, `DeskEnv`, `DeskIo`). Lib thuần, không phụ thuộc Tauri. Vỏ gọi qua `apps/shell/src/desk.rs`.
+Đường vào: `apps/core/crates/core-desk/src/lib.rs` (`Desk::standard`, `Desk::on`, `Desk::dispatch_with`, `Ctx`, `DeskEnv`, `DeskIo`). Lib thuần, không phụ thuộc vỏ UI.
 
 ## Luồng một kênh
 
-Trang `window.ccmDesktop.invoke(channel, ...)` (shim `apps/shell/shim/preload.ts`, sinh bởi `scripts/gen-desk-shim.mjs`) -> command `ccm` (`apps/shell/src/ccm.rs`) -> `apps/core/crates/host-core/src/ipc/mod.rs::dispatch` -> `Desk::dispatch_with` -> handler đăng ký bằng `desk.on(MODULE, "ccm:...", |ctx, args| ...)`. Gọi ngược vỏ: `ctx.host(method, params)` -> `apps/shell/src/hosts.rs`. Event ra trang: `ctx.emit` / `Emitter`.
+Native gọi `ccm:*` -> `apps/core/crates/host-core/src/ipc/mod.rs::dispatch` -> `Desk::dispatch_with` -> handler đăng ký bằng `desk.on(MODULE, "ccm:...", |ctx, args| ...)`. Gọi ngược vỏ: `ctx.host(method, params)` -> `apps/core/crates/host-core/src/hosts/mod.rs::call`. Event ra trang: `ctx.emit` / `Emitter`.
 
 ## Bảng module -> file index
 
@@ -18,8 +18,8 @@ Trang `window.ccmDesktop.invoke(channel, ...)` (shim `apps/shell/shim/preload.ts
 | `disk/` | Disk host (mở file, không gian) | `core-disk.md` |
 | `backup/`, `restore.rs`, `appearance.rs` | backup / khôi phục prompt, giao diện | tại file |
 | `build_clean/`, `release_check/`, `libs/` | dọn build, kiểm phát hành, kiểm phiên bản lib | tại thư mục |
-| `claude_hooks/`, `extensions/`, `bridge/`, `agent_status/`, `agent_data/`, `deepseek/` | cài hook / MCP / plugin, statusline, dữ liệu agent | `web-settings.md` (phía trang) |
-| `github/` | tài khoản GitHub (token niêm phong qua `keychain.rs`); issue qua `gh` CLI `ccm:gh-issues` (`github/issues.rs`, lỗi `gh.login` / `gh.missing` / `no-remote`); PR / CI `ccm:gh-pr`, `ccm:gh-ci` (`github/ipc.rs`), API ghi `github/api.rs::send`, theo dõi CI nền `github/ci_watch.rs::CiWatch` (30s, max 60 phút, max 8) -> `ccm:gh-event` + `desk:tg-ci` + `desk:phone-episode` | `web-settings.md`, `web-git.md` |
+| `claude_hooks/`, `extensions/`, `bridge/`, `agent_status/`, `agent_data/`, `deepseek/` | cài hook / MCP / plugin, statusline, dữ liệu agent | (UI cũ đã bỏ) |
+| `github/` | tài khoản GitHub (token niêm phong qua `keychain.rs`); issue qua `gh` CLI `ccm:gh-issues` (`github/issues.rs`, lỗi `gh.login` / `gh.missing` / `no-remote`); PR / CI `ccm:gh-pr`, `ccm:gh-ci` (`github/ipc.rs`), API ghi `github/api.rs::send`, theo dõi CI nền `github/ci_watch.rs::CiWatch` (30s, max 60 phút, max 8) -> `ccm:gh-event` + `desk:tg-ci` + `desk:phone-episode` | (UI cũ đã bỏ) |
 | `errseen.rs` | G27 đếm lỗi đã gặp theo project + chữ ký + ngày local; kênh `ccm:error-seen` `{project, kind run|tool|pane, text, id, day}` -> `{count, prev}`; chữ ký = 20 dòng cuối chuẩn hoá (bỏ số, path, hash, ANSI) rồi sha256 16 hex, file `error-seen.json` `v:1` chỉ chứa hash (max 400 key, 60 ngày, 200 id chống đếm lặp) | tại file, `core-desk-telegram.md` |
 | `cmdhist.rs` | lịch sử lệnh shell theo project, max 200, che secret; kênh `ccm:cmdhist-*` | tại file |
 | `update/`, `power/`, `resources.rs`, `pages.rs`, `editors.rs`, `layouts.rs` | cập nhật, keep awake, Resources, trang phụ. `update/` (WP-10.3): `semver.rs::parse_semver` (pre `-preview.N`, so sánh theo pre), `github.rs` (`is_allowed_feed` nhận `feed-*/latest.json`, `parse_min_macos`, bỏ tag prerelease), `pick.rs::pick_asset` (version >= 5 chọn tên `_`, rồi tên cũ), `core.rs::blocked_by_min_os` (lỗi `min-os`), fetch theo max 5 hop qua `is_allowed_hop` | tại file |
@@ -34,5 +34,5 @@ Trang `window.ccmDesktop.invoke(channel, ...)` (shim `apps/shell/shim/preload.ts
 ## Liên kết
 
 - `handoff.rs` (G3 / G10): kênh `ccm:handoff-list`, `ccm:handoff-preview`, `ccm:real-paths`; chỉ đọc, mask secret, không symlink.
-- Thêm kênh: viết handler trong module, `register` ở `Desk::standard`, thêm vào danh sách kênh của vỏ nếu vỏ tự xử lý (`apps/shell/src/ccm.rs`), type phía web ở `packages/shared/src/*.ts` và `apps/web/src/core/lib/desktop.ts`.
+- Thêm kênh: viết handler trong module, `register` ở `Desk::standard`, type dùng chung ở `packages/shared/src/*.ts`.
 - Plan: `.planning/PLAN-v87-step6-*.md`. Test: `apps/core/crates/core-desk/tests/`.

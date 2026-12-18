@@ -19,7 +19,7 @@
 | `apps/core/crates/core-http/src/client/mod.rs::ClientMessage` | parse + validate message trang gửi |
 | `apps/core/crates/core-http/src/cookie.rs` | `GET /?k=<key>` -> cookie `ccm_app`, redirect |
 | `apps/core/crates/core-http/src/origin.rs` | Host / Origin / app key (so sánh hằng thời gian) |
-| `apps/core/crates/core-http/src/static_files.rs` | phục vụ `apps/web/dist`, SPA fallback |
+| `apps/core/crates/core-http/src/static_files.rs` | phục vụ thư mục `CCM_WEB_DIST` (mặc định rỗng = 404 "Web UI not bundled"), SPA fallback |
 | `apps/core/crates/core-http/src/tap.rs::StoreTap` | view in-process cho remote gateway |
 | `apps/core/crates/core-store/src/store/mod.rs` | `Store`: terminals / agents / links / activity, setter phát event |
 | `apps/core/crates/core-store/src/model.rs` | model serde, khớp `packages/shared/src/types.ts` |
@@ -34,5 +34,5 @@
 
 ## Liên kết
 
-- Thêm message WS client -> server: `packages/shared/src/types.ts::ClientMessage`, `core-http/src/client/mod.rs`, `core-serve/src/dispatch.rs`, phía web `apps/web/src/app/stores/connection.ts`.
+- Thêm message WS client -> server: `packages/shared/src/types.ts::ClientMessage`, `core-http/src/client/mod.rs`, `core-serve/src/dispatch.rs`.
 - Plan: `.planning/PLAN-v87-step5-*.md`. Tiếp theo: `core-monitor.md`, `core-toast-bridge.md`.

@@ -20,7 +20,7 @@ Daemon layoutlib (Paparazzi) cho XML Layout Preview, JSON-RPC 2.0 qua stdio. `ap
 
 ## packages/mist-tokens
 
-Token màu / palette dùng chung cho web desktop và PWA (`@ccm/mist-tokens/tokens.css`, `palettes.css`). Dùng ở `web-next.md`.
+Token màu / palette dùng chung cho web desktop và PWA (`@ccm/mist-tokens/tokens.css`, `palettes.css`).
 
 ## apps/mobile (Flutter + Rust)
 

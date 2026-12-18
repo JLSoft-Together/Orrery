@@ -32,7 +32,7 @@
 ## Golden
 
 - `tests/golden_fns/workspace.rs`: lib (`ws_layout`, `ws_presets`, `ws_snap`, `ws_split_hint`, `ws_undo`, `ws_stage`).
-- `ws_model` (111 kịch bản): helper `apps/web/src/golden/workspaceScenario.ts` chạy store Pinia thật theo `steps` (`$n` = key kết quả bước n, `$n.tab` = tab chứa), key alias `p~N` / `t~N`, `Date.now` + `randomUUID` cố định; test `workspaceScenario.test.ts`. Runner Rust `tests/golden_fns/ws_model.rs` (SeqIds stamp `~`, storage giả lập, op `persist` / `reload` / `clock` / `namer` / `terminals`).
+- `ws_model` (111 kịch bản): helper golden JSON cố định chạy store Pinia thật theo `steps` (`$n` = key kết quả bước n, `$n.tab` = tab chứa), key alias `p~N` / `t~N`, `Date.now` + `randomUUID` cố định; test `workspaceScenario.test.ts`. Runner Rust `tests/golden_fns/ws_model.rs` (SeqIds stamp `~`, storage giả lập, op `persist` / `reload` / `clock` / `namer` / `terminals`).
 - `ws_store` (17): hàm thuần `workspace.ts` spy trong `workspace.test.ts`; runner `ws_store.rs`.
 - `setup.ts` hỗ trợ hàm async (ghi output sau khi Promise xong).
 

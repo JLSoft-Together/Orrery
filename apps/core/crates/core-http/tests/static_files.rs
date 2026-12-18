@@ -77,6 +77,15 @@ async fn an_unbuilt_web_dist_answers_404() {
     let (server, _) = serve(temp_dir("empty"), |_| {}, Hooks::default()).await;
     let reply = get(server.port(), "/", &[]).await;
     assert_eq!(reply.status, 404);
-    assert_eq!(reply.text(), "Web UI not built. Run: npm run build");
+    assert_eq!(reply.text(), "Web UI not bundled");
+    server.shutdown().await;
+}
+
+#[tokio::test]
+async fn no_web_dist_answers_404_without_reading_the_disk() {
+    let (server, _) = serve(std::path::PathBuf::new(), |_| {}, Hooks::default()).await;
+    let reply = get(server.port(), "/index.html", &[]).await;
+    assert_eq!(reply.status, 404);
+    assert_eq!(reply.text(), "Web UI not bundled");
     server.shutdown().await;
 }

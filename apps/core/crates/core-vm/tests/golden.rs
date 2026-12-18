@@ -91,7 +91,7 @@ fn sha256_matches_known_vectors() {
 #[test]
 fn golden_lock() {
     let problems = lock_problems(&golden_dir());
-    assert!(problems.is_empty(), "golden.lock does not match the case files (edited by hand?): use `node scripts/golden-export.mjs --accept <module> --reason ...`\n{}", problems.join("\n"));
+    assert!(problems.is_empty(), "golden.lock does not match the case files (edited by hand?): use `node scripts/golden-check.mjs --accept <module> --reason ...`\n{}", problems.join("\n"));
 }
 
 #[test]

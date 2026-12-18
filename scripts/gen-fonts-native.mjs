@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto'
 import { spawnSync } from 'node:child_process'
-import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -260,7 +260,6 @@ async function build() {
   for (const src of APP_SOURCES) app.push(await buildRelease(src, next))
   writeFileSync(LOCK, `${JSON.stringify(next, null, 2)}\n`)
   writeFileSync(MANIFEST, `${JSON.stringify({ version: 1, fonts: families, app }, null, 2)}\n`)
-  copyFileSync(path.join(ROOT, 'apps/web/public/fonts-LICENSES.txt'), path.join(OUT, 'LICENSES.txt'))
   writeWinData([...families, ...app])
   rmSync(work, { recursive: true, force: true })
 }

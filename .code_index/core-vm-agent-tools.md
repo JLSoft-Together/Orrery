@@ -1,6 +1,6 @@
 # core-vm: agent_tools (WP-08.P8.1) + chip tài khoản (WP-08.P4.16)
 
-View-model thuần cho P8 (turn review, queue, clash, overlap, resume, perm advisor, context, plan board, session tools, commit footer), port từ `apps/web/src/features/agent-tools/lib/*`, khớp TS qua golden. Không IO: host đọc / ghi prefs, gọi `ui-api`.
+View-model thuần cho P8 (turn review, queue, clash, overlap, resume, perm advisor, context, plan board, session tools, commit footer), port từ web cũ đã bỏ, khớp TS qua golden. Không IO: host đọc / ghi prefs, gọi `ui-api`.
 Report: `.planning/native-ui/wp/WP-08.P8.1-report.md`, `.planning/native-ui/wp/WP-08.P4.16-report.md`.
 
 ## Module (`apps/core/crates/core-vm/src/agent_tools/`)
@@ -18,7 +18,7 @@ Report: `.planning/native-ui/wp/WP-08.P8.1-report.md`, `.planning/native-ui/wp/W
 - `ui-api::accounts` list / pick đã type hoá + contract test từ trước (`ui-api/src/accounts/`, `tests/contract_accounts.rs`).
 
 ## Golden
-- Target `at_*` 15 module trong `apps/web/src/golden/targets.ts` (137 case). Runner `tests/golden_fns/{agent_tools,agent_tools_more}.rs`. Unit thêm: `tests/agent_tools.rs`, `prefs.rs`, `chip.rs`.
+- Target `at_*` 15 module trong golden JSON cố định (137 case). Runner `tests/golden_fns/{agent_tools,agent_tools_more}.rs`. Unit thêm: `tests/agent_tools.rs`, `prefs.rs`, `chip.rs`.
 - `serializeWarned` không vào golden: input Set mất thứ tự chèn khi export; test bằng Rust.
 - Hàm callback (`turnKey`, `alive`, `inside`, `keyOf`) tra bảng theo tham số đầu (`by_first`), vì `.filter` truyền thêm index.
 - `at_touches/caps-the-number-of-files.json` khoảng 1 MB (test cap 2000 file).

@@ -150,7 +150,7 @@ codex -c "mcp_servers.orrery.url=http://127.0.0.1:4317/mcp" -c mcp_servers.orrer
 
 Same feature as §11aw of `claude-code-integration.md`; only what differs for Codex.
 
-- **Home.** `CODEX_HOME=<home>`, `<home>` = `<data dir>/accounts/codex/<id>/home`; `system` = `CODEX_HOME` or `~/.codex` (`core-desk/src/accounts/mod.rs:47,78`). Spawn sets `CODEX_HOME` for the `codex` preset only (`apps/shell/src/account_env.rs`, `pty.rs:141-143`).
+- **Home.** `CODEX_HOME=<home>`, `<home>` = `<data dir>/accounts/codex/<id>/home`; `system` = `CODEX_HOME` or `~/.codex` (`core-desk/src/accounts/mod.rs:47,78`). Spawn sets `CODEX_HOME` for the `codex` preset only (`apps/core/crates/host-core/src/pty/account_env.rs`).
 - **Layout** (`accounts/layout.rs:59-103`).
   - Private: `auth.json`, `auth.json.lock`, `auth.lock`, `cap_sid`, `installation_id`, `app-server-*`, `*-locks`, `log`, `*.db*`, `*.sqlite*`, `sqlite/`, `chrome-native-hosts-v2.json`, `sandbox.*.log`, `secrets`, `process_manager`, `node_repl`, `browser`, `computer-use`, `tui-thread-reference-capabilities`, `rollout-migrations`, `ambient-suggestions`, `packages`, `vendor_imports`, `visualizations`, `pets`, `code-review-plugin`, `cache`, `models_cache.json`, `version.json`, `tmp`.
   - Shared by junction: every other directory (`sessions`, `archived_sessions`, `skills`, `plugins`, `rules`, `memories`...).

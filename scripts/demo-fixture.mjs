@@ -230,7 +230,7 @@ if (canMessage) for (let k = 0; k < PEERS; k++) sendPeer(...peerPair())
 
 console.log(`[demo] fixture root ${ROOT}`)
 console.log(`[demo] ${SESSIONS} sessions, ${SUBAGENTS} subagents each, tick ${TICK_MS}ms${canMessage ? `, ${PEERS} peer messages seeded` : ''}`)
-console.log(`[demo] run core: CLAUDE_CONFIG_DIR=${ROOT} CCM_VERIFY_PROCESSES=0 npm run dev`)
+console.log(`[demo] run core: CLAUDE_CONFIG_DIR=${ROOT} CCM_VERIFY_PROCESSES=0 cargo run -j 4 --manifest-path apps/core/Cargo.toml -p core-bin --bin orrery-core -- serve --dev`)
 
 let ticks = 0
 const timer = setInterval(() => {

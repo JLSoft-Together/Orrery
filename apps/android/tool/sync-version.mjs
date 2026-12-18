@@ -1,13 +1,14 @@
 import { readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { phoneVersionCode } from '../../../scripts/dist-tauri.mjs'
+import { phoneVersionCode } from '../../../scripts/phone-apk.mjs'
+import { readSource } from '../../../scripts/version.mjs'
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..')
 export const VERSION_FILE = path.join(REPO, 'apps/android/version.properties')
 
 export function desktopVersion() {
-  return JSON.parse(readFileSync(path.join(REPO, 'apps/shell/package.json'), 'utf8')).version
+  return readSource(REPO)
 }
 
 export function versionProperties(version) {

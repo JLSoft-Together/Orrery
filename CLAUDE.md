@@ -1,35 +1,34 @@
 # CLAUDE.md
 
-Guidance for Claude Code in this repo. Scope source of truth: `PLAN.md`. Verified data sources: `docs/claude-code-integration.md` (Claude Code 2.1.289), `docs/codex-integration.md` (Codex CLI 0.162.0). History (v1 to v108): `docs/features-history.md`.
+Guidance for Claude Code in this repo. Scope source of truth: `PLAN.md`. Verified data sources: `docs/claude-code-integration.md` (Claude Code 2.1.289), `docs/codex-integration.md` (Codex CLI 0.162.0). History (v1 to v108): `docs/features-history.md`. Tauri + Vue web UI (4.x) removed 2026-12-18 (git history only).
 
 ## What this is
 
-**Orrery**: local-only desktop app (Windows exe, macOS dmg; Tauri 2 + Rust core + Vue UI) that observes Claude Code and Codex CLI sessions in realtime (sessions, terminals, agent hierarchy), plus Workspace panes, Disk, Devices, Run pane, Telegram bot and phone app (Orrery Remote). Old prefixes kept: npm `@ccm/*`, `CCM_*`, `ccm.*` keys, appId `dev.ccm.monitor`, data dir `ccm`.
+**Orrery**: local-only desktop app (Windows exe: Rust GPUI `apps/win`; macOS dmg: SwiftUI `apps/mac`; shared Rust core `apps/core`) that observes Claude Code and Codex CLI sessions in realtime (sessions, terminals, agent hierarchy), plus Workspace panes, Disk, Devices, Run pane, Telegram bot and phone app (Orrery Remote). Old prefixes kept: npm `@ccm/*`, `CCM_*`, `ccm.*` keys, appId `dev.ccm.monitor`, data dir `ccm`.
 
 ## Commands
 
 npm workspaces (no pnpm). From repo root:
 
-- `npm install`; `npm test` (Vitest; one file: `npm test -w @ccm/web -- <path>`); `npm run typecheck` (`tsc` / `vue-tsc`; no linter).
-- `npm run qa`: fast check from `git diff` (`scripts/qa-fast.mjs`: typecheck, `vitest related`, touched crates, mapped E2E). Flags `--dry`, `--no-e2e`, `--no-cargo`, `--base=<ref>`.
-- `npm run dev`: `orrery-core serve --dev` (`127.0.0.1:4317`, no app key, no terminals) + Vite (`127.0.0.1:5173`). Give it its own `CCM_DATA_DIR`.
-- `npm run shell:dev`: build web, generate the shim (`scripts/gen-desk-shim.mjs`), run the Tauri shell (debug: port 4419, temp data dir).
-- `npm run dist` (host OS only: `dist:win` NSIS, `dist:mac` dmg, via `scripts/dist-tauri.mjs`).
-- E2E (CDP): `npm run e2e -w @ccm/shell` or `node apps/shell/e2e/<name>.cjs`, after building web, shim, shell.
-- Rust: `cargo test --locked -j 4` in `apps/core` and in `apps/shell` (PowerShell on Windows; Git Bash `link` shadows `link.exe`).
-- Phone check: `node scripts/qa-remote.mjs`. Fake sessions: `node scripts/demo-fixture.mjs` (flags in `docs/env.md`).
-- Env vars: `docs/env.md`. The app serves only when the shell starts it (`CCM_APP_KEY`) or with `--dev`.
+- `npm install`; `npm test` (Vitest in `apps/pwa`, `packages/*`); `npm run typecheck` (`tsc` / `vue-tsc`; no linter).
+- `npm run qa`: fast check from `git diff` (`scripts/qa-fast.mjs`, native map `scripts/qa-native-map.json`). Flags `--dry`, `--no-cargo`, `--no-native`, `--base=<ref>`.
+- Rust: `cargo test --locked -j 4` in `apps/core` (`--workspace`) and `apps/win` (PowerShell: Git Bash `link` shadows `link.exe`); Windows app: `cargo run -j 4` in `apps/win`. Mac: `apps/mac` (`xcodegen generate`, `xcodebuild`).
+- Release: `npm run dist:native -- --win|--mac --preview|--stable` (`scripts/dist-native.mjs`); version source: `source` in `apps/core/version.json`; phone APK staged in `resources/apk/` (`scripts/phone-apk.mjs`).
+- Golden cases (`core-vm/tests/golden`) are frozen specs; after a hand edit: `node scripts/golden-check.mjs --accept <module> --reason "..."`.
+- E2E: `npm run e2e -w @ccm/e2e-native`. Phone check: `node scripts/qa-remote.mjs`. Fake sessions: `node scripts/demo-fixture.mjs`.
+- Env vars: `docs/env.md`. `orrery-core serve` needs `CCM_APP_KEY` (native host sets it) or `--dev`.
 
 ## Architecture
 
 ```
-apps/shell          Tauri 2 shell (Rust): window, tray, shim `window.ccmDesktop`, hosts, MCP `orrery`, phone remote host, disk
-apps/core/crates    Rust: core-serve (orrery-core serve), core-http, core-store, core-monitor, core-transcript,
-                    core-sources, core-procs, core-pty, core-desk (all `ccm:*` channels), core-disk, core-toast,
-                    core-bridge, core-remote-proto / -wasm
-apps/web            Vue 3 + TS + Vite + Tailwind + Pinia + vue-i18n: core (shared), app, features/<f> under src/
-packages/shared     event protocol + shared types; packages/mist-tokens, packages/habblaud (Office, lazy)
-apps/pwa, apps/mobile, apps/relay   phone clients and Cloudflare relay; apps/layout-daemon: Kotlin layoutlib daemon
+apps/win            Windows app, Rust GPUI: kit, features, i18n, packaging (Packager.toml, nsis)
+apps/mac            macOS app, SwiftUI (OrreryUI, Feature*), Rust core via ffi-swift
+apps/core/crates    Rust: host-core (hosts, MCP `orrery`, phone remote, toasts, tray), core-vm (view models),
+                    ui-base (i18n, theme tokens), ui-api, term-core, core-serve, core-http, core-store,
+                    core-monitor, core-transcript, core-pty, core-desk (`ccm:*` channels), core-disk, core-toast,
+                    core-remote-proto, ffi-swift, layer-rules
+packages/shared     event protocol + shared types; packages/mist-tokens (theme JSON), packages/habblaud
+apps/pwa, apps/mobile, apps/android, apps/relay   phone clients, Cloudflare relay; apps/layout-daemon: layoutlib daemon
 ```
 
 Contracts: on connect one `snapshot`, then incremental events (`packages/shared/src/types.ts`); unknown events / fields ignored, unknown statuses map to `unknown`. Identity comes from process / session, never the title. Prefer official hooks and session files over scraping ANSI; do not guess undocumented formats. On disconnect keep the last state, marked stale. No high-frequency polling, no database.
@@ -59,17 +58,17 @@ Contracts: on connect one `snapshot`, then incremental events (`packages/shared/
 
 - Never show token counts without reliable data; never invent values.
 - Sanitize session contents, env, secrets and raw tool arguments before the frontend or logs. Exception: `tool.span` carries absolute `path` + `access` of Edit / Write / MultiEdit / NotebookEdit / Read only (§11ar).
-- No horizontal page scroll (`overflow-x-hidden`).
-- All UI strings via vue-i18n (`en`, `vi`); all colors via theme tokens (dark / light); status = icon + text + color, never color alone. Rules: `.planning/COLOR-SYSTEM.md`.
-- Shape tokens (`--radius-*`, `--ccm-*` in `style.css` / `themes.css`) and utilities (`ccm-panel`, `ccm-chip`, `ccm-seg`...): never branch on the theme id in a component.
+- No horizontal scroll in any view.
+- All UI strings via the i18n catalogs (`en`, `vi`: `apps/core/crates/ui-base/i18n`, `apps/win/i18n`, mac `HostL10n`); all colors via theme tokens (dark / light); status = icon + text + color, never color alone. Rules: `.planning/COLOR-SYSTEM.md`.
+- Theme and shape tokens come from `ui-base` (`apps/core/crates/ui-base/src/theme`, generated by `scripts/gen-theme-native.mjs`): never branch on the theme id in a component.
 - Design system Apple (macOS HIG), spec `.planning/AUDIT-v18-deck-reference.md` §4. Themes: `orrery-light` / `orrery-dark`, `galaxy` (dark default); older themes behind "View all". Details: `docs/visual-style.md`.
-- Fonts: bundled (`fonts.css`), never from the network.
-- Visual style: dense, calm dev tool; no gradients, no `backdrop-filter`, no blur (Mist panels solid, `data-glass='reduced'`; blur froze resizing). Exceptions: faint static Galaxy stars (`ccm.stars*`), mist background under `:root[data-ui='next']`.
+- Fonts: bundled (`assets/fonts`, `scripts/gen-fonts-native.mjs`), never from the network.
+- Visual style: dense, calm dev tool; no gradients, no blur (panels solid). Exception: faint static Galaxy stars (`ccm.stars*`).
 - Frontend work: load skills `frontend-design:frontend-design` and `ui-ux-pro-max:ui-ux-pro-max`; new UI / features start with an HTML wireframe.
 - No comments in code (owner rule). "Why" / invariant notes go to `.code_index/`, `.planning/` or `bug_pool/`.
 
 ## Code index
 
-Read `.code_index/lookup.md` first, then 1-2 module files (listed in `.code_index/README.md`). After a task update the module file and one line in `_meta.md`; run `node scripts/index-check.mjs`. Web import rules: `apps/web/src/importRules.test.ts`; move files with `scripts/web-move.mjs`.
+Read `.code_index/lookup.md` first, then 1-2 module files (listed in `.code_index/README.md`). After a task update the module file and one line in `_meta.md`; run `node scripts/index-check.mjs`.
 
 Deviations from `PLAN.md` only when a Claude Code limitation forces them, documented in `docs/claude-code-integration.md`.

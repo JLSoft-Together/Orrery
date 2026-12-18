@@ -1,17 +1,17 @@
 # lookup: việc -> chỗ bắt đầu
 
-Đọc trước mọi task, rồi mở 1-2 module được trỏ tới. Path tính từ gốc repo, web tính từ `apps/web/src/`. Kiểm: `node scripts/index-check.mjs`.
+Đọc trước mọi task, rồi mở 1-2 module được trỏ tới. Path tính từ gốc repo. Kiểm: `node scripts/index-check.mjs`.
 
 ## Vỏ, kênh, giao thức
 
 | Việc | Bắt đầu ở |
 |---|---|
-| Thêm kênh `ccm:*` từ trang | `apps/shell/src/ccm.rs::ccm` -> `apps/core/crates/host-core/src/ipc/mod.rs::dispatch`; type `core/lib/desktop.ts`; shim `scripts/gen-desk-shim.mjs` |
+| Thêm kênh `ccm:*` | `apps/core/crates/host-core/src/ipc/mod.rs::dispatch`, `apps/core/crates/core-desk/src/lib.rs::Desk::standard` |
 | Message WS client -> server / event server -> client | `packages/shared/src/types.ts::ClientMessage` / `::MonitorEvent`, `apps/core/crates/core-serve/src/dispatch.rs` |
 | Thêm tool MCP `orrery` | `apps/core/crates/core-desk/src/mcp/tools.json`, handler `mcp/t_*.rs` (vd `t_todo.rs`), `apps/core/crates/host-core/src/mcp.rs::WorkspaceBridge` |
-| Deep link, cửa sổ chính, thu nhỏ | `apps/core/crates/host-core/src/links.rs::handle`, `apps/shell/src/window.rs::create_main`, `window.rs::minimized_size` |
+| Deep link, cửa sổ chính, thu nhỏ | `apps/core/crates/host-core/src/links.rs::handle`, `apps/win/src/window/bounds.rs` |
 | Env / cổng / app key | `apps/core/crates/core-serve/src/config.rs::ServeConfig`, `apps/core/crates/host-core/src/config.rs::ShellConfig`, `docs/env.md` |
-| Child webview Browser pane, keychain | `apps/shell/src/guest.rs`, `apps/core/crates/host-core/src/vault.rs`, `apps/core/crates/core-desk/src/keychain.rs` |
+| Keychain, vault | `apps/core/crates/host-core/src/vault.rs`, `apps/core/crates/core-desk/src/keychain.rs` |
 | Cập nhật app, updater native, đóng gói | `host-core/src/update.rs` + `update/*` (`host-core-update.md`), `scripts/dist-native.mjs` |
 
 ## Terminal, quan sát, toast, tray
@@ -70,7 +70,6 @@
 |---|---|
 | App mac | `.code_index/mac.md`, `mac-kit.md`, `mac-core.md`, `mac-views.md`, `mac-tools.md` |
 | Gate nhanh theo diff | `scripts/qa-fast.mjs` (`npm run qa`), map `E2E_MAP` trong file đó |
-| Thêm / chạy E2E | `apps/shell/e2e/cdp.cjs` (hạ tầng), `apps/shell/e2e/run.cjs` (chạy hết) |
 | Gate điện thoại, fixture giả | `scripts/qa-remote.mjs`, `scripts/demo-fixture.mjs` |
 | Nguồn dữ liệu, ngoại lệ đã duyệt | `docs/claude-code-integration.md`, `docs/codex-integration.md`, `docs/core-principle.md` |
-Native UI: `lookup-native.md` (app mac: `lookup-native-mac.md`, app win Orca: `lookup-native-win.md`). Web: `lookup-web.md`.
+Native UI: `lookup-native.md` (app mac: `lookup-native-mac.md`, app win Orca: `lookup-native-win.md`).

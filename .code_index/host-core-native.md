@@ -14,7 +14,6 @@ Cửa chung cho mọi vỏ (Tauri hôm nay, mac / win native sau) để gọi l�
 | File | Nội dung |
 |---|---|
 | `apps/core/crates/host-core/src/ipc/mod.rs` | `LOCAL` (16 kênh không cần cửa sổ), `CallerPage::{Main, Compact, Other}` (`of(label)`, `answers_asks` chỉ `Main`), `handles` (local + files + chat + remote + disk + preview, không gồm Desk), `dispatch` (rơi xuống `call_desk`, kênh không `ccm:` = `not ported: <c>`), `start_dir`, `endpoint_reply`, `is_web_url` |
-| `apps/shell/src/ccm.rs` | vỏ chỉ còn kiểm trust + 8 kênh cửa sổ / guest / capture / drop (`LOCAL`) + `prefs`; còn lại `host_core::ipc::dispatch` trong `spawn_blocking`; test `every_shim_channel_has_a_receiver` |
 | `apps/core/crates/host-core/src/workspace/routed.rs` | `Route { Native, Page }`, `Phase` P3..P11, `PHASE = P3`, `route(phase, action)` (P3: mọi action `Page`), `RoutedWorkspace` (page lấy từ `HostCore::page()`, không có page thì `Offline`) |
 | `apps/core/crates/host-core/src/effects.rs::NullEffects` | `ShellKind::Page` đặt `NullEffects`; `HostCore::effects()` luôn trả 1 bản, `is_native()` |
 | `apps/core/crates/host-core/src/web.rs` | `WebBoot { url, init_script }` (`Debug` = `<redacted>`), `embed_query` (`app`, `workspace`, `root`), `HostCore::web_boot`, `web_token` (64 hex, 1 lần / core) |
@@ -28,7 +27,6 @@ Cửa chung cho mọi vỏ (Tauri hôm nay, mac / win native sau) để gọi l�
 
 ## Bất biến
 
-- Mọi kênh trong `apps/shell/src/shim.js` có người nhận: vỏ (`ccm.rs::LOCAL`, `prefs`), `host_core::ipc::handles` hoặc `Desk::channels` (`ccm:deepseek-*` chỉ có khi `CCM_DEEPSEEK_FEATURE=1`).
 - Ask / reply, `orrery-ready`, badge, tray waiting, menu toast sync chỉ nhận từ `CallerPage::Main`.
 - `HostUi` có thêm `set_clipboard_image(bytes)` (ảnh mã hoá, vỏ decode) và `window_background(hex)`; mọi vỏ mới phải cài.
 - Vỏ không truy cập field `HostCore` qua `Shell` (đã bỏ `Deref`): luôn `shell.core.x`.
@@ -41,7 +39,7 @@ Cửa chung cho mọi vỏ (Tauri hôm nay, mac / win native sau) để gọi l�
 
 - Spec: `.planning/native-ui/SPEC-01-host-core.md` mục 7, WP-01.11/13/14a; `SPEC-02-ui-api-core-vm.md` WP-02.0f; `SPEC-06-mac-swiftui.md` mục 1.4, 2.1.
 - Report: `.planning/native-ui/wp/WP-01.11-report.md`, `WP-01.13-report.md`, `WP-01.14a-report.md`, `WP-02.0f-report.md`.
-- Index kế: `host-core.md`, `host-core-io.md`, `shell.md`.
+- Index kế: `host-core.md`, `host-core-io.md`.
 
 ## WP-06.0
 

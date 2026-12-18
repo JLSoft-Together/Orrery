@@ -1,6 +1,6 @@
 # core-vm: run + devices (WP-08.P9.1)
 
-View-model thuần cho P9 (Run pane, Devices), port từ `apps/web/src/features/{run,devices}/lib/*`, khớp TS qua golden. Không IO: host đọc / ghi prefs, gọi `ui-api`.
+View-model thuần cho P9 (Run pane, Devices), port từ web cũ đã bỏ, khớp TS qua golden. Không IO: host đọc / ghi prefs, gọi `ui-api`.
 Report: `.planning/native-ui/wp/WP-08.P9.1-report.md`.
 
 ## run (`apps/core/crates/core-vm/src/run/`)
@@ -16,7 +16,7 @@ Report: `.planning/native-ui/wp/WP-08.P9.1-report.md`.
 - `PrefWrite` dùng lại `agent_tools::prefs::PrefWrite`. Helper dùng lại: `update::state::to_fixed`, `settings::bug_report::fmt_number` (đã `pub(crate)`), `collate::locale_compare`, `Re::find_all` (mới ở `js_re.rs`).
 
 ## Golden
-- Target `run_*` (ui, history, auto_reload, apk, multi, multi_deps, crash, crash_prompt, mcp, memory_doctor, i18n_report, lib_versions, release_check) và `dv_*` (merge, emulators, app_data, dev_files, apk_size, perf, inspect, ui_test, a11y, actions) trong `apps/web/src/golden/targets.ts`. Runner `tests/golden_fns/run_{a,b,c,d}.rs`. Unit: `tests/run_{a_logic,b_mcp,d_devices}.rs`.
+- Target `run_*` (ui, history, auto_reload, apk, multi, multi_deps, crash, crash_prompt, mcp, memory_doctor, i18n_report, lib_versions, release_check) và `dv_*` (merge, emulators, app_data, dev_files, apk_size, perf, inspect, ui_test, a11y, actions) trong golden JSON cố định. Runner `tests/golden_fns/run_{a,b,c,d}.rs`. Unit: `tests/run_{a_logic,b_mcp,d_devices}.rs`.
 - `run_crash_prompt`: fixture `at` khoảng 1970, ICU trả +8 cho Asia/Ho_Chi_Minh; runner ép offset 480 khi `at < 100_000_000_000`.
 - TS test mới cho golden: `devices/lib/deviceA11y.golden.test.ts` (canvas nhỏ thay `Uint8ClampedArray` 80k), `devices/lib/deviceActions.test.ts`.
 - Không vào golden: hàm async / mock vi (`runMany`, `maybeAutoOffer`), `withCert` (so identity), `groupSort` / `groupColor` (TS không test), `browserDevices` (TS không test); đều có test Rust.

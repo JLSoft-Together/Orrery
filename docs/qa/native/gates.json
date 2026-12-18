@@ -34,7 +34,6 @@
       "parts": {
         "fast": [
           {"id": "cargo-core", "cmd": "cargo test --locked -j 4", "cwd": "apps/core", "threshold": "0 test do"},
-          {"id": "cargo-shell", "cmd": "cargo test --locked -j 4", "cwd": "apps/shell", "threshold": "0 test do"},
           {"id": "npm-test", "cmd": "npm test", "threshold": "0 test do, so test khong giam"},
           {"id": "host-core-headless", "cmd": "cargo test --locked -j 4 -p host-core --test headless", "cwd": "apps/core", "threshold": "xanh"},
           {"id": "ui-api-contract", "cmd": "cargo test --locked -j 4 -p ui-api --test inventory --test contract", "cwd": "apps/core", "threshold": "xanh"},
@@ -56,9 +55,9 @@
           {"id": "term-core", "cmd": "cargo test --locked -j 4 -p term-core", "cwd": "apps/core", "threshold": "xanh"},
           {"id": "ui-api", "cmd": "cargo test --locked -j 4 -p ui-api", "cwd": "apps/core", "threshold": "xanh"},
           {"id": "store-replay", "cmd": "cargo test --locked -j 4 -p core-store --test replay", "cwd": "apps/core", "threshold": "xanh"},
-          {"id": "golden-check", "cmd": "node scripts/golden-export.mjs --check", "threshold": "golden.lock khop"},
-          {"id": "i18n-parity", "cmd": "npm test -w @ccm/web -- i18n", "threshold": "i18n 8452 x 2 du"},
-          {"id": "contrast", "cmd": "npm test -w @ccm/web -- contrast", "threshold": "contrast pass, ratchet Legacy khong tang"}
+          {"id": "golden-check", "cmd": "node scripts/golden-check.mjs", "threshold": "golden.lock khop"},
+          {"id": "i18n-parity", "cmd": "cargo test --locked -j 4 -p ui-base --test i18n_catalog", "cwd": "apps/core", "threshold": "i18n 8452 x 2 du"},
+          {"id": "contrast", "cmd": "cargo test --locked -j 4 -p ui-base", "cwd": "apps/core", "threshold": "contrast pass, ratchet Legacy khong tang"}
         ],
         "night": [],
         "manual": []

@@ -17,7 +17,7 @@ Khung API có type thay kênh `ccm:*` (SPEC-02 mục A). WP-02.1 dựng khung + 
 | `apps/core/crates/ui-api/src/hostmap.rs` | `from_desk(DeskError) -> UiError`, `typed::<T>(Value)` chuyển kết quả service cũ sang response typed |
 | `apps/core/crates/ui-api/tests/contract_p4.rs`, `tests/common/mod.rs` | contract 9 kênh P4: fixture roundtrip, so handler cũ / typed (ca sai tham số, host từ chối, secret mask, event `ccm:agent-status`) |
 | `apps/core/crates/core-store/src/resources.rs` | `ResourceReport` + `SessionRes`, `ServerRes`, `ResPort`, `ResourceTotals`, `OutsidePort`, `PortConflict`, `DaemonInfo`; parity với `packages/shared/src/resources.ts` ở `core-store/tests/shared_ts.rs` |
-| `apps/core/crates/ui-api/tests/inventory.rs` | shim (`apps/shell/shim/*.ts`, cả `invoke('..')` lẫn `invoke(CONST)`) = registry (448 sau merge v120: 42 kênh v120 vào `legacy`, lock 164), ratchet `inventory.lock`, kênh `ccm:` của `Desk::standard` đều có, typed khớp module |
+| `apps/core/crates/ui-api/tests/inventory.rs` | danh sách kênh đã khoá trong `inventory.lock` = registry (448 sau merge v120: 42 kênh v120 vào `legacy`, lock 164), ratchet `inventory.lock`, kênh `ccm:` của `Desk::standard` đều có, typed khớp module |
 | `apps/core/crates/ui-api/tests/contract.rs` | fixture `tests/contract/*.json` `{args, output}`, `same()`, so handler typed với handler cũ |
 | `scripts/ts-gen.mjs` | `node scripts/ts-gen.mjs` chạy `cargo test -p ui-api --lib export_bindings` với `TS_RS_EXPORT_DIR=packages/shared/src/gen` + sinh `index.ts`; `--check` so với bản commit (qa-fast chạy khi đổi `ui-api/src/*.rs` hoặc `gen/`) |
 | `packages/shared/src/gen/` | type TS sinh (commit, Q7); `index.ts` export dưới namespace `gen` (`import { gen } from '@ccm/shared'`) để không đụng tên type tay |

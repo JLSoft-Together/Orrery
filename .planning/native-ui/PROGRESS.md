@@ -164,3 +164,4 @@ Nhật ký chạy dần, mới nhất ở cuối. Trạng thái từng WP: `wp-s
 - [~] 06:52 Lượt 20 trên `12ca05fc`: apps/win 106 bộ 1772 / 1 đỏ (`gitlog_refs::wiring::manage_accounts...`: test còn tìm cửa sổ Cài đặt riêng, app đã chuyển sang trang; giao sửa test), core 4310 / 0, clippy cả hai sạch.
 - [x] 06:56 Sửa test `gitlog_refs::wiring` cho Cài đặt dạng trang; main chạy lại gitlog_refs + settings_page_op11 + arch 46 / 0.
 - [x] 07:01 Push `master` = `2060ef86` lên origin (1 lần, không force; origin/master trước đó `dbb253b3` là tổ tiên; 45 commit; quét secret 2 chuỗi giả trong test; 0 trailer). Xoá lịch kiểm shell. Nhánh `feat/push-phone-fixes` còn 4 commit code sau `b28abd33` chưa vào master (OP11A, OP11B, sửa test), lượt 20 đỏ 1 test đã sửa, cần lượt 21.
+- [x] 07:10 Lượt 21 trên `fcd990d2`: apps/win 106 bộ 1773 / 0, core 242 bộ 4310 / 0, clippy cả hai sạch. Merge `--no-ff` vào `master` local, CHƯA push (cần chủ nhân cho phép lại).

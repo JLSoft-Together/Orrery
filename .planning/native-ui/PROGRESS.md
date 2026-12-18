@@ -4,9 +4,9 @@ Nhật ký chạy dần, mới nhất ở cuối. Trạng thái từng WP: `wp-s
 
 ## Tóm tắt hiện tại
 
-- Handoff: `.planning/HANDOFF-2026-12-18-0815-win.md`. Nhánh `feat/push-phone-fixes`. `origin/master` = `2060ef86` (push 07:01 18/12). `master` local = `1bf71f6b` (lượt 21 xanh), CHƯA push: cần chủ nhân cho phép.
-- Mục tiêu: UI native giống hệt Orca (`SPEC-12`). OP1..OP9, OP11A, OP11B đã commit; còn OP10 (soát parity + ảnh).
-- Kế: xem ảnh, OP10, rồi các gói G trong `GAP-win-native.md`.
+- Handoff: `.planning/HANDOFF-2026-12-18-1655-win.md`. Nhánh `feat/push-phone-fixes` = `96b52a61`. `origin/master` = `master` = `a2d1d030` (push 18/12 16:5x).
+- Mục tiêu: UI native giống hệt Orca (`SPEC-12`). OP1..OP11, FIX10A/B, FIX11A/B/C, FIX12A..D đã commit + push.
+- Kế: lượt toàn bộ trên a2d1d030, lệch còn lại (numstat Changes, palette Jump, toast ghost), OP3 nợ, gói G.
 
 ## Lưu trữ
 
@@ -41,3 +41,5 @@ Nhật ký chạy dần, mới nhất ở cuối. Trạng thái từng WP: `wp-s
 - [ ] FIX12D (opus) đang chạy: brief `wp/ORCA-FIX12D.md`.
 - [x] FIX12D xong: sidebar phải cao hết cửa sổ theo Orca bản Windows (hàng đầu 36 kéo được + nút ẩn, dải tab 40 trong thẻ; titlebar / dải tab workspace dừng ở mép sidebar). 16 bộ 78 đạt, clippy sạch, ảnh đã xem. Commit `bf38f214`. Chủ nhân cần thử tay: kéo / double-click / snap / DPI (report mục "Chủ nhân cần thử tay").
 - [x] `.code_index` cập nhật FIX12A..D, index-check 0 lỗi.
+- [x] Chủ nhân 18/12 "Push đi": merge `--no-ff` nhánh vào `master` (worktree `_full17`) thành `a2d1d030`, push `2060ef86..a2d1d030` (19 commit, fast-forward, 0 trailer). Lần push sau hỏi lại.
+- [x] 16:55 Handoff mới: `.planning/HANDOFF-2026-12-18-1655-win.md` (cũ sang archive/).

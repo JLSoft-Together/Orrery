@@ -60,7 +60,7 @@ fn levels_step_up_and_text_stays_readable_on_every_theme() {
 }
 
 #[gpui::test]
-fn diff_lines_are_18_tall_full_width_and_touch(cx: &mut TestAppContext) {
+fn diff_lines_are_19_tall_full_width_and_touch(cx: &mut TestAppContext) {
     let cx = stage(ThemeId::NeutralDark, cx, |_, cx| {
         let one = |id: &'static str, tone, cx: &gpui::App| {
             let g = [Some(1), Some(1)];
@@ -75,10 +75,10 @@ fn diff_lines_are_18_tall_full_width_and_touch(cx: &mut TestAppContext) {
             .child(one("l-ctx", LineTone::Plain, cx))
             .into_any_element()
     });
-    assert_eq!(wh(cx, "l-add"), (600.0, 18.0));
+    assert_eq!(wh(cx, "l-add"), (600.0, 19.0));
     let rows = ["l-add", "l-del", "l-ctx"].map(|s| bounds(cx, s));
     for (i, r) in rows.iter().enumerate() {
-        near("height", r.size.height, 18.0);
+        near("height", r.size.height, 19.0);
         near("width", r.size.width, 600.0);
         if i > 0 {
             near("gap", r.origin.y - (rows[i - 1].origin.y + rows[i - 1].size.height), 0.0);

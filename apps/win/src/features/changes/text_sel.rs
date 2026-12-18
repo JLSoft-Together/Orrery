@@ -2,7 +2,7 @@ use super::model::DiffBuild;
 use super::sel_state::{Press, edge_hold, plan_press};
 use super::view::ChangesView;
 use crate::ui::kit::{self, DiffItem, DiffSel, TextPos};
-use crate::ui::tokens::Size;
+use crate::ui::tokens::parts::CodeView;
 use core_vm::diff::Side;
 use gpui::{AnyElement, ClipboardItem, Context, KeyDownEvent, MouseButton, MouseDownEvent, MouseMoveEvent, Pixels, Point, Window, canvas, div, prelude::*};
 use std::time::Duration;
@@ -249,7 +249,7 @@ impl ChangesView {
             return true;
         }
         let (top, bottom) = (f32::from(area.origin.y), f32::from(area.origin.y + area.size.height));
-        let mut rows = kit::diff_edge_rows(f32::from(mouse.y), top, bottom, f32::from(Size::CODE_ROW));
+        let mut rows = kit::diff_edge_rows(f32::from(mouse.y), top, bottom, f32::from(CodeView::ROW));
         if rows == 0 {
             rows = self.tsel.hold;
         }

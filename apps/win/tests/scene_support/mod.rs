@@ -1,6 +1,7 @@
 #![allow(dead_code)]
 
 mod launch;
+mod orca;
 mod pages;
 mod tools;
 
@@ -68,5 +69,6 @@ pub fn all() -> Vec<Scene> {
     let mut v = pages::scenes();
     v.extend(launch::scenes());
     v.extend(tools::scenes());
+    v.extend(orca::scenes());
     v
 }

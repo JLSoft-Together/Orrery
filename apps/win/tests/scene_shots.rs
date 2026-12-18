@@ -43,7 +43,11 @@ fn out_dir() -> PathBuf {
 fn matrix() -> Vec<Shot> {
     let cfg: serde_json::Value = serde_json::from_str(&std::fs::read_to_string(manifest().join("../e2e-native/scenarios/shots/scenes.json")).expect("scenes.json")).expect("json");
     let heights = cfg["widths"].as_object().expect("widths");
-    let themes: Vec<&str> = cfg["themes"]["core"].as_array().expect("core").iter().filter_map(|v| v.as_str()).collect();
+    let picked: Option<Vec<String>> = std::env::var("ORRERY_SCENES_THEMES").ok().map(|v| v.split(',').filter(|s| !s.is_empty()).map(str::to_owned).collect());
+    let themes: Vec<&str> = match &picked {
+        Some(p) => p.iter().map(String::as_str).collect(),
+        None => cfg["themes"]["core"].as_array().expect("core").iter().filter_map(|v| v.as_str()).collect(),
+    };
     let only: Option<Vec<String>> = std::env::var("ORRERY_SCENES_ONLY").ok().map(|v| v.split(',').filter(|s| !s.is_empty()).map(str::to_owned).collect());
     let mut out = Vec::new();
     for sc in cfg["scenes"].as_array().expect("scenes") {

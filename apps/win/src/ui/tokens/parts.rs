@@ -170,6 +170,7 @@ impl Palette {
     pub const CHIP_PAD_X: Pixels = px(6.0);
     pub const FOOT_PAD_Y: Pixels = px(10.0);
     pub const FOOT_TEXT: Pixels = px(10.0);
+    pub const FOOT_LINE: f32 = 1.5;
     pub const EMPTY_PAD_Y: Pixels = px(24.0);
     pub const SKELETON: f32 = 0.07;
     pub const SKELETON_PERIOD: Duration = Duration::from_millis(1450);

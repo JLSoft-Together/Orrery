@@ -4,6 +4,7 @@ use crate::ui::i18n::{t, t_args};
 use crate::ui::icons::Icon;
 use crate::ui::kit::{self, ButtonKind, CodeLine, Tone};
 use crate::ui::syntax::{Lang, START, tokenize};
+use crate::ui::tokens::parts::CodeView;
 use crate::ui::tokens::{Size, Space};
 use crate::vm::diff::DiffRowKind;
 use crate::vm::git::{GitDiffSide, GitPatchAction};
@@ -16,13 +17,13 @@ impl ChangesView {
         let (key, action) = if staged { ("changes.unstageHunk", GitPatchAction::Unstage) } else { ("changes.stageHunk", GitPatchAction::Stage) };
         let mut row = kit::button_row().flex_none().px(Space::MD).child(
             kit::button_sized(("chg-hk", ix), Some(if staged { Icon::Minus } else { Icon::Plus }), t(cx, key), ButtonKind::Ghost, kit::ButtonSize::Xs, !self.state.busy, cx)
-                .h(Size::CODE_ROW)
+                .h(CodeView::ROW)
                 .on_click(cx.listener(move |this, _, _, cx| this.hunk_action(hunk, action, cx))),
         );
         if !staged {
             row = row.child(
                 kit::button_sized(("chg-hd", ix), Some(Icon::Undo), t(cx, "changes.discardHunk"), ButtonKind::Ghost, kit::ButtonSize::Xs, !self.state.busy, cx)
-                    .h(Size::CODE_ROW)
+                    .h(CodeView::ROW)
                     .on_click(cx.listener(move |this, _, _, cx| this.hunk_action(hunk, GitPatchAction::Discard, cx))),
             );
         }

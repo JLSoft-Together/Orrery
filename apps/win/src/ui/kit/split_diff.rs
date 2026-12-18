@@ -5,6 +5,7 @@ use super::diffview::{CURRENT_TINT, mark_color, select_color, tone_of};
 use super::text::{Tone, caption, mono};
 use crate::ui::syntax::Span;
 use crate::ui::theme::{mix, theme};
+use crate::ui::tokens::parts::CodeView;
 use crate::ui::tokens::{Size, Space};
 use core_vm::diff::{BlockType, DiffFile, Fragment, InlineBase, LineType, Side, SplitModel, SplitRow, map_row, mid_row, visible_fragments};
 use gpui::{AnyElement, App, Div, ElementId, Hsla, PathBuilder, ScrollStrategy, SharedString, Stateful, UniformListScrollHandle, canvas, div, point, prelude::*, px};
@@ -151,7 +152,7 @@ impl SplitScroll {
     }
 
     pub fn lh() -> f32 {
-        f32::from(Size::CODE_ROW)
+        f32::from(CodeView::ROW)
     }
 
     pub fn center_on(&mut self, side: Side, row: usize) {
@@ -287,7 +288,7 @@ pub struct SplitPaint<'a> {
 }
 
 fn bare(id: ElementId) -> Stateful<Div> {
-    div().id(id).w_full().min_w_full().h(Size::CODE_ROW).flex().flex_none().items_center().gap(Space::SM).px(Space::MD)
+    div().id(id).w_full().min_w_full().h(CodeView::ROW).flex().flex_none().items_center().gap(Space::SM).px(Space::MD)
 }
 
 pub fn split_row(id: impl Into<ElementId>, row: &SplitRow, paint: SplitPaint<'_>, cx: &App) -> Stateful<Div> {

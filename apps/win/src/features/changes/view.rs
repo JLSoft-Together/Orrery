@@ -2,7 +2,7 @@ use super::model::{ChangesState, DiffBuild, build_diff_opts, build_fetched};
 use super::sel_state::TextSel;
 use crate::ui::i18n::t;
 use crate::ui::icons::Icon;
-use crate::ui::kit::{CodeScroll, SplitScroll, TextArea, TextAreaEvent, TextInput};
+use crate::ui::kit::{CodeScroll, FieldSize, SplitScroll, TextArea, TextAreaEvent, TextInput};
 use crate::vm::git_flow::CancelFlag;
 use crate::vm::comments::CommentTarget;
 use crate::vm::git::{GitDiffSide, GitSource};
@@ -85,7 +85,7 @@ impl ChangesView {
             area
         });
         let comment_input = cx.new(|cx| TextInput::new(t(cx, "changes.comment.placeholder"), Some(Icon::Comment), cx));
-        let stash_input = cx.new(|cx| TextInput::new(t(cx, "changes.stash.name"), None, cx).named("changes-stash"));
+        let stash_input = cx.new(|cx| TextInput::new(t(cx, "changes.stash.name"), None, cx).named("changes-stash").framed(FieldSize::Lg));
         let subs = vec![
             cx.subscribe(&commit_input, |v: &mut ChangesView, _, ev: &TextAreaEvent, cx| match ev {
                 TextAreaEvent::Changed(text) => {

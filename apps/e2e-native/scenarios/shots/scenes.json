@@ -19,7 +19,7 @@
     { "id": "devices", "seed": null, "steps": [], "longText": true, "widths": [1280], "platforms": ["mac", "win"], "mac": true },
     { "id": "disk", "seed": null, "steps": [], "longText": false, "widths": [1280], "platforms": ["mac", "win"], "mac": true },
     { "id": "prompts", "seed": null, "steps": [], "longText": false, "widths": [1280], "platforms": ["mac", "win"], "mac": true },
-    { "id": "git-log", "seed": null, "steps": [], "longText": true, "widths": [1280], "platforms": ["mac"], "mac": true },
+    { "id": "git-log", "seed": null, "steps": [], "longText": true, "widths": [1280], "platforms": ["mac", "win"], "mac": true },
     { "id": "git-diff", "seed": null, "steps": [], "longText": false, "widths": [1280], "platforms": ["mac", "win"], "mac": true },
     { "id": "rail", "seed": null, "steps": [], "longText": true, "widths": [1280], "platforms": ["mac", "win"], "mac": true },
     { "id": "inbox", "seed": null, "steps": [], "longText": true, "widths": [1280], "platforms": ["mac", "win"], "mac": true },
@@ -59,7 +59,10 @@
     { "id": "win-files-toolarge", "seed": null, "steps": [], "longText": true, "widths": [1280], "platforms": ["win"] },
     { "id": "win-files-binary", "seed": null, "steps": [], "longText": true, "widths": [1280], "platforms": ["win"] },
     { "id": "win-files-svg", "seed": null, "steps": [], "longText": true, "widths": [1280], "platforms": ["win"] },
-    { "id": "win-files-denied", "seed": null, "steps": [], "longText": true, "widths": [1280], "platforms": ["win"] }
+    { "id": "win-files-denied", "seed": null, "steps": [], "longText": true, "widths": [1280], "platforms": ["win"] },
+    { "id": "win-chat", "seed": null, "steps": [], "longText": true, "widths": [1280], "platforms": ["win"] },
+    { "id": "win-workspace-single", "seed": null, "steps": [], "longText": true, "widths": [1280], "platforms": ["win"] },
+    { "id": "win-settings-page", "seed": null, "steps": [], "longText": true, "widths": [1280], "platforms": ["win"] }
   ],
   "sets": {
     "sample": { "themes": ["galaxy", "orrery-light", "orrery-dark"], "scenes": ["shell-empty"], "locales": ["vi"], "widths": [1280] },

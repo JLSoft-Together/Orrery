@@ -85,6 +85,7 @@ pub enum Icon {
     Download,
     Checklist,
     Question,
+    ArrowLeft,
 }
 
 macro_rules! icon_table {
@@ -115,6 +116,7 @@ icon_table! {
     Snooze => "snooze", Board => "board", Grid => "grid", Layout => "layout", Focus => "focus", Expand => "expand", List => "list",
     Play => "play", Stop => "stop", Device => "device", Disk => "disk", History => "history", Tool => "tool", Phone => "phone", Key => "key",
     Plug => "plug", Queue => "queue", Prompt => "prompt", Telegram => "telegram", Upload => "upload", Download => "download", Checklist => "checklist", Question => "question",
+    ArrowLeft => "arrow-left",
 }
 
 impl Icon {

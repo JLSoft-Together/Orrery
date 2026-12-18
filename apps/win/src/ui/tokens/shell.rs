@@ -152,6 +152,7 @@ impl PaneHead {
     pub const BADGE_TEXT: Pixels = px(10.0);
     pub const RENAME_FILL: f32 = 0.04;
     pub const TERM_PAD: Pixels = px(4.0);
+    pub const CRUMB_MIN: Pixels = px(96.0);
 }
 
 pub struct StatusBar;

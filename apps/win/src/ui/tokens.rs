@@ -99,7 +99,7 @@ impl Size {
     pub const SIDE: Pixels = px(220.0);
     pub const SIDE_MIN: Pixels = px(160.0);
     pub const COMMENT_W: Pixels = px(420.0);
-    pub const SETTINGS_NAV: Pixels = px(200.0);
+    pub const SETTINGS_NAV: Pixels = px(256.0);
     pub const KEYS_W: Pixels = px(180.0);
     pub const TIMELINE_H: Pixels = px(10.0);
     pub const STRIP_W: Pixels = px(140.0);

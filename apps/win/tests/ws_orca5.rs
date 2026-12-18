@@ -32,7 +32,7 @@ fn has(cx: &mut VisualTestContext, selector: &str) -> bool {
 #[gpui::test]
 fn strip_tabs_and_header_use_the_orca_sizes(cx: &mut gpui::TestAppContext) {
     let (root, cx) = stage(ThemeId::NeutralDark, Mode::Off, cx);
-    open(&root, &["t-rail", "t-log"], None, cx);
+    open(&root, &["t-rail", "t-log"], Some("t-review"), cx);
     let strip = bounds(cx, "ws.strip.0");
     near("strip", strip.size.height, 36.0);
     let (a, b) = (bounds(cx, "ws.tab.0.0"), bounds(cx, "ws.tab.0.1"));

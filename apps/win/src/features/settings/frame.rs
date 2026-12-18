@@ -10,7 +10,7 @@ use crate::ui::tokens::{Size, Space};
 use crate::vm::prefs_store;
 use crate::vm::route_gate::{NATIVE_ROUTES, gate_open, set_force_web};
 use core_vm::settings::PageLock;
-use gpui::{AnyElement, App, Context, Div, FontWeight, IntoElement, SharedString, Transformation, div, prelude::*, radians};
+use gpui::{AnyElement, App, Context, Div, FontWeight, IntoElement, SharedString, div, prelude::*};
 
 impl SettingsView {
     pub fn remembered_page(cx: &App) -> SettingsPage {
@@ -68,7 +68,7 @@ impl SettingsView {
             (th.chrome, th.line, th.ink_muted)
         };
         let label = t(cx, "settings.back");
-        let arrow = sized(Icon::ChevronRight, muted, S::NAV_ICON).with_transformation(Transformation::rotate(radians(std::f32::consts::PI)));
+        let arrow = sized(Icon::ArrowLeft, muted, S::NAV_ICON);
         let back = kit::row("settings-back", label.clone(), false, cx)
             .debug_selector(|| "set-back".into())
             .h(S::BACK_H)

@@ -1,6 +1,7 @@
 use super::code::{CodeLine, LineExt, LineTone, RowFill, SELECT_TINT, merge_highlights, syntax_color};
 use crate::ui::fonts;
 use crate::ui::theme::{Theme, hsla, mix, theme};
+use crate::ui::tokens::parts::CodeView;
 use crate::ui::tokens::{Size, Space, Type};
 use gpui::{App, Div, ElementId, Hsla, SharedString, Stateful, StyledText, div, prelude::*};
 use std::ops::Range;
@@ -45,7 +46,7 @@ pub fn diff_code_line(id: impl Into<ElementId>, line: CodeLine<'_>, ext: LineExt
     };
     let fill = diff_fill(line.tone, line.selected, th);
     let mut row = div().id(id).w_full().min_w_full().flex().flex_none().rounded_none().font(fonts::mono()).text_size(Type::SM);
-    row = if line.wrap { row.min_h(Size::CODE_ROW).items_start() } else { row.h(Size::CODE_ROW).items_center().whitespace_nowrap() };
+    row = if line.wrap { row.min_h(CodeView::ROW).items_start() } else { row.h(CodeView::ROW).items_center().whitespace_nowrap() };
     if let Some(bg) = fill.row {
         row = row.bg(bg);
     }
@@ -63,7 +64,7 @@ pub fn diff_code_line(id: impl Into<ElementId>, line: CodeLine<'_>, ext: LineExt
         _ => "",
     };
     if let Some(lead) = ext.lead {
-        let mut cell = div().w(Size::CODE_ROW).h(Size::CODE_ROW).flex_none().flex().items_center().justify_center();
+        let mut cell = div().w(CodeView::ROW).h(CodeView::ROW).flex_none().flex().items_center().justify_center();
         if let Some(child) = lead {
             cell = cell.child(child);
         }

@@ -9,7 +9,7 @@ use crate::ui::kit::{self, DraggedSession};
 use crate::ui::theme::theme;
 use crate::ui::tokens::Size;
 use crate::ui::tokens::shell::Tabs;
-use gpui::{AnyElement, ClickEvent, Context, DragMoveEvent, EmptyView, Hsla, IntoElement, Render, SharedString, Window, div, prelude::*};
+use gpui::{AnyElement, App, ClickEvent, Context, DragMoveEvent, EmptyView, Hsla, IntoElement, Render, SharedString, Window, div, prelude::*};
 
 impl WorkspaceView {
     fn pane_body(&mut self, g: usize, window: &mut Window, cx: &mut Context<Self>) -> AnyElement {
@@ -43,7 +43,34 @@ impl WorkspaceView {
         }
     }
 
-    fn render_strip(&mut self, g: usize, infos: &[TabInfo], bg: Option<Hsla>, cx: &mut Context<Self>) -> gpui::Stateful<gpui::Div> {
+    pub fn strip_in_titlebar(&self) -> bool {
+        self.title_host && self.layout.groups.len() == 1
+    }
+
+    pub fn title_strip(&mut self, host: bool, cx: &mut Context<Self>) -> Option<(AnyElement, Hsla)> {
+        self.title_host = host;
+        if !self.strip_in_titlebar() {
+            return None;
+        }
+        let (infos, bg, _) = self.group_look(0, cx);
+        let fill = bg.unwrap_or(theme(cx).extra.app_canvas);
+        let strip = self.render_strip(0, &infos, bg, true, cx).flex_1().min_w_0();
+        Some((strip.into_any_element(), fill))
+    }
+
+    fn group_look(&self, g: usize, cx: &App) -> (Vec<TabInfo>, Option<Hsla>, bool) {
+        let group = &self.layout.groups[g];
+        let infos: Vec<TabInfo> = {
+            let vm = self.vm.read(cx);
+            group.tabs.iter().map(|tab| tab_info(tab, vm, cx)).collect()
+        };
+        let terminal = group.active_tab().is_some_and(|t| t.mode == ViewMode::Terminal && !matches!(t.kind, TabKind::Tool(_)));
+        let term_bg = crate::term::surface(cx);
+        let bg = (terminal && takes_term_bg(term_bg, theme(cx).canvas)).then_some(term_bg);
+        (infos, bg, terminal)
+    }
+
+    fn render_strip(&mut self, g: usize, infos: &[TabInfo], bg: Option<Hsla>, lift: bool, cx: &mut Context<Self>) -> gpui::Stateful<gpui::Div> {
         let group = self.layout.groups[g].clone();
         let focus = theme(cx).focus;
         let group_focused = g == self.layout.focused || self.layout.groups.len() < 2;
@@ -67,7 +94,7 @@ impl WorkspaceView {
                 .on_drag(DraggedTab { id }, kit::drag_ghost_at(info.label.clone(), lead))
                 .drag_over::<DraggedTab>(move |s, _, _, _| s.border_l(Tabs::DROP_W).border_color(focus))
                 .on_drop(cx.listener(move |this, d: &DraggedTab, window, cx| this.move_tab(d.id, g, i, window, cx)));
-            tabs = tabs.child(pill);
+            tabs = tabs.child(if lift { pill.occlude() } else { pill });
         }
         let end = group.tabs.len();
         let add =
@@ -75,6 +102,7 @@ impl WorkspaceView {
                 this.layout.focused = g;
                 this.new_shell(window, cx);
             }));
+        let add = if lift { add.occlude() } else { add };
         let mut strip = kit::tab_strip(cx).id(("strip", g)).debug_selector(move || format!("ws.strip.{g}"));
         if let Some(bg) = bg {
             strip = strip.bg(bg);
@@ -90,16 +118,8 @@ impl WorkspaceView {
 
     fn render_group(&mut self, g: usize, window: &mut Window, cx: &mut Context<Self>) -> AnyElement {
         let group = self.layout.groups[g].clone();
-        let infos: Vec<TabInfo> = {
-            let vm = self.vm.read(cx);
-            group.tabs.iter().map(|tab| tab_info(tab, vm, cx)).collect()
-        };
-        let terminal = group.active_tab().is_some_and(|t| t.mode == ViewMode::Terminal && !matches!(t.kind, TabKind::Tool(_)));
-        let bg = {
-            let term_bg = crate::term::surface(cx);
-            (terminal && takes_term_bg(term_bg, theme(cx).canvas)).then_some(term_bg)
-        };
-        let strip = self.render_strip(g, &infos, bg, cx);
+        let (infos, bg, terminal) = self.group_look(g, cx);
+        let strip = (!self.strip_in_titlebar()).then(|| self.render_strip(g, &infos, bg, false, cx));
         let header = self.render_head(g, &group, &infos, bg, cx);
         let body = self.pane_body(g, window, cx);
         let dim = body_opacity(g, self.layout.focused, self.layout.groups.len(), terminal);
@@ -112,7 +132,7 @@ impl WorkspaceView {
             .h_full()
             .flex()
             .flex_col()
-            .child(strip)
+            .children(strip)
             .child(header)
             .child(
                 div()
@@ -164,6 +184,8 @@ impl Render for WorkspaceView {
                 .child(kit::empty_state(Icon::Split, t(cx, "ws.empty.title"), t(cx, "ws.empty.body"), cx));
             return root.child(empty);
         }
+        let layout = &self.layout;
+        self.head_fit.retain(|id, _| layout.tab(*id).is_some());
         let mut shell = div().id("ws-shell").debug_selector(|| "ws-shell".into()).relative().flex_1().min_h_0().flex().overflow_hidden().on_drag_move(cx.listener(
             |this, ev: &DragMoveEvent<SeamDrag>, _, cx| {
                 let w = f32::from(ev.bounds.size.width);

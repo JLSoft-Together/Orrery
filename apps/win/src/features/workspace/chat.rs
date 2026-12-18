@@ -113,7 +113,7 @@ fn composer(agent: SharedString, model: Option<String>, cx: &App) -> Div {
         .text_size(Composer::TEXT)
         .line_height(relative(Chat::LINE))
         .text_color(th.ink_faint)
-        .child(t_args(cx, "chat-composer", &[("agent", agent.to_string())]));
+        .child(t_args(cx, "chat.composer",&[("agent", agent.to_string())]));
     let actions = div()
         .flex()
         .items_center()

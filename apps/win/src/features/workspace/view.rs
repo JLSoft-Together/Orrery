@@ -47,6 +47,10 @@ pub struct WorkspaceView {
     pub(super) clash_pop: Option<(String, gpui::Point<gpui::Pixels>)>,
     pub(super) focus_tab: Option<TabId>,
     pub(super) was_focus_mode: bool,
+    pub(super) head_fit: HashMap<TabId, super::head_fit::FitSlot>,
+    pub(super) head_menu: Option<super::head_menu::HeadMenu>,
+    pub(super) head_press: super::head_menu::HeadMenuPress,
+    pub(super) title_host: bool,
     _obs: Subscription,
 }
 
@@ -75,6 +79,10 @@ impl WorkspaceView {
             clash_pop: None,
             focus_tab: None,
             was_focus_mode: false,
+            head_fit: HashMap::new(),
+            head_menu: None,
+            head_press: Default::default(),
+            title_host: false,
             _obs: obs,
         }
     }

@@ -58,7 +58,7 @@ impl Root {
             Overlay::Dialog(v, ..) => (v.clone().into_any_element(), false),
         };
         let layer = kit::scrim(cx).occlude().flex().justify_center().on_mouse_down(gpui::MouseButton::Left, cx.listener(|this, _, window, cx| this.close_overlay(window, cx)));
-        let layer = if top { layer.pt(window.viewport_size().height * PALETTE_TOP) } else { layer.items_center() };
+        let layer = if top { layer.items_start().pt(window.viewport_size().height * PALETTE_TOP) } else { layer.items_center() };
         Some(layer.child(child).into_any_element())
     }
 }

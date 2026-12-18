@@ -2,6 +2,8 @@ mod agent_bar;
 pub mod chat;
 mod clash;
 mod head;
+pub mod head_fit;
+mod head_menu;
 pub mod layout;
 pub mod layout_ops;
 mod look;

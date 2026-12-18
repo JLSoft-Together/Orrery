@@ -42,7 +42,7 @@ pub fn dialog(ic: Icon, title: impl Into<SharedString>, body: impl IntoElement, 
 
 pub fn dialog_sized(size: DialogSize, ic: Icon, title: impl Into<SharedString>, body: impl IntoElement, footer: impl IntoElement, cx: &App) -> Div {
     let glyph = shows_icon(ic, false).then_some((ic, Tone::Secondary));
-    let foot = foot_box().justify_between().text_size(Type::SM).text_color(theme(cx).ink_muted).child(footer);
+    let foot = foot_box().text_size(Type::SM).text_color(theme(cx).ink_muted).child(div().debug_selector(|| "kit.dialog.free.foot".into()).flex_1().min_w_0().flex().flex_col().child(footer));
     modal(cx)
         .map(|d| size.apply(d))
         .max_h(relative(MAX_H))

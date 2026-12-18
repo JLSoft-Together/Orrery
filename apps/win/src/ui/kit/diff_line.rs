@@ -1,7 +1,7 @@
-use super::code::{CodeLine, LineExt, LineTone, RowFill, SELECT_TINT, merge_highlights, syntax_color};
+use super::code::{CodeLine, LineExt, LineTone, RowFill, merge_highlights, syntax_color};
 use crate::ui::fonts;
 use crate::ui::theme::{Theme, hsla, mix, theme};
-use crate::ui::tokens::parts::CodeView;
+use crate::ui::tokens::parts::{CodeView, NoteCard};
 use crate::ui::tokens::{Size, Space, Type};
 use gpui::{App, Div, ElementId, Hsla, SharedString, Stateful, StyledText, div, prelude::*};
 use std::ops::Range;
@@ -23,8 +23,8 @@ pub fn diff_fill(tone: LineTone, selected: bool, th: &Theme) -> RowFill {
     if !selected {
         return base;
     }
-    let row = mix(base.row.unwrap_or(th.surface), th.focus, SELECT_TINT);
-    RowFill { row: Some(row), gutter: Some(mix(row, th.focus, SELECT_TINT)) }
+    let row = mix(base.row.unwrap_or(th.surface), th.focus, NoteCard::RING_ALPHA);
+    RowFill { row: Some(row), gutter: Some(mix(base.gutter.unwrap_or(th.surface), th.focus, NoteCard::RING_GUTTER_ALPHA)) }
 }
 
 pub fn diff_word(tone: LineTone, th: &Theme) -> Option<Hsla> {
@@ -72,6 +72,9 @@ pub fn diff_code_line(id: impl Into<ElementId>, line: CodeLine<'_>, ext: LineExt
     }
     let marker = if line.tone == LineTone::Added { th.diff_add } else { th.diff_del };
     row = row.child(div().w(Space::LG).flex_none().text_color(marker).child(SharedString::from(sign)));
+    if line.selected {
+        row = row.relative().child(div().absolute().top_0().left_0().bottom_0().w(NoteCard::BAR).bg(th.focus));
+    }
     let (find, active) = (hsla(th.term.find_match), hsla(th.term.find_active));
     let mut backs: Vec<(Range<usize>, Hsla)> = line.marks.iter().map(|r| (r.clone(), ext.mark_color.unwrap_or(if Some(r) == line.current.as_ref() { active } else { find }))).collect();
     if let Some(chosen) = ext.select {

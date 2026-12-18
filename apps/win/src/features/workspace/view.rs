@@ -91,6 +91,10 @@ impl WorkspaceView {
         self.panes = panes;
     }
 
+    pub fn tool_panes(&self) -> Rc<dyn ToolPanes> {
+        self.panes.clone()
+    }
+
     pub fn set_saved_weights(&mut self, w: Vec<f32>, cx: &mut Context<Self>) {
         self.saved_weights = w;
         if self.layout.apply_weights(&self.saved_weights) {

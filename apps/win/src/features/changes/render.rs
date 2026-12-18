@@ -27,24 +27,30 @@ impl ChangesView {
                     GitStageState::Partial => (Icon::Minus, "changes.stage"),
                     GitStageState::Unstaged => (Icon::Plus, "changes.stage"),
                 };
+                let group = super::row::group_name(ix);
+                let shown = super::row::actions_shown(sel, f.staged);
                 let stage = kit::toggle_button(("chg-stage", ix), stage_icon, f.staged, cx)
+                    .tab_index(0)
                     .tooltip(kit::tip(t(cx, stage_key)))
                     .on_click(cx.listener(move |this, _, _, cx| this.toggle_stage(&p2, cx)));
-                let mut row = super::row::file_row(("chg-file", ix), sel, cx)
+                let stage = super::row::reveal_on_hover(stage, group.clone(), shown);
+                let discard = (f.unstaged && !super::flow::is_conflict(&f)).then(|| {
+                    let b = kit::icon_button(("chg-discard", ix), Icon::Undo, cx)
+                        .tab_index(0)
+                        .tooltip(kit::tip(t(cx, "changes.discard")))
+                        .on_click(cx.listener(move |this, _, _, cx| this.request_discard(&p3, cx)));
+                    super::row::reveal_on_hover(b, group.clone(), shown)
+                });
+                let tone = kind_tone(f.kind);
+                super::row::file_row(("chg-file", ix), group, sel, cx)
                     .debug_selector(move || format!("chg-file-{ix}"))
                     .tooltip(kit::tip(SharedString::from(tip)))
-                    .child(stage)
-                    .child(kit::strong(f.kind.letter(), kind_tone(f.kind), cx).w(Size::TAG).flex_none().text_center())
-                    .child(kit::path_label(&f.path, chars, cx))
-                    .on_click(cx.listener(move |this, _, _, cx| this.select(&p1, false, cx)));
-                if f.unstaged && !super::flow::is_conflict(&f) {
-                    row = row.child(
-                        kit::icon_button(("chg-discard", ix), Icon::Undo, cx)
-                            .tooltip(kit::tip(t(cx, "changes.discard")))
-                            .on_click(cx.listener(move |this, _, _, cx| this.request_discard(&p3, cx))),
-                    );
-                }
-                row.into_any_element()
+                    .child(div().flex_none().debug_selector(move || format!("chg-icon-{ix}")).child(kit::icon(Icon::File, tone, cx)))
+                    .child(super::row::name_label(&f.path, chars, cx).debug_selector(move || format!("chg-name-{ix}")))
+                    .child(kit::strong(f.kind.letter(), tone, cx).w(Size::TAG).flex_none().text_center())
+                    .child(div().flex().flex_none().items_center().debug_selector(move || format!("chg-actions-{ix}")).child(stage).children(discard))
+                    .on_click(cx.listener(move |this, _, _, cx| this.select(&p1, false, cx)))
+                    .into_any_element()
             })
             .collect()
     }

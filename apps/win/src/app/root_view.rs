@@ -1,5 +1,5 @@
 use super::commands::{Command, PaletteKind};
-use super::keymap::{CycleRailMode, CycleTheme, FocusRail, Inbox, Jump, NewSession, OpenChanges, OpenOrbit, OpenUsage, Quit, ROOT_CONTEXT, ToggleCompact, ToggleView};
+use super::keymap::{CycleRailMode, CycleTheme, FocusRail, Inbox, Jump, NewSession, OpenChanges, OpenOrbit, OpenUsage, Quit, ROOT_CONTEXT, ToggleCompact, ToggleSideRight, ToggleView};
 use super::root::{Overlay, Page, Root, cycle_theme};
 use super::shell_card::{Inset, card_edge, shell_card};
 use crate::features::rail::DraggedProject;
@@ -86,7 +86,8 @@ impl Render for Root {
         let hide_rail = self.compact || (self.page == Page::Workspace && self.workspace.read(cx).in_focus_mode());
         let list = !hide_rail && self.page != Page::Settings;
         let compact = self.compact;
-        let main = shell_card("main-area", Inset { left: hide_rail, bottom: compact }, cx).children(banners).child(main).child(card_edge(cx)).when(drop_zone, |d| {
+        let side_right = self.side_right_slot(hide_rail, window, cx);
+        let main = shell_card("main-area", Inset { left: hide_rail, bottom: compact, right: side_right.is_some() }, cx).children(banners).child(main).child(card_edge(cx)).when(drop_zone, |d| {
             d.drag_over::<DraggedProject>(move |s, _, _, _| s.bg(drop_tint))
                 .on_drop(cx.listener(|this, d: &DraggedProject, window, cx| this.drop_project_on_canvas(d, window, cx)))
         });
@@ -112,6 +113,7 @@ impl Render for Root {
             .on_action(cx.listener(|this, _: &OpenUsage, window, cx| this.run(Command::Usage, window, cx)))
             .on_action(cx.listener(|this, _: &ToggleCompact, window, cx| this.run(Command::Compact, window, cx)))
             .on_action(cx.listener(|this, _: &CycleRailMode, window, cx| this.run(Command::RailMode, window, cx)))
+            .on_action(cx.listener(|this, _: &ToggleSideRight, window, cx| this.run(Command::SideRight, window, cx)))
             .on_action(cx.listener(|this, _: &FocusRail, window, cx| {
                 let rail = this.rail.clone();
                 rail.update(cx, |r, cx| r.focus_rail(window, cx));
@@ -125,7 +127,7 @@ impl Render for Root {
         let frame = frame.on_drop(cx.listener(|this, paths: &gpui::ExternalPaths, window, cx| this.drop_files(paths.paths(), window, cx)));
         super::keymap_cmd::attach(frame, cx)
             .children(bar)
-            .child(div().flex_1().min_h_0().flex().children(side).when(list, |d| d.child(self.rail.clone())).child(main))
+            .child(div().flex_1().min_h_0().flex().children(side).when(list, |d| d.child(self.rail.clone())).child(main).children(side_right))
             .when(!compact, |d| d.child(sbar))
             .when_some(toasts, |d, o| d.child(o))
             .when_some(overlay, |d, o| d.child(o))

@@ -2,7 +2,7 @@ use super::model::{SPLIT_DEFAULT, clamp_split, columns_for, graph_width, split_f
 use super::view::{LogView, Menu};
 use crate::ui::i18n::{I18n, t, t_args};
 use crate::ui::icons::Icon;
-use crate::ui::kit::log_graph::{graph_cell, palette};
+use crate::ui::kit::log_graph::{graph_cell, node_kind, palette};
 use crate::ui::kit::{self, SplitSpec, Tone};
 use crate::ui::theme::theme;
 use crate::ui::tokens::{Size, Space};
@@ -47,15 +47,18 @@ impl LogView {
                 let sel = self.state.selected.as_deref() == Some(c.hash.as_str());
                 let is_head = head.as_deref() == Some(c.hash.as_str());
                 let inner = if sel { th.fill_strong } else { th.surface };
+                let labels = parse_decorations(&c.refs, &remotes);
+                let incoming = !labels.is_empty() && labels.iter().all(|l| l.kind == RefKind::Remote);
+                let node = node_kind(is_head, c.parents.len() > 1, incoming, false);
                 let mut row = kit::list_row(("log-row", ix), sel, cx)
                     .debug_selector(move || format!("log-row-{ix}"))
                     .h(Size::LOG_ROW)
                     .gap(Space::SM)
-                    .child(graph_cell(graph, lanes, colors, is_head, c.parents.len() > 1, inner));
+                    .child(graph_cell(graph, lanes, colors, node, inner));
                 if c.parents.len() > 1 {
                     row = row.child(kit::icon(Icon::Branch, Tone::Tertiary, cx));
                 }
-                for l in parse_decorations(&c.refs, &remotes) {
+                for l in labels {
                     let tone = match l.kind {
                         RefKind::Tag => Tone::Status(Status::Waiting),
                         RefKind::Remote => Tone::Tertiary,

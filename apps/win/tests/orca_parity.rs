@@ -53,7 +53,13 @@ fn frame(theme: ThemeId, cx: &mut TestAppContext) {
     s.check("rail.machine", tree_row(&root, cx, |k| matches!(k, RowKind::Machine { .. })), Want::Eq(32.0), "HostSectionHeader.tsx:108-166");
     s.check("rail.project", tree_row(&root, cx, |k| matches!(k, RowKind::Project { .. })), Want::Eq(28.0), "rows/SectionHeader.tsx:243-349");
     s.check("rail.agent", tree_row(&root, cx, |k| matches!(k, RowKind::Agent { .. })), Want::Eq(24.0), "worktree-card-compact-agent-row.tsx:324-332");
+    root.update_in(cx, |r, window, cx| r.run(Command::SideRight, window, cx));
+    cx.run_until_parked();
     s.check("side-right.w", w(cx, "side-right"), Want::Eq(350.0), "right-sidebar-width.ts:4-9");
+    s.check("side-right.head", h(cx, "side-right.head"), Want::Eq(36.0), "RightSidebar.tsx:351 h-(--app-header-height)");
+    s.check("side-right.tab", h(cx, "side-right.tab.changes"), Want::Eq(28.0), "activity-bar-buttons.tsx:240 h-7");
+    s.check("side-right.card-gap", gap(find(cx, "shell-card"), find(cx, "side-right"), |c, b| b.left() - c.right()), Want::Eq(0.0), "main.css:2063 margin-right -inset");
+    s.check("side-right.edge", find(cx, "side-right").map(|b| f32::from(win.width - b.right())), Want::Eq(0.0), "main.css:2063");
     s.finish(theme.as_str());
 }
 

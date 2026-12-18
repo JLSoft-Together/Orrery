@@ -113,6 +113,7 @@ impl FilesView {
             }
         }
         self.tree_syncs += 1;
+        self.load_marks(cx);
         if changed {
             self.rows = Rc::new(self.tree.rows());
             if self.phase == TreePhase::Empty && !self.rows.is_empty() {

@@ -6,9 +6,10 @@ use crate::ui::i18n::t;
 use crate::ui::kit::{self, notice};
 use crate::ui::shape::{self, Corner};
 use crate::ui::theme::theme;
+use crate::ui::tokens::parts::MdPreview;
 use crate::ui::tokens::{Size, Space, Type};
 use core_vm::markdown::{MdBlock, Span};
-use gpui::{AnyElement, App, Context, FontWeight, MouseButton, MouseDownEvent, MouseMoveEvent, div, list, prelude::*, relative};
+use gpui::{AnyElement, App, Context, FontWeight, MouseButton, MouseDownEvent, MouseMoveEvent, ScrollHandle, div, list, prelude::*, relative};
 use std::rc::Rc;
 
 pub const MD_MAX_COLS: f32 = 768.0;
@@ -29,44 +30,78 @@ fn boxed(row: MdRow, cx: &App) -> gpui::Div {
         .when(row.last, |d| d.border_b_1().rounded_b(r))
 }
 
-fn table_row(row: MdRow, cells: &[Vec<Span>], weights: &[f64], ink: &Ink, cx: &App) -> AnyElement {
+pub fn table_min_width(cols: usize) -> gpui::Pixels {
+    MdPreview::COL_MIN * cols.max(1) as f32
+}
+
+fn hscroll(id: (&'static str, usize), handle: &ScrollHandle, inner: gpui::Div) -> AnyElement {
+    let at = id.1;
+    div().id(id).debug_selector(move || format!("md-hscroll-{at}")).w_full().overflow_x_scroll().track_scroll(handle).child(inner.debug_selector(move || format!("md-inner-{at}"))).into_any_element()
+}
+
+fn table_row(row: MdRow, cells: &[Vec<Span>], weights: &[f64], scroll: &ScrollHandle, ink: &Ink, cx: &App) -> AnyElement {
     let th = theme(cx);
     let bases = cell_bases(cells);
+    let line = th.line;
+    let size = Type::BASE * MdPreview::TABLE_SCALE;
     let cell = |(c, spans): (usize, &Vec<Span>)| {
         div()
             .w(relative(weights.get(c).copied().unwrap_or(0.0) as f32))
             .min_w_0()
-            .px(Space::MD)
-            .py(Space::XS)
-            .when(row.first, |d| d.font_weight(FontWeight::SEMIBOLD))
+            .px(MdPreview::CELL_PAD_X)
+            .py(MdPreview::CELL_PAD_Y)
+            .when(c > 0, |d| d.border_l_1().border_color(line))
+            .when(row.first, |d| d.font_weight(FontWeight::SEMIBOLD).text_size(size * MdPreview::HEAD_SCALE))
             .child(inline(format!("files.md.{}.{}.{c}", row.block, row.part), spans, bases.get(c).copied().unwrap_or(0), ink, cx))
     };
-    boxed(row, cx)
+    let inner = div()
         .flex()
-        .text_size(Type::SM)
+        .w_full()
+        .min_w(table_min_width(cells.len()))
+        .text_size(size)
         .text_color(th.ink)
         .when(row.first, |d| d.bg(th.fill))
-        .when(!row.first, |d| d.border_t_1())
-        .children(cells.iter().enumerate().map(cell))
-        .into_any_element()
+        .when(!row.first && row.part.is_multiple_of(2), |d| d.bg(th.fill.opacity(MdPreview::STRIPE)))
+        .when(!row.first, |d| d.border_t_1().border_color(line))
+        .children(cells.iter().enumerate().map(cell));
+    boxed(row, cx).child(hscroll(("files-md-tbl", row.block * 100_000 + row.part), scroll, inner)).into_any_element()
 }
 
-fn block_row(row: MdRow, b: &MdBlock, ink: &Ink, cx: &App) -> AnyElement {
+fn block_row(row: MdRow, b: &MdBlock, scroll: &ScrollHandle, ink: &Ink, cx: &App) -> AnyElement {
     let th = theme(cx);
     let id = format!("files.md.{}.{}", row.block, row.part);
     match b {
         MdBlock::Heading { level, spans, .. } => div().text_size(Type::BASE * look::heading_scale(*level)).line_height(relative(HEAD_LINE)).font_weight(look::heading_weight(*level)).text_color(th.ink).child(inline(id, spans, 0, ink, cx)).into_any_element(),
         MdBlock::Para { spans } => div().text_size(Type::BASE).line_height(relative(BODY_LINE)).text_color(th.ink).child(inline(id, spans, 0, ink, cx)).into_any_element(),
-        MdBlock::Quote { spans } => div().pl(Space::XL).border_l_2().border_color(th.line_strong).text_size(Type::BASE).line_height(relative(BODY_LINE)).text_color(th.ink_muted).child(inline(id, spans, 0, ink, cx)).into_any_element(),
+        MdBlock::Quote { spans } => div()
+            .debug_selector(|| "md-quote".into())
+            .px(MdPreview::QUOTE_PAD_X)
+            .py(MdPreview::QUOTE_PAD_Y)
+            .border_l(MdPreview::QUOTE_BAR)
+            .border_color(th.line_strong)
+            .rounded_tr(MdPreview::QUOTE_RADIUS)
+            .rounded_br(MdPreview::QUOTE_RADIUS)
+            .bg(th.ink.opacity(MdPreview::QUOTE_TINT))
+            .text_size(Type::BASE)
+            .line_height(relative(BODY_LINE))
+            .text_color(th.ink_muted)
+            .child(div().debug_selector(|| "md-quote-text".into()).child(inline(id, spans, 0, ink, cx)))
+            .into_any_element(),
         MdBlock::Rule => div().h(Size::HAIRLINE).w_full().bg(th.line).into_any_element(),
         MdBlock::Code { lines, .. } => {
             let text = lines.get(row.part).cloned().unwrap_or_default();
+            let at = row.part;
+            let line = div().flex().child(div().flex_none().debug_selector(move || format!("md-code-text-{at}")).child(kit::mono_holder(cx).line_height(relative(MdPreview::CODE_LINE)).child(code_text(&text, ink))));
+            let r = MdPreview::CODE_RADIUS;
             boxed(row, cx)
-                .px(Space::LG)
-                .when(row.first, |d| d.pt(Space::MD))
-                .when(row.last, |d| d.pb(Space::MD))
-                .bg(th.canvas)
-                .child(kit::mono_holder(cx).child(code_text(&text, ink)))
+                .debug_selector(move || format!("md-code-{at}"))
+                .when(row.first, |d| d.rounded_t(r))
+                .when(row.last, |d| d.rounded_b(r))
+                .px(MdPreview::CODE_PAD_X)
+                .when(row.first, |d| d.pt(MdPreview::CODE_PAD_Y))
+                .when(row.last, |d| d.pb(MdPreview::CODE_PAD_Y))
+                .bg(th.fill)
+                .child(hscroll(("files-md-code", row.block * 100_000 + row.part), scroll, line))
                 .into_any_element()
         }
         MdBlock::List { items } => {
@@ -83,7 +118,7 @@ fn block_row(row: MdRow, b: &MdBlock, ink: &Ink, cx: &App) -> AnyElement {
         }
         MdBlock::Table { head, rows, weights } => {
             let cells = if row.part == 0 { Some(head) } else { rows.get(row.part - 1) };
-            cells.map_or_else(|| div().into_any_element(), |c| table_row(row, c, weights, ink, cx))
+            cells.map_or_else(|| div().into_any_element(), |c| table_row(row, c, weights, scroll, ink, cx))
         }
     }
 }
@@ -94,6 +129,7 @@ impl FilesView {
         let Some(doc) = self.doc.md.clone() else { return div().into_any_element() };
         let Some(row) = doc.rows.get(ix).copied() else { return div().into_any_element() };
         let Some(b) = doc.blocks.get(row.block) else { return div().into_any_element() };
+        let scroll = self.doc.tables.entry(row.block).or_default().clone();
         let entity = cx.entity();
         let link: LinkFn = Rc::new(move |href, _, cx| {
             let href = href.to_owned();
@@ -123,7 +159,7 @@ impl FilesView {
                     .when(row.last && !end, |d| d.pb(Space::LG))
                     .when(in_list, |d| d.pb(Space::XS))
                     .when(end, |d| d.pb(Space::X4L))
-                    .child(block_row(row, b, &ink, cx)),
+                    .child(block_row(row, b, &scroll, &ink, cx)),
             )
             .into_any_element()
     }

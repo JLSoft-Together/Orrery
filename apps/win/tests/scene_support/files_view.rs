@@ -8,6 +8,8 @@ use std::sync::Arc;
 
 const MARKDOWN: &str = "# Orrery files\n\nA **read-only** viewer with `inline code`, *emphasis* and a [relative link](docs/guide.md) next to an [external one](https://example.com).\n\n## Checklist\n\n- Images fit the frame\n- Markdown renders blocks\n- JSON opens as a tree\n\n> Raw <b>HTML</b> stays plain text.\n\n| Kind | Limit |\n|---|---|\n| Text | 2 MB |\n| Image | 32 MB |\n\n```rust\nfn main() {\n    println!(\"hello\");\n}\n```\n\n---\n\nThe end.\n";
 
+const WIDE: &str = "# Wide table\n\n| id | name | owner | status | region | tier | created | updated | size | tags | notes | link |\n|---|---|---|---|---|---|---|---|---|---|---|---|\n| 1 | alpha | ana | open | eu | gold | 2026-01-01 | 2026-02-01 | 12 | a,b | first | docs |\n| 2 | beta | ben | closed | us | silver | 2026-01-02 | 2026-02-02 | 30 | c | second | docs |\n| 3 | gamma | cy | open | ap | bronze | 2026-01-03 | 2026-02-03 | 7 | d,e | third | docs |\n\n> A quote under a table with a bar and a tint.\n\n```rust\nfn very_long_line() { println!(\"this line is much longer than the preview column so the block scrolls inside itself instead of widening the page\"); }\n```\n";
+
 const JSON: &str = r#"{"name": "orrery", "name": "orrery", "big": 123456789012345678901234567890, "version": "1.4.0", "private": true, "scripts": {"dev": "vite", "build": "vite build", "test": "vitest run"}, "workspaces": ["apps/*", "packages/*"], "config": {"port": 4317, "retries": null, "nested": {"deep": {"leaf": 1.5}}}}"#;
 
 fn view_with(path: &'static str, reply: Value, cx: &mut App) -> gpui::Entity<FilesView> {
@@ -31,6 +33,10 @@ fn image(_: &mut Window, cx: &mut App) -> AnyView {
 
 fn markdown(_: &mut Window, cx: &mut App) -> AnyView {
     text("/r/README.md", MARKDOWN, cx)
+}
+
+fn markdown_wide(_: &mut Window, cx: &mut App) -> AnyView {
+    text("/r/WIDE.md", WIDE, cx)
 }
 
 fn json_tree(_: &mut Window, cx: &mut App) -> AnyView {
@@ -88,6 +94,7 @@ pub fn scenes() -> Vec<Scene> {
     vec![
         Scene::new("win-files-image", image),
         Scene::new("win-files-markdown", markdown),
+        Scene::new("win-files-markdown-wide", markdown_wide),
         Scene::new("win-files-select-code", code).then(select_all),
         Scene::new("win-files-select-md", markdown).then(select_all),
         Scene::new("win-files-json", json_tree).then(to_tree),

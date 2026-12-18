@@ -129,7 +129,7 @@ impl FilesView {
         }
         let DiffItem::Row(r) = self.items.get(ix)? else { return None };
         let end = kit::shown_end(&r.text);
-        let x = at.x - self.fsel.area.get().origin.x - self.code.offset_x() - kit::code_text_left();
+        let x = at.x - self.fsel.area.get().origin.x - self.code.offset_x() - kit::code_text_left_for(self.lines.len());
         let col = kit::diff_col_at(window, &r.text[..end], x);
         Some(TextPos { item: ix, col: kit::clamp_pos_to_line(col, end, r.text.len()) })
     }

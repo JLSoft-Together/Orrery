@@ -51,9 +51,7 @@ pub struct Sheet {
     rows: Vec<Row>,
 }
 
-pub const DEVIATIONS: &[(&str, &str)] = &[
-    ("side-right.w", "chưa có sidebar phải: Changes, Files, Git log vẫn mở thành tab công cụ (SPEC-12 mục 1 số 6, OP3 ngoài phạm vi)"),
-];
+pub const DEVIATIONS: &[(&str, &str)] = &[];
 
 impl Sheet {
     pub fn check(&mut self, id: &'static str, got: Option<f32>, want: Want, orca: &'static str) {

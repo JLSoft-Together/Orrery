@@ -106,6 +106,12 @@ fn search(view: &AnyView, _: &mut Window, cx: &mut App) {
     }
 }
 
+fn tree_tab(view: &AnyView, _: &mut Window, cx: &mut App) {
+    if let Ok(v) = view.clone().downcast::<FilesView>() {
+        v.update(cx, |v, cx| v.set_tab(ExplorerTab::Files, cx));
+    }
+}
+
 fn todo(view: &AnyView, _: &mut Window, cx: &mut App) {
     if let Ok(v) = view.clone().downcast::<FilesView>() {
         v.update(cx, |v, cx| v.set_tab(ExplorerTab::Todo, cx));
@@ -136,6 +142,7 @@ pub fn scenes() -> Vec<Scene> {
         Scene::new("win-quickopen", quick_open),
         Scene::new("win-files-search", files).then(search),
         Scene::new("win-files-todo", files).then(todo),
+        Scene::new("win-files-marks", files).then(tree_tab),
     ];
     v.extend(gitlog::scenes());
     v.extend(files_view::scenes());

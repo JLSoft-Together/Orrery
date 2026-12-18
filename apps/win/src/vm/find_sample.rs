@@ -1,4 +1,5 @@
-use super::find::{FileList, FindError, FindSource, SearchHits};
+use super::find::{FileList, FindError, FindSource, SearchHits, join_rel};
+use super::git::GitChangeKind;
 use core_vm::devices::inspect::SearchQuery;
 use core_vm::search_view::hit_runs;
 use core_vm::todo_view::Match;
@@ -17,6 +18,14 @@ const FILES: [&str; 9] = [
     "docs/đăng-nhập.md",
     "docs/guide/setup.md",
     "assets/logo.png",
+];
+
+const MARKS: [(&str, GitChangeKind); 5] = [
+    ("Cargo.toml", GitChangeKind::Modified),
+    ("README.md", GitChangeKind::Untracked),
+    ("docs/guide.md", GitChangeKind::Added),
+    ("src/fold.rs", GitChangeKind::Modified),
+    ("src/prefs.rs", GitChangeKind::Deleted),
 ];
 
 const CORPUS: [(&str, &str); 3] = [
@@ -101,6 +110,13 @@ impl FindSource for SampleFindSource {
 
     fn is_repo(&self, _: &str) -> bool {
         self.repo
+    }
+
+    fn marks(&self, root: &str) -> Vec<(String, GitChangeKind)> {
+        if !self.repo {
+            return Vec::new();
+        }
+        MARKS.iter().map(|(p, k)| (join_rel(root, p), *k)).collect()
     }
 }
 

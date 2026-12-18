@@ -5,6 +5,7 @@ use crate::ui::i18n::{t, t_args};
 use crate::ui::icons::Icon;
 use crate::ui::kit::{self, Tone};
 use crate::ui::theme::theme;
+use crate::ui::tokens::shell::Files;
 use crate::ui::tokens::{Size, Space, Type};
 use crate::vm::explorer_find::Phase;
 use crate::vm::explorer_tabs::{ExplorerTab, enabled, next_tab};
@@ -12,8 +13,7 @@ use crate::vm::status::Status;
 use crate::vm::tree::project_name;
 use core_vm::search_view::{HitRun, SearchRow, hit_runs};
 use core_vm::todo_view::TODO_TAGS;
-use gpui::{AnyElement, Context, FontWeight, IntoElement, KeyDownEvent, SharedString, div, prelude::*, uniform_list};
-use std::ops::Range;
+use gpui::{AnyElement, Context, FontWeight, IntoElement, KeyDownEvent, SharedString, div, list, prelude::*};
 
 fn split_name(path: &str) -> (String, String) {
     match path.rsplit_once('/') {
@@ -100,8 +100,7 @@ impl FilesView {
             .child(self.opt_chip("files-opt-word", "ab", o.word, SearchOpt::Word, "files.search.word", cx))
             .child(self.opt_chip("files-opt-regex", ".*", o.regex, SearchOpt::Regex, "files.search.regex", cx));
         let status = kit::caption(self.search_status(cx), cx).px(Space::MD).py(Space::XS);
-        let list = uniform_list("files-search-list", self.explore.search.rows.len(), cx.processor(|this, r: Range<usize>, _, cx| this.search_rows_el(r, cx)))
-            .track_scroll(&self.explore.search_scroll)
+        let list = list(self.explore.search_list.clone(), cx.processor(|this, ix: usize, _, cx| this.search_row_el(ix, cx)))
             .size_full();
         div()
             .size_full()
@@ -118,8 +117,10 @@ impl FilesView {
         let (name, dir) = split_name(path);
         let p = path.to_owned();
         kit::list_row((id, ix), false, cx)
+            .h(Files::FIND_HIT_H)
+            .debug_selector(move || format!("{id}-{ix}"))
             .child(kit::icon(if collapsed { Icon::ChevronRight } else { Icon::ChevronDown }, Tone::Tertiary, cx))
-            .child(kit::icon(Icon::File, Tone::Tertiary, cx))
+            .child(kit::icon(super::kind::file_icon(&name), Tone::Tertiary, cx))
             .child(kit::strong(SharedString::from(name), Tone::Primary, cx).flex_none())
             .child(kit::caption(SharedString::from(dir), cx).flex_1().min_w_0().overflow_hidden())
             .child(kit::count(count, cx))
@@ -155,6 +156,9 @@ impl FilesView {
             self.marked(runs, cx)
         };
         kit::list_row((id, ix), false, cx)
+            .h(Files::FIND_LINE_H)
+            .debug_selector(move || format!("{id}-{ix}"))
+            .text_size(Type::SM)
             .pl(kit::indent(1))
             .children(lead)
             .child(kit::caption(SharedString::from((ln as u64).to_string()), cx).w(Size::AGE).flex_none())
@@ -163,17 +167,15 @@ impl FilesView {
             .into_any_element()
     }
 
-    fn search_rows_el(&self, range: Range<usize>, cx: &mut Context<Self>) -> Vec<AnyElement> {
-        range
-            .filter_map(|ix| self.explore.search.rows.get(ix).cloned().map(|r| (ix, r)))
-            .map(|(ix, row)| match row {
-                SearchRow::File { path, count, collapsed, .. } => self.file_row(ix, "fs-file", &path, count, collapsed, cx),
-                SearchRow::Match { path, line, text, .. } => {
-                    let runs = self.hit_text(&text);
-                    self.match_row(ix, "fs-match", (&path, line), runs, None, cx)
-                }
-            })
-            .collect()
+    fn search_row_el(&self, ix: usize, cx: &mut Context<Self>) -> AnyElement {
+        match self.explore.search.rows.get(ix).cloned() {
+            Some(SearchRow::File { path, count, collapsed, .. }) => self.file_row(ix, "fs-file", &path, count, collapsed, cx),
+            Some(SearchRow::Match { path, line, text, .. }) => {
+                let runs = self.hit_text(&text);
+                self.match_row(ix, "fs-match", (&path, line), runs, None, cx)
+            }
+            None => div().into_any_element(),
+        }
     }
 
     fn todo_status(&self, cx: &mut Context<Self>) -> SharedString {
@@ -241,25 +243,22 @@ impl FilesView {
             .child(more)
             .children(menu);
         let status = div().flex_none().flex().items_center().gap(Space::XS).pl(Space::MD).pr(Space::MD).child(kit::caption(self.todo_status(cx), cx).flex_1().min_w_0().py(Space::XS)).child(refresh);
-        let list = uniform_list("files-todo-list", self.explore.todo.rows.len(), cx.processor(|this, r: Range<usize>, _, cx| this.todo_rows_el(r, cx)))
-            .track_scroll(&self.explore.todo_scroll)
+        let list = list(self.explore.todo_list.clone(), cx.processor(|this, ix: usize, _, cx| this.todo_row_el(ix, cx)))
             .size_full();
         div().size_full().flex().flex_col().child(head).child(status).child(div().flex_1().min_h_0().child(list)).into_any_element()
     }
 
-    fn todo_rows_el(&self, range: Range<usize>, cx: &mut Context<Self>) -> Vec<AnyElement> {
-        range
-            .filter_map(|ix| self.explore.todo.rows.get(ix).cloned().map(|r| (ix, r)))
-            .map(|(ix, row)| match row {
-                SearchRow::File { path, count, collapsed, .. } => self.file_row(ix, "ft-todo-file", &path, count, collapsed, cx),
-                SearchRow::Match { path, line, text, index } => {
-                    let tag = self.explore.todo.shown.get(index).map(|m| m.tag.clone()).unwrap_or_default();
-                    let tone = if tag == "TODO" { Tone::Accent } else { Tone::Status(Status::Waiting) };
-                    let lead = kit::strong(SharedString::from(tag), tone, cx).w(Size::METER_W).flex_none().into_any_element();
-                    let runs = vec![HitRun { text: text.trim_start().to_owned(), hit: false }];
-                    self.match_row(ix, "ft-todo-match", (&path, line), runs, Some(lead), cx)
-                }
-            })
-            .collect()
+    fn todo_row_el(&self, ix: usize, cx: &mut Context<Self>) -> AnyElement {
+        match self.explore.todo.rows.get(ix).cloned() {
+            Some(SearchRow::File { path, count, collapsed, .. }) => self.file_row(ix, "ft-todo-file", &path, count, collapsed, cx),
+            Some(SearchRow::Match { path, line, text, index }) => {
+                let tag = self.explore.todo.shown.get(index).map(|m| m.tag.clone()).unwrap_or_default();
+                let tone = if tag == "TODO" { Tone::Accent } else { Tone::Status(Status::Waiting) };
+                let lead = kit::strong(SharedString::from(tag), tone, cx).w(Size::METER_W).flex_none().into_any_element();
+                let runs = vec![HitRun { text: text.trim_start().to_owned(), hit: false }];
+                self.match_row(ix, "ft-todo-match", (&path, line), runs, Some(lead), cx)
+            }
+            None => div().into_any_element(),
+        }
     }
 }

@@ -3,7 +3,7 @@ use crate::ui::syntax::{Span, SyntaxKind};
 use crate::ui::theme::{SyntaxColors, Theme, hsla, mix, theme};
 use crate::ui::tokens::parts::CodeView;
 use crate::ui::tokens::{Size, Space};
-use gpui::{AnyElement, App, Div, ElementId, HighlightStyle, Hsla, SharedString, Stateful, StyledText, div, prelude::*};
+use gpui::{AnyElement, App, Div, ElementId, HighlightStyle, Hsla, Pixels, SharedString, Stateful, StyledText, div, prelude::*};
 use std::ops::Range;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -68,6 +68,13 @@ pub fn merge_highlights(text: &str, colors: &[(Range<usize>, Hsla)], backs: &[(R
     out
 }
 
+pub const MONO_ADVANCE: f32 = 0.6;
+
+pub fn gutter_width(total_lines: usize) -> Pixels {
+    let digits = total_lines.max(1).to_string().len() as f32;
+    (CodeView::TEXT * MONO_ADVANCE * digits + Space::MD).max(Size::GUTTER)
+}
+
 pub const ROW_TINT: f32 = 0.16;
 pub const GUTTER_TINT: f32 = 0.28;
 pub const SELECT_TINT: f32 = 0.22;
@@ -106,6 +113,10 @@ pub fn code_line(id: impl Into<ElementId>, line: CodeLine<'_>, cx: &App) -> Stat
 }
 
 pub fn code_line_ext(id: impl Into<ElementId>, line: CodeLine<'_>, ext: LineExt, cx: &App) -> Stateful<Div> {
+    code_line_sized(id, line, ext, Size::GUTTER, cx)
+}
+
+pub fn code_line_sized(id: impl Into<ElementId>, line: CodeLine<'_>, ext: LineExt, gutter: Pixels, cx: &App) -> Stateful<Div> {
     let th = theme(cx);
     let ink = match line.tone {
         LineTone::Hunk => th.ink_muted,
@@ -121,7 +132,7 @@ pub fn code_line_ext(id: impl Into<ElementId>, line: CodeLine<'_>, ext: LineExt,
     }
     for g in line.gutters {
         let label = g.map(|n| n.to_string()).unwrap_or_default();
-        let mut cell = div().w(Size::GUTTER).flex_none().self_stretch().pr(Space::MD).text_right().text_color(th.ink_faint).child(SharedString::from(label));
+        let mut cell = div().w(gutter).flex_none().self_stretch().pr(Space::MD).text_right().text_color(th.ink_faint).child(SharedString::from(label));
         if let Some(gb) = fill.gutter {
             cell = cell.bg(gb);
         }

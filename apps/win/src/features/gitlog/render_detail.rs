@@ -4,7 +4,8 @@ use crate::ui::i18n::{I18n, t, t_args};
 use crate::ui::icons::Icon;
 use crate::ui::kit::{self, CodeLine, LineTone, SplitSpec, Tone};
 use crate::ui::syntax::{Lang, START, tokenize};
-use crate::ui::tokens::{Size, Space};
+use crate::ui::theme::theme;
+use crate::ui::tokens::{Size, Space, Type};
 use crate::vm::diff::DiffRowKind;
 use crate::vm::prefs_store;
 use crate::vm::status::Status;
@@ -41,9 +42,9 @@ impl LogView {
             .filter_map(|ix| self.tree.get(ix).map(|r| (ix, r.clone())))
             .map(|(ix, row)| match row {
                 ChangesTreeRow::Dir { path, name, depth, count, expanded } => {
+                    let depth = u8::try_from(depth).unwrap_or(u8::MAX);
                     let fold = kit::fold_slot(("log-fold", ix)).child(kit::icon(if expanded { Icon::ChevronDown } else { Icon::ChevronRight }, Tone::Tertiary, cx));
-                    kit::list_row(("log-dir", ix), false, cx)
-                        .pl(kit::indent(u8::try_from(depth).unwrap_or(u8::MAX)))
+                    super::file_row::commit_row(("log-dir", ix), false, depth, cx)
                         .child(fold)
                         .child(kit::icon(Icon::Folder, Tone::Tertiary, cx))
                         .child(kit::truncate(SharedString::from(name)))
@@ -54,14 +55,19 @@ impl LogView {
                 ChangesTreeRow::File { entry, depth } => {
                     let sel = self.diff.path.as_deref() == Some(entry.path.as_str());
                     let path = entry.path.clone();
-                    let mut row = kit::list_row(("log-file", ix), sel, cx)
-                        .pl(kit::indent(u8::try_from(depth).unwrap_or(u8::MAX)))
+                    let tone = kind_tone(entry.kind);
+                    let mut row = super::file_row::commit_row(("log-file", ix), sel, u8::try_from(depth).unwrap_or(u8::MAX), cx)
+                        .debug_selector(move || format!("log-file-{ix}"))
                         .tooltip(kit::tip(SharedString::from(entry.path.clone())))
-                        .child(kit::strong(core_vm::git_view::kind_letter(entry.kind), kind_tone(entry.kind), cx).w(Space::LG).flex_none())
-                        .child(kit::truncate(SharedString::from(file_name(&entry.path).to_owned())));
-                    if let (Some(a), Some(r)) = (entry.added, entry.removed) {
-                        row = row.child(kit::caption(format!("+{a} -{r}"), cx).flex_none());
+                        .child(div().flex_none().debug_selector(move || format!("log-file-icon-{ix}")).child(kit::icon(Icon::File, tone, cx)))
+                        .child(kit::truncate(SharedString::from(file_name(&entry.path).to_owned())).text_color(theme(cx).ink));
+                    if let Some(a) = entry.added {
+                        row = row.child(kit::mono(format!("+{a}"), Tone::Status(Status::Done), cx).text_size(Type::X2S).flex_none());
                     }
+                    if let Some(r) = entry.removed {
+                        row = row.child(kit::mono(format!("\u{2212}{r}"), Tone::Status(Status::Error), cx).text_size(Type::X2S).flex_none());
+                    }
+                    row = row.child(kit::strong(core_vm::git_view::kind_letter(entry.kind), tone, cx).w(Size::TAG).flex_none().text_center().text_size(Type::X3S));
                     row.on_click(cx.listener(move |this, _, _, cx| this.open_file(&path, cx))).into_any_element()
                 }
             })

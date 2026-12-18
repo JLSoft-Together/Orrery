@@ -4,7 +4,8 @@ use super::diff_model::{DiffKind, byte_marks, trim_cr};
 use super::diffview::{CURRENT_TINT, mark_color, select_color, tone_of};
 use super::text::{Tone, caption, mono};
 use crate::ui::syntax::Span;
-use crate::ui::theme::{mix, theme};
+use super::diff_line::flatten;
+use crate::ui::theme::{Theme, mix, theme};
 use crate::ui::tokens::parts::CodeView;
 use crate::ui::tokens::{Size, Space};
 use core_vm::diff::{BlockType, DiffFile, Fragment, InlineBase, LineType, Side, SplitModel, SplitRow, map_row, mid_row, visible_fragments};
@@ -16,9 +17,8 @@ pub const GUTTER_W: f32 = 40.0;
 pub const SAMPLES: usize = 12;
 pub const SYNC_EPS: f32 = 0.5;
 pub const SYNC_MIN_ROWS: f64 = 1.0;
-pub const CONNECTOR_TINT: f32 = 0.30;
-pub const CONNECTOR_CURRENT_TINT: f32 = 0.55;
 pub const PAD_TINT: f32 = 0.05;
+pub const MODIFIED_CURRENT_INK: f32 = 0.10;
 
 pub type SideMarks = Vec<Vec<Range<usize>>>;
 
@@ -228,17 +228,21 @@ pub fn connector_points(f: &Fragment, lh: f64, top1: f64, top2: f64, w: f64) -> 
     out
 }
 
-pub struct ConnectorColors {
-    pub add: Hsla,
-    pub del: Hsla,
-    pub modified: Hsla,
+pub fn gutter_base(th: &Theme) -> Hsla {
+    mix(th.surface, th.ink, PAD_TINT / 2.0)
 }
 
-fn connector_color(kind: BlockType, c: &ConnectorColors) -> Hsla {
+pub fn connector_fill(kind: BlockType, current: bool, th: &Theme) -> Hsla {
+    let e = &th.extra;
+    let base = gutter_base(th);
+    let pick = |tint: Hsla, strong: Hsla| flatten(base, if current { strong } else { tint });
     match kind {
-        BlockType::Added => c.add,
-        BlockType::Deleted => c.del,
-        BlockType::Modified => c.modified,
+        BlockType::Added => pick(e.diff_add_bg, e.diff_add_gutter),
+        BlockType::Deleted => pick(e.diff_del_bg, e.diff_del_gutter),
+        BlockType::Modified => {
+            let both = mix(flatten(base, e.diff_del_bg), flatten(base, e.diff_add_bg), 0.5);
+            if current { mix(both, th.ink, MODIFIED_CURRENT_INK) } else { both }
+        }
     }
 }
 
@@ -248,7 +252,8 @@ pub fn gutter_space() -> Div {
 
 pub fn gutter(split: Arc<SplitModel>, scroll: &SplitScroll, current: Option<usize>, cx: &App) -> Div {
     let th = theme(cx);
-    let colors = ConnectorColors { add: th.diff_add, del: th.diff_del, modified: th.accent };
+    let kinds = [BlockType::Added, BlockType::Deleted, BlockType::Modified];
+    let fills = kinds.map(|k| (connector_fill(k, false, th), connector_fill(k, true, th)));
     let (left, right) = (scroll.left.clone(), scroll.right.clone());
     let paint = canvas(
         |_, _, _| (),
@@ -264,16 +269,17 @@ pub fn gutter(split: Arc<SplitModel>, scroll: &SplitScroll, current: Option<usiz
                     p.line_to(point(b.origin.x + px(*x), b.origin.y + px(*y)));
                 }
                 p.close();
-                let strength = if Some(f.block) == current { CONNECTOR_CURRENT_TINT } else { CONNECTOR_TINT };
+                let pair = fills[kinds.iter().position(|k| *k == f.kind).unwrap_or(2)];
+                let color = if Some(f.block) == current { pair.1 } else { pair.0 };
                 if let Ok(path) = p.build() {
-                    window.paint_path(path, connector_color(f.kind, &colors).opacity(strength));
+                    window.paint_path(path, color);
                 }
             }
         },
     )
     .absolute()
     .size_full();
-    div().relative().w(px(GUTTER_W)).h_full().flex_none().overflow_hidden().bg(mix(th.surface, th.ink, PAD_TINT / 2.0)).child(paint)
+    div().relative().w(px(GUTTER_W)).h_full().flex_none().overflow_hidden().bg(gutter_base(th)).child(paint)
 }
 
 pub struct SplitPaint<'a> {

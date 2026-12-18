@@ -34,6 +34,10 @@ pub fn text_left() -> Pixels {
     Size::GUTTER + Space::LG
 }
 
+pub fn text_left_for(total_lines: usize) -> Pixels {
+    super::code::gutter_width(total_lines) + Space::LG
+}
+
 fn safe_start(text: &str, cut: usize) -> usize {
     let lo = floor_boundary(text, cut.saturating_sub(SAFE_SCAN));
     text[lo..cut]

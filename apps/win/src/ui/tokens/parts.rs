@@ -1,5 +1,6 @@
 use gpui::{Pixels, px};
 use std::time::Duration;
+pub use super::parts_doc::{Editor, FileMark, MdPreview};
 
 pub struct Chat;
 
@@ -362,4 +363,23 @@ pub struct CodeView;
 impl CodeView {
     pub const ROW: Pixels = px(19.0);
     pub const TEXT: Pixels = px(14.0);
+}
+
+pub struct CommitFile;
+
+impl CommitFile {
+    pub const PAD_Y: Pixels = px(4.0);
+    pub const PAD_L: Pixels = px(36.0);
+    pub const EDGE: Pixels = px(1.0);
+    pub const EDGE_ALPHA: f32 = 0.6;
+    pub const TINT_ALPHA: f32 = 0.2;
+}
+
+pub struct NoteCard;
+
+impl NoteCard {
+    pub const MAX_W: Pixels = px(420.0);
+    pub const RING_ALPHA: f32 = 0.38;
+    pub const RING_GUTTER_ALPHA: f32 = 0.26;
+    pub const BAR: Pixels = px(3.0);
 }

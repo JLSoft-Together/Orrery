@@ -34,6 +34,7 @@ impl Root {
             }
             Command::Compact => self.set_compact(!self.compact, window, cx),
             Command::RailMode => self.rail.update(cx, |r, cx| r.cycle_mode(cx)),
+            Command::SideRight => self.toggle_side_right(window, cx),
             Command::SaveLayout => self.open_save_layout(window, cx),
             Command::OpenLayout(name) => self.open_layout(&name, window, cx),
             Command::DeleteLayout(name) => {

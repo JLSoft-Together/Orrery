@@ -99,6 +99,11 @@ impl Root {
             }
             None => (self.title_name(active, cx), chrome),
         };
+        let toggle = (self.page == Page::Workspace).then(|| {
+            bar_button("titlebar.side-right", Icon::SidebarRight, Space::PAD, Frame::FOLD_PAD_X, t(cx, "side.toggle"), cx)
+                .mx(Space::XS)
+                .on_click(cx.listener(|this, _, window, cx| this.run(Command::SideRight, window, cx)))
+        });
         let bar = div()
             .id("titlebar")
             .debug_selector(|| "titlebar".into())
@@ -111,7 +116,8 @@ impl Root {
             .pr(Frame::WIN_BTN_W * Caption::ALL.len() as f32)
             .bg(fill)
             .child(left)
-            .child(middle);
+            .child(middle)
+            .children(toggle);
         Some(bar.into_any_element())
     }
 

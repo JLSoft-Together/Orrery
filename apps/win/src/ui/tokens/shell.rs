@@ -187,6 +187,11 @@ impl SideRight {
     pub const TAB_GAP: Pixels = px(6.0);
     pub const DOT: Pixels = px(7.0);
     pub const DOT_LINE: Pixels = px(1.0);
+    pub const MAX: Pixels = px(2000.0);
+    pub const MAIN_MIN: Pixels = px(320.0);
+    pub const LABELS_MIN: Pixels = px(300.0);
+    pub const STRIP_PAD_X: Pixels = px(8.0);
+    pub const CACHE: usize = 6;
 }
 
 pub struct Changes;

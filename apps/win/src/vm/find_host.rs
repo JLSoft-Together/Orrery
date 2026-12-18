@@ -1,4 +1,6 @@
-use super::find::{FileList, FindError, FindSource, MAX_FILES, SearchHits, parse_files, parse_search};
+use super::find::{FileList, FindError, FindSource, MAX_FILES, SearchHits, join_rel, parse_files, parse_search};
+use super::git::{GitChangeKind, GitSource};
+use super::git_process::ProcessGitSource;
 use core_vm::devices::inspect::SearchQuery;
 use host_core::preview::files::FileListCache;
 use std::sync::Arc;
@@ -7,6 +9,7 @@ use std::sync::atomic::AtomicBool;
 #[derive(Default)]
 pub struct HostFindSource {
     cache: FileListCache,
+    git: ProcessGitSource,
 }
 
 impl FindSource for HostFindSource {
@@ -22,5 +25,11 @@ impl FindSource for HostFindSource {
 
     fn is_repo(&self, root: &str) -> bool {
         host_core::find::is_repo(root)
+    }
+
+    fn marks(&self, root: &str) -> Vec<(String, GitChangeKind)> {
+        let Ok(top) = self.git.top_level(root) else { return Vec::new() };
+        let Ok(changes) = self.git.status(root) else { return Vec::new() };
+        changes.into_iter().map(|c| (join_rel(&top, &c.path), c.kind)).collect()
     }
 }

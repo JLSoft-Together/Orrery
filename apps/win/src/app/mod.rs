@@ -21,6 +21,7 @@ mod root_modes;
 mod root_ops;
 pub mod root_restore;
 mod root_sheets;
+mod root_side;
 mod root_tools;
 mod root_view;
 pub mod settings_win;

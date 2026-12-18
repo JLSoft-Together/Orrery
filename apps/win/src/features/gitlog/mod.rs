@@ -1,5 +1,6 @@
 mod actions;
 mod branch;
+mod file_row;
 pub mod detail;
 pub mod filediff;
 pub mod model;

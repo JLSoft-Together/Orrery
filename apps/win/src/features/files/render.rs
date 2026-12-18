@@ -1,4 +1,6 @@
 use super::look;
+use super::kind;
+use super::marks::mark_color;
 use super::view::{FilesView, FindInFile, ToggleSidePanel, ToggleWrap, TreePhase};
 use crate::ui::i18n::{t, t_args};
 use crate::ui::icons::Icon;
@@ -6,11 +8,12 @@ use crate::ui::kit::{self, ButtonKind, CodeLine, LineExt, LineTone, SplitSpec, T
 use crate::ui::syntax::Span;
 use crate::ui::theme::theme;
 use crate::ui::tokens::shell::Files;
+use crate::ui::tokens::parts::Editor;
 use crate::ui::tokens::{Size, Space};
 use crate::vm::doc_links::below;
 use crate::vm::file_view::ReadError;
 use crate::vm::files::FileError;
-use gpui::{AnyElement, Context, IntoElement, KeyDownEvent, MouseButton, MouseDownEvent, MouseMoveEvent, MouseUpEvent, Render, SharedString, Window, div, prelude::*, uniform_list};
+use gpui::{AnyElement, Context, FontWeight, IntoElement, KeyDownEvent, MouseButton, MouseDownEvent, MouseMoveEvent, MouseUpEvent, Render, SharedString, Window, div, prelude::*, uniform_list};
 use std::ops::Range;
 
 pub(super) fn error_key(e: FileError) -> &'static str {
@@ -37,14 +40,30 @@ impl FilesView {
                 }
                 let path = r.entry.path.clone();
                 let is_dir = r.entry.is_dir;
+                let glyph = if is_dir { kind::folder_icon(r.expanded) } else { kind::file_icon(&r.entry.name) };
+                let mark = self.explore.marks.of(&r.entry.path, is_dir).map(|k| (k, mark_color(k, theme(cx))));
+                let mut name = kit::truncate(SharedString::from(r.entry.name.clone()));
+                if let Some((_, color)) = mark {
+                    name = name.text_color(color);
+                }
                 look::tree_row(("ft-row", ix), sel, cx)
                     .debug_selector(move || format!("ft-row-{ix}"))
                     .pl(look::row_pad_left(r.depth))
                     .child(fold)
-                    .child(kit::icon(if is_dir { Icon::Folder } else { Icon::File }, Tone::Tertiary, cx).size(Files::ROW_ICON))
+                    .child(kit::icon(glyph, Tone::Tertiary, cx).size(Files::ROW_ICON))
                     .tooltip(kit::tip(SharedString::from(r.entry.path.clone())))
-                    .child(kit::truncate(SharedString::from(r.entry.name.clone())))
+                    .child(name)
                     .when(r.loading, |d| d.child(kit::icon(Icon::Working, Tone::Tertiary, cx).size(Files::ROW_ICON)))
+                    .children(mark.map(|(k, color)| {
+                        div()
+                            .debug_selector(move || format!("ft-mark-{ix}"))
+                            .flex_none()
+                            .mr(Space::MD)
+                            .text_size(Files::MARK_TEXT)
+                            .font_weight(FontWeight::SEMIBOLD)
+                            .text_color(color)
+                            .child(SharedString::from(k.letter()))
+                    }))
                     .on_click(cx.listener(move |this, _, _, cx| {
                         if is_dir {
                             this.toggle(&path, cx);
@@ -77,7 +96,7 @@ impl FilesView {
         let select = self.fsel.sel.and_then(|s| s.span(ix, l.len())).and_then(|r| clamp(&r)).filter(|r| r.start < r.end).map(|r| (r, color));
         let text = if cut { format!("{shown}{}", kit::ELLIPSIS) } else { l.clone() };
         let line = CodeLine { gutters: &gutters, text: &text, tone, marks: &marks, current: cur, spans: &spans, wrap, selected: false };
-        kit::code_line_ext(("fv-line", ix), line, LineExt { select, ..LineExt::default() }, cx)
+        kit::code_line_sized(("fv-line", ix), line, LineExt { select, ..LineExt::default() }, kit::gutter_width(self.lines.len()), cx)
             .cursor_text()
             .on_mouse_down(MouseButton::Left, cx.listener(move |this, ev: &MouseDownEvent, window, cx| this.text_press(ix, ev, window, cx)))
             .on_mouse_move(cx.listener(move |this, ev: &MouseMoveEvent, window, cx| this.text_drag(ix, ev, window, cx)))
@@ -144,6 +163,7 @@ impl Render for FilesView {
             .child(
                 kit::toggle_button("files-side", Icon::Sidebar, !side.collapsed, cx)
                     .debug_selector(|| "files-side".into())
+                    .flex_none()
                     .tooltip(kit::tip(t(cx, "files.toggleSide")))
                     .on_click(cx.listener(|this, _, _, cx| this.toggle_side(cx))),
             )
@@ -151,8 +171,11 @@ impl Render for FilesView {
             .child(
                 div()
                     .id("files-find")
+                    .debug_selector(|| "files-find".into())
                     .w(Size::FIND_W)
-                    .flex_none()
+                    .flex_shrink(1.0)
+                    .min_w(Editor::FIND_MIN)
+                    .h(Editor::FIND_H)
                     .flex()
                     .items_center()
                     .gap(Space::XS)
@@ -162,7 +185,7 @@ impl Render for FilesView {
                     .child(kit::icon_button("files-prev", Icon::ChevronUp, cx).on_click(cx.listener(|this, _, _, cx| this.step(false, cx))))
                     .child(kit::icon_button("files-next", Icon::ChevronDown, cx).on_click(cx.listener(|this, _, _, cx| this.step(true, cx)))),
             )
-            .child(kit::toggle_button("files-wrap", Icon::Wrap, wrap, cx).tooltip(kit::tip(t(cx, "code.wrap"))).on_click(cx.listener(|this, _, _, cx| this.toggle_wrap(cx))));
+            .child(kit::toggle_button("files-wrap", Icon::Wrap, wrap, cx).debug_selector(|| "files-wrap".into()).flex_none().tooltip(kit::tip(t(cx, "code.wrap"))).on_click(cx.listener(|this, _, _, cx| this.toggle_wrap(cx))));
         let spec = SplitSpec { id: "files-split", width: side.width, collapsed: side.collapsed };
         let (tree, viewer) = (self.side_panel(cx), div().size_full().bg(theme(cx).extra.editor_surface).child(self.viewer_panel(cx)).into_any_element());
         let body = kit::resizable_split(spec, tree, viewer, cx, |this: &mut FilesView, w, cx| this.set_side_width(w, cx));

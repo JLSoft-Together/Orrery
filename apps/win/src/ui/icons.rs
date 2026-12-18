@@ -48,6 +48,7 @@ pub enum Icon {
     Diff,
     Minus,
     Sidebar,
+    SidebarRight,
     Wrap,
     Comment,
     Commit,
@@ -86,6 +87,11 @@ pub enum Icon {
     Checklist,
     Question,
     ArrowLeft,
+    FileCode,
+    FileText,
+    FileImage,
+    FileData,
+    FolderOpen,
 }
 
 macro_rules! icon_table {
@@ -110,13 +116,14 @@ icon_table! {
     ChevronDown => "chevron-down", ChevronRight => "chevron-right", Agent => "agent", Split => "split",
     Theme => "theme", Globe => "globe", Shield => "shield", Desktop => "desktop", Clock => "clock",
     Pin => "pin", Link => "link", File => "file", ChevronUp => "chevron-up", Jump => "jump",
-    Copy => "copy", Bell => "bell", Diff => "diff", Minus => "minus", Sidebar => "sidebar", Wrap => "wrap",
+    Copy => "copy", Bell => "bell", Diff => "diff", Minus => "minus", Sidebar => "sidebar", SidebarRight => "sidebar-right", Wrap => "wrap",
     Comment => "comment", Commit => "commit", Undo => "undo", Check => "check", Keyboard => "keyboard", Info => "info", Refresh => "refresh",
     Account => "account", Orbit => "orbit", Chart => "chart", More => "more", Filter => "filter", Trash => "trash",
     Snooze => "snooze", Board => "board", Grid => "grid", Layout => "layout", Focus => "focus", Expand => "expand", List => "list",
     Play => "play", Stop => "stop", Device => "device", Disk => "disk", History => "history", Tool => "tool", Phone => "phone", Key => "key",
     Plug => "plug", Queue => "queue", Prompt => "prompt", Telegram => "telegram", Upload => "upload", Download => "download", Checklist => "checklist", Question => "question",
     ArrowLeft => "arrow-left",
+    FileCode => "file-code", FileText => "file-text", FileImage => "file-image", FileData => "file-data", FolderOpen => "folder-open",
 }
 
 impl Icon {

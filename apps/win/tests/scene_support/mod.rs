@@ -3,6 +3,7 @@
 mod launch;
 mod orca;
 mod pages;
+mod side;
 mod tools;
 
 use gpui::{AnyView, App, AppContext, Window};
@@ -70,5 +71,6 @@ pub fn all() -> Vec<Scene> {
     v.extend(launch::scenes());
     v.extend(tools::scenes());
     v.extend(orca::scenes());
+    v.extend(side::scenes());
     v
 }

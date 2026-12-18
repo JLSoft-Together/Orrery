@@ -1,6 +1,7 @@
 use gpui::{Pixels, px};
 
 pub mod parts;
+pub mod parts_doc;
 pub mod shell;
 
 pub struct Space;

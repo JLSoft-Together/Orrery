@@ -66,6 +66,24 @@ pub struct Prefs {
     #[serde(rename = "ccm.settings.page")]
     pub settings_page: Option<String>,
     pub ccm: BTreeMap<String, String>,
+    #[serde(deserialize_with = "or_default")]
+    pub side_right: RightSide,
+}
+
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct RightSide {
+    pub open: bool,
+    pub width: Option<f32>,
+    pub tab: Option<String>,
+}
+
+impl RightSide {
+    pub fn sanitized(self) -> RightSide {
+        let width = self.width.filter(|w| w.is_finite() && *w > 0.0 && *w < 10_000.0);
+        let tab = self.tab.filter(|t| !t.is_empty() && t.len() <= 32);
+        RightSide { open: self.open, width, tab }
+    }
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -158,6 +176,7 @@ impl Default for Prefs {
             force_web: Vec::new(),
             settings_page: None,
             ccm: BTreeMap::new(),
+            side_right: RightSide::default(),
         }
     }
 }
@@ -174,6 +193,7 @@ impl Prefs {
         self.log_side = self.log_side.sanitized();
         self.log_split = self.log_split.filter(|f| f.is_finite()).map(|f| f.clamp(0.2, 0.8));
         self.log_refs = self.log_refs.sanitized();
+        self.side_right = self.side_right.sanitized();
         self.log_refs_view = self.log_refs_view.map(|s| core_vm::git_refs::write_refs_view(core_vm::git_refs::read_refs_view(Some(s.as_str()))));
         self.diff_opts = self.diff_opts.map(|s| core_vm::diff::write_diff_opts(&core_vm::diff::read_diff_opts(Some(s.as_str()), None)));
         self.clash_ignored.retain(|p| !p.is_empty() && p.len() <= 4096);
@@ -305,6 +325,23 @@ mod tests {
         std::fs::write(dir.join(FILE), "{\"ui_font\": \"inter\", \"code_font\": \"nope\"}").expect("write");
         let fonts = load_from(&dir);
         assert_eq!((fonts.ui_font.as_deref(), fonts.code_font.as_deref()), (Some("inter"), None));
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn right_sidebar_round_trips_and_bad_values_fall_back() {
+        let dir = std::env::temp_dir().join(format!("orrery-win-prefs-side-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).expect("dir");
+        std::fs::write(dir.join(FILE), "{\"term_font\": 15}").expect("write");
+        assert_eq!(load_from(&dir).side_right, RightSide::default());
+        let p = Prefs { side_right: RightSide { open: true, width: Some(420.0), tab: Some("log".into()) }, ..Default::default() };
+        save_to(&dir, &p).expect("save");
+        assert_eq!(load_from(&dir).side_right, p.side_right);
+        std::fs::write(dir.join(FILE), "{\"term_font\": 15, \"side_right\": {\"open\": true, \"width\": -3, \"tab\": \"\"}}").expect("write");
+        assert_eq!(load_from(&dir).side_right, RightSide { open: true, width: None, tab: None });
+        std::fs::write(dir.join(FILE), "{\"term_font\": 15, \"side_right\": \"wide\"}").expect("write");
+        let bad = load_from(&dir);
+        assert_eq!((bad.term_font, bad.side_right), (15, RightSide::default()));
         let _ = std::fs::remove_dir_all(&dir);
     }
 

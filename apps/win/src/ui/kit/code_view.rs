@@ -1,4 +1,5 @@
 use crate::ui::tokens::Size;
+use crate::ui::tokens::parts::CodeView;
 use gpui::{AnyElement, Context, ListAlignment, ListHorizontalSizingBehavior, ListState, Pixels, ScrollStrategy, UniformListScrollHandle, Window, list, prelude::*, uniform_list};
 use std::ops::Range;
 use std::rc::Rc;
@@ -16,15 +17,28 @@ pub struct CodeScroll {
     uniform: UniformListScrollHandle,
     list: ListState,
     count: usize,
+    row: f32,
 }
 
 impl Default for CodeScroll {
     fn default() -> Self {
-        CodeScroll { uniform: UniformListScrollHandle::new(), list: ListState::new(0, ListAlignment::Top, Size::PALETTE_LIST), count: 0 }
+        CodeScroll::with_row(f32::from(Size::CODE_ROW))
     }
 }
 
 impl CodeScroll {
+    pub fn with_row(row: f32) -> Self {
+        CodeScroll { uniform: UniformListScrollHandle::new(), list: ListState::new(0, ListAlignment::Top, Size::PALETTE_LIST), count: 0, row }
+    }
+
+    pub fn viewer() -> Self {
+        CodeScroll::with_row(f32::from(CodeView::ROW))
+    }
+
+    pub fn row(&self) -> f32 {
+        self.row
+    }
+
     pub fn sync(&mut self, count: usize) {
         if self.count != count {
             self.count = count;
@@ -43,7 +57,7 @@ impl CodeScroll {
     }
 
     pub fn visible(&self, wrap: bool) -> Range<usize> {
-        let row = f32::from(Size::CODE_ROW);
+        let row = self.row;
         if wrap {
             let top = self.list.logical_scroll_top().item_ix;
             let h = f32::from(self.list.viewport_bounds().size.height);

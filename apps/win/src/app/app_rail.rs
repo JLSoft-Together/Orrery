@@ -87,7 +87,7 @@ impl Root {
             let label = if alert { t_args(cx, "rail.inboxCount", &[("count", waiting.to_string())]) } else { t(cx, s.key) };
             top = top.child(rail_button(s.id, s.icon, label, self.page == page, cx).when(alert, |d| d.child(unread_dot(cx))).on_click(cx.listener(move |this, _, window, cx| this.show_page(page, window, cx))));
         }
-        let gear = rail_button("app-rail.settings", Icon::Gear, t(cx, "rail.settings"), false, cx).on_click(cx.listener(|this, _, window, cx| this.run(Command::Settings, window, cx)));
+        let gear = rail_button("app-rail.settings", Icon::Gear, t(cx, "rail.settings"), self.page == Page::Settings, cx).on_click(cx.listener(|this, _, window, cx| this.run(Command::Settings, window, cx)));
         let th = theme(cx);
         let line = div().debug_selector(|| "app-rail.line".into()).absolute().top(AppRail::LINE_INSET).bottom(AppRail::LINE_INSET).right_0().w(Size::HAIRLINE).bg(th.line);
         div()

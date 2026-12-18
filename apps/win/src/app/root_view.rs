@@ -7,9 +7,10 @@ use crate::features::statusbar::statusbar;
 use crate::ui::i18n::{t, t_args};
 use crate::ui::kit;
 use crate::ui::theme::{mix, theme};
-use crate::ui::tokens::Space;
 use crate::vm::tree::project_name;
 use gpui::{AnyElement, App, Context, IntoElement, Render, Window, div, prelude::*};
+
+const PALETTE_TOP: f32 = 0.2;
 
 impl Root {
     fn update_title(&mut self, window: &mut Window, cx: &App) {
@@ -21,6 +22,7 @@ impl Root {
             Page::Devices => Some("devices.title"),
             Page::Disk => Some("disk.title"),
             Page::History => Some("history.title"),
+            Page::Settings => Some("settings.title"),
             Page::Workspace => None,
         };
         let place = if let Some(key) = fixed {
@@ -46,7 +48,7 @@ impl Root {
         }
     }
 
-    fn overlay_layer(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
+    fn overlay_layer(&self, window: &Window, cx: &mut Context<Self>) -> Option<AnyElement> {
         let (child, top): (AnyElement, bool) = match self.overlay.as_ref()? {
             Overlay::Palette(p, ..) => (p.clone().into_any_element(), true),
             Overlay::Launch(v, _) => (v.clone().into_any_element(), false),
@@ -56,7 +58,7 @@ impl Root {
             Overlay::Dialog(v, ..) => (v.clone().into_any_element(), false),
         };
         let layer = kit::scrim(cx).occlude().flex().justify_center().on_mouse_down(gpui::MouseButton::Left, cx.listener(|this, _, window, cx| this.close_overlay(window, cx)));
-        let layer = if top { layer.pt(Space::X4L * 4.0) } else { layer.items_center() };
+        let layer = if top { layer.pt(window.viewport_size().height * PALETTE_TOP) } else { layer.items_center() };
         Some(layer.child(child).into_any_element())
     }
 }
@@ -74,6 +76,7 @@ impl Render for Root {
             Page::Inbox => self.inbox.as_ref().map(|(v, _)| v.clone().into_any_element()),
             Page::Orbit => self.orbit.as_ref().map(|(v, _)| v.clone().into_any_element()),
             Page::Usage => self.usage.as_ref().map(|v| v.clone().into_any_element()),
+            Page::Settings => self.settings.as_ref().map(|(v, _)| v.clone().into_any_element()),
             Page::Workspace => None,
             other => self.tool_pages.iter().find(|(p, _)| *p == other).map(|(_, v)| v.clone().into_any_element()),
         };
@@ -81,12 +84,13 @@ impl Render for Root {
         let banners = self.banners(cx);
         let (drop_tint, drop_zone) = (mix(theme(cx).canvas, theme(cx).focus, 0.06), self.page == Page::Workspace);
         let hide_rail = self.compact || (self.page == Page::Workspace && self.workspace.read(cx).in_focus_mode());
+        let list = !hide_rail && self.page != Page::Settings;
         let compact = self.compact;
         let main = shell_card("main-area", Inset { left: hide_rail, bottom: compact }, cx).children(banners).child(main).child(card_edge(cx)).when(drop_zone, |d| {
             d.drag_over::<DraggedProject>(move |s, _, _, _| s.bg(drop_tint))
                 .on_drop(cx.listener(|this, d: &DraggedProject, window, cx| this.drop_project_on_canvas(d, window, cx)))
         });
-        let overlay = self.overlay_layer(cx);
+        let overlay = self.overlay_layer(window, cx);
         let toasts = self.toast_layer(cx);
         let bar = self.title_bar(!hide_rail, window, cx);
         let caption = self.caption_buttons(window, cx);
@@ -121,7 +125,7 @@ impl Render for Root {
         let frame = frame.on_drop(cx.listener(|this, paths: &gpui::ExternalPaths, window, cx| this.drop_files(paths.paths(), window, cx)));
         super::keymap_cmd::attach(frame, cx)
             .children(bar)
-            .child(div().flex_1().min_h_0().flex().children(side).when(!hide_rail, |d| d.child(self.rail.clone())).child(main))
+            .child(div().flex_1().min_h_0().flex().children(side).when(list, |d| d.child(self.rail.clone())).child(main))
             .when(!compact, |d| d.child(sbar))
             .when_some(toasts, |d, o| d.child(o))
             .when_some(overlay, |d, o| d.child(o))

@@ -1,6 +1,5 @@
 use super::commands::{Command, PaletteKind, catalog};
 use super::root::{Overlay, Page, Root, cycle_theme, set_locale_saved};
-use super::settings_win::open_settings;
 use crate::features::inbox::{InboxEvent, InboxView};
 use crate::features::launch::model::{NewSession as NewSessionModel, machines_from};
 use crate::features::launch::{LaunchEvent, NewSessionView};
@@ -19,6 +18,14 @@ use gpui::{App, AppContext, Context, Focusable, Window};
 
 impl Root {
     pub fn show_page(&mut self, page: Page, window: &mut Window, cx: &mut Context<Self>) {
+        if page == Page::Settings && self.settings.is_none() {
+            let remembered = crate::features::settings::SettingsView::remembered_page(cx);
+            self.open_settings_page(remembered, window, cx);
+            return;
+        }
+        if page != Page::Settings {
+            self.settings = None;
+        }
         if page == Page::Inbox && self.inbox.is_none() {
             let view = cx.new(|cx| InboxView::new(self.vm.clone(), self.services.input.clone(), cx));
             let sub = cx.subscribe_in(&view, window, |this, _, ev: &InboxEvent, window, cx| match ev {
@@ -73,6 +80,12 @@ impl Root {
                 }
             }
             Page::Workspace => self.workspace.update(cx, |w, cx| w.focus_active(window, cx)),
+            Page::Settings => {
+                if let Some((v, _)) = &self.settings {
+                    let h = v.focus_handle(cx);
+                    window.focus(&h, cx);
+                }
+            }
             _ => {}
         }
     }
@@ -338,7 +351,7 @@ impl Root {
             Command::GitLog => self.open_log_here(window, cx),
             Command::Settings => {
                 let page = crate::features::settings::SettingsView::remembered_page(cx);
-                open_settings(cx, page, |_, _| {})
+                self.open_settings_page(page, window, cx)
             }
             Command::CycleTheme => cycle_theme(cx),
             Command::Projects => self.open_project_switcher(false, window, cx),

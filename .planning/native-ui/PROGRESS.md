@@ -157,3 +157,9 @@ Nhật ký chạy dần, mới nhất ở cuối. Trạng thái từng WP: `wp-s
 - [ ] Quyết định treo: dòng 1.0 + đệm 4 áp cho cả người đã lưu cỡ chữ (số hàng / cột PTY đổi nhẹ); đang giữ theo Orca.
 - [x] 06:12 ORCA-OP8 commit (Settings vẫn là cửa sổ riêng, thành trang cần `app/root*`; clippy CHƯA chạy, kiểm ở lượt sau).
 - [x] 06:15 ORCA-OP7 commit (code viewer còn 12 / 18 vì `Size::CODE_ROW` dùng chung diff; git status, icon loại file, minimap, bảng markdown chưa làm; CHƯA NHÌN).
+- [x] 06:16 Lượt 18 trên `0f40c364`: apps/win 97 bộ 1740 / 0, core 242 bộ 4310 / 0, core clippy sạch, win clippy 1 lỗi test (`rail_orca4.rs:64`, đã sửa `bac7eae9`). Lượt 19 trên HEAD bắt đầu.
+- [x] 06:31 Lượt 19 trên `b28abd33`: apps/win 101 bộ 1758 / 0, core 242 bộ 4310 / 0, clippy cả hai sạch, arch 1 lỗi cũ. Merge `--no-ff` vào `master` = `2060ef86` (45 commit trên origin/master, quét secret 2 chuỗi giả, 0 trailer). Chờ push 07:01.
+- [x] 06:36 ORCA-OP11A commit: Cài đặt là trang trong cửa sổ chính, palette 20%. CHƯA bấm thật (tray, deep link, cửa sổ ẩn), CHƯA NHÌN; chưa có trong master.
+- [x] 06:35 ORCA-OP11B commit (dialog đúng bề rộng, setting row 14 / 12, code viewer 14 / 19, terminal mặc định 14, debug dùng `orrery-win-dev`). Còn `RailEvent::Open*` chờ bỏ 3 nhánh ở `app/root.rs`.
+- [~] 06:52 Lượt 20 trên `12ca05fc`: apps/win 106 bộ 1772 / 1 đỏ (`gitlog_refs::wiring::manage_accounts...`: test còn tìm cửa sổ Cài đặt riêng, app đã chuyển sang trang; giao sửa test), core 4310 / 0, clippy cả hai sạch.
+- [x] 06:56 Sửa test `gitlog_refs::wiring` cho Cài đặt dạng trang; main chạy lại gitlog_refs + settings_page_op11 + arch 46 / 0.

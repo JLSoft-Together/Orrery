@@ -234,7 +234,18 @@ pub fn dir() -> Option<PathBuf> {
     if let Some(d) = std::env::var_os("ORRERY_WIN_PREFS_DIR") {
         return Some(PathBuf::from(d));
     }
-    dirs::config_dir().map(|d| d.join("orrery-win"))
+    dirs::config_dir().map(|d| dir_for(&d, super::core_env::current()))
+}
+
+pub fn folder_for(id: super::core_env::Identity) -> &'static str {
+    match id {
+        super::core_env::Identity::Dev => "orrery-win-dev",
+        super::core_env::Identity::Real => "orrery-win",
+    }
+}
+
+pub fn dir_for(base: &Path, id: super::core_env::Identity) -> PathBuf {
+    base.join(folder_for(id))
 }
 
 pub fn load_from(dir: &Path) -> Prefs {
@@ -251,6 +262,14 @@ pub fn save_to(dir: &Path, prefs: &Prefs) -> std::io::Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::vm::core_env::Identity;
+
+    #[test]
+    fn dev_and_real_use_separate_folders() {
+        let base = Path::new("base");
+        assert_eq!(dir_for(base, Identity::Dev), base.join("orrery-win-dev"));
+        assert_eq!(dir_for(base, Identity::Real), base.join("orrery-win"));
+    }
 
     #[test]
     fn round_trip_and_sanitize() {

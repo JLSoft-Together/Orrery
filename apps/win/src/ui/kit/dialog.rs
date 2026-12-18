@@ -131,7 +131,7 @@ impl DialogSize {
 
     fn apply<E: Styled>(self, el: E) -> E {
         match self.width() {
-            Some(w) => el.w(w).max_w(relative(MAX_W)),
+            Some(w) => el.w(w).max_w(relative(1.0)),
             None => el.w(relative(MAX_W)).h(relative(MAX_H)),
         }
     }

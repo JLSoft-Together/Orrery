@@ -124,7 +124,7 @@ impl FilesView {
             target: None,
             input,
             tree_scroll: UniformListScrollHandle::new(),
-            code: CodeScroll::default(),
+            code: CodeScroll::viewer(),
             focus: cx.focus_handle(),
             explore: ExplorePane::new(cx),
             doc: Doc::default(),

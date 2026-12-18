@@ -1,11 +1,11 @@
 use super::surface::{Elevation, control_shadow, field_fill, focus_ring, focus_ring_in, native_look, panel};
-use super::text::{Tone, body, caption, icon};
+use super::text::{Tone, caption, icon};
 use super::toggle::{CheckState, check_mark, switch_mark};
 use crate::ui::chrome::layer_shadow;
 use crate::ui::icons::Icon;
 use crate::ui::theme::{mix, theme};
 use crate::ui::shape::{self, Corner};
-use crate::ui::tokens::parts::{Button, Dialog, Field};
+use crate::ui::tokens::parts::{Button, Dialog, Field, SettingRow};
 use crate::ui::tokens::{Size, Space, Type};
 use gpui::{App, Div, ElementId, FontWeight, Pixels, SharedString, Stateful, div, prelude::*, relative};
 use ui_base::theme::extra::Layer;
@@ -89,9 +89,11 @@ pub fn bar(frac: f32, tone: Tone, cx: &App) -> Div {
 }
 
 pub fn setting_row(label: impl Into<SharedString>, hint: Option<SharedString>, control: impl IntoElement, cx: &App) -> Div {
-    let mut text = div().flex_1().min_w_0().flex().flex_col().child(body(label, cx));
+    let th = theme(cx);
+    let title = div().text_size(SettingRow::LABEL).line_height(SettingRow::LABEL_LINE).font_weight(FontWeight::MEDIUM).text_color(th.ink).child(label.into());
+    let mut text = div().flex_1().min_w_0().flex().flex_col().gap(SettingRow::TEXT_GAP).child(title);
     if let Some(h) = hint {
-        text = text.child(caption(h, cx));
+        text = text.child(div().text_size(SettingRow::HINT).line_height(SettingRow::HINT_LINE).text_color(th.ink_faint).child(h));
     }
     div().flex().items_center().justify_between().gap(Space::XL).min_h(Size::OPTION_COMPACT).py(Space::XXS).child(text).child(control)
 }

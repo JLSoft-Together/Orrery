@@ -198,6 +198,7 @@
   "settings.termFont": "Terminal font size",
   "settings.defaultAgent": "Default agent",
   "settings.notifications": "Notifications",
+  "settings.back": "Back to app",
   "settings.on": "On",
   "settings.off": "Off",
   "inbox.review": "Review with Codex",

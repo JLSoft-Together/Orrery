@@ -1,16 +1,16 @@
 use super::pages::SettingsPage;
 use super::registry::{lock_of, load_page};
-use super::view::SettingsView;
+use super::view::{SettingsEvent, SettingsView};
 use crate::ui::i18n::t;
-use crate::ui::icons::Icon;
+use crate::ui::icons::{Icon, sized};
 use crate::ui::kit::{self, ButtonKind, Tone, e2e_id, mark};
 use crate::ui::theme::theme;
 use crate::ui::tokens::parts::SettingsPage as S;
-use crate::ui::tokens::Space;
+use crate::ui::tokens::{Size, Space};
 use crate::vm::prefs_store;
 use crate::vm::route_gate::{NATIVE_ROUTES, gate_open, set_force_web};
 use core_vm::settings::PageLock;
-use gpui::{AnyElement, App, Context, Div, FontWeight, IntoElement, SharedString, div, prelude::*};
+use gpui::{AnyElement, App, Context, Div, FontWeight, IntoElement, SharedString, Transformation, div, prelude::*, radians};
 
 impl SettingsView {
     pub fn remembered_page(cx: &App) -> SettingsPage {
@@ -60,6 +60,37 @@ impl SettingsView {
             .child(div().flex_1())
             .child(kit::caption(t(cx, "settings.notifications"), cx))
             .child(sw)
+    }
+
+    pub(super) fn nav_head(&self, cx: &mut Context<Self>) -> Div {
+        let (chrome, line, muted) = {
+            let th = theme(cx);
+            (th.chrome, th.line, th.ink_muted)
+        };
+        let label = t(cx, "settings.back");
+        let arrow = sized(Icon::ChevronRight, muted, S::NAV_ICON).with_transformation(Transformation::rotate(radians(std::f32::consts::PI)));
+        let back = kit::row("settings-back", label.clone(), false, cx)
+            .debug_selector(|| "set-back".into())
+            .h(S::BACK_H)
+            .rounded(S::NAV_RADIUS)
+            .px(S::NAV_PAD_X)
+            .text_size(S::NAV_TEXT)
+            .line_height(S::NAV_LINE)
+            .child(arrow)
+            .child(kit::truncate(label))
+            .on_click(cx.listener(|_, _, _, cx| cx.emit(SettingsEvent::Back)));
+        div()
+            .debug_selector(|| "set-nav-head".into())
+            .flex_none()
+            .w(Size::SETTINGS_NAV)
+            .h(S::NAV_HEAD_H)
+            .px(S::NAV_HEAD_PAD_X)
+            .flex()
+            .items_center()
+            .bg(chrome)
+            .border_r_1()
+            .border_color(line)
+            .child(back)
     }
 
     pub(super) fn locked_view(&self, lock: PageLock, cx: &mut Context<Self>) -> AnyElement {

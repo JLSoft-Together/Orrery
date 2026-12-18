@@ -48,7 +48,6 @@ impl Size {
     pub const KBD: Pixels = px(18.0);
     pub const TAG: Pixels = px(16.0);
     pub const PANE_HEAD: Pixels = px(34.0);
-    pub const TAB_STRIP: Pixels = px(36.0);
     pub const STATUS_BAR: Pixels = px(28.0);
     pub const RAIL: Pixels = px(264.0);
     pub const RAIL_COMPACT: Pixels = px(208.0);
@@ -74,11 +73,9 @@ impl Size {
     pub const SHOT_H: Pixels = px(320.0);
     pub const PALETTE_W: Pixels = px(560.0);
     pub const PALETTE_LIST: Pixels = px(360.0);
-    pub const PALETTE_ROW: Pixels = px(52.0);
     pub const BUBBLE_MAX: Pixels = px(640.0);
     pub const CARD_MAX: Pixels = px(560.0);
     pub const EMPTY_MAX: Pixels = px(420.0);
-    pub const TAB_MAX: Pixels = px(210.0);
     pub const HAIRLINE: Pixels = px(1.0);
     pub const NONE: Pixels = px(0.0);
     pub const DIALOG: Pixels = px(640.0);
@@ -98,8 +95,6 @@ impl Size {
     pub const TREE: Pixels = px(240.0);
     pub const GUTTER: Pixels = px(44.0);
     pub const CODE_ROW: Pixels = px(18.0);
-    pub const SETTINGS_W: Pixels = px(940.0);
-    pub const SETTINGS_H: Pixels = px(660.0);
     pub const STEP: Pixels = px(36.0);
     pub const SIDE: Pixels = px(220.0);
     pub const SIDE_MIN: Pixels = px(160.0);
@@ -130,6 +125,8 @@ impl Size {
     pub const COL_LG: Pixels = px(220.0);
     pub const HEAT_CELL: Pixels = px(14.0);
     pub const TREEMAP_H: Pixels = px(220.0);
+    pub const TREEMAP_FULL_H: Pixels = px(440.0);
+    pub const ORBIT_EDIT_W: Pixels = px(352.0);
     pub const LOG_MAX: Pixels = px(420.0);
 }
 

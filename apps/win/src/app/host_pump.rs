@@ -3,7 +3,7 @@ use crate::features::settings::SettingsPage;
 use super::dialog_wait::{Waited, within};
 use crate::host::bridge::{DIALOG_WAIT, UiCall, UiFlags};
 use crate::window::deliver::Door;
-use gpui::{App, AsyncWindowContext, ClipboardEntry, ClipboardItem, Context, Image, ImageFormat, PathPromptOptions, PromptLevel, WeakEntity, Window};
+use gpui::{AsyncWindowContext, ClipboardEntry, ClipboardItem, Context, Image, ImageFormat, PathPromptOptions, PromptLevel, WeakEntity, Window};
 use host_core::facade::{DialogKind, Pick, SaveAs};
 use std::path::PathBuf;
 use std::sync::Arc;
@@ -104,7 +104,8 @@ fn handle(root: &mut Root, call: UiCall, window: &mut Window, cx: &mut Context<R
         }
         UiCall::Settings(page) => {
             let page = page.as_deref().and_then(SettingsPage::parse).unwrap_or(SettingsPage::General);
-            super::settings_win::open_settings(cx, page, |_, _: &mut App| {});
+            crate::window::visibility::reveal(window);
+            root.open_settings_page(page, window, cx);
         }
         UiCall::Quit => cx.quit(),
         UiCall::Badge(count, attention) => {

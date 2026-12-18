@@ -169,7 +169,7 @@ impl OrbitView {
             .child(kit::button("note-save", Some(Icon::Check), t(cx, "note.save"), ButtonKind::Primary, !over, cx).on_click(cx.listener(|this, _, _, cx| this.commit_edit(cx))));
         let body = div()
             .id("board-note")
-            .w(Size::MENU_W * 1.6)
+            .w(Size::ORBIT_EDIT_W)
             .flex()
             .flex_col()
             .gap(Space::MD)

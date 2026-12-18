@@ -1,13 +1,11 @@
 use super::keymap::shortcut_rows;
-use crate::features::settings::{AboutInfo, SettingsPage, SettingsView, ShortcutItem};
-use crate::ui::i18n::t;
-use crate::ui::tokens::Size;
-use gpui::{AnyWindowHandle, App, AppContext, Bounds, Focusable, Global, TitlebarOptions, WindowBounds, WindowHandle, WindowOptions, size};
+use super::root::{Page, Root};
+use crate::features::settings::{AboutInfo, SettingsEvent, SettingsPage, SettingsView, ShortcutItem};
+use gpui::{App, AppContext, Context, Global, Window, WindowHandle};
 
-#[derive(Default)]
-struct SettingsWindow(Option<WindowHandle<SettingsView>>);
+struct SettingsRoute(WindowHandle<Root>);
 
-impl Global for SettingsWindow {}
+impl Global for SettingsRoute {}
 
 pub fn about_info() -> AboutInfo {
     AboutInfo {
@@ -24,39 +22,45 @@ pub fn shortcut_items() -> Vec<ShortcutItem> {
     rows.into_iter().map(|r| ShortcutItem { key: r.key, keys: r.keys, scope: r.scope }).collect()
 }
 
-pub fn open_settings(cx: &mut App, page: SettingsPage, on_open: impl FnOnce(AnyWindowHandle, &mut App) + 'static) {
-    if let Some(h) = cx.try_global::<SettingsWindow>().and_then(|w| w.0)
-        && h.update(cx, |v, window, cx| {
-            v.set_page(page, cx);
-            window.activate_window();
-        })
-        .is_ok()
-    {
-        on_open(h.into(), cx);
-        return;
+pub(super) fn bind_route(window: &Window, cx: &mut App) {
+    if let Some(h) = window.window_handle().downcast::<Root>() {
+        cx.set_global(SettingsRoute(h));
     }
-    let title = t(cx, "settings.title");
-    let options = WindowOptions {
-        titlebar: Some(TitlebarOptions { title: Some(title), ..Default::default() }),
-        window_bounds: Some(WindowBounds::Windowed(Bounds::centered(None, size(Size::SETTINGS_W, Size::SETTINGS_H), cx))),
-        window_min_size: Some(size(Size::SETTINGS_W, Size::SETTINGS_H)),
-        is_resizable: false,
-        app_id: Some(crate::app::os_hub::aumid().into()),
-        ..Default::default()
-    };
-    let opened = cx.open_window(options, move |window, cx| {
-        let view = cx.new(|cx| SettingsView::new(page, shortcut_items(), about_info(), cx));
-        let h = view.focus_handle(cx);
-        window.focus(&h, cx);
-        view
+}
+
+pub fn open_settings(cx: &mut App, page: SettingsPage) {
+    let Some(h) = cx.try_global::<SettingsRoute>().map(|r| r.0) else { return };
+    cx.defer(move |cx| {
+        let _ = h.update(cx, |root, window, cx| root.open_settings_page(page, window, cx));
     });
-    cx.spawn(async move |cx| {
-        if let Ok(handle) = opened.await {
-            cx.update(|cx| {
-                cx.set_global(SettingsWindow(Some(handle)));
-                on_open(handle.into(), cx);
-            });
+}
+
+impl Root {
+    pub fn open_settings_page(&mut self, page: SettingsPage, window: &mut Window, cx: &mut Context<Self>) {
+        if self.compact {
+            self.set_compact(false, window, cx);
         }
-    })
-    .detach();
+        self.overlay = None;
+        if self.page != Page::Settings {
+            self.settings_back = self.page;
+        }
+        match &self.settings {
+            Some((v, _)) => v.update(cx, |v, cx| v.set_page(page, cx)),
+            None => {
+                let view = cx.new(|cx| SettingsView::new(page, shortcut_items(), about_info(), cx));
+                let sub = cx.subscribe_in(&view, window, |this, _, ev: &SettingsEvent, window, cx| match ev {
+                    SettingsEvent::Back => this.close_settings(window, cx),
+                });
+                self.settings = Some((view, sub));
+            }
+        }
+        self.show_page(Page::Settings, window, cx);
+    }
+
+    pub fn close_settings(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if self.page == Page::Settings {
+            let back = if self.settings_back == Page::Settings { Page::Workspace } else { self.settings_back };
+            self.show_page(back, window, cx);
+        }
+    }
 }

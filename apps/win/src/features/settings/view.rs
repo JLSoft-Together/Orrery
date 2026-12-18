@@ -3,6 +3,7 @@ use crate::ui::i18n::{set_locale, t};
 use crate::ui::icons::Icon;
 use crate::ui::kit::{self, Tone, Wait};
 use crate::ui::kit::{InputEvent, TextInput};
+use crate::ui::motion;
 use crate::ui::theme::{ThemeId, set_theme};
 use crate::ui::tokens::parts::SettingsPage as S;
 use crate::ui::tokens::{Size, Space};
@@ -10,7 +11,8 @@ use crate::vm::channels::{self, ChannelError, ChannelEvent, Load};
 use crate::vm::launch::LaunchAgent;
 use crate::vm::prefs::{FONT_MAX, FONT_MIN};
 use crate::vm::prefs_store;
-use gpui::{App, AppContext, Context, Entity, FocusHandle, Focusable, IntoElement, KeyDownEvent, Render, SharedString, Subscription, Window, div, prelude::*};
+use core_vm::motion::{Ease, Mode};
+use gpui::{Animation, AnimationExt, App, AppContext, Context, Entity, EventEmitter, FocusHandle, Focusable, IntoElement, KeyDownEvent, Render, SharedString, Subscription, Window, div, prelude::*};
 use serde_json::Value;
 use std::collections::HashMap;
 use ui_base::i18n::Locale;
@@ -196,6 +198,7 @@ impl Render for SettingsView {
             None => content,
         };
         let crumb = self.crumb_bar(cx);
+        let head = self.nav_head(cx);
         let nav = self.nav(cx);
         let status = self.status_line(cx);
         let dialog = self.update_dialog(cx);
@@ -221,26 +224,39 @@ impl Render for SettingsView {
             .h_full()
             .overflow_y_scroll()
             .child(div().w_full().flex().justify_center().px(S::COLUMN_MARGIN).py(Space::X4L).when(fill, |d| d.h_full()).child(column));
-        kit::canvas_fill(cx)
+        let shell = kit::canvas_fill(cx)
             .id("settings")
             .key_context("Settings")
             .track_focus(&self.focus)
             .relative()
-            .on_key_down(cx.listener(|this, ev: &KeyDownEvent, window, cx| {
+            .on_key_down(cx.listener(|this, ev: &KeyDownEvent, _, cx| {
                 if ev.keystroke.key == "escape" {
                     if this.update_confirm_open() {
                         this.dismiss_install(cx);
+                    } else if !this.query.is_empty() {
+                        this.set_query("", cx);
                     } else {
-                        window.remove_window();
+                        cx.emit(SettingsEvent::Back);
                     }
+                    cx.stop_propagation();
                 } else if ev.keystroke.key == "enter" && !this.query.trim().is_empty() {
                     this.jump_first(cx);
                 }
             }))
+            .debug_selector(|| "set-shell".into())
             .flex()
-            .flex_col()
-            .child(crumb)
-            .child(div().flex_1().min_h_0().flex().child(nav).child(body))
-            .children(dialog)
+            .child(div().flex_none().h_full().flex().flex_col().child(head).child(div().flex_1().min_h_0().flex().child(nav)))
+            .child(div().flex_1().min_w_0().h_full().flex().flex_col().child(crumb).child(body))
+            .children(dialog);
+        match (motion::mode(cx) == Mode::Full).then(|| Animation::new(S::OPEN).with_easing(Ease::Enter.curve())) {
+            Some(a) => shell.with_animation("set-enter", a, |d, t| d.top(S::SLIDE * (1.0 - t)).opacity(t)).into_any_element(),
+            None => shell.into_any_element(),
+        }
     }
 }
+
+pub enum SettingsEvent {
+    Back,
+}
+
+impl EventEmitter<SettingsEvent> for SettingsView {}

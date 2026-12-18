@@ -233,6 +233,13 @@ mod tests {
     }
 
     #[test]
+    fn the_table_header_keeps_its_own_case_for_select_and_copy() {
+        let d = doc("| Tên cột | Ghi chú |\n|---|---|\n| a | b |\n");
+        let head = d.items.iter().find_map(|i| if let DiffItem::Row(r) = i { Some(r.text.clone()) } else { None });
+        assert_eq!(head.as_deref(), Some("Tên cột\tGhi chú"));
+    }
+
+    #[test]
     fn long_text_is_split_without_losing_a_character() {
         let long = "chữ có dấu và **đậm** ".repeat(4000);
         for md in [long.clone(), format!("> {long}"), format!("- {long}"), format!("# {long}"), "x".repeat(50_000), "[a](b.md)".repeat(5000)] {

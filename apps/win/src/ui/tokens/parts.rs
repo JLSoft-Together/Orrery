@@ -331,6 +331,8 @@ impl Toast {
     pub const ICON: Pixels = px(16.0);
     pub const BTN_H: Pixels = px(32.0);
     pub const CLOSE: Pixels = px(24.0);
+    pub const PEEK: f32 = 14.0;
+    pub const PEEK_SCALE: f32 = 0.05;
 }
 
 pub struct Card;

@@ -1,4 +1,5 @@
 use super::chat::chat_view;
+use super::hover::divider_visible;
 use super::layout::{TabKind, ViewMode};
 use super::look::{body_opacity, takes_term_bg};
 use super::pane::{TabInfo, tab_info, tab_lead};
@@ -22,7 +23,7 @@ impl WorkspaceView {
         {
             let vm = self.vm.read(cx);
             return match vm.state_of(sid) {
-                Some((_, state)) => chat_view(state, sid, cx).into_any_element(),
+                Some((_, state)) => chat_view(state, sid, window.viewport_size().width, cx).into_any_element(),
                 None => kit::empty_state(Icon::Chat, t(cx, "ws.sessionGone"), SharedString::default(), cx).into_any_element(),
             };
         }
@@ -84,9 +85,10 @@ impl WorkspaceView {
                     this.close_tab(id, window, cx);
                 }));
             let lead = if info.status.is_some() { Icon::Terminal } else { info.lead };
-            let divider = i + 1 < len && i != group.active && i + 1 != group.active;
+            let divider = divider_visible(group.active, len, g, i, self.hover.tab);
             let pill = kit::tab(("tab", id.0), tab_lead(info, cx), info.label.clone(), (i == group.active, group_focused, divider), close, cx)
                 .debug_selector(move || format!("ws.tab.{g}.{i}"))
+                .on_hover(cx.listener(move |this, hovered: &bool, _, cx| this.tab_hover(g, i, *hovered, cx)))
                 .on_click(cx.listener(move |this, _, window, cx| {
                     this.layout.activate(id);
                     this.after_change(window, cx);
@@ -148,12 +150,17 @@ impl WorkspaceView {
     }
 
     fn seam(&self, g: usize, cx: &mut Context<Self>) -> gpui::Div {
-        let hit = kit::seam_hit(("seam", g), cx).on_drag(SeamDrag(g), |_, _, _, cx| cx.new(|_| EmptyView)).on_click(cx.listener(move |this, ev: &ClickEvent, _, cx| {
-            if ev.click_count() >= 2 {
-                this.layout.reset_seam(g);
-                this.weights_changed(cx);
-            }
-        }));
+        let hot = self.hover.seam_hot == Some(g);
+        let hit = kit::seam_hit_delayed(("seam", g), hot, cx)
+            .on_hover(cx.listener(move |this, hovered: &bool, _, cx| this.seam_hover(g, *hovered, cx)))
+            .when(hot, |d| d.debug_selector(move || format!("ws.seam.{g}.hot")))
+            .on_drag(SeamDrag(g), |_, _, _, cx| cx.new(|_| EmptyView))
+            .on_click(cx.listener(move |this, ev: &ClickEvent, _, cx| {
+                if ev.click_count() >= 2 {
+                    this.layout.reset_seam(g);
+                    this.weights_changed(cx);
+                }
+            }));
         kit::seam(hit, cx).debug_selector(move || format!("ws.seam.{g}"))
     }
 

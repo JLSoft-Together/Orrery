@@ -51,6 +51,7 @@ pub struct WorkspaceView {
     pub(super) head_menu: Option<super::head_menu::HeadMenu>,
     pub(super) head_press: super::head_menu::HeadMenuPress,
     pub(super) title_host: bool,
+    pub(super) hover: super::hover::Hover,
     _obs: Subscription,
 }
 
@@ -83,6 +84,7 @@ impl WorkspaceView {
             head_menu: None,
             head_press: Default::default(),
             title_host: false,
+            hover: Default::default(),
             _obs: obs,
         }
     }
@@ -135,6 +137,7 @@ impl WorkspaceView {
         self.tools.retain(|id, _| live.contains(id));
         self.layout.apply_weights(&self.saved_weights);
         self.touch_mru();
+        self.hover.tab = None;
         self.focus_active(window, cx);
         cx.emit(WorkspaceEvent::Focused(self.active_session()));
         let fm = self.in_focus_mode();

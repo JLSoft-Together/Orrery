@@ -49,6 +49,14 @@ pub fn drag_ghost_at<T>(label: SharedString, lead: Icon) -> impl Fn(&T, Point<Pi
 }
 
 pub fn seam_hit(id: impl Into<ElementId>, cx: &App) -> Stateful<Div> {
+    seam_hit_with(id, None, cx)
+}
+
+pub fn seam_hit_delayed(id: impl Into<ElementId>, hot: bool, cx: &App) -> Stateful<Div> {
+    seam_hit_with(id, Some(hot), cx)
+}
+
+fn seam_hit_with(id: impl Into<ElementId>, delayed: Option<bool>, cx: &App) -> Stateful<Div> {
     let th = theme(cx);
     let (hover, held, line) = (th.ink.opacity(Panes::SPLIT_HOVER_FILL), th.ink.opacity(Panes::SPLIT_DRAG_FILL), th.extra.seam_hover);
     let band = div()
@@ -60,11 +68,13 @@ pub fn seam_hit(id: impl Into<ElementId>, cx: &App) -> Stateful<Div> {
         .w(Panes::SPLIT_HOVER_W)
         .rounded(Panes::SPLIT_HOVER_RADIUS)
         .flex()
-        .justify_center()
-        .invisible()
-        .group_hover(SEAM_GROUP, move |s| s.visible().bg(hover))
-        .group_active(SEAM_GROUP, move |s| s.visible().bg(held))
-        .child(div().w(Panes::SPLIT_LINE).h_full().bg(line));
+        .justify_center();
+    let band = match delayed {
+        None => band.invisible().group_hover(SEAM_GROUP, move |s| s.visible().bg(hover)),
+        Some(true) => band.bg(hover),
+        Some(false) => band.invisible(),
+    };
+    let band = band.group_active(SEAM_GROUP, move |s| s.visible().bg(held)).child(div().w(Panes::SPLIT_LINE).h_full().bg(line));
     div().id(id).group(SEAM_GROUP).absolute().top_0().bottom_0().left(-(Panes::SPLIT_HIT / 2.0)).w(Panes::SPLIT_HIT).cursor_col_resize().child(band)
 }
 

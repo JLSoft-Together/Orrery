@@ -1,4 +1,4 @@
-use super::marks::GitMarks;
+use super::marks::{GitMarks, MarksGate};
 use super::view::FilesView;
 use crate::ui::i18n::t;
 use crate::ui::kit::{InputEvent, TextInput, Timer};
@@ -33,7 +33,7 @@ pub(super) struct ExplorePane {
     pub tabs_focus: FocusHandle,
     pub todo_more: bool,
     pub marks: GitMarks,
-    marks_run: u64,
+    marks_gate: MarksGate,
     pub debounce: Timer,
     cancel: Arc<AtomicBool>,
     todo_cancel: Arc<AtomicBool>,
@@ -61,7 +61,7 @@ impl ExplorePane {
             tabs_focus: cx.focus_handle(),
             todo_more: false,
             marks: GitMarks::default(),
-            marks_run: 0,
+            marks_gate: MarksGate::default(),
             debounce: Timer::default(),
             cancel: Arc::new(AtomicBool::new(false)),
             todo_cancel: Arc::new(AtomicBool::new(false)),
@@ -135,8 +135,16 @@ impl FilesView {
         if self.explore.repo != Some(true) {
             return;
         }
-        self.explore.marks_run += 1;
-        let mine = self.explore.marks_run;
+        if self.explore.marks_gate.request() {
+            self.spawn_marks(cx);
+        }
+    }
+
+    pub fn marks_running(&self) -> bool {
+        self.explore.marks_gate.running()
+    }
+
+    fn spawn_marks(&mut self, cx: &mut Context<Self>) {
         let (src, root) = (self.explore.src.clone(), self.tree.root.clone());
         let task = {
             let root = root.clone();
@@ -145,13 +153,15 @@ impl FilesView {
         cx.spawn(async move |this, cx| {
             let found = task.await;
             let _ = this.update(cx, |v, cx| {
-                if v.explore.marks_run != mine {
-                    return;
+                if v.tree.root == root {
+                    let marks = GitMarks::from_paths(&root, &found);
+                    if marks != v.explore.marks {
+                        v.explore.marks = marks;
+                        cx.notify();
+                    }
                 }
-                let marks = GitMarks::from_paths(&root, &found);
-                if marks != v.explore.marks {
-                    v.explore.marks = marks;
-                    cx.notify();
+                if v.explore.marks_gate.finish() {
+                    v.spawn_marks(cx);
                 }
             });
         })

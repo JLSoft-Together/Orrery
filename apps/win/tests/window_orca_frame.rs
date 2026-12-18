@@ -118,6 +118,9 @@ fn toasts_are_416_wide_in_the_corner_with_actions_under_the_copy(cx: &mut TestAp
     ] }));
     root.update(cx, |r, cx| r.set_toasts(rows, cx));
     cx.run_until_parked();
+    let front = bounds(cx, "app-toast.1").center();
+    cx.simulate_mouse_move(front, None, Modifiers::none());
+    cx.run_until_parked();
     let (win, q, i) = (viewport(cx), bounds(cx, "app-toast.0"), bounds(cx, "app-toast.1"));
     near("width", q.size.width, 416.0);
     near("width", i.size.width, 416.0);

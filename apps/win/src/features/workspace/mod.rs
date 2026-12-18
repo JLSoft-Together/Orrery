@@ -4,6 +4,7 @@ mod clash;
 mod head;
 pub mod head_fit;
 mod head_menu;
+mod hover;
 pub mod layout;
 pub mod layout_ops;
 mod look;

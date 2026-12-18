@@ -31,8 +31,9 @@ pub struct CodeEditor {
     syntax: CodeSyntax,
     path: String,
     focus: FocusHandle,
-    scroll: UniformListScrollHandle,
-    area: Rc<Cell<Bounds<Pixels>>>,
+    pub(super) scroll: UniformListScrollHandle,
+    pub(super) area: Rc<Cell<Bounds<Pixels>>>,
+    pub(super) sb_drag: Option<(f32, f32)>,
     dragging: bool,
     widest: usize,
 }
@@ -62,6 +63,7 @@ impl CodeEditor {
             scroll: UniformListScrollHandle::new(),
             area: Rc::new(Cell::new(Bounds::default())),
             dragging: false,
+            sb_drag: None,
         }
     }
 
@@ -207,6 +209,9 @@ impl CodeEditor {
     }
 
     fn on_move(&mut self, ev: &MouseMoveEvent, window: &mut Window, cx: &mut Context<Self>) {
+        if self.drag_scrollbar(ev, window, cx) {
+            return;
+        }
         if !self.dragging || ev.pressed_button != Some(MouseButton::Left) {
             self.dragging = false;
             return;
@@ -278,6 +283,7 @@ impl Render for CodeEditor {
         .with_width_from_item(Some(self.widest))
         .track_scroll(&self.scroll)
         .size_full();
+        let bar = self.scrollbar(cx);
         let (focus, slot, entity) = (self.focus.clone(), self.area.clone(), cx.entity());
         let hook = canvas(
             |bounds, _, _| bounds,
@@ -302,10 +308,11 @@ impl Render for CodeEditor {
             .on_key_down(cx.listener(|this, ev: &KeyDownEvent, _, cx| this.on_key(ev, cx)))
             .on_mouse_down(MouseButton::Left, cx.listener(|this, ev: &MouseDownEvent, window, cx| this.on_down(ev, window, cx)))
             .on_mouse_move(cx.listener(|this, ev: &MouseMoveEvent, window, cx| this.on_move(ev, window, cx)))
-            .on_mouse_up(MouseButton::Left, cx.listener(|this, _, _, _| this.dragging = false))
-            .on_mouse_up_out(MouseButton::Left, cx.listener(|this, _, _, _| this.dragging = false))
+            .on_mouse_up(MouseButton::Left, cx.listener(|this, _, _, _| (this.dragging, this.sb_drag) = (false, None)))
+            .on_mouse_up_out(MouseButton::Left, cx.listener(|this, _, _, _| (this.dragging, this.sb_drag) = (false, None)))
             .child(list)
             .child(hook)
+            .children(bar)
     }
 }
 

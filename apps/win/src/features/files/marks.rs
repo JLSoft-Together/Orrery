@@ -1,5 +1,6 @@
 use super::tree_sync::norm;
 use crate::ui::theme::{Theme, readable};
+use crate::ui::tokens::parts::FileMark;
 use crate::vm::git::GitChangeKind;
 use gpui::Hsla;
 use std::collections::HashMap;
@@ -57,11 +58,43 @@ impl GitMarks {
     }
 }
 
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct MarksGate {
+    running: bool,
+    again: bool,
+}
+
+impl MarksGate {
+    pub fn request(&mut self) -> bool {
+        if self.running {
+            self.again = true;
+            false
+        } else {
+            self.running = true;
+            true
+        }
+    }
+
+    pub fn finish(&mut self) -> bool {
+        if std::mem::take(&mut self.again) {
+            true
+        } else {
+            self.running = false;
+            false
+        }
+    }
+
+    pub fn running(&self) -> bool {
+        self.running
+    }
+}
+
 pub fn mark_color(kind: GitChangeKind, th: &Theme) -> Hsla {
+    let dark = th.is_dark();
     let base = match kind {
-        GitChangeKind::Modified | GitChangeKind::TypeChanged => th.waiting,
+        GitChangeKind::Modified | GitChangeKind::TypeChanged => FileMark::modified(dark),
         GitChangeKind::Added | GitChangeKind::Untracked => th.diff_add,
-        GitChangeKind::Deleted => th.diff_del,
+        GitChangeKind::Deleted => FileMark::deleted(dark),
         GitChangeKind::Renamed => th.working,
         GitChangeKind::Conflicted => th.error,
     };

@@ -63,7 +63,20 @@ fn record(ink: &Ink, base: usize, layout: TextLayout) {
     ink.layouts.borrow_mut().entry(ink.row).or_default().push((base, layout));
 }
 
+pub fn shown_upper(text: &str) -> String {
+    text.chars()
+        .map(|c| {
+            let up: String = c.to_uppercase().collect();
+            if up.chars().count() == 1 && up.len() == c.len_utf8() { up } else { c.to_string() }
+        })
+        .collect()
+}
+
 pub fn inline(id: String, spans: &[Span], base: usize, ink: &Ink, cx: &App) -> AnyElement {
+    inline_cased(id, spans, base, ink, false, cx)
+}
+
+pub fn inline_cased(id: String, spans: &[Span], base: usize, ink: &Ink, upper: bool, cx: &App) -> AnyElement {
     let th = theme(cx);
     let (accent, code_bg) = (th.accent, th.fill);
     let mut text = String::new();
@@ -84,7 +97,8 @@ pub fn inline(id: String, spans: &[Span], base: usize, ink: &Ink, cx: &App) -> A
     if let Some(sel) = local(&ink.select, base, text.len()) {
         hl = overlay(hl, sel, ink.color);
     }
-    let styled = StyledText::new(SharedString::from(text)).with_highlights(hl);
+    let shown = if upper { shown_upper(&text) } else { text };
+    let styled = StyledText::new(SharedString::from(shown)).with_highlights(hl);
     record(ink, base, styled.layout().clone());
     if ranges.is_empty() {
         return styled.into_any_element();
@@ -126,6 +140,19 @@ mod tests {
         assert!(out[0].1.background_color.is_none() && out[0].1.font_weight.is_some());
         assert!(out[1].1.background_color.is_some() && out[1].1.font_weight.is_some());
         assert!(out[2].1.background_color.is_some() && out[2].1.font_weight.is_none());
+    }
+
+    #[test]
+    fn shown_upper_keeps_every_byte_offset() {
+        for text in ["Tên cột", "Mô tả ngắn", "straße", "ǆ ǰ", "plain", "İstanbul", ""] {
+            let up = shown_upper(text);
+            assert_eq!(up.len(), text.len(), "{text}");
+            assert_eq!(up.chars().count(), text.chars().count(), "{text}");
+            for (i, _) in text.char_indices() {
+                assert!(up.is_char_boundary(i), "{text} at {i}");
+            }
+        }
+        assert_eq!(shown_upper("Tên cột a"), "TÊN CỘT A");
     }
 
     #[test]

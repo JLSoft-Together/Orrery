@@ -24,6 +24,18 @@ pub struct FileMark;
 
 impl FileMark {
     pub const GAP: Pixels = px(8.0);
+    pub const MODIFIED_LIGHT: u32 = 0x89_55_03;
+    pub const MODIFIED_DARK: u32 = 0xe2_c0_8d;
+    pub const DELETED_LIGHT: u32 = 0xad_07_07;
+    pub const DELETED_DARK: u32 = 0xc7_4e_39;
+
+    pub fn modified(dark: bool) -> gpui::Hsla {
+        gpui::rgb(if dark { Self::MODIFIED_DARK } else { Self::MODIFIED_LIGHT }).into()
+    }
+
+    pub fn deleted(dark: bool) -> gpui::Hsla {
+        gpui::rgb(if dark { Self::DELETED_DARK } else { Self::DELETED_LIGHT }).into()
+    }
 }
 
 pub struct Editor;
@@ -32,6 +44,7 @@ impl Editor {
     pub const TEXT: Pixels = px(14.0);
     pub const ROW: Pixels = px(19.0);
     pub const SCROLLBAR: Pixels = px(14.0);
+    pub const SB_MIN: Pixels = px(20.0);
     pub const PAD_TOP: Pixels = px(6.0);
     pub const FIND_MIN: Pixels = px(140.0);
     pub const FIND_H: Pixels = px(26.0);

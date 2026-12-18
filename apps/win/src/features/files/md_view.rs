@@ -1,4 +1,4 @@
-use super::md_inline::{Ink, LinkFn, code_text, inline};
+use super::md_inline::{Ink, LinkFn, code_text, inline, inline_cased};
 use super::look;
 use super::md_rows::{MdRow, cell_bases};
 use super::view::FilesView;
@@ -52,7 +52,7 @@ fn table_row(row: MdRow, cells: &[Vec<Span>], weights: &[f64], scroll: &ScrollHa
             .py(MdPreview::CELL_PAD_Y)
             .when(c > 0, |d| d.border_l_1().border_color(line))
             .when(row.first, |d| d.font_weight(FontWeight::SEMIBOLD).text_size(size * MdPreview::HEAD_SCALE))
-            .child(inline(format!("files.md.{}.{}.{c}", row.block, row.part), spans, bases.get(c).copied().unwrap_or(0), ink, cx))
+            .child(inline_cased(format!("files.md.{}.{}.{c}", row.block, row.part), spans, bases.get(c).copied().unwrap_or(0), ink, row.first, cx))
     };
     let inner = div()
         .flex()

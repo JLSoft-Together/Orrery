@@ -7,11 +7,12 @@ const AUTHORS: [&str; 3] = ["Ada Lovelace", "Linus T", "Grace Hopper"];
 
 pub struct SampleGitLogSource {
     total: usize,
+    ahead: usize,
 }
 
 impl Default for SampleGitLogSource {
     fn default() -> Self {
-        SampleGitLogSource { total: 1200 }
+        SampleGitLogSource { total: 1200, ahead: 0 }
     }
 }
 
@@ -21,7 +22,11 @@ pub fn sample_hash(i: usize) -> String {
 
 impl SampleGitLogSource {
     pub fn with_total(total: usize) -> SampleGitLogSource {
-        SampleGitLogSource { total }
+        SampleGitLogSource { total, ahead: 0 }
+    }
+
+    pub fn with_ahead(total: usize, ahead: usize) -> SampleGitLogSource {
+        SampleGitLogSource { total, ahead }
     }
 
     fn parents(&self, i: usize) -> Vec<String> {
@@ -37,7 +42,9 @@ impl SampleGitLogSource {
 
     fn row(&self, i: usize) -> Value {
         let refs = match i {
-            0 => "HEAD -> main, origin/main",
+            0 if self.ahead == 0 => "HEAD -> main, origin/main",
+            0 => "HEAD -> main",
+            i if i == self.ahead => "origin/main",
             5 => "tag: v1.0",
             _ => "",
         };
@@ -68,12 +75,18 @@ impl SampleGitLogSource {
 impl GitLogSource for SampleGitLogSource {
     fn refs(&self, root: &str) -> Result<RefsOk, String> {
         let head = sample_hash(0);
+        let up = sample_hash(self.ahead);
+        let local = if self.ahead == 0 {
+            json!({ "ref": "refs/heads/main", "name": "main", "hash": head })
+        } else {
+            json!({ "ref": "refs/heads/main", "name": "main", "hash": head, "upstream": "origin/main", "ahead": self.ahead })
+        };
         parse_refs(json!({
             "ok": true,
             "root": root,
             "head": { "branch": "main", "hash": head },
-            "local": [{ "ref": "refs/heads/main", "name": "main", "hash": head }],
-            "remotes": [{ "name": "origin", "refs": [{ "ref": "refs/remotes/origin/main", "name": "main", "hash": head }] }],
+            "local": [local],
+            "remotes": [{ "name": "origin", "refs": [{ "ref": "refs/remotes/origin/main", "name": "main", "hash": up }] }],
             "tags": [{ "ref": "refs/tags/v1.0", "name": "v1.0", "hash": sample_hash(5) }],
             "me": "Ada Lovelace",
         }))

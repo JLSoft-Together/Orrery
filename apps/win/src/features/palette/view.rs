@@ -81,6 +81,7 @@ pub struct PaletteView {
     pub(super) tab: Scope,
     pub(super) index: FileIndex,
     pub(super) scroll: UniformListScrollHandle,
+    pub(super) wide: bool,
     pub(super) input: Entity<TextInput>,
     _sub: Subscription,
 }
@@ -111,11 +112,17 @@ impl PaletteView {
             tab: Scope::All,
             index: FileIndex::default(),
             scroll: UniformListScrollHandle::new(),
+            wide: false,
             input,
             _sub: sub,
         };
         v.refilter(cx);
         v
+    }
+
+    pub fn with_wide(mut self, wide: bool) -> PaletteView {
+        self.wide = wide;
+        self
     }
 
     pub fn with_root(mut self, root: Option<String>) -> PaletteView {

@@ -14,6 +14,12 @@ pub struct DiscardPlan {
 }
 
 #[derive(Clone, Debug, PartialEq)]
+pub struct DiscardAllPlan {
+    pub changes: Vec<GitFileChange>,
+    pub guards: Option<Vec<u64>>,
+}
+
+#[derive(Clone, Debug, PartialEq)]
 pub struct StashForm {
     pub untracked: bool,
     pub has_untracked: bool,
@@ -98,6 +104,10 @@ pub fn stage_targets(files: &[GitFileChange], stage: bool) -> Vec<String> {
     files.iter().filter(|f| !is_conflict(f) && if stage { f.unstaged } else { f.staged }).flat_map(|f| stage_paths(f, stage)).collect()
 }
 
+pub fn discard_all_targets(files: &[GitFileChange]) -> Vec<GitFileChange> {
+    files.iter().filter(|f| f.unstaged && !is_conflict(f)).cloned().collect()
+}
+
 pub fn discard_preview(diff: &str) -> Vec<String> {
     DiffPatch::parse(diff).hunks.iter().flat_map(|h| h.iter().skip(1)).take(PREVIEW_LINES).cloned().collect()
 }
@@ -124,6 +134,7 @@ impl Confirm {
     pub fn ready(&self) -> bool {
         match self {
             Confirm::DiscardFile(p) => p.guard.is_some(),
+            Confirm::DiscardAll(p) => p.guards.is_some(),
             Confirm::AbortMerge { guard, .. } => guard.is_some(),
             _ => true,
         }
@@ -176,6 +187,13 @@ mod tests {
         let files = [file("a", GitChangeKind::Modified, false, true), file("c", GitChangeKind::Conflicted, true, true), file("b", GitChangeKind::Added, true, false)];
         assert_eq!(stage_targets(&files, true), ["a"]);
         assert_eq!(stage_targets(&files, false), ["b"]);
+    }
+
+    #[test]
+    fn discard_all_takes_every_unstaged_file_but_not_conflicts_or_staged_only_files() {
+        let files = [file("a", GitChangeKind::Modified, false, true), file("c", GitChangeKind::Conflicted, true, true), file("b", GitChangeKind::Added, true, false), file("p", GitChangeKind::Modified, true, true), file("u", GitChangeKind::Untracked, false, true)];
+        let paths: Vec<String> = discard_all_targets(&files).into_iter().map(|f| f.path).collect();
+        assert_eq!(paths, ["a", "p", "u"]);
     }
 
     #[test]

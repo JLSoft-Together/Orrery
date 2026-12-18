@@ -26,12 +26,8 @@ deep-link-protocols = [{ schemes = ["agent-monitor"], role = "viewer" }]
 digest-algorithm = "sha256"
 
 [nsis]
-install-mode = "currentUser"
-installer-hooks = "@HOOKS@"
+installer-mode = "currentUser"
+template = "@TEMPLATE@"
 installer-icon = "@ICON@"
 compression = "lzma"
 appdata-paths = []
-
-[updater]
-pubkey = "@UPDATER_PUBKEY@"
-endpoints = ["@FEED_URL@"]

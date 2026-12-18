@@ -22,6 +22,11 @@ fn log(_: &mut Window, cx: &mut App) -> AnyView {
     .into()
 }
 
+fn log_ahead(_: &mut Window, cx: &mut App) -> AnyView {
+    let deps = LogDeps { src: Arc::new(SampleGitLogSource::with_ahead(120, 1)), watcher: Arc::new(ManualWatcher::default()) };
+    cx.new(|cx| LogView::new("/r/orrery".into(), deps, cx)).into()
+}
+
 fn with(view: &AnyView, window: &mut Window, cx: &mut App, f: impl FnOnce(&mut LogView, &mut Window, &mut Context<LogView>)) {
     if let Ok(v) = view.clone().downcast::<LogView>() {
         v.update(cx, |v, cx| {
@@ -62,5 +67,6 @@ pub fn scenes() -> Vec<Scene> {
         Scene::new("win-gitlog-push", log).then(push),
         Scene::new("win-gitlog-new-branch", log).then(branch),
         Scene::new("win-gitlog-stash", log).then(stash),
+        Scene::new("win-gitlog-outgoing", log_ahead),
     ]
 }

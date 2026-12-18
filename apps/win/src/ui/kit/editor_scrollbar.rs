@@ -1,7 +1,22 @@
-use super::code_editor::CodeEditor;
-use crate::ui::theme::theme;
 use crate::ui::tokens::parts::Editor;
-use gpui::{AnyElement, Context, MouseButton, MouseDownEvent, MouseMoveEvent, Pixels, Window, div, point, prelude::*, px, rgba};
+use gpui::{AnyElement, App, Bounds, DispatchPhase, ListState, MouseButton, MouseDownEvent, MouseMoveEvent, MouseUpEvent, Pixels, Point, UniformListScrollHandle, Window, canvas, div, point, prelude::*, px, rgba};
+use std::cell::Cell;
+use std::rc::Rc;
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Axis {
+    Y,
+    X,
+}
+
+impl Axis {
+    fn at(self, p: Point<Pixels>) -> f32 {
+        f32::from(match self {
+            Axis::Y => p.y,
+            Axis::X => p.x,
+        })
+    }
+}
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Thumb {
@@ -30,83 +45,207 @@ pub fn offset_after_page(offset: f32, down: bool, view: f32, content: f32) -> f3
     (offset + if down { -view } else { view }).clamp(-room, 0.0)
 }
 
-impl CodeEditor {
-    fn sb_metrics(&self) -> (f32, f32, f32) {
-        let st = self.scroll.0.borrow();
-        let view = f32::from(st.base_handle.bounds().size.height);
-        let view = if view > 0.0 { view } else { (f32::from(self.area.get().size.height) - f32::from(Editor::PAD_TOP)).max(0.0) };
-        (view, self.line_count() as f32 * f32::from(Editor::ROW), f32::from(st.base_handle.offset().y))
-    }
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Geom {
+    pub view: f32,
+    pub content: f32,
+    pub off: f32,
+}
 
-    pub(super) fn scrollbar(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
-        let (view, content, off) = self.sb_metrics();
-        let t = thumb(view, content, off, view, f32::from(Editor::SB_MIN))?;
-        let grey: u32 = if theme(cx).is_dark() { 0x797979 } else { 0x646464 };
-        let rest = rgba((grey << 8) | 0x66);
-        let hover = rgba((grey << 8) | 0xb3);
-        let handle = div()
-            .id("ce-sb-thumb")
-            .debug_selector(|| "ce-sb-thumb".into())
-            .absolute()
-            .left_0()
-            .right_0()
-            .top(px(t.top))
-            .h(px(t.len))
-            .bg(rest)
-            .hover(move |s| s.bg(hover))
-            .on_mouse_down(
-                MouseButton::Left,
-                cx.listener(|this, ev: &MouseDownEvent, _, cx| {
-                    let (_, _, off) = this.sb_metrics();
-                    this.sb_drag = Some((f32::from(ev.position.y), off));
-                    cx.stop_propagation();
-                }),
-            );
-        Some(
-            div()
-                .id("ce-sb")
-                .debug_selector(|| "ce-sb".into())
-                .absolute()
-                .top(Editor::PAD_TOP)
-                .bottom_0()
-                .right_0()
-                .w(Editor::SCROLLBAR)
-                .cursor_default()
-                .on_mouse_down(
-                    MouseButton::Left,
-                    cx.listener(move |this, ev: &MouseDownEvent, _, cx| {
-                        let (view, content, off) = this.sb_metrics();
-                        let top = f32::from(this.area.get().origin.y) + f32::from(Editor::PAD_TOP);
-                        let click = f32::from(ev.position.y) - top;
-                        let at = thumb(view, content, off, view, f32::from(Editor::SB_MIN));
-                        if let Some(t) = at.filter(|t| click < t.top || click > t.top + t.len) {
-                            let next = offset_after_page(off, click > t.top, view, content);
-                            let x = this.scroll.0.borrow().base_handle.offset().x;
-                            this.scroll.0.borrow().base_handle.set_offset(point(x, px(next)));
-                        }
-                        cx.stop_propagation();
-                        cx.notify();
-                    }),
-                )
-                .child(handle)
-                .into_any_element(),
-        )
-    }
+#[derive(Clone)]
+pub enum ScrollSrc {
+    Uniform { handle: UniformListScrollHandle, row: f32, count: usize },
+    List(ListState),
+}
 
-    pub(super) fn drag_scrollbar(&mut self, ev: &MouseMoveEvent, _: &mut Window, cx: &mut Context<Self>) -> bool {
-        let Some((y0, off0)) = self.sb_drag else { return false };
-        if ev.pressed_button != Some(MouseButton::Left) {
-            self.sb_drag = None;
-            return false;
+impl ScrollSrc {
+    pub fn geom(&self, axis: Axis, fallback: f32) -> Geom {
+        match (self, axis) {
+            (ScrollSrc::Uniform { handle, row, count }, Axis::Y) => {
+                let st = handle.0.borrow();
+                let view = f32::from(st.base_handle.bounds().size.height);
+                Geom { view: if view > 0.0 { view } else { fallback }, content: *count as f32 * row, off: f32::from(st.base_handle.offset().y) }
+            }
+            (ScrollSrc::Uniform { handle, .. }, Axis::X) => {
+                let st = handle.0.borrow();
+                let view = f32::from(st.base_handle.bounds().size.width);
+                let view = if view > 0.0 { view } else { fallback };
+                Geom { view, content: st.last_item_size.map_or(view, |s| f32::from(s.contents.width)), off: f32::from(st.base_handle.offset().x) }
+            }
+            (ScrollSrc::List(list), Axis::Y) => {
+                let view = f32::from(list.viewport_bounds().size.height);
+                Geom { view, content: view + f32::from(list.max_offset_for_scrollbar().y), off: f32::from(list.scroll_px_offset_for_scrollbar().y) }
+            }
+            (ScrollSrc::List(_), Axis::X) => Geom { view: 0.0, content: 0.0, off: 0.0 },
         }
-        let (view, content, _) = self.sb_metrics();
-        let len = thumb(view, content, off0, view, f32::from(Editor::SB_MIN)).map_or(0.0, |t| t.len);
-        let next = offset_after_drag(off0, f32::from(ev.position.y) - y0, view, content, view, len);
-        let x: Pixels = self.scroll.0.borrow().base_handle.offset().x;
-        self.scroll.0.borrow().base_handle.set_offset(point(x, px(next)));
-        cx.notify();
-        true
     }
+
+    pub fn set(&self, axis: Axis, off: f32) {
+        match (self, axis) {
+            (ScrollSrc::Uniform { handle, .. }, _) => {
+                let st = handle.0.borrow();
+                let cur = st.base_handle.offset();
+                st.base_handle.set_offset(if axis == Axis::Y { point(cur.x, px(off)) } else { point(px(off), cur.y) });
+            }
+            (ScrollSrc::List(list), Axis::Y) => list.set_offset_from_scrollbar(point(px(0.0), px(off))),
+            (ScrollSrc::List(_), Axis::X) => {}
+        }
+    }
+}
+
+#[derive(Default)]
+struct SbInner {
+    drag: Cell<Option<(Axis, f32, f32)>>,
+    y: Cell<Bounds<Pixels>>,
+    x: Cell<Bounds<Pixels>>,
+    shown: Cell<(bool, bool)>,
+}
+
+#[derive(Clone, Default)]
+pub struct SbState(Rc<SbInner>);
+
+impl SbState {
+    pub fn dragging(&self) -> bool {
+        self.0.drag.get().is_some()
+    }
+
+    pub fn release(&self) {
+        self.0.drag.set(None);
+    }
+}
+
+struct Layout {
+    y: Option<Thumb>,
+    x: Option<Thumb>,
+    gy: Geom,
+    gx: Geom,
+    track_y: f32,
+    track_x: f32,
+}
+
+fn layout(src: &ScrollSrc, fallback: (f32, f32)) -> Layout {
+    let (gy, gx) = (src.geom(Axis::Y, fallback.0), src.geom(Axis::X, fallback.1));
+    let min = f32::from(Editor::SB_MIN);
+    let bar = f32::from(Editor::SCROLLBAR);
+    let has_y = thumb(gy.view, gy.content, gy.off, gy.view, min).is_some();
+    let has_x = thumb(gx.view, gx.content, gx.off, gx.view, min).is_some();
+    let track_y = gy.view - if has_x { bar } else { 0.0 };
+    let track_x = gx.view - if has_y { bar } else { 0.0 };
+    Layout { y: thumb(gy.view, gy.content, gy.off, track_y, min), x: thumb(gx.view, gx.content, gx.off, track_x, min), gy, gx, track_y, track_x }
+}
+
+impl Layout {
+    fn of(&self, axis: Axis) -> (Option<Thumb>, Geom, f32) {
+        match axis {
+            Axis::Y => (self.y, self.gy, self.track_y),
+            Axis::X => (self.x, self.gx, self.track_x),
+        }
+    }
+}
+
+#[derive(Clone, Copy)]
+struct Bar<'a> {
+    src: &'a ScrollSrc,
+    state: &'a SbState,
+    top: Pixels,
+    fallback: (f32, f32),
+    dark: bool,
+}
+
+fn track_el(axis: Axis, t: Thumb, bar: &Bar, shorten: bool) -> AnyElement {
+    let Bar { src, state, top, fallback, dark } = *bar;
+    let grey: u32 = if dark { 0x797979 } else { 0x646464 };
+    let (rest, hover) = (rgba((grey << 8) | 0x66), rgba((grey << 8) | 0xb3));
+    let (id, thumb_id) = if axis == Axis::Y { ("ce-sb", "ce-sb-thumb") } else { ("ce-sbh", "ce-sbh-thumb") };
+    let (s_thumb, st_thumb) = (src.clone(), state.clone());
+    let handle = div()
+        .id(thumb_id)
+        .debug_selector(move || thumb_id.into())
+        .absolute()
+        .bg(rest)
+        .hover(move |s| s.bg(hover))
+        .on_mouse_down(MouseButton::Left, move |ev: &MouseDownEvent, _: &mut Window, cx: &mut App| {
+            let g = s_thumb.geom(axis, if axis == Axis::Y { fallback.0 } else { fallback.1 });
+            st_thumb.0.drag.set(Some((axis, axis.at(ev.position), g.off)));
+            cx.stop_propagation();
+        });
+    let handle = if axis == Axis::Y { handle.left_0().right_0().top(px(t.top)).h(px(t.len)) } else { handle.top_0().bottom_0().left(px(t.top)).w(px(t.len)) };
+    let (s_track, st_track) = (src.clone(), state.clone());
+    let bounds_slot = state.clone();
+    let measure = canvas(move |b, _, _| if axis == Axis::Y { bounds_slot.0.y.set(b) } else { bounds_slot.0.x.set(b) }, |_, _, _, _| {}).absolute().size_full();
+    let base = div()
+        .id(id)
+        .debug_selector(move || id.into())
+        .absolute()
+        .cursor_default()
+        .on_mouse_down(MouseButton::Left, move |ev: &MouseDownEvent, window: &mut Window, cx: &mut App| {
+            let lay = layout(&s_track, fallback);
+            let (at, g, _) = lay.of(axis);
+            let origin = if axis == Axis::Y { st_track.0.y.get().origin } else { st_track.0.x.get().origin };
+            let click = axis.at(ev.position) - axis.at(origin);
+            if let Some(t) = at.filter(|t| click < t.top || click > t.top + t.len) {
+                s_track.set(axis, offset_after_page(g.off, click > t.top, g.view, g.content));
+                window.refresh();
+            }
+            cx.stop_propagation();
+        });
+    let base = if axis == Axis::Y {
+        base.top(top).right_0().w(Editor::SCROLLBAR).bottom(if shorten { Editor::SCROLLBAR } else { px(0.0) })
+    } else {
+        base.left_0().bottom_0().h(Editor::SCROLLBAR).right(if shorten { Editor::SCROLLBAR } else { px(0.0) })
+    };
+    base.child(measure).child(handle).into_any_element()
+}
+
+pub fn bars(src: &ScrollSrc, state: &SbState, top: Pixels, fallback: (f32, f32), dark: bool) -> Vec<AnyElement> {
+    let lay = layout(src, fallback);
+    state.0.shown.set((lay.y.is_some(), lay.x.is_some()));
+    let bar = Bar { src, state, top, fallback, dark };
+    let mut out = Vec::new();
+    if let Some(t) = lay.y {
+        out.push(track_el(Axis::Y, t, &bar, lay.x.is_some()));
+    }
+    if let Some(t) = lay.x {
+        out.push(track_el(Axis::X, t, &bar, lay.y.is_some()));
+    }
+    let (s, st) = (src.clone(), state.clone());
+    out.push(
+        canvas(
+            {
+                let (s, st) = (s.clone(), st.clone());
+                move |_, window, _| {
+                    let l = layout(&s, fallback);
+                    if (l.y.is_some(), l.x.is_some()) != st.0.shown.get() {
+                        window.refresh();
+                    }
+                }
+            },
+            move |_, _, window, _| {
+                let (s_move, st_move) = (s.clone(), st.clone());
+                window.on_mouse_event(move |ev: &MouseMoveEvent, phase, window, _| {
+                    if phase != DispatchPhase::Capture {
+                        return;
+                    }
+                    let Some((axis, start, off0)) = st_move.0.drag.get() else { return };
+                    if ev.pressed_button != Some(MouseButton::Left) {
+                        st_move.0.drag.set(None);
+                        return;
+                    }
+                    let lay = layout(&s_move, fallback);
+                    let (at, g, track) = lay.of(axis);
+                    let len = at.map_or(0.0, |t| t.len);
+                    s_move.set(axis, offset_after_drag(off0, axis.at(ev.position) - start, g.view, g.content, track, len));
+                    window.refresh();
+                });
+                let st_up = st.clone();
+                window.on_mouse_event(move |_: &MouseUpEvent, _, _, _| st_up.0.drag.set(None));
+            },
+        )
+        .absolute()
+        .size_full()
+        .into_any_element(),
+    );
+    out
 }
 
 #[cfg(test)]

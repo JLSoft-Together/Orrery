@@ -151,6 +151,10 @@ pub struct Palette;
 impl Palette {
     pub const W: Pixels = px(660.0);
     pub const TOP: f32 = 0.2;
+    pub const JUMP_W: Pixels = px(900.0);
+    pub const JUMP_MAX_VW: f32 = 0.96;
+    pub const JUMP_TOP: f32 = 0.1;
+    pub const JUMP_TOP_MAX: Pixels = px(64.0);
     pub const RADIUS: Pixels = px(14.0);
     pub const FIELD_H: Pixels = px(48.0);
     pub const FIELD_ICON: Pixels = px(20.0);

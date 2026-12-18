@@ -41,6 +41,7 @@
     { "id": "win-gitlog", "seed": null, "steps": [], "longText": true, "widths": [1280], "platforms": ["win"] },
     { "id": "win-gitlog-refs", "seed": null, "steps": [], "longText": true, "widths": [1280], "platforms": ["win"] },
     { "id": "win-gitlog-push", "seed": null, "steps": [], "longText": true, "widths": [1280], "platforms": ["win"] },
+    { "id": "win-gitlog-outgoing", "seed": null, "steps": [], "longText": false, "widths": [1280], "platforms": ["win"] },
     { "id": "win-gitlog-new-branch", "seed": null, "steps": [], "longText": true, "widths": [1280], "platforms": ["win"] },
     { "id": "win-gitlog-stash", "seed": null, "steps": [], "longText": true, "widths": [1280], "platforms": ["win"] },
     { "id": "win-diff-split", "seed": null, "steps": [], "longText": true, "widths": [1280], "platforms": ["win"] },
@@ -70,7 +71,9 @@
     { "id": "win-side-right-log", "seed": null, "steps": [], "longText": true, "widths": [1280], "platforms": ["win"] },
     { "id": "win-toast-stack", "seed": null, "steps": [], "longText": false, "widths": [1280], "platforms": ["win"] },
     { "id": "win-settings-shortcuts", "seed": null, "steps": [], "longText": false, "widths": [1280], "platforms": ["win"] },
-    { "id": "win-editor-scroll", "seed": null, "steps": [], "longText": false, "widths": [1280], "platforms": ["win"] }
+    { "id": "win-editor-scroll", "seed": null, "steps": [], "longText": false, "widths": [1280], "platforms": ["win"] },
+    { "id": "win-editor-hscroll", "seed": null, "steps": [], "longText": false, "widths": [1280], "platforms": ["win"] },
+    { "id": "win-palette-jump", "seed": null, "steps": [], "longText": false, "widths": [1280], "platforms": ["win"] }
   ],
   "sets": {
     "sample": { "themes": ["galaxy", "orrery-light", "orrery-dark"], "scenes": ["shell-empty"], "locales": ["vi"], "widths": [1280] },

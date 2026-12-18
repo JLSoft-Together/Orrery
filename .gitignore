@@ -69,6 +69,8 @@ apps/core/target/
 spikes/tauri-shell/target/
 spikes/tauri-shell/gen/
 apps/win/target/
+apps/win/release/
+apps/mac/release/
 
 .jin/logs/
 

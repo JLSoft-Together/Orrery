@@ -8,7 +8,7 @@ export const SOURCE_FILE = 'apps/core/version.json'
 export const JSON_FILE = 'apps/core/version.json'
 export const XCCONFIG_FILE = 'apps/mac/App/Version.xcconfig'
 export const NATIVE_BASE = '5.0.0'
-export const CHANNELS = ['tauri', 'preview', 'stable']
+export const CHANNELS = ['preview', 'stable']
 export const STABLE_BUILD = 65535
 export const PREVIEW_MAX = 65534
 export const RELEASE_ID = 'dev.ccm.monitor'
@@ -33,10 +33,6 @@ export function readSource(root = ROOT) {
 export function compute({ source, channel, base = NATIVE_BASE, previewN = 1 }) {
   if (!CHANNELS.includes(channel)) throw new Error(`channel must be one of ${CHANNELS.join(', ')}`)
   parseTriple(source)
-  if (channel === 'tauri') {
-    const t = parseTriple(source)
-    return finish({ source, channel, version: source, triple: t, build: 0, preview: null })
-  }
   const t = parseTriple(base)
   if (channel === 'stable') return finish({ source, channel, version: base, triple: t, build: STABLE_BUILD, preview: null })
   const n = Number(previewN)
@@ -59,7 +55,7 @@ function finish({ source, channel, version, triple, build, preview }) {
     prerelease: preview_,
     appId: preview_ ? PREVIEW_ID : RELEASE_ID,
     displayName: preview_ ? 'Orrery Preview' : 'Orrery',
-    feed: channel === 'tauri' ? null : `feed-${channel}`,
+    feed: `feed-${channel}`,
   }
 }
 

@@ -213,7 +213,7 @@ impl Root {
             },
         );
         let root = self.workspace.read(cx).active_cwd(cx);
-        let view = cx.new(|cx| PaletteView::new(items, placeholder, cx).with_root(root));
+        let view = cx.new(|cx| PaletteView::new(items, placeholder, cx).with_root(root).with_wide(kind == PaletteKind::Jump));
         let sub = cx.subscribe_in(&view, window, |this, _, ev: &PaletteEvent, window, cx| {
             let cmd = match (ev, &this.overlay) {
                 (PaletteEvent::Pick(ix), Some(Overlay::Palette(_, _, c, _))) => c.get(*ix).cloned(),

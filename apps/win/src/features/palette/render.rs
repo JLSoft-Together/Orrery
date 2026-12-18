@@ -42,7 +42,7 @@ impl PaletteView {
             }
             Row::File(i) => {
                 let rel = self.index.files.get(i).cloned().unwrap_or_default();
-                base.child(kit::icon(Icon::File, Tone::Secondary, cx)).child(kit::path_label(&rel, kit::path_chars(Palette::W, Size::GUTTER), cx)).into_any_element()
+                base.child(kit::icon(Icon::File, Tone::Secondary, cx)).child(kit::path_label(&rel, kit::path_chars(if self.wide { Palette::JUMP_W } else { Palette::W }, Size::GUTTER), cx)).into_any_element()
             }
         }
     }
@@ -135,7 +135,7 @@ impl Render for PaletteView {
             .key_context("Palette")
             .on_key_down(cx.listener(|this, ev: &KeyDownEvent, _, cx| this.on_key(ev, cx)))
             .on_mouse_down(gpui::MouseButton::Left, |_, _, cx| cx.stop_propagation())
-            .w(Palette::W.min(window.viewport_size().width * 0.9))
+            .w(super::layout::frame_width(self.wide, window.viewport_size().width))
             .p_0()
             .rounded(Palette::RADIUS)
             .debug_selector(|| "pal-frame".into())

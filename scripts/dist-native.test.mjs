@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
-import { MAC_ARCHS, assetNameOk, channelInfo, codesignPlan, dmgLayoutScript, dmgName, feedFragment, feedUrl, installerName, isAdhoc, jobs, legacyMatches, parseArgs, plan, renderPackager, updaterKeyEnv, winPackagerVars } from './dist-native.mjs'
+import { MAC_ARCHS, PACKAGER_VERSION, assetNameOk, channelInfo, codesignPlan, dmgLayoutScript, dmgName, feedFragment, feedUrl, installerName, isAdhoc, jobs, legacyMatches, localFeed, packagerVersionOk, parseArgs, plan, renderInstaller, renderPackager, signingPlan, updaterKeyEnv, winPackagerVars } from './dist-native.mjs'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 
@@ -64,16 +64,18 @@ test('jobs obeys JIN_MAX_THREADS and max 6', () => {
 test('Packager.toml renders per channel with no token left', () => {
   const template = readFileSync(path.join(ROOT, 'apps', 'win', 'Packager.toml'), 'utf8')
   const c = plan({ os: 'win', channel: 'preview', previewN: 2, archs: [], dry: true }, '4.1.1').c
-  const dirs = { out: '/o', stage: '/s', icon: '/i.ico', apk: '/apk', gradle: '/g.gradle', hooks: '/h.nsh' }
-  const text = renderPackager(template, winPackagerVars(c.v, c.info, dirs, { ORRERY_UPDATER_PUBKEY: 'PUB' }))
+  const dirs = { out: '/o', stage: '/s', icon: '/i.ico', apk: '/apk', gradle: '/g.gradle', hooks: '/h.nsh', template: '/s/installer.preview.nsi' }
+  const text = renderPackager(template, winPackagerVars(c.v, c.info, dirs))
   assert.match(text, /^product-name = "Orrery Preview"$/m)
   assert.match(text, /^identifier = "dev\.ccm\.monitor\.preview"$/m)
   assert.match(text, /^version = "5\.0\.0-preview\.2"$/m)
   assert.match(text, /\{ path = "Orrery Preview\.exe", main = true \}/)
-  assert.match(text, /endpoints = \["https:\/\/github\.com\/JLSoft-Together\/Orrery\/releases\/download\/feed-preview\/latest\.json"\]/)
-  assert.match(text, /^pubkey = "PUB"$/m)
+  assert.match(text, /^template = "\/s\/installer\.preview\.nsi"$/m)
   assert.match(text, /^appdata-paths = \[\]$/m)
   assert.doesNotMatch(text, /sign-command|certificate/)
+  assert.doesNotMatch(text, /installer-hooks|^\[updater\]|pubkey|endpoints/m)
+  assert.match(text, /^installer-mode = "currentUser"$/m)
+  assert.doesNotMatch(text, /^install-mode/m)
   assert.throws(() => renderPackager('x = "@MISSING@"', {}), /MISSING/)
 })
 
@@ -86,12 +88,13 @@ test('hooks.nsh keeps the shared identity and has no comments', () => {
   assert.doesNotMatch(hooks, /AppUserModelId\\dev\.ccm\.monitor"/)
   assert.doesNotMatch(hooks, /^\s*[;#]/m)
   assert.doesNotMatch(hooks, /WebView2|EdgeUpdate/i)
+  assert.doesNotMatch(hooks, /--quit-running/)
 })
 
 test('win plan builds the channel, packages, signs and writes the feed', () => {
   const { steps } = plan({ os: 'win', channel: 'stable', previewN: 1, archs: [], dry: true }, '4.1.1')
   const ids = steps.map((s) => s.id)
-  assert.deepEqual(ids, ['version', 'rustup', 'core', 'fonts', 'stage-resources', 'win', 'stage', 'packager', 'rename', 'sign-update', 'feed'])
+  assert.deepEqual(ids, ['version', 'rustup', 'core', 'fonts', 'stage-resources', 'win', 'stage', 'packager-version', 'packager', 'rename', 'sign-update', 'feed'])
   const win = steps.find((s) => s.id === 'win')
   assert.equal(win.env.ORRERY_CHANNEL, 'stable')
   assert.ok(win.args.includes('--locked') && win.args.includes('--release'))
@@ -163,4 +166,100 @@ test('updater key env is named per channel', () => {
   assert.deepEqual(updaterKeyEnv('preview', { ORRERY_UPDATER_PUBKEY: 'P' }), { ORRERY_UPDATER_PUBKEY_PREVIEW: 'P' })
   assert.deepEqual(updaterKeyEnv('stable', { ORRERY_UPDATER_PUBKEY_STABLE: 'S', ORRERY_UPDATER_PUBKEY: 'P' }), { ORRERY_UPDATER_PUBKEY_STABLE: 'S' })
   assert.deepEqual(updaterKeyEnv('stable', {}), { ORRERY_UPDATER_PUBKEY_STABLE: '' })
+})
+
+test('signing needs both the channel public key and the private key', () => {
+  assert.deepEqual(signingPlan('stable', {}), { sign: false, missing: ['ORRERY_UPDATER_PUBKEY_STABLE', 'ORRERY_UPDATER_KEY'] })
+  assert.deepEqual(signingPlan('stable', { ORRERY_UPDATER_KEY: 'k' }), { sign: false, missing: ['ORRERY_UPDATER_PUBKEY_STABLE'] })
+  assert.deepEqual(signingPlan('stable', { ORRERY_UPDATER_PUBKEY_STABLE: 'p' }), { sign: false, missing: ['ORRERY_UPDATER_KEY'] })
+  assert.deepEqual(signingPlan('stable', { ORRERY_UPDATER_PUBKEY_STABLE: 'p', ORRERY_UPDATER_KEY: 'k' }), { sign: true, missing: [] })
+  assert.deepEqual(signingPlan('preview', { ORRERY_UPDATER_PUBKEY: 'p', ORRERY_UPDATER_KEY: 'k' }), { sign: true, missing: [] })
+})
+
+test('local latest.json is written only from signed fragments', () => {
+  const { c } = plan({ os: 'win', channel: 'stable', previewN: 1, archs: [], dry: true }, '4.1.1')
+  const entry = (signature) => ({ url: feedUrl(c.v, 'Orrery_Setup_5.0.0.exe'), signature, sha256: 'a'.repeat(64), format: 'nsis' })
+  const unsigned = localFeed('stable', [{ file: 'latest.stable.windows.json', data: feedFragment(c.v, '10.0.17763', { 'windows-x86_64': entry('') }) }])
+  assert.equal(unsigned.feed, null)
+  assert.match(unsigned.why, /windows-x86_64 has no signature/)
+  const signed = localFeed('stable', [{ file: 'latest.stable.windows.json', data: feedFragment(c.v, '10.0.17763', { 'windows-x86_64': entry('SIG') }) }])
+  assert.equal(signed.feed.version, '5.0.0')
+  assert.deepEqual(Object.keys(signed.feed.platforms), ['windows-x86_64'])
+  assert.equal(signed.feed.minOs.windows, '10.0.17763')
+})
+
+test('cargo-packager is pinned to the version the NSIS template was copied from', () => {
+  assert.equal(packagerVersionOk(`cargo-packager ${PACKAGER_VERSION}\n`), true)
+  assert.equal(packagerVersionOk('cargo-packager 0.11.9'), false)
+  assert.equal(packagerVersionOk('error: no such command: `packager`'), false)
+  const ci = readFileSync(path.join(ROOT, '.github', 'workflows', 'desktop.yml'), 'utf8')
+  assert.match(ci, new RegExp(`cargo install cargo-packager --version ${PACKAGER_VERSION.replace(/\./g, '\\.')} --locked`))
+})
+
+test('installer template includes the hooks and calls every hook', () => {
+  const nsi = readFileSync(path.join(ROOT, 'apps', 'win', 'nsis', 'installer.nsi'), 'utf8')
+  const out = renderInstaller(nsi, 'D:/b/hooks.stable.nsh')
+  assert.match(out, /^!include "D:\\b\\hooks\.stable\.nsh"$/m)
+  assert.doesNotMatch(out, /@[A-Z_]+@/)
+  assert.doesNotMatch(nsi, /^\s*;/m)
+  for (const m of ['ORRERY_ONINIT', 'ORRERY_SKIP_REINSTALL_PAGE', 'NSIS_HOOK_PREINSTALL', 'NSIS_HOOK_POSTINSTALL', 'NSIS_HOOK_PREUNINSTALL', 'NSIS_HOOK_POSTUNINSTALL']) {
+    assert.equal(nsi.split(`!insertmacro ${m}`).length, 2, m)
+  }
+  const onInit = nsi.slice(nsi.indexOf('Function .onInit'), nsi.indexOf('FunctionEnd', nsi.indexOf('Function .onInit')))
+  assert.ok(onInit.indexOf('RestorePreviousInstallLocation') < onInit.indexOf('ORRERY_ONINIT'))
+  const page = nsi.slice(nsi.indexOf('Function PageReinstall'), nsi.indexOf('wix_loop:'))
+  assert.match(page, /ORRERY_SKIP_REINSTALL_PAGE/)
+  const install = nsi.slice(nsi.indexOf('Section Install'), nsi.indexOf('SectionEnd', nsi.indexOf('Section Install')))
+  assert.ok(install.indexOf('NSIS_HOOK_PREINSTALL') < install.indexOf('CheckIfAppIsRunning'))
+  assert.ok(install.indexOf('CheckIfAppIsRunning') < install.indexOf('File "${MAINBINARYSRCPATH}"'))
+  assert.ok(install.indexOf('NSIS_HOOK_POSTINSTALL') > install.indexOf('WriteUninstaller'))
+})
+
+test('installer template: same shortcut, uninstall key and install dir as Tauri 4.x, scheme only on stable', () => {
+  const nsi = readFileSync(path.join(ROOT, 'apps', 'win', 'nsis', 'installer.nsi'), 'utf8')
+  assert.match(nsi, /^!define UNINSTKEY "Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\\$\{PRODUCTNAME\}"$/m)
+  assert.match(nsi, /^!define MANUPRODUCTKEY "Software\\\$\{MANUFACTURER\}\\\$\{PRODUCTNAME\}"$/m)
+  assert.match(nsi, /StrCpy \$INSTDIR "\$LOCALAPPDATA\\\$\{PRODUCTNAME\}"/)
+  assert.match(nsi, /CreateShortcut "\$SMPROGRAMS\\\$\{PRODUCTNAME\}\.lnk"/)
+  assert.doesNotMatch(nsi, /MUI_PAGE_STARTMENU|AppStartMenuFolder/)
+  const scheme = nsi.slice(nsi.indexOf('!if "${ORRERY_CHANNEL}" == "stable"'), nsi.indexOf('WriteUninstaller'))
+  assert.match(scheme, /\{\{#each deep_link_protocols/)
+  assert.match(scheme, /!endif/)
+  const un = nsi.slice(nsi.indexOf('Section Uninstall'))
+  assert.match(un, /\$\{If\} \$R7 == "\$\\"\$INSTDIR\\\$\{MAINBINARYNAME\}\.exe\$\\" \$\\"%1\$\\""/)
+  assert.doesNotMatch(un, /!if \$R7/)
+  assert.doesNotMatch(nsi, /^Var PassiveMode$/m)
+})
+
+test('hooks: Tauri 4.x is found by version, removed silently with /UPDATE and a 60 s deadline', () => {
+  const hooks = readFileSync(path.join(ROOT, 'apps', 'win', 'nsis', 'hooks.nsh'), 'utf8')
+  assert.match(hooks, /!define \/ifndef ORRERY_LEGACY_KEY_A "Orrery"/)
+  assert.match(hooks, /!define \/ifndef ORRERY_LEGACY_KEY_B "dev\.ccm\.monitor"/)
+  assert.match(hooks, /!define \/ifndef ORRERY_NATIVE_MAJOR 5/)
+  assert.match(hooks, /!define \/ifndef ORRERY_LEGACY_WAIT_MS 60000/)
+  assert.match(hooks, /!define \/ifndef ORRERY_PROC_NAMES "'orrery\.exe','orrery-core\.exe','orrery-bridge\.exe'"/)
+  assert.match(hooks, /StrCpy \$OrreryCmd '"\$OrreryLegacyUninst" \/S \/UPDATE _\?=\$OrreryLegacyDir'/)
+  assert.match(hooks, /WaitForSingleObject\(p r3, i \$\{ORRERY_LEGACY_WAIT_MS\}\)/)
+  assert.match(hooks, /TerminateProcess/)
+  assert.match(hooks, /\$1 == "\$2\\uninstall\.exe"/)
+  assert.match(hooks, /\$3 < \$\{ORRERY_NATIVE_MAJOR\}/)
+  assert.match(hooks, /\/SD IDOK IDOK orrery_close_ok/)
+  assert.match(hooks, /ExecutablePath\.StartsWith\(\$\$d/)
+  assert.match(hooks, /\$\$d\.Length -lt 4\) \{ exit 250 \}/)
+  assert.doesNotMatch(hooks, /ccm\\\*|RMDir \/r|RmDir \/r|DeleteRegKey HKCU "Software\\Classes\\agent-monitor"|Orrery Win Dev/)
+  assert.doesNotMatch(hooks, /[^\x09\x0a\x0d\x20-\x7e]/)
+  const pre = hooks.slice(hooks.indexOf('!macro NSIS_HOOK_PREINSTALL'), hooks.indexOf('!macroend', hooks.indexOf('!macro NSIS_HOOK_PREINSTALL')))
+  const order = ['Call OrreryCloseRunning', 'Call OrreryRemoveLegacy', 'Call OrreryRemoveElectron', 'SetOutPath $INSTDIR'].map((s) => pre.indexOf(s))
+  assert.ok(order.every((n, i) => n > 0 && (i === 0 || n > order[i - 1])), JSON.stringify(order))
+})
+
+test('hooks: autostart survives the Tauri uninstall and points at the native exe', () => {
+  const hooks = readFileSync(path.join(ROOT, 'apps', 'win', 'nsis', 'hooks.nsh'), 'utf8')
+  const init = hooks.slice(hooks.indexOf('!macro ORRERY_ONINIT'), hooks.indexOf('!macroend', hooks.indexOf('!macro ORRERY_ONINIT')))
+  assert.match(init, /ReadRegStr \$OrreryRunBefore HKCU "\$\{ORRERY_RUN_KEY\}" "\$\{ORRERY_AUTOSTART_NAME\}"/)
+  assert.match(init, /--updated/)
+  const post = hooks.slice(hooks.indexOf('!macro NSIS_HOOK_POSTINSTALL'), hooks.indexOf('!macroend', hooks.indexOf('!macro NSIS_HOOK_POSTINSTALL')))
+  assert.match(post, /\$OrreryLegacyDir != ""\n\s+StrCpy \$R0 '"\$INSTDIR\\\$\{MAINBINARYNAME\}\.exe" --hidden'/)
+  const un = hooks.slice(hooks.indexOf('!macro NSIS_HOOK_POSTUNINSTALL'))
+  assert.match(un, /'\$INSTDIR\\\$\{MAINBINARYNAME\}\.exe --hidden'/)
 })

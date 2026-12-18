@@ -199,7 +199,7 @@ impl LogView {
         let Some(found) = self.state.revealed.take() else { return };
         let name = self.ops.revealing.take().unwrap_or_default();
         if let Some(ix) = self.selected_index().filter(|_| found) {
-            self.table.scroll_to_item(ix, ScrollStrategy::Center);
+            self.table.scroll_to_item(self.display_index(ix), ScrollStrategy::Center);
             cx.notify();
         } else {
             self.say(t_args(cx, "log.branches.notLoaded", &[("name", name)]), true, cx);

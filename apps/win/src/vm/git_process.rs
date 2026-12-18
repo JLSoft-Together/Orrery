@@ -1,4 +1,5 @@
-use super::git::{GitBranch, GitChangeKind, GitDiffSide, GitError, GitFileChange, GitPatchAction, GitSource, GitWorktree, parse_branches, parse_status, parse_worktrees, whitespace_args};
+use super::git::{GitBranch, GitChangeKind, GitDiffSide, GitError, GitFileChange, GitNumstat, GitPatchAction, GitSource, GitWorktree, parse_branches, parse_status, parse_worktrees, whitespace_args};
+use super::git_numstat;
 use super::git_exec::{Env, Run, exec_stream};
 use super::git_flow::{CancelFlag, CommitReq, ConflictFile, HeadInfo, IndexStamp, TreeGuard};
 use super::secret_diff::scan_reader;
@@ -118,6 +119,13 @@ impl GitSource for ProcessGitSource {
 
     fn worktrees(&self, repo: &str) -> Result<Vec<GitWorktree>, GitError> {
         self.run(repo, &["worktree", "list", "--porcelain"], &[0]).map(|s| parse_worktrees(&s))
+    }
+
+    fn numstat(&self, repo: &str) -> Result<GitNumstat, GitError> {
+        let top = self.top_level(repo)?;
+        let unstaged = self.run(&top, &git_numstat::ARGS, &[0])?;
+        let staged = self.run(&top, &[&git_numstat::ARGS[..], &["--cached"]].concat(), &[0])?;
+        Ok(GitNumstat::from_raw(&unstaged, &staged))
     }
 
     fn diff_side(&self, repo: &str, change: &GitFileChange, side: GitDiffSide) -> Result<String, GitError> {

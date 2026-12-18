@@ -14,7 +14,6 @@ test('parseTriple: chi nhan major.minor.patch trong 0..65535', () => {
 
 test('bang chan tri: file version Windows theo kenh', () => {
   const table = [
-    [{ channel: 'tauri', source: '4.1.1' }, '4.1.1', '4.1.1.0', '4.1.1', '1', 'v4.1.1'],
     [{ channel: 'preview', previewN: 1 }, '5.0.0-preview.1', '5.0.0.1', '5.0.0', '1', 'preview-v5.0.0-preview.1'],
     [{ channel: 'preview', previewN: 12 }, '5.0.0-preview.12', '5.0.0.12', '5.0.0', '12', 'preview-v5.0.0-preview.12'],
     [{ channel: 'preview', previewN: 3, base: '5.1.0' }, '5.1.0-preview.3', '5.1.0.3', '5.1.0', '3', 'preview-v5.1.0-preview.3'],
@@ -40,16 +39,22 @@ test('ban chinh luon lon hon moi Preview cung 5.N, Preview tang theo so dem', ()
 test('Preview: so dem ngoai 1..65534 va kenh la bi tu choi', () => {
   for (const n of [0, -1, 65535, 1.5, 'x']) assert.throws(() => compute({ source: '4.1.1', channel: 'preview', previewN: n }), String(n))
   assert.throws(() => compute({ source: '4.1.1', channel: 'beta' }))
+  assert.throws(() => compute({ source: '4.1.1', channel: 'tauri' }))
 })
 
 test('danh tinh theo kenh: chi Preview doi id va ten, feed theo kenh', () => {
-  const t = compute({ source: '4.1.1', channel: 'tauri' })
   const p = compute({ source: '4.1.1', channel: 'preview' })
   const s = compute({ source: '4.1.1', channel: 'stable' })
-  assert.deepEqual([t.appId, p.appId, s.appId], ['dev.ccm.monitor', 'dev.ccm.monitor.preview', 'dev.ccm.monitor'])
-  assert.deepEqual([t.displayName, p.displayName, s.displayName], ['Orrery', 'Orrery Preview', 'Orrery'])
-  assert.deepEqual([t.feed, p.feed, s.feed], [null, 'feed-preview', 'feed-stable'])
-  assert.deepEqual([t.prerelease, p.prerelease, s.prerelease], [false, true, false])
+  assert.deepEqual([p.appId, s.appId], ['dev.ccm.monitor.preview', 'dev.ccm.monitor'])
+  assert.deepEqual([p.displayName, s.displayName], ['Orrery Preview', 'Orrery'])
+  assert.deepEqual([p.feed, s.feed], ['feed-preview', 'feed-stable'])
+  assert.deepEqual([p.prerelease, s.prerelease], [true, false])
+})
+
+test('kenh tauri da bo: CHANNELS chi con preview va stable, env tauri ve preview', async () => {
+  const { CHANNELS } = await import('./version.mjs')
+  assert.deepEqual(CHANNELS, ['preview', 'stable'])
+  assert.equal(parseArgs([], { ORRERY_CHANNEL: 'tauri' }).channel, 'preview')
 })
 
 test('doc version nguon tu truong source cua apps/core/version.json', () => {

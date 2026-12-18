@@ -57,6 +57,7 @@ pub struct LogView {
     pub(super) refreshes: usize,
     pub(super) ops: OpsState,
     pub(super) compact: Option<super::compact::OpenCommitFn>,
+    pub(super) outgoing: std::collections::HashSet<String>,
     debounce: Timer,
     diff_token: u64,
     contains_token: u64,
@@ -124,6 +125,7 @@ impl LogView {
             refreshes: 0,
             ops: OpsState::new(cx),
             compact: None,
+            outgoing: Default::default(),
             debounce: Timer::default(),
             diff_token: 0,
             contains_token: 0,
@@ -207,7 +209,11 @@ impl LogView {
 
     fn on_reply(&mut self, reply: LogReply, cx: &mut Context<Self>) {
         let refs = matches!(reply, LogReply::Refs { .. });
+        let moved = refs || matches!(reply, LogReply::Page { .. });
         let next = deliver(&mut self.state, reply, now_ms(), &zone());
+        if moved {
+            self.sync_outgoing();
+        }
         if refs {
             self.rebuild_refs(cx);
             self.sync_stash_root(cx);

@@ -5,7 +5,7 @@ use crate::ui::icons::Icon;
 use crate::ui::kit::{CodeScroll, FieldSize, SplitScroll, TextArea, TextAreaEvent, TextInput};
 use crate::vm::git_flow::CancelFlag;
 use crate::vm::comments::CommentTarget;
-use crate::vm::git::{GitDiffSide, GitSource};
+use crate::vm::git::{GitDiffSide, GitNumstat, GitSource};
 use crate::vm::notes::NoteStore;
 use crate::vm::pane_input::PaneInput;
 use crate::vm::prefs::SidePanel;
@@ -62,6 +62,8 @@ pub struct ChangesView {
     pub(super) open_source: Option<OpenSourceFn>,
     pub(super) compact: Option<super::compact::OpenDiffFn>,
     pub(super) refreshes: usize,
+    pub(super) numstat: GitNumstat,
+    pub(super) collapsed: super::sections::Collapsed,
     token: u64,
     status_token: u64,
     pub(super) focus: FocusHandle,
@@ -129,6 +131,8 @@ impl ChangesView {
             open_source: None,
             compact: None,
             refreshes: 0,
+            numstat: GitNumstat::default(),
+            collapsed: Default::default(),
             token: 0,
             status_token: 0,
             focus: cx.focus_handle(),
@@ -177,7 +181,23 @@ impl ChangesView {
                     v.select(&keep.path, true, cx);
                 }
                 v.load_flow(mine, cx);
+                v.load_numstat(mine, cx);
                 cx.notify();
+            });
+        })
+        .detach();
+    }
+
+    fn load_numstat(&mut self, mine: u64, cx: &mut Context<Self>) {
+        let (git, repo) = (self.deps.git.clone(), self.repo.clone());
+        let task = cx.background_spawn(async move { git.numstat(&repo).unwrap_or_default() });
+        cx.spawn(async move |this, cx| {
+            let numstat = task.await;
+            let _ = this.update(cx, |v, cx| {
+                if v.status_token == mine && v.numstat != numstat {
+                    v.numstat = numstat;
+                    cx.notify();
+                }
             });
         })
         .detach();

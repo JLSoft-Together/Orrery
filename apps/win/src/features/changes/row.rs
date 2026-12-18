@@ -1,7 +1,6 @@
 use crate::ui::kit::{self, Tone};
 use crate::ui::theme::theme;
 use crate::ui::tokens::{Size, Space, Type};
-use crate::vm::git::GitStageState;
 use crate::vm::status::Status;
 use gpui::{App, Div, ElementId, SharedString, Stateful, div, prelude::*};
 
@@ -13,27 +12,20 @@ pub(super) fn actions_shown(selected: bool) -> bool {
     selected
 }
 
-pub(super) fn staged_mark(state: GitStageState) -> Option<(Status, &'static str)> {
-    match state {
-        GitStageState::Staged => Some((Status::Done, "changes.mark.staged")),
-        GitStageState::Partial => Some((Status::Waiting, "changes.mark.partial")),
-        GitStageState::Unstaged => None,
-    }
-}
-
 pub(super) fn line_counts(added: usize, removed: usize) -> Option<(Option<String>, Option<String>)> {
     let add = (added > 0).then(|| format!("+{added}"));
     let del = (removed > 0).then(|| format!("-{removed}"));
     (add.is_some() || del.is_some()).then_some((add, del))
 }
 
-pub(super) fn counts_el(ix: usize, added: usize, removed: usize, cx: &App) -> Option<Div> {
+pub(super) fn counts_el(tag: &str, added: usize, removed: usize, cx: &App) -> Option<Div> {
     let (add, del) = line_counts(added, removed)?;
+    let sel = format!("chg-counts-{tag}");
     let th = theme(cx);
     let (green, red) = (Tone::Status(Status::Done).color(th), Tone::Status(Status::Error).color(th));
     Some(
         div()
-            .debug_selector(move || format!("chg-counts-{ix}"))
+            .debug_selector(move || sel.clone())
             .flex()
             .flex_none()
             .gap(Space::XS)
@@ -41,17 +33,6 @@ pub(super) fn counts_el(ix: usize, added: usize, removed: usize, cx: &App) -> Op
             .children(add.map(|a| div().text_color(green).child(SharedString::from(a))))
             .children(del.map(|d| div().text_color(red).child(SharedString::from(d)))),
     )
-}
-
-pub(super) fn mark_el(ix: usize, state: GitStageState, cx: &App) -> Stateful<Div> {
-    let slot = div().id(("chg-mark", ix)).flex().flex_none().items_center().justify_center().w(Space::MD);
-    match staged_mark(state) {
-        Some((status, key)) => {
-            let label = crate::ui::i18n::t(cx, key);
-            slot.debug_selector(move || format!("chg-staged-{ix}")).aria_label(label.clone()).tooltip(kit::tip(label)).child(kit::dot(Tone::Status(status), cx))
-        }
-        None => slot,
-    }
 }
 
 pub(super) fn file_row(id: impl Into<ElementId>, group: SharedString, selected: bool, cx: &App) -> Stateful<Div> {
@@ -102,13 +83,6 @@ mod tests {
     fn idle_actions_stay_hidden_even_when_the_file_is_staged() {
         assert!(!actions_shown(false));
         assert!(actions_shown(true));
-    }
-
-    #[test]
-    fn staged_files_get_their_own_mark() {
-        assert_eq!(staged_mark(GitStageState::Staged).map(|m| m.0), Some(Status::Done));
-        assert_eq!(staged_mark(GitStageState::Partial).map(|m| m.0), Some(Status::Waiting));
-        assert_eq!(staged_mark(GitStageState::Unstaged), None);
     }
 
     #[test]

@@ -253,6 +253,7 @@
   "changes.stage": "Stage",
   "changes.mark.staged": "Đã stage",
   "changes.mark.partial": "Đã stage một phần",
+  "changes.section.changes": "Thay đổi",
   "changes.stageAll": "Stage tất cả",
   "changes.stageHunk": "Stage đoạn",
   "changes.toggleSide": "Hiện / ẩn danh sách file (Ctrl+B)",

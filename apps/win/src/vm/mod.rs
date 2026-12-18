@@ -48,6 +48,7 @@ pub mod git_host;
 pub mod git_host;
 pub mod git_guard;
 pub mod git_log;
+pub mod git_numstat;
 #[cfg(feature = "host")]
 pub mod git_log_host;
 pub mod git_log_sample;

@@ -104,7 +104,7 @@ fn a_push_request_goes_to_the_new_log_tab_not_to_the_sidebar(cx: &mut TestAppCon
 }
 
 #[gpui::test]
-fn changes_rows_show_line_counts_only_with_data_and_a_staged_mark_instead_of_the_stage_button(cx: &mut TestAppContext) {
+fn changes_rows_show_line_counts_only_with_data_and_staged_files_sit_under_their_own_header(cx: &mut TestAppContext) {
     let (root, cx) = stage(ThemeId::NeutralDark, Mode::Off, cx);
     cx.update(|window, cx| {
         root.update(cx, |r, cx| {
@@ -122,8 +122,11 @@ fn changes_rows_show_line_counts_only_with_data_and_a_staged_mark_instead_of_the
     assert!(counts.left() >= name.right() - gpui::px(0.5) && counts.right() <= letter.left(), "counts sit right of the name, before the actions: {counts:?}");
     assert!(counts.right() <= row.right());
     assert!(cx.debug_bounds("chg-counts-1").is_none(), "no numbers without data");
-    for (ix, f) in files.iter().enumerate() {
+    let (head_u, head_s, staged_row) = (bounds(cx, "chg-sec-u"), bounds(cx, "chg-sec-s"), bounds(cx, "chg-file-s2"));
+    assert!(head_u.bottom() <= row.top() && row.bottom() <= head_s.top() && head_s.bottom() <= staged_row.top(), "Changes header, its files, Staged header, staged file in that order");
+    assert!(cx.debug_bounds("chg-counts-s2").is_some(), "the staged row carries its own numbers");
+    for ix in 0..files.len() {
         let sel: &'static str = Box::leak(format!("chg-staged-{ix}").into_boxed_str());
-        assert_eq!(cx.debug_bounds(sel).is_some(), f.staged, "{} staged mark", f.path);
+        assert!(cx.debug_bounds(sel).is_none(), "the dot is gone, the section says it");
     }
 }

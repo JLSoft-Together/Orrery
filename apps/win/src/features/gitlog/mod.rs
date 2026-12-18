@@ -6,6 +6,7 @@ pub mod detail;
 pub mod filediff;
 pub mod model;
 mod ops;
+mod outgoing;
 mod push;
 pub mod push_model;
 mod refs;

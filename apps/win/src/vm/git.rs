@@ -1,4 +1,5 @@
 use super::git_flow::{CancelFlag, CommitReq, ConflictFile, HeadInfo, HunkSeen, INTENT, IndexStamp, LOSSY, MOVED, TreeGuard, is_lossy};
+pub use super::git_numstat::GitNumstat;
 use super::secret_guard::SecretHit;
 use core_vm::diff::DiffWhitespace;
 use thiserror::Error;
@@ -125,6 +126,10 @@ pub trait GitSource: Send + Sync {
     }
 
     fn branches(&self, _repo: &str) -> Result<Vec<GitBranch>, GitError> {
+        Err(GitError::Unavailable)
+    }
+
+    fn numstat(&self, _repo: &str) -> Result<GitNumstat, GitError> {
         Err(GitError::Unavailable)
     }
 

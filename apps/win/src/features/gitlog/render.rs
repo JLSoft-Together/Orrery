@@ -49,7 +49,7 @@ impl LogView {
                 let inner = if sel { th.fill_strong } else { th.surface };
                 let labels = parse_decorations(&c.refs, &remotes);
                 let incoming = !labels.is_empty() && labels.iter().all(|l| l.kind == RefKind::Remote);
-                let node = node_kind(is_head, c.parents.len() > 1, incoming, false);
+                let node = node_kind(is_head, c.parents.len() > 1, incoming, self.is_outgoing(&c.hash));
                 let mut row = kit::list_row(("log-row", ix), sel, cx)
                     .debug_selector(move || format!("log-row-{ix}"))
                     .h(Size::LOG_ROW)

@@ -1,9 +1,11 @@
-use super::git::{GitBranch, GitChangeKind, GitDiffSide, GitError, GitFileChange, GitPatchAction, GitSource, GitWorktree, is_valid_ref_name};
+use super::git::{GitBranch, GitChangeKind, GitDiffSide, GitError, GitFileChange, GitNumstat, GitPatchAction, GitSource, GitWorktree, is_valid_ref_name};
 use super::git_flow::{CancelFlag, CommitReq, HeadInfo, IndexStamp, MOVED, TreeGuard};
 use parking_lot::Mutex;
 use std::hash::{DefaultHasher, Hash, Hasher};
 
 const SAMPLE_HEAD: &str = "1a2b3c4";
+
+const SAMPLE_COUNTS: [(&str, usize, usize); 3] = [("apps/win/src/features/rail/rows.rs", 5, 2), ("apps/win/src/vm/worktrees.rs", 40, 0), ("apps/win/src/features/changes/very/long/nested/directory/structure/render_diff_comments.rs", 12, 4)];
 
 pub const SAMPLE_DIFF: &str = "diff --git a/apps/win/src/features/rail/rows.rs b/apps/win/src/features/rail/rows.rs\n--- a/apps/win/src/features/rail/rows.rs\n+++ b/apps/win/src/features/rail/rows.rs\n@@ -40,7 +40,9 @@ pub fn flatten(tree: &RailTree, folded: &HashSet<String>) -> Vec<RailRow> {\n     let mut out = Vec::new();\n-    for m in &tree.machines {\n-        push_machine(m, folded, &mut out);\n+    for m in tree.machines.iter() {\n+        if m.session_count > 0 || !m.info.is_local() {\n+            push_machine(m, folded, &mut out);\n+        }\n     }\n     out\n }\n@@ -88,4 +90,5 @@ fn push_machine(m: &MachineNode, folded: &HashSet<String>, out: &mut Vec<RailRow>) {\n     let key = m.info.id.clone();\n+    let name = m.info.name.trim();\n     out.push(RailRow::machine(m, folded.contains(&key)));\n }\n";
 
@@ -68,6 +70,19 @@ impl GitSource for SampleGitSource {
 
     fn diff(&self, _: &str, _: &GitFileChange) -> Result<String, GitError> {
         Ok(SAMPLE_DIFF.to_owned())
+    }
+
+    fn numstat(&self, _: &str) -> Result<GitNumstat, GitError> {
+        let mut out = GitNumstat::default();
+        for f in &self.state.lock().files {
+            let Some((_, a, r)) = SAMPLE_COUNTS.iter().find(|(p, _, _)| *p == f.path) else { continue };
+            for (on, side) in [(f.unstaged, GitDiffSide::Unstaged), (f.staged, GitDiffSide::Staged)] {
+                if on {
+                    out = out.with(side, &f.path, *a, *r);
+                }
+            }
+        }
+        Ok(out)
     }
 
     fn diff_side(&self, _: &str, change: &GitFileChange, side: GitDiffSide) -> Result<String, GitError> {

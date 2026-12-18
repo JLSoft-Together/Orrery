@@ -18,7 +18,7 @@
 | `apps/core/crates/core-disk/src/serve.rs` | `Engine` + `dispatch` + vòng NDJSON |
 | `apps/core/crates/core-disk/src/volumes.rs` | danh sách ổ |
 
-## Phía vỏ (`shell-disk.md`)
+## Phía host
 
 `apps/core/crates/host-core/src/disk/map.rs` (scan / index / search / treemap), `disk_clean*.rs` (dọn dev / system / Docker), `disk_organize*.rs` (Downloads + Undo), `disk_move*.rs` (dời thư mục, junction), `disk_apps*.rs` (gỡ app), `disk_ram.rs`, `disk_snap*.rs`, `disk_guard.rs` (kiểm đường dẫn trước khi xoá).
 
@@ -32,4 +32,4 @@
 
 ## Liên kết
 
-- Web: `web-disk.md`. Plan: `.planning/PLAN-v101-disk-manager.md`. Bản chi tiết cũ: `.code_index/archive/core-disk-v101.md`. E2E: `v101-*.cjs`.
+- Plan: `.planning/PLAN-v101-disk-manager.md`. Bản chi tiết cũ: `.code_index/archive/core-disk-v101.md`. E2E: `v101-*.cjs`.

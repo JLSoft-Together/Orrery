@@ -61,8 +61,6 @@ temp/
 # Claude Code worktrees
 .claude/worktrees/
 
-# Vitest JSON reporter output
-apps/web/.vitest/
 __pycache__/
 
 # Rust core
@@ -70,20 +68,16 @@ apps/core/target/
 
 spikes/tauri-shell/target/
 spikes/tauri-shell/gen/
-apps/shell/target/
-apps/shell/gen/
-apps/shell/binaries/
-apps/shell/release/
 apps/win/target/
 
 .jin/logs/
 
-apps/shell/resources/apk/*.apk
-apps/shell/resources/apk/version.txt
+resources/apk/*.apk
+resources/apk/version.txt
 /apps/desktop/
 /.vitest/
 
-# ui-shots diff images
+# old ui-shots diff images
 docs/qa/*/shots/*--diff.png
 
 # macOS native app (apps/mac)

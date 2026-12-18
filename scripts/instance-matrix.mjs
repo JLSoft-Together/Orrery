@@ -99,7 +99,7 @@ export function walkRust(dir, out = [], root = dir) {
   return out
 }
 
-export function scanAbsExe(root, dirs = ['apps/core/crates', 'apps/shell/src', 'apps/win/src']) {
+export function scanAbsExe(root, dirs = ['apps/core/crates', 'apps/win/src']) {
   const hits = []
   for (const d of dirs) {
     const abs = path.join(root, d)

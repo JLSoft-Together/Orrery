@@ -1,6 +1,6 @@
 # core-vm rail + text: Rail model, rail live / peek / mode, secret_mask, fold (WP-02.9, WP-02.15)
 
-Đường vào: `apps/core/crates/core-vm/src/derive/rail/mod.rs`, `apps/core/crates/core-vm/src/text/mod.rs`. Hàm thuần, không đồng hồ thật. Bản TS gốc: target `rail*`, `secret_mask`, `fold` trong `apps/web/src/golden/targets.ts`. Index chính: `core-vm.md`; workspace model: `core-vm-workspace.md`.
+Đường vào: `apps/core/crates/core-vm/src/derive/rail/mod.rs`, `apps/core/crates/core-vm/src/text/mod.rs`. Hàm thuần, không đồng hồ thật. Golden JSON (target `rail*`, `secret_mask`, `fold`) là spec cố định, không còn bản TS gốc. Index chính: `core-vm.md`; workspace model: `core-vm-workspace.md`.
 
 ## File chính
 
@@ -16,7 +16,7 @@
 | `apps/core/crates/core-vm/src/derive/rail_peek.rs` | `railPeek.ts` + `rowText.ts::rowStatusOf`: `PeekCtl` (máy trạng thái thay `createPeekCtl`: `enter` / `leave` / `over_card` / `toggle` / `close` / `press` / `dispose`, đồng hồ tiêm qua `now_ms`, `tick(now_ms)` + `next_due()`, trả `PeekEvent`), `place_peek`, `short_cwd`, `mask_question`, `open_span_start`, `peek_content` |
 | `apps/core/crates/core-vm/src/derive/rail_mode.rs` | `railMode.ts`: `rail_mode_for`, `next_rail_mode` (hysteresis 24 px), `rail_width`, `clamp_rail_width`, `parse_rail_width` (theo `Number()`), `stored_rail_width` (thay `localStorage`) |
 | `apps/core/crates/core-vm/src/text/secret_mask.rs` | port `packages/shared/src/secretMask.ts`: `mask_secrets`, `mask_log` (= `createLogMasker(home, platform)(text)`), `find_tokens` |
-| `apps/core/crates/core-vm/src/text/mask_text.rs` | port `apps/web/src/core/lib/mask.ts`: `mask_user_path`, `mask_email`, `mask_token`, `mask_text`, `MASK` |
+| `apps/core/crates/core-vm/src/text/mask_text.rs` | port logic mask web cũ: `mask_user_path`, `mask_email`, `mask_token`, `mask_text`, `MASK` |
 | `apps/core/crates/core-vm/src/text/fold.rs` | `fold` = `toLowerCase` -> NFD -> bỏ `\p{M}` -> `đ` thành `d` (`paletteSearch.ts::fold`, `railLive.ts::foldText`); `strip_marks`. Bảng `fold_table.rs` (327 dải Mark + 2 019 ký tự tách được) sinh từ node 17 ICU 78; Hangul tách bằng công thức |
 
 ## Bất biến
@@ -28,7 +28,7 @@
 
 ## Golden
 
-`apps/core/crates/core-vm/tests/golden_fns/rail.rs` (rail, rail_order, rail_repo), `rail_live.rs` (rail_live, rail_peek, rail_mode), `text.rs` (secret_mask, fold). Helper web `apps/web/src/golden/text.ts` + `text.test.ts` (10 case mask, 20 case fold tiếng Việt). `groupState` không spy (tên test có ` > `, export cắt sai): test Rust `apps/core/crates/core-vm/tests/rail.rs`. `createPeekCtl` không golden được (closure + timer): port test vào `tests/rail.rs`. Callback nhận pane: harness tra `FnTable` bằng JSON pane gốc trong input.
+`apps/core/crates/core-vm/tests/golden_fns/rail.rs` (rail, rail_order, rail_repo), `rail_live.rs` (rail_live, rail_peek, rail_mode), `text.rs` (secret_mask, fold). Helper web golden JSON cố định (10 case mask, 20 case fold tiếng Việt). `groupState` không spy (tên test có ` > `, export cắt sai): test Rust `apps/core/crates/core-vm/tests/rail.rs`. `createPeekCtl` không golden được (closure + timer): port test vào `tests/rail.rs`. Callback nhận pane: harness tra `FnTable` bằng JSON pane gốc trong input.
 
 ## Liên kết
 

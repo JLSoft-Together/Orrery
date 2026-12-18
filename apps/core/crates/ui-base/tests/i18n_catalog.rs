@@ -16,18 +16,6 @@ fn i18n_key_parity_8452() {
 }
 
 #[test]
-fn i18n_keys_match_web_snapshot() {
-    let path = format!("{}/../../../web/src/i18n/__snapshots__/keys.en.txt", env!("CARGO_MANIFEST_DIR"));
-    let snap = std::fs::read_to_string(path).unwrap();
-    let mut want: Vec<&str> = snap.lines().collect();
-    want.sort_unstable();
-    let c = catalog();
-    let mut got: Vec<&str> = c.keys(Locale::En).filter(|k| !k.starts_with("host.")).collect();
-    got.sort_unstable();
-    assert_eq!(got, want);
-}
-
-#[test]
 fn i18n_placeholders_match_between_locales() {
     let c = catalog();
     let mut bad = Vec::new();

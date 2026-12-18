@@ -1,4 +1,4 @@
-// Rasterizes scripts/assets/logo.svg into scripts/assets/ccm.ico (PNG-in-ICO, Vista+), the macOS icons and the PWA icons in apps/web/public. Zero dependencies.
+// Rasterizes scripts/assets/logo.svg into scripts/assets/ccm.ico (PNG-in-ICO, Vista+) and the macOS icons. Zero dependencies.
 import { mkdirSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -160,9 +160,6 @@ mkdirSync(path.dirname(OUT), { recursive: true })
 writeFileSync(OUT, Buffer.concat([header, ...entries, ...images.map((i) => i.data)]))
 writeFileSync(OUT.replace(/\.ico$/, '-256.png'), images.at(-1).data)
 console.log(`wrote ${OUT}`)
-const PUBLIC = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'apps', 'web', 'public')
-for (const size of [192, 512]) writeFileSync(path.join(PUBLIC, `icon-${size}.png`), png(size, render(size)))
-console.log(`wrote ${PUBLIC}/icon-{192,512}.png`)
 const ASSETS = path.dirname(OUT)
 writeFileSync(path.join(ASSETS, 'ccm-mac.png'), png(1024, render(1024, { inset: 100, radius: 230 })))
 writeFileSync(path.join(ASSETS, 'ccmTrayTemplate.png'), png(16, render(16, { glyph: true })))

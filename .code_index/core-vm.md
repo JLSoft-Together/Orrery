@@ -1,6 +1,6 @@
 # core-vm: view-model monitor thuần (WP-02.6, 02.7, 02.8, 02.10, 02.13)
 
-Đường vào: `apps/core/crates/core-vm/src/lib.rs`. Crate thuần: không IO, không đồng hồ thật. `now_ms` (monotonic) và `wall_ms` (epoch) tiêm từ ngoài. Deps: `core-store`, `serde`, `serde_json`. Bản TS gốc: `GOLDEN_TARGETS` trong `apps/web/src/golden/targets.ts`.
+Đường vào: `apps/core/crates/core-vm/src/lib.rs`. Crate thuần: không IO, không đồng hồ thật. `now_ms` (monotonic) và `wall_ms` (epoch) tiêm từ ngoài. Deps: `core-store`, `serde`, `serde_json`. Golden JSON là spec cố định, không còn bản TS gốc.
 
 ## Sơ đồ module
 

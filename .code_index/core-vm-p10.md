@@ -17,7 +17,7 @@ Report: `.planning/native-ui/wp/WP-08.P10.1-report.md`. Theme custom / random đ
 - `js.rs` thêm `js_num`, `js_number` dùng chung.
 
 ## Golden
-- Target (`apps/web/src/golden/targets.ts`): `set_*` (registry, lock, setup, bug_report, backup, misc), `sk_*` (keys, reserved, defaults, mru, palette_chord, format, bindings), `remote_*` (7), `acct_*` (4), `tg_*`, `upd_*`, `ext_*`.
+- Target (golden JSON cố định): `set_*` (registry, lock, setup, bug_report, backup, misc), `sk_*` (keys, reserved, defaults, mru, palette_chord, format, bindings), `remote_*` (7), `acct_*` (4), `tg_*`, `upd_*`, `ext_*`.
 - Helper web: `golden/{settings,shortcuts,p10misc}.ts` + `.test.ts` (kịch bản có state: localStorage, store Pinia), `golden/{remote,accounts}.test.ts`.
 - Runner Rust: `tests/golden_fns/{settings,shortcuts,remote,accounts,p10_misc}.rs`; `mod.rs` gọi lần lượt ở nhánh `_`.
 - `set_registry` nặng (~1,7 MB) vì input chứa đủ bảng mục + bảng `t()`.

@@ -4,7 +4,7 @@ Ghi chú theo SPEC-05 mục 3. Chạy được trên mac (test thuần + `#[gpui
 
 | File | Việc |
 |---|---|
-| `window/bounds.rs` | Thuần: `PhysRect` (vật lý, như file Tauri) <-> `Logical` theo scale của màn chứa góc trái trên; `on_screen` (lệch trên max 8 px, port `apps/shell/src/window.rs:159`); `place(saved, monitors, default)` -> `Placement` (không khớp màn nào = giữa màn chính 1360x860, clamp vào màn nhỏ); `merge_save` (maximize không ghi đè size thường); `Debounce` 500 ms |
+| `window/bounds.rs` | Thuần: `PhysRect` (vật lý) <-> `Logical` theo scale của màn chứa góc trái trên; `on_screen` (lệch trên max 8 px, port từ vỏ Tauri cũ); `place(saved, monitors, default)` -> `Placement` (không khớp màn nào = giữa màn chính 1360x860, clamp vào màn nhỏ); `merge_save` (maximize không ghi đè size thường); `Debounce` 500 ms |
 | `window/look.rs` | `LookStore`: bounds / zoom / `hidden_notice` trong `shell-appearance.json` chung với Tauri qua `host_core::appearance`. Core sống thì khoá `core.look` (một người ghi), chưa có core thì mở file. `rem_px(level)` = 16 x 1.2^level. `look_stub.rs` thay khi tắt feature `host` |
 | `window/frame.rs` | `MainFrame { look, slot, notifier, hide_on_close }`; `monitors(cx)`; `main_options`; `install_main`: should_close, bounds debounce + lưu lúc thoát, rem, ghi lại caption khi OS đổi appearance; `zoom_action` / `apply_zoom` (defer, an toàn khi gọi trong update của cửa sổ); `hidden_notice` (chuỗi `host_core::strings`) |
 | `window/close.rs` | `decide(quitting, first_hide)` -> `Allow` / `Hide { notice }`, cờ `quitting` |

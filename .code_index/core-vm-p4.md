@@ -1,6 +1,6 @@
 # core-vm: model P4.0 + P4 Monitor (WP-02.18, 02.19, 08.P4.2 rail)
 
-View-model thuần cho notify, toast, share mode, resources, away, summary phone, port từ `apps/web/src/features/{notify,resources,history,remote}` + `core/lib/{breaks,shareMode}.ts` + `core/stores/toasts.ts`. Không IO, không đồng hồ thật (`now` tiêm vào). Golden: target trong `apps/web/src/golden/targets.ts`, runner `apps/core/crates/core-vm/tests/golden_fns/p40.rs`. Unit: `tests/p40_model.rs`.
+View-model thuần cho notify, toast, share mode, resources, away, summary phone, port từ web cũ đã bỏ + `core/lib/{breaks,shareMode}.ts` + `core/stores/toasts.ts`. Không IO, không đồng hồ thật (`now` tiêm vào). Golden: target trong golden JSON cố định, runner `apps/core/crates/core-vm/tests/golden_fns/p40.rs`. Unit: `tests/p40_model.rs`.
 Report: `.planning/native-ui/wp/WP-02.18-report.md`, `WP-02.19-report.md`, `WP-08.P4.2-report.md`.
 
 ## notify (`apps/core/crates/core-vm/src/notify/`)

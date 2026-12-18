@@ -4,8 +4,8 @@ use std::collections::BTreeSet;
 use std::fs;
 use std::path::{Path, PathBuf};
 
-const REMOTE_DIRS: &[&str] = &["apps/shell/src/remote", "apps/core/crates/host-core/src/remote"];
-const TELEGRAM: &[&str] = &["apps/shell/src/host_telegram.rs", "apps/core/crates/host-core/src/hosts/telegram.rs"];
+const REMOTE_DIRS: &[&str] = &["apps/core/crates/host-core/src/remote"];
+const TELEGRAM: &[&str] = &["apps/core/crates/host-core/src/hosts/telegram.rs"];
 const PANE_HOST: &[&str] = &["apps/core/crates/core-desk/src/mcp/pane_host.rs"];
 const PREFIXES: &[&str] = &["ws.", "remote.", "checklist.", "session.", "run.", "device.", "telegram.", "workspace.", "owner.", "file."];
 
@@ -105,14 +105,6 @@ fn all_has_40_unique_variants_that_round_trip() {
         assert_eq!(WorkspaceAction::parse(a.as_str()), Some(*a));
     }
     assert_eq!(WorkspaceAction::parse("ws.nope"), None);
-}
-
-#[test]
-fn all_matches_page_handlers() {
-    let mut files = Vec::new();
-    walk(&repo().join("apps/web/src"), &[".ts", ".vue"], &mut files);
-    let page: BTreeSet<String> = files.iter().flat_map(|f| quoted_after(&read(f), "handleOrrery('", '\'')).collect();
-    assert_eq!(all_strs(), page, "WorkspaceAction::ALL lệch với handleOrrery('..') trong apps/web/src");
 }
 
 #[test]

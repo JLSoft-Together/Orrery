@@ -9,8 +9,8 @@ const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..')
 const map = loadMap()
 const ids = (files, o = {}) => planNative(files, { map, platform: 'mac', ...o }).map((s) => s.id)
 
-test('diff chi o web khong cham native', () => {
-  const f = ['apps/web/src/features/chat/ChatDialog.vue', 'packages/shared/src/types.ts']
+test('diff chi o pwa va packages khong cham native', () => {
+  const f = ['apps/pwa/src/App.vue', 'packages/shared/src/types.ts']
   assert.equal(touchesNative(f), false)
   assert.deepEqual(ids(f), [])
   assert.equal(describeNative([]), '-')
@@ -20,9 +20,9 @@ test('core-vm: golden check + arch', () => {
   assert.deepEqual(ids(['apps/core/crates/core-vm/src/rail/mod.rs']), ['golden', 'arch'])
 })
 
-test('ui-api va web golden cung ra golden check', () => {
+test('ui-api va script golden cung ra golden check', () => {
   assert.ok(ids(['apps/core/crates/ui-api/src/lib.rs']).includes('golden'))
-  assert.ok(ids(['apps/web/src/golden/text.ts']).includes('golden'))
+  assert.ok(ids(['scripts/golden-check.mjs']).includes('golden'))
   assert.ok(!ids(['apps/core/crates/term-core/src/lib.rs']).includes('golden'))
 })
 

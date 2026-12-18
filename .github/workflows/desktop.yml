@@ -12,7 +12,7 @@ on:
         description: Preview number
         default: '1'
   push:
-    tags: ['v*', 'preview-v*']
+    tags: ['preview-v*']
 
 permissions:
   contents: read
@@ -21,88 +21,6 @@ env:
   NODE_OPTIONS: --max-old-space-size=6144
 
 jobs:
-  build:
-    if: github.event_name != 'push' || !startsWith(github.ref, 'refs/tags/preview-v')
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - os: macos-latest
-            script: dist:mac
-            files: apps/shell/release/*.dmg
-          - os: windows-latest
-            script: dist:win
-            files: apps/shell/release/*.exe
-    runs-on: ${{ matrix.os }}
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 24
-          cache: npm
-      - name: Tag matches package version
-        if: startsWith(github.ref, 'refs/tags/')
-        shell: bash
-        run: |
-          version=$(node -p "require('./apps/shell/package.json').version")
-          if [ "$GITHUB_REF_NAME" != "v$version" ]; then
-            echo "::error::tag $GITHUB_REF_NAME does not match apps/shell version v$version"
-            exit 1
-          fi
-      - uses: dtolnay/rust-toolchain@stable
-        with:
-          targets: ${{ runner.os == 'macOS' && 'aarch64-apple-darwin,x86_64-apple-darwin' || '' }}
-      - uses: Swatinem/rust-cache@v2
-        with:
-          workspaces: |
-            apps/core
-            apps/shell
-      - run: npm ci
-      - name: Fetch the signed phone APK
-        shell: bash
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          version=$(node -p "require('./apps/shell/package.json').version")
-          gh release download "remote-apk-v$version" --repo "$GITHUB_REPOSITORY" --pattern orrery-remote.apk --dir "$RUNNER_TEMP"
-          echo "ORRERY_APK=$RUNNER_TEMP/orrery-remote.apk" >> "$GITHUB_ENV"
-      - name: Import mac signing certificate
-        if: runner.os == 'macOS'
-        shell: bash
-        env:
-          MAC_SIGN_P12_BASE64: ${{ secrets.MAC_SIGN_P12_BASE64 }}
-          MAC_SIGN_P12_PASSWORD: ${{ secrets.MAC_SIGN_P12_PASSWORD }}
-        run: |
-          if [ -z "$MAC_SIGN_P12_BASE64" ] || [ -z "$MAC_SIGN_P12_PASSWORD" ]; then
-            echo "::notice::MAC_SIGN_P12_* secrets missing, mac build stays ad-hoc signed"
-            exit 0
-          fi
-          kc="$RUNNER_TEMP/orrery-sign.keychain-db"
-          kcpass=$(uuidgen)
-          echo "$MAC_SIGN_P12_BASE64" | base64 --decode > "$RUNNER_TEMP/orrery-sign.p12"
-          security create-keychain -p "$kcpass" "$kc"
-          security set-keychain-settings -lut 21600 "$kc"
-          security unlock-keychain -p "$kcpass" "$kc"
-          security import "$RUNNER_TEMP/orrery-sign.p12" -k "$kc" -P "$MAC_SIGN_P12_PASSWORD" -T /usr/bin/codesign
-          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$kcpass" "$kc" > /dev/null
-          security list-keychains -d user -s "$kc" $(security list-keychains -d user | tr -d '"')
-          rm -f "$RUNNER_TEMP/orrery-sign.p12"
-          echo "ORRERY_MAC_SIGN_IDENTITY=Orrery Self Signed" >> "$GITHUB_ENV"
-          echo "ORRERY_SIGN_KEYCHAIN=$kc" >> "$GITHUB_ENV"
-      - run: npm run ${{ matrix.script }}
-      - uses: actions/upload-artifact@v4
-        with:
-          name: agent-monitor-${{ runner.os }}
-          path: ${{ matrix.files }}
-          if-no-files-found: error
-      - name: Remove temporary signing keychain
-        if: always() && runner.os == 'macOS'
-        shell: bash
-        run: |
-          if [ -n "$ORRERY_SIGN_KEYCHAIN" ]; then
-            security delete-keychain "$ORRERY_SIGN_KEYCHAIN" || true
-          fi
-
   native:
     if: (github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/preview-v')) && !((startsWith(github.ref, 'refs/tags/preview-v') || inputs.channel == 'preview') && vars.ORRERY_PREVIEW_OFF == 'true')
     strategy:
@@ -154,7 +72,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          version=$(node -p "require('./apps/shell/package.json').version")
+          version=$(node -p "require('./apps/core/version.json').source")
           gh release download "remote-apk-v$version" --repo "$GITHUB_REPOSITORY" --pattern orrery-remote.apk --dir "$RUNNER_TEMP"
           echo "ORRERY_APK=$RUNNER_TEMP/orrery-remote.apk" >> "$GITHUB_ENV"
       - name: Build native (no publish, no Authenticode, ad-hoc on mac)
@@ -189,30 +107,3 @@ jobs:
         run: |
           node scripts/release-assets-check.mjs check --dir native --channel "$NATIVE_CHANNEL" --table
           node scripts/release-assets-check.mjs merge --dir native --channel "$NATIVE_CHANNEL" --out "$RUNNER_TEMP/latest.json"
-
-  publish:
-    needs: build
-    if: startsWith(github.ref, 'refs/tags/')
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with:
-          path: dist
-          merge-multiple: true
-      - name: Create release
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          version="${GITHUB_REF_NAME#v}"
-          notes=".planning/RELEASE-$version.md"
-          if [ ! -f "$notes" ]; then
-            echo "::error::$notes is missing"
-            exit 1
-          fi
-          awk '/^## Tiếng Việt/{on=1; next} /^## /{on=0} on' "$notes" | sed '/./,$!d' > notes.md
-          gh release download "remote-apk-$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --pattern orrery-remote.apk --dir dist
-          mv dist/orrery-remote.apk "dist/Orrery-Remote-$version.apk"
-          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --latest --title "Orrery $GITHUB_REF_NAME" --notes-file notes.md dist/*.exe dist/*.dmg dist/*.apk

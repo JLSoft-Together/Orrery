@@ -25,14 +25,14 @@ Report: `.planning/native-ui/wp/WP-08.P7.1-report.md`, `WP-08.P7.2-report.md`, `
   - `GhPr`, `GhFail`, `NeedsPush`.
 
 ## Golden
-- Target trong `apps/web/src/golden/targets.ts`:
+- Target trong golden JSON cố định:
   - `git_changes`, `git_tree`, `diff_imports`, `blame`, `image_compare`, `stash`, `row_window`, `text_diff`;
   - `git_refs`, `log_query`, `ref_prefs`, `branch_name`, `log_state`, `merge_conflicts`, `pr_view`, `pr_prefs`.
 - Helper web:
-  - `apps/web/src/golden/git.ts` + `git.test.ts`: case `logQuery` viết lại, chạy 2 TZ;
-  - `apps/web/src/golden/gitLog.ts` + `gitLogServer.ts` + `gitLog.test.ts`: chạy `useGitLog` thật với server giả.
+  - golden JSON cố định: case `logQuery` viết lại, chạy 2 TZ;
+  - golden JSON cố định: chạy `useGitLog` thật với server giả.
 - Runner Rust: `apps/core/crates/core-vm/tests/golden_fns/{git_view,git_refs,git_more}.rs`.
-- Kiểm: `node scripts/golden-export.mjs --check`, `cargo test -p core-vm`.
+- Kiểm: `node scripts/golden-check.mjs`, `cargo test -p core-vm`.
 
 ## Host cần làm
 - Decode ảnh bằng crate `image` ở host.
@@ -43,8 +43,8 @@ Report: `.planning/native-ui/wp/WP-08.P7.1-report.md`, `WP-08.P7.2-report.md`, `
 - `worktree/checklist.rs`: `check_view`, `merge_warning`, `script_options`, `default_script`; `Checks` (tập `live`, listener theo dir; `try_begin` / `finish` cho host async, `run_check` đồng bộ cho test), `phone_start_decision`, `shell_step` (thay `watch` của `waitShellResult`).
 - `worktree/checkpoints.rs`: `CheckpointEdges::step` trả `CpTake { cwd, phase, terminal_id }` khi terminal vào `working` (before) hoặc rời `working` sang `idle` / `waiting` (after); host tự dựng label qua `cpLabel`. Không có golden (nguồn TS là `watch` trong `useTurnCheckpoints.ts`), chỉ unit. `turnEdges` (`stepEdges`) đã ở `agent_tools` từ trước.
 - `apps/core/crates/core-vm/src/diff_comments/{model,prompt}.rs`: `side_lines`, `snippet_of`, `reconcile` (dời comment theo đoạn code trùng duy nhất, đánh dấu stale), `add_comment` (max 100), `parse_comments`, `build_prompt` (max 6000 UTF-16, nhãn `more` do host đưa), `sort_comments`.
-- Golden 5 target mới: `worktree_flow` 4, `git_scenario` 22 (helper `apps/web/src/golden/gitScenario.ts`: cleanup / check / phone chạy TS thật với deps giả), `checklist` 9, `diff_comments` 24 (thêm `diffCommentsMore.test.ts`), `diff_real` 10 (10 diff thật `git show -p -M` của repo này trong `apps/web/src/golden/fixtures/real-diffs/`, chạy `parseUnifiedDiff`). Runner `tests/golden_fns/p73.rs`; unit `tests/p73_unit.rs`.
-- Fixture `apps/web/src/golden/fixtures/git-repo.mjs`: `makeGitRepo({ files: 30 })` dựng repo tạm (sửa / xoá / đổi tên / thêm), `bigDiffText({ lines: 20000 })` sinh diff giả. Bench parse 5 MB vẫn ở `tests/diff_unit.rs` (ignored, release 4,6 ms).
+- Golden 5 target mới: `worktree_flow` 4, `git_scenario` 22 (helper golden JSON cố định: cleanup / check / phone chạy TS thật với deps giả), `checklist` 9, `diff_comments` 24 (thêm `diffCommentsMore.test.ts`), `diff_real` 10 (10 diff thật `git show -p -M` của repo này trong golden JSON cố định, chạy `parseUnifiedDiff`). Runner `tests/golden_fns/p73.rs`; unit `tests/p73_unit.rs`.
+- Fixture golden JSON cố định: `makeGitRepo({ files: 30 })` dựng repo tạm (sửa / xoá / đổi tên / thêm), `bigDiffText({ lines: 20000 })` sinh diff giả. Bench parse 5 MB vẫn ở `tests/diff_unit.rs` (ignored, release 4,6 ms).
 
 
 ## P7.17: ghi chú theo dòng thành prompt điền sẵn

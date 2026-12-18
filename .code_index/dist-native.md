@@ -1,7 +1,7 @@
 # Đóng gói native (WP-10.5 win, WP-10.7 mac)
 
 ## Đường vào
-`npm run dist:native -- --win|--mac [--preview|--stable] [--preview-n=N] [--arch=arm64|x64] [--dry]` chạy `scripts/dist-native.mjs`. Mặc định kênh `stable` (hoặc env `ORRERY_CHANNEL`). `--dry` in từng bước + lệnh, không chạy gì. Thay `dist-tauri.mjs` cho bản native; `dist-tauri.mjs` còn lại cho Tauri 4.x (`daemonKit`, `stageApk`, `jobs` được import lại).
+`npm run dist:native -- --win|--mac [--preview|--stable] [--preview-n=N] [--arch=arm64|x64] [--dry]` chạy `scripts/dist-native.mjs`. Mặc định kênh `stable` (hoặc env `ORRERY_CHANNEL`). `--dry` in từng bước + lệnh, không chạy gì. Import `scripts/phone-apk.mjs` (`daemonKit`, `stageApk`, `jobs`, `phoneBackend`); APK stage ở `resources/apk/` gốc repo.
 
 ## File chính
 | File | Việc |

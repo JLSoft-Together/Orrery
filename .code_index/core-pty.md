@@ -30,5 +30,5 @@
 
 ## Liên kết
 
-- Host: `apps/core/crates/host-core/src/pty/host.rs`, `agent_env/presets.rs`, `pty/branch.rs` (`host-core.md`); thoát khi stdin EOF / host chết: `apps/core/crates/core-bin/tests/pty_exit.rs`. Web: `web-workspace.md` (`TermPane`).
-- Remote điện thoại gắn viewer: `shell-remote.md`. Plan: `.planning/PLAN-v87-*.md`, `PLAN-v97-mobile.md`.
+- Host: `apps/core/crates/host-core/src/pty/host.rs`, `agent_env/presets.rs`, `pty/branch.rs` (`host-core.md`); thoát khi stdin EOF / host chết: `apps/core/crates/core-bin/tests/pty_exit.rs`.
+- Plan: `.planning/PLAN-v87-*.md`, `PLAN-v97-mobile.md`.

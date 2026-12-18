@@ -8,4 +8,4 @@ Port `core/lib/fuzzy.ts`, `features/palette/lib/paletteSearch.ts`, `features/nex
 - `next.rs`: palette Next: `parse_next_prefix` (thêm `;` prompts), `bucket_of`, `compare_sessions` (`since` qua `entities::parse_ms`), `in_next_scope`, `group_of_session`, `cycle_next_scope` (`prompts` ngoài vòng, quay về `all`), `repo_name`, `session_terms`, `NEXT_GROUP_ORDER`.
 
 ## Golden
-3 target: `fuzzy` (36 case, test mới `apps/web/src/core/lib/fuzzy.test.ts`, inline snapshot), `palette_search` (36 case: `paletteSearch.test.ts` 21 + `paletteVi.test.ts` 21 case tiếng Việt, gồm NFD), `next_palette` (9 case, `next/lib/palette.test.ts`). Runner `tests/golden_fns/p_search.rs`; unit `tests/search_unit.rs`. Export script tìm `it('tên literal')` nên test không dùng tên động.
+3 target: `fuzzy` (36 case, golden JSON cố định), `palette_search` (36 case: `paletteSearch.test.ts` 21 + `paletteVi.test.ts` 21 case tiếng Việt, gồm NFD), `next_palette` (9 case, `next/lib/palette.test.ts`). Runner `tests/golden_fns/p_search.rs`; unit `tests/search_unit.rs`. Export script tìm `it('tên literal')` nên test không dùng tên động.

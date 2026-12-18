@@ -29,11 +29,9 @@ pub fn manifests() -> Vec<Manifest> {
             out.push(Manifest { rule, path });
         }
     }
-    for app in ["apps/shell", "apps/win"] {
-        let path = root.join(app).join("Cargo.toml");
-        if path.exists() {
-            out.push(Manifest { rule: app.to_owned(), path });
-        }
+    let path = root.join("apps/win/Cargo.toml");
+    if path.exists() {
+        out.push(Manifest { rule: "apps/win".to_owned(), path });
     }
     out
 }

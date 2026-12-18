@@ -1,6 +1,6 @@
 # core-vm: P11 Disk, History, Resources lib (WP-08.P11.1)
 
-Logic thuần port từ `apps/web/src/features/{disk,history,resources}/lib`. Không IO, không đồng hồ thật: `now` và offset múi giờ tiêm vào (`disk::time::Offset = &dyn Fn(utc_ms) -> offset_min`). Storage (`localStorage`) tách thành hàm parse / to_store cho host. Report: `.planning/native-ui/wp/WP-08.P11.1-report.md`.
+Logic thuần port từ web cũ đã bỏ. Không IO, không đồng hồ thật: `now` và offset múi giờ tiêm vào (`disk::time::Offset = &dyn Fn(utc_ms) -> offset_min`). Storage (`localStorage`) tách thành hàm parse / to_store cho host. Report: `.planning/native-ui/wp/WP-08.P11.1-report.md`.
 
 ## history (`apps/core/crates/core-vm/src/history/`)
 - `heatmap.rs`: `heat_grid(Option<&UsageHeatmap>)` (hàng Thứ hai trước, `weekday_of` tính theo lịch, không cần tz), `heat_level`.
@@ -21,4 +21,4 @@ Logic thuần port từ `apps/web/src/features/{disk,history,resources}/lib`. Kh
 - Chưa port: `treemap.ts`, `sunburst.ts` (WP-08.P11.7), `diskMove` (`percent`, `errorKey`), store Pinia (dupes model, diskMove, diskRam), format nhãn ngày giờ theo locale (`snapshotLabel`, `whenLabel`).
 
 ## Golden
-12 target: `history_heatmap`, `resume_action`, `tool_stats`, `dev_tools`, `dev_server` (helper `apps/web/src/golden/devServer.ts` + `devServer.test.ts`, test tên literal vì export script tìm `it('...')`), `disk_map`, `disk_search` (tz thật), `disk_clean`, `disk_apps`, `disk_snap`, `build_clean_lib`, `organize_lib`. Runner `tests/golden_fns/p11_lib.rs`; unit `tests/p11_lib.rs`. Set JS xuất ra theo thứ tự `JSON.stringify().localeCompare`, runner `set_sorted` làm tương tự.
+12 target: `history_heatmap`, `resume_action`, `tool_stats`, `dev_tools`, `dev_server` (helper golden JSON cố định, test tên literal vì export script tìm `it('...')`), `disk_map`, `disk_search` (tz thật), `disk_clean`, `disk_apps`, `disk_snap`, `build_clean_lib`, `organize_lib`. Runner `tests/golden_fns/p11_lib.rs`; unit `tests/p11_lib.rs`. Set JS xuất ra theo thứ tự `JSON.stringify().localeCompare`, runner `set_sorted` làm tương tự.

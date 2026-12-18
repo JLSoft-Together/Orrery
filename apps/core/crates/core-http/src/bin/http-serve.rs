@@ -15,7 +15,7 @@ fn run() -> i32 {
         return 2;
     }
     let port = std::env::var("CCM_PORT").ok().and_then(|p| p.parse::<u16>().ok()).unwrap_or(4317);
-    let web_dist = std::env::var("CCM_WEB_DIST").unwrap_or_else(|_| "apps/web/dist".into());
+    let web_dist = std::env::var("CCM_WEB_DIST").unwrap_or_default();
     let mut config = Config::new(port, web_dist);
     config.app_key = if dev { None } else { app_key };
     if dev {

@@ -2,7 +2,7 @@
 
 Một tab "Bảng" đầu tiên trong dialog Release: version + commit từ tag (feat / fix / khác), 4 bước Check, Bump patch, Build, Gửi, và trạng thái gom từ các nguồn đã có. Logic ở Rust (dùng lại cho GPUI), Vue chỉ vẽ.
 
-Đường vào: `apps/core/crates/core-desk/src/release_board/mod.rs::register` (gọi từ `Desk::standard`), web `apps/web/src/features/run/components/ReleaseBoardPanel.vue`.
+Đường vào: `apps/core/crates/core-desk/src/release_board/mod.rs::register` (gọi từ `Desk::standard`).
 
 ## File chính
 
@@ -15,8 +15,6 @@ Một tab "Bảng" đầu tiên trong dialog Release: version + commit từ tag 
 | `apps/core/crates/ui-api/src/release_board/{mod,types}.rs` | typed: `ReleaseBoardReq`, `ReleaseBumpReq`, `ReleaseBumpApplyReq`; Resp `ReleaseOutcome<ReleaseBoard>` / `ReleaseOutcome<ReleaseBump>` (`Board*`, `BumpLine`); TS ở `packages/shared/src/gen/` |
 | `apps/core/crates/ui-api/tests/contract_release_board.rs` | so cũ / typed, fixture `tests/contract/ccm_release-b*.json`, `inline()` bảng đủ dữ liệu + apply thành công |
 | `apps/core/crates/host-core/src/text/host_extra.rs::release_bump`, `apps/core/crates/host-core/src/hosts/extra.rs` | hộp xác nhận native `release.confirmBump` (diff + "không tạo commit") |
-| `apps/web/src/features/run/lib/releaseBoard.ts` | bridge + tone thuần (`stepState`, `buildTone`, `qaTone`, `scnTone`, `caseTone`, `crashTone`, `versionText`, `commitGroups`), test `releaseBoard.test.ts` |
-| `apps/web/src/features/run/components/ReleaseToolsDialog.vue` | tab `board` mặc định khi có `releaseBoard`; Check đóng dialog rồi mở `ReleaseCheckDialog` (`ui.releaseCheck`), Build / Gửi chuyển tab |
 
 ## Bất biến
 
@@ -28,5 +26,5 @@ Một tab "Bảng" đầu tiên trong dialog Release: version + commit từ tag 
 
 ## Liên kết
 
-- Spec: `.planning/proposal-1412/chot-dot2-2026-12-15.md` mục G13. Panel con: `core-desk-run.md` (G14, G16, G22, G23), `web-run.md`, `ui-api-misc.md`.
+- Spec: `.planning/proposal-1412/chot-dot2-2026-12-15.md` mục G13. Panel con: `core-desk-run.md` (G14, G16, G22, G23), `ui-api-misc.md`.
 - GPUI: chưa có màn Run (P9 trong `.planning/native-ui/PLAN-native-ui.md`), view Bảng Release thêm ở đó, đọc 3 kênh typed trên.

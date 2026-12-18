@@ -52,8 +52,8 @@ test('danh tinh theo kenh: chi Preview doi id va ten, feed theo kenh', () => {
   assert.deepEqual([t.prerelease, p.prerelease, s.prerelease], [false, true, false])
 })
 
-test('doc version nguon tu apps/shell/package.json', () => {
-  assert.equal(readSource(ROOT), JSON.parse(fs.readFileSync(path.join(ROOT, 'apps/shell/package.json'), 'utf8')).version)
+test('doc version nguon tu truong source cua apps/core/version.json', () => {
+  assert.equal(readSource(ROOT), JSON.parse(fs.readFileSync(path.join(ROOT, JSON_FILE), 'utf8')).source)
 })
 
 test('xcconfig khong chua // (comment) va co du khoa', () => {
@@ -79,8 +79,8 @@ test('parseArgs: env mac dinh la preview.1, co the ghi de', () => {
 test('--write roi --check tren thu muc tam, drift thi loi', () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ver-'))
   try {
-    fs.mkdirSync(path.join(root, 'apps/shell'), { recursive: true })
-    fs.writeFileSync(path.join(root, 'apps/shell/package.json'), '{"version":"4.1.1"}')
+    fs.mkdirSync(path.join(root, 'apps/core'), { recursive: true })
+    fs.writeFileSync(path.join(root, JSON_FILE), '{"source":"4.1.1"}')
     const nsis = path.join(root, 'v.nsh')
     const w = cap()
     assert.equal(main([`--root=${root}`, '--write', '--channel=preview', '--preview-n=3', '--nsis', nsis], w), 0)

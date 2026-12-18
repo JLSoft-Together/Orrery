@@ -1,6 +1,6 @@
 # ui-api: domain P3 typed (WP-02.3)
 
-Khung chung: `ui-api.md`. 7 kênh desk legacy còn lại + 16 kênh `LOCAL` của `host_core::ipc` (trước ở `apps/shell/src/ccm.rs`) đều có Req / Resp typed; `layouts` (4) và `cmdhist-list|add` (2) đã typed từ WP-02.1 / 02.17c. Contract 29 kênh (28 theo spec + `ccm:orrery-ready`).
+Khung chung: `ui-api.md`. 7 kênh desk legacy còn lại + 16 kênh `LOCAL` của `host_core::ipc` (trước ở vỏ Tauri cũ) đều có Req / Resp typed; `layouts` (4) và `cmdhist-list|add` (2) đã typed từ WP-02.1 / 02.17c. Contract 29 kênh (28 theo spec + `ccm:orrery-ready`).
 
 | File | Kênh | Nội dung |
 |---|---|---|
@@ -15,6 +15,6 @@ Khung chung: `ui-api.md`. 7 kênh desk legacy còn lại + 16 kênh `LOCAL` củ
 
 - `ui-api` giờ phụ thuộc `host-core` (cạnh có trong `layer-rules` `RULES`); `host-core` KHÔNG phụ thuộc `ui-api`, logic 16 kênh vẫn ở `host-core/src/ipc/mod.rs::local`.
 - `registry` chỉ chứa kênh `invoke` của shim: 10 kênh `LOCAL` (`appearance`, `badge`, `clipboard-image*`, `locale`, `login-item`, `open-external`, `pick-folder`, `pty-endpoint`, `tray-waiting`) chuyển `typed` + 7 desk = `legacy` 165 -> 148. 6 kênh `send` (`editor-dirty`, `editor-save-reply`, `orrery-reply`, `orrery-ready`, `focus-reply`, `menu-toast-sync`) không có trong registry nhưng có Req typed trong `local::CHANNELS`.
-- Chưa nối vào đường chạy thật: `apps/shell` không được phụ thuộc `ui-api` (`layer-rules`), vỏ vẫn gọi `host_core::ipc::dispatch`; glue gọi `ui_api::local::dispatch` + `register` thuộc vỏ native (win / ffi-swift).
+- Chưa nối vào đường chạy thật: vỏ không được phụ thuộc `ui-api` (`layer-rules`), vỏ vẫn gọi `host_core::ipc::dispatch`; glue gọi `ui_api::local::dispatch` + `register` thuộc vỏ native (win / ffi-swift).
 - `prompts-set` request: nếu JSON không parse được vào `PromptsOp` thì `Lenient` giữ JSON gốc cho handler cũ quyết (kết quả giống cũ).
 - Test: `rd::Host` thêm `restore.saveDialog|openDialog|previous`; `mask` thêm `updatedAt` số.

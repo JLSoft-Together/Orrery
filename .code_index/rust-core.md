@@ -24,13 +24,13 @@
 | `core-desk` | mọi kênh `ccm:*` của trang | `core-desk.md` và `core-desk-*.md` |
 | `core-disk` | quét ổ, index, dupes, MFT | `core-disk.md` |
 | `core-toast`, `core-bridge` | toast + statusline / hook bridge | `core-toast-bridge.md` |
-| `core-remote-proto`, `core-remote-wasm` | giao thức Noise cho điện thoại / PWA | `shell-remote.md`, `pwa.md` |
+| `core-remote-proto`, `core-remote-wasm` | giao thức Noise cho điện thoại / PWA | `pwa.md` |
 
 ## Build và test
 
 - `cargo test --locked -j 4` trong `apps/core` (PowerShell trên Windows: Git Bash có `link` che `link.exe`). Cần MSVC build tools.
 - Tool chạy tay: `sources-cli`, `monitor-script`, `toast-script`, `store-replay`, `persist-cli`, `http-serve` (bin trong từng crate, harness parity cũ).
-- Dist: `scripts/dist-tauri.mjs` build `core-bin` + `core-bridge` làm sidecar cho vỏ.
+- Dist: `scripts/dist-native.mjs` đóng gói native (`dist-native.md`).
 
 ## Bất biến
 

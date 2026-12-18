@@ -1,6 +1,6 @@
 # core-vm derive: model dẫn xuất Monitor (WP-02.8, 02.10)
 
-Đường vào: `apps/core/crates/core-vm/src/derive/mod.rs`. Hàm thuần, thời gian và múi giờ tiêm vào (`now_ms`, `Zone`). Bản TS gốc: `GOLDEN_TARGETS` trong `apps/web/src/golden/targets.ts`. Index chính của crate: `core-vm.md`.
+Đường vào: `apps/core/crates/core-vm/src/derive/mod.rs`. Hàm thuần, thời gian và múi giờ tiêm vào (`now_ms`, `Zone`). Golden JSON là spec cố định, không còn bản TS gốc. Index chính của crate: `core-vm.md`.
 
 ## File chính
 
@@ -30,7 +30,7 @@
 
 ## Golden
 
-`apps/core/crates/core-vm/tests/golden_fns/{inbox,inbox_answer,status}.rs`. Hàm callback trong input (`paneOf`, `snoozed`, `projectOf`) ghi thành `{ "$fn", "calls": [{ input, output }] }` (`apps/web/src/golden/golden.ts::recordFns`); Rust đọc qua `support.rs::FnTable`. Hàm shared không có test web thì bọc trong `apps/web/src/golden/shared.ts` + `shared.test.ts` (module golden `status`). Test thêm: `apps/core/crates/core-vm/tests/inbox.rs` (session thật `Arc<TerminalSession>`, khoảng trắng JS, `menu_sig`).
+`apps/core/crates/core-vm/tests/golden_fns/{inbox,inbox_answer,status}.rs`. Hàm callback trong input (`paneOf`, `snoozed`, `projectOf`) ghi thành `{ "$fn", "calls": [{ input, output }] }` (golden JSON cố định); Rust đọc qua `support.rs::FnTable`. Hàm shared không có test web thì bọc trong golden JSON cố định (module golden `status`). Test thêm: `apps/core/crates/core-vm/tests/inbox.rs` (session thật `Arc<TerminalSession>`, khoảng trắng JS, `menu_sig`).
 
 ## Liên kết
 

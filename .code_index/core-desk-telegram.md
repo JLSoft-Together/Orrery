@@ -24,7 +24,6 @@ Phía vỏ: `apps/core/crates/host-core/src/episodes.rs` (episode Telegram / pho
 
 - `routes.rs::Tg::ask` -> `fast.rs::Tg::answer_here` trước: `status`, `send` (không ảnh), `answer` xử lý thẳng ở Rust từ `St.links` (link pane web đẩy qua `set_panes`, có `preset` + `busy`) + `telegram.terminals` (status từ StoreTap) + `telegram.type` (gõ PTY qua control `input` của core-pty, bracketed paste, `\r` sau 200 ms). Pane `busy` (prefill / compact / typeKeys), status khác `idle` / `working`, có ảnh, không tìm thấy pane -> hỏi trang như cũ. Gõ xong emit `ccm:telegram-event {typed}` để trang ghi note inbox + toast.
 - Hỏi trang: `fast.rs::Tg::ask_page` -> `telegram.ask` chờ 6s; chậm thì vỏ giữ request (`apps/core/crates/host-core/src/workspace/gate.rs`, không gửi lại trừ khi trang reload), bot đăng "Đang mở Orrery" 1 lần (`fast::with_notice`, đặt ở `poll.rs::on_update`) rồi `telegram.askWait` chờ thêm 60s. Lỗi cụ thể: `offline` / `loading` / `noReply` (`text.rs::inbound`). Hỏi nền (ticks) không có notice thì trả `noReply` ngay.
-- Trang báo sẵn sàng: `preload.ts` `onOrrery` setter gửi `ccm:orrery-ready` -> `Shell.gate.set_ready`; `PageLoadEvent::Started` của main reset. macOS: `apps/shell/src/wake.rs` đặt `WKPreferences.inactiveSchedulingPolicy = none` cho webview chính + `NSProcessInfo` activity trong lúc hỏi.
 
 
 ## Ghép + token (2026-12-15, ST-B)
@@ -56,5 +55,5 @@ Phía vỏ: `apps/core/crates/host-core/src/episodes.rs` (episode Telegram / pho
 
 ## Liên kết
 
-- Web: `web-remote.md` (`features/telegram`). Skill: `bot-tele-receive`, `bot-tele-send-notify`. Plan: `.planning/PLAN-v82-*.md`.
+- Skill: `bot-tele-receive`, `bot-tele-send-notify`. Plan: `.planning/PLAN-v82-*.md`.
 - G7 `/load` (member read được): `load.rs` (thuần: `read_sample`, `slot_cap` cùng công thức `footerSys/slots.ts`, `load_line` 1 dòng + icon theo 70 / 90) + `Tg::load_reply`. CPU / RAM từ host `telegram.load` = `shell/sys_sample::sample()` (nguồn của FooterSysChip); slot dùng = pane `working` của các project có route Telegram (không thấy pane project chưa nối). Thiếu CPU lẫn RAM thì báo "chưa đọc được", không bịa số. Không có ghim `/board` (spec G2 không đòi).

@@ -53,7 +53,7 @@ export function appendChange(root, row) {
 
 export function lockProblems(root) {
   const want = readLock(root)
-  if (!want) return [`${LOCK_FILE} missing: run node scripts/golden-export.mjs once to create it`]
+  if (!want) return [`${LOCK_FILE} missing: run node scripts/golden-check.mjs --accept <module> --reason ... to create it`]
   const have = actualLock(root)
   const out = []
   for (const [m, h] of Object.entries(have)) {

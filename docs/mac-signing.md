@@ -10,11 +10,11 @@ Bản mac ký ad-hoc có designated requirement = cdhash, đổi mỗi bản, n�
    - `gh secret set MAC_SIGN_P12_PASSWORD < ~/.orrery-signing/orrery-sign.pass`
 3. Backup thư mục `~/.orrery-signing/` ra chỗ an toàn ngoài repo.
 
-`.github/workflows/desktop.yml` thấy 2 secret thì tạo keychain tạm, import p12, ký bằng "Orrery Self Signed", xoá keychain cuối job. Không có secret thì giữ ad-hoc như cũ.
+Job Tauri trong `.github/workflows/desktop.yml` từng dùng 2 secret này (tạo keychain tạm, import p12, ký bằng "Orrery Self Signed"); job đó đã bỏ cùng vỏ Tauri ngày 18/12/2026. Bản native (`scripts/dist-native.mjs` `codesignPlan`) hiện ký ad-hoc, chưa nối cert tự ký.
 
 ## Build local
 
-`node scripts/mac-sign-cert.mjs --import-login` import p12 vào login keychain, rồi `ORRERY_MAC_SIGN_IDENTITY="Orrery Self Signed" npm run dist:mac`. `scripts/dist-tauri.mjs` đọc `ORRERY_MAC_SIGN_IDENTITY` hoặc `APPLE_SIGNING_IDENTITY` (mặc định `-`), đặt `APPLE_SIGNING_IDENTITY` cho Tauri và in dòng `designated =>` của từng arch sau build. Phải thấy `certificate leaf = H"..."`, không phải `cdhash`. Không set `APPLE_ID` nên Tauri không notarize.
+`node scripts/mac-sign-cert.mjs --import-login` import p12 vào login keychain. Bản Tauri cũ (đã xoá) chạy `ORRERY_MAC_SIGN_IDENTITY="Orrery Self Signed" npm run dist:mac`, script `dist-tauri.mjs` đọc `ORRERY_MAC_SIGN_IDENTITY` hoặc `APPLE_SIGNING_IDENTITY` (mặc định `-`), đặt `APPLE_SIGNING_IDENTITY` cho Tauri và in dòng `designated =>` của từng arch sau build. Phải thấy `certificate leaf = H"..."`, không phải `cdhash`. Không set `APPLE_ID` nên Tauri không notarize.
 
 ## Lưu ý
 

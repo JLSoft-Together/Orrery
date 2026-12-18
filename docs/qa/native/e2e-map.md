@@ -1,6 +1,6 @@
 # Bảng chuyển E2E CDP sang native (WP-09.11)
 
-Nguồn: SPEC-09 mục 4.8, 8.4. Mỗi file `apps/shell/e2e/*.cjs` có đúng 1 dòng ở bảng 1; `node scripts/e2e-coverage.mjs` so `ls apps/shell/e2e/*.cjs` với bảng và fail khi thiếu hoặc thừa dòng. Số dòng: 130 (129 script test + `cdp.cjs` helper; `v91-themes` trong SPEC-09 mục 1.3 không có file).
+Nguồn: SPEC-09 mục 4.8, 8.4. Bảng 1 là danh sách cố định các script E2E CDP của bản Tauri 4.1 (thư mục script đã xoá cùng vỏ Tauri ngày 18/12/2026, còn trong lịch sử git); `node scripts/e2e-coverage.mjs` lấy bảng 1 làm danh sách script cũ. Số dòng: 130 (129 script test + `cdp.cjs` helper; `v91-themes` trong SPEC-09 mục 1.3 không có file).
 
 Quyết định: **Giữ** = viết lại trên bridge, cùng ý; **Mới** = viết lại có đổi vì UI đổi; **Bỏ** = không còn trên native; **Helper** = không phải kịch bản, có thay thế riêng. Cột "Kịch bản mới" là `meta.id` trong `apps/e2e-native/scenarios/<nhóm>/`, khớp tên `E:<tên>` ở cột "Kiểm bằng" của SPEC-08a, 08b (có `*` là glob). Tên chưa có file là treo; `e2e-coverage.mjs --strict` fail khi còn treo, dùng ở cổng của nhóm đó.
 

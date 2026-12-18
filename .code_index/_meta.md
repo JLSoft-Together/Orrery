@@ -1,5 +1,6 @@
 # _meta: thay đổi gần đây
 
+- 2026-12-18 DROP-TAURI-WEB: bỏ vỏ Tauri (apps shell) và Vue web UI (apps web); xoá index `web-*.md`, `shell*.md`, `tokens-export.md`, `lookup-web.md`; golden JSON là spec cố định (`scripts/golden-check.mjs --accept`), version nguồn ở `apps/core/version.json`
 - 2026-12-17 WIN-LAUNCH-INDEX: thêm `win-launch.md` (launch, template, Recent, account chip, `launch_prefs`), `win-inbox.md` (MenuBoard, `answer_confirmed` theo sig, `sync_menus`); tách 9 file > 8 KB thành file con (danh sách trong `README.md`); `_meta` 2026-12-16 chuyển `archive/_meta-2026-12-16.md`
 - 2026-12-17 MAC-03.10M-b: input + overlay terminal mac (policy phím, Cmd+hover / click link qua ffi `term_links.rs`, copy nối URL, gutter / bookmark overlay, find bar native), xem `mac-core.md`
 - 2026-12-17 MAC-P11.8-9: Usage mac (hero, chart ngày, models chưa có giá, project table + picker, stale quota) qua `UsageViewDto` + ffi `usage_ffi.rs`; History feed + heat / tool stats / search / resume reason + Recap dialog (CSV BOM, MD) qua ffi `history_ffi.rs`, xem `mac-usage-history.md`
@@ -20,7 +21,7 @@
 - 2026-12-17 WIN-LOG11, WIN-SPLIT6, WIN-GIT8, WIN-FIND6: Git Log, diff 2 cột, luồng commit / stash / conflict (`win-git.md`), mở nhanh + tìm + TODO (`win-find.md`), `term::LocalPty` cho test
 - 2026-12-17 Ô gõ toast cho agent rảnh (`host-core-answer.md`), trang Thông báo Windows nối core (`win-settings.md`), conflict web: `mergeConflicts.ts::hasMarkers`
 - 2026-12-18 Xem file (`win-files.md`), refs / push / branch / stash, chọn chữ 2 cột (`win-git.md`), push chốt 1 hash + quét bị cắt thì chặn (`core-desk-preview.md`)
-- 2026-12-18 Push / commit từ điện thoại quét secret ở host: `remote/secret_gate.rs` (`shell-remote.md`), docs `remote-integration.md` 4.6.1
+- 2026-12-18 Push / commit từ điện thoại quét secret ở host: `remote/secret_gate.rs`, docs `remote-integration.md` 4.6.1
 - 2026-12-18 Rail theo Orca (`win-rail.md`), mở lại cửa sổ từ tray / lần hai (`win-window.md`, `core-instance-turnover.md`)
 - 2026-12-18 Orca OP3-OP11 + WIN-DATA17 / FIRSTRUN19: khung win (`win-shell.md`), workspace (`win-workspace.md`), diff / files / find / settings / kit tokens, dữ liệu release vs debug + backup lần mở đầu (`win.md`, `host-core-identity.md`), bảng `lookup-native-win.md`
 - 2026-12-18 ORCA-OP10: parity test `orca_parity*.rs` + `DEVIATIONS`, cảnh ảnh Orca (`win-e2e-orca.md`), 110 ảnh neutral ở `.jin/shots-op10`, 6 lệch đo được + 8 lệch nhìn thấy trong `ORCA-OP10-report.md`

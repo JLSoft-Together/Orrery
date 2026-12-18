@@ -4,18 +4,17 @@
     {
       "name": "qa",
       "file": "scripts/qa-fast.mjs",
-      "run": "npm run qa -- --no-e2e",
-      "desc": "Gate nhanh theo git diff: typecheck workspace đang đổi, vitest related, cargo test crate liên quan, E2E map sẵn",
-      "when": "Sau khi sửa code TS/Vue/Rust, thay cho chạy rời npm run typecheck / npm test; bỏ --no-e2e khi cần E2E",
-      "flags": "--dry · --no-e2e · --no-cargo · --no-native · --platform=win|mac|any · --e2e=a,b · --base=<ref> · --jobs=<n>",
+      "run": "npm run qa",
+      "desc": "Gate nhanh theo git diff: typecheck workspace đang đổi (pwa, shared), vitest related, cargo test crate liên quan, check native theo map",
+      "when": "Sau khi sửa code TS/Vue (pwa, packages) hoặc Rust, thay cho chạy rời npm run typecheck / npm test",
+      "flags": "--dry · --no-cargo · --no-native · --platform=win|mac|any · --base=<ref>",
       "covers": [
         "npm run typecheck",
         "npm test",
         "node scripts/ts-gen.mjs --check",
-        "node scripts/i18n-export.mjs --check",
         "node --test scripts/lint-ui-strings.test.mjs",
         "node --test apps/e2e-native/lib",
-        "golden-export --check, native-arch-check, swift test --filter, gradle -Porrery.skipRust=true, cargo test apps/win (theo scripts/qa-native-map.json)"
+        "golden-check, native-arch-check, swift test --filter, gradle -Porrery.skipRust=true, cargo test apps/win (theo scripts/qa-native-map.json)"
       ],
       "created": "2026-11-13",
       "estSaveTokens": 22000
@@ -38,19 +37,6 @@
       "estSaveTokens": 18000
     },
     {
-      "name": "web-move",
-      "file": "scripts/web-move.mjs",
-      "run": "node scripts/web-move.mjs",
-      "desc": "Dời file trong apps/web/src bằng git mv rồi sửa mọi import tương đối / alias (import, import(), vi.mock, ?raw, new URL) trỏ tới file đó và import bên trong file vừa dời; chỉ in số file dời và số import sửa",
-      "when": "Chia apps/web/src theo feature (đợt P3 của PLAN-v110-modules): dời file hoặc thư mục sang features/<feature>/ hoặc core/",
-      "flags": "--dry · --no-git · --root <dir> · --map <file.json> · \"cũ -> mới\" (đường dẫn tính từ apps/web/src, file hoặc thư mục)",
-      "covers": [
-        "git mv + sửa import thủ công"
-      ],
-      "created": "2026-11-22",
-      "estSaveTokens": 15000
-    },
-    {
       "name": "index-check",
       "file": "scripts/index-check.mjs",
       "run": "node scripts/index-check.mjs",
@@ -62,20 +48,6 @@
       ],
       "created": "2026-11-22",
       "estSaveTokens": 6000
-    },
-    {
-      "name": "ui-shots",
-      "file": "scripts/ui-shots.mjs",
-      "run": "node scripts/ui-shots.mjs --tag adhoc",
-      "desc": "Chụp UI web theo scene bằng dữ liệu giả (Vite dev tự mở, Playwright, không cần core Rust / shell): mỗi scene x theme x width ra PNG, đo cuộn ngang + lỗi console, so với docs/qa/baseline, sinh docs/qa/<tag>/index.html + contact.png; output ≤ 20 dòng, exit 1 khi OVERFLOW / CONSOLE / ERROR",
-      "when": "Sau khi sửa UI Vue (accounts, quota bar, footer...) để nhìn kết quả thật; thêm scene mới trong apps/web/src/dev/scenes/",
-      "flags": "--scene a,b · --changed · --tag <t> · --update-baseline · --themes dark,light · --widths 1280,375 · --jobs <n> · --url <u> · --keep-server",
-      "covers": [
-        "mở app shell chụp màn hình thủ công",
-        "npm run dev + chụp tay"
-      ],
-      "created": "2026-12-07",
-      "estSaveTokens": 8000
     }
   ]
 }

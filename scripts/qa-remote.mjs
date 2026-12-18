@@ -15,7 +15,7 @@ export const HELP = `node scripts/qa-remote.mjs [--only=pwa,rust,host,e2e,mobile
   host    scenarios remote-host-real + mcp-tools-matrix on the native QA build (fake phone, loopback relay); needs --exe=<path> or ORRERY_E2E_EXE, else listed as skipped
   e2e     PWA E2E scenario=remote (pair, layout 375/390/430, chat default, Fit screen, chat steps)
   mobile  node apps/mobile/scripts/check.mjs (Flutter, until cutover)
-  android node --test scripts/dist-tauri.test.mjs apps/android/tool/tool.test.mjs; with --gradle also ./gradlew -Porrery.skipRust=true :app:testDebugUnitTest :app:verifyRoborazziDebug (apps/android, needs a prior Rust build)
+  android node --test scripts/phone-apk.test.mjs apps/android/tool/tool.test.mjs; with --gradle also ./gradlew -Porrery.skipRust=true :app:testDebugUnitTest :app:verifyRoborazziDebug (apps/android, needs a prior Rust build)
   --selftest    check the verdict logic with canned cargo output (0 test matched must FAIL); no build, no network
   --real-phone  print the manual steps to pair one real phone and run the same host scenario
   --update-min  raise scripts/qa-remote.min.json to the pass counts of this run (never lowers)
@@ -227,7 +227,7 @@ async function main() {
 
   if (parts.includes('android')) {
     await part('android tool tests', async () => {
-      const r = await run('android-tool', process.execPath, ['--test', 'scripts/dist-tauri.test.mjs', 'apps/android/tool/tool.test.mjs'])
+      const r = await run('android-tool', process.execPath, ['--test', 'scripts/phone-apk.test.mjs', 'apps/android/tool/tool.test.mjs'])
       const fail = pick(r.tail, /# fail \d+/)
       return { ok: r.code === 0, note: [pick(r.tail, /# pass \d+/), fail].filter(Boolean).join(', ') || `exit ${r.code}` }
     })

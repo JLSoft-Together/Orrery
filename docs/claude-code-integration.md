@@ -378,7 +378,7 @@ Windows-only shell in `apps/desktop` (plan `.planning/PLAN-v12-electron.md`). De
 
 Plan `.planning/PLAN-v13-macos-dmg.md`. Same app as §11j with these differences:
 
-1. **Build.** DMG needs macOS (`hdiutil`, framework symlinks): `npm run dist:mac` on a Mac or the `desktop` GitHub Actions workflow (`macos-latest`). Targets `dmg` arm64 + x64.
+1. **Build.** DMG needs macOS (`hdiutil`, framework symlinks): `npm run dist:native -- --mac` on a Mac or the `desktop` GitHub Actions workflow (`macos-latest`). Targets `dmg` arm64 + x64.
 2. **Signing.** No Developer ID: ad-hoc (`mac.identity: '-'`), `hardenedRuntime: false` (ad-hoc + hardened runtime fails Electron library validation), not notarized. Gatekeeper blocks first launch → Privacy & Security → Open Anyway.
 3. **PATH.** Finder/Dock launches get launchd's minimal PATH, so `main.ts` merges `$SHELL -ilc` PATH (5 s timeout) before forking the collector: `node` (bridge command), `git`, `code`, `claude` resolve like in Terminal.
 4. **Bridge without node.** `statusline-bridge.sh` (`ELECTRON_RUN_AS_NODE=1 exec <app exe>`), chmod 755. The exe path is baked in, so the app offers `moveToApplicationsFolder()` when run from the DMG / Downloads (translocated).
@@ -1141,7 +1141,7 @@ Conditions (all must hold):
 
 Not built yet (do not describe as working): native push through APNs / FCM (WP-14 waits for a Firebase project), iOS build and iOS Associated Domains, Android App Links verification on a real phone, deploy of the relay "close one phone" control, camera QR scan on a real device, measured terminal performance on a real phone (WP-1 PARTIAL), end-to-end QA (WP-15).
 
-Main code: `apps/shell/src/remote/` (`mod.rs`, `ctx.rs`, `host.rs`, `pair.rs`, `session.rs`, `lan.rs`, `relay.rs`, `dashboard.rs`, `phone_ws.rs`, `phone_pty.rs`, `pty_bridge.rs`, `confirm.rs`, `devices.rs`, `limits.rs`, `pane_link.rs`), `apps/core/crates/core-remote-proto`, `apps/relay`, `apps/mobile`, renderer `apps/web/src/features/remote/stores/remote.ts` + `components/settings/SettingsRemote.vue`. Tests: `cargo test -p core-remote-proto`, `cd apps/shell && cargo test`, `cd apps/relay && npm test`, `cd apps/mobile && flutter test`.
+Main code: `apps/core/crates/host-core/src/remote/` (`mod.rs`, `ctx.rs`, `host.rs`, `pair.rs`, `session.rs`, `lan.rs`, `relay.rs`, `dashboard.rs`, `phone_ws.rs`, `phone_pty.rs`, `pty_bridge.rs`, `confirm.rs`, `devices.rs`, `limits.rs`, `pane_link.rs`), `apps/core/crates/core-remote-proto`, `apps/relay`, `apps/mobile`. Tests: `cargo test -p core-remote-proto`, `cargo test -p host-core remote::` (in `apps/core`), `cd apps/relay && npm test`, `cd apps/mobile && flutter test`.
 
 ## 11av. GitHub PR, merge and CI from Git Log (v111 G1, 2026-11-23, `.planning/SPEC-v111-git-preview.md`)
 

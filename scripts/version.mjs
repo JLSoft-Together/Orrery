@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url'
 
 const HERE = path.dirname(fileURLToPath(import.meta.url))
 export const ROOT = path.resolve(HERE, '..')
-export const SOURCE_FILE = 'apps/shell/package.json'
+export const SOURCE_FILE = 'apps/core/version.json'
 export const JSON_FILE = 'apps/core/version.json'
 export const XCCONFIG_FILE = 'apps/mac/App/Version.xcconfig'
 export const NATIVE_BASE = '5.0.0'
@@ -25,9 +25,9 @@ export function parseTriple(text) {
 }
 
 export function readSource(root = ROOT) {
-  const pkg = JSON.parse(fs.readFileSync(path.join(root, SOURCE_FILE), 'utf8'))
-  parseTriple(pkg.version)
-  return pkg.version
+  const doc = JSON.parse(fs.readFileSync(path.join(root, SOURCE_FILE), 'utf8'))
+  parseTriple(doc.source)
+  return doc.source
 }
 
 export function compute({ source, channel, base = NATIVE_BASE, previewN = 1 }) {

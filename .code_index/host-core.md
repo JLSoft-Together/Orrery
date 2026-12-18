@@ -1,6 +1,6 @@
 # host-core + layer-rules (native UI, P1)
 
-Phần không-Tauri của `apps/shell` (SPEC-01).
+Phần lõi host không phụ thuộc vỏ UI, tách từ vỏ Tauri cũ (đã bỏ) (SPEC-01).
 
 ## Đường vào
 
@@ -46,20 +46,20 @@ Phần không-Tauri của `apps/shell` (SPEC-01).
 - `serve.rs`: `Serve::start(cfg, emit, picker)`; `HostCore::{start_serve, stop_serve, serve_tap (bản lọc), post_to_serve, episode_sink}`. `episodes.rs`: `EpisodeQueue` (field core, thay `static`), `start(core, EpisodeHooks)` 1 lần; hook vỏ: busy/toast, remote, disk.
 - `monitor.rs`: `HostCore::monitor()` -> `Monitor` (attach + send đủ `ClientMessage`) từ `core_http::TrustedTap`; `RunningServer::take_trusted_tap` trao đúng 1 lần, chỉ `core-http` dựng được (test quét nguồn thay doc test `compile_fail` vì luật không comment). Remote chỉ cầm `StoreTap` lọc `TAP_ALLOWED`.
 - `mcp.rs`: `McpSlot` (field, retry 5 s), `start_mcp`, `mcp_link`, `WorkspaceBridge` (`Weak`; offline -> `unavailable`, action lạ -> `failed`).
-- `workspace/page.rs`: `PageWorkspace` (ask `ccm:orrery` tới `Target::Main` qua `WebGate` + `AskTable`, `focus_terminal` = `ccm:focus`, `save_editors(labels)`, `ask_page` park cho Telegram); `PageKeep` do vỏ cài (`apps/shell/src/page_workspace.rs`, App Nap). `workspace/gate.rs` = `WebGate` cũ.
+- `workspace/page.rs`: `PageWorkspace` (ask `ccm:orrery` tới `Target::Main` qua `WebGate` + `AskTable`, `focus_terminal` = `ccm:focus`, `save_editors(labels)`, `ask_page` park cho Telegram); `PageKeep` do vỏ cài (App Nap). `workspace/gate.rs` = `WebGate` cũ.
 - `ask.rs`: `AskTable`, `Replies`; `sync::lock` bỏ qua poison.
 - Vỏ: `Shell { core, webview_dir, init_script, page, page_app, prefs }` (không `Deref`, gọi `shell.core.x`); `tauri_ui.rs::TauriUi` cài `HostUi`.
 - `desk_wire.rs`: `boot`, `wire(core, desk, HostCall, EmitHook)` (`Weak`); `HostCore::emit` (hook remote chỉ `prompts::CHANGED` / `ccm:run-event`, rồi `Target::Pages`), `call_desk`, `call_inside*`. `attach` chạy trước `desk::wire`.
 
 ## Hosts (WP-01.6)
 
-- `hosts/mod.rs`: `call(core, caller_label, method, p)`; `None` = vỏ xử lý (`backup.restoreLocal` ở `apps/shell/src/hosts.rs`). `HostBridge` (vỏ cài `ShellBridge`: `Keychain`, picker, `runtime`, `refresh_toast_health` Windows). `HostsState` field core thay static.
+- `hosts/mod.rs`: `call(core, caller_label, method, p)`; `None` = vỏ xử lý (`backup.restoreLocal` do vỏ xử lý). `HostBridge` (vỏ cài `ShellBridge`: `Keychain`, picker, `runtime`, `refresh_toast_health` Windows). `HostsState` field core thay static.
 - `hosts/confirm.rs`: `HostCore::confirm` = scope (chỉ 2 nút) -> `CCM_E2E_CONFIRM` -> `show_main` khi ẩn -> `ui.confirm`; `ask_ok`, `relaunch`.
 - `hosts/{run,devices,extra,telegram}.rs`, `update.rs`, `notice.rs`, `collector.rs`, `text/devices.rs`. Telegram: có `use_page` thì ask park qua `PageWorkspace`, không thì `WorkspaceHost::ask(Caller::Telegram)`; run log nghe ở `HostCore::emit(RUN_EVENT)` sau lần gọi host đầu.
 
 ## WP-01.10
 
-- `lifecycle`, `power`, `toast`, `attention`, `menu_toast`, `tray_waiting`, `links` (field core, không static). Toast/menu toast qua `HostUi::notify` / `withdraw`. Chi tiết `shell-hosts.md`.
+- `lifecycle`, `power`, `toast`, `attention`, `menu_toast`, `tray_waiting`, `links` (field core, không static). Toast/menu toast qua `HostUi::notify` / `withdraw`.
 
 ## Bất biến
 
@@ -70,10 +70,9 @@ Phần không-Tauri của `apps/shell` (SPEC-01).
 - Chuỗi action mới trong `remote/` hoặc telegram phải nằm trong `WorkspaceAction::ALL` hoặc bảng `DIRECT` của `tests/actions.rs`.
 - `pub fn` trong `facade` phải có trong `FACADE` (SPEC-00 mục 5.3).
 - `core_vm::` trong `host-core` chỉ ở thư mục workspace/service và `monitor.rs` (pump WP-02.7).
-- `tokio`, `serde_json` cùng major giữa Cargo.lock của apps/core, apps/shell, apps/win (khi có).
+- `tokio`, `serde_json` cùng major giữa Cargo.lock của apps/core, apps/win (khi có).
 - `scripts/qa-fast.mjs` thêm `-p layer-rules` khi đổi `Cargo.toml` / `Cargo.lock` hoặc `.rs` trong `apps/core/crates/*/src`.
 
 ## Liên kết
 
 - Spec: `.planning/native-ui/SPEC-01-host-core.md` mục 4, 5, WP-01.0; `.planning/native-ui/SPEC-00-architecture.md` mục 1, 3, 5.3.
-- Vỏ hiện tại: `shell.md`, `shell-hosts.md`, `shell-remote.md`.

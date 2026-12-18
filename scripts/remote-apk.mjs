@@ -2,7 +2,7 @@ import { copyFileSync, mkdirSync } from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { buildRemoteApk, desktopVersion, gradleReleaseArgs, jobs, phoneBackend, phoneLayout } from './dist-tauri.mjs'
+import { buildRemoteApk, desktopVersion, gradleReleaseArgs, jobs, phoneBackend, phoneLayout } from './phone-apk.mjs'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const argv = process.argv.slice(2)

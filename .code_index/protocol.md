@@ -14,15 +14,15 @@ WebSocket dashboard (core-http <-> web) và các kiểu dùng chung cho IPC / PT
 
 ## Event server -> client (nhóm)
 
-| Nhóm | Event | Người phát (Rust) | Người nhận (web) |
+| Nhóm | Event | Người phát (Rust) | Người nhận |
 |---|---|---|---|
-| Vòng đời | `snapshot`, `sessions.loading` | `core-http` + `Store` | `apps/web/src/app/stores/connection.ts` |
-| Terminal / agent | `terminal.*`, `agent.*`, `link.*` | `core-monitor` qua `Store` | `apps/web/src/core/stores/terminals.ts`, `agents.ts`, `peers.ts` |
+| Vòng đời | `snapshot`, `sessions.loading` | `core-http` + `Store` | native / PWA |
+| Terminal / agent | `terminal.*`, `agent.*`, `link.*` | `core-monitor` qua `Store` | native / PWA |
 | Hoạt động | `activity`, `tool.span` | `core-monitor` | `activity.ts`, `toolSpans.ts` |
-| Usage / limit | `usage.reset|updated|scan|roots`, `limits.updated`, `models.updated` | `core-monitor/src/usage.rs` | `apps/web/src/features/usage/stores/usage.ts` |
+| Usage / limit | `usage.reset|updated|scan|roots`, `limits.updated`, `models.updated` | `core-monitor/src/usage.rs` | native / PWA |
 | Favorites / lịch sử | `favorites.updated`, `history.*`, `heatmap.*`, `timeline.*`, `toolstats.*` | `core-store/src/persist/` | feature `history` |
 | Jobs / sensitive | `jobs.updated`, `sensitive.*`, `resources`, `diagnostics.*` | `core-sources`, `core-serve` | feature `monitor`, `resources` |
-| Thông báo | `notify.*`, `snooze.updated`, `response.updated` | `core-toast` | `apps/web/src/app/composables/useNotifications.ts` |
+| Thông báo | `notify.*`, `snooze.updated`, `response.updated` | `core-toast` | native / PWA |
 
 ## Client -> server (nhóm)
 

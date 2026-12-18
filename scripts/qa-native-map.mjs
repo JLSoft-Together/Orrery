@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url'
 
 const HERE = path.dirname(fileURLToPath(import.meta.url))
 export const MAP_FILE = path.join(HERE, 'qa-native-map.json')
-const NATIVE_HINT = /^apps\/(win|mac|android)\/|^apps\/core\/crates\/|^scripts\/(qa-native-map|instance-matrix|gate|golden-export|native-arch-check)|^scripts\/lib\/golden-lock|^docs\/qa\/native\/gates\.json$/
+const NATIVE_HINT = /^apps\/(win|mac|android)\/|^apps\/core\/crates\/|^scripts\/(qa-native-map|instance-matrix|gate|golden-check|native-arch-check)|^scripts\/lib\/golden-lock|^docs\/qa\/native\/gates\.json$/
 
 export function loadMap(file = MAP_FILE) {
   return JSON.parse(fs.readFileSync(file, 'utf8'))
@@ -43,7 +43,7 @@ export function planNative(changed, opts = {}) {
   const push = (s) => steps.push({ needs: null, ...s })
 
   if (changed.some((f) => any(map.goldenPaths, f))) {
-    push({ id: 'golden', name: 'golden-export check', cmd: 'node', args: ['scripts/golden-export.mjs', '--check'], cwd: '.' })
+    push({ id: 'golden', name: 'golden-check', cmd: 'node', args: ['scripts/golden-check.mjs'], cwd: '.' })
   }
   if (changed.some((f) => new RegExp(map.archCheck).test(f))) {
     push({ id: 'arch', name: 'native-arch-check', cmd: 'node', args: ['scripts/native-arch-check.mjs'], cwd: '.' })

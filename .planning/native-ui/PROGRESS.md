@@ -18,3 +18,13 @@ Nhật ký chạy dần, mới nhất ở cuối. Trạng thái từng WP: `wp-s
 ## Phiên 2026-12-18 08:15 (sau HANDOFF-0815)
 
 - [x] 08:15 Handoff mới: `.planning/HANDOFF-2026-12-18-0815-win.md`.
+
+## Phiên 2026-12-18 chiều (tiếp HANDOFF-0815)
+
+- [x] Việc lẻ: bỏ `RailEvent::Open{Inbox,Orbit,Settings}` (không nơi nào emit), nút quay lại Cài đặt dùng `Icon::ArrowLeft` (asset mới `arrow-left.svg`), `Size::SETTINGS_NAV` 200 -> 256 (Orca `w-64`).
+- [x] `.code_index`: cập nhật theo report OP3, OP5..OP9, OP11A/B, DATA17, FIRSTRUN19 (mới `win-shell.md`, `win-workspace.md`, `lookup-native-win.md`); index-check 0 lỗi.
+- [ ] OP10 (opus) đang chạy: brief `wp/ORCA-OP10.md`, ảnh ra `.jin/shots-op10/`.
+- [x] OP10 xong: `tests/orca_parity{,_parts}.rs` 10 test, 110 ảnh neutral ở `.jin/shots-op10/`, 14 lệch trong `wp/ORCA-OP10-report.md`.
+- [x] Sửa lệch nhỏ OP10: #1 ô chat hiện khoá thô (`chat.rs`), #2 palette kéo tới đáy (`root_view.rs` `items_start`) + chân palette 36 (`FOOT_LINE`), #7 chân dialog nút dồn phải (`kit/dialog.rs`), #10 chip "@ @ file", #12 nhóm Cài đặt viết hoa; test mới `tests/i18n_keys.rs` (khoá viết cứng phải có trong catalog). 22 bộ 1257 xanh + parity xanh, clippy sạch.
+- [ ] ORCA-FIX10A (opus: header hẹp #3, dải tab lên titlebar #6) và ORCA-FIX10B (sonnet: #5 #8 #9 #11 #13 #14) đang chạy.
+- Còn: #4 sidebar phải (gói riêng), lệch cũ OP5..OP11B liệt kê cuối report OP10.

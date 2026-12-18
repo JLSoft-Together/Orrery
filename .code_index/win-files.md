@@ -16,3 +16,5 @@
 - `core_vm::markdown` mặc định chỉ nhận link web; link tương đối chỉ qua `layout_local`.
 - Chọn chép chữ: `features/files/select.rs` (`FileSel`, dùng chung code + markdown), `md_select.rs` (dò vị trí bằng `TextLayout`), `md_inline.rs`, kit `code_select.rs` (dòng dài chỉ hiện 2000 byte, chép vẫn đủ). Cây tự cập nhật: `tree_sync.rs` (`plan` + `apply`, một watch ở gốc cây, chỉ nạp lại thư mục đang mở có đổi; không có sự kiện trong `node_modules`, `.git`, `build`).
 - Chưa có: sửa / lưu.
+- Orca FIX10B: tab TODO 1 hàng (All + 1 thẻ + menu `...`), refresh nằm ở dòng trạng thái (`apps/win/src/features/files/explore_render.rs::todo_panel`, `todo_status`). Trạng thái trống dùng `kit::empty_state` (`apps/win/src/features/files/states.rs`, vòng 48). Test `apps/win/tests/fix10b_forms.rs`.
+- Orca OP7: hàng cây 26, toolbar 28, header editor 32, thang heading markdown: `features/files/look.rs` (`tree_row`, `tree_toolbar`, `editor_head`, `heading_scale`). Test `files_orca7.rs`.

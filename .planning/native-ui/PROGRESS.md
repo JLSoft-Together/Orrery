@@ -56,3 +56,9 @@ Nhật ký chạy dần, mới nhất ở cuối. Trạng thái từng WP: `wp-s
 - [~] FIX13C (sonnet: hàng Outgoing Changes như Orca, tiêu đề nhóm, Conflicts, Discard all) + G2-INSTALLER (opus: cài đè Tauri, dựng stable, bỏ kênh tauri, checklist G3) đang chạy. Brief `wp/ORCA-FIX13C.md`, `wp/G2-INSTALLER.md`.
 - [x] FIX13C `792f4649` (hàng Outgoing Changes, nhóm Conflicts, tiêu đề 40, Discard all, F7 theo nhóm). G2 `2bd6014e` (NSIS template riêng + hooks cài đè Tauri 4.x `/S /UPDATE` deadline 60s, Packager.toml sửa khoá sai, bỏ kênh tauri, harness makensis 40/40; dựng thử `apps/win/release/Orrery_Setup_5.0.0.exe` 35,7 MB chưa ký updater). master local `6b461740` (chưa push).
 - [~] Lượt toàn bộ 22 trên `_full17` (master local). [~] G5-KEYS (sonnet) + CLEAN-TAURI-REST (sonnet).
+- [x] Lượt 22 (master local `6b461740`): win 1917 / 1 đỏ `perf_orbit` (máy tải, 2 agent build), core 4313/0, clippy sạch.
+- [x] CLEAN-TAURI-REST `d8390acb` (bỏ cầu 4.2.N, `Channel::Tauri`; host-core 1281/0). G5-KEYS (7/14 id làm thật, 7 NO_OP có lý do + tag "Chưa có", trang Phím tắt ghi / trùng / reset, prefs `ccm.shortcuts`; keys_g5 11). Còn: `scripts/instance-matrix.mjs` liệt kê 4.2.N; hàng ngoài màn chưa scroll-to-row khi ghi phím.
+- [~] Lượt 23 (win cả bộ + host-core/ui-api/ffi-swift) trên master local sau merge G5.
+- [x] Lượt 23 (master local `39c21661`): win 1933 / 2 đỏ: `arch` thiếu thư mục `g5/` trong danh sách catalog (sửa `7318956b`), `perf_orbit` board 68.8 / 71.1 / 73.3 ms chạy riêng lúc máy rảnh (ngưỡng 60; sáng 98f526b2 xanh). host-core/ui-api/ffi-swift 2022/0, clippy sạch, index 0 lỗi.
+- [~] PERF-ORBIT-1218 (sonnet): bisect `98f526b2..7318956b`, đo xen kẽ, sửa không nới ngưỡng. Chưa push gì sau `c689e8c1`.
+- [x] PERF-ORBIT-1218: không hồi quy. A/B xen kẽ `98f526b2` 65.9/67.5/70.0 ms, HEAD 64.0/62.7/65.1 ms; cùng commit sáng xanh nay đỏ do máy tải nền ~40% (Discord, chrome, remoting). Board debug ~64ms sát ngưỡng 60. Đề xuất gói tối ưu board 30x6 riêng (đo A/B).

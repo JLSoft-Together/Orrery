@@ -1,0 +1,8 @@
+# G5-KEYS: 14 lệnh phím tắt còn NO_OP + đổi phím trong Cài đặt
+
+Nguồn: `GAP-win-native.md` G5; `apps/win/src/app/keymap_cmd.rs::NO_OP` (14 id: wsSplitDown, wsShareMode, wsRecent, wsOutline, wsUsages, wsBookmark, wsNavBack, wsNavForward, wsJumpSource, wsShowDiff, wsNotes, wsGroupAdd, wsAccountNext, wsDropTerm). Orca chỉ đọc (`D:\work\ref\orca`): keybindings, shortcuts settings, `ShortcutRecorderButton.tsx`. Hành vi bản cũ (đã xoá) đọc qua `git show c689e8c1~1:apps/web/src/...` khi cần biết lệnh làm gì.
+
+1. Mỗi id: làm thật nếu tính năng đích đã có ở native (split xuống, recent, nav back / forward giữa tab / file, jump source từ diff, show diff, notes, thêm nhóm, account kế, thả terminal...). Id cần tính năng chưa có (vd share mode là G13, outline / usages nếu chưa có LSP) thì giữ NO_OP, ghi lý do trong report và hiện "chưa có" ở trang Phím tắt thay vì im lặng. Test cho từng id đã làm (phím -> hành vi).
+2. Trang Phím tắt trong Cài đặt: bấm 1 phím tắt mở hộp ghi phím dùng `ui/kit/keycapture.rs` (Esc huỷ ghi 1 lần; Esc ở trang thoát Cài đặt 1 lần như chủ nhân đã chốt), báo trùng phím, khôi phục mặc định từng dòng + tất cả, lưu prefs (trường mới có default, không đổi khoá cũ), áp ngay không cần mở lại app.
+- Phạm vi: `apps/win/src/app/{keymap,keymap_cmd,root_ops}.rs`, `features/settings/**` (trang Phím tắt), `vm/prefs.rs` (chỉ thêm), `ui/kit/keycapture.rs`, feature đích của từng lệnh chỉ chỗ nối tối thiểu, test mới, i18n chỉ thêm khoá. Cấm `apps/win/nsis`, `scripts/dist-native*`, `apps/core/crates/host-core` (gói khác đang sửa).
+- Luật: `wp/_win-rules-1217c.md`, cargo `-j 2`, clippy sạch, file ≤ ~400 dòng, không comment, không commit. Model: sonnet. Report `wp/G5-KEYS-report.md`.

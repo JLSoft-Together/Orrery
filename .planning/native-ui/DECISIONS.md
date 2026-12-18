@@ -105,3 +105,7 @@ Chủ nhân chọn qua Telegram: theme next (galaxy, orrery, mist...) trên cả
 ## 2026-12-18 17:10 xoá Tauri + web
 
 - Chủ nhân: "xoá luôn, git vẫn giữ lịch sử, giờ anh build hoàn toàn bằng native gpui, không maintain bản cũ". Xoá `apps/shell`, `apps/web` (và phần chỉ chúng dùng); không vá 4.1.x nữa. Crate native còn cần thì dời ra trước khi xoá. Đừng đề xuất giữ lại.
+
+## 2026-12-18 tối: không cần asset cầu 4.2.N
+
+- Main quyết (chủ nhân cho tự quyết, Tauri bỏ hẳn): máy 4.1.x lên native bằng bộ cài native (G2 cài đè tại chỗ, giữ dữ liệu); bỏ yêu cầu asset cầu 4.2.N trong release stable. Khoá updater stable: chờ chủ nhân tạo (`cargo packager signer generate`), con không tự tạo.

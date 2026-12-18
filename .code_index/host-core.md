@@ -48,7 +48,7 @@ Phần lõi host không phụ thuộc vỏ UI, tách từ vỏ Tauri cũ (đã b
 - `mcp.rs`: `McpSlot` (field, retry 5 s), `start_mcp`, `mcp_link`, `WorkspaceBridge` (`Weak`; offline -> `unavailable`, action lạ -> `failed`).
 - `workspace/page.rs`: `PageWorkspace` (ask `ccm:orrery` tới `Target::Main` qua `WebGate` + `AskTable`, `focus_terminal` = `ccm:focus`, `save_editors(labels)`, `ask_page` park cho Telegram); `PageKeep` do vỏ cài (App Nap). `workspace/gate.rs` = `WebGate` cũ.
 - `ask.rs`: `AskTable`, `Replies`; `sync::lock` bỏ qua poison.
-- Vỏ: `Shell { core, webview_dir, init_script, page, page_app, prefs }` (không `Deref`, gọi `shell.core.x`); `tauri_ui.rs::TauriUi` cài `HostUi`.
+- Vỏ: `Shell { core, webview_dir, init_script, page, page_app, prefs }` (không `Deref`, gọi `shell.core.x`).
 - `desk_wire.rs`: `boot`, `wire(core, desk, HostCall, EmitHook)` (`Weak`); `HostCore::emit` (hook remote chỉ `prompts::CHANGED` / `ccm:run-event`, rồi `Target::Pages`), `call_desk`, `call_inside*`. `attach` chạy trước `desk::wire`.
 
 ## Hosts (WP-01.6)

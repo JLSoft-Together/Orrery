@@ -12,10 +12,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const PICK_RS = 'apps/core/crates/core-desk/src/update/pick.rs'
 const SHA = 'a'.repeat(64)
 
-const stableAssets = (v = '5.0.0', n = '4.2.3') => [
-  { name: `Orrery-Setup-${n}.exe` },
-  { name: `Orrery-${n}-arm64.dmg` },
-  { name: `Orrery-${n}-x64.dmg` },
+const stableAssets = (v = '5.0.0') => [
   { name: installerName('stable', v) },
   { name: dmgName('stable', v, 'arm64') },
   { name: dmgName('stable', v, 'x64') },
@@ -28,34 +25,36 @@ const previewAssets = (v = '5.0.0-preview.2') => [
   { name: dmgName('preview', v, 'x64') },
 ]
 
-test('stable release: 4.0 and 4.1 only reach the bridge, 4.2.N and HEAD reach the native asset', () => {
+test('stable release: 4.0 and 4.1 pick nothing, HEAD reaches the native asset', () => {
   const res = checkAssets(stableAssets(), { version: '5.0.0', channel: 'stable' })
   assert.deepEqual(res.errors, [])
   const by = (picker, kind, arch) => res.picks.find((p) => p.picker === picker && p.kind === kind && p.arch === arch).name
   for (const old of ['v4.0.0', 'v4.1.0']) {
-    assert.equal(by(old, 'nsis', 'x64'), 'Orrery-Setup-4.2.3.exe')
-    assert.equal(by(old, 'mac', 'arm64'), 'Orrery-4.2.3-arm64.dmg')
-    assert.equal(by(old, 'mac', 'x64'), 'Orrery-4.2.3-x64.dmg')
+    assert.equal(by(old, 'nsis', 'x64'), null)
+    assert.equal(by(old, 'mac', 'arm64'), null)
+    assert.equal(by(old, 'mac', 'x64'), null)
   }
-  for (const cur of ['v4.2.N', 'HEAD']) {
-    assert.equal(by(cur, 'nsis', 'x64'), 'Orrery_Setup_5.0.0.exe')
-    assert.equal(by(cur, 'mac', 'arm64'), 'Orrery_5.0.0_arm64.dmg')
-    assert.equal(by(cur, 'mac', 'x64'), 'Orrery_5.0.0_x64.dmg')
-  }
+  assert.equal(by('HEAD', 'nsis', 'x64'), 'Orrery_Setup_5.0.0.exe')
+  assert.equal(by('HEAD', 'mac', 'arm64'), 'Orrery_5.0.0_arm64.dmg')
+  assert.equal(by('HEAD', 'mac', 'x64'), 'Orrery_5.0.0_x64.dmg')
 })
 
-test('stable release without bridge assets is rejected', () => {
-  const res = checkAssets(stableAssets().slice(3), { version: '5.0.0', channel: 'stable' })
-  assert.ok(res.errors.some((e) => e.includes('bridge')))
-  assert.ok(res.errors.some((e) => e.startsWith('v4.0.0')))
+test('stable release without the native installer is rejected', () => {
+  const res = checkAssets(stableAssets().slice(1), { version: '5.0.0', channel: 'stable' })
+  assert.ok(res.errors.some((e) => e.includes('missing asset Orrery_Setup_5.0.0.exe')))
 })
 
-test('preview release: no 4.x picker, no 4.2 picker, no bridge, no legacy regex match', () => {
+test('a 4.x style asset in any release is rejected', () => {
+  const res = checkAssets([...stableAssets(), { name: 'Orrery-Setup-4.2.3.exe' }], { version: '5.0.0', channel: 'stable' })
+  assert.ok(res.errors.some((e) => e.includes('matches a 4.x regex')))
+  const pre = checkAssets([...previewAssets(), { name: 'Orrery-Setup-4.2.3.exe' }], { version: '5.0.0-preview.2', channel: 'preview' })
+  assert.ok(pre.errors.some((e) => e.includes('matches a 4.x regex')))
+})
+
+test('preview release: no 4.x picker, no legacy regex match', () => {
   const res = checkAssets(previewAssets(), { version: '5.0.0-preview.2', channel: 'preview' })
   assert.deepEqual(res.errors, [])
   assert.ok(res.picks.every((p) => p.name === null))
-  const withBridge = checkAssets([...previewAssets(), { name: 'Orrery-Setup-4.2.3.exe' }], { version: '5.0.0-preview.2', channel: 'preview' })
-  assert.ok(withBridge.errors.some((e) => e.includes('bridge')))
 })
 
 test('a Preview asset named like 4.x is caught', () => {

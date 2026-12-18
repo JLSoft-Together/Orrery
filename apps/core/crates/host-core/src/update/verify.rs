@@ -192,7 +192,6 @@ pub fn choose_key<'a>(channel: Channel, preview: Option<&'a str>, stable: Option
     let specific = match channel {
         Channel::Preview => preview,
         Channel::Stable => stable,
-        Channel::Tauri => return Err(UpdateError::WrongChannel),
     };
     let pick = |v: Option<&'a str>| v.map(str::trim).filter(|s| !s.is_empty());
     pick(specific).or_else(|| pick(generic)).ok_or(UpdateError::NoKey)

@@ -8,7 +8,7 @@ Hợp đồng kỹ thuật: `docs/remote-integration.md`. Ngoại lệ rule bả
 
 | Phần | Trạng thái |
 |---|---|
-| Gateway trên máy (Windows, Tauri) | Có, đã test tự động |
+| Gateway trên máy (Windows, native) | Có, đã test tự động |
 | Relay Cloudflare (`https://orrery-relay.jinvu.workers.dev`) | Có, đã deploy; bản có "đóng đúng 1 điện thoại" chưa deploy |
 | App Android | Có, build APK được; chạy được trên 1 máy thật (Galaxy A21s) |
 | iPhone / iPad | Web app (PWA) tải từ relay, đang làm ở v98. Không có app iOS native, không cần tài khoản Apple Developer |

@@ -200,7 +200,6 @@ fn channel_keys_never_cross() {
     assert_eq!(verify::choose_key(Channel::Stable, Some("P"), Some(" "), Some("G")), Ok("G"));
     assert_eq!(verify::choose_key(Channel::Preview, None, None, None), Err(UpdateError::NoKey));
     assert_eq!(verify::choose_key(Channel::Stable, Some("P"), None, None), Err(UpdateError::NoKey));
-    assert_eq!(verify::choose_key(Channel::Tauri, Some("P"), Some("S"), Some("G")), Err(UpdateError::WrongChannel));
 }
 
 fn feed_json(version: &str, arm: &str, x64: &str, win: &str) -> String {
@@ -246,7 +245,6 @@ fn an_asset_of_the_wrong_channel_is_refused() {
     assert!(feed::select(&pf, &query(Channel::Preview, Os::MacOs, "arm64", "5.0.0-preview.2")).is_ok());
     assert_eq!(feed::select(&pf, &query(Channel::Stable, Os::MacOs, "arm64", "4.9.0")), Err(UpdateError::BadName));
     assert_eq!(feed::select(&pf, &query(Channel::Stable, Os::Windows, "x64", "4.9.0")), Err(UpdateError::BadName));
-    assert_eq!(feed::select(&f, &query(Channel::Tauri, Os::MacOs, "arm64", "4.2.0")), Err(UpdateError::WrongChannel));
 }
 
 #[test]

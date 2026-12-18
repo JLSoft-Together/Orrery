@@ -47,14 +47,14 @@ pub fn env_value(debug: bool, windows: bool, test_feed: bool) -> Value {
     json!({ "kind": kind, "assetKind": asset, "canDownload": if kind == "dev" { test_feed } else { true }, "arch": arch() })
 }
 
-pub fn feed_url(channel: Channel) -> Option<String> {
-    channel.feed().map(|tag| format!("https://github.com/JLSoft-Together/Orrery/releases/download/{tag}/latest.json"))
+pub fn feed_url(channel: Channel) -> String {
+    format!("https://github.com/JLSoft-Together/Orrery/releases/download/{}/latest.json", channel.feed())
 }
 
 pub fn env_for(channel: Channel, debug: bool, windows: bool, test_feed: bool) -> Value {
     let mut v = env_value(debug, windows, test_feed);
-    if let (Some(url), Some(o)) = (feed_url(channel), v.as_object_mut()) {
-        o.insert("feed".into(), json!(url));
+    if let Some(o) = v.as_object_mut() {
+        o.insert("feed".into(), json!(feed_url(channel)));
         o.insert("channel".into(), json!(channel.id()));
     }
     v
@@ -214,19 +214,15 @@ fn native_prepare_check(channel: Channel, file: &Path, p: &Value, current: &str,
     r.map(|_| staged)
 }
 
-pub fn prepare_file(data_dir: &Path, p: &Value) -> Result<Prepared, &'static str> {
-    prepare_channel(data_dir, p, Channel::Tauri, "")
-}
-
 pub fn prepare_channel(data_dir: &Path, p: &Value, channel: Channel, current: &str) -> Result<Prepared, &'static str> {
     let raw = p.get("file").and_then(Value::as_str).unwrap_or_default();
     let windows = cfg!(windows);
     let file = accept_file_with(raw, data_dir, |n| update_name_ok(n, windows) || (channel == Channel::Preview && preview_name_ok(n, windows))).ok_or("install")?;
-    let file = if channel.is_native() { native_prepare_check(channel, &file, p, current, &data_dir.join("updates")).map_err(UpdateError::code)? } else { file };
+    let file = native_prepare_check(channel, &file, p, current, &data_dir.join("updates")).map_err(UpdateError::code)?;
     if cfg!(windows) {
         Ok(Prepared::Nsis(file))
     } else {
-        prepare_mac(&file, data_dir, channel.is_native().then(|| channel.bundle_dir()))
+        prepare_mac(&file, data_dir, Some(channel.bundle_dir()))
     }
 }
 

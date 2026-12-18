@@ -13,17 +13,15 @@ pub const VERSION_JSON: &str = include_str!("../../../version.json");
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum Channel {
-    Tauri,
     Preview,
     Stable,
 }
 
-pub const ALL: [Channel; 3] = [Channel::Tauri, Channel::Preview, Channel::Stable];
+pub const ALL: [Channel; 2] = [Channel::Preview, Channel::Stable];
 
 impl Channel {
     pub fn parse(text: &str) -> Option<Channel> {
         match text.trim().to_ascii_lowercase().as_str() {
-            "tauri" => Some(Channel::Tauri),
             "preview" => Some(Channel::Preview),
             "stable" | "release" => Some(Channel::Stable),
             _ => None,
@@ -36,7 +34,6 @@ impl Channel {
 
     pub fn id(self) -> &'static str {
         match self {
-            Channel::Tauri => "tauri",
             Channel::Preview => "preview",
             Channel::Stable => "stable",
         }
@@ -74,16 +71,11 @@ impl Channel {
         }
     }
 
-    pub fn feed(self) -> Option<&'static str> {
+    pub fn feed(self) -> &'static str {
         match self {
-            Channel::Tauri => None,
-            Channel::Preview => Some("feed-preview"),
-            Channel::Stable => Some("feed-stable"),
+            Channel::Preview => "feed-preview",
+            Channel::Stable => "feed-stable",
         }
-    }
-
-    pub fn is_native(self) -> bool {
-        self != Channel::Tauri
     }
 }
 

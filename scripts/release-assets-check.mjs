@@ -13,9 +13,6 @@ export const LEGACY_PATTERNS = {
   mac: (arch) => String.raw`^Orrery-[A-Za-z0-9_.-]+-${arch}\.dmg$`,
 }
 
-export const BRIDGE_NSIS = /^Orrery-Setup-4\.2\.(\d+)\.exe$/
-export const BRIDGE_DMG = /^Orrery-4\.2\.(\d+)-(arm64|x64)\.dmg$/
-
 export const KINDS = [
   { kind: 'nsis', arch: 'x64', os: 'win', platform: 'windows-x86_64' },
   { kind: 'mac', arch: 'arm64', os: 'mac', platform: 'darwin-aarch64' },
@@ -67,7 +64,6 @@ function pickNative(assets, version, kind, arch) {
 export const PICKERS = [
   { id: 'v4.0.0', pick: pickLoose, native: false },
   { id: 'v4.1.0', pick: pickLoose, native: false },
-  { id: 'v4.2.N', pick: pickNative, native: true },
   { id: 'HEAD', pick: pickNative, native: true },
 ]
 
@@ -165,21 +161,15 @@ export function checkAssets(rawAssets, { version, channel, only = 'all', require
     if (channel === 'preview' && /\.(exe|dmg)$/i.test(a.name) && !/preview/i.test(a.name)) errors.push(`${a.name}: installer in a preview release without Preview in its name`)
   }
 
-  const bridges = assets.filter((a) => BRIDGE_NSIS.test(a.name) || BRIDGE_DMG.test(a.name))
-  const bridgeN = new Set(bridges.map((a) => (BRIDGE_NSIS.exec(a.name) ?? BRIDGE_DMG.exec(a.name))[1]))
-  if (bridgeN.size > 1) errors.push(`bridge assets mix 4.2 patches: ${[...bridgeN].join(', ')}`)
-  const looseOthers = assets.filter((a) => legacyHits(a.name) && !bridges.includes(a))
-  for (const a of looseOthers) errors.push(`${a.name}: matches a 4.x regex but is not a 4.2.N bridge asset`)
-  if (channel === 'preview' && bridges.length) errors.push(`preview release must not carry bridge assets (${bridges.map((b) => b.name).join(', ')})`)
+  for (const a of assets) {
+    if (legacyHits(a.name)) errors.push(`${a.name}: matches a 4.x regex, a 4.x updater would pick it`)
+  }
 
   const wanted = KINDS.filter((k) => only === 'all' || k.os === only)
   const picks = []
   for (const k of wanted) {
     const native = nameFor(channel, version, k.kind, k.arch)
     if (!assets.some((a) => a.name === native)) errors.push(`missing asset ${native}`)
-    if (channel === 'stable' && !bridges.some((a) => (k.kind === 'nsis' ? BRIDGE_NSIS.test(a.name) : BRIDGE_DMG.exec(a.name)?.[2] === k.arch))) {
-      errors.push(`missing 4.2.N bridge asset for ${k.kind} ${k.arch}`)
-    }
     for (const p of PICKERS) {
       const got = p.pick(assets, version, k.kind, k.arch)
       picks.push({ picker: p.id, kind: k.kind, arch: k.arch, name: got?.name ?? null })
@@ -190,9 +180,8 @@ export function checkAssets(rawAssets, { version, channel, only = 'all', require
       }
       if (p.native) {
         if (got?.name !== native) errors.push(`${p.id} ${k.kind}/${k.arch} must pick ${native}, got ${got?.name ?? 'nothing'}`)
-      } else {
-        const ok = got && (k.kind === 'nsis' ? BRIDGE_NSIS.test(got.name) : BRIDGE_DMG.exec(got.name)?.[2] === k.arch)
-        if (!ok) errors.push(`${p.id} ${k.kind}/${k.arch} must pick only the 4.2.N bridge asset, got ${got?.name ?? 'nothing'}`)
+      } else if (got) {
+        errors.push(`${p.id} ${k.kind}/${k.arch} must pick nothing from a native release, got ${got.name}`)
       }
     }
   }

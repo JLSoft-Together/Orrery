@@ -1,6 +1,7 @@
 mod actions;
 mod comments;
 mod commit;
+mod compact;
 mod conflict;
 pub mod flow;
 pub mod model;
@@ -19,6 +20,8 @@ mod secret;
 mod sel_state;
 mod text_sel;
 mod view;
+pub mod wanted;
 
+pub use compact::OpenDiffFn;
 pub use sel_state::TextSel;
 pub use view::{ChangesDeps, ChangesView, CommitStaged, Menu, OpenLogFn, OpenSourceFn, ToggleChangesSide, ToggleChangesWrap, ToggleDiffOptions};

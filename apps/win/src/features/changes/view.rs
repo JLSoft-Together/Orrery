@@ -60,6 +60,7 @@ pub struct ChangesView {
     pub(super) shown: Option<(String, GitDiffSide)>,
     pub(super) opt_ix: Option<usize>,
     pub(super) open_source: Option<OpenSourceFn>,
+    pub(super) compact: Option<super::compact::OpenDiffFn>,
     pub(super) refreshes: usize,
     token: u64,
     status_token: u64,
@@ -126,6 +127,7 @@ impl ChangesView {
             shown: None,
             opt_ix: None,
             open_source: None,
+            compact: None,
             refreshes: 0,
             token: 0,
             status_token: 0,
@@ -171,7 +173,7 @@ impl ChangesView {
                 v.state.flow.set_stamp(stamp.filter(|_| result.is_ok()));
                 v.drop_amend_text(amended, cx);
                 v.state.branches = branches;
-                if let Some(keep) = v.state.set_files(result) {
+                if let Some(keep) = v.state.set_files(result).filter(|_| v.compact.is_none()) {
                     v.select(&keep.path, true, cx);
                 }
                 v.load_flow(mine, cx);

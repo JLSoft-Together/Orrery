@@ -10,10 +10,13 @@ use crate::ui::tokens::parts::Tip;
 use crate::ui::tokens::shell::SideRight;
 use crate::vm::prefs::RightSide;
 use crate::vm::prefs_store;
+use std::rc::Rc;
 use gpui::{AnyElement, AnyView, App, ClickEvent, Context, DragMoveEvent, EmptyView, Entity, FontWeight, IntoElement, Pixels, Render, Role, SharedString, Subscription, Window, div, prelude::*};
 
 #[derive(Clone, Copy, Debug)]
 pub struct SideDrag;
+
+pub type AdoptFn = Rc<dyn Fn(SideTab, &AnyView, &mut Window, &mut App)>;
 
 pub struct SideRightView {
     workspace: Entity<WorkspaceView>,
@@ -24,6 +27,7 @@ pub struct SideRightView {
     shown: Option<f32>,
     root: Option<String>,
     views: Vec<(SideTab, String, AnyView)>,
+    adopt: Option<AdoptFn>,
     _obs: Subscription,
 }
 
@@ -40,6 +44,7 @@ impl SideRightView {
             shown: None,
             root: None,
             views: Vec::new(),
+            adopt: None,
             _obs: obs,
         }
     }
@@ -66,6 +71,19 @@ impl SideRightView {
 
     pub fn cached(&self) -> usize {
         self.views.len()
+    }
+
+    pub fn has_adopt(&self) -> bool {
+        self.adopt.is_some()
+    }
+
+    pub fn set_adopt(&mut self, adopt: AdoptFn) {
+        self.adopt = Some(adopt);
+    }
+
+    pub fn view(&self, tab: SideTab) -> Option<AnyView> {
+        let root = self.root.as_deref()?;
+        self.views.iter().find(|(t, r, _)| *t == tab && r == root).map(|(_, _, v)| v.clone())
     }
 
     fn save(&self, cx: &mut App) {
@@ -118,8 +136,14 @@ impl SideRightView {
 
     fn pane(&mut self, window: &mut Window, cx: &mut Context<Self>) -> Option<AnyView> {
         let root = self.root.clone()?;
-        let (tab, panes) = (self.tab, self.workspace.read(cx).tool_panes());
-        let view = remember(&mut self.views, tab, &root, || panes.create(&tab.tool(&root), window, cx));
+        let (tab, panes, adopt) = (self.tab, self.workspace.read(cx).tool_panes(), self.adopt.clone());
+        let view = remember(&mut self.views, tab, &root, || {
+            let view = panes.create(&tab.tool(&root), window, cx);
+            if let Some(adopt) = adopt {
+                adopt(tab, &view, window, cx);
+            }
+            view
+        });
         Some(view.clone())
     }
 

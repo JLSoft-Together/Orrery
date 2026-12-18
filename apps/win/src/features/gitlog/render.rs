@@ -78,10 +78,7 @@ impl LogView {
                 if cols.date {
                     row = row.child(kit::truncate(SharedString::from(short_date(c.time * 1000, locale, &zone))).flex_none().w(Size::LOG_DATE));
                 }
-                row.on_click(cx.listener(move |this, _, window, cx| {
-                    this.select_index(ix, cx);
-                    window.focus(&this.focus, cx);
-                }))
+                row.on_click(cx.listener(move |this, _, window, cx| this.pick_commit(ix, window, cx)))
                 .on_mouse_down(MouseButton::Right, cx.listener(move |this, ev: &MouseDownEvent, _, cx| this.toggle_menu(Menu::Row { at: ev.position, ix }, cx)))
                 .into_any_element()
             })
@@ -236,6 +233,17 @@ impl LogView {
 }
 
 impl LogView {
+    fn compact_body(&self, table: AnyElement, cx: &mut Context<Self>) -> AnyElement {
+        div()
+            .id("log-table-box")
+            .track_focus(&self.focus)
+            .on_key_down(cx.listener(|this, ev: &KeyDownEvent, window, cx| this.on_key(ev, window, cx)))
+            .flex_1()
+            .min_h_0()
+            .child(table)
+            .into_any_element()
+    }
+
     fn body(&self, full: bool, frac: f32, table: AnyElement, detail: AnyElement, cx: &mut Context<Self>) -> AnyElement {
         let main = div()
             .id("gitlog-body")
@@ -284,10 +292,7 @@ impl Render for LogView {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         self.tick_refresh_later(cx);
         self.settle_focus(window, cx);
-        if self.state.refs.is_some() && self.ops.push.is_none() && super::wanted::wants_push(&self.repo, cx) {
-            let this = cx.entity();
-            window.defer(cx, move |w, cx| this.update(cx, |v, cx| v.open_wanted_push(w, cx)));
-        }
+        self.settle_wanted(window, cx);
         let frac = prefs_store::try_get(cx).and_then(|p| p.log_split).map_or(SPLIT_DEFAULT, clamp_split);
         let summary = match &self.state.refs {
             Some(r) => SharedString::from(r.head.branch.clone().unwrap_or_default()),
@@ -301,12 +306,13 @@ impl Render for LogView {
             .children(Some(self.state.commits.len()).filter(|n| *n > 0).map(|n| kit::caption(t_args(cx, "log.count", &[("count", n.to_string())]), cx)))
             .children(self.stash_button(cx));
         let (detail, menu) = (self.detail_panel(cx), self.menu_layer(cx));
-        let full = self.diff_full;
+        let (compact, full) = (self.compact.is_some(), self.diff_full && self.compact.is_none());
         let (banners, layers) = (self.ops_banners(cx), [self.stash_layer(cx), self.push_layer(cx), self.branch_layer(cx)]);
         let table = if full { div().into_any_element() } else { self.table(cx) };
-        let body = self.body(full, frac, table, detail, cx);
+        let body = if compact { self.compact_body(table, cx) } else { self.body(full, frac, table, detail, cx) };
         div()
             .id("gitlog")
+            .debug_selector(move || if compact { "gitlog-compact".into() } else { "gitlog".into() })
             .key_context("GitLog")
             .relative()
             .size_full()
@@ -321,7 +327,7 @@ impl Render for LogView {
                 }
             }))
             .child(head)
-            .child(self.filter_bar(cx))
+            .when(!compact, |d| d.child(self.filter_bar(cx)))
             .children(banners)
             .child(body)
             .children(menu)

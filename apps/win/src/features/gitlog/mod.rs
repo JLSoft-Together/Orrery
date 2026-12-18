@@ -1,5 +1,6 @@
 mod actions;
 mod branch;
+mod compact;
 mod file_row;
 pub mod detail;
 pub mod filediff;
@@ -20,7 +21,8 @@ mod stash;
 mod view;
 pub mod wanted;
 
+pub use compact::OpenCommitFn;
 pub use ops::Op;
 pub use stash::StashOp;
 pub use view::{LogDeps, LogView, Menu};
-pub use wanted::want_push;
+pub use wanted::{want_commit, want_push};

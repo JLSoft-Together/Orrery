@@ -23,3 +23,21 @@ pub fn take_push(repo: &str, cx: &mut App) -> bool {
         false
     }
 }
+
+#[derive(Default)]
+struct WantedCommit(Option<(String, String)>);
+
+impl Global for WantedCommit {}
+
+pub fn want_commit(repo: &str, hash: &str, cx: &mut App) {
+    cx.set_global(WantedCommit(Some((repo.to_owned(), hash.to_owned()))));
+}
+
+pub fn wants_commit(repo: &str, cx: &App) -> bool {
+    cx.try_global::<WantedCommit>().and_then(|w| w.0.as_ref()).is_some_and(|(r, _)| same_path(r, repo))
+}
+
+pub fn take_commit(repo: &str, cx: &mut App) -> Option<String> {
+    let wanted = cx.default_global::<WantedCommit>();
+    if wanted.0.as_ref().is_some_and(|(r, _)| same_path(r, repo)) { wanted.0.take().map(|(_, h)| h) } else { None }
+}

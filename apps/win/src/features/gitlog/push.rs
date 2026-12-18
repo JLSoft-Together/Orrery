@@ -55,7 +55,7 @@ impl LogView {
     }
 
     pub(super) fn open_wanted_push(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        if !super::wanted::take_push(&self.repo, cx) {
+        if self.compact.is_some() || !super::wanted::take_push(&self.repo, cx) {
             return;
         }
         let head = self.state.refs.as_ref().and_then(|r| r.head.branch.clone()).filter(|b| !b.is_empty());

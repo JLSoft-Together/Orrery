@@ -251,6 +251,8 @@
   "changes.side.staged": "Staged",
   "changes.side.unstaged": "Unstaged",
   "changes.stage": "Stage",
+  "changes.mark.staged": "Staged",
+  "changes.mark.partial": "Partly staged",
   "changes.stageAll": "Stage all",
   "changes.stageHunk": "Stage hunk",
   "changes.toggleSide": "Show or hide the file list (Ctrl+B)",

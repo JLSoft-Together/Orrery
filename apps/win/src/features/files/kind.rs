@@ -1,26 +1,7 @@
 use crate::ui::icons::Icon;
 
-const CODE: &[&str] = &["rs", "ts", "tsx", "js", "jsx", "mjs", "cjs", "py", "go", "java", "kt", "kts", "swift", "c", "h", "cpp", "hpp", "cs", "rb", "php", "lua", "sh", "ps1", "bat", "html", "css", "scss", "vue", "svelte", "sql", "dart"];
-const DATA: &[&str] = &["json", "jsonc", "yaml", "yml", "toml", "xml", "ini", "lock", "env", "csv", "plist"];
-const TEXT: &[&str] = &["md", "mdx", "txt", "log", "rst", "pdf", "doc", "docx"];
-const IMAGE: &[&str] = &["png", "jpg", "jpeg", "gif", "webp", "svg", "ico", "bmp", "avif"];
-
 pub fn file_icon(name: &str) -> Icon {
-    let lower = name.to_ascii_lowercase();
-    let ext = lower.rsplit_once('.').map_or("", |(_, e)| e);
-    if lower.starts_with('.') && !lower[1..].contains('.') {
-        return Icon::FileData;
-    }
-    for (set, icon) in [(CODE, Icon::FileCode), (DATA, Icon::FileData), (TEXT, Icon::FileText), (IMAGE, Icon::FileImage)] {
-        if set.contains(&ext) {
-            return icon;
-        }
-    }
-    match lower.as_str() {
-        "makefile" | "dockerfile" => Icon::FileCode,
-        "license" | "readme" | "changelog" => Icon::FileText,
-        _ => Icon::File,
-    }
+    Icon::for_file(name)
 }
 
 pub fn folder_icon(expanded: bool) -> Icon {

@@ -130,6 +130,28 @@ impl Icon {
     pub fn path(self) -> SharedString {
         SharedString::from(format!("icons/{}.svg", self.name()))
     }
+
+    pub fn for_file(path: &str) -> Icon {
+        const CODE: &[&str] = &["rs", "ts", "tsx", "js", "jsx", "mjs", "cjs", "py", "go", "java", "kt", "kts", "swift", "c", "h", "cpp", "hpp", "cs", "rb", "php", "lua", "sh", "ps1", "bat", "html", "css", "scss", "vue", "svelte", "sql", "dart"];
+        const DATA: &[&str] = &["json", "jsonc", "yaml", "yml", "toml", "xml", "ini", "lock", "env", "csv", "plist"];
+        const TEXT: &[&str] = &["md", "mdx", "txt", "log", "rst", "pdf", "doc", "docx"];
+        const IMAGE: &[&str] = &["png", "jpg", "jpeg", "gif", "webp", "svg", "ico", "bmp", "avif"];
+        let lower = path.rsplit(['/', '\\']).next().unwrap_or(path).to_ascii_lowercase();
+        let ext = lower.rsplit_once('.').map_or("", |(_, e)| e);
+        if lower.starts_with('.') && !lower[1..].contains('.') {
+            return Icon::FileData;
+        }
+        for (set, icon) in [(CODE, Icon::FileCode), (DATA, Icon::FileData), (TEXT, Icon::FileText), (IMAGE, Icon::FileImage)] {
+            if set.contains(&ext) {
+                return icon;
+            }
+        }
+        match lower.as_str() {
+            "makefile" | "dockerfile" => Icon::FileCode,
+            "license" | "readme" | "changelog" => Icon::FileText,
+            _ => Icon::File,
+        }
+    }
 }
 
 pub fn icon(i: Icon, color: Hsla) -> Svg {
@@ -168,5 +190,17 @@ mod tests {
             assert!(std::str::from_utf8(bytes).is_ok_and(|s| s.starts_with("<svg")));
         }
         assert!(Assets.load(&Icon::Waiting.path()).ok().flatten().is_some());
+    }
+
+    #[test]
+    fn file_paths_pick_the_icon_by_extension_of_the_last_segment() {
+        assert_eq!(Icon::for_file("apps/win/src/main.RS"), Icon::FileCode);
+        assert_eq!(Icon::for_file("a\\b\\package.json"), Icon::FileData);
+        assert_eq!(Icon::for_file("docs/README.md"), Icon::FileText);
+        assert_eq!(Icon::for_file("assets/logo.png"), Icon::FileImage);
+        assert_eq!(Icon::for_file("x/.gitignore"), Icon::FileData);
+        assert_eq!(Icon::for_file("Makefile"), Icon::FileCode);
+        assert_eq!(Icon::for_file("v1.2/archive.zip"), Icon::File);
+        assert_eq!(Icon::for_file("dir.d/noext"), Icon::File);
     }
 }

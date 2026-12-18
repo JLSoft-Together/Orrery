@@ -5,6 +5,7 @@ import os from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { APK_DIR, daemonKit, jobs, phoneBackend, stageApk } from './phone-apk.mjs'
+import { mergeFragments } from './release-assets-check.mjs'
 import { compute, nsisText, readSource } from './version.mjs'
 
 export { jobs }
@@ -16,6 +17,7 @@ const MAC = path.join(ROOT, 'apps', 'mac')
 const GRADLE_INIT = path.join(ROOT, 'apps', 'layout-daemon', 'init', 'ccm-project-model.gradle')
 const REPO_URL = 'https://github.com/JLSoft-Together/Orrery'
 const SETUP_MAX_MB = 70
+export const PACKAGER_VERSION = '0.11.8'
 const WIN_TRIPLE = 'x86_64-pc-windows-msvc'
 const FIRST_RUN_SOURCE = 'Mo-lan-dau.txt'
 const FIRST_RUN_NAME = 'Mở lần đầu.txt'
@@ -71,7 +73,7 @@ export function renderPackager(template, vars) {
   return out
 }
 
-export function winPackagerVars(v, info, dirs, env = {}) {
+export function winPackagerVars(v, info, dirs) {
   return {
     PRODUCT_NAME: info.productName,
     IDENTIFIER: info.identifier,
@@ -82,10 +84,24 @@ export function winPackagerVars(v, info, dirs, env = {}) {
     MAIN_EXE: info.mainExe,
     APK_DIR: posix(dirs.apk),
     GRADLE_INIT: posix(dirs.gradle),
-    HOOKS: posix(dirs.hooks),
-    UPDATER_PUBKEY: env.ORRERY_UPDATER_PUBKEY ?? '',
-    FEED_URL: `${REPO_URL}/releases/download/${v.feed}/latest.json`,
+    TEMPLATE: posix(dirs.template),
   }
+}
+
+export function packagerVersionOk(output) {
+  return new RegExp(`^cargo-packager ${PACKAGER_VERSION.replace(/\./g, '\\.')}\\s*$`, 'm').test(output)
+}
+
+export function renderInstaller(template, hooksPath) {
+  return renderPackager(template, { HOOKS: hooksPath.split('/').join('\\') })
+}
+
+export function signingPlan(channel, env = {}) {
+  const pub = Object.values(updaterKeyEnv(channel, env))[0]
+  const missing = []
+  if (!pub) missing.push(`ORRERY_UPDATER_PUBKEY_${channel.toUpperCase()}`)
+  if (!env.ORRERY_UPDATER_KEY) missing.push('ORRERY_UPDATER_KEY')
+  return { sign: missing.length === 0, missing }
 }
 
 export function updaterKeyEnv(channel, env = {}) {
@@ -178,11 +194,12 @@ function stageResourcesStep(c) {
   })
 }
 
-function signUpdateStep(file, id = 'sign-update') {
+function signUpdateStep(c, file, id = 'sign-update') {
   return jsStep(id, `Ký gói update bằng khoá kênh (cargo packager signer sign ${path.basename(file())})`, () => {
     const f = file()
-    if (!process.env.ORRERY_UPDATER_KEY) {
-      console.warn('dist-native: ORRERY_UPDATER_KEY missing, update package left unsigned')
+    const s = signingPlan(c.o.channel, process.env)
+    if (!s.sign) {
+      console.warn(`dist-native: update package left unsigned, missing ${s.missing.join(' + ')}`)
       return
     }
     run('cargo', ['packager', 'signer', 'sign', f], {
@@ -205,6 +222,7 @@ export function winDirs(c) {
     apk: APK_DIR,
     gradle: GRADLE_INIT,
     hooks: path.join(stage, `hooks.${c.o.channel}.nsh`),
+    template: path.join(stage, `installer.${c.o.channel}.nsi`),
     config: path.join(stage, `Packager.${c.o.channel}.toml`),
     exe: path.join(WIN, 'target', 'release', 'orrery-win.exe'),
   }
@@ -222,14 +240,38 @@ export function winSteps(c) {
     stageResourcesStep(c),
     cmdStep('win', `Build apps/win (ORRERY_CHANNEL=${c.o.channel})`, 'cargo', ['build', '--release', '--locked', '-j', c.j], { cwd: WIN, env: { ORRERY_CHANNEL: c.o.channel, ...updaterKeyEnv(c.o.channel, process.env), CARGO_BUILD_JOBS: c.j } }),
     jsStep('stage', `Chép exe + sidecar vào ${posix(path.relative(ROOT, d.stage))}, sinh hooks + Packager theo kênh`, () => stageWin(c, d)),
+    jsStep('packager-version', `Kiểm cargo-packager đúng ${PACKAGER_VERSION} (template NSIS chép từ bản này)`, () => {
+      const out = capture(path.join(os.homedir(), '.cargo', 'bin', process.platform === 'win32' ? 'cargo.exe' : 'cargo'), ['packager', '--version'])
+      if (!packagerVersionOk(out)) throw new Error(`cargo-packager ${PACKAGER_VERSION} needed (cargo install cargo-packager --version ${PACKAGER_VERSION} --locked), got "${out.trim()}"`)
+    }),
     cmdStep('packager', 'cargo packager (NSIS)', 'cargo', ['packager', '--release', '--config', d.config, '--formats', 'nsis'], { cwd: WIN }),
     jsStep('rename', `Đổi tên thành ${name}, kiểm tên + cỡ`, () => renameWin(c, d, final)),
-    signUpdateStep(() => final),
-    jsStep('feed', 'Ghi mảnh latest.json (windows-x86_64)', () => {
+    signUpdateStep(c, () => final),
+    jsStep('feed', 'Ghi mảnh latest.json (windows-x86_64), ghép latest.json khi đã ký', () => {
       const fragment = feedFragment(c.v, '10.0.17763', { 'windows-x86_64': { url: feedUrl(c.v, name), signature: readSig(final), sha256: sha256File(final), format: 'nsis' } })
-      writeFileSync(path.join(d.release, `latest.${c.o.channel}.windows.json`), `${JSON.stringify(fragment, null, 2)}\n`)
+      const file = `latest.${c.o.channel}.windows.json`
+      writeFileSync(path.join(d.release, file), `${JSON.stringify(fragment, null, 2)}\n`)
+      writeLocalFeed(c, d.release, [{ file, data: fragment }])
     }),
   ]
+}
+
+export function localFeed(channel, frags) {
+  const unsigned = frags.flatMap((f) => Object.entries(f.data.platforms).filter(([, e]) => !e.signature).map(([k]) => k))
+  if (unsigned.length) return { feed: null, why: `${unsigned.join(', ')} has no signature` }
+  return { feed: mergeFragments(frags, { channel, allowPartial: true }), why: '' }
+}
+
+function writeLocalFeed(c, dir, frags) {
+  const out = path.join(dir, 'latest.json')
+  const { feed, why } = localFeed(c.o.channel, frags)
+  if (!feed) {
+    rmSync(out, { force: true })
+    console.warn(`dist-native: latest.json not written, ${why}`)
+    return
+  }
+  writeFileSync(out, `${JSON.stringify(feed, null, 2)}\n`)
+  console.log(`dist-native: ${posix(path.relative(ROOT, out))} ${feed.version}`)
 }
 
 function stageWin(c, d) {
@@ -238,7 +280,8 @@ function stageWin(c, d) {
   copyFileSync(d.exe, path.join(d.stage, c.info.mainExe))
   for (const n of ['orrery-core.exe', 'orrery-bridge.exe']) copyFileSync(path.join(CORE, 'target', WIN_TRIPLE, 'release', n), path.join(d.stage, n))
   writeFileSync(d.hooks, `${nsisText(c.v)}\n${readFileSync(path.join(WIN, 'nsis', 'hooks.nsh'), 'utf8')}`)
-  writeFileSync(d.config, renderPackager(readFileSync(path.join(WIN, 'Packager.toml'), 'utf8'), winPackagerVars(c.v, c.info, d, process.env)))
+  writeFileSync(d.template, renderInstaller(readFileSync(path.join(WIN, 'nsis', 'installer.nsi'), 'utf8'), d.hooks))
+  writeFileSync(d.config, renderPackager(readFileSync(path.join(WIN, 'Packager.toml'), 'utf8'), winPackagerVars(c.v, c.info, d)))
 }
 
 function renameWin(c, d, final) {
@@ -247,6 +290,7 @@ function renameWin(c, d, final) {
   if (!assetNameOk(path.basename(final), c.o.channel)) throw new Error(`asset name ${path.basename(final)} breaks the channel / legacy rule`)
   mkdirSync(d.release, { recursive: true })
   copyFileSync(path.join(d.out, built), final)
+  rmSync(`${final}.sig`, { force: true })
   const mb = statSync(final).size / 1024 / 1024
   console.log(`dist-native: ${posix(path.relative(ROOT, final))} ${mb.toFixed(1)} MB`)
   if (mb > SETUP_MAX_MB) console.warn(`dist-native: WARNING Setup is ${mb.toFixed(1)} MB, over ${SETUP_MAX_MB} MB`)
@@ -290,7 +334,7 @@ export function macSteps(c) {
       jsStep('dmg-root', `[${arch.label}] Dựng thư mục dmg: app + link Applications + ${FIRST_RUN_NAME}`, () => dmgRoot(d), { spec: 5 }),
       cmdStep('hdiutil-create', `[${arch.label}] hdiutil create (đọc ghi) cửa sổ 540x380`, 'hdiutil', ['create', '-volname', c.info.productName, '-srcfolder', d.dmgRoot, '-fs', 'HFS+', '-format', 'UDRW', '-ov', d.rwDmg], { spec: 5 }),
       jsStep('dmg-layout', `[${arch.label}] Mở dmg, osascript xếp icon, hdiutil convert UDZO (lỗi Finder chỉ cảnh báo)`, () => finishDmg(c, d, dmg), { spec: 5 }),
-      { ...signUpdateStep(() => dmg), spec: 6, title: `[${arch.label}] Ký Ed25519 gói update ${name} (khoá kênh) + SHA-256 vào mảnh feed` },
+      { ...signUpdateStep(c, () => dmg), spec: 6, title: `[${arch.label}] Ký Ed25519 gói update ${name} (khoá kênh) + SHA-256 vào mảnh feed` },
       jsStep('feed', `[${arch.label}] Ghi mảnh latest.json (${arch.feedKey}: url, signature, sha256, minOs)`, () => {
         const fragment = feedFragment(c.v, '15.0', { [arch.feedKey]: { url: feedUrl(c.v, name), signature: readSig(dmg), sha256: sha256File(dmg), format: 'dmg' } })
         writeFileSync(path.join(d.release, `latest.${c.o.channel}.${arch.label}.json`), `${JSON.stringify(fragment, null, 2)}\n`)

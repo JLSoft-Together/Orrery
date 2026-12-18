@@ -62,7 +62,7 @@ jobs:
       - name: Install cargo-packager and the updater signer
         if: runner.os == 'Windows' || runner.os == 'macOS'
         shell: bash
-        run: cargo install cargo-packager --locked
+        run: cargo install cargo-packager --version 0.11.8 --locked
       - name: Install xcodegen
         if: runner.os == 'macOS'
         run: brew install xcodegen

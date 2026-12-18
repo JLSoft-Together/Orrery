@@ -34,3 +34,4 @@
 - 2026-12-18 ORCA-FIX12B: hover vạch tab, seam trễ 200ms, lề chat 16 từ 640; test `ws_fix12b`
 - 2026-12-18 ORCA-FIX12C: toast gập, scrollbar editor, MarksGate, tiêu đề bảng in hoa, màu M/D Orca, hàng phím tắt đều
 - 2026-12-18 ORCA-FIX12D: sidebar phải cao hết cửa sổ theo Orca bản Windows, titlebar dừng ở mép sidebar
+- 2026-12-18 G2-INSTALLER: bộ cài native nhận + gỡ Tauri 4.x (`/S /UPDATE`, max 60s), template NSIS riêng (cargo-packager 0.11.8 ghim), Packager.toml bỏ khoá lạ, bỏ kênh tauri; test `dist-native-nsis.test.mjs`

@@ -26,3 +26,6 @@
 - 2026-12-18 ORCA-OP10: parity test `orca_parity*.rs` + `DEVIATIONS`, cảnh ảnh Orca (`win-e2e-orca.md`), 110 ảnh neutral ở `.jin/shots-op10`, 6 lệch đo được + 8 lệch nhìn thấy trong `ORCA-OP10-report.md`
 - 2026-12-18 ORCA-FIX10A: header pane gập theo bề rộng đo thật + dải tab lên titlebar khi 1 nhóm (`win-workspace.md`, `win-shell.md`); pill trạng thái luôn icon + chữ, không có bậc icon-only; bỏ lệch `ws.strip.in-titlebar`
 - 2026-12-18 ORCA-FIX10B: ô stash framed, chip palette, diff 19, Files empty ring, chip TODO 1 hàng (`win-files.md`, `win-kit.md`), toolbar Quỹ đạo Board 3 hàng; test `fix10b_forms`
+- 2026-12-18 ORCA-FIX11A: sidebar phải 350 cho Changes / Files / Git log, Ctrl+Alt+B (mac Cmd+L), kéo rộng, nhớ prefs, mặc định đóng; `DEVIATIONS` rỗng
+- 2026-12-18 ORCA-FIX11B: hàng Changes theo Orca, cung graph + node boundary, hàng file commit, thẻ ghi chú 420, connector split tint; test `fix11b_rows`
+- 2026-12-18 ORCA-FIX11C: Files chữ trạng thái git, icon loại file, hàng tìm 28/20, markdown bảng / code / quote theo Orca, editor 14/19; test `files_fix11c`

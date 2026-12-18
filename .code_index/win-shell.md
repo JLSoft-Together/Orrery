@@ -23,7 +23,7 @@ Khung ngoài của `apps/win` theo Orca. Report: `.planning/native-ui/wp/ORCA-OP
 - Titlebar trang Workspace 1 nhóm: giữa là dải tab, thanh lấy màu dải, trái giữ `chrome`. Trang khác hoặc từ 2 nhóm trở lên thì hiện tên cửa sổ (`apps/win/src/app/titlebar.rs::title_bar`, `title_name`).
 - Nút X của titlebar trả `HTCLOSE`, đi qua `close_guard` như cũ (`win-window.md`).
 - Token đã bỏ ở OP11B: `Size::TAB_MAX`, `TAB_STRIP`, `PALETTE_ROW`, `SETTINGS_W`, `SETTINGS_H`; thêm `TREEMAP_FULL_H` 440, `ORBIT_EDIT_W` 352 (`ui/tokens.rs`).
-- Còn nợ: sidebar phải (Changes / Files / Git log) chưa làm. Nút quay lại Cài đặt dùng `Icon::ArrowLeft`, nav `Size::SETTINGS_NAV` 256 (Orca `w-64`).
+- Sidebar phải hiện thì thẻ nội dung bỏ lề phải 6, sidebar chạm mép cửa sổ (`shell_card::Inset.right`). Phím `Command::SideRight`: Windows Ctrl+Alt+B, mac Cmd+L (Ctrl+B để lại cho tmux trong terminal); prefs `side_right { open, width, tab }`, mặc định đóng. Nút quay lại Cài đặt dùng `Icon::ArrowLeft`, nav `Size::SETTINGS_NAV` 256 (Orca `w-64`).
 
 ## Liên kết
 

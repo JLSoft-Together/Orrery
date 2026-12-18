@@ -13,3 +13,4 @@
 - Test dùng `StartOpts::default()` nên không mở PTY thật (`term::LocalPty`); `boot::args::parse` bật PTY cho app.
 
 Orca OP7: hộp mở nhanh rộng 660, hàng 28, dùng chung số đo `apps/win/src/ui/kit/quick_look.rs` (palette và switcher cùng khung); `features/quickopen/render.rs` import `quick_look as look`.
+- `apps/win/src/vm/find.rs::FindSource::marks`: Trạng thái git từng file cho cây Files (mặc định rỗng; host chạy `git status`).

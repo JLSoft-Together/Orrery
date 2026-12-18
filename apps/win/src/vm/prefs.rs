@@ -68,6 +68,8 @@ pub struct Prefs {
     pub ccm: BTreeMap<String, String>,
     #[serde(deserialize_with = "or_default")]
     pub side_right: RightSide,
+    #[serde(rename = "ccm.shortcuts", deserialize_with = "or_default")]
+    pub shortcuts: Option<String>,
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
@@ -177,6 +179,7 @@ impl Default for Prefs {
             settings_page: None,
             ccm: BTreeMap::new(),
             side_right: RightSide::default(),
+            shortcuts: None,
         }
     }
 }
@@ -194,6 +197,7 @@ impl Prefs {
         self.log_split = self.log_split.filter(|f| f.is_finite()).map(|f| f.clamp(0.2, 0.8));
         self.log_refs = self.log_refs.sanitized();
         self.side_right = self.side_right.sanitized();
+        self.shortcuts = self.shortcuts.and_then(|s| core_vm::shortcuts::Bindings::load(Some(s.as_str())).stored());
         self.log_refs_view = self.log_refs_view.map(|s| core_vm::git_refs::write_refs_view(core_vm::git_refs::read_refs_view(Some(s.as_str()))));
         self.diff_opts = self.diff_opts.map(|s| core_vm::diff::write_diff_opts(&core_vm::diff::read_diff_opts(Some(s.as_str()), None)));
         self.clash_ignored.retain(|p| !p.is_empty() && p.len() <= 4096);

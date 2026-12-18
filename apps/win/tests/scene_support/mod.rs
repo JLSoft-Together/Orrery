@@ -1,6 +1,7 @@
 #![allow(dead_code)]
 
 mod fix12c;
+mod g5;
 mod launch;
 mod orca;
 mod pages;
@@ -74,5 +75,6 @@ pub fn all() -> Vec<Scene> {
     v.extend(orca::scenes());
     v.extend(side::scenes());
     v.extend(fix12c::scenes());
+    v.extend(g5::scenes());
     v
 }

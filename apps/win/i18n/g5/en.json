@@ -1,0 +1,20 @@
+{
+  "keys.press": "Press keys",
+  "keys.recording": "Press keys, Esc cancels",
+  "keys.conflict": "Already used by {name}",
+  "keys.blocked.incomplete": "Add a key besides the modifiers",
+  "keys.blocked.noModifier": "Add Ctrl, Alt or Shift",
+  "keys.blocked.terminal": "Reserved for the terminal",
+  "keys.blocked.system": "Reserved by the system",
+  "keys.notYet": "{name} is not available yet",
+  "keys.notYetTag": "Not yet",
+  "keys.resetAll": "Reset all",
+  "keys.reset": "Reset to default",
+  "keys.hintEdit": "Click a shortcut to change it. Esc cancels while recording.",
+  "keys.needFolder": "This pane has no folder",
+  "keys.needChanges": "Open a Changes tab to jump to the source",
+  "keys.needFile": "Open a file in Files to show its diff",
+  "keys.groupMax": "Max {max} groups",
+  "keys.navNoBack": "No earlier location",
+  "keys.navNoForward": "No later location"
+}

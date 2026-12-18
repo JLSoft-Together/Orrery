@@ -6,6 +6,10 @@ pub trait ToolPanes {
     fn create(&self, tool: &ToolTab, window: &mut Window, cx: &mut App) -> AnyView;
     fn reveal(&self, view: &AnyView, path: &str, line: Option<u32>, window: &mut Window, cx: &mut App);
     fn focus(&self, view: &AnyView, window: &mut Window, cx: &mut App) -> bool;
+
+    fn location(&self, _: &AnyView, _: &App) -> Option<(String, Option<u32>)> {
+        None
+    }
 }
 
 pub struct NoToolPanes;

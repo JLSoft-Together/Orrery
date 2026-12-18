@@ -2,8 +2,9 @@ use crate::features::changes::{CommitStaged, ToggleChangesSide, ToggleChangesWra
 use crate::features::files::{FindInFile, ToggleSidePanel, ToggleWrap};
 use crate::term::{Copy, Find, Paste};
 use crate::ui::keymap::{WsNew, WsSplitRight};
-use core_vm::shortcuts::Bindings;
-use gpui::{App, KeyBinding, Keystroke, NoAction, OperatingSystem, actions};
+use crate::vm::prefs_store;
+use core_vm::shortcuts::{Bindings, parse_chord};
+use gpui::{App, KeyBinding, KeyBindingMetaIndex, Keystroke, NoAction, OperatingSystem, actions};
 
 actions!(orrery, [Jump, NewSession, Inbox, ToggleView, CycleTheme, Quit, OpenChanges, OpenOrbit, OpenUsage, ToggleCompact, CycleRailMode, FocusRail, ToggleSideRight]);
 
@@ -73,11 +74,58 @@ pub fn bindings(shortcuts: &Bindings, mac: bool, cx: &App) -> Vec<KeyBinding> {
     v
 }
 
+const OWN: KeyBindingMetaIndex = KeyBindingMetaIndex(0x0EEE);
+
+pub fn stored(cx: &App) -> Bindings {
+    Bindings::load(prefs_store::try_get(cx).and_then(|p| p.shortcuts.as_deref()))
+}
+
+fn tagged(v: Vec<KeyBinding>) -> Vec<KeyBinding> {
+    v.into_iter().map(|b| b.with_meta(OWN)).collect()
+}
+
+pub fn install(cx: &mut App) {
+    let v = tagged(bindings(&stored(cx), is_mac(), cx));
+    cx.bind_keys(v);
+}
+
+pub fn reinstall(cx: &mut App) {
+    let ours = tagged(bindings(&stored(cx), is_mac(), cx));
+    let map = cx.key_bindings();
+    {
+        let mut km = map.borrow_mut();
+        let kept: Vec<KeyBinding> = km.bindings().filter(|b| b.meta() != Some(OWN)).cloned().collect();
+        km.clear();
+        km.add_bindings(kept);
+        km.add_bindings(ours);
+    }
+    cx.refresh_windows();
+}
+
+fn os_of(mac: bool) -> OperatingSystem {
+    if mac { OperatingSystem::Mac } else { OperatingSystem::Windows }
+}
+
+pub fn conflict_label(b: &Bindings, id: &str, keys: &[String], mac: bool) -> Option<String> {
+    if let Some(with) = b.find_conflict(id, keys, mac) {
+        return Some(format!("keys.cmd.{with}"));
+    }
+    let want = Keystroke::parse_with_os(&crate::ui::keymap::keystroke(&parse_chord(keys, mac)?)?, os_of(mac)).ok()?;
+    legacy_bindings(mac)
+        .iter()
+        .filter(|l| !l.action().partial_eq(&NoAction) && !l.action().name().starts_with("orrery_cmd::"))
+        .find(|l| l.keystrokes().len() == 1 && l.keystrokes()[0].inner() == &want)
+        .map(|l| action_key(l.action().name()))
+}
+
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ShortcutRow {
     pub key: String,
     pub keys: String,
     pub scope: &'static str,
+    pub id: Option<String>,
+    pub changed: bool,
+    pub missing: bool,
 }
 
 pub fn action_key(name: &str) -> String {
@@ -98,14 +146,25 @@ fn scope(b: &KeyBinding) -> &'static str {
 }
 
 pub fn shortcut_rows() -> Vec<ShortcutRow> {
+    shortcut_rows_for(&Bindings::default())
+}
+
+pub fn shortcut_rows_for(shortcuts: &Bindings) -> Vec<ShortcutRow> {
     let mac = is_mac();
-    let os = if mac { OperatingSystem::Mac } else { OperatingSystem::Windows };
-    let shortcuts = Bindings::default();
+    let os = os_of(mac);
     let mut rows: Vec<ShortcutRow> = Vec::new();
     for slot in core_vm::menu::SLOTS {
-        let Some(stroke) = crate::ui::keymap::command_keystroke(&shortcuts, slot.command_id, mac) else { continue };
+        let id = slot.command_id;
+        let Some(stroke) = crate::ui::keymap::command_keystroke(shortcuts, id, mac) else { continue };
         let Ok(k) = Keystroke::parse_with_os(&stroke, os) else { continue };
-        rows.push(ShortcutRow { key: format!("keys.cmd.{}", slot.command_id), keys: k.display(os).to_string(), scope: "keys.scope.app" });
+        rows.push(ShortcutRow {
+            key: format!("keys.cmd.{id}"),
+            keys: k.display(os).to_string(),
+            scope: "keys.scope.app",
+            id: core_vm::shortcuts::bindings::is_rebindable(id).then(|| id.to_owned()),
+            changed: shortcuts.is_overridden(id),
+            missing: super::keymap_cmd::NO_OP.contains(&id),
+        });
     }
     for b in legacy_bindings(mac).iter().filter(|b| !b.action().partial_eq(&NoAction) && !b.action().name().starts_with("orrery_cmd::")) {
         let keys = b.keystrokes().iter().map(|k| k.display(os).to_string()).collect::<Vec<_>>().join(" ");
@@ -115,7 +174,7 @@ pub fn shortcut_rows() -> Vec<ShortcutRow> {
                 r.keys.push_str(", ");
                 r.keys.push_str(&keys);
             }
-            None => rows.push(ShortcutRow { key, keys, scope }),
+            None => rows.push(ShortcutRow { key, keys, scope, id: None, changed: false, missing: false }),
         }
     }
     rows

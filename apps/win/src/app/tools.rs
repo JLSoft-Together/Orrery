@@ -140,6 +140,12 @@ impl ToolPanes for AppToolPanes {
         }
     }
 
+    fn location(&self, view: &AnyView, cx: &App) -> Option<(String, Option<u32>)> {
+        let files = view.clone().downcast::<FilesView>().ok()?;
+        let f = files.read(cx);
+        Some((f.open_path()?.to_owned(), f.target_line().and_then(|l| u32::try_from(l + 1).ok())))
+    }
+
     fn focus(&self, view: &AnyView, window: &mut Window, cx: &mut App) -> bool {
         let handle = if let Ok(v) = view.clone().downcast::<FilesView>() {
             v.focus_handle(cx)

@@ -11,8 +11,7 @@ use crate::ui::icons::Icon;
 use crate::ui::kit::{self, Tone};
 use crate::ui::tokens::parts::SettingsPage as S;
 use crate::ui::tokens::{Size, Space};
-use gpui::{AnyElement, Context, SharedString, div, prelude::*, uniform_list};
-use std::ops::Range;
+use gpui::{AnyElement, Context, prelude::*};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum SettingsPage {
@@ -91,6 +90,9 @@ pub struct ShortcutItem {
     pub key: String,
     pub keys: String,
     pub scope: &'static str,
+    pub id: Option<String>,
+    pub changed: bool,
+    pub missing: bool,
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -137,36 +139,6 @@ impl SettingsView {
         out
     }
 
-    fn shortcut_rows(&self, range: Range<usize>, cx: &mut Context<Self>) -> Vec<AnyElement> {
-        let flat = self.shortcut_flat();
-        range
-            .filter_map(|ix| flat.get(ix).map(|f| (ix, *f)))
-            .map(|(ix, f)| match f {
-                Flat::Head(scope) => div().id(("set-key-head", ix)).w_full().h(S::ROW_MIN_H).flex().items_end().px(Space::MD).pb(Space::SM).child(kit::menu_section(t(cx, scope), cx)).into_any_element(),
-                Flat::Item(n) => {
-                    let Some(r) = self.shortcuts.get(n) else { return div().into_any_element() };
-                    div()
-                        .id(("set-key", ix))
-                        .debug_selector(move || format!("set-key-{ix}"))
-                        .w_full()
-                        .flex()
-                        .items_center()
-                        .gap(Space::MD)
-                        .h(S::ROW_MIN_H)
-                        .px(Space::MD)
-                        .child(kit::body(t(cx, &r.key), cx).flex_1().min_w_0())
-                        .child(div().w(Size::KEYS_W).flex().justify_end().child(kit::kbd(SharedString::from(r.keys.clone()), cx)))
-                        .into_any_element()
-                }
-            })
-            .collect()
-    }
-
-    pub(super) fn shortcuts_page(&self, cx: &mut Context<Self>) -> AnyElement {
-        let count = self.shortcut_flat().len();
-        let list = uniform_list("set-keys", count, cx.processor(|this, r: Range<usize>, _, cx| this.shortcut_rows(r, cx))).flex_1().min_h_0();
-        div().size_full().flex().flex_col().gap(Space::SM).child(kit::caption(t(cx, "settings.shortcuts.hint"), cx)).child(list).into_any_element()
-    }
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

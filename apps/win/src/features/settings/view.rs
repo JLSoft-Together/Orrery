@@ -39,6 +39,7 @@ pub struct SettingsView {
     pub(super) grants_done: bool,
     pub(super) prompt_title: Entity<TextInput>,
     pub(super) prompt_body: Entity<TextInput>,
+    pub(super) keys: super::keys_edit::KeyEdit,
     _subs: Vec<Subscription>,
 }
 
@@ -107,6 +108,7 @@ impl SettingsView {
             grants_done: false,
             prompt_title,
             prompt_body,
+            keys: super::keys_edit::KeyEdit::new(cx),
             _subs: subs,
         };
         v.load_page(cx);
@@ -121,6 +123,7 @@ impl SettingsView {
         self.page = page;
         self.note = None;
         self.error = None;
+        self.drop_key_edit();
         self.remember_page(cx);
         self.load_page(cx);
         cx.notify();
@@ -229,10 +232,12 @@ impl Render for SettingsView {
             .key_context("Settings")
             .track_focus(&self.focus)
             .relative()
-            .on_key_down(cx.listener(|this, ev: &KeyDownEvent, _, cx| {
+            .on_key_down(cx.listener(|this, ev: &KeyDownEvent, window, cx| {
                 if ev.keystroke.key == "escape" {
                     if this.update_confirm_open() {
                         this.dismiss_install(cx);
+                    } else if this.dismiss_key_edit(window, cx) {
+                        cx.notify();
                     } else if !this.query.is_empty() {
                         this.set_query("", cx);
                     } else {

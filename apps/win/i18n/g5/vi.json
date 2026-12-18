@@ -1,0 +1,20 @@
+{
+  "keys.press": "Bấm phím",
+  "keys.recording": "Bấm phím, Esc để huỷ",
+  "keys.conflict": "Đã dùng cho {name}",
+  "keys.blocked.incomplete": "Thêm một phím ngoài phím bổ trợ",
+  "keys.blocked.noModifier": "Thêm Ctrl, Alt hoặc Shift",
+  "keys.blocked.terminal": "Dành cho terminal",
+  "keys.blocked.system": "Hệ thống đã giữ phím này",
+  "keys.notYet": "{name} chưa có",
+  "keys.notYetTag": "Chưa có",
+  "keys.resetAll": "Khôi phục tất cả",
+  "keys.reset": "Khôi phục mặc định",
+  "keys.hintEdit": "Bấm vào phím tắt để đổi. Esc để huỷ khi đang ghi.",
+  "keys.needFolder": "Pane này chưa có thư mục",
+  "keys.needChanges": "Mở tab Changes để nhảy tới source",
+  "keys.needFile": "Mở một file trong Files để xem diff",
+  "keys.groupMax": "Max {max} nhóm",
+  "keys.navNoBack": "Không có vị trí trước đó",
+  "keys.navNoForward": "Không có vị trí sau đó"
+}

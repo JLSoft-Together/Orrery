@@ -1,7 +1,9 @@
-use super::keymap::shortcut_rows;
+use super::keymap::{ShortcutRow, conflict_label, is_mac, reinstall, shortcut_rows, shortcut_rows_for, stored};
 use super::root::{Page, Root};
-use crate::features::settings::{AboutInfo, SettingsEvent, SettingsPage, SettingsView, ShortcutItem};
+use crate::features::settings::{AboutInfo, KeyHost, SettingsEvent, SettingsPage, SettingsView, ShortcutItem};
+use core_vm::shortcuts::Bindings;
 use gpui::{App, AppContext, Context, Global, Window, WindowHandle};
+use std::rc::Rc;
 
 struct SettingsRoute(WindowHandle<Root>);
 
@@ -16,10 +18,26 @@ pub fn about_info() -> AboutInfo {
     }
 }
 
-pub fn shortcut_items() -> Vec<ShortcutItem> {
-    let mut rows = shortcut_rows();
+fn items_of(mut rows: Vec<ShortcutRow>) -> Vec<ShortcutItem> {
     rows.sort_by_key(|r| r.scope != "keys.scope.app");
-    rows.into_iter().map(|r| ShortcutItem { key: r.key, keys: r.keys, scope: r.scope }).collect()
+    rows.into_iter().map(|r| ShortcutItem { key: r.key, keys: r.keys, scope: r.scope, id: r.id, changed: r.changed, missing: r.missing }).collect()
+}
+
+pub fn shortcut_items() -> Vec<ShortcutItem> {
+    items_of(shortcut_rows())
+}
+
+pub fn shortcut_items_for(b: &Bindings) -> Vec<ShortcutItem> {
+    items_of(shortcut_rows_for(b))
+}
+
+pub fn key_host() -> KeyHost {
+    KeyHost {
+        mac: is_mac(),
+        items: Rc::new(|cx: &App| shortcut_items_for(&stored(cx))),
+        conflict: Rc::new(|id: &str, keys: &[String], cx: &App| conflict_label(&stored(cx), id, keys, is_mac())),
+        apply: Rc::new(reinstall),
+    }
 }
 
 pub(super) fn bind_route(window: &Window, cx: &mut App) {
@@ -47,7 +65,11 @@ impl Root {
         match &self.settings {
             Some((v, _)) => v.update(cx, |v, cx| v.set_page(page, cx)),
             None => {
-                let view = cx.new(|cx| SettingsView::new(page, shortcut_items(), about_info(), cx));
+                let view = cx.new(|cx| {
+                    let mut v = SettingsView::new(page, shortcut_items_for(&stored(cx)), about_info(), cx);
+                    v.set_key_host(key_host(), cx);
+                    v
+                });
                 let sub = cx.subscribe_in(&view, window, |this, _, ev: &SettingsEvent, window, cx| match ev {
                     SettingsEvent::Back => this.close_settings(window, cx),
                 });

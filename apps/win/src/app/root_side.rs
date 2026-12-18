@@ -4,6 +4,7 @@ use crate::features::gitlog::{LogView, OpenCommitFn};
 use crate::features::workspace::layout::ToolTab;
 use crate::features::workspace::{SideRightView, SideTab};
 use crate::ui::tokens::shell::AppRail;
+use crate::window::chrome::own_titlebar;
 use gpui::{AnyElement, AnyView, App, Context, Entity, IntoElement, WeakEntity, Window};
 use std::rc::Rc;
 
@@ -74,10 +75,8 @@ impl Root {
         } else {
             None
         };
-        let shown = self.side_right.update(cx, |s, _| match row {
-            Some(row) => s.place(row),
-            None => s.place(f32::NEG_INFINITY),
-        });
+        let title = own_titlebar() && !window.is_fullscreen();
+        let shown = self.side_right.update(cx, |s, _| s.place(row.unwrap_or(f32::NEG_INFINITY), title));
         shown.map(|_| self.side_right.clone().into_any_element())
     }
 }

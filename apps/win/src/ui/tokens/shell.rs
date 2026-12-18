@@ -10,6 +10,7 @@ impl Frame {
     pub const TITLEBAR_H: Pixels = px(36.0);
     pub const WIN_BTN_W: Pixels = px(46.0);
     pub const WIN_BTN_H: Pixels = px(36.0);
+    pub const CAPTIONS_W: Pixels = px(138.0);
     pub const WIN_BTN_FADE: Duration = Duration::from_millis(100);
     pub const FOLD_PAD_Y: Pixels = px(4.0);
     pub const FOLD_PAD_X: Pixels = px(8.0);
@@ -192,6 +193,8 @@ impl SideRight {
     pub const LABELS_MIN: Pixels = px(300.0);
     pub const STRIP_PAD_X: Pixels = px(8.0);
     pub const CACHE: usize = 6;
+    pub const CARD_STRIP_H: Pixels = px(40.0);
+    pub const TITLE_PAD_R: Pixels = px(4.0);
 }
 
 pub struct Changes;

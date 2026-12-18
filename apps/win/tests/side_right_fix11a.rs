@@ -69,9 +69,11 @@ fn beside_the_card(width: f32, cx: &mut VisualTestContext) {
     near("sidebar width", bar.size.width, width);
     near("sidebar sits right of the card", bar.left(), f32::from(card.right()));
     near("sidebar reaches the window edge", bar.right(), f32::from(win));
-    near("sidebar starts with the card", bar.top(), f32::from(card.top()));
+    near("sidebar column starts at the window top", bar.top(), 0.0);
+    near("sidebar ends with the card", bar.bottom(), f32::from(card.bottom()));
+    near("sidebar title row", bounds(cx, "side-right.title").size.height, 36.0);
     assert!(card.size.width >= px(319.5), "card {card:?} narrower than its min");
-    near("strip", bounds(cx, "side-right.head").size.height, 36.0);
+    near("strip", bounds(cx, "side-right.head").size.height, 40.0);
     near("tab", bounds(cx, "side-right.tab.changes").size.height, 28.0);
 }
 

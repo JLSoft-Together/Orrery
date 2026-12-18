@@ -56,7 +56,9 @@ fn frame(theme: ThemeId, cx: &mut TestAppContext) {
     root.update_in(cx, |r, window, cx| r.run(Command::SideRight, window, cx));
     cx.run_until_parked();
     s.check("side-right.w", w(cx, "side-right"), Want::Eq(350.0), "right-sidebar-width.ts:4-9");
-    s.check("side-right.head", h(cx, "side-right.head"), Want::Eq(36.0), "RightSidebar.tsx:351 h-(--app-header-height)");
+    s.check("side-right.title", h(cx, "side-right.title"), Want::Eq(36.0), "right-sidebar-top-activity-bar.tsx:95 h-(--app-header-height)");
+    s.check("side-right.top", find(cx, "side-right").map(|b| f32::from(b.top())), Want::Eq(0.0), "AppWorkspaceShell.tsx:196 titlebar left of the sidebar");
+    s.check("side-right.head", h(cx, "side-right.head"), Want::Eq(40.0), "right-sidebar-titlebar-drag-regions.ts:12 h-10");
     s.check("side-right.tab", h(cx, "side-right.tab.changes"), Want::Eq(28.0), "activity-bar-buttons.tsx:240 h-7");
     s.check("side-right.card-gap", gap(find(cx, "shell-card"), find(cx, "side-right"), |c, b| b.left() - c.right()), Want::Eq(0.0), "main.css:2063 margin-right -inset");
     s.check("side-right.edge", find(cx, "side-right").map(|b| f32::from(win.width - b.right())), Want::Eq(0.0), "main.css:2063");

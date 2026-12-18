@@ -93,7 +93,7 @@ impl Render for Root {
         });
         let overlay = self.overlay_layer(window, cx);
         let toasts = self.toast_layer(cx);
-        let bar = self.title_bar(!hide_rail, window, cx);
+        let bar = self.title_bar(!hide_rail, side_right.is_some(), window, cx);
         let caption = self.caption_buttons(window, cx);
         let side = (!hide_rail).then(|| self.app_rail(true, cx));
         let frame = kit::canvas_fill(cx)
@@ -125,9 +125,13 @@ impl Render for Root {
                 }
             }));
         let frame = frame.on_drop(cx.listener(|this, paths: &gpui::ExternalPaths, window, cx| this.drop_files(paths.paths(), window, cx)));
+        let row = div().flex_1().min_h_0().flex().children(side).when(list, |d| d.child(self.rail.clone())).child(main);
+        let body = match side_right {
+            Some(panel) => div().flex_1().min_h_0().flex().child(div().flex_1().min_w_0().flex().flex_col().children(bar).child(row)).child(panel),
+            None => div().flex_1().min_h_0().flex().flex_col().children(bar).child(row),
+        };
         super::keymap_cmd::attach(frame, cx)
-            .children(bar)
-            .child(div().flex_1().min_h_0().flex().children(side).when(list, |d| d.child(self.rail.clone())).child(main).children(side_right))
+            .child(body)
             .when(!compact, |d| d.child(sbar))
             .when_some(toasts, |d, o| d.child(o))
             .when_some(overlay, |d, o| d.child(o))

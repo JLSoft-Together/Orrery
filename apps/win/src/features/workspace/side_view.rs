@@ -7,11 +7,14 @@ use crate::ui::shape::{self, Corner};
 use crate::ui::theme::theme;
 use crate::ui::tokens::Type;
 use crate::ui::tokens::parts::Tip;
-use crate::ui::tokens::shell::SideRight;
+use crate::ui::tokens::shell::{Frame, SideRight};
 use crate::vm::prefs::RightSide;
 use crate::vm::prefs_store;
 use std::rc::Rc;
-use gpui::{AnyElement, AnyView, App, ClickEvent, Context, DragMoveEvent, EmptyView, Entity, FontWeight, IntoElement, Pixels, Render, Role, SharedString, Subscription, Window, div, prelude::*};
+use gpui::{
+    AnyElement, AnyView, App, ClickEvent, Context, DragMoveEvent, EmptyView, Entity, FontWeight, IntoElement, Pixels, Render, Role, SharedString, Subscription, Window,
+    WindowControlArea, div, prelude::*,
+};
 
 #[derive(Clone, Copy, Debug)]
 pub struct SideDrag;
@@ -25,6 +28,7 @@ pub struct SideRightView {
     tab: SideTab,
     room: Option<f32>,
     shown: Option<f32>,
+    title: bool,
     root: Option<String>,
     views: Vec<(SideTab, String, AnyView)>,
     adopt: Option<AdoptFn>,
@@ -42,6 +46,7 @@ impl SideRightView {
             tab: saved.tab.as_deref().and_then(SideTab::parse).unwrap_or_default(),
             room: None,
             shown: None,
+            title: false,
             root: None,
             views: Vec::new(),
             adopt: None,
@@ -121,7 +126,8 @@ impl SideRightView {
         }
     }
 
-    pub fn place(&mut self, row: f32) -> Option<f32> {
+    pub fn place(&mut self, row: f32, title: bool) -> Option<f32> {
+        self.title = title;
         self.room = Some(room(row));
         self.shown = fit(self.open, self.width, row);
         self.shown
@@ -182,30 +188,57 @@ impl SideRightView {
             .into_any_element()
     }
 
+    fn close_button(&self, cx: &mut Context<Self>) -> AnyElement {
+        let tip = t(cx, "side.hide");
+        kit::icon_button_sized("side-right-close", Icon::SidebarRight, ButtonSize::Sm, cx)
+            .debug_selector(|| "side-right.close".into())
+            .occlude()
+            .tooltip_show_delay(Tip::DELAY)
+            .tooltip(kit::tooltip(tip, Some(SharedString::new_static("Ctrl+B"))))
+            .on_click(cx.listener(|this, _, _, cx| this.set_open(false, cx)))
+            .into_any_element()
+    }
+
+    fn title_row(&self, cx: &mut Context<Self>) -> AnyElement {
+        let line = theme(cx).extra.side_divider;
+        div()
+            .id("side-right-title")
+            .debug_selector(|| "side-right.title".into())
+            .window_control_area(WindowControlArea::Drag)
+            .flex()
+            .flex_none()
+            .items_center()
+            .justify_end()
+            .h(Frame::TITLEBAR_H)
+            .pr(Frame::CAPTIONS_W + SideRight::TITLE_PAD_R)
+            .border_b_1()
+            .border_color(line)
+            .overflow_hidden()
+            .child(self.close_button(cx))
+            .into_any_element()
+    }
+
     fn head(&self, shown: f32, cx: &mut Context<Self>) -> AnyElement {
         let label = labels(shown);
         let tabs: Vec<AnyElement> = SideTab::ALL.into_iter().map(|tab| self.tab_pill(tab, label, cx)).collect();
-        let (line, fill) = (theme(cx).extra.side_divider, theme(cx).extra.app_canvas);
-        let tip = t(cx, "side.hide");
-        let close = kit::icon_button_sized("side-right-close", Icon::SidebarRight, ButtonSize::Sm, cx)
-            .debug_selector(|| "side-right.close".into())
-            .tooltip_show_delay(Tip::DELAY)
-            .tooltip(kit::tooltip(tip, Some(SharedString::new_static("Ctrl+B"))))
-            .on_click(cx.listener(|this, _, _, cx| this.set_open(false, cx)));
+        let th = theme(cx);
+        let line = th.extra.side_divider;
+        let (fill, h) = if self.title { (th.extra.side_right, SideRight::CARD_STRIP_H) } else { (th.extra.app_canvas, SideRight::HEAD_H) };
+        let close = (!self.title).then(|| self.close_button(cx));
         div()
             .debug_selector(|| "side-right.head".into())
             .flex()
             .flex_none()
             .items_center()
             .gap(SideRight::TAB_GAP)
-            .h(SideRight::HEAD_H)
+            .h(h)
             .px(SideRight::STRIP_PAD_X)
             .border_b_1()
             .border_color(line)
             .bg(fill)
             .overflow_hidden()
             .child(div().flex().flex_1().min_w_0().items_center().gap(SideRight::TAB_GAP).overflow_hidden().children(tabs))
-            .child(close)
+            .children(close)
             .into_any_element()
     }
 
@@ -220,6 +253,7 @@ impl SideRightView {
     fn handle(&self, cx: &mut Context<Self>) -> AnyElement {
         kit::seam_hit("side-right-handle", cx)
             .debug_selector(|| "side-right.handle".into())
+            .occlude()
             .on_drag(SideDrag, |_, _, _, cx| cx.new(|_| EmptyView))
             .on_click(cx.listener(|this, ev: &ClickEvent, _, cx| {
                 if ev.click_count() >= 2 {
@@ -234,6 +268,7 @@ impl Render for SideRightView {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let Some(shown) = self.shown else { return div().id("side-right-off").into_any_element() };
         self.sync_root(cx);
+        let title = self.title.then(|| self.title_row(cx));
         let head = self.head(shown, cx);
         let body = self.body(window, cx);
         let handle = self.handle(cx);
@@ -253,6 +288,7 @@ impl Render for SideRightView {
                 let w = f32::from(ev.bounds.right() - ev.event.position.x);
                 this.set_width(w, cx);
             }))
+            .children(title)
             .child(head)
             .child(body)
             .child(handle)

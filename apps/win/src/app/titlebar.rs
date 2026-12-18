@@ -67,7 +67,7 @@ fn bar_button(id: &'static str, icon: Icon, size: Pixels, pad_x: Pixels, label: 
 }
 
 impl Root {
-    pub(super) fn title_bar(&self, side: bool, window: &Window, cx: &mut Context<Self>) -> Option<AnyElement> {
+    pub(super) fn title_bar(&self, side: bool, side_right: bool, window: &Window, cx: &mut Context<Self>) -> Option<AnyElement> {
         let shown = own_titlebar() && !window.is_fullscreen();
         let host = shown && self.page == Page::Workspace;
         let strip = self.workspace.update(cx, |ws, cx| ws.title_strip(host, cx));
@@ -99,7 +99,7 @@ impl Root {
             }
             None => (self.title_name(active, cx), chrome),
         };
-        let toggle = (self.page == Page::Workspace).then(|| {
+        let toggle = (self.page == Page::Workspace && !side_right).then(|| {
             bar_button("titlebar.side-right", Icon::SidebarRight, Space::PAD, Frame::FOLD_PAD_X, t(cx, "side.toggle"), cx)
                 .mx(Space::XS)
                 .on_click(cx.listener(|this, _, window, cx| this.run(Command::SideRight, window, cx)))
@@ -113,7 +113,7 @@ impl Root {
             .flex_none()
             .flex()
             .items_center()
-            .pr(Frame::WIN_BTN_W * Caption::ALL.len() as f32)
+            .when(!side_right, |d| d.pr(Frame::WIN_BTN_W * Caption::ALL.len() as f32))
             .bg(fill)
             .child(left)
             .child(middle)

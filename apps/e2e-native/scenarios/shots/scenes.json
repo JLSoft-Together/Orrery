@@ -73,7 +73,9 @@
     { "id": "win-settings-shortcuts", "seed": null, "steps": [], "longText": false, "widths": [1280], "platforms": ["win"] },
     { "id": "win-editor-scroll", "seed": null, "steps": [], "longText": false, "widths": [1280], "platforms": ["win"] },
     { "id": "win-editor-hscroll", "seed": null, "steps": [], "longText": false, "widths": [1280], "platforms": ["win"] },
-    { "id": "win-palette-jump", "seed": null, "steps": [], "longText": false, "widths": [1280], "platforms": ["win"] }
+    { "id": "win-palette-jump", "seed": null, "steps": [], "longText": false, "widths": [1280], "platforms": ["win"] },
+    { "id": "win-keys-page", "seed": null, "steps": [], "longText": false, "widths": [1280], "platforms": ["win"] },
+    { "id": "win-keys-record", "seed": null, "steps": [], "longText": false, "widths": [1280], "platforms": ["win"] }
   ],
   "sets": {
     "sample": { "themes": ["galaxy", "orrery-light", "orrery-dark"], "scenes": ["shell-empty"], "locales": ["vi"], "widths": [1280] },

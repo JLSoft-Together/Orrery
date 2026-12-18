@@ -6,7 +6,7 @@
 ## File chính
 | File | Việc |
 |---|---|
-| `host-core/src/update.rs` | giữ nguyên `Prepared`, `prepare_file` (Tauri), `launch`, `restart` (backup `pre-update`, `pending`, `shutdown`); thêm `prepare_channel(data_dir, p, channel)`, `preview_name_ok`, `feed_url`, `env_for`; `mac_script` = `plan::render_sh(mac_apply_plan(..))` |
+| `host-core/src/update.rs` | giữ nguyên `Prepared`, `launch`, `restart` (backup `pre-update`, `pending`, `shutdown`); thêm `prepare_channel(data_dir, p, channel, current)` (luôn qua `native_prepare_check`, `prepare_file` của Tauri đã bỏ), `preview_name_ok`, `feed_url`, `env_for`; `mac_script` = `plan::render_sh(mac_apply_plan(..))` |
 | `host-core/src/update/verify.rs` | minisign (định dạng khoá / chữ ký của cargo-packager): `parse_pubkey`, `parse_signature`, `verify_bytes`, `verify_file` (`ED` blake2b prehash stream, `Ed` đọc cả file max 512 MiB), global signature trusted comment, `sha256_file`, `normalize_sha`, `verify_package` (sha trước, rồi chữ ký), `choose_key`, `pubkey_for` |
 | `host-core/src/update/feed.rs` | `parse_feed` (`latest.json`: `version`, `minOs` chuỗi hoặc `{windows,macos}`, `pubDate` / `pub_date`, `rollback`, `platforms.<key>`), `platform_key`, `expected_name`, `os_version_ok`, `select(feed, Query)` -> `Selection`, `check_downloaded_name` |
 | `host-core/src/update/plan.rs` | `Step` (Attach, WaitExit, RemoveAll, ReplaceBundle, StripQuarantine, Detach, Open, RunInstaller), `Runner` trait (`exec`, `find_app`), `run_plan`, `mac_prepare`, `mac_apply_plan`, `win_plan`, `render_sh`, `SysRunner` (chạy thật) |

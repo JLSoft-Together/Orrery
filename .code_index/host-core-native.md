@@ -1,6 +1,6 @@
 # host-core-native: ipc dispatch, RoutedWorkspace, façade, ffi-swift (WP-01.11, 01.13, 01.14a, 02.0f)
 
-Cửa chung cho mọi vỏ (Tauri hôm nay, mac / win native sau) để gọi lõi mà không qua Tauri.
+Cửa chung cho mọi vỏ (mac / win native) để gọi lõi.
 
 ## Đường vào
 
@@ -31,7 +31,7 @@ Cửa chung cho mọi vỏ (Tauri hôm nay, mac / win native sau) để gọi l�
 - `HostUi` có thêm `set_clipboard_image(bytes)` (ảnh mã hoá, vỏ decode) và `window_background(hex)`; mọi vỏ mới phải cài.
 - Vỏ không truy cập field `HostCore` qua `Shell` (đã bỏ `Deref`): luôn `shell.core.x`.
 - `ffi-swift` chỉ dùng `host_core::facade` (`layer-rules::ffi_swift_uses_only_facade`); hàm façade mới phải có trong `FACADE` + SPEC-00 mục 5.3.
-- `facade::prepare` mở `core_prefs::Prefs` (`HostCore::use_prefs`) và flush ở `at_stop`; vỏ Tauri vẫn tự mở prefs của nó.
+- `facade::prepare` mở `core_prefs::Prefs` (`HostCore::use_prefs`) và flush ở `at_stop`.
 - `mac-core.mjs`: stamp ghi sau cùng (build hỏng không để stamp đúng); lần 2 không đổi gì chỉ stat file, không gọi cargo.
 - Đường nóng `hot.rs`: gọi cb dưới khoá của pane + `RwLock` sink, nên `clear_byte_cb` / `unregister` ở thread khác chỉ trả về khi cb đang chạy xong (sau đó Swift free ctx được); gọi từ trong cb thì hoãn tới sau cb, không chờ. `pause_read` chặn thread IO của pane (deadline chờ resume max 5s rồi tự resume); hub chỉ có 2 worker `term-hub` nên pause nhiều pane cùng lúc làm pane khác chờ. Panic trong cb bị `catch_unwind`.
 

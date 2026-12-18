@@ -66,16 +66,15 @@ pub fn platform_key(os: Os, arch: &str) -> Option<&'static str> {
     }
 }
 
-pub fn asset_stem(channel: Channel) -> Option<&'static str> {
+pub fn asset_stem(channel: Channel) -> &'static str {
     match channel {
-        Channel::Preview => Some("Orrery_Preview"),
-        Channel::Stable => Some("Orrery"),
-        Channel::Tauri => None,
+        Channel::Preview => "Orrery_Preview",
+        Channel::Stable => "Orrery",
     }
 }
 
 pub fn expected_name(channel: Channel, os: Os, arch: &str, version: &str) -> Option<String> {
-    let stem = asset_stem(channel)?;
+    let stem = asset_stem(channel);
     match os {
         Os::Windows => Some(format!("{stem}_Setup_{version}.exe")),
         Os::MacOs => {
@@ -160,7 +159,6 @@ pub struct Query<'a> {
 }
 
 pub fn select(feed: &NativeFeed, q: &Query) -> Result<Selection, UpdateError> {
-    asset_stem(q.channel).ok_or(UpdateError::WrongChannel)?;
     let key = platform_key(q.os, q.arch).ok_or(UpdateError::NoAsset)?;
     let asset = feed.platforms.get(key).ok_or(UpdateError::NoAsset)?;
     if !is_newer(&feed.version, q.current) {

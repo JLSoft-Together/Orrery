@@ -52,6 +52,7 @@ pub struct WorkspaceView {
     pub(super) head_press: super::head_menu::HeadMenuPress,
     pub(super) title_host: bool,
     pub(super) hover: super::hover::Hover,
+    pub(super) trail: core_vm::nav::Trail,
     _obs: Subscription,
 }
 
@@ -85,6 +86,7 @@ impl WorkspaceView {
             head_press: Default::default(),
             title_host: false,
             hover: Default::default(),
+            trail: super::trail::empty_trail(),
             _obs: obs,
         }
     }
@@ -255,6 +257,11 @@ impl WorkspaceView {
     }
 
     pub fn open_file(&mut self, root: &str, path: &str, line: Option<u32>, window: &mut Window, cx: &mut Context<Self>) {
+        self.record_spot(root, path, line);
+        self.reveal_file(root, path, line, window, cx);
+    }
+
+    pub(super) fn reveal_file(&mut self, root: &str, path: &str, line: Option<u32>, window: &mut Window, cx: &mut Context<Self>) {
         let tool = ToolTab::Files { root: root.to_owned() };
         let id = self.layout.open_tool(tool.clone());
         self.after_change(window, cx);
@@ -264,6 +271,7 @@ impl WorkspaceView {
     }
 
     pub fn open_file_right(&mut self, root: &str, path: &str, line: Option<u32>, window: &mut Window, cx: &mut Context<Self>) {
+        self.record_spot(root, path, line);
         let tool = ToolTab::Files { root: root.to_owned() };
         let id = self.layout.open_tool_right(tool.clone());
         self.after_change(window, cx);

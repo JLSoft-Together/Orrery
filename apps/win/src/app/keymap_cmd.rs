@@ -13,25 +13,15 @@ pub enum Handler {
     Palette(PaletteKind),
     QuickOpen,
     Search,
+    Notes,
+    JumpSource,
+    ShowDiff,
+    GroupAdd,
+    Nav(i32),
     Noop,
 }
 
-pub const NO_OP: &[&str] = &[
-    "wsSplitDown",
-    "wsShareMode",
-    "wsRecent",
-    "wsOutline",
-    "wsUsages",
-    "wsBookmark",
-    "wsNavBack",
-    "wsNavForward",
-    "wsJumpSource",
-    "wsShowDiff",
-    "wsNotes",
-    "wsGroupAdd",
-    "wsAccountNext",
-    "wsDropTerm",
-];
+pub const NO_OP: &[&str] = &["wsSplitDown", "wsShareMode", "wsOutline", "wsUsages", "wsBookmark", "wsAccountNext", "wsDropTerm"];
 
 pub fn handler(id: &str) -> Handler {
     match id {
@@ -50,8 +40,14 @@ pub fn handler(id: &str) -> Handler {
         "wsPrompts" => Handler::Run(Command::Tool(ToolCmd::Prompts)),
         "palette" | "paletteTerm" => Handler::Palette(PaletteKind::Commands),
         "wsOldestWait" => Handler::Palette(PaletteKind::Jump),
-        "wsQuickOpen" => Handler::QuickOpen,
+        "wsQuickOpen" | "wsRecent" => Handler::QuickOpen,
         "wsSearch" => Handler::Search,
+        "wsNotes" => Handler::Notes,
+        "wsJumpSource" => Handler::JumpSource,
+        "wsShowDiff" => Handler::ShowDiff,
+        "wsGroupAdd" => Handler::GroupAdd,
+        "wsNavBack" => Handler::Nav(-1),
+        "wsNavForward" => Handler::Nav(1),
         _ => Handler::Noop,
     }
 }
@@ -63,7 +59,12 @@ impl Root {
             Handler::Palette(k) => self.open_palette(k, window, cx),
             Handler::QuickOpen => self.open_quick_open(window, cx),
             Handler::Search => self.open_search_here(window, cx),
-            Handler::Noop => {}
+            Handler::Notes => self.notes_here(window, cx),
+            Handler::JumpSource => self.jump_source(window, cx),
+            Handler::ShowDiff => self.show_diff_here(window, cx),
+            Handler::GroupAdd => self.group_add(window, cx),
+            Handler::Nav(step) => self.nav_trail(step, window, cx),
+            Handler::Noop => self.not_yet(id, cx),
         }
     }
 }

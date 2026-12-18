@@ -29,11 +29,10 @@ fn shared_identity_matches_the_places_that_really_use_it() {
 
 #[test]
 fn only_preview_has_its_own_app_id_aumid_and_bundle() {
-    assert_eq!(Channel::Tauri.app_id(), "dev.ccm.monitor");
     assert_eq!(Channel::Stable.app_id(), "dev.ccm.monitor");
     assert_eq!(Channel::Preview.app_id(), "dev.ccm.monitor.preview");
     assert_eq!(Channel::Preview.aumid(), "dev.ccm.monitor.preview");
-    assert_eq!(Channel::Stable.aumid(), Channel::Tauri.aumid());
+    assert_eq!(Channel::Stable.aumid(), RELEASE_ID);
     assert_eq!(Channel::Preview.bundle_dir(), "Orrery Preview.app");
     assert_eq!(Channel::Stable.bundle_dir(), "Orrery.app");
     assert_eq!(Channel::Preview.display_name(), "Orrery Preview");
@@ -52,7 +51,8 @@ fn debug_builds_use_the_dev_id_for_every_channel() {
 fn build_value_picks_the_channel() {
     assert_eq!(from_build(Some("preview")), Channel::Preview);
     assert_eq!(from_build(Some(" Stable ")), Channel::Stable);
-    assert_eq!(from_build(Some("tauri")), Channel::Tauri);
+    assert_eq!(from_build(Some("tauri")), Channel::Stable);
+    assert_eq!(Channel::parse("tauri"), None);
     assert_eq!(from_build(Some("qa")), Channel::Stable);
     assert_eq!(from_build(None), Channel::Stable);
     for c in ALL {
@@ -70,10 +70,8 @@ fn version_json_names_a_channel_used_when_the_build_sets_none() {
 
 #[test]
 fn feeds_follow_the_channel() {
-    assert_eq!(Channel::Tauri.feed(), None);
-    assert_eq!(Channel::Preview.feed(), Some("feed-preview"));
-    assert_eq!(Channel::Stable.feed(), Some("feed-stable"));
-    assert!(!Channel::Tauri.is_native());
+    assert_eq!(Channel::Preview.feed(), "feed-preview");
+    assert_eq!(Channel::Stable.feed(), "feed-stable");
 }
 
 #[test]

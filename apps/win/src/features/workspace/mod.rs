@@ -1,6 +1,7 @@
 mod agent_bar;
 pub mod chat;
 mod clash;
+mod grow;
 mod head;
 pub mod head_fit;
 mod head_menu;
@@ -16,6 +17,7 @@ mod render;
 pub mod side_right;
 mod side_view;
 pub mod tools;
+mod trail;
 mod view;
 
 pub use agent_bar::{AgentTool, reset_text};

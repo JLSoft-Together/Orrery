@@ -14,7 +14,7 @@ Khung ngoài của `apps/win` theo Orca. Report: `.planning/native-ui/wp/ORCA-OP
 | Status bar cao 24 | `apps/win/src/features/statusbar/view.rs::statusbar` |
 | Khung 7 trang (inbox, orbit, usage, run, devices, disk, history) | selector `page.<n>` và `page.<n>.head` (cao `Size::PAGE_HEAD` 48), `kit::page_header`, `kit::canvas_fill` |
 | Settings là trang `Page::Settings` của cửa sổ chính (nút quay lại, vào 180 ms, Esc xoá tìm rồi quay lại) | `apps/win/src/app/settings_win.rs::open_settings`, `Root::open_settings_page`, `Root::close_settings`, `SettingsRoute`; `SettingsEvent::Back` |
-| Palette đặt cách trên 20% cửa sổ | `apps/win/src/app/root_view.rs::PALETTE_TOP`, kit `ui/kit/quick_look.rs` |
+| Palette đặt cách trên 20% cửa sổ, Jump rộng 900 cách trên min(10%, 64) | `apps/win/src/features/palette/layout.rs::top_offset`, `frame_width`, kit `ui/kit/quick_look.rs` |
 
 ## Bất biến
 

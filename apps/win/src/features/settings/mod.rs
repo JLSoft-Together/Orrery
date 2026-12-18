@@ -1,6 +1,8 @@
 mod access;
 mod data;
 mod frame;
+mod keys_edit;
+mod keys_view;
 pub mod look;
 mod page_general;
 mod page_more;
@@ -16,6 +18,7 @@ mod update_view;
 mod view;
 
 pub use data::{Then, page_channels};
+pub use keys_edit::KeyHost;
 pub use page_more::{PICK_AUTO, account_group};
 pub use page_notify::{TeleStep, tele_steps};
 pub use page_remote::{Paired, paired};

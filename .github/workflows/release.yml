@@ -17,11 +17,8 @@ on:
       notes:
         description: Release notes (markdown)
         required: true
-      bridge_tag:
-        description: stable only, tag of the 4.2.N release that supplies the bridge assets, e.g. v4.2.3
-        required: false
       make_latest:
-        description: stable only, mark as latest (leave off until 4.2.x has been latest for 45 days, C15)
+        description: stable only, mark as latest
         type: boolean
         default: true
 
@@ -52,17 +49,6 @@ jobs:
             preview) [[ "$TAG" =~ ^preview-v5\.[0-9]+\.[0-9]+-preview\.[0-9]+$ ]] || { echo "::error::preview channel needs a preview-v5.x.y-preview.N tag"; exit 1; } ;;
             stable) [[ "$TAG" =~ ^v5\.[0-9]+\.[0-9]+$ ]] || { echo "::error::stable channel needs a v5.x.y tag"; exit 1; } ;;
           esac
-      - name: Fetch the 4.2.N bridge assets
-        if: inputs.channel == 'stable'
-        env:
-          GH_TOKEN: ${{ github.token }}
-          BRIDGE_TAG: ${{ inputs.bridge_tag }}
-        run: |
-          if [[ ! "$BRIDGE_TAG" =~ ^v4\.2\.[0-9]+$ ]]; then
-            echo "::error::bridge_tag must be a v4.2.N tag"
-            exit 1
-          fi
-          gh release download "$BRIDGE_TAG" --repo "$GITHUB_REPOSITORY" --dir dist --pattern 'Orrery-Setup-4.2.*.exe' --pattern 'Orrery-4.2.*-arm64.dmg' --pattern 'Orrery-4.2.*-x64.dmg'
       - name: Check release assets before publish
         env:
           CHANNEL: ${{ inputs.channel }}

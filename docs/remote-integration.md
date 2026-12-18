@@ -169,7 +169,7 @@ Lệnh cần xác nhận trả ngay `{re, ok:true, confirm: cid}`; event `confir
 
 #### 4.6.1 Quét secret khi push / commit từ điện thoại
 Host (`remote/secret_gate.rs`) và core (`core-desk/src/preview/ipc_guard.rs`, kênh nội bộ `desk:git-*`, điện thoại không gọi thẳng được) tự quyết, không cần app điện thoại mới:
-- `scan`, `tree`, `target` do điện thoại gửi luôn bị bỏ. Host bật quét theo `ccm.secretGuard` của máy tính (chưa đặt = bật, `"0"` = tắt). **Bản Tauri không gọi `HostCore::use_prefs`, nên tắt quét ở đó không có tác dụng với điện thoại (vẫn quét).**
+- `scan`, `tree`, `target` do điện thoại gửi luôn bị bỏ. Host bật quét theo `ccm.secretGuard` của máy tính (chưa đặt = bật, `"0"` = tắt).
 - Hai bước: `desk:git-push-check` / `git-commit-check` quét và trả dấu vân tay; kiểm lại quyền của máy; `git-push-pinned` / `git-commit-pinned` chỉ chạy khi dấu vân tay còn khớp. Push chốt hash + SHA-256 của push URL. Commit chốt SHA-256 của HEAD + `git diff --cached --raw`; lệch thì quét lại, max 3 lần rồi hỏi.
 - Allow: chỉ nhận `.orrery-secret-allow` ở nhánh remote đang theo dõi, hoặc ở commit gốc của phần chưa push. Dòng có `orrery-secret-allow` và chính file allow đều bị quét. Push / commit từ máy tính giữ cách cũ. File allow đổi trong phần push / commit thì hỏi ("Tắt bớt kiểm secret").
 - Merge commit: quét dòng không có ở nhánh cha nào (`--cc`). File UTF-16 (có BOM) không đọc được nên báo "chưa kiểm hết"; UTF-16 không BOM vẫn bị coi là nhị phân, không cảnh báo.

@@ -36,8 +36,8 @@ use super::*;
     #[test]
     fn a_missing_file_is_not_prepared() {
         let d = scratch("missing");
-        assert_eq!(prepare_file(&d, &json!({ "file": "/definitely/missing.dmg" })), Err("install"));
-        assert_eq!(prepare_file(&d, &json!({})), Err("install"));
+        assert_eq!(prepare_channel(&d, &json!({ "file": "/definitely/missing.dmg" }), Channel::Stable, "5.0.0"), Err("install"));
+        assert_eq!(prepare_channel(&d, &json!({}), Channel::Stable, "5.0.0"), Err("install"));
         let _ = std::fs::remove_dir_all(d);
     }
 

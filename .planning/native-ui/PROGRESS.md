@@ -4,7 +4,7 @@ Nhật ký chạy dần, mới nhất ở cuối. Trạng thái từng WP: `wp-s
 
 ## Tóm tắt hiện tại
 
-- Handoff: `.planning/HANDOFF-2026-12-18-1655-win.md`. Nhánh `feat/push-phone-fixes` = `96b52a61`. `origin/master` = `master` = `a2d1d030` (push 18/12 16:5x).
+- Handoff: `.planning/HANDOFF-2026-12-18-2330-win.md`. Nhánh `feat/push-phone-fixes`, origin/master `c689e8c1`, 10 commit chưa push.
 - Mục tiêu: UI native giống hệt Orca (`SPEC-12`). OP1..OP11, FIX10A/B, FIX11A/B/C, FIX12A..D đã commit + push.
 - Kế: lượt toàn bộ trên a2d1d030, lệch còn lại (numstat Changes, palette Jump, toast ghost), OP3 nợ, gói G.
 
@@ -62,3 +62,4 @@ Nhật ký chạy dần, mới nhất ở cuối. Trạng thái từng WP: `wp-s
 - [x] Lượt 23 (master local `39c21661`): win 1933 / 2 đỏ: `arch` thiếu thư mục `g5/` trong danh sách catalog (sửa `7318956b`), `perf_orbit` board 68.8 / 71.1 / 73.3 ms chạy riêng lúc máy rảnh (ngưỡng 60; sáng 98f526b2 xanh). host-core/ui-api/ffi-swift 2022/0, clippy sạch, index 0 lỗi.
 - [~] PERF-ORBIT-1218 (sonnet): bisect `98f526b2..7318956b`, đo xen kẽ, sửa không nới ngưỡng. Chưa push gì sau `c689e8c1`.
 - [x] PERF-ORBIT-1218: không hồi quy. A/B xen kẽ `98f526b2` 65.9/67.5/70.0 ms, HEAD 64.0/62.7/65.1 ms; cùng commit sáng xanh nay đỏ do máy tải nền ~40% (Discord, chrome, remoting). Board debug ~64ms sát ngưỡng 60. Đề xuất gói tối ưu board 30x6 riêng (đo A/B).
+- [x] 23:30 Handoff mới: `.planning/HANDOFF-2026-12-18-2330-win.md`.

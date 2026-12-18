@@ -7,9 +7,7 @@ use crate::ui::kit::{self, ButtonKind, SplitSpec, Tone};
 use crate::ui::tokens::{Size, Space};
 use crate::vm::status::Status;
 use crate::vm::tree::project_name;
-use gpui::{AnyElement, ClickEvent, Context, IntoElement, KeyDownEvent, MouseButton, MouseMoveEvent, MouseUpEvent, Render, SharedString, Window, div, prelude::*, uniform_list};
-use std::ops::Range;
-use std::rc::Rc;
+use gpui::{AnyElement, ClickEvent, Context, IntoElement, KeyDownEvent, MouseButton, MouseMoveEvent, MouseUpEvent, Render, SharedString, Window, div, list, prelude::*};
 
 impl ChangesView {
     pub(super) fn note_line(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
@@ -37,8 +35,8 @@ impl ChangesView {
     }
 
     fn side_panel_el(&self, cx: &mut Context<Self>) -> AnyElement {
-        let rows = Rc::new(list_rows(&self.state.files, self.collapsed));
-        let files = uniform_list("chg-files", rows.len(), cx.processor(move |this, r: Range<usize>, _, cx| this.list_items(&rows, r, cx))).flex_1().min_h_0();
+        let rows = self.file_list.sync(list_rows(&self.state.files, self.collapsed));
+        let files = list(self.file_list.state.clone(), cx.processor(move |this, rix: usize, _, cx| this.list_item(&rows, rix, cx))).flex_1().min_h_0();
         div().size_full().flex().flex_col().child(files).children(self.note_line(cx)).child(kit::rule(cx)).child(self.commit_box(cx)).into_any_element()
     }
 
@@ -123,6 +121,12 @@ impl ChangesView {
         }
         let (title, body, ok): (SharedString, SharedString, &str) = match c {
             Confirm::DiscardFile(f) => (t(cx, "changes.confirm.discardFile"), SharedString::from([vec![f.change.path.clone(), t(cx, super::flow::discard_reason(f.change.kind)).to_string()], f.preview.clone()].concat().join("\n")), "changes.discard"),
+            Confirm::DiscardAll(p) => {
+                let shown: Vec<String> = p.changes.iter().take(super::flow::PREVIEW_LINES).map(|f| f.path.clone()).collect();
+                let more = p.changes.len().saturating_sub(shown.len());
+                let tail = if more > 0 { vec![t_args(cx, "changes.confirm.discardAllMore", &[("count", more.to_string())]).to_string()] } else { Vec::new() };
+                (t_args(cx, "changes.confirm.discardAll", &[("count", p.changes.len().to_string())]), SharedString::from([shown, tail].concat().join("\n")), "changes.discardAll")
+            }
             Confirm::AbortMerge { kind, guard } => (
                 t_args(cx, "changes.merge.abortTitle", &[("kind", t(cx, super::flow::merge_key(kind)).to_string())]),
                 t_args(cx, "changes.merge.abortBody", &[("count", guard.as_ref().map_or(0, |g| g.count).to_string())]),

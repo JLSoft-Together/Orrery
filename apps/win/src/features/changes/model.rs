@@ -20,6 +20,7 @@ pub enum Phase {
 #[derive(Clone, Debug, PartialEq)]
 pub enum Confirm {
     DiscardFile(super::flow::DiscardPlan),
+    DiscardAll(super::flow::DiscardAllPlan),
     AbortMerge { kind: String, guard: Option<crate::vm::git_flow::TreeGuard> },
     DiscardHunk { path: String, hunk: usize, side: GitDiffSide, patch: String, preview: Vec<String> },
     RevertBlock { path: String, block: usize, side: GitDiffSide, patch: String, preview: Vec<String> },

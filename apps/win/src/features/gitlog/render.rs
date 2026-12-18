@@ -1,3 +1,4 @@
+use super::boundary::{Slot, boundary_graph, display_len, head_graph, slot_at};
 use super::model::{SPLIT_DEFAULT, clamp_split, columns_for, graph_width, split_from_drag, wants_more};
 use super::view::{LogView, Menu};
 use crate::ui::i18n::{I18n, t, t_args};
@@ -30,26 +31,40 @@ impl LogView {
     fn commit_rows(&self, range: Range<usize>, cx: &mut Context<Self>) -> Vec<AnyElement> {
         let th = theme(cx).clone();
         let colors = palette(&th);
-        let lanes = core_vm::graph::graph_width(&self.state.rows);
+        let boundary = self.boundary;
+        let synth = boundary.and_then(|at| self.state.rows.get(at)).map(boundary_graph);
+        let lanes = core_vm::graph::graph_width(&self.state.rows).max(synth.as_ref().map_or(1, |g| g.width));
         let cols = columns_for(self.table_w.get(), graph_width(lanes));
         let remotes: Vec<String> = self.state.refs.as_ref().map(|r| r.remotes.iter().map(|g| g.name.clone()).collect()).unwrap_or_default();
         let head = self.state.refs.as_ref().and_then(|r| r.head.hash.clone());
+        let branch = self.state.refs.as_ref().and_then(|r| r.head.branch.clone()).unwrap_or_default();
         let locale = cx.global::<I18n>().locale().as_str();
         let zone = super::view::zone();
-        if let Some(last) = range.end.checked_sub(1)
-            && wants_more(last, self.state.commits.len())
-        {
-            self.request_more_later(cx);
+        if let Some(last) = range.end.checked_sub(1) {
+            let last = match slot_at(last, boundary) {
+                Slot::Commit(i) => i,
+                Slot::Boundary => last,
+            };
+            if wants_more(last, self.state.commits.len()) {
+                self.request_more_later(cx);
+            }
         }
         range
-            .filter_map(|ix| Some((ix, self.state.commits.get(ix)?.clone(), self.state.rows.get(ix)?.clone())))
-            .map(|(ix, c, graph)| {
+            .filter_map(|d| {
+                let ix = match slot_at(d, boundary) {
+                    Slot::Boundary => return synth.clone().map(|g| self.boundary_row(g, lanes, colors, &branch, (cols.author, cols.date), cx)),
+                    Slot::Commit(ix) => ix,
+                };
+                let (c, mut graph) = (self.state.commits.get(ix)?.clone(), self.state.rows.get(ix)?.clone());
+                if boundary == Some(ix) {
+                    graph = head_graph(&graph);
+                }
                 let sel = self.state.selected.as_deref() == Some(c.hash.as_str());
                 let is_head = head.as_deref() == Some(c.hash.as_str());
                 let inner = if sel { th.fill_strong } else { th.surface };
                 let labels = parse_decorations(&c.refs, &remotes);
                 let incoming = !labels.is_empty() && labels.iter().all(|l| l.kind == RefKind::Remote);
-                let node = node_kind(is_head, c.parents.len() > 1, incoming, self.is_outgoing(&c.hash));
+                let node = node_kind(is_head, c.parents.len() > 1, incoming, false);
                 let mut row = kit::list_row(("log-row", ix), sel, cx)
                     .debug_selector(move || format!("log-row-{ix}"))
                     .h(Size::LOG_ROW)
@@ -78,9 +93,11 @@ impl LogView {
                 if cols.date {
                     row = row.child(kit::truncate(SharedString::from(short_date(c.time * 1000, locale, &zone))).flex_none().w(Size::LOG_DATE));
                 }
-                row.on_click(cx.listener(move |this, _, window, cx| this.pick_commit(ix, window, cx)))
-                .on_mouse_down(MouseButton::Right, cx.listener(move |this, ev: &MouseDownEvent, _, cx| this.toggle_menu(Menu::Row { at: ev.position, ix }, cx)))
-                .into_any_element()
+                Some(
+                    row.on_click(cx.listener(move |this, _, window, cx| this.pick_commit(ix, window, cx)))
+                        .on_mouse_down(MouseButton::Right, cx.listener(move |this, ev: &MouseDownEvent, _, cx| this.toggle_menu(Menu::Row { at: ev.position, ix }, cx)))
+                        .into_any_element(),
+                )
             })
             .collect()
     }
@@ -193,7 +210,7 @@ impl LogView {
         )
         .absolute()
         .size_full();
-        let list = uniform_list("log-table", s.commits.len(), cx.processor(|this, r: Range<usize>, _, cx| this.commit_rows(r, cx))).track_scroll(&self.table).size_full();
+        let list = uniform_list("log-table", display_len(s.commits.len(), self.boundary), cx.processor(|this, r: Range<usize>, _, cx| this.commit_rows(r, cx))).track_scroll(&self.table).size_full();
         div()
             .relative()
             .size_full()

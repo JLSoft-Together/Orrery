@@ -3,6 +3,7 @@ mod comments;
 mod commit;
 mod compact;
 mod conflict;
+mod discard_all;
 pub mod flow;
 pub mod model;
 mod model_inline;

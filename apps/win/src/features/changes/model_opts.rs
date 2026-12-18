@@ -145,9 +145,10 @@ impl ChangesState {
     }
 
     pub fn neighbor_file(&self, delta: i32) -> Option<String> {
-        let at = self.selected.as_deref().and_then(|p| self.files.iter().position(|f| f.path == p))?;
+        let order = super::sections::ordered_paths(&self.files);
+        let at = self.selected.as_deref().and_then(|p| order.iter().position(|f| f == p))?;
         let to = if delta < 0 { at.checked_sub(1)? } else { at + 1 };
-        self.files.get(to).map(|f| f.path.clone())
+        order.get(to).cloned()
     }
 
     pub fn step_change(&mut self, delta: i32) -> StepResult {

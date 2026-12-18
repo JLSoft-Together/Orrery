@@ -1,14 +1,13 @@
 use super::model::kind_tone;
-use super::sections::{ListRow, in_section, row_selected};
+use super::sections::{ListRow, Sec, in_sec, row_selected};
 use super::view::ChangesView;
 use crate::ui::i18n::{t, t_args};
 use crate::ui::icons::Icon;
 use crate::ui::kit::{self, Tone};
 use crate::ui::theme::theme;
-use crate::ui::tokens::{Size, Space, Type};
+use crate::ui::tokens::{Radius, Size, Space, Type};
 use crate::vm::git::GitDiffSide;
 use gpui::{AnyElement, Context, FontWeight, IntoElement, SharedString, div, prelude::*};
-use std::ops::Range;
 
 fn tag(side: GitDiffSide, ix: usize) -> String {
     match side {
@@ -18,45 +17,51 @@ fn tag(side: GitDiffSide, ix: usize) -> String {
 }
 
 impl ChangesView {
-    pub(super) fn list_items(&self, rows: &[ListRow], range: Range<usize>, cx: &mut Context<Self>) -> Vec<AnyElement> {
+    pub(super) fn list_item(&self, rows: &[ListRow], rix: usize, cx: &mut Context<Self>) -> AnyElement {
         let chars = kit::path_chars(kit::side_width(self.side_panel(cx).width), Size::ICON * 6.0);
-        range
-            .filter_map(|rix| rows.get(rix).map(|r| (rix, *r)))
-            .filter_map(|(rix, row)| match row {
-                ListRow::Head { side, count } => Some(self.section_head(rix, side, count, cx)),
-                ListRow::File { ix, side } => self.file_item(rix, ix, side, chars, cx),
-            })
-            .collect()
+        match rows.get(rix).copied() {
+            Some(ListRow::Head { sec, count }) => self.section_head(rix, sec, count, cx),
+            Some(ListRow::File { ix, side }) => self.file_item(rix, ix, side, chars, cx).unwrap_or_else(|| div().into_any_element()),
+            None => div().into_any_element(),
+        }
     }
 
     fn row_counts(&self, side: GitDiffSide, path: &str) -> Option<(usize, usize)> {
         self.numstat.get(side, path).or_else(|| self.shown_counts().filter(|(p, _, _)| p == path && side == self.state.side).map(|(_, a, r)| (a, r)))
     }
 
-    fn section_head(&self, rix: usize, side: GitDiffSide, count: usize, cx: &mut Context<Self>) -> AnyElement {
+    fn section_head(&self, rix: usize, sec: Sec, count: usize, cx: &mut Context<Self>) -> AnyElement {
         let (hover, muted) = (theme(cx).extra.rail_hover, theme(cx).ink_muted);
-        let collapsed = self.collapsed.is(side);
-        let (key, sel) = match side {
-            GitDiffSide::Unstaged => ("changes.section.changes", "chg-sec-u"),
-            GitDiffSide::Staged => ("changes.side.staged", "chg-sec-s"),
+        let collapsed = self.collapsed.has(sec);
+        let (key, sel) = match sec {
+            Sec::Conflicts => ("changes.section.conflicts", "chg-sec-c"),
+            Sec::Changes => ("changes.section.changes", "chg-sec-u"),
+            Sec::Staged => ("changes.side.staged", "chg-sec-s"),
         };
         let label = SharedString::from(t(cx, key).to_uppercase());
-        let any = self.state.files.iter().any(|f| in_section(f, side) && !super::flow::is_conflict(f));
-        let action = match side {
-            GitDiffSide::Unstaged => any.then(|| {
+        let any = self.state.files.iter().any(|f| in_sec(f, sec) && !super::flow::is_conflict(f));
+        let discard = (sec == Sec::Changes && any).then(|| {
+            kit::icon_button("chg-discard-all", Icon::Undo, cx).debug_selector(|| "chg-discard-all".to_owned()).tooltip(kit::tip(t(cx, "changes.discardAll"))).on_click(cx.listener(|this, _, _, cx| {
+                cx.stop_propagation();
+                this.request_discard_all(cx)
+            }))
+        });
+        let action = match sec {
+            Sec::Conflicts => None,
+            Sec::Changes => any.then(|| {
                 kit::icon_button("chg-stage-all", Icon::Plus, cx).debug_selector(|| "chg-stage-all".to_owned()).tooltip(kit::tip(t(cx, "changes.stageAll"))).on_click(cx.listener(|this, _, _, cx| {
                     cx.stop_propagation();
                     this.stage_all(true, cx)
                 }))
             }),
-            GitDiffSide::Staged => any.then(|| {
+            Sec::Staged => any.then(|| {
                 kit::icon_button("chg-unstage-all", Icon::Minus, cx).debug_selector(|| "chg-unstage-all".to_owned()).tooltip(kit::tip(t(cx, "changes.unstageAll"))).on_click(cx.listener(|this, _, _, cx| {
                     cx.stop_propagation();
                     this.stage_all(false, cx)
                 }))
             }),
         };
-        div()
+        let row = div()
             .id(("chg-sec", rix))
             .debug_selector(move || sel.to_owned())
             .h(Size::LOG_ROW)
@@ -64,18 +69,20 @@ impl ChangesView {
             .flex()
             .items_center()
             .gap(Space::XS)
-            .pl(Space::SM)
-            .pr(Space::MD)
+            .pl(Space::MD)
+            .pr(Space::XS)
+            .rounded(Radius::TAG)
             .cursor_pointer()
             .hover(move |s| s.bg(hover))
             .text_color(muted)
-            .on_click(cx.listener(move |this, _, _, cx| this.toggle_section(side, cx)))
+            .on_click(cx.listener(move |this, _, _, cx| this.toggle_section(sec, cx)))
             .child(div().min_w_0().truncate().text_size(Type::XS).font_weight(FontWeight::SEMIBOLD).child(label))
             .child(div().flex_none().text_size(Type::X2S).child(SharedString::from(count.to_string())))
             .child(kit::icon(if collapsed { Icon::ChevronRight } else { Icon::ChevronDown }, Tone::Tertiary, cx))
             .child(div().flex_1())
-            .children(action)
-            .into_any_element()
+            .children(discard)
+            .children(action);
+        div().w_full().pt(Space::XL).pb(Space::XS).pl(Space::XS).pr(Space::XL).debug_selector(move || format!("{sel}-box")).child(row).into_any_element()
     }
 
     fn file_item(&self, rix: usize, ix: usize, side: GitDiffSide, chars: usize, cx: &mut Context<Self>) -> Option<AnyElement> {

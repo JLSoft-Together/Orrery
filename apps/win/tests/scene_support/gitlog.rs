@@ -23,7 +23,7 @@ fn log(_: &mut Window, cx: &mut App) -> AnyView {
 }
 
 fn log_ahead(_: &mut Window, cx: &mut App) -> AnyView {
-    let deps = LogDeps { src: Arc::new(SampleGitLogSource::with_ahead(120, 3)), watcher: Arc::new(ManualWatcher::default()) };
+    let deps = LogDeps { src: Arc::new(SampleGitLogSource::with_ahead(120, 1)), watcher: Arc::new(ManualWatcher::default()) };
     cx.new(|cx| LogView::new("/r/orrery".into(), deps, cx)).into()
 }
 

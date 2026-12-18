@@ -21,7 +21,7 @@ impl LogView {
         let cmds = self.state.select(Some(hash));
         self.after_state(cx);
         self.dispatch(cmds, cx);
-        self.table.scroll_to_item(ix, ScrollStrategy::Nearest);
+        self.table.scroll_to_item(self.display_index(ix), ScrollStrategy::Nearest);
     }
 
     fn flash_copied(&mut self, cx: &mut Context<Self>) {

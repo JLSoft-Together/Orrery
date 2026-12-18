@@ -1,5 +1,6 @@
 mod actions;
 mod branch;
+pub mod boundary;
 mod compact;
 mod file_row;
 pub mod detail;
@@ -12,6 +13,7 @@ pub mod push_model;
 mod refs;
 pub mod refs_model;
 mod render;
+mod render_boundary;
 mod render_detail;
 mod render_menu;
 mod render_ops;

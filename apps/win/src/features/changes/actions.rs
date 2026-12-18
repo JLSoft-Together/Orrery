@@ -162,6 +162,7 @@ impl ChangesView {
         match pending {
             Confirm::DiscardFile(DiscardPlan { change, guard: Some(seen), .. }) => self.write(cx, move |g, r| g.discard(r, &change, seen).map(|_| WriteDone::Plain)),
             Confirm::AbortMerge { guard: Some(seen), .. } => self.write(cx, move |g, r| g.abort_merge(r, &seen).map(|_| WriteDone::Plain)),
+            Confirm::DiscardAll(plan) => self.run_discard_all(plan, cx),
             Confirm::DiscardFile(_) | Confirm::AbortMerge { .. } => {}
             Confirm::DiscardHunk { path, hunk, side, patch, .. } => {
                 let same = self.is_shown(&path, side) && self.state.can_apply_hunks() && self.state.diff.patch.patch(hunk, GitPatchAction::Discard).as_deref() == Some(patch.as_str());

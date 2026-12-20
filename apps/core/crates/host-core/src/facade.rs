@@ -47,6 +47,10 @@ pub fn attach(core: &Arc<HostCore>, ui: Arc<dyn HostUi>, fx: Arc<dyn UiEffects>)
     core.attach(ui, ShellKind::Native(fx));
 }
 
+pub fn install_preview_ipc(core: &Arc<HostCore>) {
+    crate::preview::ipc::install(core);
+}
+
 pub fn boot(core: &Arc<HostCore>) -> Result<(), BootError> {
     boot_with(core, BootOptions::default())
 }

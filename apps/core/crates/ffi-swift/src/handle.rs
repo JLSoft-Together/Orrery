@@ -73,7 +73,7 @@ fn api_error(code: &str, detail: Option<String>) -> OrreryError {
 impl CoreHandle {
     pub fn attach(&self, ui: Arc<dyn HostUiCallback>, fx: Arc<dyn UiEffectsCallback>) {
         host_core::facade::attach(&self.core, Arc::new(MacUiBridge::with_tap(ui, self.tap.clone())), Arc::new(MacEffectsBridge::new(fx)));
-        host_core::preview::ipc::install(&self.core);
+        host_core::facade::install_preview_ipc(&self.core);
     }
 
     pub fn channel_events_listen(&self, names: Vec<String>, cb: Arc<dyn ChannelEventCallback>) {

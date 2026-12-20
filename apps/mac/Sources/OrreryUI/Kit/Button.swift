@@ -17,9 +17,11 @@ public struct KitButton: View {
     let key: ButtonKey
     let id: String?
     let feedback: FeedbackPhase
+    let size: KitButtonSize
     let action: () -> Void
 
-    public init(_ title: String, icon: Icon? = nil, variant: ButtonVariant = .secondary, shortcut: Shortcut? = nil, disabled: Bool = false, key: ButtonKey = .none, id: String? = nil, feedback: FeedbackPhase = .none, action: @escaping () -> Void) {
+    public init(_ title: String, icon: Icon? = nil, variant: ButtonVariant = .secondary, size: KitButtonSize = .sm, shortcut: Shortcut? = nil, disabled: Bool = false, key: ButtonKey = .none, id: String? = nil, feedback: FeedbackPhase = .none, action: @escaping () -> Void) {
+        self.size = size
         self.feedback = feedback
         self.key = key
         self.id = id
@@ -33,15 +35,15 @@ public struct KitButton: View {
 
     public var body: some View {
         Button(action: action) {
-            HStack(spacing: Space.sm) {
-                if let icon { Image(systemName: icon.rawValue).font(.system(size: IconSize.sm.rawValue)) }
-                Text(title).font(TypeStyle.smallStrong.font).lineLimit(1)
+            HStack(spacing: size.gap) {
+                if let icon { Image(systemName: icon.rawValue).font(.system(size: size.icon * 0.75)) }
+                Text(title).font(size.style.font).lineLimit(1)
                 if let shortcut { Text(shortcut.display).font(TypeStyle.monoSmall.font).opacity(0.7) }
             }
             .opacity(feedback.hasIndicator ? 0 : 1)
             .overlay { if feedback.hasIndicator { Spinner("button", size: .sm, tone: .secondary) } }
         }
-        .buttonStyle(KitButtonStyle(variant: variant))
+        .buttonStyle(KitButtonStyle(variant: variant, size: size))
         .focusEffectDisabled()
         .kitFocusable(!(disabled || feedback.disablesInput))
         .disabled(disabled || feedback.disablesInput)
@@ -65,13 +67,15 @@ struct ButtonKeyModifier: ViewModifier {
 
 public struct KitButtonStyle: ButtonStyle {
     let variant: ButtonVariant
+    let size: KitButtonSize
 
-    public init(variant: ButtonVariant) {
+    public init(variant: ButtonVariant, size: KitButtonSize = .sm) {
         self.variant = variant
+        self.size = size
     }
 
     public func makeBody(configuration: Configuration) -> some View {
-        ControlFace(variant: variant, pressed: configuration.isPressed) { configuration.label }
+        ControlFace(variant: variant, size: size, pressed: configuration.isPressed) { configuration.label }
     }
 }
 
@@ -81,13 +85,15 @@ public struct ControlFace<Label: View>: View {
     @Environment(\.isFocused) private var focused
     @State private var hovering = false
     let variant: ButtonVariant
+    let size: KitButtonSize
     let pressed: Bool
     let hovered: Bool
     let ring: Bool
     let label: Label
 
-    public init(variant: ButtonVariant, pressed: Bool = false, hovered: Bool = false, ring: Bool = false, @ViewBuilder label: () -> Label) {
+    public init(variant: ButtonVariant, size: KitButtonSize = .sm, pressed: Bool = false, hovered: Bool = false, ring: Bool = false, @ViewBuilder label: () -> Label) {
         self.variant = variant
+        self.size = size
         self.pressed = pressed
         self.hovered = hovered
         self.ring = ring
@@ -98,8 +104,8 @@ public struct ControlFace<Label: View>: View {
         let colors = ControlColors.of(variant, palette: theme.palette, enabled: enabled, pressed: pressed, hovering: hovering || hovered)
         label
             .foregroundStyle(colors.fg.color)
-            .padding(.horizontal, Space.xl)
-            .frame(height: Size.button)
+            .padding(.horizontal, size.padX())
+            .frame(height: size.height)
             .shapeChrome(KitShape.control, fill: colors.bg, stroke: colors.border, focused: focused || ring)
             .onHover { hovering = $0 }
     }

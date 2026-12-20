@@ -37,21 +37,18 @@ public struct CoreToastCard: View {
                     if let detail = toast.detail { KitText(detail, .small, tone: .secondary, lines: 2) }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                IconButton(.close, label: L.s("banner.close"), size: .sm, action: close)
+                ToastCloseButton(action: close)
             }
             if !toast.actions.isEmpty {
                 HStack(spacing: Space.sm) {
                     Spacer(minLength: 0)
                     ForEach(toast.actions) { a in
-                        KitButton(a.label, variant: a.primary ? .primary : .secondary) { act(a.id) }
+                        KitButton(a.label, variant: a.primary ? .primary : .secondary, size: .md) { act(a.id) }
                     }
                 }
             }
         }
-        .padding(.horizontal, Space.xl)
-        .padding(.vertical, Space.md)
-        .frame(width: Size.toast)
-        .elevation(.floating, surface: .raised)
+        .toastCardFrame()
         .onHover(perform: hold)
         .accessibilityElement(children: .contain)
         .toneA11y(.status(look.status))

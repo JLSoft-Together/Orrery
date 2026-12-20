@@ -39,21 +39,54 @@ public struct ToastView: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             if let title = item.actionTitle, let action = item.action {
-                KitButton(title, variant: .secondary) {
+                KitButton(title, variant: .secondary, size: .md) {
                     dismiss()
                     action()
                 }
             }
-            IconButton(.close, label: L.s("banner.close"), size: .sm, action: dismiss)
+            ToastCloseButton(action: dismiss)
                 .kitID("toast", item.id.uuidString, part: "close")
         }
-        .padding(.horizontal, Space.xl)
-        .padding(.vertical, Space.md)
-        .frame(width: Size.toast)
-        .elevation(.floating, surface: .raised)
+        .toastCardFrame()
         .accessibilityElement(children: .contain)
         .toneA11y(item.tone)
         .kitID("toast", item.id.uuidString)
         .onAppear { A11yAnnounce.post(A11yText.tone(item.tone), item.title, item.message) }
     }
+}
+
+struct ToastCloseButton: View {
+    @Environment(ThemeStore.self) private var theme
+    @State private var hovering = false
+    let action: () -> Void
+
+    var body: some View {
+        let p = theme.palette
+        Button(action: action) {
+            KitIcon(.close, size: .md, tone: hovering ? .primary : .tertiary)
+                .frame(width: Dim.Toast.close, height: Dim.Toast.close)
+                .background(Circle().fill(hovering ? p.hover.color : Color.clear))
+                .contentShape(Circle())
+        }
+        .buttonStyle(.plain)
+        .focusEffectDisabled()
+        .kitFocusable()
+        .onHover { hovering = $0 }
+        .help(L.s("banner.close"))
+        .accessibilityLabel(L.s("banner.close"))
+    }
+}
+
+struct ToastCardFrame: ViewModifier {
+    func body(content: Content) -> some View {
+        content
+            .padding(.horizontal, Dim.Toast.padX)
+            .padding(.vertical, Dim.Toast.padY)
+            .frame(width: Dim.Toast.width)
+            .elevation(.floating, surface: .raised, radius: Dim.Toast.radius)
+    }
+}
+
+extension View {
+    func toastCardFrame() -> some View { modifier(ToastCardFrame()) }
 }

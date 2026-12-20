@@ -29,13 +29,13 @@ public struct KitCheckbox: View {
         } label: {
             HStack(spacing: Space.md) {
                 ZStack {
-                    KitShape.tag.fill(filled ? p.accent.color : (hovering ? p.hover.color : Color.clear))
-                    KitShape.tag.strokeBorder((filled ? p.accent : p.line2).color, lineWidth: 1.5)
+                    CheckBoxShape.shape.fill(filled ? p.accent.color : (hovering ? p.hover.color : Color.clear))
+                    CheckBoxShape.shape.strokeBorder((filled ? p.accent : p.line2).color, lineWidth: 1.5)
                     if state != .off {
-                        KitIcon(state == .mixed ? .minus : .check, size: .xs, tone: .inverse, weight: .bold)
+                        KitIcon(state == .mixed ? .minus : .check, size: .sm, tone: .inverse, weight: .bold)
                     }
                 }
-                .frame(width: Size.radio, height: Size.radio)
+                .frame(width: Dim.Toggle.check, height: Dim.Toggle.check)
                 if showsLabel { KitText(label, .body, tone: enabled ? .primary : .tertiary) }
             }
             .contentShape(Rectangle())
@@ -83,9 +83,7 @@ public struct KitRadioGroup<Value: Hashable>: View {
                     if m.toggle() { selection = value }
                 } label: {
                     HStack(spacing: Space.md) {
-                        Circle()
-                            .strokeBorder((on ? p.accent : p.line2).color, lineWidth: on ? 4 : 1.5)
-                            .frame(width: Size.radio, height: Size.radio)
+                        RadioMark(on: on, ring: on ? p.accent : p.line2, dot: p.accent)
                         KitText(title, .body, tone: enabled ? .primary : .tertiary)
                     }
                     .contentShape(Rectangle())
@@ -139,21 +137,21 @@ public struct KitSlider: View {
         let m = model
         GeometryReader { geo in
             let w = geo.size.width
-            let x = (w - Size.radio) * m.fraction
+            let x = (w - Dim.Toggle.sliderKnob) * m.fraction
             ZStack(alignment: .leading) {
                 Capsule().fill(p.line2.color).frame(height: Size.meterHeight)
-                Capsule().fill(p.accent.color).frame(width: x + Size.radio / 2, height: Size.meterHeight)
+                Capsule().fill(p.accent.color).frame(width: x + Dim.Toggle.sliderKnob / 2, height: Size.meterHeight)
                 Circle()
                     .fill(p.raised.color)
                     .overlay(Circle().strokeBorder((focused ? p.accent : p.line2).color, lineWidth: focused ? Size.focusRing : 1))
-                    .frame(width: Size.radio, height: Size.radio)
+                    .frame(width: Dim.Toggle.sliderKnob, height: Dim.Toggle.sliderKnob)
                     .offset(x: x)
             }
             .frame(height: Size.button)
             .contentShape(Rectangle())
             .gesture(DragGesture(minimumDistance: 0).onChanged { g in
-                guard enabled, w > Size.radio else { return }
-                let f = Double(min(max((g.location.x - Size.radio / 2) / (w - Size.radio), 0), 1))
+                guard enabled, w > Dim.Toggle.sliderKnob else { return }
+                let f = Double(min(max((g.location.x - Dim.Toggle.sliderKnob / 2) / (w - Dim.Toggle.sliderKnob), 0), 1))
                 var next = model
                 if next.set(range.lowerBound + f * (range.upperBound - range.lowerBound)) { value = next.value }
             })

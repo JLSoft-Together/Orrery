@@ -23,19 +23,19 @@ public struct PaletteView: View {
     public var body: some View {
         ZStack(alignment: .top) {
             theme.palette.scrim.onTapGesture { model.dismiss() }
-            PopoverCard(width: Size.palette) {
+            PopoverCard(width: Dim.PaletteBox.width, radius: Dim.PaletteBox.radius) {
                 HStack(spacing: Space.md) {
-                    KitTextField(placeholder, text: $model.query, icon: .search, autoFocus: true, id: model.kitName) { model.handle($0) }
+                    KitTextField(placeholder, text: $model.query, icon: .search, autoFocus: true, id: model.kitName, size: .regular, appearance: .bare) { model.handle($0) }
                     KeyHint("esc")
                 }
                 .padding(.horizontal, Space.xxl)
-                .frame(height: Size.field)
+                .frame(height: Dim.PaletteBox.field)
                 .hairline(.bottom)
                 if model.lock == nil { scopeBar }
                 list
                 hintBar
             }
-            .padding(.top, Size.field * 2)
+            .padding(.top, Dim.PaletteBox.field * 2)
         }
         .onExitCommand { model.dismiss() }
     }
@@ -61,14 +61,14 @@ public struct PaletteView: View {
                 .kitID("empty", model.kitName)
         } else {
             ScrollViewReader { proxy in
-                KitBigList(model.rows, name: model.kitName, maxHeight: Size.paletteList) { row in
+                KitBigList(model.rows, name: model.kitName, maxHeight: Dim.PaletteBox.listMax) { row in
                     PaletteRowView(row: row, on: row.pos == model.selected)
                         .onTapGesture { model.activate(row.pos) }
                         .onHover { if $0 { model.hover(row.pos) } }
                         .kitID("row", "\(model.kitName).\(row.pos)")
                 }
                 .padding(Space.sm)
-                .frame(maxHeight: Size.paletteList)
+                .frame(maxHeight: Dim.PaletteBox.listMax)
                 .kitID("list", model.kitName)
                 .onChange(of: model.selected) { _, i in
                     if model.rows.indices.contains(i) { proxy.scrollTo(model.rows[i].id) }

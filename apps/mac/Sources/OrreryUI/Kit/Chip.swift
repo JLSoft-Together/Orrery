@@ -94,9 +94,9 @@ public struct KeyHint: View {
     public var body: some View {
         let p = theme.palette
         KitText(keys, .monoSmall, tone: .secondary)
-            .padding(.horizontal, Space.sm)
-            .frame(height: Size.kbd)
-            .shapeChrome(KitShape.tag, fill: p.surface, stroke: p.line2)
+            .padding(.horizontal, Dim.Keycap.padX)
+            .frame(minWidth: Dim.Keycap.minWidth, minHeight: Dim.Keycap.height, maxHeight: Dim.Keycap.height)
+            .shapeChrome(RoundedRectangle(cornerRadius: Dim.Keycap.radius, style: .continuous), fill: p.surface, stroke: p.line2)
             .fixedSize()
     }
 }

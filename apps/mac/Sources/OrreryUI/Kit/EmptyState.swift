@@ -14,18 +14,34 @@ public struct EmptyState<Action: View>: View {
     }
 
     public var body: some View {
-        VStack(spacing: Space.md) {
-            KitIcon(icon, size: .xl, tone: .tertiary)
+        VStack(spacing: Dim.Empty.gap) {
+            EmptyRing(icon: icon)
             KitText(title, .bodyStrong)
             KitText(message, .small, tone: .secondary, lines: 3)
                 .multilineTextAlignment(.center)
-                .frame(maxWidth: Size.readable / 2)
+                .frame(maxWidth: Dim.Empty.noteMax)
             action
         }
         .padding(Space.x4)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .accessibilityElement(children: .combine)
         .kitID("empty", title)
+    }
+}
+
+struct EmptyRing: View {
+    @Environment(ThemeStore.self) private var theme
+    let icon: Icon
+
+    var body: some View {
+        let p = theme.palette
+        Image(systemName: icon.rawValue)
+            .font(.system(size: Dim.Empty.icon, weight: .regular))
+            .foregroundStyle(p.ink3.color)
+            .frame(width: Dim.Empty.ring, height: Dim.Empty.ring)
+            .background(Circle().fill(p.hover.color))
+            .overlay(Circle().strokeBorder(p.line.color, lineWidth: Size.seam))
+            .accessibilityHidden(true)
     }
 }
 

@@ -134,13 +134,13 @@ public struct CommandPalette: View {
         let list = shown
         ZStack(alignment: .top) {
             theme.palette.scrim.onTapGesture(perform: dismiss)
-            PopoverCard(width: Size.palette) {
+            PopoverCard(width: Dim.PaletteBox.width, radius: Dim.PaletteBox.radius) {
                 HStack(spacing: Space.md) {
-                    KitTextField(placeholder, text: $query, icon: .search, autoFocus: true) { key in handle(key, list) }
+                    KitTextField(placeholder, text: $query, icon: .search, autoFocus: true, size: .regular, appearance: .bare) { key in handle(key, list) }
                     KeyHint("esc")
                 }
                 .padding(.horizontal, Space.xxl)
-                .frame(height: Size.field)
+                .frame(height: Dim.PaletteBox.field)
                 .hairline(.bottom)
                 if !scopes.isEmpty { scopeBar }
                 if list.isEmpty {
@@ -153,7 +153,7 @@ public struct CommandPalette: View {
                                 .onHover { if $0 { cursor = PaletteCursor(index: row.index) } }
                         }
                         .padding(Space.sm)
-                        .frame(maxHeight: Size.paletteList)
+                        .frame(maxHeight: Dim.PaletteBox.listMax)
                         .onChange(of: cursor.index) { _, i in
                             if list.indices.contains(i) { proxy.scrollTo(list[i].id) }
                         }
@@ -161,7 +161,7 @@ public struct CommandPalette: View {
                 }
                 if !hints.isEmpty { hintBar }
             }
-            .padding(.top, Size.field * 2)
+            .padding(.top, Dim.PaletteBox.field * 2)
         }
         .onChange(of: query) { cursor.reset() }
         .onChange(of: step) { _ = cursor.handle(.down, count: shown.count) }
@@ -187,9 +187,9 @@ public struct CommandPalette: View {
                         KitText(s.title, .small, tone: on ? .primary : .tertiary)
                         KitText(String(n), .small, tone: .tertiary).monospacedDigit()
                     }
-                    .padding(.horizontal, Space.md)
-                    .frame(height: Size.control)
-                    .shapeChrome(KitShape.inner, fill: on ? theme.palette.selected : RGBA(0, alpha: 0))
+                    .padding(.horizontal, Dim.PaletteBox.chipPadX)
+                    .frame(height: Dim.PaletteBox.chip)
+                    .shapeChrome(RoundedRectangle(cornerRadius: Dim.PaletteBox.chipRadius, style: .continuous), fill: on ? theme.palette.selected : RGBA(0, alpha: 0))
                 }
                 .buttonStyle(.plain)
                 .focusEffectDisabled()
@@ -213,7 +213,7 @@ public struct CommandPalette: View {
             Spacer(minLength: 0)
         }
         .padding(.horizontal, Space.xl)
-        .padding(.vertical, Space.sm)
+        .padding(.vertical, Dim.PaletteBox.footPadY)
         .hairline(.top)
     }
 
@@ -275,9 +275,9 @@ struct PaletteRowView: View {
             Spacer(minLength: Space.md)
             if let k = item.shortcut { KeyHint(k) }
         }
-        .padding(.horizontal, Space.lg)
+        .padding(.horizontal, Dim.PaletteBox.itemPadX)
         .frame(height: Size.row)
-        .shapeChrome(KitShape.control, fill: on ? theme.palette.selected : RGBA(0, alpha: 0))
+        .shapeChrome(RoundedRectangle(cornerRadius: Dim.PaletteBox.itemRadius, style: .continuous), fill: on ? theme.palette.selected : RGBA(0, alpha: 0))
         .accessibilityAddTraits(on ? [.isButton, .isSelected] : .isButton)
     }
 }

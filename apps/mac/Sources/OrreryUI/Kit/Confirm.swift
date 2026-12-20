@@ -25,13 +25,13 @@ public struct ConfirmCard: View {
     }
 
     public var body: some View {
-        DialogCard(icon, title: title, dismiss: cancel) {
+        DialogCard(icon, title: title, dismiss: cancel, size: preview.isEmpty ? .sm : .md) {
             KitText(message, .body, tone: .secondary, lines: 4)
             if !preview.isEmpty { CodeBlock(preview.joined(separator: "\n")) }
         } footer: {
             Spacer(minLength: 0)
-            KitButton(L.s("action.cancel"), key: .cancel, action: cancel)
-            KitButton(confirmTitle, variant: destructive ? .danger : .primary, key: .confirm, action: confirm)
+            KitButton(L.s("action.cancel"), size: .md, key: .cancel, action: cancel)
+            KitButton(confirmTitle, variant: destructive ? .danger : .primary, size: .md, key: .confirm, action: confirm)
         }
         .accessibilityAddTraits(.isModal)
     }

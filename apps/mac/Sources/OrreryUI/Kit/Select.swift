@@ -136,7 +136,7 @@ public struct KitCombobox: View {
     private var list: some View {
         let p = theme.palette
         return VStack(spacing: 0) {
-            KitTextField(searchPlaceholder, text: $query, icon: .search, autoFocus: true, onKey: key)
+            KitTextField(searchPlaceholder, text: $query, icon: .search, autoFocus: true, appearance: .bare, onKey: key)
                 .padding(.horizontal, Space.lg)
                 .frame(height: Size.row)
                 .hairline(.bottom)

@@ -35,6 +35,7 @@ struct KeyField: NSViewRepresentable {
     let palette: Palette
     let autoFocus: Bool
     let onKey: (FieldKey) -> Bool
+    var style: TypeStyle = .body
 
     func makeCoordinator() -> KeyFieldCoordinator {
         KeyFieldCoordinator(text: $text, onKey: onKey)
@@ -49,7 +50,7 @@ struct KeyField: NSViewRepresentable {
         f.lineBreakMode = .byTruncatingTail
         f.usesSingleLineMode = true
         f.cell?.isScrollable = true
-        f.font = TypeStyle.body.nsFont
+        f.font = style.nsFont
         f.delegate = context.coordinator
         f.autoFocus = autoFocus
         f.setAccessibilityLabel(placeholder)
@@ -63,7 +64,7 @@ struct KeyField: NSViewRepresentable {
         f.textColor = palette.ink.nsColor
         f.placeholderAttributedString = NSAttributedString(string: placeholder, attributes: [
             .foregroundColor: palette.ink3.nsColor,
-            .font: TypeStyle.body.nsFont,
+            .font: style.nsFont,
         ])
     }
 }

@@ -3,10 +3,12 @@ import AppKit
 
 public struct PopoverCard<Content: View>: View {
     let width: CGFloat
+    let radius: CGFloat
     let id: String
     let content: Content
 
-    public init(width: CGFloat, id: String = "popover", @ViewBuilder content: () -> Content) {
+    public init(width: CGFloat, radius: CGFloat = Radius.card, id: String = "popover", @ViewBuilder content: () -> Content) {
+        self.radius = radius
         self.id = id
         self.width = width
         self.content = content()
@@ -15,7 +17,7 @@ public struct PopoverCard<Content: View>: View {
     public var body: some View {
         VStack(spacing: 0) { content }
             .frame(width: width)
-            .elevation(.floating, surface: .raised, radius: Radius.card)
+            .elevation(.floating, surface: .raised, radius: radius)
             .accessibilityElement(children: .contain)
             .kitID("popover", id)
     }
@@ -50,10 +52,12 @@ public struct KitMenuButton: View {
     let title: String
     let icon: Icon?
     let variant: ButtonVariant
+    let size: KitButtonSize
     let disabled: Bool
     let entries: [MenuEntry]
 
-    public init(_ title: String, icon: Icon? = nil, variant: ButtonVariant = .secondary, disabled: Bool = false, entries: [MenuEntry]) {
+    public init(_ title: String, icon: Icon? = nil, variant: ButtonVariant = .secondary, size: KitButtonSize = .sm, disabled: Bool = false, entries: [MenuEntry]) {
+        self.size = size
         self.title = title
         self.icon = icon
         self.variant = variant
@@ -70,7 +74,7 @@ public struct KitMenuButton: View {
                 KitIcon(.chevronDown, size: .xs, tone: variant == .primary ? .inverse : .tertiary)
             }
         }
-        .buttonStyle(KitButtonStyle(variant: variant))
+        .buttonStyle(KitButtonStyle(variant: variant, size: size))
         .focusEffectDisabled()
         .fixedSize()
         .disabled(disabled || entries.isEmpty)

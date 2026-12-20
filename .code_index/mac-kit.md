@@ -40,4 +40,4 @@ Feature chỉ ghép kit + token; không màu / font / số đo thô (`scripts/ma
 - `CodeRowWidthTests`: bề rộng dòng = viewport (wrap, không wrap dòng ngắn), = dòng rộng nhất khi dòng dài; màu hover khác thường cho mọi variant.
 - `Tests/OrreryUISnapshotTests` (swift-snapshot-testing 1.19.7): gallery kit + `CodeLines` + syntax / ghi chú / `ConfirmCard` + `testButtonStates` (4 variant x thường / hover / nhấn / focus / tắt, icon, menu, chip, tab, segmented, menu field) cho 3 theme, ảnh gốc `__Snapshots__/KitSnapshotTests/*.png`; galaxy đo pixel đen thuần. Đổi UI kit có chủ ý: xoá ảnh gốc, chạy test 2 lần (lần 1 ghi lại, báo fail).
 
-- Motion, Backdrop sao, Spinner (WP-04.5 mac): xem `motion.md`.
+- Motion, Backdrop sao, Spinner: `motion.md`. Kit số đo Orca: `mac-kit-orca.md`

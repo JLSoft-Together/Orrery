@@ -5,7 +5,7 @@ public enum TooltipTrigger: Sendable, Equatable {
 }
 
 public struct TooltipGate: Sendable, Equatable {
-    public static let delayMs: UInt64 = 400
+    public static let delayMs: UInt64 = UInt64(Dim.Timing.tooltipDelayMs)
     private var since: UInt64?
     private var keyboardFocus = false
 
@@ -30,20 +30,38 @@ public enum TooltipText {
     }
 }
 
+struct TooltipArrow: Shape {
+    func path(in rect: CGRect) -> Path {
+        var p = Path()
+        p.move(to: CGPoint(x: rect.minX, y: rect.maxY))
+        p.addLine(to: CGPoint(x: rect.midX, y: rect.minY))
+        p.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY))
+        p.closeSubpath()
+        return p
+    }
+}
+
 struct TooltipBubble: View {
     @Environment(ThemeStore.self) private var theme
     let text: String
     let keys: String?
 
     var body: some View {
-        HStack(spacing: Space.md) {
-            KitText(text, .small, lines: 2)
-            if let keys { KitText(keys, .monoSmall, tone: .tertiary) }
+        let p = theme.palette
+        VStack(spacing: 0) {
+            TooltipArrow()
+                .fill(p.ink.color)
+                .frame(width: Dim.Tip.arrow, height: Dim.Tip.arrow / 2)
+            HStack(spacing: Space.md) {
+                Text(text).font(TypeStyle.small.font).lineLimit(2)
+                if let keys { Text(keys).font(TypeStyle.monoSmall.font).opacity(0.7) }
+            }
+            .foregroundStyle(p.canvas.color)
+            .padding(.horizontal, Dim.Tip.padX)
+            .padding(.vertical, Dim.Tip.padY)
+            .background(RoundedRectangle(cornerRadius: Dim.Tip.radius, style: .continuous).fill(p.ink.color))
         }
-        .padding(.horizontal, Space.lg)
-        .padding(.vertical, Space.sm)
         .fixedSize()
-        .elevation(.floating, surface: .raised, radius: Radius.control)
         .allowsHitTesting(false)
         .accessibilityHidden(true)
         .kitID("tooltip", text)
@@ -73,7 +91,7 @@ struct TooltipModifier: ViewModifier {
             .overlay(alignment: .bottom) {
                 if shown {
                     TooltipBubble(text: text, keys: keys)
-                        .offset(y: Size.button + Space.xs)
+                        .offset(y: Size.button + Space.xs - Dim.Tip.arrow / 2)
                         .transition(.opacity)
                         .zIndex(1)
                 }

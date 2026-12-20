@@ -7,14 +7,16 @@ public struct DialogCard<Content: View, Footer: View>: View {
     let dismiss: () -> Void
     let feedback: FeedbackPhase
     let step: String?
+    let size: KitDialogSize
     let id: String
     let content: Content
     let footer: Footer
 
-    public init(_ icon: Icon, title: String, dismiss: @escaping () -> Void, feedback: FeedbackPhase = .none, step: String? = nil, id: String = "dialog", @ViewBuilder content: () -> Content, @ViewBuilder footer: () -> Footer) {
+    public init(_ icon: Icon, title: String, dismiss: @escaping () -> Void, feedback: FeedbackPhase = .none, step: String? = nil, size: KitDialogSize = .xl, id: String = "dialog", @ViewBuilder content: () -> Content, @ViewBuilder footer: () -> Footer) {
         self.id = id
         self.feedback = feedback
         self.step = step
+        self.size = size
         self.icon = icon
         self.title = title
         self.dismiss = dismiss
@@ -25,28 +27,22 @@ public struct DialogCard<Content: View, Footer: View>: View {
     public var body: some View {
         ZStack {
             theme.palette.scrim.onTapGesture(perform: guardedDismiss).kitID("dialog.scrim", id)
-            VStack(alignment: .leading, spacing: 0) {
+            VStack(alignment: .leading, spacing: Dim.Dialog.gap) {
                 HStack(spacing: Space.md) {
                     KitIcon(icon, size: .lg, tone: .secondary)
                     KitText(title, .title).frame(maxWidth: .infinity, alignment: .leading).accessibilityAddTraits(.isHeader)
                     KeyHint("esc")
                 }
-                .padding(.horizontal, Space.x3)
-                .padding(.vertical, Space.xxl)
-                .hairline(.bottom)
                 VStack(alignment: .leading, spacing: Space.xxl) { content }
-                    .padding(.horizontal, Space.x3)
-                    .padding(.vertical, Space.xxl)
+                    .padding(.vertical, Space.xs)
                 HStack(spacing: Space.md) {
                     if feedback.hasIndicator { FeedbackStatus(phase: feedback, step: step) }
                     footer
                 }
-                    .padding(.horizontal, Space.x3)
-                    .padding(.vertical, Space.xl)
-                    .hairline(.top)
             }
-            .frame(width: Size.dialog)
-            .elevation(.floating, surface: .raised, radius: Radius.dialog)
+            .padding(Dim.Dialog.pad)
+            .frame(width: size.width)
+            .elevation(.floating, surface: .raised, radius: Dim.Dialog.radius)
             .accessibilityElement(children: .contain)
             .accessibilityLabel(title)
             .accessibilityHint(L.s("kit.dialog.hint"))
@@ -142,7 +138,7 @@ struct Radio: View {
         let p = theme.palette
         Circle()
             .strokeBorder((on ? p.ink : p.line2).color, lineWidth: on ? 4 : 1.5)
-            .frame(width: Size.radio, height: Size.radio)
+            .frame(width: Dim.Toggle.radio, height: Dim.Toggle.radio)
             .accessibilityHidden(true)
     }
 }

@@ -85,3 +85,4 @@ Nhật ký chạy dần, mới nhất ở cuối. Trạng thái từng WP: `wp-s
 - [x] Gate 4 xanh: 1276 test / 0 fail serial, arch 25, index 0 lỗi. Review đợt 4: 0 HIGH / 3 MED / 8 LOW. Push `7b599088..4726e0b7`. wp-status: WP-08.P7.19 done.
 - [~] Đợt 5: MAC-FIX-B4 (sonnet, mục review đợt 4) + WP-08.P5.13 (sonnet, phần còn thiếu: menu, launch, project switcher, dialogs).
 - [x] Đợt 5 xong code: FIX-B4 1312 test / 0 fail, P5.13 partial (menu tab, đổi tên, launch template/Recent/limit, CloseFlow, AgentChoice). AppModel 300 dòng, arch 25.
+- [x] Gate 5 xanh: 1312 test / 0 fail serial, arch 25, index 0 lỗi. Review đợt 5: 0 HIGH / 7 MED / 10 LOW.

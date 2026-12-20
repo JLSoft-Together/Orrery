@@ -37,7 +37,7 @@ enum SceneHarness {
 
     static func host<V: View>(_ id: ThemeId, spec: SceneSpec, @ViewBuilder _ content: () -> V) -> NSView {
         let size = CGSize(width: spec.width, height: spec.height)
-        let store = ThemeStore(defaults: UserDefaults(suiteName: "scene-\(UUID().uuidString)")!, override: id.rawValue, osReducedMotion: true)
+        let store = ThemeStore(defaults: SnapDefaults.make("scene"), override: id.rawValue, osReducedMotion: true)
         let root = content()
             .frame(width: size.width, height: size.height, alignment: .topLeading)
             .kitSurface(.canvas)

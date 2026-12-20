@@ -13,7 +13,7 @@ final class PaneChromeSnapshotTests: XCTestCase {
     }
 
     private func host<V: View>(_ id: ThemeId, size: CGSize, @ViewBuilder _ content: () -> V) -> NSView {
-        let store = ThemeStore(defaults: UserDefaults(suiteName: "pchrome-\(UUID().uuidString)")!, override: id.rawValue, osReducedMotion: true)
+        let store = ThemeStore(defaults: SnapDefaults.make("pchrome"), override: id.rawValue, osReducedMotion: true)
         let root = content()
             .padding(Space.xl)
             .frame(width: size.width, height: size.height, alignment: .topLeading)

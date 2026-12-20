@@ -18,6 +18,7 @@ public struct ThemeCard: Sendable, Hashable, Identifiable {
 public enum ThemePicker {
     public static let customTheme = "custom"
     public static let randomTheme = "random"
+    public static let defaultTheme = "neutral"
 
     public static let cards: [ThemeCard] = {
         var order: [String] = []
@@ -26,7 +27,8 @@ public enum ThemePicker {
             if map[v.theme] == nil { order.append(v.theme) }
             map[v.theme, default: []].append(v)
         }
-        return order.map { t in ThemeCard(theme: t, kind: map[t]![0].kind, keys: map[t]!.map(\.key)) }
+        let first = order.filter { $0 == defaultTheme } + order.filter { $0 != defaultTheme }
+        return first.map { t in ThemeCard(theme: t, kind: map[t]![0].kind, keys: map[t]!.map(\.key)) }
     }()
 
     public static var mainCards: [ThemeCard] { cards.filter { !$0.isLegacy } }

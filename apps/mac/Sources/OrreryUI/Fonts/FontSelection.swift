@@ -6,6 +6,14 @@ public struct FontSelection: Equatable, Sendable {
     public var code = FontSelection.systemId
     public var scale = 1.0
 
+    public static let defaultUiId = "geist"
+    public static let defaultCodeId = "geist-mono"
+
+    public static func defaultId(_ kind: FontKind) -> String {
+        let id = kind == .ui ? defaultUiId : defaultCodeId
+        return Fonts.isValid(kind, id) ? id : systemId
+    }
+
     public init(ui: String = FontSelection.systemId, code: String = FontSelection.systemId, scale: Double = 1) {
         self.ui = ui
         self.code = code

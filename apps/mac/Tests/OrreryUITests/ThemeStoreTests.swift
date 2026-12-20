@@ -71,7 +71,23 @@ final class ThemeStoreTests: XCTestCase {
         d.set("nebula", forKey: ThemeStore.prefKey)
         XCTAssertEqual(ThemeStore(defaults: d).id.rawValue, "mist-light")
         d.set("garbage", forKey: ThemeStore.prefKey)
+        XCTAssertEqual(ThemeStore(defaults: d).id, .neutral(dark: ThemePicker.systemIsDark()))
+    }
+
+    @MainActor
+    func testUnsavedThemeDefaultsToNeutralAndSavedIsKept() {
+        let d = UserDefaults(suiteName: "tstore-\(UUID().uuidString)")!
+        XCTAssertNil(d.string(forKey: ThemeStore.prefKey))
+        XCTAssertEqual(ThemeStore(defaults: d).id, .neutral(dark: ThemePicker.systemIsDark()))
+        XCTAssertNil(d.string(forKey: ThemeStore.prefKey))
+        for id in [ThemeId.neutralLight, .neutralDark] {
+            XCTAssertNotNil(ThemeId(rawValue: id.rawValue))
+            XCTAssertEqual(ThemeStore(defaults: d, override: id.rawValue).id, id)
+        }
+        d.set("orrery-dark", forKey: ThemeStore.prefKey)
         XCTAssertEqual(ThemeStore(defaults: d).id, .orreryDark)
+        d.set("galaxy", forKey: ThemeStore.prefKey)
+        XCTAssertEqual(ThemeStore(defaults: d).id, .galaxy)
     }
 
     func testCoreThemesKeepStrictReadability() {

@@ -13,7 +13,7 @@ final class ThemeSnapshotTests: XCTestCase {
     }
 
     private func host(_ id: ThemeId) -> NSView {
-        let store = ThemeStore(defaults: UserDefaults(suiteName: "tsnap-\(UUID().uuidString)")!, override: id.rawValue, osReducedMotion: true)
+        let store = ThemeStore(defaults: SnapDefaults.make("tsnap"), override: id.rawValue, osReducedMotion: true)
         let size = CGSize(width: 260, height: 96)
         let root = VStack(alignment: .leading, spacing: Space.md) {
             KitText("Orrery 12 sessions", .bodyStrong)

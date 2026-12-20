@@ -91,3 +91,5 @@ apps/mac/.swiftpm/
 apps/mac/App/Info-*.plist
 apps/mac/Frameworks/
 apps/mac/Sources/OrreryFFI/
+
+apps/shell/

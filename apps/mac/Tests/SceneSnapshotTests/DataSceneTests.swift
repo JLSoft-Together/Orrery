@@ -15,8 +15,8 @@ final class DataSceneTests: XCTestCase {
     }
 
     private func settings(_ page: SettingsPage) async -> SettingsModel {
-        let d = UserDefaults(suiteName: "scene-set-\(UUID().uuidString)")!
-        let m = SettingsModel(theme: ThemeStore(defaults: d), defaults: d)
+        let d = SnapDefaults.make("scene-set")
+        let m = SettingsModel(theme: ThemeStore(defaults: d, override: ThemeId.orreryDark.rawValue), defaults: d)
         m.hub = ChannelHub(channels: FakeChannels(SettingsFixtures.replies))
         m.page = page
         await m.refreshPage()
@@ -53,7 +53,7 @@ final class DataSceneTests: XCTestCase {
 
     func testPrompts() async {
         await SceneHarness.run(SceneSpec(id: "prompts")) { _, _ in
-            let d = UserDefaults(suiteName: "scene-pr-\(UUID().uuidString)")!
+            let d = SnapDefaults.make("scene-pr")
             let s = PromptStore(defaults: d, hub: ChannelHub(channels: FakeChannels(AgentToolsFixtures.replies)))
             await s.load()
             return PromptEditorView(store: s).padding(Space.x3)

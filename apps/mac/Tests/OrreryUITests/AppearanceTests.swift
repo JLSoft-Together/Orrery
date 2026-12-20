@@ -57,8 +57,8 @@ final class AppearanceTests: XCTestCase {
     func testFontPrefsUseWebKeysAndRejectUnknownIds() {
         let d = defaults()
         let s = ThemeStore(defaults: d)
-        XCTAssertEqual(s.uiFontId, "system")
-        XCTAssertEqual(s.codeFontId, "system")
+        XCTAssertEqual(s.uiFontId, "geist")
+        XCTAssertEqual(s.codeFontId, "geist-mono")
         s.uiFontId = "inter"
         s.codeFontId = "fira-code"
         XCTAssertEqual(d.string(forKey: "ccm.font.ui"), "inter")
@@ -69,15 +69,31 @@ final class AppearanceTests: XCTestCase {
         d.set("nope", forKey: "ccm.font.ui")
         d.set("inter", forKey: "ccm.font.code")
         let bad = ThemeStore(defaults: d)
-        XCTAssertEqual(bad.uiFontId, "system")
-        XCTAssertEqual(bad.codeFontId, "system")
+        XCTAssertEqual(bad.uiFontId, "geist")
+        XCTAssertEqual(bad.codeFontId, "geist-mono")
+    }
+
+    func testSavedSystemFontIsKept() {
+        let d = defaults()
+        d.set("system", forKey: "ccm.font.ui")
+        d.set("menlo", forKey: "ccm.font.code")
+        let s = ThemeStore(defaults: d)
+        XCTAssertEqual(s.uiFontId, "system")
+        XCTAssertEqual(s.codeFontId, "menlo")
+    }
+
+    func testGeistIsBundledForBothKinds() {
+        XCTAssertTrue(Fonts.isValid(.ui, FontSelection.defaultUiId))
+        XCTAssertTrue(Fonts.isValid(.code, FontSelection.defaultCodeId))
+        XCTAssertNotNil(FontRegistry.font(id: "geist", size: 13))
+        XCTAssertNotNil(FontRegistry.font(id: "geist-mono", size: 13))
     }
 
     func testChoicesMirrorWebCatalog() {
         let ui = Fonts.choices(.ui).map(\.id)
         let code = Fonts.choices(.code).map(\.id)
         XCTAssertEqual(ui.first, "system")
-        XCTAssertEqual(ui.count, 1 + 9)
+        XCTAssertEqual(ui.count, 1 + 10)
         XCTAssertEqual(code.first, "system")
         XCTAssertTrue(code.contains("menlo"))
         XCTAssertTrue(code.contains("courier-new"))

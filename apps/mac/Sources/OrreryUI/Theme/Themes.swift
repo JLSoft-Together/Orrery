@@ -21,6 +21,10 @@ public struct ThemeId: Sendable, Hashable, Identifiable, RawRepresentable, CaseI
     public static let orreryLight = ThemeId(known: "orrery-light")
     public static let orreryDark = ThemeId(known: "orrery-dark")
     public static let galaxy = ThemeId(known: "galaxy")
+    public static let neutralLight = ThemeId(known: "neutral-light")
+    public static let neutralDark = ThemeId(known: "neutral-dark")
+
+    public static func neutral(dark: Bool) -> ThemeId { dark ? .neutralDark : .neutralLight }
     public static let core: [ThemeId] = [.orreryLight, .orreryDark, .galaxy]
 
     public static var allCases: [ThemeId] { ThemeCatalog.variants.map { ThemeId(known: $0.key) } }

@@ -59,7 +59,7 @@ final class SettingsAppearanceAXTests: XCTestCase {
         m.appearance.viewAll = true
         ids = axIDs(m, theme: theme)
         XCTAssertTrue(ids.contains("kit.row.palette-dracula"))
-        XCTAssertEqual(ids.filter { $0.hasPrefix("kit.row.palette-") }.count, 22)
+        XCTAssertEqual(ids.filter { $0.hasPrefix("kit.row.palette-") }.count, 23)
     }
 
     func testShortcutsPageAndDialogExposeIds() throws {

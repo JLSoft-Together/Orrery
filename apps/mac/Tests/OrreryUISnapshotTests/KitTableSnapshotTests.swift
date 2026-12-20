@@ -29,7 +29,7 @@ final class KitTableSnapshotTests: XCTestCase {
     }
 
     private func mount<V: View>(_ theme: ThemeId, _ content: V) -> NSView {
-        let store = ThemeStore(defaults: UserDefaults(suiteName: "snap-\(UUID().uuidString)")!, override: theme.rawValue)
+        let store = ThemeStore(defaults: SnapDefaults.make("snap"), override: theme.rawValue)
         let size = CGSize(width: 360, height: 220)
         let root = content
             .frame(width: size.width, height: size.height)

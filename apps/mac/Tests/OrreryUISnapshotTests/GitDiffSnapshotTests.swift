@@ -53,7 +53,7 @@ final class GitDiffSnapshotTests: XCTestCase {
     }
 
     private func host<V: View>(_ id: ThemeId, size: CGSize, @ViewBuilder _ content: () -> V) -> NSView {
-        let store = ThemeStore(defaults: UserDefaults(suiteName: "gitdiff-\(UUID().uuidString)")!, override: id.rawValue, osReducedMotion: true)
+        let store = ThemeStore(defaults: SnapDefaults.make("gitdiff"), override: id.rawValue, osReducedMotion: true)
         let root = content()
             .frame(width: size.width, height: size.height, alignment: .topLeading)
             .kitSurface(.sunken)

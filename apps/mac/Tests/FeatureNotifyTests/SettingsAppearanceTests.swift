@@ -11,10 +11,10 @@ final class SettingsAppearanceTests: XCTestCase {
         ThemeStore(defaults: d, override: key, osReducedMotion: false)
     }
 
-    func testCardsAreSevenPlusFifteenLegacyEqualsTwentyTwo() {
-        XCTAssertEqual(ThemePicker.mainCards.map(\.theme), ["mist", "graphite", "mono", "galaxy", "orrery", "random", "custom"])
+    func testCardsAreEightPlusFifteenLegacyEqualsTwentyThree() {
+        XCTAssertEqual(ThemePicker.mainCards.map(\.theme), ["neutral", "mist", "graphite", "mono", "galaxy", "orrery", "random", "custom"])
         XCTAssertEqual(ThemePicker.legacyCards.count, 15)
-        XCTAssertEqual(ThemePicker.cards.count, 22)
+        XCTAssertEqual(ThemePicker.cards.count, 23)
         XCTAssertTrue(ThemePicker.cards.first { $0.theme == "galaxy" }?.stars == true)
         XCTAssertEqual(ThemePicker.cards.first { $0.theme == "mist" }?.keys, ["mist-light", "mist-dark"])
     }

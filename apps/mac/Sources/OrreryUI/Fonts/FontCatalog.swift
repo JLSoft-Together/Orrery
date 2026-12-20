@@ -39,13 +39,14 @@ public struct BundledFont: Decodable, Sendable, Equatable {
 public enum FontCatalog {
     private struct Manifest: Decodable {
         let fonts: [BundledFont]
+        let app: [BundledFont]?
     }
 
     public static func load(from directory: URL) -> [BundledFont] {
         guard let data = try? Data(contentsOf: directory.appendingPathComponent("manifest.json")),
               let m = try? JSONDecoder().decode(Manifest.self, from: data)
         else { return [] }
-        return m.fonts
+        return m.fonts + (m.app ?? [])
     }
 
     public static func directory(file: String = #filePath) -> URL? {

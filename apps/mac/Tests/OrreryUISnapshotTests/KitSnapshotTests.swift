@@ -15,7 +15,7 @@ final class KitSnapshotTests: XCTestCase {
     }
 
     func host<V: View>(_ theme: ThemeId, size: CGSize = KitSnapshotTests.size, @ViewBuilder _ content: () -> V) -> NSView {
-        let store = ThemeStore(defaults: UserDefaults(suiteName: "snap-\(UUID().uuidString)")!, override: theme.rawValue)
+        let store = ThemeStore(defaults: SnapDefaults.make("snap"), override: theme.rawValue)
         let root = content()
             .padding(Space.xl)
             .frame(width: size.width, height: size.height, alignment: .topLeading)

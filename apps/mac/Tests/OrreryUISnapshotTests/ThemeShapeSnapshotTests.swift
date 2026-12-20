@@ -47,7 +47,7 @@ final class ThemeShapeSnapshotTests: XCTestCase {
     }
 
     private func host(_ id: ThemeId) -> NSView {
-        let store = ThemeStore(defaults: UserDefaults(suiteName: "tshape-\(UUID().uuidString)")!, override: id.rawValue, osReducedMotion: true)
+        let store = ThemeStore(defaults: SnapDefaults.make("tshape"), override: id.rawValue, osReducedMotion: true)
         let size = CGSize(width: 300, height: 250)
         let root = sample(store)
             .padding(Space.xl)

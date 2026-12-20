@@ -54,7 +54,7 @@ final class GitLogSnapshotTests: XCTestCase {
     }
 
     private func host<V: View>(_ id: ThemeId, size: CGSize, @ViewBuilder _ content: () -> V) -> NSView {
-        let store = ThemeStore(defaults: UserDefaults(suiteName: "gitlog-\(UUID().uuidString)")!, override: id.rawValue, osReducedMotion: true)
+        let store = ThemeStore(defaults: SnapDefaults.make("gitlog"), override: id.rawValue, osReducedMotion: true)
         let root = content()
             .frame(width: size.width, height: size.height, alignment: .topLeading)
             .kitSurface(.surface)

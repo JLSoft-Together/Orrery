@@ -13,7 +13,7 @@ final class MotionSnapshotTests: XCTestCase {
     }
 
     func host<V: View>(_ theme: ThemeId, motion: MotionMode, size: CGSize, @ViewBuilder _ content: () -> V) -> NSView {
-        let store = ThemeStore(defaults: UserDefaults(suiteName: "snap-\(UUID().uuidString)")!, override: theme.rawValue, osReducedMotion: false)
+        let store = ThemeStore(defaults: SnapDefaults.make("snap"), override: theme.rawValue, osReducedMotion: false)
         store.motionPref = motion
         let root = content()
             .frame(width: size.width, height: size.height, alignment: .topLeading)

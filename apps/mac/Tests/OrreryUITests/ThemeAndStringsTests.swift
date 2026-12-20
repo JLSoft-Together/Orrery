@@ -70,10 +70,11 @@ final class ThemeAndStringsTests: XCTestCase {
         let d = UserDefaults(suiteName: "theme-\(UUID().uuidString)")!
         let s = ThemeStore(defaults: d)
         do {
-            XCTAssertEqual(s.id, .orreryDark)
+            let start = ThemeId.neutral(dark: ThemePicker.systemIsDark())
+            XCTAssertEqual(s.id, start)
             s.cycle()
             let all = ThemeId.allCases
-            let next = all[(all.firstIndex(of: .orreryDark)! + 1) % all.count]
+            let next = all[(all.firstIndex(of: start)! + 1) % all.count]
             XCTAssertEqual(ThemeStore(defaults: d).id, next)
         }
     }

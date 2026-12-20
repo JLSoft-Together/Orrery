@@ -30,7 +30,7 @@ final class CodeViewSnapshotTests: XCTestCase {
     }
 
     private func host<V: View>(_ id: ThemeId, size: CGSize, @ViewBuilder _ content: () -> V) -> NSView {
-        let store = ThemeStore(defaults: UserDefaults(suiteName: "codeview-\(UUID().uuidString)")!, override: id.rawValue, osReducedMotion: true)
+        let store = ThemeStore(defaults: SnapDefaults.make("codeview"), override: id.rawValue, osReducedMotion: true)
         let root = content()
             .frame(width: size.width, height: size.height, alignment: .topLeading)
             .kitSurface(.sunken)
@@ -75,7 +75,7 @@ final class CodeEditorSnapshotTests: XCTestCase {
     }
 
     private func host(_ id: ThemeId, text: String, size: CGSize) -> NSView {
-        let store = ThemeStore(defaults: UserDefaults(suiteName: "editor-snap-\(UUID().uuidString)")!, override: id.rawValue, osReducedMotion: true)
+        let store = ThemeStore(defaults: SnapDefaults.make("editor-snap"), override: id.rawValue, osReducedMotion: true)
         let model = CodeEditorModel()
         model.setText(text, path: "orbit.rs")
         let root = CodeEditor(model)

@@ -9,11 +9,11 @@ final class FontRegistryTests: XCTestCase {
         FontRegistry.registerBundled()
     }
 
-    func testManifestHasNineteenFamilies() {
+    func testManifestHasTwentyFamiliesWithAppGeist() {
         let all = FontRegistry.bundled
-        XCTAssertEqual(all.count, 19)
+        XCTAssertEqual(all.count, 20)
         XCTAssertEqual(all.filter { $0.kind == .code }.count, 10)
-        XCTAssertEqual(all.filter { $0.kind == .ui }.count, 9)
+        XCTAssertEqual(all.filter { $0.kind == .ui }.count, 10)
     }
 
     func testEveryFamilyRegistersWithCoreText() {

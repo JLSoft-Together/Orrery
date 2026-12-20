@@ -111,8 +111,8 @@ public final class ThemeStore {
         motionPref = defaults.string(forKey: Self.motionKey).flatMap(MotionMode.init(rawValue:))
         let ui = defaults.string(forKey: Self.uiFontKey)
         let code = defaults.string(forKey: Self.codeFontKey)
-        let uiId = ui.flatMap { Fonts.isValid(.ui, $0) ? $0 : nil } ?? FontSelection.systemId
-        let codeId = code.flatMap { Fonts.isValid(.code, $0) ? $0 : nil } ?? FontSelection.systemId
+        let uiId = ui.flatMap { Fonts.isValid(.ui, $0) ? $0 : nil } ?? FontSelection.defaultId(.ui)
+        let codeId = code.flatMap { Fonts.isValid(.code, $0) ? $0 : nil } ?? FontSelection.defaultId(.code)
         let level = zoomStore.map { ZoomMigration.resolve(store: $0, defaults: defaults) } ?? UIZoom.clamp(defaults.double(forKey: Self.zoomKey))
         uiFontId = uiId
         codeFontId = codeId
@@ -124,7 +124,7 @@ public final class ThemeStore {
         followSystem = follow
         starsPref = defaults.string(forKey: Self.starsKey) != "0"
         systemDark = sysDark
-        var initial = saved.flatMap(ThemeId.init(resolving:)) ?? .orreryDark
+        var initial = saved.flatMap(ThemeId.init(resolving:)) ?? .neutral(dark: sysDark)
         if follow, let k = ThemePicker.pairKey(initial.rawValue, dark: sysDark), let next = ThemeId(rawValue: k) { initial = next }
         let custom = defaults.string(forKey: Self.customKey)
         var random = defaults.string(forKey: Self.randomKey)

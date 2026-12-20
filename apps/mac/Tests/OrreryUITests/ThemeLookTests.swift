@@ -36,6 +36,19 @@ final class ThemeLookTests: XCTestCase {
         XCTAssertTrue(t.starsPanels)
     }
 
+    func testDefaultsKeepPanelsSolid() {
+        let galaxy = store(defaults(), "galaxy")
+        XCTAssertFalse(galaxy.starsPanels)
+        XCTAssertFalse(galaxy.clearTerm)
+        XCTAssertFalse(galaxy.panelsClear)
+        let d = defaults()
+        d.set("1", forKey: "ccm.starsPanels")
+        XCTAssertTrue(store(d, "galaxy").starsPanels)
+        let e = defaults()
+        e.set("0", forKey: "ccm.starsPanels")
+        XCTAssertFalse(store(e, "galaxy").starsPanels)
+    }
+
     func testStarsPanelsMakePanelsAndWellClearOnlyWhenStarsShow() {
         let galaxy = store(defaults(), "galaxy")
         galaxy.applyLook(density: "regular", clearTerm: false, starsPanels: true)

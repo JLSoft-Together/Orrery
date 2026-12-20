@@ -71,6 +71,21 @@ final class PaneChromeSnapshotTests: XCTestCase {
         }
     }
 
+    func testNarrowTabStripClipsAndKeepsTrailing() {
+        for id in [ThemeId.orreryDark, .orreryLight] {
+            check(id, "tab-strip-narrow", size: CGSize(width: 340, height: 90)) {
+                TabStrip {
+                    ForEach(0..<6, id: \.self) { i in
+                        Tab("tab \(i)", active: i == 0, groupFocused: true, onTap: {}, onClose: {}) { KitIcon(.file, size: .sm, tone: .tertiary) }
+                    }
+                } trailing: {
+                    IconButton(.plus, label: "new") {}
+                }
+                .frame(width: 300)
+            }
+        }
+    }
+
     func testThreeElevationLevels() {
         for id in [ThemeId.orreryDark, .orreryLight] { check(id, "elevation", size: CGSize(width: 340, height: 120)) { levels() } }
     }

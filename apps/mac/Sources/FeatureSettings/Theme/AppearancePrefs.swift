@@ -1,13 +1,14 @@
 import Foundation
 import Observation
+import OrreryUI
 
 @MainActor
 @Observable
 public final class AppearancePrefs {
     public static let densities = ["compact", "regular", "comfy"]
-    public static let densityKey = "ccm.density"
-    public static let clearTermKey = "ccm.next.clearTerm"
-    public static let starsPanelsKey = "ccm.starsPanels"
+    public static let densityKey = Density.key
+    public static let clearTermKey = ThemeStore.clearTermKey
+    public static let starsPanelsKey = ThemeStore.starsPanelsKey
     public static let footerSysKey = "ccm.footerSys"
     public static let viewAllKey = "ccm.next.paletteViewAll"
 
@@ -39,7 +40,7 @@ public final class AppearancePrefs {
         let d = defaults.string(forKey: Self.densityKey)
         density = d.flatMap { Self.densities.contains($0) ? $0 : nil } ?? "regular"
         clearTerm = defaults.string(forKey: Self.clearTermKey) == "1"
-        starsPanels = defaults.string(forKey: Self.starsPanelsKey) != "0"
+        starsPanels = defaults.string(forKey: Self.starsPanelsKey) == "1"
         footerSys = defaults.object(forKey: Self.footerSysKey) as? Bool ?? true
         viewAll = defaults.string(forKey: Self.viewAllKey) == "1"
     }

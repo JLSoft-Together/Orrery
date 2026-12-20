@@ -19,7 +19,7 @@ final class P513bShellTests: XCTestCase {
             KeyRouter.decide(Shortcut("F2", mods), keyCode: 120, ctx: ctx, menuChords: [])
         }
         XCTAssertEqual(decide(KeyContext()), .renameTab)
-        XCTAssertEqual(decide(KeyContext(terminalFocused: true)), .renameTab)
+        XCTAssertEqual(decide(KeyContext(terminalFocused: true)), .pass)
         XCTAssertEqual(decide(KeyContext(textInputFocused: true)), .pass)
         XCTAssertEqual(decide(KeyContext(modalOpen: true)), .pass)
         XCTAssertEqual(decide(KeyContext(capturing: true)), .pass)

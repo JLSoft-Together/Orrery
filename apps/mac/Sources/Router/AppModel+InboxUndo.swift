@@ -17,9 +17,15 @@ extension AppModel {
     }
 
     func inboxDismissed(_ cardId: String) {
-        showToast(ToastItem(.inbox, title: L.s("inbox.toast.dismissed"), actionTitle: L.s("toast.undo")) { [weak self] in
-            self?.inbox.restore(cardId)
-        })
+        var ids = [cardId]
+        if let pending = toasts.inboxUndo, pending.toast == toast?.id { ids = pending.ids + ids }
+        let title = ids.count > 1 ? L.f("inbox.toast.dismissedN", ids.count) : L.s("inbox.toast.dismissed")
+        let item = ToastItem(.inbox, title: title, actionTitle: L.s("toast.undo")) { [weak self] in
+            self?.toasts.inboxUndo = nil
+            for id in ids.reversed() { self?.inbox.restore(id) }
+        }
+        toasts.inboxUndo = (item.id, ids)
+        showToast(item)
     }
 
     func snoozeFromInbox(_ ref: SessionRef) {

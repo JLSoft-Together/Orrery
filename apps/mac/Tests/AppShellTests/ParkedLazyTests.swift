@@ -55,7 +55,7 @@ final class ParkedLazyTests: XCTestCase {
     func testResumeOpensShellPaneWithCommandAndReusesOpenOne() {
         let app = makeApp("parked.lazy.resume")
         let id = "12345678-1234-1234-1234-123456789abc"
-        let row = HistoryRow(id: id, title: "T", project: "p", status: .idle, started: nil, minutes: nil, live: false, cwd: "/tmp", sessionId: id)
+        let row = HistoryRow(id: id, title: "T", project: "p", status: .idle, started: nil, minutes: nil, live: false, cwd: "/tmp", sessionId: id, model: "claude-opus-4")
         app.wireHistoryResume()
         app.history.resume(row)
         XCTAssertEqual(app.workspace.layout.allTabs.count, 1)

@@ -37,3 +37,4 @@
 - 2026-12-20 MAC-FIX-B6: sửa review batch 6 (watcher resolve top-level / git-dir / worktree, hub 1 stream mỗi repo, WatchRoot, stop đúng queue, skipDirs, không watch non-git / $HOME; LocaleSync dedupe + thứ tự + retry + đổi locale hệ thống; popover chạy entry sau khi đóng + phím; resetTabName tự tính title; toast confirm.busy); mac-git-log.md / mac-app-wire.md / mac-kit-orca.md / mac-launch-tabs.md
 - 2026-12-20 MAC-FIX-B6b: watcher tự re-attach sau RootChanged + onChange sau attach + handle isActive + deinit RepoStream + gitKeep merge/rebase; LocaleSync reset retries, generation, timeout 5s (raceTimeout); mac-git-log.md
 - 2026-12-20 MAC-P10.5b: consumer density / clearTerm / starsPanels qua ThemeStore (Density.swift, ThemeStore+Look.swift), scene settings-theme-grid; mac-settings-theme.md
+- 2026-12-20 MAC-FIX-B7: sửa review batch 7; mac-fixb7.md

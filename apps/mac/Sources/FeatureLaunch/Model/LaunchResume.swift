@@ -40,6 +40,7 @@ public struct LaunchResumeView: Sendable, Equatable {
 public enum LaunchResume {
     public static let pageSize = 8
     public static let maxShown = 40
+    public static let loadTimeout: Double = 5
 
     public static func belongs(_ cwd: String, to project: String) -> Bool {
         let a = trimmed(cwd)
@@ -61,9 +62,16 @@ public enum LaunchResume {
 public struct LaunchHooks {
     public var resume: (String) -> LaunchResumeList
     public var isRepo: (String) -> Bool
+    public var stamp: () -> Int
+    public var retry: () -> Void
 
-    public init(resume: @escaping (String) -> LaunchResumeList = { _ in .none }, isRepo: @escaping (String) -> Bool = { _ in false }) {
+    public init(
+        resume: @escaping (String) -> LaunchResumeList = { _ in .none }, isRepo: @escaping (String) -> Bool = { _ in false },
+        stamp: @escaping () -> Int = { 0 }, retry: @escaping () -> Void = {}
+    ) {
         self.resume = resume
         self.isRepo = isRepo
+        self.stamp = stamp
+        self.retry = retry
     }
 }

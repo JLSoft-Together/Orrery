@@ -1,5 +1,6 @@
 import Foundation
 import OrreryBridge
+import OrreryUI
 import FeatureDisk
 import FeatureWorkspace
 
@@ -24,9 +25,18 @@ extension AppModel {
         history.resume = { [weak self] row in self?.resumeHistory(row) }
     }
 
+    func resumeProvider(for row: HistoryRow) -> Provider? {
+        let id = row.sessionId ?? row.id
+        let live = session(SessionRef(id: row.id))?.provider ?? session(SessionRef(id: id))?.provider
+        return ResumeProvider.resolve(live: live, model: row.model)
+    }
+
     func resumeHistory(_ row: HistoryRow) {
         let id = row.sessionId ?? row.id
-        let provider = session(SessionRef(id: row.id))?.provider ?? session(SessionRef(id: id))?.provider ?? .claude
+        guard let provider = resumeProvider(for: row) else {
+            showToast(ToastItem(.error, title: L.s("history.resume.noProvider"), tone: .status(.error)))
+            return
+        }
         if let open = workspace.layout.allTabs.first(where: { $0.command?.hasSuffix(id) == true }) {
             page = .workspace
             workspace.activate(open.id)

@@ -95,18 +95,51 @@ public struct TabStrip<Tabs: View, Trailing: View>: View {
         self.trailing = trailing()
     }
 
+    @State private var totalWidth: CGFloat = 0
+    @State private var trailingWidth: CGFloat = 0
+
     public var body: some View {
-        HStack(spacing: Dim.Tabs.stripGap) {
-            HStack(spacing: Dim.Tabs.stripGap) { tabs }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { onWidth?($0) }
-            trailing
+        Color.clear
+            .frame(maxWidth: .infinity)
+            .frame(height: Dim.Tabs.stripHeight)
+            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: {
+                totalWidth = $0
+                report()
+            }
+            .overlay(alignment: .leading) {
+                HStack(spacing: Dim.Tabs.stripGap) {
+                    tabArea
+                    trailing
+                        .fixedSize()
+                        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: {
+                            trailingWidth = $0
+                            report()
+                        }
+                }
+                .padding(.horizontal, Dim.Tabs.stripPad)
+            }
+            .clipped()
+            .kitSurface(.chrome)
+            .hairline(.bottom)
+            .accessibilityElement(children: .contain)
+    }
+
+    @ViewBuilder private var tabArea: some View {
+        let row = HStack(spacing: Dim.Tabs.stripGap) { tabs }
+        if totalWidth > 0 {
+            row.frame(width: tabAreaWidth, alignment: .leading).clipped()
+        } else {
+            row.frame(maxWidth: .infinity, alignment: .leading).clipped()
         }
-        .padding(.horizontal, Dim.Tabs.stripPad)
-        .frame(height: Dim.Tabs.stripHeight)
-        .kitSurface(.chrome)
-        .hairline(.bottom)
-        .accessibilityElement(children: .contain)
+    }
+
+    private var tabAreaWidth: CGFloat {
+        max(totalWidth - Dim.Tabs.stripPad * 2 - trailingWidth - Dim.Tabs.stripGap, 0)
+    }
+
+    private func report() {
+        guard totalWidth > 0 else { return }
+        onWidth?(tabAreaWidth)
     }
 }
 

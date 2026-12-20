@@ -63,7 +63,7 @@ public final class InboxModel {
     public func restore(_ cardId: String) {
         guard dismissed.remove(cardId) != nil else { return }
         update(lastInputs)
-        select(cardId)
+        if card(cardId) != nil { select(cardId) }
     }
 
     public func update(_ inputs: [InboxMachineInput], now: Date = Date()) {

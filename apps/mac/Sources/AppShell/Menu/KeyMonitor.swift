@@ -32,7 +32,7 @@ enum KeyRouter {
         }
         guard let s else { return .pass }
         if ctx.capturing { return .pass }
-        if keyCode == 120, s.mods.isEmpty, !ctx.modalOpen, !ctx.settingsOpen, !ctx.textInputFocused { return .renameTab }
+        if keyCode == 120, s.mods.isEmpty, !ctx.modalOpen, !ctx.settingsOpen, !ctx.textInputFocused, !ctx.terminalFocused { return .renameTab }
         if keyCode == 48, s.mods.contains(.control), !s.mods.contains(.command), !s.mods.contains(.option) {
             return .overview(reverse: s.mods.contains(.shift))
         }

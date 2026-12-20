@@ -107,6 +107,8 @@ public final class NewSessionModel {
     @ObservationIgnored private let git: any GitSource
     @ObservationIgnored let hooks: LaunchHooks
     @ObservationIgnored var applyingDefault = false
+    @ObservationIgnored var resumeCache: (project: String, stamp: Int, list: LaunchResumeList)?
+    public var resumeTimedOut = false
 
     public init(machines: [LaunchMachine], preferredProject: String? = nil, defaults: UserDefaults = .standard, git: any GitSource = UnavailableGitSource(), templates: LaunchTemplateStore? = nil, claudeLimits: PlanLimits? = nil, codexLimits: PlanLimits? = nil, now: Date = Date(), hooks: LaunchHooks = LaunchHooks()) {
         self.hooks = hooks

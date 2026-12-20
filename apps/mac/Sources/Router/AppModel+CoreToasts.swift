@@ -1,3 +1,4 @@
+import Foundation
 import Observation
 import OrreryBridge
 
@@ -7,6 +8,7 @@ public final class ToastCenter {
     public var rows: [CoreToast] = []
     @ObservationIgnored public var port: (any ToastPort)?
     @ObservationIgnored var task: Task<Void, Never>?
+    @ObservationIgnored var inboxUndo: (toast: UUID, ids: [String])?
 
     public init() {}
 }

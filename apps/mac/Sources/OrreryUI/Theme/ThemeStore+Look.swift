@@ -35,7 +35,7 @@ extension ThemeStore {
         (
             Density(stored: defaults.string(forKey: Density.key)),
             defaults.string(forKey: clearTermKey) == "1",
-            defaults.string(forKey: starsPanelsKey) != "0"
+            defaults.string(forKey: starsPanelsKey) == "1"
         )
     }
 }

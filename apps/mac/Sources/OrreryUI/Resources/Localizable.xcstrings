@@ -32227,6 +32227,34 @@
         "en": { "stringUnit": { "state": "translated", "value": "Scan and clean from the Disk page" } },
         "vi": { "stringUnit": { "state": "translated", "value": "Quét và dọn ở trang Ổ đĩa" } }
       }
+    },
+    "history.resume.noProvider": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Cannot resume: agent of this session is unknown" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Không resume được: chưa biết agent của session này" } }
+      }
+    },
+    "inbox.toast.dismissedN": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Dismissed %d items from Inbox" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đã dismiss %d mục khỏi Inbox" } }
+      }
+    },
+    "launch.resume.error": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Could not load session history" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Không tải được lịch sử session" } }
+      }
+    },
+    "ws.tab.overflow.close": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Close %@" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đóng %@" } }
+      }
     }
   },
   "version": "1.0"

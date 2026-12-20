@@ -3,7 +3,10 @@ import OrreryBridge
 
 extension NewSessionModel {
     func applyProjectDefault() {
-        guard machine?.info.isLocal ?? true, let d = LaunchProjectDefaults.find(projectPath, in: defaults), let a = LaunchAgent(rawValue: d.agent) else { return }
+        guard machine?.info.isLocal ?? true, let d = LaunchProjectDefaults.find(projectPath, in: defaults), let a = LaunchAgent(rawValue: d.agent) else {
+            selectedTemplateId = nil
+            return
+        }
         applyingDefault = true
         defer { applyingDefault = false }
         agent = a
@@ -13,7 +16,21 @@ extension NewSessionModel {
 
     public var resumeView: LaunchResumeView {
         guard machine?.info.isLocal ?? false, let project = projectPath else { return LaunchResumeView(rows: [], more: 0, loaded: true) }
-        return LaunchResume.view(hooks.resume(project), expanded: resumeExpanded)
+        return LaunchResume.view(cachedResume(project), expanded: resumeExpanded)
+    }
+
+    func cachedResume(_ project: String) -> LaunchResumeList {
+        let stamp = hooks.stamp()
+        if let c = resumeCache, c.project == project, c.stamp == stamp { return c.list }
+        let list = hooks.resume(project)
+        resumeCache = (project, stamp, list)
+        return list
+    }
+
+    public func retryResume() {
+        resumeTimedOut = false
+        resumeCache = nil
+        hooks.retry()
     }
 
     public func resumeRequest(_ item: LaunchResumeItem) -> LaunchRequest? {

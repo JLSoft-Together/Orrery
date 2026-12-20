@@ -22,7 +22,6 @@ struct InboxChip: View {
         .buttonStyle(.plain)
         .help(L.f("inbox.chip.help", CommandId.answerNext.shortcut?.display ?? ""))
         .accessibilityLabel(A11yText.joined(A11yText.tone(tone), L.f("inbox.chip", total)))
-        .accessibilityAddTraits(.isButton)
         .kitID("chip", "inbox")
         .popover(isPresented: Binding(get: { app.shell.inboxOpen }, set: { app.shell.inboxOpen = $0 }), arrowEdge: .top) {
             InboxPanel(model: app.inbox, actions: panelActions, openPage: { app.openInboxPage() })

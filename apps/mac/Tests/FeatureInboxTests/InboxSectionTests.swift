@@ -10,6 +10,17 @@ final class InboxSectionTests: XCTestCase {
         return m
     }
 
+    func testKindRankFitsSortKeyMultiplier() {
+        for k in [InboxCardKind.permission, .question, .waiting, .error, .changes] { XCTAssertLessThan(k.rank, 10) }
+    }
+
+    func testRestoreOfGoneCardDoesNotSelect() {
+        let m = model()
+        m.dismiss("ghost")
+        m.restore("ghost")
+        XCTAssertNil(m.selectedId)
+    }
+
     func testSectionsFollowCoreGroupOrder() {
         let m = model()
         XCTAssertEqual(m.sections.map(\.section), [.answer, .error, .done])

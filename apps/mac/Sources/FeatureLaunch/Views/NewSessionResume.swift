@@ -7,13 +7,23 @@ extension NewSessionSheet {
         let view = model.resumeView
         if !view.isHidden {
             FieldGroup(L.s("launch.resume")) {
-                if !view.loaded {
+                if !view.loaded && model.resumeTimedOut {
+                    HStack(spacing: Space.sm) {
+                        InlineNote(L.s("launch.resume.error"), tone: .status(.error), icon: .error)
+                        KitButton(L.s("action.retry"), variant: .ghost, size: .xs, id: "launch-resume-retry") { model.retryResume() }
+                    }
+                    .kitID("launch", "resume-error")
+                } else if !view.loaded {
                     VStack(alignment: .leading, spacing: Space.md) {
                         Shimmer(width: 180)
                         Shimmer(width: 130)
                     }
                     .accessibilityLabel(L.s("state.loading"))
                     .kitID("launch", "resume-loading")
+                    .task {
+                        try? await Task.sleep(for: .seconds(LaunchResume.loadTimeout))
+                        if !Task.isCancelled { model.resumeTimedOut = true }
+                    }
                 } else {
                     VStack(spacing: Space.xxs) {
                         ForEach(view.rows) { item in resumeRow(item) }

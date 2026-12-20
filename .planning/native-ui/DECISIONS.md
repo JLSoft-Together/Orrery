@@ -114,3 +114,7 @@ Chủ nhân chọn qua Telegram: theme next (galaxy, orrery, mist...) trên cả
 
 - "ok settings thành trang luôn đi em": xác nhận câu 4 của SPEC-12 (18/12), thay C5 (Settings cửa sổ riêng 1040x760). Settings là trang trong cửa sổ chính, cột max 720, nav 256, cho cả mac và win.
 - Chủ nhân 20/12: "Tối ưu lại UI/UX cho hợp lý, dễ dùng, tránh quá rối (Setting ý)". Trang Settings: gom nhóm theo việc người dùng hay làm, mục nâng cao gập lại, có ô tìm, mỗi hàng 1 nhãn + 1 mô tả ngắn, không trùng mục. Làm ở mac (gói D2) rồi áp cấu trúc nav giống cho win.
+
+## 2026-12-20 main (FIX-B7)
+
+- starsPanels mặc định TẮT theo rule panel solid của CLAUDE.md, chỉ bật khi key `ccm.starsPanels` = "1"; chờ chủ nhân chốt giữ tắt hay bật lại (bật thì phải ghi lại baseline galaxy kit và kiểm bằng mắt).

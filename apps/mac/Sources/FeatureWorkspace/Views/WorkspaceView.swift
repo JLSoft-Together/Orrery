@@ -97,7 +97,7 @@ struct GroupView<Pane: View>: View {
                 }
                 if overflow.isOverflowing {
                     let hidden = overflow.hidden.map { group.tabs[$0] }
-                    TabOverflowChip(hidden: hidden, tone: TabOverflowTone.tone(hidden.map(hooks.tabStatus)), activate: { model.activate($0) })
+                    TabOverflowChip(hidden: hidden, tone: TabOverflowTone.tone(hidden.map(hooks.tabStatus)), activate: { model.activate($0) }, close: { hooks.closeTab($0) })
                 }
             } trailing: {
                 IconButton(.plus, label: L.s("ws.newShell")) {

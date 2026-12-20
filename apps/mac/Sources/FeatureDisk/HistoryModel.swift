@@ -11,7 +11,10 @@ public final class HistoryModel {
     public var open: (String) -> Void
     public var resume: (HistoryRow) -> Void
     public var requestFeed: () -> Void = {}
-    public var hasTerminals = true
+    public var hasTerminals = true {
+        didSet { if hasTerminals != oldValue { revision &+= 1 } }
+    }
+    public private(set) var revision = 0
     public var search = ""
     @ObservationIgnored private var asked = false
     @ObservationIgnored private var sessions: [HistorySession] = []
@@ -30,9 +33,15 @@ public final class HistoryModel {
     public func update(sessions: [HistorySession], spans: [HistorySpan], feed: HistoryFeed? = nil, now: Date = Date()) {
         self.sessions = sessions
         self.spans = spans
-        if let feed { self.feed = feed }
+        if let feed, feed != self.feed {
+            self.feed = feed
+            revision &+= 1
+        }
         let next = HistoryData.derive(sessions: sessions, spans: spans, feed: self.feed, now: now, timeZone: timeZone)
-        if next != data { data = next }
+        if next != data {
+            data = next
+            revision &+= 1
+        }
     }
 
     public func appeared() {

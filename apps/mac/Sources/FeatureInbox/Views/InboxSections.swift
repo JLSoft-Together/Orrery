@@ -63,6 +63,7 @@ public struct InboxPanel: View {
     @Bindable var model: InboxModel
     let actions: InboxActions
     let openPage: () -> Void
+    @FocusState private var focused: Bool
 
     public init(model: InboxModel, actions: InboxActions, openPage: @escaping () -> Void) {
         self.model = model
@@ -94,7 +95,9 @@ public struct InboxPanel: View {
             }
         }
         .focusable()
+        .focused($focused)
         .focusEffectDisabled()
         .onKeyPress(phases: .down) { press in InboxKeyHandling.handle(press, model: model, actions: actions) }
+        .onAppear { Task { @MainActor in focused = true } }
     }
 }

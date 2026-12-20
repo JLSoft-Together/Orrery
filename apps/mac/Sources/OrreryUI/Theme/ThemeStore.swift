@@ -61,7 +61,7 @@ public final class ThemeStore {
     public internal(set) var systemDark: Bool
     public internal(set) var density: Density = .regular
     public internal(set) var clearTerm = false
-    public internal(set) var starsPanels = true
+    public internal(set) var starsPanels = false
     public private(set) var zoom: Double
     @ObservationIgnored public var onCodeFont: (() -> Void)?
     public private(set) var typeRevision = 0

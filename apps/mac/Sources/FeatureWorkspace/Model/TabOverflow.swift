@@ -12,11 +12,10 @@ public struct TabOverflow: Equatable, Sendable {
         let unit = minTab + gap
         if CGFloat(count) * unit - gap <= width { return TabOverflow(visible: all, hidden: []) }
         let capacity = max(1, Int(((width - chip - gap) + gap) / unit))
-        var visible = Array(all.prefix(capacity))
-        if let active, all.contains(active), !visible.contains(active) {
-            visible[visible.count - 1] = active
-        }
+        var start = 0
+        if let active, all.contains(active), active >= capacity { start = active - capacity + 1 }
+        let visible = Array(all[start..<min(start + capacity, count)])
         let shown = Set(visible)
-        return TabOverflow(visible: visible.sorted(), hidden: all.filter { !shown.contains($0) })
+        return TabOverflow(visible: visible, hidden: all.filter { !shown.contains($0) })
     }
 }

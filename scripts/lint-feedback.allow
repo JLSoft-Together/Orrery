@@ -21,3 +21,5 @@ apps/mac/Sources/FeatureOrbit/Model/OrbitModel.swift own-timer
 apps/mac/Sources/FeatureRail/Model/RailModel+Shell.swift own-timer
 # undo window layout, huỷ khi undo hoặc thao tác mới
 apps/mac/Sources/FeatureWorkspace/Model/WorkspaceModel+Canvas.swift own-timer
+# timeout shimmer resume 5s, huỷ khi view đổi hoặc retry
+apps/mac/Sources/FeatureLaunch/Views/NewSessionResume.swift own-timer

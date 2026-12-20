@@ -13,7 +13,12 @@ extension AppModel {
             claudeLimits: monitor.state.limits, codexLimits: monitor.state.codexLimits,
             hooks: LaunchHooks(
                 resume: { [weak self] in self?.resumeList(for: $0) ?? .none },
-                isRepo: { [weak self] in self?.worktrees.table.lookup($0) != nil }
+                isRepo: { [weak self] in self?.worktrees.table.lookup($0) != nil },
+                stamp: { [weak self] in self?.history.revision ?? 0 },
+                retry: { [weak self] in
+                    self?.history.appeared()
+                    self?.history.askIfNeeded()
+                }
             )
         )
     }
@@ -25,7 +30,7 @@ extension AppModel {
         var items: [LaunchResumeItem] = []
         for row in rows.prefix(LaunchResume.maxShown) {
             let id = row.sessionId ?? row.id
-            let provider = session(SessionRef(id: row.id))?.provider ?? session(SessionRef(id: id))?.provider ?? .claude
+            guard let provider = resumeProvider(for: row) else { continue }
             let state = HistoryResume.state(for: row, hasTerminals: history.hasTerminals)
             guard case .open(let command, let cwd) = HistoryResumePlan.plan(provider: provider, sessionId: id, cwd: row.cwd, state: state) else { continue }
             items.append(LaunchResumeItem(id: row.id, title: row.title, cwd: cwd, started: row.started, command: command))

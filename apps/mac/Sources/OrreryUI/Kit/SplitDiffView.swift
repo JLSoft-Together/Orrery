@@ -206,9 +206,9 @@ public struct SplitDiffView<Popup: View>: View {
 
     private func tint(_ kind: DiffBlockKind, _ p: Palette) -> RGBA {
         switch kind {
-        case .added: p.done.with(alpha: 0.28)
-        case .deleted: p.error.with(alpha: 0.28)
-        case .modified: p.accent.with(alpha: 0.24)
+        case .added: p.done.with(alpha: Dim.DiffAlpha.value(.added, .gutter, dark: p.isDark))
+        case .deleted: p.error.with(alpha: Dim.DiffAlpha.value(.removed, .gutter, dark: p.isDark))
+        case .modified: p.accent.with(alpha: Dim.DiffAlpha.value(.added, .gutter, dark: p.isDark))
         }
     }
 

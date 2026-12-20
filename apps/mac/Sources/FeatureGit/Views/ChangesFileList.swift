@@ -15,8 +15,7 @@ struct ChangesFileList: View {
                 }
             }
             .padding(.horizontal, Space.sm)
-            KitList(model.files) { f in row(f) }
-                .padding(.horizontal, Space.sm)
+            KitList(model.files, spacing: 0) { f in row(f) }
                 .frame(maxHeight: .infinity)
             commitBox
         }
@@ -24,22 +23,11 @@ struct ChangesFileList: View {
     }
 
     private func row(_ f: GitFileChange) -> some View {
-        let name = (f.path as NSString).lastPathComponent
-        let dir = (f.path as NSString).deletingLastPathComponent
-        return ListRow(name, selected: model.selected == f.path, onTap: { Task { await model.select(f.path) } }) {
-            Tag(f.kind.letter, tone: ChangesModel.tone(f.kind), mono: true)
-                .accessibilityLabel(L.s("git.kind.\(f.kind.rawValue)") + ", " + L.s("git.stage.\(f.stageState.rawValue)"))
-        } trailing: {
-            HStack(spacing: Space.xxs) {
-                if !dir.isEmpty { KitText(dir, .caption, tone: .tertiary, truncation: .middle).layoutPriority(-1) }
-                if f.stageState == .partial { Tag(L.s("git.stage.partial")) }
-                IconButton(f.stageState == .staged ? .unstage : .stage, label: L.s(f.stageState == .staged ? "git.unstage.file" : "git.stage.file"), size: .sm) {
-                    Task { await model.toggleStage(f.path) }
-                }
-                .disabled(model.busy)
-            }
-        }
-        .help(f.oldPath.map { "\($0) -> \(f.path)" } ?? f.path)
+        ChangesFileRow(
+            file: f, stat: model.stats[f.path], selected: model.selected == f.path, busy: model.busy,
+            onSelect: { Task { await model.select(f.path) } },
+            onToggleStage: { Task { await model.toggleStage(f.path) } }
+        )
     }
 
     private var commitBox: some View {

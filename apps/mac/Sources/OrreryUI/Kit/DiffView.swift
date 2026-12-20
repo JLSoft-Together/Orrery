@@ -30,8 +30,8 @@ public enum DiffViewItem: Sendable, Equatable, Identifiable {
 }
 
 public enum DiffViewMetrics {
-    public static let actionWidth: CGFloat = Size.codeRow
-    public static let foldHeight: CGFloat = Size.codeRow + Space.xs
+    public static let actionWidth: CGFloat = Dim.CodeView.row
+    public static let foldHeight: CGFloat = Dim.CodeView.row + Space.xs
 
     public static func scrollTarget(_ items: [DiffViewItem], block: Int) -> String? {
         for case .row(let r) in items where r.block == block && r.firstInBlock { return r.rowID }
@@ -149,7 +149,7 @@ public struct DiffView<Below: View, Gap: View>: View {
         let x = CodeRowMetrics.gutterWidth(twoGutters: style.twoGutters) + Space.md / 2
         return Button { onFocus(block); if revertBlocked == nil { onRevert(block) } } label: {
             KitIcon(.discard, size: .xs, tone: revertBlocked == nil ? .secondary : .tertiary)
-                .frame(width: DiffViewMetrics.actionWidth, height: Size.codeRow)
+                .frame(width: DiffViewMetrics.actionWidth, height: Dim.CodeView.row)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

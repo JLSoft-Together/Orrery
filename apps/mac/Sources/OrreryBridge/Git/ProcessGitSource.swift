@@ -17,6 +17,10 @@ public struct ProcessGitSource: GitSource {
         return Array(GitParse.status(porcelainZ: out).prefix(Self.maxFiles))
     }
 
+    public func numstat(repo: String) async throws -> [String: GitNumstat] {
+        GitParse.numstat(z: try await run(Self.numstatArgs, repo: repo, cap: 1 << 20))
+    }
+
     public func diff(repo: String, change: GitFileChange) async throws -> String {
         let top = try await topLevel(repo)
         let args = Self.diffArgs(change)
@@ -46,6 +50,7 @@ public struct ProcessGitSource: GitSource {
     }
 
     static let statusArgs = ["status", "--porcelain=v1", "-z", "--untracked-files=all"]
+    static let numstatArgs = ["diff", "HEAD", "--numstat", "-z", "--no-renames", "--no-color", "--no-ext-diff", "--no-textconv"]
     static let worktreeArgs = ["worktree", "list", "--porcelain"]
     static let topLevelArgs = ["rev-parse", "--show-toplevel"]
     static let branchArgs = ["branch", "--list", "--no-color", "--format=%(if)%(HEAD)%(then)*%(else) %(end)%(refname:short)"]

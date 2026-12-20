@@ -24,6 +24,7 @@ public final class ChangesModel {
     public let comments: CommentsModel
     public internal(set) var phase: LoadPhase = .loading
     public internal(set) var files: [GitFileChange] = []
+    public internal(set) var stats: [String: GitNumstat] = [:]
     public internal(set) var selected: String?
     public internal(set) var side: GitDiffSide = .unstaged
     public internal(set) var rows: [CodeLine] = []
@@ -72,6 +73,7 @@ public final class ChangesModel {
         do {
             let next = try await git.status(repo: repo)
             files = next
+            stats = (try? await git.numstat(repo: repo)) ?? [:]
             phase = next.isEmpty ? .empty : .ready
             let keep = next.first { $0.path == selected } ?? next.first
             if let keep {

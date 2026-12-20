@@ -42,22 +42,22 @@ public struct PaletteView: View {
 
     private var scopeBar: some View {
         HStack {
-            Segmented(
-                PaletteKind.tabs.map { ($0.rawValue, "\(L.s($0.titleKey)) \(model.count($0))") },
-                selection: scopeBinding, role: .tablist, id: "palette-scope"
+            ScopeChips(
+                options: PaletteKind.tabs.map { ($0.rawValue, "\(L.s($0.titleKey)) \(model.count($0))") },
+                selection: scopeBinding, id: "palette-scope"
             )
             Spacer(minLength: 0)
         }
-        .padding(.horizontal, Space.lg)
-        .padding(.vertical, Space.xs)
+        .padding(.horizontal, Dim.ScopeChip.barPadX)
+        .padding(.vertical, Dim.ScopeChip.barPadY)
         .hairline(.bottom)
     }
 
     @ViewBuilder private var list: some View {
         if model.rows.isEmpty {
             KitText(L.s("palette.empty"), .small, tone: .tertiary)
-                .padding(Space.x3)
-                .frame(maxWidth: .infinity)
+                .padding(.vertical, Dim.PaletteBox.emptyPadY)
+                .frame(maxWidth: .infinity, alignment: .center)
                 .kitID("empty", model.kitName)
         } else {
             ScrollViewReader { proxy in

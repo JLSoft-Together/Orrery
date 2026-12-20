@@ -9,6 +9,10 @@ public struct SampleGitSource: GitSource {
         state.files()
     }
 
+    public func numstat(repo: String) async throws -> [String: GitNumstat] {
+        ["src/rail/fold.rs": GitNumstat(added: 9, removed: 3), "src/rail/prefs.rs": GitNumstat(added: 14, removed: 0), "docs/rail.md": GitNumstat(added: 2, removed: 2)]
+    }
+
     public func diff(repo: String, change: GitFileChange) async throws -> String {
         Self.sampleDiff(change.path)
     }

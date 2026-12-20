@@ -49,3 +49,5 @@ Report: `.planning/native-ui/wp/MAC-P7.19-report.md`.
 - Test: `FeatureGitTests/DiffNotesTests`; test id `diff.notes.list|toggle|row.<id>`.
 
 - MAC-FIX-B2: `DiffNotesPrompt.inputs` bỏ note text rỗng, startLine nil dùng dòng 1; `CommentsModel.send` prompt rỗng thì note lỗi `comments.empty`, không gọi `input.insert`.
+
+Số đo Orca (hàng Changes, diff 3 mức, Files, graph, chip palette): xem mac-git-orca.md.

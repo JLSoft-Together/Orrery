@@ -1,5 +1,20 @@
 import SwiftUI
 
+public struct ListRowStyle: Sendable, Equatable {
+    public var height: CGFloat
+    public var radius: CGFloat?
+    public var text: TypeStyle
+
+    public init(height: CGFloat = Size.row, radius: CGFloat? = nil, text: TypeStyle = .body) {
+        self.height = height
+        self.radius = radius
+        self.text = text
+    }
+
+    public static let standard = ListRowStyle()
+    public static let files = ListRowStyle(height: Dim.Files.row, radius: Dim.Files.rowRadius, text: .small)
+}
+
 public struct ListRow<Leading: View, Extra: View, Trailing: View>: View {
     @Environment(ThemeStore.self) private var theme
     @State private var hovering = false
@@ -8,6 +23,7 @@ public struct ListRow<Leading: View, Extra: View, Trailing: View>: View {
     let fold: Bool?
     let selected: Bool
     let strong: Bool
+    let style: ListRowStyle
     let onTap: () -> Void
     let onFold: () -> Void
     let leading: Leading
@@ -15,10 +31,11 @@ public struct ListRow<Leading: View, Extra: View, Trailing: View>: View {
     let trailing: Trailing
 
     public init(
-        _ title: String, depth: Int = 0, fold: Bool? = nil, selected: Bool = false, strong: Bool = false,
+        _ title: String, depth: Int = 0, fold: Bool? = nil, selected: Bool = false, strong: Bool = false, style: ListRowStyle = .standard,
         onTap: @escaping () -> Void, onFold: @escaping () -> Void = {},
         @ViewBuilder leading: () -> Leading, @ViewBuilder extra: () -> Extra, @ViewBuilder trailing: () -> Trailing
     ) {
+        self.style = style
         self.extra = extra()
         self.title = title
         self.depth = depth
@@ -39,7 +56,7 @@ public struct ListRow<Leading: View, Extra: View, Trailing: View>: View {
                 Button(action: onFold) {
                     KitIcon(.chevronDown, size: .xs, tone: .tertiary, weight: .semibold)
                         .rotationEffect(.degrees(fold ? 0 : -90))
-                        .frame(width: Size.foldSlot, height: Size.row)
+                        .frame(width: Size.foldSlot, height: style.height)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
@@ -49,14 +66,14 @@ public struct ListRow<Leading: View, Extra: View, Trailing: View>: View {
             }
             leading
             TitleFirstLayout(spacing: Space.sm) {
-                KitText(title, .body, tone: selected || strong ? .primary : .secondary)
+                KitText(title, style.text, tone: selected || strong ? .primary : .secondary)
                 HStack(spacing: Space.sm) { extra }.frame(minWidth: 0, maxWidth: .infinity, alignment: .trailing).clipped()
                 HStack(spacing: Space.sm) { trailing }
             }
         }
         .padding(.horizontal, Space.md)
-        .frame(height: Size.row)
-        .background(KitShape.control.fill((selected ? p.selected : hovering ? p.hover : RGBA(0, alpha: 0)).color))
+        .frame(height: style.height)
+        .background(rowShape.fill((selected ? p.selected : hovering ? p.hover : RGBA(0, alpha: 0)).color))
         .overlay(alignment: .leading) { guides(p) }
         .contentShape(Rectangle())
         .onTapGesture(perform: onTap)
@@ -66,6 +83,10 @@ public struct ListRow<Leading: View, Extra: View, Trailing: View>: View {
         .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
         .accessibilityAction { onTap() }
         .accessibilityAction(named: L.s(fold == true ? "rail.collapse" : "rail.expand")) { if fold != nil { onFold() } }
+    }
+
+    private var rowShape: AnyShape {
+        style.radius.map { AnyShape(RoundedRectangle(cornerRadius: $0, style: .continuous)) } ?? AnyShape(KitShape.control)
     }
 
     private func guides(_ p: Palette) -> some View {
@@ -81,11 +102,11 @@ public struct ListRow<Leading: View, Extra: View, Trailing: View>: View {
 
 extension ListRow where Extra == EmptyView {
     public init(
-        _ title: String, depth: Int = 0, fold: Bool? = nil, selected: Bool = false, strong: Bool = false,
+        _ title: String, depth: Int = 0, fold: Bool? = nil, selected: Bool = false, strong: Bool = false, style: ListRowStyle = .standard,
         onTap: @escaping () -> Void, onFold: @escaping () -> Void = {},
         @ViewBuilder leading: () -> Leading, @ViewBuilder trailing: () -> Trailing
     ) {
-        self.init(title, depth: depth, fold: fold, selected: selected, strong: strong, onTap: onTap, onFold: onFold, leading: leading, extra: { EmptyView() }, trailing: trailing)
+        self.init(title, depth: depth, fold: fold, selected: selected, strong: strong, style: style, onTap: onTap, onFold: onFold, leading: leading, extra: { EmptyView() }, trailing: trailing)
     }
 }
 

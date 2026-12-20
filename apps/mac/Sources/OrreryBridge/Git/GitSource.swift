@@ -16,6 +16,16 @@ public enum GitChangeKind: String, Sendable, Equatable, CaseIterable {
     }
 }
 
+public struct GitNumstat: Sendable, Equatable {
+    public var added: Int
+    public var removed: Int
+
+    public init(added: Int, removed: Int) {
+        self.added = added
+        self.removed = removed
+    }
+}
+
 public enum GitStageState: String, Sendable, Equatable {
     case unstaged, partial, staged
 }
@@ -103,6 +113,7 @@ public protocol GitSource: Sendable {
     func switchBranch(repo: String, name: String) async throws
     func addWorktree(repo: String, path: String, branch: String) async throws
     func stash(repo: String, name: String, includeUntracked: Bool) async throws
+    func numstat(repo: String) async throws -> [String: GitNumstat]
 }
 
 extension GitSource {
@@ -118,6 +129,7 @@ extension GitSource {
     public func switchBranch(repo: String, name: String) async throws { throw GitError.unavailable }
     public func addWorktree(repo: String, path: String, branch: String) async throws { throw GitError.unavailable }
     public func stash(repo: String, name: String, includeUntracked: Bool) async throws { throw GitError.unavailable }
+    public func numstat(repo: String) async throws -> [String: GitNumstat] { [:] }
 }
 
 public struct UnavailableGitSource: GitSource {

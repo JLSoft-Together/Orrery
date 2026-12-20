@@ -76,7 +76,7 @@ struct GitLogCell: View {
             KitText(Self.short(row.time), .small, tone: .secondary).help(Self.full(row.time)).monospacedDigit()
         default:
             HStack(spacing: Space.sm) {
-                GitGraphCell(row: row.graph, lanes: lanes, head: head, height: GitLogMetrics.rowHeight).fixedSize()
+                GitGraphCell(row: row.graph, lanes: lanes, head: head, merge: row.merge, height: GitLogMetrics.rowHeight).fixedSize()
                 if row.merge { KitIcon(.branch, size: .xs, tone: .tertiary).accessibilityHidden(false).accessibilityLabel(L.s("log.table.merge")) }
                 ForEach(Array(row.labels.enumerated()), id: \.offset) { _, l in
                     Tag(l.kind == "head" ? L.s("log.table.head") : l.text, tone: Self.tone(l.kind))

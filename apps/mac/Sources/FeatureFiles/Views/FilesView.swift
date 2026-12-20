@@ -40,11 +40,11 @@ public struct FilesView: View {
             KitBigList(model.rows, name: "files", spacing: Space.xxs) { row in
                 ListRow(
                     row.entry.name, depth: row.depth, fold: row.entry.isDirectory ? row.expanded : nil,
-                    selected: model.openPath == row.entry.path,
+                    selected: model.openPath == row.entry.path, style: .files,
                     onTap: { Task { await model.activate(row) } },
                     onFold: { Task { await model.toggle(row.entry.path) } }
                 ) {
-                    KitIcon(row.entry.isDirectory ? .folder : .file, size: .sm, tone: .tertiary)
+                    KitIcon(row.entry.isDirectory ? .folder : .file, size: .md, tone: .tertiary)
                 } trailing: {
                     if row.loading { Shimmer(width: Size.button) }
                 }

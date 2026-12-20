@@ -7,6 +7,7 @@ Tách từ `lookup-native.md`. Path tính từ gốc repo.
 | Khung app mac SwiftUI, kit OrreryUI, nguồn WS dev | `apps/mac/Package.swift`, `apps/mac/Sources/OrreryUI/Kit/`, `apps/mac/Sources/OrreryBridge/SessionSource.swift` (`mac.md`) |
 | Kit mac QR / Markdown / Chart (`kit_geom.rs` FFI), shape theo theme, zoom chung | `apps/core/crates/ffi-swift/src/{kit_geom,shell}.rs`, `apps/mac/Sources/OrreryUI/Kit/{QR,Markdown,Chart,ChartSmall}.swift`, `Theme/{Shape,ShadowCss,ZoomStore}.swift` (`mac-kit-widgets.md`, `mac-appearance.md`) |
 | Diff inline / split mac | `mac-git-diff.md` |
+| Số đo Orca Changes / diff 3 mức / Files / graph / chip palette mac | `mac-git-orca.md` |
 | Git Log mac (bảng, graph, diff; mở Cmd+Shift+L, `AppModel+GitLog.swift`) | `mac-git-log.md` |
 | Snapshot scene mac | `mac-scene-snapshots.md` |
 | Mirror workspace mac -> host-core (`ccm.workspace.panes`, `ws_save_panes`, `ws_wake`) | `Router/WorkspaceMirrorWriter.swift`, `host-core/.../pane_life.rs` (`mac-app-wire.md`) |
@@ -24,3 +25,4 @@ Tách từ `lookup-native.md`. Path tính từ gốc repo.
 | Usage + History + Recap mac: hero, chart ngày, models, project table, picker, plan limits stale; history feed, heat / tool stats core, search, recap + CSV / MD (P11.8-9) | `apps/mac/Sources/{FeatureUsage,FeatureDisk/History*}`, `ffi-swift/src/{usage_ffi,history_ffi}.rs` (`mac-usage-history.md`) |
 | App mac nối terminal / tips / dialog / INB-010: `wireAppHooks`, parked + onOpenFile, tips toast, dialog overlay chính, Ctrl+Opt+Q (MAC-WIRE) | `apps/mac/Sources/Router/AppModel+{Terminal,Tips}.swift`, `AppShell/Menu/KeyMonitor.swift` (`mac-app-wire.md`) |
 | Jump palette Cmd+J mac (session / worktree / project / máy, tách Cmd+K) | `apps/mac/Sources/FeaturePalette/{Jump,PaletteModel,PaletteView}.swift`, `Router/AppModel+Palette.swift::jumpModel` (`mac-palette.md`) |
+| App rail 40 + sidebar phải 350 (Changes / Files / Git log, Cmd+L) + header pane 24 mac (MAC-ORCA-C1) | `apps/mac/Sources/FeatureRail/Views/AppRailView.swift`, `FeatureWorkspace/Model/RightSide.swift`, `FeatureWorkspace/Views/{RightSidePanel,PaneHead}.swift`, `Router/AppModel+{AppRail,RightSide}.swift` (`mac-orca-shell.md`) |

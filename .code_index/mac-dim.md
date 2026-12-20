@@ -7,3 +7,4 @@ Nguồn: SPEC-12a (token, chữ), SPEC-12b (vùng). Khớp win `apps/win/src/ui/
 - `Tokens.swift`: `Size` / `Radius` cũ giữ số (trừ `Size.statusBar` = `Dim.StatusBar.height` 24) để gói B / C / D chuyển dần sang `Dim`. Thêm `Space.pad` 16, `padLg` 20; `TypeStyle` thêm `tiny` 10, `tinyStrong`, `captionStrong` 11/600, `bodyLarge` 14, `bodyLargeStrong`, `heading` 18, `pageTitle` 24.
 - Khung dùng ngay: `Kit/ShellCard.swift` (`shellCard`, `ShellCardInsets`), `Kit/WindowDragArea.swift` (`TitleDoubleClick`). Test `OrreryUITests/DimTokenTests.swift`.
 - Danh sách hằng đầy đủ: `.planning/native-ui/wp/MAC-ORCA-A-report.md`.
+- MAC-ORCA-D1: `Dim+Git.swift` (`DiffAlpha`, `GitLane`, `FileRow`, `ScopeChip`) cho Changes / diff / Files / palette; chi tiết mac-git-orca.md.

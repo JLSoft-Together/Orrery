@@ -15,17 +15,18 @@ struct CodeLineRow: View {
     var body: some View {
         let p = theme.palette
         let tint = background(p)
+        let gutterFill = gutterTint(p)
         HStack(alignment: .firstTextBaseline, spacing: Space.md) {
             gutters(p)
             text(p).padding(.leading, style.actionWidth)
         }
         .padding(.horizontal, Space.md)
-        .frame(minHeight: Size.codeRow)
+        .frame(minHeight: Dim.CodeView.row)
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { natural($0) }
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(alignment: .leading) {
             HStack(spacing: 0) {
-                Rectangle().fill(gutterTint(tint).color).frame(width: CodeRowMetrics.gutterWidth(twoGutters: style.twoGutters, action: style.actionWidth))
+                Rectangle().fill(gutterFill.color).frame(width: CodeRowMetrics.gutterWidth(twoGutters: style.twoGutters, action: style.actionWidth))
                 Rectangle().fill(tint.color)
             }
         }
@@ -38,9 +39,14 @@ struct CodeLineRow: View {
         .id(line.id)
     }
 
-    private func gutterTint(_ tint: RGBA) -> RGBA {
-        guard tint.a > 0 else { return tint }
-        return tint.with(alpha: min(tint.a * 1.6, 1))
+    private func gutterTint(_ p: Palette) -> RGBA {
+        if selected { return p.accent.with(alpha: Dim.DiffTint.noteGutter) }
+        switch line.tone {
+        case .added: return p.done.with(alpha: Dim.DiffAlpha.value(.added, .gutter, dark: p.isDark))
+        case .removed: return p.error.with(alpha: Dim.DiffAlpha.value(.removed, .gutter, dark: p.isDark))
+        case .hunk: return p.accent.with(alpha: 0.08)
+        case .plain, .meta: return background(p)
+        }
     }
 
     @ViewBuilder private func gutters(_ p: Palette) -> some View {
@@ -95,10 +101,10 @@ struct CodeLineRow: View {
     }
 
     private func background(_ p: Palette) -> RGBA {
-        if selected { return p.accent.with(alpha: 0.16) }
+        if selected { return p.accent.with(alpha: Dim.DiffTint.noteSelect) }
         switch line.tone {
-        case .added: return p.done.with(alpha: 0.14)
-        case .removed: return p.error.with(alpha: 0.14)
+        case .added: return p.done.with(alpha: Dim.DiffAlpha.value(.added, .background, dark: p.isDark))
+        case .removed: return p.error.with(alpha: Dim.DiffAlpha.value(.removed, .background, dark: p.isDark))
         case .hunk: return p.accent.with(alpha: 0.08)
         case .plain, .meta: return current != nil ? p.waiting.with(alpha: 0.08) : RGBA(0, alpha: 0)
         }
@@ -116,7 +122,8 @@ struct CodeLineRow: View {
         }
         guard !line.text.isEmpty, !line.marks.isEmpty || !line.wordMarks.isEmpty else { return s }
         let count = s.characters.count
-        let wordTint = line.tone == .removed ? p.error.with(alpha: 0.34) : p.done.with(alpha: 0.34)
+        let wordAlpha = Dim.DiffAlpha.value(line.tone == .removed ? .removed : .added, .word, dark: p.isDark)
+        let wordTint = line.tone == .removed ? p.error.with(alpha: wordAlpha) : p.done.with(alpha: wordAlpha)
         for m in line.wordMarks where m.lowerBound < count {
             let lo = s.index(s.startIndex, offsetByCharacters: m.lowerBound)
             let hi = s.index(s.startIndex, offsetByCharacters: min(m.upperBound, count))

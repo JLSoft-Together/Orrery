@@ -14,9 +14,9 @@ final class SplitDiffModelTests: XCTestCase {
         XCTAssertEqual(s.left.count, 6)
         XCTAssertEqual(s.right.count, 8)
         let top = SplitSync.target(fromLeft: true, offset: 0, viewport: 100, frags: s.frags, leftRows: s.left.count, rightRows: s.right.count)
-        XCTAssertEqual(top, 14, accuracy: 0.5)
+        XCTAssertEqual(top, 12, accuracy: 0.5)
         let end = SplitSync.target(fromLeft: false, offset: 1000, viewport: 40, frags: s.frags, leftRows: s.left.count, rightRows: s.right.count)
-        XCTAssertLessThanOrEqual(end, max(Double(s.left.count) * 18 - 40, 0))
+        XCTAssertLessThanOrEqual(end, max(Double(s.left.count) * Double(SplitDiffMetrics.rowHeight) - 40, 0))
         XCTAssertGreaterThanOrEqual(end, 0)
     }
 
@@ -31,7 +31,7 @@ final class SplitDiffModelTests: XCTestCase {
         let s = split(align: true)
         let top = SplitSync.blockTop(s.frags[0], left: true, viewport: 54, rows: s.left.count)
         XCTAssertGreaterThanOrEqual(top, 0)
-        XCTAssertLessThanOrEqual(top, Double(s.left.count) * 18)
+        XCTAssertLessThanOrEqual(top, Double(s.left.count) * Double(SplitDiffMetrics.rowHeight))
         XCTAssertEqual(SplitSync.clamp(-5, rows: 3, viewport: 100, lineHeight: 18), 0)
         XCTAssertEqual(SplitSync.clamp(500, rows: 20, viewport: 100, lineHeight: 18), 260)
     }
@@ -39,7 +39,7 @@ final class SplitDiffModelTests: XCTestCase {
     func testHitFindsFragmentByY() {
         let s = split(align: false)
         let f = s.frags[0]
-        let y = (Double(f.l1Start) + 0.5) * 18
+        let y = (Double(f.l1Start) + 0.5) * Double(SplitDiffMetrics.rowHeight)
         XCTAssertEqual(SplitHit.frag(atY: y, frags: s.frags, top1: 0, top2: 0)?.block, 0)
         XCTAssertNil(SplitHit.frag(atY: -40, frags: s.frags, top1: 0, top2: 0))
     }

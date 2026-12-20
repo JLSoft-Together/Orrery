@@ -2,10 +2,10 @@ import SwiftUI
 import OrreryBridge
 
 public enum SplitDiffMetrics {
-    public static let rowHeight: CGFloat = Size.codeRow
+    public static let rowHeight: CGFloat = Dim.CodeView.row
     public static let connectorWidth: CGFloat = 40
     public static let rulerWidth: CGFloat = 8
-    public static let headHeight: CGFloat = Size.codeRow + Space.xs
+    public static let headHeight: CGFloat = Dim.CodeView.row + Space.xs
 }
 
 public enum SplitSync {

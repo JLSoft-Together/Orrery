@@ -47,11 +47,12 @@ final class GitLogLayoutTests: XCTestCase {
     }
 
     func testLaneGeometry() {
-        XCTAssertEqual(GraphCellLayout.x(0), 8)
-        XCTAssertEqual(GraphCellLayout.x(2), 8 + 24)
+        XCTAssertEqual(GraphCellLayout.lane, 11)
+        XCTAssertEqual(GraphCellLayout.x(0), 11)
+        XCTAssertEqual(GraphCellLayout.x(2), 11 + 22)
         XCTAssertEqual(GraphCellLayout.x(99), GraphCellLayout.x(29))
-        XCTAssertEqual(GraphCellLayout.width(lanes: 1), 16)
-        XCTAssertEqual(GraphCellLayout.width(lanes: 3), 16 + 24)
+        XCTAssertEqual(GraphCellLayout.width(lanes: 1), 22)
+        XCTAssertEqual(GraphCellLayout.width(lanes: 3), 22 + 22)
         XCTAssertEqual(GraphCellLayout.width(lanes: 500), GraphCellLayout.width(lanes: 30))
     }
 
@@ -70,14 +71,14 @@ final class GitLogLayoutTests: XCTestCase {
     func testSegmentsDedupePastMaxLanes() {
         let row = graphRow(lane: 0, edges: [(40, 40, 3, "top"), (41, 41, 3, "top"), (30, 30, 3, "top"), (2, 2, 3, "top")])
         XCTAssertEqual(GraphCellLayout.segments(row, height: 24).count, 2)
-        let colors = Set([3, 11]).count
-        XCTAssertEqual(GraphCellLayout.segments(graphRow(lane: 0, edges: [(1, 1, 3, "top"), (1, 1, 11, "top")]), height: 24).count, 1)
+        let colors = Set([3, 8]).count
+        XCTAssertEqual(GraphCellLayout.segments(graphRow(lane: 0, edges: [(1, 1, 3, "top"), (1, 1, 8, "top")]), height: 24).count, 1)
         XCTAssertEqual(colors, 2)
     }
 
     func testDotCentered() {
         let p = GraphCellLayout.dot(graphRow(lane: 1, edges: []), height: 24)
-        XCTAssertEqual(p.x, 20)
+        XCTAssertEqual(p.x, 22)
         XCTAssertEqual(p.y, 12)
     }
 

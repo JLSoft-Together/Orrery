@@ -44,8 +44,8 @@ public struct CodeView: View {
             HStack(spacing: 0) {
                 CodeLines(lines, style: style, current: current, currentMark: currentMark, top: $top) { _ in EmptyView() }
                     .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height = $0 }
-                if minimap, !shownBands.isEmpty, !(hideWhenShort && MinimapModel.fits(count: lines.count, rowHeight: Size.codeRow, viewportHeight: height)) {
-                    Minimap(bands: shownBands, count: lines.count, visible: MinimapModel.visible(top: top ?? 0, viewportHeight: height, rowHeight: Size.codeRow, count: lines.count)) { top = $0 }
+                if minimap, !shownBands.isEmpty, !(hideWhenShort && MinimapModel.fits(count: lines.count, rowHeight: Dim.CodeView.row, viewportHeight: height)) {
+                    Minimap(bands: shownBands, count: lines.count, visible: MinimapModel.visible(top: top ?? 0, viewportHeight: height, rowHeight: Dim.CodeView.row, count: lines.count)) { top = $0 }
                         .hairline(.leading)
                 }
             }

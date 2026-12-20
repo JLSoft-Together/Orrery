@@ -56,8 +56,8 @@ struct TreeRepresentable: NSViewRepresentable {
         ov.addTableColumn(col)
         ov.outlineTableColumn = col
         ov.headerView = nil
-        ov.rowHeight = Size.treeRow
-        ov.indentationPerLevel = Space.xl + Space.xs
+        ov.rowHeight = Dim.FileRow.height
+        ov.indentationPerLevel = Dim.FileRow.indent
         ov.backgroundColor = .clear
         ov.focusRingType = .none
         ov.style = .plain

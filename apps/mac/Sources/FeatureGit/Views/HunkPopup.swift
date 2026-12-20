@@ -91,7 +91,7 @@ struct HunkPopup: View {
             .foregroundStyle(p.ink.color)
             .lineLimit(1)
             .padding(.horizontal, Space.md)
-            .frame(maxWidth: .infinity, minHeight: Size.codeRow, alignment: .leading)
+            .frame(maxWidth: .infinity, minHeight: Dim.CodeView.row, alignment: .leading)
             .background(p.error.with(alpha: 0.10).color)
     }
 

@@ -17,6 +17,16 @@ public enum GitParse {
         return out
     }
 
+    public static func numstat(z raw: String) -> [String: GitNumstat] {
+        var out: [String: GitNumstat] = [:]
+        for record in raw.split(separator: "\0", omittingEmptySubsequences: true) {
+            let cols = record.split(separator: "\t", maxSplits: 2, omittingEmptySubsequences: false)
+            guard cols.count == 3 else { continue }
+            out[String(cols[2])] = GitNumstat(added: Int(cols[0]) ?? 0, removed: Int(cols[1]) ?? 0)
+        }
+        return out
+    }
+
     static func kind(_ x: Character, _ y: Character) -> GitChangeKind {
         if x == "?" && y == "?" { return .untracked }
         if x == "U" || y == "U" || (x == "A" && y == "A") || (x == "D" && y == "D") { return .conflicted }

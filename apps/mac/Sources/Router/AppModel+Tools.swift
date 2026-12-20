@@ -47,7 +47,7 @@ extension AppModel {
 
     func changesModel(for tab: PaneTab) -> ChangesModel {
         if let m = toolModels.changes[tab.id] { return m }
-        let m = ChangesModel(repo: tab.cwd ?? "", git: git, defaults: defaults)
+        let m = ChangesModel(repo: tab.cwd ?? "", git: git, defaults: defaults, watcher: toolModels.watcher)
         m.precommit = { [weak self] repo, paths in await self?.guardCommit(repo: repo, paths: paths) ?? true }
         m.onLoaded = { [weak self] repo in self?.repoStatusLoaded(repo) }
         toolModels.changes[tab.id] = m

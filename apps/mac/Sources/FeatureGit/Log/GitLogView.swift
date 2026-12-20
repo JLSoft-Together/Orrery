@@ -19,6 +19,8 @@ public struct GitLogView: View {
         }
         .kitSurface(.surface)
         .task { model.start() }
+        .onAppear { model.setVisible(true) }
+        .onDisappear { model.setVisible(false) }
         .accessibilityElement(children: .contain)
         .kitID("pane", "git.log")
     }

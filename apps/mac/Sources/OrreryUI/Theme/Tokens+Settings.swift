@@ -1,8 +1,6 @@
 import SwiftUI
 
 public extension Size {
-    static let settingsNavWide: CGFloat = 212
-    static let settingsContentMax: CGFloat = 760
     static let paletteMini: CGFloat = 56
     static let paletteMiniBar: CGFloat = 6
     static let paletteMiniLine: CGFloat = 4

@@ -25,3 +25,10 @@ Report: `.planning/native-ui/wp/MAC-P7.12-report.md`. Logic thuần là core-vm 
 
 ## Test
 `FeatureGitTests/GitLogTests` (hình học graph, cây file, path, metrics, parse cmd, model trên repo git thật: load / filter / branch / select / diff / full / split / root commit / contains / menu / path filter / lỗi / không ghi repo), `GitLogSnapshotTests` (`git.log` dark + light, `graph`).
+
+## Watcher git (MAC-B6)
+
+- `OrreryBridge/Git/RepoWatcher.swift`: core Rust không có watcher qua FFI (win có `apps/win/src/vm/watch.rs` riêng, không dùng chung được), nên mac có bản Swift. `RepoWatchFilter.relevant` (cùng luật win: `.git` chỉ `index` / `HEAD` / `refs`, bỏ `.git/objects`, `index.lock`, `target`, `node_modules`, `build`, `dist`, `.gradle`, `.next`, `.idea`, `DerivedData`), `TickDebouncer` (400 ms, max 2 s), `FSEventsRepoWatcher` (1 stream FSEvents file-level, root không tồn tại trả nil), `ManualRepoWatcher` / `NoRepoWatcher` cho test và fixture, `RepoWatchHandle` (hủy khi deinit).
+- `ChangesModel(watcher:)` + `ChangesModel+Watch.swift`: `setVisible(true)` (onAppear) bật watch và reload nếu đã load 1 lần, `setVisible(false)` (onDisappear / `ToolModelCache.drop`) tắt watch + hủy `numstatTask`; `deinit` hủy `numstatTask` + `watchTask`. Tick gọi `load()` (git đọc dùng `GIT_OPTIONAL_LOCKS=0` nên không tự ghi `.git/index` gây vòng lặp).
+- `GitLogModel(watcher:)` + `GitLogModel+Watch.swift`: lệnh `.watch` / `.unwatch` của engine Rust (`GitLogCmd.root`) giờ được thực thi; tick gọi `refreshIfMoved()`; ẩn view tắt watch, hiện lại thì `refreshIfMoved()`.
+- `Router/ToolModelCache.watcher` (mặc định `FSEventsRepoWatcher`) truyền vào cả 2 model.

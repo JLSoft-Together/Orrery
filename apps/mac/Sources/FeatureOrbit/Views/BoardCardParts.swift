@@ -97,10 +97,12 @@ struct SubagentList: View {
 }
 
 struct CardMoreButton: View {
+    @State private var open = false
     let entries: [MenuEntry]
 
     var body: some View {
-        IconButton(.more, label: L.s("board.card.more"), size: .sm, id: "board-card-more") { KitMenu.pop(entries) }
+        IconButton(.more, label: L.s("board.card.more"), size: .sm, id: "board-card-more") { open.toggle() }
+            .kitMenuPopover(isPresented: $open, entries: entries)
     }
 }
 

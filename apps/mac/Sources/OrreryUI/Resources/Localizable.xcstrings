@@ -10411,6 +10411,23 @@
         }
       }
     },
+    "ws.tab.resetName": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reset tab name"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đặt lại tên tab"
+          }
+        }
+      }
+    },
     "ws.tab.rename.placeholder": {
       "extractionState": "manual",
       "localizations": {
@@ -10519,6 +10536,23 @@
         "en": {
           "stringUnit": {
             "state": "translated",
+            "value": "%d panes still running"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d pane đang chạy"
+          }
+        }
+      }
+    },
+    "ws.close.busy.title.one": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
             "value": "%d pane still running"
           }
         },
@@ -10536,7 +10570,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Close %d pane"
+            "value": "Close %d panes"
           }
         },
         "vi": {
@@ -10547,36 +10581,19 @@
         }
       }
     },
-    "ws.agentChoice.title": {
+    "ws.close.busy.confirm.one": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Choose receiving agent"
+            "value": "Close %d pane"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chọn agent nhận"
-          }
-        }
-      }
-    },
-    "ws.agentChoice.hint": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Content is filled into the input line only. Press Enter yourself to send."
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nội dung chỉ điền vào dòng nhập, chủ nhân tự bấm Enter để gửi."
+            "value": "Đóng %d pane"
           }
         }
       }
@@ -10747,40 +10764,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Effort"
-          }
-        }
-      }
-    },
-    "launch.template.prompt": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Prompt (max 2000 characters)"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Prompt (max 2000 ký tự)"
-          }
-        }
-      }
-    },
-    "launch.template.prompt.placeholder": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Saved with the template, not sent when launching"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lưu cùng template, không gửi khi mở"
           }
         }
       }

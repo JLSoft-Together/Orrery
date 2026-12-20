@@ -139,7 +139,7 @@ extension AppModel {
 
     public func requestStop(_ ref: SessionRef) {
         guard ref.isLocal, let t = session(ref), canStop(t), let pid = t.processId else { return }
-        overlay = .confirm(ConfirmRequest(
+        presentConfirm(ConfirmRequest(
             icon: .stop, title: L.s("orbit.stop.title"), message: L.f("orbit.stop.message", t.displayName, pid),
             confirmTitle: L.s("orbit.action.stop"), destructive: true
         ) { [weak self] in
@@ -151,7 +151,7 @@ extension AppModel {
     public func requestClosePanes(_ ref: SessionRef) {
         let tabs = workspace.layout.allTabs.filter { $0.session == ref }
         guard !tabs.isEmpty else { return }
-        overlay = .confirm(ConfirmRequest(
+        presentConfirm(ConfirmRequest(
             icon: .close, title: L.s("orbit.close.title"), message: L.f("orbit.close.message", tabs.count, session(ref)?.displayName ?? ref.id),
             confirmTitle: L.s("orbit.close.confirm"), destructive: true
         ) { [weak self] in

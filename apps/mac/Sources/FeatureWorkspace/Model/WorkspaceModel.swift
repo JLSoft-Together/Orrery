@@ -14,7 +14,6 @@ public final class WorkspaceModel {
     public internal(set) var stagePair = WsPair(left: nil, right: nil)
     public internal(set) var undo: LayoutUndoState?
     public var renamingTabId: String?
-    public var agentChoice: AgentChoiceRequest?
     public internal(set) var zoomedGroupId: String?
     public internal(set) var splitHintSkipped: [String]
     public var dimInactive: Bool { didSet { defaults.set(dimInactive ? "1" : "0", forKey: Self.dimKey) } }

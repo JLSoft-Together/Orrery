@@ -1,0 +1,39 @@
+import Foundation
+import OrreryBridge
+
+extension ChangesModel {
+    public var watching: Bool { watchHandle != nil }
+
+    public func setVisible(_ on: Bool) {
+        guard on != visible else { return }
+        visible = on
+        if on {
+            startWatch()
+            if loadedOnce { Task { await load() } }
+        } else {
+            stopWatch()
+        }
+    }
+
+    func startWatch() {
+        guard watchHandle == nil, !repo.isEmpty else { return }
+        let stream = AsyncStream<Void>.makeStream(bufferingPolicy: .bufferingNewest(1))
+        guard let handle = watcher.watch(root: repo, onChange: { stream.continuation.yield() }) else { return }
+        watchHandle = handle
+        watchTask = Task { [weak self] in
+            for await _ in stream.stream {
+                guard let self, self.visible else { return }
+                await self.load()
+            }
+        }
+    }
+
+    func stopWatch() {
+        watchHandle?.cancel()
+        watchHandle = nil
+        watchTask?.cancel()
+        watchTask = nil
+        numstatTask?.cancel()
+        numstatTask = nil
+    }
+}

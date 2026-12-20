@@ -42,6 +42,11 @@ public final class ChangesModel {
     @ObservationIgnored var token = 0
     @ObservationIgnored var loadGen = 0
     @ObservationIgnored var numstatTask: Task<Void, Never>?
+    @ObservationIgnored let watcher: any RepoWatching
+    @ObservationIgnored var watchHandle: RepoWatchHandle?
+    @ObservationIgnored var watchTask: Task<Void, Never>?
+    @ObservationIgnored var loadedOnce = false
+    @ObservationIgnored public internal(set) var visible = false
     @ObservationIgnored var patch = DiffPatch(header: [], hunks: [])
     @ObservationIgnored var hunkOfRow: [Int: Int] = [:]
     public internal(set) var items: [DiffViewItem] = []
@@ -56,10 +61,16 @@ public final class ChangesModel {
     @ObservationIgnored var rowIDs: [Int: Int] = [:]
     @ObservationIgnored var expanded: Set<String> = []
 
-    public init(repo: String, git: any GitSource, defaults: UserDefaults = .standard) {
+    public init(repo: String, git: any GitSource, defaults: UserDefaults = .standard, watcher: any RepoWatching = NoRepoWatcher()) {
         self.repo = repo
         self.git = git
+        self.watcher = watcher
         self.comments = CommentsModel(repo: repo, defaults: defaults)
+    }
+
+    deinit {
+        numstatTask?.cancel()
+        watchTask?.cancel()
     }
 
     public var selectedChange: GitFileChange? { files.first { $0.path == selected } }
@@ -72,6 +83,7 @@ public final class ChangesModel {
 
     public func load() async {
         if files.isEmpty { phase = .loading }
+        loadedOnce = true
         loadGen += 1
         let gen = loadGen
         let repo = repo

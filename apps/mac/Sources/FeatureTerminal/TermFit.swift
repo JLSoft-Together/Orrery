@@ -5,7 +5,13 @@ import OrreryUI
 enum TermFit {
     private static let lock = NSLock()
     nonisolated(unsafe) private static var cache: [String: CGFloat] = [:]
-    nonisolated(unsafe) static var computed = 0
+    nonisolated(unsafe) private static var computedCount = 0
+
+    static var computed: Int {
+        lock.lock()
+        defer { lock.unlock() }
+        return computedCount
+    }
 
     static func cachedSpacing(for font: NSFont) -> CGFloat {
         let key = "\(font.fontName)|\(font.pointSize)"
@@ -13,7 +19,7 @@ enum TermFit {
         defer { lock.unlock() }
         if let hit = cache[key] { return hit }
         let value = spacing(for: font)
-        computed += 1
+        computedCount += 1
         cache[key] = value
         return value
     }

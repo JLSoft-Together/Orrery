@@ -1,7 +1,7 @@
 import Foundation
 
 public enum TabMenuAction: Equatable, Sendable {
-    case open, rename
+    case open, rename, resetName
     case move(group: String)
     case moveNone
     case zoom, unzoom, dim, undim
@@ -21,8 +21,10 @@ public struct TabMenuContext: Equatable, Sendable {
     public var canZoom: Bool
     public var zoomed: Bool
     public var dimOn: Bool
+    public var renamed: Bool
 
-    public init(active: Bool, siblings: Int, otherGroups: [String], canZoom: Bool, zoomed: Bool, dimOn: Bool) {
+    public init(active: Bool, siblings: Int, otherGroups: [String], canZoom: Bool, zoomed: Bool, dimOn: Bool, renamed: Bool = false) {
+        self.renamed = renamed
         self.active = active
         self.siblings = siblings
         self.otherGroups = otherGroups
@@ -42,6 +44,7 @@ public enum TabMenuPlan {
         }
         if !c.active { add(.open) }
         add(.rename)
+        if c.renamed { add(.resetName) }
         if c.otherGroups.isEmpty {
             add(.moveNone, disabled: true)
         } else {
@@ -64,7 +67,8 @@ extension WorkspaceModel {
         return TabMenuContext(
             active: group.activeId == tabId && layout.focusedGroup?.id == group.id,
             siblings: group.tabs.count - 1, otherGroups: others, canZoom: canZoom,
-            zoomed: zoomedGroupId == group.id, dimOn: dimInactive
+            zoomed: zoomedGroupId == group.id, dimOn: dimInactive,
+            renamed: group.tabs.first { $0.id == tabId }?.renamed ?? false
         )
     }
 }

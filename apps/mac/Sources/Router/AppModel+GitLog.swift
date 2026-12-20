@@ -6,7 +6,7 @@ import FeatureGit
 extension AppModel {
     func logModel(for tab: PaneTab) -> GitLogModel {
         if let m = toolModels.logs[tab.id] { return m }
-        let m = GitLogModel(repo: tab.cwd ?? "", defaults: defaults)
+        let m = GitLogModel(repo: tab.cwd ?? "", defaults: defaults, watcher: toolModels.watcher)
         m.openCurrent = { [weak self] path in self?.openPaletteFile(path, root: tab.cwd) }
         toolModels.logs[tab.id] = m
         return m

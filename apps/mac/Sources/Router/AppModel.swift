@@ -65,6 +65,7 @@ public final class AppModel {
     @ObservationIgnored public var settingsReturn: AppPage = .workspace
     @ObservationIgnored public internal(set) var paneInput: any PaneInput = LoggingPaneInput()
     @ObservationIgnored let toolModels = ToolModelCache()
+    @ObservationIgnored let launchTemplates: LaunchTemplateStore
     @ObservationIgnored let workspaceMirror = WorkspaceMirrorWriter()
     @ObservationIgnored let defaults: UserDefaults
     public var page: AppPage = .workspace
@@ -142,9 +143,10 @@ public final class AppModel {
         settings.hub = channels
         self.prompts = PromptStore(defaults: defaults, hub: channels)
         self.queues = PromptQueueStore(defaults: defaults)
+        self.launchTemplates = LaunchTemplateStore(defaults: defaults)
         self.machineName = L.s("machine.local")
         settings.onFontSize = { [weak self] size in self?.terminals.fontSize = CGFloat(size) }
-        settings.onLanguage = { [weak self] in self?.languageRevision += 1 }
+        settings.onLanguage = { [weak self] in self?.languageRevision += 1; self?.pushLocale() }
         history.open = { [weak self] id in self?.openSession(id) }
         let terms = terminals
         paneInput = WorkspacePaneInput(paste: { text, id in terms.paste(text, tabId: id) }, fallback: LoggingPaneInput())
@@ -238,18 +240,6 @@ public final class AppModel {
 
     public func showInbox() {
         page = page == .inbox ? .workspace : .inbox
-    }
-
-    public func showNewSession() {
-        overlay = .newSession(makeNewSession(preferring: focusedLocalCwd))
-    }
-
-    public func launch(_ request: LaunchRequest) {
-        overlay = nil
-        guard request.machine == MachineInfo.localId else { return }
-        page = .workspace
-        workspace.layout.openShell(title: L.s("launch.agent.\(request.agent.rawValue)"), cwd: request.cwd, command: request.command)
-        worktrees.refreshAll()
     }
 
     public func answer(cardId: String, choice: AnswerChoice) {

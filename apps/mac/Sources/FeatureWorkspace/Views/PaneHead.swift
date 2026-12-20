@@ -5,6 +5,8 @@ import OrreryUI
 struct PaneHeader: View {
     @Environment(ThemeStore.self) private var theme
     @State private var hovering = false
+    @State private var menuOpen = false
+    @State private var clashOpen = false
     let tab: PaneTab
     let info: PaneHeaderInfo
     let focused: Bool
@@ -83,8 +85,9 @@ struct PaneHeader: View {
             }
         case .clash:
             HeadPill(L.f("ws.clash", info.clash.count), icon: .clash, tone: .status(.waiting), help: L.s("ws.clash.help"), id: "head-clash") {
-                KitMenu.pop(hooks.clashMenu(tab, info.clash))
+                clashOpen.toggle()
             }
+            .kitMenuPopover(isPresented: $clashOpen, entries: hooks.clashMenu(tab, info.clash))
         case .changes:
             HeadPill(L.f("ws.viewChanges", info.changes ?? 0), icon: .diff, help: L.s("ws.viewChanges.help"), id: "head-changes") { hooks.openTool(.changes, tab) }
         case .queue:
@@ -112,8 +115,9 @@ struct PaneHeader: View {
             IconButton(.branch, label: L.s(CommandId.gitLog.titleKey), size: .sm, id: "ws-head-log") { hooks.openTool(.log, tab) }
         case .menu:
             IconButton(.more, label: L.s("ws.paneMenu"), size: .sm, id: "ws-head-menu") {
-                KitMenu.pop(PaneHeadMenu.entries(tab: tab, model: model, hooks: hooks))
+                menuOpen.toggle()
             }
+            .kitMenuPopover(isPresented: $menuOpen, entries: PaneHeadMenu.entries(tab: tab, model: model, hooks: hooks))
         }
     }
 

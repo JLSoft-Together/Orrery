@@ -46,15 +46,21 @@ public final class GitLogModel {
     @ObservationIgnored var started = false
     @ObservationIgnored var loadedKey: String?
     @ObservationIgnored var pendingFull = false
+    @ObservationIgnored let watcher: any RepoWatching
+    @ObservationIgnored var watchHandle: RepoWatchHandle?
+    @ObservationIgnored var watchTask: Task<Void, Never>?
+    @ObservationIgnored var watchRoot: String?
+    @ObservationIgnored public internal(set) var visible = true
 
     enum Keys {
         static let preview = "ccm.mac.log.v1.preview"
         static let layout = "ccm.mac.log.v1.layout"
     }
 
-    public init(repo: String, defaults: UserDefaults = .standard) {
+    public init(repo: String, defaults: UserDefaults = .standard, watcher: any RepoWatching = NoRepoWatcher()) {
         self.repo = repo
         self.defaults = defaults
+        self.watcher = watcher
         engine = GitLogEngine(cwd: repo)
         previewOpen = defaults.object(forKey: Keys.preview) as? Bool ?? true
         diffLayout = DiffLayoutMode(rawValue: defaults.string(forKey: Keys.layout) ?? "") ?? .inline
@@ -91,6 +97,11 @@ public final class GitLogModel {
         debounce?.cancel()
         drive(engine.dispose())
         started = false
+        stopWatch()
+    }
+
+    deinit {
+        watchTask?.cancel()
     }
 
     public func reload() { drive(engine.reload()) }
@@ -127,8 +138,12 @@ public final class GitLogModel {
                 debounce?.cancel()
             case .refs, .page, .commit:
                 execute(cmd)
-            case .watch, .unwatch:
-                break
+            case .watch:
+                watchRoot = cmd.root
+                startWatch()
+            case .unwatch:
+                if cmd.root == nil || cmd.root == watchRoot { watchRoot = nil }
+                stopWatch()
             }
         }
         sync()

@@ -145,6 +145,7 @@ struct Radio: View {
 
 public struct MenuField: View {
     @Environment(ThemeStore.self) private var theme
+    @State private var open = false
     @State private var hovering = false
     let icon: Icon
     let value: String
@@ -160,7 +161,7 @@ public struct MenuField: View {
 
     public var body: some View {
         let p = theme.palette
-        Button { KitMenu.pop(entries) } label: {
+        Button { open.toggle() } label: {
             HStack(spacing: Space.md) {
                 KitIcon(icon, size: .md, tone: .secondary)
                 KitText(value, .body).frame(maxWidth: .infinity, alignment: .leading)
@@ -175,5 +176,6 @@ public struct MenuField: View {
         .focusEffectDisabled()
         .onHover { hovering = $0 }
         .disabled(entries.isEmpty)
+        .kitMenuPopover(isPresented: $open, entries: entries)
     }
 }

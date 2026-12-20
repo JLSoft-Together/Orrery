@@ -31,14 +31,6 @@ public struct WorkspaceView<Pane: View>: View {
         }
         .kitSurface(.seam)
         .elevation(.raised, surface: .seam)
-        .overlay {
-            if let request = model.agentChoice {
-                AgentChoiceDialog(candidates: request.candidates, pick: { id in
-                    model.agentChoice = nil
-                    request.pick(id)
-                }, dismiss: { model.agentChoice = nil })
-            }
-        }
     }
 }
 
@@ -47,9 +39,14 @@ struct GroupView<Pane: View>: View {
     let group: PaneGroup
     let focused: Bool
     @Bindable var model: WorkspaceModel
+    @State private var moreTabId: String?
     let hooks: WorkspaceHooks
     let pane: (PaneTab, Bool) -> Pane
     var dragHandle: PaneDragHandle?
+
+    private func moreBinding(_ id: String) -> Binding<Bool> {
+        Binding(get: { moreTabId == id }, set: { if !$0, moreTabId == id { moreTabId = nil } })
+    }
 
     @ViewBuilder
     private func terminalVeil(_ tab: PaneTab) -> some View {
@@ -78,7 +75,7 @@ struct GroupView<Pane: View>: View {
                         } onClose: {
                             hooks.closeTab(tab.id)
                         } onMore: {
-                            KitMenu.pop(TabMenu.entries(tab: tab, model: model, hooks: hooks))
+                            moreTabId = tab.id
                         } onDoubleTap: {
                             model.layout.activate(tab.id)
                             model.renamingTabId = tab.id
@@ -91,6 +88,7 @@ struct GroupView<Pane: View>: View {
                         }
                         .draggable(CanvasDropPayload.tabPayload(tab.id))
                         .kitContextMenu(TabMenu.entries(tab: tab, model: model, hooks: hooks))
+                        .kitMenuPopover(isPresented: moreBinding(tab.id), entries: TabMenu.entries(tab: tab, model: model, hooks: hooks))
                     }
                 }
             } trailing: {

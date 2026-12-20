@@ -49,6 +49,7 @@ public struct MenuEntry: Identifiable {
 }
 
 public struct KitMenuButton: View {
+    @State private var open = false
     let title: String
     let icon: Icon?
     let variant: ButtonVariant
@@ -67,7 +68,7 @@ public struct KitMenuButton: View {
 
     public var body: some View {
         let tone: Tone = variant == .primary || variant == .danger ? .inverse : .primary
-        Button { KitMenu.pop(entries) } label: {
+        Button { open.toggle() } label: {
             HStack(spacing: Space.sm) {
                 if let icon { KitIcon(icon, size: .sm, tone: tone) }
                 KitText(title, .smallStrong, tone: tone)
@@ -78,11 +79,13 @@ public struct KitMenuButton: View {
         .focusEffectDisabled()
         .fixedSize()
         .disabled(disabled || entries.isEmpty)
+        .kitMenuPopover(isPresented: $open, entries: entries)
         .accessibilityLabel(title)
     }
 }
 
 public struct MenuButton: View {
+    @State private var open = false
     let icon: Icon
     let label: String
     let entries: [MenuEntry]
@@ -94,8 +97,9 @@ public struct MenuButton: View {
     }
 
     public var body: some View {
-        IconButton(icon, label: label) { KitMenu.pop(entries) }
+        IconButton(icon, label: label) { open.toggle() }
             .disabled(entries.isEmpty)
+            .kitMenuPopover(isPresented: $open, entries: entries)
     }
 }
 

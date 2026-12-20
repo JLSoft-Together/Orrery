@@ -12,6 +12,11 @@ extension WorkspaceHooks {
 }
 
 extension AppModel {
+    func presentConfirm(_ request: ConfirmRequest) {
+        guard overlay == nil else { return }
+        overlay = .confirm(request)
+    }
+
     func requestClose(_ ids: [String]) {
         let tabs = workspace.layout.allTabs
         switch CloseFlow.plan(ids: ids, tabs: tabs, status: { [weak self] in self?.status(for: $0) }) {
@@ -20,9 +25,9 @@ extension AppModel {
             for id in live { closeTab(id) }
         case .ask(let live, let busy):
             let titles = busy.compactMap { id in tabs.first { $0.id == id }?.title }
-            overlay = .confirm(ConfirmRequest(
-                icon: .close, title: L.f("ws.close.busy.title", busy.count), message: CloseFlow.listing(titles),
-                confirmTitle: L.f("ws.close.busy.confirm", live.count), destructive: true
+            presentConfirm(ConfirmRequest(
+                icon: .close, title: L.f(busy.count == 1 ? "ws.close.busy.title.one" : "ws.close.busy.title", busy.count), message: CloseFlow.listing(titles),
+                confirmTitle: L.f(live.count == 1 ? "ws.close.busy.confirm.one" : "ws.close.busy.confirm", live.count), destructive: true
             ) { [weak self] in
                 self?.overlay = nil
                 for id in live { self?.closeTab(id) }

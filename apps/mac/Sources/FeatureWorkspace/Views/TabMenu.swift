@@ -25,6 +25,7 @@ enum TabMenu {
         switch a {
         case .open: L.s("ws.tab.open")
         case .rename: L.s("ws.tab.rename")
+        case .resetName: L.s("ws.tab.resetName")
         case .move(let g): L.f("ws.tab.moveTo", model.layout.groups.first { $0.id == g }?.active?.title ?? g)
         case .moveNone: L.s("ws.tab.noTargets")
         case .zoom: L.s("ws.pane.zoom")
@@ -39,7 +40,7 @@ enum TabMenu {
     static func icon(_ a: TabMenuAction) -> Icon {
         switch a {
         case .open: .jump
-        case .rename: .rename
+        case .rename, .resetName: .rename
         case .move, .moveNone: .layouts
         case .zoom, .unzoom: .zoom
         case .dim, .undim: .focus
@@ -61,6 +62,7 @@ enum TabMenu {
         case .rename:
             model.activate(tab.id)
             model.renamingTabId = tab.id
+        case .resetName: model.layout.resetTabName(tab.id)
         case .move(let g): _ = model.layout.moveTab(tab.id, onto: g, zone: "center")
         case .moveNone: break
         case .zoom, .unzoom:

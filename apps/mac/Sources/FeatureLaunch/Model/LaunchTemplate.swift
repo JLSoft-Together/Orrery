@@ -9,25 +9,25 @@ public struct LaunchTemplate: Codable, Equatable, Identifiable, Sendable {
     public var model: String?
     public var permissionMode: String?
     public var effort: String?
-    public var prompt: String?
 
-    public init(id: String, name: String, agent: String, model: String? = nil, permissionMode: String? = nil, effort: String? = nil, prompt: String? = nil) {
+    public init(id: String, name: String, agent: String, model: String? = nil, permissionMode: String? = nil, effort: String? = nil) {
         self.id = id
         self.name = name
         self.agent = agent
         self.model = model
         self.permissionMode = permissionMode
         self.effort = effort
-        self.prompt = prompt
     }
 
     public var launchAgent: LaunchAgent? { LaunchAgent(rawValue: agent) }
 
-    public var command: String? {
+    public var command: String? { command(fallbackModel: nil) }
+
+    public func command(fallbackModel: String?) -> String? {
         guard let base = launchAgent?.command else { return nil }
         let codex = agent == "codex"
         var parts = [base]
-        if let model { parts += [codex ? "-m" : "--model", model] }
+        if let model = model ?? fallbackModel { parts += [codex ? "-m" : "--model", model] }
         if let permissionMode { parts += [codex ? "-s" : "--permission-mode", permissionMode] }
         if let effort { parts += ["--effort", effort] }
         return parts.joined(separator: " ")
@@ -39,10 +39,9 @@ public struct LaunchTemplate: Codable, Equatable, Identifiable, Sendable {
 public enum LaunchTemplates {
     public static let max = 12
     public static let nameMax = 30
-    public static let promptMax = 2000
     public static let key = "ccm.mac.launch.templates.v1"
 
-    static let claudePermissions = ["plan", "acceptEdits", "auto", "manual", "dontAsk"]
+    static let claudePermissions = ["default", "plan", "acceptEdits", "dontAsk", "auto"]
     static let codexPermissions = ["read-only", "workspace-write"]
     static let claudeEfforts = ["low", "medium", "high", "xhigh", "max"]
 
@@ -62,11 +61,11 @@ public enum LaunchTemplates {
         guard isTemplateAgent(t.agent), !t.id.isEmpty else { return nil }
         let name = String(t.name.trimmingCharacters(in: .whitespacesAndNewlines).prefix(nameMax))
         guard !name.isEmpty else { return nil }
-        let prompt = t.prompt.flatMap { $0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : String($0.prefix(promptMax)) }
+        let mode = t.permissionMode == "manual" ? "default" : t.permissionMode
         return LaunchTemplate(
             id: t.id, name: name, agent: t.agent, model: t.model.flatMap { isModelId($0) ? $0 : nil },
-            permissionMode: t.permissionMode.flatMap { permissions(t.agent).contains($0) ? $0 : nil },
-            effort: t.effort.flatMap { efforts(t.agent).contains($0) ? $0 : nil }, prompt: prompt
+            permissionMode: mode.flatMap { permissions(t.agent).contains($0) ? $0 : nil },
+            effort: t.effort.flatMap { efforts(t.agent).contains($0) ? $0 : nil }
         )
     }
 
@@ -139,7 +138,6 @@ public struct LaunchTemplateDraft: Equatable {
     public var model: String?
     public var permissionMode: String?
     public var effort: String?
-    public var prompt = ""
 
     public init(agent: LaunchAgent) {
         id = UUID().uuidString
@@ -153,11 +151,10 @@ public struct LaunchTemplateDraft: Equatable {
         model = t.model
         permissionMode = t.permissionMode
         effort = t.effort
-        prompt = t.prompt ?? ""
     }
 
     public var template: LaunchTemplate {
-        LaunchTemplate(id: id, name: name, agent: agent, model: model, permissionMode: permissionMode, effort: effort, prompt: prompt)
+        LaunchTemplate(id: id, name: name, agent: agent, model: model, permissionMode: permissionMode, effort: effort)
     }
 
     public var isValid: Bool { LaunchTemplates.clean(template) != nil }

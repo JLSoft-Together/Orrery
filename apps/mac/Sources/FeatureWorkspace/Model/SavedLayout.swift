@@ -12,6 +12,8 @@ public struct SavedTab: Codable, Sendable, Equatable {
     public var title: String
     public var cwd: String?
     public var mode: PaneMode
+    public var renamed: Bool? = nil
+    public var autoTitle: String? = nil
 }
 
 public struct SavedGroup: Codable, Sendable, Equatable {
@@ -39,7 +41,7 @@ extension PaneTab {
         case .files: kind = .files
         case .log: kind = .log
         }
-        return SavedTab(kind: kind, machine: session?.machine, sessionId: sessionId, title: title, cwd: cwd, mode: mode)
+        return SavedTab(kind: kind, machine: session?.machine, sessionId: sessionId, title: title, cwd: cwd, mode: mode, renamed: renamed ? true : nil, autoTitle: renamed ? autoTitle : nil)
     }
 }
 
@@ -104,6 +106,15 @@ extension WorkspaceLayout {
     }
 
     private mutating func makeTab(_ st: SavedTab, exists: (SessionRef) -> Bool, seen: inout Set<SessionRef>) -> PaneTab? {
+        guard var tab = makeBareTab(st, exists: exists, seen: &seen) else { return nil }
+        if st.renamed == true {
+            tab.renamed = true
+            tab.autoTitle = st.autoTitle
+        }
+        return tab
+    }
+
+    private mutating func makeBareTab(_ st: SavedTab, exists: (SessionRef) -> Bool, seen: inout Set<SessionRef>) -> PaneTab? {
         switch st.kind {
         case .session:
             guard let sid = st.sessionId else { return nil }

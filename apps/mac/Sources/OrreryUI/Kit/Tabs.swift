@@ -58,11 +58,12 @@ public struct Tab<Leading: View>: View {
         .background(shape.fill(fill(p).color))
         .contentShape(shape)
         .overlay(alignment: .trailing) { divider(p) }
-        .onTapGesture(count: 2) { onDoubleTap?() }
         .onTapGesture(perform: onTap)
+        .simultaneousGesture(TapGesture(count: 2).onEnded { onDoubleTap?() })
         .onHover { hovering = $0 }
         .accessibilityElement(children: .contain)
         .accessibilityAddTraits(active ? [.isButton, .isSelected] : .isButton)
+        .accessibilityAction(named: L.s("ws.tabMenu")) { onMore?() }
     }
 
     private func fill(_ p: Palette) -> RGBA {

@@ -27,7 +27,7 @@ final class NewSessionModelTests: XCTestCase {
         XCTAssertEqual(m.machineId, MachineInfo.localId)
         XCTAssertEqual(m.projectPath, "/w/app")
         XCTAssertEqual(m.agent, .claude)
-        XCTAssertEqual(m.request(), LaunchRequest(machine: MachineInfo.localId, cwd: "/w/app", agent: .claude, model: .cliDefault))
+        XCTAssertEqual(m.request(), LaunchRequest(machine: MachineInfo.localId, cwd: "/w/app", agent: .claude, model: .cliDefault, project: "/w/app"))
     }
 
     func testMachinePickerRespectsReachAndRole() {

@@ -4,6 +4,7 @@ import OrreryBridge
 import OrreryUI
 @testable import Router
 @testable import AppShell
+import FeatureLaunch
 
 @MainActor
 final class FixB4Tests: XCTestCase {
@@ -54,16 +55,18 @@ final class FixB4Tests: XCTestCase {
         let a = app("fixb4.side")
         var ids: [String] = []
         for i in 0..<ToolModelCache.sideKeep {
-            let t = a.visibleSideTab(.log, root: "/p\(i)")
+            let t = a.sideTab(.log, root: "/p\(i)")
             _ = a.logModel(for: t)
+            a.toolModels.keepSide(t.id)
             ids.append(t.id)
         }
-        let shown = a.visibleSideTab(.log, root: "/p\(ToolModelCache.sideKeep)")
+        let shown = a.sideTab(.log, root: "/p\(ToolModelCache.sideKeep)")
         _ = a.logModel(for: shown)
+        a.toolModels.keepSide(shown.id)
         XCTAssertNotNil(a.logModel(tabId: shown.id))
         XCTAssertNil(a.logModel(tabId: ids[0]))
         XCTAssertNotNil(a.logModel(tabId: ids[1]))
-        let again = a.visibleSideTab(.log, root: "/p\(ToolModelCache.sideKeep)")
+        let again = a.sideTab(.log, root: "/p\(ToolModelCache.sideKeep)")
         XCTAssertNotNil(a.logModel(tabId: again.id))
     }
 
@@ -74,5 +77,39 @@ final class FixB4Tests: XCTestCase {
         XCTAssertNil(a.toast)
         a.toggleSideRight()
         XCTAssertEqual(a.toast?.title, L.s("side.blocked"))
+    }
+
+    func testConfirmDoesNotReplaceOpenOverlay() {
+        let a = app("fixb5.confirm")
+        a.overlay = .commands
+        a.presentConfirm(ConfirmRequest(icon: .close, title: "t", message: "m", confirmTitle: "c", destructive: true) {})
+        if case .commands = a.overlay {} else { XCTFail("overlay replaced") }
+        a.overlay = nil
+        a.presentConfirm(ConfirmRequest(icon: .close, title: "t", message: "m", confirmTitle: "c", destructive: true) {})
+        if case .confirm = a.overlay {} else { XCTFail("confirm missing") }
+    }
+
+    func testSideTabIsPureAndKeepIsExplicit() {
+        let a = app("fixb5.side")
+        let t = a.sideTab(.log, root: "/p")
+        XCTAssertTrue(a.toolModels.side.isEmpty)
+        a.toolModels.keepSide(t.id)
+        XCTAssertEqual(a.toolModels.side, [t.id])
+    }
+
+    func testLaunchRecordsRecentOnlyOnLocalLaunch() {
+        let a = app("fixb5.launch")
+        let before = a.defaults.stringArray(forKey: LaunchRecent.key)
+        XCTAssertNil(before)
+        a.launch(LaunchRequest(machine: "remote", cwd: "/w/x", agent: .shell, project: "/w/x"))
+        XCTAssertNil(a.defaults.stringArray(forKey: LaunchRecent.key))
+        a.launch(LaunchRequest(machine: MachineInfo.localId, cwd: "/w/x", agent: .shell, project: "/w/x"))
+        XCTAssertEqual(a.defaults.stringArray(forKey: LaunchRecent.key), ["/w/x"])
+    }
+
+    func testPluralKeysDiffer() {
+        XCTAssertNotEqual(L.f("ws.close.busy.title", 2), L.f("ws.close.busy.title.one", 1))
+        XCTAssertTrue(L.f("ws.close.busy.title", 2).contains("panes"))
+        XCTAssertFalse(L.f("ws.close.busy.confirm.one", 1).contains("panes"))
     }
 }

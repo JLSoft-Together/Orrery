@@ -88,33 +88,43 @@ final class P513TabFlowTests: XCTestCase {
         XCTAssertEqual(CloseFlow.listing(["a", "b"]), "a\nb")
     }
 
-    func testAgentChoiceResolveAndOrder() {
-        let tabs = [
-            PaneTab(id: "t1", source: .session(SessionRef(id: "s1")), title: "one", cwd: nil),
-            PaneTab(id: "t2", source: .session(SessionRef(id: "s2")), title: "two", cwd: nil),
-            PaneTab(id: "t3", source: .shell, title: "zsh", cwd: nil),
-        ]
-        let list = AgentChoice.candidates(tabs: tabs, mru: ["t2", "t1"], status: { _ in .idle }, subtitle: { $0.title })
-        XCTAssertEqual(list.map(\.id), ["t2", "t1"])
-        XCTAssertEqual(AgentChoice.resolve([]), .none)
-        XCTAssertEqual(AgentChoice.resolve([list[0]]), .single("t2"))
-        XCTAssertEqual(AgentChoice.resolve(list), .choose(list))
+    func testRenamedSurvivesSavedLayoutAndRetitle() {
+        var l = WorkspaceLayout()
+        let id = l.openSession("s1", title: "One", cwd: nil)
+        l.renameTab(id, to: "mine")
+        let snap = l.snapshot(name: "n")
+        XCTAssertEqual(snap.groups[0].tabs[0].renamed, true)
+        let data = try! JSONEncoder().encode(snap)
+        let back = try! JSONDecoder().decode(SavedLayout.self, from: data)
+        var o = WorkspaceLayout()
+        o.restore(back) { _ in true }
+        XCTAssertEqual(o.allTabs.first?.title, "mine")
+        XCTAssertEqual(o.allTabs.first?.renamed, true)
+        o.retitle(session: SessionRef(id: "s1"), title: "Newer")
+        XCTAssertEqual(o.allTabs.first?.title, "mine")
+        let tabId = o.allTabs[0].id
+        XCTAssertTrue(o.resetTabName(tabId))
+        XCTAssertEqual(o.allTabs.first?.title, "Newer")
+        XCTAssertEqual(o.allTabs.first?.renamed, false)
+        o.retitle(session: SessionRef(id: "s1"), title: "Latest")
+        XCTAssertEqual(o.allTabs.first?.title, "Latest")
+        XCTAssertFalse(o.resetTabName(tabId))
     }
 
-    func testChooseAgentSingleSkipsDialogAndManyOpensIt() {
-        let m = WorkspaceModel(defaults: UserDefaults(suiteName: "p513-\(UUID().uuidString)")!)
-        var picked: String?
-        let a = AgentCandidate(id: "a", title: "A", subtitle: "", status: nil)
-        let b = AgentCandidate(id: "b", title: "B", subtitle: "", status: nil)
-        m.chooseAgent(candidates: [a]) { picked = $0 }
-        XCTAssertEqual(picked, "a")
-        XCTAssertNil(m.agentChoice)
-        picked = nil
-        m.chooseAgent(candidates: [a, b]) { picked = $0 }
-        XCTAssertNil(picked)
-        XCTAssertEqual(m.agentChoice?.candidates.count, 2)
-        m.agentChoice?.pick("b")
-        XCTAssertEqual(picked, "b")
-        m.chooseAgent(candidates: []) { picked = $0 }
+    func testLegacySavedTabWithoutRenamedDecodes() {
+        let json = #"{"kind":"shell","title":"a","mode":"terminal"}"#
+        let t = try? JSONDecoder().decode(SavedTab.self, from: Data(json.utf8))
+        XCTAssertNotNil(t)
+        XCTAssertNil(t?.renamed)
+    }
+
+    func testResetNameOnlyOnRenamedTabs() {
+        var l = WorkspaceLayout()
+        let id = l.openShell(title: "zsh", cwd: nil)
+        XCTAssertFalse(TabMenuPlan.make(TabMenuContext(active: true, siblings: 0, otherGroups: [], canZoom: false, zoomed: false, dimOn: false)).map(\.action).contains(.resetName))
+        l.renameTab(id, to: "x")
+        XCTAssertTrue(TabMenuPlan.make(TabMenuContext(active: true, siblings: 0, otherGroups: [], canZoom: false, zoomed: false, dimOn: false, renamed: true)).map(\.action).contains(.resetName))
+        XCTAssertTrue(l.resetTabName(id))
+        XCTAssertEqual(l.allTabs.first?.title, "zsh")
     }
 }

@@ -8,7 +8,7 @@ Tách từ `lookup-native.md`. Path tính từ gốc repo.
 | Kit mac QR / Markdown / Chart (`kit_geom.rs` FFI), shape theo theme, zoom chung | `apps/core/crates/ffi-swift/src/{kit_geom,shell}.rs`, `apps/mac/Sources/OrreryUI/Kit/{QR,Markdown,Chart,ChartSmall}.swift`, `Theme/{Shape,ShadowCss,ZoomStore}.swift` (`mac-kit-widgets.md`, `mac-appearance.md`) |
 | Diff inline / split mac | `mac-git-diff.md` |
 | Số đo Orca Changes / diff 3 mức / Files / graph / chip palette mac | `mac-git-orca.md` |
-| Git Log mac (bảng, graph, diff; mở Cmd+Shift+L, `AppModel+GitLog.swift`) | `mac-git-log.md` |
+| Git Log mac + watcher FSEvents cho Changes / Log (bảng, graph, diff; mở Cmd+Shift+L, `AppModel+GitLog.swift`, `RepoWatcher.swift`) | `mac-git-log.md` |
 | Snapshot scene mac | `mac-scene-snapshots.md` |
 | Mirror workspace mac -> host-core (`ccm.workspace.panes`, `ws_save_panes`, `ws_wake`) | `Router/WorkspaceMirrorWriter.swift`, `host-core/.../pane_life.rs` (`mac-app-wire.md`) |
 | Devices mac (thanh kết nối, QR, hàng, menu máy giả lập, `devices_ffi.rs`) | `apps/mac/Sources/FeatureRun/{DevicesModel+Connect,DeviceConnectBar,DeviceRowView,DeviceMenu}.swift`, `ffi-swift/src/devices_ffi.rs` (`mac-devices.md`) |

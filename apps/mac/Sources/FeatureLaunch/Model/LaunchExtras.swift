@@ -30,6 +30,10 @@ public struct LaunchRecent: Equatable, Sendable {
         Array(([path] + list.filter { $0 != path }).prefix(max))
     }
 
+    public static func record(_ path: String, defaults: UserDefaults) {
+        defaults.set(touch(defaults.stringArray(forKey: key) ?? [], path: path), forKey: key)
+    }
+
     public static func visible(_ list: [String], known: [String]) -> [String] {
         let set = Set(known)
         return list.filter { set.contains($0) }

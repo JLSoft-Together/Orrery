@@ -39,8 +39,10 @@ public struct LaunchRequest: Sendable, Equatable {
     public var agent: LaunchAgent
     public var model: LaunchModel?
     public var template: LaunchTemplate?
+    public var project: String?
 
-    public init(machine: String, cwd: String?, agent: LaunchAgent, model: LaunchModel? = nil, template: LaunchTemplate? = nil) {
+    public init(machine: String, cwd: String?, agent: LaunchAgent, model: LaunchModel? = nil, template: LaunchTemplate? = nil, project: String? = nil) {
+        self.project = project
         self.machine = machine
         self.cwd = cwd
         self.agent = agent
@@ -48,7 +50,11 @@ public struct LaunchRequest: Sendable, Equatable {
         self.template = template
     }
 
-    public var command: String? { template?.command ?? agent.command(model: model) }
+    public var command: String? {
+        guard let template else { return agent.command(model: model) }
+        let sheetModel = model.flatMap { agent.models.contains($0) ? $0.cliName : nil }
+        return template.command(fallbackModel: sheetModel)
+    }
 }
 
 @MainActor
@@ -148,12 +154,6 @@ public final class NewSessionModel {
         draft = nil
     }
 
-    func remember(_ path: String?) {
-        guard let path, machine?.info.isLocal ?? false else { return }
-        recentPaths = LaunchRecent.touch(recentPaths, path: path)
-        defaults.set(recentPaths, forKey: LaunchRecent.key)
-    }
-
     public func cycleModel() {
         let list = models
         guard !list.isEmpty else { return }
@@ -201,8 +201,7 @@ public final class NewSessionModel {
 
     public func request() -> LaunchRequest? {
         guard canCreate, !worktree else { return nil }
-        remember(projectPath)
-        return LaunchRequest(machine: machineId, cwd: projectPath, agent: agent, model: model, template: selectedTemplate)
+        return LaunchRequest(machine: machineId, cwd: projectPath, agent: agent, model: model, template: selectedTemplate, project: projectPath)
     }
 
     public func prepare() async -> LaunchRequest? {
@@ -221,7 +220,6 @@ public final class NewSessionModel {
             self.error = L.s(error as? GitError == .invalidName ? "launch.worktree.invalid" : "launch.worktree.failed")
             return nil
         }
-        remember(repo)
-        return LaunchRequest(machine: machineId, cwd: path, agent: agent, model: model, template: selectedTemplate)
+        return LaunchRequest(machine: machineId, cwd: path, agent: agent, model: model, template: selectedTemplate, project: repo)
     }
 }

@@ -38,3 +38,7 @@ Test: `AppShellTests/TerminalWireTests` (routing phím terminal, INB-010, tips g
 - Resume History: `Router/AppModel+HistoryResume.swift` (`HistoryResumePlan.plan`, `AppModel.resumeHistory`) gắn `history.resume` trong `wireAppHooks`. Provider từ `session(ref)?.provider` (mặc định claude): `claude --resume <id>` / `codex resume <id>`, cwd = `row.cwd`, mở shell pane có `command` (đã qua `AgentCommand.isSafe`). Đã có pane cùng id thì activate, không mở thêm. Core `history_resume_state` chặn (no id / no folder / running) thì không làm gì.
 - Terminal input: link hover Cmd đổi con trỏ pointingHand (`HubTerminalView.syncLinkCursor`, trả iBeam khi hết link). Cmd+V ở pane agent (không shell) khi clipboard có ảnh (png / tiff, không phải file URL) gửi 0x16 (`TermKeys.agentImagePaste`, giống `imagePasteKey` web claude mac / codex); không có ảnh thì SwiftTerm paste chữ như cũ. Chưa có khay attachment.
 - Test: `AppShellTests/ParkedLazyTests`, `FeatureTerminalTests/DeferredSpawnTests`.
+
+## Locale cho core (MAC-B6)
+
+- `Router/AppModel+Locale.swift::pushLocale()` gọi `ccm:locale` với `HostL10n.localeCode` (`en` / `vi`, `system` thì theo ngôn ngữ máy). Gọi lúc `startCore()` và mỗi khi `settings.onLanguage`. Win làm tương tự ở `apps/win/src/vm/notify_sync.rs::push_locale` và `core_source.rs`.

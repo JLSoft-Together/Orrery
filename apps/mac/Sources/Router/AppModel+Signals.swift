@@ -86,7 +86,7 @@ extension AppModel {
 
     func requestCloseTabs(_ ids: [String], sessions: Int) {
         guard !ids.isEmpty else { return }
-        overlay = .confirm(ConfirmRequest(
+        presentConfirm(ConfirmRequest(
             icon: .close, title: L.s("bulk.close.title"), message: L.f("bulk.close.message", ids.count, sessions),
             confirmTitle: L.s("orbit.close.confirm"), destructive: true
         ) { [weak self] in

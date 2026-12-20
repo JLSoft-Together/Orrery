@@ -1,17 +1,24 @@
 import Foundation
 import FeatureGit
 import FeatureFiles
+import OrreryBridge
 
 @MainActor
 final class ToolModelCache {
     static let sideKeep = 6
+    let watcher: any RepoWatching
+
+    init(watcher: any RepoWatching = FSEventsRepoWatcher()) {
+        self.watcher = watcher
+    }
+
     var changes: [String: ChangesModel] = [:]
     var files: [String: FilesModel] = [:]
     var logs: [String: GitLogModel] = [:]
     private(set) var side: [String] = []
 
     func drop(_ tabId: String) {
-        changes[tabId] = nil
+        changes.removeValue(forKey: tabId)?.setVisible(false)
         files[tabId] = nil
         logs.removeValue(forKey: tabId)?.stop()
     }

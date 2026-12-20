@@ -26,7 +26,6 @@ public enum Radius {
 }
 
 public enum Size {
-    public static let rail: CGFloat = 264
     public static let row: CGFloat = 32
     public static let tab: CGFloat = 28
     public static let tabStrip: CGFloat = 36
@@ -44,28 +43,18 @@ public enum Size {
     public static let foldSlot: CGFloat = IconSize.xs.rawValue + 4
     public static let dot: CGFloat = 8
     public static let avatar: CGFloat = 22
-    public static let tabMax: CGFloat = 210
     public static let meter: CGFloat = 48
     public static let meterHeight: CGFloat = 6
-    public static let palette: CGFloat = 560
     public static let paletteList: CGFloat = 360
-    public static let readable: CGFloat = 560
-    public static let promptMin: CGFloat = 36
     public static let pageHead: CGFloat = 48
-    public static let dialog: CGFloat = 640
     public static let option: CGFloat = 40
     public static let optionCompact: CGFloat = 36
     public static let radio: CGFloat = 14
     public static let trafficLights: CGFloat = 78
     public static let filesTree: CGFloat = 260
-    public static let changesList: CGFloat = 280
     public static let gutter: CGFloat = 44
-    public static let codeRow: CGFloat = 18
     public static let findField: CGFloat = 220
-    public static let settings = CGSize(width: 720, height: 500)
-    public static let settingsNav: CGFloat = 168
     public static let settingsLabel: CGFloat = 200
-    public static let textArea: CGFloat = 44
     public static let commentField: CGFloat = 320
     public static let splitComments: CGFloat = 160
     public static let toolbarHint: CGFloat = 26
@@ -73,7 +62,6 @@ public enum Size {
     public static let timelineRow: CGFloat = 18
     public static let timelineBar: CGFloat = 6
     public static let timelineMin: CGFloat = 2
-    public static let timelineLabel: CGFloat = 168
     public static let orbitCard: CGFloat = 280
     public static let detailPanel: CGFloat = 440
     public static let statColumn: CGFloat = 76
@@ -88,8 +76,6 @@ public enum Size {
     public static let noteField: CGFloat = 120
     public static let overview: CGFloat = 900
     public static let overviewCard: CGFloat = 260
-    public static let toast: CGFloat = 360
-    public static let pageNav: CGFloat = 200
     public static let logRow: CGFloat = 18
     public static let sizeBar: CGFloat = 120
     public static let heatCell: CGFloat = 14
@@ -98,9 +84,6 @@ public enum Size {
     public static let queueList: CGFloat = 280
     public static let planDialog = CGSize(width: 720, height: 560)
     public static let pickerDialog = CGSize(width: 560, height: 440)
-    public static let settingsSearch: CGFloat = 200
-    public static let settingsLarge = CGSize(width: 1040, height: 760)
-    public static let treeRow: CGFloat = 24
     public static let selectList: CGFloat = 280
     public static let sideSheet: CGFloat = 420
     public static let colorPad: CGFloat = 140

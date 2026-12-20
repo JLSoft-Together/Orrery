@@ -11,7 +11,7 @@ struct ShortcutsDialog: View {
         DialogCard(.keyboard, title: L.s("keys.title"), dismiss: dismiss, id: "shortcuts-dialog") {
             KitText(L.s("keys.subtitle"), .small, tone: .secondary)
             SettingsRow(L.s("keys.hints"), detail: L.s("keys.hintsHint")) {
-                KitToggle(L.s("keys.hints"), id: "shortcuts-key-hints", isOn: Binding(get: { prefs.flag("keyHints") }, set: { prefs.setFlag("keyHints", $0) }))
+                KitSwitch(L.s("keys.hints"), id: "shortcuts-key-hints", isOn: Binding(get: { prefs.flag("keyHints") }, set: { prefs.setFlag("keyHints", $0) }))
             }
             ScrollView {
                 VStack(alignment: .leading, spacing: Space.xxl) {

@@ -87,9 +87,6 @@ struct LaunchTemplateForm: View {
                         Segmented(choices(draft.effortOptions), selection: field(\.effort), id: "template-effort")
                     }
                 }
-                FieldGroup(L.s("launch.template.prompt")) {
-                    KitTextArea(L.s("launch.template.prompt.placeholder"), text: field(\.prompt), id: "template-prompt", minLines: 3, maxLines: 6, submit: {})
-                }
                 if !draft.isValid {
                     KitText(L.s("launch.template.invalid"), .small, tone: .status(.error))
                 }

@@ -22,13 +22,11 @@ final class LaunchExtrasTests: XCTestCase {
         t.model = "bad model"
         t.permissionMode = "nope"
         t.effort = "extreme"
-        t.prompt = "   "
         let c = LaunchTemplates.clean(t)
         XCTAssertEqual(c?.name.count, LaunchTemplates.nameMax)
         XCTAssertNil(c?.model)
         XCTAssertNil(c?.permissionMode)
         XCTAssertNil(c?.effort)
-        XCTAssertNil(c?.prompt)
         t.agent = "shell"
         XCTAssertNil(LaunchTemplates.clean(t))
         t.agent = "codex"
@@ -120,10 +118,12 @@ final class LaunchExtrasTests: XCTestCase {
         let d = defaults()
         let m = NewSessionModel(machines: machines(), preferredProject: "/w/a", defaults: d)
         m.projectPath = "/w/b"
-        XCTAssertNotNil(m.request())
-        m.projectPath = "/w/c"
-        XCTAssertNotNil(m.request())
-        XCTAssertEqual(m.recent.map(\.path), ["/w/c", "/w/b"])
+        let r = m.request()
+        XCTAssertEqual(r?.project, "/w/b")
+        XCTAssertNil(d.stringArray(forKey: LaunchRecent.key))
+        LaunchRecent.record("/w/b", defaults: d)
+        LaunchRecent.record("/w/c", defaults: d)
+        XCTAssertEqual(NewSessionModel(machines: machines(), defaults: d).recent.map(\.path), ["/w/c", "/w/b"])
         d.set(["/gone", "/w/a"], forKey: LaunchRecent.key)
         XCTAssertEqual(NewSessionModel(machines: machines(), defaults: d).recent.map(\.path), ["/w/a"])
     }
@@ -171,5 +171,38 @@ final class LaunchExtrasTests: XCTestCase {
         XCTAssertEqual(m.soon?.minutes, 15)
         m.agent = .codex
         XCTAssertNil(m.soon)
+    }
+
+    func testPermissionListIsValidAndMigratesManual() {
+        let list = LaunchTemplates.permissions("claude")
+        XCTAssertEqual(Set(list), ["default", "plan", "acceptEdits", "dontAsk", "auto"])
+        XCTAssertFalse(list.contains("manual"))
+        XCTAssertFalse(list.contains("bypassPermissions"))
+        let old = LaunchTemplates.decode(#"[{"id":"a","name":"N","agent":"claude","permissionMode":"manual","prompt":"secret"}]"#)
+        XCTAssertEqual(old.first?.permissionMode, "default")
+        XCTAssertEqual(old.first?.command, "claude --permission-mode default")
+        XCTAssertFalse(LaunchTemplates.encode(old).contains("secret"))
+    }
+
+    func testTemplateKeepsSheetModelUnlessItForcesOne() {
+        let free = LaunchTemplate(id: "f", name: "F", agent: "claude", permissionMode: "plan")
+        let forced = LaunchTemplate(id: "g", name: "G", agent: "claude", model: "haiku", permissionMode: "plan")
+        let sheet = LaunchModel("opus")
+        XCTAssertEqual(LaunchRequest(machine: "m", cwd: nil, agent: .claude, model: sheet, template: free).command, "claude --model opus --permission-mode plan")
+        XCTAssertEqual(LaunchRequest(machine: "m", cwd: nil, agent: .claude, model: sheet, template: forced).command, "claude --model haiku --permission-mode plan")
+        XCTAssertEqual(LaunchRequest(machine: "m", cwd: nil, agent: .claude, model: .cliDefault, template: free).command, "claude --permission-mode plan")
+    }
+
+    func testSharedStoreAndRecentOnlyAfterLaunch() {
+        let d = defaults()
+        let store = LaunchTemplateStore(defaults: d)
+        let a = NewSessionModel(machines: machines(), defaults: d, templates: store)
+        let b = NewSessionModel(machines: machines(), defaults: d, templates: store)
+        a.newDraft()
+        a.draft?.name = "Shared"
+        XCTAssertTrue(a.saveDraft())
+        XCTAssertEqual(b.agentTemplates.map(\.name), ["Shared"])
+        _ = a.request()
+        XCTAssertNil(d.stringArray(forKey: LaunchRecent.key))
     }
 }

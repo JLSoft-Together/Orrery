@@ -42,6 +42,8 @@ public struct ChangesView: View {
         .overlay { confirm }
         .overlay { StashDialog(model: model) }
         .task { await model.load() }
+        .onAppear { model.setVisible(true) }
+        .onDisappear { model.setVisible(false) }
     }
 
     private var toolbar: some View {

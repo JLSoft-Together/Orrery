@@ -18,6 +18,7 @@ extension AppModel {
                 if usageChanged { self.refreshUsage() }
             }
         }
+        pushLocale()
         pushCoreContexts()
     }
 

@@ -12,6 +12,7 @@ public struct GitLogCmd: Sendable, Equatable {
     public var hash: String
     public var ms: UInt64
     public var raw: String
+    public var root: String? = nil
 
     public static func parse(_ text: String) -> [GitLogCmd] {
         guard let data = text.data(using: .utf8), let list = try? JSONSerialization.jsonObject(with: data) as? [[String: Any]] else { return [] }
@@ -30,7 +31,7 @@ public struct GitLogCmd: Sendable, Equatable {
             let raw = (try? JSONSerialization.data(withJSONObject: o)).flatMap { String(data: $0, encoding: .utf8) } ?? "{}"
             return GitLogCmd(
                 kind: kind, run: (o["run"] as? NSNumber)?.uint64Value ?? 0, append: o["append"] as? Bool ?? false,
-                hash: o["hash"] as? String ?? "", ms: (o["ms"] as? NSNumber)?.uint64Value ?? 0, raw: raw
+                hash: o["hash"] as? String ?? "", ms: (o["ms"] as? NSNumber)?.uint64Value ?? 0, raw: raw, root: o["root"] as? String
             )
         }
     }

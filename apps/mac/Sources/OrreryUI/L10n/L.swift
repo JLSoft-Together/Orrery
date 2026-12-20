@@ -19,6 +19,10 @@ public enum L {
         box.get().1.localizedString(forKey: key, value: nil, table: "Localizable")
     }
 
+    public static func s(_ key: String, in language: AppLanguage) -> String {
+        bundle(for: language).localizedString(forKey: key, value: nil, table: "Localizable")
+    }
+
     public static func f(_ key: String, _ args: any CVarArg...) -> String {
         String(format: s(key), locale: locale, arguments: args)
     }

@@ -8,7 +8,6 @@ struct NotifyChannelsSection: View {
     var body: some View {
         let prefs = model.prefs
         let toast = prefs.flag("toast")
-        SectionLabel(L.s("settingsV79.channels"))
         PrefFlagRow(model: model, id: "toast")
         SettingsRow(L.s("settings.toastTest.action")) {
             KitButton(L.s("settings.toastTest.action"), icon: .send, disabled: !toast || model.channels.busy != nil, id: "settings.field.testToast") {
@@ -31,7 +30,6 @@ struct NotifyEventsSection: View {
 
     var body: some View {
         let prefs = model.prefs
-        SectionLabel(L.s("settingsV79.eventsTitle"))
         VStack(alignment: .leading, spacing: Space.sm) {
             HStack(spacing: Space.md) {
                 KitText(L.s("settingsV79.colEvent"), .small, tone: .tertiary).frame(maxWidth: .infinity, alignment: .leading)
@@ -77,24 +75,10 @@ struct NotifySoundSection: View {
 
     var body: some View {
         let quiet = model.prefs.flag("quiet")
-        SectionLabel(L.s("settingsV79.soundGroup"))
         PrefFlagRow(model: model, id: "sound")
         PrefFlagRow(model: model, id: "quiet")
         PrefTimeRow(model: model, id: "quietFrom", enabled: quiet)
         PrefTimeRow(model: model, id: "quietTo", enabled: quiet)
-        PrefCountRow(model: model, id: "idle", label: PrefLabels.minutes)
     }
 }
 
-struct RemindersSection: View {
-    let model: SettingsModel
-
-    var body: some View {
-        SectionLabel(L.s("settings.section.reminders"))
-        PrefFlagRow(model: model, id: "break", hint: L.f("settings.breakHint", PrefDefs.breakMinutes))
-        PrefCountRow(model: model, id: "stuck", label: PrefLabels.minutes)
-        PrefCountRow(model: model, id: "contextWarn", label: PrefLabels.tokens)
-        PrefCountRow(model: model, id: "costWarn", label: PrefLabels.dollars)
-        PrefCountRow(model: model, id: "budget", label: PrefLabels.perDay)
-    }
-}

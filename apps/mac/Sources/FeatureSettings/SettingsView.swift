@@ -2,6 +2,97 @@ import SwiftUI
 import OrreryBridge
 import OrreryUI
 
+private typealias D = Dim.SettingsPage
+
+public struct SettingsNav: View {
+    @Bindable var model: SettingsModel
+    let back: (() -> Void)?
+
+    public init(model: SettingsModel, back: (() -> Void)? = nil) {
+        self.model = model
+        self.back = back
+    }
+
+    public var body: some View {
+        let searching = !model.trimmedQuery.isEmpty
+        let counts = searching ? model.hitCounts : [:]
+        VStack(alignment: .leading, spacing: Space.xxs) {
+            if let back {
+                ListRow(L.s("settings.back"), onTap: back) {
+                    KitIcon(.chevronLeft, size: .md, tone: .secondary)
+                } trailing: {
+                    EmptyView()
+                }
+                .frame(height: D.navHead)
+                .kitID("row", "settings-back")
+            }
+            SettingsSearchField(L.s("set.search"), query: $model.query, id: "settings-search", onSubmit: { model.jumpFirst() })
+                .padding(.bottom, Space.sm)
+            ForEach(SettingsPage.allCases) { p in
+                let n = counts[p] ?? 0
+                ListRow(L.s(p.titleKey), selected: model.page == p && !searching, onTap: { model.select(p) }) {
+                    KitIcon(p.icon, size: .md, tone: model.page == p && !searching ? .primary : .tertiary)
+                } trailing: {
+                    if searching {
+                        KitText("\(n)", .small, tone: n > 0 ? .secondary : .tertiary)
+                            .monospacedDigit()
+                            .frame(minWidth: D.countMin, alignment: .trailing)
+                    }
+                }
+                .opacity(searching && n == 0 ? Dim.Button.disabled : 1)
+                .kitID("row", "settings-page-\(p.id)")
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(.horizontal, Space.md)
+        .padding(.vertical, back == nil ? Space.md : 0)
+        .frame(width: D.navWidth)
+        .frame(maxHeight: .infinity, alignment: .top)
+    }
+}
+
+public struct SettingsContent: View {
+    @Bindable var model: SettingsModel
+
+    public init(model: SettingsModel) {
+        self.model = model
+    }
+
+    public var body: some View {
+        ScrollView(.vertical) {
+            VStack(alignment: .leading, spacing: D.sectionGap) {
+                if model.trimmedQuery.isEmpty {
+                    SetPageHeader(page: model.page)
+                    pageBody
+                } else {
+                    SettingsSearchResults(model: model)
+                }
+            }
+            .frame(maxWidth: D.column, alignment: .leading)
+            .padding(.horizontal, D.columnMargin)
+            .padding(.top, D.pagePadTop)
+            .padding(.bottom, Space.x3)
+            .frame(maxWidth: .infinity)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .onAppear { model.reload() }
+        .task(id: model.page) { await model.refreshPage() }
+    }
+
+    @ViewBuilder private var pageBody: some View {
+        switch model.page {
+        case .general: GeneralPage(model: model)
+        case .appearance: AppearancePage(model: model)
+        case .terminal: TerminalPage(model: model)
+        case .agents: AgentsPage(model: model)
+        case .notify: NotifyPage(model: model)
+        case .connect: ConnectPage(model: model)
+        case .shortcuts: ShortcutsPage(model: model)
+        case .about: AboutPage(model: model)
+        }
+    }
+}
+
 public struct SettingsView: View {
     @Bindable var model: SettingsModel
 
@@ -11,103 +102,47 @@ public struct SettingsView: View {
 
     public var body: some View {
         HStack(spacing: 0) {
-            nav
-                .frame(width: Size.settingsNavWide)
-                .frame(maxHeight: .infinity, alignment: .top)
+            SettingsNav(model: model)
                 .kitSurface(.chrome)
                 .hairline(.trailing)
-            VStack(spacing: 0) {
-                PageHeader(model.page.icon, title: L.s(model.page.titleKey)) {
-                    Spacer(minLength: 0)
-                    KitText(L.s("settings.notifications"), .small, tone: .secondary)
-                    KitToggle(L.s("settings.notifications"), id: "settings-notifications", isOn: $model.notifications)
-                }
-                ScrollView(.vertical) {
-                    VStack(alignment: .leading, spacing: 0) { content }
-                        .frame(maxWidth: Size.settingsContentMax, alignment: .leading)
-                        .padding(.horizontal, Space.x3)
-                        .padding(.bottom, Space.x3)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                }
-            }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            SettingsContent(model: model)
+                .kitSurface(.surface)
         }
-        .kitSurface(.surface)
         .themed(model.theme)
         .preferredColorScheme(model.theme.palette.isDark ? .dark : .light)
-        .onAppear { model.reload() }
-        .task(id: model.page) { await model.refreshPage() }
     }
+}
 
-    private var nav: some View {
-        VStack(alignment: .leading, spacing: Space.xxs) {
-            SettingsSearchField(L.s("set.search"), query: $model.query, id: "settings-search", onSubmit: { model.jumpFirst() })
-                .padding(.bottom, Space.sm)
-            ForEach(SettingsPage.allCases) { p in
-                ListRow(L.s(p.titleKey), selected: model.page == p && model.query.isEmpty, onTap: { model.select(p) }) {
-                    KitIcon(p.icon, size: .md, tone: model.page == p ? .primary : .tertiary)
-                } trailing: {
-                    if model.isLocked(p) { KitIcon(.info, size: .sm, tone: .tertiary) }
-                }
-                .kitID("row", "settings-page-\(p.id)")
-            }
-        }
-        .padding(Space.md)
-    }
+struct SettingsSearchResults: View {
+    @Bindable var model: SettingsModel
 
-    @ViewBuilder private var content: some View {
-        if model.query.trimmingCharacters(in: .whitespaces).isEmpty {
-            page
-        } else {
-            results
-        }
-    }
-
-    @ViewBuilder private var results: some View {
+    var body: some View {
         let hits = model.hits
-        KitText(L.f("set.searchCount", hits.count), .small, tone: .tertiary).padding(.vertical, Space.md)
-        ForEach(Array(hits.enumerated()), id: \.element.id) { i, e in
-            ListRow(L.s(e.labelKey), onTap: { model.jump(e) }) {
-                KitIcon(e.page.icon, size: .md, tone: .tertiary)
-            } trailing: {
-                KitText(L.s(e.page.titleKey), .small, tone: .tertiary)
+        if hits.isEmpty {
+            EmptyState(.search, title: L.s("set2.search.emptyTitle"), message: L.s("set2.search.emptyBody")) {
+                KitButton(L.s("set2.search.clear"), id: "settings-search-clear") { model.query = "" }
             }
-            .kitID("row", "set-hit-\(i)")
-        }
-    }
-
-    @ViewBuilder private var page: some View {
-        if let lock = model.lock {
-            lockedView(lock)
+            .kitID("empty", "settings-search-empty")
+            .frame(maxWidth: .infinity)
+            .padding(.top, Space.x3)
         } else {
-            pageBody
-        }
-    }
-
-    private func lockedView(_ lock: SettingsPageLock) -> some View {
-        EmptyState(.info, title: L.s("v117set.lock.title"), message: L.s(lock.reasonKey)) {
-            KitButton(L.s(lock.actionKey), id: "settings-locked-open") { model.select(lock.target) }
-        }
-        .kitID("empty", "settings-locked")
-        .frame(maxWidth: .infinity)
-    }
-
-    @ViewBuilder private var pageBody: some View {
-        switch model.page {
-        case .general: GeneralPage(model: model)
-        case .appearance: AppearancePage(model: model)
-        case .workspace: WorkspacePage(model: model)
-        case .notify: NotifyPage(model: model)
-        case .remote: RemotePage(model: model)
-        case .devices: DevicesPage(model: model)
-        case .accounts: AccountsPage(model: model)
-        case .integrations: IntegrationsPage(model: model)
-        case .data: DataPage(model: model)
-        case .about:
-            AboutPage(about: model.about, flash: model.flash) { model.open($0) }
-            PrefFlagRow(model: model, id: "bugReportNudge")
-            if NativeRoutes.gateOpen { ForceWebCard(model: model) }
-        case .shortcuts: ShortcutsPage(shortcuts: model.shortcuts, flash: model.flash == "shortcuts")
+            VStack(alignment: .leading, spacing: D.titleGap) {
+                KitText(L.f("set.searchCount", hits.count), .small, tone: .tertiary)
+                VStack(alignment: .leading, spacing: 0) {
+                    ForEach(Array(hits.enumerated()), id: \.element.id) { i, e in
+                        ListRow(L.s(e.labelKey), onTap: { model.jump(e) }) {
+                            KitIcon(e.page.icon, size: .md, tone: .tertiary)
+                        } extra: {
+                            if let d = e.detailKey { KitText(L.s(d), .small, tone: .tertiary).frame(maxWidth: D.hitDetailMax, alignment: .trailing) }
+                        } trailing: {
+                            Tag(L.s(e.page.titleKey))
+                        }
+                        .kitID("row", "set-hit-\(i)")
+                    }
+                }
+                .padding(.vertical, Space.sm)
+                .modifier(SetCard())
+            }
         }
     }
 }

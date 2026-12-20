@@ -6,7 +6,7 @@ import Router
 
 @MainActor
 enum DebugSnapshot {
-    static func schedule(app: AppModel, window: NSWindow, settings: SettingsWindow, env: [String: String]) {
+    static func schedule(app: AppModel, window: NSWindow, env: [String: String]) {
         guard let dir = env["ORRERY_SNAPSHOT_DIR"] else { return }
         let themes = (env["ORRERY_SNAPSHOT_THEMES"] ?? app.theme.id.rawValue).split(separator: ",").compactMap { ThemeId(rawValue: String($0)) }
         let scenes = (env["ORRERY_SNAPSHOT_SCENES"] ?? "workspace").split(separator: ",").map(String.init)
@@ -18,23 +18,21 @@ enum DebugSnapshot {
             for theme in themes {
                 app.theme.id = theme
                 for scene in scenes {
-                    await show(scene, app: app, settings: settings, env: env)
+                    await show(scene, app: app, env: env)
                     try? await Task.sleep(for: .seconds(1.2))
                     let name = scenes.count == 1 && scene == "workspace" ? "mac-\(theme.rawValue).png" : "mac-\(theme.rawValue)-\(scene).png"
-                    let target = scene.hasPrefix("settings") ? (settings.nsWindow ?? window) : window
-                    write(target, to: URL(fileURLWithPath: dir).appendingPathComponent(name))
+                    write(window, to: URL(fileURLWithPath: dir).appendingPathComponent(name))
                     if scene.hasPrefix("orbit") || ["usage", "board", "compact", "noteCommit"].contains(scene) {
                         try? app.debugSummary().write(to: URL(fileURLWithPath: dir).appendingPathComponent("state-\(scene).txt"), atomically: true, encoding: .utf8)
                     }
-                    settings.nsWindow?.orderOut(nil)
                 }
-                await show("workspace", app: app, settings: settings, env: env)
+                await show("workspace", app: app, env: env)
             }
             if env["ORRERY_SNAPSHOT_QUIT"] == "1" { NSApp.terminate(nil) }
         }
     }
 
-    static func show(_ scene: String, app: AppModel, settings: SettingsWindow, env: [String: String]) async {
+    static func show(_ scene: String, app: AppModel, env: [String: String]) async {
         app.overlay = nil
         app.page = .workspace
         let root = env["ORRERY_DEMO_ROOT"] ?? app.monitor.state.orderedTerminals.first?.cwd
@@ -44,8 +42,7 @@ enum DebugSnapshot {
         case "palette": app.perform(.palette)
         case "newSession": app.perform(.newSession)
         case "settings", "settingsShortcuts", "settingsHelp":
-            app.settings.page = scene == "settingsShortcuts" ? .shortcuts : scene == "settingsHelp" ? .help : .general
-            settings.show()
+            app.openSettings(scene == "settingsShortcuts" ? "shortcuts" : scene == "settingsHelp" ? "help" : "general")
         case "worktree": app.debugDemoWorktree()
         case "orbit", "orbitList", "orbitProject", "orbitDetail", "rename", "renameCommit", "stopConfirm", "usage":
             app.debugDemoOrbit(scene)
@@ -66,7 +63,6 @@ enum DebugSnapshot {
             files.next()
         case "run", "devices", "disk", "history", "plan", "prompts", "queue", "toast", "secret", "settingsRemote", "settingsSearch", "projectsR7", "paletteScopes", "layoutsR7":
             await app.debugDemoRound7(scene, root: root)
-            if scene.hasPrefix("settings") { settings.show() }
         default: break
         }
     }

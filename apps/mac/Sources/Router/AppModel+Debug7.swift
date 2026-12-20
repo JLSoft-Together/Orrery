@@ -48,9 +48,10 @@ extension AppModel {
             secretHits = SecretScan.scan([(path: "config/deploy.env", text: "AWS_SECRET_ACCESS_KEY=wJalrXUtnFEMIK7MDENGbPxRfiCYEXAMPLEKEY12\nGITHUB_TOKEN=ghp_abcdefghijklmnopqrstuvwxyz0123456789\n")])
             overlay = .secretGuard
         case "settingsRemote":
-            settings.page = .remote
+            openSettings("remote")
             await settings.refreshPage()
         case "settingsSearch":
+            openSettings()
             settings.query = "tele"
         case "projectsR7":
             overlay = .projects

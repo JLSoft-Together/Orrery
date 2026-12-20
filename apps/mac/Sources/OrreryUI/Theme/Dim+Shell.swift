@@ -199,6 +199,8 @@ extension Dim {
         public static let dot: CGFloat = 7
         public static let dotLine: CGFloat = 1
         public static let mainMin: CGFloat = 320
+        public static let max: CGFloat = 1200
+        public static let labelsMin: CGFloat = 300
     }
 
     public enum Changes {

@@ -18,8 +18,9 @@ struct ChordCaptureRepresentable: NSViewRepresentable {
     }
 }
 
-final class ChordCaptureView: NSView {
+final class ChordCaptureView: NSView, KeyCapturing {
     var active = false
+    var capturesKeys: Bool { active }
     var capture: (UInt16, ChordMods) -> Void = { _, _ in }
     var blur: () -> Void = {}
 

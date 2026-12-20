@@ -18,7 +18,6 @@ public final class AppController: NSObject {
     private var window: NSWindow? { main?.window }
     private let launchArgs = Array(CommandLine.arguments.dropFirst())
     private var menus: MenuController?
-    private var settingsWindow: SettingsWindow?
     private var poster: UserNotificationPoster?
     private var keyMonitor: KeyMonitor?
     var statusMenu: StatusItemController?
@@ -79,9 +78,6 @@ public final class AppController: NSObject {
         app.settings.loginItem = (get: { LoginItem.get() }, set: { LoginItem.set($0) })
         self.app = app
         lookup.bind(app)
-        let settings = SettingsWindow(app: app)
-        settingsWindow = settings
-        app.openSettingsWindow = { settings.show() }
         let window = makeWindow(app: app)
         compactWindow = makeCompact(app: app)
         let menus = MenuController(target: MenuTarget.make(app: app, window: window), specJson: { menuSpecJson(overridesJson: ShortcutsBridge.stored()) })
@@ -124,7 +120,7 @@ public final class AppController: NSObject {
         measureChrome()
         trackCompact()
         #if DEBUG
-        DebugSnapshot.schedule(app: app, window: window, settings: settings, env: env)
+        DebugSnapshot.schedule(app: app, window: window, env: env)
         #endif
         E2EAttach.install(self)
         Task.detached(priority: .userInitiated) { FontRegistry.registerBundled() }
@@ -140,7 +136,6 @@ public final class AppController: NSObject {
 
     public func terminate() {
         main?.saveBounds()
-        settingsWindow?.saveSize()
         app?.stop()
         instance?.release()
     }
@@ -222,7 +217,11 @@ public final class AppController: NSObject {
                 self?.window?.makeKeyAndOrderFront(nil)
                 NSApp.activate()
             },
-            settings: { [weak self] in self?.settingsWindow?.show() },
+            settings: { [weak self] in
+                self?.window?.makeKeyAndOrderFront(nil)
+                NSApp.activate()
+                self?.app?.openSettings()
+            },
             quit: { NSApp.terminate(nil) }
         )
         hooks.notice = { [weak self] n in
@@ -306,7 +305,6 @@ public final class AppController: NSObject {
                 guard let self, let app = self.app else { return }
                 window.backgroundColor = app.theme.palette.canvas.nsColor
                 window.appearance = NSAppearance(named: app.theme.palette.isDark ? .darkAqua : .aqua)
-                self.settingsWindow?.retheme()
                 self.compactWindow?.retheme()
                 self.trackTheme()
             }
@@ -321,7 +319,6 @@ public final class AppController: NSObject {
             Task { @MainActor in
                 guard let self, self.window != nil else { return }
                 self.menus?.install()
-                self.settingsWindow?.relocalize()
                 self.compactWindow?.retitle()
                 HostL10n.invalidate()
                 self.statusMenu?.relabel()

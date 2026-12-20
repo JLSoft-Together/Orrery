@@ -16,11 +16,13 @@ public final class WorkspaceModel {
     public internal(set) var zoomedGroupId: String?
     public internal(set) var splitHintSkipped: [String]
     public var dimInactive: Bool { didSet { defaults.set(dimInactive ? "1" : "0", forKey: Self.dimKey) } }
+    public let rightSide: RightSideModel
     @ObservationIgnored let defaults: UserDefaults
     @ObservationIgnored var undoTask: Task<Void, Never>?
 
     public init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
+        rightSide = RightSideModel(defaults: defaults)
         dimInactive = defaults.string(forKey: Self.dimKey) == "1"
         splitHintSkipped = SplitHint.parseSkipped(defaults.string(forKey: SplitHint.skipKey))
         let raw = defaults.string(forKey: StageMode.modeKey)

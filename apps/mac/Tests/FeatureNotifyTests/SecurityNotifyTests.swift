@@ -59,6 +59,6 @@ final class SecurityNotifyTests: XCTestCase {
         XCTAssertEqual(s.shortcuts.rows.first { $0.id == "palette" }?.display, ["⌘", "K"])
         XCTAssertNil(s.shortcuts.rows.first { $0.id == "nextTheme" })
         XCTAssertFalse(s.about.version.isEmpty)
-        XCTAssertEqual(SettingsPage.allCases.count, 11)
+        XCTAssertEqual(SettingsPage.allCases.count, 8)
     }
 }

@@ -1,7 +1,8 @@
 export const meta = { id: 'settings-search', group: 'settings', gate: 'G10', platforms: ['mac'], budgetMs: 30000 }
 
-export async function run({ app, expect, skip }) {
-  if (!(await app.exists('kit.input.settings-search'))) skip('settings window not open')
+export async function run({ app, expect }) {
+  await app.key('Cmd+,')
+  await app.waitFor({ id: 'kit.input.settings-search', visible: true })
   await app.click('kit.input.settings-search')
   await app.type('theme')
   await app.waitFor({ id: 'kit.row.set-hit-0', visible: true })
@@ -11,7 +12,15 @@ export async function run({ app, expect, skip }) {
   await app.click('kit.row.set-hit-0')
   await app.waitFor({ id: 'kit.row.set-hit-0', hidden: true })
   await app.click('kit.input.settings-search')
+  await app.type('giờ yên lặng')
+  await app.waitFor({ id: 'kit.row.set-hit-0', visible: true })
+  await app.key('Escape')
+  await app.waitFor({ id: 'kit.row.set-hit-0', hidden: true })
+  await app.click('kit.input.settings-search')
   await app.type('zzzzqqqq')
-  await app.waitFor({ idle: 200 })
+  await app.waitFor({ id: 'kit.empty.settings-search-empty', visible: true })
   expect(await app.count('kit.row.set-hit-*')).toBe(0)
+  await app.key('Escape')
+  await app.key('Escape')
+  await app.waitFor({ id: 'kit.input.settings-search', hidden: true })
 }

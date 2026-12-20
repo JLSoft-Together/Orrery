@@ -147,7 +147,7 @@ final class SettingsAppearanceTests: XCTestCase {
     func testAppearanceRowsAreSearchable() {
         let ids = Set(SettingsRegistry.index.map(\.id))
         for id in ["mode", "customTheme", "randomPalette", "clearTerm", "density", "stars", "starsPanels", "footerSys"] { XCTAssertTrue(ids.contains(id), id) }
-        for e in AppearanceIndex.entries { XCTAssertNotEqual(L.s(e.labelKey), e.labelKey, e.labelKey) }
+        for e in SettingsRegistry.index where e.page == .appearance { XCTAssertNotEqual(L.s(e.labelKey), e.labelKey, e.labelKey) }
     }
 
     func testAppearanceStringsExistInBothLanguages() {

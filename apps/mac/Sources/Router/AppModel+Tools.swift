@@ -86,8 +86,7 @@ extension AppModel {
     }
 
     public func showHelp() {
-        settings.page = .help
-        openSettingsWindow?()
+        openSettings("help")
     }
 
     func changesContext(for tab: PaneTab) -> ChangesContext {

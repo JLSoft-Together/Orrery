@@ -109,11 +109,11 @@ public struct SettingsRow<Control: View>: View {
                 KitText(title, .body)
                 if let detail { KitText(detail, .small, tone: .tertiary, lines: 2) }
             }
-            .frame(width: Size.settingsLabel, alignment: .leading)
-            Spacer(minLength: Space.md)
+            .frame(minWidth: Size.settingsLabel, maxWidth: .infinity, alignment: .leading)
             control
         }
-        .padding(.vertical, Space.lg)
+        .padding(.vertical, Dim.SettingsPage.rowPadY)
+        .frame(minHeight: Dim.SettingsPage.rowMin)
         .hairline(.bottom)
         .accessibilityElement(children: .contain)
     }

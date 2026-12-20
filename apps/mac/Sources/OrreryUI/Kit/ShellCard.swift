@@ -1,12 +1,12 @@
 import SwiftUI
 
 public enum ShellCardInsets {
-    public static func make(railShown: Bool, statusShown: Bool) -> EdgeInsets {
+    public static func make(railShown: Bool, statusShown: Bool, sideShown: Bool = false) -> EdgeInsets {
         EdgeInsets(
             top: 0,
             leading: railShown ? 0 : Dim.Frame.pad,
             bottom: statusShown ? 0 : Dim.Frame.pad,
-            trailing: Dim.Frame.pad
+            trailing: sideShown ? 0 : Dim.Frame.pad
         )
     }
 }
@@ -27,7 +27,7 @@ private struct ShellCardModifier: ViewModifier {
 }
 
 extension View {
-    public func shellCard(railShown: Bool, statusShown: Bool) -> some View {
-        modifier(ShellCardModifier(insets: ShellCardInsets.make(railShown: railShown, statusShown: statusShown)))
+    public func shellCard(railShown: Bool, statusShown: Bool, sideShown: Bool = false) -> some View {
+        modifier(ShellCardModifier(insets: ShellCardInsets.make(railShown: railShown, statusShown: statusShown, sideShown: sideShown)))
     }
 }

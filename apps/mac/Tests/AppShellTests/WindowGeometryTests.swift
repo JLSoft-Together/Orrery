@@ -62,13 +62,4 @@ final class WindowGeometryTests: XCTestCase {
         XCTAssertEqual(s, side)
     }
 
-    func testSettingsSizeDecodeClampsAndFallsBack() {
-        let visible = CGSize(width: 1000, height: 700)
-        XCTAssertEqual(SettingsSize.decode(nil, visible: visible), CGSize(width: 1000, height: 700))
-        XCTAssertEqual(SettingsSize.decode("junk", visible: nil), WindowSpec.settings)
-        XCTAssertEqual(SettingsSize.decode("100x100", visible: nil), WindowSpec.settingsMin)
-        XCTAssertEqual(SettingsSize.decode("900x600", visible: visible), CGSize(width: 900, height: 600))
-        XCTAssertEqual(SettingsSize.encode(CGSize(width: 900.4, height: 600.6)), "900x601")
-    }
-
 }

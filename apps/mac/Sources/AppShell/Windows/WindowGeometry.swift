@@ -89,7 +89,4 @@ enum WindowSpec {
     static let mainMin = CGSize(width: 420, height: 480)
     static let compact = CGSize(width: 440, height: 720)
     static let compactMin = CGSize(width: 320, height: 360)
-    static let settings = CGSize(width: 1040, height: 760)
-    static let settingsMin = CGSize(width: 560, height: 420)
-    static let settingsSizeKey = "ccm.settings.size"
 }

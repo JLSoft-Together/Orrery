@@ -127,7 +127,7 @@ final class UpdateModelTests: XCTestCase {
         let s = SettingsModel(theme: ThemeStore(defaults: d), defaults: d)
         let fake = FakeChannels(SettingsFixtures.replies)
         s.hub = ChannelHub(channels: fake)
-        s.page = .data
+        s.page = .about
         await s.refreshPage()
         XCTAssertEqual(s.update.snapshot?.current, "0.120.0")
         XCTAssertEqual(fake.called("ccm:update-state"), 1)

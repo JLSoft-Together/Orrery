@@ -1,0 +1,64 @@
+import XCTest
+import OrreryBridge
+@testable import OrreryUI
+@testable import FeatureWorkspace
+
+@MainActor
+final class PaneHeadTests: XCTestCase {
+    private let ref = SessionRef(machine: "local", id: "s1")
+
+    private func info(status: SessionStatus? = .working, changes: Int? = 3, clash: [ClashFile] = []) -> PaneHeaderInfo {
+        var i = PaneHeaderInfo(machine: "Local", project: "orrery", branch: "main", status: status, changes: changes)
+        i.clash = clash
+        return i
+    }
+
+    func testOrcaMetrics() {
+        XCTAssertEqual(Dim.PaneHead.height, 24)
+        XCTAssertEqual(Dim.PaneHead.text, 11)
+        XCTAssertEqual(TypeStyle.caption.spec.size, Dim.PaneHead.text)
+        XCTAssertEqual(TypeStyle.captionStrong.spec.size, Dim.PaneHead.text)
+    }
+
+    func testSessionHeadKeepsEveryOldAction() {
+        let tab = PaneTab(id: "t1", source: .session(ref), title: "a", cwd: "/w/orrery")
+        let plan = PaneHeadPlan.make(tab: tab, info: info(), focusMode: true, zoomHidden: 2, queueCount: 0)
+        XCTAssertEqual(plan.pinned, [.status, .changes, .focus, .zoom, .mode])
+        XCTAssertEqual(plan.hover, [.queue, .openFiles, .openChanges, .openLog, .menu])
+        XCTAssertEqual(Set(plan.all), Set(PaneHeadSlot.allCases).subtracting([.clash]))
+    }
+
+    func testPinnedStateStaysVisibleAndHoverNeedsFocusOrHover() {
+        let tab = PaneTab(id: "t1", source: .session(ref), title: "a", cwd: "/w")
+        let plan = PaneHeadPlan.make(tab: tab, info: info(), focusMode: false, zoomHidden: 0, queueCount: 2)
+        XCTAssertTrue(plan.pinned.contains(.queue))
+        XCTAssertFalse(plan.hover.contains(.queue))
+        XCTAssertTrue(plan.pinned.contains(.status))
+        XCTAssertTrue(PaneHeadPlan.showsHover(focused: true, hovering: false))
+        XCTAssertTrue(PaneHeadPlan.showsHover(focused: false, hovering: true))
+        XCTAssertFalse(PaneHeadPlan.showsHover(focused: false, hovering: false))
+    }
+
+    func testToolPaneHeadIsJustStatusFreeWithMenu() {
+        let tab = PaneTab(id: "t2", source: .changes, title: "Changes", cwd: "/w")
+        let plan = PaneHeadPlan.make(tab: tab, info: info(status: nil, changes: nil), focusMode: false, zoomHidden: 0, queueCount: 0)
+        XCTAssertEqual(plan.pinned, [])
+        XCTAssertEqual(plan.hover, [.menu])
+    }
+
+    func testMenuStillHoldsToolsLayoutAndFocusEntries() {
+        let m = WorkspaceModel(defaults: UserDefaults(suiteName: "ws.head.\(UUID().uuidString)")!)
+        m.layout.openShell(title: "sh", cwd: "/w")
+        let tab = m.layout.allTabs[0]
+        var opened: [PaneSource] = []
+        let hooks = WorkspaceHooks(
+            header: { _ in PaneHeaderInfo(machine: "L", project: nil, branch: nil, status: nil) }, tabStatus: { _ in nil },
+            newShell: {}, splitRight: {}, closeTab: { _ in }, openTool: { s, _ in opened.append(s) }
+        )
+        let entries = PaneHeadMenu.entries(tab: tab, model: m, hooks: hooks)
+        let ids = entries.map(\.id)
+        for id in ["files", "changes", "gitLog", "reopen", "layouts", "overview", "focus"] { XCTAssertTrue(ids.contains(id), id) }
+        entries.first { $0.id == "gitLog" }?.run()
+        XCTAssertEqual(opened, [.log])
+    }
+}

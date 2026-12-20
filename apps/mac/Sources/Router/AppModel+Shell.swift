@@ -13,6 +13,7 @@ extension AppModel {
             if rail.railHidden { rail.toggleRail() }
             rail.focusFilter()
         case .shareMode: toggleShare()
+        case .sideRight: toggleSideRight()
         default: break
         }
     }

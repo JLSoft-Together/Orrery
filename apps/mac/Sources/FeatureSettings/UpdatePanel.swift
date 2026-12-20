@@ -22,7 +22,7 @@ struct UpdatePanel: View {
         status(s)
         if s.hasRelease { release(s) }
         SettingsRow(L.s("upd.autoCheck"), detail: L.s("upd.autoCheckHint")) {
-            KitToggle(L.s("upd.autoCheck"), isOn: Binding(get: { s.autoCheck }, set: { v in Task { await model.setAutoCheck(v) } }))
+            KitSwitch(L.s("upd.autoCheck"), id: "settings-update-auto", isOn: Binding(get: { s.autoCheck }, set: { v in Task { await model.setAutoCheck(v) } }))
         }
         if !s.canDownload { InlineNote(L.s("upd.devHint"), tone: .tertiary).padding(.vertical, Space.sm) }
         if let e = model.callError { ChannelErrorNote(error: e) }

@@ -66,7 +66,7 @@ struct CustomThemeBuilder: View {
                 InlineNote(L.s("mist.custom.hint"), tone: .tertiary)
                 ThemeColorRow(id: "accent", title: L.s("mist.custom.accent"), detail: L.s("mist.custom.accentHint"), hex: c.accent, set: { theme.editCustom(accent: $0) }, commit: theme.commitCustom)
                 SettingsRow(L.s("mist.custom.autoGlow"), detail: L.s("mist.custom.autoGlowHint")) {
-                    KitToggle(L.s("mist.custom.autoGlow"), id: "custom-theme-autoglow", isOn: Binding(get: { c.autoGlow }, set: { on in
+                    KitSwitch(L.s("mist.custom.autoGlow"), id: "custom-theme-autoglow", isOn: Binding(get: { c.autoGlow }, set: { on in
                         if on { theme.editCustom(autoGlow: true) } else { theme.editCustom(glowA: c.glowA, glowB: c.glowB, autoGlow: false) }
                     }))
                 }

@@ -1,6 +1,146 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "appRail.label": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Pages" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Các trang" } }
+      }
+    },
+    "appRail.workspace": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Workspace" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Workspace" } }
+      }
+    },
+    "appRail.inbox": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Needs you" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Cần bạn" } }
+      }
+    },
+    "appRail.inboxCount": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Needs you, %d waiting" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Cần bạn, %d đang chờ" } }
+      }
+    },
+    "appRail.orbit": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Orbit" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Quỹ đạo" } }
+      }
+    },
+    "appRail.usage": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Usage" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Usage" } }
+      }
+    },
+    "appRail.run": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Run" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Run" } }
+      }
+    },
+    "appRail.devices": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Devices" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Thiết bị" } }
+      }
+    },
+    "appRail.disk": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Disk" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Disk" } }
+      }
+    },
+    "appRail.history": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "History" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Lịch sử" } }
+      }
+    },
+    "appRail.settings": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Settings" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Cài đặt" } }
+      }
+    },
+    "appRail.help": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Help" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Trợ giúp" } }
+      }
+    },
+    "cmd.sideRight": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Show or Hide Right Sidebar" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Ẩn / hiện sidebar phải" } }
+      }
+    },
+    "side.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Right sidebar" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Sidebar phải" } }
+      }
+    },
+    "side.hide": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Hide right sidebar" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Ẩn sidebar phải" } }
+      }
+    },
+    "side.tab.changes": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Changes" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Changes" } }
+      }
+    },
+    "side.tab.files": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Files" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Files" } }
+      }
+    },
+    "side.tab.log": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Git log" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Git log" } }
+      }
+    },
+    "side.empty.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "No project yet" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Chưa có project" } }
+      }
+    },
+    "side.empty.message": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Focus a pane in a project to see its changes, files and log." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Chọn 1 pane trong project để xem changes, files và log." } }
+      }
+    },
     "chat.composer.command": {
       "extractionState": "manual",
       "localizations": {
@@ -30662,6 +30802,482 @@
       "localizations": {
         "en": { "stringUnit": { "state": "translated", "value": "Open the commit log of this repo" } },
         "vi": { "stringUnit": { "state": "translated", "value": "Mở log commit của repo này" } }
+      }
+    },
+    "settings.back": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Back" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Quay lại" } }
+      }
+    },
+    "set2.page.terminal": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Terminal and editor" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Terminal và editor" } }
+      }
+    },
+    "set2.page.agents": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Agents and sessions" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Agent và session" } }
+      }
+    },
+    "set2.page.connect": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Connections" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Kết nối" } }
+      }
+    },
+    "set2.page.about": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "About and data" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Giới thiệu và dữ liệu" } }
+      }
+    },
+    "set2.page.general.detail": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Language, startup and what reopens" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Ngôn ngữ, khởi động và những gì mở lại" } }
+      }
+    },
+    "set2.page.appearance.detail": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Theme, size and fonts" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Theme, cỡ chữ và font" } }
+      }
+    },
+    "set2.page.terminal.detail": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Terminal font, shell marks and the file editor" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Font terminal, đánh dấu lệnh shell và trình sửa tệp" } }
+      }
+    },
+    "set2.page.agents.detail": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Default agent, accounts and how sessions behave" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Agent mặc định, tài khoản và cách session hoạt động" } }
+      }
+    },
+    "set2.page.notify.detail": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "What notifies you, when to stay quiet and reminders" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Báo gì, lúc nào im lặng và nhắc nhở" } }
+      }
+    },
+    "set2.page.connect.detail": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Telegram, phone, Orrery Remote and Android devices" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Telegram, điện thoại, Orrery Remote và thiết bị Android" } }
+      }
+    },
+    "set2.page.shortcuts.detail": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Change shortcuts and show key hints" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đổi phím tắt và hiện gợi ý phím" } }
+      }
+    },
+    "set2.page.about.detail": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Version, updates, backup and data folders" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Phiên bản, cập nhật, sao lưu và thư mục dữ liệu" } }
+      }
+    },
+    "set2.advanced": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Advanced" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Nâng cao" } }
+      }
+    },
+    "set2.advancedCount": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "%d more" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "thêm %d mục" } }
+      }
+    },
+    "set2.expanded": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Expanded" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đang mở" } }
+      }
+    },
+    "set2.collapsed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Collapsed" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đang gập" } }
+      }
+    },
+    "set2.search.emptyTitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "No matching settings" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Không có cài đặt khớp" } }
+      }
+    },
+    "set2.search.emptyBody": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Try another word, in English or Vietnamese." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Thử từ khác, tiếng Việt hoặc tiếng Anh." } }
+      }
+    },
+    "set2.search.clear": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Clear search" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Xoá tìm kiếm" } }
+      }
+    },
+    "set2.group.sessions": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Sessions" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Session" } }
+      }
+    },
+    "set2.group.remote": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Orrery Remote" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Orrery Remote" } }
+      }
+    },
+    "set2.group.android": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Android devices" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Thiết bị Android" } }
+      }
+    },
+    "set2.group.size": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Size and fonts" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Cỡ chữ và font" } }
+      }
+    },
+    "set2.group.reminders": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Reminders" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Nhắc nhở" } }
+      }
+    },
+    "set2.group.rebind": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Change shortcuts" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đổi phím tắt" } }
+      }
+    },
+    "set2.short.restore": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Reopen last terminals and agents on start" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Mở lại terminal và agent lần trước khi khởi động" } }
+      }
+    },
+    "set2.short.tips": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Suggest a shortcut after repeated mouse use" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Gợi ý phím tắt khi bạn hay dùng chuột" } }
+      }
+    },
+    "set2.short.bugReportNudge": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "One notice after a crash or interface error" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Báo 1 lần sau khi app tắt đột ngột hoặc lỗi giao diện" } }
+      }
+    },
+    "set2.short.fileIcons": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Icon style in the Explorer tree" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Kiểu icon trong cây Explorer" } }
+      }
+    },
+    "set2.short.dust": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Closed items crumble into dust" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Mục bị đóng tan thành bụi" } }
+      }
+    },
+    "set2.short.shell": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Mark each command with exit code and time" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đánh dấu từng lệnh kèm exit code và thời gian" } }
+      }
+    },
+    "set2.short.shellDone": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Notify when a long command ends out of sight" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Báo khi lệnh dài chạy xong lúc không nhìn pane" } }
+      }
+    },
+    "set2.short.autoSave": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Save edited files by themselves" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Tự lưu tệp đang sửa" } }
+      }
+    },
+    "set2.short.minimap": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "File overview beside the viewer" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Bản thu nhỏ của tệp bên cạnh trình xem" } }
+      }
+    },
+    "set2.short.agentShim": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "claude or codex typed in a shell can resume" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Gõ claude hoặc codex trong shell vẫn resume được" } }
+      }
+    },
+    "set2.short.freqCommands": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Strip of your most used shell commands" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Dải lệnh hay chạy dưới terminal shell" } }
+      }
+    },
+    "set2.short.devPreviewAutoOpen": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Open a Browser pane for a new dev server" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Tự mở Browser pane khi có dev server" } }
+      }
+    },
+    "set2.short.clickMenu": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Clickable bar for agent choice menus" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Thanh bấm chọn khi agent hiện menu" } }
+      }
+    },
+    "set2.short.menuToast": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Answer agent menus from the notification" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Trả lời menu agent ngay trên thông báo" } }
+      }
+    },
+    "set2.short.compactAuto": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Compact sends /compact and the resume line" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Compact tự gửi /compact và dòng tiếp tục" } }
+      }
+    },
+    "set2.short.secretGuard": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Check for secrets before commit and push" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Soát secret trước khi commit và push" } }
+      }
+    },
+    "set2.short.dim": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Fade panes you are not typing in" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Làm mờ pane không gõ" } }
+      }
+    },
+    "set2.short.foldMerged": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Group merged idle sessions at the rail end" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Gom session rảnh đã merge vào cuối rail" } }
+      }
+    },
+    "set2.short.toast": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Orrery toasts when an event needs you" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Toast của Orrery khi có sự kiện cần bạn" } }
+      }
+    },
+    "set2.short.sound": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Short chime when a session starts waiting" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Âm ngắn khi session chuyển sang chờ" } }
+      }
+    },
+    "set2.short.quiet": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "No alerts or sounds in these hours" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Không báo hiệu hay âm báo trong khung giờ này" } }
+      }
+    },
+    "set2.short.break": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Regular reminder to stand up and drink water" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Nhắc đứng dậy, uống nước định kỳ" } }
+      }
+    },
+    "set2.short.idle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "When idle sessions count as forgotten" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Sau bao lâu session rảnh bị coi là bỏ quên" } }
+      }
+    },
+    "set2.short.stuck": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Flag a working session with no new output" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đánh dấu session chạy mà không có output mới" } }
+      }
+    },
+    "set2.short.contextWarn": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Warn when a session holds this much context" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Cảnh báo khi session giữ nhiều context" } }
+      }
+    },
+    "set2.short.costWarn": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Pane chip colour by session cost" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Màu chip pane theo chi phí session" } }
+      }
+    },
+    "set2.short.budget": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Daily spend warning at 80% and 100%" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Cảnh báo chi phí ngày ở 80% và 100%" } }
+      }
+    },
+    "set2.short.keyHints": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Key badges next to buttons, H toggles" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Nhãn phím cạnh nút, bấm H để bật / tắt" } }
+      }
+    },
+    "set2.short.mode": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Follow the system or pick one" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Theo hệ thống hoặc chọn một" } }
+      }
+    },
+    "set2.short.density": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Row height in rail, panes and palette" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Chiều cao hàng trong rail, pane và palette" } }
+      }
+    },
+    "set2.short.uiFont": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Text across the app" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Chữ trong cả app" } }
+      }
+    },
+    "set2.short.codeFont": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Code, diffs and terminal" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Code, diff và terminal" } }
+      }
+    },
+    "set2.short.motion": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Full, Reduced or Off" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Full, Reduced hoặc Off" } }
+      }
+    },
+    "set2.short.stars": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Faint background stars, Galaxy only" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Sao mờ ở nền, chỉ theme Ngân hà" } }
+      }
+    },
+    "set2.short.starsPanels": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Stars also behind panels and terminals" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Sao hiện cả sau panel và terminal" } }
+      }
+    },
+    "set2.short.accounts": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Which login Claude and Codex use" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Claude và Codex dùng đăng nhập nào" } }
+      }
+    },
+    "set2.short.notifications": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "macOS notifications while Orrery is in the background" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Thông báo macOS khi Orrery chạy nền" } }
+      }
+    },
+    "set2.short.telegram": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Bot reports and replies to panes" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Bot báo tin và trả lời vào pane" } }
+      }
+    },
+    "set2.short.phone": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Push to your phone when a session waits" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Push về điện thoại khi session chờ" } }
+      }
+    },
+    "set2.short.devices": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "adb status, connect from the Devices page" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Trạng thái adb, kết nối ở trang Thiết bị" } }
+      }
+    },
+    "set2.short.update": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Check GitHub for a new version" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Kiểm bản mới trên GitHub" } }
+      }
+    },
+    "set2.short.disk": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Scan and clean from the Disk page" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Quét và dọn ở trang Ổ đĩa" } }
       }
     }
   },

@@ -65,6 +65,7 @@ public enum Icon: String, Sendable, CaseIterable {
     case worktree = "square.stack.3d.up"
     case sidebarHide = "sidebar.left"
     case sidebarShow = "sidebar.squares.left"
+    case sidebarRight = "sidebar.right"
     case orbit = "circle.circle"
     case usage = "chart.bar"
     case pin = "pin"

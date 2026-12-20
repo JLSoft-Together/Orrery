@@ -10,6 +10,7 @@ extension AppPage {
         case .devices: "devices.title"
         case .disk: "disk.title"
         case .history: "history.title"
+        case .settings: "settings.title"
         default: nil
         }
     }

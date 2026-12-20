@@ -38,6 +38,7 @@ final class SettingsAppearanceAXTests: XCTestCase {
         let theme = ThemeStore(defaults: d, override: "mist-dark", osReducedMotion: false)
         let m = SettingsModel(theme: theme, defaults: d)
         m.page = .appearance
+        m.toggleAdvanced(.appearance)
         var ids = axIDs(m, theme: theme)
         try XCTSkipIf(ids.isEmpty, "no accessibility tree in this session")
         for c in ThemePicker.mainCards { XCTAssertTrue(ids.contains("kit.row.palette-\(c.theme)"), "\(c.theme) \(ids.sorted())") }

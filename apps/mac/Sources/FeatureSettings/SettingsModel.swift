@@ -40,6 +40,7 @@ public final class SettingsModel {
     public var env: SettingsEnv
     public private(set) var forceWeb: [String]
     public var query = ""
+    public private(set) var advancedOpen: Set<SettingsPage> = []
     public private(set) var flash: String?
     public let channels = SettingsChannelStore()
     public let prefs: SettingsPrefStore
@@ -120,12 +121,35 @@ public final class SettingsModel {
         SettingsGate.hits(SettingsRegistry.search(query) { L.s($0) }, env)
     }
 
-    public var lock: SettingsPageLock? {
-        SettingsGate.lock(page, env)
+    public var trimmedQuery: String {
+        query.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
-    public func isLocked(_ p: SettingsPage) -> Bool {
-        SettingsGate.lock(p, env) != nil
+    public var hitCounts: [SettingsPage: Int] {
+        Dictionary(grouping: hits, by: \.page).mapValues(\.count)
+    }
+
+    public func lock(_ gate: SettingsGateKind) -> SettingsPageLock? {
+        SettingsGate.lock(gate, env)
+    }
+
+    public func isAdvancedOpen(_ p: SettingsPage) -> Bool {
+        advancedOpen.contains(p)
+    }
+
+    public func toggleAdvanced(_ p: SettingsPage) {
+        if advancedOpen.contains(p) { advancedOpen.remove(p) } else { advancedOpen.insert(p) }
+    }
+
+    @discardableResult
+    public func navigate(to raw: String) -> Bool {
+        if let e = SettingsRegistry.entry(raw), SettingsGate.open(e.gate, env) {
+            jump(e)
+            return true
+        }
+        guard let p = SettingsPage.parse(raw) else { return false }
+        select(p)
+        return true
     }
 
     public func jumpFirst() {
@@ -146,6 +170,7 @@ public final class SettingsModel {
     public func jump(_ e: SettingsEntry) {
         query = ""
         page = e.page
+        if e.advanced { advancedOpen.insert(e.page) }
         flash = e.id
         flashTask?.cancel()
         flashTask = KitTimer.delayed(.seconds(Self.flashSeconds)) { [weak self] in
@@ -156,7 +181,7 @@ public final class SettingsModel {
     public func refreshPage() async {
         loginState = loginItem?.get()
         await channels.refresh(page)
-        if page == .data { await update.refresh() }
+        if page == .about { await update.refresh() }
     }
 
     public func setLogin(_ on: Bool) async {

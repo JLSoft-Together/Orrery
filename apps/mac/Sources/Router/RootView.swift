@@ -57,7 +57,11 @@ public struct RootView: View {
 
     @ViewBuilder private var shell: some View {
         HStack(spacing: 0) {
-            if !app.focusMode {
+            if !app.focusMode { AppRailView(selected: app.appRailSelected, waiting: app.rail.tree.waitingCount) { app.selectAppRail($0) } }
+            if app.settingsOpen {
+                SettingsNav(model: app.settings) { app.closeSettings() }
+                    .zIndex(1)
+            } else if !app.focusMode {
                 RailView(
                     model: app.rail,
                     selectedSession: app.workspace.focusedSession,
@@ -77,7 +81,8 @@ public struct RootView: View {
                         bulkMenu: { app.bulkMenu($0) },
                         movePin: { app.movePin($0, to: $1) }
                     ),
-                    mask: { app.shell.share.shown($0) }
+                    mask: { app.shell.share.shown($0) },
+                    showsPages: false
                 )
                 .zIndex(1)
             }
@@ -87,7 +92,9 @@ public struct RootView: View {
             }
             .padding(Space.md)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .shellCard(railShown: !app.focusMode, statusShown: !app.focusMode)
+            .shellCard(railShown: app.settingsOpen || !app.focusMode, statusShown: !app.focusMode, sideShown: app.sideRightWidth != nil)
+            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { app.rightSide.room = $0 + (app.sideRightWidth ?? 0) }
+            if let w = app.sideRightWidth { SideRightSlot(app: app, width: w) }
         }
         if !app.focusMode { StatusBarView(app: app) }
     }
@@ -113,6 +120,8 @@ public struct RootView: View {
             UsageView(model: app.usage)
         case .run, .devices, .disk, .history:
             ToolPages(app: app)
+        case .settings:
+            SettingsContent(model: app.settings)
         }
     }
 

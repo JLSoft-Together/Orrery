@@ -4,8 +4,14 @@ import AppKit
 public protocol KeyReserving: AnyObject {}
 
 @MainActor
+public protocol KeyCapturing: AnyObject {
+    var capturesKeys: Bool { get }
+}
+
+@MainActor
 public enum KeyFocus {
     public static func capturing(_ responder: NSResponder?) -> Bool {
+        if let c = responder as? any KeyCapturing { return c.capturesKeys }
         guard let v = responder as? CaptureView else { return false }
         return v.active
     }

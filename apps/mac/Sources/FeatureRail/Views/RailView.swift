@@ -11,15 +11,17 @@ public struct RailView: View {
     let loading: Bool
     let actions: RailActions
     let mask: (String) -> String
+    let showsPages: Bool
     @State private var railHeight: CGFloat = 0
     @State private var cardHeight: CGFloat = 0
     @State private var searchOpen = false
 
     public init(
         model: RailModel, selectedSession: SessionRef?, inboxSelected: Bool, orbitSelected: Bool = false, loading: Bool,
-        actions: RailActions, mask: @escaping (String) -> String = { $0 }
+        actions: RailActions, mask: @escaping (String) -> String = { $0 }, showsPages: Bool = true
     ) {
         self.mask = mask
+        self.showsPages = showsPages
         self.model = model
         self.selectedSession = selectedSession
         self.inboxSelected = inboxSelected
@@ -36,8 +38,10 @@ public struct RailView: View {
             if mode == .full { SectionLabel(L.s("rail.projects")) }
             if mode != .icons, model.selection.count > 1 { selectionBar }
             tree(mode)
-            Hairline().padding(.vertical, Space.xs)
-            if mode == .icons { iconFooter } else { footer }
+            if showsPages {
+                Hairline().padding(.vertical, Space.xs)
+                if mode == .icons { iconFooter } else { footer }
+            }
         }
         .padding(mode == .icons ? Space.sm : Space.md)
         .frame(width: model.width)
@@ -85,15 +89,19 @@ public struct RailView: View {
         let compact = mode == .compact
         return VStack(alignment: .leading, spacing: Space.xxs) {
             appRow(.search, L.s("rail.search"), action: actions.search) { if !compact { KeyHint(CommandId.jump.shortcut!) } }
-            appRow(.inbox, L.s("rail.needsYou"), selected: inboxSelected, action: actions.inbox) {
-                if model.tree.waitingCount > 0 { CountBadge(model.tree.waitingCount) }
-            }
-            appRow(.orbit, L.s("rail.orbit"), selected: orbitSelected, action: actions.orbit) {
-                if !compact { KeyHint(CommandId.orbit.shortcut!) }
-            }
-            appRow(.tasks, L.s("rail.tasks"), action: actions.orbit) {
-                KitText(String(model.tree.taskCount), .small, tone: .tertiary)
-            }
+            if showsPages { pageRows(compact) }
+        }
+    }
+
+    @ViewBuilder private func pageRows(_ compact: Bool) -> some View {
+        appRow(.inbox, L.s("rail.needsYou"), selected: inboxSelected, action: actions.inbox) {
+            if model.tree.waitingCount > 0 { CountBadge(model.tree.waitingCount) }
+        }
+        appRow(.orbit, L.s("rail.orbit"), selected: orbitSelected, action: actions.orbit) {
+            if !compact { KeyHint(CommandId.orbit.shortcut!) }
+        }
+        appRow(.tasks, L.s("rail.tasks"), action: actions.orbit) {
+            KitText(String(model.tree.taskCount), .small, tone: .tertiary)
         }
     }
 
@@ -108,9 +116,11 @@ public struct RailView: View {
         VStack(spacing: Space.xxs) {
             iconApp(.search, L.s("rail.search"), action: { searchOpen = true })
                 .popover(isPresented: $searchOpen, arrowEdge: .trailing) { RailSearchPop(model: model, actions: actions) { searchOpen = false } }
-            iconApp(.inbox, L.s("rail.needsYou"), selected: inboxSelected, action: actions.inbox, count: model.tree.waitingCount)
-            iconApp(.orbit, L.s("rail.orbit"), selected: orbitSelected, action: actions.orbit)
-            iconApp(.tasks, L.s("rail.tasks"), action: actions.orbit)
+            if showsPages {
+                iconApp(.inbox, L.s("rail.needsYou"), selected: inboxSelected, action: actions.inbox, count: model.tree.waitingCount)
+                iconApp(.orbit, L.s("rail.orbit"), selected: orbitSelected, action: actions.orbit)
+                iconApp(.tasks, L.s("rail.tasks"), action: actions.orbit)
+            }
         }
     }
 

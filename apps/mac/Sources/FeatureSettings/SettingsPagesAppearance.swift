@@ -8,73 +8,80 @@ struct AppearancePage: View {
     private var starsAvailable: Bool { ThemePicker.cards.filter { $0.keys.contains(model.theme.id.rawValue) }.contains(where: \.stars) }
 
     var body: some View {
-        SectionLabel(L.s("mist.settings.palette"))
-        PaletteGrid(theme: model.theme, prefs: model.appearance)
-            .settingsFlash(model.flash == "theme")
-        SettingsRow(L.s("mist.settings.mode"), detail: L.s("mist.settings.modeHint")) {
-            Segmented(
-                ThemeMode.allCases.map { ($0, L.s($0 == .system ? "themeV96.system" : $0 == .light ? "settings.themeLight" : "settings.themeDark")) },
-                selection: Binding(get: { model.theme.mode }, set: { model.theme.setMode($0) }),
-                disabled: Set(ThemeMode.allCases.filter { !ThemePicker.modeAvailable($0, current: model.theme.id) }),
-                id: "settings-mode"
-            )
+        SetGroup(L.s("mist.settings.palette")) {
+            PaletteGrid(theme: model.theme, prefs: model.appearance)
+                .padding(.vertical, Space.md)
+                .settingsFlash(model.flash == "theme")
+            SettingsRow(L.s("mist.settings.mode"), detail: L.s("set2.short.mode")) {
+                Segmented(
+                    ThemeMode.allCases.map { ($0, L.s($0 == .system ? "themeV96.system" : $0 == .light ? "settings.themeLight" : "settings.themeDark")) },
+                    selection: Binding(get: { model.theme.mode }, set: { model.theme.setMode($0) }),
+                    disabled: Set(ThemeMode.allCases.filter { !ThemePicker.modeAvailable($0, current: model.theme.id) }),
+                    id: "settings-mode"
+                )
+            }
+            .help(L.s("mist.settings.modeHint"))
+            .settingsFlash(model.flash == "mode")
         }
-        .settingsFlash(model.flash == "mode")
-        SectionLabel(L.s("mist.settings.surface"))
-        SettingsRow(L.s("mist.settings.clearTerm"), detail: L.s("mist.settings.clearTermHint")) {
-            KitToggle(L.s("mist.settings.clearTerm"), id: "settings-clear-term", isOn: Bindable(model.appearance).clearTerm)
+        SetGroup(L.s("set2.group.size")) {
+            SettingsRow(L.s("settings.zoom"), detail: L.s("settings.zoom.detail")) {
+                HStack(spacing: Space.md) {
+                    IconButton(.minus, label: L.s("cmd.zoomOut")) { model.theme.applyZoom(.zoomOut) }
+                    KitText(L.f("settings.zoom.value", model.theme.zoomPercent), .small, tone: .secondary).monospacedDigit()
+                    IconButton(.plus, label: L.s("cmd.zoomIn")) { model.theme.applyZoom(.zoomIn) }
+                    KitButton(L.s("settings.zoom.reset")) { model.theme.applyZoom(.reset) }
+                }
+            }
+            .settingsFlash(model.flash == "zoom")
+            SettingsRow(L.s("themeV96.density.label"), detail: L.s("set2.short.density")) {
+                Segmented(AppearancePrefs.densities.map { ($0, L.s("themeV96.density.\($0)")) }, selection: Bindable(model.appearance).density, id: "settings-density")
+            }
+            .help(L.s("themeV96.density.hint"))
+            .settingsFlash(model.flash == "density")
+            SettingsRow(L.s("settings.uiFont"), detail: L.s("set2.short.uiFont")) {
+                fontField(.ui, selection: Bindable(model.theme).uiFontId)
+            }
+            .help(L.s("settings.uiFont.detail"))
+            .settingsFlash(model.flash == "uiFont")
+            SettingsRow(L.s("settings.codeFont"), detail: L.s("set2.short.codeFont")) {
+                fontField(.code, selection: Bindable(model.theme).codeFontId)
+            }
+            .help(L.s("settings.codeFont.detail"))
+            .settingsFlash(model.flash == "codeFont")
         }
-        .settingsFlash(model.flash == "clearTerm")
-        SettingsRow(L.s("settings.motion"), detail: L.s("settings.motion.detail")) {
+        SetAdvanced(model: model, page: .appearance) { advanced }
+    }
+
+    @ViewBuilder private var advanced: some View {
+        SettingsRow(L.s("settings.motion"), detail: L.s("set2.short.motion")) {
             Segmented(MotionMode.allCases.map { ($0, L.s("motion.\($0.rawValue)")) }, selection: Binding(
                 get: { model.theme.motion },
                 set: { model.theme.motionPref = $0 }
-            ))
+            ), id: "settings-motion")
         }
+        .help(L.s("settings.motion.detail"))
         .settingsFlash(model.flash == "motion")
-        SettingsRow(L.s("settings.zoom"), detail: L.s("settings.zoom.detail")) {
-            HStack(spacing: Space.md) {
-                IconButton(.minus, label: L.s("cmd.zoomOut")) { model.theme.applyZoom(.zoomOut) }
-                KitText(L.f("settings.zoom.value", model.theme.zoomPercent), .small, tone: .secondary).monospacedDigit()
-                IconButton(.plus, label: L.s("cmd.zoomIn")) { model.theme.applyZoom(.zoomIn) }
-                KitButton(L.s("settings.zoom.reset")) { model.theme.applyZoom(.reset) }
-            }
+        SettingsRow(L.s("mist.settings.clearTerm"), detail: L.s("mist.settings.clearTermHint")) {
+            KitSwitch(L.s("mist.settings.clearTerm"), id: "settings-clear-term", isOn: Bindable(model.appearance).clearTerm)
         }
-        .settingsFlash(model.flash == "zoom")
-        SettingsRow(L.s("themeV96.density.label"), detail: L.s("themeV96.density.hint")) {
-            Segmented(AppearancePrefs.densities.map { ($0, L.s("themeV96.density.\($0)")) }, selection: Bindable(model.appearance).density, id: "settings-density")
-        }
-        .settingsFlash(model.flash == "density")
-        SettingsRow(L.s("mist.settings.stars"), detail: L.s(starsAvailable ? "themeV95.starsHint" : "mist.settings.starsOnly")) {
-            KitToggle(L.s("mist.settings.stars"), id: "settings-stars", isOn: Bindable(model.theme).starsPref)
+        .settingsFlash(model.flash == "clearTerm")
+        SettingsRow(L.s("mist.settings.stars"), detail: L.s(starsAvailable ? "set2.short.stars" : "mist.settings.starsOnly")) {
+            KitSwitch(L.s("mist.settings.stars"), id: "settings-stars", isOn: Bindable(model.theme).starsPref)
                 .disabled(!starsAvailable)
         }
         .settingsFlash(model.flash == "stars")
-        SettingsRow(L.s("themeV95.starsPanels"), detail: L.s("themeV95.starsPanelsHint")) {
-            KitToggle(L.s("themeV95.starsPanels"), id: "settings-stars-panels", isOn: Bindable(model.appearance).starsPanels)
+        SettingsRow(L.s("themeV95.starsPanels"), detail: L.s("set2.short.starsPanels")) {
+            KitSwitch(L.s("themeV95.starsPanels"), id: "settings-stars-panels", isOn: Bindable(model.appearance).starsPanels)
                 .disabled(!starsAvailable)
         }
+        .help(L.s("themeV95.starsPanelsHint"))
         .settingsFlash(model.flash == "starsPanels")
         SettingsRow(L.s("set.footerSys"), detail: L.s("set.footerSysHint")) {
-            KitToggle(L.s("set.footerSys"), id: "settings-footer-sys", isOn: Bindable(model.appearance).footerSys)
+            KitSwitch(L.s("set.footerSys"), id: "settings-footer-sys", isOn: Bindable(model.appearance).footerSys)
         }
         .settingsFlash(model.flash == "footerSys")
-        SectionLabel(L.s("settings.fonts"))
-        SettingsRow(L.s("settings.uiFont"), detail: L.s("settings.uiFont.detail")) {
-            fontField(.ui, selection: Bindable(model.theme).uiFontId)
-        }
-        .settingsFlash(model.flash == "uiFont")
-        SettingsRow(L.s("settings.codeFont"), detail: L.s("settings.codeFont.detail")) {
-            fontField(.code, selection: Bindable(model.theme).codeFontId)
-        }
-        .settingsFlash(model.flash == "codeFont")
-        SectionLabel(L.s("settings.terminal"))
-        SettingsRow(L.s("settings.fontSize"), detail: L.s("settings.fontSize.detail")) {
-            KitStepper(L.s("settings.fontSize"), value: model.terminalFontSize, range: SettingsModel.fontRange, format: { L.f("settings.fontSize.value", $0) }) {
-                model.terminalFontSize = $0
-            }
-        }
-        .settingsFlash(model.flash == "termFont")
+        PrefChoiceRow(model: model, id: "fileIcons") { L.s($0 == "atom" ? "settings.fileIconsAtom" : "settings.fileIconsSimple") }
+        PrefFlagRow(model: model, id: "dust")
     }
 
     private func fontField(_ kind: FontKind, selection: Binding<String>) -> some View {

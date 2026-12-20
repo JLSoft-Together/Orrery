@@ -2,18 +2,16 @@ import SwiftUI
 import OrreryBridge
 import OrreryUI
 
-struct AccountsPage: View {
+struct AccountsSection: View {
     @Bindable var model: SettingsModel
 
     var body: some View {
-        InlineNote(L.s("settings.accounts.note"), tone: .tertiary).padding(.vertical, Space.sm)
         ChannelGate(load: model.channels.load("ccm:accounts-list")) { v in
             group(v, .claude)
             group(v, .codex)
-            KitText(L.s("set.accounts.addLater"), .small, tone: .tertiary, lines: 2).padding(.vertical, Space.md)
+            KitText(L.s("settings.accounts.note"), .small, tone: .tertiary, lines: 2).padding(.vertical, Space.md)
         }
         .settingsFlash(model.flash == "accounts")
-        StatusLine(store: model.channels)
     }
 
     @ViewBuilder private func group(_ v: JSONValue?, _ p: Provider) -> some View {
@@ -37,7 +35,7 @@ struct AccountsPage: View {
     }
 }
 
-struct IntegrationsPage: View {
+struct IntegrationsSection: View {
     @Bindable var model: SettingsModel
 
     var body: some View {
@@ -64,37 +62,33 @@ struct IntegrationsPage: View {
     }
 }
 
-struct DataPage: View {
+struct DataSection: View {
     @Bindable var model: SettingsModel
 
     var body: some View {
-        SectionLabel(L.s("set.data.backup"))
         SettingsRow(L.s("set.data.backup"), detail: L.s("set.data.backupHint")) {
             KitButton(L.s("set.data.export"), icon: .exportFile, disabled: model.channels.busy != nil) {
                 model.channels.start("ccm:backup-export", [], then: .note)
             }
         }
         .settingsFlash(model.flash == "backup")
-        StatusLine(store: model.channels)
-        SectionLabel(L.s("set.int.capture"))
         ChannelGate(load: model.channels.load("ccm:capture-get")) { v in
             let c = CaptureInfo(v)
-            ValueRow(title: L.s("set.int.captureDir"), value: c.dir)
+            ValueRow(title: L.s("set.int.capture"), value: c.dir)
             if c.problem { InlineNote(L.s("set.int.captureMissing"), tone: .tertiary, icon: .info) }
         }
         .settingsFlash(model.flash == "capture")
-        SectionLabel(L.s("set.data.agent"))
         ChannelGate(load: model.channels.load("ccm:agentdata-state")) { v in
             let places = AgentPlace.list(v)
-            if places.isEmpty { KitText(L.s("set.data.agentEmpty"), .small, tone: .tertiary).padding(.vertical, Space.md) }
+            if places.isEmpty {
+                SettingsRow(L.s("set.data.agent"), detail: L.s("set.data.agentEmpty")) { EmptyView() }
+            }
             ForEach(places) { p in
-                ValueRow(title: p.agent, value: p.exists ? p.root : L.f("set.data.missing", p.root))
+                ValueRow(title: p.agent, value: p.exists ? p.root : L.f("set.data.missing", p.root), detail: L.s("set.data.agent"))
             }
         }
         .settingsFlash(model.flash == "agentData")
-        SectionLabel(L.s("set.about.update"))
-        UpdatePanel(model: model.update)
-            .settingsFlash(model.flash == "update")
-        InlineNote(L.s("set.data.diskOpen"), tone: .tertiary).padding(.vertical, Space.sm).settingsFlash(model.flash == "disk")
+        SettingsRow(L.s("set.data.disk"), detail: L.s("set.data.diskOpen")) { EmptyView() }
+            .settingsFlash(model.flash == "disk")
     }
 }

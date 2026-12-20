@@ -19,7 +19,7 @@ import FeatureRun
 import FeatureAgentTools
 
 public enum AppPage: Sendable, Equatable {
-    case workspace, inbox, orbit, usage, run, devices, disk, history
+    case workspace, inbox, orbit, usage, run, devices, disk, history, settings
 }
 
 public enum AppOverlay {
@@ -62,7 +62,7 @@ public final class AppModel {
     @ObservationIgnored public let git: any GitSource
     @ObservationIgnored public let files: any FileSource
     @ObservationIgnored public var notifier: Notifier?
-    @ObservationIgnored public var openSettingsWindow: (() -> Void)?
+    @ObservationIgnored public var settingsReturn: AppPage = .workspace
     @ObservationIgnored public internal(set) var paneInput: any PaneInput = LoggingPaneInput()
     @ObservationIgnored let toolModels = ToolModelCache()
     @ObservationIgnored let workspaceMirror = WorkspaceMirrorWriter()
@@ -127,7 +127,7 @@ public final class AppModel {
         self.terminals = TerminalRegistry(fontSize: settings.terminalFontSize)
         self.worktrees = WorktreeIndex(git: git)
         self.rail = RailModel(defaults: defaults)
-        self.workspace = WorkspaceModel()
+        self.workspace = WorkspaceModel(defaults: defaults)
         self.orbit = OrbitModel(defaults: defaults)
         self.usage = UsageModel(defaults: defaults)
         self.pins = SessionPins(defaults: defaults)
@@ -277,7 +277,7 @@ public final class AppModel {
         case .usage: show(.usage)
         case .files: openTool(.files, cwd: toolCwd)
         case .changes: openTool(.changes, cwd: toolCwd)
-        case .settings: openSettingsWindow?()
+        case .settings: toggleSettings()
         case .nextTheme: theme.cycle()
         case .compact: toggleCompact()
         case .commandPanel: toggleCommandPanel()
@@ -286,7 +286,7 @@ public final class AppModel {
         case .focusMode: toggleFocusMode()
         case .projects: openProjects()
         case .layouts: showLayouts()
-        case .gitLog, .run, .devices, .disk, .history, .planBoard, .prompts, .queue, .zoomIn, .zoomOut, .zoomReset, .toggleRail, .filterRail, .shareMode, .answerNext, .paneZoom, .dimInactive, .focusLeft, .focusRight, .focusUp, .focusDown, .swapLeft, .swapRight, .swapUp, .swapDown: performTool(command)
+        case .gitLog, .run, .devices, .disk, .history, .planBoard, .prompts, .queue, .zoomIn, .zoomOut, .zoomReset, .toggleRail, .filterRail, .shareMode, .answerNext, .sideRight, .paneZoom, .dimInactive, .focusLeft, .focusRight, .focusUp, .focusDown, .swapLeft, .swapRight, .swapUp, .swapDown: performTool(command)
         }
     }
 

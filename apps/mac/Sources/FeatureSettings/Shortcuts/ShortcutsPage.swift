@@ -3,17 +3,40 @@ import OrreryBridge
 import OrreryUI
 
 struct ShortcutsPage: View {
+    @Bindable var model: SettingsModel
+
+    var body: some View {
+        let shortcuts = model.shortcuts
+        SetGroup(L.s("set.general.app")) {
+            PrefFlagRow(model: model, id: "keyHints")
+            SettingsRow(L.s("settings.help.shortcuts"), detail: L.s("settings.help.shortcuts.detail")) {
+                KitButton(L.s("settings.help.open"), icon: .keyboard, id: "settings-help-shortcuts") { model.open(.shortcuts) }
+            }
+            .settingsFlash(model.flash == "shortcutSheet")
+        }
+        SetGroup(L.s("set2.group.rebind")) {
+            HStack(spacing: Space.md) {
+                KitText(L.s("shortcutsV109.hint"), .small, tone: .tertiary, lines: 2).frame(maxWidth: .infinity, alignment: .leading)
+                if shortcuts.anyChanged {
+                    KitButton(L.s("shortcutsV109.resetAll"), icon: .undo, id: "shortcuts-reset-all") { shortcuts.resetAll() }
+                }
+            }
+            .padding(.vertical, Space.md)
+            ShortcutRows(shortcuts: shortcuts, flash: model.flash == "shortcuts")
+        }
+        SetGroup(L.s("settings.shortcuts.local")) {
+            SettingsRow(L.s("settings.shortcuts.model")) { KeyHint(Shortcut("m", .option)) }
+            SettingsRow(L.s("settings.shortcuts.commit")) { KeyHint(Shortcut("↩", .command)) }
+            SettingsRow(L.s("settings.shortcuts.comment")) { KitText(L.s("settings.shortcuts.comment.keys"), .small, tone: .secondary) }
+        }
+    }
+}
+
+struct ShortcutRows: View {
     @Bindable var shortcuts: ShortcutsModel
     let flash: Bool
 
     var body: some View {
-        HStack(spacing: Space.md) {
-            InlineNote(L.s("shortcutsV109.hint"), tone: .tertiary).frame(maxWidth: .infinity, alignment: .leading)
-            if shortcuts.anyChanged {
-                KitButton(L.s("shortcutsV109.resetAll"), icon: .undo, id: "shortcuts-reset-all") { shortcuts.resetAll() }
-            }
-        }
-        .padding(.vertical, Space.sm)
         ForEach(shortcuts.rows, id: \.id) { r in
             let name = ShortcutsModel.name(r.id)
             VStack(alignment: .leading, spacing: Space.xs) {
@@ -38,9 +61,5 @@ struct ShortcutsPage: View {
             }
             .settingsFlash(flash)
         }
-        SectionLabel(L.s("settings.shortcuts.local"))
-        SettingsRow(L.s("settings.shortcuts.model")) { KeyHint(Shortcut("m", .option)) }
-        SettingsRow(L.s("settings.shortcuts.commit")) { KeyHint(Shortcut("↩", .command)) }
-        SettingsRow(L.s("settings.shortcuts.comment")) { KitText(L.s("settings.shortcuts.comment.keys"), .small, tone: .secondary) }
     }
 }

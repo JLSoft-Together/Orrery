@@ -24,13 +24,10 @@ public final class SettingsChannelStore {
     public nonisolated static func channels(for page: SettingsPage) -> [String] {
         switch page {
         case .general: ["ccm:login-item", "ccm:awake-state"]
-        case .notify: ["ccm:telegram-state", "ccm:phone-state"]
-        case .remote: ["ccm:remote-status"]
-        case .devices: ["ccm:dev-snapshot"]
-        case .accounts: ["ccm:accounts-list"]
-        case .integrations: ["ccm:deepseek-status", "ccm:gh-accounts"]
-        case .data: ["ccm:capture-get", "ccm:agentdata-state"]
-        default: []
+        case .agents: ["ccm:accounts-list"]
+        case .connect: ["ccm:telegram-state", "ccm:phone-state", "ccm:remote-status", "ccm:dev-snapshot", "ccm:deepseek-status", "ccm:gh-accounts"]
+        case .about: ["ccm:capture-get", "ccm:agentdata-state"]
+        case .appearance, .terminal, .notify, .shortcuts: []
         }
     }
 

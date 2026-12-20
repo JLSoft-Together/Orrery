@@ -8,7 +8,7 @@ struct ForceWebCard: View {
         SectionLabel(L.s("set.preview.title"))
         ForEach(NativeRoutes.all, id: \.self) { route in
             SettingsRow(route) {
-                KitToggle(route, id: "settings-force-web-\(route)", isOn: binding(route))
+                KitSwitch(route, id: "settings-force-web-\(route)", isOn: binding(route))
             }
         }
         InlineNote(L.s("set.preview.hint"), tone: .tertiary).padding(.vertical, Space.sm)

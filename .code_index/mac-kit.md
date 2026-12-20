@@ -7,6 +7,8 @@ Feature chỉ ghép kit + token; không màu / font / số đo thô (`scripts/ma
 - Theme (WP-04.3): `ThemeId` struct (rawValue = khoá variant, `allCases` 28 từ FFI, `core` 3, `init?(resolving:)` nhận alias), `ThemeCatalog` (cache `TokensDto` + `Palette`), `Palette+Tokens.swift` dựng `Palette` từ token (syntax kéo tới 4.5:1, theme sáng mà well tối thì terminal sáng, galaxy đen thuần), `Tokens+Color.swift` SINH (`xxxColor`, `rgba(key)`), `OrreryBridge/ThemeBridge.swift` (typealias `TokensDto`), `ThemeStore.tokens/customJson/randomJson` + `Environment(\.tokens)` + `.themed(store)`. Cũ: `Palette` (`orrery-light`, `orrery-dark`, `galaxy` đen thuần), `TerminalPalette` (nền, chữ, con trỏ, chọn, 16 ANSI), `ThemeStore` (pref `ccm.mac.theme`).
 - `Space` (xxs 2 … x5 32, `treeIndent` 10 = thụt 1 cấp cây), `Size` thêm `focusRing`, `timelineRow` / `Bar` / `Min` / `Label`, `orbitCard` 280, `detailPanel` 440, `statColumn`, `quotaMeter`, `Radius` (tag 6, control 8, card 12, dialog 18), `Size` (rail 264, row 32, tab 28, paneHead 34, `foldSlot` = chevron 13, `filesTree` 260, `changesList` 280, `gutter` 44, `codeRow` 18, `findField` 220, `settings` 560x460, `toolbarHint` 26 …), `IconSize`, `Elevation` (flat, hairline, raised, floating), `Surface`, `TypeStyle`, `Tone`.
 
+- Số đo Orca `Dim`: `mac-dim.md`.
+
 ## Widget (`Kit/`)
 
 | Nhóm | API |

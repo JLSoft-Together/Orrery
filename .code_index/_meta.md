@@ -1,8 +1,5 @@
 # _meta: thay đổi gần đây
 
-- 2026-12-18 DROP-TAURI-WEB: bỏ vỏ Tauri (apps shell) và Vue web UI (apps web); xoá index `web-*.md`, `shell*.md`, `tokens-export.md`, `lookup-web.md`; golden JSON là spec cố định (`scripts/golden-check.mjs --accept`), version nguồn ở `apps/core/version.json`
-- 2026-12-17 WIN-LAUNCH-INDEX: thêm `win-launch.md` (launch, template, Recent, account chip, `launch_prefs`), `win-inbox.md` (MenuBoard, `answer_confirmed` theo sig, `sync_menus`); tách 9 file > 8 KB thành file con (danh sách trong `README.md`); `_meta` 2026-12-16 chuyển `archive/_meta-2026-12-16.md`
-- 2026-12-17 MAC-03.10M-b: input + overlay terminal mac (policy phím, Cmd+hover / click link qua ffi `term_links.rs`, copy nối URL, gutter / bookmark overlay, find bar native), xem `mac-core.md`
 - 2026-12-17 MAC-P11.8-9: Usage mac (hero, chart ngày, models chưa có giá, project table + picker, stale quota) qua `UsageViewDto` + ffi `usage_ffi.rs`; History feed + heat / tool stats / search / resume reason + Recap dialog (CSV BOM, MD) qua ffi `history_ffi.rs`, xem `mac-usage-history.md`
 - 2026-12-17 MAC-WIRE: nối app mac (wireAppHooks: terminal parked + onOpenFile, tips toast, dialog Update / What's new / Shortcuts ra overlay cửa sổ chính, Cmd+F / Up / Down thuộc terminal, HotBytes.shutdown khi quit, CommandId.answerNext Ctrl+Opt+Q), xem `mac-app-wire.md`
 - 2026-12-17 MAC-P9.8: Devices mac (thanh kết nối + pair mã + QR popover + discover + remembered + auto-connect, hàng có status / transport / nút tool / toWifi-disconnect-reconnect-forget, menu máy giả lập qua ffi `devices_ffi.rs`), xem `mac-devices.md`
@@ -36,3 +33,5 @@
 - 2026-12-18 ORCA-FIX12D: sidebar phải cao hết cửa sổ theo Orca bản Windows, titlebar dừng ở mép sidebar
 - 2026-12-18 G2-INSTALLER: bộ cài native nhận + gỡ Tauri 4.x (`/S /UPDATE`, max 60s), template NSIS riêng (cargo-packager 0.11.8 ghim), Packager.toml bỏ khoá lạ, bỏ kênh tauri; test `dist-native-nsis.test.mjs`
 - 2026-12-20 MAC-BASE-1220: dựng lại core mac, neutral + Geist mặc định, attach cài preview::ipc, snapshot ghim font system; chi tiết mac-appearance.md
+- MAC-P7.19: ghi chú diff dùng core notes_prompt qua ffi git_diff_notes, nút + gutter, danh sách đầu diff (mac-git-diff.md)
+- 2026-12-20 MAC-ORCA-A: namespace `Dim` (số đo Orca, `Theme/Dim+*.swift`), titlebar 36 bỏ NSToolbar + `WindowDragArea`, khung thẻ bo 8 đệm 6 (`shellCard`), status bar 24; chi tiết mac-dim.md, mac-windows.md

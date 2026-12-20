@@ -1,6 +1,7 @@
 import AppKit
 import SwiftUI
 import XCTest
+import OrreryUI
 @testable import AppShell
 
 final class MemoryBoundsPort: WindowBoundsPort, @unchecked Sendable {
@@ -27,6 +28,24 @@ final class WindowLifecycleTests: XCTestCase {
         XCTAssertFalse(WindowPolicy.terminateAfterLastWindowClosed())
         XCTAssertFalse(WindowPolicy.showOnLaunch(args: ["--hidden"]))
         XCTAssertTrue(WindowPolicy.showOnLaunch(args: ["agent-monitor://x"]))
+    }
+
+    func testTitlebarFitsInThirtySixWithNativeLights() {
+        let c = makeMain()
+        let w = c.window
+        XCTAssertNil(w.toolbar)
+        XCTAssertTrue(w.styleMask.contains(.fullSizeContentView))
+        XCTAssertTrue(w.titlebarAppearsTransparent)
+        XCTAssertEqual(w.titleVisibility, .hidden)
+        let native = w.frame.height - w.contentLayoutRect.height
+        XCTAssertLessThanOrEqual(native, Dim.Frame.titleBar)
+        for kind in [NSWindow.ButtonType.closeButton, .miniaturizeButton, .zoomButton] {
+            let b = try? XCTUnwrap(w.standardWindowButton(kind))
+            XCTAssertNotNil(b)
+            XCTAssertLessThanOrEqual(b?.frame.maxY ?? .infinity, Dim.Frame.titleBar)
+        }
+        XCTAssertTrue(w.collectionBehavior.contains(.fullScreenPrimary))
+        XCTAssertTrue(w.styleMask.contains(.resizable))
     }
 
     func testMainWindowSpec() {

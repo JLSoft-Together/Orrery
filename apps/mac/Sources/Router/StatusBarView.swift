@@ -9,9 +9,11 @@ struct StatusBarView: View {
 
     var body: some View {
         let state = app.monitor.state
-        HStack(spacing: Space.xxl) {
-            QuotaChip(app: app, id: "claude", name: L.s("status.claude"), icon: .claude, limits: state.limits)
-            QuotaChip(app: app, id: "codex", name: L.s("status.codex"), icon: .codex, limits: state.codexLimits)
+        HStack(spacing: Dim.StatusBar.gap) {
+            HStack(spacing: Dim.StatusBar.quotaGap) {
+                QuotaChip(app: app, id: "claude", name: L.s("status.claude"), icon: .claude, limits: state.limits)
+                QuotaChip(app: app, id: "codex", name: L.s("status.codex"), icon: .codex, limits: state.codexLimits)
+            }
             ForEach(app.shell.accounts) { AccountChip(app: app, menu: $0) }
             Spacer(minLength: Space.md)
             PaletteHintChip(app: app)
@@ -25,10 +27,9 @@ struct StatusBarView: View {
             item(.sessions, L.f("status.sessions", state.terminals.count))
             item(.hosts, L.f("status.hosts", 1 + app.hub.peers.filter { $0.info.reach == .online }.count))
         }
-        .padding(.horizontal, Space.xl)
-        .frame(height: Size.statusBar)
+        .padding(.horizontal, Dim.StatusBar.padX)
+        .frame(height: Dim.StatusBar.height)
         .kitSurface(.chrome)
-        .hairline(.top)
         .onChange(of: app.clock.now, initial: true) { old, now in
             if ramMB == 0 || now.timeIntervalSince(old) >= 30 || app.clock.ticks % 3 == 0 { ramMB = Self.footprintMB() }
         }

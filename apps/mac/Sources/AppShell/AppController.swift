@@ -18,7 +18,6 @@ public final class AppController: NSObject {
     private var window: NSWindow? { main?.window }
     private let launchArgs = Array(CommandLine.arguments.dropFirst())
     private var menus: MenuController?
-    private var toolbar: TitleToolbar?
     private var settingsWindow: SettingsWindow?
     private var poster: UserNotificationPoster?
     private var keyMonitor: KeyMonitor?
@@ -238,14 +237,12 @@ public final class AppController: NSObject {
     }
 
     private func makeWindow(app: AppModel) -> NSWindow {
-        let bar = TitleToolbar(app: app)
-        toolbar = bar
         let root = RootView(app: app) { [weak self] title in self?.window?.title = title }
         let controller = MainWindowController(
             content: NSHostingView(rootView: root),
             background: app.theme.palette.canvas.nsColor,
             appearance: NSAppearance(named: app.theme.palette.isDark ? .darkAqua : .aqua),
-            toolbar: bar.makeToolbar(),
+            toolbar: nil,
             port: CoreBoundsPort(
                 dataDir: InstancePolicy.dataDir(env: ProcessInfo.processInfo.environment, defaults: CoreEnv.processDefaults()),
                 live: { [core] in core.liveHandle.map { FfiLiveBounds(handle: $0) } }
@@ -322,9 +319,8 @@ public final class AppController: NSObject {
             _ = app.languageRevision
         } onChange: { [weak self] in
             Task { @MainActor in
-                guard let self, let window = self.window else { return }
+                guard let self, self.window != nil else { return }
                 self.menus?.install()
-                if let bar = self.toolbar { window.toolbar = bar.makeToolbar() }
                 self.settingsWindow?.relocalize()
                 self.compactWindow?.retitle()
                 HostL10n.invalidate()

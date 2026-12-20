@@ -28,21 +28,21 @@ struct QuotaChip: View {
         Button { app.shell.quotaOpen = app.shell.quotaOpen == id ? nil : id } label: {
             HStack(spacing: Space.sm) {
                 KitIcon(icon, size: .sm, tone: .secondary)
-                KitText(name, .small, tone: .secondary)
+                KitText(name, .caption, tone: .secondary)
                 if let five = limits?.fiveHour {
-                    Meter(fraction: five.usedPct / 100, tone: .status(QuotaLevel.status(five.usedPct)), width: Size.meter)
-                    KitText(String(Int(five.usedPct.rounded())) + "%", .small, tone: .secondary)
+                    Meter(fraction: five.usedPct / 100, tone: .status(QuotaLevel.status(five.usedPct)), width: Dim.StatusBar.quotaMeterWidth)
+                    KitText(String(Int(five.usedPct.rounded())) + "%", .caption, tone: .secondary)
                     if let seven = limits?.sevenDay {
-                        Meter(fraction: seven.usedPct / 100, tone: .status(QuotaLevel.status(seven.usedPct)), width: Size.meter)
+                        Meter(fraction: seven.usedPct / 100, tone: .status(QuotaLevel.status(seven.usedPct)), width: Dim.StatusBar.quotaMeterWidth)
                     }
                     if let full = QuotaForecast.fullAt(five, now: now) {
                         KitIcon(.quota, size: .sm, tone: .status(.waiting))
                             .help(L.f("status.fullAt", full.formatted(date: .omitted, time: .shortened)))
                     }
                 } else {
-                    KitText(L.s("status.noData"), .small, tone: .tertiary)
+                    KitText(L.s("status.noData"), .caption, tone: .tertiary)
                 }
-                if stale { KitText(L.s("status.stale"), .small, tone: .tertiary) }
+                if stale { KitText(L.s("status.stale"), .caption, tone: .tertiary) }
             }
             .opacity(stale ? 0.6 : 1)
             .contentShape(Rectangle())

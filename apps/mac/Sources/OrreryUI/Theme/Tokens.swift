@@ -13,6 +13,8 @@ public enum Space {
     public static let x3: CGFloat = 18
     public static let x4: CGFloat = 24
     public static let x5: CGFloat = 32
+    public static let pad: CGFloat = 16
+    public static let padLg: CGFloat = 20
     public static let treeIndent: CGFloat = 10
 }
 
@@ -29,7 +31,7 @@ public enum Size {
     public static let tab: CGFloat = 28
     public static let tabStrip: CGFloat = 36
     public static let paneHead: CGFloat = 34
-    public static let statusBar: CGFloat = 28
+    public static let statusBar: CGFloat = Dim.StatusBar.height
     public static let titleBar: CGFloat = 36
     public static let button: CGFloat = 28
     public static let control: CGFloat = 22
@@ -139,6 +141,7 @@ public enum Surface: Sendable {
 
 public enum TypeStyle: Sendable {
     case body, bodyStrong, small, smallStrong, caption, title, label, mono, monoSmall
+    case tiny, tinyStrong, captionStrong, bodyLarge, bodyLargeStrong, heading, pageTitle
 
     var spec: (size: CGFloat, weight: Font.Weight, mono: Bool) {
         switch self {
@@ -150,6 +153,13 @@ public enum TypeStyle: Sendable {
         case .title: (15, .semibold, false)
         case .mono: (12, .regular, true)
         case .monoSmall: (11, .regular, true)
+        case .tiny: (10, .regular, false)
+        case .tinyStrong: (10, .medium, false)
+        case .captionStrong: (11, .semibold, false)
+        case .bodyLarge: (14, .regular, false)
+        case .bodyLargeStrong: (14, .medium, false)
+        case .heading: (18, .semibold, false)
+        case .pageTitle: (24, .semibold, false)
         }
     }
 

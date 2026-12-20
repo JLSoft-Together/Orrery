@@ -15,6 +15,14 @@ Index kế: `mac.md`, `mac-core.md` (core / instance / quit). Report: `.planning
 
 `NSApp.mainMenu` gán từ `MenuSpecBuilder`, mở main + compact bằng `NSHostingView`, show / hide / close, chạy runloop: menu vẫn cùng instance, cùng nội dung. Test `WindowLifecycleTests.testMenuSurvivesHostedSwiftUIWindows`. Chưa kiểm trong app chạy thật (G3).
 
+## Titlebar + khung Orca (MAC-ORCA-A, 2026-12-20)
+
+- Bỏ `NSToolbar` (`TitleToolbar.swift` xoá): titlebar native còn 32 (toolbar `unifiedCompact` trên macOS 27 là 40), `AppController.measureChrome` nâng lên `Size.titleBar` 36. Đèn giao thông giữ native, tâm y 16 trong dải 36 (lệch 2, không dời nút vì AppKit đặt lại khi resize).
+- `Router/Shell/TitleBarView.swift`: nền `.chrome`, không vạch dưới, tiêu đề giữa, 2 `TitleHint` (palette, jump) bên phải; nền là `OrreryUI/Kit/WindowDragArea.swift` (`performDrag`, double-click theo `AppleActionOnDoubleClick` qua `TitleDoubleClick.action`).
+- `RootView`: gốc `.chrome`, nội dung chính `.shellCard(railShown:statusShown:)` (`Kit/ShellCard.swift`: canvas + sao, bo `Dim.Frame.cardRadius` 8, viền 1 `line`, đệm phải 6; focus mode đệm thêm trái + dưới). Rail bỏ hairline phải.
+- `StatusBarView`: `Dim.StatusBar` h24 px14 gap 16, cụm quota gap 12, chữ quota `.caption` 11 (`QuotaPopover.swift`), bỏ hairline trên.
+- Test: `WindowLifecycleTests.testTitlebarFitsInThirtySixWithNativeLights`, `OrreryUITests/DimTokenTests`.
+
 ## Chưa làm
 
 - Bounds qua FFI Rust (`to_mac_frame`), chung file `shell-appearance.json` với Tauri: chờ `ffi-swift` export.

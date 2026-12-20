@@ -24,16 +24,17 @@ public struct RootView: View {
 
     public var body: some View {
         VStack(spacing: 0) {
-            TitleBarView(title: app.windowTitle, chrome: app.chrome)
+            TitleBarView(title: app.windowTitle, chrome: app.chrome, commands: { app.perform(.palette) }, jump: { app.perform(.jump) })
             if app.compact {
                 CompactView(model: app.orbit, actions: app.compactActions) { app.toggleCompact() }
+                    .background { SkyBackdrop() }
+                    .kitSurface(.canvas)
             } else {
                 shell
             }
         }
         .id(app.languageRevision)
-        .background { SkyBackdrop() }
-        .kitSurface(.canvas)
+        .kitSurface(.chrome)
         .overlay { overlay }
         .overlay { SettingsDialogLayer(model: app.settings) }
         .overlay(alignment: .bottomTrailing) { toastLayer }
@@ -78,7 +79,6 @@ public struct RootView: View {
                     ),
                     mask: { app.shell.share.shown($0) }
                 )
-                .hairline(.trailing)
                 .zIndex(1)
             }
             VStack(spacing: Space.md) {
@@ -87,6 +87,7 @@ public struct RootView: View {
             }
             .padding(Space.md)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .shellCard(railShown: !app.focusMode, statusShown: !app.focusMode)
         }
         if !app.focusMode { StatusBarView(app: app) }
     }
@@ -227,21 +228,3 @@ struct PaneContent: View {
     }
 }
 
-struct TitleBarView: View {
-    let title: String
-    let chrome: TitleChrome
-
-    var body: some View {
-        ZStack {
-            KitText(title, .smallStrong, tone: .secondary, truncation: .middle)
-                .padding(.horizontal, Size.rail)
-        }
-        .frame(maxWidth: .infinity)
-        .frame(height: chrome.height)
-        .kitSurface(.chrome)
-        .hairline(.bottom)
-        .accessibilityElement(children: .combine)
-        .accessibilityAddTraits(.isHeader)
-    }
-
-}

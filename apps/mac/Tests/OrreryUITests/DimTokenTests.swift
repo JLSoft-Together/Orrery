@@ -121,6 +121,13 @@ final class DimTokenTests: XCTestCase {
         XCTAssertEqual(TitleDoubleClick.action("None"), .none)
     }
 
+    func testTitleDoubleClickFallsBackToLegacyMinimizeKey() {
+        XCTAssertEqual(TitleDoubleClick.resolve(action: nil, legacyMinimize: true), .minimize)
+        XCTAssertEqual(TitleDoubleClick.resolve(action: nil, legacyMinimize: false), .zoom)
+        XCTAssertEqual(TitleDoubleClick.resolve(action: nil, legacyMinimize: nil), .zoom)
+        XCTAssertEqual(TitleDoubleClick.resolve(action: "Maximize", legacyMinimize: true), .zoom)
+    }
+
     @MainActor func testDragViewDoesNotLetAppKitMoveWindowTwice() {
         let v = WindowDragArea.DragView()
         XCTAssertFalse(v.mouseDownCanMoveWindow)

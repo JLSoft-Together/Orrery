@@ -92,8 +92,12 @@ public final class CommentsModel {
 
     public func send(to target: CommentTarget, input: any PaneInput) async {
         guard !items.isEmpty, !sending else { return }
-        sending = true
         let built = DiffNotesPrompt.build(items, repo: repo)
+        guard !built.text.isEmpty, built.included > 0 else {
+            note = GitNote(text: L.s("comments.empty"), error: true)
+            return
+        }
+        sending = true
         let result = await input.insert(built.text, into: target.target)
         sending = false
         switch result {

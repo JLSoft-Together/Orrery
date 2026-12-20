@@ -10,13 +10,19 @@ struct TitleBarView: View {
     var body: some View {
         ZStack {
             WindowDragArea()
-            KitText(title, .smallStrong, tone: .secondary, truncation: .middle)
-                .padding(.horizontal, Size.rail)
-                .allowsHitTesting(false)
             HStack(spacing: Space.xs) {
                 Spacer(minLength: chrome.leading)
+                KitText(title, .smallStrong, tone: .secondary, truncation: .middle)
+                    .frame(maxWidth: .infinity)
+                    .padding(.horizontal, Space.md)
+                    .layoutPriority(-1)
+                    .allowsHitTesting(false)
+                    .accessibilityElement(children: .combine)
+                    .accessibilityAddTraits(.isHeader)
                 TitleHint(CommandId.palette.shortcut ?? Shortcut("k", .command), label: L.s("title.commands"), action: commands)
+                    .layoutPriority(1)
                 TitleHint(CommandId.jump.shortcut ?? Shortcut("p", .command), label: L.s("title.jump"), action: jump)
+                    .layoutPriority(1)
             }
             .padding(.trailing, Space.md)
         }
@@ -24,6 +30,5 @@ struct TitleBarView: View {
         .frame(height: chrome.height)
         .kitSurface(.chrome)
         .accessibilityElement(children: .contain)
-        .accessibilityAddTraits(.isHeader)
     }
 }

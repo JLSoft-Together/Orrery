@@ -36,3 +36,4 @@
 - MAC-P7.19: ghi chú diff dùng core notes_prompt qua ffi git_diff_notes, nút + gutter, danh sách đầu diff (mac-git-diff.md)
 - 2026-12-20 MAC-ORCA-A: namespace `Dim` (số đo Orca, `Theme/Dim+*.swift`), titlebar 36 bỏ NSToolbar + `WindowDragArea`, khung thẻ bo 8 đệm 6 (`shellCard`), status bar 24; chi tiết mac-dim.md, mac-windows.md
 - 2026-12-20 MAC-ORCA-B: kit theo số đo Orca (nút 4 cỡ, KitSwitch, ô nhập viền, dialog 4 cỡ, toast 416, tooltip ink + mũi tên trễ 600, palette 660, keycap 20, vòng 48 màn trống, KitMenuCard); chi tiết mac-kit-orca.md
+- 2026-12-20 MAC-FIX-B2: note diff thiếu startLine dùng dòng 1, bỏ note text rỗng, send báo `comments.empty` khi prompt rỗng; KitTextField `.bare` ở PaneOverview / find bar / rename inline; title bar HStack (title nhường 2 hint, header gộp VoiceOver); double-click fallback `AppleMiniaturizeOnDoubleClick`

@@ -4973,6 +4973,23 @@
         }
       }
     },
+    "comments.empty": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No note has text to send"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không có ghi chú nào có nội dung để gửi"
+          }
+        }
+      }
+    },
     "comments.unavailable": {
       "extractionState": "manual",
       "localizations": {

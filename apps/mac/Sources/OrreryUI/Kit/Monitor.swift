@@ -133,7 +133,7 @@ public struct InlineRenameField: View {
     }
 
     public var body: some View {
-        KitTextField(placeholder, text: $text, autoFocus: true) { key in
+        KitTextField(placeholder, text: $text, autoFocus: true, appearance: .bare) { key in
             switch key {
             case .submit: commit()
             case .cancel: cancel()

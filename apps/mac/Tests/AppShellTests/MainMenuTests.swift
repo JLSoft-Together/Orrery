@@ -100,6 +100,13 @@ final class MainMenuTests: XCTestCase {
         XCTAssertEqual(item("wsFocusMode").state, .off)
     }
 
+    func testPaletteHasGoMenuItem() {
+        let menu = makeController().makeMenu()
+        let go = menu.items.first { $0.submenu?.title == L.s("menu.go") }?.submenu
+        let ids = go?.items.compactMap { $0.representedObject as? String } ?? []
+        XCTAssertTrue(ids.contains("palette"))
+    }
+
     func testUnmappedCoreCommandIsDisabled() {
         let c = makeController()
         let items = allItems(c.makeMenu())

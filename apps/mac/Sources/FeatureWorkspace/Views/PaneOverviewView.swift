@@ -23,7 +23,7 @@ public struct PaneOverviewView: View {
             theme.palette.scrim.onTapGesture(perform: dismiss)
             VStack(alignment: .leading, spacing: 0) {
                 HStack(spacing: Space.md) {
-                    KitTextField(L.s("ws.overview.placeholder"), text: $query, icon: .search, autoFocus: true) { key in handle(key) }
+                    KitTextField(L.s("ws.overview.placeholder"), text: $query, icon: .search, autoFocus: true, appearance: .bare) { key in handle(key) }
                     KeyHint("esc")
                 }
                 .padding(.horizontal, Space.xxl)

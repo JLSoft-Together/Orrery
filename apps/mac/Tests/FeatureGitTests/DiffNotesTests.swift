@@ -91,4 +91,33 @@ final class DiffNotesTests: XCTestCase {
         await m.send(to: CommentTarget(id: "tab:t", title: "Claude", target: .tab("t")), input: RecordingPaneInput(result: .unavailable))
         XCTAssertEqual(m.note?.error, true)
     }
+
+    func testNoteWithoutLineFallsBackToLineOne() {
+        let built = DiffNotesPrompt.build([DiffComment(path: "src/b.rs", startLine: nil, endLine: nil, snippet: [], text: "check this")], repo: "/r")
+        XCTAssertEqual(built.included, 1)
+        XCTAssertTrue(built.text.contains("src/b.rs"))
+        XCTAssertTrue(built.text.contains("check this"))
+    }
+
+    func testBlankNotesAreNotCounted() {
+        let items = [
+            DiffComment(path: "a", startLine: 1, endLine: 1, snippet: [], text: "  \n "),
+            DiffComment(path: "b", startLine: 2, endLine: 2, snippet: [], text: "real")
+        ]
+        let built = DiffNotesPrompt.build(items, repo: "/r")
+        XCTAssertEqual(built.included, 1)
+    }
+
+    func testSendWithOnlyBlankNotesDoesNotInsert() async {
+        let d = defaults()
+        let blank = [DiffComment(path: "a", startLine: 1, endLine: 1, snippet: [], text: "   ")]
+        d.set(try? JSONEncoder().encode(blank), forKey: Prefs.diffComments("/w/r"))
+        let m = CommentsModel(repo: "/w/r", defaults: d)
+        XCTAssertEqual(m.items.count, 1)
+        let input = RecordingPaneInput(result: .pasted)
+        await m.send(to: CommentTarget(id: "tab:t", title: "Claude", target: .tab("t")), input: input)
+        let sent = await input.sent
+        XCTAssertTrue(sent.isEmpty)
+        XCTAssertEqual(m.note?.error, true)
+    }
 }

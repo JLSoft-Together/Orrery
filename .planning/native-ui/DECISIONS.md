@@ -109,3 +109,8 @@ Chủ nhân chọn qua Telegram: theme next (galaxy, orrery, mist...) trên cả
 ## 2026-12-18 tối: không cần asset cầu 4.2.N
 
 - Main quyết (chủ nhân cho tự quyết, Tauri bỏ hẳn): máy 4.1.x lên native bằng bộ cài native (G2 cài đè tại chỗ, giữ dữ liệu); bỏ yêu cầu asset cầu 4.2.N trong release stable. Khoá updater stable: chờ chủ nhân tạo (`cargo packager signer generate`), con không tự tạo.
+
+## 2026-12-20 chủ nhân: Settings thành trang
+
+- "ok settings thành trang luôn đi em": xác nhận câu 4 của SPEC-12 (18/12), thay C5 (Settings cửa sổ riêng 1040x760). Settings là trang trong cửa sổ chính, cột max 720, nav 256, cho cả mac và win.
+- Chủ nhân 20/12: "Tối ưu lại UI/UX cho hợp lý, dễ dùng, tránh quá rối (Setting ý)". Trang Settings: gom nhóm theo việc người dùng hay làm, mục nâng cao gập lại, có ô tìm, mỗi hàng 1 nhãn + 1 mô tả ngắn, không trùng mục. Làm ở mac (gói D2) rồi áp cấu trúc nav giống cho win.

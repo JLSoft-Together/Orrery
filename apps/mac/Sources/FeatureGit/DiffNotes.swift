@@ -5,8 +5,9 @@ import OrreryUI
 public enum DiffNotesPrompt {
     public static func inputs(_ items: [DiffComment]) -> [DiffNoteInput] {
         items.enumerated().compactMap { i, c in
-            guard let line = c.startLine else { return nil }
-            let text = c.endLine.map { $0 > line ? L.f("comments.prompt.range", line, $0) + " " + c.text : c.text } ?? c.text
+            guard !c.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return nil }
+            let line = c.startLine ?? 1
+            let text = c.startLine.flatMap { _ in c.endLine }.map { $0 > line ? L.f("comments.prompt.range", line, $0) + " " + c.text : c.text } ?? c.text
             return DiffNoteInput(id: c.id, path: c.path, removed: c.removed ?? false, line: line, code: c.snippet.joined(separator: "\n"), text: text, at: Double(i))
         }
     }

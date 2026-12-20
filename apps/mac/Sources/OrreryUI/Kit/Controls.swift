@@ -171,7 +171,7 @@ public struct FindBar: View {
 
     public var body: some View {
         HStack(spacing: Space.xs) {
-            KitTextField(placeholder, text: $query, icon: .search, onKey: onKey)
+            KitTextField(placeholder, text: $query, icon: .search, appearance: .bare, onKey: onKey)
                 .frame(width: Size.findField)
             if let status { KitText(status, .small, tone: .tertiary).monospacedDigit().fixedSize() }
             IconButton(.chevronUp, label: L.s("find.previous"), action: previous)

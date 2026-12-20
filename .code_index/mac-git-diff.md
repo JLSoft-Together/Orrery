@@ -47,3 +47,5 @@ Report: `.planning/native-ui/wp/MAC-P7.19-report.md`.
 - `CodeLineRow`: hover gutter hiện nút "+" (`kit.diff.note.add.<id>`), bấm = chọn dòng mở ô ghi chú.
 - Gửi: `CommentBar` + `PaneInput.insert` (bracketed paste, không Enter), pane chọn từ `ChangesContext.targets`.
 - Test: `FeatureGitTests/DiffNotesTests`; test id `diff.notes.list|toggle|row.<id>`.
+
+- MAC-FIX-B2: `DiffNotesPrompt.inputs` bỏ note text rỗng, startLine nil dùng dòng 1; `CommentsModel.send` prompt rỗng thì note lỗi `comments.empty`, không gọi `input.insert`.

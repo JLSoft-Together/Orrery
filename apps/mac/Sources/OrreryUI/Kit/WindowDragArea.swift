@@ -14,8 +14,15 @@ public enum TitleDoubleClick: Equatable, Sendable {
         }
     }
 
+    public static let legacyKey = "AppleMiniaturizeOnDoubleClick"
+
+    public static func resolve(action preference: String?, legacyMinimize: Bool?) -> TitleDoubleClick {
+        if let preference { return action(preference) }
+        return legacyMinimize == true ? .minimize : .zoom
+    }
+
     public static func current(_ defaults: UserDefaults = .standard) -> TitleDoubleClick {
-        action(defaults.string(forKey: preferenceKey))
+        resolve(action: defaults.string(forKey: preferenceKey), legacyMinimize: defaults.object(forKey: legacyKey) == nil ? nil : defaults.bool(forKey: legacyKey))
     }
 }
 

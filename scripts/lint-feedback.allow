@@ -1,3 +1,23 @@
 # path rule (rule bỏ trống = mọi luật). Rule: fullscreen-spinner, own-timer
 apps/win/src/features/rail/peek.rs own-timer
 apps/mac/Sources/FeatureRail/Model/RailModel+Peek.swift own-timer
+# auto-scroll tick khi kéo chọn text, tự dừng khi hết drag
+apps/win/src/features/changes/text_sel.rs own-timer
+# auto-scroll tick khi kéo chọn file, tự dừng khi hết drag
+apps/win/src/features/files/select.rs own-timer
+# nhịp animation spinner có chủ đích (83ms/bước) và ngủ khi mất focus, chỉ chạy khi đang thấy
+apps/win/src/features/rail/beat.rs own-timer
+# delay hover seam trước khi hiện nút split, huỷ khi rời
+apps/win/src/features/workspace/hover.rs own-timer
+# flash "đã copy" 1.5s, task lưu và huỷ khi bấm lại
+apps/mac/Sources/FeatureDisk/HistoryRecap.swift own-timer
+# flash nhãn "đã copy" 1.5s, chỉ xoá khi nhãn còn khớp
+apps/mac/Sources/FeatureGit/Log/GitLogModel+Detail.swift own-timer
+# debounce tìm kiếm log, huỷ khi lệnh mới
+apps/mac/Sources/FeatureGit/Log/GitLogModel.swift own-timer
+# thời gian hiện notice, huỷ khi notice mới
+apps/mac/Sources/FeatureOrbit/Model/OrbitModel.swift own-timer
+# debounce gõ filter rail, huỷ khi gõ tiếp
+apps/mac/Sources/FeatureRail/Model/RailModel+Shell.swift own-timer
+# undo window layout, huỷ khi undo hoặc thao tác mới
+apps/mac/Sources/FeatureWorkspace/Model/WorkspaceModel+Canvas.swift own-timer

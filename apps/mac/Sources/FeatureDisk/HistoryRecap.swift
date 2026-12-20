@@ -62,6 +62,7 @@ public final class RecapModel {
     public var day: String { didSet { recompute() } }
     public private(set) var result: CoreRecapResult?
     public private(set) var copied = false
+    @ObservationIgnored private var copiedTask: Task<Void, Never>?
     @ObservationIgnored private let usage: UsageSnapshot?
     @ObservationIgnored private let feed: HistoryFeed
     @ObservationIgnored private let zone: TimeZone
@@ -108,9 +109,11 @@ public final class RecapModel {
 
     public func flashCopied() {
         copied = true
-        Task { @MainActor in
+        copiedTask?.cancel()
+        copiedTask = Task { @MainActor [weak self] in
             try? await Task.sleep(for: .milliseconds(1500))
-            copied = false
+            guard !Task.isCancelled else { return }
+            self?.copied = false
         }
     }
 }

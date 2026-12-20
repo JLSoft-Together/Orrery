@@ -51,7 +51,8 @@ public struct RootView: View {
         .onChange(of: app.usage.query) { app.pushCoreContexts() }
         .onChange(of: app.core.inbox) { app.refreshInbox() }
         .onChange(of: app.windowTitle, initial: true) { onTitle(app.windowTitle) }
-        .onChange(of: app.theme.id) { app.terminals.retheme(app.theme.palette) }
+        .onChange(of: app.theme.id) { app.terminals.retheme(app.theme.terminalPalette) }
+        .onChange(of: app.theme.terminalClear) { app.terminals.retheme(app.theme.terminalPalette) }
         .task { app.start() }
     }
 
@@ -106,14 +107,7 @@ public struct RootView: View {
                 PaneContent(app: app, tab: tab, focused: focused)
             }
         case .inbox:
-            InboxView(model: app.inbox, actions: InboxActions(
-                answer: { app.answer(cardId: $0, choice: $1) },
-                openPane: { app.openSession($0) },
-                viewDiff: { app.viewDiff($0) },
-                review: { app.reviewWithCodex($0) },
-                snooze: { app.snooze($0, minutes: 15) },
-                close: { app.page = .workspace }
-            ))
+            InboxView(model: app.inbox, actions: app.inboxActions)
         case .orbit:
             OrbitView(model: app.orbit, actions: app.orbitActions, loading: app.monitor.connection == .connecting && app.monitor.state.terminals.isEmpty, stale: app.monitor.isStale)
         case .usage:
@@ -137,7 +131,7 @@ public struct RootView: View {
                 destructive: request.destructive, confirm: request.run, cancel: { app.overlay = nil }
             )
         case .newSession(let model):
-            NewSessionSheet(model: model, create: { app.launch($0) }, dismiss: { app.overlay = nil })
+            NewSessionSheet(model: model, create: { app.launch($0) }, quick: { app.launchQuick($0) }, dismiss: { app.overlay = nil })
         case .note(let ref):
             SessionNoteDialog(
                 title: app.session(ref)?.displayName ?? ref.id, text: $app.noteDraft, hasNote: app.session(ref)?.note != nil,
@@ -222,7 +216,7 @@ struct PaneContent: View {
                 EmptyState(.hosts, title: L.s("remote.pane.title"), message: L.s("remote.pane.message"))
                     .kitSurface(.surface)
             } else {
-                TerminalPaneView(registry: app.terminals, tabId: tab.id, cwd: tab.cwd, command: tab.command, processId: tab.session.flatMap { app.session($0)?.processId }, palette: app.theme.palette, focused: focused)
+                TerminalPaneView(registry: app.terminals, tabId: tab.id, cwd: tab.cwd, command: tab.command, processId: tab.session.flatMap { app.session($0)?.processId }, palette: app.theme.terminalPalette, focused: focused)
                     .kitSurface(.well)
                     .overlay(alignment: .topTrailing) {
                         if app.terminals.isLiveHub(tab.id) {

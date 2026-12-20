@@ -14,6 +14,23 @@ public enum InboxCardKind: String, Sendable, Equatable {
     }
 }
 
+public enum InboxSection: String, Sendable, Equatable, CaseIterable {
+    case answer, clash, error, note, done
+
+    public var rank: Int { Self.allCases.firstIndex(of: self) ?? Self.allCases.count }
+
+    static func of(coreGroup: String) -> InboxSection? {
+        switch coreGroup {
+        case "menu", "permission", "question": .answer
+        case "clash": .clash
+        case "error": .error
+        case "note": .note
+        case "done": .done
+        default: nil
+        }
+    }
+}
+
 public struct InboxCard: Sendable, Equatable, Identifiable {
     public var id: String
     public var session: SessionRef
@@ -29,6 +46,7 @@ public struct InboxCard: Sendable, Equatable, Identifiable {
     public var canOpenPane: Bool
     public var diff: GitDiffStat?
     public var canInspect: Bool = false
+    public var section: InboxSection = .answer
 }
 
 public struct InboxGroup: Sendable, Equatable, Identifiable {
@@ -70,7 +88,7 @@ public enum InboxBuilder {
                 groups.append(InboxGroup(
                     id: "\(input.info.id)/\(t.id)", machine: input.info,
                     project: Format.lastPathComponent(t.cwd), branch: t.gitBranch, sessionTitle: t.displayName,
-                    cards: [card], sortKey: (card.kind.rank, t.lastActivityAt ?? "")
+                    cards: [card], sortKey: (card.section.rank * 10 + card.kind.rank, t.lastActivityAt ?? "")
                 ))
             }
         }
@@ -107,14 +125,17 @@ public enum InboxBuilder {
             } else {
                 c.kind = .waiting
                 c.message = Self.waitingMessage(t.waitingFor, core: input.core[t.id])
+                c.section = input.core[t.id].flatMap { InboxSection.of(coreGroup: $0.group) } ?? .answer
                 c.id = "\(input.info.id)/\(t.id)/w/\(stamp)"
             }
         case .error:
             c.kind = .error
+            c.section = .error
             c.id = "\(input.info.id)/\(t.id)/e/\(stamp)"
         case .idle, .done:
             guard let diff = t.diff, diff.files > 0 else { return nil }
             c.kind = .changes
+            c.section = .done
             c.diff = diff
             c.canInspect = input.info.isLocal && t.cwd != nil
             c.id = "\(input.info.id)/\(t.id)/c/\(stamp)/\(diff.files)/\(diff.insertions)/\(diff.deletions)"

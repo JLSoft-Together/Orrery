@@ -71,7 +71,7 @@ struct GitLogFilterBar: View {
                 IconButton(.refresh, label: L.s("log.filter.refresh"), id: "git.log.refresh") { model.reload() }
             }
             .padding(.horizontal, Space.md)
-            .frame(height: Size.paneHead)
+            .paneHeadHeight()
             HStack(spacing: Space.sm) {
                 KitSelect(L.s("log.filter.branch"), id: "git.log.branch", placeholder: L.s("log.filter.branch"), options: model.branchOptions(), selection: Binding(
                     get: { model.filters.branch ?? "" }, set: { model.pick("branch", $0) }

@@ -144,6 +144,20 @@ final class SettingsAppearanceTests: XCTestCase {
         XCTAssertFalse(q.starsPanels)
     }
 
+    func testAppearancePrefsPushLookToThemeStore() {
+        let d = defaults()
+        let t = store(d, "galaxy")
+        let m = SettingsModel(theme: t, defaults: d)
+        m.appearance.density = "compact"
+        m.appearance.clearTerm = true
+        m.appearance.starsPanels = false
+        XCTAssertEqual(t.density, .compact)
+        XCTAssertTrue(t.clearTerm)
+        XCTAssertFalse(t.starsPanels)
+        m.appearance.density = "bogus"
+        XCTAssertEqual(t.density, .compact)
+    }
+
     func testAppearanceRowsAreSearchable() {
         let ids = Set(SettingsRegistry.index.map(\.id))
         for id in ["mode", "customTheme", "randomPalette", "clearTerm", "density", "stars", "starsPanels", "footerSys"] { XCTAssertTrue(ids.contains(id), id) }

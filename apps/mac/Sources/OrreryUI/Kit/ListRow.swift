@@ -27,6 +27,7 @@ public struct ListRowStyle: Sendable, Equatable {
 
 public struct ListRow<Leading: View, Extra: View, Trailing: View>: View {
     @Environment(ThemeStore.self) private var theme
+    @Environment(\.density) private var density
     @State private var hovering = false
     let title: String
     let depth: Int
@@ -59,6 +60,10 @@ public struct ListRow<Leading: View, Extra: View, Trailing: View>: View {
         self.trailing = trailing()
     }
 
+    private var rowHeight: CGFloat {
+        style.tint == .rail ? density.row(style.height) : style.height
+    }
+
     public var body: some View {
         let p = theme.palette
         HStack(spacing: Space.sm) {
@@ -67,7 +72,7 @@ public struct ListRow<Leading: View, Extra: View, Trailing: View>: View {
                 Button(action: onFold) {
                     KitIcon(.chevronDown, size: .xs, tone: .tertiary, weight: .semibold)
                         .rotationEffect(.degrees(fold ? 0 : -90))
-                        .frame(width: Size.foldSlot, height: style.height)
+                        .frame(width: Size.foldSlot, height: rowHeight)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
@@ -83,7 +88,7 @@ public struct ListRow<Leading: View, Extra: View, Trailing: View>: View {
             }
         }
         .padding(.horizontal, Space.md)
-        .frame(height: style.height)
+        .frame(height: rowHeight)
         .background(rowShape.fill(fillColor(p).color))
         .overlay(alignment: .leading) { guides(p) }
         .contentShape(Rectangle())

@@ -57,7 +57,7 @@ struct HunkPopup: View {
                 IconButton(.close, label: L.s("diff.popup.close"), size: .sm, id: "hunk.close") { onClose() }
             }
             .padding(.horizontal, Space.md)
-            .frame(height: Size.paneHead)
+            .paneHeadHeight()
             .hairline(.bottom)
             if info.old.isEmpty {
                 KitText(L.f("diff.popup.added", info.added), .small, tone: .secondary)

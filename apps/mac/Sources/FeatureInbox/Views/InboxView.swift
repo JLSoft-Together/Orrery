@@ -9,12 +9,15 @@ public struct InboxActions {
     public var review: (SessionRef) -> Void
     public var snooze: (SessionRef) -> Void
     public var close: () -> Void
+    public var dismissed: (String) -> Void
 
     public init(
         answer: @escaping (String, AnswerChoice) -> Void, openPane: @escaping (SessionRef) -> Void,
         viewDiff: @escaping (SessionRef) -> Void = { _ in }, review: @escaping (SessionRef) -> Void = { _ in },
-        snooze: @escaping (SessionRef) -> Void = { _ in }, close: @escaping () -> Void = {}
+        snooze: @escaping (SessionRef) -> Void = { _ in }, close: @escaping () -> Void = {},
+        dismissed: @escaping (String) -> Void = { _ in }
     ) {
+        self.dismissed = dismissed
         self.snooze = snooze
         self.close = close
         self.answer = answer
@@ -49,8 +52,8 @@ public struct InboxView: View {
             if model.shown.isEmpty {
                 EmptyState(.done, title: L.s("inbox.empty.title"), message: L.s("inbox.empty.message"))
             } else {
-                KitList(model.shown, spacing: Space.xxl) { group in
-                    InboxGroupView(group: group, model: model, actions: actions)
+                KitList(model.sections, spacing: Space.xxl) { rows in
+                    InboxSectionView(rows: rows, model: model, actions: actions)
                         .padding(.horizontal, Space.xxl + Space.xxs)
                 }
                 .padding(.vertical, Space.xl)
@@ -70,26 +73,9 @@ public struct InboxView: View {
     }
 
     private func handle(_ press: KeyPress) -> KeyPress.Result {
-        guard press.modifiers.isDisjoint(with: [.command, .control, .option]) else { return .ignored }
-        let key = press.characters.lowercased()
-        switch (press.key, key) {
-        case (.downArrow, _), (_, "j"): model.move(1)
-        case (.upArrow, _), (_, "k"): model.move(-1)
-        case (.return, _):
-            guard let card = model.selectedCard, card.canOpenPane else { return .ignored }
-            actions.openPane(card.session)
-        case (_, "e"):
-            guard let card = model.selectedCard, InboxKeys.dismissable(card) else { return .ignored }
-            model.dismiss(card.id)
-        case (_, "s"):
-            guard let card = model.selectedCard, card.session.isLocal else { return .ignored }
-            actions.snooze(card.session)
-        case (.escape, _):
-            if model.selectedId != nil { model.select(nil) } else { actions.close() }
-        default: return .ignored
-        }
-        hinted = true
-        return .handled
+        let result = InboxKeyHandling.handle(press, model: model, actions: actions)
+        if result == .handled { hinted = true }
+        return result
     }
 }
 
@@ -118,6 +104,7 @@ struct InboxGroupView: View {
             ForEach(group.cards) { card in
                 InboxCardView(card: card, selected: model.selectedId == card.id, answer: card.questionId.flatMap { model.answers[$0] }, canSend: model.canSend(card), actions: actions) {
                     model.dismiss(card.id)
+                    actions.dismissed(card.id)
                 } select: {
                     model.select(card.id)
                 }

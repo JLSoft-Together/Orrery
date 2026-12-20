@@ -59,6 +59,9 @@ public final class ThemeStore {
         didSet { defaults.set(starsPref ? "1" : "0", forKey: Self.starsKey) }
     }
     public internal(set) var systemDark: Bool
+    public internal(set) var density: Density = .regular
+    public internal(set) var clearTerm = false
+    public internal(set) var starsPanels = true
     public private(set) var zoom: Double
     @ObservationIgnored public var onCodeFont: (() -> Void)?
     public private(set) var typeRevision = 0
@@ -124,6 +127,7 @@ public final class ThemeStore {
         followSystem = follow
         starsPref = defaults.string(forKey: Self.starsKey) != "0"
         systemDark = sysDark
+        (density, clearTerm, starsPanels) = Self.loadLook(defaults)
         var initial = saved.flatMap(ThemeId.init(resolving:)) ?? .neutral(dark: sysDark)
         if follow, let k = ThemePicker.pairKey(initial.rawValue, dark: sysDark), let next = ThemeId(rawValue: k) { initial = next }
         let custom = defaults.string(forKey: Self.customKey)
@@ -185,7 +189,7 @@ extension EnvironmentValues {
 extension View {
     @MainActor
     public func themed(_ store: ThemeStore) -> some View {
-        environment(store).environment(\.tokens, store.tokens).environment(\.shape, store.shape).environment(\.elevationChrome, store.chrome).environment(\.paneChrome, store.pane).environment(\.uiScale, CGFloat(store.scale))
+        environment(store).environment(\.tokens, store.tokens).environment(\.shape, store.shape).environment(\.elevationChrome, store.chrome).environment(\.paneChrome, store.pane).environment(\.uiScale, CGFloat(store.scale)).environment(\.density, store.density)
     }
 
     func typeTracked() -> some View { modifier(TypeTrack()) }

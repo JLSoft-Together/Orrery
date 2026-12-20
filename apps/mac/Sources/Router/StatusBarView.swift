@@ -18,6 +18,7 @@ struct StatusBarView: View {
             Spacer(minLength: Space.md)
             PaletteHintChip(app: app)
             ShareChip(app: app)
+            InboxChip(app: app)
             headerChips
             connection
             SysChip(app: app)

@@ -96,6 +96,7 @@ public struct SettingsRow<Control: View>: View {
     let title: String
     let detail: String?
     let control: Control
+    @Environment(\.density) private var density
 
     public init(_ title: String, detail: String? = nil, @ViewBuilder control: () -> Control) {
         self.title = title
@@ -112,8 +113,8 @@ public struct SettingsRow<Control: View>: View {
             .frame(minWidth: Size.settingsLabel, maxWidth: .infinity, alignment: .leading)
             control
         }
-        .padding(.vertical, Dim.SettingsPage.rowPadY)
-        .frame(minHeight: Dim.SettingsPage.rowMin)
+        .padding(.vertical, density.settingsPadY)
+        .frame(minHeight: density.settingsRowMin)
         .hairline(.bottom)
         .accessibilityElement(children: .contain)
     }

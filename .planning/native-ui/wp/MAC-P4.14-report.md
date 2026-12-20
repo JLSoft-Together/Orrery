@@ -1,29 +1,28 @@
 # MAC-P4.14 report (Inbox + toast + notification host, mac)
 
-Chưa commit.
+Chưa commit. Phần 1 (J/K/Enter/E/S, snooze card, Esc toast) làm ở commit ba5b6e6c; phần 2 (P4.14b) ghi dưới.
 
-## Có sẵn từ trước (kiểm lại, không viết bản thứ 2)
-- `FeatureInbox` (InboxBuilder, InboxModel, InboxView): card theo máy / session, trả lời bằng nút qua `AnswerSink` (ngoại lệ 6), note role, dismiss.
-- `FeatureNotify`: `NotificationText` mask + 120 ký tự, `NotifyTracker` / `NotifyPolicy` (3 / phút / project, security bỏ qua limit, coalesce), `Notifier` + `UserNotificationPoster` (UNNotificationCategory, `UNTextInputNotificationAction` reply, `threadIdentifier`), `NoticeReplyText.clean` (1 dòng, max 2000), `CoreNotice` + `NoticePlanner` (tối đa 4 action, category băm + registry 32), `TrayItems` (`TraySummary` max 8, `AttentionGate` bounce), status item + dock trong `AppShell`.
-- Toast lõi: `OrreryBridge/CoreToasts.swift`, `OrreryUI/Kit/CoreToastCard.swift` (hold khi hover, announce `A11yAnnounce`), `AppModel+CoreToasts`. Stack max 3 do hub lõi giữ.
-- Toast reply chỉ ghi pane sau khi chủ nhân gõ + gửi (`onReply` / `onNoticeReply` qua `FfiNoticeReply`, kiểm stamp), đúng ngoại lệ 10.
+## Bảng mục spec
 
-## Làm mới
-- `FeatureInbox/Model/InboxModel.swift`: `selectedId`, `select`, `move`, `selectedCard`, `nextAnswerable(after:)`; dismiss dời selection sang thẻ kề; selection tự xoá khi thẻ biến mất.
-- `FeatureInbox/Views/InboxView.swift`: INB-004 J / K / mũi tên, Enter mở pane, E dismiss, S snooze 15 phút, Esc bỏ chọn rồi đóng trang; gợi ý phím hiện sau phím đầu tiên; nút Snooze trên card (session local); thẻ chọn vẽ viền accent (`Card(selected:)`); `InboxActions.snooze/close`; `InboxKeys.dismissable`. kitID `kit.inbox.panel`, `kit.inbox.hint`, `kit.inbox.<cardId>` (+ `.snooze`, `.dismiss`).
-- `Router/RootView.swift`: nối `snooze` (`app.snooze(_, minutes: 15)`) và `close` (về workspace).
-- TST-001 Esc: `AppShell/Menu/KeyMonitor.swift` (`KeyContext.toastOpen`, `.dismissToast`, không bắt khi capturing / terminal / modal / có modifier), `AppModel+CoreToasts.dismissTopCoreToast`.
-- i18n en + vi: `inbox.snooze`, `inbox.hint`.
+| Mục | Trạng thái | Chi tiết |
+|---|---|---|
+| INB-001 chip + popover 400 px | Làm trong gói | `Router/Shell/InboxChip.swift` ở status bar (tone, số, KeyHint), popover `InboxPanel` (`FeatureInbox/Views/InboxSections.swift`) `arrowEdge: .top` mở lên trên, rộng `Dim.Inbox.panelWidth`; nút "Mở trang" vào trang Inbox. Phím Cmd+I / rail vẫn mở trang (giữ nguyên bản đang chạy). Chip chưa ở title bar |
+| INB-002 nhóm có tiêu đề | Làm trong gói | `InboxSection` answer / clash / error / note / done, card waiting lấy section từ `CoreInboxItem.group` của core; sort section rồi kind rồi thời gian; header icon + chữ + màu + số. Clash và note chỉ hiện khi core đưa item vào `inbox` của terminal đang waiting; gộp lỗi theo reason (failed / loop / checks / stuck) chưa có vì mac build card từ terminal, chưa từ `InboxItem` core |
+| INB-003 hàng Inbox | Có sẵn | card, nút Xem thay đổi / Review / Snooze / Dismiss |
+| INB-004 bàn phím + toast undo | Có sẵn + làm trong gói | phím từ commit trước; mới: toast Hoàn tác sau E / nút Dismiss (`restore`) và sau S / nút Snooze (`snooze(minutes: nil)`), `AppModel+InboxUndo.swift`. Chưa có thao tác "done" riêng trong Inbox mac nên không có undo cho nó |
+| INB-010 Ctrl+Option+Q | Có sẵn | `CommandId.answerNext`, `jumpToNextAnswerable`, menu View; terminal focus phím không Cmd nên đi qua; chip hiện KeyHint khi có pane đang hỏi |
+| NTF-005 badge | Có sẵn (kiểm lại) | core `host-core/services/badge.rs` dùng `core-vm::notify::badge` rồi hook `badge` -> `DockController.setBadge` (AppController:235) |
+| NTF-003 gom 8 s | Còn treo | `core-vm::notify::grouping` chưa có export trong ffi-swift (chỉ golden Rust). Mac dùng `NotifyPolicy` coalesce + `threadIdentifier` sẵn. Cần: thêm export ffi `notify_group_*` rồi nối `Notifier` |
+| Snapshot `inbox` | Chờ chủ nhân duyệt | Scene `MonitorSceneTests` inbox đổi bố cục (tiêu đề section); chưa ghi baseline mới trong gói này, cần chạy `ORRERY_SNAP_RECORD=1` rồi duyệt |
 
-## Test
-- Mới: `FeatureInboxTests/InboxSelectionTests` (5), `AppShellTests/KeyRouterToastEscapeTests` (2).
-- `node scripts/mac-core.mjs` ok; `swift test` toàn bộ: 102 test 0 fail (lần chạy trước khi CodeSign đụng build của agent khác); lần chạy lọc `InboxSelectionTests` bị `CodeSign ... failed` do build song song, xem mục cuối báo cáo chat.
-- Không gửi notification thật, không screenshot, không chạy app.
+## File
+- `FeatureInbox/Model/InboxBuilder.swift` (`InboxSection`, `InboxCard.section`), `InboxModel.swift` (`sections`, `restore`, `lastInputs`).
+- `FeatureInbox/Views/InboxSections.swift` (mới), `InboxView.swift` (`InboxActions.dismissed`, dùng `InboxSectionView`, `InboxKeyHandling`).
+- `Router/Shell/InboxChip.swift` (mới), `Router/Shell/ShellChrome.swift` (`inboxOpen`), `Router/StatusBarView.swift`, `Router/AppModel+InboxUndo.swift` (mới), `Router/RootView.swift` (dùng `app.inboxActions`).
+- `OrreryUI/Theme/Dim+Inbox.swift` (mới). i18n en + vi: `inbox.section.*`, `inbox.toast.*`, `inbox.chip`, `inbox.chip.help`, `inbox.openPage`.
+- Test mới: `FeatureInboxTests/InboxSectionTests` (4).
 
-## Treo / lệch spec
-- INB-010 phím Ctrl+Option+Q: model `nextAnswerable` đã có + test, chưa thêm `CommandId` (Shortcuts.swift dùng chung).
-- INB-004 S: chưa có toast Hoàn tác sau snooze.
-- INB-002 nhóm theo lý do (clash / ghi chú MCP) và INB-001 popover neo chip: mac giữ trang Inbox (rail), chưa thành panel 400 px.
-- NTF-003 gom 8 s và NTF-005 badge theo `taskbarBadge`: logic hiện ở `NotifyPolicy` / `AttentionGate`, chưa nối golden core-vm qua ffi-swift (chưa có export).
-- Snapshot `inbox`, `toast`: chưa thêm snapshot mới.
-- Spec ghi đích `FeatureMonitor/Inbox`, `OrreryUI/Kit/Toast`, `OrreryBridge/{Notify,Badge,StatusItem}`: thực tế `FeatureInbox`, `FeatureNotify`, `OrreryUI/Kit/CoreToastCard`, `AppShell/{Dock,StatusItem}`.
+## Kiểm
+- `index-check` ok, `mac-arch-check` 25 vi phạm (max 25).
+- Target FeatureInbox + Router build ok; FeatureInboxTests 18 test 0 fail (chạy qua xctest trực tiếp). Full suite chưa chạy được: `KeyMonitor.swift:172` (gói P5.13) gọi `renameFocusedTab` đang internal nên AppShell lỗi build, ngoài phạm vi gói này.
+- Không gửi notification thật, không chạy app, không screenshot. Scratch build đã xoá.

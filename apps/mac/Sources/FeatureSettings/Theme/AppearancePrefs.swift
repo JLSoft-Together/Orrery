@@ -12,18 +12,20 @@ public final class AppearancePrefs {
     public static let viewAllKey = "ccm.next.paletteViewAll"
 
     @ObservationIgnored private let defaults: UserDefaults
+    @ObservationIgnored public var onLook: ((String, Bool, Bool) -> Void)?
 
     public var density: String {
         didSet {
             guard Self.densities.contains(density) else { density = oldValue; return }
             defaults.set(density, forKey: Self.densityKey)
+            notify()
         }
     }
     public var clearTerm: Bool {
-        didSet { defaults.set(clearTerm ? "1" : "0", forKey: Self.clearTermKey) }
+        didSet { defaults.set(clearTerm ? "1" : "0", forKey: Self.clearTermKey); notify() }
     }
     public var starsPanels: Bool {
-        didSet { defaults.set(starsPanels ? "1" : "0", forKey: Self.starsPanelsKey) }
+        didSet { defaults.set(starsPanels ? "1" : "0", forKey: Self.starsPanelsKey); notify() }
     }
     public var footerSys: Bool {
         didSet { defaults.set(footerSys, forKey: Self.footerSysKey) }
@@ -41,4 +43,8 @@ public final class AppearancePrefs {
         footerSys = defaults.object(forKey: Self.footerSysKey) as? Bool ?? true
         viewAll = defaults.string(forKey: Self.viewAllKey) == "1"
     }
+}
+
+extension AppearancePrefs {
+    func notify() { onLook?(density, clearTerm, starsPanels) }
 }

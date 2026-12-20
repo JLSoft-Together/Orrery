@@ -17,6 +17,7 @@ enum KeyDecision: Equatable {
     case pass
     case dismissToast
     case settingsBack
+    case renameTab
     case overview(reverse: Bool)
     case command(CommandId)
 }
@@ -31,6 +32,7 @@ enum KeyRouter {
         }
         guard let s else { return .pass }
         if ctx.capturing { return .pass }
+        if keyCode == 120, s.mods.isEmpty, !ctx.modalOpen, !ctx.settingsOpen, !ctx.textInputFocused { return .renameTab }
         if keyCode == 48, s.mods.contains(.control), !s.mods.contains(.command), !s.mods.contains(.option) {
             return .overview(reverse: s.mods.contains(.shift))
         }
@@ -58,6 +60,7 @@ final class KeyMonitor {
     private let command: (CommandId) -> Void
     private let dismissToast: () -> Void
     var settingsBack: () -> Void = {}
+    var renameTab: () -> Bool = { false }
 
     init(context: @escaping () -> KeyContext, menuChords: @escaping () -> Set<Shortcut>, controlReleased: @escaping () -> Void, modifiersReleased: @escaping () -> Void, overview: @escaping (Bool) -> Void, command: @escaping (CommandId) -> Void, dismissToast: @escaping () -> Void = {}) {
         self.dismissToast = dismissToast
@@ -106,6 +109,8 @@ final class KeyMonitor {
         case .settingsBack:
             settingsBack()
             return true
+        case .renameTab:
+            return renameTab()
         case .overview(let reverse):
             overview(reverse)
             return true
@@ -164,13 +169,18 @@ extension KeyMonitor {
             overview: { [weak app] reverse in if reverse { app?.previousOverview() } else { app?.perform(.overview) } },
             command: { [weak app] in app?.perform($0, via: .key) },
             dismissToast: { [weak app] in app?.dismissTopCoreToast() }
-        ).with(settingsBack: { [weak app] in app?.settingsEscape() })
+        ).with(settingsBack: { [weak app] in app?.settingsEscape() }).with(renameTab: { [weak app] in app?.renameFocusedTab() ?? false })
     }
 }
 
 extension KeyMonitor {
     func with(settingsBack: @escaping () -> Void) -> KeyMonitor {
         self.settingsBack = settingsBack
+        return self
+    }
+
+    func with(renameTab: @escaping () -> Bool) -> KeyMonitor {
+        self.renameTab = renameTab
         return self
     }
 }

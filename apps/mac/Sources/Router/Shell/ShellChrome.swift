@@ -70,6 +70,7 @@ public final class ShellChrome {
     public private(set) var cpu: Int?
     public private(set) var threads = ProcessInfo.processInfo.activeProcessorCount
     public var statusOpen = false
+    public var inboxOpen = false
     public var quotaOpen: String?
     public var accountOpen: String?
     public private(set) var accounts: [AccountChipMenu] = []

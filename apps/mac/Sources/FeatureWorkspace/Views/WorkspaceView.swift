@@ -40,6 +40,7 @@ struct GroupView<Pane: View>: View {
     let focused: Bool
     @Bindable var model: WorkspaceModel
     @State private var moreTabId: String?
+    @State private var stripWidth: CGFloat = 0
     let hooks: WorkspaceHooks
     let pane: (PaneTab, Bool) -> Pane
     var dragHandle: PaneDragHandle?
@@ -59,9 +60,12 @@ struct GroupView<Pane: View>: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            let activeIndex = group.tabs.firstIndex { $0.id == group.active?.id } ?? -1
-            TabStrip {
-                ForEach(Array(group.tabs.enumerated()), id: \.element.id) { index, tab in
+            let activeAt = group.tabs.firstIndex { $0.id == group.active?.id }
+            let overflow = TabOverflow.plan(count: group.tabs.count, active: activeAt, width: stripWidth, minTab: Dim.Tabs.min, gap: Dim.Tabs.stripGap, chip: Dim.Tabs.overflowChip)
+            let shown = overflow.visible.map { group.tabs[$0] }
+            let activeIndex = shown.firstIndex { $0.id == group.active?.id } ?? -1
+            TabStrip(onWidth: { stripWidth = $0 }) {
+                ForEach(Array(shown.enumerated()), id: \.element.id) { index, tab in
                     if model.renamingTabId == tab.id {
                         TabRenameField(initial: tab.title) { name in
                             model.layout.renameTab(tab.id, to: name)
@@ -70,7 +74,7 @@ struct GroupView<Pane: View>: View {
                             model.renamingTabId = nil
                         }
                     } else {
-                        Tab(tab.title, active: tab.id == group.active?.id, groupFocused: focused, dividerAfter: TabDivider.between(active: activeIndex, count: group.tabs.count, index: index)) {
+                        Tab(tab.title, active: tab.id == group.active?.id, groupFocused: focused, dividerAfter: TabDivider.between(active: activeIndex, count: shown.count, index: index)) {
                             model.layout.activate(tab.id)
                         } onClose: {
                             hooks.closeTab(tab.id)
@@ -90,6 +94,10 @@ struct GroupView<Pane: View>: View {
                         .kitContextMenu(TabMenu.entries(tab: tab, model: model, hooks: hooks))
                         .kitMenuPopover(isPresented: moreBinding(tab.id), entries: TabMenu.entries(tab: tab, model: model, hooks: hooks))
                     }
+                }
+                if overflow.isOverflowing {
+                    let hidden = overflow.hidden.map { group.tabs[$0] }
+                    TabOverflowChip(hidden: hidden, tone: TabOverflowTone.tone(hidden.map(hooks.tabStatus)), activate: { model.activate($0) })
                 }
             } trailing: {
                 IconButton(.plus, label: L.s("ws.newShell")) {

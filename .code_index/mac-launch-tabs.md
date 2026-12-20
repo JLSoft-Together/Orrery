@@ -15,10 +15,25 @@ Report: `.planning/native-ui/wp/MAC-P5.13-report.md`. Đường dẫn tính từ
 | PRJ-005 mở thư mục | `Router/AppModel+Launch.swift` (`browseProject`), `AppModel+Projects.swift` | mục cuối "Mở thư mục..." trong palette project, `NSOpenPanel`, mở tab shell tại thư mục |
 | Token | `OrreryUI/Theme/Dim+Launch.swift` | `recentRow`, `chipMin` |
 
-Chưa làm (xem report): tràn tab "+N", F2, account chip (LCH-010), RestorePicker (LAY-009/010), spring load tab, flash tab, mục "Tiếp tục session" / hàng mở nhanh trong form launch.
+Chưa làm (xem report): account chip (LCH-010), RestorePicker (LAY-009/010), spring load tab, flash tab, yêu thích Recent.
 
 Test: `Tests/FeatureWorkspaceTests/P513TabFlowTests.swift`, `Tests/FeatureLaunchTests/LaunchExtrasTests.swift`.
 
 ## FIX-B5
 
 Plural "%d pane": 2 cặp key `ws.close.busy.title|confirm` và `.one` (chọn trong `AppModel+CloseFlow`), không dùng variations xcstrings vì `L.f` dùng `String(format:)`. `AppModel.presentConfirm` bỏ qua khi đã có overlay (CloseFlow, bulk close, Orbit stop / close panes). `visibleSideTab` bỏ: `SideRightSlot` chỉ giữ `.task(id:) keepCurrentSide`. `showNewSession` / `launch` chuyển sang `AppModel+Launch.swift` (AppModel.swift còn 290 dòng). Nút "..." tab luôn có accessibilityAction. `TermFit.computed` đọc qua lock.
+
+## P5.13b (WP-08.P5.13b)
+
+Report: `.planning/native-ui/wp/MAC-P5.13b-report.md`. Không FFI mới.
+
+| Mục spec | File | Ghi chú |
+|---|---|---|
+| TAB-008 "+N" | `FeatureWorkspace/Model/TabOverflow.swift` (`plan`: số tab hiện = `(width - chip) / (min + gap)`, tab active luôn hiện, ít nhất 1), `Views/TabOverflowChip.swift` (chip `+N`, menu liệt kê tab ẩn, tone waiting / error khi có tab ẩn cần bạn), `WorkspaceView.swift` (`stripWidth` từ `TabStrip(onWidth:)`), `OrreryUI/Kit/Tabs.swift`, `Theme/Dim+TabOverflow.swift` | `TabStrip` bỏ `ScrollView`: tab co giãn 88..220 theo chiều rộng như Chrome (trước đây ôm chữ); width 0 (chưa đo) = hiện hết |
+| TAB-005 F2 | `AppShell/Menu/KeyMonitor.swift` (`KeyDecision.renameTab`, `with(renameTab:)`), `Router/AppModel+TabRename.swift` (`renameFocusedTab`) | F2 không mod, không đang gõ chữ / modal / capture / Settings. Cướp F2 cả khi terminal focus (agent không dùng F2; htop / mc mất F2) |
+| LCH-005 mặc định theo project | `FeatureLaunch/Model/LaunchProjectDefaults.swift` (`ProjectDefault`: path, agent, model, template id; key `ccm.mac.launch.projectDefaults.v1`, MRU max 60), `NewSessionModel+Extras.swift` (`applyProjectDefault`, chạy khi đổi project và cuối init) | ghi trong `AppModel.launch` sau khi mở thật (local, không ghi khi resume). "Quyền" nằm trong template nên lưu template id; template đã xoá thì bỏ chọn. Áp mặc định KHÔNG ghi đè pref agent / model toàn cục (`applyingDefault`) |
+| LCH-007 Tiếp tục session | `Model/LaunchResume.swift` (`LaunchResumeItem`, `LaunchResume.view` 8 hàng + "xem thêm" max 40, `LaunchHooks`), `Views/NewSessionResume.swift` (`resumeGroup`), `Router/AppModel+Launch.swift` (`resumeList(for:)`) | nguồn = `history.data.all` (feed đã ended có `cwd` + `sessionId`), lọc `!live` + cwd thuộc project, qua `HistoryResumePlan` (id an toàn + core resume state). Chưa có feed: shimmer. Rỗng: ẩn nhóm. Bấm hàng mở pane chạy `claude --resume <id>` / `codex resume <id>`, không gửi prompt; đã mở thì focus pane cũ. Provider feed ended không có: mặc định claude (như trang Lịch sử) |
+| LCH-008 mở nhanh | `Model/LaunchQuick.swift` (`LaunchQuick.rows`, `action`), `Views/NewSessionResume.swift` (`quickGroup`), `AppModel+Launch.swift` (`launchQuick`) | Mở file (tool Files), Thay đổi + Git log (chỉ khi project là repo: `worktrees.table.lookup`), Duyệt thư mục (`NSOpenPanel`), Home (shell tại `~`); Dev URL + Trình duyệt disabled "Chưa có"; máy remote disabled "Chỉ máy này" |
+| LCH-006 "Dùng gần nhất" | `Views/NewSessionExtras.swift` (`Tag` trên hàng Recent đầu) | yêu thích: chưa có nguồn favorites, treo |
+
+Test: `Tests/FeatureWorkspaceTests/TabOverflowTests.swift`, `Tests/FeatureLaunchTests/LaunchP513bTests.swift`, `Tests/AppShellTests/P513bShellTests.swift`.

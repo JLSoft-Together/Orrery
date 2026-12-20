@@ -197,6 +197,6 @@ struct SurfaceModifier: ViewModifier {
     let surface: Surface
 
     func body(content: Content) -> some View {
-        content.background(surface.rgba(theme.palette).color)
+        content.background(theme.surfaceColor(surface).color)
     }
 }

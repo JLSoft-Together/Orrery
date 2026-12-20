@@ -40,8 +40,10 @@ public struct LaunchRequest: Sendable, Equatable {
     public var model: LaunchModel?
     public var template: LaunchTemplate?
     public var project: String?
+    public var resume: LaunchResumeItem?
 
-    public init(machine: String, cwd: String?, agent: LaunchAgent, model: LaunchModel? = nil, template: LaunchTemplate? = nil, project: String? = nil) {
+    public init(machine: String, cwd: String?, agent: LaunchAgent, model: LaunchModel? = nil, template: LaunchTemplate? = nil, project: String? = nil, resume: LaunchResumeItem? = nil) {
+        self.resume = resume
         self.project = project
         self.machine = machine
         self.cwd = cwd
@@ -51,6 +53,7 @@ public struct LaunchRequest: Sendable, Equatable {
     }
 
     public var command: String? {
+        if let resume { return resume.command }
         guard let template else { return agent.command(model: model) }
         let sheetModel = model.flatMap { agent.models.contains($0) ? $0.cliName : nil }
         return template.command(fallbackModel: sheetModel)
@@ -64,10 +67,18 @@ public final class NewSessionModel {
 
     public let machines: [LaunchMachine]
     public private(set) var machineId: String
-    public var projectPath: String?
+    public var projectPath: String? {
+        didSet {
+            if projectPath != oldValue {
+                resumeExpanded = false
+                applyProjectDefault()
+            }
+        }
+    }
+    public var resumeExpanded = false
     public var agent: LaunchAgent {
         didSet {
-            defaults.set(agent.rawValue, forKey: Self.agentPref)
+            if !applyingDefault { defaults.set(agent.rawValue, forKey: Self.agentPref) }
             model = Self.savedModel(agent, defaults)
             if let t = selectedTemplate, t.agent != agent.rawValue { selectedTemplateId = nil }
         }
@@ -81,7 +92,7 @@ public final class NewSessionModel {
     @ObservationIgnored private let now: Date
     public var model: LaunchModel? {
         didSet {
-            if let model { defaults.set(model.id, forKey: Prefs.launchModel(agent)) }
+            if !applyingDefault, let model { defaults.set(model.id, forKey: Prefs.launchModel(agent)) }
         }
     }
     public var worktree = false {
@@ -92,10 +103,13 @@ public final class NewSessionModel {
     }
     public private(set) var creating = false
     public private(set) var error: String?
-    @ObservationIgnored private let defaults: UserDefaults
+    @ObservationIgnored let defaults: UserDefaults
     @ObservationIgnored private let git: any GitSource
+    @ObservationIgnored let hooks: LaunchHooks
+    @ObservationIgnored var applyingDefault = false
 
-    public init(machines: [LaunchMachine], preferredProject: String? = nil, defaults: UserDefaults = .standard, git: any GitSource = UnavailableGitSource(), templates: LaunchTemplateStore? = nil, claudeLimits: PlanLimits? = nil, codexLimits: PlanLimits? = nil, now: Date = Date()) {
+    public init(machines: [LaunchMachine], preferredProject: String? = nil, defaults: UserDefaults = .standard, git: any GitSource = UnavailableGitSource(), templates: LaunchTemplateStore? = nil, claudeLimits: PlanLimits? = nil, codexLimits: PlanLimits? = nil, now: Date = Date(), hooks: LaunchHooks = LaunchHooks()) {
+        self.hooks = hooks
         self.machines = machines
         self.defaults = defaults
         self.git = git
@@ -111,6 +125,7 @@ public final class NewSessionModel {
         let agent = defaults.string(forKey: Self.agentPref).flatMap(LaunchAgent.init(rawValue:)) ?? .claude
         self.agent = agent
         model = Self.savedModel(agent, defaults)
+        applyProjectDefault()
     }
 
     static func savedModel(_ agent: LaunchAgent, _ defaults: UserDefaults) -> LaunchModel? {

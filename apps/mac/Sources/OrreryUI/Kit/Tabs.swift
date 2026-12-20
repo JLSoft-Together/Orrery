@@ -87,19 +87,19 @@ public struct Tab<Leading: View>: View {
 public struct TabStrip<Tabs: View, Trailing: View>: View {
     let tabs: Tabs
     let trailing: Trailing
+    let onWidth: ((CGFloat) -> Void)?
 
-    public init(@ViewBuilder tabs: () -> Tabs, @ViewBuilder trailing: () -> Trailing) {
+    public init(onWidth: ((CGFloat) -> Void)? = nil, @ViewBuilder tabs: () -> Tabs, @ViewBuilder trailing: () -> Trailing) {
+        self.onWidth = onWidth
         self.tabs = tabs()
         self.trailing = trailing()
     }
 
     public var body: some View {
         HStack(spacing: Dim.Tabs.stripGap) {
-            ScrollView(.horizontal) {
-                HStack(spacing: Dim.Tabs.stripGap) { tabs }
-            }
-            .scrollIndicators(.never)
-            Spacer(minLength: 0)
+            HStack(spacing: Dim.Tabs.stripGap) { tabs }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { onWidth?($0) }
             trailing
         }
         .padding(.horizontal, Dim.Tabs.stripPad)

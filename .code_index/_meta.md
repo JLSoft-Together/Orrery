@@ -1,5 +1,7 @@
 # _meta: thay đổi gần đây
 
+- 2026-12-20 MAC-P4.14b: Inbox mac nhóm theo section, chip status bar + popover 400 px, toast Hoàn tác dismiss / snooze; xem `native-toasts.md`
+
 - 2026-12-17 MAC-P4.10-11b: Monitor mac thêm group by agent (ffi `monitor_lanes_json`), lọc project, signals / sensitive trên card focus (ffi `monitor_cache_state`, `CardSignals`, `CardSignalsView`), notice copy, rename bấm 1 lần; xem `mac-monitor-board.md`
 - 2026-12-17 MAC-09.7: target `SceneSnapshotTests` (13 test, 13 scene x 3 theme, 66 ảnh 6,6 MB x vi / en longText, baseline `Tests/SceneSnapshotTests/baseline`), `scenes.json` cờ `mac`
 - 2026-12-17 MAC-P7.7b-P7.9: Split có comment (SplitCommentMap + dải comment), F7 / Shift+F7, popover option diff, Stash dialog + `GitSource.stash`; xem `mac-git-diff.md`
@@ -29,8 +31,9 @@
 - 2026-12-20 MAC-FIX-B3: sửa review batch 3 (openSettings thoát compact, badge staged, search cache + memo, Esc ô nhập, note mức file, numstat song song, a11y header, ScopeChip, 13 vi phạm raw-style); chi tiết mac-settings-page.md / mac-git-orca.md / mac-orca-shell.md
 - 2026-12-20 MAC-ORCA-C2: tab h26 + vạch ngăn, rail 280 + hàng 28 / 24 + thẻ worktree 2 dòng + tint rail, mark trạng thái (vòng cung / bong bóng / tick), chat 736 + composer icon gửi, divider trễ 200 ms, terminal 14 mặc định (register) + line fit dấu Việt, pane terminal không focus 0.9; chi tiết mac-orca-workspace.md
 - 2026-12-20 MAC-FIX-B4: sửa review batch 4 (Esc ô tìm Settings, ChangesModel numstat + generation guard, side tab keep trước khi tạo model, DelayedHover / PaneFocusDim veil / TermFit cache / hint phím / worktree meta / DiffNotes hunk / toast sideRight); chi tiết mac-settings-page.md, mac-git-orca.md, mac-orca-shell.md, mac-orca-workspace.md
-- 2026-12-20 MAC-P5.13: menu / đổi tên tab, đóng pane bận, launch template + Recent + limit; mac-launch-tabs.md
-- 2026-12-20 MAC-FIX-B5: sửa review batch 5 (quyền template, model sheet, bỏ prompt template, renamed trong SavedLayout + Đặt lại tên, xoá AgentChoice chết, presentConfirm, side tab pure, recent sau launch, store dùng chung, plural pane); mac-launch-tabs.md
+- 2026-12-20 MAC-P5.13 + FIX-B5: menu / đổi tên tab, đóng pane bận, launch template + Recent + limit; mac-launch-tabs.md
+- 2026-12-20 MAC-P5.13b: tab "+N", F2 đổi tên, launch mặc định theo project, resume list, mở nhanh, "Dùng gần nhất"; mac-launch-tabs.md
 - 2026-12-20 MAC-B6: watcher git cho Changes + Git Log (FSEvents, `RepoWatcher.swift`), dọn `Size` cũ, `kitMenuPopover` thay `KitMenu.pop`, ShortcutsDialog dùng `KitSwitch`, `ccm:locale` từ mac (`AppModel+Locale`); mac-git-log.md / mac-kit-orca.md / mac-app-wire.md
 - 2026-12-20 MAC-FIX-B6: sửa review batch 6 (watcher resolve top-level / git-dir / worktree, hub 1 stream mỗi repo, WatchRoot, stop đúng queue, skipDirs, không watch non-git / $HOME; LocaleSync dedupe + thứ tự + retry + đổi locale hệ thống; popover chạy entry sau khi đóng + phím; resetTabName tự tính title; toast confirm.busy); mac-git-log.md / mac-app-wire.md / mac-kit-orca.md / mac-launch-tabs.md
 - 2026-12-20 MAC-FIX-B6b: watcher tự re-attach sau RootChanged + onChange sau attach + handle isActive + deinit RepoStream + gitKeep merge/rebase; LocaleSync reset retries, generation, timeout 5s (raceTimeout); mac-git-log.md
+- 2026-12-20 MAC-P10.5b: consumer density / clearTerm / starsPanels qua ThemeStore (Density.swift, ThemeStore+Look.swift), scene settings-theme-grid; mac-settings-theme.md

@@ -6,9 +6,11 @@ public struct NewSessionSheet: View {
     @Bindable var model: NewSessionModel
     let create: (LaunchRequest) -> Void
     let dismiss: () -> Void
+    let quick: (LaunchQuickAction) -> Void
 
-    public init(model: NewSessionModel, create: @escaping (LaunchRequest) -> Void, dismiss: @escaping () -> Void) {
+    public init(model: NewSessionModel, create: @escaping (LaunchRequest) -> Void, quick: @escaping (LaunchQuickAction) -> Void = { _ in }, dismiss: @escaping () -> Void) {
         self.model = model
+        self.quick = quick
         self.create = create
         self.dismiss = dismiss
     }
@@ -37,6 +39,8 @@ public struct NewSessionSheet: View {
                 )
             }
             recentGroup
+            resumeGroup
+            quickGroup
             worktreeGroup
             HStack(alignment: .top, spacing: Space.xl) {
                 FieldGroup(L.s("launch.agent")) {

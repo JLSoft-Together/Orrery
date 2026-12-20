@@ -43,7 +43,7 @@ struct DiffNotesList: View {
                     IconButton(open ? .chevronUp : .chevronDown, label: L.s(open ? "comments.list.hide" : "comments.list.show"), size: .sm, id: "diff.notes.toggle") { open.toggle() }
                 }
                 .padding(.horizontal, Space.lg)
-                .frame(height: Size.paneHead)
+                .paneHeadHeight()
                 if open {
                     ScrollView {
                         VStack(alignment: .leading, spacing: Space.xs) {

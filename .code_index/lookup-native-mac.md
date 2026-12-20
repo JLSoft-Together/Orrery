@@ -16,7 +16,7 @@ Tách từ `lookup-native.md`. Path tính từ gốc repo.
 | List lớn mac (NSTableView / NSOutlineView bọc, ngưỡng 2 000, nối Files / Disk / History / LogList), update-event đẩy Swift | `apps/mac/Sources/OrreryUI/Kit/{KitTable,KitTableCore,KitOutline,KitBigList}.swift`, `apps/core/crates/ffi-swift/src/event_tap.rs` (`mac-lists.md`) |
 | Board Monitor mac (thẻ, monogram, Done, jump) | `apps/mac/Sources/FeatureOrbit/{Model/BoardCardInfo,Views/BoardCardParts}.swift` (`mac-monitor-board.md`) |
 | Card signals mac | `FeatureOrbit/Views/CardSignalsView.swift` (`mac-monitor-board.md`) |
-| Inbox mac phím J/K/E/S, snooze, Esc toast (P4.14) | `mac/Sources/FeatureInbox/Views/InboxView.swift` (`native-toasts.md`) |
+| Inbox mac phím J/K/E/S, snooze, Esc toast, section, popover chip, Hoàn tác (P4.14) | `mac/Sources/FeatureInbox/Views/{InboxView,InboxSections}.swift`, `mac/Sources/Router/{Shell/InboxChip,AppModel+InboxUndo}.swift` (`native-toasts.md`) |
 | Rail + footer mac (P4.12-13) | `mac/Sources/FeatureRail`, `Router/Shell` (`mac-rail-shell.md`) |
 | Terminal mac input + overlay: policy phím, link Cmd+hover / click, gutter, find (WP-03.10M-b) | `apps/mac/Sources/FeatureTerminal/{TermKeys,TermLinks,TermOverlay,TermFindBar,HubTerminalView+Input}.swift`, `apps/core/crates/ffi-swift/src/term_links.rs` (`mac-core.md`) |
 | Terminal mac vẽ SwiftTerm, byte C ABI thẳng IO thread, theme / font (WP-03.10M-a) | `apps/mac/Sources/FeatureTerminal/{PaneFeed,TermTheme,HubTerminalView}.swift`, `OrreryBridge/HotBytes.swift` (`mac-core.md`) |

@@ -2,6 +2,7 @@ import AppKit
 import Foundation
 import OrreryBridge
 import OrreryUI
+import FeatureDisk
 import FeatureLaunch
 import FeatureWorkspace
 
@@ -9,8 +10,27 @@ extension AppModel {
     func makeNewSession(preferring cwd: String?) -> NewSessionModel {
         NewSessionModel(
             machines: launchMachines(), preferredProject: cwd, defaults: defaults, git: git, templates: launchTemplates,
-            claudeLimits: monitor.state.limits, codexLimits: monitor.state.codexLimits
+            claudeLimits: monitor.state.limits, codexLimits: monitor.state.codexLimits,
+            hooks: LaunchHooks(
+                resume: { [weak self] in self?.resumeList(for: $0) ?? .none },
+                isRepo: { [weak self] in self?.worktrees.table.lookup($0) != nil }
+            )
         )
+    }
+
+    func resumeList(for project: String) -> LaunchResumeList {
+        let rows = history.data.all.filter { row in
+            !row.live && (row.cwd.map { LaunchResume.belongs($0, to: project) } ?? false)
+        }
+        var items: [LaunchResumeItem] = []
+        for row in rows.prefix(LaunchResume.maxShown) {
+            let id = row.sessionId ?? row.id
+            let provider = session(SessionRef(id: row.id))?.provider ?? session(SessionRef(id: id))?.provider ?? .claude
+            let state = HistoryResume.state(for: row, hasTerminals: history.hasTerminals)
+            guard case .open(let command, let cwd) = HistoryResumePlan.plan(provider: provider, sessionId: id, cwd: row.cwd, state: state) else { continue }
+            items.append(LaunchResumeItem(id: row.id, title: row.title, cwd: cwd, started: row.started, command: command))
+        }
+        return LaunchResumeList(items: items, loaded: history.feed.loaded)
     }
 }
 
@@ -23,9 +43,38 @@ extension AppModel {
         overlay = nil
         guard request.machine == MachineInfo.localId else { return }
         page = .workspace
-        workspace.layout.openShell(title: L.s("launch.agent.\(request.agent.rawValue)"), cwd: request.cwd, command: request.command)
+        if let resume = request.resume {
+            if let open = workspace.layout.allTabs.first(where: { $0.command == resume.command }) {
+                workspace.activate(open.id)
+            } else {
+                workspace.layout.openShell(title: resume.title, cwd: request.cwd, command: resume.command)
+            }
+        } else {
+            workspace.layout.openShell(title: L.s("launch.agent.\(request.agent.rawValue)"), cwd: request.cwd, command: request.command)
+        }
         if let project = request.project { LaunchRecent.record(project, defaults: defaults) }
+        LaunchProjectDefaults.record(request, defaults: defaults)
         worktrees.refreshAll()
+    }
+
+    public func launchQuick(_ action: LaunchQuickAction) {
+        switch action {
+        case .files(let root):
+            overlay = nil
+            openTool(.files, cwd: root ?? NSHomeDirectory())
+        case .changes(let repo):
+            overlay = nil
+            openTool(.changes, cwd: repo)
+        case .log(let repo):
+            overlay = nil
+            openTool(.log, cwd: repo)
+        case .browse:
+            browseProject()
+        case .home:
+            overlay = nil
+            page = .workspace
+            workspace.layout.openShell(title: L.s("launch.q.home"), cwd: NSHomeDirectory())
+        }
     }
 
     func browseProjectItem() -> PaletteItem {

@@ -24,6 +24,7 @@ extension NewSessionSheet {
                             HStack(spacing: Space.sm) {
                                 KitIcon(.folder, size: .sm, tone: .tertiary)
                                 KitText(p.name, .small, tone: model.projectPath == p.path ? .primary : .secondary)
+                                if p.id == recent.first?.id { Tag(L.s("launch.recent.last")) }
                                 KitText(p.path, .monoSmall, tone: .tertiary, truncation: .middle)
                                 Spacer(minLength: 0)
                                 if model.projectPath == p.path { KitIcon(.done, size: .sm, tone: .accent) }

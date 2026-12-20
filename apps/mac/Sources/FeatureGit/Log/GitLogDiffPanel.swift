@@ -52,7 +52,7 @@ struct GitLogDiffPanel: View {
             }
         }
         .padding(.horizontal, Space.lg)
-        .frame(height: Size.paneHead)
+        .paneHeadHeight()
         .hairline(.bottom)
         .accessibilityElement(children: .contain)
     }

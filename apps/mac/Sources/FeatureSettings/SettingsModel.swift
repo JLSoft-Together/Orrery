@@ -112,6 +112,7 @@ public final class SettingsModel {
         prefs = SettingsPrefStore(defaults: defaults)
         shortcuts = ShortcutsModel(defaults: defaults)
         appearance = AppearancePrefs(defaults: defaults)
+        appearance.onLook = { [weak theme] d, c, s in theme?.applyLook(density: d, clearTerm: c, starsPanels: s) }
         tips = TipsModel(defaults: defaults)
         whatsNew = WhatsNewModel(version: AboutInfo.current().version, defaults: defaults)
         page = SettingsGate.load(defaults.string(forKey: SettingsPrefs.page), env)

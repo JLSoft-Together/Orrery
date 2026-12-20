@@ -77,7 +77,7 @@ public struct ChangesView: View {
             }
         }
         .padding(.horizontal, Space.lg)
-        .frame(height: Size.paneHead)
+        .paneHeadHeight()
         .hairline(.bottom)
     }
 

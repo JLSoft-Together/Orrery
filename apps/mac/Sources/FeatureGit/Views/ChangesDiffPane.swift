@@ -43,7 +43,7 @@ struct ChangesDiffPane: View {
             }
         }
         .padding(.horizontal, Space.lg)
-        .frame(height: Size.paneHead)
+        .paneHeadHeight()
         .hairline(.bottom)
     }
 

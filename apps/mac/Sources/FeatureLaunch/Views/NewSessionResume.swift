@@ -1,0 +1,86 @@
+import SwiftUI
+import OrreryBridge
+import OrreryUI
+
+extension NewSessionSheet {
+    @ViewBuilder var resumeGroup: some View {
+        let view = model.resumeView
+        if !view.isHidden {
+            FieldGroup(L.s("launch.resume")) {
+                if !view.loaded {
+                    VStack(alignment: .leading, spacing: Space.md) {
+                        Shimmer(width: 180)
+                        Shimmer(width: 130)
+                    }
+                    .accessibilityLabel(L.s("state.loading"))
+                    .kitID("launch", "resume-loading")
+                } else {
+                    VStack(spacing: Space.xxs) {
+                        ForEach(view.rows) { item in resumeRow(item) }
+                        if view.more > 0 {
+                            KitButton(L.f("launch.resume.more", view.more), variant: .ghost, size: .xs, id: "launch-resume-more") {
+                                model.resumeExpanded = true
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private func resumeRow(_ item: LaunchResumeItem) -> some View {
+        Button {
+            if let request = model.resumeRequest(item) { create(request) }
+        } label: {
+            HStack(spacing: Space.sm) {
+                KitIcon(.history, size: .sm, tone: .tertiary)
+                KitText(item.title, .small, tone: .secondary, truncation: .tail)
+                Spacer(minLength: 0)
+                if let started = item.started { KitText(Format.age(started), .monoSmall, tone: .tertiary) }
+            }
+            .frame(height: Dim.Launch.recentRow)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .disabled(model.block != nil)
+        .accessibilityLabel(L.f("launch.resume.open", item.title))
+        .kitID("launch", "resume-\(item.id)")
+    }
+
+    @ViewBuilder var quickGroup: some View {
+        FieldGroup(L.s("launch.quick")) {
+            VStack(spacing: Space.xxs) {
+                ForEach(model.quickRows) { row in quickRow(row) }
+            }
+        }
+    }
+
+    private func quickRow(_ row: LaunchQuickRow) -> some View {
+        Button {
+            if let action = model.quickAction(row.kind) { quick(action) }
+        } label: {
+            HStack(spacing: Space.sm) {
+                KitIcon(Self.quickIcon(row.kind), size: .sm, tone: row.enabled ? .secondary : .tertiary)
+                KitText(L.s(row.kind.titleKey), .small, tone: row.enabled ? .secondary : .tertiary)
+                Spacer(minLength: 0)
+                if let reason = row.reason { KitText(L.s(reason), .small, tone: .tertiary, truncation: .tail) }
+            }
+            .frame(height: Dim.Launch.recentRow)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .disabled(!row.enabled)
+        .accessibilityLabel(L.s(row.kind.titleKey))
+        .kitID("launch", "quick-\(row.id)")
+    }
+
+    static func quickIcon(_ kind: LaunchQuickKind) -> Icon {
+        switch kind {
+        case .devUrl, .browser: .globe
+        case .files: .file
+        case .changes: .diff
+        case .log: .branch
+        case .browse, .home: .folder
+        }
+    }
+}

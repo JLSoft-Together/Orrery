@@ -15,6 +15,13 @@ public struct InboxFilter: Sendable, Equatable, Identifiable {
     public var count: Int
 }
 
+public struct InboxSectionRows: Sendable, Equatable, Identifiable {
+    public var section: InboxSection
+    public var groups: [InboxGroup]
+    public var id: String { section.rawValue }
+    public var count: Int { groups.reduce(0) { $0 + $1.cards.count } }
+}
+
 @MainActor
 @Observable
 public final class InboxModel {
@@ -24,6 +31,7 @@ public final class InboxModel {
     public private(set) var answers: [String: AnswerState] = [:]
 
     public private(set) var selectedId: String?
+    @ObservationIgnored private var lastInputs: [InboxMachineInput] = []
 
     public init() {}
 
@@ -52,7 +60,14 @@ public final class InboxModel {
         return cards[(i + 1) % cards.count]
     }
 
+    public func restore(_ cardId: String) {
+        guard dismissed.remove(cardId) != nil else { return }
+        update(lastInputs)
+        select(cardId)
+    }
+
     public func update(_ inputs: [InboxMachineInput], now: Date = Date()) {
+        lastInputs = inputs
         let next = InboxBuilder.build(inputs, dismissed: dismissed, now: now)
         if next != groups { groups = next }
         if let s = selectedId, !cardIds.contains(s) { selectedId = nil }
@@ -63,6 +78,13 @@ public final class InboxModel {
     public var shown: [InboxGroup] {
         guard let f = machineFilter else { return groups }
         return groups.filter { $0.machine.id == f }
+    }
+
+    public var sections: [InboxSectionRows] {
+        InboxSection.allCases.compactMap { s in
+            let rows = shown.filter { $0.cards.first?.section == s }
+            return rows.isEmpty ? nil : InboxSectionRows(section: s, groups: rows)
+        }
     }
 
     public var waitingCount: Int {

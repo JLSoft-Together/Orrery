@@ -35,7 +35,7 @@ public struct GitLogView: View {
                 .accessibilityValue(L.s(model.previewOpen ? "split.expanded" : "split.collapsed"))
         }
         .padding(.horizontal, Space.lg)
-        .frame(height: Size.paneHead)
+        .paneHeadHeight()
         .hairline(.bottom)
         .accessibilityElement(children: .contain)
     }

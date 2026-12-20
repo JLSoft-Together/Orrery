@@ -25,9 +25,11 @@ public final class McpWatch {
         return epoch
     }
 
-    func commit(_ next: Set<String>, ticket: Int) {
-        guard ticket == epoch else { return }
+    @discardableResult
+    func commit(_ next: Set<String>, ticket: Int) -> Bool {
+        guard ticket == epoch else { return false }
         apply(next)
+        return true
     }
 
     func apply(_ next: Set<String>) {
@@ -156,16 +158,21 @@ extension AppModel {
             guard McpWiring.presets.contains(preset), let pty = terminals.paneId(tab.id) else { continue }
             items.append(McpProbeItem(tabId: tab.id, ptyId: pty, preset: preset))
         }
-        mcpWatch.commit(await probe.mcpMissing(items), ticket: ticket)
+        if !mcpWatch.commit(await probe.mcpMissing(items), ticket: ticket) { requestMcpRefresh() }
+    }
+
+    func mcpReopen(_ tab: PaneTab) -> HubOpen? {
+        McpWiring.reopen(tab: tab, provider: tab.session.flatMap { session($0)?.provider })
+    }
+
+    func mcpReloadRefused(_ gate: McpReloadGate) {
+        showToast(ToastItem(.info, title: L.s(gate.helpKey ?? "ws.mcp.reload.help.busy"), seconds: 4))
     }
 
     public func reloadMcp(_ tab: PaneTab) {
-        guard McpReloadGate.gate(status: status(for: tab), owned: terminals.isSpawned(tab.id)) == .ready else {
-            showToast(ToastItem(.info, title: L.s("ws.mcp.reload.help.busy"), seconds: 4))
-            return
-        }
-        let provider = tab.session.flatMap { session($0)?.provider }
-        guard let open = McpWiring.reopen(tab: tab, provider: provider) else {
+        let gate = McpReloadGate.gate(status: status(for: tab), owned: terminals.isSpawned(tab.id))
+        guard gate == .ready else { return mcpReloadRefused(gate) }
+        guard mcpReopen(tab) != nil else {
             showToast(ToastItem(.error, title: L.s("ws.mcp.reload.unavailable"), tone: .status(.error), seconds: 5))
             return
         }
@@ -175,14 +182,16 @@ extension AppModel {
             confirmTitle: L.s("ws.mcp.reload.confirm.ok"), destructive: true
         ) { [weak self] in
             self?.overlay = nil
-            self?.performReloadMcp(id, open: open)
+            self?.performReloadMcp(id)
         })
     }
 
-    func performReloadMcp(_ tabId: String, open: HubOpen) {
-        let tab = workspace.layout.allTabs.first { $0.id == tabId }
-        guard let tab, McpReloadGate.gate(status: status(for: tab), owned: terminals.isSpawned(tabId)) == .ready, terminals.restart(tabId, open: open) else {
-            showToast(ToastItem(.info, title: L.s("ws.mcp.reload.help.busy"), seconds: 4))
+    func performReloadMcp(_ tabId: String) {
+        guard let tab = workspace.layout.allTabs.first(where: { $0.id == tabId }) else { return }
+        let gate = McpReloadGate.gate(status: status(for: tab), owned: terminals.isSpawned(tabId))
+        guard gate == .ready else { return mcpReloadRefused(gate) }
+        guard let open = mcpReopen(tab), terminals.restart(tabId, open: open) else {
+            showToast(ToastItem(.error, title: L.s("ws.mcp.reload.unavailable"), tone: .status(.error), seconds: 5))
             return
         }
         mcpWatch.restarted(tabId)

@@ -1,0 +1,37 @@
+{
+  "out": "/Users/jin/work/web/Orrery/.planning/proposal-1412/gen2/phone/out",
+  "jobs": [
+    {
+      "id": "g12",
+      "prompt": "Mobile app UI mockup, portrait 9:16. Match EXACTLY the art style of the attached reference screenshots of Orrery Remote, an Android companion app for a desktop agent monitor: pure black background, #1b1b1f cards with 10px corners and 1px hairline borders, warm orange accent #e8835d, green and amber status pills with icon plus text, monospace terminal blocks on #18181C, 4-tab bottom navigation, 44px touch targets, no gradients, no blur. No real brand logos. Text in short English. A \"Machines\" screen with two cards. Card \"MacBook\": chips \"2 panes\", \"3 commits not pushed\", \"Handoff 2h ago\". Card \"Windows PC\": chips \"1 pane\", \"Pipeline phase 3 of 6\", \"Handoff 1d ago\". Each card has a button \"Open handoff on this machine\" and a small note \"Fills the prompt, you press Enter on the computer\". Never show any file name, id or code like g3 anywhere in the image.",
+      "refs": [
+        "/Users/jin/work/web/Orrery/.planning/proposal-1412/shots/phone-ws.png",
+        "/Users/jin/work/web/Orrery/.planning/proposal-1412/shots/phone-asked.png"
+      ]
+    },
+    {
+      "id": "g19",
+      "prompt": "Mobile app UI mockup, portrait 9:16. Match EXACTLY the art style of the attached reference screenshots of Orrery Remote, an Android companion app for a desktop agent monitor: pure black background, #1b1b1f cards with 10px corners and 1px hairline borders, warm orange accent #e8835d, green and amber status pills with icon plus text, monospace terminal blocks on #18181C, 4-tab bottom navigation, 44px touch targets, no gradients, no blur. No real brand logos. Text in short English. A \"Devices\" tab with a red badge on the tab icon and a push notification banner at the top \"MyApp crashed 3 times on Pixel 7\". Below, a toggle \"Watch crashes in background\" turned on, and a list of crash signatures: \"NullPointerException in PlayerView, 3 times, Pixel 7\", \"ANR in MainActivity, 1 time, Galaxy A54\". Buttons \"Open Run log\" and \"Send to agent\". Never show any file name, id or code like g3 anywhere in the image.",
+      "refs": [
+        "/Users/jin/work/web/Orrery/.planning/proposal-1412/shots/phone-ws.png",
+        "/Users/jin/work/web/Orrery/.planning/proposal-1412/shots/phone-asked.png"
+      ]
+    },
+    {
+      "id": "g21",
+      "prompt": "Mobile app UI mockup, portrait 9:16. Match EXACTLY the art style of the attached reference screenshots of Orrery Remote, an Android companion app for a desktop agent monitor: pure black background, #1b1b1f cards with 10px corners and 1px hairline borders, warm orange accent #e8835d, green and amber status pills with icon plus text, monospace terminal blocks on #18181C, 4-tab bottom navigation, 44px touch targets, no gradients, no blur. No real brand logos. Text in short English. A device card \"Pixel 7\" with a green \"Online\" pill and five action buttons: \"Screenshot\", \"Install latest\", \"Open app\", \"Clear data\", \"Record\". Below a small screenshot preview thumbnail and a monospace logcat strip with 4 lines. A bottom sheet confirms \"Clear app data on Pixel 7?\" with buttons \"Cancel\" and \"Confirm\". Never show any file name, id or code like g3 anywhere in the image.",
+      "refs": [
+        "/Users/jin/work/web/Orrery/.planning/proposal-1412/shots/phone-ws.png",
+        "/Users/jin/work/web/Orrery/.planning/proposal-1412/shots/phone-asked.png"
+      ]
+    },
+    {
+      "id": "g22",
+      "prompt": "Mobile app UI mockup, portrait 9:16. Match EXACTLY the art style of the attached reference screenshots of Orrery Remote, an Android companion app for a desktop agent monitor: pure black background, #1b1b1f cards with 10px corners and 1px hairline borders, warm orange accent #e8835d, green and amber status pills with icon plus text, monospace terminal blocks on #18181C, 4-tab bottom navigation, 44px touch targets, no gradients, no blur. No real brand logos. Text in short English. A QA checklist screen for build \"1.4.3 (38)\" on \"Pixel 7\" with a progress bar \"6 of 14 done\". Rows by screen: \"Splash\", \"Home\", \"Premium: no ads\", \"Offline: no crash\", each with three small buttons \"Pass\", \"Fail\", \"Skip\". One row is marked Fail in red with a one line note \"Ad shows for premium user\" and a chip \"Todo added\". Never show any file name, id or code like g3 anywhere in the image.",
+      "refs": [
+        "/Users/jin/work/web/Orrery/.planning/proposal-1412/shots/phone-ws.png",
+        "/Users/jin/work/web/Orrery/.planning/proposal-1412/shots/phone-asked.png"
+      ]
+    }
+  ]
+}

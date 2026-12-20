@@ -65,8 +65,10 @@ final class McpWiringTests: XCTestCase {
         let w = McpWatch()
         let ticket = w.begin()
         w.restarted("a")
-        w.commit(["a"], ticket: ticket)
+        XCTAssertFalse(w.commit(["a"], ticket: ticket))
         XCTAssertTrue(w.missing.isEmpty)
+        XCTAssertTrue(w.commit(["b"], ticket: w.begin()))
+        XCTAssertEqual(w.missing, ["b"])
     }
 
     func testPruneDropsGenerationsGraceTasksAndMissingOfClosedTabs() {

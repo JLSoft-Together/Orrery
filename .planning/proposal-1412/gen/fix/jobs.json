@@ -1,0 +1,13 @@
+{
+  "out": "/Users/jin/work/web/Orrery/.planning/proposal-1412/gen/fix/out",
+  "jobs": [
+    {
+      "id": "gp_f12",
+      "prompt": "Mobile app UI mockup, portrait 9:16. Match EXACTLY the art style of the attached reference screenshots of Orrery Remote, an Android companion app for a desktop agent monitor: pure black background, #1b1b1f cards with 10px corners and 1px hairline borders, warm orange accent #e8835d, green and amber status pills with icon plus text, monospace terminal blocks on #18181C, 4-tab bottom navigation, 44px touch targets, no gradients, no blur. No real brand logos. Text in short English. A morning digest screen titled \"While you slept\", summary rows: \"4 sessions finished\", \"1 test failed in orrery\", \"2 questions waiting\", each with icon and time, plus a small \"Sleep mode 23:00 to 07:00\" schedule pill at the top. Never show any file name, id or code like gp_f12 anywhere in the image.",
+      "refs": [
+        "/Users/jin/work/web/Orrery/.planning/proposal-1412/shots/phone-ws.png",
+        "/Users/jin/work/web/Orrery/.planning/proposal-1412/shots/phone-asked.png"
+      ]
+    }
+  ]
+}

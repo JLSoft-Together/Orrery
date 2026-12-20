@@ -22,6 +22,8 @@ Gate 10 (full swift suite sau `fec56cb0`). Xanh thì `git push origin master`.
 
 ## Việc kế (mac)
 
+0. 3 test host-core fail có từ trước (find forced_c_locale, pty branch follows_checkout, remote viewer watch_events); `host-core` clippy --all-targets: unused import `open` ở `remote/secret_gate_more_tests.rs:9`. Đợt 9 (21/12) push tới HEAD: RESTORE, MCP-HEAD, FIX-B8, FIX-B9; baseline restore-picker (6) chờ duyệt; kiểm tay Nạp lại MCP với Claude + Codex thật.
+
 1. RestorePicker LAY-009/010: mac dùng `SavedLayout` riêng, cần `RunInfo`, pref `restoreOnStart` thành ask / auto / off (report `.planning/native-ui/wp/MAC-FFI-8-report.md`).
 2. PHD-014/015 nhãn thiếu MCP + Nạp lại MCP: cần đưa pty id từ `HubTerminalView.paneId` lên header pane.
 3. Chip Inbox trên title bar; prune `dismissed` trong InboxModel.

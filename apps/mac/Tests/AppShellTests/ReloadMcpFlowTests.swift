@@ -18,7 +18,7 @@ final class ReloadMcpFlowTests: XCTestCase {
         app.newShell()
         let tab = app.workspace.layout.allTabs[0]
         app.reloadMcp(tab)
-        XCTAssertEqual(app.toast?.title, L.s("ws.mcp.reload.help.busy"))
+        XCTAssertEqual(app.toast?.title, L.s("ws.mcp.reload.help.attached"))
         XCTAssertNil(app.overlay)
     }
 

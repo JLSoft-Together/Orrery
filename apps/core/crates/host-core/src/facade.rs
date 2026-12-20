@@ -10,6 +10,7 @@ pub use crate::monitor::{
     RailDelta, RailFrame, RailGroup, RailGroupProject, RailHead, RailItem, RailPeer, RailRow, RailState, Rev, RowKind, RunBadge, SeriesKey, SeriesValues, SliceMask,
     UsageMetric, UsageQuery, UsageRange, UsageView, VmSnapshot, WorstLimit,
 };
+pub use crate::workspace::service::pane_life::McpFacts;
 pub use crate::ui::{
     Attention, Capture, Confirm, DialogKind, HostUi, Notice, NoticeReply, NoticeReplyEvent, Pick, SaveAs, Target, ToastAction, UserDir,
 };
@@ -210,6 +211,14 @@ pub fn shutdown(core: &HostCore) {
 
 pub fn ws_wake(core: &HostCore, keys: &[String]) -> Vec<String> {
     core.workspace_service().wake(keys)
+}
+
+pub fn mcp_pane_facts(core: &Arc<HostCore>, pty_id: &str) -> Option<McpFacts> {
+    let link = core.mcp_link()?;
+    Some(match link.reg.mcp_state(pty_id) {
+        Some((called, age)) => McpFacts { has_token: true, called, age_ms: age as u64 },
+        None => McpFacts::default(),
+    })
 }
 
 pub fn ws_save_panes(core: &HostCore, json: &str) -> bool {

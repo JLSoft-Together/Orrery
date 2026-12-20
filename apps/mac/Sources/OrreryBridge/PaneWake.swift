@@ -2,7 +2,7 @@ import Foundation
 @preconcurrency import OrreryFFI
 
 public struct FfiPaneWake: Sendable {
-    private let slot: CoreSlot
+    let slot: CoreSlot
 
     public init(slot: CoreSlot) {
         self.slot = slot

@@ -1,4 +1,4 @@
-use core_vm::notify::grouping::{group_counts, group_lead, group_names, group_tag, is_merged, join_group, GroupMember, GroupState, GROUP_NAMES_SHOWN, GROUP_WINDOW_MS};
+use core_vm::notify::grouping::{group_counts, group_lead, group_names, group_tag, is_merged, join_group, GroupMember, GroupState, GROUP_WINDOW_MS};
 
 #[derive(Debug, Clone, PartialEq, uniffi::Record)]
 pub struct NotifyGroupMemberDto {
@@ -44,11 +44,6 @@ fn count(n: f64) -> u32 {
 #[uniffi::export]
 pub fn notify_group_window_ms() -> f64 {
     GROUP_WINDOW_MS
-}
-
-#[uniffi::export]
-pub fn notify_group_names_shown() -> u32 {
-    GROUP_NAMES_SHOWN as u32
 }
 
 #[uniffi::export]
@@ -114,6 +109,5 @@ mod tests {
         assert_eq!(g.names_shown, "A, B, C, D");
         assert_eq!(g.names_more, 2);
         assert_eq!(g.done, 6);
-        assert_eq!(notify_group_names_shown(), 4);
     }
 }

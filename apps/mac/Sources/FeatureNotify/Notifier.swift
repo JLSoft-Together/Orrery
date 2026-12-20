@@ -36,10 +36,10 @@ public struct OutgoingNotification: Sendable, Equatable {
         )
     }
 
-    public static func group(_ g: NotifyGroup, lead: SessionRef, members: [SessionRef]) -> OutgoingNotification {
+    public static func group(_ g: NotifyGroup, lead: SessionRef, replacing members: [SessionRef]) -> OutgoingNotification {
         var parts: [String] = []
         if g.done > 0 { parts.append(L.f("notify.group.done", g.done)) }
-        if g.waiting > 0 { parts.append(L.f("notify.group.waiting", g.waiting)) }
+        if g.waiting > 0 { parts.append(L.f(g.waiting == 1 ? "notify.group.waiting.one" : "notify.group.waiting", g.waiting)) }
         let names = g.namesMore > 0 ? g.namesShown + L.f("notify.group.more", g.namesMore) : g.namesShown
         var n = OutgoingNotification(
             id: g.tag, thread: "group", title: NotificationText.sanitize(parts.joined(separator: ", ")), body: NotificationText.sanitize(names),
@@ -71,6 +71,7 @@ public final class Notifier {
     private var group: NotifyGroup?
     private var groupRefs: [String: SessionRef] = [:]
     private let poster: any NotificationPoster
+    private var tail: Task<Void, Never>?
     public var enabled: () -> Bool
     public var appActive: () -> Bool
 
@@ -84,18 +85,42 @@ public final class Notifier {
     @discardableResult
     public func observe(_ inputs: [NotifyInput], now: Date = Date()) -> [OutgoingNotification] {
         let events = tracker.events(inputs)
+        expireGroup(now: now)
         guard enabled(), !appActive() else { return [] }
         var out: [OutgoingNotification] = []
         for e in events {
-            if let g = grouped(e, now: now) {
+            guard case .deliver(let ev, let n) = policy.decide(e, now: now) else { continue }
+            if let g = grouped(ev, now: now) {
+                if ev.kind == .waiting, ev.session.isLocal { out.append(.make(ev, coalesced: 0, now: now)) }
                 out.append(g)
-            } else if case .deliver(let ev, let n) = policy.decide(e, now: now) {
+            } else {
                 out.append(.make(ev, coalesced: n, now: now))
             }
         }
-        let poster = self.poster
-        for n in out { Task { await poster.post(n) } }
+        enqueue(out)
         return out
+    }
+
+    var hasGroup: Bool { group != nil || !groupRefs.isEmpty }
+
+    public func flush() async {
+        await tail?.value
+    }
+
+    private func enqueue(_ out: [OutgoingNotification]) {
+        guard !out.isEmpty else { return }
+        let poster = self.poster
+        let previous = tail
+        tail = Task {
+            await previous?.value
+            for n in out { await poster.post(n) }
+        }
+    }
+
+    private func expireGroup(now: Date) {
+        guard let g = group, now.timeIntervalSince1970 * 1000 - g.startedAtMs > NotifyGroup.windowMs else { return }
+        group = nil
+        groupRefs = [:]
     }
 
     private func grouped(_ e: NotifyEvent, now: Date) -> OutgoingNotification? {
@@ -106,7 +131,8 @@ public final class Notifier {
         groupRefs[key] = e.session
         groupRefs = groupRefs.filter { ref in g.members.contains { $0.id == ref.key } }
         guard g.merged, let lead = g.leadId.flatMap({ groupRefs[$0] }) else { return nil }
-        return .group(g, lead: lead, members: g.members.compactMap { groupRefs[$0.id] })
+        let replaced = g.members.compactMap { m in groupRefs[m.id].flatMap { m.waiting && $0.isLocal ? nil : $0 } }
+        return .group(g, lead: lead, replacing: replaced)
     }
 }
 

@@ -11,6 +11,7 @@ pub enum TermOpenDto {
     Attach { id: String, view: bool },
     Shell { cwd: Option<String> },
     Agent { preset: String, cwd: Option<String>, model: Option<String> },
+    AgentResume { preset: String, cwd: Option<String>, model: Option<String>, resume: String },
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
@@ -158,6 +159,7 @@ impl From<TermOpenDto> for TermOpen {
             TermOpenDto::Attach { id, view } => TermOpen::Attach { id, view },
             TermOpenDto::Shell { cwd } => TermOpen::Shell { cwd },
             TermOpenDto::Agent { preset, cwd, model } => TermOpen::Agent { preset, cwd, model, permission: None, effort: None, resume: None },
+            TermOpenDto::AgentResume { preset, cwd, model, resume } => TermOpen::Agent { preset, cwd, model, permission: None, effort: None, resume: Some(resume) },
         }
     }
 }

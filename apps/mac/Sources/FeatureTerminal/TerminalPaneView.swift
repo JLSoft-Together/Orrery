@@ -11,9 +11,11 @@ public struct TerminalPaneView: NSViewRepresentable {
     let palette: Palette
     let processId: Int?
     let focused: Bool
+    let generation: Int
     @Environment(ThemeStore.self) private var theme: ThemeStore?
 
-    public init(registry: TerminalRegistry, tabId: String, cwd: String?, command: String? = nil, processId: Int? = nil, palette: Palette, focused: Bool) {
+    public init(registry: TerminalRegistry, tabId: String, cwd: String?, command: String? = nil, processId: Int? = nil, palette: Palette, focused: Bool, generation: Int = 0) {
+        self.generation = generation
         self.processId = processId
         self.command = command
         self.registry = registry

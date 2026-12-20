@@ -82,6 +82,7 @@ public struct PaneHeaderInfo: Equatable {
     public var status: SessionStatus?
     public var changes: Int?
     public var clash: [ClashFile] = []
+    public var mcpMissing = false
 
     public init(machine: String, project: String?, branch: String?, status: SessionStatus?, changes: Int? = nil) {
         self.machine = machine
@@ -107,6 +108,7 @@ public struct WorkspaceHooks {
     public var queue: (PaneTab) -> Void = { _ in }
     public var queueCount: (PaneTab) -> Int = { _ in 0 }
     public var closeTabs: (([String]) -> Void)?
+    public var reloadMcp: (PaneTab) -> Void = { _ in }
 
     public init(
         header: @escaping (PaneTab) -> PaneHeaderInfo, tabStatus: @escaping (PaneTab) -> SessionStatus?,

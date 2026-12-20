@@ -1,10 +1,9 @@
 # _meta: thay đổi gần đây
 
+- 2026-12-21 MAC-MCP-HEAD: nhãn "thiếu MCP" + "Nạp lại MCP" ở pane head mac (ffi `mcp_pane_missing`, facade `mcp_pane_facts`, `TermOpenDto::AgentResume`, `McpWatch`, `TerminalRegistry.restart`); xem `mac-mcp-head.md`
+
 - 2026-12-20 MAC-P4.14b: Inbox mac nhóm theo section, chip status bar + popover 400 px, toast Hoàn tác dismiss / snooze; xem `native-toasts.md`
 
-- 2026-12-17 MAC-P4.10-11b: Monitor mac thêm group by agent (ffi `monitor_lanes_json`), lọc project, signals / sensitive trên card focus (ffi `monitor_cache_state`, `CardSignals`, `CardSignalsView`), notice copy, rename bấm 1 lần; xem `mac-monitor-board.md`
-- 2026-12-17 MAC-09.7: target `SceneSnapshotTests` (13 test, 13 scene x 3 theme, 66 ảnh 6,6 MB x vi / en longText, baseline `Tests/SceneSnapshotTests/baseline`), `scenes.json` cờ `mac`
-- 2026-12-17 MAC-P7.7b-P7.9: Split có comment (SplitCommentMap + dải comment), F7 / Shift+F7, popover option diff, Stash dialog + `GitSource.stash`; xem `mac-git-diff.md`
 - 2026-12-17 MAC-WIRE-2: pane deferred báo parked thật (mirror + rail), Resume History mở pane `claude --resume` / `codex resume`, con trỏ tay link, Cmd+V ảnh cho agent; xem `mac-app-wire.md`
 - 2026-12-17 MAC-P5.12b: canvas mac thêm fold group (strip 36 px, ffi `ws_layout_fold`), zoom pane + chip +N ẩn, dim pane không focus, thả tab / project / file Explorer vào canvas (la bàn), SplitHint
 - 2026-12-17 MAC-04.12: a11y Kit mac (A11yText, nhãn tone / status / %, ListRow action fold, nhãn vùng bảng, StatusIcon hết bị ẩn), A11yKitTests, e2e `a11y-keyboard-only`, checklist `qa/a11y.md`; xem `mac-focus.md`
@@ -38,4 +37,6 @@
 - 2026-12-20 MAC-FIX-B6b: watcher tự re-attach sau RootChanged + onChange sau attach + handle isActive + deinit RepoStream + gitKeep merge/rebase; LocaleSync reset retries, generation, timeout 5s (raceTimeout); mac-git-log.md
 - 2026-12-20 MAC-P10.5b: consumer density / clearTerm / starsPanels qua ThemeStore (Density.swift, ThemeStore+Look.swift), scene settings-theme-grid; mac-settings-theme.md
 - 2026-12-20 MAC-FIX-B7: sửa review batch 7; mac-fixb7.md
-- 2026-12-20 MAC-FFI-8: ffi `notify_group_join` (gom 8 s ở Notifier mac), `head_actions_plan` (menu Thao tác khác theo bề rộng), `SessionRecord.provider`; xem `mac-ffi-gaps.md`
+- 2026-12-20 MAC-FFI-8: ffi `notify_group_join` (gom 8 s ở Notifier mac), `head_actions_plan` (menu Thao tác khác theo bề rộng), `SessionRecord.provider`; xem `mac-mcp-head.md`
+- 2026-12-21 MAC-RESTORE: mac khôi phục workspace lần trước (RestoreMode ask / auto / off, RestoreStore last + cờ tắt sạch, RestorePickerDialog); mac-orca-workspace.md
+- 2026-12-21 MAC-FIX-B8: sửa review batch 8 (Notifier policy trước nhóm, giữ reply waiting, post tuần tự, expire nhóm; record_of chọn Main ổn định); mac-ffi-gaps.md

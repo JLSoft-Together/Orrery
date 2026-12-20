@@ -109,6 +109,7 @@ public enum Icon: String, Sendable, CaseIterable {
     case queue = "text.line.first.and.arrowtriangle.forward"
     case secret = "key"
     case clash = "exclamationmark.2"
+    case mcpMissing = "exclamationmark.triangle"
     case quota = "gauge.with.dots.needle.50percent"
     case notifications = "bell.badge"
     case phone = "iphone.radiowaves.left.and.right"

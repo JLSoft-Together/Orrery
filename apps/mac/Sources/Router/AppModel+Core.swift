@@ -20,6 +20,7 @@ extension AppModel {
             }
         }
         startLocaleSync()
+        startMcpWatch()
         pushCoreContexts()
     }
 
@@ -27,6 +28,7 @@ extension AppModel {
         terminals.onPaneReady = { [weak self] _ in
             self?.marksRevision &+= 1
             self?.pushCoreContexts()
+            Task { @MainActor [weak self] in await self?.refreshMcp() }
         }
         terminals.onMarks = { [weak self] _ in self?.marksRevision &+= 1 }
     }
@@ -34,6 +36,7 @@ extension AppModel {
     func stopCore() {
         coreTask?.cancel()
         coreTask = nil
+        stopMcpWatch()
     }
 
     var corePaneFacts: CorePaneFacts {
@@ -55,6 +58,7 @@ extension AppModel {
     }
 
     public func pushCoreContexts() {
+        restore.note(workspace.layout)
         guard let feed = monitor.derived else { return }
         let railContext = CoreContexts.rail(workspace.layout, facts: corePaneFacts)
         let rail = CoreContexts.json(railContext)

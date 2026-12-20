@@ -37,7 +37,10 @@ extension AppModel {
         let name = machine(ref.machine)?.name ?? ref.machine
         let changes = ref.isLocal && t.status != .working ? t.diff?.files : nil
         var info = PaneHeaderInfo(machine: name, project: Format.lastPathComponent(t.cwd), branch: t.gitBranch, status: t.status, changes: changes)
-        if ref.isLocal { info.clash = ClashFinder.find(session: ref.id, state: monitor.state, ignored: clashIgnoredPaths(ref.id)) }
+        if ref.isLocal {
+            info.clash = ClashFinder.find(session: ref.id, state: monitor.state, ignored: clashIgnoredPaths(ref.id))
+            info.mcpMissing = mcpWatch.missing.contains(tab.id)
+        }
         return info
     }
 

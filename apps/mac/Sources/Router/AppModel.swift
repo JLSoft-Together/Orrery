@@ -28,6 +28,7 @@ public enum AppOverlay {
     case confirm(ConfirmRequest)
     case note(SessionRef)
     case projects, layouts, overview
+    case restore(RestorePickerModel)
     case planBoard, prompts, queue(String)
     case secretGuard
 }
@@ -92,6 +93,7 @@ public final class AppModel {
     public var clashRevision = 0
     public internal(set) var core = CoreDerived()
     public var marksRevision = 0
+    public let mcpWatch = McpWatch()
     @ObservationIgnored var coreTask: Task<Void, Never>?
     @ObservationIgnored var lastContexts = CoreContextCache()
     @ObservationIgnored public var paneWake: FfiPaneWake?
@@ -107,7 +109,7 @@ public final class AppModel {
     public let toasts = ToastCenter()
     public var paletteStep = 0
     public var paletteCommit = 0
-    public var restoreOnStart = true
+    public let restore: RestoreStore
     @ObservationIgnored var projectsByKey = false
     @ObservationIgnored var started = false
     @ObservationIgnored var overviewByKey = false
@@ -134,6 +136,7 @@ public final class AppModel {
         self.usage = UsageModel(defaults: defaults)
         self.pins = SessionPins(defaults: defaults)
         self.layouts = LayoutStore(defaults: defaults)
+        self.restore = RestoreStore(defaults: defaults)
         self.projectMRU = ProjectMRU(defaults: defaults)
         self.projectForget = ProjectForget(defaults: defaults)
         let channels = ChannelHub()
@@ -175,6 +178,7 @@ public final class AppModel {
     }
 
     public func stop() {
+        restore.finish(workspace.layout)
         clock.stop()
         stopCore()
         monitor.stop()

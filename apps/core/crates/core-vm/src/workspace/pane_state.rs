@@ -68,8 +68,12 @@ pub struct McpFacts {
     pub age_ms: u64,
 }
 
+pub fn mcp_missing_for(preset: &str, facts: &McpFacts) -> bool {
+    matches!(preset, "claude" | "codex") && !facts.called && (!facts.has_token || facts.age_ms >= MCP_GRACE_MS)
+}
+
 pub fn mcp_missing(pane: &super::model::Pane, facts: &McpFacts) -> bool {
-    pane.is_term() && pane.state == super::model::PaneState::Running && matches!(pane.preset_now(), "claude" | "codex") && !facts.called && (!facts.has_token || facts.age_ms >= MCP_GRACE_MS)
+    pane.is_term() && pane.state == super::model::PaneState::Running && mcp_missing_for(pane.preset_now(), facts)
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

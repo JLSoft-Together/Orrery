@@ -141,6 +141,8 @@ public struct RootView: View {
             CommandPalette(placeholder: L.s("projects.placeholder"), items: app.projectItems(), step: app.paletteStep, commit: app.paletteCommit, hints: app.projectHints) { app.overlay = nil }
         case .layouts:
             LayoutsDialog(store: app.layouts, canSave: !app.workspace.layout.isEmpty, actions: app.layoutsActions)
+        case .restore(let model):
+            RestorePickerDialog(model: model, actions: app.restorePickerActions)
         case .overview:
             if app.overview != nil {
                 PaneOverviewView(
@@ -188,6 +190,7 @@ public struct RootView: View {
             showOverview: { app.perform(.overview) }
         ).with(clashMenu: { app.clashMenu($0, $1) }, queue: { app.overlay = .queue($0.id) }, queueCount: { app.queues.queue($0.id).items.count })
             .with(closeTabs: { app.requestClose($0) })
+            .with(reloadMcp: { app.reloadMcp($0) })
     }
 }
 
@@ -216,7 +219,7 @@ struct PaneContent: View {
                 EmptyState(.hosts, title: L.s("remote.pane.title"), message: L.s("remote.pane.message"))
                     .kitSurface(.surface)
             } else {
-                TerminalPaneView(registry: app.terminals, tabId: tab.id, cwd: tab.cwd, command: tab.command, processId: tab.session.flatMap { app.session($0)?.processId }, palette: app.theme.terminalPalette, focused: focused)
+                TerminalPaneView(registry: app.terminals, tabId: tab.id, cwd: tab.cwd, command: tab.command, processId: tab.session.flatMap { app.session($0)?.processId }, palette: app.theme.terminalPalette, focused: focused, generation: app.mcpWatch.generation(of: tab.id))
                     .kitSurface(.well)
                     .overlay(alignment: .topTrailing) {
                         if app.terminals.isLiveHub(tab.id) {

@@ -135,6 +135,11 @@ public final class HubTerminalView: TerminalView, TerminalViewDelegate, KeyReser
         if let note { feed(text: "\r\n[\(note)]\r\n") }
     }
 
+    func terminate() {
+        spawned = true
+        close()
+    }
+
     func close() {
         pump?.cancel()
         pump = nil

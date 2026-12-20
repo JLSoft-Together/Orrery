@@ -105,7 +105,7 @@ let package = Package(
             name: "SceneSnapshotTests",
             dependencies: [
                 "OrreryUI", "OrreryBridge", "FeatureSettings", "FeatureRun", "FeatureDisk", "FeatureAgentTools", "FeaturePalette", "FeatureGit",
-                "FeatureInbox", "FeatureOrbit", "FeatureRail", "FeatureUsage",
+                "FeatureInbox", "FeatureOrbit", "FeatureRail", "FeatureUsage", "FeatureWorkspace",
                 .product(name: "SnapshotTesting", package: "swift-snapshot-testing"),
             ],
             exclude: ["baseline"],

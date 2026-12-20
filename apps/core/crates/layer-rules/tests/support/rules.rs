@@ -128,6 +128,7 @@ pub const FACADE: &[&str] = &[
     "e2e_attach",
     "ws_wake",
     "ws_save_panes",
+    "mcp_pane_facts",
 ];
 
 pub fn rule_for(name: &str) -> Option<&'static Rule> {

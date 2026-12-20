@@ -9,6 +9,7 @@ public final class TerminalRegistry {
     private var applied: [String: Palette] = [:]
     private var woken: Set<String> = []
     private var deferred: Set<String> = []
+    private var reopen: [String: HubOpen] = [:]
     public var hub: (any TerminalHub)?
     public var theme: ThemeStore?
     public var onPaneReady: (@MainActor (String) -> Void)?
@@ -40,7 +41,7 @@ public final class TerminalRegistry {
             return v
         }
         materialize(tabId)
-        if let hub, processId != nil || HubPlan.open(owner: nil, hasSession: false, cwd: cwd, command: command) != nil {
+        if let hub, processId != nil || reopen[tabId] != nil || HubPlan.open(owner: nil, hasSession: false, cwd: cwd, command: command) != nil {
             return hubView(tabId: tabId, hub: hub, cwd: cwd, command: command, processId: processId, palette: palette)
         }
         let v = LocalProcessTerminalView(frame: NSRect(x: 0, y: 0, width: 640, height: 400))
@@ -81,7 +82,7 @@ public final class TerminalRegistry {
                 guard let pid = processId else { return nil }
                 return await hub.ownerOf(pid)
             },
-            plan: { owner in HubPlan.open(owner: owner, hasSession: session, cwd: dir, command: command) }
+            plan: { [weak self] owner in self?.reopen.removeValue(forKey: tabId) ?? HubPlan.open(owner: owner, hasSession: session, cwd: dir, command: command) }
         )
         return v
     }
@@ -179,12 +180,24 @@ public final class TerminalRegistry {
     public func close(_ tabId: String) {
         deferred.remove(tabId)
         woken.remove(tabId)
+        reopen[tabId] = nil
         guard let v = views.removeValue(forKey: tabId) else { return }
         applied[tabId] = nil
         if let local = v as? LocalProcessTerminalView { local.terminate() }
         if let linked = v as? HubTerminalView { linked.close() }
         v.removeFromSuperview()
     }
+
+    @discardableResult
+    public func restart(_ tabId: String, open: HubOpen) -> Bool {
+        guard let linked = views[tabId] as? HubTerminalView else { return false }
+        linked.terminate()
+        close(tabId)
+        reopen[tabId] = open
+        return true
+    }
+
+    public func pendingReopen(_ tabId: String) -> HubOpen? { reopen[tabId] }
 
     public func closeAll() {
         for id in Array(views.keys) { close(id) }

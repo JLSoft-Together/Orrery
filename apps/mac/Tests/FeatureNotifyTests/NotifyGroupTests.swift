@@ -1,12 +1,24 @@
 import XCTest
 import OrreryBridge
+import OrreryUI
 @testable import FeatureNotify
 
+actor SlowFirstPoster: NotificationPoster {
+    private(set) var posted: [String] = []
+    private var calls = 0
+
+    func post(_ n: OutgoingNotification) async {
+        calls += 1
+        if calls == 1 { try? await Task.sleep(nanoseconds: 80_000_000) }
+        posted.append(n.id)
+    }
+}
+
 final class NotifyGroupTests: XCTestCase {
-    func input(_ id: String, _ status: SessionStatus, files: Int = 0) -> NotifyInput {
+    func input(_ id: String, _ status: SessionStatus, files: Int = 0, project: String? = nil) -> NotifyInput {
         var t = TerminalSession(id: id, title: "T \(id)", cwd: "/w/\(id)", status: status, waitingFor: status == .waiting ? "question" : nil)
         if files > 0 { t.diff = GitDiffStat(files: files, insertions: 1, deletions: 1) }
-        return NotifyInput(session: SessionRef(id: id), project: "/w/\(id)", terminal: t)
+        return NotifyInput(session: SessionRef(id: id), project: project ?? "/w/\(id)", terminal: t)
     }
 
     func testCoreGroupMergesInsideWindow() {
@@ -21,21 +33,85 @@ final class NotifyGroupTests: XCTestCase {
     }
 
     @MainActor
-    func testNotifierMergesDoneAndWaitingWithin8Seconds() {
+    func testNotifierMergesDoneAndWaitingWithin8SecondsAndKeepsWaitingReply() {
         let n = Notifier(poster: RecordingPoster())
         let t0 = Date(timeIntervalSince1970: 10_000)
         n.observe([input("a", .working), input("b", .working), input("c", .working)], now: t0)
         let first = n.observe([input("a", .done, files: 1), input("b", .working), input("c", .working)], now: t0)
         XCTAssertEqual(first.map(\.id), ["session:local/a"])
         let second = n.observe([input("a", .done, files: 1), input("b", .waiting), input("c", .working)], now: t0.addingTimeInterval(3))
-        XCTAssertEqual(second.count, 1)
-        XCTAssertTrue(second[0].id.hasPrefix("ccm-group|"))
-        XCTAssertEqual(second[0].session, "b")
-        XCTAssertEqual(Set(second[0].replaces), ["session:local/a", "session:local/b"])
-        XCTAssertFalse(second[0].reply)
+        XCTAssertEqual(second.count, 2)
+        XCTAssertEqual(second[0].id, "session:local/b")
+        XCTAssertTrue(second[0].reply)
+        XCTAssertTrue(second[0].replaces.isEmpty)
+        let group = second[1]
+        XCTAssertTrue(group.id.hasPrefix("ccm-group|"))
+        XCTAssertEqual(group.session, "b")
+        XCTAssertEqual(group.replaces, ["session:local/a"])
+        XCTAssertFalse(group.reply)
         let later = n.observe([input("a", .done, files: 1), input("b", .waiting), input("c", .error)], now: t0.addingTimeInterval(4))
         XCTAssertEqual(later.map(\.id), ["session:local/c"])
         let fresh = n.observe([input("a", .working), input("b", .waiting), input("c", .waiting)], now: t0.addingTimeInterval(20))
         XCTAssertEqual(fresh.map(\.id), ["session:local/c"])
+    }
+
+    @MainActor
+    func testTwoWaitingLocalKeepEachReplyAndNothingIsReplaced() {
+        let n = Notifier(poster: RecordingPoster())
+        let t0 = Date(timeIntervalSince1970: 10_000)
+        n.observe([input("a", .working), input("b", .working)], now: t0)
+        let first = n.observe([input("a", .waiting), input("b", .working)], now: t0)
+        XCTAssertEqual(first.map(\.id), ["session:local/a"])
+        XCTAssertTrue(first[0].reply)
+        let second = n.observe([input("a", .waiting), input("b", .waiting)], now: t0.addingTimeInterval(2))
+        XCTAssertEqual(second.count, 2)
+        XCTAssertEqual(second[0].id, "session:local/b")
+        XCTAssertTrue(second[0].reply)
+        XCTAssertTrue(second[1].id.hasPrefix("ccm-group|"))
+        XCTAssertTrue(second[1].replaces.isEmpty)
+        XCTAssertEqual(second[1].title, L.f("notify.group.waiting", 2))
+    }
+
+    @MainActor
+    func testHeldEventDoesNotJoinGroup() {
+        let n = Notifier(poster: RecordingPoster(), policy: NotifyPolicy(perProject: 1, window: 60))
+        let t0 = Date(timeIntervalSince1970: 10_000)
+        n.observe([input("a", .working, project: "/p"), input("b", .working, project: "/p"), input("c", .working, project: "/q")], now: t0)
+        let first = n.observe([input("a", .done, files: 1, project: "/p"), input("b", .working, project: "/p"), input("c", .working, project: "/q")], now: t0)
+        XCTAssertEqual(first.map(\.id), ["session:local/a"])
+        let held = n.observe([input("a", .done, files: 1, project: "/p"), input("b", .done, files: 1, project: "/p"), input("c", .working, project: "/q")], now: t0.addingTimeInterval(1))
+        XCTAssertTrue(held.isEmpty)
+        let other = n.observe([input("a", .done, files: 1, project: "/p"), input("b", .done, files: 1, project: "/p"), input("c", .done, files: 1, project: "/q")], now: t0.addingTimeInterval(2))
+        XCTAssertEqual(other.count, 1)
+        XCTAssertTrue(other[0].id.hasPrefix("ccm-group|"))
+        XCTAssertEqual(other[0].title, L.f("notify.group.done", 2))
+        XCTAssertEqual(other[0].body, "T a, T c")
+    }
+
+    @MainActor
+    func testPostsRunInOrderEvenWhenFirstIsSlow() async {
+        let poster = SlowFirstPoster()
+        let n = Notifier(poster: poster)
+        let t0 = Date(timeIntervalSince1970: 10_000)
+        n.observe([input("a", .working), input("b", .working)], now: t0)
+        n.observe([input("a", .done, files: 1), input("b", .working)], now: t0)
+        n.observe([input("a", .done, files: 1), input("b", .waiting)], now: t0.addingTimeInterval(1))
+        await n.flush()
+        let posted = await poster.posted
+        XCTAssertEqual(posted.count, 3)
+        XCTAssertEqual(posted[0], "session:local/a")
+        XCTAssertEqual(posted[1], "session:local/b")
+        XCTAssertTrue(posted[2].hasPrefix("ccm-group|"))
+    }
+
+    @MainActor
+    func testGroupStateIsClearedAfterWindow() {
+        let n = Notifier(poster: RecordingPoster())
+        let t0 = Date(timeIntervalSince1970: 10_000)
+        n.observe([input("a", .working), input("b", .working)], now: t0)
+        n.observe([input("a", .done, files: 1), input("b", .working)], now: t0)
+        XCTAssertTrue(n.hasGroup)
+        n.observe([input("a", .done, files: 1), input("b", .working)], now: t0.addingTimeInterval(9))
+        XCTAssertFalse(n.hasGroup)
     }
 }

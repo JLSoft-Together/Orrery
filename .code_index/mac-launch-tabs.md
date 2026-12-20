@@ -15,7 +15,7 @@ Report: `.planning/native-ui/wp/MAC-P5.13-report.md`. Đường dẫn tính từ
 | PRJ-005 mở thư mục | `Router/AppModel+Launch.swift` (`browseProject`), `AppModel+Projects.swift` | mục cuối "Mở thư mục..." trong palette project, `NSOpenPanel`, mở tab shell tại thư mục |
 | Token | `OrreryUI/Theme/Dim+Launch.swift` | `recentRow`, `chipMin` |
 
-Chưa làm (xem report): account chip (LCH-010), RestorePicker (LAY-009/010), spring load tab, flash tab, yêu thích Recent.
+Chưa làm (xem report): account chip (LCH-010), spring load tab, flash tab, yêu thích Recent.
 
 Test: `Tests/FeatureWorkspaceTests/P513TabFlowTests.swift`, `Tests/FeatureLaunchTests/LaunchExtrasTests.swift`.
 

@@ -1,7 +1,7 @@
 use std::sync::Arc;
 
 use core_store::extra::SessionRecord;
-use core_store::model::{ActivityData, ActivityKind, AgentRole, PeerLink, Provider, TerminalSession};
+use core_store::model::{ActivityData, Agent, ActivityKind, AgentRole, PeerLink, Provider, TerminalSession};
 use core_store::store::NewActivity;
 use core_store::time::now_ms;
 use core_store::{JsNum, Store};
@@ -55,6 +55,15 @@ impl PeerSink for PeerCtx<'_> {
         let data = ActivityData { title: title(&m.from), to: title(&m.to), ..ActivityData::default() };
         self.store.push_activity(NewActivity { kind: ActivityKind::PeerMessage, terminal_id: Some(m.from), agent_id: Some(m.agent_id), data: Some(data), at: Some(m.at) });
     }
+}
+
+fn main_provider(agents: &[&Agent]) -> Option<String> {
+    agents
+        .iter()
+        .filter(|a| a.role == AgentRole::Main)
+        .min_by(|a, b| (a.started_at.is_none(), &a.started_at, &a.id).cmp(&(b.started_at.is_none(), &b.started_at, &b.id)))
+        .and_then(|a| a.provider)
+        .map(|p| p.as_str().to_owned())
 }
 
 impl Monitor {
@@ -133,7 +142,7 @@ impl Monitor {
         let ended_at = terminal.ended_at.clone()?;
         let agents: Vec<_> = store.agents_of(id).into_iter().filter(|a| a.provider != Some(Provider::Codex)).collect();
         let main = agents.iter().find(|a| a.role == AgentRole::Main);
-        let provider = store.agents_of(id).into_iter().find(|a| a.role == AgentRole::Main).and_then(|a| a.provider).map(|p| p.as_str().to_owned());
+        let provider = main_provider(&store.agents_of(id));
         let totals = self.stores.timeline.totals(id);
         let (mut input, mut output, mut cache) = (0u64, 0u64, 0u64);
         for a in &agents {
@@ -204,5 +213,48 @@ impl Monitor {
             };
             self.publish(store, &id);
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::view::blank_agent;
+    use core_store::model::AgentStatus;
+
+    fn main_agent(id: &str, provider: Option<Provider>, started: Option<&str>) -> Agent {
+        let mut a = blank_agent(id, "t", AgentRole::Main, AgentStatus::Working);
+        a.provider = provider;
+        a.started_at = started.map(str::to_owned);
+        a
+    }
+
+    #[test]
+    fn earliest_main_decides_the_provider() {
+        let claude = main_agent("t:main", Some(Provider::Claude), Some("2026-12-21T01:00:00.000Z"));
+        let codex = main_agent("codex:th-1", Some(Provider::Codex), Some("2026-12-21T02:00:00.000Z"));
+        assert_eq!(main_provider(&[&codex, &claude]).as_deref(), Some("claude"));
+        assert_eq!(main_provider(&[&claude, &codex]).as_deref(), Some("claude"));
+        let codex_first = main_agent("codex:th-1", Some(Provider::Codex), Some("2026-12-21T00:30:00.000Z"));
+        assert_eq!(main_provider(&[&claude, &codex_first]).as_deref(), Some("codex"));
+    }
+
+    #[test]
+    fn ties_and_missing_start_fall_back_to_stable_id() {
+        let a = main_agent("a", Some(Provider::Codex), None);
+        let b = main_agent("b", Some(Provider::Claude), None);
+        assert_eq!(main_provider(&[&b, &a]).as_deref(), Some("codex"));
+        let dated = main_agent("z", Some(Provider::Claude), Some("2026-12-21T01:00:00.000Z"));
+        assert_eq!(main_provider(&[&a, &dated]).as_deref(), Some("claude"));
+    }
+
+    #[test]
+    fn codex_only_session_reports_codex_and_subagents_are_ignored() {
+        let codex = main_agent("codex:th-1", Some(Provider::Codex), Some("2026-12-21T01:00:00.000Z"));
+        let mut sub = blank_agent("codex:th-1:sub", "t", AgentRole::Subagent, AgentStatus::Working);
+        sub.provider = Some(Provider::Claude);
+        assert_eq!(main_provider(&[&sub, &codex]).as_deref(), Some("codex"));
+        assert_eq!(main_provider(&[&sub]), None);
+        assert_eq!(main_provider(&[]), None);
     }
 }

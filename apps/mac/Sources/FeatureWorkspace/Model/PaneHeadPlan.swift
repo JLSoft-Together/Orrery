@@ -2,12 +2,12 @@ import Foundation
 import OrreryBridge
 
 public enum PaneHeadSlot: String, Sendable, CaseIterable {
-    case status, clash, changes, queue, focus, zoom, mode
+    case status, clash, changes, queue, focus, zoom, mode, mcp
     case openFiles, openChanges, openLog, menu
 }
 
 public enum PaneHeadMore: String, Sendable, Equatable {
-    case mode, queue
+    case mode, queue, reloadMcp
 }
 
 public struct PaneHeadPlan: Sendable, Equatable {
@@ -24,6 +24,7 @@ public struct PaneHeadPlan: Sendable, Equatable {
         let actions = HeadActions.plan(agent: tab.sessionId != nil, chat: tab.sessionId != nil, width: width)
         if info.status != nil { pinned.append(.status) }
         if !info.clash.isEmpty { pinned.append(.clash) }
+        if info.mcpMissing { pinned.append(.mcp) }
         if let n = info.changes, n > 0 { pinned.append(.changes) }
         if agent, queueCount > 0 { pinned.append(.queue) }
         if focusMode { pinned.append(.focus) }
@@ -32,7 +33,7 @@ public struct PaneHeadPlan: Sendable, Equatable {
         if agent, queueCount == 0 { hover.append(.queue) }
         if agent, tab.cwd != nil { hover += [.openFiles, .openChanges, .openLog] }
         hover.append(.menu)
-        return PaneHeadPlan(pinned: pinned, hover: hover, more: more(actions))
+        return PaneHeadPlan(pinned: pinned, hover: hover, more: more(actions) + (info.mcpMissing ? [.reloadMcp] : []))
     }
 
     static func more(_ a: HeadActions) -> [PaneHeadMore] {

@@ -22,6 +22,7 @@ mod history_ffi;
 mod usage_ffi;
 mod i18n;
 mod instance;
+mod mcp_ffi;
 mod kit_geom;
 mod menu;
 mod monitor;
@@ -67,6 +68,7 @@ pub use e2e::{e2e_compiled, e2e_start, E2eAdapterCallback, E2eConfigDto, E2eInfo
 pub use effects::{MacEffectsBridge, UiEffectsCallback};
 pub use error::OrreryError;
 pub use event_tap::{ChannelEventCallback, EventTap};
+pub use mcp_ffi::mcp_pane_missing;
 pub use head_actions_ffi::{head_actions_plan, HeadActionCtxDto, HeadActionKeyDto, HeadActionsDto};
 pub use handle::{core_prepare, core_prepare_env, CoreHandle};
 pub use hot::{orrery_term_clear_byte_cb, orrery_term_pause_read, orrery_term_resume_read, orrery_term_set_byte_cb, ByteCb};
@@ -89,7 +91,7 @@ pub use palette::{palette_cycle_scope, palette_fuzzy_filter, palette_match_files
 pub use shell::{appearance_bounds, appearance_zoom, set_appearance_zoom, appearance_hidden_notice_shown, appearance_mark_hidden_notice, channel_name, channel_version, launch_agent_disable, launch_agent_enable, launch_agent_state, set_appearance_bounds, BoundsDto};
 pub use monitor::{MonitorObserver, MonitorTapFfi};
 pub use motion::*;
-pub use notify_group_ffi::{notify_group_join, notify_group_names_shown, notify_group_window_ms, NotifyGroupDto, NotifyGroupMemberDto, NotifyGroupStateDto};
+pub use notify_group_ffi::{notify_group_join, notify_group_window_ms, NotifyGroupDto, NotifyGroupMemberDto, NotifyGroupStateDto};
 pub use term::{BookmarkDto, BookmarkToggleDto, CmdEntryDto, FinishedCommandDto, MarksDto, MenuChoicesDto, MenuItemDto, TermEventDto, TermHubFfi, TermOpenDto, TermPaneFfi, TermSinkCallback};
 pub use syntax::{syntax_spans, syntax_supports, syntax_within_limit, SyntaxHighlighter, SyntaxSpanDto};
 pub use history_ffi::{history_filter_sessions, history_heat_grid, history_heat_level, history_resume_state, history_tool_stats, recap_build, recap_csv_text};

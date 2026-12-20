@@ -25,7 +25,36 @@ final class PaneHeadTests: XCTestCase {
         let plan = PaneHeadPlan.make(tab: tab, info: info(), focusMode: true, zoomHidden: 2, queueCount: 0)
         XCTAssertEqual(plan.pinned, [.status, .changes, .focus, .zoom, .mode])
         XCTAssertEqual(plan.hover, [.queue, .openFiles, .openChanges, .openLog, .menu])
-        XCTAssertEqual(Set(plan.all), Set(PaneHeadSlot.allCases).subtracting([.clash]))
+        XCTAssertEqual(Set(plan.all), Set(PaneHeadSlot.allCases).subtracting([.clash, .mcp]))
+    }
+
+    func testMcpMissingPinsLabelAndOffersReloadInMenu() {
+        let tab = PaneTab(id: "t1", source: .session(ref), title: "a", cwd: "/w")
+        var i = info(status: .idle, changes: nil)
+        let plain = PaneHeadPlan.make(tab: tab, info: i, focusMode: false, zoomHidden: 0, queueCount: 0)
+        XCTAssertFalse(plain.pinned.contains(.mcp))
+        XCTAssertFalse(plain.more.contains(.reloadMcp))
+        i.mcpMissing = true
+        let plan = PaneHeadPlan.make(tab: tab, info: i, focusMode: false, zoomHidden: 0, queueCount: 0)
+        XCTAssertEqual(plan.pinned, [.status, .mcp, .mode])
+        XCTAssertEqual(plan.more, [.queue, .reloadMcp])
+
+        let m = WorkspaceModel(defaults: UserDefaults(suiteName: "ws.head.\(UUID().uuidString)")!)
+        m.layout.openShell(title: "sh", cwd: "/w")
+        var reloaded: [String] = []
+        var hooks = WorkspaceHooks(
+            header: { _ in PaneHeaderInfo(machine: "L", project: nil, branch: nil, status: .idle) }, tabStatus: { _ in nil },
+            newShell: {}, splitRight: {}, closeTab: { _ in }, openTool: { _, _ in }
+        )
+        hooks.reloadMcp = { reloaded.append($0.id) }
+        let entries = PaneHeadMenu.entries(tab: m.layout.allTabs[0], model: m, hooks: hooks, more: plan.more)
+        let entry = entries.first { $0.id == "more.reloadMcp" }
+        XCTAssertEqual(entry?.disabled, false)
+        entry?.run()
+        XCTAssertEqual(reloaded, [m.layout.allTabs[0].id])
+        hooks.header = { _ in PaneHeaderInfo(machine: "L", project: nil, branch: nil, status: .working) }
+        let busy = PaneHeadMenu.entries(tab: m.layout.allTabs[0], model: m, hooks: hooks, more: [.reloadMcp])
+        XCTAssertEqual(busy.first?.disabled, true)
     }
 
     func testPinnedStateStaysVisibleAndHoverNeedsFocusOrHover() {

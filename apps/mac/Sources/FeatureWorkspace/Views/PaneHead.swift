@@ -90,6 +90,10 @@ struct PaneHeader: View {
                 clashOpen.toggle()
             }
             .kitMenuPopover(isPresented: $clashOpen, entries: hooks.clashMenu(tab, info.clash))
+        case .mcp:
+            HeadPill(L.s("ws.mcp.missing"), icon: .mcpMissing, tone: .status(.waiting), help: L.s("ws.mcp.missing.help"), id: "head-mcp") {
+                menuOpen.toggle()
+            }
         case .changes:
             HeadPill(L.f("ws.viewChanges", info.changes ?? 0), icon: .diff, help: L.s("ws.viewChanges.help"), id: "head-changes") { hooks.openTool(.changes, tab) }
         case .queue:
@@ -141,6 +145,8 @@ enum PaneHeadMenu {
                 return MenuEntry(id: "more.mode", title: title, icon: next == .chat ? .chat : .terminal) { model.layout.setMode(tab.id, next) }
             case .queue:
                 return MenuEntry(id: "more.queue", title: L.s("ws.queue"), icon: .queue) { hooks.queue(tab) }
+            case .reloadMcp:
+                return MenuEntry(id: "more.reloadMcp", title: L.s("ws.mcp.reload"), icon: .refresh, disabled: hooks.header(tab).status == .working) { hooks.reloadMcp(tab) }
             }
         }
         let head = out.count

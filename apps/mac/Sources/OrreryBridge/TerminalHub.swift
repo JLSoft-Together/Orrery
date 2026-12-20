@@ -5,6 +5,7 @@ public enum HubOpen: Sendable, Equatable {
     case attach(id: String, view: Bool)
     case shell(cwd: String?)
     case agent(preset: String, cwd: String?, model: String?)
+    case agentResume(preset: String, cwd: String?, model: String?, resume: String)
 
     public var spawned: Bool {
         if case .attach = self { return false }
@@ -16,6 +17,7 @@ public enum HubOpen: Sendable, Equatable {
         case .attach(let id, let view): .attach(id: id, view: view)
         case .shell(let cwd): .shell(cwd: cwd)
         case .agent(let preset, let cwd, let model): .agent(preset: preset, cwd: cwd, model: model)
+        case .agentResume(let preset, let cwd, let model, let resume): .agentResume(preset: preset, cwd: cwd, model: model, resume: resume)
         }
     }
 }

@@ -4427,6 +4427,23 @@
         }
       }
     },
+    "notify.group.waiting.one": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d needs you"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d đang chờ chủ nhân"
+          }
+        }
+      }
+    },
     "notify.open": {
       "extractionState": "manual",
       "localizations": {
@@ -12396,6 +12413,57 @@
           "stringUnit": {
             "state": "translated",
             "value": "Session khác đang chạy cũng sửa các file này"
+          }
+        }
+      }
+    },
+    "ws.mcp.missing": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MCP missing"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thiếu MCP"
+          }
+        }
+      }
+    },
+    "ws.mcp.missing.help": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This agent is not connected to the Orrery MCP server. Use Reload MCP in the pane menu to restart it and resume the session."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Agent này chưa nối server MCP của Orrery. Chọn Nạp lại MCP trong menu pane để chạy lại và resume session."
+          }
+        }
+      }
+    },
+    "ws.mcp.reload": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reload MCP"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nạp lại MCP"
           }
         }
       }
@@ -22380,6 +22448,69 @@
             "value": "Workspace: làm mờ các pane không gõ"
           }
         }
+      }
+    },
+    "restore.all": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "All / none" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Tất cả / bỏ hết" } }
+      }
+    },
+    "restore.body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Pick the projects to reopen. Terminals open in each folder and no prompt is sent." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Chọn project cần mở lại. Terminal mở ở thư mục của project, không gửi prompt nào." } }
+      }
+    },
+    "restore.gone": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "folder missing" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "thư mục không còn" } }
+      }
+    },
+    "restore.layoutOnly": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Restore layout only" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Chỉ khôi phục layout" } }
+      }
+    },
+    "restore.run": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Restore %d tabs" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Khôi phục %d tab" } }
+      }
+    },
+    "restore.skip": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Skip" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Bỏ qua" } }
+      }
+    },
+    "restore.tabs": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "%d tabs" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "%d tab" } }
+      }
+    },
+    "restore.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Restore last workspace" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Khôi phục workspace lần trước" } }
+      }
+    },
+    "restore.unclean": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "The app did not close cleanly last time." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Lần trước app không tắt sạch." } }
       }
     },
     "wsRestore.mode": {

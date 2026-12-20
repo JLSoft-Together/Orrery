@@ -100,6 +100,11 @@ public final class TerminalRegistry {
         (views[tabId] as? HubTerminalView)?.isLive ?? false
     }
 
+    public func isSpawned(_ tabId: String) -> Bool {
+        guard let linked = views[tabId] as? HubTerminalView else { return false }
+        return linked.spawned && linked.phase != .ended
+    }
+
     public func paneId(_ tabId: String) -> String? {
         (views[tabId] as? HubTerminalView)?.paneId
     }
@@ -190,8 +195,7 @@ public final class TerminalRegistry {
 
     @discardableResult
     public func restart(_ tabId: String, open: HubOpen) -> Bool {
-        guard let linked = views[tabId] as? HubTerminalView else { return false }
-        linked.terminate()
+        guard isSpawned(tabId) else { return false }
         close(tabId)
         reopen[tabId] = open
         return true

@@ -1,14 +1,7 @@
 # _meta: thay đổi gần đây
 
-- 2026-12-21 MAC-MCP-HEAD: nhãn "thiếu MCP" + "Nạp lại MCP" ở pane head mac (ffi `mcp_pane_missing`, facade `mcp_pane_facts`, `TermOpenDto::AgentResume`, `McpWatch`, `TerminalRegistry.restart`); xem `mac-mcp-head.md`
 
-- 2026-12-20 MAC-P4.14b: Inbox mac nhóm theo section, chip status bar + popover 400 px, toast Hoàn tác dismiss / snooze; xem `native-toasts.md`
 
-- 2026-12-17 MAC-WIRE-2: pane deferred báo parked thật (mirror + rail), Resume History mở pane `claude --resume` / `codex resume`, con trỏ tay link, Cmd+V ảnh cho agent; xem `mac-app-wire.md`
-- 2026-12-17 MAC-P5.12b: canvas mac thêm fold group (strip 36 px, ffi `ws_layout_fold`), zoom pane + chip +N ẩn, dim pane không focus, thả tab / project / file Explorer vào canvas (la bàn), SplitHint
-- 2026-12-17 MAC-04.12: a11y Kit mac (A11yText, nhãn tone / status / %, ListRow action fold, nhãn vùng bảng, StatusIcon hết bị ẩn), A11yKitTests, e2e `a11y-keyboard-only`, checklist `qa/a11y.md`; xem `mac-focus.md`
-- 2026-12-17 WIN-09.7b: harness `apps/win/tests/scene_shots.rs` (24 scene win khớp tên mac + 13 `win-*`, vi + en longText x 3 theme core), `shots.mjs --harness`; xem `win-e2e.md`
-- 2026-12-17 WIN-NTF11, WIN-RAIL15, WIN-LCH7, WIN-MON16, WIN-DIFFSEL: trả lời chữ từ toast / Inbox (`host-core-answer.md`, `term-core-menu.md`), gộp / tách rail (`win-rail.md`)
 - 2026-12-17 WIN-LOG11, WIN-SPLIT6, WIN-GIT8, WIN-FIND6: Git Log, diff 2 cột, luồng commit / stash / conflict (`win-git.md`), mở nhanh + tìm + TODO (`win-find.md`), `term::LocalPty` cho test
 - 2026-12-17 Ô gõ toast cho agent rảnh (`host-core-answer.md`), trang Thông báo Windows nối core (`win-settings.md`), conflict web: `mergeConflicts.ts::hasMarkers`
 - 2026-12-18 Xem file (`win-files.md`), refs / push / branch / stash, chọn chữ 2 cột (`win-git.md`), push chốt 1 hash + quét bị cắt thì chặn (`core-desk-preview.md`)
@@ -40,3 +33,5 @@
 - 2026-12-20 MAC-FFI-8: ffi `notify_group_join` (gom 8 s ở Notifier mac), `head_actions_plan` (menu Thao tác khác theo bề rộng), `SessionRecord.provider`; xem `mac-mcp-head.md`
 - 2026-12-21 MAC-RESTORE: mac khôi phục workspace lần trước (RestoreMode ask / auto / off, RestoreStore last + cờ tắt sạch, RestorePickerDialog); mac-orca-workspace.md
 - 2026-12-21 MAC-FIX-B8: sửa review batch 8 (Notifier policy trước nhóm, giữ reply waiting, post tuần tự, expire nhóm; record_of chọn Main ổn định); mac-ffi-gaps.md
+- 2026-12-21 MAC-MCP-HEAD: nhãn "thiếu MCP" + "Nạp lại MCP" ở pane head mac (ffi `mcp_pane_missing`, facade `mcp_pane_facts`, `TermOpenDto::AgentResume`, `McpWatch`, `TerminalRegistry.restart`); xem `mac-mcp-head.md`
+- 2026-12-21 MAC-FIX-B9: sửa review batch 9 (Nạp lại MCP có gate trạng thái + chủ pane + confirm, MCP watch theo sự kiện bỏ timer 5 s, facade None cho pty lạ, RestoreStore debounce + xoá khi đóng hết, mode off không chặn startLayout, a11y picker, coalesced khi merge, BoundedPost, main_provider so epoch); mac-mcp-head.md

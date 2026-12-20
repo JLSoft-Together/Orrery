@@ -55,6 +55,20 @@ final class PaneHeadTests: XCTestCase {
         hooks.header = { _ in PaneHeaderInfo(machine: "L", project: nil, branch: nil, status: .working) }
         let busy = PaneHeadMenu.entries(tab: m.layout.allTabs[0], model: m, hooks: hooks, more: [.reloadMcp])
         XCTAssertEqual(busy.first?.disabled, true)
+        XCTAssertEqual(busy.first?.help, L.s("ws.mcp.reload.help.busy"))
+        for status in [SessionStatus.waiting, .unknown] {
+            hooks.header = { _ in PaneHeaderInfo(machine: "L", project: nil, branch: nil, status: status) }
+            XCTAssertEqual(PaneHeadMenu.entries(tab: m.layout.allTabs[0], model: m, hooks: hooks, more: [.reloadMcp]).first?.disabled, true)
+        }
+        for status in [SessionStatus.done, .stale, .error] {
+            hooks.header = { _ in PaneHeaderInfo(machine: "L", project: nil, branch: nil, status: status) }
+            XCTAssertEqual(PaneHeadMenu.entries(tab: m.layout.allTabs[0], model: m, hooks: hooks, more: [.reloadMcp]).first?.disabled, false)
+        }
+        hooks.header = { _ in PaneHeaderInfo(machine: "L", project: nil, branch: nil, status: .idle) }
+        hooks.ownsPane = { _ in false }
+        let attached = PaneHeadMenu.entries(tab: m.layout.allTabs[0], model: m, hooks: hooks, more: [.reloadMcp])
+        XCTAssertEqual(attached.first?.disabled, true)
+        XCTAssertEqual(attached.first?.help, L.s("ws.mcp.reload.help.attached"))
     }
 
     func testPinnedStateStaysVisibleAndHoverNeedsFocusOrHover() {

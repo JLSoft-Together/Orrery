@@ -109,6 +109,7 @@ public struct WorkspaceHooks {
     public var queueCount: (PaneTab) -> Int = { _ in 0 }
     public var closeTabs: (([String]) -> Void)?
     public var reloadMcp: (PaneTab) -> Void = { _ in }
+    public var ownsPane: (PaneTab) -> Bool = { _ in true }
 
     public init(
         header: @escaping (PaneTab) -> PaneHeaderInfo, tabStatus: @escaping (PaneTab) -> SessionStatus?,

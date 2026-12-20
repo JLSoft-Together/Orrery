@@ -23,3 +23,9 @@ apps/mac/Sources/FeatureRail/Model/RailModel+Shell.swift own-timer
 apps/mac/Sources/FeatureWorkspace/Model/WorkspaceModel+Canvas.swift own-timer
 # timeout shimmer resume 5s, huỷ khi view đổi hoặc retry
 apps/mac/Sources/FeatureLaunch/Views/NewSessionResume.swift own-timer
+# post thông báo bị chặn tối đa timeout, task ngủ một lần mỗi post
+apps/mac/Sources/FeatureNotify/BoundedPost.swift own-timer
+# throttle refresh MCP và grace 31s sau pane ready, đều huỷ được khi pane đóng
+apps/mac/Sources/Router/AppModel+Mcp.swift own-timer
+# ghi snapshot restore trễ 1s, 1 task, finish huỷ và ghi cuối
+apps/mac/Sources/FeatureWorkspace/Model/RestoreStore.swift own-timer

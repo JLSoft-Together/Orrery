@@ -47,9 +47,10 @@ public struct RestorePickerDialog: View {
 
     private func row(_ project: RestoreProject, _ picker: RestorePicker) -> some View {
         let gone = picker.isGone(project.key)
-        return ListRow(project.name, strong: true, onTap: { model.toggle(project.key) }) {
+        let picked = picker.isPicked(project.key)
+        return ListRow(project.name, selected: picker.pickable && picked, strong: true, onTap: { model.toggle(project.key) }) {
             if picker.pickable {
-                KitIcon(picker.isPicked(project.key) ? .checkOn : .checkOff, size: .lg, tone: picker.isPicked(project.key) ? .accent : .tertiary)
+                KitIcon(picked ? .checkOn : .checkOff, size: .lg, tone: picked ? .accent : .tertiary)
             } else {
                 KitIcon(.folder, size: .md, tone: .tertiary)
             }
@@ -58,5 +59,6 @@ public struct RestorePickerDialog: View {
             Tag(L.f("restore.tabs", project.tabs))
         } trailing: {
         }
+        .disabled(gone)
     }
 }

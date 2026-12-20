@@ -146,7 +146,8 @@ enum PaneHeadMenu {
             case .queue:
                 return MenuEntry(id: "more.queue", title: L.s("ws.queue"), icon: .queue) { hooks.queue(tab) }
             case .reloadMcp:
-                return MenuEntry(id: "more.reloadMcp", title: L.s("ws.mcp.reload"), icon: .refresh, disabled: hooks.header(tab).status == .working) { hooks.reloadMcp(tab) }
+                let gate = McpReloadGate.gate(status: hooks.header(tab).status, owned: hooks.ownsPane(tab))
+                return MenuEntry(id: "more.reloadMcp", title: L.s("ws.mcp.reload"), icon: .refresh, disabled: gate != .ready, help: gate.helpKey.map { L.s($0) }) { hooks.reloadMcp(tab) }
             }
         }
         let head = out.count

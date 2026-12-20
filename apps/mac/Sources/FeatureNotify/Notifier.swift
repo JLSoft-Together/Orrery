@@ -72,11 +72,13 @@ public final class Notifier {
     private var groupRefs: [String: SessionRef] = [:]
     private let poster: any NotificationPoster
     private var tail: Task<Void, Never>?
+    private let postTimeout: Duration
     public var enabled: () -> Bool
     public var appActive: () -> Bool
 
-    public init(poster: any NotificationPoster, policy: NotifyPolicy = NotifyPolicy(), enabled: @escaping () -> Bool = { true }, appActive: @escaping () -> Bool = { false }) {
+    public init(poster: any NotificationPoster, policy: NotifyPolicy = NotifyPolicy(), enabled: @escaping () -> Bool = { true }, appActive: @escaping () -> Bool = { false }, postTimeout: Duration = .seconds(5)) {
         self.poster = poster
+        self.postTimeout = postTimeout
         self.policy = policy
         self.enabled = enabled
         self.appActive = appActive
@@ -91,7 +93,7 @@ public final class Notifier {
         for e in events {
             guard case .deliver(let ev, let n) = policy.decide(e, now: now) else { continue }
             if let g = grouped(ev, now: now) {
-                if ev.kind == .waiting, ev.session.isLocal { out.append(.make(ev, coalesced: 0, now: now)) }
+                if ev.kind == .waiting, ev.session.isLocal { out.append(.make(ev, coalesced: n, now: now)) }
                 out.append(g)
             } else {
                 out.append(.make(ev, coalesced: n, now: now))
@@ -110,10 +112,11 @@ public final class Notifier {
     private func enqueue(_ out: [OutgoingNotification]) {
         guard !out.isEmpty else { return }
         let poster = self.poster
+        let timeout = postTimeout
         let previous = tail
         tail = Task {
             await previous?.value
-            for n in out { await poster.post(n) }
+            for n in out { await BoundedPost.run(n, via: poster, timeout: timeout) }
         }
     }
 

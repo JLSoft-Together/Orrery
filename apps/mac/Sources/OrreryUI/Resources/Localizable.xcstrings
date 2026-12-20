@@ -12468,6 +12468,48 @@
         }
       }
     },
+    "ws.mcp.reload.help.busy": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Only available when the agent is idle, done, stale or in error. It is working, waiting for you, or its state is unknown." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Chỉ dùng được khi agent đang idle, done, stale hoặc error. Agent đang chạy, đang chờ chủ nhân hoặc chưa rõ trạng thái." } }
+      }
+    },
+    "ws.mcp.reload.help.attached": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "This pane is attached to a terminal opened elsewhere, so Orrery cannot restart it from here." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Pane này gắn vào terminal do nơi khác mở, Orrery không khởi động lại được từ đây." } }
+      }
+    },
+    "ws.mcp.reload.unavailable": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Cannot reload MCP: the agent or session id of this pane is not known yet." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Không nạp lại MCP được: chưa biết agent hoặc id session của pane này." } }
+      }
+    },
+    "ws.mcp.reload.confirm.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Reload MCP?" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Nạp lại MCP?" } }
+      }
+    },
+    "ws.mcp.reload.confirm.body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "The agent in \"%@\" will be stopped, then started again and the session resumed. Text you typed but did not send is lost." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Agent trong \"%@\" sẽ bị dừng, rồi khởi động lại và resume session. Chữ đã gõ mà chưa gửi sẽ mất." } }
+      }
+    },
+    "ws.mcp.reload.confirm.ok": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Restart and resume" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Khởi động lại và resume" } }
+      }
+    },
     "ws.clash.also": {
       "extractionState": "manual",
       "localizations": {

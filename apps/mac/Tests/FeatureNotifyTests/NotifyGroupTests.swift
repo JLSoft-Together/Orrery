@@ -14,6 +14,17 @@ actor SlowFirstPoster: NotificationPoster {
     }
 }
 
+actor HangFirstPoster: NotificationPoster {
+    private(set) var posted: [String] = []
+    private var calls = 0
+
+    func post(_ n: OutgoingNotification) async {
+        calls += 1
+        if calls == 1 { try? await Task.sleep(nanoseconds: 1_500_000_000) }
+        posted.append(n.id)
+    }
+}
+
 final class NotifyGroupTests: XCTestCase {
     func input(_ id: String, _ status: SessionStatus, files: Int = 0, project: String? = nil) -> NotifyInput {
         var t = TerminalSession(id: id, title: "T \(id)", cwd: "/w/\(id)", status: status, waitingFor: status == .waiting ? "question" : nil)
@@ -102,6 +113,37 @@ final class NotifyGroupTests: XCTestCase {
         XCTAssertEqual(posted[0], "session:local/a")
         XCTAssertEqual(posted[1], "session:local/b")
         XCTAssertTrue(posted[2].hasPrefix("ccm-group|"))
+    }
+
+    @MainActor
+    func testMergedWaitingReplyKeepsThePolicyCoalescedCount() {
+        let n = Notifier(poster: RecordingPoster(), policy: NotifyPolicy(perProject: 1, window: 3))
+        let t0 = Date(timeIntervalSince1970: 10_000)
+        let idle = [input("a", .working, project: "/p"), input("b", .working, project: "/p"), input("c", .working, project: "/p")]
+        n.observe(idle, now: t0)
+        let first = n.observe([input("a", .done, files: 1, project: "/p"), input("b", .working, project: "/p"), input("c", .working, project: "/p")], now: t0)
+        XCTAssertEqual(first.map(\.id), ["session:local/a"])
+        let held = n.observe([input("a", .done, files: 1, project: "/p"), input("b", .done, files: 1, project: "/p"), input("c", .working, project: "/p")], now: t0.addingTimeInterval(1))
+        XCTAssertTrue(held.isEmpty)
+        let out = n.observe([input("a", .done, files: 1, project: "/p"), input("b", .done, files: 1, project: "/p"), input("c", .waiting, project: "/p")], now: t0.addingTimeInterval(4))
+        XCTAssertEqual(out.count, 2)
+        XCTAssertEqual(out[0].id, "session:local/c")
+        XCTAssertTrue(out[0].reply)
+        XCTAssertTrue(out[0].body.contains(L.f("notify.more", 1)))
+        XCTAssertTrue(out[1].id.hasPrefix("ccm-group|"))
+    }
+
+    @MainActor
+    func testHungPostDoesNotBlockLaterNotifications() async {
+        let poster = HangFirstPoster()
+        let n = Notifier(poster: poster, postTimeout: .milliseconds(60))
+        let t0 = Date(timeIntervalSince1970: 10_000)
+        n.observe([input("a", .working, project: "/p"), input("b", .working, project: "/q")], now: t0)
+        n.observe([input("a", .done, files: 1, project: "/p"), input("b", .working, project: "/q")], now: t0)
+        n.observe([input("a", .done, files: 1, project: "/p"), input("b", .done, files: 1, project: "/q")], now: t0.addingTimeInterval(20))
+        await n.flush()
+        let posted = await poster.posted
+        XCTAssertEqual(posted, ["session:local/b"])
     }
 
     @MainActor

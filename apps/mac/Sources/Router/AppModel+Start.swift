@@ -57,7 +57,7 @@ extension AppModel {
     func scheduleStartLayout() {
         guard !started else { return }
         started = true
-        guard restoreMode != .off, layouts.startLayout != nil || restore.previous != nil else { return }
+        guard layouts.startLayout != nil || (restoreMode != .off && restore.previous != nil) else { return }
         Task { [weak self] in
             let deadline = Date().addingTimeInterval(Self.startDeadline)
             while Date() < deadline {

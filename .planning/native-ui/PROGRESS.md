@@ -97,3 +97,4 @@ Nhật ký chạy dần, mới nhất ở cuối. Trạng thái từng WP: `wp-s
 - [x] MAC-FFI-8 (opus): notify gom 8s qua ffi notify_group_join, head_actions_plan (pane hẹp ẩn chip, menu Thao tác khác), SessionRecord.provider (record cũ None); RestorePicker treo (mac dùng SavedLayout riêng). 1421 test / 0 fail.
 - [x] Đợt 8: MAC-FFI-8 + fix layer-rules A13 (install_preview_ipc qua facade). Gate 10: 1420 pass / 0 fail. HANDOFF-2026-12-21-mac-batches.md.
 - [x] Đợt 9 code: review đợt 8 (0 HIGH / 4 MED), MAC-FIX-B8 (policy trước gom, giữ reply waiting, post tuần tự, main_provider), MAC-RESTORE, MAC-MCP-HEAD. Kill 4 vòng chờ pgrep mồ côi treo 3 giờ.
+- [x] MAC-FIX-B9: Nạp lại MCP chỉ khi idle + confirm, chỉ pane hub spawn; bỏ timer 5s (sự kiện + grace 31s), epoch refresh, codex resume bóc tiền tố codex:, RestoreStore debounce + xoá khi đóng hết, mode off không chặn startLayout, BoundedPost 5s, main_provider so epoch.

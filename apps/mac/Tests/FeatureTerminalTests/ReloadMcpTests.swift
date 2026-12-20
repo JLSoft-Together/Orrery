@@ -23,7 +23,8 @@ private final class KillHub: TerminalHub {
         opens.withLock { $0.append(what) }
         return HubSession(pane: pane, events: AsyncStream<HubEvent> { _ in })
     }
-    func ownerOf(_ pid: Int) async -> String? { nil }
+    let owner = Mutex<String?>(nil)
+    func ownerOf(_ pid: Int) async -> String? { owner.withLock { $0 } }
     func sendKeys(owner: String, bytes: [UInt8]) async -> Bool { true }
     func menuChoices(owner: String) async -> HubMenu? { nil }
     func answerMenu(owner: String, item: Int) async -> Bool { true }
@@ -63,9 +64,37 @@ final class ReloadMcpTests: XCTestCase {
         XCTAssertFalse(reg.restart("none", open: resume))
         XCTAssertNil(reg.pendingReopen("none"))
         _ = reg.view(for: "t", cwd: "/private/tmp", command: nil, processId: 7, palette: ThemeStore().palette)
+        await waitOpens(hub, 1)
         XCTAssertTrue(reg.restart("t", open: resume))
         reg.close("t")
         XCTAssertNil(reg.pendingReopen("t"))
+    }
+
+    func testAttachedPaneIsNotOwnedAndRestartNeverKillsIt() async {
+        let hub = KillHub()
+        hub.owner.withLock { $0 = "pty-elsewhere" }
+        let reg = TerminalRegistry()
+        reg.hub = hub
+        _ = reg.view(for: "t", cwd: "/private/tmp", command: nil, processId: 7, palette: ThemeStore().palette)
+        await waitOpens(hub, 1)
+        XCTAssertEqual(hub.opens.withLock { $0 }, [.attach(id: "pty-elsewhere", view: false)])
+        XCTAssertFalse(reg.isSpawned("t"))
+        XCTAssertFalse(reg.restart("t", open: resume))
+        XCTAssertEqual(hub.pane.killed.withLock { $0 }, 0)
+        XCTAssertNil(reg.pendingReopen("t"))
+        reg.closeAll()
+        XCTAssertEqual(hub.pane.killed.withLock { $0 }, 0)
+    }
+
+    func testSpawnedPaneIsOwned() async {
+        let hub = KillHub()
+        let reg = TerminalRegistry()
+        reg.hub = hub
+        XCTAssertFalse(reg.isSpawned("t"))
+        _ = reg.view(for: "t", cwd: "/private/tmp", command: nil, processId: 7, palette: ThemeStore().palette)
+        await waitOpens(hub, 1)
+        XCTAssertTrue(reg.isSpawned("t"))
+        reg.closeAll()
     }
 
     func testResumeOpenCountsAsSpawned() {

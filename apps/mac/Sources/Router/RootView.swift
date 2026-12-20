@@ -190,7 +190,7 @@ public struct RootView: View {
             showOverview: { app.perform(.overview) }
         ).with(clashMenu: { app.clashMenu($0, $1) }, queue: { app.overlay = .queue($0.id) }, queueCount: { app.queues.queue($0.id).items.count })
             .with(closeTabs: { app.requestClose($0) })
-            .with(reloadMcp: { app.reloadMcp($0) })
+            .with(reloadMcp: { app.reloadMcp($0) }, ownsPane: { app.terminals.isSpawned($0.id) })
     }
 }
 

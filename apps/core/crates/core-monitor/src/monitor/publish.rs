@@ -61,7 +61,10 @@ fn main_provider(agents: &[&Agent]) -> Option<String> {
     agents
         .iter()
         .filter(|a| a.role == AgentRole::Main)
-        .min_by(|a, b| (a.started_at.is_none(), &a.started_at, &a.id).cmp(&(b.started_at.is_none(), &b.started_at, &b.id)))
+        .min_by_key(|a| {
+            let at = a.started_at.as_deref().and_then(parse_iso);
+            (at.is_none(), at, a.id.as_str())
+        })
         .and_then(|a| a.provider)
         .map(|p| p.as_str().to_owned())
 }
@@ -237,6 +240,14 @@ mod tests {
         assert_eq!(main_provider(&[&claude, &codex]).as_deref(), Some("claude"));
         let codex_first = main_agent("codex:th-1", Some(Provider::Codex), Some("2026-12-21T00:30:00.000Z"));
         assert_eq!(main_provider(&[&claude, &codex_first]).as_deref(), Some("codex"));
+    }
+
+    #[test]
+    fn start_order_uses_parsed_time_not_text() {
+        let late_utc = main_agent("a", Some(Provider::Claude), Some("2026-12-21T01:00:00.000Z"));
+        let early_offset = main_agent("b", Some(Provider::Codex), Some("2026-12-21T07:30:00.000+07:00"));
+        assert_eq!(main_provider(&[&late_utc, &early_offset]).as_deref(), Some("codex"));
+        assert_eq!(main_provider(&[&early_offset, &late_utc]).as_deref(), Some("codex"));
     }
 
     #[test]

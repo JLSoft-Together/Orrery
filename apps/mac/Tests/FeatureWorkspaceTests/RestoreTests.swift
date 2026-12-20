@@ -85,6 +85,7 @@ final class RestoreTests: XCTestCase {
         XCTAssertNil(first.previous)
         XCTAssertFalse(first.unclean)
         first.note(w)
+        first.flush()
         let crashed = RestoreStore(defaults: d)
         XCTAssertEqual(crashed.previous?.paneCount, 1)
         XCTAssertTrue(crashed.unclean)
@@ -94,13 +95,69 @@ final class RestoreTests: XCTestCase {
         XCTAssertNotNil(clean.previous)
     }
 
-    func testEmptyLayoutNeverOverwritesLast() {
+    func testEmptyLayoutNeverOverwritesLastWhileRunning() {
         let d = defaults()
         var w = WorkspaceLayout()
         w.openShell(title: "z", cwd: "/p")
         let s = RestoreStore(defaults: d)
         s.note(w)
-        s.finish(WorkspaceLayout())
+        s.flush()
+        s.note(WorkspaceLayout())
+        s.flush()
         XCTAssertEqual(RestoreStore(defaults: d).previous?.paneCount, 1)
+    }
+
+    func testQuitWithoutEverOpeningPanesKeepsTheOldSnapshot() {
+        let d = defaults()
+        var w = WorkspaceLayout()
+        w.openShell(title: "z", cwd: "/p")
+        let first = RestoreStore(defaults: d)
+        first.note(w)
+        first.finish(w)
+        let second = RestoreStore(defaults: d)
+        XCTAssertEqual(second.previous?.paneCount, 1)
+        second.finish(WorkspaceLayout())
+        XCTAssertEqual(RestoreStore(defaults: d).previous?.paneCount, 1)
+    }
+
+    func testClosingEveryPaneThenQuittingClearsTheSnapshot() {
+        let d = defaults()
+        var w = WorkspaceLayout()
+        w.openShell(title: "z", cwd: "/p")
+        let s = RestoreStore(defaults: d)
+        s.note(w)
+        s.flush()
+        XCTAssertNotNil(RestoreStore(defaults: d).previous)
+        s.finish(WorkspaceLayout())
+        let next = RestoreStore(defaults: d)
+        XCTAssertNil(next.previous)
+        XCTAssertFalse(next.unclean)
+    }
+
+    func testWritesAreDebouncedAndFinishWritesTheLatest() async {
+        let d = defaults()
+        var w = WorkspaceLayout()
+        w.openShell(title: "a", cwd: "/p")
+        let s = RestoreStore(defaults: d, delay: .milliseconds(80))
+        s.note(w)
+        XCTAssertNil(d.data(forKey: RestoreStore.lastKey))
+        w.openShell(title: "b", cwd: "/p")
+        s.note(w)
+        XCTAssertNil(d.data(forKey: RestoreStore.lastKey))
+        try? await Task.sleep(for: .milliseconds(250))
+        XCTAssertEqual(RestoreStore(defaults: d).previous?.paneCount, 2)
+        w.openShell(title: "c", cwd: "/p")
+        s.note(w)
+        XCTAssertEqual(RestoreStore(defaults: d).previous?.paneCount, 2)
+        s.finish(w)
+        XCTAssertEqual(RestoreStore(defaults: d).previous?.paneCount, 3)
+    }
+
+    func testPickerButtonCountMatchesTheRunnableTabsTheRestoreKeeps() {
+        let saved = layout()
+        let gone: Set<String> = ["/a"]
+        let picker = RestorePicker(projects: saved.restoreProjects, gone: gone)
+        let kept = saved.filtered(picker.choice, gone: gone).groups.flatMap(\.tabs).filter { $0.kind == .shell || $0.kind == .session }
+        XCTAssertEqual(picker.runCount, kept.count)
     }
 }

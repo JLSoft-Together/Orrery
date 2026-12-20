@@ -215,10 +215,7 @@ pub fn ws_wake(core: &HostCore, keys: &[String]) -> Vec<String> {
 
 pub fn mcp_pane_facts(core: &Arc<HostCore>, pty_id: &str) -> Option<McpFacts> {
     let link = core.mcp_link()?;
-    Some(match link.reg.mcp_state(pty_id) {
-        Some((called, age)) => McpFacts { has_token: true, called, age_ms: age as u64 },
-        None => McpFacts::default(),
-    })
+    link.reg.mcp_state(pty_id).map(|(called, age)| McpFacts { has_token: true, called, age_ms: age as u64 })
 }
 
 pub fn ws_save_panes(core: &HostCore, json: &str) -> bool {

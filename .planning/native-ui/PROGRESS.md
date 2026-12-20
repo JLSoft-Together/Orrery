@@ -80,3 +80,5 @@ Nhật ký chạy dần, mới nhất ở cuối. Trạng thái từng WP: `wp-s
 - [~] Review đợt 3 (sonnet) + gate 3 (sonnet: test toàn bộ, 2 snapshot D1 đỏ). Sau đó: C2 (rail hàng 28/24, tab 26, chat 736, composer bo 14, đường chia 200 ms, pane mờ 0.9, chip composer).
 - [x] Gate 3: mọi target xanh serial sau ghi 4 baseline (codeRow 19, diff tint); review 0 HIGH / 5 MED / 10 LOW; mac-arch-check 28 -> 41 (raw `.font(` / `RGBA(` ở file mới). Push `559fbd47..7b599088`.
 - [~] Đợt 4: MAC-FIX-B3 (sonnet: 5 MED + LOW + arch về 28) và MAC-ORCA-C2 (sonnet: tab 26, terminal 14 mặc định, rail 280, icon trạng thái, chat 736, composer, đường chia, pane mờ 0.9, chip composer).
+- [x] Đợt 4 commit `98b27478` (FIX-B3 + C2 gộp vì chung PaneHead / RightSidePanel / xcstrings; main sửa `SettingsModel.defaultFontSize` = `Prefs.terminalFontSizeDefault` 14). arch 41 -> 25. 15 baseline chờ duyệt. Chưa push.
+- [~] Gate 4 (full suite trên cây gộp) + review đợt 4 (sonnet).

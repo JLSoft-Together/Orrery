@@ -28,7 +28,7 @@ extension AppModel {
     func resumeProvider(for row: HistoryRow) -> Provider? {
         let id = row.sessionId ?? row.id
         let live = session(SessionRef(id: row.id))?.provider ?? session(SessionRef(id: id))?.provider
-        return ResumeProvider.resolve(live: live, model: row.model)
+        return ResumeProvider.resolve(live: live, recorded: row.provider, model: row.model)
     }
 
     func resumeHistory(_ row: HistoryRow) {

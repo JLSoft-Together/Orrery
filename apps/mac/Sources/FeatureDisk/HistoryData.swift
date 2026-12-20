@@ -42,6 +42,7 @@ public struct HistoryRow: Sendable, Equatable, Identifiable {
     public var cwd: String?
     public var sessionId: String?
     public var model: String? = nil
+    public var provider: Provider? = nil
 }
 
 public struct ToolStat: Sendable, Equatable, Identifiable {

@@ -4376,6 +4376,57 @@
         }
       }
     },
+    "notify.group.done": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d finished"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d session xong"
+          }
+        }
+      }
+    },
+    "notify.group.more": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": " (+%d more)"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": " (+%d session nữa)"
+          }
+        }
+      }
+    },
+    "notify.group.waiting": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d need you"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d đang chờ chủ nhân"
+          }
+        }
+      }
+    },
     "notify.open": {
       "extractionState": "manual",
       "localizations": {

@@ -179,6 +179,7 @@ record! {
             working_ms: JsNum,
             waiting_ms: JsNum,
             origin: String,
+            provider: String,
         }
     }
 }

@@ -40,4 +40,20 @@ final class ResumeProviderTests: XCTestCase {
         XCTAssertEqual(d.all.first { $0.id == "a" }?.model, "gpt-5")
         XCTAssertNil(d.all.first { $0.id == "b" }?.model)
     }
+
+    func testRecordedProviderBeatsModelGuess() throws {
+        XCTAssertEqual(ResumeProvider.resolve(live: nil, recorded: .codex, model: "claude-opus-4"), .codex)
+        XCTAssertEqual(ResumeProvider.resolve(live: .claude, recorded: .codex, model: nil), .claude)
+        XCTAssertNil(ResumeProvider.resolve(live: nil, recorded: .deepseek, model: "gpt-5"))
+        var st = MonitorState()
+        let events = [
+            #"{"type":"history.data","payload":{"sessions":[]}}"#,
+            #"{"type":"history.added","payload":{"id":"c","title":"T","cwd":"/w","sessionId":"s3","provider":"codex","startedAt":"2026-12-01T10:00:00Z","endedAt":"2026-12-01T11:00:00Z"}}"#,
+            #"{"type":"history.added","payload":{"id":"d","title":"U","cwd":"/w","sessionId":"s4","provider":"mystery","startedAt":"2026-12-01T10:00:00Z","endedAt":"2026-12-01T11:00:00Z"}}"#,
+        ]
+        for e in events { st.apply(MonitorWire.parse(#"{"events":[\#(e)]}"#)!) }
+        let d = HistoryData.derive(sessions: [], spans: [], feed: st.history, now: Date(), timeZone: .current)
+        XCTAssertEqual(d.all.first { $0.id == "c" }?.provider, .codex)
+        XCTAssertNil(d.all.first { $0.id == "d" }?.provider)
+    }
 }

@@ -7,6 +7,7 @@ struct FeedRecord: Decodable {
     var cwd: String?
     var sessionId: String?
     var model: String?
+    var provider: String?
     var startedAt: String?
     var endedAt: String
 }
@@ -27,7 +28,7 @@ extension HistoryData {
                 let minutes: Int? = started.flatMap { s in end.map { max(Int($0.timeIntervalSince(s)), 0) / 60 } }
                 return HistoryRow(
                     id: r.id, title: r.title, project: Format.lastPathComponent(r.cwd ?? "") ?? "", status: .done, started: started ?? end,
-                    minutes: minutes, live: false, cwd: r.cwd, sessionId: r.sessionId, model: r.model
+                    minutes: minutes, live: false, cwd: r.cwd, sessionId: r.sessionId, model: r.model, provider: r.provider.flatMap(Provider.init(rawValue:))
                 )
             }
             var rows = d.all + ended

@@ -13,6 +13,7 @@ public struct OutgoingNotification: Sendable, Equatable {
     public var urgent: Bool
     public var viewChanges: Bool = false
     public var reply: Bool = false
+    public var replaces: [String] = []
 
     public static func make(_ e: NotifyEvent, coalesced: Int, now: Date = Date()) -> OutgoingNotification {
         var n = base(e, coalesced: coalesced, now: now)
@@ -34,6 +35,19 @@ public struct OutgoingNotification: Sendable, Equatable {
             machine: e.session.machine, session: e.session.id, urgent: urgent
         )
     }
+
+    public static func group(_ g: NotifyGroup, lead: SessionRef, members: [SessionRef]) -> OutgoingNotification {
+        var parts: [String] = []
+        if g.done > 0 { parts.append(L.f("notify.group.done", g.done)) }
+        if g.waiting > 0 { parts.append(L.f("notify.group.waiting", g.waiting)) }
+        let names = g.namesMore > 0 ? g.namesShown + L.f("notify.group.more", g.namesMore) : g.namesShown
+        var n = OutgoingNotification(
+            id: g.tag, thread: "group", title: NotificationText.sanitize(parts.joined(separator: ", ")), body: NotificationText.sanitize(names),
+            machine: lead.machine, session: lead.id, urgent: false
+        )
+        n.replaces = members.map { "session:\($0.machine)/\($0.id)" }
+        return n
+    }
 }
 
 public protocol NotificationPoster: Sendable {
@@ -54,6 +68,8 @@ public actor RecordingPoster: NotificationPoster {
 public final class Notifier {
     private var tracker = NotifyTracker()
     private var policy: NotifyPolicy
+    private var group: NotifyGroup?
+    private var groupRefs: [String: SessionRef] = [:]
     private let poster: any NotificationPoster
     public var enabled: () -> Bool
     public var appActive: () -> Bool
@@ -71,11 +87,26 @@ public final class Notifier {
         guard enabled(), !appActive() else { return [] }
         var out: [OutgoingNotification] = []
         for e in events {
-            if case .deliver(let ev, let n) = policy.decide(e, now: now) { out.append(.make(ev, coalesced: n, now: now)) }
+            if let g = grouped(e, now: now) {
+                out.append(g)
+            } else if case .deliver(let ev, let n) = policy.decide(e, now: now) {
+                out.append(.make(ev, coalesced: n, now: now))
+            }
         }
         let poster = self.poster
         for n in out { Task { await poster.post(n) } }
         return out
+    }
+
+    private func grouped(_ e: NotifyEvent, now: Date) -> OutgoingNotification? {
+        guard e.kind == .done || e.kind == .waiting else { return nil }
+        let key = "\(e.session.machine)/\(e.session.id)"
+        let g = NotifyGroup.join(group, atMs: now.timeIntervalSince1970 * 1000, member: NotifyGroupMember(id: key, name: e.title, waiting: e.kind == .waiting))
+        group = g
+        groupRefs[key] = e.session
+        groupRefs = groupRefs.filter { ref in g.members.contains { $0.id == ref.key } }
+        guard g.merged, let lead = g.leadId.flatMap({ groupRefs[$0] }) else { return nil }
+        return .group(g, lead: lead, members: g.members.compactMap { groupRefs[$0.id] })
     }
 }
 
@@ -143,6 +174,7 @@ public final class UserNotificationPoster: NSObject, NotificationPoster, UNUserN
     public func post(_ n: OutgoingNotification) async {
         let center = UNUserNotificationCenter.current()
         guard await authorize() else { return }
+        if !n.replaces.isEmpty { center.removeDeliveredNotifications(withIdentifiers: n.replaces) }
         let content = UNMutableNotificationContent()
         content.title = n.title
         content.body = n.body

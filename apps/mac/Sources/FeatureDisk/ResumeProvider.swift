@@ -12,8 +12,9 @@ public enum ResumeProvider {
         return nil
     }
 
-    public static func resolve(live: Provider?, model: String?) -> Provider? {
+    public static func resolve(live: Provider?, recorded: Provider? = nil, model: String?) -> Provider? {
         if let live { return live == .claude || live == .codex ? live : nil }
+        if let recorded { return recorded == .claude || recorded == .codex ? recorded : nil }
         return infer(model: model)
     }
 }

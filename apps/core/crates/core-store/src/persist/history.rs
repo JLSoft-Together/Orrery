@@ -44,6 +44,7 @@ fn parse_record(v: &Value, zone: Zone) -> Option<SessionRecord> {
         working_ms: num(r, "workingMs").map(JsNum),
         waiting_ms: num(r, "waitingMs").map(JsNum),
         origin: None,
+        provider: text(r, "provider"),
     })
 }
 
@@ -166,6 +167,18 @@ mod tests {
         assert_eq!(list.len(), 1);
         assert_eq!((list[0].input_tokens, list[0].output_tokens, list[0].model.clone()), (0, 0, None));
         assert_eq!(list[0].cost_usd, Some(JsNum(1.5)));
+        assert_eq!(list[0].provider, None);
         let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn provider_round_trips_and_old_records_have_none() {
+        let mut r = record("p");
+        assert_eq!(r.provider, None);
+        assert!(!serde_json::to_string(&r).unwrap().contains("provider"));
+        r.provider = Some("codex".into());
+        let v = serde_json::to_value(&r).unwrap();
+        assert_eq!(v["provider"], "codex");
+        assert_eq!(parse_record(&v, Zone::Fixed(0)).and_then(|x| x.provider).as_deref(), Some("codex"));
     }
 }

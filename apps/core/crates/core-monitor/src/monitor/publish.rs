@@ -133,6 +133,7 @@ impl Monitor {
         let ended_at = terminal.ended_at.clone()?;
         let agents: Vec<_> = store.agents_of(id).into_iter().filter(|a| a.provider != Some(Provider::Codex)).collect();
         let main = agents.iter().find(|a| a.role == AgentRole::Main);
+        let provider = store.agents_of(id).into_iter().find(|a| a.role == AgentRole::Main).and_then(|a| a.provider).map(|p| p.as_str().to_owned());
         let totals = self.stores.timeline.totals(id);
         let (mut input, mut output, mut cache) = (0u64, 0u64, 0u64);
         for a in &agents {
@@ -159,6 +160,7 @@ impl Monitor {
             working_ms: (totals.working != 0.0).then_some(JsNum(totals.working)),
             waiting_ms: (totals.waiting != 0.0).then_some(JsNum(totals.waiting)),
             origin: Some(core_store::persist::origin::classify(terminal.cwd.as_deref(), &title, terminal.git_branch.as_deref()).to_owned()),
+            provider,
         })
     }
 

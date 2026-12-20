@@ -414,6 +414,7 @@ export interface SessionRecord {
   workingMs?: number
   waitingMs?: number
   origin?: SessionOrigin
+  provider?: Provider
 }
 
 export type SessionOrigin = 'mine' | 'machine'

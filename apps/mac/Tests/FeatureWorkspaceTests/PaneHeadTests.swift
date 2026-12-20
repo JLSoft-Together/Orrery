@@ -61,4 +61,34 @@ final class PaneHeadTests: XCTestCase {
         entries.first { $0.id == "gitLog" }?.run()
         XCTAssertEqual(opened, [.log])
     }
+
+    func testNarrowHeadMovesModeIntoMoreMenuFromCore() {
+        let tab = PaneTab(id: "t1", source: .session(ref), title: "a", cwd: "/w")
+        let wide = PaneHeadPlan.make(tab: tab, info: info(), focusMode: false, zoomHidden: 0, queueCount: 0, width: 480)
+        XCTAssertTrue(wide.pinned.contains(.mode))
+        XCTAssertEqual(wide.more, [.queue])
+        let narrow = PaneHeadPlan.make(tab: tab, info: info(), focusMode: false, zoomHidden: 0, queueCount: 0, width: 150)
+        XCTAssertFalse(narrow.pinned.contains(.mode))
+        XCTAssertEqual(narrow.more, [.mode, .queue])
+        let shell = PaneHeadPlan.make(tab: PaneTab(id: "t3", source: .shell, title: "sh", cwd: "/w"), info: info(), focusMode: false, zoomHidden: 0, queueCount: 0, width: 150)
+        XCTAssertEqual(shell.more, [])
+        XCTAssertEqual(HeadActions.plan(agent: true, chat: true, width: 210).pinned, [.chat])
+    }
+
+    func testMoreEntriesLeadTheMenu() {
+        let m = WorkspaceModel(defaults: UserDefaults(suiteName: "ws.head.\(UUID().uuidString)")!)
+        m.layout.openShell(title: "sh", cwd: "/w")
+        let tab = m.layout.allTabs[0]
+        var queued = 0
+        var hooks = WorkspaceHooks(
+            header: { _ in PaneHeaderInfo(machine: "L", project: nil, branch: nil, status: nil) }, tabStatus: { _ in nil },
+            newShell: {}, splitRight: {}, closeTab: { _ in }, openTool: { _, _ in }
+        )
+        hooks.queue = { _ in queued += 1 }
+        let entries = PaneHeadMenu.entries(tab: tab, model: m, hooks: hooks, more: [.mode, .queue])
+        XCTAssertEqual(Array(entries.prefix(2).map(\.id)), ["more.mode", "more.queue"])
+        XCTAssertTrue(entries[2].separatorBefore)
+        entries[1].run()
+        XCTAssertEqual(queued, 1)
+    }
 }

@@ -7,6 +7,7 @@ struct PaneHeader: View {
     @State private var hovering = false
     @State private var menuOpen = false
     @State private var clashOpen = false
+    @State private var width: Double?
     let tab: PaneTab
     let info: PaneHeaderInfo
     let focused: Bool
@@ -17,13 +18,13 @@ struct PaneHeader: View {
     var body: some View {
         let hidden = model.zoomHidden(tabId: tab.id)
         let queue = hooks.queueCount(tab)
-        let plan = PaneHeadPlan.make(tab: tab, info: info, focusMode: model.isFocusMode, zoomHidden: hidden, queueCount: queue)
+        let plan = PaneHeadPlan.make(tab: tab, info: info, focusMode: model.isFocusMode, zoomHidden: hidden, queueCount: queue, width: width)
         HStack(spacing: Space.sm) {
             name
             Spacer(minLength: Space.sm)
-            ForEach(plan.pinned, id: \.self) { slot($0, hidden: hidden, queue: queue) }
+            ForEach(plan.pinned, id: \.self) { slot($0, hidden: hidden, queue: queue, more: plan.more) }
             if PaneHeadPlan.showsHover(focused: focused, hovering: hovering) {
-                ForEach(plan.hover, id: \.self) { slot($0, hidden: hidden, queue: queue) }
+                ForEach(plan.hover, id: \.self) { slot($0, hidden: hidden, queue: queue, more: plan.more) }
             }
         }
         .padding(.leading, Dim.PaneHead.padLeft)
@@ -33,22 +34,23 @@ struct PaneHeader: View {
         .hairline(.bottom)
         .contentShape(Rectangle())
         .onHover { hovering = $0 }
+        .onGeometryChange(for: Double.self) { Double($0.size.width) } action: { width = $0 }
         .accessibilityElement(children: .contain)
         .accessibilityActions {
             if !PaneHeadPlan.showsHover(focused: focused, hovering: hovering) {
-                ForEach(plan.hover, id: \.self) { hiddenAction($0, queue: queue) }
+                ForEach(plan.hover, id: \.self) { hiddenAction($0, plan: plan) }
             }
         }
         .kitID("ws", "pane-head-\(tab.id)")
     }
 
-    @ViewBuilder private func hiddenAction(_ s: PaneHeadSlot, queue: Int) -> some View {
+    @ViewBuilder private func hiddenAction(_ s: PaneHeadSlot, plan: PaneHeadPlan) -> some View {
         switch s {
         case .queue: Button(L.s("ws.queue")) { hooks.queue(tab) }
         case .openFiles: Button(L.s(CommandId.files.titleKey)) { hooks.openTool(.files, tab) }
         case .openChanges: Button(L.s(CommandId.changes.titleKey)) { hooks.openTool(.changes, tab) }
         case .openLog: Button(L.s(CommandId.gitLog.titleKey)) { hooks.openTool(.log, tab) }
-        case .menu: Button(L.s("ws.paneMenu")) { KitMenu.pop(PaneHeadMenu.entries(tab: tab, model: model, hooks: hooks)) }
+        case .menu: Button(L.s("ws.paneMenu")) { KitMenu.pop(PaneHeadMenu.entries(tab: tab, model: model, hooks: hooks, more: plan.more)) }
         default: EmptyView()
         }
     }
@@ -73,7 +75,7 @@ struct PaneHeader: View {
         .kitID("ws", "pane-grip-\(tab.id)")
     }
 
-    @ViewBuilder private func slot(_ s: PaneHeadSlot, hidden: Int, queue: Int) -> some View {
+    @ViewBuilder private func slot(_ s: PaneHeadSlot, hidden: Int, queue: Int, more: [PaneHeadMore]) -> some View {
         switch s {
         case .status:
             if let status = info.status {
@@ -117,7 +119,7 @@ struct PaneHeader: View {
             IconButton(.more, label: L.s("ws.paneMenu"), size: .sm, id: "ws-head-menu") {
                 menuOpen.toggle()
             }
-            .kitMenuPopover(isPresented: $menuOpen, entries: PaneHeadMenu.entries(tab: tab, model: model, hooks: hooks))
+            .kitMenuPopover(isPresented: $menuOpen, entries: PaneHeadMenu.entries(tab: tab, model: model, hooks: hooks, more: more))
         }
     }
 
@@ -130,8 +132,18 @@ struct PaneHeader: View {
 
 @MainActor
 enum PaneHeadMenu {
-    static func entries(tab: PaneTab, model: WorkspaceModel, hooks: WorkspaceHooks) -> [MenuEntry] {
-        var out: [MenuEntry] = []
+    static func entries(tab: PaneTab, model: WorkspaceModel, hooks: WorkspaceHooks, more: [PaneHeadMore] = []) -> [MenuEntry] {
+        var out: [MenuEntry] = more.map { m in
+            switch m {
+            case .mode:
+                let next: PaneMode = tab.mode == .terminal ? .chat : .terminal
+                let title = L.f("ws.mode.switchTo", L.s(next == .chat ? "ws.mode.chat" : "ws.mode.terminal"))
+                return MenuEntry(id: "more.mode", title: title, icon: next == .chat ? .chat : .terminal) { model.layout.setMode(tab.id, next) }
+            case .queue:
+                return MenuEntry(id: "more.queue", title: L.s("ws.queue"), icon: .queue) { hooks.queue(tab) }
+            }
+        }
+        let head = out.count
         if tab.cwd != nil {
             out.append(MenuEntry(id: "files", title: L.s(CommandId.files.titleKey), icon: .folder) { hooks.openTool(.files, tab) })
             out.append(MenuEntry(id: "changes", title: L.s(CommandId.changes.titleKey), icon: .diff) { hooks.openTool(.changes, tab) })
@@ -143,6 +155,7 @@ enum PaneHeadMenu {
         out.append(MenuEntry(id: "focus", title: L.s(model.isFocusMode ? "ws.menu.focus.off" : "ws.menu.focus.on"), icon: .focus) { hooks.toggleFocus() })
         var layout = PaneLayoutMenu.entries(model: model, tab: tab, hooks: hooks)
         if !layout.isEmpty { layout[0].separatorBefore = true }
+        if head > 0, out.count > head { out[head].separatorBefore = true }
         return out + layout
     }
 }

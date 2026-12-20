@@ -93,3 +93,4 @@ Nhật ký chạy dần, mới nhất ở cuối. Trạng thái từng WP: `wp-s
 - [x] Gate 7 xanh: 1369 test / 0 fail serial, lint 3 sạch. Push.
 - [x] Đợt 7 code: P4.14b (Inbox section, chip popover, Hoàn tác), P10.5b (density / clearTerm / starsPanels, theme-grid), P5.13b (+N, F2, defaults theo project, resume, mở nhanh).
 - [x] Gate 8: 1382 pass / 14 fail (13 galaxy do starsPanels mặc định bật, inbox ghi baseline). FIX-B7 (sonnet): resume suy provider từ model, starsPanels mặc định tắt, tab strip đo width + clip, F2 nhường terminal, cache resume + timeout 5s, chip +N icon + a11y, toast Undo gộp.
+- [x] Gate 9 xanh: 1416 test / 0 fail serial, arch 25. Push.

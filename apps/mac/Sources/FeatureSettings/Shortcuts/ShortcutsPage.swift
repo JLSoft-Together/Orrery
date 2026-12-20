@@ -25,6 +25,9 @@ struct ShortcutsPage: View {
             ShortcutRows(shortcuts: shortcuts, flash: model.flash == "shortcuts")
         }
         SetGroup(L.s("settings.shortcuts.local")) {
+            SettingsRow(L.s("settings.help.palette"), detail: L.s("settings.help.palette.detail")) { KeyHint(Shortcut("k", .command)) }
+            SettingsRow(L.s("settings.help.jump"), detail: L.s("settings.help.jump.detail")) { KeyHint(Shortcut("j", .command)) }
+            SettingsRow(L.s("settings.help.needsYou"), detail: L.s("settings.help.needsYou.detail")) { KeyHint(Shortcut("i", .command)) }
             SettingsRow(L.s("settings.shortcuts.model")) { KeyHint(Shortcut("m", .option)) }
             SettingsRow(L.s("settings.shortcuts.commit")) { KeyHint(Shortcut("↩", .command)) }
             SettingsRow(L.s("settings.shortcuts.comment")) { KitText(L.s("settings.shortcuts.comment.keys"), .small, tone: .secondary) }

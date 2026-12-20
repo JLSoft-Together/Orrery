@@ -73,7 +73,7 @@ struct RailIconButton<Glyph: View, Badge: View>: View {
         Button(action: action) {
             glyph
                 .frame(maxWidth: .infinity, minHeight: Size.row, maxHeight: Size.row)
-                .background(KitShape.control.fill(selected ? p.selected.color : hovering ? p.hover.color : Color.clear))
+                .background(KitShape.control.fill(selected ? p.ink.with(alpha: Dim.Tint.selected(dark: p.isDark)).color : hovering ? p.ink.with(alpha: Dim.Tint.hover(dark: p.isDark)).color : Color.clear))
                 .overlay(alignment: .topTrailing) { badge }
                 .contentShape(Rectangle())
         }

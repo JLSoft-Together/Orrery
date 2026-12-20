@@ -117,8 +117,37 @@ public enum SettingsRegistry {
     public static func search(_ query: String, label: (String) -> String) -> [SettingsEntry] {
         let q = fold(query.trimmingCharacters(in: .whitespacesAndNewlines))
         guard !q.isEmpty else { return [] }
-        let labelHits = index.filter { matches(q, fold("\(label($0.labelKey)) \(bilingual($0.labelKey))")) }
-        let rest = index.filter { e in !labelHits.contains(e) && matches(q, fold(haystack(e, label: label))) }
+        let labelHits = index.filter { matches(q, foldedLabel($0)) || matches(q, fold(label($0.labelKey))) }
+        let labelIds = Set(labelHits.map(\.id))
+        let rest = index.filter { e in !labelIds.contains(e.id) && (matches(q, foldedFull(e)) || matches(q, fold(currentText(e, label: label)))) }
         return labelHits + rest
+    }
+
+    static func currentText(_ e: SettingsEntry, label: (String) -> String) -> String {
+        [e.labelKey, e.detailKey, e.longKey, e.page.titleKey].compactMap { $0 }.map(label).joined(separator: " ")
+    }
+
+    static func foldedLabel(_ e: SettingsEntry) -> String { HaystackCache.shared.entry(e).label }
+
+    static func foldedFull(_ e: SettingsEntry) -> String { HaystackCache.shared.entry(e).full }
+}
+
+final class HaystackCache: @unchecked Sendable {
+    static let shared = HaystackCache()
+    private let lock = NSLock()
+    private var store: [String: (label: String, full: String)] = [:]
+
+    func entry(_ e: SettingsEntry) -> (label: String, full: String) {
+        lock.lock()
+        defer { lock.unlock() }
+        if let hit = store[e.id] { return hit }
+        let keys = [e.labelKey, e.detailKey, e.longKey, e.page.titleKey].compactMap { $0 }
+        let both = keys.map(SettingsRegistry.bilingual).joined(separator: " ")
+        let built = (
+            label: SettingsRegistry.fold(SettingsRegistry.bilingual(e.labelKey)),
+            full: SettingsRegistry.fold("\(both) \(e.words) \(e.page.rawValue)")
+        )
+        store[e.id] = built
+        return built
     }
 }

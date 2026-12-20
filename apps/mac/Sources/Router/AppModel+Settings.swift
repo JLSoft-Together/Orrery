@@ -6,6 +6,7 @@ extension AppModel {
 
     public func openSettings(_ target: String? = nil) {
         if let target { settings.navigate(to: target) }
+        if compact { compact = false }
         guard page != .settings else { return }
         overlay = nil
         settingsReturn = page

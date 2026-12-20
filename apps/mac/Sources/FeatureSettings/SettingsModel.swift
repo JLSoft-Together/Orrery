@@ -23,11 +23,17 @@ public struct AboutInfo: Sendable, Equatable {
     }
 }
 
+struct HitsKey: Equatable {
+    let query: String
+    let language: AppLanguage
+    let env: SettingsEnv
+}
+
 @MainActor
 @Observable
 public final class SettingsModel {
     public static let fontRange = 10...22
-    public static let defaultFontSize = 13
+    public static let defaultFontSize = Prefs.terminalFontSizeDefault
     public static let flashSeconds = SettingsGate.flashSeconds
 
     public let theme: ThemeStore
@@ -96,6 +102,7 @@ public final class SettingsModel {
     @ObservationIgnored public var onLanguage: (() -> Void)?
     @ObservationIgnored public var onFontSize: ((Int) -> Void)?
     @ObservationIgnored private let defaults: UserDefaults
+    @ObservationIgnored private var hitsMemo: (key: HitsKey, hits: [SettingsEntry])?
     @ObservationIgnored private var flashTask: Task<Void, Never>?
 
     public init(theme: ThemeStore, env: SettingsEnv = .mac, defaults: UserDefaults = .standard) {
@@ -118,7 +125,11 @@ public final class SettingsModel {
     }
 
     public var hits: [SettingsEntry] {
-        SettingsGate.hits(SettingsRegistry.search(query) { L.s($0) }, env)
+        let key = HitsKey(query: trimmedQuery, language: language, env: env)
+        if let memo = hitsMemo, memo.key == key { return memo.hits }
+        let value = SettingsGate.hits(SettingsRegistry.search(key.query) { L.s($0) }, env)
+        hitsMemo = (key, value)
+        return value
     }
 
     public var trimmedQuery: String {
@@ -180,7 +191,7 @@ public final class SettingsModel {
 
     public func refreshPage() async {
         loginState = loginItem?.get()
-        await channels.refresh(page)
+        await channels.refresh(page, env: env)
         if page == .about { await update.refresh() }
     }
 

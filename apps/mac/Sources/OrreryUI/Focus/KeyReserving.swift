@@ -16,6 +16,11 @@ public enum KeyFocus {
         return v.active
     }
 
+    public static func editingText(_ responder: NSResponder?) -> Bool {
+        if let tv = responder as? NSTextView { return tv.isEditable }
+        return responder is NSTextField
+    }
+
     public static func reserving(_ responder: NSResponder?) -> Bool {
         var r = responder
         while let cur = r {

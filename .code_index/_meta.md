@@ -21,13 +21,6 @@
 - 2026-12-18 ORCA-OP10: parity test `orca_parity*.rs` + `DEVIATIONS`, cảnh ảnh Orca (`win-e2e-orca.md`), 110 ảnh neutral ở `.jin/shots-op10`, 6 lệch đo được + 8 lệch nhìn thấy trong `ORCA-OP10-report.md`
 - 2026-12-18 ORCA-FIX10A: header pane gập theo bề rộng đo thật + dải tab lên titlebar khi 1 nhóm (`win-workspace.md`, `win-shell.md`); pill trạng thái luôn icon + chữ, không có bậc icon-only; bỏ lệch `ws.strip.in-titlebar`
 - 2026-12-18 ORCA-FIX10B: ô stash framed, chip palette, diff 19, Files empty ring, chip TODO 1 hàng (`win-files.md`, `win-kit.md`), toolbar Quỹ đạo Board 3 hàng; test `fix10b_forms`
-- 2026-12-18 ORCA-FIX11A: sidebar phải 350 cho Changes / Files / Git log, Ctrl+Alt+B (mac Cmd+L), kéo rộng, nhớ prefs, mặc định đóng; `DEVIATIONS` rỗng
-- 2026-12-18 ORCA-FIX11B: hàng Changes theo Orca, cung graph + node boundary, hàng file commit, thẻ ghi chú 420, connector split tint; test `fix11b_rows`
-- 2026-12-18 ORCA-FIX11C: Files chữ trạng thái git, icon loại file, hàng tìm 28/20, markdown bảng / code / quote theo Orca, editor 14/19; test `files_fix11c`
-- 2026-12-18 ORCA-FIX12A: sidebar phải chế độ gọn cho Changes / Git log, cờ push không bị sidebar lấy, hàng Changes icon / +a -r / chấm stage
-- 2026-12-18 ORCA-FIX12B: hover vạch tab, seam trễ 200ms, lề chat 16 từ 640; test `ws_fix12b`
-- 2026-12-18 ORCA-FIX12C: toast gập, scrollbar editor, MarksGate, tiêu đề bảng in hoa, màu M/D Orca, hàng phím tắt đều
-- 2026-12-18 ORCA-FIX12D: sidebar phải cao hết cửa sổ theo Orca bản Windows, titlebar dừng ở mép sidebar
 - 2026-12-18 G2-INSTALLER: bộ cài native nhận + gỡ Tauri 4.x (`/S /UPDATE`, max 60s), template NSIS riêng (cargo-packager 0.11.8 ghim), Packager.toml bỏ khoá lạ, bỏ kênh tauri; test `dist-native-nsis.test.mjs`
 - 2026-12-20 MAC-BASE-1220: dựng lại core mac, neutral + Geist mặc định, attach cài preview::ipc, snapshot ghim font system; chi tiết mac-appearance.md
 - MAC-P7.19: ghi chú diff dùng core notes_prompt qua ffi git_diff_notes, nút + gutter, danh sách đầu diff (mac-git-diff.md)
@@ -37,3 +30,5 @@
 - 2026-12-20 MAC-ORCA-D1: Changes h24 + `+a -r` (numstat), diff 3 mức màu + codeRow 19, Files h26, git log làn 11 / 5 màu / node HEAD + merge, chip phạm vi palette; chi tiết mac-git-orca.md
 - 2026-12-20 MAC-ORCA-D2: Settings mac thành trang `AppPage.settings` trong cửa sổ chính (bỏ `SettingsWindow`), 8 nhóm (Chung, Giao diện, Terminal và editor, Agent và session, Thông báo, Kết nối, Phím tắt, Giới thiệu và dữ liệu), mục hiếm gập Nâng cao, tìm en + vi theo nhãn + mô tả, Esc / Quay lại; xem mac-settings-page.md
 - 2026-12-20 MAC-ORCA-C1: app rail 40 (8 trang + Settings / Help), sidebar phải 350 Changes / Files / Git log (mặc định đóng, Cmd+L, pref `ccm.workspace.rightSide.*`), header pane 24 gộp (pill + nút hover); chi tiết mac-orca-shell.md
+- 2026-12-20 MAC-FIX-B3: sửa review batch 3 (openSettings thoát compact, badge staged, search cache + memo, Esc ô nhập, note mức file, numstat song song, a11y header, ScopeChip, 13 vi phạm raw-style); chi tiết mac-settings-page.md / mac-git-orca.md / mac-orca-shell.md
+- 2026-12-20 MAC-ORCA-C2: tab h26 + vạch ngăn, rail 280 + hàng 28 / 24 + thẻ worktree 2 dòng + tint rail, mark trạng thái (vòng cung / bong bóng / tick), chat 736 + composer icon gửi, divider trễ 200 ms, terminal 14 mặc định (register) + line fit dấu Việt, pane terminal không focus 0.9; chi tiết mac-orca-workspace.md

@@ -1,17 +1,27 @@
 import SwiftUI
 
+public enum ListRowTint: Sendable, Equatable {
+    case standard, rail
+}
+
 public struct ListRowStyle: Sendable, Equatable {
     public var height: CGFloat
     public var radius: CGFloat?
     public var text: TypeStyle
+    public var tint: ListRowTint
 
-    public init(height: CGFloat = Size.row, radius: CGFloat? = nil, text: TypeStyle = .body) {
+    public init(height: CGFloat = Size.row, radius: CGFloat? = nil, text: TypeStyle = .body, tint: ListRowTint = .standard) {
         self.height = height
         self.radius = radius
         self.text = text
+        self.tint = tint
     }
 
     public static let standard = ListRowStyle()
+    public static let railHost = ListRowStyle(height: Dim.Rail.hostRow, radius: Dim.Rail.hostRadius, text: .body, tint: .rail)
+    public static let railProject = ListRowStyle(height: Dim.Rail.projectRow, radius: Dim.RailRows.projectRadius, text: .body, tint: .rail)
+    public static let railWorktree = ListRowStyle(height: Dim.RailRows.worktree, radius: Dim.Rail.cardRadius, text: .body, tint: .rail)
+    public static let railAgent = ListRowStyle(height: Dim.Rail.agentRow, radius: Dim.Rail.agentRadius, text: .small, tint: .rail)
     public static let files = ListRowStyle(height: Dim.Files.row, radius: Dim.Files.rowRadius, text: .small)
 }
 
@@ -29,6 +39,7 @@ public struct ListRow<Leading: View, Extra: View, Trailing: View>: View {
     let leading: Leading
     let extra: Extra
     let trailing: Trailing
+    var subtitleText: String?
 
     public init(
         _ title: String, depth: Int = 0, fold: Bool? = nil, selected: Bool = false, strong: Bool = false, style: ListRowStyle = .standard,
@@ -66,14 +77,14 @@ public struct ListRow<Leading: View, Extra: View, Trailing: View>: View {
             }
             leading
             TitleFirstLayout(spacing: Space.sm) {
-                KitText(title, style.text, tone: selected || strong ? .primary : .secondary)
+                titleBlock
                 HStack(spacing: Space.sm) { extra }.frame(minWidth: 0, maxWidth: .infinity, alignment: .trailing).clipped()
                 HStack(spacing: Space.sm) { trailing }
             }
         }
         .padding(.horizontal, Space.md)
         .frame(height: style.height)
-        .background(rowShape.fill((selected ? p.selected : hovering ? p.hover : RGBA(0, alpha: 0)).color))
+        .background(rowShape.fill(fillColor(p).color))
         .overlay(alignment: .leading) { guides(p) }
         .contentShape(Rectangle())
         .onTapGesture(perform: onTap)
@@ -83,6 +94,31 @@ public struct ListRow<Leading: View, Extra: View, Trailing: View>: View {
         .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
         .accessibilityAction { onTap() }
         .accessibilityAction(named: L.s(fold == true ? "rail.collapse" : "rail.expand")) { if fold != nil { onFold() } }
+    }
+
+    @ViewBuilder private var titleBlock: some View {
+        let tone: Tone = selected || strong ? .primary : .secondary
+        if let subtitleText {
+            VStack(alignment: .leading, spacing: Dim.RailRows.worktreeTitleGap) {
+                KitText(title, style.text, tone: tone)
+                KitText(subtitleText, .tiny, tone: .tertiary)
+            }
+        } else {
+            KitText(title, style.text, tone: tone)
+        }
+    }
+
+    public func subtitle(_ text: String?) -> ListRow {
+        var copy = self
+        copy.subtitleText = text
+        return copy
+    }
+
+    private func fillColor(_ p: Palette) -> RGBA {
+        switch style.tint {
+        case .standard: selected ? p.selected : hovering ? p.hover : RGBA(0, alpha: 0)
+        case .rail: selected ? p.ink.with(alpha: Dim.Tint.selected(dark: p.isDark)) : hovering ? p.ink.with(alpha: Dim.Tint.hover(dark: p.isDark)) : RGBA(0, alpha: 0)
+        }
     }
 
     private var rowShape: AnyShape {

@@ -36,6 +36,7 @@ public enum Icon: String, Sendable, CaseIterable {
     case send = "paperplane"
     case working = "arrow.trianglehead.2.clockwise"
     case waiting = "clock"
+    case questionBubble = "questionmark.bubble"
     case idle = "moon"
     case done = "checkmark.circle"
     case error = "xmark.circle"
@@ -145,9 +146,9 @@ public enum Icon: String, Sendable, CaseIterable {
     public static func status(_ s: SessionStatus) -> Icon {
         switch s {
         case .working: .working
-        case .waiting: .waiting
+        case .waiting: .questionBubble
         case .idle: .idle
-        case .done: .done
+        case .done: .check
         case .error: .error
         case .stale: .offline
         case .unknown: .unknown

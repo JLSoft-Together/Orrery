@@ -32,7 +32,23 @@ struct PaneHeader: View {
         .contentShape(Rectangle())
         .onHover { hovering = $0 }
         .accessibilityElement(children: .contain)
+        .accessibilityActions {
+            if !PaneHeadPlan.showsHover(focused: focused, hovering: hovering) {
+                ForEach(plan.hover, id: \.self) { hiddenAction($0, queue: queue) }
+            }
+        }
         .kitID("ws", "pane-head-\(tab.id)")
+    }
+
+    @ViewBuilder private func hiddenAction(_ s: PaneHeadSlot, queue: Int) -> some View {
+        switch s {
+        case .queue: Button(L.s("ws.queue")) { hooks.queue(tab) }
+        case .openFiles: Button(L.s(CommandId.files.titleKey)) { hooks.openTool(.files, tab) }
+        case .openChanges: Button(L.s(CommandId.changes.titleKey)) { hooks.openTool(.changes, tab) }
+        case .openLog: Button(L.s(CommandId.gitLog.titleKey)) { hooks.openTool(.log, tab) }
+        case .menu: Button(L.s("ws.paneMenu")) { KitMenu.pop(PaneHeadMenu.entries(tab: tab, model: model, hooks: hooks)) }
+        default: EmptyView()
+        }
     }
 
     private var name: some View {
@@ -83,8 +99,9 @@ struct PaneHeader: View {
             HeadPill(L.f("ws.zoom.hidden", hidden), icon: .zoom, selected: true, help: L.s("ws.pane.unzoom"), id: "zoom-chip") { model.toggleZoom() }
         case .mode:
             let next: PaneMode = tab.mode == .terminal ? .chat : .terminal
+            let target = L.f("ws.mode.switchTo", L.s(next == .chat ? "ws.mode.chat" : "ws.mode.terminal"))
             HeadPill(L.s(tab.mode == .terminal ? "ws.mode.terminal" : "ws.mode.chat"), icon: tab.mode == .terminal ? .terminal : .chat,
-                     help: "\(L.s(next == .chat ? "ws.mode.chat" : "ws.mode.terminal")) (\(CommandId.toggleChat.shortcut?.display ?? ""))", id: "head-mode") {
+                     help: "\(target) (\(CommandId.toggleChat.shortcut?.display ?? ""))", id: "head-mode", label: target) {
                 model.layout.setMode(tab.id, next)
             }
         case .openFiles:
@@ -136,9 +153,11 @@ struct HeadPill: View {
     let selected: Bool
     let help: String
     let id: String
+    let label: String?
     let action: () -> Void
 
-    init(_ title: String, icon: Icon, tone: Tone = .secondary, selected: Bool = false, help: String, id: String, action: @escaping () -> Void) {
+    init(_ title: String, icon: Icon, tone: Tone = .secondary, selected: Bool = false, help: String, id: String, label: String? = nil, action: @escaping () -> Void) {
+        self.label = label
         self.title = title
         self.icon = icon
         self.tone = tone
@@ -153,8 +172,8 @@ struct HeadPill: View {
         let fill = selected ? p.selected : hovering ? p.hover : p.ink.with(alpha: Dim.PaneHead.renameFill)
         Button(action: action) {
             HStack(spacing: Space.xxs) {
-                Image(systemName: icon.rawValue).font(.system(size: Dim.PaneHead.badgeText))
-                Text(title).font(.system(size: Dim.PaneHead.badgeText, weight: .medium)).lineLimit(1)
+                Image(systemName: icon.rawValue).kitFont(size: Dim.PaneHead.badgeText)
+                Text(title).kitFont(size: Dim.PaneHead.badgeText, weight: .medium).lineLimit(1)
             }
             .foregroundStyle(tone.rgba(p).color)
             .padding(.horizontal, Dim.PaneHead.badgePadX)
@@ -168,7 +187,7 @@ struct HeadPill: View {
         .kitFocusable()
         .onHover { hovering = $0 }
         .help(help)
-        .accessibilityLabel(title)
+        .accessibilityLabel(label ?? title)
         .accessibilityHint(help)
         .kitID("ws", id)
     }

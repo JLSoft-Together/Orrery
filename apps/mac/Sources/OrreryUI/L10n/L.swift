@@ -33,8 +33,19 @@ public enum L {
 
     public static var bundle: Bundle { .module }
 
+    private static let enBundle = load(.en)
+    private static let viBundle = load(.vi)
+
     static func bundle(for language: AppLanguage) -> Bundle {
-        guard language != .system, let path = Bundle.module.path(forResource: language.rawValue, ofType: "lproj"), let b = Bundle(path: path) else { return .module }
+        switch language {
+        case .system: .module
+        case .en: enBundle
+        case .vi: viBundle
+        }
+    }
+
+    private static func load(_ language: AppLanguage) -> Bundle {
+        guard let path = Bundle.module.path(forResource: language.rawValue, ofType: "lproj"), let b = Bundle(path: path) else { return .module }
         return b
     }
 }

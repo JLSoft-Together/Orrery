@@ -16,14 +16,14 @@ struct ConnectPage: View {
         }
         SetGroup(L.s("set2.group.remote")) {
             if let lock = model.lock(.remote) {
-                SetLockNote(lock: lock) { model.select(lock.target) }
+                SetLockNote(lock: lock)
             } else {
                 RemoteSection(model: model)
             }
         }
         SetGroup(L.s("set2.group.android")) {
             if let lock = model.lock(.devices) {
-                SetLockNote(lock: lock) { model.select(lock.target) }
+                SetLockNote(lock: lock)
             } else {
                 DevicesSection(model: model)
             }

@@ -3,6 +3,8 @@ import AppKit
 
 public struct SplitDivider: View {
     @State private var base: CGFloat?
+    @State private var hovering = false
+    @State private var dragging = false
     let onDrag: (CGFloat) -> Void
     let onReset: () -> Void
 
@@ -13,21 +15,26 @@ public struct SplitDivider: View {
 
     public var body: some View {
         Color.clear
-            .frame(width: Size.seamHit)
+            .frame(width: DividerLook.hit)
+            .overlay { DividerChrome(vertical: true, hovering: hovering, dragging: dragging) }
             .contentShape(Rectangle())
-            .onHover { inside in
+            .delayedHover($hovering) { inside in
                 if inside { NSCursor.resizeLeftRight.push() } else { NSCursor.pop() }
             }
             .gesture(
                 DragGesture(minimumDistance: 1, coordinateSpace: .global)
                     .onChanged { v in
+                        dragging = true
                         let last = base ?? 0
                         base = v.translation.width
                         var t = Transaction()
                         t.disablesAnimations = true
                         withTransaction(t) { onDrag(v.translation.width - last) }
                     }
-                    .onEnded { _ in base = nil }
+                    .onEnded { _ in
+                        base = nil
+                        dragging = false
+                    }
             )
             .onTapGesture(count: 2, perform: onReset)
             .accessibilityLabel(L.s("ws.resize"))

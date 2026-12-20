@@ -70,10 +70,12 @@ public final class ChangesModel {
 
     public func load() async {
         if files.isEmpty { phase = .loading }
+        let repo = repo
+        let git = git
+        let numstat = Task { try? await git.numstat(repo: repo) }
         do {
             let next = try await git.status(repo: repo)
             files = next
-            stats = (try? await git.numstat(repo: repo)) ?? [:]
             phase = next.isEmpty ? .empty : .ready
             let keep = next.first { $0.path == selected } ?? next.first
             if let keep {
@@ -81,6 +83,7 @@ public final class ChangesModel {
             } else {
                 clearDiff()
             }
+            stats = await numstat.value ?? [:]
         } catch {
             files = []
             clearDiff()

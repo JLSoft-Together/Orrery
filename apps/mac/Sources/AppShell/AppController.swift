@@ -214,10 +214,12 @@ public final class AppController: NSObject {
     private func makeHooks(app: AppModel) -> MacUiHooks {
         var hooks = MacUiHooks(
             show: { [weak self] in
+                if self?.window?.isMiniaturized == true { self?.window?.deminiaturize(nil) }
                 self?.window?.makeKeyAndOrderFront(nil)
                 NSApp.activate()
             },
             settings: { [weak self] in
+                if self?.window?.isMiniaturized == true { self?.window?.deminiaturize(nil) }
                 self?.window?.makeKeyAndOrderFront(nil)
                 NSApp.activate()
                 self?.app?.openSettings()

@@ -10,6 +10,7 @@ extension AppModel {
     public var sideRightWidth: CGFloat? { sideRightAllowed ? rightSide.shownWidth : nil }
 
     public func toggleSideRight() {
+        if compact || focusMode { return }
         if page == .settings { closeSettings() }
         if page != .workspace {
             page = .workspace
@@ -28,9 +29,16 @@ extension AppModel {
     public var sideRoot: String? { toolCwd }
 
     func sideTab(_ tab: RightSideTab, root: String) -> PaneTab {
-        let id = "side-\(tab.rawValue)-\(root)"
-        toolModels.keepSide(id)
-        return PaneTab(id: id, source: tab.source, title: L.s(tab.titleKey), cwd: root)
+        PaneTab(id: sideTabId(tab, root: root), source: tab.source, title: L.s(tab.titleKey), cwd: root)
+    }
+
+    func sideTabId(_ tab: RightSideTab, root: String) -> String {
+        "side-\(tab.rawValue)-\(root)"
+    }
+
+    func keepCurrentSide() {
+        guard let root = sideRoot else { return }
+        toolModels.keepSide(sideTabId(rightSide.tab, root: root))
     }
 }
 
@@ -47,5 +55,6 @@ struct SideRightSlot: View {
                     .kitSurface(.surface)
             }
         }
+        .task(id: "\(app.rightSide.tab.rawValue)|\(app.sideRoot ?? "")") { app.keepCurrentSide() }
     }
 }

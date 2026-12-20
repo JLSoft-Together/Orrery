@@ -69,16 +69,49 @@ public struct PromptBox<Tools: View>: View {
     }
 
     public var body: some View {
-        VStack(alignment: .leading, spacing: Space.md) {
-            KitText(placeholder, .body, tone: .tertiary, lines: 2)
-                .frame(maxWidth: .infinity, minHeight: Size.promptMin, alignment: .topLeading)
-            HStack(spacing: Space.sm) { tools }
+        VStack(alignment: .leading, spacing: Dim.Composer.gap) {
+            KitText(placeholder, .bodyLarge, tone: .tertiary, lines: 2)
+                .padding(.horizontal, Dim.Composer.fieldPadX)
+                .padding(.top, Dim.Composer.fieldPadY)
+                .frame(maxWidth: .infinity, minHeight: Dim.Composer.fieldMin, alignment: .topLeading)
+            HStack(spacing: Dim.ChatSend.chipGap) { tools }
         }
-        .padding(.horizontal, Space.lg)
-        .padding(.vertical, Space.md)
-        .elevation(.raised, surface: .raised)
+        .padding(Dim.Composer.pad)
+        .elevation(.raised, surface: .raised, radius: Dim.Composer.radius)
         .accessibilityElement(children: .contain)
         .accessibilityLabel(placeholder)
     }
 }
 
+
+public struct ComposerSendButton: View {
+    @Environment(ThemeStore.self) private var theme
+    @State private var hovering = false
+    let label: String
+    let enabled: Bool
+    let action: () -> Void
+
+    public init(label: String, enabled: Bool, action: @escaping () -> Void) {
+        self.label = label
+        self.enabled = enabled
+        self.action = action
+    }
+
+    public var body: some View {
+        let p = theme.palette
+        Button(action: action) {
+            KitIcon(.send, size: .lg, tone: enabled ? .inverse : .tertiary)
+                .frame(width: Dim.ChatSend.button, height: Dim.ChatSend.button)
+                .background(Circle().fill((enabled ? p.accent : p.ink.with(alpha: hovering ? Dim.Tint.selected(dark: p.isDark) : Dim.Tint.hover(dark: p.isDark))).color))
+                .contentShape(Circle())
+        }
+        .buttonStyle(.plain)
+        .focusEffectDisabled()
+        .kitFocusable()
+        .disabled(!enabled)
+        .onHover { hovering = $0 }
+        .help(label)
+        .accessibilityLabel(label)
+        .kitID("button", "composer-send")
+    }
+}

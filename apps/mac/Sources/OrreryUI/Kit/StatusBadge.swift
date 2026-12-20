@@ -28,9 +28,17 @@ public struct StatusIcon: View {
     }
 
     public var body: some View {
-        KitIcon(Icon.status(status), size: size, tone: .status(status), weight: .semibold, decorative: false)
-            .symbolEffect(.rotate, options: .repeat(.continuous), isActive: status == .working && theme.motion == .full)
-            .accessibilityLabel(L.s(status.labelKey))
+        Group {
+            switch StatusMarkPlan.shape(status) {
+            case .spinner:
+                SpinnerMark(side: size.rawValue, ink: status.tint(theme.palette))
+                    .frame(width: size.rawValue + Dim.StatusMark.framePad, height: size.rawValue + Dim.StatusMark.framePad)
+            case .glyph(let icon):
+                KitIcon(icon, size: size, tone: .status(status), weight: .semibold, decorative: false)
+            }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(L.s(status.labelKey))
     }
 }
 

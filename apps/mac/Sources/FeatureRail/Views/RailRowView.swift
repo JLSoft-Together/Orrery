@@ -42,10 +42,25 @@ struct RailRowView: View {
 
     private var full: Bool { mode == .full }
 
+    private var rowStyle: ListRowStyle {
+        switch row.kind {
+        case .machine: .railHost
+        case .project: .railProject
+        case .worktree: full ? .railWorktree : .railProject
+        case .session, .agent: .railAgent
+        }
+    }
+
+    private var worktreeMeta: String? {
+        guard full, case .worktree(let count, let linked) = row.kind else { return nil }
+        let sessions = L.f(count == 1 ? "rail.worktree.session" : "rail.worktree.sessions", count)
+        return linked ? "\(sessions), \(L.s("rail.worktree"))" : sessions
+    }
+
     private var listRow: some View {
         ListRow(
             row.title, depth: row.depth, fold: row.foldable ? row.expanded : nil, selected: selected,
-            strong: row.depth < 2, onTap: onTap, onFold: onFold
+            strong: row.depth < 2, style: rowStyle, onTap: onTap, onFold: onFold
         ) {
             leading
         } extra: {
@@ -53,6 +68,7 @@ struct RailRowView: View {
         } trailing: {
             trailing
         }
+        .subtitle(worktreeMeta)
     }
 
     @ViewBuilder private var leading: some View {
@@ -81,9 +97,8 @@ struct RailRowView: View {
         case .project(let count):
             if row.marked { KitIcon(.star, size: .sm, tone: .accent).accessibilityLabel(L.s("rail.starred")) }
             if full { KitText(String(count), .small, tone: .tertiary) }
-        case .worktree(let count, let linked):
-            if full, linked { Tag(L.s("rail.worktree")) }
-            if full { KitText(String(count), .small, tone: .tertiary) }
+        case .worktree:
+            EmptyView()
         case .session(_, _, _, let since, _):
             if full, row.snoozed { KitIcon(.snooze, size: .sm, tone: .tertiary).accessibilityLabel(L.s("rail.snoozed")) }
             if full, row.noted { KitIcon(.comment, size: .sm, tone: .tertiary).accessibilityLabel(L.s("rail.noted")) }

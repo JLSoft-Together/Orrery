@@ -21,6 +21,16 @@ public final class SettingsChannelStore {
         self.hub = hub
     }
 
+    public nonisolated static func channels(for page: SettingsPage, env: SettingsEnv) -> [String] {
+        channels(for: page).filter { ch in
+            switch ch {
+            case "ccm:remote-status": SettingsGate.open(.remote, env)
+            case "ccm:dev-snapshot": SettingsGate.open(.devices, env)
+            default: true
+            }
+        }
+    }
+
     public nonisolated static func channels(for page: SettingsPage) -> [String] {
         switch page {
         case .general: ["ccm:login-item", "ccm:awake-state"]
@@ -53,8 +63,8 @@ public final class SettingsChannelStore {
         data[channel] = Load.from(r) { $0 }
     }
 
-    public func refresh(_ page: SettingsPage) async {
-        for ch in Self.channels(for: page) { await fetch(ch) }
+    public func refresh(_ page: SettingsPage, env: SettingsEnv = .mac) async {
+        for ch in Self.channels(for: page, env: env) { await fetch(ch) }
     }
 
     public func act(_ channel: String, _ args: [JSONValue], then: SettingsThen) async {

@@ -88,7 +88,8 @@ final class OrcaShellWireTests: XCTestCase {
         let (app, _) = makeApp("orca.side.lru")
         let first = app.sideTab(.log, root: "/p0")
         _ = app.logModel(for: first)
-        for i in 1...ToolModelCache.sideKeep { _ = app.sideTab(.log, root: "/p\(i)") }
+        app.toolModels.keepSide(first.id)
+        for i in 1...ToolModelCache.sideKeep { app.toolModels.keepSide(app.sideTab(.log, root: "/p\(i)").id) }
         XCTAssertNil(app.logModel(tabId: first.id))
     }
 

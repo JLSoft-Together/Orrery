@@ -54,7 +54,7 @@ public struct RailView: View {
         .onKeyPress(phases: .down) { press in RailKeys.handle(press, model: model, selected: selectedSession, actions: actions) }
         .overlay(alignment: .trailing) {
             SplitDivider { model.resize(by: $0) } onReset: { model.resetWidth() }
-                .offset(x: Size.seamHit / 2)
+                .offset(x: DividerLook.hit / 2)
         }
         .overlay(alignment: .topLeading) { peekCard(mode) }
     }

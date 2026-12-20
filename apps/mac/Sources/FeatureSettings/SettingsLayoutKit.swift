@@ -89,11 +89,11 @@ struct SetPageHeader: View {
 
 struct SetLockNote: View {
     let lock: SettingsPageLock
-    let open: () -> Void
+    var open: (() -> Void)?
 
     var body: some View {
         EmptyState(.info, title: L.s("v117set.lock.title"), message: L.s(lock.reasonKey)) {
-            KitButton(L.s(lock.actionKey), id: "settings-locked-open") { open() }
+            if let open { KitButton(L.s(lock.actionKey), id: "settings-locked-open") { open() } }
         }
         .kitID("empty", "settings-locked")
         .frame(maxWidth: .infinity)

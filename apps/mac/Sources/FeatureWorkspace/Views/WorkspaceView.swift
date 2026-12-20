@@ -44,9 +44,10 @@ struct GroupView<Pane: View>: View {
 
     var body: some View {
         VStack(spacing: 0) {
+            let activeIndex = group.tabs.firstIndex { $0.id == group.active?.id } ?? -1
             TabStrip {
-                ForEach(group.tabs) { tab in
-                    Tab(tab.title, active: tab.id == group.active?.id, groupFocused: focused) {
+                ForEach(Array(group.tabs.enumerated()), id: \.element.id) { index, tab in
+                    Tab(tab.title, active: tab.id == group.active?.id, groupFocused: focused, dividerAfter: TabDivider.between(active: activeIndex, count: group.tabs.count, index: index)) {
                         model.layout.activate(tab.id)
                     } onClose: {
                         hooks.closeTab(tab.id)
@@ -70,6 +71,7 @@ struct GroupView<Pane: View>: View {
                 pane(active, focused)
                     .id(active.id)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .opacity(PaneFocusDim.opacity(tab: active, focused: focused, groups: model.layout.groups.count))
             } else {
                 EmptyState(.terminal, title: L.s("ws.group.empty.title"), message: L.s("ws.group.empty.message"))
             }

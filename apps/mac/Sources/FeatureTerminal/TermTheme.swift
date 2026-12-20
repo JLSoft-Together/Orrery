@@ -20,6 +20,9 @@ enum TermTheme {
     }
 
     static func applyFont(size: CGFloat, to v: TerminalView) {
-        v.font = Fonts.code(size: size, scaled: false)
+        let font = Fonts.code(size: size, scaled: false)
+        v.font = font
+        let fit = TermFit.spacing(for: font)
+        if v.lineSpacing != fit { v.lineSpacing = fit }
     }
 }

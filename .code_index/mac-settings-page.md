@@ -16,3 +16,5 @@ Report: `.planning/native-ui/wp/MAC-ORCA-D2-report.md`. Quyết định: `.plann
 | `OrreryUI/Focus/KeyReserving.swift` | `KeyCapturing`: `ChordCaptureView` đang ghi thì KeyMonitor bỏ qua phím |
 
 Bất biến: key `ccm.*` không đổi tên; `SettingsRow` nhãn co giãn, min h44; chuỗi mới tiền tố `set2.`. Test: `FeatureNotifyTests/SettingsLayoutTests.swift`, `SettingsFrameTests.swift`, `AppShellTests/SettingsRouteTests.swift`.
+
+MAC-FIX-B3: `openSettings` thoát compact (tray cũng deminiaturize); Esc trong ô nhập (`KeyFocus.editingText`) không thoát trang, chỉ xoá query khi đang tìm (`KeyContext.textInputFocused` / `settingsQueryActive`); `L.bundle(for:)` cache en / vi, `HaystackCache` folded theo entry, `SettingsModel.hits` memo theo (query, language, env); `channels(for:env:)` bỏ `ccm:remote-status` / `ccm:dev-snapshot` khi gate đóng; `SetLockNote` không nút khi không có công tắc đích (Connect); 3 hàng Cmd+K / J / I về trang Phím tắt (nhóm local). Test: `AppShellTests/SettingsFixB3Tests.swift`.

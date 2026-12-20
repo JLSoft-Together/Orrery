@@ -3,10 +3,18 @@ import OrreryBridge
 import OrreryUI
 
 public enum DiffNotesPrompt {
+    public static let fileLevel = 0
+
+    public static func markFileLevel(_ text: String, label: String) -> String {
+        guard let re = try? NSRegularExpression(pattern: #"^(\d+\. \S.*?):0( \(|$)"#, options: .anchorsMatchLines) else { return text }
+        let range = NSRange(text.startIndex..., in: text)
+        return re.stringByReplacingMatches(in: text, range: range, withTemplate: "$1" + NSRegularExpression.escapedTemplate(for: " " + label) + "$2")
+    }
+
     public static func inputs(_ items: [DiffComment]) -> [DiffNoteInput] {
         items.enumerated().compactMap { i, c in
             guard !c.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return nil }
-            let line = c.startLine ?? 1
+            let line = c.startLine ?? DiffNotesPrompt.fileLevel
             let text = c.startLine.flatMap { _ in c.endLine }.map { $0 > line ? L.f("comments.prompt.range", line, $0) + " " + c.text : c.text } ?? c.text
             return DiffNoteInput(id: c.id, path: c.path, removed: c.removed ?? false, line: line, code: c.snippet.joined(separator: "\n"), text: text, at: Double(i))
         }
@@ -16,7 +24,7 @@ public enum DiffNotesPrompt {
         let name = Format.lastPathComponent(repo) ?? repo
         let notes = inputs(items)
         let out = DiffNotesCore.prompt(notes, head: L.f("comments.prompt.head", name), removed: L.s("comments.prompt.removed"), more: L.s("comments.prompt.more"))
-        return (out.text, out.text.isEmpty ? 0 : notes.count - out.omitted)
+        return (markFileLevel(out.text, label: L.s("comments.prompt.file")), out.text.isEmpty ? 0 : notes.count - out.omitted)
     }
 }
 

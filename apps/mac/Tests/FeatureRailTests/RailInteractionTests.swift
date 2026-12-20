@@ -48,7 +48,7 @@ final class RailSelectTests: XCTestCase {
 
 final class RailWidthTests: XCTestCase {
     func testModes() {
-        XCTAssertEqual(RailWidth.mode(for: 264), .full)
+        XCTAssertEqual(RailWidth.mode(for: 280), .full)
         XCTAssertEqual(RailWidth.mode(for: 200), .full)
         XCTAssertEqual(RailWidth.mode(for: 199), .compact)
         XCTAssertEqual(RailWidth.mode(for: 120), .compact)
@@ -67,13 +67,13 @@ final class RailWidthTests: XCTestCase {
     func testModelPersistsWidthAndResets() {
         let defaults = UserDefaults(suiteName: "rail-width-\(UUID().uuidString)")!
         let m = RailModel(defaults: defaults, gitFiles: nil)
-        XCTAssertEqual(m.width, Size.rail)
+        XCTAssertEqual(m.width, Dim.Rail.width)
         m.resize(by: -250)
         XCTAssertEqual(m.width, 56)
         XCTAssertEqual(m.mode, .icons)
         XCTAssertEqual(RailModel(defaults: defaults, gitFiles: nil).width, 56)
         m.resetWidth()
-        XCTAssertEqual(m.width, Size.rail)
+        XCTAssertEqual(m.width, Dim.Rail.width)
     }
 }
 

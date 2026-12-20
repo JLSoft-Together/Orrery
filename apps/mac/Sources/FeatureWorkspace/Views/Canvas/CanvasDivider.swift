@@ -4,7 +4,6 @@ import OrreryBridge
 import OrreryUI
 
 struct CanvasDivider: View {
-    @Environment(ThemeStore.self) private var theme
     @State private var hovering = false
     @State private var dragging = false
     @State private var live: Double?
@@ -15,28 +14,22 @@ struct CanvasDivider: View {
     private static let step = 0.05
 
     var body: some View {
-        let p = theme.palette
         let line = geom.line
         let hit = Size.seamHit
         let shown = live ?? geom.ratio
-        let active = hovering || dragging
         let frame = geom.row ? CGSize(width: hit, height: geom.area.height) : CGSize(width: geom.area.width, height: hit)
         let origin = geom.row ? CGPoint(x: line.minX - hit / 2, y: line.minY) : CGPoint(x: line.minX, y: line.minY - hit / 2)
         Color.clear
             .frame(width: frame.width, height: frame.height)
             .overlay {
-                Rectangle()
-                    .fill(active ? (WsSnap.isStop(shown) ? p.accent : p.accent.with(alpha: 0.7)).color : Color.clear)
-                    .frame(width: geom.row ? 2 : nil, height: geom.row ? nil : 2)
-                    .overlay { if active { grip(p) } }
+                DividerChrome(vertical: geom.row, hovering: hovering, dragging: dragging, markAlpha: WsSnap.isStop(shown) ? 1 : 0.7)
             }
             .overlay {
                 if dragging { LabelChip(text: WsSnap.label(shown), error: false).position(x: frame.width / 2, y: frame.height / 2) }
             }
             .contentShape(Rectangle())
             .offset(x: origin.x, y: origin.y)
-            .onHover { inside in
-                hovering = inside
+            .delayedHover($hovering) { inside in
                 if inside { (geom.row ? NSCursor.resizeLeftRight : NSCursor.resizeUpDown).push() } else { NSCursor.pop() }
             }
             .gesture(
@@ -65,15 +58,6 @@ struct CanvasDivider: View {
                 onRatio(WsSnap.clamp(geom.ratio + (dir == .increment ? Self.step : -Self.step)))
             }
             .kitID("ws", "divider-\(geom.path.isEmpty ? "root" : geom.path)")
-    }
-
-    private func grip(_ p: Palette) -> some View {
-        let dots = ForEach(0..<3, id: \.self) { _ in Circle().fill(p.onAccent.color).frame(width: 3, height: 3) }
-        return Group {
-            if geom.row { VStack(spacing: 3) { dots } } else { HStack(spacing: 3) { dots } }
-        }
-        .padding(2)
-        .background(Capsule().fill(p.accent.color))
     }
 
     private func step(_ press: KeyPress) -> KeyPress.Result {

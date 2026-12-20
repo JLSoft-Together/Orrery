@@ -61,10 +61,10 @@ struct AppRailButton: View {
 
     var body: some View {
         let p = theme.palette
-        let fill = selected ? p.ink.with(alpha: Dim.AppRail.active) : hovering ? p.ink.with(alpha: Dim.AppRail.hover) : RGBA(0, alpha: 0)
+        let fill = selected ? p.ink.with(alpha: Dim.AppRail.active) : hovering ? p.ink.with(alpha: Dim.AppRail.hover) : RGBA.clear
         Button(action: action) {
             Image(systemName: stop.icon.rawValue)
-                .font(.system(size: Dim.AppRail.icon, weight: .regular))
+                .kitFont(size: Dim.AppRail.icon)
                 .foregroundStyle((selected ? p.ink : p.ink2).color)
                 .opacity(selected || hovering ? 1 : Dim.AppRail.idle)
                 .frame(width: Dim.AppRail.button, height: Dim.AppRail.button)

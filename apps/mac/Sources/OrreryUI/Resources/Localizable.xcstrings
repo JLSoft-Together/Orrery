@@ -1,6 +1,20 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "rail.worktree.session": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "%d session" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "%d session" } }
+      }
+    },
+    "rail.worktree.sessions": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "%d sessions" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "%d session" } }
+      }
+    },
     "appRail.label": {
       "extractionState": "manual",
       "localizations": {
@@ -147,13 +161,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "/ command"
+            "value": "command"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "/ lệnh"
+            "value": "lệnh"
           }
         }
       }
@@ -164,13 +178,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "@ file"
+            "value": "file"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "@ file"
+            "value": "file"
           }
         }
       }
@@ -3328,6 +3342,23 @@
         }
       }
     },
+    "ws.mode.switchTo": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Switch to %@"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chuyển sang %@"
+          }
+        }
+      }
+    },
     "ws.mode.chat": {
       "extractionState": "manual",
       "localizations": {
@@ -4786,6 +4817,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ghi chú review cho các thay đổi chưa commit trong %@. Xử lý từng mục:"
+          }
+        }
+      }
+    },
+    "comments.prompt.file": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "(whole file)"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "(cả file)"
           }
         }
       }

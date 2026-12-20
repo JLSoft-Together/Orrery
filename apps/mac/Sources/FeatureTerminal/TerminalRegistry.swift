@@ -17,7 +17,7 @@ public final class TerminalRegistry {
     public var onHistory: (@MainActor (String) -> Void)?
     public var onOpenFile: (@MainActor (String, Int?, Int?) -> Void)?
     public static let fontRange = 10...22
-    public var fontSize: CGFloat = 13 {
+    public var fontSize: CGFloat = Dim.Terminal.fontSize {
         didSet {
             guard fontSize != oldValue else { return }
             for v in views.values { TermTheme.applyFont(size: fontSize, to: v) }
@@ -28,7 +28,7 @@ public final class TerminalRegistry {
         for v in views.values { TermTheme.applyFont(size: fontSize, to: v) }
     }
 
-    public init(fontSize: Int = 13) {
+    public init(fontSize: Int = Int(Dim.Terminal.fontSize)) {
         self.fontSize = CGFloat(min(max(fontSize, Self.fontRange.lowerBound), Self.fontRange.upperBound))
     }
 

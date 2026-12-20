@@ -10,46 +10,55 @@ public struct ChatView: View {
     }
 
     public var body: some View {
-        VStack(spacing: 0) {
-            if items.isEmpty {
-                EmptyState(.chat, title: L.s("chat.empty.title"), message: L.s("chat.empty.message"))
-            } else {
-                KitList(items, spacing: Space.lg, anchorBottom: true) { item in
-                    ChatRow(item: item)
-                        .padding(.horizontal, Space.x3)
+        GeometryReader { geo in
+            let column = ChatMetrics.column(width: geo.size.width)
+            VStack(spacing: 0) {
+                if items.isEmpty {
+                    EmptyState(.chat, title: L.s("chat.empty.title"), message: L.s("chat.empty.message"))
+                } else {
+                    KitList(items, spacing: Dim.Chat.rowGap, anchorBottom: true) { item in
+                        ChatRow(item: item, column: column)
+                            .frame(width: column, alignment: .leading)
+                            .frame(maxWidth: .infinity)
+                    }
+                    .padding(.vertical, Space.xxl)
                 }
-                .padding(.vertical, Space.xxl)
+                composer
+                    .frame(width: column)
+                    .padding(.top, Dim.Composer.dockPadTop)
+                    .padding(.bottom, Dim.Composer.dockPadBottom)
             }
-            PromptBox(placeholder: L.s("chat.composer.placeholder")) {
-                Chip(L.s("chat.composer.file"), icon: .at)
-                Chip(L.s("chat.composer.command"), icon: .slash)
-                Spacer()
-                KitText(L.s("chat.composer.readonly"), .caption, tone: .tertiary)
-                KitButton(L.s("chat.composer.send"), icon: .send, variant: .primary, disabled: true) {}
-            }
-            .padding(.horizontal, Space.xxl)
-            .padding(.bottom, Space.xl)
+            .frame(maxWidth: .infinity)
         }
         .kitSurface(.surface)
+    }
+
+    private var composer: some View {
+        PromptBox(placeholder: L.s("chat.composer.placeholder")) {
+            Chip(L.s("chat.composer.file"), icon: .at)
+            Chip(L.s("chat.composer.command"), icon: .slash)
+            Spacer()
+            KitText(L.s("chat.composer.readonly"), .caption, tone: .tertiary)
+            ComposerSendButton(label: L.s("chat.composer.send"), enabled: false) {}
+        }
     }
 }
 
 struct ChatRow: View {
     let item: ChatItem
+    var column: CGFloat = Dim.Chat.column
 
     var body: some View {
         switch item.kind {
         case .prompt(let text):
-            HStack(alignment: .top, spacing: Space.lg) {
-                KitIcon(.person, size: .sm, tone: .secondary)
-                    .frame(width: Size.avatar, height: Size.avatar)
-                    .elevation(.hairline, surface: .clear, radius: Radius.control)
-                KitText(text, .body, lines: nil)
-                    .textSelection(.enabled)
-                    .padding(.horizontal, Space.xl)
-                    .padding(.vertical, Space.md)
-                    .elevation(.flat, surface: .selected)
-            }
+            KitText(text, .bodyLarge, lines: nil)
+                .lineSpacing(ChatMetrics.lineSpacing)
+                .textSelection(.enabled)
+                .padding(.horizontal, Dim.Chat.userPadX)
+                .padding(.vertical, Dim.Chat.userPadY)
+                .elevation(.flat, surface: .selected, radius: Dim.Chat.userRadius)
+                .frame(maxWidth: ChatMetrics.userMax(column: column), alignment: .trailing)
+                .frame(maxWidth: .infinity, alignment: .trailing)
         case .tool(let name, let detail, let failed):
             HStack(spacing: Space.sm) {
                 Chip(detail.map { "\(name)  \($0)" } ?? name, icon: failed ? .toolFailed : .tool, tone: failed ? .status(.error) : .secondary, mono: detail != nil)
@@ -84,7 +93,7 @@ struct ChatRow: View {
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
-            .frame(maxWidth: Size.readable, alignment: .leading)
+            .frame(maxWidth: Dim.Chat.column, alignment: .leading)
             .padding(.leading, Space.x5)
         }
     }

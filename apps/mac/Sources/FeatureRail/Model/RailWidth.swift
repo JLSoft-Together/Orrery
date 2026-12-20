@@ -12,7 +12,7 @@ public enum RailWidth {
     public static let snapBelow: CGFloat = 88
     public static let fullFrom: CGFloat = 200
     public static let compactFrom: CGFloat = 120
-    public static var standard: CGFloat { Size.rail }
+    public static var standard: CGFloat { Dim.Rail.width }
 
     public static func mode(for width: CGFloat) -> RailWidthMode {
         if width >= fullFrom { return .full }

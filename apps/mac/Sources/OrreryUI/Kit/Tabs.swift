@@ -1,19 +1,28 @@
 import SwiftUI
 
+public enum TabDivider {
+    public static func between(active: Int, count: Int, index: Int) -> Bool {
+        index + 1 < count && index != active && index + 1 != active
+    }
+}
+
 public struct Tab<Leading: View>: View {
     @Environment(ThemeStore.self) private var theme
+    @Environment(\.elevationChrome) private var chrome
     @State private var hovering = false
     let title: String
     let active: Bool
     let groupFocused: Bool
+    let dividerAfter: Bool
     let onTap: () -> Void
     let onClose: () -> Void
     let leading: Leading
 
-    public init(_ title: String, active: Bool, groupFocused: Bool, onTap: @escaping () -> Void, onClose: @escaping () -> Void, @ViewBuilder leading: () -> Leading) {
+    public init(_ title: String, active: Bool, groupFocused: Bool, dividerAfter: Bool = false, onTap: @escaping () -> Void, onClose: @escaping () -> Void, @ViewBuilder leading: () -> Leading) {
         self.title = title
         self.active = active
         self.groupFocused = groupFocused
+        self.dividerAfter = dividerAfter
         self.onTap = onTap
         self.onClose = onClose
         self.leading = leading()
@@ -21,23 +30,45 @@ public struct Tab<Leading: View>: View {
 
     public var body: some View {
         let p = theme.palette
-        let strong = active && groupFocused
-        let fill: RGBA = active ? (strong ? p.raised : p.hover) : (hovering ? p.hover : RGBA(0, alpha: 0))
+        let shape = RoundedRectangle(cornerRadius: Dim.Tabs.radius, style: .continuous)
+        let showsClose = active || hovering
         HStack(spacing: Space.sm) {
             leading
-            KitText(title, .small, tone: active ? .primary : .secondary)
+            KitText(title, .small, tone: active ? .primary : .secondary, truncation: .tail)
+                .opacity(active && !groupFocused ? Dim.Tabs.unfocusedInk : 1)
+            Spacer(minLength: 0)
             IconButton(.close, label: L.s("ws.closeTab"), size: .xs, action: onClose)
-                .frame(width: Size.tag, height: Size.tag)
+                .frame(width: Dim.Tabs.close, height: Dim.Tabs.close)
+                .opacity(showsClose ? 1 : 0)
+                .allowsHitTesting(showsClose)
         }
-        .padding(.horizontal, Space.lg)
-        .frame(height: Size.tab)
-        .frame(maxWidth: Size.tabMax)
-        .shapeChrome(Capsule(), fill: fill, stroke: active ? p.line2 : RGBA(0, alpha: 0))
-        .shadow(color: strong ? p.shadowSmall : .clear, radius: 1, y: 1)
+        .padding(.horizontal, Dim.Tabs.padX)
+        .frame(height: Dim.Tabs.height)
+        .frame(minWidth: Dim.Tabs.min, maxWidth: Dim.Tabs.max)
+        .background(shape.fill(fill(p).color))
+        .contentShape(shape)
+        .overlay(alignment: .trailing) { divider(p) }
         .onTapGesture(perform: onTap)
         .onHover { hovering = $0 }
         .accessibilityElement(children: .contain)
         .accessibilityAddTraits(active ? [.isButton, .isSelected] : .isButton)
+    }
+
+    private func fill(_ p: Palette) -> RGBA {
+        if active { return groupFocused ? PaneColors(chrome).tabActive : p.ink.with(alpha: Dim.Tint.selected(dark: p.isDark)) }
+        return hovering ? p.ink.with(alpha: Dim.Tint.tabHover(dark: p.isDark)) : RGBA(0, alpha: 0)
+    }
+
+    @ViewBuilder private func divider(_ p: Palette) -> some View {
+        if dividerAfter && !hovering {
+            Rectangle()
+                .fill(p.line.color)
+                .frame(width: Size.seam)
+                .padding(.vertical, Dim.Tabs.dividerInset)
+                .offset(x: Dim.Tabs.stripGap / 2 + Size.seam / 2)
+                .allowsHitTesting(false)
+                .accessibilityHidden(true)
+        }
     }
 }
 
@@ -51,16 +82,16 @@ public struct TabStrip<Tabs: View, Trailing: View>: View {
     }
 
     public var body: some View {
-        HStack(spacing: Space.xs) {
+        HStack(spacing: Dim.Tabs.stripGap) {
             ScrollView(.horizontal) {
-                HStack(spacing: Space.xs) { tabs }.padding(.horizontal, Space.xxs / 2)
+                HStack(spacing: Dim.Tabs.stripGap) { tabs }
             }
             .scrollIndicators(.never)
             Spacer(minLength: 0)
             trailing
         }
-        .padding(.horizontal, Space.md)
-        .frame(height: Size.tabStrip)
+        .padding(.horizontal, Dim.Tabs.stripPad)
+        .frame(height: Dim.Tabs.stripHeight)
         .kitSurface(.chrome)
         .hairline(.bottom)
         .accessibilityElement(children: .contain)

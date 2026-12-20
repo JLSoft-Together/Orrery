@@ -20,6 +20,18 @@ enum ChangesRowStyle {
         return base.with(alpha: 0)
     }
 
+    static func stageBadge(_ state: GitStageState) -> (key: String, tone: Tone)? {
+        switch state {
+        case .staged: ("git.stage.staged", .accent)
+        case .partial: ("git.stage.partial", .tertiary)
+        case .unstaged: nil
+        }
+    }
+
+    static func stageActionKey(_ state: GitStageState) -> String {
+        state == .staged ? "git.unstage.file" : "git.stage.file"
+    }
+
     static func counts(_ s: GitNumstat?) -> (added: String?, removed: String?) {
         guard let s else { return (nil, nil) }
         return (s.added > 0 ? "+\(s.added)" : nil, s.removed > 0 ? "-\(s.removed)" : nil)
@@ -51,21 +63,21 @@ struct ChangesFileRow: View {
                 .layoutPriority(1)
             if !parts.dir.isEmpty {
                 Text(parts.dir)
-                    .font(.system(size: Dim.Changes.dirText))
+                    .kitFont(size: Dim.Changes.dirText)
                     .foregroundStyle(p.ink3.color)
                     .lineLimit(1)
                     .truncationMode(.middle)
             }
             Spacer(minLength: Dim.Changes.rowGap)
-            if let a = counts.added { Text(a).font(TypeStyle.tiny.font.monospaced()).foregroundStyle(p.done.color) }
-            if let r = counts.removed { Text(r).font(TypeStyle.tiny.font.monospaced()).foregroundStyle(p.error.color) }
-            if file.stageState == .partial { Tag(L.s("git.stage.partial")) }
+            if let a = counts.added { Text(a).kitFont(.tiny, mono: true).foregroundStyle(p.done.color) }
+            if let r = counts.removed { Text(r).kitFont(.tiny, mono: true).foregroundStyle(p.error.color) }
+            if let badge = ChangesRowStyle.stageBadge(file.stageState) { Tag(L.s(badge.key), tone: badge.tone) }
             if hovering || selected {
-                IconButton(file.stageState == .staged ? .unstage : .stage, label: L.s(file.stageState == .staged ? "git.unstage.file" : "git.stage.file"), size: .md) { onToggleStage() }
+                IconButton(file.stageState == .staged ? .unstage : .stage, label: L.s(ChangesRowStyle.stageActionKey(file.stageState)), size: .md) { onToggleStage() }
                     .disabled(busy)
             }
             Text(file.kind.letter)
-                .font(TypeStyle.tinyStrong.font.monospaced())
+                .kitFont(.tinyStrong, mono: true)
                 .foregroundStyle(tone.rgba(p).color)
                 .frame(width: Dim.Changes.markWidth)
                 .accessibilityLabel(L.s("git.kind.\(file.kind.rawValue)") + ", " + L.s("git.stage.\(file.stageState.rawValue)"))
@@ -81,6 +93,7 @@ struct ChangesFileRow: View {
         .accessibilityLabel(file.path)
         .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
         .accessibilityAction { onSelect() }
+        .accessibilityAction(named: Text(L.s(ChangesRowStyle.stageActionKey(file.stageState)))) { if !busy { onToggleStage() } }
         .help(file.oldPath.map { "\($0) -> \(file.path)" } ?? file.path)
     }
 }

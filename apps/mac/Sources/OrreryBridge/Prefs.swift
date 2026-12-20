@@ -6,6 +6,12 @@ public enum Prefs {
     public static let language = "ccm.mac.lang.v1"
     public static let notifications = "ccm.mac.notify.enabled.v1"
     public static let codeWrap = "ccm.mac.code.wrap.v1"
+    public static let terminalFontSizeDefault = 14
+
+    public static func registered(_ defaults: UserDefaults) -> UserDefaults {
+        defaults.register(defaults: [terminalFontSize: terminalFontSizeDefault])
+        return defaults
+    }
 
     public static func diffComments(_ repo: String) -> String {
         "ccm.mac.diffComments.v1.\(repo)"

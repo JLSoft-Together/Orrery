@@ -63,15 +63,15 @@ struct RightSideTabButton: View {
 
     var body: some View {
         let p = theme.palette
-        let fill = selected ? p.selected : hovering ? p.hover : RGBA(0, alpha: 0)
+        let fill = selected ? p.selected : hovering ? p.hover : RGBA.clear
         let title = L.s(tab.titleKey)
         Button(action: action) {
             HStack(spacing: Dim.SideRight.tabGap) {
                 Image(systemName: tab.icon.rawValue)
-                    .font(.system(size: Dim.SideRight.tabIcon))
+                    .kitFont(size: Dim.SideRight.tabIcon)
                 if label {
                     Text(title)
-                        .font(.system(size: Dim.SideRight.tabText, weight: .medium))
+                        .kitFont(size: Dim.SideRight.tabText, weight: .medium)
                         .lineLimit(1)
                 }
             }

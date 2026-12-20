@@ -105,7 +105,7 @@ public enum GraphCellLayout {
     }
 
     public static func color(_ index: Int, dark: Bool) -> Color {
-        RGBA(Dim.GitLane.hex(index, dark: dark)).color
+        Dim.GitLane.rgba(index, dark: dark).color
     }
 }
 

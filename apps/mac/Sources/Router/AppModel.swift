@@ -119,7 +119,7 @@ public final class AppModel {
         self.monitor = monitor
         self.theme = theme
         self.hub = hub
-        self.defaults = defaults
+        self.defaults = Prefs.registered(defaults)
         self.git = git
         self.files = files
         let settings = SettingsModel(theme: theme, defaults: defaults)

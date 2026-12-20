@@ -6,11 +6,17 @@ struct KitMenuPopover: ViewModifier {
 
     func body(content: Content) -> some View {
         content.popover(isPresented: $open, arrowEdge: .bottom) {
-            KitMenuCard(entries: entries()) { entry in
+            KitMenuCard(entries: entries(), dismiss: { open = false }) { entry in
                 open = false
-                entry.run()
+                KitMenuDeferred.run(entry.run)
             }
         }
+    }
+}
+
+enum KitMenuDeferred {
+    static func run(_ action: @escaping () -> Void) {
+        DispatchQueue.main.async(execute: action)
     }
 }
 

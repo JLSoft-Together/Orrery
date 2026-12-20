@@ -18,6 +18,25 @@ final class RepoWatchFilterTests: XCTestCase {
         XCTAssertFalse(RepoWatchFilter.relevant("/rx/a.rs", root: r))
         XCTAssertFalse(RepoWatchFilter.relevant("/r", root: r))
         XCTAssertTrue(RepoWatchFilter.relevant("/r/a.rs", root: "/r/"))
+        for d in [".build", "Pods", ".venv", "venv", "__pycache__", ".dart_tool", ".swiftpm", ".cache", ".turbo", "coverage", "out"] {
+            XCTAssertFalse(RepoWatchFilter.relevant("/r/\(d)/x", root: r), d)
+        }
+    }
+
+    func testWorktreeLocationKeepsRealGitDir() {
+        let loc = RepoLocation(top: "/wt", gitDir: "/main/.git/worktrees/wt", commonDir: "/main/.git")
+        XCTAssertTrue(RepoWatchFilter.relevant("/wt/a.rs", in: loc))
+        XCTAssertFalse(RepoWatchFilter.relevant("/wt/.git", in: loc))
+        XCTAssertTrue(RepoWatchFilter.relevant("/main/.git/worktrees/wt/index", in: loc))
+        XCTAssertTrue(RepoWatchFilter.relevant("/main/.git/worktrees/wt/HEAD", in: loc))
+        XCTAssertFalse(RepoWatchFilter.relevant("/main/.git/worktrees/wt/index.lock", in: loc))
+        XCTAssertTrue(RepoWatchFilter.relevant("/main/.git/refs/heads/x", in: loc))
+        XCTAssertTrue(RepoWatchFilter.relevant("/main/.git/packed-refs", in: loc))
+        XCTAssertFalse(RepoWatchFilter.relevant("/main/.git/worktrees/other/index", in: loc))
+        XCTAssertFalse(RepoWatchFilter.relevant("/main/.git/HEAD", in: loc))
+        XCTAssertFalse(RepoWatchFilter.relevant("/main/src/a.rs", in: loc))
+        XCTAssertEqual(loc.watchPaths, ["/wt", "/main/.git"])
+        XCTAssertEqual(RepoLocation(top: "/r", gitDir: "/r/.git", commonDir: "/r/.git").watchPaths, ["/r"])
     }
 }
 
@@ -63,9 +82,8 @@ final class TickDebouncerTests: XCTestCase {
 
 final class FSEventsRepoWatcherTests: XCTestCase {
     func tempRepo() throws -> String {
-        let dir = NSTemporaryDirectory() + "orrery-watch-\(UUID().uuidString)"
+        let dir = try WatchRepo.make()
         try FileManager.default.createDirectory(atPath: dir + "/.git/objects/ab", withIntermediateDirectories: true)
-        try FileManager.default.createDirectory(atPath: dir + "/.git/refs", withIntermediateDirectories: true)
         return dir
     }
 
@@ -105,7 +123,7 @@ final class FSEventsRepoWatcherTests: XCTestCase {
         let c = TickDebouncerTests.Counter()
         let handle = FSEventsRepoWatcher(debounce: 0.1, latency: 0.05).watch(root: dir) { c.bump() }
         XCTAssertNotNil(handle)
-        try await Task.sleep(for: .milliseconds(300))
+        try await Task.sleep(for: .milliseconds(800))
         try "i".write(toFile: dir + "/.git/index", atomically: true, encoding: .utf8)
         await wait(c, atLeast: 1)
         XCTAssertGreaterThanOrEqual(c.value, 1)

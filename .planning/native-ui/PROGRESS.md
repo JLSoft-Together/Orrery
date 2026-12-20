@@ -88,3 +88,4 @@ Nhật ký chạy dần, mới nhất ở cuối. Trạng thái từng WP: `wp-s
 - [x] Gate 5 xanh: 1312 test / 0 fail serial, arch 25, index 0 lỗi. Review đợt 5: 0 HIGH / 7 MED / 10 LOW.
 - [x] Đợt 6 code: MAC-FIX-B5 (7 MED review đợt 5: permission template, model sheet, bỏ prompt template, renamed trong SavedLayout, xoá AgentChoice chết, presentConfirm, bỏ side effect body) + MAC-B6 (watcher FSEvents Changes / Git Log, xoá 19 hằng Size, KitMenu sang popover, KitSwitch, ccm:locale). arch 25, AppModel 290.
 - [x] Gate 6 xanh: 1338 test / 0 fail serial, arch 25. Review đợt 6: 0 HIGH / 7 MED (watcher root, worktree, release Box, skipDirs, repo không git, locale) / 15 LOW. Giao MAC-FIX-B6 (opus).
+- [x] MAC-FIX-B6 (opus): RepoLocation (toplevel / git-dir / common-dir, bỏ / và $HOME), RepoWatchHub 1 stream mỗi repo, stop trên queue callback, WatchRoot, LocaleSync (không gửi trùng, đúng thứ tự, nghe locale hệ thống), popover phím mũi tên. 1358 test / 0 fail.

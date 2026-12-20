@@ -84,6 +84,7 @@ final class FixB4Tests: XCTestCase {
         a.overlay = .commands
         a.presentConfirm(ConfirmRequest(icon: .close, title: "t", message: "m", confirmTitle: "c", destructive: true) {})
         if case .commands = a.overlay {} else { XCTFail("overlay replaced") }
+        XCTAssertEqual(a.toast?.title, L.s("confirm.busy"))
         a.overlay = nil
         a.presentConfirm(ConfirmRequest(icon: .close, title: "t", message: "m", confirmTitle: "c", destructive: true) {})
         if case .confirm = a.overlay {} else { XCTFail("confirm missing") }

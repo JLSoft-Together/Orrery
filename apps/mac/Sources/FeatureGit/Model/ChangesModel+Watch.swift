@@ -9,7 +9,8 @@ extension ChangesModel {
         visible = on
         if on {
             startWatch()
-            if loadedOnce { Task { await load() } }
+            loadTask?.cancel()
+            loadTask = Task { [weak self] in await self?.load() }
         } else {
             stopWatch()
         }
@@ -33,6 +34,8 @@ extension ChangesModel {
         watchHandle = nil
         watchTask?.cancel()
         watchTask = nil
+        loadTask?.cancel()
+        loadTask = nil
         numstatTask?.cancel()
         numstatTask = nil
     }

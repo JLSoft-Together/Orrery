@@ -28,7 +28,17 @@ Report: `.planning/native-ui/wp/MAC-P7.12-report.md`. Logic thuần là core-vm 
 
 ## Watcher git (MAC-B6)
 
-- `OrreryBridge/Git/RepoWatcher.swift`: core Rust không có watcher qua FFI (win có `apps/win/src/vm/watch.rs` riêng, không dùng chung được), nên mac có bản Swift. `RepoWatchFilter.relevant` (cùng luật win: `.git` chỉ `index` / `HEAD` / `refs`, bỏ `.git/objects`, `index.lock`, `target`, `node_modules`, `build`, `dist`, `.gradle`, `.next`, `.idea`, `DerivedData`), `TickDebouncer` (400 ms, max 2 s), `FSEventsRepoWatcher` (1 stream FSEvents file-level, root không tồn tại trả nil), `ManualRepoWatcher` / `NoRepoWatcher` cho test và fixture, `RepoWatchHandle` (hủy khi deinit).
-- `ChangesModel(watcher:)` + `ChangesModel+Watch.swift`: `setVisible(true)` (onAppear) bật watch và reload nếu đã load 1 lần, `setVisible(false)` (onDisappear / `ToolModelCache.drop`) tắt watch + hủy `numstatTask`; `deinit` hủy `numstatTask` + `watchTask`. Tick gọi `load()` (git đọc dùng `GIT_OPTIONAL_LOCKS=0` nên không tự ghi `.git/index` gây vòng lặp).
+- Core Rust không có watcher qua FFI (win `apps/win/src/vm/watch.rs` riêng), mac có bản Swift; `TickDebouncer` 400 ms, max 2 s; `RepoWatchHandle` hủy khi deinit.
+- `ChangesModel(watcher:)` + `ChangesModel+Watch.swift`: `setVisible(false)` (onDisappear / `ToolModelCache.drop`) tắt watch + hủy `numstatTask`. Tick gọi `load()` (git đọc dùng `GIT_OPTIONAL_LOCKS=0` nên không tự ghi `.git/index` gây vòng lặp).
 - `GitLogModel(watcher:)` + `GitLogModel+Watch.swift`: lệnh `.watch` / `.unwatch` của engine Rust (`GitLogCmd.root`) giờ được thực thi; tick gọi `refreshIfMoved()`; ẩn view tắt watch, hiện lại thì `refreshIfMoved()`.
 - `Router/ToolModelCache.watcher` (mặc định `FSEventsRepoWatcher`) truyền vào cả 2 model.
+
+## Watcher git sau MAC-FIX-B6
+
+- File: `RepoWatcher.swift` (filter, handle, protocol, `NoRepoWatcher`, `TickDebouncer`), `RepoLocation.swift`, `FSEventsRepoWatcher.swift` (watcher + `RepoWatchHub` + `RepoStream`). `ManualRepoWatcher` chuyển sang `Tests/FeatureGitTests/ManualRepoWatcher.swift`.
+- `RepoLocation.resolve(root)`: 1 lệnh `git rev-parse --show-toplevel --absolute-git-dir --git-common-dir` trên queue nền, realpath cả 3; nil khi không phải repo, top là `/` hoặc `$HOME`.
+- `watchPaths`: top + git-dir / common-dir nếu nằm ngoài top (worktree: `index` / `HEAD` ở `<main>/.git/worktrees/<name>`, `refs` ở `<main>/.git`).
+- Filter: git-dir nhận `index`, `HEAD`, `refs`, `packed-refs`; common-dir chỉ `refs`, `packed-refs`; top bỏ `.git` + `skipDirs` (thêm `.build`, `Pods`, `.venv`, `venv`, `__pycache__`, `.dart_tool`, `.swiftpm`, `.cache`, `.turbo`, `coverage`, `out`). Không dùng `git check-ignore` (process theo lô trên queue event, thêm trễ; `skipDirs` đủ).
+- `RepoWatchHub`: 1 serial queue cho attach, callback, debounce, stop; 1 stream mỗi top-level (đếm subscriber). Stop + Invalidate + Release trên đúng queue callback, `RepoStream` sống thêm 1 block `queue.async`, callback kiểm `alive`: không use-after-free.
+- `WatchRoot`: `RootChanged` thì đóng stream + `onChange` 1 lần. `watch()` trả handle ngay, cancel trước khi resolve xong thì không mở stream.
+- `ChangesModel.setVisible(true)` tạo `loadTask` (huỷ cũ), `stopWatch` huỷ; `ChangesView` bỏ `.task { load }`: mỗi lần hiện load 1 lần.

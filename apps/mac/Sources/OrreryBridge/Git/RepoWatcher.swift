@@ -1,17 +1,36 @@
-import CoreServices
 import Foundation
 
 public enum RepoWatchFilter {
-    static let skipDirs: Set<String> = ["target", "node_modules", "build", "dist", ".gradle", ".next", ".idea", "DerivedData"]
-    static let gitKeep: Set<String> = ["index", "HEAD", "refs"]
+    static let skipDirs: Set<String> = [
+        "target", "node_modules", "build", "dist", ".gradle", ".next", ".idea", "DerivedData",
+        ".build", "Pods", ".venv", "venv", "__pycache__", ".dart_tool", ".swiftpm", ".cache", ".turbo", "coverage", "out",
+    ]
+    static let gitKeep: Set<String> = ["index", "HEAD", "refs", "packed-refs"]
+    static let commonKeep: Set<String> = ["refs", "packed-refs"]
 
     public static func relevant(_ path: String, root: String) -> Bool {
-        let base = root.hasSuffix("/") ? root : root + "/"
-        guard path.hasPrefix(base) else { return false }
-        let parts = path.dropFirst(base.count).split(separator: "/").map(String.init)
-        guard let first = parts.first else { return false }
-        if first == ".git" { return parts.count > 1 && gitKeep.contains(parts[1]) }
+        let top = root.hasSuffix("/") ? String(root.dropLast()) : root
+        return relevant(path, in: RepoLocation(top: top, gitDir: top + "/.git", commonDir: top + "/.git"))
+    }
+
+    public static func relevant(_ path: String, in loc: RepoLocation) -> Bool {
+        if let rest = tail(path, under: loc.gitDir) { return keeps(rest, gitKeep) }
+        if loc.commonDir != loc.gitDir, let rest = tail(path, under: loc.commonDir) { return keeps(rest, commonKeep) }
+        guard let rest = tail(path, under: loc.top) else { return false }
+        let parts = rest.split(separator: "/").map(String.init)
+        guard let first = parts.first, first != ".git" else { return false }
         return !parts.contains { skipDirs.contains($0) }
+    }
+
+    static func tail(_ path: String, under base: String) -> Substring? {
+        let prefix = base.hasSuffix("/") ? base : base + "/"
+        guard path.hasPrefix(prefix) else { return nil }
+        return path.dropFirst(prefix.count)
+    }
+
+    static func keeps(_ rest: Substring, _ names: Set<String>) -> Bool {
+        guard let first = rest.split(separator: "/").first else { return false }
+        return names.contains(String(first))
     }
 }
 
@@ -41,36 +60,6 @@ public protocol RepoWatching: Sendable {
 public struct NoRepoWatcher: RepoWatching {
     public init() {}
     public func watch(root: String, onChange: @escaping @Sendable () -> Void) -> RepoWatchHandle? { nil }
-}
-
-public final class ManualRepoWatcher: RepoWatching, @unchecked Sendable {
-    private let lock = NSLock()
-    private var sinks: [Int: (root: String, fire: @Sendable () -> Void)] = [:]
-    private var next = 0
-    private var starts: [String] = []
-
-    public init() {}
-
-    public var started: [String] { lock.withLock { starts } }
-    public var active: Int { lock.withLock { sinks.count } }
-
-    public func fire(root: String? = nil) {
-        let targets = lock.withLock { sinks.values.filter { root == nil || $0.root == root }.map(\.fire) }
-        for t in targets { t() }
-    }
-
-    public func watch(root: String, onChange: @escaping @Sendable () -> Void) -> RepoWatchHandle? {
-        let id: Int = lock.withLock {
-            next += 1
-            sinks[next] = (root, onChange)
-            starts.append(root)
-            return next
-        }
-        return RepoWatchHandle { [weak self] in
-            guard let self else { return }
-            self.lock.withLock { self.sinks[id] = nil }
-        }
-    }
 }
 
 public final class TickDebouncer: @unchecked Sendable {
@@ -112,73 +101,5 @@ public final class TickDebouncer: @unchecked Sendable {
             item = nil
             first = nil
         }
-    }
-}
-
-public struct FSEventsRepoWatcher: RepoWatching {
-    public var debounce: TimeInterval
-    public var latency: TimeInterval
-
-    public init(debounce: TimeInterval = 0.4, latency: TimeInterval = 0.1) {
-        self.debounce = debounce
-        self.latency = latency
-    }
-
-    public func watch(root: String, onChange: @escaping @Sendable () -> Void) -> RepoWatchHandle? {
-        var isDir: ObjCBool = false
-        guard FileManager.default.fileExists(atPath: root, isDirectory: &isDir), isDir.boolValue else { return nil }
-        guard let resolved = realpath(root, nil) else { return nil }
-        let real = String(cString: resolved)
-        free(resolved)
-        let queue = DispatchQueue(label: "orrery.repo-watch", qos: .utility)
-        let debouncer = TickDebouncer(delay: debounce, queue: queue, fire: onChange)
-        let box = Box(root: real, debouncer: debouncer)
-        let retained = Unmanaged.passRetained(box)
-        var ctx = FSEventStreamContext(version: 0, info: retained.toOpaque(), retain: nil, release: nil, copyDescription: nil)
-        let callback: FSEventStreamCallback = { _, info, count, paths, _, _ in
-            guard let info else { return }
-            let box = Unmanaged<Box>.fromOpaque(info).takeUnretainedValue()
-            let list = unsafeBitCast(paths, to: NSArray.self)
-            for i in 0..<count {
-                if let p = list[i] as? String, RepoWatchFilter.relevant(p, root: box.root) {
-                    box.debouncer.poke()
-                    return
-                }
-            }
-        }
-        let flags = UInt32(kFSEventStreamCreateFlagFileEvents | kFSEventStreamCreateFlagNoDefer | kFSEventStreamCreateFlagUseCFTypes)
-        guard let stream = FSEventStreamCreate(nil, callback, &ctx, [real] as CFArray, FSEventStreamEventId(kFSEventStreamEventIdSinceNow), latency, flags) else {
-            retained.release()
-            return nil
-        }
-        FSEventStreamSetDispatchQueue(stream, queue)
-        guard FSEventStreamStart(stream) else {
-            FSEventStreamInvalidate(stream)
-            FSEventStreamRelease(stream)
-            retained.release()
-            return nil
-        }
-        let handle = StreamRef(stream)
-        return RepoWatchHandle {
-            debouncer.cancel()
-            FSEventStreamStop(handle.stream)
-            FSEventStreamInvalidate(handle.stream)
-            FSEventStreamRelease(handle.stream)
-            retained.release()
-        }
-    }
-
-    private final class Box: @unchecked Sendable {
-        let root: String
-        let debouncer: TickDebouncer
-        init(root: String, debouncer: TickDebouncer) {
-            self.root = root
-            self.debouncer = debouncer
-        }
-    }
-
-    private final class StreamRef: @unchecked Sendable {
-        let stream: FSEventStreamRef
-        init(_ stream: FSEventStreamRef) { self.stream = stream }
     }
 }

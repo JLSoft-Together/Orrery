@@ -67,6 +67,7 @@ public final class AppModel {
     @ObservationIgnored let toolModels = ToolModelCache()
     @ObservationIgnored let launchTemplates: LaunchTemplateStore
     @ObservationIgnored let workspaceMirror = WorkspaceMirrorWriter()
+    @ObservationIgnored let localeSync = LocaleSync()
     @ObservationIgnored let defaults: UserDefaults
     public var page: AppPage = .workspace
     public var overlay: AppOverlay?

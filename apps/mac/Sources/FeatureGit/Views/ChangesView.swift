@@ -41,7 +41,6 @@ public struct ChangesView: View {
         .kitSurface(.surface)
         .overlay { confirm }
         .overlay { StashDialog(model: model) }
-        .task { await model.load() }
         .onAppear { model.setVisible(true) }
         .onDisappear { model.setVisible(false) }
     }

@@ -1,9 +1,5 @@
 # _meta: thay đổi gần đây
 
-- 2026-12-17 HOST-HISTORY-WAKE: `EntityParts.history` (HistoryParts) + `EntitiesDto.history` đưa history / timeline / heatmap / toolstats vào frame in-process, `TAP_ALLOWED` +3 lệnh
-- 2026-12-17 MAC-P7.12: Log mac (bảng KitTable + graph Canvas + filter bar + side files / chi tiết + diff panel inline / split) trên `LogState` core-vm qua ffi `git_log_ffi.rs`
-- 2026-12-17 MAC-P8.15: Jump Cmd+J mac = `FeaturePalette/Jump.swift` (JumpBuilder: session needs-first + recency, worktree, project, máy) + `PaletteModel.lock` (scope khoá
-- 2026-12-17 MAC-WIRE-LOG: Log mac gắn Router (PaneSource.log, AppModel+GitLog, ToolModelCache, CommandId.gitLog Cmd+Shift+L, nút Log ở ChangesView
 - 2026-12-17 MAC-P4.10-11b: Monitor mac thêm group by agent (ffi `monitor_lanes_json`), lọc project, signals / sensitive trên card focus (ffi `monitor_cache_state`, `CardSignals`, `CardSignalsView`), notice copy, rename bấm 1 lần; xem `mac-monitor-board.md`
 - 2026-12-17 MAC-09.7: target `SceneSnapshotTests` (13 test, 13 scene x 3 theme, 66 ảnh 6,6 MB x vi / en longText, baseline `Tests/SceneSnapshotTests/baseline`), `scenes.json` cờ `mac`
 - 2026-12-17 MAC-P7.7b-P7.9: Split có comment (SplitCommentMap + dải comment), F7 / Shift+F7, popover option diff, Stash dialog + `GitSource.stash`; xem `mac-git-diff.md`
@@ -36,3 +32,4 @@
 - 2026-12-20 MAC-P5.13: menu / đổi tên tab, đóng pane bận, launch template + Recent + limit; mac-launch-tabs.md
 - 2026-12-20 MAC-FIX-B5: sửa review batch 5 (quyền template, model sheet, bỏ prompt template, renamed trong SavedLayout + Đặt lại tên, xoá AgentChoice chết, presentConfirm, side tab pure, recent sau launch, store dùng chung, plural pane); mac-launch-tabs.md
 - 2026-12-20 MAC-B6: watcher git cho Changes + Git Log (FSEvents, `RepoWatcher.swift`), dọn `Size` cũ, `kitMenuPopover` thay `KitMenu.pop`, ShortcutsDialog dùng `KitSwitch`, `ccm:locale` từ mac (`AppModel+Locale`); mac-git-log.md / mac-kit-orca.md / mac-app-wire.md
+- 2026-12-20 MAC-FIX-B6: sửa review batch 6 (watcher resolve top-level / git-dir / worktree, hub 1 stream mỗi repo, WatchRoot, stop đúng queue, skipDirs, không watch non-git / $HOME; LocaleSync dedupe + thứ tự + retry + đổi locale hệ thống; popover chạy entry sau khi đóng + phím; resetTabName tự tính title; toast confirm.busy); mac-git-log.md / mac-app-wire.md / mac-kit-orca.md / mac-launch-tabs.md

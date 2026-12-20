@@ -11,6 +11,7 @@ extension AppModel {
         coreTask = Task { [weak self] in
             for await next in feed.frames() {
                 guard let self else { return }
+                self.retryLocaleIfFailed()
                 guard self.core != next else { continue }
                 let usageChanged = self.core.usage != next.usage
                 self.core = next
@@ -18,7 +19,7 @@ extension AppModel {
                 if usageChanged { self.refreshUsage() }
             }
         }
-        pushLocale()
+        startLocaleSync()
         pushCoreContexts()
     }
 

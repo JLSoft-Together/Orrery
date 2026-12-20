@@ -52,13 +52,25 @@ final class ChangesWatchTests: XCTestCase {
         XCTAssertEqual(g.statusCalls, afterShow + 1)
     }
 
-    func testFirstShowDoesNotDoubleLoad() async {
+    func testEachShowLoadsExactlyOnce() async {
         let w = ManualRepoWatcher()
         let g = CountingGit()
         let m = ChangesModel(repo: "/r", git: g, watcher: w)
         m.setVisible(true)
         await settle()
-        XCTAssertEqual(g.statusCalls, 0)
+        XCTAssertEqual(g.statusCalls, 1)
+        m.setVisible(false)
+        m.setVisible(true)
+        await settle()
+        XCTAssertEqual(g.statusCalls, 2)
+    }
+
+    func testHideCancelsPendingLoadTask() {
+        let m = ChangesModel(repo: "/r", git: CountingGit(), watcher: ManualRepoWatcher())
+        m.setVisible(true)
+        XCTAssertNotNil(m.loadTask)
+        m.setVisible(false)
+        XCTAssertNil(m.loadTask)
     }
 
     func testDroppedModelReleasesWatcher() async {

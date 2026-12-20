@@ -45,6 +45,7 @@ public final class ChangesModel {
     @ObservationIgnored let watcher: any RepoWatching
     @ObservationIgnored var watchHandle: RepoWatchHandle?
     @ObservationIgnored var watchTask: Task<Void, Never>?
+    @ObservationIgnored var loadTask: Task<Void, Never>?
     @ObservationIgnored var loadedOnce = false
     @ObservationIgnored public internal(set) var visible = false
     @ObservationIgnored var patch = DiffPatch(header: [], hunks: [])
@@ -71,6 +72,7 @@ public final class ChangesModel {
     deinit {
         numstatTask?.cancel()
         watchTask?.cancel()
+        loadTask?.cancel()
     }
 
     public var selectedChange: GitFileChange? { files.first { $0.path == selected } }

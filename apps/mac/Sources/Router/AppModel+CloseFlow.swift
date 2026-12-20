@@ -13,7 +13,10 @@ extension WorkspaceHooks {
 
 extension AppModel {
     func presentConfirm(_ request: ConfirmRequest) {
-        guard overlay == nil else { return }
+        guard overlay == nil else {
+            showToast(ToastItem(.info, title: L.s("confirm.busy"), seconds: 3))
+            return
+        }
         overlay = .confirm(request)
     }
 

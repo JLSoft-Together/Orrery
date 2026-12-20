@@ -21,5 +21,6 @@ Test: `OrreryUITests/KitOrcaMetricsTests.swift`.
 ## Menu popover (MAC-B6)
 
 - `OrreryUI/Kit/MenuPopover.swift`: `.kitMenuPopover(isPresented:entries:)` mở `KitMenuCard` trong `.popover`. Chuyển sang popover: `KitMenuButton`, `MenuButton`, `MenuField`, `CardMoreButton` (board), nút menu + chip clash ở `PaneHead`, nút `...` của tab (`GroupView.moreTabId`). Giữ `KitMenu.pop` (NSMenu): chỉ `hiddenAction` `.menu` trong `accessibilityActions` của `PaneHead` (không có view để neo popover). Chuột phải vẫn `.kitContextMenu` (menu ngữ cảnh hệ thống).
+- MAC-FIX-B6: popover đóng rồi mới chạy `entry.run()` (`KitMenuDeferred.run`, `DispatchQueue.main.async`). `KitMenuCard` focusable: mũi tên lên / xuống (`MenuCursor.step`, bỏ hàng disabled, vòng), Return chạy hàng đang chọn, Esc gọi `dismiss`. Hover và phím dùng chung `cursor`.
 - `Size`: đã xoá hằng không còn caller (`rail`, `tabMax`, `palette`, `readable`, `promptMin`, `dialog`, `changesList`, `codeRow`, `settings`, `settingsNav`, `textArea`, `timelineLabel`, `toast`, `pageNav`, `settingsSearch`, `settingsLarge`, `treeRow`, `settingsNavWide`, `settingsContentMax`). Giữ `paletteList` (360, 2 caller, `Dim` không có giá trị tương ứng).
 - Settings dùng `KitSwitch` hết (`ShortcutsDialog` là chỗ cuối còn `KitToggle`).

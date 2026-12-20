@@ -1,5 +1,6 @@
 import XCTest
 import OrreryBridge
+import OrreryUI
 @testable import FeatureWorkspace
 
 @MainActor
@@ -109,6 +110,29 @@ final class P513TabFlowTests: XCTestCase {
         o.retitle(session: SessionRef(id: "s1"), title: "Latest")
         XCTAssertEqual(o.allTabs.first?.title, "Latest")
         XCTAssertFalse(o.resetTabName(tabId))
+    }
+
+    func testResetWithoutAutoTitleRestoresAutomaticTitle() {
+        var l = WorkspaceLayout()
+        let shell = l.openShell(title: "x", cwd: "/p/api")
+        l.renameTab(shell, to: "custom")
+        var snap = l.snapshot(name: "n")
+        snap.groups[0].tabs[0].autoTitle = nil
+        var o = WorkspaceLayout()
+        o.restore(snap) { _ in true }
+        let restored = o.allTabs[0]
+        XCTAssertTrue(restored.renamed)
+        XCTAssertNil(restored.autoTitle)
+        XCTAssertTrue(o.resetTabName(restored.id))
+        XCTAssertEqual(o.allTabs[0].title, L.s("ws.shellTitle"))
+        XCTAssertFalse(o.allTabs[0].renamed)
+        let tab = restored
+        var changes = tab
+        changes.source = .changes
+        XCTAssertEqual(TabName.automatic(changes), L.f("changes.tab", "api"))
+        var session = tab
+        session.source = .session(SessionRef(id: "s"))
+        XCTAssertNil(TabName.automatic(session))
     }
 
     func testLegacySavedTabWithoutRenamedDecodes() {

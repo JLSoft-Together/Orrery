@@ -42,3 +42,5 @@ Test: `AppShellTests/TerminalWireTests` (routing phím terminal, INB-010, tips g
 ## Locale cho core (MAC-B6)
 
 - `Router/AppModel+Locale.swift::pushLocale()` gọi `ccm:locale` với `HostL10n.localeCode` (`en` / `vi`, `system` thì theo ngôn ngữ máy). Gọi lúc `startCore()` và mỗi khi `settings.onLanguage`. Win làm tương tự ở `apps/win/src/vm/notify_sync.rs::push_locale` và `core_source.rs`.
+- MAC-FIX-B6: mọi lần gửi đi qua `LocaleSync` (cùng file, `AppModel.localeSync`): nhớ `sent` để bỏ gửi trùng, Task mới huỷ + chờ Task cũ nên core nhận đúng thứ tự, lỗi `call` ghi `Logger` (category `locale`) rồi xoá `sent` + `failed`. `startCore()` gọi `startLocaleSync()` (nghe `NSLocale.currentLocaleDidChangeNotification`, chỉ đẩy khi ngôn ngữ là `.system`). Mỗi frame core gọi `retryLocaleIfFailed()` (max 3 lần) thay cho hook reconnect (mac chưa có).
+- `presentConfirm` khi đã có overlay: hiện toast `confirm.busy` 3s thay vì im lặng.

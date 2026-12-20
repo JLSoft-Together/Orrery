@@ -63,3 +63,9 @@ Nhật ký chạy dần, mới nhất ở cuối. Trạng thái từng WP: `wp-s
 - [~] PERF-ORBIT-1218 (sonnet): bisect `98f526b2..7318956b`, đo xen kẽ, sửa không nới ngưỡng. Chưa push gì sau `c689e8c1`.
 - [x] PERF-ORBIT-1218: không hồi quy. A/B xen kẽ `98f526b2` 65.9/67.5/70.0 ms, HEAD 64.0/62.7/65.1 ms; cùng commit sáng xanh nay đỏ do máy tải nền ~40% (Discord, chrome, remoting). Board debug ~64ms sát ngưỡng 60. Đề xuất gói tối ưu board 30x6 riêng (đo A/B).
 - [x] 23:30 Handoff mới: `.planning/HANDOFF-2026-12-18-2330-win.md`.
+
+## Phiên 2026-12-20 mac (sau HANDOFF-2026-12-18-2330-win + HANDOFF-2026-12-17-0210-mac)
+
+- Chủ nhân: làm liên tục cả mac, chia subagent đúng model, commit + push từng đợt, review rồi test.
+- master = origin/master `6ebad3e8` (nhánh feat/push-phone-fixes đã merge + push). Disk mac 49 GB trống (95%): `apps/core/target/debug/incremental` 156 GB, `apps/shell/target` 59 GB (Tauri đã xoá) chờ chủ nhân cho xoá.
+- [~] MAC-BASE-1220 (sonnet): build + test mac sau đổi core từ 17/12, neutral mặc định, font Geist, preview ipc, watcher. [~] MAC-ORCA-GAP (haiku): đối chiếu 30 mục SPEC-12 trên mac.

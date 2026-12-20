@@ -69,3 +69,7 @@ Nhật ký chạy dần, mới nhất ở cuối. Trạng thái từng WP: `wp-s
 - Chủ nhân: làm liên tục cả mac, chia subagent đúng model, commit + push từng đợt, review rồi test.
 - master = origin/master `6ebad3e8` (nhánh feat/push-phone-fixes đã merge + push). Disk mac 49 GB trống (95%): `apps/core/target/debug/incremental` 156 GB, `apps/shell/target` 59 GB (Tauri đã xoá) chờ chủ nhân cho xoá.
 - [~] MAC-BASE-1220 (sonnet): build + test mac sau đổi core từ 17/12, neutral mặc định, font Geist, preview ipc, watcher. [~] MAC-ORCA-GAP (haiku): đối chiếu 30 mục SPEC-12 trên mac.
+- [x] MAC-BASE-1220 commit `679dd0fd` (preview ipc install khi attach, neutral + Geist mặc định, baseline neutral / Geist chờ duyệt; swift test serial xanh, `--parallel` có 4 test chập chờn có sẵn) + docs `81bcd387`; `.gitignore` thêm `apps/shell/` (qa crash maxBuffer). Push `6ebad3e8..81bcd387`.
+- [~] MAC-ORCA-A (opus: token Orca đủ cho B/C/D, titlebar 36, khung thẻ bo 8 đệm 6, status bar 24) + MAC-P7.19 (sonnet: ghi chú gutter DiffView, Gửi cho agent) đang chạy. Sau A: B (kit) rồi C (workspace) / D (settings, git, files, palette).
+- [x] MAC-ORCA-A commit `d199bf29` (Dim token Orca, titlebar 36 bỏ NSToolbar, shellCard, status bar 24). MAC-P7.19 commit `2c084695` (ffi git_diff_notes, nút + gutter, danh sách ghi chú). MAC-ORCA-B commit kit Orca (nút 4 cỡ, switch, field viền, dialog 4 cỡ, toast 416, tooltip ink 600 ms, palette 660; 49 baseline chờ duyệt). Chưa push.
+- [~] Review đợt 2 (sonnet, chỉ đọc) + lượt test toàn bộ mac (sonnet, sửa GitLogSnapshotTests đỏ) đang chạy.

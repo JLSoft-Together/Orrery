@@ -10,8 +10,9 @@ public struct DiffComment: Sendable, Equatable, Codable, Identifiable {
     public var snippet: [String]
     public var text: String
     public var stale: Bool
+    public var removed: Bool?
 
-    public init(id: String = UUID().uuidString, path: String, startLine: Int?, endLine: Int?, snippet: [String], text: String, stale: Bool = false) {
+    public init(id: String = UUID().uuidString, path: String, startLine: Int?, endLine: Int?, snippet: [String], text: String, stale: Bool = false, removed: Bool? = nil) {
         self.id = id
         self.path = path
         self.startLine = startLine
@@ -19,6 +20,7 @@ public struct DiffComment: Sendable, Equatable, Codable, Identifiable {
         self.snippet = snippet
         self.text = text
         self.stale = stale
+        self.removed = removed
     }
 
     public var location: String {

@@ -49,9 +49,10 @@ public final class CommentsModel {
         let picked = rows.filter { sel.contains($0.id) && $0.tone != .meta && $0.tone != .hunk }
         guard !picked.isEmpty else { return false }
         let numbers = picked.compactMap { Int($0.gutter2 ?? "") ?? Int($0.gutter) }
+        let onlyRemoved = picked.allSatisfy { $0.tone == .removed }
         let comment = DiffComment(
             path: path, startLine: numbers.min(), endLine: numbers.max(),
-            snippet: DiffCommentPrompt.snippet(picked.map(\.text)), text: text
+            snippet: DiffCommentPrompt.snippet(picked.map(\.text)), text: text, removed: onlyRemoved ? true : nil
         )
         items.append(comment)
         persist()
@@ -87,12 +88,12 @@ public final class CommentsModel {
         if changed { persist() }
     }
 
-    public var prompt: String { DiffCommentPrompt.build(items, repo: repo).text }
+    public var prompt: String { DiffNotesPrompt.build(items, repo: repo).text }
 
     public func send(to target: CommentTarget, input: any PaneInput) async {
         guard !items.isEmpty, !sending else { return }
         sending = true
-        let built = DiffCommentPrompt.build(items, repo: repo)
+        let built = DiffNotesPrompt.build(items, repo: repo)
         let result = await input.insert(built.text, into: target.target)
         sending = false
         switch result {

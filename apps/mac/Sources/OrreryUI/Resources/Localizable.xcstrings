@@ -4633,6 +4633,125 @@
         }
       }
     },
+    "comments.prompt.head": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Review notes on my uncommitted changes in %@. Please address each one:"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ghi chú review cho các thay đổi chưa commit trong %@. Xử lý từng mục:"
+          }
+        }
+      }
+    },
+    "comments.prompt.range": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "(lines %d-%d)"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "(dòng %d-%d)"
+          }
+        }
+      }
+    },
+    "comments.prompt.removed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "(removed line)"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "(dòng đã xoá)"
+          }
+        }
+      }
+    },
+    "comments.prompt.more": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{n} more notes not included"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{n} ghi chú nữa không đưa vào"
+          }
+        }
+      }
+    },
+    "comments.list.show": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show notes"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hiện ghi chú"
+          }
+        }
+      }
+    },
+    "comments.list.hide": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hide notes"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ẩn ghi chú"
+          }
+        }
+      }
+    },
+    "comments.add.help": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add a note on this line (Shift-click for a range)"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thêm ghi chú cho dòng này (Shift-click để chọn khoảng)"
+          }
+        }
+      }
+    },
     "comments.clear": {
       "extractionState": "manual",
       "localizations": {

@@ -122,7 +122,8 @@ final class GitWriteFlowTests: XCTestCase {
         XCTAssertNil(c.selection)
         XCTAssertEqual(c.items.first?.location, "src/rail/fold.rs:15-17")
         XCTAssertEqual(c.items.first?.snippet.count, 3)
-        XCTAssertTrue(c.prompt.contains("1. src/rail/fold.rs:15-17"))
+        XCTAssertTrue(c.prompt.contains("1. src/rail/fold.rs:15"))
+        XCTAssertTrue(c.prompt.contains("(lines 15-17) Return bool"))
         XCTAssertTrue(c.prompt.contains("Return bool"))
         XCTAssertEqual(CommentsModel(repo: "/w/orrery", defaults: d).items.count, 1)
 

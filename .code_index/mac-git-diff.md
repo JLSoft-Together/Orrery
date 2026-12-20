@@ -37,3 +37,13 @@ Report: `.planning/native-ui/wp/MAC-P7.7b-P7.9-report.md`.
 - Stash: `GitSource.stash(repo:name:includeUntracked:)` (mặc định `unavailable`), `ProcessGitWrite.stash` chạy `git stash push [-u] [-m name]` (`writeCommands` thêm `stash`, output "No local changes to save" -> `rejected("nothing")`), `SampleGitSource.stash`. `Model/ChangesStash.swift` (`StashAsk`, `StashName.make/clean`, `requestStash` / `submitStash` / `cancelStash`), `Views/StashDialog.swift` (`DialogCard`, test id `stash.name` / `stash.untracked` / `stash.confirm`), nút Stash trong toolbar `ChangesView`.
 - CommitBox / Discard / Review with Codex đã có từ trước (`ChangesFileList.commitBox`, `ChangesView.confirm`, `ChangesContext.review` -> `AppModel.reviewWithCodex` chạy `codex review --uncommitted` trong shell pane, chỉ khi bấm nút).
 - Test: `FeatureGitTests/ChangesStashSplitTests`, `OrreryBridgeTests/GitStashTests`.
+
+## MAC-P7.19 (O10: ghi chú theo dòng + Gửi cho agent)
+Report: `.planning/native-ui/wp/MAC-P7.19-report.md`.
+- ffi-swift `git_diff_notes.rs`: `git_diff_notes_prompt(notes, head, removed, more, home, platform)` bọc `core_vm::diff_comments::notes_prompt` (file:dòng, trích code, secret mask, max 8000 UTF-16, `{n}` trong `more`), `git_diff_notes_limits`. Core DiffNote chỉ 1 dòng nên khoảng dòng đi qua tiền tố `(lines a-b)` trong text.
+- `OrreryBridge/Git/DiffNotesCore.swift`: `DiffNotesCore.prompt`, `DiffNoteInput`.
+- `FeatureGit/DiffNotes.swift`: `DiffNotesPrompt.build` (CommentsModel.send / prompt dùng cái này, `DiffCommentPrompt.build` cũ còn cho test), `DiffNotesList` (danh sách ghi chú ở đầu diff, bấm mở file, xoá).
+- `DiffComment.removed: Bool?` (dòng đã xoá -> nhãn "(removed line)"; JSON cũ decode được).
+- `CodeLineRow`: hover gutter hiện nút "+" (`kit.diff.note.add.<id>`), bấm = chọn dòng mở ô ghi chú.
+- Gửi: `CommentBar` + `PaneInput.insert` (bracketed paste, không Enter), pane chọn từ `ChangesContext.targets`.
+- Test: `FeatureGitTests/DiffNotesTests`; test id `diff.notes.list|toggle|row.<id>`.

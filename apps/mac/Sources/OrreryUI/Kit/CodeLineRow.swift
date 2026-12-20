@@ -10,6 +10,7 @@ struct CodeLineRow: View {
     let onSelect: ((Int, Bool) -> Void)?
     var natural: (CGFloat) -> Void = { _ in }
     @Environment(\.codeRowProbe) private var probe
+    @State private var hovering = false
 
     var body: some View {
         let p = theme.palette
@@ -32,6 +33,7 @@ struct CodeLineRow: View {
             if selected { Rectangle().fill(p.accent.color).frame(width: Space.xxs) }
         }
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { w in probe?.report(line.id, w) }
+        .onHover { hovering = $0 }
         .typeTracked()
         .id(line.id)
     }
@@ -47,9 +49,21 @@ struct CodeLineRow: View {
             if style.twoGutters { gutter(line.gutter2 ?? "", p) }
         }
         if let onSelect, line.tone != .meta, line.tone != .hunk {
-            Button { onSelect(line.id, NSEvent.modifierFlags.contains(.shift)) } label: { label.contentShape(Rectangle()) }
+            Button { onSelect(line.id, NSEvent.modifierFlags.contains(.shift)) } label: {
+                label
+                    .overlay(alignment: .leading) {
+                        if hovering && !selected {
+                            KitIcon(.plus, size: .sm, tone: .accent)
+                                .padding(Space.xxs)
+                                .background(p.accent.with(alpha: 0.16).color, in: RoundedRectangle(cornerRadius: Radius.control))
+                                .offset(x: -Space.sm)
+                                .accessibilityIdentifier("kit.diff.note.add.\(line.id)")
+                        }
+                    }
+                    .contentShape(Rectangle())
+            }
                 .buttonStyle(.plain)
-                .help(L.s("code.select.help"))
+                .help(L.s("comments.add.help"))
                 .accessibilityLabel(L.f("code.select.line", line.gutter2 ?? line.gutter))
         } else {
             label.accessibilityHidden(true)

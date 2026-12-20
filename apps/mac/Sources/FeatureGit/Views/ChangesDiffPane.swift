@@ -10,6 +10,7 @@ struct ChangesDiffPane: View {
     var body: some View {
         VStack(spacing: 0) {
             if let f = model.selectedChange { header(f) }
+            DiffNotesList(model: model.comments) { path in Task { await model.select(path) } }
             diff.frame(maxWidth: .infinity, maxHeight: .infinity)
             CommentBar(model: model.comments, targets: context.targets(), input: context.input)
         }

@@ -5,7 +5,7 @@ Report: `.planning/native-ui/wp/MAC-P7.12-report.md`. Logic thuần là core-vm 
 ## ffi-swift (file mới, không đụng core-vm)
 - `apps/core/crates/ffi-swift/src/git_log_ffi.rs`: object `GitLogFfi` bọc `LogState` (`start`, `reload`, `refresh_if_moved`, `set_cwd`, `dispose`, `load_more`, `select`, `set_filters(patch_json)`, `debounce_fired`, `reveal`, `changes_updated`, `on_refs`, `on_page`, `on_commit`; mỗi lệnh trả mảng `LogCmd` JSON), `state_json` (flags, filters, detail, mode graph/flat, authors, head, refs, count, lanes), `rows_json(from, to)` (commit + labels đã parse + `GraphRow`).
 - Hàm rời: `git_log_run(cmd_json)` (chạy Refs / Page / Commit qua `core_desk::preview::log`, trả reply JSON), `git_log_contains`, `git_log_diff(root, hash, path, whitespace, orig)` (context full).
-- `Cargo.toml` thêm `core-desk`; `lib.rs` chỉ thêm `mod` + `pub use`. Test: `cargo test -p ffi-swift git_log` (4, repo git thật trong tmp).
+- Test: `cargo test -p ffi-swift git_log`.
 
 ## Bridge
 - `OrreryBridge/Git/GitLogCore.swift`: `GitLogEngine` (bọc `GitLogFfi`, tz + now tự thêm), `GitLogCmd.parse`, `GitLogSnapshot`, `GitLogRow`, `GitGraphRow`, `GitLogFilters` (+ `clearPatch`), `GitCommitDetail` / `GitCommitFile`, `GitCommitDiff`, `GitLogEngine.{run, contains, diff}` (static, gọi từ `Task.detached`).
@@ -17,11 +17,11 @@ Report: `.planning/native-ui/wp/MAC-P7.12-report.md`. Logic thuần là core-vm 
 - `GitLogTable.swift`: `KitTable` (NSTableView) cột main (graph + merge + label + subject) / author / date, id `kit.table.git.log`, chọn, double click mở diff, menu chuột phải, load more, error / empty / shimmer. `GraphCellLayout.swift`: hình học lane (`x`, `width`, `segments` dedupe, tối đa 30 lane) + `GitGraphCell` (`Canvas`, màu `model1..8`).
 - `GitLogSide.swift`: files (`KitOutline`) + chi tiết commit; `GitLogDiffPanel.swift`: header (file prev / next, block, commit mới / cũ, layout, expand, hide) + `DiffView` / `SplitDiffView` của P7.5 (không revert); `GitLogView.swift`: 3 vùng (bảng + diff dưới, side phải) với `SplitDivider` + `LogRowDivider`, độ rộng / tỷ lệ lưu ở `ccm.mac.log.v1.*`; `GitLogMetrics.swift`.
 - Đã gắn Router (MAC-WIRE-LOG): `PaneSource.log` + `SavedKind.log` (`FeatureWorkspace/Model/{WorkspaceLayout,SavedLayout}.swift`, icon `.branch`), `Router/AppModel+GitLog.swift` (`logModel(for:)` cache theo tab, `logModel(tabId:)`, `repoStatusLoaded(repo)`, `refreshOpenLogs()`), `Router/ToolModelCache.swift` (changes / files / logs theo tab, `drop(tabId)` gọi `stop()` của log), case `.log` trong `PaneContent` (`RootView.swift`).
-- Lệnh mở: `CommandId.gitLog` (Cmd+Shift+L, `cmd.gitLog`) xử lý trong `AppModel+Pages.performTool` bằng `openTool(.log, cwd: toolCwd)` (palette tự có vì lấy từ `CommandId.allCases`; menu View có mục); menu "..." của pane (`WorkspaceView.menu`); nút "Log" trong thanh ChangesView (`ChangesContext.openLog`). Tab title `log.tab`, dedupe theo (source, cwd) như Changes / Files.
-- Refresh không polling: `ChangesModel.onLoaded(repo)` (sau mỗi `load()`: mở pane, refresh, stage, commit) gọi `repoStatusLoaded` rồi `GitLogModel.refreshIfMoved()` của mọi pane log cùng repo; `appBecameActive` gọi `refreshOpenLogs()`. `refreshIfMoved` của core chỉ reload khi HEAD / refs đổi. Không dùng `changes_updated` của `GitLogFfi` (`refreshIfMoved` đủ).
+- Lệnh mở: `CommandId.gitLog` (Cmd+Shift+L) qua `AppModel+Pages.performTool` + `openTool(.log, cwd: toolCwd)`; menu "..." của pane; nút "Log" trong ChangesView. Tab title `log.tab`, dedupe theo (source, cwd).
+- Refresh không polling: `ChangesModel.onLoaded(repo)` gọi `repoStatusLoaded` rồi `GitLogModel.refreshIfMoved()` của mọi pane log cùng repo; `appBecameActive` gọi `refreshOpenLogs()`. `refreshIfMoved` chỉ reload khi HEAD / refs đổi.
 
 ## Test id
-`kit.pane.git.log`, `.git.log.table`, `.git.log.side`, `.git.log.details`, `.git.log.diff`, `.git.log.error`, `.git.log.fatal`; `kit.table.git.log` (+ `.row.<hash>`), `kit.outline.git.log.files`, `kit.row.git.log.file.<path>`; `kit.input.git.log.text|from|to`; `kit.select.git.log.branch|user|date`; `kit.chip.git.log.regex|matchCase`; `kit.menu.git.log.paths`; button `git.log.clear|refresh|preview|retry|copyHash|copyEmail|contains`, `git.log.diff.back|prevFile|nextFile|newer|older|expand|hide`.
+Tiền tố `kit.pane.git.log`, `kit.table.git.log`, `kit.outline.git.log.files`, `kit.input|select|chip|menu.git.log.*`, button `git.log.*` (clear, refresh, retry, copy, diff.back / prevFile / nextFile / newer / older / expand / hide).
 
 ## Test
 `FeatureGitTests/GitLogTests` (hình học graph, cây file, path, metrics, parse cmd, model trên repo git thật: load / filter / branch / select / diff / full / split / root commit / contains / menu / path filter / lỗi / không ghi repo), `GitLogSnapshotTests` (`git.log` dark + light, `graph`).
@@ -42,3 +42,11 @@ Report: `.planning/native-ui/wp/MAC-P7.12-report.md`. Logic thuần là core-vm 
 - `RepoWatchHub`: 1 serial queue cho attach, callback, debounce, stop; 1 stream mỗi top-level (đếm subscriber). Stop + Invalidate + Release trên đúng queue callback, `RepoStream` sống thêm 1 block `queue.async`, callback kiểm `alive`: không use-after-free.
 - `WatchRoot`: `RootChanged` thì đóng stream + `onChange` 1 lần. `watch()` trả handle ngay, cancel trước khi resolve xong thì không mở stream.
 - `ChangesModel.setVisible(true)` tạo `loadTask` (huỷ cũ), `stopWatch` huỷ; `ChangesView` bỏ `.task { load }`: mỗi lần hiện load 1 lần.
+
+## Watcher git sau MAC-FIX-B6b
+
+- `RootChanged`: hub đóng stream rồi tự resolve + attach lại mọi sub (giữ `onChange`, lưu `roots[id]`). Attach thành công thì debounce poke 1 lần (bù thay đổi trong lúc resolve, stream mở `SinceNow`). Root mất / resolve fail: `RepoWatchHandle.isActive == false` + `onChange` 1 lần (khi re-attach).
+- `RepoWatchHandle.isActive` (cờ `WatchFlag` dùng chung hub); `ChangesModel.watching` / `GitLogModel.watching` = `isActive`; `startWatch` huỷ handle inactive rồi watch lại ở lần hiện kế tiếp.
+- `RepoStream.deinit` gọi `stop()` (idempotent). `gitKeep` thêm `MERGE_HEAD`, `CHERRY_PICK_HEAD`, `REBASE_HEAD`, `rebase-merge`, `rebase-apply`.
+- `OrreryBridge/AsyncTimeout.swift::raceTimeout(limit, fallback, op)`: op chạy `Task.detached`, quá hạn trả fallback (op không nhận cancel vẫn bị bỏ rơi, không treo caller).
+- `LocaleSync`: `callTimeout` 5s (timeout tính failure), `generation` chống kết quả của push cũ (A, B, A), `retries` reset khi call thành công và khi push mới không phải retry.

@@ -31,6 +31,8 @@ final class RepoWatchHub: @unchecked Sendable {
     private var nextId = 0
     private var pending: Set<Int> = []
     private var owners: [Int: String] = [:]
+    private var roots: [Int: String] = [:]
+    private var flags: [Int: WatchFlag] = [:]
     private var streams: [String: RepoStream] = [:]
 
     init(debounce: TimeInterval, latency: TimeInterval, resolve: @escaping @Sendable (String) -> RepoLocation?) {
@@ -48,24 +50,41 @@ final class RepoWatchHub: @unchecked Sendable {
             nextId += 1
             return nextId
         }
-        queue.async { self.pending.insert(id) }
+        let flag = WatchFlag()
+        queue.async {
+            self.roots[id] = root
+            self.flags[id] = flag
+            self.resolveAndAttach(id, root, onChange, refire: false)
+        }
+        return RepoWatchHandle(flag: flag) { self.queue.async { self.detach(id) } }
+    }
+
+    private func resolveAndAttach(_ id: Int, _ root: String, _ onChange: @escaping @Sendable () -> Void, refire: Bool) {
+        pending.insert(id)
         let resolve = self.resolve
         DispatchQueue.global(qos: .utility).async {
             let loc = resolve(root)
-            self.queue.async { self.attach(id, loc, onChange) }
+            self.queue.async { self.attach(id, loc, onChange, refire: refire) }
         }
-        return RepoWatchHandle { self.queue.async { self.detach(id) } }
     }
 
-    private func attach(_ id: Int, _ loc: RepoLocation?, _ onChange: @escaping @Sendable () -> Void) {
-        guard pending.remove(id) != nil, let loc else { return }
-        guard let stream = streams[loc.top] ?? open(loc) else { return }
-        stream.subs[id] = RepoStream.Sub(debouncer: TickDebouncer(delay: debounce, queue: queue, fire: onChange), fire: onChange)
+    private func attach(_ id: Int, _ loc: RepoLocation?, _ onChange: @escaping @Sendable () -> Void, refire: Bool) {
+        guard pending.remove(id) != nil else { return }
+        guard let loc, let stream = streams[loc.top] ?? open(loc) else {
+            flags[id]?.deactivate()
+            if refire { onChange() }
+            return
+        }
+        let debouncer = TickDebouncer(delay: debounce, queue: queue, fire: onChange)
+        stream.subs[id] = RepoStream.Sub(debouncer: debouncer, fire: onChange)
         owners[id] = loc.top
+        debouncer.poke()
     }
 
     private func detach(_ id: Int) {
         pending.remove(id)
+        roots.removeValue(forKey: id)
+        flags.removeValue(forKey: id)
         guard let top = owners.removeValue(forKey: id), let stream = streams[top] else { return }
         stream.subs.removeValue(forKey: id)?.debouncer.cancel()
         if stream.subs.isEmpty { close(top) }
@@ -73,10 +92,13 @@ final class RepoWatchHub: @unchecked Sendable {
 
     func rootChanged(_ top: String) {
         guard let stream = streams[top] else { return }
-        let fires = stream.subs.values.map(\.fire)
-        for id in stream.subs.keys { owners[id] = nil }
+        let subs = stream.subs
+        for id in subs.keys { owners[id] = nil }
         close(top)
-        for f in fires { f() }
+        for (id, sub) in subs {
+            guard let root = roots[id] else { continue }
+            resolveAndAttach(id, root, sub.fire, refire: true)
+        }
     }
 
     private func close(_ top: String) {
@@ -109,6 +131,8 @@ final class RepoStream: @unchecked Sendable {
         self.location = location
         self.hub = hub
     }
+
+    deinit { stop() }
 
     static let flags = UInt32(
         kFSEventStreamCreateFlagFileEvents | kFSEventStreamCreateFlagNoDefer | kFSEventStreamCreateFlagUseCFTypes | kFSEventStreamCreateFlagWatchRoot

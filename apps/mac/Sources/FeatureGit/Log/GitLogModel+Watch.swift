@@ -2,7 +2,7 @@ import Foundation
 import OrreryBridge
 
 extension GitLogModel {
-    public var watching: Bool { watchHandle != nil }
+    public var watching: Bool { watchHandle?.isActive == true }
 
     public func setVisible(_ on: Bool) {
         guard on != visible else { return }
@@ -16,6 +16,10 @@ extension GitLogModel {
     }
 
     func startWatch() {
+        if let h = watchHandle, !h.isActive {
+            h.cancel()
+            watchHandle = nil
+        }
         guard visible, watchHandle == nil, let root = watchRoot, !root.isEmpty else { return }
         let stream = AsyncStream<Void>.makeStream(bufferingPolicy: .bufferingNewest(1))
         guard let handle = watcher.watch(root: root, onChange: { stream.continuation.yield() }) else { return }

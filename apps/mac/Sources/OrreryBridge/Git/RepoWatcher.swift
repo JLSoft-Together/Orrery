@@ -5,7 +5,7 @@ public enum RepoWatchFilter {
         "target", "node_modules", "build", "dist", ".gradle", ".next", ".idea", "DerivedData",
         ".build", "Pods", ".venv", "venv", "__pycache__", ".dart_tool", ".swiftpm", ".cache", ".turbo", "coverage", "out",
     ]
-    static let gitKeep: Set<String> = ["index", "HEAD", "refs", "packed-refs"]
+    static let gitKeep: Set<String> = ["index", "HEAD", "refs", "packed-refs", "MERGE_HEAD", "CHERRY_PICK_HEAD", "REBASE_HEAD", "rebase-merge", "rebase-apply"]
     static let commonKeep: Set<String> = ["refs", "packed-refs"]
 
     public static func relevant(_ path: String, root: String) -> Bool {
@@ -34,13 +34,29 @@ public enum RepoWatchFilter {
     }
 }
 
+final class WatchFlag: @unchecked Sendable {
+    private let lock = NSLock()
+    private var on = true
+    var active: Bool { lock.withLock { on } }
+    func deactivate() { lock.withLock { on = false } }
+}
+
 public final class RepoWatchHandle: @unchecked Sendable {
     private let lock = NSLock()
+    private let flag: WatchFlag
     private var onCancel: (@Sendable () -> Void)?
 
     public init(_ onCancel: @escaping @Sendable () -> Void) {
+        self.flag = WatchFlag()
         self.onCancel = onCancel
     }
+
+    init(flag: WatchFlag, _ onCancel: @escaping @Sendable () -> Void) {
+        self.flag = flag
+        self.onCancel = onCancel
+    }
+
+    public var isActive: Bool { flag.active }
 
     public func cancel() {
         lock.lock()

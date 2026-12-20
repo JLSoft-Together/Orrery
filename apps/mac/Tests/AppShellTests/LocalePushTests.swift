@@ -107,6 +107,60 @@ final class LocalePushTests: XCTestCase {
         XCTAssertEqual(fake.called("ccm:locale"), 1 + LocaleSync.maxRetries)
     }
 
+    func testSuccessResetsRetryBudget() async {
+        let fake = FakeChannels()
+        fake.fail("ccm:locale", .offline)
+        let a = app(fake)
+        L.language = .en
+        a.pushLocale()
+        await a.localeSync.settle()
+        for _ in 0..<LocaleSync.maxRetries {
+            a.retryLocaleIfFailed()
+            await a.localeSync.settle()
+        }
+        fake.set("ccm:locale", .bool(true))
+        L.language = .vi
+        a.pushLocale()
+        await a.localeSync.settle()
+        XCTAssertEqual(a.localeSync.sent, "vi")
+        fake.fail("ccm:locale", .offline)
+        L.language = .en
+        a.pushLocale()
+        await a.localeSync.settle()
+        let before = fake.called("ccm:locale")
+        a.retryLocaleIfFailed()
+        await a.localeSync.settle()
+        XCTAssertEqual(fake.called("ccm:locale"), before + 1)
+    }
+
+    func testStaleFailureDoesNotMarkNewerPushFailed() async {
+        let fake = FakeChannels(["ccm:locale": .bool(true)])
+        let a = app(fake)
+        L.language = .vi
+        a.pushLocale()
+        L.language = .en
+        a.pushLocale()
+        L.language = .vi
+        a.pushLocale()
+        await a.localeSync.settle()
+        XCTAssertFalse(a.localeSync.failed)
+        XCTAssertEqual(a.localeSync.sent, "vi")
+    }
+
+    func testHangingCallTimesOutAndDoesNotBlockLaterPush() async {
+        let hang = HangingChannels()
+        let a = app(FakeChannels())
+        a.channels.channels = hang
+        a.localeSync.callTimeout = .milliseconds(150)
+        L.language = .vi
+        a.pushLocale()
+        L.language = .en
+        a.pushLocale()
+        await a.localeSync.settle()
+        XCTAssertTrue(a.localeSync.failed)
+        XCTAssertNil(a.localeSync.sent)
+    }
+
     func testSystemLocaleChangeRepushesOnlyForSystemLanguage() async {
         let fake = FakeChannels(["ccm:locale": .bool(true)])
         let a = app(fake)
@@ -136,5 +190,12 @@ final class LocalePushTests: XCTestCase {
         await waitCalls(fake, 1)
         guard case .string(let code)? = fake.calls.last?.1.first else { return XCTFail("no locale sent") }
         XCTAssertTrue(["en", "vi"].contains(code))
+    }
+}
+
+private struct HangingChannels: Channels {
+    func call(_ channel: String, _ args: [JSONValue]) async -> Result<JSONValue, ChannelError> {
+        try? await Task.sleep(for: .seconds(60))
+        return .success(.bool(true))
     }
 }

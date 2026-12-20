@@ -129,4 +129,115 @@ final class FSEventsRepoWatcherTests: XCTestCase {
         XCTAssertGreaterThanOrEqual(c.value, 1)
         handle?.cancel()
     }
+
+    final class Toggle: @unchecked Sendable {
+        private let lock = NSLock()
+        private var live = true
+        var on: Bool {
+            get { lock.withLock { live } }
+            set { lock.withLock { live = newValue } }
+        }
+    }
+
+    func testAttachFiresOnceWithoutAnyChange() async throws {
+        let dir = try tempRepo()
+        defer { try? FileManager.default.removeItem(atPath: dir) }
+        let c = TickDebouncerTests.Counter()
+        let handle = FSEventsRepoWatcher(debounce: 0.05, latency: 0.05).watch(root: dir) { c.bump() }
+        await wait(c, atLeast: 1)
+        XCTAssertEqual(c.value, 1)
+        XCTAssertEqual(handle?.isActive, true)
+        handle?.cancel()
+    }
+
+    func testResolveFailureMarksHandleInactive() async throws {
+        let dir = try tempRepo()
+        defer { try? FileManager.default.removeItem(atPath: dir) }
+        let w = FSEventsRepoWatcher(debounce: 0.05, latency: 0.05, resolve: { _ in nil })
+        let handle = w.watch(root: dir) {}
+        for _ in 0..<100 where handle?.isActive == true { try await Task.sleep(for: .milliseconds(20)) }
+        XCTAssertEqual(handle?.isActive, false)
+        XCTAssertEqual(w.streamCount, 0)
+        XCTAssertEqual(w.subscriberCount, 0)
+    }
+
+    func testRootChangedReattachesAndKeepsWatching() async throws {
+        let dir = try tempRepo()
+        defer { try? FileManager.default.removeItem(atPath: dir) }
+        let c = TickDebouncerTests.Counter()
+        let w = FSEventsRepoWatcher(debounce: 0.05, latency: 0.05)
+        let handle = w.watch(root: dir) { c.bump() }
+        await wait(c, atLeast: 1)
+        let top = try XCTUnwrap(RepoLocation.resolve(dir)).top
+        w.hub.queue.async { w.hub.rootChanged(top) }
+        await wait(c, atLeast: 2)
+        XCTAssertGreaterThanOrEqual(c.value, 2)
+        XCTAssertEqual(handle?.isActive, true)
+        XCTAssertEqual(w.streamCount, 1)
+        XCTAssertEqual(w.subscriberCount, 1)
+        let base = c.value
+        try "q".write(toFile: dir + "/q.txt", atomically: true, encoding: .utf8)
+        await wait(c, atLeast: base + 1)
+        XCTAssertGreaterThan(c.value, base)
+        handle?.cancel()
+    }
+
+    func testRootChangedWithVanishedRootStopsAndSignals() async throws {
+        let dir = try tempRepo()
+        defer { try? FileManager.default.removeItem(atPath: dir) }
+        let c = TickDebouncerTests.Counter()
+        let gate = Toggle()
+        let w = FSEventsRepoWatcher(debounce: 0.05, latency: 0.05, resolve: { gate.on ? RepoLocation.resolve($0) : nil })
+        let handle = w.watch(root: dir) { c.bump() }
+        await wait(c, atLeast: 1)
+        let top = try XCTUnwrap(RepoLocation.resolve(dir)).top
+        gate.on = false
+        w.hub.queue.async { w.hub.rootChanged(top) }
+        await wait(c, atLeast: 2)
+        XCTAssertGreaterThanOrEqual(c.value, 2)
+        XCTAssertEqual(handle?.isActive, false)
+        XCTAssertEqual(w.streamCount, 0)
+        handle?.cancel()
+    }
+
+    func testStreamDeinitWithoutStopIsSafe() async throws {
+        let dir = try tempRepo()
+        defer { try? FileManager.default.removeItem(atPath: dir) }
+        let hub = RepoWatchHub(debounce: 0.05, latency: 0.05, resolve: { RepoLocation.resolve($0) })
+        let loc = try XCTUnwrap(RepoLocation.resolve(dir))
+        var stream: RepoStream? = RepoStream(location: loc, hub: hub)
+        XCTAssertTrue(stream?.start(queue: hub.queue, latency: 0.05) == true)
+        stream = nil
+        try "w".write(toFile: dir + "/w.txt", atomically: true, encoding: .utf8)
+        try await Task.sleep(for: .milliseconds(300))
+        let again = RepoStream(location: loc, hub: hub)
+        again.stop()
+        again.stop()
+    }
+}
+
+final class RaceTimeoutTests: XCTestCase {
+    func testFastOpWins() async {
+        let v = await raceTimeout(.seconds(2), fallback: 0) { 7 }
+        XCTAssertEqual(v, 7)
+    }
+
+    func testHangingOpFallsBackAfterLimit() async {
+        let start = Date()
+        let v = await raceTimeout(.milliseconds(150), fallback: -1) {
+            try? await Task.sleep(for: .seconds(30))
+            return 1
+        }
+        XCTAssertEqual(v, -1)
+        XCTAssertLessThan(Date().timeIntervalSince(start), 3)
+    }
+}
+
+final class GitKeepStateTests: XCTestCase {
+    func testMergeAndRebaseStateFilesAreRelevant() {
+        for n in ["MERGE_HEAD", "CHERRY_PICK_HEAD", "REBASE_HEAD", "rebase-merge/head-name", "rebase-apply/next"] {
+            XCTAssertTrue(RepoWatchFilter.relevant("/r/.git/" + n, root: "/r"), n)
+        }
+        XCTAssertFalse(RepoWatchFilter.relevant("/r/.git/MERGE_MSG.lock", root: "/r"))
+    }
 }

@@ -2,7 +2,7 @@ import Foundation
 import OrreryBridge
 
 extension ChangesModel {
-    public var watching: Bool { watchHandle != nil }
+    public var watching: Bool { watchHandle?.isActive == true }
 
     public func setVisible(_ on: Bool) {
         guard on != visible else { return }
@@ -17,6 +17,10 @@ extension ChangesModel {
     }
 
     func startWatch() {
+        if let h = watchHandle, !h.isActive {
+            h.cancel()
+            watchHandle = nil
+        }
         guard watchHandle == nil, !repo.isEmpty else { return }
         let stream = AsyncStream<Void>.makeStream(bufferingPolicy: .bufferingNewest(1))
         guard let handle = watcher.watch(root: repo, onChange: { stream.continuation.yield() }) else { return }

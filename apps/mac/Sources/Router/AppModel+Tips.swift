@@ -50,7 +50,7 @@ extension AppModel {
 
     public func closeTab(_ id: String, via source: TipSource) {
         recordTip("closePane", source)
-        closeTab(id)
+        requestClose([id])
     }
 
     public func recordTip(_ action: String, _ source: TipSource) {

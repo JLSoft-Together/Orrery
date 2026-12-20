@@ -24,3 +24,5 @@ Report: `.planning/native-ui/wp/MAC-ORCA-C1-report.md`. Đường dẫn tính t�
 Lý do: header gộp không còn thanh riêng; nút hover hiện khi pane focus nên bàn phím vẫn tới được; mọi hành động cũ còn trong pill / nút / menu.
 
 MAC-FIX-B3: pill mode có nhãn a11y + tooltip "Chuyển sang ..." (`ws.mode.switchTo`); slot hover của header (queue, Files, Changes, Log, menu) có `accessibilityActions` khi đang ẩn; `keepSide` chuyển từ `body` sang `.task(id:)` (`keepCurrentSide`); `toggleSideRight` bỏ qua khi compact / focus mode.
+
+MAC-FIX-B4: `SideRightSlot` dựng tab qua `AppModel.visibleSideTab` (gọi `toolModels.keepSide` trước khi tạo model, model tab đang hiện không bị evict); `toggleSideRight` khi compact / focus mode hiện toast `side.blocked` thay vì im lặng; `RailRowView` ghép chuỗi worktree qua `rail.worktree.meta`.

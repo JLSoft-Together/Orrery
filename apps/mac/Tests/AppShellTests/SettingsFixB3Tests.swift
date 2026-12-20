@@ -25,7 +25,7 @@ final class SettingsFixB3Tests: XCTestCase {
     func testEscapeInsideTextInputPassesUnlessSearching() {
         let esc: (KeyContext) -> KeyDecision = { KeyRouter.decide(nil, keyCode: 53, ctx: $0, menuChords: []) }
         XCTAssertEqual(esc(KeyContext(settingsOpen: true, textInputFocused: true)), .pass)
-        XCTAssertEqual(esc(KeyContext(settingsOpen: true, textInputFocused: true, settingsQueryActive: true)), .settingsBack)
+        XCTAssertEqual(esc(KeyContext(settingsOpen: true, textInputFocused: true, settingsSearchFocused: true)), .settingsBack)
         XCTAssertEqual(esc(KeyContext(settingsOpen: true)), .settingsBack)
     }
 

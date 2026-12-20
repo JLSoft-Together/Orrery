@@ -10,7 +10,10 @@ extension AppModel {
     public var sideRightWidth: CGFloat? { sideRightAllowed ? rightSide.shownWidth : nil }
 
     public func toggleSideRight() {
-        if compact || focusMode { return }
+        if compact || focusMode {
+            showToast(ToastItem(.sidebarRight, title: L.s("side.blocked")))
+            return
+        }
         if page == .settings { closeSettings() }
         if page != .workspace {
             page = .workspace
@@ -36,6 +39,11 @@ extension AppModel {
         "side-\(tab.rawValue)-\(root)"
     }
 
+    func visibleSideTab(_ tab: RightSideTab, root: String) -> PaneTab {
+        toolModels.keepSide(sideTabId(tab, root: root))
+        return sideTab(tab, root: root)
+    }
+
     func keepCurrentSide() {
         guard let root = sideRoot else { return }
         toolModels.keepSide(sideTabId(rightSide.tab, root: root))
@@ -49,7 +57,7 @@ struct SideRightSlot: View {
     var body: some View {
         RightSidePanel(model: app.rightSide, width: width) { tab in
             if let root = app.sideRoot {
-                PaneContent(app: app, tab: app.sideTab(tab, root: root), focused: false)
+                PaneContent(app: app, tab: app.visibleSideTab(tab, root: root), focused: false)
             } else {
                 EmptyState(.sidebarRight, title: L.s("side.empty.title"), message: L.s("side.empty.message"))
                     .kitSurface(.surface)

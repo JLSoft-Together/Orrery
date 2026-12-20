@@ -40,6 +40,8 @@ public final class ChangesModel {
     public var commitMessage = ""
     @ObservationIgnored let git: any GitSource
     @ObservationIgnored var token = 0
+    @ObservationIgnored var loadGen = 0
+    @ObservationIgnored var numstatTask: Task<Void, Never>?
     @ObservationIgnored var patch = DiffPatch(header: [], hunks: [])
     @ObservationIgnored var hunkOfRow: [Int: Int] = [:]
     public internal(set) var items: [DiffViewItem] = []
@@ -70,11 +72,20 @@ public final class ChangesModel {
 
     public func load() async {
         if files.isEmpty { phase = .loading }
+        loadGen += 1
+        let gen = loadGen
         let repo = repo
         let git = git
-        let numstat = Task { try? await git.numstat(repo: repo) }
+        numstatTask?.cancel()
+        let numstat = Task { @MainActor [weak self] in
+            let value = try? await git.numstat(repo: repo)
+            guard !Task.isCancelled, let self, self.loadGen == gen, self.repo == repo else { return }
+            self.stats = value ?? [:]
+        }
+        numstatTask = numstat
         do {
             let next = try await git.status(repo: repo)
+            guard loadGen == gen else { return }
             files = next
             phase = next.isEmpty ? .empty : .ready
             let keep = next.first { $0.path == selected } ?? next.first
@@ -83,12 +94,15 @@ public final class ChangesModel {
             } else {
                 clearDiff()
             }
-            stats = await numstat.value ?? [:]
+            await numstat.value
         } catch {
+            numstat.cancel()
+            guard loadGen == gen else { return }
             files = []
             clearDiff()
             phase = .failed(LoadFailure(error))
         }
+        guard loadGen == gen else { return }
         branches = (try? await git.branches(repo: repo)) ?? branches
         onLoaded?(repo)
     }

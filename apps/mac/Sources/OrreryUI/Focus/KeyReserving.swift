@@ -10,6 +10,14 @@ public protocol KeyCapturing: AnyObject {
 
 @MainActor
 public enum KeyFocus {
+    public static let settingsSearchID = "settings-search"
+
+    public static func fieldID(_ responder: NSResponder?) -> String? {
+        let field = (responder as? NSTextView)?.delegate as? NSTextField ?? responder as? NSTextField
+        guard let id = field?.identifier?.rawValue, !id.isEmpty else { return nil }
+        return id
+    }
+
     public static func capturing(_ responder: NSResponder?) -> Bool {
         if let c = responder as? any KeyCapturing { return c.capturesKeys }
         guard let v = responder as? CaptureView else { return false }

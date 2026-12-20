@@ -1,17 +1,17 @@
 # _meta: thay đổi gần đây
 
-- 2026-12-17 HOST-HISTORY-WAKE: `EntityParts.history` (HistoryParts) + `EntitiesDto.history` đưa history / timeline / heatmap / toolstats vào frame in-process, `TAP_ALLOWED` +3 lệnh, `WorkspaceService::wake` + ffi `ws_wake.rs` + Swift `PaneWake.swift`, xem `host-core-vm.md`, `host-core-pane-life.md`
-- 2026-12-17 MAC-P7.12: Log mac (bảng KitTable + graph Canvas + filter bar + side files / chi tiết + diff panel inline / split) trên `LogState` core-vm qua ffi `git_log_ffi.rs` (GitLogFfi + git_log_run / contains / diff), xem `mac-git-log.md`; chưa gắn Router (PaneSource.log)
-- 2026-12-17 MAC-P8.15: Jump Cmd+J mac = `FeaturePalette/Jump.swift` (JumpBuilder: session needs-first + recency, worktree, project, máy) + `PaletteModel.lock` (scope khoá, không prefix / tab) + `PaletteView` ẩn scope bar, test id `kit.*.jump`; xem `mac-palette.md`
-- 2026-12-17 MAC-WIRE-LOG: Log mac gắn Router (PaneSource.log, AppModel+GitLog, ToolModelCache, CommandId.gitLog Cmd+Shift+L, nút Log ở ChangesView, refresh qua ChangesModel.onLoaded) + mac ghi pref ccm.workspace.panes (WorkspaceMirrorWriter, ffi ws_save_panes) cho ws_wake; xem mac-git-log.md, mac-app-wire.md
+- 2026-12-17 HOST-HISTORY-WAKE: `EntityParts.history` (HistoryParts) + `EntitiesDto.history` đưa history / timeline / heatmap / toolstats vào frame in-process, `TAP_ALLOWED` +3 lệnh
+- 2026-12-17 MAC-P7.12: Log mac (bảng KitTable + graph Canvas + filter bar + side files / chi tiết + diff panel inline / split) trên `LogState` core-vm qua ffi `git_log_ffi.rs`
+- 2026-12-17 MAC-P8.15: Jump Cmd+J mac = `FeaturePalette/Jump.swift` (JumpBuilder: session needs-first + recency, worktree, project, máy) + `PaletteModel.lock` (scope khoá
+- 2026-12-17 MAC-WIRE-LOG: Log mac gắn Router (PaneSource.log, AppModel+GitLog, ToolModelCache, CommandId.gitLog Cmd+Shift+L, nút Log ở ChangesView
 - 2026-12-17 MAC-P4.10-11b: Monitor mac thêm group by agent (ffi `monitor_lanes_json`), lọc project, signals / sensitive trên card focus (ffi `monitor_cache_state`, `CardSignals`, `CardSignalsView`), notice copy, rename bấm 1 lần; xem `mac-monitor-board.md`
-- 2026-12-17 MAC-09.7: target `SceneSnapshotTests` (13 test, 13 scene x 3 theme, 66 ảnh 6,6 MB x vi / en longText, baseline `Tests/SceneSnapshotTests/baseline`), `scenes.json` cờ `mac`, `shots.mjs --platform mac` + `lib/shots-mac.mjs`; xem `mac-scene-snapshots.md`
+- 2026-12-17 MAC-09.7: target `SceneSnapshotTests` (13 test, 13 scene x 3 theme, 66 ảnh 6,6 MB x vi / en longText, baseline `Tests/SceneSnapshotTests/baseline`), `scenes.json` cờ `mac`
 - 2026-12-17 MAC-P7.7b-P7.9: Split có comment (SplitCommentMap + dải comment), F7 / Shift+F7, popover option diff, Stash dialog + `GitSource.stash`; xem `mac-git-diff.md`
 - 2026-12-17 MAC-WIRE-2: pane deferred báo parked thật (mirror + rail), Resume History mở pane `claude --resume` / `codex resume`, con trỏ tay link, Cmd+V ảnh cho agent; xem `mac-app-wire.md`
-- 2026-12-17 MAC-P5.12b: canvas mac thêm fold group (strip 36 px, ffi `ws_layout_fold`), zoom pane + chip +N ẩn, dim pane không focus, thả tab / project / file Explorer vào canvas (la bàn), SplitHint, menu layout "..." của pane, phím Cmd+Opt+mũi tên focus / swap; xem `mac-workspace-canvas.md`
+- 2026-12-17 MAC-P5.12b: canvas mac thêm fold group (strip 36 px, ffi `ws_layout_fold`), zoom pane + chip +N ẩn, dim pane không focus, thả tab / project / file Explorer vào canvas (la bàn), SplitHint
 - 2026-12-17 MAC-04.12: a11y Kit mac (A11yText, nhãn tone / status / %, ListRow action fold, nhãn vùng bảng, StatusIcon hết bị ẩn), A11yKitTests, e2e `a11y-keyboard-only`, checklist `qa/a11y.md`; xem `mac-focus.md`
 - 2026-12-17 WIN-09.7b: harness `apps/win/tests/scene_shots.rs` (24 scene win khớp tên mac + 13 `win-*`, vi + en longText x 3 theme core), `shots.mjs --harness`; xem `win-e2e.md`
-- 2026-12-17 WIN-NTF11, WIN-RAIL15, WIN-LCH7, WIN-MON16, WIN-DIFFSEL: trả lời chữ từ toast / Inbox (`host-core-answer.md`, `term-core-menu.md`), gộp / tách rail (`win-rail.md`), resume + hàng mở nhanh launch (`win-launch.md`), dòng 2 thẻ board (`win-board-turn.md`), chọn chữ diff (`win-git.md`). CHƯA COMPILE, CHƯA TEST.
+- 2026-12-17 WIN-NTF11, WIN-RAIL15, WIN-LCH7, WIN-MON16, WIN-DIFFSEL: trả lời chữ từ toast / Inbox (`host-core-answer.md`, `term-core-menu.md`), gộp / tách rail (`win-rail.md`)
 - 2026-12-17 WIN-LOG11, WIN-SPLIT6, WIN-GIT8, WIN-FIND6: Git Log, diff 2 cột, luồng commit / stash / conflict (`win-git.md`), mở nhanh + tìm + TODO (`win-find.md`), `term::LocalPty` cho test
 - 2026-12-17 Ô gõ toast cho agent rảnh (`host-core-answer.md`), trang Thông báo Windows nối core (`win-settings.md`), conflict web: `mergeConflicts.ts::hasMarkers`
 - 2026-12-18 Xem file (`win-files.md`), refs / push / branch / stash, chọn chữ 2 cột (`win-git.md`), push chốt 1 hash + quét bị cắt thì chặn (`core-desk-preview.md`)
@@ -32,3 +32,5 @@
 - 2026-12-20 MAC-ORCA-C1: app rail 40 (8 trang + Settings / Help), sidebar phải 350 Changes / Files / Git log (mặc định đóng, Cmd+L, pref `ccm.workspace.rightSide.*`), header pane 24 gộp (pill + nút hover); chi tiết mac-orca-shell.md
 - 2026-12-20 MAC-FIX-B3: sửa review batch 3 (openSettings thoát compact, badge staged, search cache + memo, Esc ô nhập, note mức file, numstat song song, a11y header, ScopeChip, 13 vi phạm raw-style); chi tiết mac-settings-page.md / mac-git-orca.md / mac-orca-shell.md
 - 2026-12-20 MAC-ORCA-C2: tab h26 + vạch ngăn, rail 280 + hàng 28 / 24 + thẻ worktree 2 dòng + tint rail, mark trạng thái (vòng cung / bong bóng / tick), chat 736 + composer icon gửi, divider trễ 200 ms, terminal 14 mặc định (register) + line fit dấu Việt, pane terminal không focus 0.9; chi tiết mac-orca-workspace.md
+- 2026-12-20 MAC-FIX-B4: sửa review batch 4 (Esc ô tìm Settings, ChangesModel numstat + generation guard, side tab keep trước khi tạo model, DelayedHover / PaneFocusDim veil / TermFit cache / hint phím / worktree meta / DiffNotes hunk / toast sideRight); chi tiết mac-settings-page.md, mac-git-orca.md, mac-orca-shell.md, mac-orca-workspace.md
+- 2026-12-20 MAC-P5.13: menu / đổi tên tab, đóng pane bận, launch template + Recent + limit; mac-launch-tabs.md

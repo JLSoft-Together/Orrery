@@ -6,7 +6,7 @@ public enum DiffNotesPrompt {
     public static let fileLevel = 0
 
     public static func markFileLevel(_ text: String, label: String) -> String {
-        guard let re = try? NSRegularExpression(pattern: #"^(\d+\. \S.*?):0( \(|$)"#, options: .anchorsMatchLines) else { return text }
+        guard let re = try? NSRegularExpression(pattern: #"^(\d+\. \S.*?):0( |$)"#, options: .anchorsMatchLines) else { return text }
         let range = NSRange(text.startIndex..., in: text)
         return re.stringByReplacingMatches(in: text, range: range, withTemplate: "$1" + NSRegularExpression.escapedTemplate(for: " " + label) + "$2")
     }

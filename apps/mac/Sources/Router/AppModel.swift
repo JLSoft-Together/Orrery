@@ -229,7 +229,7 @@ public final class AppModel {
     }
 
     public func closeFocusedTab() {
-        if let id = workspace.focusedTab?.id { closeTab(id) }
+        if let id = workspace.focusedTab?.id { requestClose([id]) }
     }
 
     public func toggleMode() {
@@ -241,7 +241,7 @@ public final class AppModel {
     }
 
     public func showNewSession() {
-        overlay = .newSession(NewSessionModel(machines: launchMachines(), preferredProject: focusedLocalCwd, defaults: defaults, git: git))
+        overlay = .newSession(makeNewSession(preferring: focusedLocalCwd))
     }
 
     public func launch(_ request: LaunchRequest) {

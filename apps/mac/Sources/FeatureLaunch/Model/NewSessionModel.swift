@@ -38,15 +38,17 @@ public struct LaunchRequest: Sendable, Equatable {
     public var cwd: String?
     public var agent: LaunchAgent
     public var model: LaunchModel?
+    public var template: LaunchTemplate?
 
-    public init(machine: String, cwd: String?, agent: LaunchAgent, model: LaunchModel? = nil) {
+    public init(machine: String, cwd: String?, agent: LaunchAgent, model: LaunchModel? = nil, template: LaunchTemplate? = nil) {
         self.machine = machine
         self.cwd = cwd
         self.agent = agent
         self.model = model
+        self.template = template
     }
 
-    public var command: String? { agent.command(model: model) }
+    public var command: String? { template?.command ?? agent.command(model: model) }
 }
 
 @MainActor
@@ -61,8 +63,16 @@ public final class NewSessionModel {
         didSet {
             defaults.set(agent.rawValue, forKey: Self.agentPref)
             model = Self.savedModel(agent, defaults)
+            if let t = selectedTemplate, t.agent != agent.rawValue { selectedTemplateId = nil }
         }
     }
+    public var selectedTemplateId: String?
+    public var draft: LaunchTemplateDraft?
+    public let templates: LaunchTemplateStore
+    public private(set) var recentPaths: [String]
+    @ObservationIgnored private let claudeLimits: PlanLimits?
+    @ObservationIgnored private let codexLimits: PlanLimits?
+    @ObservationIgnored private let now: Date
     public var model: LaunchModel? {
         didSet {
             if let model { defaults.set(model.id, forKey: Prefs.launchModel(agent)) }
@@ -79,10 +89,15 @@ public final class NewSessionModel {
     @ObservationIgnored private let defaults: UserDefaults
     @ObservationIgnored private let git: any GitSource
 
-    public init(machines: [LaunchMachine], preferredProject: String? = nil, defaults: UserDefaults = .standard, git: any GitSource = UnavailableGitSource()) {
+    public init(machines: [LaunchMachine], preferredProject: String? = nil, defaults: UserDefaults = .standard, git: any GitSource = UnavailableGitSource(), templates: LaunchTemplateStore? = nil, claudeLimits: PlanLimits? = nil, codexLimits: PlanLimits? = nil, now: Date = Date()) {
         self.machines = machines
         self.defaults = defaults
         self.git = git
+        self.templates = templates ?? LaunchTemplateStore(defaults: defaults)
+        self.claudeLimits = claudeLimits
+        self.codexLimits = codexLimits
+        self.now = now
+        recentPaths = defaults.stringArray(forKey: LaunchRecent.key) ?? []
         let first = machines.first { $0.info.isLocal } ?? machines.first { $0.selectable } ?? machines.first
         machineId = first?.id ?? MachineInfo.localId
         let projects = first?.projects ?? []
@@ -100,6 +115,44 @@ public final class NewSessionModel {
     }
 
     public var models: [LaunchModel] { agent.models }
+
+    public var agentTemplates: [LaunchTemplate] { templates.templates(for: agent) }
+    public var selectedTemplate: LaunchTemplate? { templates.list.first { $0.id == selectedTemplateId } }
+    public var soon: LaunchSoon? { LaunchLimits.soon(agent: agent, claude: claudeLimits, codex: codexLimits, now: now) }
+
+    public var recent: [LaunchProject] {
+        let known = projects
+        return LaunchRecent.visible(recentPaths, known: known.map(\.path)).prefix(LaunchRecent.max).compactMap { p in known.first { $0.path == p } }
+    }
+
+    public func toggleTemplate(_ t: LaunchTemplate) {
+        selectedTemplateId = selectedTemplateId == t.id ? nil : t.id
+    }
+
+    public func newDraft() { draft = LaunchTemplateDraft(agent: agent) }
+
+    public func edit(_ t: LaunchTemplate) { draft = LaunchTemplateDraft(t) }
+
+    @discardableResult
+    public func saveDraft() -> Bool {
+        guard let d = draft, d.isValid, templates.save(d.template) else { return false }
+        selectedTemplateId = d.id
+        draft = nil
+        return true
+    }
+
+    public func deleteDraft() {
+        guard let d = draft else { return }
+        templates.delete(d.id)
+        if selectedTemplateId == d.id { selectedTemplateId = nil }
+        draft = nil
+    }
+
+    func remember(_ path: String?) {
+        guard let path, machine?.info.isLocal ?? false else { return }
+        recentPaths = LaunchRecent.touch(recentPaths, path: path)
+        defaults.set(recentPaths, forKey: LaunchRecent.key)
+    }
 
     public func cycleModel() {
         let list = models
@@ -148,7 +201,8 @@ public final class NewSessionModel {
 
     public func request() -> LaunchRequest? {
         guard canCreate, !worktree else { return nil }
-        return LaunchRequest(machine: machineId, cwd: projectPath, agent: agent, model: model)
+        remember(projectPath)
+        return LaunchRequest(machine: machineId, cwd: projectPath, agent: agent, model: model, template: selectedTemplate)
     }
 
     public func prepare() async -> LaunchRequest? {
@@ -167,6 +221,7 @@ public final class NewSessionModel {
             self.error = L.s(error as? GitError == .invalidName ? "launch.worktree.invalid" : "launch.worktree.failed")
             return nil
         }
-        return LaunchRequest(machine: machineId, cwd: path, agent: agent, model: model)
+        remember(repo)
+        return LaunchRequest(machine: machineId, cwd: path, agent: agent, model: model, template: selectedTemplate)
     }
 }

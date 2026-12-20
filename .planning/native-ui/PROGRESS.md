@@ -82,3 +82,6 @@ Nhật ký chạy dần, mới nhất ở cuối. Trạng thái từng WP: `wp-s
 - [~] Đợt 4: MAC-FIX-B3 (sonnet: 5 MED + LOW + arch về 28) và MAC-ORCA-C2 (sonnet: tab 26, terminal 14 mặc định, rail 280, icon trạng thái, chat 736, composer, đường chia, pane mờ 0.9, chip composer).
 - [x] Đợt 4 commit `98b27478` (FIX-B3 + C2 gộp vì chung PaneHead / RightSidePanel / xcstrings; main sửa `SettingsModel.defaultFontSize` = `Prefs.terminalFontSizeDefault` 14). arch 41 -> 25. 15 baseline chờ duyệt. Chưa push.
 - [~] Gate 4 (full suite trên cây gộp) + review đợt 4 (sonnet).
+- [x] Gate 4 xanh: 1276 test / 0 fail serial, arch 25, index 0 lỗi. Review đợt 4: 0 HIGH / 3 MED / 8 LOW. Push `7b599088..4726e0b7`. wp-status: WP-08.P7.19 done.
+- [~] Đợt 5: MAC-FIX-B4 (sonnet, mục review đợt 4) + WP-08.P5.13 (sonnet, phần còn thiếu: menu, launch, project switcher, dialogs).
+- [x] Đợt 5 xong code: FIX-B4 1312 test / 0 fail, P5.13 partial (menu tab, đổi tên, launch template/Recent/limit, CloseFlow, AgentChoice). AppModel 300 dòng, arch 25.

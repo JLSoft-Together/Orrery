@@ -22,7 +22,7 @@ enum TermTheme {
     static func applyFont(size: CGFloat, to v: TerminalView) {
         let font = Fonts.code(size: size, scaled: false)
         v.font = font
-        let fit = TermFit.spacing(for: font)
+        let fit = TermFit.cachedSpacing(for: font)
         if v.lineSpacing != fit { v.lineSpacing = fit }
     }
 }

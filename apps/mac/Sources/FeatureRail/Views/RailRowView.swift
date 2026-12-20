@@ -54,7 +54,7 @@ struct RailRowView: View {
     private var worktreeMeta: String? {
         guard full, case .worktree(let count, let linked) = row.kind else { return nil }
         let sessions = L.f(count == 1 ? "rail.worktree.session" : "rail.worktree.sessions", count)
-        return linked ? "\(sessions), \(L.s("rail.worktree"))" : sessions
+        return linked ? L.f("rail.worktree.meta", sessions, L.s("rail.worktree")) : sessions
     }
 
     private var listRow: some View {

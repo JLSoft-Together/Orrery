@@ -36,6 +36,7 @@ struct KeyField: NSViewRepresentable {
     let autoFocus: Bool
     let onKey: (FieldKey) -> Bool
     var style: TypeStyle = .body
+    var fieldID: String?
 
     func makeCoordinator() -> KeyFieldCoordinator {
         KeyFieldCoordinator(text: $text, onKey: onKey)
@@ -54,6 +55,7 @@ struct KeyField: NSViewRepresentable {
         f.delegate = context.coordinator
         f.autoFocus = autoFocus
         f.setAccessibilityLabel(placeholder)
+        if let fieldID { f.identifier = NSUserInterfaceItemIdentifier(fieldID) }
         return f
     }
 

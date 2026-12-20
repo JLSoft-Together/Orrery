@@ -210,5 +210,7 @@
 "WP-08.P7.6": {"s":"partial","m":"win","model":"sonnet","at":"2026-12-17","why":"WIN-SPLIT6 diff 2 cột + Options (nhánh feat/win-native-1217: compile, test, clippy xanh 17/12); còn chọn chữ, ghi chú, wrap trong Split"},
 "WP-08.P7.8": {"s":"partial","m":"win","model":"opus","at":"2026-12-17","why":"WIN-GIT8 commit / amend / stash / conflict (nhánh feat/win-native-1217: compile, test, clippy xanh 17/12), review opus 3 vòng: merge được; màn conflict chưa nhìn, LOW V2-L3 V2-L4 để lại"},
 "WP-08.P7.11": {"s":"partial","m":"win","model":"sonnet","at":"2026-12-17","why":"WIN-LOG11 Git Log chỉ đọc (nhánh feat/win-native-1217: compile, test, clippy xanh 17/12); còn cây refs, fetch / push, stash, undo (P7.13)"},
-"WP-08.P6.7": {"s":"partial","m":"win","model":"sonnet","at":"2026-12-17","why":"WIN-FIND6 mở nhanh, tìm, TODO (nhánh feat/win-native-1217: compile, test, clippy xanh 17/12); còn include-glob, double-click giữ tab"}
+"WP-08.P6.7": {"s":"partial","m":"win","model":"sonnet","at":"2026-12-17","why":"WIN-FIND6 mở nhanh, tìm, TODO (nhánh feat/win-native-1217: compile, test, clippy xanh 17/12); còn include-glob, double-click giữ tab"},
+"WP-08.P7.19": {"s":"done","m":"mac","model":"sonnet","at":"2026-12-20","why":"2c084695 + 26e42780 + 98b27478: ffi git_diff_notes, nút + gutter, danh sách ghi chú, prompt mức file; FeatureGitTests xanh; chưa QA tay"},
+"WP-08.P5.13": {"s":"partial","m":"mac","model":"sonnet","at":"2026-12-20","why":"menu tab, đổi tên tab, nút ... tab, template + Recent + cảnh báo limit launch, Mở thư mục, CloseFlow confirm pane bận, AgentChoiceDialog; test xanh; còn TAB-008/011/012, PHD head_actions FFI, RestorePicker, LCH-005/007/008/010, F2 đổi tên; chưa QA tay"}
 }

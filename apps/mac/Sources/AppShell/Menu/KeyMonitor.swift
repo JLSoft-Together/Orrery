@@ -10,7 +10,7 @@ struct KeyContext: Equatable {
     var toastOpen = false
     var settingsOpen = false
     var textInputFocused = false
-    var settingsQueryActive = false
+    var settingsSearchFocused = false
 }
 
 enum KeyDecision: Equatable {
@@ -27,7 +27,7 @@ enum KeyRouter {
     static func decide(_ s: Shortcut?, keyCode: UInt16, ctx: KeyContext, menuChords: Set<Shortcut>, matched: CommandId? = nil, rebound: Set<CommandId> = []) -> KeyDecision {
         if keyCode == 53, ctx.toastOpen, !ctx.capturing, !ctx.terminalFocused, !ctx.modalOpen, s?.mods.isEmpty ?? true { return .dismissToast }
         if keyCode == 53, ctx.settingsOpen, !ctx.capturing, !ctx.modalOpen, s?.mods.isEmpty ?? true {
-            return ctx.textInputFocused && !ctx.settingsQueryActive ? .pass : .settingsBack
+            return ctx.textInputFocused && !ctx.settingsSearchFocused ? .pass : .settingsBack
         }
         guard let s else { return .pass }
         if ctx.capturing { return .pass }
@@ -156,7 +156,7 @@ extension KeyMonitor {
         KeyMonitor(
             context: { [weak app] in
                 let r = NSApp.keyWindow?.firstResponder
-                return KeyContext(capturing: KeyFocus.capturing(r), terminalFocused: KeyFocus.reserving(r), modalOpen: app?.overlay != nil || app?.settings.dialog != nil, toastOpen: app?.toasts.rows.isEmpty == false, settingsOpen: app?.settingsOpen == true, textInputFocused: KeyFocus.editingText(r), settingsQueryActive: app?.settings.query.isEmpty == false)
+                return KeyContext(capturing: KeyFocus.capturing(r), terminalFocused: KeyFocus.reserving(r), modalOpen: app?.overlay != nil || app?.settings.dialog != nil, toastOpen: app?.toasts.rows.isEmpty == false, settingsOpen: app?.settingsOpen == true, textInputFocused: KeyFocus.editingText(r), settingsSearchFocused: KeyFocus.fieldID(r) == KeyFocus.settingsSearchID)
             },
             menuChords: { menuShortcuts(NSApp.mainMenu) },
             controlReleased: { [weak app] in app?.controlReleased() },

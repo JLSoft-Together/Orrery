@@ -3,6 +3,21 @@ import CoreText
 import OrreryUI
 
 enum TermFit {
+    private static let lock = NSLock()
+    nonisolated(unsafe) private static var cache: [String: CGFloat] = [:]
+    nonisolated(unsafe) static var computed = 0
+
+    static func cachedSpacing(for font: NSFont) -> CGFloat {
+        let key = "\(font.fontName)|\(font.pointSize)"
+        lock.lock()
+        defer { lock.unlock() }
+        if let hit = cache[key] { return hit }
+        let value = spacing(for: font)
+        computed += 1
+        cache[key] = value
+        return value
+    }
+
     static func spacing(top: CGFloat, bottom: CGFloat, ascent: CGFloat, descent: CGFloat, leading: CGFloat) -> CGFloat {
         let natural = ceil(ascent + descent + leading)
         let unscaled = ascent + descent + leading

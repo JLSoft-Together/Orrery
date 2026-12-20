@@ -14,6 +14,14 @@ public struct NewSessionSheet: View {
     }
 
     public var body: some View {
+        if model.draft != nil {
+            LaunchTemplateForm(model: model)
+        } else {
+            main
+        }
+    }
+
+    private var main: some View {
         DialogCard(.plus, title: L.s("launch.title"), dismiss: dismiss) {
             FieldGroup(L.s("launch.machine")) {
                 VStack(spacing: Space.sm) {
@@ -28,6 +36,7 @@ public struct NewSessionSheet: View {
                     }
                 )
             }
+            recentGroup
             worktreeGroup
             HStack(alignment: .top, spacing: Space.xl) {
                 FieldGroup(L.s("launch.agent")) {
@@ -53,6 +62,8 @@ public struct NewSessionSheet: View {
                     )
                 }
             }
+            templatesGroup
+            soonBanner
             KeyAction(Self.cycleKey) { model.cycleModel() }
         } footer: {
             KitText(footerText, .small, tone: footerError ? .status(.error) : .tertiary, lines: 2)

@@ -17,3 +17,5 @@ Report: `.planning/native-ui/wp/MAC-ORCA-C2-report.md`. Đường dẫn tính t�
 | Token | `OrreryUI/Theme/Dim+Workspace.swift` | `Dim.RailRows`, `Dim.StatusMark`, `Dim.TermFit`, `Dim.ChatSend` |
 
 Test: `OrreryUITests/WorkspaceOrcaMetricsTests`, `FeatureWorkspaceTests/ChatOrcaTests`, `FeatureTerminalTests/TermOrcaTests`, `FeatureRailTests/RailInteractionTests` (`RailWidthTests` chuẩn 280).
+
+MAC-FIX-B4: `DelayedHover` onDisappear reset `shown` + pop cursor (theo cờ `inside`); `PaneFocusDim` không còn `.opacity` (ép offscreen), dùng lớp phủ màu nền terminal `veilAlpha` trong `GroupView.terminalVeil`, tắt khi zoom, khi chỉ 1 group hiện, hoặc không group nào focus (`PaneFocusDim.dimmed`); `TermFit.cachedSpacing` cache theo (fontName, pointSize). Test: `ChatOrcaTests` (PaneFocusVeilTests), `FeatureTerminalTests/TermFitCacheTests`.

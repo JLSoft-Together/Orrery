@@ -193,6 +193,7 @@ public struct RootView: View {
             showLayouts: { app.perform(.layouts) },
             showOverview: { app.perform(.overview) }
         ).with(clashMenu: { app.clashMenu($0, $1) }, queue: { app.overlay = .queue($0.id) }, queueCount: { app.queues.queue($0.id).items.count })
+            .with(closeTabs: { app.requestClose($0) })
     }
 }
 

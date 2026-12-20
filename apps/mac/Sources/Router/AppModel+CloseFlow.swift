@@ -1,0 +1,32 @@
+import Foundation
+import OrreryBridge
+import OrreryUI
+import FeatureWorkspace
+
+extension WorkspaceHooks {
+    func with(closeTabs: @escaping ([String]) -> Void) -> WorkspaceHooks {
+        var h = self
+        h.closeTabs = closeTabs
+        return h
+    }
+}
+
+extension AppModel {
+    func requestClose(_ ids: [String]) {
+        let tabs = workspace.layout.allTabs
+        switch CloseFlow.plan(ids: ids, tabs: tabs, status: { [weak self] in self?.status(for: $0) }) {
+        case .nothing: break
+        case .remove(let live):
+            for id in live { closeTab(id) }
+        case .ask(let live, let busy):
+            let titles = busy.compactMap { id in tabs.first { $0.id == id }?.title }
+            overlay = .confirm(ConfirmRequest(
+                icon: .close, title: L.f("ws.close.busy.title", busy.count), message: CloseFlow.listing(titles),
+                confirmTitle: L.f("ws.close.busy.confirm", live.count), destructive: true
+            ) { [weak self] in
+                self?.overlay = nil
+                for id in live { self?.closeTab(id) }
+            })
+        }
+    }
+}

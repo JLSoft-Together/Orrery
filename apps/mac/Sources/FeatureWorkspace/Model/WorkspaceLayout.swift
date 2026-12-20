@@ -22,6 +22,7 @@ public struct PaneTab: Sendable, Equatable, Identifiable {
     public var cwd: String?
     public var mode: PaneMode
     public var command: String?
+    public var renamed = false
 
     public init(id: String, source: PaneSource, title: String, cwd: String?, mode: PaneMode = .terminal, command: String? = nil) {
         self.command = command
@@ -184,7 +185,7 @@ public struct WorkspaceLayout: Sendable, Equatable {
 
     public mutating func retitle(session ref: SessionRef, title: String) {
         for gi in groups.indices {
-            for ti in groups[gi].tabs.indices where groups[gi].tabs[ti].session == ref && groups[gi].tabs[ti].title != title {
+            for ti in groups[gi].tabs.indices where groups[gi].tabs[ti].session == ref && !groups[gi].tabs[ti].renamed && groups[gi].tabs[ti].title != title {
                 groups[gi].tabs[ti].title = title
             }
         }

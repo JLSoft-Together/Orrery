@@ -38,7 +38,7 @@ public struct KitTextField: View {
         let p = theme.palette
         let row = HStack(spacing: Space.md) {
             if let icon { KitIcon(icon, size: .md, tone: .tertiary) }
-            KeyField(placeholder: placeholder, text: $text, palette: p, autoFocus: autoFocus, onKey: onKey, style: size.style)
+            KeyField(placeholder: placeholder, text: $text, palette: p, autoFocus: autoFocus, onKey: onKey, style: size.style, fieldID: id)
                 .frame(maxWidth: .infinity)
             if !text.isEmpty {
                 IconButton(.close, label: L.s("field.clear"), size: .xs) { text = "" }

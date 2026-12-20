@@ -16,9 +16,13 @@ public struct Tab<Leading: View>: View {
     let dividerAfter: Bool
     let onTap: () -> Void
     let onClose: () -> Void
+    let onMore: (() -> Void)?
+    let onDoubleTap: (() -> Void)?
     let leading: Leading
 
-    public init(_ title: String, active: Bool, groupFocused: Bool, dividerAfter: Bool = false, onTap: @escaping () -> Void, onClose: @escaping () -> Void, @ViewBuilder leading: () -> Leading) {
+    public init(_ title: String, active: Bool, groupFocused: Bool, dividerAfter: Bool = false, onTap: @escaping () -> Void, onClose: @escaping () -> Void, onMore: (() -> Void)? = nil, onDoubleTap: (() -> Void)? = nil, @ViewBuilder leading: () -> Leading) {
+        self.onMore = onMore
+        self.onDoubleTap = onDoubleTap
         self.title = title
         self.active = active
         self.groupFocused = groupFocused
@@ -37,6 +41,12 @@ public struct Tab<Leading: View>: View {
             KitText(title, .small, tone: active ? .primary : .secondary, truncation: .tail)
                 .opacity(active && !groupFocused ? Dim.Tabs.unfocusedInk : 1)
             Spacer(minLength: 0)
+            if let onMore {
+                IconButton(.more, label: L.s("ws.tabMenu"), size: .xs, action: onMore)
+                    .frame(width: Dim.Tabs.close, height: Dim.Tabs.close)
+                    .opacity(hovering ? 1 : 0)
+                    .allowsHitTesting(hovering)
+            }
             IconButton(.close, label: L.s("ws.closeTab"), size: .xs, action: onClose)
                 .frame(width: Dim.Tabs.close, height: Dim.Tabs.close)
                 .opacity(showsClose ? 1 : 0)
@@ -48,6 +58,7 @@ public struct Tab<Leading: View>: View {
         .background(shape.fill(fill(p).color))
         .contentShape(shape)
         .overlay(alignment: .trailing) { divider(p) }
+        .onTapGesture(count: 2) { onDoubleTap?() }
         .onTapGesture(perform: onTap)
         .onHover { hovering = $0 }
         .accessibilityElement(children: .contain)

@@ -67,7 +67,7 @@ extension AppModel {
     }
 
     func showNewSession(preferring cwd: String) {
-        overlay = .newSession(NewSessionModel(machines: launchMachines(), preferredProject: cwd, defaults: defaults, git: git))
+        overlay = .newSession(makeNewSession(preferring: cwd))
     }
 
     func observeClashes() {

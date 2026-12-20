@@ -26,7 +26,7 @@ public struct SettingsNav: View {
                 .frame(height: D.navHead)
                 .kitID("row", "settings-back")
             }
-            SettingsSearchField(L.s("set.search"), query: $model.query, id: "settings-search", onSubmit: { model.jumpFirst() })
+            SettingsSearchField(L.s("set.search"), query: $model.query, id: KeyFocus.settingsSearchID, onSubmit: { model.jumpFirst() })
                 .padding(.bottom, Space.sm)
             ForEach(SettingsPage.allCases) { p in
                 let n = counts[p] ?? 0

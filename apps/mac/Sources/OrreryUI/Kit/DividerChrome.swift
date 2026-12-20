@@ -56,13 +56,15 @@ private struct DelayedHover: ViewModifier {
     let delayMs: Int
     let raw: (Bool) -> Void
     @State private var pending: Task<Void, Never>?
+    @State private var inside = false
 
     func body(content: Content) -> some View {
         content
-            .onHover { inside in
+            .onHover { now in
                 pending?.cancel()
-                raw(inside)
-                if inside {
+                inside = now
+                raw(now)
+                if now {
                     pending = Task { @MainActor in
                         try? await Task.sleep(for: .milliseconds(delayMs))
                         if !Task.isCancelled { shown = true }
@@ -71,7 +73,14 @@ private struct DelayedHover: ViewModifier {
                     shown = false
                 }
             }
-            .onDisappear { pending?.cancel() }
+            .onDisappear {
+                pending?.cancel()
+                if shown { shown = false }
+                if inside {
+                    inside = false
+                    raw(false)
+                }
+            }
     }
 }
 

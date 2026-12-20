@@ -39,7 +39,7 @@ extension AppModel {
     public func projectItems() -> [PaletteItem] {
         let rows = projectRows()
         let byKey = Dictionary(rows.map { ($0.entry.key, $0) }, uniquingKeysWith: { a, _ in a })
-        return ProjectSwitch.rank(rows.map(\.entry), mru: projectMRU.keys, query: "").compactMap { e in
+        let ranked: [PaletteItem] = ProjectSwitch.rank(rows.map(\.entry), mru: projectMRU.keys, query: "").compactMap { e in
             guard let row = byKey[e.key] else { return nil }
             var parts = [row.machine.isEmpty ? nil : row.machine, row.worktree, L.f("projects.sessions", e.tabCount)].compactMap { $0 }
             if e.needs > 0 { parts.append(L.f("projects.needs", e.needs)) }
@@ -53,6 +53,7 @@ extension AppModel {
                 forget: { [weak self] in self?.forgetProject(e) }
             ) { [weak self] in self?.openProject(ref, key: e.key) }
         }
+        return ranked + [browseProjectItem()]
     }
 
     public var projectHints: [(String, String)] {

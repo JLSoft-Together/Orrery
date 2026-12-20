@@ -40,3 +40,15 @@ final class ChatOrcaTests: XCTestCase {
         XCTAssertEqual(PaneFocusDim.opacity(tab: changes, focused: false, groups: 3), 1)
     }
 }
+
+final class PaneFocusVeilTests: XCTestCase {
+    func testVeilOnlyForUnfocusedTerminalWithFocusedGroupAndNoZoom() {
+        let shell = PaneTab(id: "a", source: .shell, title: "a", cwd: nil)
+        XCTAssertTrue(PaneFocusDim.dimmed(tab: shell, focused: false, shownGroups: 2, zoomed: false, hasFocusedGroup: true))
+        XCTAssertFalse(PaneFocusDim.dimmed(tab: shell, focused: false, shownGroups: 2, zoomed: true, hasFocusedGroup: true))
+        XCTAssertFalse(PaneFocusDim.dimmed(tab: shell, focused: false, shownGroups: 2, zoomed: false, hasFocusedGroup: false))
+        XCTAssertFalse(PaneFocusDim.dimmed(tab: shell, focused: false, shownGroups: 1, zoomed: false, hasFocusedGroup: true))
+        XCTAssertFalse(PaneFocusDim.dimmed(tab: shell, focused: true, shownGroups: 2, zoomed: false, hasFocusedGroup: true))
+        XCTAssertEqual(PaneFocusDim.veilAlpha(), 1 - Dim.Panes.unfocused, accuracy: 1e-9)
+    }
+}

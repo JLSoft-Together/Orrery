@@ -151,6 +151,14 @@ impl DeviceManager {
         self.emitter.emit(event, payload);
     }
 
+    pub fn name_of(&self, id: &str) -> String {
+        let rows = self.state.lock().unwrap().rows.clone();
+        let h = self.history.lock().unwrap();
+        let alias = h.get(id).and_then(|e| e.alias.clone());
+        let model = rows.iter().find(|r| r.id == id).and_then(|r| r.model.clone()).or_else(|| h.get(id).and_then(|e| e.model.clone()));
+        alias.or(model).unwrap_or_else(|| id.to_owned())
+    }
+
     fn emit(&self) {
         let rows = self.state.lock().unwrap().rows.clone();
         let devices = merge_devices(&rows, &self.history.lock().unwrap());

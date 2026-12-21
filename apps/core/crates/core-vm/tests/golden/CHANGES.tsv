@@ -17,3 +17,13 @@ date	module	old	new	changed	reason
 2026-12-16	search_runs	f13a65f78217	44ed94300ffc	5	add 5 case(s)
 2026-12-21	chat_model	09007e6ff44d	1dd583fbe705	27	chat plan card: add 2 hand-written cases (plan item parse, plan held before files), synthetic, no TS source
 2026-12-21	chat_model	1dd583fbe705	d262e5592b03	27	plan card golden source fix
+2026-12-21	editor_colors	cb74698d2a9c	21e4afc6ed80	4	add 4 handwritten cases: cssColor rounding, findColors hex/rgb/flutter spans, fromInputHex, replaceRgb keeps alpha and case
+2026-12-21	editor_outline	a3e728021358	9d0087f68922	2	add 2 handwritten cases: declarationQuery regex escaping, outline per grammar (ts, markdown)
+2026-12-21	editor_send	5a95a1c0b1ad	703933c07470	3	add 3 handwritten cases: formatSelection fenced block with CRLF, lineRange, maskSecrets
+2026-12-21	file_links	2460fe1c036c	f97621ca39c9	5	add 5 handwritten cases: fileUrlToPath, findLinks, inLinks, isLoopbackUrl, joinPath
+2026-12-21	file_icons	b0abda6337b2	6b271a3fa5e9	4	add 4 handwritten cases: fileIconName, fileIcon themed flag, folderIconName, folderIcon open state
+2026-12-21	explorer_misc	025da24b6029	41a50862959e	2	add 2 handwritten cases: checkEntryName rejects, riskHintKey for .git and run config paths
+2026-12-21	editor_encoding	9e4d87fbcbc7	5380865f272b	3	add 3 handwritten cases: decodeText BOM and encodings, detectLineEnding, encodeText
+2026-12-21	editor_session	66025abff204	d01672e71f60	1	add 1 handwritten case: autosave scenario (edit, dueIn, shouldSave, begin)
+2026-12-21	editor_minimap	fb4c53991b53	fc62a1fbbcf5	3	add 3 handwritten cases: bands, lineAtFraction clamp, visibleRange clamp
+2026-12-21	json_tree	d09ec473854b	28bf8090c363	1	add 1 handwritten case: parseTree yaml parse and error, json parse and error, alias expand, depth limit

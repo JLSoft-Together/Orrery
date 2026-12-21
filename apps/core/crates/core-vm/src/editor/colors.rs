@@ -1,4 +1,4 @@
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 
 use crate::js::js_num;
 use crate::js_re::Re;
@@ -13,7 +13,7 @@ macro_rules! re {
 const ARGB_GRAMMARS: [&str; 5] = ["xml", "kotlin", "java", "dart", "groovy"];
 const NO_DIGIT_HEX: [&str; 10] = ["markdown", "diff", "shellscript", "powershell", "python", "ruby", "yaml", "toml", "ini", "dockerfile"];
 
-#[derive(Debug, Clone, Copy, PartialEq, Serialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
 pub struct Rgba {
     pub r: u8,
     pub g: u8,
@@ -38,7 +38,7 @@ pub struct ColorMatch {
     pub color: Rgba,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Rgb {
     pub r: u8,
     pub g: u8,

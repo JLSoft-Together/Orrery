@@ -114,6 +114,21 @@ extension DeviceFilesModel {
         pendingDrop = paths
     }
 
+    func dropOverwrites(_ paths: [String]) -> Bool {
+        let existing = Set((state.value?.entries ?? []).filter { $0.kind == "file" }.map(\.name))
+        return paths.contains { path in
+            var isDir: ObjCBool = false
+            return FileManager.default.fileExists(atPath: path, isDirectory: &isDir) && !isDir.boolValue
+                && existing.contains((path as NSString).lastPathComponent)
+        }
+    }
+
+    func submitDrop(_ paths: [String]) async {
+        requestDrop(paths)
+        guard let queued = pendingDrop else { return }
+        if dropOverwrites(queued) { await confirmDrop() }
+    }
+
     func confirmDrop() async {
         guard let paths = pendingDrop else { return }
         pendingDrop = nil

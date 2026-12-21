@@ -13,6 +13,10 @@ public final class HistoryModel {
     public var open: (String) -> Void
     public var resume: (HistoryRow) -> Void
     public var requestFeed: () -> Void = {}
+    public var requestExt: () -> Void = {}
+    public private(set) var unused: [CoreUnusedItem] = []
+    @ObservationIgnored private var extStatus: String?
+    @ObservationIgnored private var unusedKey: [String?]?
     public var hasTerminals = true {
         didSet { if hasTerminals != oldValue { revision &+= 1 } }
     }
@@ -43,8 +47,30 @@ public final class HistoryModel {
         let nextTimeline = cachedTimeline(sessions: sessions, now: now)
         if nextTimeline != timeline { timeline = nextTimeline; revision &+= 1 }
         promptSearch.apply(self.feed.promptSearch)
+        refreshUnused()
         if next != data {
             data = next
+            revision &+= 1
+        }
+    }
+
+    public func setExtStatus(_ json: String?) {
+        extStatus = json
+        refreshUnused()
+    }
+
+    private func refreshUnused() {
+        let key = [extStatus, feed.toolStats]
+        guard key != unusedKey else { return }
+        unusedKey = key
+        let next: [CoreUnusedItem]
+        if let status = extStatus, let stats = feed.toolStats {
+            next = HistoryCore.unusedItems(status: status, stats: stats)
+        } else {
+            next = []
+        }
+        if next != unused {
+            unused = next
             revision &+= 1
         }
     }
@@ -61,6 +87,7 @@ public final class HistoryModel {
         guard !asked else { return }
         asked = true
         requestFeed()
+        requestExt()
     }
 
     public var isEmpty: Bool { data.totalSessions == 0 }

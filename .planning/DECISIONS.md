@@ -80,3 +80,12 @@
 - 2026-12-16 Chủ nhân: main tự nghiệm thu WP native sang `done` khi test agent xanh + đã soát; QA tay / chạy Windows / E2E ghi ở `docs/qa/native/gates/G3-manual-pending.md`, không chặn `wp-next`.
 - 2026-12-16 Chủ nhân ok WP-06.7: menu mac theo registry, prompts Cmd+Shift+P, jump không còn Cmd+J.
 - 2026-12-16 Chủ nhân chốt làm R1A-32: bản chính đặt Orrery làm app mặc định cho `agent-monitor://`, Preview chỉ khi chưa có handler; giao kèm WP-06.8.
+
+- 2026-12-21 Chủ nhân: "tự quyết theo đề xuất của em, làm hết đi". Main chốt theo đề xuất:
+  - NTF-003: gom thông báo trong cửa sổ 8 s (mặc định bật, có pref tắt); chip Inbox trên title bar giữ như đợt 10.
+  - P9.8 menu giả lập: không có Browser pane (bỏ webview 16/12), URL mở bằng trình duyệt hệ thống.
+  - `starsPanels` mặc định tắt; F2 đổi tên tab, tab 88-220 px giữ như đã làm.
+  - Q4-4 / RAIL-018: có, mục "Mức thông báo" (all / waiting / off) trong menu project rail mac, lưu `notify.projects`; win giữ "không làm" tới khi build được win.
+  - Core principle: "Gửi ảnh cho agent" (Devices) chèn đường dẫn PNG vào pane agent chủ nhân chọn, không Enter, chỉ khi chủ nhân bấm: ghi thành ngoại lệ 17.
+  - Xoá dữ liệu app / ghi prefs / import appdata: chỉ 1 confirm, NSAlert của core có tên thiết bị + serial; bỏ ConfirmCard trong app.
+  - Baseline snapshot mới vẫn cần chủ nhân xem bằng mắt; commit không chờ.

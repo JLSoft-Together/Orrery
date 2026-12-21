@@ -61,8 +61,26 @@ extension NewSessionSheet {
         FieldGroup(L.s("launch.quick")) {
             VStack(spacing: Space.xxs) {
                 ForEach(model.quickRows) { row in quickRow(row) }
+                if model.urlField { urlField }
             }
         }
+    }
+
+    @ViewBuilder private var urlField: some View {
+        VStack(alignment: .leading, spacing: Space.xs) {
+            HStack(spacing: Space.sm) {
+                KitTextField(L.s("launch.url.placeholder"), text: $model.urlDraft, icon: .globe, autoFocus: true, id: "launch-url") { submitURL() }
+                KitButton(L.s("launch.url.open"), variant: .primary, size: .xs, disabled: model.urlDraft.isEmpty, id: "launch-url-open") { submitURL() }
+            }
+            if model.urlInvalid {
+                InlineNote(L.s("launch.url.invalid"), tone: .status(.error), icon: .error)
+            }
+        }
+        .kitID("launch", "url")
+    }
+
+    private func submitURL() {
+        if let action = model.submitUrl() { quick(action) }
     }
 
     private func quickRow(_ row: LaunchQuickRow) -> some View {
@@ -73,7 +91,11 @@ extension NewSessionSheet {
                 KitIcon(Self.quickIcon(row.kind), size: .sm, tone: row.enabled ? .secondary : .tertiary)
                 KitText(L.s(row.kind.titleKey), .small, tone: row.enabled ? .secondary : .tertiary)
                 Spacer(minLength: 0)
-                if let reason = row.reason { KitText(L.s(reason), .small, tone: .tertiary, truncation: .tail) }
+                if let reason = row.reason {
+                    KitText(L.s(reason), .small, tone: .tertiary, truncation: .tail)
+                } else if row.kind == .devUrl, let url = model.devUrlValue {
+                    KitText(LaunchWebURL.display(url), .monoSmall, tone: .tertiary, truncation: .middle)
+                }
             }
             .frame(height: Dim.Launch.recentRow)
             .contentShape(Rectangle())

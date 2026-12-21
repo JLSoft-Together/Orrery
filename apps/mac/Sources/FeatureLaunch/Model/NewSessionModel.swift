@@ -88,6 +88,11 @@ public final class NewSessionModel {
     public var draft: LaunchTemplateDraft?
     public let templates: LaunchTemplateStore
     public private(set) var recentPaths: [String]
+    public internal(set) var pinnedPaths: [String]
+    public internal(set) var devUrl: String?
+    public var urlField = false
+    public var urlDraft = ""
+    public internal(set) var urlInvalid = false
     @ObservationIgnored private let claudeLimits: PlanLimits?
     @ObservationIgnored private let codexLimits: PlanLimits?
     @ObservationIgnored private let now: Date
@@ -123,6 +128,8 @@ public final class NewSessionModel {
         self.codexLimits = codexLimits
         self.now = now
         recentPaths = defaults.stringArray(forKey: LaunchRecent.key) ?? []
+        pinnedPaths = defaults.stringArray(forKey: LaunchRecent.pinnedKey) ?? []
+        devUrl = defaults.string(forKey: LaunchWebURL.devKey)
         let first = machines.first { $0.info.isLocal } ?? machines.first { $0.selectable } ?? machines.first
         machineId = first?.id ?? MachineInfo.localId
         let projects = first?.projects ?? []
@@ -148,7 +155,7 @@ public final class NewSessionModel {
 
     public var recent: [LaunchProject] {
         let known = projects
-        return LaunchRecent.visible(recentPaths, known: known.map(\.path)).prefix(LaunchRecent.max).compactMap { p in known.first { $0.path == p } }
+        return LaunchRecent.ordered(pinned: pinnedPaths, recent: recentPaths, known: known.map(\.path)).compactMap { p in known.first { $0.path == p } }
     }
 
     public func toggleTemplate(_ t: LaunchTemplate) {

@@ -46,7 +46,42 @@ fn confirm_text_matches_electron() {
     assert_eq!(dir.message, "Delete the folder DCIM and everything in it from the device?");
     assert_eq!(dir.detail, "/sdcard/DCIM\n\nThis cannot be undone.");
     let w = EN.ask(&json!({"kind": "pref-write", "pkg": "com.a", "file": "p.xml", "key": "k", "before": 1, "after": null})).unwrap();
-    assert!(w.detail.starts_with("p.xml\nk: 1 → \n\n"));
+    assert!(w.detail.starts_with("App: com.a\np.xml\nk: 1 → \n\n"));
+}
+
+#[test]
+fn write_confirms_name_device_serial_and_package() {
+    let reqs = [
+        json!({"kind": "clear-data", "serial": "R5CT1234", "name": "Pixel 8", "pkg": "com.a"}),
+        json!({"kind": "reinstall", "serial": "R5CT1234", "name": "Pixel 8", "pkg": "com.a"}),
+        json!({"kind": "pref-write", "serial": "R5CT1234", "name": "Pixel 8", "pkg": "com.a", "file": "p.xml", "key": "k", "before": 1, "after": 2}),
+        json!({"kind": "pref-restore", "serial": "R5CT1234", "name": "Pixel 8", "pkg": "com.a", "file": "p.xml"}),
+        json!({"kind": "appdata-import", "serial": "R5CT1234", "name": "Pixel 8", "pkg": "com.a", "file": "b.zip"}),
+    ];
+    let fs = [
+        json!({"kind": "fs-delete", "serial": "R5CT1234", "device": "Pixel 8", "name": "x.txt", "where": "/sdcard/x.txt", "dir": false}),
+        json!({"kind": "fs-replace", "serial": "R5CT1234", "device": "Pixel 8", "name": "x.txt", "where": "/sdcard/x.txt"}),
+    ];
+    for t in [&EN, &VI] {
+        let label = if t.vi { "Thiết bị: Pixel 8 (R5CT1234)" } else { "Device: Pixel 8 (R5CT1234)" };
+        for r in &fs {
+            let a = t.ask(r).unwrap();
+            assert!(a.detail.contains(label), "{r}: {}", a.detail);
+            assert!(a.detail.contains("/sdcard/x.txt"), "{r}: {}", a.detail);
+        }
+    }
+    for t in [&EN, &VI] {
+        let label = if t.vi { "Thiết bị: Pixel 8 (R5CT1234)" } else { "Device: Pixel 8 (R5CT1234)" };
+        let app = if t.vi { "Ứng dụng: com.a" } else { "App: com.a" };
+        for r in &reqs {
+            let a = t.ask(r).unwrap();
+            assert!(a.detail.contains(label), "{r}: {}", a.detail);
+            assert!(a.detail.contains(app), "{r}: {}", a.detail);
+            assert!(a.message.contains("com.a"), "{r}: {}", a.message);
+        }
+    }
+    let bare = EN.ask(&json!({"kind": "clear-data", "serial": "S1", "name": "S1", "pkg": "com.a"})).unwrap();
+    assert!(bare.detail.starts_with("Device: S1\nApp: com.a\n"));
 }
 
 #[test]

@@ -164,10 +164,11 @@ impl Worker {
             self.arm_recheck(key);
             return;
         };
+        self.apply(key, read_status(&orrery));
         if self.entries.get(key).and_then(|e| e.watching.as_deref()) != Some(orrery.as_str()) {
             self.attach(key, &orrery);
+            self.apply(key, read_status(&orrery));
         }
-        self.apply(key, read_status(&orrery));
     }
 
     fn apply(&mut self, key: &str, read: StatusRead) {

@@ -258,3 +258,133 @@ pub fn tree_format(path: &str) -> Option<&'static str> {
 pub fn parse_json_tree(text: &str) -> Result<Value, String> {
     serde_json::from_str(text.strip_prefix('\u{feff}').unwrap_or(text)).map_err(|e| e.to_string())
 }
+
+pub const TREE_INPUT_MAX: usize = 2 * 1024 * 1024;
+pub const TREE_DEPTH_MAX: usize = 64;
+
+fn value_depth(root: &Value) -> usize {
+    let mut max = 0;
+    let mut stack = vec![(root, 1usize)];
+    while let Some((v, d)) = stack.pop() {
+        max = max.max(d);
+        match v {
+            Value::Array(a) => stack.extend(a.iter().map(|c| (c, d + 1))),
+            Value::Object(o) => stack.extend(o.values().map(|c| (c, d + 1))),
+            _ => {}
+        }
+        if max > TREE_DEPTH_MAX {
+            break;
+        }
+    }
+    max
+}
+
+pub const TREE_YAML_INPUT_MAX: usize = 256 * 1024;
+pub const TREE_YAML_NODE_MAX: usize = 200_000;
+
+struct NodeSeed<'a>(&'a std::cell::Cell<usize>);
+
+struct NodeVisitor<'a>(&'a std::cell::Cell<usize>);
+
+impl NodeVisitor<'_> {
+    fn tick<E: serde::de::Error>(&self) -> Result<(), E> {
+        let n = self.0.get() + 1;
+        self.0.set(n);
+        if n > TREE_YAML_NODE_MAX {
+            Err(E::custom(format!("more than {TREE_YAML_NODE_MAX} nodes after expanding aliases")))
+        } else {
+            Ok(())
+        }
+    }
+}
+
+impl<'de, 'a> serde::de::DeserializeSeed<'de> for NodeSeed<'a> {
+    type Value = Value;
+    fn deserialize<D: serde::Deserializer<'de>>(self, d: D) -> Result<Value, D::Error> {
+        d.deserialize_any(NodeVisitor(self.0))
+    }
+}
+
+impl<'de, 'a> serde::de::Visitor<'de> for NodeVisitor<'a> {
+    type Value = Value;
+    fn expecting(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+        f.write_str("any yaml value")
+    }
+    fn visit_bool<E: serde::de::Error>(self, v: bool) -> Result<Value, E> {
+        self.tick::<E>()?;
+        Ok(Value::Bool(v))
+    }
+    fn visit_i64<E: serde::de::Error>(self, v: i64) -> Result<Value, E> {
+        self.tick::<E>()?;
+        Ok(Value::from(v))
+    }
+    fn visit_u64<E: serde::de::Error>(self, v: u64) -> Result<Value, E> {
+        self.tick::<E>()?;
+        Ok(Value::from(v))
+    }
+    fn visit_f64<E: serde::de::Error>(self, v: f64) -> Result<Value, E> {
+        self.tick::<E>()?;
+        Ok(serde_json::Number::from_f64(v).map(Value::Number).unwrap_or(Value::Null))
+    }
+    fn visit_str<E: serde::de::Error>(self, v: &str) -> Result<Value, E> {
+        self.tick::<E>()?;
+        Ok(Value::String(v.to_string()))
+    }
+    fn visit_string<E: serde::de::Error>(self, v: String) -> Result<Value, E> {
+        self.tick::<E>()?;
+        Ok(Value::String(v))
+    }
+    fn visit_unit<E: serde::de::Error>(self) -> Result<Value, E> {
+        self.tick::<E>()?;
+        Ok(Value::Null)
+    }
+    fn visit_none<E: serde::de::Error>(self) -> Result<Value, E> {
+        self.tick::<E>()?;
+        Ok(Value::Null)
+    }
+    fn visit_some<D: serde::Deserializer<'de>>(self, d: D) -> Result<Value, D::Error> {
+        serde::de::DeserializeSeed::deserialize(NodeSeed(self.0), d)
+    }
+    fn visit_seq<A: serde::de::SeqAccess<'de>>(self, mut seq: A) -> Result<Value, A::Error> {
+        self.tick::<A::Error>()?;
+        let mut out = Vec::new();
+        while let Some(v) = seq.next_element_seed(NodeSeed(self.0))? {
+            out.push(v);
+        }
+        Ok(Value::Array(out))
+    }
+    fn visit_map<A: serde::de::MapAccess<'de>>(self, mut map: A) -> Result<Value, A::Error> {
+        self.tick::<A::Error>()?;
+        let mut out = serde_json::Map::new();
+        while let Some(k) = map.next_key::<String>()? {
+            self.tick::<A::Error>()?;
+            let v = map.next_value_seed(NodeSeed(self.0))?;
+            out.insert(k, v);
+        }
+        Ok(Value::Object(out))
+    }
+}
+
+pub fn parse_yaml_tree(text: &str) -> Result<Value, String> {
+    if text.len() > TREE_YAML_INPUT_MAX {
+        return Err(format!("yaml input larger than {} bytes", TREE_YAML_INPUT_MAX));
+    }
+    let body = text.strip_prefix('\u{feff}').unwrap_or(text);
+    let counter = std::cell::Cell::new(0usize);
+    let de = serde_norway::Deserializer::from_str(body);
+    serde::de::DeserializeSeed::deserialize(NodeSeed(&counter), de).map_err(|e| e.to_string())
+}
+
+pub fn parse_tree(format: &str, text: &str) -> Result<Value, String> {
+    if text.len() > TREE_INPUT_MAX {
+        return Err(format!("input larger than {} bytes", TREE_INPUT_MAX));
+    }
+    let v = match format {
+        "yaml" => parse_yaml_tree(text)?,
+        _ => parse_json_tree(text)?,
+    };
+    if value_depth(&v) > TREE_DEPTH_MAX {
+        return Err(format!("nesting deeper than {TREE_DEPTH_MAX}"));
+    }
+    Ok(v)
+}

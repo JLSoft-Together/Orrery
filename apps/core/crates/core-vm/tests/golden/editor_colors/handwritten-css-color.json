@@ -1,0 +1,45 @@
+{
+  "format": "orrery-golden/1",
+  "module": "editor_colors",
+  "fn": "cssColor",
+  "case": "handwritten-css-color",
+  "source": "handwritten",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "r": 1,
+          "g": 2,
+          "b": 3,
+          "a": 1
+        }
+      ],
+      "output": "rgb(1 2 3 / 1)"
+    },
+    {
+      "input": [
+        {
+          "r": 255,
+          "g": 0,
+          "b": 128,
+          "a": 0.12345
+        }
+      ],
+      "output": "rgb(255 0 128 / 0.123)"
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  },
+  "sourceRef": "apps/core/crates/core-vm/src/editor/colors.rs"
+}

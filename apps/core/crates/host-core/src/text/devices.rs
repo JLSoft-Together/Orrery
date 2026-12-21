@@ -75,6 +75,41 @@ impl Text {
         }
     }
 
+    fn who(&self, p: &Value) -> String {
+        let named = field_text(p, "device");
+        let (serial, pkg) = (field_text(p, "serial"), field_text(p, "pkg"));
+        let name = if !named.is_empty() {
+            named
+        } else if serial.is_empty() {
+            String::new()
+        } else {
+            field_text(p, "name")
+        };
+        let device = match (name.is_empty() || name == serial, serial.is_empty()) {
+            (true, true) => String::new(),
+            (true, false) => serial,
+            (false, true) => name,
+            (false, false) => format!("{name} ({serial})"),
+        };
+        let mut lines = Vec::new();
+        if !device.is_empty() {
+            lines.push(format!("{}: {device}", if self.vi { "Thiết bị" } else { "Device" }));
+        }
+        if !pkg.is_empty() {
+            lines.push(format!("{}: {pkg}", if self.vi { "Ứng dụng" } else { "App" }));
+        }
+        lines.join("\n")
+    }
+
+    fn lead(&self, p: &Value, sep: &str) -> String {
+        let w = self.who(p);
+        if w.is_empty() {
+            w
+        } else {
+            w + sep
+        }
+    }
+
     pub fn ask(&self, p: &Value) -> Option<Ask> {
         let t = |k: &str| field_text(p, k);
         let vi = self.vi;
@@ -108,18 +143,18 @@ impl Text {
                 let (name, dir, at) = (t("name"), p.get("dir") == Some(&Value::Bool(true)), t("where"));
                 if vi {
                     let m = if dir { format!("Xoá thư mục {name} cùng mọi thứ bên trong khỏi thiết bị?") } else { format!("Xoá {name} khỏi thiết bị?") };
-                    ask(m, format!("{at}\n\nKhông hoàn tác được."), "Xoá")
+                    ask(m, format!("{}{at}\n\nKhông hoàn tác được.", self.lead(p, "\n")), "Xoá")
                 } else {
                     let m = if dir { format!("Delete the folder {name} and everything in it from the device?") } else { format!("Delete {name} from the device?") };
-                    ask(m, format!("{at}\n\nThis cannot be undone."), "Delete")
+                    ask(m, format!("{}{at}\n\nThis cannot be undone.", self.lead(p, "\n")), "Delete")
                 }
             }
             "fs-replace" => {
                 let (name, at) = (t("name"), t("where"));
                 if vi {
-                    ask(format!("Thay {name} trên thiết bị?"), format!("{at} đã có và sẽ bị ghi đè."), "Thay")
+                    ask(format!("Thay {name} trên thiết bị?"), format!("{}{at} đã có và sẽ bị ghi đè.", self.lead(p, "\n")), "Thay")
                 } else {
-                    ask(format!("Replace {name} on the device?"), format!("{at} already exists and will be overwritten."), "Replace")
+                    ask(format!("Replace {name} on the device?"), format!("{}{at} already exists and will be overwritten.", self.lead(p, "\n")), "Replace")
                 }
             }
             "perf-cold" => {
@@ -133,22 +168,22 @@ impl Text {
             "clear-data" => {
                 let pkg = t("pkg");
                 if vi {
-                    ask(format!("Xoá dữ liệu của {pkg}?"), "Ứng dụng bị dừng, mọi dữ liệu, cài đặt và tài khoản đăng nhập trong app trên thiết bị này bị xoá. Không hoàn tác được.".into(), "Xoá dữ liệu")
+                    ask(format!("Xoá dữ liệu của {pkg}?"), format!("{}Ứng dụng bị dừng, mọi dữ liệu, cài đặt và tài khoản đăng nhập trong app trên thiết bị này bị xoá. Không hoàn tác được.", self.lead(p, "\n\n")), "Xoá dữ liệu")
                 } else {
-                    ask(format!("Clear the data of {pkg}?"), "The app is stopped and all its data, settings and signed in accounts on this device are erased. This cannot be undone.".into(), "Clear data")
+                    ask(format!("Clear the data of {pkg}?"), format!("{}The app is stopped and all its data, settings and signed in accounts on this device are erased. This cannot be undone.", self.lead(p, "\n\n")), "Clear data")
                 }
             }
             "reinstall" => {
                 let pkg = t("pkg");
                 if vi {
-                    ask(format!("Cài lại {pkg}?"), "Ứng dụng bị gỡ cùng toàn bộ dữ liệu, rồi bản build mới nhất được cài lại. Không hoàn tác được.".into(), "Gỡ và cài lại")
+                    ask(format!("Cài lại {pkg}?"), format!("{}Ứng dụng bị gỡ cùng toàn bộ dữ liệu, rồi bản build mới nhất được cài lại. Không hoàn tác được.", self.lead(p, "\n\n")), "Gỡ và cài lại")
                 } else {
-                    ask(format!("Reinstall {pkg}?"), "The app is uninstalled with all its data, then the latest build is installed again. This cannot be undone.".into(), "Uninstall and reinstall")
+                    ask(format!("Reinstall {pkg}?"), format!("{}The app is uninstalled with all its data, then the latest build is installed again. This cannot be undone.", self.lead(p, "\n\n")), "Uninstall and reinstall")
                 }
             }
             "pref-write" => {
                 let (pkg, file, key) = (t("pkg"), t("file"), t("key"));
-                let change = format!("{file}\n{key}: {} → {}", clip(&t("before")), clip(&t("after")));
+                let change = format!("{}{file}\n{key}: {} → {}", self.lead(p, "\n"), clip(&t("before")), clip(&t("after")));
                 if vi {
                     ask(format!("Đổi một giá trị SharedPreferences của {pkg}?"), format!("{change}\n\nỨng dụng sẽ bị dừng (force-stop) trước, rồi file được ghi lên thiết bị. Bản gốc đầu tiên của file được giữ trong Orrery để Khôi phục bản gốc."), "Ghi và dừng ứng dụng")
                 } else {
@@ -158,14 +193,14 @@ impl Text {
             "pref-restore" => {
                 let (pkg, file) = (t("pkg"), t("file"));
                 if vi {
-                    ask(format!("Khôi phục file SharedPreferences gốc của {pkg}?"), format!("{file} sẽ trở về bản đã giữ trước lần đổi đầu tiên từ Orrery. Ứng dụng sẽ bị dừng (force-stop) trước."), "Khôi phục và dừng ứng dụng")
+                    ask(format!("Khôi phục file SharedPreferences gốc của {pkg}?"), format!("{}{file} sẽ trở về bản đã giữ trước lần đổi đầu tiên từ Orrery. Ứng dụng sẽ bị dừng (force-stop) trước.", self.lead(p, "\n")), "Khôi phục và dừng ứng dụng")
                 } else {
-                    ask(format!("Restore the original SharedPreferences file of {pkg}?"), format!("{file} goes back to the copy kept before the first change from Orrery. The app is force-stopped first."), "Restore and stop app")
+                    ask(format!("Restore the original SharedPreferences file of {pkg}?"), format!("{}{file} goes back to the copy kept before the first change from Orrery. The app is force-stopped first.", self.lead(p, "\n")), "Restore and stop app")
                 }
             }
             "appdata-import" => {
-                let (pkg, device, file) = (t("pkg"), t("device"), t("file"));
-                let at = if device.is_empty() { pkg.clone() } else { format!("{pkg} / {device}") };
+                let (pkg, file) = (t("pkg"), t("file"));
+                let at = self.lead(p, "\n");
                 if vi {
                     ask(format!("Ghi đè dữ liệu app {pkg} từ file sao lưu?"), format!("{at}\n{file}\n\nDữ liệu app (shared_prefs, databases, files) trên thiết bị bị ghi đè bằng nội dung file. Ứng dụng sẽ bị dừng (force-stop) trước. File không có trong bản sao được giữ nguyên; lỗi giữa chừng có thể để dữ liệu dở. Không hoàn tác được."), "Ghi đè và dừng ứng dụng")
                 } else {

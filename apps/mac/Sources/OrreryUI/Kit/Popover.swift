@@ -32,13 +32,15 @@ public struct MenuEntry: Identifiable {
     public var destructive: Bool
     public var separatorBefore: Bool
     public var help: String?
+    public var checked: Bool?
     public var run: () -> Void
 
     public init(
         id: String, title: String, icon: Icon, shortcut: Shortcut? = nil, disabled: Bool = false, destructive: Bool = false,
-        separatorBefore: Bool = false, help: String? = nil, run: @escaping () -> Void
+        separatorBefore: Bool = false, help: String? = nil, checked: Bool? = nil, run: @escaping () -> Void
     ) {
         self.help = help
+        self.checked = checked
         self.id = id
         self.title = title
         self.icon = icon
@@ -119,6 +121,7 @@ public enum KitMenu {
             item.representedObject = action
             item.isEnabled = !e.disabled
             item.toolTip = e.help
+            if let on = e.checked { item.state = on ? .on : .off }
             if e.destructive {
                 item.attributedTitle = NSAttributedString(string: e.title, attributes: [.foregroundColor: NSColor.systemRed])
             }

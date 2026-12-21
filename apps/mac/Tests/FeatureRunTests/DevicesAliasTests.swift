@@ -114,3 +114,37 @@ final class DevicesAliasTests: XCTestCase {
         XCTAssertFalse(DevicesModel.answers(.failure(.notPorted("x"))))
     }
 }
+
+@MainActor
+final class DevicesHoldTests: XCTestCase {
+    func testListenHoldsAndUnlistenReleasesOnce() async {
+        let fake = FakeChannels(RunFixtures.replies)
+        let m = DevicesModel(hub: ChannelHub(channels: fake))
+        m.listen()
+        m.listen()
+        try? await Task.sleep(nanoseconds: 50_000_000)
+        XCTAssertEqual(fake.called("ccm:dev-hold"), 1)
+        XCTAssertEqual(fake.calls.first { $0.0 == "ccm:dev-hold" }?.1, [.bool(true)])
+        m.unlisten()
+        m.unlisten()
+        try? await Task.sleep(nanoseconds: 50_000_000)
+        XCTAssertEqual(fake.called("ccm:dev-hold"), 2)
+        XCTAssertEqual(fake.calls.last { $0.0 == "ccm:dev-hold" }?.1, [.bool(false)])
+    }
+}
+
+@MainActor
+final class DevicesHoldOrderTests: XCTestCase {
+    func testRapidOpenCloseKeepsOrderAndEndsReleased() async {
+        let fake = FakeChannels(RunFixtures.replies)
+        let m = DevicesModel(hub: ChannelHub(channels: fake))
+        for _ in 0..<5 {
+            m.listen()
+            m.unlisten()
+        }
+        try? await Task.sleep(nanoseconds: 100_000_000)
+        let holds = fake.calls.filter { $0.0 == "ccm:dev-hold" }.map { $0.1 }
+        XCTAssertEqual(holds.count, 10)
+        XCTAssertEqual(holds, (0..<5).flatMap { _ in [[JSONValue.bool(true)], [JSONValue.bool(false)]] })
+    }
+}

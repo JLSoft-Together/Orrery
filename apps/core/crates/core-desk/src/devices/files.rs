@@ -180,7 +180,7 @@ impl DeviceFiles {
             return err("outside");
         }
         self.run(id, scope, || {
-            let confirmed = self.m.adb.host.call("devices.confirm", json!({"kind": "fs-delete", "name": base_name(p), "where": where_of(scope, p), "dir": dir}));
+            let confirmed = self.m.adb.host.call("devices.confirm", json!({"kind": "fs-delete", "serial": id, "device": self.m.name_of(id), "name": base_name(p), "where": where_of(scope, p), "dir": dir}));
             if !matches!(confirmed, Ok(Value::Bool(true))) {
                 return err("cancelled");
             }
@@ -349,7 +349,7 @@ impl DeviceFiles {
             }
             let remote = join_path(dir, name);
             let Some(exists) = self.m.adb.shell(id, &exists_args(scope, &remote), Some(CMD_MS)) else { return err("adb-missing") };
-            if exists.code == Some(0) && !matches!(self.m.adb.host.call("devices.confirm", json!({"kind": "fs-replace", "name": name, "where": where_of(scope, &remote)})), Ok(Value::Bool(true))) {
+            if exists.code == Some(0) && !matches!(self.m.adb.host.call("devices.confirm", json!({"kind": "fs-replace", "serial": id, "device": self.m.name_of(id), "name": name, "where": where_of(scope, &remote)})), Ok(Value::Bool(true))) {
                 skipped.push(name.clone());
                 continue;
             }

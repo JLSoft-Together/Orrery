@@ -55,6 +55,7 @@ enum SettingsIndex {
 
     static let notify: [SettingsEntry] = [
         SettingsEntry("notifications", .notify, "settings.notify", detail: "set2.short.notifications", long: "settings.notify.detail", words: "notification thong bao he thong macos"),
+        .pref("notifyGroup", .notify, words: "gom nhom thong bao group 8s"),
         .pref("toast", .notify, words: "toast thong bao"),
         SettingsEntry("testToast", .notify, "settings.toastTest.action", words: "test thu toast gui"),
         SettingsEntry("clashToast", .notify, "set.notify.clash", detail: "set.notify.clashHint", words: "clash trung file toast"),

@@ -58,14 +58,3 @@ public struct TraySummary: Sendable, Equatable {
         return TraySummary(waiting: Array(all.prefix(maxItems)), total: all.count, running: running, errors: errors)
     }
 }
-
-public struct AttentionGate: Sendable, Equatable {
-    private var last = 0
-
-    public init() {}
-
-    public mutating func shouldBounce(waiting: Int, active: Bool) -> Bool {
-        defer { last = waiting }
-        return !active && waiting > last
-    }
-}

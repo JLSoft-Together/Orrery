@@ -152,8 +152,13 @@ extension View {
         contextMenu {
             ForEach(entries) { e in
                 if e.separatorBefore { Divider() }
-                Button(role: e.destructive ? .destructive : nil, action: e.run) { Label(e.title, systemImage: e.icon.rawValue) }
-                    .disabled(e.disabled)
+                if let on = e.checked {
+                    Toggle(isOn: Binding(get: { on }, set: { _ in e.run() })) { Label(e.title, systemImage: e.icon.rawValue) }
+                        .disabled(e.disabled)
+                } else {
+                    Button(role: e.destructive ? .destructive : nil, action: e.run) { Label(e.title, systemImage: e.icon.rawValue) }
+                        .disabled(e.disabled)
+                }
             }
         }
     }

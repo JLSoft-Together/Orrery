@@ -25,7 +25,7 @@ struct DeviceFilesView: View {
                     .dropDestination(for: URL.self) { urls, _ in
                         let paths = TransferRules.dropPaths(urls)
                         guard !paths.isEmpty, model.writable, !model.working else { return false }
-                        model.requestDrop(paths)
+                        Task { await model.submitDrop(paths) }
                         return true
                     } isTargeted: { dropping = $0 }
                     .overlay { if dropping { DropHint() } }
@@ -39,17 +39,9 @@ struct DeviceFilesView: View {
             if let paths = model.pendingDrop, let l = model.listed {
                 ConfirmCard(.importFile, title: L.s("devtools.files.push.title"), message: L.f("devtools.files.push.message", paths.count, name), preview: dropPreview(paths, l), confirmTitle: L.s("devtools.files.push.confirm"), destructive: false, confirm: { Task { await model.confirmDrop() } }, cancel: { model.pendingDrop = nil })
             }
-            if case .delete(let e)? = model.pending, let l = model.listed {
-                ConfirmCard(.trash, title: L.s("devtools.files.delete.title"), message: L.f(e.isDir ? "devtools.files.delete.dir" : "devtools.files.delete.file", e.name), preview: deletePreview(e, l), confirmTitle: L.s("devtools.files.delete.confirm"), confirm: { Task { await model.confirm() } }, cancel: { model.pending = nil })
-            }
         }
         .task { model.listen() }
         .task { if case .idle = model.state, model.pkgReady { await model.load() } }
-    }
-
-    private func deletePreview(_ e: FsEntry, _ l: FsListed) -> [String] {
-        let path = DeviceFilesModel.join(l.path, e.name)
-        return l.scope == .app ? [L.f("devtools.files.delete.pkg", l.pkg), path] : [path]
     }
 
     private var scopeOptions: [(FsScope, String)] {
@@ -117,7 +109,7 @@ struct DeviceFilesView: View {
             KitText(e.isDir ? "" : ToolFormat.bytes(e.size), .small, tone: .tertiary).frame(width: DeviceToolLayout.sizeColumn, alignment: .trailing)
             if e.isDir { IconButton(.jump, label: L.f("devtools.files.open", e.name), size: .xs, id: "device-files-open-\(e.name)") { Task { await model.open(e) } }.disabled(model.working || model.state.isLoading) }
             if e.kind == "file" || e.isDir { IconButton(.down, label: L.f("devtools.files.pullLabel", e.name), size: .xs, id: "device-files-pull-\(e.name)") { Task { await model.pull(e) } }.disabled(!model.canPull(e)) }
-            if e.kind == "file" || e.isDir { IconButton(.trash, label: L.f("devtools.files.deleteLabel", e.name), size: .xs, id: "device-files-delete-\(e.name)") { model.pending = .delete(e) }.disabled(model.working || !model.writable) }
+            if e.kind == "file" || e.isDir { IconButton(.trash, label: L.f("devtools.files.deleteLabel", e.name), size: .xs, id: "device-files-delete-\(e.name)") { Task { await model.delete(e) } }.disabled(model.working || !model.writable) }
         }
         .frame(minHeight: Size.row)
         .padding(.horizontal, Space.md)

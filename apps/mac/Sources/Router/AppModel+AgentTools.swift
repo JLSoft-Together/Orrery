@@ -35,6 +35,13 @@ extension AppModel {
         history.requestFeed = { [weak self] in
             for c in [ClientCommand.history, .heatmap, .timeline, .toolStats(days: 30, project: nil)] { self?.monitor.send(c) }
         }
+        let hub = channels
+        history.requestExt = { [weak self] in
+            Task { [weak self] in
+                guard case .success(let reply) = await hub.call("ccm:ext-status", [.null]), let data = try? JSONEncoder().encode(reply) else { return }
+                self?.history.setExtStatus(String(decoding: data, as: UTF8.self))
+            }
+        }
         history.hasTerminals = !state.terminalOrder.isEmpty
         workspace.sessionMeta = { [weak self] ref in self?.session(ref).map { (title: $0.displayName, cwd: ref.isLocal ? $0.cwd : nil) } }
         workspace.onDropRejected = { [weak self] in self?.rejectDrop() }

@@ -46,13 +46,14 @@ Contracts: on connect one `snapshot`, then incremental events (`packages/shared/
 7. v97 Orrery Remote: paired, end-to-end encrypted phone may open / close panes, type, edit files, run git / commands; prompts submit immediately; off by default; v120 role per phone (view / chat / full); secrets never leave the machine (§11au).
 8. v98 push: notifications carry agent, session, project, pending question, masked, max 120 characters; per-phone "Include content" (`remote-integration.md` §7.6).
 9. v117 Review with Codex: ChangesPane button opens a Codex pane running `codex review` on uncommitted changes, only on the owner's click.
-10. Native UI toast reply (2026-12-09): text the owner types in the OS notification of a waiting pane, or (2026-12-17) of an agent that just finished and sits idle at an empty prompt, and sends is written into that pane plus Enter; refused once that turn moved on.
+10. Native UI toast reply (2026-12-09): text the owner types in the OS notification of a waiting pane, or (2026-12-17) of an agent idle at an empty prompt, goes into that pane plus Enter; refused once that turn moved on.
 11. v120 F18 read-only share link `/app/g#<code>` for chosen panes (30 min to 24 h, one-time ticket); guest sees only pane list, status, masked chat.
 12. v120 G14: Run pane builds a release APK / AAB only on the owner's click, after a green preflight.
 13. v120 G16: an owner-picked APK / AAB goes to a paired phone over LAN or relay with a one-time, expiring token.
 14. v120 G21: a paired `full` phone controls desktop adb test devices (5 actions, snapshot); wipe / reinstall confirm.
 15. v120 G25: tapping an owner-written Telegram reply template types it into the pane only while that turn waits, never on a permission prompt.
 16. Native O11 (2026-12-15): desktop pairs another desktop over the phone protocol (Noise, LAN / relay), role view / chat / full per machine; secrets never leave the machine (SPEC-11).
+17. Mac Devices "Send to agent" (2026-12-21): owner click pastes a screenshot path into the picked agent pane, no Enter.
 
 ## Hard rules
 

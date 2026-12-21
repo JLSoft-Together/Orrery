@@ -35,26 +35,34 @@ extension NewSessionSheet {
         if !recent.isEmpty {
             FieldGroup(L.s("launch.recent")) {
                 VStack(spacing: Space.xxs) {
-                    ForEach(recent) { p in
-                        Button { model.projectPath = p.path } label: {
-                            HStack(spacing: Space.sm) {
-                                KitIcon(.folder, size: .sm, tone: .tertiary)
-                                KitText(p.name, .small, tone: model.projectPath == p.path ? .primary : .secondary)
-                                if p.id == recent.first?.id { Tag(L.s("launch.recent.last")) }
-                                KitText(p.path, .monoSmall, tone: .tertiary, truncation: .middle)
-                                Spacer(minLength: 0)
-                                if model.projectPath == p.path { KitIcon(.done, size: .sm, tone: .accent) }
-                            }
-                            .frame(height: Dim.Launch.recentRow)
-                            .contentShape(Rectangle())
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityLabel(p.name)
-                        .accessibilityAddTraits(model.projectPath == p.path ? [.isButton, .isSelected] : .isButton)
-                        .kitID("launch", "recent-\(p.id)")
-                    }
+                    ForEach(recent) { p in recentRow(p, last: recent.first { !model.isPinned($0.path) }?.id) }
                 }
             }
+        }
+    }
+
+    private func recentRow(_ p: LaunchProject, last: String?) -> some View {
+        let pinned = model.isPinned(p.path)
+        return HStack(spacing: Space.xs) {
+            Button { model.projectPath = p.path } label: {
+                HStack(spacing: Space.sm) {
+                    KitIcon(.folder, size: .sm, tone: .tertiary)
+                    KitText(p.name, .small, tone: model.projectPath == p.path ? .primary : .secondary)
+                    if p.id == last { Tag(L.s("launch.recent.last")) }
+                    KitText(p.path, .monoSmall, tone: .tertiary, truncation: .middle)
+                    Spacer(minLength: 0)
+                    if model.projectPath == p.path { KitIcon(.done, size: .sm, tone: .accent) }
+                }
+                .frame(height: Dim.Launch.recentRow)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(p.name)
+            .accessibilityAddTraits(model.projectPath == p.path ? [.isButton, .isSelected] : .isButton)
+            .kitID("launch", "recent-\(p.id)")
+            IconButton(.pin, label: L.s(pinned ? "launch.recent.unpin" : "launch.recent.pin"), size: .xs, id: "launch-pin-\(p.id)") { model.togglePin(p.path) }
+                .accessibilityValue(L.s(pinned ? "launch.recent.pinned" : "launch.recent.unpinned"))
+                .opacity(pinned ? 1 : 0.6)
         }
     }
 

@@ -1,0 +1,98 @@
+{
+  "format": "orrery-golden/1",
+  "module": "editor_session",
+  "fn": "scenario",
+  "case": "handwritten-autosave-scenario",
+  "source": "handwritten",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        [
+          [
+            "edit",
+            1000
+          ],
+          [
+            "dueIn",
+            1200,
+            1500
+          ],
+          [
+            "shouldSave",
+            2500,
+            1500
+          ],
+          [
+            "begin"
+          ],
+          [
+            "begin"
+          ],
+          [
+            "edit",
+            2600
+          ],
+          [
+            "finish",
+            1,
+            true
+          ],
+          [
+            "begin"
+          ],
+          [
+            "finish",
+            2,
+            false
+          ],
+          [
+            "dueIn",
+            9000,
+            1500
+          ],
+          [
+            "edit",
+            9100
+          ],
+          [
+            "dueIn",
+            9100,
+            1500
+          ],
+          [
+            "clean"
+          ]
+        ]
+      ],
+      "output": [
+        true,
+        1300,
+        true,
+        1,
+        null,
+        false,
+        true,
+        2,
+        true,
+        null,
+        false,
+        1500,
+        false
+      ]
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  },
+  "sourceRef": "apps/core/crates/core-vm/src/editor/session.rs"
+}

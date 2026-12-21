@@ -4,6 +4,7 @@ import OrreryUI
 
 enum HistoryMetrics {
     static let rateColumn: CGFloat = 44
+    static let unusedMax = 12
 }
 
 public struct HistoryView: View {
@@ -40,6 +41,7 @@ public struct HistoryView: View {
                             HeatPanel(grid: d.heat)
                             ToolsPanel(tools: d.tools)
                         }
+                        if !model.unused.isEmpty { UnusedToolsPanel(items: model.unused) }
                         TimelineChart(data: model.timeline, zone: model.timeZone, open: model.open)
                         SectionLabel(L.s("history.ps.title"))
                         PromptSearchCard(

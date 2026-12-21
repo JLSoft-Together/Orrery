@@ -113,27 +113,16 @@ final class StatusItemTests: XCTestCase {
         XCTAssertEqual(DockModel.label(10), "9+")
     }
 
-    func testDockBadgeAndBounceOnlyInBackground() {
+    func testDockBadgeComesOnlyFromCoreCount() {
         var labels: [String?] = []
-        var bounces = 0
-        var active = false
-        let dock = DockController(setLabel: { labels.append($0) }, isActive: { active }, attract: { bounces += 1 })
-        dock.update(waiting: 1)
-        XCTAssertEqual(labels.last ?? nil, "1")
-        XCTAssertEqual(bounces, 1)
-        dock.update(waiting: 1)
-        XCTAssertEqual(bounces, 1)
-        active = true
-        dock.update(waiting: 2)
-        XCTAssertEqual(bounces, 1)
-        active = false
-        dock.update(waiting: 12)
-        XCTAssertEqual(labels.last ?? nil, "9+")
-        XCTAssertEqual(bounces, 2)
-        dock.update(waiting: 0)
-        XCTAssertNil(labels.last ?? "x")
+        let dock = DockController(setLabel: { labels.append($0) })
         dock.setBadge(count: 4)
         XCTAssertEqual(labels.last ?? nil, "4")
+        dock.setBadge(count: 12)
+        XCTAssertEqual(labels.last ?? nil, "9+")
+        dock.setBadge(count: 0)
+        XCTAssertNil(labels.last ?? "x")
+        XCTAssertEqual(labels.count, 3)
     }
 
     func testLinkHandlerPolicy() {

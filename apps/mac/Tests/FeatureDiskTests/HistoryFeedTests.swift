@@ -107,4 +107,25 @@ final class HistoryFeedTests: XCTestCase {
         XCTAssertEqual(RecapInput.shift("2026-12-01", by: -1, zone: utc), "2026-11-30")
         XCTAssertEqual(RecapInput.shift("2026-02-28", by: 1, zone: utc), "2026-03-01")
     }
+
+    func testUnusedItemsNeedStatusAndStatsThenListIdleOnes() {
+        let model = HistoryModel(timeZone: utc)
+        let stats = feed([#"{"type":"toolstats.data","payload":{"days":30,"project":null,"projects":[],"tools":[],"skills":[],"agents":[],"mcp":[],"used30":{"skills":["alpha"],"mcp":["my server"]}}}"#])
+        model.update(sessions: [], spans: [], feed: stats)
+        XCTAssertTrue(model.unused.isEmpty)
+        model.setExtStatus(#"{"configured":[{"name":"my server","scopes":["user"]},{"name":"idle","scopes":["project"]}],"skills":{"user":["alpha","beta"],"project":[]}}"#)
+        XCTAssertEqual(model.unused.map(\.name), ["idle", "beta"])
+        XCTAssertEqual(model.unused.map(\.kind), ["mcp", "skill"])
+        model.setExtStatus(nil)
+        XCTAssertTrue(model.unused.isEmpty)
+    }
+
+    func testUnusedItemIdIncludesScope() {
+        let model = HistoryModel(timeZone: utc)
+        let stats = feed([#"{"type":"toolstats.data","payload":{"days":30,"project":null,"projects":[],"tools":[],"skills":[],"agents":[],"mcp":[],"used30":{"skills":[],"mcp":[]}}}"#])
+        model.update(sessions: [], spans: [], feed: stats)
+        model.setExtStatus(#"{"configured":[{"name":"dup","scopes":["user"]},{"name":"dup","scopes":["project"]}],"skills":{"user":[],"project":[]}}"#)
+        XCTAssertEqual(model.unused.map(\.id), ["mcp:dup:user", "mcp:dup:project"])
+        XCTAssertEqual(Set(model.unused.map(\.id)).count, 2)
+    }
 }

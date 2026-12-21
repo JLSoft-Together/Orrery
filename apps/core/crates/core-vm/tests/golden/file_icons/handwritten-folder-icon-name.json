@@ -1,0 +1,47 @@
+{
+  "format": "orrery-golden/1",
+  "module": "file_icons",
+  "fn": "folderIconName",
+  "case": "handwritten-folder-icon-name",
+  "source": "handwritten",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "src"
+      ],
+      "output": "src"
+    },
+    {
+      "input": [
+        "node_modules"
+      ],
+      "output": "node"
+    },
+    {
+      "input": [
+        ".git"
+      ],
+      "output": "git"
+    },
+    {
+      "input": [
+        "random-dir"
+      ],
+      "output": "folder"
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  },
+  "sourceRef": "apps/core/crates/core-vm/src/file_icons/mod.rs"
+}

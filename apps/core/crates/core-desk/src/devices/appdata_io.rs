@@ -150,7 +150,7 @@ impl AppData {
                     Ok(i) => i,
                     Err(e) => return archive_err(e),
                 };
-                let ask = json!({"kind": "appdata-import", "pkg": pkg, "device": device, "file": base_name(&local), "versionCode": imported.manifest.version_code, "createdAt": imported.manifest.created_at, "files": imported.files});
+                let ask = json!({"kind": "appdata-import", "serial": id, "name": self.m.name_of(id), "pkg": pkg, "device": device, "file": base_name(&local), "versionCode": imported.manifest.version_code, "createdAt": imported.manifest.created_at, "files": imported.files});
                 if !matches!(self.m.adb.host.call("devices.confirm", ask), Ok(Value::Bool(true))) {
                     return err("cancelled");
                 }

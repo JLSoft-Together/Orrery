@@ -12,6 +12,7 @@ struct NotifyPage: View {
             }
             .help([L.s("settings.notify.detail"), L.s("set.notify.osHint")].joined(separator: " "))
             .settingsFlash(model.flash == "notifications")
+            PrefFlagRow(model: model, id: "notifyGroup")
             NotifyChannelsSection(model: model)
             SettingsRow(L.s("set.notify.clash"), detail: L.s("set.notify.clashHint")) {
                 KitSwitch(L.s("set.notify.clash"), id: "settings.field.ccm.notify.clash", isOn: $model.clashToast)

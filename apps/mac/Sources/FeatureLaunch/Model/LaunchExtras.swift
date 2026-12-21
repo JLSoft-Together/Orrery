@@ -39,3 +39,18 @@ public struct LaunchRecent: Equatable, Sendable {
         return list.filter { set.contains($0) }
     }
 }
+
+extension LaunchRecent {
+    public static let pinnedKey = "ccm.mac.launch.pinned.v1"
+
+    public static func togglePin(_ list: [String], path: String) -> [String] {
+        if list.contains(path) { return list.filter { $0 != path } }
+        return Array((list + [path]).suffix(max))
+    }
+
+    public static func ordered(pinned: [String], recent: [String], known: [String]) -> [String] {
+        let pins = visible(pinned, known: known)
+        let rest = visible(recent, known: known).filter { !pins.contains($0) }.prefix(max)
+        return pins + rest
+    }
+}

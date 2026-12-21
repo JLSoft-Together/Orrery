@@ -58,7 +58,6 @@ public final class DeviceAppDataModel {
     var dbView = DbViewState()
     public internal(set) var working = false
     var actionNote: ToolNote?
-    public var pendingClear = false
     var backup = BackupState()
 
     public init(id: String, hub: ChannelHub, defaults: UserDefaults = .standard) {

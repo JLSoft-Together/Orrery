@@ -1,0 +1,104 @@
+{
+  "format": "orrery-golden/1",
+  "module": "file_links",
+  "fn": "findLinks",
+  "case": "handwritten-find-links",
+  "source": "handwritten",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "see src/main.rs:12:3 and https://example.com/a?b=1."
+      ],
+      "output": [
+        {
+          "start": 4,
+          "end": 20,
+          "text": "src/main.rs:12:3",
+          "target": {
+            "kind": "file",
+            "path": "src/main.rs",
+            "line": 12,
+            "col": 3
+          }
+        },
+        {
+          "start": 25,
+          "end": 50,
+          "text": "https://example.com/a?b=1",
+          "target": {
+            "kind": "url",
+            "url": "https://example.com/a?b=1"
+          }
+        }
+      ]
+    },
+    {
+      "input": [
+        "open (C:\\proj\\a.txt) now"
+      ],
+      "output": [
+        {
+          "start": 6,
+          "end": 19,
+          "text": "C:\\proj\\a.txt",
+          "target": {
+            "kind": "file",
+            "path": "C:\\proj\\a.txt"
+          }
+        }
+      ]
+    },
+    {
+      "input": [
+        "file:///tmp/x.md#L4 ok"
+      ],
+      "output": [
+        {
+          "start": 0,
+          "end": 19,
+          "text": "file:///tmp/x.md#L4",
+          "target": {
+            "kind": "file",
+            "path": "/tmp/x.md"
+          }
+        }
+      ]
+    },
+    {
+      "input": [
+        "no links here"
+      ],
+      "output": []
+    },
+    {
+      "input": [
+        "http://localhost:3000/path, done"
+      ],
+      "output": [
+        {
+          "start": 0,
+          "end": 26,
+          "text": "http://localhost:3000/path",
+          "target": {
+            "kind": "url",
+            "url": "http://localhost:3000/path"
+          }
+        }
+      ]
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  },
+  "sourceRef": "apps/core/crates/core-vm/src/file_links/find.rs"
+}

@@ -95,6 +95,7 @@ struct KitMenuRow: View {
                     .foregroundStyle(tone.rgba(p).color)
                     .lineLimit(1)
                 Spacer(minLength: Space.xl)
+                if entry.checked == true { KitIcon(.check, size: .sm, tone: .accent) }
                 if let s = entry.shortcut { KitText(s.display, .monoSmall, tone: .tertiary) }
             }
             .padding(.horizontal, Dim.Menu.rowPadX)

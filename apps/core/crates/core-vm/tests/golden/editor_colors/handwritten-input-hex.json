@@ -1,0 +1,51 @@
+{
+  "format": "orrery-golden/1",
+  "module": "editor_colors",
+  "fn": "fromInputHex",
+  "case": "handwritten-input-hex",
+  "source": "handwritten",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "#a1B2c3"
+      ],
+      "output": {
+        "r": 161,
+        "g": 178,
+        "b": 195
+      }
+    },
+    {
+      "input": [
+        "a1b2c3"
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        "#abc"
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        "#gggggg"
+      ],
+      "output": null
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  },
+  "sourceRef": "apps/core/crates/core-vm/src/editor/colors.rs"
+}

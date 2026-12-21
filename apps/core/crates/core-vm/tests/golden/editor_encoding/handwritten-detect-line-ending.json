@@ -1,0 +1,68 @@
+{
+  "format": "orrery-golden/1",
+  "module": "editor_encoding",
+  "fn": "detectLineEnding",
+  "case": "handwritten-detect-line-ending",
+  "source": "handwritten",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "a\nb"
+      ],
+      "output": {
+        "ending": "lf",
+        "mixed": false
+      }
+    },
+    {
+      "input": [
+        "a\r\nb"
+      ],
+      "output": {
+        "ending": "crlf",
+        "mixed": false
+      }
+    },
+    {
+      "input": [
+        "a\rb"
+      ],
+      "output": {
+        "ending": "cr",
+        "mixed": false
+      }
+    },
+    {
+      "input": [
+        "a\r\nb\nc\r\nd"
+      ],
+      "output": {
+        "ending": "crlf",
+        "mixed": true
+      }
+    },
+    {
+      "input": [
+        ""
+      ],
+      "output": {
+        "ending": "lf",
+        "mixed": false
+      }
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  },
+  "sourceRef": "apps/core/crates/core-vm/src/editor/encoding.rs"
+}

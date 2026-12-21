@@ -16,16 +16,14 @@ final class StatusItemController: NSObject, NSMenuDelegate {
     let item: NSStatusItem
     private let app: AppModel
     private let actions: StatusItemActions
-    private let dock: DockController
     private var summary = TraySummary(waiting: [], total: 0)
     var model = TrayModel()
     private var gate = TrayGate()
     private var menuOpen = false
     private var timer: DispatchWorkItem?
 
-    init(app: AppModel, dock: DockController, actions: StatusItemActions) {
+    init(app: AppModel, actions: StatusItemActions) {
         self.app = app
-        self.dock = dock
         self.actions = actions
         item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
         super.init()
@@ -40,7 +38,6 @@ final class StatusItemController: NSObject, NSMenuDelegate {
         summary = TraySummary.build(app.machineStates.map { (info: $0.info, state: $0.state) })
         model.waitingJson = summary.waitingJson
         model.login = LoginItem.get()
-        dock.update(waiting: summary.total)
         pump()
     }
 

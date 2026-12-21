@@ -161,6 +161,7 @@ public final class UsageModel {
     public private(set) var report = UsageReport(quotas: [], projects: [], models: [], total: UsageRow(id: "total", name: "total", path: nil, messages: 0, input: 0, output: 0, cacheRead: 0, cacheWrite: 0), scan: nil, hasUsage: false)
     @ObservationIgnored private var input: (PlanLimits?, PlanLimits?, UsageSnapshot?, [String], CoreUsage?) = (nil, nil, nil, [], nil)
     @ObservationIgnored private let defaults: UserDefaults
+    @ObservationIgnored public var clock: () -> Date = { Date() }
 
     public init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
@@ -201,7 +202,7 @@ public final class UsageModel {
     }
 
     private func rebuild() {
-        let next = UsageReport.build(limits: input.0, codexLimits: input.1, usage: input.2, cwds: input.3, period: period).applying(core: input.4, cwds: input.3)
+        let next = UsageReport.build(limits: input.0, codexLimits: input.1, usage: input.2, cwds: input.3, period: period, now: clock()).applying(core: input.4, cwds: input.3)
         if next != report { report = next }
     }
 }

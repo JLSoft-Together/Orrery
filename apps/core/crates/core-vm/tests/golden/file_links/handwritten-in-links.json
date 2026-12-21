@@ -1,0 +1,43 @@
+{
+  "format": "orrery-golden/1",
+  "module": "file_links",
+  "fn": "inLinks",
+  "case": "handwritten-in-links",
+  "source": "handwritten",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        [
+          "https://a.com/abc"
+        ],
+        "https://a.com/",
+        "abc"
+      ],
+      "output": true
+    },
+    {
+      "input": [
+        [
+          "https://a.com/abc"
+        ],
+        "x",
+        "y"
+      ],
+      "output": false
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  },
+  "sourceRef": "apps/core/crates/core-vm/src/file_links/wrap.rs"
+}

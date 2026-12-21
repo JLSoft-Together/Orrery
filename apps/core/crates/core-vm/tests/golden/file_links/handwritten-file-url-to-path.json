@@ -1,0 +1,47 @@
+{
+  "format": "orrery-golden/1",
+  "module": "file_links",
+  "fn": "fileUrlToPath",
+  "case": "handwritten-file-url-to-path",
+  "source": "handwritten",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "file:///tmp/a%20b.txt"
+      ],
+      "output": "/tmp/a b.txt"
+    },
+    {
+      "input": [
+        "file:///C:/x/y.txt"
+      ],
+      "output": "C:/x/y.txt"
+    },
+    {
+      "input": [
+        "https://x"
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        "file://host/share"
+      ],
+      "output": "//host/share"
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  },
+  "sourceRef": "apps/core/crates/core-vm/src/file_links/find.rs"
+}

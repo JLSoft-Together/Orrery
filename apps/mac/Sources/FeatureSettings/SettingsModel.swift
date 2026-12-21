@@ -51,6 +51,7 @@ public final class SettingsModel {
     public private(set) var flash: String?
     public let channels = SettingsChannelStore()
     public let prefs: SettingsPrefStore
+    public let notifyLevels: NotifyLevelStore
     public let update = UpdateModel()
     public let shortcuts: ShortcutsModel
     public let appearance: AppearancePrefs
@@ -112,6 +113,7 @@ public final class SettingsModel {
         self.env = env
         self.defaults = defaults
         prefs = SettingsPrefStore(defaults: defaults)
+        notifyLevels = NotifyLevelStore(defaults: defaults)
         shortcuts = ShortcutsModel(defaults: defaults)
         appearance = AppearancePrefs(defaults: defaults)
         appearance.onLook = { [weak theme] d, c, s in theme?.applyLook(density: d, clearTerm: c, starsPanels: s) }

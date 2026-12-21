@@ -9,6 +9,7 @@ serde = { workspace = true }
 serde_json = { workspace = true }
 core-store = { path = "../core-store" }
 qrcode = { version = "0.15", default-features = false }
+serde_norway = "0.9.42"
 
 [dev-dependencies]
 serde_json = { workspace = true }

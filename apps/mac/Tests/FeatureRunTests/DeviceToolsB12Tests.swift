@@ -212,7 +212,7 @@ final class DeviceToolsB12Tests: XCTestCase {
         return (m, fake)
     }
 
-    func testPrefsEditNeedsConfirmAndBlocksSensitive() async {
+    func testPrefsEditWritesDirectlyWithCoreConfirmAndBlocksSensitive() async {
         let after = ok(["name": .string("p.xml"), "hasOriginal": .bool(true), "entries": .array([.object(["key": .string("count"), "type": .string("int"), "value": .string("9")])])])
         let (m, fake) = await prefsModel(["ccm:appdata-prefs-write": after])
         guard case .prefs(let entries, let has)? = m.detail.value?.kind else { return XCTFail("kind") }
@@ -224,13 +224,11 @@ final class DeviceToolsB12Tests: XCTestCase {
         XCTAssertFalse(m.editChanged)
         m.edit.text = "x"
         XCTAssertNil(m.editAfter)
-        m.requestWrite()
-        XCTAssertFalse(m.edit.pendingWrite)
-        m.edit.text = "9"
-        m.requestWrite()
-        XCTAssertTrue(m.edit.pendingWrite)
+        await m.writePref()
         XCTAssertEqual(fake.called("ccm:appdata-prefs-write"), 0)
-        await m.confirmWrite()
+        m.edit.text = "9"
+        await m.writePref()
+        XCTAssertEqual(fake.called("ccm:appdata-prefs-write"), 1)
         let call = fake.calls.last { $0.0 == "ccm:appdata-prefs-write" }?.1
         XCTAssertEqual(call?[0], .string("abc"))
         XCTAssertEqual(call?[1], .string("com.ex"))
@@ -247,18 +245,13 @@ final class DeviceToolsB12Tests: XCTestCase {
         guard case .prefs(let entries, _)? = m.detail.value?.kind else { return XCTFail("kind") }
         m.beginEdit(entries[0])
         m.edit.text = "5"
-        m.requestWrite()
-        await m.confirmWrite()
+        await m.writePref()
         XCTAssertNil(m.actionNote)
         XCTAssertEqual(m.editing, "count")
-        m.requestRestore()
-        XCTAssertTrue(m.edit.pendingRestore)
-        await m.confirmRestore()
+        await m.restorePrefs()
         XCTAssertEqual(fake.calls.last { $0.0 == "ccm:appdata-prefs-restore" }?.1, [.string("abc"), .string("com.ex"), .string("p.xml")])
         XCTAssertEqual(m.actionNote?.error, true)
-        m.pendingClear = true
-        await m.confirmClear()
-        XCTAssertFalse(m.pendingClear)
+        await m.clearData()
         XCTAssertEqual(fake.calls.last { $0.0 == "ccm:dev-clear-data" }?.1, [.string("abc"), .string("com.ex")])
         XCTAssertEqual(fake.called("ccm:appdata-list"), 2)
         XCTAssertEqual(m.actionNote?.error, false)

@@ -11,26 +11,16 @@ struct BackupState: Equatable {
     var running: BackupKind?
     var started = Date()
     var retry: BackupKind?
-    var pendingImport = false
 }
 
 extension DeviceAppDataModel {
     var backupBusy: Bool { backup.running != nil }
 
-    func requestImport() {
-        guard !working, listedPkg != nil else { return }
-        backup.pendingImport = true
-    }
-
-    func dismissImport() {
-        backup.pendingImport = false
-    }
-
-    func retryBackup() async {
+    func retryBackup(device: String) async {
         guard let kind = backup.retry, !working else { return }
         switch kind {
         case .export: await runExport()
-        case .restore: requestImport()
+        case .restore: await importData(device: device)
         }
     }
 
@@ -44,8 +34,7 @@ extension DeviceAppDataModel {
         actionNote = ToolNote(text: text, error: false)
     }
 
-    func confirmImport(device: String) async {
-        backup.pendingImport = false
+    func importData(device: String) async {
         guard let pkg = listedPkg, !working else { return }
         let raw = await backupCall(.restore, "ccm:appdata-import", [.string(id), .string(pkg), .string(device)])
         guard let raw, case .success(let v) = DeviceToolCall.outcome(raw) else { return }

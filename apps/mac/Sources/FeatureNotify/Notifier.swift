@@ -75,13 +75,17 @@ public final class Notifier {
     private let postTimeout: Duration
     public var enabled: () -> Bool
     public var appActive: () -> Bool
+    public var groupEnabled: () -> Bool
+    public var levelAllows: (NotifyEvent) -> Bool
 
-    public init(poster: any NotificationPoster, policy: NotifyPolicy = NotifyPolicy(), enabled: @escaping () -> Bool = { true }, appActive: @escaping () -> Bool = { false }, postTimeout: Duration = .seconds(5)) {
+    public init(poster: any NotificationPoster, policy: NotifyPolicy = NotifyPolicy(), enabled: @escaping () -> Bool = { true }, appActive: @escaping () -> Bool = { false }, groupEnabled: @escaping () -> Bool = { true }, levelAllows: @escaping (NotifyEvent) -> Bool = { _ in true }, postTimeout: Duration = .seconds(5)) {
         self.poster = poster
         self.postTimeout = postTimeout
         self.policy = policy
         self.enabled = enabled
         self.appActive = appActive
+        self.groupEnabled = groupEnabled
+        self.levelAllows = levelAllows
     }
 
     @discardableResult
@@ -90,9 +94,10 @@ public final class Notifier {
         expireGroup(now: now)
         guard enabled(), !appActive() else { return [] }
         var out: [OutgoingNotification] = []
+        let useGroup = groupEnabled()
         for e in events {
-            guard case .deliver(let ev, let n) = policy.decide(e, now: now) else { continue }
-            if let g = grouped(ev, now: now) {
+            guard case .deliver(let ev, let n) = policy.decide(e, now: now), levelAllows(ev) else { continue }
+            if useGroup, let g = grouped(ev, now: now) {
                 if ev.kind == .waiting, ev.session.isLocal { out.append(.make(ev, coalesced: n, now: now)) }
                 out.append(g)
             } else {

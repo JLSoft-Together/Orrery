@@ -35,6 +35,7 @@ public final class DevicesModel {
     @ObservationIgnored var qrGen = 0
     @ObservationIgnored let hub: ChannelHub
     @ObservationIgnored private var listener: UUID?
+    @ObservationIgnored var holdTail: Task<Void, Never>?
     @ObservationIgnored var probeTask: Task<Void, Never>?
     @ObservationIgnored var probedFor: Bool?
 
@@ -45,14 +46,26 @@ public final class DevicesModel {
     public func listen() {
         guard listener == nil else { return }
         listener = hub.listen { [weak self] ev in self?.handle(ev) }
+        setHold(true)
+    }
+
+    func setHold(_ on: Bool) {
+        let hub = hub
+        let prev = holdTail
+        holdTail = Task {
+            await prev?.value
+            _ = await hub.call("ccm:dev-hold", [.bool(on)])
+        }
     }
 
     public func unlisten() {
         probeTask?.cancel()
         probeTask = nil
         probedFor = nil
-        if let listener { hub.unlisten(listener) }
+        guard let l = listener else { return }
+        hub.unlisten(l)
         listener = nil
+        setHold(false)
     }
 
     public var unavailable: ChannelError? {

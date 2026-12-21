@@ -43,40 +43,36 @@ final class DeviceAppDataBackupTests: XCTestCase {
         XCTAssertEqual(m.actionNote?.error, true)
         XCTAssertEqual(m.backup.retry, .export)
         fake.set("ccm:appdata-export", err("cancelled"))
-        await m.retryBackup()
+        await m.retryBackup(device: "Pixel")
         XCTAssertEqual(fake.called("ccm:appdata-export"), 2)
         XCTAssertNil(m.actionNote)
         XCTAssertNil(m.backup.retry)
     }
 
-    func testImportNeedsConfirmThenSendsDeviceAndReloads() async {
+    func testImportSendsDeviceDirectlyAndReloads() async {
         let (m, fake) = await model(["ccm:appdata-import": ok(["pkg": .string("com.ex"), "files": .number(4), "bytes": .number(10)])])
-        m.requestImport()
-        XCTAssertTrue(m.backup.pendingImport)
         XCTAssertEqual(fake.called("ccm:appdata-import"), 0)
-        await m.confirmImport(device: "Pixel 7")
-        XCTAssertFalse(m.backup.pendingImport)
+        await m.importData(device: "Pixel 7")
+        XCTAssertEqual(fake.called("ccm:appdata-import"), 1)
         XCTAssertEqual(fake.calls.last { $0.0 == "ccm:appdata-import" }?.1, [.string("abc"), .string("com.ex"), .string("Pixel 7")])
         XCTAssertEqual(fake.called("ccm:appdata-list"), 2)
         XCTAssertEqual(m.actionNote?.error, false)
     }
 
-    func testImportMismatchShowsErrorAndRetryAsksAgain() async {
-        let (m, _) = await model(["ccm:appdata-import": err("pkg-mismatch")])
-        m.requestImport()
-        await m.confirmImport(device: "Pixel")
+    func testImportMismatchShowsErrorAndRetryCallsCoreAgain() async {
+        let (m, fake) = await model(["ccm:appdata-import": err("pkg-mismatch")])
+        await m.importData(device: "Pixel")
         XCTAssertEqual(m.actionNote?.error, true)
         XCTAssertEqual(m.backup.retry, .restore)
-        XCTAssertFalse(m.backup.pendingImport)
-        await m.retryBackup()
-        XCTAssertTrue(m.backup.pendingImport)
+        await m.retryBackup(device: "Pixel")
+        XCTAssertEqual(fake.called("ccm:appdata-import"), 2)
     }
 
     func testBackupBlockedWithoutListingOrWhileWorking() async {
         let fake = FakeChannels([:])
         let m = DeviceAppDataModel(id: "abc", hub: ChannelHub(channels: fake), defaults: UserDefaults(suiteName: "backup-\(UUID().uuidString)")!)
-        m.requestImport()
-        XCTAssertFalse(m.backup.pendingImport)
+        await m.importData(device: "Pixel")
+        XCTAssertEqual(fake.called("ccm:appdata-import"), 0)
         await m.runExport()
         XCTAssertEqual(fake.called("ccm:appdata-export"), 0)
     }

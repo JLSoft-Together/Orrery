@@ -131,6 +131,11 @@ public final class DeviceFilesModel {
         if actionError == nil { newFolder = "" }
     }
 
+    func delete(_ e: FsEntry) async {
+        pending = .delete(e)
+        await confirm()
+    }
+
     func confirm() async {
         guard let p = pending else { return }
         pending = nil

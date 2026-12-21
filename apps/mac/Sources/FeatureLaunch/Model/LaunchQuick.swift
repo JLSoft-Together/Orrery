@@ -12,6 +12,7 @@ public enum LaunchQuickAction: Sendable, Equatable {
     case log(repo: String)
     case browse
     case home
+    case open(URL)
 }
 
 public struct LaunchQuickRow: Sendable, Equatable, Identifiable {
@@ -26,11 +27,13 @@ public struct LaunchQuickContext: Sendable, Equatable {
     public var local: Bool
     public var hasProject: Bool
     public var isRepo: Bool
+    public var hasDevUrl: Bool
 
-    public init(local: Bool, hasProject: Bool, isRepo: Bool) {
+    public init(local: Bool, hasProject: Bool, isRepo: Bool, hasDevUrl: Bool = false) {
         self.local = local
         self.hasProject = hasProject
         self.isRepo = isRepo
+        self.hasDevUrl = hasDevUrl
     }
 }
 
@@ -38,8 +41,8 @@ public enum LaunchQuick {
     public static func rows(_ ctx: LaunchQuickContext) -> [LaunchQuickRow] {
         let remote = ctx.local ? nil : "launch.q.remote"
         var out = [
-            LaunchQuickRow(kind: .devUrl, reason: "launch.q.devUrlLocked"),
-            LaunchQuickRow(kind: .browser, reason: "launch.q.browserLocked"),
+            LaunchQuickRow(kind: .devUrl, reason: ctx.hasDevUrl ? nil : "launch.q.devUrlNone"),
+            LaunchQuickRow(kind: .browser, reason: nil),
             LaunchQuickRow(kind: .files, reason: remote),
         ]
         if ctx.local, ctx.isRepo, ctx.hasProject {

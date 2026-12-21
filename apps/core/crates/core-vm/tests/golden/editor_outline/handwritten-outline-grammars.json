@@ -1,0 +1,123 @@
+{
+  "format": "orrery-golden/1",
+  "module": "editor_outline",
+  "fn": "outline",
+  "case": "handwritten-outline-grammars",
+  "source": "handwritten",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "class A {\n  foo() {}\n}\nfunction bar() {}\n",
+        "typescript"
+      ],
+      "output": [
+        {
+          "name": "A",
+          "kind": "class",
+          "line": 1,
+          "depth": 0
+        },
+        {
+          "name": "bar",
+          "kind": "function",
+          "line": 4,
+          "depth": 0
+        }
+      ]
+    },
+    {
+      "input": [
+        "# Title\n## Sub\ntext\n",
+        "markdown"
+      ],
+      "output": [
+        {
+          "name": "Title",
+          "kind": "heading",
+          "line": 1,
+          "depth": 0
+        },
+        {
+          "name": "Sub",
+          "kind": "heading",
+          "line": 2,
+          "depth": 1
+        }
+      ]
+    },
+    {
+      "input": [
+        "class P:\n    def m(self):\n        pass\ndef top():\n    pass\n",
+        "python"
+      ],
+      "output": [
+        {
+          "name": "P",
+          "kind": "class",
+          "line": 1,
+          "depth": 0
+        },
+        {
+          "name": "m",
+          "kind": "method",
+          "line": 2,
+          "depth": 1
+        },
+        {
+          "name": "top",
+          "kind": "function",
+          "line": 4,
+          "depth": 0
+        }
+      ]
+    },
+    {
+      "input": [
+        "a: 1\nb:\n  c: 2\n",
+        "yaml"
+      ],
+      "output": [
+        {
+          "name": "a",
+          "kind": "key",
+          "line": 1,
+          "depth": 0
+        },
+        {
+          "name": "b",
+          "kind": "key",
+          "line": 2,
+          "depth": 0
+        }
+      ]
+    },
+    {
+      "input": [
+        "x",
+        "unknown-grammar"
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        "",
+        null
+      ],
+      "output": null
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  },
+  "sourceRef": "apps/core/crates/core-vm/src/editor/outline.rs"
+}

@@ -1,0 +1,92 @@
+{
+  "format": "orrery-golden/1",
+  "module": "json_tree",
+  "fn": "parseTree",
+  "case": "handwritten-parse-tree-yaml-and-limits",
+  "source": "handwritten",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "yaml",
+        "a: 1\nb:\n  - x\n  - y\n"
+      ],
+      "output": {
+        "ok": {
+          "a": 1,
+          "b": [
+            "x",
+            "y"
+          ]
+        }
+      }
+    },
+    {
+      "input": [
+        "yaml",
+        "a: [1,"
+      ],
+      "output": {
+        "error": true
+      }
+    },
+    {
+      "input": [
+        "json",
+        "{\"a\":1}"
+      ],
+      "output": {
+        "ok": {
+          "a": 1
+        }
+      }
+    },
+    {
+      "input": [
+        "json",
+        "{\"a\":"
+      ],
+      "output": {
+        "error": true
+      }
+    },
+    {
+      "input": [
+        "yaml",
+        "base: &b\n  k: 1\ncopy: *b\n"
+      ],
+      "output": {
+        "ok": {
+          "base": {
+            "k": 1
+          },
+          "copy": {
+            "k": 1
+          }
+        }
+      }
+    },
+    {
+      "input": [
+        "json",
+        "[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[1]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]"
+      ],
+      "output": {
+        "error": true
+      }
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  },
+  "sourceRef": "apps/core/crates/core-vm/src/json_tree.rs"
+}

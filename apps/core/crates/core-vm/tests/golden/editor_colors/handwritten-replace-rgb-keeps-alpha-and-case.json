@@ -1,0 +1,107 @@
+{
+  "format": "orrery-golden/1",
+  "module": "editor_colors",
+  "fn": "replaceRgb",
+  "case": "handwritten-replace-rgb-keeps-alpha-and-case",
+  "source": "handwritten",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "#fff",
+        {
+          "r": 0,
+          "g": 0,
+          "b": 0
+        },
+        "css"
+      ],
+      "output": "#000"
+    },
+    {
+      "input": [
+        "#FFF8",
+        {
+          "r": 18,
+          "g": 52,
+          "b": 86
+        },
+        "css"
+      ],
+      "output": "#12345688"
+    },
+    {
+      "input": [
+        "#11223344",
+        {
+          "r": 255,
+          "g": 0,
+          "b": 0
+        },
+        "css"
+      ],
+      "output": "#ff000044"
+    },
+    {
+      "input": [
+        "#44112233",
+        {
+          "r": 255,
+          "g": 0,
+          "b": 0
+        },
+        "xml"
+      ],
+      "output": "#44ff0000"
+    },
+    {
+      "input": [
+        "Color(0xFF112233)",
+        {
+          "r": 171,
+          "g": 205,
+          "b": 239
+        },
+        "dart"
+      ],
+      "output": "Color(0xFFabcdef)"
+    },
+    {
+      "input": [
+        "rgb(1, 2, 3)",
+        {
+          "r": 9,
+          "g": 8,
+          "b": 7
+        },
+        "css"
+      ],
+      "output": "rgb(9, 8, 7)"
+    },
+    {
+      "input": [
+        "not a color",
+        {
+          "r": 1,
+          "g": 2,
+          "b": 3
+        },
+        null
+      ],
+      "output": "not a color"
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  },
+  "sourceRef": "apps/core/crates/core-vm/src/editor/colors.rs"
+}

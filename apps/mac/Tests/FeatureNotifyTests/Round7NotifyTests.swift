@@ -16,14 +16,6 @@ final class Round7NotifyTests: XCTestCase {
         XCTAssertEqual(s.waiting.first?.project, "two")
     }
 
-    func testAttentionGateBouncesOnRiseWhileInactive() {
-        var g = AttentionGate()
-        XCTAssertTrue(g.shouldBounce(waiting: 1, active: false))
-        XCTAssertFalse(g.shouldBounce(waiting: 1, active: false))
-        XCTAssertFalse(g.shouldBounce(waiting: 2, active: true))
-        XCTAssertFalse(g.shouldBounce(waiting: 0, active: false))
-    }
-
     func testReplyTextIsOneCleanLine() {
         XCTAssertEqual(NoticeReplyText.clean("  yes\r\nplease\u{7} "), "yes please")
         XCTAssertEqual(NoticeReplyText.clean("\n\n"), "")

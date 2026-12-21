@@ -11,13 +11,13 @@ Report: `.planning/native-ui/wp/MAC-P9.8-report.md` (viết cuối WP). Mở r�
 - `DevicesModel+Connect.swift`: `startQr` / `closeQr` (gen counter như web, session trễ tự cancel), `applyQr` (sự kiện `ccm:dev-event` type `qr`), `discover`, `remembered` + `connectRemembered`, `setAutoConnect`, `run(RowAction, id)`, `pairWithCode` (detail `paired` giữ address + `pairedHint`), `rowBusy` đếm busy theo serial, `onTool` (dialog P9.9 gắn vào đây; chưa gắn thì 5 nút tool disabled).
 - `DeviceConnectBar.swift`: thanh kết nối (address, pair bằng mã, QR popover, discover, remembered, auto-connect) + `DeviceQrPopover` (QR đen trên trắng `KitQR(fixedContrast:)`, status + retry / cancel).
 - `DeviceRowView.swift`: hàng (status icon + chữ + màu, chip transport, 5 nút tool khi `ready`, nút `toWifi / disconnect / reconnect / forget`, AVD start / cold / wipe / stop).
-- `DeviceMenu.swift`: `DeviceMenuModel` + `DeviceMenuView` (menu máy giả lập của Browser pane: radio, rotate, zoom). Browser pane mac chưa có; gắn khi làm SPEC-07 (DEV-008).
+- `DeviceMenu.swift`: `DeviceMenuModel` + `DeviceMenuView` (menu máy giả lập của Browser pane: radio, rotate, zoom). gắn bằng `DeviceMenuButton` + mở URL bằng trình duyệt hệ thống (`BrowserLink`, B16B, `mac-devices-tools.md`).
 
 ## Test id (kitID)
 `button.devices-{address,pair-toggle,connect,qr,discover,remembered,qr-retry,qr-cancel,emulator-{start,cold,wipe,stop},tool-<tool>,action-<act>}`, `switch.devices-auto-connect`, `status.devices-connect-status`, `status.devices-qr`, `qr.devices-qr`, `row.devices-row.<serial>`, `popover.devices-qr`, `popover.device-menu`, `button.device-{<id>,rotate,zoom-in,zoom-out,zoom-reset}`.
 
 ## Còn thiếu (đã ghi report)
-Dialog P9.9 đã gắn ở MAC-B11A (cuối file), menu giả lập `DeviceMenuView` chưa gắn Browser pane (mac chưa có pane Browser), `ccm:dev-hold` không gọi (cập nhật qua `ccm:dev-event` + reload).
+Dialog P9.9 đã gắn ở MAC-B11A (cuối file), menu giả lập `DeviceMenuView` gắn ở B16B, `ccm:dev-hold` gọi từ B15C.
 
 ## MAC-B10C Settings > Devices (DEV-015, DEV-029)
 - `FeatureRun/DevicesPanel.swift`: `DevicesPanel(model:embedded:)` dùng chung cho trang Devices (`DevicesView` chỉ còn header + ScrollView) và Settings > Connect > Android. Gồm adb version, `DeviceConnectBar`, `DevicesConfirm` (Banner confirm wipe + forget, không modal), note / busy, `Segmented` lọc `devices-filter` (all / remote / adb / emulator, remote ẩn khi 0), list `DeviceRowView`, empty có nút `devices-pair-adb` + `devices-empty-connect-phone`, lỗi `DevicesLoadFailed` + `devices-retry`.
@@ -39,3 +39,8 @@ Dialog P9.9 đã gắn ở MAC-B11A (cuối file), menu giả lập `DeviceMenuV
 - App data: `appdata-list` (cần package), mở prefs (`appdata-prefs-read`, chỉ đọc) và db (`appdata-db-open` -> danh sách bảng + số dòng, `appdata-db-close` khi quay lại / đóng). Perf: `perf-history/measure/cold` (arg `device` = tên hàng), `perf-reset` và `perf-clear` có confirm, sparkline PSS. Files: `devfs-list` scope sdcard (root `/sdcard`) hoặc app (root `/`), mở thư mục, lên 1 cấp, `devfs-mkdir`, `devfs-delete` có confirm (preview path).
 - Mọi tool: shimmer đúng vị trí khi tải, `ToolFailure` + Thử lại, empty state; request cũ bị bỏ qua nhờ `gen`. Không timer.
 - Test: `FeatureRunTests/DeviceToolsTests`. Phần còn treo của B11A đã làm ở `mac-devices-tools.md`.
+
+## MAC-B15C ccm:dev-hold, xác nhận phần treo P9.8
+- `DevicesModel.listen()` gọi `ccm:dev-hold [true]` (1 lần, chỉ khi chưa listen), `unlisten()` gọi `[false]`; core giữ watch adb theo sự kiện, mac không poll. `DevicesView` thêm `onDisappear { unlisten() }` (Panel nhúng đã có). Test `DevicesHoldTests` (DevicesAliasTests.swift).
+- Xác nhận đã xong: DEV-015 / DEV-029 (B10C), alias (B10F), 5 tool (B11A / B12B), forget / wipe confirm qua host `devices.confirm` (NSAlert ghi thiết bị + serial).
+- B16B: `DeviceMenuView` đã gắn (không có Browser pane, mở URL bằng trình duyệt hệ thống).

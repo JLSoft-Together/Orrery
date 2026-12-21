@@ -40,11 +40,16 @@ extension NewSessionModel {
 
     public var quickRows: [LaunchQuickRow] {
         let local = machine?.info.isLocal ?? false
-        return LaunchQuick.rows(LaunchQuickContext(local: local, hasProject: projectPath != nil, isRepo: projectPath.map(hooks.isRepo) ?? false))
+        return LaunchQuick.rows(LaunchQuickContext(local: local, hasProject: projectPath != nil, isRepo: projectPath.map(hooks.isRepo) ?? false, hasDevUrl: devUrlValue != nil))
     }
 
     public func quickAction(_ kind: LaunchQuickKind) -> LaunchQuickAction? {
         guard quickRows.first(where: { $0.kind == kind })?.enabled == true else { return nil }
+        if kind == .devUrl { return devUrlValue.map { .open($0) } }
+        if kind == .browser {
+            toggleUrlField()
+            return nil
+        }
         return LaunchQuick.action(kind, project: projectPath)
     }
 }

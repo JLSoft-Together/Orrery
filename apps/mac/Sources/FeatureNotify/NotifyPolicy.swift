@@ -5,6 +5,15 @@ public enum NotifyKind: String, Sendable, Equatable {
     case waiting, error, done, security
 
     public var bypassesLimit: Bool { self == .security }
+
+    public var levelKind: String {
+        switch self {
+        case .waiting: "waiting"
+        case .security: "security"
+        case .error: "error"
+        case .done: "done"
+        }
+    }
 }
 
 public struct NotifyEvent: Sendable, Equatable {

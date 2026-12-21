@@ -1,0 +1,56 @@
+{
+  "format": "orrery-golden/1",
+  "module": "file_icons",
+  "fn": "fileIcon",
+  "case": "handwritten-file-icon-theme",
+  "source": "handwritten",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "main.rs",
+        "/r/main.rs",
+        true
+      ],
+      "output": {
+        "src": "/file-icons/files/rust.svg",
+        "themed": false
+      }
+    },
+    {
+      "input": [
+        "main.rs",
+        "/r/main.rs",
+        false
+      ],
+      "output": {
+        "src": "/file-icons/files/rust.svg",
+        "themed": false
+      }
+    },
+    {
+      "input": [
+        "package.json",
+        "/r/package.json",
+        true
+      ],
+      "output": {
+        "src": "/file-icons/files/npm.svg",
+        "themed": false
+      }
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  },
+  "sourceRef": "apps/core/crates/core-vm/src/file_icons/mod.rs"
+}

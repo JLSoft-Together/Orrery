@@ -1,0 +1,148 @@
+{
+  "format": "orrery-golden/1",
+  "module": "explorer_misc",
+  "fn": "checkEntryName",
+  "case": "handwritten-check-entry-name",
+  "source": "handwritten",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "ok.txt"
+      ],
+      "output": {
+        "ok": true
+      }
+    },
+    {
+      "input": [
+        ""
+      ],
+      "output": {
+        "ok": false,
+        "reason": "empty"
+      }
+    },
+    {
+      "input": [
+        " lead"
+      ],
+      "output": {
+        "ok": false,
+        "reason": "space"
+      }
+    },
+    {
+      "input": [
+        "a/b"
+      ],
+      "output": {
+        "ok": false,
+        "reason": "separator"
+      }
+    },
+    {
+      "input": [
+        "a\\b"
+      ],
+      "output": {
+        "ok": false,
+        "reason": "separator"
+      }
+    },
+    {
+      "input": [
+        "CON"
+      ],
+      "output": {
+        "ok": false,
+        "reason": "device"
+      }
+    },
+    {
+      "input": [
+        "nul.txt"
+      ],
+      "output": {
+        "ok": false,
+        "reason": "device"
+      }
+    },
+    {
+      "input": [
+        "com1"
+      ],
+      "output": {
+        "ok": false,
+        "reason": "device"
+      }
+    },
+    {
+      "input": [
+        "."
+      ],
+      "output": {
+        "ok": false,
+        "reason": "reserved"
+      }
+    },
+    {
+      "input": [
+        ".."
+      ],
+      "output": {
+        "ok": false,
+        "reason": "reserved"
+      }
+    },
+    {
+      "input": [
+        "a:b"
+      ],
+      "output": {
+        "ok": false,
+        "reason": "character"
+      }
+    },
+    {
+      "input": [
+        "bad\u0007"
+      ],
+      "output": {
+        "ok": false,
+        "reason": "control"
+      }
+    },
+    {
+      "input": [
+        "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      ],
+      "output": {
+        "ok": false,
+        "reason": "long"
+      }
+    },
+    {
+      "input": [
+        "trail."
+      ],
+      "output": {
+        "ok": false,
+        "reason": "dot"
+      }
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  },
+  "sourceRef": "apps/core/crates/core-vm/src/explorer/entry_name.rs"
+}

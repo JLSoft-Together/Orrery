@@ -89,11 +89,19 @@ extension AppModel {
             openTool(.log, cwd: repo)
         case .browse:
             browseProject()
+        case .open(let url):
+            guard LaunchWebURL.isOpenable(url) else { return }
+            overlay = nil
+            openExternalURL(url)
         case .home:
             overlay = nil
             page = .workspace
             workspace.layout.openShell(title: L.s("launch.q.home"), cwd: NSHomeDirectory())
         }
+    }
+
+    func openExternalURL(_ url: URL) {
+        NSWorkspace.shared.open(url)
     }
 
     func browseProjectItem() -> PaletteItem {

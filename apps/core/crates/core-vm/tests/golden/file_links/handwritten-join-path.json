@@ -1,0 +1,51 @@
+{
+  "format": "orrery-golden/1",
+  "module": "file_links",
+  "fn": "joinPath",
+  "case": "handwritten-join-path",
+  "source": "handwritten",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "/repo",
+        "src/a.rs"
+      ],
+      "output": "/repo/src/a.rs"
+    },
+    {
+      "input": [
+        "C:\\repo",
+        "src\\a.rs"
+      ],
+      "output": "C:\\repo\\src\\a.rs"
+    },
+    {
+      "input": [
+        "/repo/",
+        "./a.rs"
+      ],
+      "output": "/repo/a.rs"
+    },
+    {
+      "input": [
+        "/repo",
+        "../b.rs"
+      ],
+      "output": "/b.rs"
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  },
+  "sourceRef": "apps/core/crates/core-vm/src/file_links/find.rs"
+}

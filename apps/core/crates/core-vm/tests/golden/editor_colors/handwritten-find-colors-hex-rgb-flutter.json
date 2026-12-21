@@ -1,0 +1,158 @@
+{
+  "format": "orrery-golden/1",
+  "module": "editor_colors",
+  "fn": "findColors",
+  "case": "handwritten-find-colors-hex-rgb-flutter",
+  "source": "handwritten",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "color: #fff; bg: #1a2b3c80; x: #12",
+        "css"
+      ],
+      "output": [
+        {
+          "from": 7,
+          "to": 11,
+          "text": "#fff",
+          "format": "hex",
+          "color": {
+            "r": 255,
+            "g": 255,
+            "b": 255,
+            "a": 1
+          }
+        },
+        {
+          "from": 17,
+          "to": 26,
+          "text": "#1a2b3c80",
+          "format": "hex",
+          "color": {
+            "r": 26,
+            "g": 43,
+            "b": 60,
+            "a": 0.5019607843137255
+          }
+        }
+      ]
+    },
+    {
+      "input": [
+        "a { c: rgb(10 20 30 / 0.5); d: rgba(1, 2, 3, .25) }",
+        "css"
+      ],
+      "output": [
+        {
+          "from": 7,
+          "to": 26,
+          "text": "rgb(10 20 30 / 0.5)",
+          "format": "rgb",
+          "color": {
+            "r": 10,
+            "g": 20,
+            "b": 30,
+            "a": 0.5
+          }
+        },
+        {
+          "from": 31,
+          "to": 49,
+          "text": "rgba(1, 2, 3, .25)",
+          "format": "rgb",
+          "color": {
+            "r": 1,
+            "g": 2,
+            "b": 3,
+            "a": 0.25
+          }
+        }
+      ]
+    },
+    {
+      "input": [
+        "Color(0xFF112233) and #80112233",
+        "dart"
+      ],
+      "output": [
+        {
+          "from": 0,
+          "to": 17,
+          "text": "Color(0xFF112233)",
+          "format": "flutter",
+          "color": {
+            "r": 17,
+            "g": 34,
+            "b": 51,
+            "a": 1
+          }
+        },
+        {
+          "from": 22,
+          "to": 31,
+          "text": "#80112233",
+          "format": "hex",
+          "color": {
+            "r": 17,
+            "g": 34,
+            "b": 51,
+            "a": 0.5019607843137255
+          }
+        }
+      ]
+    },
+    {
+      "input": [
+        "#abc #AABBCCDD",
+        "markdown"
+      ],
+      "output": [
+        {
+          "from": 0,
+          "to": 4,
+          "text": "#abc",
+          "format": "hex",
+          "color": {
+            "r": 170,
+            "g": 187,
+            "b": 204,
+            "a": 1
+          }
+        },
+        {
+          "from": 5,
+          "to": 14,
+          "text": "#AABBCCDD",
+          "format": "hex",
+          "color": {
+            "r": 170,
+            "g": 187,
+            "b": 204,
+            "a": 0.8666666666666667
+          }
+        }
+      ]
+    },
+    {
+      "input": [
+        "",
+        null
+      ],
+      "output": []
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  },
+  "sourceRef": "apps/core/crates/core-vm/src/editor/colors.rs"
+}

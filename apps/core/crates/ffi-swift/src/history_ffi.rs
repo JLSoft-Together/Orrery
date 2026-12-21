@@ -5,7 +5,7 @@ use core_vm::derive::local::FixedZone;
 use core_vm::derive::recap::{build_recap, period_days, period_totals, recap_csv, Recap, RecapInput};
 use core_vm::history::heatmap::{heat_grid, heat_level};
 use core_vm::history::resume::{filter_sessions, resume_state, ResumeInput, SessionRow};
-use core_vm::history::tool_stats::{bar_scale, error_rate, total_calls};
+use core_vm::history::tool_stats::{bar_scale, error_rate, total_calls, unused_items, ExtInventory};
 use serde::{Deserialize, Serialize};
 
 use crate::error::OrreryError;
@@ -62,6 +62,16 @@ fn rows(list: &[ToolStatEntry]) -> Vec<ToolRowOut> {
 pub fn history_tool_stats(stats_json: String) -> Result<String, OrreryError> {
     let s: ToolStats = serde_json::from_str(&stats_json).map_err(bad)?;
     json(&ToolStatsOut { days: s.days, total_calls: total_calls(&s.tools), tools: rows(&s.tools), skills: rows(&s.skills), agents: rows(&s.agents), mcp: rows(&s.mcp) })
+}
+
+#[uniffi::export]
+pub fn history_unused_items(status_json: String, stats_json: String) -> Result<String, OrreryError> {
+    let status: Option<ExtInventory> = serde_json::from_str(&status_json).map_err(bad)?;
+    let stats: Option<ToolStats> = serde_json::from_str(&stats_json).map_err(bad)?;
+    let mut items = unused_items(status.as_ref(), stats.as_ref());
+    let mut seen = std::collections::HashSet::new();
+    items.retain(|i| seen.insert(serde_json::to_string(i).unwrap_or_default()));
+    json(&items)
 }
 
 #[uniffi::export]
@@ -158,6 +168,24 @@ mod tests {
         assert_eq!(v["totalCalls"], 15);
         assert_eq!(v["tools"][0]["errorRate"], 0.2);
         assert!(v["tools"][1]["errorRate"].is_null());
+    }
+
+    #[test]
+    fn unused_items_skip_used_names_and_need_both_inputs() {
+        let stats = r#"{"days":30,"project":null,"projects":[],"tools":[],"skills":[],"agents":[],"mcp":[],"used30":{"skills":["alpha"],"mcp":["my server"]}}"#;
+        let status = r#"{"configured":[{"name":"my server","scopes":["user"]},{"name":"idle","scopes":["project"]}],"skills":{"user":["alpha","beta"],"project":[]}}"#;
+        let v: serde_json::Value = serde_json::from_str(&history_unused_items(status.into(), stats.into()).unwrap()).unwrap();
+        assert_eq!(v, serde_json::json!([{"kind":"mcp","name":"idle","scope":"project"},{"kind":"skill","name":"beta","scope":"user"}]));
+        assert_eq!(history_unused_items("null".into(), stats.into()).unwrap(), "[]");
+        assert!(history_unused_items("{".into(), stats.into()).is_err());
+    }
+
+    #[test]
+    fn unused_items_dedupe_same_name_and_scope_keep_different_scopes() {
+        let stats = r#"{"days":30,"project":null,"projects":[],"tools":[],"skills":[],"agents":[],"mcp":[],"used30":{"skills":[],"mcp":[]}}"#;
+        let status = r#"{"configured":[{"name":"dup","scopes":["user"]},{"name":"dup","scopes":["user"]},{"name":"dup","scopes":["project"]}],"skills":{"user":[],"project":[]}}"#;
+        let v: serde_json::Value = serde_json::from_str(&history_unused_items(status.into(), stats.into()).unwrap()).unwrap();
+        assert_eq!(v, serde_json::json!([{"kind":"mcp","name":"dup","scope":"user"},{"kind":"mcp","name":"dup","scope":"project"}]));
     }
 
     #[test]

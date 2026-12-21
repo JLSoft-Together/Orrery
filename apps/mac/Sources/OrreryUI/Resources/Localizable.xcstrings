@@ -13331,6 +13331,91 @@
         }
       }
     },
+    "devices.menu.failed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The system browser could not open the address."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trình duyệt hệ thống không mở được địa chỉ."
+          }
+        }
+      }
+    },
+    "devices.menu.hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pages open in your system browser, which keeps its own window size and zoom."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trang mở trong trình duyệt hệ thống, giữ kích thước cửa sổ và thu phóng của nó."
+          }
+        }
+      }
+    },
+    "devices.menu.invalid": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Only http, https and localhost addresses can be opened."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chỉ mở được địa chỉ http, https hoặc localhost."
+          }
+        }
+      }
+    },
+    "devices.menu.open": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open in browser"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mở trong trình duyệt"
+          }
+        }
+      }
+    },
+    "devices.menu.url": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Address (http, https or localhost)"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Địa chỉ (http, https hoặc localhost)"
+          }
+        }
+      }
+    },
     "devices.title": {
       "extractionState": "manual",
       "localizations": {
@@ -14432,6 +14517,142 @@
           "stringUnit": {
             "state": "translated",
             "value": "Chưa ghi nhận lệnh tool nào"
+          }
+        }
+      }
+    },
+    "history.unused.kind.mcp": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MCP"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MCP"
+          }
+        }
+      }
+    },
+    "history.unused.kind.skill": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skill"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skill"
+          }
+        }
+      }
+    },
+    "history.unused.more": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d more"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Còn %d mục nữa"
+          }
+        }
+      }
+    },
+    "history.unused.note": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d configured MCP servers and skills had no calls in the last 30 days"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%d MCP server và skill đã cài chưa có lệnh gọi nào trong 30 ngày qua"
+          }
+        }
+      }
+    },
+    "history.unused.row": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, %@"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, %@"
+          }
+        }
+      }
+    },
+    "history.unused.scope.project": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Project"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Project"
+          }
+        }
+      }
+    },
+    "history.unused.scope.user": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "User"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "User"
+          }
+        }
+      }
+    },
+    "history.unused.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unused in 30 days"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chưa dùng trong 30 ngày"
           }
         }
       }
@@ -16217,6 +16438,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Báo khi 2 session sửa cùng file"
+          }
+        }
+      }
+    },
+    "set.notify.group": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Group notifications"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gom thông báo"
+          }
+        }
+      }
+    },
+    "set.notify.groupHint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sessions that finish or wait within 8 s share one notification"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Session xong hoặc chờ trong 8 s gom thành 1 thông báo"
           }
         }
       }
@@ -23748,6 +24003,57 @@
           "stringUnit": {
             "state": "translated",
             "value": "Lên"
+          }
+        }
+      }
+    },
+    "rail.project.notify.all": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notification level: all"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mức thông báo: tất cả"
+          }
+        }
+      }
+    },
+    "rail.project.notify.off": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notification level: off"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mức thông báo: tắt"
+          }
+        }
+      }
+    },
+    "rail.project.notify.waiting": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notification level: waiting only"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mức thông báo: chỉ khi chờ"
           }
         }
       }
@@ -33011,6 +33317,13 @@
         "vi": { "stringUnit": { "state": "translated", "value": "Thông báo macOS khi Orrery chạy nền" } }
       }
     },
+    "set2.short.notifyGroup": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "One notification for sessions that finish within 8 s" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Session xong trong 8 s gom thành 1 thông báo" } }
+      }
+    },
     "set2.short.telegram": {
       "extractionState": "manual",
       "localizations": {
@@ -35872,6 +36185,62 @@
       "localizations": {
         "en": { "stringUnit": { "state": "translated", "value": "No shell is ready to take the command; nothing was inserted" } },
         "vi": { "stringUnit": { "state": "translated", "value": "Chưa có shell nào nhận lệnh; không chèn gì" } }
+      }
+    },
+    "launch.q.devUrlNone": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Enter a URL with Browser first" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Nhập URL ở Trình duyệt trước" } }
+      }
+    },
+    "launch.recent.pin": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Pin to top" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Ghim lên đầu" } }
+      }
+    },
+    "launch.recent.unpin": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Unpin" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Bỏ ghim" } }
+      }
+    },
+    "launch.recent.pinned": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Pinned" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đã ghim" } }
+      }
+    },
+    "launch.recent.unpinned": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Not pinned" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Chưa ghim" } }
+      }
+    },
+    "launch.url.placeholder": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "localhost:3000 or https://..." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "localhost:3000 hoặc https://..." } }
+      }
+    },
+    "launch.url.open": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Open in browser" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Mở bằng trình duyệt" } }
+      }
+    },
+    "launch.url.invalid": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Only http and https addresses can be opened" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Chỉ mở được địa chỉ http và https" } }
       }
     }
   },

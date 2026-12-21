@@ -56,6 +56,11 @@ fn typed_channels_match_the_modules_that_register_them() {
     declared.extend(ui_api::release::channels());
     declared.extend(ui_api::release_board::channels());
     declared.extend(ui_api::build_clean::channels());
+    declared.extend(ui_api::qa::channels());
+    declared.extend(ui_api::release_build::channels());
+    declared.extend(ui_api::build_check::channels());
+    declared.extend(ui_api::dev_actions::channels());
+    declared.extend(ui_api::handoff_kit::channels());
     declared.extend(ui_api::libs::channels());
     declared.extend(ui_api::power::channels());
     declared.extend(ui_api::prompts::channels());
@@ -88,6 +93,11 @@ fn typed_channels_match_the_modules_that_register_them() {
     ui_api::release::register(&mut desk, &env);
     ui_api::release_board::register(&mut desk, &env);
     ui_api::build_clean::register(&mut desk, &env);
+    ui_api::qa::register(&mut desk, &env);
+    ui_api::release_build::register(&mut desk, &env);
+    ui_api::build_check::register(&mut desk, &env);
+    ui_api::dev_actions::register(&mut desk, &env);
+    ui_api::handoff_kit::register(&mut desk, &env);
     ui_api::libs::register(&mut desk, &env);
     ui_api::power::register(&mut desk, &env);
     ui_api::prompts::register(&mut desk, &env);

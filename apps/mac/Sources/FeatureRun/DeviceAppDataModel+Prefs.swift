@@ -12,8 +12,6 @@ struct PrefEditState: Equatable {
     var type = ""
     var before: JSONValue = .null
     var text = ""
-    var pendingWrite = false
-    var pendingRestore = false
 }
 
 enum PrefRule {
@@ -80,31 +78,14 @@ extension DeviceAppDataModel {
 
     var editChanged: Bool { editAfter.map { $0 != edit.before } ?? false }
 
-    func requestWrite() {
-        guard editAfter != nil, editChanged, !working, listedPkg != nil else { return }
-        edit.pendingWrite = true
-    }
-
-    func requestRestore() {
-        guard !working, listedPkg != nil else { return }
-        edit.pendingRestore = true
-    }
-
-    func dismissConfirm() {
-        edit.pendingWrite = false
-        edit.pendingRestore = false
-    }
-
-    func confirmWrite() async {
-        guard let key = edit.key, let after = editAfter, let pkg = listedPkg, let name = openName else { return }
-        edit.pendingWrite = false
+    func writePref() async {
+        guard editChanged, let key = edit.key, let after = editAfter, let pkg = listedPkg, let name = openName else { return }
         let entry: JSONValue = .object(["key": .string(key), "type": .string(edit.type), "before": edit.before, "after": after])
         await prefsCall("ccm:appdata-prefs-write", [.string(id), .string(pkg), .string(name), entry], name: name)
     }
 
-    func confirmRestore() async {
+    func restorePrefs() async {
         guard let pkg = listedPkg, let name = openName else { return }
-        edit.pendingRestore = false
         await prefsCall("ccm:appdata-prefs-restore", [.string(id), .string(pkg), .string(name)], name: name)
     }
 
@@ -126,8 +107,7 @@ extension DeviceAppDataModel {
         }
     }
 
-    func confirmClear() async {
-        pendingClear = false
+    func clearData() async {
         guard let pkg = listedPkg, !working else { return }
         working = true
         actionNote = nil

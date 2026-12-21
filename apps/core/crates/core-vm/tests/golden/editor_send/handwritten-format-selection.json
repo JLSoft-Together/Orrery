@@ -1,0 +1,74 @@
+{
+  "format": "orrery-golden/1",
+  "module": "editor_send",
+  "fn": "formatSelection",
+  "case": "handwritten-format-selection",
+  "source": "handwritten",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "path": "/repo/src/a.rs",
+          "cwd": "/repo",
+          "win": false,
+          "from": 2,
+          "to": 3,
+          "code": "fn a() {}\r\nlet x = 1;\r\n",
+          "lang": "rust"
+        }
+      ],
+      "output": {
+        "text": "@src/a.rs:2-3\n```rust\nfn a() {}\nlet x = 1;\n```\n",
+        "full": true
+      }
+    },
+    {
+      "input": [
+        {
+          "path": "/repo/src/a.rs",
+          "cwd": "/repo",
+          "win": false,
+          "from": 9,
+          "to": 4,
+          "code": "x\n```\ny",
+          "lang": null
+        }
+      ],
+      "output": {
+        "text": "@src/a.rs:4-9\n````\nx\n```\ny\n````\n",
+        "full": true
+      }
+    },
+    {
+      "input": [
+        {
+          "path": "/repo/big.txt",
+          "cwd": "/repo",
+          "win": false,
+          "from": 1,
+          "to": 500,
+          "code": "x",
+          "lang": null
+        }
+      ],
+      "output": {
+        "text": "@big.txt:1-500 ",
+        "full": false
+      }
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  },
+  "sourceRef": "apps/core/crates/core-vm/src/editor/send_selection.rs"
+}

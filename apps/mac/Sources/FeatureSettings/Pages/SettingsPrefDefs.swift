@@ -75,6 +75,7 @@ public enum PrefDefs {
         PrefDef("secretGuard", "ccm.secretGuard", .flag(true), "secretGuard.setting", "secretGuard.settingHint"),
         PrefDef("clash", "ccm.notify.clash", .flag(true), "v104.clash.setting", "v104.clash.settingHint"),
         PrefDef("notifyEnable", "ccm.notify", .flag(true), "settings.notifyEnable", "settings.notifyHint"),
+        PrefDef("notifyGroup", "ccm.notify.group", .flag(true), "set.notify.group", "set.notify.groupHint"),
         PrefDef("toast", "ccm.toast", .flag(true), "settings.toast", "settings.toastHint"),
         PrefDef("notifyWaiting", "ccm.notify.waiting", .flag(true)),
         PrefDef("notifyDone", "ccm.notify.done", .flag(true)),

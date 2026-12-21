@@ -14,9 +14,9 @@ final class SettingsPrefsTests: XCTestCase {
     }
 
     func testDefsMatchWin() {
-        XCTAssertEqual(PrefDefs.all.count, 50)
-        XCTAssertEqual(Set(PrefDefs.all.map(\.id)).count, 50)
-        XCTAssertEqual(Set(PrefDefs.all.map(\.key)).count, 50)
+        XCTAssertEqual(PrefDefs.all.count, 51)
+        XCTAssertEqual(Set(PrefDefs.all.map(\.id)).count, 51)
+        XCTAssertEqual(Set(PrefDefs.all.map(\.key)).count, 51)
         XCTAssertTrue(PrefDefs.all.allSatisfy { $0.key.hasPrefix("ccm.") })
         XCTAssertEqual(PrefDefs.def("tips")?.key, "ccm.tips")
         XCTAssertEqual(PrefDefs.def("restore")?.key, "ccm.workspace.restoreMode")

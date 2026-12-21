@@ -31,6 +31,13 @@ public struct CoreToolStats: Sendable, Equatable, Decodable {
     public let mcp: [CoreToolRow]
 }
 
+public struct CoreUnusedItem: Sendable, Equatable, Decodable, Identifiable {
+    public let kind: String
+    public let name: String
+    public let scope: String
+    public var id: String { kind + ":" + name + ":" + scope }
+}
+
 public struct CoreResumeState: Sendable, Equatable, Decodable {
     public let reason: String?
     public let action: String?
@@ -111,6 +118,10 @@ public enum HistoryCore {
 
     public static func toolStats(_ json: String) -> CoreToolStats? {
         (try? OrreryFFI.historyToolStats(statsJson: json)).flatMap { decode(CoreToolStats.self, $0) }
+    }
+
+    public static func unusedItems(status: String, stats: String) -> [CoreUnusedItem] {
+        (try? OrreryFFI.historyUnusedItems(statusJson: status, statsJson: stats)).flatMap { decode([CoreUnusedItem].self, $0) } ?? []
     }
 
     public static func resumeState(hasTerminals: Bool, sessionId: String?, cwd: String?, runningElsewhere: Bool, hasOpenPane: Bool, paneKey: String?) -> CoreResumeState? {

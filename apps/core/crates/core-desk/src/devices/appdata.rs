@@ -325,7 +325,7 @@ impl AppData {
                     Ok(x) => x,
                     Err(e) => return err(e),
                 };
-                let ask = json!({"kind": "pref-write", "pkg": pkg, "file": name, "key": edit.key, "before": pref_shown(&edit.before), "after": pref_shown(&edit.after)});
+                let ask = json!({"kind": "pref-write", "serial": id, "name": self.m.name_of(id), "pkg": pkg, "file": name, "key": edit.key, "before": pref_shown(&edit.before), "after": pref_shown(&edit.after)});
                 if !matches!(self.m.adb.host.call("devices.confirm", ask), Ok(Value::Bool(true))) {
                     return err("cancelled");
                 }
@@ -350,7 +350,7 @@ impl AppData {
                 if let Some(refused) = self.run_as(id, pkg) {
                     return refused;
                 }
-                if !matches!(self.m.adb.host.call("devices.confirm", json!({"kind": "pref-restore", "pkg": pkg, "file": name})), Ok(Value::Bool(true))) {
+                if !matches!(self.m.adb.host.call("devices.confirm", json!({"kind": "pref-restore", "serial": id, "name": self.m.name_of(id), "pkg": pkg, "file": name})), Ok(Value::Bool(true))) {
                     return err("cancelled");
                 }
                 if let Some(e) = self.push(id, pkg, name, &bytes) {

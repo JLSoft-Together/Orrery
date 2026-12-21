@@ -1,0 +1,132 @@
+{
+  "format": "orrery-golden/1",
+  "module": "editor_minimap",
+  "fn": "bands",
+  "case": "handwritten-bands",
+  "source": "handwritten",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        [
+          [
+            50,
+            "plain"
+          ],
+          [
+            200,
+            "plain"
+          ],
+          [
+            10,
+            "added"
+          ],
+          [
+            10,
+            "removed"
+          ],
+          [
+            0,
+            "match"
+          ]
+        ],
+        2
+      ],
+      "output": [
+        {
+          "first": 0,
+          "count": 3,
+          "weight": 0.8666666666666667,
+          "tone": "added"
+        },
+        {
+          "first": 3,
+          "count": 2,
+          "weight": 0.05,
+          "tone": "removed"
+        }
+      ]
+    },
+    {
+      "input": [
+        [],
+        5
+      ],
+      "output": []
+    },
+    {
+      "input": [
+        [
+          [
+            10,
+            "match"
+          ]
+        ],
+        0
+      ],
+      "output": []
+    },
+    {
+      "input": [
+        [
+          [
+            100,
+            "plain"
+          ],
+          [
+            100,
+            "plain"
+          ],
+          [
+            100,
+            "plain"
+          ],
+          [
+            100,
+            "plain"
+          ]
+        ],
+        240
+      ],
+      "output": [
+        {
+          "first": 0,
+          "count": 1,
+          "weight": 1,
+          "tone": "plain"
+        },
+        {
+          "first": 1,
+          "count": 1,
+          "weight": 1,
+          "tone": "plain"
+        },
+        {
+          "first": 2,
+          "count": 1,
+          "weight": 1,
+          "tone": "plain"
+        },
+        {
+          "first": 3,
+          "count": 1,
+          "weight": 1,
+          "tone": "plain"
+        }
+      ]
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  },
+  "sourceRef": "apps/core/crates/core-vm/src/editor/minimap.rs"
+}

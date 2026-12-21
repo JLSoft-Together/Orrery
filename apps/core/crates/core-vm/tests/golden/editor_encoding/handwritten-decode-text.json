@@ -1,0 +1,131 @@
+{
+  "format": "orrery-golden/1",
+  "module": "editor_encoding",
+  "fn": "decodeText",
+  "case": "handwritten-decode-text",
+  "source": "handwritten",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        [
+          104,
+          105
+        ]
+      ],
+      "output": {
+        "text": "hi",
+        "encoding": "utf8",
+        "lineEnding": "lf",
+        "mixed": false
+      }
+    },
+    {
+      "input": [
+        [
+          239,
+          187,
+          191,
+          104,
+          10,
+          105
+        ]
+      ],
+      "output": {
+        "text": "h\ni",
+        "encoding": "utf8-bom",
+        "lineEnding": "lf",
+        "mixed": false
+      }
+    },
+    {
+      "input": [
+        [
+          255,
+          254,
+          104,
+          0,
+          13,
+          0,
+          10,
+          0
+        ]
+      ],
+      "output": {
+        "text": "h\n",
+        "encoding": "utf16-le",
+        "lineEnding": "crlf",
+        "mixed": false
+      }
+    },
+    {
+      "input": [
+        [
+          254,
+          255,
+          0,
+          104
+        ]
+      ],
+      "output": {
+        "text": "h",
+        "encoding": "utf16-be",
+        "lineEnding": "lf",
+        "mixed": false
+      }
+    },
+    {
+      "input": [
+        [
+          255,
+          254,
+          97
+        ]
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        [
+          195,
+          40
+        ]
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        [
+          97,
+          0,
+          98
+        ]
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        []
+      ],
+      "output": {
+        "text": "",
+        "encoding": "utf8",
+        "lineEnding": "lf",
+        "mixed": false
+      }
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  },
+  "sourceRef": "apps/core/crates/core-vm/src/editor/encoding.rs"
+}

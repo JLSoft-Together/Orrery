@@ -10,6 +10,8 @@ struct SceneSpec {
     var longText = false
     var width = 1280
     var height = 800
+    var themes: [ThemeId]? = nil
+    var settle = 0.15
 }
 
 @MainActor
@@ -53,7 +55,7 @@ enum SceneHarness {
         window.appearance = appearance
         keep.append(window)
         view.layoutSubtreeIfNeeded()
-        RunLoop.main.run(until: Date().addingTimeInterval(0.15))
+        RunLoop.main.run(until: Date().addingTimeInterval(spec.settle))
         view.layoutSubtreeIfNeeded()
         return view
     }
@@ -88,7 +90,7 @@ enum SceneHarness {
         let record = env["ORRERY_SNAP_RECORD"] == "1"
         let fm = FileManager.default
         for locale in locales(spec) {
-            for theme in themes {
+            for theme in spec.themes ?? themes {
                 let name = name(spec, theme, locale)
                 guard wanted(name) else { continue }
                 L.language = locale

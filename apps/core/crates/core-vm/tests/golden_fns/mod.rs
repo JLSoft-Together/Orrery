@@ -23,6 +23,7 @@ mod p11_lib;
 mod p_search;
 mod p73;
 mod p8;
+mod p21;
 mod p220;
 mod p53;
 mod p54;
@@ -118,6 +119,7 @@ pub fn call(module: &str, f: &str, args: &[Value], env: &Env) -> Outcome {
             .or_else(|| p54::call(module, f, args))
             .or_else(|| p5c::call(module, f, args, env))
             .or_else(|| p73::call(module, f, args))
+            .or_else(|| p21::call(module, f, args))
             .or_else(|| p6::call(module, f, args)),
     }
 }

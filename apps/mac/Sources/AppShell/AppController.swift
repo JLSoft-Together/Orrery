@@ -161,7 +161,7 @@ public final class AppController: NSObject {
                 self?.app?.openSession(ref)
             }
         )
-        statusMenu = StatusItemController(app: app, dock: dock, actions: actions)
+        statusMenu = StatusItemController(app: app, actions: actions)
         trackWaiting()
     }
 
@@ -373,7 +373,11 @@ public final class AppController: NSObject {
         }
         self.poster = poster
         let settings = app.settings
-        app.notifier = Notifier(poster: poster, enabled: { settings.notifications }, appActive: { NSApp.isActive })
+        app.notifier = Notifier(
+            poster: poster, enabled: { settings.notifications }, appActive: { NSApp.isActive },
+            groupEnabled: { settings.prefs.flag("notifyGroup") },
+            levelAllows: { settings.notifyLevels.allows($0.project, kind: $0.kind.levelKind) }
+        )
     }
 
 }

@@ -49,6 +49,7 @@ public struct DevicesPanel: View {
                 KitText(L.f("devices.subtitle", model.rows.count), .small, tone: .secondary)
             }
             Spacer(minLength: Space.md)
+            DeviceMenuButton()
             KitButton(L.s("devices.add"), icon: .plus, id: "devices-add") { model.addOpen.toggle() }
             if model.onConnectPhone != nil { connectPhone(primary: true) }
             IconButton(.refresh, label: L.s("devices.reload"), id: "devices-reload") { Task { await model.reload() } }

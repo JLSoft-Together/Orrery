@@ -1,0 +1,87 @@
+{
+  "format": "orrery-golden/1",
+  "module": "editor_encoding",
+  "fn": "encodeText",
+  "case": "handwritten-encode-text",
+  "source": "handwritten",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "a\nb",
+        "utf-8",
+        "lf"
+      ],
+      "output": [
+        97,
+        10,
+        98
+      ]
+    },
+    {
+      "input": [
+        "a\nb",
+        "utf-8-bom",
+        "crlf"
+      ],
+      "output": [
+        239,
+        187,
+        191,
+        97,
+        13,
+        10,
+        98
+      ]
+    },
+    {
+      "input": [
+        "a\nb",
+        "utf-16-le",
+        "crlf"
+      ],
+      "output": [
+        255,
+        254,
+        97,
+        0,
+        13,
+        0,
+        10,
+        0,
+        98,
+        0
+      ]
+    },
+    {
+      "input": [
+        "a\nb",
+        "utf-16-be",
+        "cr"
+      ],
+      "output": [
+        254,
+        255,
+        0,
+        97,
+        0,
+        13,
+        0,
+        98
+      ]
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  },
+  "sourceRef": "apps/core/crates/core-vm/src/editor/encoding.rs"
+}

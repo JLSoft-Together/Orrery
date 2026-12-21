@@ -36,3 +36,6 @@ Native gọi `ccm:*` -> `apps/core/crates/host-core/src/ipc/mod.rs::dispatch` ->
 - `handoff.rs` (G3 / G10): kênh `ccm:handoff-list`, `ccm:handoff-preview`, `ccm:real-paths`; chỉ đọc, mask secret, không symlink.
 - Thêm kênh: viết handler trong module, `register` ở `Desk::standard`, type dùng chung ở `packages/shared/src/*.ts`.
 - Plan: `.planning/PLAN-v87-step6-*.md`. Test: `apps/core/crates/core-desk/tests/`.
+
+## agent_status::watch (MAC-B15A)
+- `probe` đọc `status.json` và emit trước, rồi mới `attach` notify watcher, rồi đọc lại (dedupe bằng `same`). Lý do: `recommended_watcher` trên macOS (FSEvents) có thể chặn worker 14 s, emit đầu tiên bị trễ theo; test `contract_p4::agent_status_watch_emits_the_same_events` chờ 5 s nên fail.

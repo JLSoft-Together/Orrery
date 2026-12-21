@@ -13,7 +13,8 @@ Khung chung: `ui-api.md`. Khác các domain desk (`bind` bọc handler `core-des
 
 ## Bất biến
 
-- 101 kênh typed, `channels.tsv` legacy 148 -> 47 (`inventory.lock` = 47). Còn legacy: qa-* 22, release-* 6, build-* 5, dev-* 3, handoff / jin / error-seen / real-paths, capture-guest / capture-rect, prefs / window / zoom (xem `.planning/native-ui/wp/WP-02.17-status.md`).
+- 2026-12-21 WP-02.17g: 40 kênh desk cuối typed bằng `bind` (`qa/`, `release_build/`, `build_check/`, `dev_actions.rs`, `handoff_kit.rs`, test `tests/contract_qa.rs`); legacy 0 (`inventory.lock` = `legacy=0`); Value còn lại: `release-send`, `qa-case-send`, `QaScnSummary.flows`, `QaCase.jank`.
+- (cũ) 101 kênh typed, `channels.tsv` legacy 148 -> 47. Lúc đó còn legacy: qa-* 22, release-* 6, build-* 5, dev-* 3, handoff / jin / error-seen / real-paths, capture-guest / capture-rect, prefs / window / zoom (xem `.planning/native-ui/wp/WP-02.17-status.md`).
 - Req dùng `obj_req!` / `pos_req!`; số / list / object để kiểu `v` (giữ nguyên `Value`) vì handler host dùng `as_u64` (`f64` sẽ thành `5.0` và `as_u64` trả `None`).
 - Resp không ép lại bằng struct khi trả: `call` trả JSON gốc của host sau khi parse thử thành `Resp`; field host có mà struct thiếu thì không rớt, nhưng round-trip test sẽ báo.
 - `RemoteStatus.install_fetched` / `guard_rev` / `guest_rev` chỉ có khi service đang chạy (`ctx`); `RemoteRelayOutcome` / `RemoteOutcome` / `RemoteInstall` / `DiskMoveOutcome` gom nhiều hình dạng thành 1 struct với field optional (tập key mở theo nhánh handler).

@@ -2,16 +2,9 @@
 
 
 
-- 2026-12-20 MAC-ORCA-C2: tab h26, rail 280 + hàng 28 / 24 + thẻ worktree, mark trạng thái, chat 736, divider trễ 200 ms, terminal 14 + line fit dấu Việt; mac-orca-workspace.md
-- 2026-12-20 MAC-FIX-B4: sửa review batch 4; chi tiết mac-settings-page.md, mac-git-orca.md, mac-orca-shell.md, mac-orca-workspace.md
-- 2026-12-20 MAC-P5.13 + FIX-B5: menu / đổi tên tab, đóng pane bận, launch template + Recent + limit; mac-launch-tabs.md
-- 2026-12-20 MAC-P5.13b: tab "+N", F2 đổi tên, launch mặc định theo project, resume list, mở nhanh, "Dùng gần nhất"; mac-launch-tabs.md
-- 2026-12-20 MAC-B6: watcher git cho Changes + Git Log (FSEvents, `RepoWatcher.swift`), dọn `Size` cũ, `kitMenuPopover` thay `KitMenu.pop`, ShortcutsDialog dùng `KitSwitch`, `ccm:locale` từ mac (`AppModel+Locale`); mac-git-log.md / mac-kit-orca.md / mac-app-wire.md
-- 2026-12-20 MAC-FIX-B6: sửa review batch 6 (watcher, hub 1 stream mỗi repo, LocaleSync, popover, resetTabName, toast confirm.busy); mac-git-log.md / mac-app-wire.md / mac-kit-orca.md / mac-launch-tabs.md
-- 2026-12-20 MAC-P10.5b: consumer density / clearTerm / starsPanels qua ThemeStore (Density.swift, ThemeStore+Look.swift), scene settings-theme-grid; mac-settings-theme.md
-- 2026-12-20 MAC-FFI-8: ffi `notify_group_join` (gom 8 s ở Notifier mac), `head_actions_plan` (menu Thao tác khác theo bề rộng), `SessionRecord.provider`; xem `mac-mcp-head.md`
+- 2026-12-21 MAC-B15A: `agent_status::watch` đọc status + emit trước khi gắn FSEvents watcher (attach chặn worker tới 14 s); History HIS-007 tool không dùng: `history_unused_items` ffi + `ccm:ext-status` -> `UnusedToolsPanel`; mac-usage-history.md, core-desk.md
 - 2026-12-21 MAC-RESTORE: mac khôi phục workspace lần trước (RestoreMode ask / auto / off, RestoreStore last + cờ tắt sạch, RestorePickerDialog); mac-orca-workspace.md
-- 2026-12-21 MAC-FIX-B8: sửa review batch 8 (Notifier policy trước nhóm, giữ reply waiting, post tuần tự, expire nhóm; record_of chọn Main ổn định); mac-ffi-gaps.md
+- 2026-12-21 MAC-FIX-B8: sửa review batch 8 (Notifier policy trước nhóm, giữ reply waiting, post tuần tự, expire nhóm; record_of chọn Main ổn định); mac-notify-level.md
 - 2026-12-21 MAC-MCP-HEAD: nhãn "thiếu MCP" + "Nạp lại MCP" ở pane head mac (ffi `mcp_pane_missing`, facade `mcp_pane_facts`, `TermOpenDto::AgentResume`, `McpWatch`, `TerminalRegistry.restart`); xem `mac-mcp-head.md`
 - 2026-12-21 MAC-FIX-B9: sửa review batch 9 (Nạp lại MCP có gate + confirm, MCP watch theo sự kiện, RestoreStore debounce, BoundedPost, main_provider so epoch); mac-mcp-head.md
 - 2026-12-21 MAC-B10A: chip Inbox trên title bar (`InboxChip(anchor:)`, `ShellChrome.inboxAnchor`, `TitleBarView` slot `extra`), prune `InboxModel.dismissed` (grace 600 s, `InboxBuilder.liveIds`), TAB-011 spring load + TAB-012 flash tab (`mac-tab-fx.md`), `mac-orca-shell.md`
@@ -40,3 +33,11 @@
 - 2026-12-21 MAC-B14A: Usage bảng project phân trang 15 dòng (`UsagePager`), snapshot scene usage-project-table / picker, a11y row + sort; mac-usage-history.md
 - 2026-12-21 MAC-B14D: LCH-010 chọn account ở sheet New Session (pick trước khi mở, lỗi giữ sheet); head_actions / RestorePicker / TAB-011,012 xác nhận đã có; mac-launch-tabs.md
 - 2026-12-21 MAC-B14C: footer chip điện thoại (RAIL-026) + CLI cũ (FTR-004, Update / Doctor chỉ gõ) + CPU bấm mở popover + chi phí hôm nay trong popover quota; kéo hàng session vào canvas (RAIL-021) và thả lên hàng cùng project = gộp tab (RAIL-020); mac-rail-shell.md
+- 2026-12-21 MAC-B15C: ccm:dev-hold nối listen / unlisten Devices; xác nhận DEV-015 / 029 / alias / tool / confirm; menu giả lập chờ Browser pane; mac-devices.md
+- 2026-12-21 MAC-B15B: badge dock 1 nguồn (hook core, bỏ dock.update từ tray); terminal 10M-b + Inbox P4.14 xác nhận đủ, còn chip title bar + NTF-003 chờ chủ nhân; mac-app-wire.md
+- 2026-12-21 MAC-B15D: scene snapshot thêm usage, history, terminal, files, changes, workspace-canvas, shell-empty (+ width 375 / 2560 dark), `UsageModel.clock`; 26 baseline mới 4,2 MB chờ duyệt; mac-scene-snapshots.md
+- 2026-12-21 MAC-B16E: Git Log watch (FSEvents tick -> refreshIfMoved) + refs / J K / F7 xác nhận có test; launcher ghim Recent (`ccm.mac.launch.pinned.v1`), Dev URL / Trình duyệt mở bằng NSWorkspace chỉ http / https (`LaunchWebURL`); starsPanels mặc định tắt đã đúng; mac-b16e.md
+- 2026-12-21 MAC-B16B: xoá data / ghi prefs / import / xoá file chỉ 1 NSAlert core (ghi tên thiết bị + serial + pkg, `Text::who`), bỏ ConfirmCard; menu giả lập gắn Devices, URL mở bằng NSWorkspace chỉ http / https (`BrowserLink`); mac-devices-tools.md
+- 2026-12-21 MAC-B16A: NTF-003 pref `ccm.notify.group` (mặc định bật) + RAIL-018 mức thông báo project (all / waiting / off) trong menu rail, ffi `notify_level_*`, `MenuEntry.checked`; mac-notify-level.md
+- 2026-12-21 WP-02.21 B16D: core-vm editor::{encoding, session, minimap}, json_tree::parse_tree (YAML), golden phần 2; core-vm-files.md
+- 2026-12-21 WP-02.17g B16C: 40 kênh legacy cuối typed (qa, release_build, build_check, dev_actions, handoff_kit), legacy 0; ui-api-host.md

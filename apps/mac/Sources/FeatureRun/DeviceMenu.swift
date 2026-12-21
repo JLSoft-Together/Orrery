@@ -1,4 +1,5 @@
 import SwiftUI
+import AppKit
 import Observation
 import OrreryBridge
 import OrreryUI
@@ -10,8 +11,12 @@ public final class DeviceMenuModel {
     public private(set) var device: String
     public private(set) var rotated: Bool
     public private(set) var zoom: Int
+    public var url = ""
+    public private(set) var openNote: BrowserLink.OpenResult?
+    @ObservationIgnored let opener: (URL) -> Bool
 
-    public init(devices: [BrowserDevice] = DevicesBridge.browserDevices(), device: String = "responsive", rotated: Bool = false, zoom: Int = 100) {
+    public init(devices: [BrowserDevice] = DevicesBridge.browserDevices(), device: String = "responsive", rotated: Bool = false, zoom: Int = 100, opener: @escaping (URL) -> Bool = { NSWorkspace.shared.open($0) }) {
+        self.opener = opener
         self.devices = devices
         self.device = devices.contains { $0.id == device } ? device : "responsive"
         self.rotated = rotated
@@ -30,6 +35,13 @@ public final class DeviceMenuModel {
 
     public func toggleRotate() {
         if canRotate { rotated.toggle() }
+    }
+
+    @discardableResult
+    public func openInBrowser() -> BrowserLink.OpenResult {
+        let r = BrowserLink.open(url, opener: opener)
+        openNote = r
+        return r
     }
 
     public func zoomIn() { zoom = DevicesBridge.stepZoom(zoom, 1) }
@@ -77,10 +89,28 @@ public struct DeviceMenuView: View {
                 entry(icon: .rotate, title: L.s("workspace.browser.rotate"), trailing: nil, on: model.rotated && model.canRotate, id: "device-rotate", disabled: !model.canRotate) { model.toggleRotate() }
                 Hairline().padding(.vertical, Space.xs)
                 zoomRow
+                Hairline().padding(.vertical, Space.xs)
+                browserRow
             }
             .padding(Space.xs)
         }
         .accessibilityLabel(L.s("workspace.browser.deviceMenu"))
+    }
+
+    private var browserRow: some View {
+        VStack(alignment: .leading, spacing: Space.xs) {
+            KitTextField(L.s("devices.menu.url"), text: $model.url, id: "device-menu-url") { _ = model.openInBrowser() }
+            HStack(spacing: Space.sm) {
+                KitButton(L.s("devices.menu.open"), icon: .openPane, variant: .primary, disabled: model.url.trimmingCharacters(in: .whitespaces).isEmpty, id: "device-menu-open") { _ = model.openInBrowser() }
+                Spacer(minLength: 0)
+            }
+            switch model.openNote {
+            case .invalid: KitText(L.s("devices.menu.invalid"), .caption, tone: .status(.error), lines: 2).kitID("status", "device-menu-note")
+            case .failed: KitText(L.s("devices.menu.failed"), .caption, tone: .status(.error), lines: 2).kitID("status", "device-menu-note")
+            default: KitText(L.s("devices.menu.hint"), .caption, tone: .tertiary, lines: 3)
+            }
+        }
+        .padding(Space.sm)
     }
 
     private var zoomRow: some View {

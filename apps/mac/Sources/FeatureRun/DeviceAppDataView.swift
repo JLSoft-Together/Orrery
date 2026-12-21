@@ -19,28 +19,15 @@ struct DeviceAppDataView: View {
                 if let n = model.actionNote { InlineNote(n.text, tone: .status(n.error ? .error : .done), icon: n.error ? .error : .done).kitID("status", "device-app-data-note") }
                 if let kind = model.backup.running { backupRunning(kind) }
                 if model.backup.retry != nil, model.actionNote?.error == true, !model.working {
-                    KitButton(L.s("devtools.data.retry"), icon: .refresh, id: "device-app-data-retry") { Task { await model.retryBackup() } }
+                    KitButton(L.s("devtools.data.retry"), icon: .refresh, id: "device-app-data-retry") { Task { await model.retryBackup(device: name) } }
                 }
                 listArea
             } footer: {
-                KitButton(L.s("devtools.data.clear"), icon: .trash, variant: .danger, disabled: model.listedPkg == nil || model.working, id: "device-app-data-clear") { model.pendingClear = true }
+                KitButton(L.s("devtools.data.clear"), icon: .trash, variant: .danger, disabled: model.listedPkg == nil || model.working, id: "device-app-data-clear") { Task { await model.clearData() } }
                 KitButton(L.s("devtools.data.export"), icon: .exportFile, disabled: model.listedPkg == nil || model.working, id: "device-app-data-export") { Task { await model.runExport() } }
-                KitButton(L.s("devtools.data.import"), icon: .importFile, disabled: model.listedPkg == nil || model.working, id: "device-app-data-import") { model.requestImport() }
+                KitButton(L.s("devtools.data.import"), icon: .importFile, disabled: model.listedPkg == nil || model.working, id: "device-app-data-import") { Task { await model.importData(device: name) } }
                 ToolFooter(dismiss: dismiss, id: "device-app-data")
             }
-            confirms
-        }
-    }
-
-    @ViewBuilder private var confirms: some View {
-        if model.pendingClear, let pkg = model.listedPkg {
-            ConfirmCard(.trash, title: L.s("devtools.data.clear.title"), message: L.f("devtools.data.clear.message", pkg, name), preview: [L.f("devtools.data.confirm.device", name), L.f("devtools.data.confirm.pkg", pkg)], confirmTitle: L.s("devtools.data.clear.confirm"), confirm: { Task { await model.confirmClear() } }, cancel: { model.pendingClear = false })
-        } else if model.backup.pendingImport, let pkg = model.listedPkg {
-            ConfirmCard(.importFile, title: L.s("devtools.data.import.title"), message: L.f("devtools.data.import.message", pkg, name), preview: [L.f("devtools.data.confirm.device", name), L.f("devtools.data.confirm.pkg", pkg), L.s("devtools.data.confirm.overwrite")], confirmTitle: L.s("devtools.data.import.confirm"), confirm: { Task { await model.confirmImport(device: name) } }, cancel: { model.dismissImport() })
-        } else if model.edit.pendingWrite, let pkg = model.listedPkg, let key = model.edit.key, let file = model.openName {
-            ConfirmCard(.edit, title: L.s("devtools.data.prefs.writeTitle"), message: L.f("devtools.data.prefs.writeMessage", pkg, name), preview: [L.f("devtools.data.confirm.device", name), L.f("devtools.data.confirm.pkg", pkg), L.f("devtools.data.confirm.file", file), L.f("devtools.data.confirm.key", key), L.f("devtools.data.confirm.change", PrefShown.text(model.edit.before), PrefShown.text(model.editAfter ?? .null))], confirmTitle: L.s("devtools.data.prefs.writeConfirm"), confirm: { Task { await model.confirmWrite() } }, cancel: { model.dismissConfirm() })
-        } else if model.edit.pendingRestore, let pkg = model.listedPkg, let file = model.openName {
-            ConfirmCard(.undo, title: L.s("devtools.data.prefs.restoreTitle"), message: L.f("devtools.data.prefs.restoreMessage", pkg, name), preview: [L.f("devtools.data.confirm.device", name), L.f("devtools.data.confirm.pkg", pkg), L.f("devtools.data.confirm.file", file)], confirmTitle: L.s("devtools.data.prefs.restoreConfirm"), confirm: { Task { await model.confirmRestore() } }, cancel: { model.dismissConfirm() })
         }
     }
 

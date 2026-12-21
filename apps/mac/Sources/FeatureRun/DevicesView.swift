@@ -16,6 +16,7 @@ public struct DevicesView: View {
                 if model.onConnectPhone != nil {
                     KitButton(L.s("devices.connectPhone"), icon: .device, disabled: !model.available, id: "devices-header-connect-phone") { model.onConnectPhone?() }
                 }
+                DeviceMenuButton()
                 KitButton(L.s("devices.add"), icon: .plus, disabled: !model.available) { model.addOpen.toggle() }
                 IconButton(.refresh, label: L.s("devices.reload")) { Task { await model.reload() } }
             }
@@ -32,5 +33,18 @@ public struct DevicesView: View {
             model.listen()
             await model.reload()
         }
+        .onDisappear { model.unlisten() }
+    }
+}
+
+struct DeviceMenuButton: View {
+    @State private var menu = DeviceMenuModel()
+    @State private var open = false
+
+    var body: some View {
+        IconButton(.openPane, label: L.s("devices.menu.open"), id: "devices-browser-menu") { open.toggle() }
+            .popover(isPresented: $open, arrowEdge: .bottom) {
+                DeviceMenuView(model: menu) { open = false }
+            }
     }
 }

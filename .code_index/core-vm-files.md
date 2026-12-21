@@ -29,11 +29,20 @@ Quyết định / lệch so với web:
 - `toJson` sắp key object nên golden `flattenTree` (json) chỉ dùng doc có key đã sắp; test gốc có `'x y'` giữa `a` và `list` nên không spy ở `jsonTree.test.ts` (target `json_flat` chỉ chạy `golden/files.test.ts`).
 - `hit_runs` / `replace_runs` dùng literal tự viết hoặc `js_re::Re` (không có `\p{L}`, không báo lỗi regex sai); chế độ `word` kiểm biên bằng `char::is_alphanumeric` sau khi match, không backtrack như lookaround JS.
 - `build_request` nhận closure `dynamic` (uuid / timestamp do host cấp); golden dùng closure rỗng.
-- YAML (`parseTree` format yaml) chưa port: không có crate yaml; `parse_json_tree` chỉ JSON.
+- YAML: xem mục WP-02.21 cuối file (`parse_tree`).
 - `is_mac` là tham số (golden dùng false).
-- Phần 2 không có golden JSON; thay bằng unit test Rust chép ca từ vitest gốc. Muốn golden thì thêm target + adapter `golden_fns` ở WP sau.
+- Phần 2 đã có golden handwritten (xem mục cuối file).
 - `js_re::Re` thêm cờ `m` (multiline `^` / `$`) và `is_match_chars`; `mask_secrets` cần `m`.
 - `find_links` mô phỏng lookbehind của `LINK_RE` bằng tay (3 nhánh tiền tố đường dẫn); `is_loopback_url` không chuẩn hoá IPv4 rút gọn (`127.1`); `file_url_to_path` tự phân tích URL (host `localhost` thành rỗng, bỏ dot segment, giải mã % chặt).
 - `explorer_menu` trả khoá i18n (`label_key`, `name_param`, `hint_key`), host gọi `t`; cờ `disk.move` của web đặt tên `movable`.
 - `ChangesScheduler` không giữ timer / promise: host nhận `SchedulerAction` (`ArmTimer(ms)`, `CancelTimer`, `StartRead`) rồi gọi `timer_fired` / `read_settled`.
-- Chưa port (treo): `navigation.ts` đã có `nav.rs`; hình học minimap (`CodeMinimap.vue`, không có nguồn thuần), `editor::{autosave, find, session, encoding, keys, pane_menu}` (nằm trong `CodeEditor.vue` / `FilePane.vue`), `markdown`, YAML của `parse_json_tree` (không có crate yaml), `bufferRows` / `selectionText` / `createFileLinkProvider` (gắn xterm).
+- Chưa port (treo): `bufferRows` / `selectionText` / `createFileLinkProvider` (gắn xterm). `navigation.ts` đã có `nav.rs`; phần còn lại xem mục dưới.
+
+## WP-02.21 phần còn lại (2026-12-21, B16D)
+
+- `editor::encoding`: `detect_bom`, `decode_text` (UTF-8 / UTF-8 BOM / UTF-16 LE / BE; từ chối NUL, lẻ byte, surrogate lỗi; trả text đã về LF + `LineEnding` + `mixed_endings`), `encode_text` (ghi lại đúng BOM + line ending), `detect_line_ending`. Chưa có consumer: `edit_block` vẫn chặn `invalid_utf8`; host muốn mở UTF-16 / BOM thì gọi `decode_text` trước.
+- `editor::session::EditorSession`: dirty theo revision, `AUTOSAVE_DELAY_MS` 1500, `due_in` / `should_save` / `begin_save` / `finish_save` (bỏ kết quả cũ; lưu lỗi thì `failed` đến lần `edit` kế), `needs_resave`. Host giữ timer.
+- `editor::minimap`: `bands` (max 240, tone removed > added > matched), `fits`, `line_at_fraction`, `visible_range`; chép từ `MinimapModel` của mac để win dùng chung.
+- `json_tree::parse_tree(format, text)`: JSON hoặc YAML (`serde_norway` 0.9.42), input max 2 MiB, độ sâu max 64; `parse_yaml_tree` lỗi khi nhiều document; alias bomb bị serde_norway chặn.
+- Bỏ: find (win có `FindCursor`, mac dùng NSTextView, bản web là CodeMirror nên không có logic riêng), keys (đã có `edit_block::is_*_key`), pane_menu (đã có `derive/pane_menu.rs` + `workspace/pane_menus.rs`).
+- Golden handwritten (output bless từ Rust): `editor_colors`, `editor_outline`, `editor_send`, `file_links`, `file_icons`, `explorer_misc`, `editor_encoding`, `editor_session`, `editor_minimap`, `parseTree` trong `json_tree`; dispatch `tests/golden_fns/p21.rs`.

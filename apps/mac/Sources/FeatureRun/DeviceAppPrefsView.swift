@@ -16,7 +16,7 @@ struct DeviceAppPrefsView: View {
             VStack(alignment: .leading, spacing: Space.sm) {
                 HStack(spacing: Space.md) {
                     KitText(L.s("devtools.data.prefs.sensitiveHint"), .caption, tone: .tertiary, lines: 2).frame(maxWidth: .infinity, alignment: .leading)
-                    KitButton(L.s("devtools.data.prefs.restore"), icon: .undo, disabled: !hasOriginal || model.working, id: "device-app-data-restore") { model.requestRestore() }
+                    KitButton(L.s("devtools.data.prefs.restore"), icon: .undo, disabled: !hasOriginal || model.working, id: "device-app-data-restore") { Task { await model.restorePrefs() } }
                 }
                 ScrollView(.vertical) {
                     Card(spacing: 0) {
@@ -66,13 +66,13 @@ struct DeviceAppPrefsView: View {
             } else if e.type == "boolean" {
                 Segmented([("true", "true"), ("false", "false")], selection: $model.edit.text, label: e.key, id: "device-app-data-edit-bool")
             } else {
-                KitTextField(L.f("devtools.data.prefs.valuePlaceholder", e.type), text: $model.edit.text, id: "device-app-data-edit-field") { model.requestWrite() }
+                KitTextField(L.f("devtools.data.prefs.valuePlaceholder", e.type), text: $model.edit.text, id: "device-app-data-edit-field") { Task { await model.writePref() } }
             }
             if model.editAfter == nil { KitText(L.f("devtools.data.prefs.invalid", e.type), .caption, tone: .status(.error)) }
             HStack(spacing: Space.md) {
                 Spacer(minLength: 0)
                 KitButton(L.s("action.cancel"), id: "device-app-data-edit-cancel") { model.cancelEdit() }
-                KitButton(L.s("devtools.data.prefs.save"), icon: .check, variant: .primary, disabled: !model.editChanged || model.working, id: "device-app-data-edit-save") { model.requestWrite() }
+                KitButton(L.s("devtools.data.prefs.save"), icon: .check, variant: .primary, disabled: !model.editChanged || model.working, id: "device-app-data-edit-save") { Task { await model.writePref() } }
             }
         }
         .padding(Space.md)

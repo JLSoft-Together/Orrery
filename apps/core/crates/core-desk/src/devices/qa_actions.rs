@@ -73,8 +73,8 @@ pub fn open_app(adb: &Adb, id: &str, pkg: &str) -> Value {
     }
 }
 
-pub fn clear_data(adb: &Adb, id: &str, pkg: &str) -> Value {
-    if !confirmed(adb, json!({"kind": "clear-data", "pkg": pkg})) {
+pub fn clear_data(adb: &Adb, id: &str, name: &str, pkg: &str) -> Value {
+    if !confirmed(adb, json!({"kind": "clear-data", "serial": id, "name": name, "pkg": pkg})) {
         return err("cancelled");
     }
     match shell(adb, id, vec!["pm".into(), "clear".into(), sh_quote(pkg)], CLEAR_MS) {
@@ -84,8 +84,8 @@ pub fn clear_data(adb: &Adb, id: &str, pkg: &str) -> Value {
     }
 }
 
-pub fn reinstall(adb: &Adb, id: &str, pkg: &str, apk: &str) -> Value {
-    if !confirmed(adb, json!({"kind": "reinstall", "pkg": pkg})) {
+pub fn reinstall(adb: &Adb, id: &str, name: &str, pkg: &str, apk: &str) -> Value {
+    if !confirmed(adb, json!({"kind": "reinstall", "serial": id, "name": name, "pkg": pkg})) {
         return err("cancelled");
     }
     let Some(r) = adb.run(&["-s", id, "uninstall", pkg], UNINSTALL_MS) else { return err("adb-missing") };
@@ -114,7 +114,7 @@ pub fn register(desk: &mut Desk, m: &Arc<DeviceManager>) {
     let mm = m.clone();
     desk.on(MODULE, "ccm:dev-clear-data", move |_, args| {
         Ok::<Value, DeskError>(match pkg_arg(arg(args, 1)) {
-            Some(pkg) => guarded(&mm, arg(args, 0), |adb, id| clear_data(adb, id, pkg)),
+            Some(pkg) => guarded(&mm, arg(args, 0), |adb, id| clear_data(adb, id, &mm.name_of(id), pkg)),
             None if is_id(arg(args, 0)) => invalid(),
             None => denied(),
         })
@@ -122,7 +122,7 @@ pub fn register(desk: &mut Desk, m: &Arc<DeviceManager>) {
     let mm = m.clone();
     desk.on(MODULE, "ccm:dev-reinstall", move |_, args| {
         Ok::<Value, DeskError>(match (pkg_arg(arg(args, 1)), clean_apk(arg(args, 2))) {
-            (Some(pkg), Some(apk)) => guarded(&mm, arg(args, 0), |adb, id| reinstall(adb, id, pkg, apk)),
+            (Some(pkg), Some(apk)) => guarded(&mm, arg(args, 0), |adb, id| reinstall(adb, id, &mm.name_of(id), pkg, apk)),
             _ if is_id(arg(args, 0)) => invalid(),
             _ => denied(),
         })

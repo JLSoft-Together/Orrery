@@ -1,0 +1,47 @@
+{
+  "format": "orrery-golden/1",
+  "module": "explorer_misc",
+  "fn": "riskHintKey",
+  "case": "handwritten-risk-hint-key",
+  "source": "handwritten",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        "/r/.git/config"
+      ],
+      "output": "workspace.explorer.menu.gitHint"
+    },
+    {
+      "input": [
+        "/r/.agent-monitor/run/a.json"
+      ],
+      "output": "workspace.explorer.menu.runConfigHint"
+    },
+    {
+      "input": [
+        "/r/src/a.rs"
+      ],
+      "output": null
+    },
+    {
+      "input": [
+        ".git/x"
+      ],
+      "output": null
+    }
+  ],
+  "asserted": [
+    "$"
+  ],
+  "compare": {
+    "float": 1e-9,
+    "unordered": [],
+    "known_diff": []
+  },
+  "sourceRef": "apps/core/crates/core-vm/src/explorer/menu.rs"
+}

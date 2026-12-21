@@ -332,7 +332,7 @@ impl<M: SheetModel> SheetView<M> {
             Step::FillSession(sid, text) => cx.emit(SheetEvent::FillSession(sid, text)),
             Step::Event(tag, payload) => cx.emit(SheetEvent::Event(tag, payload)),
             Step::Note(n) => self.note = Some(n),
-            Step::Progress(f, label) => self.progress = Some((f, label)),
+            Step::Progress(f, label) => self.progress = (!label.is_empty()).then_some((f, label)),
             Step::Field(text) => self.set_field(&text, cx),
             Step::Reload => self.reload(cx),
             Step::Close => cx.emit(Dismiss),

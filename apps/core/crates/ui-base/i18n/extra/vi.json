@@ -35,6 +35,7 @@
  "host.desk.section.updates": "Tuỳ chọn cập nhật",
  "host.desk.section.github": "Tên tài khoản GitHub (cần thêm lại token)",
  "host.desk.backup.confirm": "Nhập và khởi động lại",
+ "host.desk.backup.file": "Tệp: {file}",
  "host.desk.backup.detailTail": "Các giá trị này sẽ thay giá trị trên máy này. Cấu hình hiện tại được lưu trước vào thư mục backups trong thư mục dữ liệu Orrery. Orrery sẽ khởi động lại để hoàn tất.",
  "host.desk.backup.title": "Nhập {n} mục và khởi động lại Orrery?",
  "host.desk.build.confirm": "Xoá",

@@ -4,6 +4,8 @@ use git_support::Repo;
 use orrery_win::vm::watch::{FsWatcher, RepoWatcher, WatchHandle};
 use std::time::{Duration, Instant};
 
+const SEL_ALL: &str = if cfg!(target_os = "macos") { "cmd-a" } else { "ctrl-a" };
+
 fn drain(h: &WatchHandle) {
     while h.ticks.try_recv().is_ok() {}
 }
@@ -154,13 +156,13 @@ mod view {
         cx.run_until_parked();
         cx.simulate_input("feature/one");
         assert_eq!(input.read_with(cx, |i, _| i.text().to_owned()), "feature/one");
-        cx.simulate_keystrokes("ctrl-a");
+        cx.simulate_keystrokes(crate::SEL_ALL);
         cx.simulate_input("x");
         assert_eq!(input.read_with(cx, |i, _| i.text().to_owned()), "x");
-        cx.simulate_keystrokes("ctrl-a backspace");
+        cx.simulate_keystrokes(&format!("{} backspace", crate::SEL_ALL));
         assert_eq!(input.read_with(cx, |i, _| i.text().to_owned()), "");
         cx.simulate_input("ab");
-        cx.simulate_keystrokes("ctrl-a left");
+        cx.simulate_keystrokes(&format!("{} left", crate::SEL_ALL));
         cx.simulate_input("z");
         assert_eq!(input.read_with(cx, |i, _| i.text().to_owned()), "zab");
     }

@@ -134,7 +134,8 @@ fn confirm_apply(core: &HostCore, p: &Value) -> bool {
     }
     let t = desk_text(&core.locale());
     let names: Vec<String> = ids.iter().map(|id| t.section(id)).collect();
-    core.ask_ok(&t.backup_title(ids.len()), &t.backup_detail(&names), t.backup_confirm, t.cancel)
+    let file = Some(text(p, "file")).filter(|f| !f.is_empty());
+    core.ask_ok(&t.backup_title(ids.len()), &t.backup_detail_for(file.as_deref(), &names), t.backup_confirm, t.cancel)
 }
 
 fn index(ok: bool) -> i64 {

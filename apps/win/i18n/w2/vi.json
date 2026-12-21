@@ -1,0 +1,9 @@
+{
+  "changes.discardStaged": "Bỏ tất cả đã stage",
+  "changes.confirm.discardStaged": "Bỏ {count} file đã stage? File chỉ có phần staged vào thùng rác và về HEAD. File còn sửa chưa stage chỉ bị unstage, phần sửa được giữ. File mới vào thùng rác.",
+  "log.row.incoming": "Thay đổi chờ pull",
+  "log.range.outgoing": "{count} commit chờ push, merge base {base}",
+  "log.range.incoming": "{count} commit chờ pull, merge base {base}",
+  "log.range.error": "Không đọc được thay đổi của đoạn này",
+  "log.range.loading": "Đang đọc thay đổi"
+}

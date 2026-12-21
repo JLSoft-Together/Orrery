@@ -3,6 +3,7 @@ use core_vm::graph::{GraphEdge, GraphRow, Half, MAX_LANES};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Slot {
+    Incoming,
     Boundary,
     Commit(usize),
 }
@@ -21,6 +22,27 @@ pub fn slot_at(display: usize, boundary: Option<usize>) -> Slot {
         Some(at) if display > at => Slot::Commit(display - 1),
         _ => Slot::Commit(display),
     }
+}
+
+pub fn slot_with_top(display: usize, top: bool, boundary: Option<usize>) -> Slot {
+    match (top, display) {
+        (true, 0) => Slot::Incoming,
+        (true, d) => slot_at(d - 1, boundary),
+        (false, d) => slot_at(d, boundary),
+    }
+}
+
+pub fn display_with_top(commit: usize, top: bool, boundary: Option<usize>) -> usize {
+    display_of(commit, boundary) + usize::from(top)
+}
+
+pub fn len_with_top(commits: usize, top: bool, boundary: Option<usize>) -> usize {
+    display_len(commits, boundary) + usize::from(top)
+}
+
+pub fn incoming_graph(first: &GraphRow) -> GraphRow {
+    let edge = GraphEdge { from: first.lane, to: first.lane, color: first.color, half: Half::Bottom };
+    GraphRow { lane: first.lane, color: first.color, edges: vec![edge], width: first.lane + 1 }
 }
 
 pub fn display_of(commit: usize, boundary: Option<usize>) -> usize {
@@ -109,6 +131,18 @@ mod tests {
         assert_eq!(display_len(4, None), 4);
         assert_eq!(slot_at(3, None), Slot::Commit(3));
         assert_eq!(display_of(3, None), 3);
+    }
+
+    #[test]
+    fn the_incoming_row_takes_display_zero_and_shifts_everything_below() {
+        let at = Some(2);
+        let slots: Vec<Slot> = (0..6).map(|d| slot_with_top(d, true, at)).collect();
+        assert_eq!(slots, [Slot::Incoming, Slot::Commit(0), Slot::Commit(1), Slot::Boundary, Slot::Commit(2), Slot::Commit(3)]);
+        assert_eq!((0..4).map(|c| display_with_top(c, true, at)).collect::<Vec<_>>(), [1, 2, 4, 5]);
+        assert_eq!(len_with_top(4, true, at), 6);
+        assert_eq!(slot_with_top(0, false, None), Slot::Commit(0));
+        assert_eq!(display_with_top(3, false, None), 3);
+        assert_eq!(len_with_top(4, false, None), 4);
     }
 
     #[test]

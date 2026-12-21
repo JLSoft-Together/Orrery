@@ -60,7 +60,12 @@ fn apply(svc: &BackupService, ctx: &Ctx, args: &[Value]) -> Result<Value, DeskEr
     if svc.staged_sections(token).is_none() {
         return Ok(json!({"ok": false, "error": "expired"}));
     }
-    if ctx.host("backup.confirmApply", json!({"sections": picked}))? != Value::Bool(true) {
+    let mut ask = json!({"sections": picked});
+    let name = arg(args, 2).as_str().and_then(|f| std::path::Path::new(f).file_name()).and_then(|n| n.to_str()).filter(|n| !n.is_empty());
+    if let Some(name) = name {
+        ask["file"] = json!(name);
+    }
+    if ctx.host("backup.confirmApply", ask)? != Value::Bool(true) {
         return Ok(json!({"ok": false, "error": "cancelled"}));
     }
     let current = local(ctx);

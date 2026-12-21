@@ -98,9 +98,10 @@ impl LogView {
                         let ix = this.state.commits.iter().position(|c| c.hash == hash);
                         this.copy_hash(ix, cx)
                     }))),
-            )
-            .child(kit::caption(format!("{} <{}>", info.author, info.email), cx))
-            .child(kit::caption(when, cx));
+            );
+        if self.range.is_none() {
+            col = col.child(kit::caption(format!("{} <{}>", info.author, info.email), cx)).child(kit::caption(when, cx));
+        }
         if !info.parents.is_empty() {
             let parents = info.parents.iter().map(|p| short_hash(p)).collect::<Vec<_>>().join(" ");
             col = col.child(kit::caption(format!("{}: {parents}", t(cx, "log.detail.parents")), cx));
@@ -123,8 +124,11 @@ impl LogView {
     }
 
     fn side_panel(&self, cx: &mut Context<Self>) -> AnyElement {
-        if self.state.detail_loading {
+        if self.state.detail_loading && self.range.is_none() || self.range.as_ref().is_some_and(|r| r.loading) {
             return kit::shimmer(5, cx).into_any_element();
+        }
+        if self.range.as_ref().is_some_and(|r| r.failed) {
+            return kit::empty_state(Icon::Error, t(cx, "log.range.error"), SharedString::default(), cx).into_any_element();
         }
         let Some(info) = self.info.as_ref() else {
             return kit::empty_state(Icon::Commit, t(cx, "log.detail.none"), SharedString::default(), cx).into_any_element();

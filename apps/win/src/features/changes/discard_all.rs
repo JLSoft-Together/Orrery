@@ -1,5 +1,5 @@
 use super::actions::{WriteDone, error_note};
-use super::flow::{DiscardAllPlan, discard_all_targets};
+use super::flow::{DiscardAllPlan, discard_all_targets, discard_staged_targets};
 use super::model::Confirm;
 use super::view::ChangesView;
 use crate::vm::git::GitError;
@@ -7,11 +7,19 @@ use gpui::{AppContext, Context};
 
 impl ChangesView {
     pub fn request_discard_all(&mut self, cx: &mut Context<Self>) {
-        let changes = discard_all_targets(&self.state.files);
+        self.request_discard_group(false, cx);
+    }
+
+    pub fn request_discard_staged(&mut self, cx: &mut Context<Self>) {
+        self.request_discard_group(true, cx);
+    }
+
+    fn request_discard_group(&mut self, staged: bool, cx: &mut Context<Self>) {
+        let changes = if staged { discard_staged_targets(&self.state.files) } else { discard_all_targets(&self.state.files) };
         if changes.is_empty() || self.state.busy {
             return;
         }
-        self.state.confirm = Some(Confirm::DiscardAll(DiscardAllPlan { changes: changes.clone(), guards: None }));
+        self.state.confirm = Some(Confirm::DiscardAll(DiscardAllPlan { changes: changes.clone(), guards: None, staged }));
         self.confirm_seq += 1;
         let mine = self.confirm_seq;
         let (git, repo) = (self.deps.git.clone(), self.repo.clone());
@@ -39,11 +47,12 @@ impl ChangesView {
 
     pub(super) fn run_discard_all(&mut self, plan: DiscardAllPlan, cx: &mut Context<Self>) {
         let Some(guards) = plan.guards else { return };
-        let changes = plan.changes;
+        let (changes, staged) = (plan.changes, plan.staged);
         self.write(cx, move |g, r| {
             let mut first: Option<GitError> = None;
             for (change, seen) in changes.iter().zip(guards) {
-                if let Err(e) = g.discard(r, change, seen) {
+                let res = if staged { g.discard_staged(r, change, seen) } else { g.discard(r, change, seen) };
+                if let Err(e) = res {
                     first.get_or_insert(e);
                 }
             }

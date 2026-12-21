@@ -59,3 +59,5 @@ Parity Orca (bounds, `DEVIATIONS`) + cảnh ảnh Orca: `win-e2e-orca.md`. Test:
 | `scenarios/shots/shots-sample.e2e.mjs` | nhóm `shots` cho `run.mjs`; skip khi chưa có baseline |
 
 Luật: PASS khi pixel khác <= 0,3% VÀ điểm `ui-compare` >= 97 (script thu về 180x320, điểm = 50% SSIM khối + 30% cạnh + 20% histogram màu, nên chỉ bắt lệch bố cục lớn). Khác kích thước = FAIL. `record` từ chối `--stub`. Baseline win: apps/win/tests/shots/baseline.
+
+Test trên mac (W1, 21/12): `win-e2e-orca.md` mục cuối.

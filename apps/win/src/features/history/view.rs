@@ -1,17 +1,19 @@
 use super::model::{HistoryData, derive};
 use crate::ui::i18n::{t, t_args};
 use crate::ui::icons::Icon;
-use crate::ui::kit::{self, ButtonKind, Tone};
+use crate::ui::kit::{self, ButtonKind, InputEvent, TextInput, Tone};
 use crate::ui::tokens::{Size, Space};
+use crate::vm::fold::{fold, matches};
 use crate::vm::heatmap::heat_level;
 use crate::vm::model::VmModel;
-use gpui::{AnyElement, App, Context, Div, Entity, EventEmitter, IntoElement, Render, SharedString, Subscription, Window, div, prelude::*};
+use gpui::{AnyElement, App, AppContext, Context, Div, Entity, EventEmitter, IntoElement, Render, SharedString, Subscription, Window, div, prelude::*};
 use jiff::tz::TimeZone;
 use std::rc::Rc;
 
 #[derive(Clone, Debug, PartialEq)]
 pub enum HistoryEvent {
     OpenSession(String),
+    OpenRecap,
 }
 
 pub struct HistoryView {
@@ -19,7 +21,9 @@ pub struct HistoryView {
     data: Rc<HistoryData>,
     rev: Option<u64>,
     tz: TimeZone,
-    _obs: Subscription,
+    search: Entity<TextInput>,
+    query: String,
+    _subs: Vec<Subscription>,
 }
 
 impl EventEmitter<HistoryEvent> for HistoryView {}
@@ -27,7 +31,14 @@ impl EventEmitter<HistoryEvent> for HistoryView {}
 impl HistoryView {
     pub fn new(vm: Entity<VmModel>, cx: &mut Context<Self>) -> HistoryView {
         let obs = cx.observe(&vm, |this, _, cx| this.refresh(cx));
-        let mut v = HistoryView { vm, data: Rc::new(HistoryData::default()), rev: None, tz: TimeZone::system(), _obs: obs };
+        let search = cx.new(|cx| TextInput::new(t(cx, "history.search"), Some(Icon::Search), cx));
+        let typed = cx.subscribe(&search, |this, _, ev: &InputEvent, cx| match ev {
+            InputEvent::Changed(q) => {
+                this.query = fold(q.trim());
+                cx.notify();
+            }
+        });
+        let mut v = HistoryView { vm, data: Rc::new(HistoryData::default()), rev: None, tz: TimeZone::system(), search, query: String::new(), _subs: vec![obs, typed] };
         v.refresh(cx);
         v
     }
@@ -98,7 +109,9 @@ impl HistoryView {
 
     fn sessions(&self, cx: &mut Context<Self>) -> Div {
         let mut col = kit::section(t(cx, "history.recent"), cx);
-        for (i, s) in self.data.sessions.iter().enumerate() {
+        let q = self.query.clone();
+        let shown = self.data.sessions.iter().filter(|s| q.is_empty() || matches(&q, &fold(&format!("{} {}", s.title, s.project))));
+        for (i, s) in shown.enumerate() {
             let id = s.id.clone();
             let when = s.minutes.map_or_else(|| "-".to_owned(), |m| t_args(cx, "history.minutes", &[("n", m.to_string())]).to_string());
             col = col.child(
@@ -113,8 +126,15 @@ impl HistoryView {
                     ),
             );
         }
+        if !q.is_empty() && col_is_empty(&self.data, &q) {
+            col = col.child(kit::caption(t(cx, "history.noMatch"), cx));
+        }
         col
     }
+}
+
+fn col_is_empty(d: &HistoryData, q: &str) -> bool {
+    !d.sessions.iter().any(|s| matches(q, &fold(&format!("{} {}", s.title, s.project))))
 }
 
 impl Render for HistoryView {
@@ -136,7 +156,11 @@ impl Render for HistoryView {
             .debug_selector(|| "page.history".into())
             .flex()
             .flex_col()
-            .child(kit::page_header(Icon::History, t(cx, "history.title"), cx).debug_selector(|| "page.history.head".into()))
+            .child(
+                kit::page_header(Icon::History, t(cx, "history.title"), cx).debug_selector(|| "page.history.head".into()).child(div().flex_1()).child(div().w(Size::COL_LG).child(self.search.clone())).child(
+                    kit::button("hist-recap", Some(Icon::Chart), t(cx, "history.recap.button"), ButtonKind::Secondary, true, cx).on_click(cx.listener(|_, _, _, cx| cx.emit(HistoryEvent::OpenRecap))),
+                ),
+            )
             .child(div().id("history-body").flex_1().min_h_0().overflow_y_scroll().p(Space::X3L).child(body))
     }
 }

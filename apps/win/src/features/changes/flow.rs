@@ -17,6 +17,7 @@ pub struct DiscardPlan {
 pub struct DiscardAllPlan {
     pub changes: Vec<GitFileChange>,
     pub guards: Option<Vec<u64>>,
+    pub staged: bool,
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -106,6 +107,10 @@ pub fn stage_targets(files: &[GitFileChange], stage: bool) -> Vec<String> {
 
 pub fn discard_all_targets(files: &[GitFileChange]) -> Vec<GitFileChange> {
     files.iter().filter(|f| f.unstaged && !is_conflict(f)).cloned().collect()
+}
+
+pub fn discard_staged_targets(files: &[GitFileChange]) -> Vec<GitFileChange> {
+    files.iter().filter(|f| f.staged && !is_conflict(f)).cloned().collect()
 }
 
 pub fn discard_preview(diff: &str) -> Vec<String> {

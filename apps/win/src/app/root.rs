@@ -76,6 +76,7 @@ pub struct Root {
 
 impl Root {
     pub fn new(vm: Entity<VmModel>, services: Services, window: &mut Window, cx: &mut Context<Self>) -> Root {
+        crate::vm::share::install(services.share.clone(), cx);
         let rail = cx.new(|cx| RailView::new(vm.clone(), cx));
         let workspace = cx.new(|cx| WorkspaceView::new(vm.clone(), cx));
         let side_right = cx.new(|cx| crate::features::workspace::SideRightView::new(workspace.clone(), cx));
@@ -109,6 +110,7 @@ impl Root {
             }),
             cx.subscribe_in(&workspace, window, |this, _, ev: &WorkspaceEvent, window, cx| match ev {
                 WorkspaceEvent::ViewDiff(id) => this.view_diff(id, window, cx),
+                WorkspaceEvent::Review(id) => this.review(id, window, cx),
                 WorkspaceEvent::Focused(id) => {
                     let shape = this.rail_shape(cx);
                     this.rail.update(cx, |r, cx| {

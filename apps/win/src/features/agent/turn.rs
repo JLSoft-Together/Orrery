@@ -131,6 +131,7 @@ impl SheetModel for TurnReviewSheet {
         }
         let ready = !self.files.is_empty() && !field.trim().is_empty() && self.pair.is_none();
         vec![
+            SheetAct::new("take", t(cx, "agent.turn.take"), ButtonKind::Ghost).icon(Icon::Clock),
             SheetAct::new("keep", t(cx, "agent.turn.keep"), ButtonKind::Ghost),
             SheetAct::new("push", t(cx, "agent.turn.commitPush"), ButtonKind::Secondary).enabled(ready),
             SheetAct::new("commit", t(cx, "agent.turn.commit"), ButtonKind::Primary).icon(Icon::Commit).enabled(ready),
@@ -145,6 +146,7 @@ impl SheetModel for TurnReviewSheet {
                 None => Step::Nothing,
             },
             ("keep", _) => Step::Close,
+            ("take", _) if self.pair.is_none() => Step::Call { channel: "ccm:cp-take", args: vec![json!({ "root": self.root, "label": "manual" })] },
             ("commit" | "push", _) if !field.trim().is_empty() && !self.files.is_empty() && self.pair.is_none() => {
                 self.stage = if act == "push" { Stage::Push } else { Stage::Commit };
                 Step::Call { channel: "ccm:git-commit", args: vec![json!({ "root": self.root, "message": field.trim(), "scan": true })] }
@@ -158,6 +160,14 @@ impl SheetModel for TurnReviewSheet {
             Ok(v) => v,
             Err(e) => return Step::Note(t_args(cx, e.key(), &[("detail", e.detail())])),
         };
+        if act == "take" {
+            if !bool_of(v, "ok") {
+                return Step::Note(t_args(cx, "agent.turn.takeFailed", &[("error", str_of(v, "error").unwrap_or("failed").to_owned())]));
+            }
+            self.checkpoint = None;
+            self.stage = Stage::State;
+            return Step::Seq(vec![Step::Note(t(cx, "agent.turn.taken")), Step::Reload]);
+        }
         if !bool_of(v, "ok") {
             let err = str_of(v, "error").unwrap_or("failed");
             let key = if err == "secrets" { "agent.turn.secrets" } else { "agent.turn.failed" };
@@ -184,6 +194,23 @@ impl SheetModel for TurnReviewSheet {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[gpui::test]
+    fn take_calls_cp_take_then_restarts_from_the_new_checkpoint(cx: &mut gpui::TestAppContext) {
+        cx.update(|cx| crate::ui::i18n::set_locale(ui_base::i18n::Locale::En, cx));
+        let mut s = TurnReviewSheet::new("/r".into());
+        s.checkpoint = Some("old".into());
+        let step = cx.update(|cx| s.act("take", None, &[], "", cx));
+        assert_eq!(step, Step::Call { channel: "ccm:cp-take", args: vec![json!({ "root": "/r", "label": "manual" })] });
+        let done = cx.update(|cx| s.replied("take", &Ok(json!({ "ok": true, "id": "n" })), cx));
+        assert!(matches!(done, Step::Seq(_)));
+        assert_eq!(s.checkpoint, None);
+        assert_eq!(s.load().map(|l| l.0), Some("ccm:cp-state"));
+        let failed = cx.update(|cx| s.replied("take", &Ok(json!({ "ok": false, "error": "no repo" })), cx));
+        assert!(matches!(failed, Step::Note(_)));
+        let mut pair = TurnReviewSheet::for_pair("/r".into(), "b".into(), "a".into());
+        assert_eq!(cx.update(|cx| pair.act("take", None, &[], "", cx)), Step::Nothing);
+    }
 
     #[test]
     fn picks_newest_checkpoint_then_diff() {

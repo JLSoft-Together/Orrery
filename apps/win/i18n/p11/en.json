@@ -115,7 +115,7 @@
   "history.view": "View",
   "history.emptyTitle": "No history yet",
   "history.emptyBody": "Sessions show up here once Claude Code or Codex runs.",
-  "history.gaps": "Prompt search, recap export and resume need the history stream from the core; not in the native app yet.",
+  "history.gaps": "Prompt search across past sessions, the timeline, unused tools and resume need the history stream from the core; not in the native app yet.",
   "disk.search": "Search the index (2+ letters)",
   "disk.free": "{free} free of {total}",
   "disk.up": "Up one level",
@@ -179,7 +179,8 @@
   "diff.edge.prev": "First change. Press Shift+F7 again for the previous file",
   "diff.edge.none": "No more files",
   "diff.ws.locked": "Stage and revert are off while whitespace is ignored",
-  "diff.imports.hidden": "{count} imports hidden",
+  "diff.imports.hidden": "{count} imports hidden"
+,
   "changes.err.scan": "Could not check the staged changes for secrets. Nothing was committed. You can turn this check off in Settings.",
   "changes.block.moved": "Something changed since you last looked. Nothing was done, the list is reloaded.",
   "changes.block.pushed": "The last commit is already on a remote, or a merge is open. It was not amended.",

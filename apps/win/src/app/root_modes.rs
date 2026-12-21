@@ -17,6 +17,13 @@ pub fn toggle_start(current: Option<String>, name: &str) -> Option<String> {
 }
 
 impl Root {
+    pub fn toggle_share(&mut self, cx: &mut Context<Self>) {
+        let on = crate::vm::share::toggle(cx);
+        self.note_toast(t(cx, if on { "share.toast.on" } else { "share.toast.off" }).to_string(), cx);
+        self.workspace.update(cx, |_, cx| cx.notify());
+        cx.notify();
+    }
+
     pub(super) fn run_r6(&mut self, cmd: Command, window: &mut Window, cx: &mut Context<Self>) {
         match cmd {
             Command::ReopenClosed => {
@@ -44,6 +51,7 @@ impl Root {
             Command::OpenProject { machine, path } => self.open_project(&machine, &path, window, cx),
             Command::StartLayout(name) => prefs_store::update(cx, |p| p.start_layout = toggle_start(p.start_layout.take(), &name)),
             Command::Tool(t) => self.run_tool(t, window, cx),
+            Command::ShareMode => self.toggle_share(cx),
             _ => {}
         }
     }

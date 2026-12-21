@@ -11,17 +11,21 @@ pub enum DeviceTool {
     Capture,
     UiTest,
     Perf,
+    Files,
+    AppData,
     Qr,
 }
 
 impl DeviceTool {
-    pub const ROW: [DeviceTool; 3] = [DeviceTool::Capture, DeviceTool::UiTest, DeviceTool::Perf];
+    pub const ROW: [DeviceTool; 5] = [DeviceTool::Capture, DeviceTool::UiTest, DeviceTool::Perf, DeviceTool::Files, DeviceTool::AppData];
 
     pub fn key(self) -> &'static str {
         match self {
             DeviceTool::Capture => "devices.capture.button",
             DeviceTool::UiTest => "devices.uitest.button",
             DeviceTool::Perf => "devices.perf.button",
+            DeviceTool::Files => "devices.files.button",
+            DeviceTool::AppData => "devices.appdata.button",
             DeviceTool::Qr => "devices.qr.button",
         }
     }
@@ -31,6 +35,8 @@ impl DeviceTool {
             DeviceTool::Capture => crate::ui::icons::Icon::Device,
             DeviceTool::UiTest => crate::ui::icons::Icon::Theme,
             DeviceTool::Perf => crate::ui::icons::Icon::Chart,
+            DeviceTool::Files => crate::ui::icons::Icon::Folder,
+            DeviceTool::AppData => crate::ui::icons::Icon::FileData,
             DeviceTool::Qr => crate::ui::icons::Icon::Link,
         }
     }
@@ -52,6 +58,7 @@ pub struct DevicesView {
     pub(super) code: Entity<TextInput>,
     pub(super) note: Option<String>,
     pub(super) busy: Option<String>,
+    pub(super) install: Option<super::install::InstallFlow>,
     _subs: Vec<Subscription>,
 }
 
@@ -67,7 +74,7 @@ impl DevicesView {
         if let Some(bus) = channels::bus(cx) {
             subs.push(cx.subscribe(&bus, |this, _, ev: &ChannelEvent, cx| this.on_event(ev, cx)));
         }
-        let mut v = DevicesView { snap: Load::Idle, avds: Load::Idle, selection: Selection::default(), connect_open: false, address, code, note: None, busy: None, _subs: subs };
+        let mut v = DevicesView { snap: Load::Idle, avds: Load::Idle, selection: Selection::default(), connect_open: false, address, code, note: None, busy: None, install: None, _subs: subs };
         v.reload(cx);
         v
     }

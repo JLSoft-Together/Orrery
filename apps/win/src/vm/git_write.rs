@@ -41,6 +41,18 @@ pub fn discard_args(change: &GitFileChange) -> Vec<String> {
     ["restore", "--worktree", "--"].iter().map(|s| (*s).to_owned()).chain(std::iter::once(change.path.clone())).collect()
 }
 
+pub fn discard_staged_args(paths: &[&str]) -> Vec<String> {
+    ["restore", "--staged", "--worktree", "--source=HEAD", "--"].iter().map(|s| (*s).to_owned()).chain(paths.iter().map(|p| (*p).to_owned())).collect()
+}
+
+pub fn unstage_head_args(paths: &[&str]) -> Vec<String> {
+    ["restore", "--staged", "--source=HEAD", "--"].iter().map(|s| (*s).to_owned()).chain(paths.iter().map(|p| (*p).to_owned())).collect()
+}
+
+pub fn drop_added_args(path: &str) -> Vec<String> {
+    ["rm", "--cached", "-f", "-q", "--", path].iter().map(|s| (*s).to_owned()).collect()
+}
+
 pub fn commit_args(message: &str, amend: bool) -> Option<Vec<String>> {
     let m = message.trim();
     if m.is_empty() || m.len() > COMMIT_MAX || m.contains('\0') {
@@ -120,6 +132,41 @@ impl ProcessGitSource {
             return git_host::trash(&self.abs(repo, &change.path)?);
         }
         self.write(repo, &discard_args(change), None).map(drop)
+    }
+
+    pub(super) fn discard_staged_change(&self, repo: &str, change: &GitFileChange, seen: u64) -> Result<(), GitError> {
+        if change.kind == GitChangeKind::Conflicted {
+            return Err(GitError::Blocked(CONFLICTS));
+        }
+        if self.guard_file(repo, change)? != seen {
+            return Err(GitError::Blocked(MOVED));
+        }
+        let new_file = matches!(change.kind, GitChangeKind::Added | GitChangeKind::Untracked | GitChangeKind::Renamed);
+        let path = [change.path.as_str()];
+        let step = match self.trash_unless(repo, &change.path, change.unstaged) {
+            Err(e) => Err(e),
+            Ok(()) if new_file => self.write(repo, &drop_added_args(&change.path), None).map(drop),
+            Ok(()) if change.unstaged => self.write(repo, &unstage_head_args(&path), None).map(drop),
+            Ok(()) => self.write(repo, &discard_staged_args(&path), None).map(drop),
+        };
+        let mut first = step.err();
+        if let (GitChangeKind::Renamed, Some(old)) = (change.kind, change.old_path.as_deref())
+            && let Err(e) = self.write(repo, &discard_staged_args(&[old]), None)
+        {
+            first.get_or_insert(e);
+        }
+        first.map_or(Ok(()), Err)
+    }
+
+    fn trash_unless(&self, repo: &str, path: &str, keep: bool) -> Result<(), GitError> {
+        if keep {
+            return Ok(());
+        }
+        let abs = self.abs(repo, path)?;
+        if std::fs::symlink_metadata(&abs).is_ok() {
+            git_host::trash(&abs)?;
+        }
+        Ok(())
     }
 
     pub(super) fn commit_seen(&self, repo: &str, req: &CommitReq, cancel: &CancelFlag) -> Result<String, GitError> {

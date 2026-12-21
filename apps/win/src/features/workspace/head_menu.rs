@@ -24,6 +24,7 @@ pub fn menu_entries(chips: &AgentChips, changes: Option<u32>, level: u8, cx: &Ap
     if chips_in_menu(level) {
         if let Some(n) = changes {
             out.push(MenuEntry::item("changes", t_args(cx, "pane.viewChanges", &[("count", n.to_string())])));
+            out.push(MenuEntry::item("review", t(cx, "pane.review")));
         }
         if let Some(m) = &chips.meter {
             let e = MenuEntry::item("meter", m.label.clone());
@@ -50,6 +51,7 @@ pub fn menu_pick(id: &str, sid: &str) -> Option<WorkspaceEvent> {
     let agent = |tool| Some(WorkspaceEvent::Agent(tool, sid.to_owned()));
     match id {
         "changes" => Some(WorkspaceEvent::ViewDiff(sid.to_owned())),
+        "review" => Some(WorkspaceEvent::Review(sid.to_owned())),
         "meter" => agent(AgentTool::Compact),
         "limit" => agent(AgentTool::Resume),
         "denied" => agent(AgentTool::PermAdvisor),
@@ -135,6 +137,7 @@ mod tests {
     #[test]
     fn folded_chips_keep_their_click_action() {
         assert_eq!(menu_pick("changes", "s"), Some(WorkspaceEvent::ViewDiff("s".into())));
+        assert_eq!(menu_pick("review", "s"), Some(WorkspaceEvent::Review("s".into())));
         assert_eq!(menu_pick("queue", "s"), Some(WorkspaceEvent::Agent(AgentTool::Queue, "s".into())));
         assert_eq!(menu_pick("limit", "s"), Some(WorkspaceEvent::Agent(AgentTool::Resume, "s".into())));
         assert_eq!(menu_pick("denied", "s"), Some(WorkspaceEvent::Agent(AgentTool::PermAdvisor, "s".into())));

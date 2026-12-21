@@ -1,4 +1,7 @@
+mod about_extra;
 mod access;
+mod bug_report;
+mod custom_theme;
 mod data;
 mod frame;
 mod keys_edit;
@@ -12,11 +15,13 @@ mod page_workspace;
 mod pages;
 mod pair_qr;
 mod registry;
+mod restore;
 mod search;
 mod update_model;
 mod update_view;
 mod view;
 
+pub use custom_theme::{apply_custom, current as custom_current, reset_custom, use_custom};
 pub use data::{Then, page_channels};
 pub use keys_edit::KeyHost;
 pub use page_more::{PICK_AUTO, account_group};

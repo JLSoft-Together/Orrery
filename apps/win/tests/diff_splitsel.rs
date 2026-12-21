@@ -9,6 +9,8 @@ use orrery_win::ui::tokens::Size;
 use std::rc::Rc;
 use std::sync::Arc;
 
+const COPY: &str = if cfg!(target_os = "macos") { "cmd-c" } else { "ctrl-c" };
+
 #[gpui::test]
 fn dragging_across_rows_of_one_column_copies_only_that_column_without_padding(cx: &mut TestAppContext) {
     let (view, cx) = open(cx, Fixed::new(TEXT));
@@ -211,7 +213,7 @@ fn a_real_drag_then_ctrl_c_puts_the_column_text_on_the_clipboard(cx: &mut TestAp
     down(&view, cx, Side::Left, a, Col::Start, 1, Modifiers::none());
     drag(&view, cx, Side::Left, b, Col::End);
     up(&view, cx);
-    cx.simulate_keystrokes("ctrl-c");
+    cx.simulate_keystrokes(COPY);
     assert_eq!(cx.read_from_clipboard().and_then(|c| c.text()).as_deref(), Some("old alpha\nold beta"));
 }
 

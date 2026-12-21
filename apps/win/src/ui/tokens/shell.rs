@@ -297,4 +297,7 @@ impl Files {
     pub const HEAD_PAD_Y: Pixels = px(3.0);
     pub const HEAD_PAD_X: Pixels = px(14.0);
     pub const PATH_TEXT: Pixels = px(12.0);
+    pub const OUTLINE_W: Pixels = px(220.0);
+    pub const HTTP_W: Pixels = px(340.0);
+    pub const HTTP_METHOD_W: Pixels = px(56.0);
 }

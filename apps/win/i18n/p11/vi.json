@@ -115,7 +115,7 @@
   "history.view": "Xem",
   "history.emptyTitle": "Chưa có lịch sử",
   "history.emptyBody": "Session hiện ở đây khi Claude Code hoặc Codex chạy.",
-  "history.gaps": "Tìm prompt, xuất recap và resume cần luồng lịch sử từ core; bản native chưa có.",
+  "history.gaps": "Tìm prompt trong session cũ, timeline, tool chưa dùng và resume cần luồng lịch sử từ core; bản native chưa có.",
   "disk.search": "Tìm trong chỉ mục (từ 2 ký tự)",
   "disk.free": "Còn {free} / {total}",
   "disk.up": "Lên 1 cấp",
@@ -179,7 +179,8 @@
   "diff.edge.prev": "Thay đổi đầu. Bấm Shift+F7 lần nữa để sang file trước",
   "diff.edge.none": "Hết file",
   "diff.ws.locked": "Stage và revert tắt khi đang bỏ qua khoảng trắng",
-  "diff.imports.hidden": "Đã ẩn {count} import",
+  "diff.imports.hidden": "Đã ẩn {count} import"
+,
   "changes.err.scan": "Không kiểm được secret trong phần đã stage. Chưa commit gì cả. Có thể tắt kiểm tra này trong Cài đặt.",
   "changes.block.moved": "Nội dung đã đổi so với lúc bạn xem. Chưa làm gì cả, danh sách đã nạp lại.",
   "changes.block.pushed": "Commit cuối đã có trên remote, hoặc đang merge dở. Không amend.",

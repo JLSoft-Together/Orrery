@@ -30,7 +30,10 @@ impl FilesView {
             ExplorerTab::Todo => self.todo_panel(cx),
         };
         let reason = (self.explore.repo == Some(false)).then(|| kit::caption(t(cx, "files.tab.noRepo"), cx).px(Space::MD).pb(Space::XS));
-        div().debug_selector(|| "files-side-col".into()).size_full().flex().flex_col().child(look::tree_toolbar(SharedString::from(project_name(&self.tree.root)), cx)).child(self.tabs_el(cx)).children(reason).child(div().flex_1().min_h_0().child(body)).into_any_element()
+        let actions = self.toolbar_actions(cx);
+        let bar = look::tree_toolbar(SharedString::from(project_name(&self.tree.root)), cx).children(actions);
+        let entry = self.entry_bar(cx);
+        div().debug_selector(|| "files-side-col".into()).size_full().flex().flex_col().child(bar).child(self.tabs_el(cx)).children(reason).children(entry).child(div().flex_1().min_h_0().child(body)).into_any_element()
     }
 
     fn tabs_el(&mut self, cx: &mut Context<Self>) -> AnyElement {

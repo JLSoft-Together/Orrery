@@ -81,6 +81,13 @@ impl FilesView {
         }
     }
 
+    pub(super) fn resync(&mut self, dir: String, cx: &mut Context<Self>) {
+        self.dirty_dirs.insert(dir);
+        if !self.tree_syncing {
+            self.sync_dirs(cx);
+        }
+    }
+
     fn sync_dirs(&mut self, cx: &mut Context<Self>) {
         let dirs: Vec<String> = std::mem::take(&mut self.dirty_dirs).into_iter().collect();
         if dirs.is_empty() {

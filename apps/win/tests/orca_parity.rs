@@ -66,13 +66,39 @@ fn frame(theme: ThemeId, cx: &mut TestAppContext) {
 }
 
 #[gpui::test]
+#[cfg_attr(not(windows), ignore = "own titlebar and caption buttons exist only on Windows")]
 fn frame_rail_tree_and_status_bar_match_orca_dark(cx: &mut TestAppContext) {
     frame(ThemeId::NeutralDark, cx);
 }
 
 #[gpui::test]
+#[cfg_attr(not(windows), ignore = "own titlebar and caption buttons exist only on Windows")]
 fn frame_rail_tree_and_status_bar_match_orca_light(cx: &mut TestAppContext) {
     frame(ThemeId::NeutralLight, cx);
+}
+
+#[gpui::test]
+fn shell_rail_tree_and_status_bar_match_orca_on_every_os(cx: &mut TestAppContext) {
+    let (root, cx) = stage(ThemeId::NeutralDark, Mode::Off, cx);
+    let mut s = Sheet::default();
+    let win = cx.update(|w, _| w.viewport_size());
+    s.check("app-rail.w", w(cx, "app-rail"), Want::Eq(40.0), "app-rail-layout.ts:8");
+    s.check("app-rail.button", w(cx, STOPS[0].id), Want::Eq(28.0), "AppRail.tsx:350-419");
+    s.check("status-bar.h", h(cx, "status-bar"), Want::Eq(24.0), "StatusBarSurface.tsx:92");
+    s.check("status-bar.pad", gap(find(cx, "status-bar"), find(cx, "status-bar.usage"), |b, u| u.left() - b.left()), Want::Eq(14.0), "StatusBarSurface.tsx:92");
+    s.check("shell-card.right", find(cx, "shell-card").map(|c| f32::from(win.width - c.right())), Want::Eq(6.0), "main.css:1843-1960");
+    s.check("rail.w", w(cx, "rail"), Want::Eq(280.0), "orca-profiles/constants.ts:128");
+    s.check("rail.nav", h(cx, "rail-search"), Want::Eq(32.0), "SidebarNav.tsx:129-300");
+    s.check("rail.group", h(cx, "rail-tree.group"), Want::Eq(32.0), "SidebarSectionHeader.tsx:66-113");
+    s.check("rail.machine", tree_row(&root, cx, |k| matches!(k, RowKind::Machine { .. })), Want::Eq(32.0), "HostSectionHeader.tsx:108-166");
+    s.check("rail.project", tree_row(&root, cx, |k| matches!(k, RowKind::Project { .. })), Want::Eq(28.0), "rows/SectionHeader.tsx:243-349");
+    s.check("rail.agent", tree_row(&root, cx, |k| matches!(k, RowKind::Agent { .. })), Want::Eq(24.0), "worktree-card-compact-agent-row.tsx:324-332");
+    root.update_in(cx, |r, window, cx| r.run(Command::SideRight, window, cx));
+    cx.run_until_parked();
+    s.check("side-right.w", w(cx, "side-right"), Want::Eq(350.0), "right-sidebar-width.ts:4-9");
+    s.check("side-right.tab", h(cx, "side-right.tab.changes"), Want::Eq(28.0), "activity-bar-buttons.tsx:240 h-7");
+    s.check("side-right.edge", find(cx, "side-right").map(|b| f32::from(win.width - b.right())), Want::Eq(0.0), "main.css:2063");
+    s.finish("shell-any-os");
 }
 
 #[gpui::test]
@@ -103,6 +129,7 @@ fn workspace_tabs_header_and_chat_match_orca(cx: &mut TestAppContext) {
 }
 
 #[gpui::test]
+#[cfg_attr(not(windows), ignore = "own titlebar and caption buttons exist only on Windows")]
 fn a_single_group_puts_its_tabs_in_the_titlebar(cx: &mut TestAppContext) {
     let (root, cx) = stage(ThemeId::NeutralLight, Mode::Off, cx);
     cx.update(|window, cx| {

@@ -37,6 +37,7 @@ impl SettingsView {
             .child(kit::heading(t_args(cx, "settings.about.title", &[("version", a.version.clone())]), cx))
             .child(crate::features::settings::look::field(t(cx, "settings.about.app"), info, cx))
             .child(self.update_card(cx))
+            .child(self.about_extra(cx))
             .children(self.env.bug_report.then(|| self.flag_row("bugReportNudge", true, cx)))
             .child(crate::features::settings::look::field(t(cx, "settings.help.title"), help, cx))
             .children(self.force_web_card(cx))

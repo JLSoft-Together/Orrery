@@ -18,6 +18,7 @@ impl LogView {
     pub fn select_index(&mut self, ix: usize, cx: &mut Context<Self>) {
         let Some(hash) = self.state.commits.get(ix).map(|c| c.hash.clone()) else { return };
         self.menu = None;
+        self.clear_range();
         let cmds = self.state.select(Some(hash));
         self.after_state(cx);
         self.dispatch(cmds, cx);

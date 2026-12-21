@@ -103,6 +103,7 @@ impl SettingsView {
             .flex_col()
             .gap(crate::ui::tokens::parts::SettingsPage::GROUP_GAP)
             .child(theme)
+            .child(self.custom_theme_group(cx))
             .child(Self::group(t(cx, "settings.terminal"), vec![font], cx))
             .child(Self::group(t(cx, "set.appearance.layout"), vec![rail], cx))
             .child(kit::caption(t(cx, "set.appearance.more"), cx))

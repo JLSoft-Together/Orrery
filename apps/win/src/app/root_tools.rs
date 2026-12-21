@@ -18,6 +18,7 @@ impl Root {
                 let v = cx.new(|cx| crate::features::history::HistoryView::new(self.vm.clone(), cx));
                 let sub = cx.subscribe_in(&v, window, |this, _, ev: &crate::features::history::HistoryEvent, window, cx| match ev {
                     crate::features::history::HistoryEvent::OpenSession(id) => this.open_session(id, window, cx),
+                    crate::features::history::HistoryEvent::OpenRecap => this.open_recap(window, cx),
                 });
                 self.keep(sub);
                 Some(v.into())

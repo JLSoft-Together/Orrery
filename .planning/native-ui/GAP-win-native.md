@@ -33,12 +33,12 @@ Quyết định của chủ nhân đã khoá, không cần hỏi lại: không b
 | Phím tắt: 14 lệnh đã đăng ký nhưng KHÔNG làm gì | MỘT PHẦN | `app/keymap_cmd.rs:19-34` NO_OP: wsSplitDown, wsShareMode, wsRecent, wsOutline, wsUsages, wsBookmark, wsNavBack, wsNavForward, wsJumpSource, wsShowDiff, wsNotes, wsGroupAdd, wsAccountNext, wsDropTerm | U |
 | Đổi phím tắt (rebind) | CHƯA CÓ | `ui/kit/keycapture.rs` không ai dùng; trang Shortcuts chỉ liệt kê (`settings/pages.rs:145`) | - |
 | Queue, ghi chú, picker prompt, plan board, ctx meter, perm advisor, handoff, compact, clash | ĐỦ | `features/agent/{queue,notes,picker,plan,context,prefill}.rs`, `vm/clash.rs`, `vm/ctx_meter.rs` | U |
-| Limit resume chip, attachments panel, handoff-move dialog, overlap chip, session tools sheet | CHƯA CÓ | rg `limit.?resume` = 0; không thấy dialog tương ứng | - |
-| Turn review + commit footer; checkpoints (take / revert / hunk) | MỘT PHẦN | `features/agent/turn.rs` có; `cp-*` không ai gọi | U |
+| Limit resume chip, attachments panel, handoff-move dialog, overlap chip, session tools sheet | ĐỦ (W4 soát 21/12: đã có từ Round 10) | `features/agent/{prefill,session}.rs`, `vm/resume.rs`, chip LIM ở `workspace/agent_bar.rs`; mac không có dialog handoff-move riêng | - |
+| Turn review + commit footer; checkpoints (take / revert / hunk) | MỘT PHẦN (W4: thêm nút Tạo checkpoint `cp-take`) | `features/agent/turn.rs` gọi `cp-state` / `cp-diff` / `cp-restore` / `cp-take`; còn thiếu `cp-set`, `cp-file-diff`, `cp-revert-hunk` (cần hunk UI trong Changes, gói W2) | U |
 | Secret guard (commit, push, diff) | ĐỦ | `features/changes/secret.rs`, `vm/secret_guard.rs` | T 2.5, 4.1 |
 | DeepSeek (cài, đăng nhập, sync, cập nhật, hand_back) | MỘT PHẦN | chỉ hiện trạng thái `settings/page_more.rs:112-128`; `deepseek-*` 8 kênh không dùng | - |
-| Heavy chip / Interrupted banner / Sleep card / Console + Job popover / hover file | CHƯA CÓ | rg 0 trong `apps/win/src/features/workspace` | - |
-| Share mode (ẩn nội dung khi chia sẻ màn hình) | CHƯA CÓ | chỉ có phím `wsShareMode` (NO_OP) | - |
+| Heavy chip / Interrupted banner / Sleep card / Console + Job popover / hover file | MỘT PHẦN (W4 21/12) | Heavy = chính sách flush của core (`core-vm::client::flush`, hidden 1000 ms / heavy 300 ms), bản mac cũng không có chip; Sleep = `ccm:awake-*` đã ở Settings General; Interrupted = status span `interrupted` đã ở Quỹ đạo. Chưa làm: Console / Job popover, hover file (mac không có) | - |
+| Share mode (ẩn nội dung khi chia sẻ màn hình) | MỘT PHẦN (W4 21/12) | `vm/share.rs` (`ShareBackend`, `CoreShare` -> host-core `services().set_share`, global `ShareLink`), chip statusbar, `share_banner`, lệnh palette `Command::ShareMode`, mask tiêu đề cửa sổ; toast / thông báo core mask sẵn. Còn thiếu: phím `wsShareMode` vẫn NO_OP (`app/keymap_cmd.rs`, gói W1: trỏ sang `Command::ShareMode`), mask tên session ở rail / header pane | - |
 | Office 3D, Agent Map / Quỹ đạo kiểu cũ, Browser pane | BỎ | `DECISIONS.md` C1; 2026-12-15 "Hoàn tất bỏ webview" | - |
 
 ### 2.2 Git, Files
@@ -47,13 +47,13 @@ Quyết định của chủ nhân đã khoá, không cần hỏi lại: không b
 |---|---|---|---|
 | Changes: stage / hunk, commit, amend, stash, conflict, tự tải lại | ĐỦ | `features/changes/*`, `vm/git_write.rs` | T 4.1, 4.3; 4.2 lỗi (FIX16 đã sửa, chưa nhìn); discard / amend / F7 - |
 | Git Log: refs, fetch, push xem trước + chặn secret, branch, stash | ĐỦ | `features/gitlog/{refs,push,branch,stash}.rs` | T 2.1-2.9; FF / tag / compare - |
-| Review with Codex | KHÔNG RÕ | `features/changes` không có nút; `vm/launch.rs` có 1 nhắc. Kiểm: rg `codex review` | - |
+| Review with Codex | MỘT PHẦN (W4 21/12) | Đã có nút Review ở card Inbox (`Root::review` -> `LocalLaunch::review`, `codex review --uncommitted`, chỉ khi bấm); W4 thêm pill + mục menu "Review with Codex" ở header pane session (`WorkspaceEvent::Review`). Còn thiếu: nút trong ChangesPane (`features/changes`, gói W2) | - |
 | PR panel, tạo / merge PR, CI chip, toast CI, mở issue | CHƯA CÓ | rg `gh-pr|gh-ci` = 0; chỉ `gh-accounts` ở `vm/git_remote.rs:14-16` | - |
 | Quản lý worktree (menu, merge, cleanup, compare, sweep, checklist) | CHƯA CÓ | 10 kênh `wt-*` không dùng; chỉ tạo lúc launch | - |
 | Local history, so text, so 2 agent / keep, blame, image compare | CHƯA CÓ | rg 0; `ui/kit/imagecompare.rs` có kit nhưng không nối | - |
 | Files: viewer md / json / yaml / ảnh / svg / quyền thư mục | ĐỦ | `features/files/*`, `settings/access.rs` | T 3.1-3.6 |
 | Files: explorer, quick open, tìm chữ, TODO | ĐỦ | `features/files/explore.rs`, `features/quickopen/*` | U |
-| Files: sửa / lưu, tạo / đổi tên / xoá file, minimap, HTTP panel, outline, problem bar | CHƯA CÓ | `.code_index/win-files.md` "Chưa có: sửa / lưu"; `ui/kit/code_editor.rs` không được features dùng | - |
+| Files: sửa / lưu, tạo / đổi tên / xoá file, minimap, HTTP panel, outline | ĐỦ PHẦN LỚN (W5 21/12) | `features/files/{edit,entry,outline,http}*.rs`, `tests/files_w5*.rs`; còn thiếu: problem bar, F12 tìm khai báo, split sửa + preview markdown, nhớ env / panel HTTP, request ở dòng con trỏ, JSON tree cho body, menu chuột phải ở vùng trống cây | - |
 
 ### 2.3 Công cụ (Run, Devices, Disk, Usage, History)
 
@@ -63,11 +63,11 @@ Quyết định của chủ nhân đã khoá, không cần hỏi lại: không b
 | Run: sửa config, ghim / xoá history, toolchain + SDK, dialog env / i18n / strings / scripts / libs / release-check, shots, APK offer | CHƯA CÓ | 20 kênh `run-*` + `release-*` + `build-*` + `env-check` không dùng | - |
 | Preview Layout / Drawable / Flutter (C3 bắt port native) | CHƯA CÓ | 9 kênh `layout-*` + `drawable-render` không dùng | - |
 | Devices: danh sách, AVD, connect / pair, QR, perf, chụp / ghi / uidump, UI set | MỘT PHẦN | `features/devices/{view,qr,perf,tools}.rs` | U |
-| Devices: cài APK, files, app data, kích thước APK, mở app, gỡ, reverse | CHƯA CÓ | `dev-install` / `devfs-*` / `appdata-*` / `apk-*` không dùng | - |
+| Devices: cài APK, files, app data, kích thước APK, mở app, gỡ, reverse | MỘT PHẦN | W7 21/12: nút Cài APK mỗi máy + "Cài APK vào máy đã chọn" (`apk-pick` -> `apk-analyze` lấy package / version / size -> 1 thẻ xác nhận có tên + serial + package -> `dev-install` tuần tự, lỗi map `unauthorized/signature/storage/abi/downgrade...`); sheet File trên máy (`devfs-list/mkdir/delete/pull/push/cancel`, tiến độ `devfs-progress`, xoá / ghi đè do core hỏi 1 lần); sheet App data (`appdata-list/export/import`, core hỏi 1 lần). Còn: mở app (`dev-launch`), gỡ, reverse, `dev-pkg-version`, xem DB / prefs (`appdata-db-*`, `appdata-prefs-*`), card `apk-analyze` / `apk-compare` riêng, alias, `dev-variant`, logcat | T |
 | Disk: quét, bản đồ, tìm, xoá, clean, dupes, apps + leftovers, move, snapshot, lịch | ĐỦ | `features/disk/{view,clean,more,snap}.rs` | U |
-| Disk: organize, sunburst, dọn agent data, badge | CHƯA CÓ | 8 kênh `organize-*`, 8 `agentdata-*` không dùng | - |
-| Usage: tổng, ngày, model, project, limit | MỘT PHẦN | `features/usage/view.rs` (177 dòng); thiếu rhythm, chọn project, dialog giới hạn gói | U |
-| History: heatmap, thống kê tool, gần đây | MỘT PHẦN | `features/history/view.rs`; thiếu Recap, tìm prompt, timeline | U |
+| Disk: organize, sunburst, dọn agent data, badge | MỘT PHẦN | W7 21/12: Organize (`organize-state/settings/plan/run/undo`: nguồn, kế hoạch loại trừ từng file, chạy có confirm, lịch sử + hoàn tác, đổi mode, bật auto có confirm), Agent data (`agentdata-scan/clean`, core hỏi xác nhận, chọn nhóm cleanable + tuổi 0/7/30/90), Sunburst 2 vòng (`vm/sunburst.rs`, `kit/sunburst.rs`, mode thứ 3 ở Disk). Còn: sửa rules / kinds, thêm / bỏ nguồn, `organize-junk`, `agentdata-strip/move/undo/delete-original/discard`, badge | T |
+| Usage: tổng, ngày, model, project, limit | MỘT PHẦN | W7 21/12: chọn project (chip, lọc tổng / ngày / model; limit vẫn cả tài khoản), bảng project sắp xếp được (token, message, ngày hoạt động, lần cuối). Còn: rhythm (core chưa có dữ liệu theo giờ, không ước tính), dialog giới hạn gói | T |
+| History: heatmap, thống kê tool, gần đây | MỘT PHẦN | W7 21/12: Recap ngày / tuần dùng `core_vm::derive::recap::build_recap` (token, so kỳ trước, ngày, model, project; không hiện chi phí), ô tìm session trong 60 gần nhất. Còn: tìm prompt toàn lịch sử, timeline, tool chưa dùng (`unused_items` cần inventory từ G8), xuất CSV recap, feed session đã kết thúc | T |
 | Resources, DevTools, cảnh báo cổng trùng, quota ETA | ĐỦ | `features/resources`, `features/devtools`, `vm/quota.rs`, `features/statusbar/view.rs:50` | U |
 | Diagnostics dialog, Activity dialog, footer sys chip, CLI version chip | KHÔNG RÕ | rg 0; kiểm: mở bản Tauri xem còn dùng không | - |
 | QA Lab (crash watch, QA case, scenario), Pipeline board | KHÔNG RÕ | không có trong SPEC native (`SPEC-0*` chỉ nhắc 1 lần); `qa-*` 20 kênh không dùng | - |
@@ -77,17 +77,17 @@ Quyết định của chủ nhân đã khoá, không cần hỏi lại: không b
 | Tính năng | Mức | Bằng chứng | Thử |
 |---|---|---|---|
 | General, Workspace, Notify, About, Data (xuất backup), Access, Prompts | ĐỦ | `settings/page_general.rs`, `page_workspace.rs`, `page_notify.rs`, `pages/about.rs`, `page_more.rs:148-177` | T 5.1-5.3 |
-| Appearance: 30 theme, font terminal, mật độ rail | MỘT PHẦN | `page_general.rs:97-110`; thiếu theme tuỳ chỉnh, palette ngẫu nhiên, thanh chọn màu | - |
+| Appearance: 30 theme, font terminal, mật độ rail | MỘT PHẦN | W6 21/12: thêm nhóm Theme tuỳ chỉnh (`settings/custom_theme.rs`, `vm/custom_theme.rs`, qua token `ui-base` `ThemeInputs`); còn palette ngẫu nhiên | - |
 | Telegram: bật / tắt, gửi thử | MỘT PHẦN | `page_notify.rs:47-51`; thiếu token, ghép, nhóm, topic, route, template, nhận lệnh | - |
 | Remote điện thoại: bật, QR ghép, danh sách, thu hồi | MỘT PHẦN | `page_remote.rs:61-126`, `pair_qr.rs`; thiếu relay, push, guard, access log, role, share link, APK | - |
 | Accounts: chọn account Claude / Codex | MỘT PHẦN | `page_more.rs:73-85` (chữ "set.accounts.addLater"); thiếu thêm, đăng nhập lại, xoá | U |
 | GitHub accounts, capture dir | MỘT PHẦN | `page_more.rs:84-142` (github_card 84, capture_card 129) chỉ đọc; thiếu thêm / mặc định / xoá, đổi thư mục | - |
-| Extensions + Hooks (cài, MCP, đăng nhập, hooks bật / tắt / thử) | CHƯA CÓ | chỉ bật / tắt theo project ở `features/agent/session.rs:92-200`; `ext-*` + `hooks-*` 11 kênh không dùng | - |
-| Onboarding tour, setup checklist | CHƯA CÓ | rg 0 | - |
+| Extensions + Hooks (cài, MCP, đăng nhập, hooks bật / tắt / thử) | MỘT PHẦN | W6 21/12: `features/extensions/` (hooks list + bật / tắt + thử có che secret, trạng thái CLI + plugin + MCP, chỉ đọc) nằm ở trang Tích hợp; còn cài / gỡ plugin, đăng nhập MCP, `ext-source` | - |
+| Onboarding tour, setup checklist | XONG BẢN ĐẦU | W6: `features/onboarding/` (tour 3 bước + checklist notify / toast / statusLine / hooks), tự mở lần đầu qua `Root::offer_intro`; còn chip "Setup: n left" ở statusbar | - |
 | Update: kiểm, tải, cài, bỏ qua, tự động | ĐỦ | `settings/update_view.rs:12-195`, `host-core/src/update.rs` | - |
-| What's new, Tips | CHƯA CÓ | rg 0 | - |
-| Backup khôi phục, bug report, capture shot, statusline bật / tắt | CHƯA CÓ | `backup-apply`, `bug-report-*`, `capture-*`, `statusline-*` không dùng | - |
-| Nhập prefs UI từ bản Tauri (theme, ghim, layout, queue) | CHƯA CÓ | `host-core/src/prefs_boot.rs` không ai gọi (rg chỉ ra `lib.rs:43`); `prefs-import` không dùng | - |
+| What's new, Tips | MỘT PHẦN | W6: What's new (`features/onboarding/whats_new.rs`, 3 bản mới nhất, mở khi nâng bản, nút ở trang Giới thiệu); còn Tips | - |
+| Backup khôi phục, bug report, capture shot, statusline bật / tắt | MỘT PHẦN | W6: backup restore (chọn file, chọn mục, 1 hộp xác nhận có tên file), bug report (che secret trước khi lưu zip), statusline + hooks bật trong checklist; còn capture shot | - |
+| Nhập prefs UI từ bản Tauri (theme, ghim, layout, queue) | ĐỦ code | `boot/first_run.rs::import_prefs` (lần mở release đầu, sau `facade::prepare`) -> `host_core::prefs_boot::import_into`, đọc `webstorage-export.json` rồi LevelDB WebView2 `ccm\shell-webview\EBWebView\Default\Local Storage\leveldb`; dấu `imported` trong `prefs.json`; key native đã đổi giữ nguyên; chưa kiểm LevelDB thật | - |
 | Ghép desktop - desktop (SPEC-11) | CHƯA CÓ | WP-11.* '-'; KHÔNG có ở bản cũ, không chặn việc thay | - |
 
 ### 2.5 Vỏ hệ điều hành (phần của `apps/shell`)
@@ -113,9 +113,9 @@ Số liệu tổng: mục 5.
 | Tự khởi động | ĐỦ code | giữ giá trị `Run\Orrery` cũ qua cài lại (`hooks.nsh` POSTINSTALL). Chưa thử (A4) |
 | Icon + tray | ĐỦ code | `apps/win/app.ico`, `assets/tray` 48 PNG. Thử tray - |
 | Update | MỘT PHẦN | minisign + sha256 + feed GitHub (`host-core/src/update/*`); cần bản stable đầu tiên + khoá (A3) |
-| Đọc cài đặt / dữ liệu bản cũ | CHƯA CÓ | A1 (thư mục) + mục 2.4 (prefs UI) |
+| Đọc cài đặt / dữ liệu bản cũ | ĐỦ code | G1 + G4 xong (WIN-DATA17, WIN-FIRSTRUN19, W3 21/12); cần kiểm trên Windows thật |
 | Chạy một bản | ĐỦ code | chặn khi Tauri đang chạy: Tauri phải thoát hẳn trước khi mở native |
-| Cổng 4317 / hook Claude Code | CHƯA CÓ | A1: release đang ép 4437 + thư mục dev. Mặc định host-core cho release là 4317 + `%LOCALAPPDATA%\ccm` (`host-core/src/config.rs:180-184`), chỉ cần bỏ phần đè |
+| Cổng 4317 / hook Claude Code | ĐỦ code | release: `vm/core_env.rs` `Identity::Real` = `%LOCALAPPDATA%\ccm`, 4317, keyring `Orrery`; dev / test / e2e = `%APPDATA%\ccm-native-win-dev`, 4437, `Orrery Win Dev`; test `core_env/tests.rs`, `tests/data_release.rs` |
 | Cờ cách ly dev (`CCM_DATA_DIR`, `ORRERY_WIN_PREFS_DIR`) | ĐỦ | giữ nguyên cho test, chỉ đổi mặc định của release |
 
 ## 4. Thứ tự và gói việc (mỗi gói một agent)
@@ -124,19 +124,19 @@ Vùng file lấy từ `SPEC-12-orca-parity.md` mục 2 (OP1..OP10). Gói nào ch
 
 | Gói | Việc | Vùng file | Phụ thuộc | Cỡ | Song song với OP |
 |---|---|---|---|---|---|
-| G1 DATA-REAL (A1) | release dùng `%LOCALAPPDATA%\ccm`, cổng mặc định, keyring `Orrery`; dev giữ nguyên; thêm test; kiểm `orrery-bridge` + `instance.json` tìm thấy native | `vm/core_env.rs`, `boot/single.rs`, `vm/git_process.rs`, `tests/core_host.rs` | không | S | Có (ngoài vùng OP) |
+| G1 DATA-REAL (A1) | XONG (WIN-DATA17 `54cce906`, soát lại W3 21/12): release dùng `%LOCALAPPDATA%\ccm`, cổng mặc định, keyring `Orrery`; dev giữ nguyên; thêm test; kiểm `orrery-bridge` + `instance.json` tìm thấy native | `vm/core_env.rs`, `boot/single.rs`, `vm/git_process.rs`, `tests/core_host.rs` | không | S | Có (ngoài vùng OP) |
 | G2 INSTALLER (A2, A3) | thử cài đè Tauri trên VM, thêm gỡ / nhận bản Tauri vào `hooks.nsh`, chạy dist-native thử, feed, khoá | `apps/win/nsis/`, `Packager.toml`, `scripts/dist-native*.mjs`, `.github/workflows` | G1 (cùng tên thư mục dữ liệu) | M | Có |
 | G3 QA-THẬT (A4) | chủ nhân cài bản stable thử, đi checklist: Telex TSF, tray quit, toast + trả lời, login, deep link, hook thật, mở dữ liệu cũ | `docs/qa/`, kịch bản `apps/e2e-native/scenarios` | G1, G2 | M | Có, nhưng nên sau OP3 để khỏi chụp lại |
-| G4 PREFS-IMPORT | đọc localStorage Tauri (`prefs_boot`) sang `prefs-v1.json`: theme, ghim, layout, queue, phím | file mới `vm/prefs_import.rs`, `boot/`, nối ở `window/main_win.rs` | G1; chờ OP3 (`window/`) và OP5 (`vm/prefs.rs`) | M | Sau OP3, OP5 |
+| G4 PREFS-IMPORT | XONG (WIN-FIRSTRUN19 `1dd47f5a`; W3 21/12 sửa test đỏ trên mac: nền tảng nguồn cố định `LEGACY_PLATFORM = Windows`): đọc localStorage Tauri (`prefs_boot`) sang `prefs-v1.json`: theme, ghim, layout, queue, phím | file mới `vm/prefs_import.rs`, `boot/`, nối ở `window/main_win.rs` | G1; chờ OP3 (`window/`) và OP5 (`vm/prefs.rs`) | M | Sau OP3, OP5 |
 | G5 KEYS | làm 14 phím NO_OP, hộp đổi phím dùng `kit/keycapture.rs` | `app/keymap_cmd.rs`, `app/root_ops.rs`, `features/settings/pages.rs` | OP3, OP8 | M | Sau OP3, OP8 |
 | G6 SETUP-A | Telegram wizard, accounts thêm / đăng nhập lại, GitHub accounts, DeepSeek | `features/settings/` (trang mới), `vm/` mới | OP8 | L | Sau OP8 |
 | G7 SETUP-B | Remote relay / push / guard / access log / role / share link / APK card | `features/settings/remote_*`, `vm/remote_*` mới | OP8 | L | Sau OP8; song song G6 nếu tách file |
-| G8 SETUP-C | Extensions + hooks, onboarding + checklist, What's new, bug report, backup restore, theme tuỳ chỉnh, palette ngẫu nhiên | `features/{extensions,onboarding}/` mới + settings | OP8 | L | Thư mục mới làm trước được, nối vào Settings sau OP8 |
+| G8 SETUP-C (W6 21/12: XONG PHẦN LỚN, còn palette ngẫu nhiên, chip checklist, cài / gỡ plugin) | Extensions + hooks, onboarding + checklist, What's new, bug report, backup restore, theme tuỳ chỉnh, palette ngẫu nhiên | `features/{extensions,onboarding}/` mới + settings | OP8 | L | Thư mục mới làm trước được, nối vào Settings sau OP8 |
 | G9 GIT-REMOTE | PR panel, tạo / merge, CI chip, issue; worktree menu + merge + cleanup + sweep | `features/{gitremote,worktree}/` mới; nối rail + changes | OP4, OP6 để nối | L | Thư mục mới song song, nối sau |
-| G10 FILES-EDIT | editor sửa / lưu, tạo / đổi tên / xoá, minimap, outline, HTTP panel | `features/files/`, `ui/kit/{code_editor,editor_*}.rs` | OP7 | L | Sau OP7 |
+| G10 FILES-EDIT | XONG PHẦN LỚN (W5 21/12): nút Sửa / phím E, Ctrl+S (Cmd+S trên mac) ghi qua `ccm:file-write` với `expectedMtime` (core giữ BOM + line ending), dirty + hộp Lưu / Bỏ / Huỷ khi rời file, conflict (Nạp lại / Ghi đè) khi file đổi trên đĩa, chặn file không phải UTF-8 / quá lớn (`edit_block`); tạo / đổi tên / xoá vào thùng rác (1 confirm) qua toolbar, menu chuột phải, `shift-F6`, Delete; outline (`core_vm::editor::outline`), minimap trong editor, HTTP panel (`core_vm::http_file` + `ccm:http-send`). Còn: problem bar, F12 / Shift+F12, split markdown, nhớ env HTTP theo thư mục, tô request ở dòng con trỏ, autosave (core `AUTOSAVE_DELAY_MS` chưa dùng), tô lỗi trong gutter | `features/files/`, `ui/kit/{code_editor,editor_*}.rs` | OP7 | L | Sau OP7 |
 | G11 RUN-FULL | dialog env / i18n / strings / scripts / libs / release, config edit, history, toolchain, preview Layout / Drawable / Flutter, shots, APK offer | `features/run/` + `features/preview/` mới | OP9 | L | Preview mới làm trước; Run sau OP9 |
-| G12 DEVICES-DISK-REST | devices cài APK / files / app data / APK size; disk organize + sunburst + agent data; usage, history, recap | `features/{devices,disk,usage,history}/` | OP9 | L | Sau OP9 |
-| G13 AGENT-GAPS | limit resume, attachments, session tools, checkpoints, heavy / interrupted / sleep, share mode, Review with Codex | `features/{agent,workspace}/` | OP5 | M | Sau OP5 |
+| G12 DEVICES-DISK-REST | XONG PHẦN LỚN (W7 21/12): devices cài APK + file + app data, disk organize + agent data + sunburst, usage chọn project + bảng, history recap + tìm session. Còn xem mục 2.3 cột "Còn:" | `features/{devices,disk,usage,history}/` | OP9 | L | Sau OP9 |
+| G13 AGENT-GAPS | XONG PHẦN LỚN (W4 21/12): limit resume, attachments, session tools đã có từ Round 10; thêm share mode, Review ở header pane, nút Tạo checkpoint. Còn: nút Review trong ChangesPane (W2), phím `wsShareMode` (W1), mask tên session ở rail / pane, `cp-revert-hunk` / `cp-set`, Console / Job popover | `features/{agent,workspace}/` | OP5 | M | Sau OP5 |
 | G14 SOAK | RAM, CPU ẩn, 6 pane 8 giờ (WP-09.8b), bench | `apps/e2e-native/perf/` | G1 trở đi | M | Có, ít file |
 
 Thứ tự đề xuất: G1 -> G2 -> G3 (xong mới bỏ được Tauri nếu chủ nhân chấp nhận thiếu nhóm B, dùng bản cũ cho phần thiếu qua git / editor ngoài) -> G4, G5 -> G6, G7 -> G10, G9 -> G8, G11, G12 -> G13 -> G14.

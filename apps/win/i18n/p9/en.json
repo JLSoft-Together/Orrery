@@ -55,5 +55,5 @@
   "devices.reload": "Reload",
   "devices.busy": "Working on {what}",
   "devices.avdError": "Emulators: {error}",
-  "devices.gaps": "App data, device files, logcat and APK size are not in the native app yet."
+  "devices.gaps": "Logcat is not in the native app yet."
 }

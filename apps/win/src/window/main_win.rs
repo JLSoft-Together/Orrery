@@ -69,6 +69,7 @@ pub fn install_globals(opts: &StartOpts, os_dark: bool, cx: &mut App) {
     fonts::register(cx);
     cx.set_global(crate::term::LocalPty(opts.pty));
     let store = if opts.prefs { PrefsStore::load(crate::vm::prefs::dir()) } else { PrefsStore::memory(Default::default()) };
+    crate::ui::theme::set_inputs(crate::vm::custom_theme::inputs(&store.prefs));
     let saved_theme = store.prefs.theme.as_deref().and_then(ThemeId::parse);
     let saved_locale = store.prefs.locale.as_deref().and_then(Locale::parse);
     cx.set_global(store);
@@ -287,6 +288,10 @@ pub fn run(opts: StartOpts) {
                 services.notes = Arc::new(crate::vm::notes::FileNoteStore::new(&dir));
             }
         }
+        #[cfg(feature = "host")]
+        if let Some(w) = wiring.as_ref().filter(|_| !fixture) {
+            services.share = Arc::new(crate::vm::share::CoreShare(w.slot.clone()));
+        }
         let (w, h) = opts.size;
         let frame = super::frame::MainFrame { look: super::look::LookStore::new(&crate::boot::single::data_dir(), wiring_slot(&wiring)), slot: wiring_slot(&wiring), notifier: services.notifier.clone(), hide_on_close: wiring.is_some() };
         let use_saved = matches!(opts.source, SourceKind::Core) && opts.prefs && opts.size == StartOpts::default().size;
@@ -317,6 +322,9 @@ pub fn run(opts: StartOpts) {
                 root.update(cx, |r, cx| {
                     r.restore_start_layout(window, cx);
                     r.offer_restore(window, cx);
+                    if matches!(opts2.source, SourceKind::Core) && !cfg!(feature = "e2e") {
+                        r.offer_intro(window, cx);
+                    }
                 });
             }
             root

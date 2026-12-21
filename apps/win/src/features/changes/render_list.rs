@@ -46,6 +46,12 @@ impl ChangesView {
                 this.request_discard_all(cx)
             }))
         });
+        let discard_staged = (sec == Sec::Staged && any).then(|| {
+            kit::icon_button("chg-discard-staged", Icon::Undo, cx).debug_selector(|| "chg-discard-staged".to_owned()).tooltip(kit::tip(t(cx, "changes.discardStaged"))).on_click(cx.listener(|this, _, _, cx| {
+                cx.stop_propagation();
+                this.request_discard_staged(cx)
+            }))
+        });
         let action = match sec {
             Sec::Conflicts => None,
             Sec::Changes => any.then(|| {
@@ -81,6 +87,7 @@ impl ChangesView {
             .child(kit::icon(if collapsed { Icon::ChevronRight } else { Icon::ChevronDown }, Tone::Tertiary, cx))
             .child(div().flex_1())
             .children(discard)
+            .children(discard_staged)
             .children(action);
         div().w_full().pt(Space::XL).pb(Space::XS).pl(Space::XS).pr(Space::XL).debug_selector(move || format!("{sel}-box")).child(row).into_any_element()
     }

@@ -69,6 +69,11 @@ fn command(run: &Run) -> Command {
         use std::os::windows::process::CommandExt;
         c.creation_flags(0x0800_0000);
     }
+    #[cfg(unix)]
+    {
+        use std::os::unix::process::CommandExt;
+        c.process_group(0);
+    }
     c
 }
 
@@ -88,6 +93,12 @@ fn kill_tree(child: &mut Child) {
 
 #[cfg(not(windows))]
 fn kill_tree(child: &mut Child) {
+    let _ = Command::new("kill")
+        .args(["-KILL", "--", &format!("-{}", child.id())])
+        .stdin(Stdio::null())
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
+        .status();
     let _ = child.kill();
     let _ = child.wait();
 }
@@ -145,6 +156,7 @@ pub fn exec(run: &Run) -> Result<GitOutput, GitError> {
     let code = wait(&mut child, run.timeout, run.cancel)?;
     let whole = out_done.recv_timeout(PIPE_GRACE).is_ok();
     if !whole && run.env == Env::Plain {
+        kill_tree(&mut child);
         return Err(GitError::TimedOut);
     }
     if whole {

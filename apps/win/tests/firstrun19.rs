@@ -225,3 +225,27 @@ fn the_tauri_settings_are_imported_once_and_never_while_tauri_runs() {
     let doc: Value = serde_json::from_str(&std::fs::read_to_string(data.join("prefs.json")).expect("prefs.json")).expect("json");
     assert_eq!(doc["imported"]["count"], json!(2));
 }
+
+#[test]
+fn a_value_changed_in_the_native_app_wins_over_the_tauri_one() {
+    let t = Tmp::new("kept");
+    let data = t.data();
+    put(&data, "webstorage-export.json", r#"{"local":{"ccm.theme":"dark","ccm.locale":"vi"}}"#);
+    put(&data, "prefs.json", r#"{"format":"orrery-prefs","version":1,"rev":1,"values":{"ccm.theme":"light"},"revs":{"ccm.theme":1}}"#);
+    let core = temp_core(&t);
+    let prefs = core.prefs().expect("prefs");
+    assert_eq!(prefs.get("ccm.theme").as_deref(), Some("light"));
+    assert_eq!(first_run::import_prefs(&core, false), ImportStep::Done { added: 1, rejected: 0 });
+    assert_eq!(prefs.get("ccm.theme").as_deref(), Some("light"));
+    assert_eq!(prefs.get("ccm.locale").as_deref(), Some("vi"));
+    facade::shutdown(&core);
+}
+
+#[test]
+fn the_tauri_webview_folder_follows_the_data_folder_unless_moved() {
+    let data = Path::new("/tmp/x/ccm");
+    assert_eq!(first_run::legacy_webview_dir(data, None), data.join("shell-webview"));
+    assert_eq!(first_run::legacy_webview_dir(data, Some("  ".into())), data.join("shell-webview"));
+    assert_eq!(first_run::legacy_webview_dir(data, Some("/w".into())), PathBuf::from("/w"));
+    assert_eq!(first_run::LEGACY_PLATFORM, host_core::prefs_boot::Platform::Windows);
+}

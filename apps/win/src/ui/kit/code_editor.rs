@@ -4,6 +4,7 @@ use super::editor_buf::Pos;
 use super::editor_keys::key_edit;
 use super::editor_scrollbar::{SbState, ScrollSrc, bars};
 use super::editor_state::EditorState;
+use super::minimap::{MinimapRow, MinimapTone};
 use crate::ui::fonts;
 use crate::ui::syntax::CodeSyntax;
 use crate::ui::theme::{mix, theme};
@@ -82,6 +83,10 @@ impl CodeEditor {
 
     pub fn line_count(&self) -> usize {
         self.st.buf().line_count()
+    }
+
+    pub fn minimap_rows(&self) -> Vec<MinimapRow> {
+        self.st.buf().lines().iter().map(|l| MinimapRow::of_line(l, MinimapTone::Plain)).collect()
     }
 
     pub fn caret(&self) -> Pos {

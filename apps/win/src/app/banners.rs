@@ -102,8 +102,24 @@ impl Root {
         Some(row.into_any_element())
     }
 
+    fn share_banner(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
+        if !crate::vm::share::is_on(cx) {
+            return None;
+        }
+        let row = kit::banner(Icon::Shield, Status::Waiting, cx)
+            .debug_selector(|| "banner.share".into())
+            .child(kit::strong(t(cx, "share.bar.title"), kit::Tone::Primary, cx))
+            .child(div().flex_1().min_w_0().child(kit::truncate(t(cx, "share.bar.hint"))))
+            .child(
+                kit::button_sized("share-off", None, t(cx, "share.bar.off"), ButtonKind::Ghost, ButtonSize::Xs, true, cx)
+                    .debug_selector(|| "banner.share.off".into())
+                    .on_click(cx.listener(|this, _, _, cx| this.toggle_share(cx))),
+            );
+        Some(row.into_any_element())
+    }
+
     pub(super) fn banners(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
-        let list: Vec<AnyElement> = [self.away_banner(cx), self.port_banner(cx)].into_iter().flatten().collect();
+        let list: Vec<AnyElement> = [self.share_banner(cx), self.away_banner(cx), self.port_banner(cx)].into_iter().flatten().collect();
         if list.is_empty() {
             return None;
         }

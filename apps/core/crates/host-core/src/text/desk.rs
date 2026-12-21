@@ -59,8 +59,13 @@ impl DeskText {
     }
 
     pub fn backup_detail(&self, names: &[String]) -> String {
+        self.backup_detail_for(None, names)
+    }
+
+    pub fn backup_detail_for(&self, file: Option<&str>, names: &[String]) -> String {
         let list: Vec<String> = names.iter().map(|n| format!("• {n}")).collect();
-        format!("{}\n\n{}", list.join("\n"), self.tx("host.desk.backup.detailTail"))
+        let head = file.map(|f| format!("{}\n\n", self.txa("host.desk.backup.file", &Args::new().set("file", f)))).unwrap_or_default();
+        format!("{head}{}\n\n{}", list.join("\n"), self.tx("host.desk.backup.detailTail"))
     }
 
     pub fn build_title(&self, dirs: i64, size: &str) -> String {
@@ -227,6 +232,10 @@ mod tests {
         let detail = en.backup_detail(&["A".into(), "B".into()]);
         assert!(detail.starts_with("• A\n• B\n\nThese values replace"));
         assert_eq!(desk_text("vi").backup_title(1), "Nhập 1 mục và khởi động lại Orrery?");
+        let named = en.backup_detail_for(Some("a.json"), &["A".into()]);
+        assert!(named.starts_with("File: a.json\n\n• A\n\n"));
+        assert!(desk_text("vi").backup_detail_for(Some("a.json"), &["A".into()]).starts_with("Tệp: a.json\n\n"));
+        assert_eq!(en.backup_detail_for(None, &["A".into()]), en.backup_detail(&["A".into()]));
     }
 
     #[test]

@@ -1,0 +1,9 @@
+{
+  "changes.discardStaged": "Discard all staged",
+  "changes.confirm.discardStaged": "Discard {count} staged files? Files that are only staged go to the trash and return to HEAD. Files that also have unstaged edits are only unstaged, the edits stay. New files go to the trash.",
+  "log.row.incoming": "Incoming Changes",
+  "log.range.outgoing": "{count} commits ahead of {base}",
+  "log.range.incoming": "{count} commits behind, merge base {base}",
+  "log.range.error": "Could not read the changes of this range",
+  "log.range.loading": "Reading changes"
+}

@@ -1,10 +1,10 @@
-use super::pages::ShortcutItem;
+use super::pages::{Flat, ShortcutItem};
 use super::view::SettingsView;
 use crate::ui::i18n::{t, t_args};
 use crate::ui::kit::{CaptureModel, CaptureOutcome, CaptureState, KeyInput};
 use crate::vm::prefs_store;
 use core_vm::shortcuts::{Bindings, ReservedReason};
-use gpui::{App, Context, FocusHandle, Focusable, Window};
+use gpui::{App, Context, FocusHandle, Focusable, ScrollStrategy, UniformListScrollHandle, Window};
 use std::rc::Rc;
 
 pub type ItemsFn = Rc<dyn Fn(&App) -> Vec<ShortcutItem>>;
@@ -23,11 +23,12 @@ pub struct KeyEdit {
     pub(super) editing: Option<String>,
     pub(super) model: CaptureModel,
     pub(super) focus: FocusHandle,
+    pub(super) scroll: UniformListScrollHandle,
 }
 
 impl KeyEdit {
     pub fn new(cx: &mut Context<SettingsView>) -> KeyEdit {
-        KeyEdit { host: None, editing: None, model: CaptureModel::new(false), focus: cx.focus_handle() }
+        KeyEdit { host: None, editing: None, model: CaptureModel::new(false), focus: cx.focus_handle(), scroll: UniformListScrollHandle::new() }
     }
 }
 
@@ -72,8 +73,20 @@ impl SettingsView {
         self.keys.model = CaptureModel::new(host.mac);
         self.keys.model.start();
         self.keys.editing = Some(id.to_owned());
+        self.scroll_to_key_row(id);
         window.focus(&self.keys.focus, cx);
         cx.notify();
+    }
+
+    pub fn key_row_ix(&self, id: &str) -> Option<usize> {
+        let n = self.shortcuts.iter().position(|r| r.id.as_deref() == Some(id))?;
+        self.shortcut_flat().iter().position(|f| *f == Flat::Item(n))
+    }
+
+    fn scroll_to_key_row(&self, id: &str) {
+        if let Some(ix) = self.key_row_ix(id) {
+            self.keys.scroll.scroll_to_item(ix, ScrollStrategy::Nearest);
+        }
     }
 
     pub fn restart_key_edit(&mut self, window: &mut Window, cx: &mut Context<Self>) {

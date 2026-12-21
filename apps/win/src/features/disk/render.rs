@@ -69,7 +69,8 @@ impl DiskView {
         let mode = self.mode;
         let seg = kit::segmented(cx)
             .child(kit::segment("disk-mode-list", t(cx, "disk.mode.list"), mode == DiskMode::List, cx).on_click(cx.listener(|this, _, _, cx| this.set_mode(DiskMode::List, cx))))
-            .child(kit::segment("disk-mode-map", t(cx, "disk.mode.map"), mode == DiskMode::Map, cx).on_click(cx.listener(|this, _, _, cx| this.set_mode(DiskMode::Map, cx))));
+            .child(kit::segment("disk-mode-map", t(cx, "disk.mode.map"), mode == DiskMode::Map, cx).on_click(cx.listener(|this, _, _, cx| this.set_mode(DiskMode::Map, cx))))
+            .child(kit::segment("disk-mode-sun", t(cx, "disk.mode.sun"), mode == DiskMode::Sun, cx).on_click(cx.listener(|this, _, _, cx| this.set_mode(DiskMode::Sun, cx))));
         let scanning = self.progress.is_some();
         let scan = if scanning {
             kit::button("disk-scan-cancel", Some(Icon::Stop), t(cx, "disk.scanCancel"), ButtonKind::Secondary, true, cx)
@@ -131,6 +132,9 @@ impl DiskView {
             Load::Ready(c) if c.items.is_empty() => kit::empty_state(Icon::Folder, t(cx, "disk.emptyTitle"), t(cx, "disk.emptyBody"), cx).into_any_element(),
             Load::Ready(c) => {
                 let items = c.items.clone();
+                if self.mode == DiskMode::Sun {
+                    return self.sunburst(cx).into_any_element();
+                }
                 if self.mode == DiskMode::Map {
                     return self.treemap(&items, cx).into_any_element();
                 }

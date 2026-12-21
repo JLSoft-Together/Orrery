@@ -412,5 +412,19 @@
   "upd.error.denied": "Không thể bắt đầu cập nhật từ cửa sổ này.",
   "upd.error.unknown": "Cập nhật không thành công. Thử lại sau.",
   "host.dialog.expired": "Một yêu cầu chờ câu trả lời quá lâu nên đã bị huỷ.",
-  "log.push.noBranch": "Không có gì để push: HEAD không nằm trên branch nào."
+  "log.push.noBranch": "Không có gì để push: HEAD không nằm trên branch nào.",
+  "share.chip": "Share mode",
+  "share.state.on": "bật",
+  "share.state.off": "tắt",
+  "share.chip.help": "Ẩn tên session, project và branch khi chia sẻ màn hình ({state}). Ctrl+Alt+H",
+  "share.bar.title": "Share mode đang bật",
+  "share.bar.hint": "Tên session, project, branch, ghi chú và tiêu đề cửa sổ bị ẩn. Thông báo mask email, đường dẫn người dùng và token. Nội dung terminal và file vẫn hiện. Ctrl+Alt+H để tắt.",
+  "share.bar.off": "Tắt",
+  "share.toast.on": "Share mode bật: tên được ẩn",
+  "share.toast.off": "Share mode đã tắt",
+  "cmd.shareMode": "Bật / tắt share mode",
+  "pane.review": "Review with Codex",
+  "agent.turn.take": "Tạo checkpoint",
+  "agent.turn.taken": "Đã lưu checkpoint",
+  "agent.turn.takeFailed": "Không lưu được checkpoint: {error}"
 }

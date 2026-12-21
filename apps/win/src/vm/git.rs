@@ -175,6 +175,10 @@ pub trait GitSource: Send + Sync {
         Err(GitError::Unavailable)
     }
 
+    fn discard_staged(&self, _repo: &str, _change: &GitFileChange, _seen: u64) -> Result<(), GitError> {
+        Err(GitError::Unavailable)
+    }
+
     fn stamp(&self, _repo: &str) -> Result<IndexStamp, GitError> {
         Err(GitError::Unavailable)
     }

@@ -150,14 +150,21 @@ impl WorkspaceView {
         let mut inner =
             div().debug_selector(move || format!("ws.head.{g}.inner")).relative().flex().flex_none().items_center().gap(Space::XS).child(probe(slot.clone(), Part::Inner));
         if let (false, Some(n)) = (chips_in_menu(level), info.changes) {
-            let sid = sid.to_owned();
+            let (sid, review_sid) = (sid.to_owned(), sid.to_owned());
             let label = t_args(cx, "pane.viewChanges", &[("count", n.to_string())]);
             let ink = theme(cx).ink_muted;
-            inner = inner.child(
-                fold_pill(("pane-changes", id.0), Icon::Diff, label, ink, bare, cx)
-                    .cursor_pointer()
-                    .on_click(cx.listener(move |_, _, _, cx| cx.emit(WorkspaceEvent::ViewDiff(sid.clone())))),
-            );
+            inner = inner
+                .child(
+                    fold_pill(("pane-changes", id.0), Icon::Diff, label, ink, bare, cx)
+                        .cursor_pointer()
+                        .on_click(cx.listener(move |_, _, _, cx| cx.emit(WorkspaceEvent::ViewDiff(sid.clone())))),
+                )
+                .child(
+                    fold_pill(("pane-review", id.0), Icon::Codex, t(cx, "pane.review"), ink, bare, cx)
+                        .debug_selector(move || format!("ws.head.{g}.review"))
+                        .cursor_pointer()
+                        .on_click(cx.listener(move |_, _, _, cx| cx.emit(WorkspaceEvent::Review(review_sid.clone())))),
+                );
         }
         let status_el = status_pill(("pane-status", id.0), status, cx);
         inner = inner.children(self.clash_chip(id, sid, bare, cx));

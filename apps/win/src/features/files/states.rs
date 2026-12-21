@@ -93,6 +93,10 @@ impl FilesView {
     }
 
     fn text_panel(&mut self, cx: &mut Context<Self>) -> AnyElement {
+        if self.edit.is_some() {
+            return self.edit_panel(cx);
+        }
+        let block = self.edit_block.map(|k| kit::notice(t(cx, k), cx).mx(Space::LG).mb(Space::XS));
         let strip = self.mode_strip(cx);
         let body = if self.doc.md_on() {
             self.md_panel(cx)
@@ -101,7 +105,7 @@ impl FilesView {
         } else {
             self.code_panel(cx)
         };
-        div().size_full().flex().flex_col().children(strip).child(body).into_any_element()
+        div().size_full().flex().flex_col().children(strip).children(block).child(body).into_any_element()
     }
 
     pub(super) fn tree_state(&self, text: SharedString, retry: bool, cx: &mut Context<Self>) -> AnyElement {
@@ -148,7 +152,8 @@ impl FilesView {
         let notice = self.syntax.is_limited().then(|| kit::caption(t(cx, "files.plain"), cx).px(Space::LG).py(Space::XS));
         let (visible, entity) = (self.code.visible(wrap), cx.entity());
         let map = kit::Minimap::new("files-minimap", self.mini.clone(), visible).on_seek(move |line, _, cx| entity.update(cx, |v, cx| v.seek(line, cx)));
-        let code = div().flex_1().min_h_0().flex().child(div().flex_1().min_w_0().child(self.code_stage(view, cx))).child(map);
+        let outline = self.right_panels(cx);
+        let code = div().flex_1().min_h_0().flex().child(div().flex_1().min_w_0().child(self.code_stage(view, cx))).child(map).children(outline);
         div().flex_1().min_h_0().w_full().flex().flex_col().py(Space::SM).children(notice).child(code).into_any_element()
     }
 }

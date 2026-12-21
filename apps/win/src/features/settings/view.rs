@@ -32,6 +32,9 @@ pub struct SettingsView {
     pub(super) env: core_vm::settings::SettingsEnv,
     pub(super) update_wait: Wait,
     pub(super) update_confirm: bool,
+    pub(super) restore: super::restore::Restore,
+    pub(super) bug: super::bug_report::Bug,
+    pub(super) integrations_extra: Option<gpui::AnyView>,
     pub(super) update_channel: Option<&'static str>,
     pub(super) access_busy: bool,
     pub(super) access_focus: FocusHandle,
@@ -101,6 +104,9 @@ impl SettingsView {
             env: super::registry::win_env(),
             update_wait: Wait::default(),
             update_confirm: false,
+            restore: super::restore::Restore::default(),
+            bug: super::bug_report::Bug::default(),
+            integrations_extra: None,
             update_channel: None,
             access_busy: false,
             access_focus: cx.focus_handle().tab_stop(true),
@@ -126,6 +132,11 @@ impl SettingsView {
         self.drop_key_edit();
         self.remember_page(cx);
         self.load_page(cx);
+        cx.notify();
+    }
+
+    pub fn set_integrations_extra(&mut self, view: gpui::AnyView, cx: &mut Context<Self>) {
+        self.integrations_extra = Some(view);
         cx.notify();
     }
 
@@ -204,7 +215,7 @@ impl Render for SettingsView {
         let head = self.nav_head(cx);
         let nav = self.nav(cx);
         let status = self.status_line(cx);
-        let dialog = self.update_dialog(cx);
+        let dialog = self.update_dialog(cx).or_else(|| self.restore_dialog(cx)).or_else(|| self.bug_dialog(cx));
         let searching = !self.query.trim().is_empty();
         let fill = !searching && self.page == SettingsPage::Shortcuts;
         let title = (!searching).then(|| super::look::page_title(t(cx, self.page.key()), cx));
@@ -236,6 +247,10 @@ impl Render for SettingsView {
                 if ev.keystroke.key == "escape" {
                     if this.update_confirm_open() {
                         this.dismiss_install(cx);
+                    } else if this.restore_open() {
+                        this.cancel_restore(cx);
+                    } else if this.bug_open() {
+                        this.close_bug(cx);
                     } else if this.dismiss_key_edit(window, cx) {
                         cx.notify();
                     } else if !this.query.is_empty() {
@@ -262,6 +277,8 @@ impl Render for SettingsView {
 
 pub enum SettingsEvent {
     Back,
+    ShowTour,
+    ShowWhatsNew,
 }
 
 impl EventEmitter<SettingsEvent> for SettingsView {}

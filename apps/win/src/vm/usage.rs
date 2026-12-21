@@ -3,10 +3,11 @@ use super::orbit::ts;
 use super::state::MonitorState;
 use super::tree::{Provider, project_name, short_model};
 use jiff::{SignedDuration, Timestamp, tz::TimeZone};
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 pub const CHART_DAYS: usize = 14;
 pub const TOP_ROWS: usize = 8;
+pub const PROJECT_ROWS: usize = 60;
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct Tokens {
@@ -40,6 +41,14 @@ pub struct LimitRow {
     pub plan: Option<String>,
 }
 
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct ProjectRow {
+    pub name: String,
+    pub tokens: Tokens,
+    pub days: usize,
+    pub last_day: String,
+}
+
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct UsageView {
     pub received: bool,
@@ -50,6 +59,7 @@ pub struct UsageView {
     pub days: Vec<(String, Tokens)>,
     pub models: Vec<(String, Tokens)>,
     pub projects: Vec<(String, Tokens)>,
+    pub project_rows: Vec<ProjectRow>,
     pub limits: Vec<LimitRow>,
 }
 
@@ -77,6 +87,10 @@ fn limit_rows(p: Provider, l: Option<&PlanLimits>, now: Timestamp) -> Vec<LimitR
 }
 
 pub fn derive(state: &MonitorState, now: Timestamp, tz: &TimeZone) -> UsageView {
+    derive_for(state, now, tz, None)
+}
+
+pub fn derive_for(state: &MonitorState, now: Timestamp, tz: &TimeZone, only: Option<&str>) -> UsageView {
     let today = day_key(now, 0, tz);
     let week_from = day_key(now, 6, tz);
     let month_from = day_key(now, 29, tz);
@@ -84,7 +98,17 @@ pub fn derive(state: &MonitorState, now: Timestamp, tz: &TimeZone) -> UsageView 
     let mut v = UsageView { received: state.usage.received, scan: state.usage.scan.clone(), ..Default::default() };
     let mut days: BTreeMap<String, Tokens> = (0..CHART_DAYS as i64).map(|b| (day_key(now, b, tz), Tokens::default())).collect();
     let (mut models, mut projects) = (BTreeMap::new(), BTreeMap::new());
+    let mut rows: BTreeMap<String, (Tokens, BTreeSet<String>)> = BTreeMap::new();
     for b in state.usage.buckets.values() {
+        let name = if b.project.is_empty() { "~".to_owned() } else { project_name(&b.project) };
+        if b.day >= month_from {
+            let e = rows.entry(name.clone()).or_default();
+            e.0.add(b);
+            e.1.insert(b.day.clone());
+        }
+        if only.is_some_and(|p| p != name) {
+            continue;
+        }
         if b.day == today {
             v.today.add(b);
         }
@@ -101,9 +125,11 @@ pub fn derive(state: &MonitorState, now: Timestamp, tz: &TimeZone) -> UsageView 
             d.add(b);
         }
         models.entry(short_model(&b.model)).or_insert_with(Tokens::default).add(b);
-        let name = if b.project.is_empty() { "~".to_owned() } else { project_name(&b.project) };
         projects.entry(name).or_insert_with(Tokens::default).add(b);
     }
+    v.project_rows = rows.into_iter().map(|(name, (tokens, days))| ProjectRow { name, tokens, days: days.len(), last_day: days.last().cloned().unwrap_or_default() }).collect();
+    v.project_rows.sort_by(|a, b| b.tokens.total().cmp(&a.tokens.total()).then_with(|| a.name.cmp(&b.name)));
+    v.project_rows.truncate(PROJECT_ROWS);
     v.days = days.into_iter().collect();
     v.models = top(models);
     v.projects = top(projects);
@@ -157,6 +183,23 @@ mod tests {
         let mut s = MonitorState::default();
         s.apply(Event::UsageUpdated(Vec::new()));
         assert!(derive(&s, now, &tz).received);
+    }
+
+    #[test]
+    fn project_filter_scopes_totals_but_keeps_every_project_row() {
+        let now = Timestamp::now();
+        let tz = TimeZone::system();
+        let state = MonitorState::from_snapshot(snapshot(now));
+        let all = derive(&state, now, &tz);
+        assert!(all.project_rows.len() >= 2);
+        assert!(all.project_rows.windows(2).all(|w| w[0].tokens.total() >= w[1].tokens.total()));
+        let only = derive_for(&state, now, &tz, Some("orrery"));
+        assert_eq!(only.project_rows, all.project_rows);
+        assert_eq!(only.projects.len(), 1);
+        assert!(only.month.total() < all.month.total() && only.month.total() > 0);
+        let row = all.project_rows.iter().find(|r| r.name == "orrery").unwrap();
+        assert_eq!(row.tokens, only.month);
+        assert!(row.days >= 1 && !row.last_day.is_empty());
     }
 
     #[test]

@@ -14,6 +14,24 @@ fn upstream_hash<'a>(refs: &'a RefsOk, upstream: &str) -> Option<&'a str> {
     all.filter(|r: &&LogRef| r.reference == full || r.name == upstream).map(|r| r.hash.as_str()).find(|h| !h.is_empty())
 }
 
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Tracking {
+    pub upstream: String,
+    pub upstream_hash: String,
+    pub head: String,
+    pub ahead: usize,
+    pub behind: usize,
+}
+
+pub fn tracking(refs: &RefsOk) -> Option<Tracking> {
+    let branch = refs.head.branch.as_deref()?;
+    let head = refs.head.hash.clone().filter(|h| !h.is_empty())?;
+    let local = refs.local.iter().find(|l| l.name == branch && !l.gone)?;
+    let upstream = local.upstream.clone()?;
+    let upstream_hash = upstream_hash(refs, &upstream)?.to_owned();
+    Some(Tracking { upstream, upstream_hash, head, ahead: usize::try_from(local.ahead).unwrap_or(0), behind: usize::try_from(local.behind).unwrap_or(0) })
+}
+
 fn ancestors<'a>(by_hash: &HashMap<&'a str, &'a LogCommit>, start: &str) -> HashSet<&'a str> {
     let mut seen = HashSet::new();
     let mut stack: Vec<&str> = by_hash.get_key_value(start).map(|(k, _)| *k).into_iter().collect();
@@ -85,6 +103,26 @@ mod tests {
         let mut v: Vec<String> = set.into_iter().collect();
         v.sort();
         v
+    }
+
+    #[test]
+    fn tracking_reads_the_upstream_tip_and_both_counts() {
+        let mut r = refs(2, Some("u"));
+        r.local[0].behind = 3;
+        let t = tracking(&r).expect("tracking");
+        assert_eq!((t.upstream_hash.as_str(), t.head.as_str(), t.ahead, t.behind), ("u", "c", 2, 3));
+        assert_eq!(t.upstream, "origin/main");
+    }
+
+    #[test]
+    fn tracking_needs_a_live_upstream_with_a_known_tip() {
+        assert!(tracking(&refs(2, None)).is_none());
+        let mut gone = refs(2, Some("u"));
+        gone.local[0].gone = true;
+        assert!(tracking(&gone).is_none());
+        let mut none = refs(2, Some("u"));
+        none.local[0].upstream = None;
+        assert!(tracking(&none).is_none());
     }
 
     #[test]

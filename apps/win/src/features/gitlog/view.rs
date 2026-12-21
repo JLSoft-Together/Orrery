@@ -36,7 +36,7 @@ pub struct LogView {
     pub(super) deps: LogDeps,
     pub(super) state: LogState,
     pub(super) info: Option<CommitInfo>,
-    info_hash: Option<String>,
+    pub(super) info_hash: Option<String>,
     pub(super) collapsed: BTreeSet<String>,
     pub(super) tree: Vec<ChangesTreeRow>,
     pub(super) diff: FileDiff,
@@ -60,8 +60,12 @@ pub struct LogView {
     pub(super) outgoing: std::collections::HashSet<String>,
     pub(super) boundary: Option<usize>,
     debounce: Timer,
-    diff_token: u64,
-    contains_token: u64,
+    pub(super) diff_token: u64,
+    pub(super) contains_token: u64,
+    pub(super) range_token: u64,
+    pub(super) range: Option<super::range::RangeSel>,
+    pub(super) tracking: Option<core_vm::git_refs::Tracking>,
+    pub(super) incoming: bool,
     watch: Option<Task<()>>,
     _subs: Vec<Subscription>,
 }
@@ -131,6 +135,10 @@ impl LogView {
             debounce: Timer::default(),
             diff_token: 0,
             contains_token: 0,
+            range_token: 0,
+            range: None,
+            tracking: None,
+            incoming: false,
             watch: None,
             _subs: subs,
         };
@@ -215,6 +223,7 @@ impl LogView {
         let next = deliver(&mut self.state, reply, now_ms(), &zone());
         if moved {
             self.sync_outgoing();
+            self.refresh_range(cx);
         }
         if refs {
             self.rebuild_refs(cx);
@@ -239,6 +248,8 @@ impl LogView {
         if hash == self.info_hash {
             return;
         }
+        self.range = None;
+        self.range_token += 1;
         self.info_hash = hash.clone();
         self.diff_full = self.diff_full && info.is_some();
         self.info = info;
@@ -278,6 +289,9 @@ impl LogView {
     }
 
     pub(super) fn open_file(&mut self, path: &str, cx: &mut Context<Self>) {
+        if self.range.is_some() {
+            return self.open_range_file(path, cx);
+        }
         let (Some(info), Some(root)) = (self.info.as_ref(), self.state.root.clone()) else { return };
         let orig = info.files.iter().find(|f| f.path == path).and_then(|f| f.orig_path.clone());
         let hash = info.hash.clone();

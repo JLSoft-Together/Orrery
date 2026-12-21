@@ -9,6 +9,7 @@ use super::git_sample::SampleGitSource;
 use super::notes::{MemoryNoteStore, NoteStore};
 use super::notify::{LogNotifier, Notifier};
 use super::pane_input::{DevPaneInput, PaneInput, UnavailablePaneInput};
+use super::share::{MemoryShare, ShareBackend};
 use super::watch::{FsWatcher, NoWatcher, RepoWatcher};
 use std::sync::Arc;
 
@@ -22,6 +23,7 @@ pub struct Services {
     pub notifier: Arc<dyn Notifier>,
     pub watcher: Arc<dyn RepoWatcher>,
     pub notes: Arc<dyn NoteStore>,
+    pub share: Arc<dyn ShareBackend>,
 }
 
 #[cfg(feature = "host")]
@@ -52,7 +54,7 @@ impl Services {
         let files: Arc<dyn FileSource> = if fixture { Arc::new(SampleFileSource) } else { Arc::new(LocalFileSource) };
         let find: Arc<dyn FindSource> = if fixture { Arc::new(SampleFindSource::default()) } else { real_find() };
         let watcher: Arc<dyn RepoWatcher> = if fixture { Arc::new(NoWatcher) } else { Arc::new(FsWatcher) };
-        Services { input, git, git_log, files, find, notifier: Arc::new(LogNotifier), watcher, notes: Arc::new(MemoryNoteStore::default()) }
+        Services { input, git, git_log, files, find, notifier: Arc::new(LogNotifier), watcher, notes: Arc::new(MemoryNoteStore::default()), share: Arc::new(MemoryShare::default()) }
     }
 
     pub fn with_input(input: Arc<dyn PaneInput>) -> Services {

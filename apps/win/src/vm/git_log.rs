@@ -1,3 +1,4 @@
+use super::git_range::RangeInfo;
 use core_vm::derive::local::Zone;
 use core_vm::git_refs::{LogCmd, LogPage, LogQuery, LogState, RefsOk};
 use serde_json::{Value, json};
@@ -15,6 +16,14 @@ pub trait GitLogSource: Send + Sync {
     fn commit(&self, root: &str, hash: &str) -> Value;
     fn contains(&self, root: &str, hash: &str) -> Result<Vec<String>, String>;
     fn diff(&self, root: &str, hash: &str, path: &str, orig_path: Option<&str>) -> Result<LogDiff, String>;
+
+    fn range(&self, _root: &str, _head: &str, _other: &str, _tip: &str) -> Result<RangeInfo, String> {
+        Err(UNAVAILABLE.to_owned())
+    }
+
+    fn range_diff(&self, _root: &str, _from: &str, _to: &str, _path: &str, _orig: Option<&str>) -> Result<LogDiff, String> {
+        Err(UNAVAILABLE.to_owned())
+    }
 }
 
 pub const UNAVAILABLE: &str = "unavailable";

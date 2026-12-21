@@ -125,7 +125,8 @@ impl ChangesView {
                 let shown: Vec<String> = p.changes.iter().take(super::flow::PREVIEW_LINES).map(|f| f.path.clone()).collect();
                 let more = p.changes.len().saturating_sub(shown.len());
                 let tail = if more > 0 { vec![t_args(cx, "changes.confirm.discardAllMore", &[("count", more.to_string())]).to_string()] } else { Vec::new() };
-                (t_args(cx, "changes.confirm.discardAll", &[("count", p.changes.len().to_string())]), SharedString::from([shown, tail].concat().join("\n")), "changes.discardAll")
+                let key = if p.staged { "changes.confirm.discardStaged" } else { "changes.confirm.discardAll" };
+                (t_args(cx, key, &[("count", p.changes.len().to_string())]), SharedString::from([shown, tail].concat().join("\n")), "changes.discardAll")
             }
             Confirm::AbortMerge { kind, guard } => (
                 t_args(cx, "changes.merge.abortTitle", &[("kind", t(cx, super::flow::merge_key(kind)).to_string())]),
@@ -139,6 +140,7 @@ impl ChangesView {
             Confirm::SwitchBranch(name) => (t_args(cx, "changes.confirm.switch", &[("name", name.clone())]), t(cx, "changes.confirm.switchBody"), "changes.branch.switchOk"),
             Confirm::Secrets { .. } => return None,
         };
+        let body = if crate::vm::share::is_on(cx) { SharedString::from(crate::vm::share::HIDDEN) } else { body };
         let footer = kit::button_row()
             .child(kit::caption(t(cx, "changes.confirm.undoable"), cx).flex_1())
             .child(kit::button("chg-cancel", None, t(cx, "changes.cancel"), ButtonKind::Secondary, true, cx).on_click(cx.listener(|this, _, _, cx| this.cancel_pending(cx))))

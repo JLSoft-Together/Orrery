@@ -15,10 +15,12 @@ pub enum DiskTool {
     Apps,
     Move,
     Snapshots,
+    Organize,
+    AgentData,
 }
 
 impl DiskTool {
-    pub const ALL: [DiskTool; 5] = [DiskTool::Clean, DiskTool::Dupes, DiskTool::Apps, DiskTool::Move, DiskTool::Snapshots];
+    pub const ALL: [DiskTool; 7] = [DiskTool::Clean, DiskTool::Dupes, DiskTool::Apps, DiskTool::Move, DiskTool::Snapshots, DiskTool::Organize, DiskTool::AgentData];
 
     pub fn key(self) -> &'static str {
         match self {
@@ -27,6 +29,8 @@ impl DiskTool {
             DiskTool::Apps => "disk.apps.title",
             DiskTool::Move => "disk.move.title",
             DiskTool::Snapshots => "disk.snap.title",
+            DiskTool::Organize => "disk.organize.title",
+            DiskTool::AgentData => "disk.agent.title",
         }
     }
 
@@ -37,6 +41,8 @@ impl DiskTool {
             DiskTool::Apps => "disk-tool-apps",
             DiskTool::Move => "disk-tool-move",
             DiskTool::Snapshots => "disk-tool-snap",
+            DiskTool::Organize => "disk-tool-organize",
+            DiskTool::AgentData => "disk-tool-agent",
         }
     }
 }
@@ -52,6 +58,7 @@ impl gpui::EventEmitter<DiskEvent> for DiskView {}
 pub enum DiskMode {
     List,
     Map,
+    Sun,
 }
 
 pub struct DiskView {
@@ -67,6 +74,8 @@ pub struct DiskView {
     pub(super) progress: Option<DiskProgress>,
     pub(super) deleted: Option<DiskDeleteResult>,
     pub(super) busy: bool,
+    pub(super) sun_kids: std::collections::HashMap<String, Vec<crate::vm::disk_fmt::DiskEntry>>,
+    pub(super) sun_hover: Option<usize>,
     _subs: Vec<Subscription>,
 }
 
@@ -92,6 +101,8 @@ impl DiskView {
             progress: None,
             deleted: None,
             busy: false,
+            sun_kids: std::collections::HashMap::new(),
+            sun_hover: None,
             _subs: subs,
         };
         v.reload(cx);
@@ -138,6 +149,8 @@ impl DiskView {
     pub fn open(&mut self, path: &str, cx: &mut Context<Self>) {
         self.path = Some(path.to_owned());
         self.children = Load::Loading;
+        self.sun_kids.clear();
+        self.sun_hover = None;
         self.selected.clear();
         let args = dd::children_args(path, "size", CHILD_LIMIT);
         channels::request(cx, "ccm:diskmap-children", args.as_array().cloned().unwrap_or_default(), |this, r, cx| {
@@ -145,6 +158,9 @@ impl DiskView {
                 Ok(v) => dd::parse_children(&v).map_or(Load::Ready(DiskChildren::default()), Load::Ready),
                 Err(e) => Load::Failed(e),
             };
+            if this.mode == DiskMode::Sun {
+                this.load_sun_kids(cx);
+            }
             cx.notify();
         });
         cx.notify();
@@ -158,6 +174,9 @@ impl DiskView {
 
     pub fn set_mode(&mut self, mode: DiskMode, cx: &mut Context<Self>) {
         self.mode = mode;
+        if mode == DiskMode::Sun {
+            self.load_sun_kids(cx);
+        }
         cx.notify();
     }
 

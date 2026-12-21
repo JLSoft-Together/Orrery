@@ -29,6 +29,19 @@ pub fn shell_name() -> String {
 }
 
 pub fn tab_info(tab: &Tab, vm: &VmModel, cx: &App) -> TabInfo {
+    let mut info = tab_info_raw(tab, vm, cx);
+    if crate::vm::share::is_on(cx) {
+        if matches!(tab.kind, TabKind::Session(_)) && info.status != Some(Status::Stale) {
+            info.label = crate::vm::share::HIDDEN.into();
+        }
+        info.project = info.project.map(|_| crate::vm::share::HIDDEN.to_owned());
+        info.branch = info.branch.map(|_| crate::vm::share::HIDDEN.to_owned());
+        info.machine = info.machine.map(|_| crate::vm::share::HIDDEN.to_owned());
+    }
+    info
+}
+
+fn tab_info_raw(tab: &Tab, vm: &VmModel, cx: &App) -> TabInfo {
     match &tab.kind {
         TabKind::Tool(tool) => {
             let (key, lead, path) = match tool {
@@ -87,4 +100,41 @@ pub fn header_left(info: &TabInfo, cx: &App) -> Div {
 
 pub fn mode_label(mode: ViewMode, cx: &App) -> (SharedString, SharedString, bool) {
     (t(cx, "pane.terminal"), t(cx, "pane.chat"), mode == ViewMode::Chat)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::features::workspace::layout::TabId;
+    use crate::vm::fixture::FixtureSource;
+    use crate::vm::share::{self, MemoryShare};
+    use gpui::AppContext;
+    use std::sync::Arc;
+
+    #[gpui::test]
+    fn share_mode_hides_session_project_and_branch_in_tab_and_header(cx: &mut gpui::TestAppContext) {
+        cx.update(|cx| {
+            crate::ui::i18n::set_locale(ui_base::i18n::Locale::En, cx);
+            share::install(Arc::new(MemoryShare::default()), cx);
+        });
+        let vm = cx.new(|cx| VmModel::start(Box::new(FixtureSource::new()), false, cx));
+        cx.run_until_parked();
+        let tab = Tab { id: TabId(1), kind: TabKind::Session("t-log".into()), mode: ViewMode::Terminal };
+        let real = cx.update(|cx| tab_info(&tab, vm.read(cx), cx));
+        assert_eq!(real.label.as_ref(), "Update changelog");
+        assert_eq!(real.branch.as_deref(), Some("master"));
+        assert!(real.project.is_some());
+        cx.update(|cx| assert!(share::toggle(cx)));
+        let hidden = cx.update(|cx| tab_info(&tab, vm.read(cx), cx));
+        assert_eq!(hidden.label.as_ref(), share::HIDDEN);
+        assert_eq!(hidden.branch.as_deref(), Some(share::HIDDEN));
+        assert_eq!(hidden.project.as_deref(), Some(share::HIDDEN));
+        let changes = Tab { id: TabId(2), kind: TabKind::Tool(ToolTab::Changes { repo: "/work/secret-repo".into() }), mode: ViewMode::Terminal };
+        let info = cx.update(|cx| tab_info(&changes, vm.read(cx), cx));
+        assert_eq!(info.project.as_deref(), Some(share::HIDDEN));
+        cx.update(|cx| assert!(!share::toggle(cx)));
+        let back = cx.update(|cx| tab_info(&tab, vm.read(cx), cx));
+        assert_eq!(back.label.as_ref(), "Update changelog");
+        assert_eq!(cx.update(|cx| share::name(cx, "x")), "x");
+    }
 }

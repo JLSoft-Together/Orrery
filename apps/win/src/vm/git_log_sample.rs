@@ -1,4 +1,5 @@
 use super::git_log::{GitLogSource, LogDiff, parse_page, parse_refs};
+use super::git_range::{RangeFile, RangeInfo};
 use core_vm::git_refs::{LogPage, LogQuery, RefsOk};
 use serde_json::{Value, json};
 
@@ -8,11 +9,12 @@ const AUTHORS: [&str; 3] = ["Ada Lovelace", "Linus T", "Grace Hopper"];
 pub struct SampleGitLogSource {
     total: usize,
     ahead: usize,
+    behind: usize,
 }
 
 impl Default for SampleGitLogSource {
     fn default() -> Self {
-        SampleGitLogSource { total: 1200, ahead: 0 }
+        SampleGitLogSource { total: 1200, ahead: 0, behind: 0 }
     }
 }
 
@@ -22,11 +24,15 @@ pub fn sample_hash(i: usize) -> String {
 
 impl SampleGitLogSource {
     pub fn with_total(total: usize) -> SampleGitLogSource {
-        SampleGitLogSource { total, ahead: 0 }
+        SampleGitLogSource { total, ahead: 0, behind: 0 }
     }
 
     pub fn with_ahead(total: usize, ahead: usize) -> SampleGitLogSource {
-        SampleGitLogSource { total, ahead }
+        SampleGitLogSource { total, ahead, behind: 0 }
+    }
+
+    pub fn with_ahead_behind(total: usize, ahead: usize, behind: usize) -> SampleGitLogSource {
+        SampleGitLogSource { total, ahead, behind }
     }
 
     fn parents(&self, i: usize) -> Vec<String> {
@@ -76,10 +82,10 @@ impl GitLogSource for SampleGitLogSource {
     fn refs(&self, root: &str) -> Result<RefsOk, String> {
         let head = sample_hash(0);
         let up = sample_hash(self.ahead);
-        let local = if self.ahead == 0 {
+        let local = if self.ahead == 0 && self.behind == 0 {
             json!({ "ref": "refs/heads/main", "name": "main", "hash": head })
         } else {
-            json!({ "ref": "refs/heads/main", "name": "main", "hash": head, "upstream": "origin/main", "ahead": self.ahead })
+            json!({ "ref": "refs/heads/main", "name": "main", "hash": head, "upstream": "origin/main", "ahead": self.ahead, "behind": self.behind })
         };
         parse_refs(json!({
             "ok": true,
@@ -127,6 +133,19 @@ impl GitLogSource for SampleGitLogSource {
 
     fn contains(&self, _: &str, _: &str) -> Result<Vec<String>, String> {
         Ok(vec!["main".to_owned(), "origin/main".to_owned()])
+    }
+
+    fn range(&self, _: &str, _: &str, _: &str, _: &str) -> Result<RangeInfo, String> {
+        let file = |kind, path: &str, orig: Option<&str>, a, r| RangeFile { kind, path: path.to_owned(), orig: orig.map(str::to_owned), added: Some(a), removed: Some(r) };
+        Ok(RangeInfo {
+            base: sample_hash(self.ahead + 1),
+            files: vec![file('M', "src/lib.rs", None, 3, 1), file('A', "src/new/mod.rs", None, 12, 0), file('R', "docs/b.md", Some("docs/a.md"), 1, 1)],
+            truncated: false,
+        })
+    }
+
+    fn range_diff(&self, root: &str, _: &str, _: &str, path: &str, orig: Option<&str>) -> Result<LogDiff, String> {
+        self.diff(root, "", path, orig)
     }
 
     fn diff(&self, _: &str, _: &str, path: &str, _: Option<&str>) -> Result<LogDiff, String> {

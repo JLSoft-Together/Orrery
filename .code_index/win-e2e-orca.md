@@ -13,3 +13,9 @@ Module cha: `win-e2e.md` (adapter E2E + snapshot L4). Report: `.planning/native-
 
 - Lệch mới so với Orca phải có dòng trong `DEVIATIONS` kèm lý do. Lệch đã hết thì xoá dòng đó.
 - Chạy test với `--nocapture` để in bảng bounds.
+
+## Test trên mac (W1)
+
+- `git_exec.rs` unix: `process_group(0)` + `kill -KILL -pgid`.
+- Phím test theo `cfg!(target_os)`; `ignore` ngoài Windows: orca_parity titlebar, `rail_ctrl_f_*`.
+- Animation gpui: test slide `sleep` + `refresh()`.

@@ -21,7 +21,7 @@ pub enum Handler {
     Noop,
 }
 
-pub const NO_OP: &[&str] = &["wsSplitDown", "wsShareMode", "wsOutline", "wsUsages", "wsBookmark", "wsAccountNext", "wsDropTerm"];
+pub const NO_OP: &[&str] = &["wsSplitDown", "wsOutline", "wsUsages", "wsBookmark", "wsAccountNext", "wsDropTerm"];
 
 pub fn handler(id: &str) -> Handler {
     match id {
@@ -38,6 +38,7 @@ pub fn handler(id: &str) -> Handler {
         "wsProjects" => Handler::Run(Command::Projects),
         "wsMru" => Handler::Run(Command::Overview),
         "wsPrompts" => Handler::Run(Command::Tool(ToolCmd::Prompts)),
+        "wsShareMode" => Handler::Run(Command::ShareMode),
         "palette" | "paletteTerm" => Handler::Palette(PaletteKind::Commands),
         "wsOldestWait" => Handler::Palette(PaletteKind::Jump),
         "wsQuickOpen" | "wsRecent" => Handler::QuickOpen,

@@ -1,5 +1,9 @@
 use super::doc::{Ask, Doc, ViewMode};
+use super::edit::EditState;
+use super::entry::EntryUi;
 use super::explore::ExplorePane;
+use super::http::HttpState;
+use super::outline::OutlineState;
 use super::tree::{FileTree, FindCursor, TreeRow, find};
 use super::watch::FolderWatch;
 use crate::ui::i18n::t;
@@ -85,6 +89,13 @@ pub struct FilesView {
     pub(super) reloads: usize,
     pub(super) md_drawn: usize,
     pub(super) picture: Option<Arc<RenderImage>>,
+    pub(super) edit: Option<EditState>,
+    pub(super) edit_gen: u64,
+    pub(super) edit_busy: bool,
+    pub(super) edit_block: Option<&'static str>,
+    pub(super) outline: OutlineState,
+    pub(super) http: HttpState,
+    pub(super) entry: EntryUi,
     search_token: u64,
     _subs: Vec<Subscription>,
 }
@@ -146,6 +157,13 @@ impl FilesView {
             reloads: 0,
             md_drawn: 0,
             picture: None,
+            edit: None,
+            edit_gen: 0,
+            edit_busy: false,
+            edit_block: None,
+            outline: OutlineState::new(),
+            http: HttpState::default(),
+            entry: EntryUi::new(cx),
             search_token: 0,
             _subs: subs,
         };

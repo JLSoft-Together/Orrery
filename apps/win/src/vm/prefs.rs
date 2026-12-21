@@ -66,6 +66,8 @@ pub struct Prefs {
     #[serde(rename = "ccm.settings.page")]
     pub settings_page: Option<String>,
     pub ccm: BTreeMap<String, String>,
+    pub onboarding: super::onboarding::OnboardingPrefs,
+    pub custom_theme: Option<String>,
     #[serde(deserialize_with = "or_default")]
     pub side_right: RightSide,
     #[serde(rename = "ccm.shortcuts", deserialize_with = "or_default")]
@@ -178,6 +180,8 @@ impl Default for Prefs {
             force_web: Vec::new(),
             settings_page: None,
             ccm: BTreeMap::new(),
+            onboarding: super::onboarding::OnboardingPrefs::default(),
+            custom_theme: None,
             side_right: RightSide::default(),
             shortcuts: None,
         }
@@ -228,6 +232,8 @@ impl Prefs {
         self.force_web = super::route_gate::sanitize_force_web(&self.force_web);
         self.settings_page = self.settings_page.filter(|p| crate::vm::settings_reg::PAGES.contains(&p.as_str()));
         super::pref_defs::sanitize_bag(&mut self.ccm);
+        self.onboarding = self.onboarding.sanitized();
+        self.custom_theme = self.custom_theme.filter(|c| c.len() <= 2048);
         self.project_order.retain(|k| !k.is_empty() && k.len() <= 512);
         self.project_order.truncate(super::project_order::ORDER_MAX);
         if self.start_layout.as_ref().is_some_and(|n| !self.layouts.iter().any(|l| &l.name == n)) {

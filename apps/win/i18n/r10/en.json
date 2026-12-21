@@ -412,5 +412,19 @@
   "upd.error.denied": "The update could not be started from this window.",
   "upd.error.unknown": "The update failed. Try again later.",
   "host.dialog.expired": "A request waited too long for your answer and was cancelled.",
-  "log.push.noBranch": "Nothing to push: HEAD is not on a branch."
+  "log.push.noBranch": "Nothing to push: HEAD is not on a branch.",
+  "share.chip": "Share mode",
+  "share.state.on": "on",
+  "share.state.off": "off",
+  "share.chip.help": "Hide session, project and branch names while sharing the screen ({state}). Ctrl+Alt+H",
+  "share.bar.title": "Share mode is on",
+  "share.bar.hint": "Session, project and branch names, notes and the window title are hidden. Notifications mask emails, user paths and tokens. Terminal and file contents stay visible. Ctrl+Alt+H turns it off.",
+  "share.bar.off": "Turn off",
+  "share.toast.on": "Share mode on: names are hidden",
+  "share.toast.off": "Share mode off",
+  "cmd.shareMode": "Toggle share mode",
+  "pane.review": "Review with Codex",
+  "agent.turn.take": "Take checkpoint",
+  "agent.turn.taken": "Checkpoint saved",
+  "agent.turn.takeFailed": "Could not save the checkpoint: {error}"
 }

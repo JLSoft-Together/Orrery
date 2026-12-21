@@ -1,4 +1,5 @@
-use super::boundary::{Slot, boundary_graph, display_len, head_graph, slot_at};
+use super::boundary::{Slot, boundary_graph, head_graph, incoming_graph, len_with_top, slot_with_top};
+use super::range::RangeKind;
 use super::model::{SPLIT_DEFAULT, clamp_split, columns_for, graph_width, split_from_drag, wants_more};
 use super::view::{LogView, Menu};
 use crate::ui::i18n::{I18n, t, t_args};
@@ -32,8 +33,10 @@ impl LogView {
         let th = theme(cx).clone();
         let colors = palette(&th);
         let boundary = self.boundary;
+        let top = self.incoming;
         let synth = boundary.and_then(|at| self.state.rows.get(at)).map(boundary_graph);
-        let lanes = core_vm::graph::graph_width(&self.state.rows).max(synth.as_ref().map_or(1, |g| g.width));
+        let first = top.then(|| self.state.rows.first().map(incoming_graph)).flatten();
+        let lanes = core_vm::graph::graph_width(&self.state.rows).max(synth.as_ref().map_or(1, |g| g.width)).max(first.as_ref().map_or(1, |g| g.width));
         let cols = columns_for(self.table_w.get(), graph_width(lanes));
         let remotes: Vec<String> = self.state.refs.as_ref().map(|r| r.remotes.iter().map(|g| g.name.clone()).collect()).unwrap_or_default();
         let head = self.state.refs.as_ref().and_then(|r| r.head.hash.clone());
@@ -41,9 +44,9 @@ impl LogView {
         let locale = cx.global::<I18n>().locale().as_str();
         let zone = super::view::zone();
         if let Some(last) = range.end.checked_sub(1) {
-            let last = match slot_at(last, boundary) {
+            let last = match slot_with_top(last, top, boundary) {
                 Slot::Commit(i) => i,
-                Slot::Boundary => last,
+                Slot::Boundary | Slot::Incoming => last,
             };
             if wants_more(last, self.state.commits.len()) {
                 self.request_more_later(cx);
@@ -51,15 +54,16 @@ impl LogView {
         }
         range
             .filter_map(|d| {
-                let ix = match slot_at(d, boundary) {
-                    Slot::Boundary => return synth.clone().map(|g| self.boundary_row(g, lanes, colors, &branch, (cols.author, cols.date), cx)),
+                let ix = match slot_with_top(d, top, boundary) {
+                    Slot::Incoming => return first.clone().map(|g| self.boundary_row(RangeKind::Incoming, g, (lanes, colors), &branch, (cols.author, cols.date), cx)),
+                    Slot::Boundary => return synth.clone().map(|g| self.boundary_row(RangeKind::Outgoing, g, (lanes, colors), &branch, (cols.author, cols.date), cx)),
                     Slot::Commit(ix) => ix,
                 };
                 let (c, mut graph) = (self.state.commits.get(ix)?.clone(), self.state.rows.get(ix)?.clone());
-                if boundary == Some(ix) {
+                if boundary == Some(ix) || (top && ix == 0) {
                     graph = head_graph(&graph);
                 }
-                let sel = self.state.selected.as_deref() == Some(c.hash.as_str());
+                let sel = self.range.is_none() && self.state.selected.as_deref() == Some(c.hash.as_str());
                 let is_head = head.as_deref() == Some(c.hash.as_str());
                 let inner = if sel { th.fill_strong } else { th.surface };
                 let labels = parse_decorations(&c.refs, &remotes);
@@ -210,7 +214,7 @@ impl LogView {
         )
         .absolute()
         .size_full();
-        let list = uniform_list("log-table", display_len(s.commits.len(), self.boundary), cx.processor(|this, r: Range<usize>, _, cx| this.commit_rows(r, cx))).track_scroll(&self.table).size_full();
+        let list = uniform_list("log-table", len_with_top(s.commits.len(), self.incoming, self.boundary), cx.processor(|this, r: Range<usize>, _, cx| this.commit_rows(r, cx))).track_scroll(&self.table).size_full();
         div()
             .relative()
             .size_full()

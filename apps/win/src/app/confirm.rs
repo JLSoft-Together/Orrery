@@ -32,8 +32,9 @@ pub fn render(c: &ConfirmClose, focus: gpui::FocusHandle, cx: &mut Context<Root>
                 .on_click(cx.listener(|this, _, window, cx| this.close_overlay(window, cx))),
         )
         .child(kit::button("close-ok", None, ok_label, ButtonKind::Danger, true, cx).on_click(cx.listener(|this, _, window, cx| this.confirm_close(window, cx))));
-    let title = t_args(cx, "rail.close.title", &[("title", c.title.clone())]);
+    let title = t_args(cx, "rail.close.title", &[("title", crate::vm::share::name(cx, &c.title))]);
     let ids = if c.busy.is_empty() { std::iter::once(c.session.as_str()).chain(c.more.iter().map(String::as_str)).collect::<Vec<_>>().join(", ") } else { c.busy.join("\n") };
+    let ids = crate::vm::share::name(cx, &ids);
     kit::dialog(Icon::Close, title, kit::code_block(SharedString::from(ids), cx), footer, cx)
         .id("confirm-close")
         .key_context("ConfirmClose")

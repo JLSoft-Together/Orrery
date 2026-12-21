@@ -76,7 +76,7 @@ impl SettingsView {
 
     pub(super) fn shortcuts_page(&self, cx: &mut Context<Self>) -> AnyElement {
         let count = self.shortcut_flat().len();
-        let list = uniform_list("set-keys", count, cx.processor(|this, r: Range<usize>, _, cx| this.shortcut_rows(r, cx))).flex_1().min_h_0();
+        let list = uniform_list("set-keys", count, cx.processor(|this, r: Range<usize>, _, cx| this.shortcut_rows(r, cx))).track_scroll(&self.keys.scroll).flex_1().min_h_0();
         let reset = kit::button("set-keys-reset-all", None, t(cx, "keys.resetAll"), ButtonKind::Secondary, self.any_key_changed(), cx);
         let reset = if self.any_key_changed() { reset.on_click(cx.listener(|this, _, _, cx| this.reset_all_keys(cx))) } else { reset };
         let head = div().flex().items_center().gap(Space::MD).child(kit::caption(t(cx, "keys.hintEdit"), cx).flex_1().min_w_0()).child(reset);

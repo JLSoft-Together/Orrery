@@ -173,6 +173,10 @@ impl GitSource for ProcessGitSource {
         self.discard_change(repo, change, seen)
     }
 
+    fn discard_staged(&self, repo: &str, change: &GitFileChange, seen: u64) -> Result<(), GitError> {
+        self.discard_staged_change(repo, change, seen)
+    }
+
     fn stamp(&self, repo: &str) -> Result<IndexStamp, GitError> {
         self.index_stamp(repo)
     }

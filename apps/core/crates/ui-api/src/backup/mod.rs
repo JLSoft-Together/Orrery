@@ -9,7 +9,7 @@ pub use types::*;
 pub const MODULE: &str = "backup";
 pub const CHANNELS: &[&str] = &["ccm:backup-export", "ccm:backup-pick", "ccm:backup-apply", "ccm:backup-relaunch"];
 
-pos_req!(BackupApplyReq { 0 token: v, 1 sections: v });
+pos_req!(BackupApplyReq { 0 token: v, 1 sections: v, 2 file: s });
 
 pub fn channels() -> Vec<&'static str> {
     CHANNELS.to_vec()

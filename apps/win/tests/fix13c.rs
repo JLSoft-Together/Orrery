@@ -191,7 +191,7 @@ fn cancelling_discard_all_changes_nothing(cx: &mut TestAppContext) {
 }
 
 #[gpui::test]
-fn the_staged_group_has_no_discard_all(cx: &mut TestAppContext) {
+fn the_staged_group_has_its_own_discard_all_and_changes_keeps_the_old_one(cx: &mut TestAppContext) {
     let r = Repo::new("only-staged");
     r.write("a.txt", "1\n");
     r.save("base");
@@ -199,7 +199,8 @@ fn the_staged_group_has_no_discard_all(cx: &mut TestAppContext) {
     r.git(&["add", "b.txt"]);
     let (_view, cx) = mount(cx, &r, Arc::new(ProcessGitSource::default()));
     assert!(cx.debug_bounds("chg-sec-s").is_some());
-    assert!(cx.debug_bounds("chg-discard-all").is_none());
+    assert!(cx.debug_bounds("chg-discard-all").is_none(), "nothing unstaged to discard");
+    assert!(cx.debug_bounds("chg-discard-staged").is_some());
     assert!(cx.debug_bounds("chg-unstage-all").is_some());
 }
 

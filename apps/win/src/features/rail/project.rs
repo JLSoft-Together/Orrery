@@ -158,6 +158,7 @@ impl RailView {
 
     pub(super) fn project_row(&self, ix: usize, row: &RailRow, cx: &mut Context<Self>) -> AnyElement {
         let RowKind::Project { name, machine, path, .. } = &row.kind else { return div().into_any_element() };
+        let name = &crate::vm::share::name(cx, name);
         let (row_key, menu_key) = (row.key.clone(), row.key.clone());
         let vis = visible(&self.tree, machine);
         let me = vis.iter().position(|k| *k == key(machine, path)).unwrap_or(0);
@@ -200,7 +201,7 @@ impl RailView {
         let RowKind::Project { name, machine, path, local } = &row.kind else { return None };
         let (pos, total) = self.project_order_of(machine, path);
         let items = project_items(*local, row.open, pos > 0, pos + 1 < total, !path.is_empty(), self.is_filtering());
-        let mut col = div().flex().flex_col().child(kit::menu_section(SharedString::from(name.clone()), cx));
+        let mut col = div().flex().flex_col().child(kit::menu_section(SharedString::from(crate::vm::share::name(cx, name)), cx));
         for (i, item) in items.into_iter().enumerate() {
             let k = row_key.clone();
             col = col.child(

@@ -15,6 +15,7 @@ pub mod os_hub;
 pub mod root;
 mod root_agent;
 pub mod root_drop;
+pub mod root_intro;
 mod root_host;
 pub mod root_keys;
 pub mod root_launch;

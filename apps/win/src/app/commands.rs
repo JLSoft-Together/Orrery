@@ -41,6 +41,7 @@ pub enum Command {
     DeleteLayout(String),
     StartLayout(String),
     OpenProject { machine: String, path: String },
+    ShareMode,
     Tool(ToolCmd),
 }
 
@@ -198,6 +199,7 @@ pub fn commands(cx: &App) -> Vec<(Command, PaletteItem)> {
         cmd(Command::Files, "cmd.files", Icon::File, "Ctrl+Shift+E"),
         cmd(Command::GitLog, "cmd.log", Icon::Commit, ""),
         cmd(Command::Settings, "cmd.settings", Icon::Gear, "Ctrl+,"),
+        cmd(Command::ShareMode, "cmd.shareMode", Icon::Shield, "Ctrl+Alt+H"),
     ];
     for tc in ToolCmd::ALL {
         v.push((Command::Tool(tc), item(t(cx, tc.key()), tc.icon(), None, Section::Commands)));

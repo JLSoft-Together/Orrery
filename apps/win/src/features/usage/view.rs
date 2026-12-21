@@ -7,7 +7,7 @@ use crate::vm::host_usage::merge;
 use crate::vm::model::VmModel;
 use crate::vm::status::Status;
 use crate::vm::tree::Provider;
-use crate::vm::usage::{LimitRow, Tokens, UsageView as UsageData, compact, derive, duration_label};
+use crate::vm::usage::{LimitRow, ProjectRow, Tokens, UsageView as UsageData, compact, derive_for, duration_label};
 use gpui::{AnyElement, App, Context, Div, Entity, IntoElement, Render, SharedString, Subscription, Window, div, prelude::*};
 use jiff::tz::TimeZone;
 use std::rc::Rc;
@@ -23,7 +23,33 @@ pub struct UsageView {
     data: Rc<UsageData>,
     stamp: Option<(Stamp, Instant)>,
     tz: TimeZone,
+    project: Option<String>,
+    sort: (SortKey, bool),
     _obs: Subscription,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum SortKey {
+    Name,
+    Tokens,
+    Messages,
+    Days,
+    Last,
+}
+
+pub fn sorted_rows(rows: &[ProjectRow], key: SortKey, asc: bool) -> Vec<&ProjectRow> {
+    let mut v: Vec<&ProjectRow> = rows.iter().collect();
+    v.sort_by(|a, b| {
+        let o = match key {
+            SortKey::Name => a.name.to_lowercase().cmp(&b.name.to_lowercase()),
+            SortKey::Tokens => a.tokens.total().cmp(&b.tokens.total()),
+            SortKey::Messages => a.tokens.messages.cmp(&b.tokens.messages),
+            SortKey::Days => a.days.cmp(&b.days),
+            SortKey::Last => a.last_day.cmp(&b.last_day),
+        };
+        (if asc { o } else { o.reverse() }).then_with(|| a.name.cmp(&b.name))
+    });
+    v
 }
 
 pub fn limit_tone(pct: u32) -> Status {
@@ -39,13 +65,28 @@ pub fn limit_tone(pct: u32) -> Status {
 impl UsageView {
     pub fn new(vm: Entity<VmModel>, cx: &mut Context<Self>) -> UsageView {
         let obs = cx.observe(&vm, |this, _, cx| this.refresh(cx));
-        let mut v = UsageView { vm, data: Rc::new(UsageData::default()), stamp: None, tz: TimeZone::system(), _obs: obs };
+        let mut v = UsageView { vm, data: Rc::new(UsageData::default()), stamp: None, tz: TimeZone::system(), project: None, sort: (SortKey::Tokens, false), _obs: obs };
         v.refresh(cx);
         v
     }
 
     pub fn data(&self) -> &UsageData {
         &self.data
+    }
+
+    pub fn project(&self) -> Option<&str> {
+        self.project.as_deref()
+    }
+
+    pub fn set_project(&mut self, project: Option<String>, cx: &mut Context<Self>) {
+        self.project = project;
+        self.stamp = None;
+        self.refresh(cx);
+    }
+
+    pub fn sort_by(&mut self, key: SortKey, cx: &mut Context<Self>) {
+        self.sort = if self.sort.0 == key { (key, !self.sort.1) } else { (key, key == SortKey::Name) };
+        cx.notify();
     }
 
     pub fn refresh(&mut self, cx: &mut Context<Self>) {
@@ -59,10 +100,10 @@ impl UsageView {
             return;
         }
         let now = jiff::Timestamp::now();
-        let local = derive(s, now, &self.tz);
-        self.data = Rc::new(match &vm.host.usage {
-            Some(u) => merge(local, u, now, &self.tz),
-            None => local,
+        let local = derive_for(s, now, &self.tz, self.project.as_deref());
+        self.data = Rc::new(match (&vm.host.usage, &self.project) {
+            (Some(u), None) => merge(local, u, now, &self.tz),
+            _ => local,
         });
         self.stamp = Some((stamp, Instant::now()));
         cx.notify();
@@ -113,7 +154,50 @@ impl UsageView {
         col
     }
 
-    fn body(&self, cx: &App) -> AnyElement {
+    fn chips(&self, cx: &mut Context<Self>) -> Div {
+        let mut row = div().flex().flex_wrap().gap(Space::SM).child(kit::filter_chip("usage-proj-all", None, t(cx, "usage.allProjects"), None, self.project.is_none(), cx).on_click(cx.listener(|this, _, _, cx| this.set_project(None, cx))));
+        for (i, r) in self.data.project_rows.iter().take(8).enumerate() {
+            let name = r.name.clone();
+            let on = self.project.as_deref() == Some(r.name.as_str());
+            row = row.child(kit::filter_chip(("usage-proj", i), None, SharedString::from(r.name.clone()), None, on, cx).on_click(cx.listener(move |this, _, _, cx| this.set_project(Some(name.clone()), cx))));
+        }
+        if let Some(p) = &self.project {
+            row = row.child(kit::caption(t_args(cx, "usage.scoped", &[("project", p.clone())]), cx));
+        }
+        row
+    }
+
+    fn head_cell(&self, key: SortKey, label: &'static str, w: gpui::Pixels, cx: &mut Context<Self>) -> gpui::Stateful<Div> {
+        let arrow = if self.sort.0 == key { if self.sort.1 { " +" } else { " -" } } else { "" };
+        kit::cell(w).id(("usage-sort", key as usize)).cursor_pointer().child(SharedString::from(format!("{}{arrow}", t(cx, label)))).on_click(cx.listener(move |this, _, _, cx| this.sort_by(key, cx)))
+    }
+
+    fn table(&self, cx: &mut Context<Self>) -> Div {
+        let head = kit::table_head(cx)
+            .child(self.head_cell(SortKey::Name, "usage.col.project", Size::COL_LG, cx))
+            .child(self.head_cell(SortKey::Tokens, "usage.col.tokens", Size::COL_SM, cx))
+            .child(self.head_cell(SortKey::Messages, "usage.col.messages", Size::COL_SM, cx))
+            .child(self.head_cell(SortKey::Days, "usage.col.days", Size::COL_SM, cx))
+            .child(self.head_cell(SortKey::Last, "usage.col.last", Size::COL_MD, cx));
+        let mut col = div().flex().flex_col().child(head);
+        for (i, r) in sorted_rows(&self.data.project_rows, self.sort.0, self.sort.1).into_iter().enumerate() {
+            let on = self.project.as_deref() == Some(r.name.as_str());
+            col = col.child(
+                kit::table_row(("usage-prow", i), on, cx)
+                    .child(kit::cell(Size::COL_LG).child(SharedString::from(r.name.clone())))
+                    .child(kit::cell(Size::COL_SM).child(SharedString::from(compact(r.tokens.total()))))
+                    .child(kit::cell(Size::COL_SM).child(SharedString::from(r.tokens.messages.to_string())))
+                    .child(kit::cell(Size::COL_SM).child(SharedString::from(r.days.to_string())))
+                    .child(kit::cell(Size::COL_MD).child(SharedString::from(r.last_day.clone()))),
+            );
+        }
+        if self.data.project_rows.is_empty() {
+            col = col.child(kit::caption(t(cx, "usage.noProjects"), cx));
+        }
+        col
+    }
+
+    fn body(&self, cx: &mut Context<Self>) -> AnyElement {
         let d = &self.data;
         let mut limits = div().flex().flex_col();
         for l in &d.limits {
@@ -138,7 +222,7 @@ impl UsageView {
             .child(kit::field_group(t(cx, "usage.totals"), stats, cx))
             .child(kit::field_group(t(cx, "usage.daily"), kit::card(None, cx).child(Self::bars(&days, cx)), cx))
             .child(kit::field_group(t(cx, "usage.models"), kit::card(None, cx).child(Self::bars(&d.models, cx)), cx))
-            .child(kit::field_group(t(cx, "usage.projects"), kit::card(None, cx).child(Self::bars(&d.projects, cx)), cx))
+            .child(kit::field_group(t(cx, "usage.projects"), div().flex().flex_col().gap(Space::MD).child(self.chips(cx)).child(kit::card(None, cx).child(self.table(cx))), cx))
             .child(kit::caption(t(cx, "usage.note"), cx));
         col.into_any_element()
     }

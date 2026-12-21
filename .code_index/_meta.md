@@ -2,19 +2,6 @@
 
 
 
-- 2026-12-21 MAC-B17B: mức thông báo project một nguồn ở core prefs `ccm.notify.projects` (facade `notify_levels_get/set`, ffi `notify_levels_load/save`, mac `NotifyLevelPort` + migrate UserDefaults một lần); host-core lọc toast + push phone theo mức (`services/level_gate.rs`); mac-notify-level.md
-- 2026-12-21 MAC-B15A: `agent_status::watch` đọc status + emit trước khi gắn FSEvents watcher (attach chặn worker tới 14 s); History HIS-007 tool không dùng: `history_unused_items` ffi + `ccm:ext-status` -> `UnusedToolsPanel`; mac-usage-history.md, core-desk.md
-- 2026-12-21 MAC-MCP-HEAD: nhãn "thiếu MCP" + "Nạp lại MCP" ở pane head mac (ffi `mcp_pane_missing`, facade `mcp_pane_facts`, `TermOpenDto::AgentResume`, `McpWatch`, `TerminalRegistry.restart`); xem `mac-mcp-head.md`
-- 2026-12-21 MAC-FIX-B9: sửa review batch 9 (Nạp lại MCP có gate + confirm, MCP watch theo sự kiện, RestoreStore debounce, BoundedPost, main_provider so epoch); mac-mcp-head.md
-- 2026-12-21 MAC-B10A: chip Inbox trên title bar (`InboxChip(anchor:)`, `ShellChrome.inboxAnchor`, `TitleBarView` slot `extra`), prune `InboxModel.dismissed` (grace 600 s, `InboxBuilder.liveIds`), TAB-011 spring load + TAB-012 flash tab (`mac-tab-fx.md`), `mac-orca-shell.md`
-- 2026-12-21 MAC-B10C: Usage ProjectTable kéo cột + reset (lưu pref), picker phóng to / thu nhỏ, loading shimmer / lỗi + thử lại (mac-usage-history.md); Settings > Devices dùng chung DevicesPanel, lọc, confirm forget, cờ capability (mac-devices.md)
-- 2026-12-21 MAC-B10B: History mac: TimelineChart, tìm prompt in-process (slice riêng `PROMPT_SEARCH`); mac-usage-history.md
-- 2026-12-21 FIX-B10I: progress tìm prompt chỉ gửi `prompt_search`, cache timeline, rời History thì huỷ search
-- 2026-12-21 MAC-B10E: terminal mac: pane ẩn gom byte trong `PaneFeed` (max 2 MiB, flush 1 s / khi có DA-DSR / khi hiện lại), `TermNotice` toast bookmark, remote wake nhả deferred tab trong `TerminalRegistry.syncParked`; mac-core.md
-- 2026-12-21 MAC-B10F: Devices alias, `HostConfirmGate` (confirm 1 lần), `probeCapabilities`, chọn tất cả theo filter; mac-devices-tools.md
-- 2026-12-21 MAC-B10H: PaneFeed sửa review: timer không kẹt sau flush cap / DA, asksTerminal ghép đuôi chunk + thêm dạng OSC / CSI t / DECRQM / CSI > q / CSI ? u, xả khối 256 KiB giữ thứ tự; mac-core.md
-- 2026-12-21 MAC-B11B: picker lịch sử lệnh Cmd+Shift+H (cmdhist list / add, chỉ chèn, không Enter); mac-cmdhist.md
-- 2026-12-21 MAC-B11A: dialog 5 công cụ thiết bị (capture, UI test, app data, perf, files) mở từ hàng Devices qua `AppOverlay.deviceTool`; mac-devices-tools.md
 - 2026-12-21 MAC-B11C: Git Log mac: refs tree + toolbar (Fetch / Update / New / Delete / Compare / Favorite / Navigate), phím j k F7 `[` `]` Alt+↑↓ không cướp ô nhập / terminal; Push / Stash / account treo FFI; mac-git-refs.md
 - 2026-12-21 PLAN-CARD-MAC: thẻ Các bước + Đã đổi file + chip Inbox (model Swift thuần, chờ FFI); mac-plan-card.md
 - 2026-12-21 PLAN-CARD-CORE: Body::Plan (update_plan / wrap_up / TodoWrite) + core-vm ChatBody::Plan + phone view chỉ đếm; chat-plan-card.md
@@ -40,3 +27,11 @@
 - 2026-12-21 MAC-B16A: NTF-003 pref `ccm.notify.group` (mặc định bật) + RAIL-018 mức thông báo project (all / waiting / off) trong menu rail, ffi `notify_level_*`, `MenuEntry.checked`; mac-notify-level.md
 - 2026-12-21 WP-02.21 B16D: core-vm editor::{encoding, session, minimap}, json_tree::parse_tree (YAML), golden phần 2; core-vm-files.md
 - 2026-12-21 WP-09.7 B17A: mac scene shell-monitor (3 baseline) + test shell-workspace / shell-files (CardFrame không clip, terminal trống nếu clip); chờ build sạch để ghi baseline; mac-scene-snapshots.md
+- 2026-12-21 MC-C1: android Home phase offline (NoticeCard + Thử lại, section theo trạng thái), app lock mặc định theo isDeviceSecure (key `applock.default.v`=2), `navBarContentPadding` cho list route đứng riêng; android.md
+- 2026-12-21 W3 G1/G4: soát G1 (core_env đã đủ), G4 sửa test firstrun19 đỏ trên mac (first_run::LEGACY_PLATFORM = Windows, legacy_webview_dir), thêm test giữ giá trị native; win.md, win-host.md
+- 2026-12-21 W1: win test trên mac xanh (kill cả process group hook commit, phím theo nền tảng, ignore test chỉ Windows, slide settings chờ giờ thật); win-e2e.md
+- 2026-12-21 W4 G13: share mode (`vm/share.rs`, chip statusbar, banner, `Command::ShareMode`), Review with Codex ở header pane (`WorkspaceEvent::Review`), nút Tạo checkpoint `cp-take` trong turn review; win-agent.md
+- 2026-12-21 W2: G5 cuộn tới hàng ghi phím, keys_g5 theo nền tảng; Log Incoming / Outgoing chọn được, Discard all Staged; win-git-range.md
+- 2026-12-21 W7 G12: devices cài APK (`InstallFlow`, 1 xác nhận tên + serial + package), File trên máy, App data; disk Organize, Agent data, Sunburst (`vm/sunburst.rs`, `kit/sunburst.rs`); usage chọn project + bảng; history Recap (`core_vm` `build_recap`) + tìm session; `devfs-progress` vào `FORWARDED`; catalog `i18n/w7`; win-tools.md
+- 2026-12-21 W6 G8: backup restore (1 dialog có tên file), onboarding tour + checklist, What's new, bug report che secret, Extensions + hooks (trang Tích hợp), theme tuỳ chỉnh qua `ThemeInputs`; catalog `i18n/w6`; win-settings.md
+- 2026-12-21 W5 G10: Files sửa / lưu (dirty, Ctrl/Cmd+S, mtime guard, conflict, chặn non-UTF-8), tạo / đổi tên / xoá vào thùng rác (1 confirm), outline, minimap trong editor, HTTP panel; catalog `i18n/w5`; win-files.md

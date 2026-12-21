@@ -37,24 +37,28 @@ pub fn backup_or_stop(data_dir: &Path) {
     }
 }
 
+pub fn legacy_webview_dir(data_dir: &Path, asked: Option<String>) -> std::path::PathBuf {
+    asked.filter(|v| !v.trim().is_empty()).map(std::path::PathBuf::from).unwrap_or_else(|| data_dir.join("shell-webview"))
+}
+
 #[cfg(feature = "host")]
-pub use host::{import_prefs, import_prefs_on_start};
+pub use host::{LEGACY_PLATFORM, import_prefs, import_prefs_on_start};
 
 #[cfg(feature = "host")]
 mod host {
-    use std::path::PathBuf;
-
     use host_core::facade::HostCore;
     use host_core::prefs_boot::{Bridge, ImportStep, Platform, Probe, import_into};
 
     use crate::boot::tauri_compat;
     use crate::vm::core_env::{self, Identity};
 
+    pub const LEGACY_PLATFORM: Platform = Platform::Windows;
+
     pub fn import_prefs(core: &HostCore, legacy_running: bool) -> ImportStep {
         let Some(prefs) = core.prefs() else { return ImportStep::Nothing };
-        let webview = core_env::lookup("CCM_SHELL_WEBVIEW_DIR").filter(|v| !v.trim().is_empty()).map(PathBuf::from).unwrap_or_else(|| core.data_dir.join("shell-webview"));
+        let webview = super::legacy_webview_dir(&core.data_dir, core_env::lookup("CCM_SHELL_WEBVIEW_DIR"));
         let bridge = Bridge { tag: String::new(), version: host_core::channel::version().to_owned() };
-        let probe = Probe { data_dir: &core.data_dir, webview_dir: &webview, origin: &core.origin, platform: Platform::current(), arch: std::env::consts::ARCH, bridge: &bridge };
+        let probe = Probe { data_dir: &core.data_dir, webview_dir: &webview, origin: &core.origin, platform: LEGACY_PLATFORM, arch: std::env::consts::ARCH, bridge: &bridge };
         let step = import_into(&prefs, &probe, legacy_running);
         if step != ImportStep::Already {
             crate::boot::log::line(&format!("prefs import: {step:?}"));

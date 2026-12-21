@@ -48,6 +48,14 @@ fn quota(icon: Icon, name: SharedString, limits: Option<&PlanLimits>, full_at: O
     )
 }
 
+fn share_chip(on: bool, on_click: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static, cx: &App) -> Stateful<Div> {
+    let label = t(cx, "share.chip");
+    let body = if on { kit::status_label(Status::Waiting, label, cx).into_any_element() } else { item(cx).child(kit::icon(Icon::Shield, Tone::Secondary, cx)).child(label).into_any_element() };
+    let state = t(cx, if on { "share.state.on" } else { "share.state.off" });
+    item(cx).id("sbar-share").debug_selector(|| "status-bar.share".into()).cursor_pointer().on_click(on_click).tooltip(kit::tip(t_args(cx, "share.chip.help", &[("state", state.to_string())]))).child(body)
+}
+
+#[allow(clippy::too_many_arguments)]
 pub fn statusbar(
     vm: &VmModel,
     shells: usize,
@@ -55,6 +63,8 @@ pub fn statusbar(
     theme_id: ThemeId,
     on_theme: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static,
     on_usage: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static,
+    share_on: bool,
+    on_share: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static,
     cx: &App,
 ) -> Stateful<Div> {
     let (st, key) = conn_status(&vm.conn);
@@ -84,6 +94,7 @@ pub fn statusbar(
             b.child(item(cx).child(kit::icon(Icon::Desktop, Tone::Secondary, cx)).child(t_args(cx, "sbar.hosts", &[("count", online.to_string())])))
         })
         .child(kit::status_label(st, conn_text, cx))
+        .child(share_chip(share_on, on_share, cx))
         .child(
             item(cx)
                 .id("sbar-theme")

@@ -1,7 +1,7 @@
 use super::commands::ToolCmd;
 use super::root::Root;
-use crate::features::devices::{CaptureSheet, DevQrSheet, DeviceTool, PerfSheet, UiTestSheet};
-use crate::features::disk::{AppsSheet, CleanSheet, DiskTool, DupesSheet, MoveSheet, SnapSheet};
+use crate::features::devices::{AppDataSheet, CaptureSheet, FilesSheet, DevQrSheet, DeviceTool, PerfSheet, UiTestSheet};
+use crate::features::disk::{AgentDataSheet, AppsSheet, CleanSheet, DiskTool, DupesSheet, MoveSheet, OrganizeSheet, SnapSheet};
 use crate::features::resources::ProcSheet;
 use crate::features::run::ReleaseSheet;
 use crate::features::settings::PhonePairSheet;
@@ -45,10 +45,23 @@ impl Root {
             DiskTool::Move => {
                 self.open_sheet("move", MoveSheet::new(), sid, window, cx);
             }
+            DiskTool::Organize => {
+                self.open_sheet("organize", OrganizeSheet::new(), sid, window, cx);
+            }
+            DiskTool::AgentData => {
+                self.open_sheet("agentdata", AgentDataSheet::new(), sid, window, cx);
+            }
             DiskTool::Snapshots => {
                 self.open_sheet("snap", SnapSheet::new(), sid, window, cx);
             }
         }
+    }
+
+    pub fn open_recap(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let now = jiff::Timestamp::now();
+        let offset = jiff::tz::TimeZone::system().to_offset(now).seconds() / 60;
+        let buckets: Vec<_> = self.vm.read(cx).state.usage.buckets.values().cloned().collect();
+        self.open_sheet("recap", crate::features::history::RecapSheet::new(&buckets, now.as_millisecond(), offset), String::new(), window, cx);
     }
 
     pub fn open_device_tool(&mut self, tool: DeviceTool, serial: String, name: String, window: &mut Window, cx: &mut Context<Self>) {
@@ -63,6 +76,12 @@ impl Root {
             }
             DeviceTool::Perf => {
                 self.open_sheet("perf", PerfSheet { serial, name, samples: Vec::new() }, sid, window, cx);
+            }
+            DeviceTool::Files => {
+                self.open_sheet("devfiles", FilesSheet::new(serial, name), sid, window, cx);
+            }
+            DeviceTool::AppData => {
+                self.open_sheet("appdata", AppDataSheet::new(serial, name), sid, window, cx);
             }
             DeviceTool::Qr => {
                 self.open_sheet("devqr", DevQrSheet::default(), sid, window, cx);

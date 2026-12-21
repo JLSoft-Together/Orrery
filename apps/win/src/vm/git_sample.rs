@@ -167,6 +167,15 @@ impl GitSource for SampleGitSource {
         Ok(())
     }
 
+    fn discard_staged(&self, repo: &str, change: &GitFileChange, seen: u64) -> Result<(), GitError> {
+        if self.file_guard(repo, change)? != seen {
+            return Err(GitError::Blocked(MOVED));
+        }
+        self.record(format!("discard-staged {}", change.path));
+        self.state.lock().files.retain(|f| f.path != change.path);
+        Ok(())
+    }
+
     fn commit(&self, repo: &str, req: &CommitReq, _: &CancelFlag) -> Result<String, GitError> {
         let m = req.message.trim();
         if m.is_empty() {

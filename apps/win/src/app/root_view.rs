@@ -37,7 +37,7 @@ impl Root {
             })
         };
         let title = match place {
-            Some(p) => t_args(cx, "window.title", &[("where", p)]).to_string(),
+            Some(p) => t_args(cx, "window.title", &[("where", crate::vm::share::name(cx, &p))]).to_string(),
             None => "Orrery".to_owned(),
         };
         if title != self.title {
@@ -70,7 +70,8 @@ impl Render for Root {
         let theme_id = theme(cx).id;
         let shells = self.workspace.read(cx).shell_count();
         let on_usage = cx.listener(|this, _, window, cx| this.run(Command::Usage, window, cx));
-        let sbar = statusbar(self.vm.read(cx), shells, self.full_at, theme_id, cx.listener(|_, _, _, cx| cycle_theme(cx)), on_usage, cx);
+        let on_share = cx.listener(|this, _, _, cx| this.toggle_share(cx));
+        let sbar = statusbar(self.vm.read(cx), shells, self.full_at, theme_id, cx.listener(|_, _, _, cx| cycle_theme(cx)), on_usage, crate::vm::share::is_on(cx), on_share, cx);
         let page: Option<AnyElement> = match self.page {
             Page::Inbox => self.inbox.as_ref().map(|(v, _)| v.clone().into_any_element()),
             Page::Orbit => self.orbit.as_ref().map(|(v, _)| v.clone().into_any_element()),

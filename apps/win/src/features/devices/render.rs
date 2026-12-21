@@ -1,3 +1,4 @@
+use super::install::Target;
 use super::view::{DeviceTool, DevicesEvent, DevicesView};
 use crate::ui::i18n::{t, t_args};
 use crate::ui::icons::Icon;
@@ -53,6 +54,12 @@ impl DevicesView {
                         .on_click(cx.listener(move |_, _, _, cx| cx.emit(DevicesEvent::Open(tool, serial.clone(), name.clone())))),
                 );
             }
+            let target = Target { serial: a.id.clone(), name: r.name.clone() };
+            row = row.child(
+                kit::icon_button(("dev-install", i), Icon::Download, cx)
+                    .tooltip(kit::tip(t(cx, "devices.install.button")))
+                    .on_click(cx.listener(move |this, _, _, cx| this.start_install(vec![target.clone()], cx))),
+            );
         }
         if let Some(avd) = &r.avd {
             let busy = self.busy.is_some();
@@ -138,10 +145,20 @@ impl Render for DevicesView {
                 this.connect_open = !this.connect_open;
                 cx.notify();
             })))
+            .child(
+                kit::button("dev-install-sel", Some(Icon::Download), t_args(cx, "devices.install.selected", &[("count", self.selected_targets().len().to_string())]), ButtonKind::Secondary, self.install.is_none() && !self.selected_targets().is_empty(), cx)
+                    .on_click(cx.listener(|this, _, _, cx| {
+                        let targets = this.selected_targets();
+                        this.start_install(targets, cx);
+                    })),
+            )
             .child(kit::button("dev-reload", Some(Icon::Refresh), t(cx, "devices.reload"), ButtonKind::Ghost, true, cx).on_click(cx.listener(|this, _, _, cx| this.reload(cx))));
         let mut body = div().flex().flex_col().gap(Space::XL).child(head);
         if self.connect_open {
             body = body.child(self.connect_bar(cx));
+        }
+        if let Some(card) = self.install_card(cx) {
+            body = body.child(card);
         }
         if let Some(b) = &self.busy {
             body = body.child(kit::banner(Icon::Working, Status::Working, cx).child(t_args(cx, "devices.busy", &[("what", b.clone())])));

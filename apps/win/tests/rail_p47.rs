@@ -51,6 +51,7 @@ fn rail_home_end_walk_to_the_edges_and_shift_extends(cx: &mut TestAppContext) {
 }
 
 #[gpui::test]
+#[cfg_attr(not(windows), ignore = "on mac cmd-f is the global wsFind command, so the rail filter key is Windows only")]
 fn rail_ctrl_f_focuses_the_filter_and_filtering_narrows_rows(cx: &mut TestAppContext) {
     let (root, cx) = setup(cx);
     let rail = root.read_with(cx, |r, _| r.rail().clone());

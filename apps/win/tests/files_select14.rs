@@ -4,6 +4,9 @@ use files_select14_kit::*;
 use gpui::{Modifiers, TestAppContext, px};
 use std::time::Duration;
 
+const SEL_ALL: &str = if cfg!(target_os = "macos") { "cmd-a" } else { "ctrl-a" };
+const COPY: &str = if cfg!(target_os = "macos") { "cmd-c" } else { "ctrl-c" };
+
 const SRC: &str = "fn alpha() {}\nlet beta = gamma;\n    // Vie\u{0302}\u{0323}t và \u{1F468}\u{200D}\u{1F469} xong\nlast line\n";
 
 fn opened<'a>(cx: &'a mut TestAppContext, body: &str) -> (gpui::Entity<orrery_win::features::files::FilesView>, &'a mut gpui::VisualTestContext) {
@@ -57,9 +60,9 @@ fn ctrl_a_takes_only_the_file_text_and_ctrl_c_puts_it_on_the_clipboard(cx: &mut 
     let (view, cx) = opened(cx, SRC);
     down(&view, cx, 0, Col::Start, 1, Modifiers::none());
     up(cx);
-    cx.simulate_keystrokes("ctrl-a");
+    cx.simulate_keystrokes(SEL_ALL);
     assert_eq!(copied(&view, cx).as_deref(), Some(SRC));
-    cx.simulate_keystrokes("ctrl-c");
+    cx.simulate_keystrokes(COPY);
     assert_eq!(clipboard(cx).as_deref(), Some(SRC));
     cx.simulate_keystrokes("escape");
     assert!(view.read_with(cx, |v, _| v.text_selection().is_none()));

@@ -68,10 +68,14 @@ impl Root {
                 let view = cx.new(|cx| {
                     let mut v = SettingsView::new(page, shortcut_items_for(&stored(cx)), about_info(), cx);
                     v.set_key_host(key_host(), cx);
+                    let ext = cx.new(crate::features::extensions::ExtensionsView::new);
+                    v.set_integrations_extra(ext.into(), cx);
                     v
                 });
                 let sub = cx.subscribe_in(&view, window, |this, _, ev: &SettingsEvent, window, cx| match ev {
                     SettingsEvent::Back => this.close_settings(window, cx),
+                    SettingsEvent::ShowTour => this.show_tour(window, cx),
+                    SettingsEvent::ShowWhatsNew => this.show_whats_new(window, cx),
                 });
                 self.settings = Some((view, sub));
             }

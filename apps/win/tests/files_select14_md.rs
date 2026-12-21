@@ -4,6 +4,9 @@ use files_select14_kit::*;
 use gpui::{Entity, Modifiers, Point, Pixels, TestAppContext, VisualTestContext};
 use orrery_win::features::files::FilesView;
 
+const SEL_ALL: &str = if cfg!(target_os = "macos") { "cmd-a" } else { "ctrl-a" };
+const COPY: &str = if cfg!(target_os = "macos") { "cmd-c" } else { "ctrl-c" };
+
 const DOC: &str = "# Title\n\nHello **bold** world with [a link](docs/n.md) end.\n\nSecond para\n\n- item one\n- item two\n\n```\ncode a\ncode b\n```\n\n| h1 | h2 |\n|---|---|\n| c1 | c2 |\n";
 const PARA: &str = "Hello bold world with a link end.";
 const PLAIN_ALL: &str = "Title\n\nHello bold world with a link end.\n\nSecond para\n\nitem one\nitem two\n\ncode a\ncode b\n\nh1\th2\nc1\tc2";
@@ -54,9 +57,9 @@ fn select_all_and_ctrl_c_copy_the_whole_preview_as_plain_text(cx: &mut TestAppCo
     let p = at(&view, cx, 1, 0);
     down_at(cx, p, 1, Modifiers::none());
     up(cx);
-    cx.simulate_keystrokes("ctrl-a");
+    cx.simulate_keystrokes(SEL_ALL);
     assert_eq!(copied(&view, cx).as_deref(), Some(PLAIN_ALL));
-    cx.simulate_keystrokes("ctrl-c");
+    cx.simulate_keystrokes(COPY);
     assert_eq!(clipboard(cx).as_deref(), Some(PLAIN_ALL));
 }
 

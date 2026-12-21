@@ -1,6 +1,6 @@
-use super::boundary::{boundary_at, display_of};
+use super::boundary::{boundary_at, display_with_top};
 use super::view::LogView;
-use core_vm::git_refs::{has_filters, outgoing_hashes};
+use core_vm::git_refs::{Tracking, has_filters, outgoing_hashes, tracking};
 use std::collections::HashSet;
 
 impl LogView {
@@ -10,7 +10,11 @@ impl LogView {
             None => HashSet::new(),
         };
         let head = self.state.refs.as_ref().and_then(|r| r.head.hash.as_deref());
-        self.boundary = boundary_at(&self.state.commits, head, self.outgoing.len(), has_filters(&self.state.filters));
+        let filtered = has_filters(&self.state.filters);
+        self.boundary = boundary_at(&self.state.commits, head, self.outgoing.len(), filtered);
+        self.tracking = self.state.refs.as_ref().and_then(tracking);
+        self.incoming = !filtered && !self.state.commits.is_empty() && self.tracking.as_ref().is_some_and(|t| t.behind > 0);
+        self.drop_stale_range();
     }
 
     pub fn is_outgoing(&self, hash: &str) -> bool {
@@ -21,7 +25,15 @@ impl LogView {
         self.boundary
     }
 
+    pub fn incoming_row_shown(&self) -> bool {
+        self.incoming
+    }
+
+    pub(super) fn tracking_info(&self) -> Option<&Tracking> {
+        self.tracking.as_ref()
+    }
+
     pub(super) fn display_index(&self, commit: usize) -> usize {
-        display_of(commit, self.boundary)
+        display_with_top(commit, self.incoming, self.boundary)
     }
 }

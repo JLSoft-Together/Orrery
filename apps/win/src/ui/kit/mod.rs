@@ -50,6 +50,7 @@ mod split_diff;
 mod split_select;
 mod splitter;
 mod status;
+mod sunburst;
 mod stepper;
 mod surface;
 pub mod quick_look;
@@ -91,6 +92,7 @@ pub use qr::{QUIET, qr, qr_named};
 pub use sheet::{SheetAct, SheetEvent, SheetModel, SheetRow, SheetState, SheetView, Step, confirm, note_of};
 pub use sheet_render::SHEET_MAX_ROWS;
 pub use split::{SideDrag, SplitSpec, clamp_side, middle_ellipsis, path_chars, path_label, resizable_split, side_width, split_path};
+pub use sunburst::{SunWedge, Sunburst};
 pub use status::{attention_badge, count, dot, meter, status_badge, status_icon, status_label, tag};
 pub use surface::{
     Elevation, banner, canvas_fill, chrome_bar, empty_state, menu_item, menu_item_danger, menu_rule, menu_section, panel, popover, rule, scrim, shadow, shimmer, sidebar, sidebar_w, split_divider, vrule,

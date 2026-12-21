@@ -90,6 +90,7 @@ impl RailView {
 
     fn session_row(&self, ix: usize, row: &RailRow, sel: bool, window: &Window, cx: &mut Context<Self>) -> AnyElement {
         let RowKind::Session { id, title, status, provider, model, age, pinned, snoozed, note } = &row.kind else { return div().into_any_element() };
+        let title = &crate::vm::share::name(cx, title);
         let full = self.mode == RailMode::Full;
         let calls = kit::attention(*status);
         let state = t(cx, status.key());
@@ -146,6 +147,7 @@ impl RailView {
 
     fn icon_row(&self, ix: usize, row: &RailRow, sel: bool, cx: &mut Context<Self>) -> AnyElement {
         let RowKind::Session { id, title, status, .. } = &row.kind else { return div().into_any_element() };
+        let title = &crate::vm::share::name(cx, title);
         let (menu_id, hover_id) = (id.clone(), id.clone());
         let label = format!("{title}, {}", t(cx, status.key()));
         let th = theme(cx);
@@ -164,7 +166,7 @@ impl RailView {
     fn machine_row(&self, ix: usize, row: &RailRow, cx: &mut Context<Self>) -> AnyElement {
         let RowKind::Machine { name, count, role, reach, .. } = &row.kind else { return div().into_any_element() };
         let label = match name {
-            Some(n) => t_args(cx, "rail.peer", &[("name", n.clone()), ("count", count.to_string())]),
+            Some(n) => t_args(cx, "rail.peer", &[("name", crate::vm::share::name(cx, n)), ("count", count.to_string())]),
             None => t_args(cx, "rail.machine", &[("os", os_name().into()), ("count", count.to_string())]),
         };
         let (tone, reach_key) = match reach {
@@ -208,7 +210,8 @@ impl RailView {
             .justify_center()
             .size(SideTree::PROJECT_ICON)
             .child(sized(Icon::Folder, muted, Size::ICON));
-        self.shell(ix, name.to_owned(), cx)
+        let name = crate::vm::share::name(cx, name);
+        self.shell(ix, name, cx)
             .group(ROW_GROUP)
             .pl(kit::indent(row.depth) - GUTTER)
             .pr(SideTree::GROUP_PAD_X)
@@ -224,7 +227,7 @@ impl RailView {
 
     fn worktree_row(&self, ix: usize, row: &RailRow, cx: &mut Context<Self>) -> AnyElement {
         let RowKind::Worktree { branch, count, status } = &row.kind else { return div().into_any_element() };
-        let name: SharedString = branch.clone().map_or_else(|| t(cx, "rail.noBranch"), SharedString::from);
+        let name: SharedString = branch.as_deref().map_or_else(|| t(cx, "rail.noBranch"), |b| SharedString::from(crate::vm::share::name(cx, b)));
         let state = t(cx, status.key());
         let th = theme(cx);
         let (ink, muted, hover) = (th.ink, th.ink_muted, th.extra.rail_hover);
@@ -280,6 +283,7 @@ impl RailView {
 
     fn agent_row(&self, ix: usize, row: &RailRow, cx: &mut Context<Self>) -> AnyElement {
         let RowKind::Agent { label, status, tool } = &row.kind else { return div().into_any_element() };
+        let label = &crate::vm::share::name(cx, label);
         let state = t(cx, status.key());
         self.child_row(ix, row, format!("{label}, {state}"), false, cx)
             .child(self.lead(row, *status, cx))

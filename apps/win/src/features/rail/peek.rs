@@ -114,10 +114,10 @@ impl RailView {
             .gap(Space::SM)
             .p(Space::MD)
             .text_size(Type::SM)
-            .child(div().text_size(Type::BASE).font_weight(FontWeight::SEMIBOLD).text_color(th.ink).child(SharedString::from(f.title.clone())))
+            .child(div().text_size(Type::BASE).font_weight(FontWeight::SEMIBOLD).text_color(th.ink).child(SharedString::from(crate::vm::share::name(cx, &f.title))))
             .child(status);
         if let Some(w) = &f.waiting {
-            body = body.child(kit::caption(t_args(cx, "rail.peek.waiting", &[("what", w.clone())]), cx));
+            body = body.child(kit::caption(t_args(cx, "rail.peek.waiting", &[("what", crate::vm::share::name(cx, w))]), cx));
         }
         if let Some(n) = &f.note {
             body = body.child(
@@ -126,7 +126,7 @@ impl RailView {
                     .items_start()
                     .gap(Space::SM)
                     .child(kit::icon(Icon::Comment, Tone::Tertiary, cx))
-                    .child(div().flex_1().min_w_0().text_color(th.ink_muted).child(SharedString::from(n.clone()))),
+                    .child(div().flex_1().min_w_0().text_color(th.ink_muted).child(SharedString::from(crate::vm::share::name(cx, n)))),
             );
         }
         if let Some(s) = f.since {

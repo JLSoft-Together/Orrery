@@ -37,6 +37,12 @@ pub(super) fn settle(watch: &Arc<FolderWatch>, dir: Option<String>, cx: &App) {
 
 impl FilesView {
     pub(super) fn start_load(&mut self, path: &str, cx: &mut Context<Self>) {
+        if self.leave_for_open(path, cx) {
+            return;
+        }
+        self.edit_block = None;
+        self.outline.items = None;
+        self.http_new_file();
         self.open = Some(path.to_owned());
         self.viewer = Viewer::Loading;
         self.lines = Arc::new(Vec::new());
@@ -93,6 +99,8 @@ impl FilesView {
         self.drop_picture(cx);
         self.picture = picture;
         put(&mut self.doc, kind, md, data);
+        self.refresh_outline(cx);
+        self.http_after_show(cx);
         if self.viewer == Viewer::Failed(crate::vm::files::FileError::Denied) {
             self.probe_gate(cx);
         }
@@ -104,6 +112,7 @@ impl FilesView {
         }
         if self.open.as_deref().is_some_and(|p| touches(&ev.payload, p)) {
             self.refresh(cx);
+            self.edit_disk_changed(cx);
         }
         self.tree_changed(&ev.payload, cx);
     }

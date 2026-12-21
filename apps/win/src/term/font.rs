@@ -58,14 +58,14 @@ mod tests {
 
     #[test]
     fn chain_keeps_user_first_then_nerd_then_os_without_duplicates() {
-        let c = chain(&["Fira Code".into(), "Consolas".into(), "Fira Code".into()]);
+        let c = chain(&["Fira Code".into(), TAIL[1].into(), "Fira Code".into()]);
         assert_eq!(c[0], "Fira Code");
         assert_eq!(c[1], NERD[0]);
         let pos = |n: &str| c.iter().position(|x| x == n).unwrap_or(usize::MAX);
         assert!(pos(NERD[2]) < pos(TAIL[0]));
         assert!(pos(TAIL[2]) < pos(TAIL[4]), "text symbols before color emoji");
         assert!(pos(TAIL[4]) < pos(TAIL[6]), "emoji before CJK");
-        assert_eq!(c.iter().filter(|n| *n == "Consolas" || *n == "Menlo").count(), 1);
+        assert_eq!(c.iter().filter(|n| *n == TAIL[1]).count(), 1);
         assert_eq!(c.len(), 1 + NERD.len() + TAIL.len());
     }
 

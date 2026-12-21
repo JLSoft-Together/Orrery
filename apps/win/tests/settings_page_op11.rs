@@ -122,7 +122,19 @@ fn settings_slides_up_8_and_fades_in_over_180ms(cx: &mut TestAppContext) {
     let start = bounds(cx, "set-shell").top();
     cx.executor().advance_clock(Duration::from_millis(400));
     cx.run_until_parked();
-    let end = bounds(cx, "set-shell").top();
+    let limit = std::time::Instant::now() + Duration::from_secs(1);
+    let mut end = bounds(cx, "set-shell").top();
+    loop {
+        std::thread::sleep(Duration::from_millis(20));
+        cx.update(|window, _| window.refresh());
+        cx.run_until_parked();
+        let now = bounds(cx, "set-shell").top();
+        let settled = now == end && now != start;
+        end = now;
+        if settled || std::time::Instant::now() >= limit {
+            break;
+        }
+    }
     near("slide", start - end, 8.0);
 }
 

@@ -1,0 +1,3 @@
+# win git range (W2)
+
+hàng Incoming Changes (display 0, `boundary.rs::slot_with_top`) + Outgoing chọn được: bấm hàng -> `gitlog/range.rs::select_range` (nền: `vm/git_range.rs` merge-base + `diff --name-status` / numstat, `range_diff`; `GitLogSource::range` / `range_diff`, `core_vm::git_refs::tracking`), thay detail bằng diff gộp, chọn commit / phím mũi tên thì thoát; không có trong chế độ compact. Discard all Staged: `request_discard_staged`, `GitSource::discard_staged` (rm --cached + trash file mới, `restore --staged --worktree --source=HEAD` file cũ), `DiscardAllPlan.staged`. i18n `i18n/w2`. Test `gitlog_w2.rs`, `changes_w2.rs`.

@@ -155,6 +155,18 @@ pub struct SyntaxColors {
 
 impl Global for Theme {}
 
+static INPUTS: std::sync::RwLock<Option<ThemeInputs>> = std::sync::RwLock::new(None);
+
+pub fn set_inputs(next: ThemeInputs) {
+    if let Ok(mut g) = INPUTS.write() {
+        *g = Some(next);
+    }
+}
+
+fn inputs() -> ThemeInputs {
+    INPUTS.read().ok().and_then(|g| g.clone()).unwrap_or_default()
+}
+
 pub const SYNTAX_MIN_CONTRAST: f32 = 3.2;
 
 fn lum(c: Hsla) -> f32 {
@@ -198,7 +210,7 @@ pub fn hsla_of(c: TokenRgba) -> Hsla {
 impl Theme {
     pub fn load(id: ThemeId) -> Theme {
         let (src, scheme) = id.source();
-        let map = resolve_default(src, scheme, &ThemeInputs::default()).unwrap_or_default();
+        let map = resolve_default(src, scheme, &inputs()).unwrap_or_default();
         let tokens = Arc::new(Tokens::from_map(&map));
         let c = |v: TokenRgba| hsla_of(v);
         let t = tokens.as_ref();

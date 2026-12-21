@@ -35,6 +35,7 @@
  "host.desk.section.updates": "Update preferences",
  "host.desk.section.github": "GitHub account names (tokens are added again)",
  "host.desk.backup.confirm": "Import and restart",
+ "host.desk.backup.file": "File: {file}",
  "host.desk.backup.detailTail": "These values replace the ones on this machine. The current setup is saved first in the backups folder of the Orrery data folder. Orrery restarts to finish.",
  "host.desk.backup.title": "Import {n} section and restart Orrery? | Import {n} sections and restart Orrery?",
  "host.desk.build.confirm": "Delete",

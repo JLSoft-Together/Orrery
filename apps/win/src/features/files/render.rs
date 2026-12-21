@@ -39,6 +39,7 @@ impl FilesView {
                     fold = fold.child(kit::icon(if r.expanded { Icon::ChevronDown } else { Icon::ChevronRight }, Tone::Tertiary, cx).size(Files::ROW_ICON));
                 }
                 let path = r.entry.path.clone();
+                let menu_path = r.entry.path.clone();
                 let is_dir = r.entry.is_dir;
                 let glyph = if is_dir { kind::folder_icon(r.expanded) } else { kind::file_icon(&r.entry.name) };
                 let mark = self.explore.marks.of(&r.entry.path, is_dir).map(|k| (k, mark_color(k, theme(cx))));
@@ -64,10 +65,13 @@ impl FilesView {
                             .text_color(color)
                             .child(SharedString::from(k.letter()))
                     }))
+                    .on_mouse_down(MouseButton::Right, cx.listener(move |this, ev: &MouseDownEvent, _, cx| this.open_entry_menu(ev.position, &menu_path, is_dir, cx)))
                     .on_click(cx.listener(move |this, _, _, cx| {
                         if is_dir {
+                            this.note_dir(&path);
                             this.toggle(&path, cx);
                         } else {
+                            this.note_dir(super::entry_model::parent_of(&path));
                             this.open_file(&path, None, cx);
                         }
                     }))
@@ -155,7 +159,9 @@ impl FilesView {
 }
 
 impl Render for FilesView {
-    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        self.take_editor_focus(window, cx);
+        self.take_entry_focus(window, cx);
         let name = self.open.as_deref().map(|p| below(&self.tree.root, p).unwrap_or(p).to_owned()).unwrap_or_default();
         let label = self.find_label(cx);
         let (side, wrap) = (self.side(cx), self.wrap(cx));
@@ -168,7 +174,7 @@ impl Render for FilesView {
                     .on_click(cx.listener(|this, _, _, cx| this.toggle_side(cx))),
             )
             .child(look::head_path(SharedString::from(name), cx))
-            .child(
+            .children((self.edit.is_none()).then(|| {
                 div()
                     .id("files-find")
                     .debug_selector(|| "files-find".into())
@@ -183,8 +189,11 @@ impl Render for FilesView {
                     .child(div().flex_1().min_w_0().child(self.input.clone()))
                     .child(kit::caption(label, cx).flex_none())
                     .child(kit::icon_button("files-prev", Icon::ChevronUp, cx).on_click(cx.listener(|this, _, _, cx| this.step(false, cx))))
-                    .child(kit::icon_button("files-next", Icon::ChevronDown, cx).on_click(cx.listener(|this, _, _, cx| this.step(true, cx)))),
-            )
+                    .child(kit::icon_button("files-next", Icon::ChevronDown, cx).on_click(cx.listener(|this, _, _, cx| this.step(true, cx))))
+            }))
+            .children(self.can_start_edit().then(|| kit::icon_button("files-edit", Icon::Edit, cx).debug_selector(|| "files-edit".into()).flex_none().tooltip(kit::tip(t(cx, "files.edit.tip"))).on_click(cx.listener(|this, _, _, cx| this.begin_edit(cx)))))
+            .children((self.can_start_edit() && self.outline_supported()).then(|| kit::toggle_button("files-outline", Icon::List, self.outline.open, cx).debug_selector(|| "files-outline".into()).flex_none().tooltip(kit::tip(t(cx, "files.outline.tip"))).on_click(cx.listener(|this, _, _, cx| this.toggle_outline(cx)))))
+            .children((self.can_start_edit() && self.http_supported()).then(|| kit::toggle_button("files-http", Icon::Globe, self.http.open, cx).debug_selector(|| "files-http".into()).flex_none().tooltip(kit::tip(t(cx, "files.http.tip"))).on_click(cx.listener(|this, _, _, cx| this.toggle_http(cx)))))
             .child(kit::toggle_button("files-wrap", Icon::Wrap, wrap, cx).debug_selector(|| "files-wrap".into()).flex_none().tooltip(kit::tip(t(cx, "code.wrap"))).on_click(cx.listener(|this, _, _, cx| this.toggle_wrap(cx))));
         let spec = SplitSpec { id: "files-split", width: side.width, collapsed: side.collapsed };
         let (tree, viewer) = (self.side_panel(cx), div().size_full().bg(theme(cx).extra.editor_surface).child(self.viewer_panel(cx)).into_any_element());
@@ -194,7 +203,7 @@ impl Render for FilesView {
             .key_context("Files")
             .track_focus(&self.focus)
             .on_key_down(cx.listener(|this, ev: &KeyDownEvent, window, cx| {
-                if this.code_key(ev, window, cx) {
+                if this.edit_key(ev, window, cx) || this.entry_key(ev, window, cx) || this.code_key(ev, window, cx) {
                     cx.stop_propagation();
                 }
             }))
@@ -205,9 +214,11 @@ impl Render for FilesView {
             .on_action(cx.listener(|this, _: &ToggleSidePanel, _, cx| this.toggle_side(cx)))
             .on_action(cx.listener(|this, _: &ToggleWrap, _, cx| this.toggle_wrap(cx)))
             .size_full()
+            .relative()
             .flex()
             .flex_col()
             .child(head)
             .child(div().flex_1().min_h_0().flex().child(body))
+            .children(self.entry_menu_layer(cx))
     }
 }

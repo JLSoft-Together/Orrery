@@ -141,13 +141,22 @@ impl SettingsView {
     }
 
     pub(super) fn integrations_page(&mut self, cx: &mut Context<Self>) -> AnyElement {
-        div().flex().flex_col().gap(crate::ui::tokens::parts::SettingsPage::GROUP_GAP).child(self.github_card(cx)).child(self.deepseek_card(cx)).child(self.capture_card(cx)).into_any_element()
+        div()
+            .flex()
+            .flex_col()
+            .gap(crate::ui::tokens::parts::SettingsPage::GROUP_GAP)
+            .child(self.github_card(cx))
+            .child(self.deepseek_card(cx))
+            .child(self.capture_card(cx))
+            .children(self.integrations_extra.clone())
+            .into_any_element()
     }
 
     pub(super) fn data_page(&mut self, cx: &mut Context<Self>) -> AnyElement {
         let backup = kit::button("settings-backup-export", Some(Icon::Download), t(cx, "set.data.export"), ButtonKind::Secondary, self.busy.is_none(), cx)
             .on_click(cx.listener(|this, _, _, cx| this.act("ccm:backup-export", Vec::new(), Then::Note, cx)));
         let backup = self.flash_row("backup", kit::setting_row(t(cx, "set.data.backup"), Some(t(cx, "set.data.backupHint")), backup, cx), cx);
+        let restore = self.restore_row(cx);
         let load = self.data("ccm:agentdata-state").clone();
         let mut agent = crate::features::settings::look::group(t(cx, "set.data.agent"), cx);
         if let Some(s) = state_line(&load, cx) {
@@ -167,7 +176,7 @@ impl SettingsView {
             agent = self.flash_row("agentData", agent.child(card_of(rows, cx)), cx);
         }
         let disk = self.flash_row("disk", kit::notice(t(cx, "set.data.diskOpen"), cx), cx);
-        let mut col = div().flex().flex_col().gap(crate::ui::tokens::parts::SettingsPage::GROUP_GAP).child(card_of(vec![backup], cx)).child(agent).child(disk);
+        let mut col = div().flex().flex_col().gap(crate::ui::tokens::parts::SettingsPage::GROUP_GAP).child(card_of(vec![backup, restore], cx)).child(agent).child(disk);
         if self.env.grants {
             col = col.child(self.access_section(cx));
         }

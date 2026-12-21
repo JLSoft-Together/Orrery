@@ -8,6 +8,7 @@ pub mod filediff;
 pub mod model;
 mod ops;
 mod outgoing;
+mod range;
 mod push;
 pub mod push_model;
 mod refs;
@@ -26,6 +27,7 @@ pub mod wanted;
 
 pub use compact::OpenCommitFn;
 pub use ops::Op;
+pub use range::{RangeKind, RangeSel};
 pub use stash::StashOp;
 pub use view::{LogDeps, LogView, Menu};
 pub use wanted::{want_commit, want_push};

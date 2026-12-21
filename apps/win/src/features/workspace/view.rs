@@ -14,6 +14,7 @@ pub enum WorkspaceEvent {
     FocusMode(bool),
     Weights(Vec<f32>),
     ViewDiff(String),
+    Review(String),
     NewInRepo(String),
     Agent(super::agent_bar::AgentTool, String),
 }

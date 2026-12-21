@@ -46,7 +46,7 @@ struct DeviceRowView: View {
             status.frame(width: Size.deviceStatus, alignment: .leading)
             KitIcon(row.kind == .emulator ? .emulator : .device, tone: .secondary)
             VStack(alignment: .leading, spacing: Space.xxs) {
-                KitText(row.name, .body)
+                nameView
                 KitText([row.model, sub].joined(separator: " "), .caption, tone: .tertiary)
                 if stateKey == "unauthorized" { KitText(L.s("devices.state.unauthorizedHint"), .caption, tone: .status(.waiting), lines: 2) }
             }
@@ -58,6 +58,27 @@ struct DeviceRowView: View {
         .padding(.horizontal, Space.md)
         .accessibilityElement(children: .contain)
         .kitID("row", "devices-row.\(row.adb?.id ?? row.key)")
+    }
+
+    @ViewBuilder private var nameView: some View {
+        if let a = row.adb, model.renaming == a.id {
+            @Bindable var m = model
+            KitTextField(L.s("devices.rename.field"), text: $m.renameText, autoFocus: true, id: "devices-rename-field") { key in
+                switch key {
+                case .submit:
+                    Task { await model.commitRename() }
+                    return true
+                case .cancel:
+                    model.cancelRename()
+                    return true
+                default:
+                    return false
+                }
+            }
+            KitText(L.s("devices.rename.hint"), .caption, tone: .tertiary)
+        } else {
+            KitText(row.name, .body)
+        }
     }
 
     private var status: some View {
@@ -80,14 +101,20 @@ struct DeviceRowView: View {
         HStack(spacing: Space.xs) {
             if let a = row.adb {
                 if a.online && a.state == "ready" { tools(a) }
+                IconButton(.rename, label: L.f("devices.rename.label", row.name), id: "devices-action-rename") { model.beginRename(a.id) }
+                    .disabled(busy || model.renaming != nil)
                 ForEach(RowAction.actions(for: a), id: \.self) { act in
-                    IconButton(icon(act), label: L.s("devices.action.\(act.rawValue)"), id: "devices-action-\(act.rawValue)") { Task { await model.run(act, a.id) } }
+                    IconButton(icon(act), label: L.s("devices.action.\(act.rawValue)"), id: "devices-action-\(act.rawValue)") { perform(act, a.id) }
                         .disabled(busy)
                 }
             }
             if let avd = row.avd { avdActions(avd, online: row.isOnline) }
         }
         .accessibilityElement(children: .contain)
+    }
+
+    private func perform(_ act: RowAction, _ id: String) {
+        Task { await model.run(act, id) }
     }
 
     private func icon(_ a: RowAction) -> Icon {
@@ -101,11 +128,12 @@ struct DeviceRowView: View {
 
     @ViewBuilder private func tools(_ a: AdbDevice) -> some View {
         let enabled = model.onTool != nil && !busy
-        toolButton(.capture, .camera, "deviceTools.capture.button", enabled)
-        toolButton(.uiTest, .sliders, "deviceTools.uiTest.button", enabled)
-        toolButton(.appData, .data, "appData.button", enabled)
-        toolButton(.perf, .quota, "devPerf.button", enabled)
-        toolButton(.files, .folder, "devFiles.button", enabled)
+        let caps = model.caps
+        if caps.has(.capture) { toolButton(.capture, .camera, "deviceTools.capture.button", enabled) }
+        if caps.has(.uiTest) { toolButton(.uiTest, .sliders, "deviceTools.uiTest.button", enabled) }
+        if caps.has(.appData) { toolButton(.appData, .data, "appData.button", enabled) }
+        if caps.has(.perf) { toolButton(.perf, .quota, "devPerf.button", enabled) }
+        if caps.has(.files) { toolButton(.files, .folder, "devFiles.button", enabled) }
     }
 
     private func toolButton(_ t: DeviceTool, _ icon: Icon, _ key: String, _ enabled: Bool) -> some View {
@@ -120,7 +148,7 @@ struct DeviceRowView: View {
         } else {
             KitButton(L.s("devices.start"), icon: .run, disabled: !idle, id: "devices-emulator-start") { Task { await model.startAvd(avd.name, mode: .normal) } }
             KitButton(L.s("devices.cold"), disabled: !idle, id: "devices-emulator-cold") { Task { await model.startAvd(avd.name, mode: .cold) } }
-            KitButton(L.s("devices.wipe"), variant: .danger, disabled: !idle, id: "devices-emulator-wipe") { model.requestWipe(avd.name) }
+            KitButton(L.s("devices.wipe"), variant: .danger, disabled: !idle, id: "devices-emulator-wipe") { Task { await model.wipeAvd(avd.name) } }
         }
     }
 }

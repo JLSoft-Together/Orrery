@@ -36,6 +36,11 @@ public struct HistoryView: View {
                             HeatPanel(grid: d.heat)
                             ToolsPanel(tools: d.tools)
                         }
+                        TimelineChart(data: model.timeline, zone: model.timeZone, open: model.open)
+                        SectionLabel(L.s("history.ps.title"))
+                        PromptSearchCard(
+                            model: model.promptSearch, liveRow: model.liveRow(forSession:), open: model.open, resume: model.resumePrompt, resumeReason: model.promptResumeReason
+                        )
                         KitTextField(L.s("history.search"), text: $model.search, icon: .search, id: "history-search")
                         RecentPanel(rows: model.shown, open: model.open, resume: model.resume, state: model.resumeState)
                         if !d.coreHeat || !d.coreTools { InlineNote(L.s("history.gaps")) }
@@ -49,6 +54,7 @@ public struct HistoryView: View {
             if let r = recap { HistoryRecapView(recap: r, dismiss: { recap = nil }) }
         }
         .onAppear { model.appeared() }
+        .onDisappear { model.disappeared() }
         .kitID("view", "history")
     }
 }

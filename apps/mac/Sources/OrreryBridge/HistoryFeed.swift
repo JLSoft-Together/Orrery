@@ -6,6 +6,7 @@ public enum HistoryEvent: Sendable, Equatable {
     case timeline(String)
     case heatmap(String)
     case toolStats(String)
+    case promptSearch(String)
 }
 
 public struct HistoryFeed: Sendable, Equatable {
@@ -15,6 +16,7 @@ public struct HistoryFeed: Sendable, Equatable {
     public private(set) var timeline: String?
     public private(set) var heatmap: String?
     public private(set) var toolStats: String?
+    public private(set) var promptSearch: String?
 
     public init() {}
 
@@ -38,6 +40,7 @@ public struct HistoryFeed: Sendable, Equatable {
         case .timeline(let t): timeline = t
         case .heatmap(let h): heatmap = h
         case .toolStats(let t): toolStats = t
+        case .promptSearch(let t): promptSearch = t
         }
     }
 

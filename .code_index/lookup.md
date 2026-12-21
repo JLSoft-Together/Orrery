@@ -24,7 +24,7 @@
 | Tổng quan pane Ctrl+Tab | `features/workspace/composables/usePaneOverview.ts`, `lib/paneOverview.ts`, `components/PaneOverview.vue` |
 | Panel Hoạt động (timeline sự kiện) | `features/activity/stores/feed.ts` |
 | Dev server URL -> preview, chip header | `features/workspace/lib/devServerUrl.ts`, `lib/devChipGate.ts` |
-| Lịch sử lệnh (Ctrl+R), mốc terminal | `apps/core/crates/core-desk/src/cmdhist.rs`, `features/workspace/lib/cmdHistory.ts`, `lib/termBookmarks.ts` |
+| Lịch sử lệnh (Ctrl+R web, Cmd+Shift+H mac), mốc terminal | `apps/core/crates/core-desk/src/cmdhist.rs`, `features/workspace/lib/cmdHistory.ts`, `lib/termBookmarks.ts`; mac: `mac-cmdhist.md` |
 | Nhận diện session, transcript, usage | `apps/core/crates/core-monitor/src/monitor/reconcile.rs`, `core-transcript/src/tracker/mod.rs`, `core-monitor/src/usage.rs` |
 | Quy tắc toast (waiting, done, stuck) | `apps/core/crates/core-toast/src/toaster/observe.rs::observe` |
 | Tray: danh sách chờ bạn, icon theo trạng thái | `apps/core/crates/host-core/src/tray_waiting.rs`, `tray_state.rs`, `features/notify/trayWaiting.ts` |

@@ -8,6 +8,7 @@ struct WorkspaceCanvas<Pane: View>: View {
     let pane: (PaneTab, Bool) -> Pane
     @State private var drag = CanvasDragModel()
     @State private var external = ExternalDropModel()
+    @State private var tabFrames = TabFrameBook()
 
     var body: some View {
         GeometryReader { geo in
@@ -34,7 +35,9 @@ struct WorkspaceCanvas<Pane: View>: View {
                             model: model,
                             hooks: hooks,
                             pane: pane,
-                            dragHandle: grid && zoomed == nil && model.layout.groups.count > 1 ? handle(for: group, rects: canvas.panes, size: size) : nil
+                            dragHandle: grid && zoomed == nil && model.layout.groups.count > 1 ? handle(for: group, rects: canvas.panes, size: size) : nil,
+                            tabFrames: tabFrames,
+                            springTab: drag.spring.hovered
                         )
                         .overlay { DimVeil(on: model.isDimmed(group: group.id)) }
                         .frame(width: r.width, height: r.height)
@@ -59,8 +62,12 @@ struct WorkspaceCanvas<Pane: View>: View {
             }
             .frame(width: size.width, height: size.height, alignment: .topLeading)
             .coordinateSpace(name: CanvasSpace.name)
-            .onDrop(of: [.plainText], delegate: CanvasDropDelegate(model: model, drop: external, rects: canvas.panes))
+            .onDrop(of: [.plainText], delegate: CanvasDropDelegate(model: model, drop: external, rects: canvas.panes, spring: drag.spring, tabFrames: tabFrames))
             .onChange(of: size, initial: true) { _, next in drag.size = next }
+            .onAppear {
+                drag.tabFrames = tabFrames
+                drag.spring.onSpring = { [weak model] in model?.activate($0) }
+            }
             .kitID("ws", "canvas")
         }
     }

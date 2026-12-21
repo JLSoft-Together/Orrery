@@ -13666,40 +13666,6 @@
         }
       }
     },
-    "devices.wipeTitle": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wipe data of %@?"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Xoá dữ liệu của %@?"
-          }
-        }
-      }
-    },
-    "devices.wipeBody": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "All apps and data on this emulator are erased, then it starts again. This cannot be undone."
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mọi app và dữ liệu trên emulator này bị xoá rồi máy chạy lại. Không hoàn tác được."
-          }
-        }
-      }
-    },
     "devices.gaps": {
       "extractionState": "manual",
       "localizations": {
@@ -17793,6 +17759,57 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dòng %lld"
+          }
+        }
+      }
+    },
+    "term.bookmark.added": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bookmark added"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã thêm bookmark"
+          }
+        }
+      }
+    },
+    "term.bookmark.removed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bookmark removed"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã xoá bookmark"
+          }
+        }
+      }
+    },
+    "term.bookmark.full": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bookmarks full (max 50)"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã đủ bookmark (max 50)"
           }
         }
       }
@@ -29612,6 +29629,34 @@
         }
       }
     },
+    "devices.action.rename": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Rename" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đổi tên" } }
+      }
+    },
+    "devices.rename.field": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Device name" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Tên thiết bị" } }
+      }
+    },
+    "devices.rename.hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Enter to save, Esc to cancel. Empty restores the adb name." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Enter để lưu, Esc để huỷ. Để trống thì dùng lại tên adb." } }
+      }
+    },
+    "devices.rename.label": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Rename %@" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đổi tên %@" } }
+      }
+    },
     "devices.action.toWifi": {
       "extractionState": "manual",
       "localizations": {
@@ -32478,6 +32523,1518 @@
       "localizations": {
         "en": { "stringUnit": { "state": "translated", "value": "Close %@" } },
         "vi": { "stringUnit": { "state": "translated", "value": "Đóng %@" } }
+      }
+    },
+    "usage.col.resize": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Resize column %@" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đổi độ rộng cột %@" } }
+      }
+    },
+    "usage.col.reset": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Reset column widths" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đặt lại độ rộng cột" } }
+      }
+    },
+    "usage.picker.expand": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Expand" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Phóng to" } }
+      }
+    },
+    "usage.picker.shrink": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Shrink" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Thu nhỏ" } }
+      }
+    },
+    "usage.error.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Cannot load usage" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Không tải được usage" } }
+      }
+    },
+    "usage.error.message": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "The monitor is offline, so usage data is not available yet. Retry to request it again." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Monitor đang offline nên chưa có dữ liệu usage. Thử lại để request lại." } }
+      }
+    },
+    "usage.error.retry": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Retry" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Thử lại" } }
+      }
+    },
+    "devices.subtitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "%d devices" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "%d thiết bị" } }
+      }
+    },
+    "devices.connectPhone": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Connect phone" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Kết nối điện thoại" } }
+      }
+    },
+    "devices.pairAdb": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Pair adb" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Ghép adb" } }
+      }
+    },
+    "devices.filter.label": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Filter devices" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Lọc thiết bị" } }
+      }
+    },
+    "devices.filter.all": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "All" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Tất cả" } }
+      }
+    },
+    "devices.filter.remote": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Phone" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Điện thoại" } }
+      }
+    },
+    "devices.filter.adb": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "adb" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "adb" } }
+      }
+    },
+    "devices.filter.emulator": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Emulator" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Emulator" } }
+      }
+    },
+    "devices.noneInGroup": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "No devices in this group." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Không có thiết bị nào trong nhóm này." } }
+      }
+    },
+    "devices.loadFailed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Cannot load devices" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Không tải được danh sách thiết bị" } }
+      }
+    },
+    "devices.retry": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Retry" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Thử lại" } }
+      }
+    },
+    "history.timeline": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Timeline" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Timeline" } }
+      }
+    },
+    "history.tl.empty": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "No session activity recorded yet." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Chưa có hoạt động session nào được ghi nhận." } }
+      }
+    },
+    "history.tl.showHours": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Show hours" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Hiện giờ" } }
+      }
+    },
+    "history.tl.hideHours": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Hide hours" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Ẩn giờ" } }
+      }
+    },
+    "history.tl.now": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "now" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "hiện tại" } }
+      }
+    },
+    "history.tl.sum.working": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "worked %@" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "làm việc %@" } }
+      }
+    },
+    "history.tl.sum.waiting": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "waited %@" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "chờ bạn %@" } }
+      }
+    },
+    "history.tl.sum.idle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "idle %@" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "idle %@" } }
+      }
+    },
+    "history.tl.state.working": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Working" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đang làm" } }
+      }
+    },
+    "history.tl.state.waiting": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Waiting" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đang chờ" } }
+      }
+    },
+    "history.tl.state.idle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Idle" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Idle" } }
+      }
+    },
+    "history.tl.idleOnly": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "%lld sessions idle only" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "%lld session chỉ idle" } }
+      }
+    },
+    "history.tl.idleOnlyOne": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "%lld session idle only" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "%lld session chỉ idle" } }
+      }
+    },
+    "history.tl.doing": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "%lld%% working" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "%lld%% đang làm" } }
+      }
+    },
+    "history.tl.laneLabel": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "%1$@: worked %2$@, waited %3$@" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "%1$@: làm việc %2$@, chờ %3$@" } }
+      }
+    },
+    "history.dur.lt1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "<1 min" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "<1 phút" } }
+      }
+    },
+    "history.dur.hm": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "%lld h %lld min" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "%lld giờ %lld phút" } }
+      }
+    },
+    "history.dur.m": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "%lld min" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "%lld phút" } }
+      }
+    },
+    "history.ps.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Search prompts" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Tìm prompt" } }
+      }
+    },
+    "history.ps.placeholder": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Search what you typed in past sessions" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Tìm prompt đã gõ trong các session cũ" } }
+      }
+    },
+    "history.ps.allTime": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "All time" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Toàn bộ" } }
+      }
+    },
+    "history.ps.days": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "%lld days" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "%lld ngày" } }
+      }
+    },
+    "history.ps.range": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Range" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Khoảng" } }
+      }
+    },
+    "history.ps.cancel": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Cancel" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Huỷ" } }
+      }
+    },
+    "history.ps.search": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Search" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Tìm" } }
+      }
+    },
+    "history.ps.failed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Search failed. Try again." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Tìm bị lỗi. Thử lại." } }
+      }
+    },
+    "history.ps.failedShort": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Failed" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Lỗi" } }
+      }
+    },
+    "history.ps.none": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "No prompt matches." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Không có prompt khớp." } }
+      }
+    },
+    "history.ps.results": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Prompt search results" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Kết quả tìm prompt" } }
+      }
+    },
+    "history.ps.scanning": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Scanning %lld of %lld files" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đang quét %lld / %lld file" } }
+      }
+    },
+    "history.ps.listing": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Listing transcripts" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đang liệt kê transcript" } }
+      }
+    },
+    "history.ps.found": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "%lld sessions found in %lld files" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Tìm thấy %lld session trong %lld file" } }
+      }
+    },
+    "history.ps.found.one": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "%lld session found in %lld files" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Tìm thấy %lld session trong %lld file" } }
+      }
+    },
+    "history.ps.capped": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Showing the first %lld sessions (max reached)" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Hiện %lld session đầu (đạt max)" } }
+      }
+    },
+    "history.ps.cancelled": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Search cancelled" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đã huỷ tìm" } }
+      }
+    },
+    "history.ps.copyId": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Copy id" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Sao chép id" } }
+      }
+    },
+    "history.ps.copied": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Copied" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đã sao chép" } }
+      }
+    },
+    "history.ps.matches": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "%lld matches" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "%lld khớp" } }
+      }
+    },
+    "term.hist.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Command history" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Lịch sử lệnh" } }
+      }
+    },
+    "term.hist.search": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Search commands" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Tìm lệnh" } }
+      }
+    },
+    "term.hist.insertHint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Insert into terminal" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Chèn vào terminal" } }
+      }
+    },
+    "term.hist.empty.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "No command history" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Chưa có lịch sử lệnh" } }
+      }
+    },
+    "term.hist.empty.message": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Commands you run in this project appear here." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Lệnh chạy trong project này sẽ hiện ở đây." } }
+      }
+    },
+    "term.hist.noMatch.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "No matching commands" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Không có lệnh khớp" } }
+      }
+    },
+    "term.hist.noMatch.message": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Try a different search." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Thử từ khoá khác." } }
+      }
+    },
+    "term.hist.noProject.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "No project folder" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Chưa có thư mục project" } }
+      }
+    },
+    "term.hist.noProject.message": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "This pane has no working folder, so there is no history." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Pane này chưa có thư mục làm việc nên chưa có lịch sử." } }
+      }
+    },
+    "term.hist.error": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Could not load command history." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Không tải được lịch sử lệnh." } }
+      }
+    },
+    "term.hist.exit": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Exit %lld" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Thoát %lld" } }
+      }
+    },
+    "devtools.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "%@ (%@)" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "%@ (%@)" } }
+      }
+    },
+    "devtools.loading": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Loading" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đang tải" } }
+      }
+    },
+    "devtools.failed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Could not complete this" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Không hoàn tất được" } }
+      }
+    },
+    "devtools.reload": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Reload" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Tải lại" } }
+      }
+    },
+    "devtools.pkg.label": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "App package" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Package của app" } }
+      }
+    },
+    "devtools.pkg.placeholder": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "com.example.app" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "com.example.app" } }
+      }
+    },
+    "devtools.pkg.invalid": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Enter a valid package name, for example com.example.app." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Nhập package hợp lệ, ví dụ com.example.app." } }
+      }
+    },
+    "devtools.error.permission": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Permission denied. Only debuggable apps allow this." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Bị từ chối quyền. Chỉ app debuggable mới cho phép." } }
+      }
+    },
+    "devtools.error.not-found": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Not found on the device." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Không thấy trên thiết bị." } }
+      }
+    },
+    "devtools.error.not-dir": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "That path is not a folder." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đường dẫn này không phải thư mục." } }
+      }
+    },
+    "devtools.error.exists": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "That name already exists." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Tên này đã có." } }
+      }
+    },
+    "devtools.error.too-large": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "That file is too large." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "File này quá lớn." } }
+      }
+    },
+    "devtools.error.not-debuggable": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "This app is not debuggable, so its data cannot be read." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "App này không debuggable nên không đọc được dữ liệu." } }
+      }
+    },
+    "devtools.error.busy": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "The device is busy. Try again in a moment." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Thiết bị đang bận. Thử lại sau giây lát." } }
+      }
+    },
+    "devtools.error.no-db": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Could not open that database." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Không mở được database này." } }
+      }
+    },
+    "devtools.capture.refresh": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Take new screenshot" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Chụp lại" } }
+      }
+    },
+    "devtools.capture.copy": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Copy image" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Copy ảnh" } }
+      }
+    },
+    "devtools.capture.copied": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Copied" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đã copy" } }
+      }
+    },
+    "devtools.capture.size": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "%lld x %lld px" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "%lld x %lld px" } }
+      }
+    },
+    "devtools.capture.alt": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Device screen" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Màn hình thiết bị" } }
+      }
+    },
+    "devtools.ui.dark": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Dark mode" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Chế độ tối" } }
+      }
+    },
+    "devtools.ui.animationsOff": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Turn animations off" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Tắt animation" } }
+      }
+    },
+    "devtools.ui.font": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Font size" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Cỡ chữ" } }
+      }
+    },
+    "devtools.ui.fontValue": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "%lld%%" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "%lld%%" } }
+      }
+    },
+    "devtools.ui.density": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Density" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Mật độ" } }
+      }
+    },
+    "devtools.ui.densityValue": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "%lld dpi" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "%lld dpi" } }
+      }
+    },
+    "devtools.ui.densityOverride": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "%lld dpi (override, physical %lld)" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "%lld dpi (đã đổi, gốc %lld)" } }
+      }
+    },
+    "devtools.ui.locale": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Language" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Ngôn ngữ" } }
+      }
+    },
+    "devtools.ui.localeNeedsPkg": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Enter an app package to read its language." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Nhập package app để đọc ngôn ngữ." } }
+      }
+    },
+    "devtools.ui.sdk": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Android API %lld" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Android API %lld" } }
+      }
+    },
+    "devtools.ui.changed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Changed from default: %@" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đã đổi so với mặc định: %@" } }
+      }
+    },
+    "devtools.ui.unchanged": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Nothing changed on this device" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Chưa đổi gì trên thiết bị này" } }
+      }
+    },
+    "devtools.ui.restore": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Restore all" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Khôi phục tất cả" } }
+      }
+    },
+    "devtools.ui.restore.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Restore device settings?" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Khôi phục cài đặt thiết bị?" } }
+      }
+    },
+    "devtools.ui.restore.message": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Dark mode, font size, animations and density go back to the values saved before testing." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Chế độ tối, cỡ chữ, animation và mật độ về giá trị đã lưu trước khi thử." } }
+      }
+    },
+    "devtools.ui.restore.confirm": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Restore" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Khôi phục" } }
+      }
+    },
+    "devtools.data.load": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Load" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Tải" } }
+      }
+    },
+    "devtools.data.readOnly": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Read only: this view never writes to the device." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Chỉ đọc: màn này không ghi gì lên thiết bị." } }
+      }
+    },
+    "devtools.data.pick.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Choose an app" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Chọn app" } }
+      }
+    },
+    "devtools.data.pick.message": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Enter the package of a debuggable app to browse its databases and preferences." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Nhập package của app debuggable để xem database và preferences." } }
+      }
+    },
+    "devtools.data.empty.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "No app data found" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Không có dữ liệu app" } }
+      }
+    },
+    "devtools.data.empty.message": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "The app has no databases or preferences, or it is not debuggable." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "App không có database hay preferences, hoặc không debuggable." } }
+      }
+    },
+    "devtools.data.databases": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Databases" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Database" } }
+      }
+    },
+    "devtools.data.prefs": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Preferences" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Preferences" } }
+      }
+    },
+    "devtools.data.skipped": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "%lld entries skipped" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Bỏ qua %lld mục" } }
+      }
+    },
+    "devtools.data.open": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Open" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Mở" } }
+      }
+    },
+    "devtools.data.back": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Back to list" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Về danh sách" } }
+      }
+    },
+    "devtools.data.wal": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "WAL" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "WAL" } }
+      }
+    },
+    "devtools.data.walFrames": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "%lld WAL frames not yet merged" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "%lld WAL frame chưa gộp" } }
+      }
+    },
+    "devtools.data.rows": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "%lld rows" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "%lld dòng" } }
+      }
+    },
+    "devtools.data.prefsEmpty.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "No entries" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Không có mục nào" } }
+      }
+    },
+    "devtools.data.prefsEmpty.message": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "This preferences file is empty." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "File preferences này trống." } }
+      }
+    },
+    "devtools.perf.measure": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Measure now" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đo ngay" } }
+      }
+    },
+    "devtools.perf.cold": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Cold start" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Cold start" } }
+      }
+    },
+    "devtools.perf.reset": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Reset counters" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Reset bộ đếm" } }
+      }
+    },
+    "devtools.perf.clear": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Clear history" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Xoá lịch sử" } }
+      }
+    },
+    "devtools.perf.working.measure": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Measuring frames and memory" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đang đo frame và bộ nhớ" } }
+      }
+    },
+    "devtools.perf.working.cold": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Measuring cold start. The app restarts." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đang đo cold start. App sẽ khởi động lại." } }
+      }
+    },
+    "devtools.perf.working.reset": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Resetting frame counters" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đang reset bộ đếm frame" } }
+      }
+    },
+    "devtools.perf.working.clear": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Clearing history" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đang xoá lịch sử" } }
+      }
+    },
+    "devtools.perf.resetDone": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Counters reset. Use the app, then measure again." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đã reset bộ đếm. Dùng app rồi đo lại." } }
+      }
+    },
+    "devtools.perf.trend": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Memory trend" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Xu hướng bộ nhớ" } }
+      }
+    },
+    "devtools.perf.kind.measure": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Measure" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đo" } }
+      }
+    },
+    "devtools.perf.kind.cold": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Cold start" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Cold start" } }
+      }
+    },
+    "devtools.perf.jank": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "%@%% janky" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "%@%% giật" } }
+      }
+    },
+    "devtools.perf.p90": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "p90 %@" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "p90 %@" } }
+      }
+    },
+    "devtools.perf.memory": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "PSS %@" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "PSS %@" } }
+      }
+    },
+    "devtools.perf.pick.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Choose an app" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Chọn app" } }
+      }
+    },
+    "devtools.perf.pick.message": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Enter an app package, then press Measure now." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Nhập package app rồi bấm Đo ngay." } }
+      }
+    },
+    "devtools.perf.empty.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "No samples yet" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Chưa có mẫu đo" } }
+      }
+    },
+    "devtools.perf.empty.message": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Open the app, use it, then press Measure now." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Mở app, dùng thử rồi bấm Đo ngay." } }
+      }
+    },
+    "devtools.perf.reset.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Reset frame counters?" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Reset bộ đếm frame?" } }
+      }
+    },
+    "devtools.perf.reset.message": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Clears the frame statistics on the device so the next measure starts from zero." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Xoá thống kê frame trên thiết bị để lần đo sau tính từ 0." } }
+      }
+    },
+    "devtools.perf.reset.confirm": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Reset" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Reset" } }
+      }
+    },
+    "devtools.perf.clear.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Clear measure history?" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Xoá lịch sử đo?" } }
+      }
+    },
+    "devtools.perf.clear.message": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "All saved samples for %@ will be deleted. This cannot be undone." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Mọi mẫu đã lưu của %@ sẽ bị xoá. Không hoàn tác được." } }
+      }
+    },
+    "devtools.perf.clear.confirm": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Clear" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Xoá" } }
+      }
+    },
+    "devtools.files.scope": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Location" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Vị trí" } }
+      }
+    },
+    "devtools.files.scope.sdcard": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Shared storage" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Bộ nhớ chung" } }
+      }
+    },
+    "devtools.files.scope.app": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "App data" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Dữ liệu app" } }
+      }
+    },
+    "devtools.files.up": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Up one level" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Lên một cấp" } }
+      }
+    },
+    "devtools.files.open": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Open %@" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Mở %@" } }
+      }
+    },
+    "devtools.files.deleteLabel": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Delete %@" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Xoá %@" } }
+      }
+    },
+    "devtools.files.newFolder": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "New folder name" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Tên thư mục mới" } }
+      }
+    },
+    "devtools.files.create": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Create folder" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Tạo thư mục" } }
+      }
+    },
+    "devtools.files.linkTo": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "to %@" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "tới %@" } }
+      }
+    },
+    "devtools.files.skipped": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "%lld lines could not be read" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "%lld dòng không đọc được" } }
+      }
+    },
+    "devtools.files.pick.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Choose a location" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Chọn vị trí" } }
+      }
+    },
+    "devtools.files.pick.message": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Enter an app package to browse its private files." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Nhập package app để xem file riêng của app." } }
+      }
+    },
+    "devtools.files.empty.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "This folder is empty" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Thư mục trống" } }
+      }
+    },
+    "devtools.files.empty.message": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Nothing here, or the device hides it." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Không có gì, hoặc thiết bị ẩn nó." } }
+      }
+    },
+    "devtools.files.delete.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Delete from device?" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Xoá khỏi thiết bị?" } }
+      }
+    },
+    "devtools.files.delete.file": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "%@ will be removed from the device. This cannot be undone." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "%@ sẽ bị xoá khỏi thiết bị. Không hoàn tác được." } }
+      }
+    },
+    "devtools.files.delete.dir": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "%@ and everything inside it will be removed from the device. This cannot be undone." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "%@ và mọi thứ bên trong sẽ bị xoá khỏi thiết bị. Không hoàn tác được." } }
+      }
+    },
+    "devtools.files.delete.pkg": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "App: %@" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Ứng dụng: %@" } }
+      }
+    },
+    "devtools.data.showValue": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Show value of %@" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Hiện giá trị của %@" } }
+      }
+    },
+    "devtools.data.hideValue": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Hide value of %@" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Ẩn giá trị của %@" } }
+      }
+    },
+    "devtools.files.delete.confirm": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Delete" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Xoá" } }
+      }
+    },
+    "log.refs.hide": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Hide branches" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Ẩn nhánh" } }
+      }
+    },
+    "log.refs.show": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Show branches" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Hiện nhánh" } }
+      }
+    },
+    "log.refs.local": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Local" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Local" } }
+      }
+    },
+    "log.refs.remote": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Remote" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Remote" } }
+      }
+    },
+    "log.refs.tags": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Tags" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Tags" } }
+      }
+    },
+    "log.refs.detached": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Detached at %@" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Detached tại %@" } }
+      }
+    },
+    "log.refs.search": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Filter refs" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Lọc ref" } }
+      }
+    },
+    "log.refs.none": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "No refs match" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Không có ref khớp" } }
+      }
+    },
+    "log.refs.tracked": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "has upstream" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "có upstream" } }
+      }
+    },
+    "log.refs.favoriteMark": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Favorite" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Yêu thích" } }
+      }
+    },
+    "log.refs.tag": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Tag" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Tag" } }
+      }
+    },
+    "log.refs.current": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Current branch" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Nhánh hiện tại" } }
+      }
+    },
+    "log.refs.ahead": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "%lld ahead" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "ahead %lld" } }
+      }
+    },
+    "log.refs.behind": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "%lld behind" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "behind %lld" } }
+      }
+    },
+    "log.refs.gone": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "gone" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "gone" } }
+      }
+    },
+    "log.branches.fetch": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Fetch" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Fetch" } }
+      }
+    },
+    "log.branches.update": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Update branch" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Cập nhật nhánh" } }
+      }
+    },
+    "log.branches.search": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Search branches" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Tìm nhánh" } }
+      }
+    },
+    "log.branches.more": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "More" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Thêm" } }
+      }
+    },
+    "log.branches.new": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "New branch" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Nhánh mới" } }
+      }
+    },
+    "log.branches.compare": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Compare with current" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "So sánh với nhánh hiện tại" } }
+      }
+    },
+    "log.branches.favorite": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Add to favorites" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Thêm vào yêu thích" } }
+      }
+    },
+    "log.branches.unfavorite": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Remove from favorites" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Bỏ yêu thích" } }
+      }
+    },
+    "log.branches.navigate": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Go to commit" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Tới commit" } }
+      }
+    },
+    "log.branches.delete": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Delete branch" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Xoá nhánh" } }
+      }
+    },
+    "log.branches.expandAll": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Expand all" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Mở hết" } }
+      }
+    },
+    "log.branches.collapseAll": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Collapse all" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Thu hết" } }
+      }
+    },
+    "log.branches.groupByFolder": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Group by directory" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Nhóm theo thư mục" } }
+      }
+    },
+    "log.branches.showTags": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Show tags" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Hiện tag" } }
+      }
+    },
+    "log.branches.comparing": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Commits in %@ that are not in %@" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Commit có trong %@ mà không có trong %@" } }
+      }
+    },
+    "log.branches.swap": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Swap" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đảo" } }
+      }
+    },
+    "log.branches.clear": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Clear" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Bỏ" } }
+      }
+    },
+    "log.branches.notLoaded": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "%@ is not in the loaded commits" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "%@ chưa nằm trong commit đã tải" } }
+      }
+    },
+    "log.branches.done.fetched": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Fetched" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đã fetch" } }
+      }
+    },
+    "log.branches.done.updated": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Updated %@" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đã cập nhật %@" } }
+      }
+    },
+    "log.branches.done.deleted": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Deleted %@" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đã xoá %@" } }
+      }
+    },
+    "log.branches.done.created": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Created %@" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đã tạo %@" } }
+      }
+    },
+    "log.branches.done.createdSwitched": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Created and switched to %@" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đã tạo và chuyển sang %@" } }
+      }
+    },
+    "log.branches.error.invalidName": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Invalid branch name" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Tên nhánh không hợp lệ" } }
+      }
+    },
+    "log.branches.error.rejected": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Git refused %@" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Git từ chối %@" } }
+      }
+    },
+    "log.branches.error.timedOut": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Timed out" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Hết thời gian chờ" } }
+      }
+    },
+    "log.branches.error.failed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Failed" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Thất bại" } }
+      }
+    },
+    "log.branches.new.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "New branch" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Nhánh mới" } }
+      }
+    },
+    "log.branches.new.base": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "From %@" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Từ %@" } }
+      }
+    },
+    "log.branches.new.name": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Branch name" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Tên nhánh" } }
+      }
+    },
+    "log.branches.new.switch": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Switch to the new branch" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Chuyển sang nhánh mới" } }
+      }
+    },
+    "log.branches.new.confirm": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Create" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Tạo" } }
+      }
+    },
+    "log.branches.delete.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Delete branch" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Xoá nhánh" } }
+      }
+    },
+    "log.branches.delete.message": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Delete local branch %@? Git refuses when it has unmerged commits." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Xoá nhánh local %@? Git từ chối nếu còn commit chưa merge." } }
+      }
+    },
+    "log.branches.delete.confirm": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Delete" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Xoá" } }
+      }
+    },
+    "term.hist.multiline": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Multi-line command: only the first line was inserted" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Lệnh nhiều dòng: chỉ chèn dòng đầu" } }
       }
     }
   },

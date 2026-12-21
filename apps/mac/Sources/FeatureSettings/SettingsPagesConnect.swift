@@ -150,6 +150,14 @@ struct DevicesSection: View {
     @Bindable var model: SettingsModel
 
     var body: some View {
+        if let panel = model.devicesPanel {
+            panel().settingsFlash(model.flash == "devices")
+        } else {
+            readOnly
+        }
+    }
+
+    private var readOnly: some View {
         ChannelGate(load: model.channels.load("ccm:dev-snapshot")) { v in
             let snap = DeviceSnapshot(v)
             ValueRow(title: L.s("set.devices.adb"), value: snap.adb ?? L.s("set.devices.noAdb"), detail: L.s("set.devices.open"))

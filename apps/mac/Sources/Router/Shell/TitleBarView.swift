@@ -1,11 +1,12 @@
 import SwiftUI
 import OrreryUI
 
-struct TitleBarView: View {
+struct TitleBarView<Extra: View>: View {
     let title: String
     let chrome: TitleChrome
     let commands: () -> Void
     let jump: () -> Void
+    @ViewBuilder let extra: () -> Extra
 
     var body: some View {
         ZStack {
@@ -19,6 +20,8 @@ struct TitleBarView: View {
                     .allowsHitTesting(false)
                     .accessibilityElement(children: .combine)
                     .accessibilityAddTraits(.isHeader)
+                extra()
+                    .layoutPriority(1)
                 TitleHint(CommandId.palette.shortcut ?? Shortcut("k", .command), label: L.s("title.commands"), action: commands)
                     .layoutPriority(1)
                 TitleHint(CommandId.jump.shortcut ?? Shortcut("p", .command), label: L.s("title.jump"), action: jump)

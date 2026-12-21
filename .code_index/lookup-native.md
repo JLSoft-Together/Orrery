@@ -34,4 +34,4 @@ Path tính từ gốc repo. Chi tiết từng crate ở file module cùng tên.
 | Kit Windows nhóm 1 (Button, Input, Textarea, Select, Toggle, Segmented, Chip, Tooltip, Dialog, Sheet, Popover, Menu, Toast, Banner, Empty), id E2E, audit gpui-component | `apps/win/src/ui/kit/{button,select,dialog,overlay,menu_model,toast}.rs`, `e2e.rs::e2e_id` (`native-win.md`) |
 | Bridge E2E adapter GPUI (server WS `e2e-host`, registry `mark`, click / type / key / scroll, metrics, screenshot, `vm`, `answer`) | `apps/win/src/e2e/{bridge,exec,registry,mark,query,slices,probe}.rs` (`win-e2e.md`) |
 | Tô cú pháp tree-sitter (17 ngôn ngữ, span tăng dần, ngưỡng FPN-011) | `apps/core/crates/core-syntax/src/lib.rs::highlight`, `engine.rs::Highlighter` (`core-syntax.md`) |
-
+| Git Log mac: refs tree, toolbar nhánh, phím j k F7 | `apps/mac/Sources/FeatureGit/Log/{GitLogRefTree,GitLogRefsModel,GitLogRefsView,GitLogRefsToolbar,GitLogKeys}.swift`, `OrreryBridge/Git/GitBranchOps.swift`; chi tiết `mac-git-refs.md` |

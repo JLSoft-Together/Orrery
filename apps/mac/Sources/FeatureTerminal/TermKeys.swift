@@ -41,7 +41,7 @@ enum TermKeys {
     static let returnKey: UInt16 = 36
     static let keypadEnter: UInt16 = 76
     static let keyM: UInt16 = 46
-    static let keyR: UInt16 = 15
+    static let keyH: UInt16 = 4
     static let keyF: UInt16 = 3
     static let keyC: UInt16 = 8
     static let upArrow: UInt16 = 126
@@ -72,7 +72,7 @@ enum TermKeys {
                 default: break
                 }
             }
-            if c.canHistory, k.keyCode == keyR, m.contains(.control), !m.contains(.shift), !m.contains(.option) { return .history }
+            if c.canHistory, k.keyCode == keyH, m == [.command, .shift] { return .history }
         }
         if enter, !c.isShell, !m.contains(.option), !m.contains(.command), m.contains(.shift) != m.contains(.control) { return .send(newline) }
         if m == .command {

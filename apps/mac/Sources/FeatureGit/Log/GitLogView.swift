@@ -6,7 +6,9 @@ public struct GitLogView: View {
     @Bindable var model: GitLogModel
     @AppStorage(GitLogMetrics.widthKey()) private var sideWidth = Double(GitLogMetrics.sideDefault)
     @AppStorage(GitLogMetrics.previewKey()) private var previewSplit = 0.45
+    @AppStorage(GitLogMetrics.refsKey()) private var refsWidth = Double(GitLogMetrics.refsDefault)
     @State private var liveSide: CGFloat?
+    @State private var liveRefs: CGFloat?
 
     public init(model: GitLogModel) {
         self.model = model
@@ -18,6 +20,8 @@ public struct GitLogView: View {
             content
         }
         .kitSurface(.surface)
+        .background { LogKeyMonitor { event, scope in model.handleKey(event, in: scope) } }
+        .overlay { GitLogRefsDialogs(refs: model.refsModel) }
         .task { model.start() }
         .onAppear { model.setVisible(true) }
         .onDisappear { model.setVisible(false) }
@@ -52,7 +56,21 @@ public struct GitLogView: View {
         } else {
             GeometryReader { geo in
                 let side = GitLogMetrics.clampSide(liveSide ?? CGFloat(sideWidth), total: geo.size.width)
+                let refsW = GitLogMetrics.clampRefs(liveRefs ?? CGFloat(refsWidth), total: geo.size.width, side: side)
                 HStack(spacing: 0) {
+                    GitLogRefsToolbar(refs: model.refsModel)
+                    if model.refsModel.open {
+                        GitLogRefsView(refs: model.refsModel).frame(width: refsW)
+                        Hairline(vertical: true)
+                            .overlay {
+                                SplitDivider(
+                                    onDrag: { d in liveRefs = GitLogMetrics.clampRefs((liveRefs ?? CGFloat(refsWidth)) + d, total: geo.size.width, side: side) },
+                                    onReset: { liveRefs = nil; refsWidth = Double(GitLogMetrics.refsDefault) }
+                                )
+                            }
+                            .zIndex(1)
+                            .onChange(of: liveRefs) { _, v in if let v { refsWidth = Double(v) } }
+                    }
                     middle.frame(maxWidth: .infinity, maxHeight: .infinity)
                     Hairline(vertical: true)
                         .overlay {
@@ -75,6 +93,7 @@ public struct GitLogView: View {
             let diffH = geo.size.height * (1 - GitLogMetrics.clampFraction(previewSplit))
             VStack(spacing: 0) {
                 if !full {
+                    GitLogBranchBanners(refs: model.refsModel)
                     GitLogFilterBar(model: model)
                     GitLogTable(model: model).frame(maxHeight: .infinity)
                 }

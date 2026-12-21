@@ -21,6 +21,8 @@ public final class HubTerminalView: TerminalView, TerminalViewDelegate, KeyReser
     var onMarks: (@MainActor () -> Void)?
     var onWake: (@MainActor () -> Void)?
     var onHistory: (@MainActor () -> Void)?
+    var onCommands: (@MainActor ([HubHistoryEntry]) -> Void)?
+    var onNotice: (@MainActor (TermNotice) -> Void)?
     var onOpenFile: (@MainActor (String, Int?, Int?) -> Void)?
     let overlay = TermOverlayView()
     var hover: TermLinkHit?
@@ -116,6 +118,7 @@ public final class HubTerminalView: TerminalView, TerminalViewDelegate, KeyReser
             marks.apply(delta)
             overlay.gutter = TermGutter.marks(marks)
             onMarks?()
+            if !delta.history.isEmpty { onCommands?(delta.history) }
         }
     }
 
@@ -124,8 +127,11 @@ public final class HubTerminalView: TerminalView, TerminalViewDelegate, KeyReser
         grid = (cols, rows)
     }
 
+    @discardableResult
     func toggleBookmark(line: Int) -> HubBookmarkToggle? {
-        pane?.toggleBookmark(line: line)
+        guard let r = pane?.toggleBookmark(line: line) else { return nil }
+        onNotice?(TermNotice.of(r))
+        return r
     }
 
     private func end(_ note: String?) {

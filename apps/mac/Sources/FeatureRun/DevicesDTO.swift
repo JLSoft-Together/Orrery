@@ -9,8 +9,9 @@ public struct AdbDevice: Sendable, Equatable {
     public var product: String?
     public var name: String
     public var online: Bool
+    public var alias: String?
 
-    public init(id: String, state: String = "ready", transport: String = "usb", model: String? = nil, product: String? = nil, name: String = "", online: Bool = true) {
+    public init(id: String, state: String = "ready", transport: String = "usb", model: String? = nil, product: String? = nil, name: String = "", online: Bool = true, alias: String? = nil) {
         self.id = id
         self.state = state
         self.transport = transport
@@ -18,10 +19,11 @@ public struct AdbDevice: Sendable, Equatable {
         self.product = product
         self.name = name.isEmpty ? id : name
         self.online = online
+        self.alias = alias
     }
 
     init(_ v: JSONValue) {
-        self.init(id: v.text("id"), state: v.text("state"), transport: v.text("transport"), model: v.opt("model"), product: v.opt("product"), name: v.text("name"), online: v.flag("online"))
+        self.init(id: v.text("id"), state: v.text("state"), transport: v.text("transport"), model: v.opt("model"), product: v.opt("product"), name: v.text("name"), online: v.flag("online"), alias: v.opt("alias"))
     }
 
     public var isEmulator: Bool { transport == "emulator" || id.hasPrefix("emulator-") }
@@ -45,7 +47,7 @@ public struct AvdInfo: Sendable, Equatable {
     }
 
     init(_ v: JSONValue) {
-        self.init(name: v.text("name"), displayName: v.text("displayName"), api: v.optNum("api").map { Int($0) }, abi: v.opt("abi"), device: v.opt("device"), serial: v.opt("serial"))
+        self.init(name: v.text("name"), displayName: v.text("displayName"), api: v.optNum("api").map(ToolInt.safe), abi: v.opt("abi"), device: v.opt("device"), serial: v.opt("serial"))
     }
 }
 
@@ -111,6 +113,12 @@ public enum DevicesDTO {
 
     public static func avdStartArgs(_ name: String, _ mode: AvdMode) -> [JSONValue] { [.string(name), .string(mode.rawValue)] }
     public static func avdStopArgs(_ name: String) -> [JSONValue] { [.string(name)] }
+    public static func aliasArgs(_ id: String, _ alias: String) -> [JSONValue] {
+        let t = alias.trimmingCharacters(in: .whitespacesAndNewlines)
+        return [.string(id), t.isEmpty ? .null : .string(String(t.prefix(maxAlias)))]
+    }
+
+    public static let maxAlias = 64
     public static func connectArgs(_ address: String) -> [JSONValue] { [.string(address)] }
     public static func pairArgs(_ address: String, _ code: String) -> [JSONValue] { [.string(address), .string(code)] }
 }

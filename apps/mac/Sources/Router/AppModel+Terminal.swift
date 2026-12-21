@@ -2,6 +2,7 @@ import AppKit
 import Foundation
 import Observation
 import OrreryBridge
+import OrreryUI
 import FeatureWorkspace
 import FeatureTerminal
 
@@ -48,9 +49,13 @@ extension AppModel {
         wireTerminalHooks()
         terminals.onOpenFile = { [weak self] path, line, column in self?.openTerminalFile(path, line: line, column: column) }
         terminals.onWake = { [weak self] tabId in self?.wakePane(tabId) }
+        terminals.onNotice = { [weak self] _, notice in
+            self?.showToast(ToastItem(.bookmark, title: L.s(notice.key), seconds: 2))
+        }
         observeParked()
         observeTips()
         wireHistoryResume()
+        wireCmdHistory()
     }
 
     func wakePane(_ tabId: String) {

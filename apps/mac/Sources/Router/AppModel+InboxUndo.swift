@@ -37,7 +37,7 @@ extension AppModel {
     }
 
     func openInboxPage() {
-        shell.inboxOpen = false
+        shell.closeInbox()
         page = .inbox
     }
 }

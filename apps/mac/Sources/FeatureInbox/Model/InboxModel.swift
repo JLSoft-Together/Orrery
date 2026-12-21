@@ -32,6 +32,9 @@ public final class InboxModel {
 
     public private(set) var selectedId: String?
     @ObservationIgnored private var lastInputs: [InboxMachineInput] = []
+    @ObservationIgnored private var dismissedSeen: [String: Date] = [:]
+
+    public static let dismissedGrace: TimeInterval = 600
 
     public init() {}
 
@@ -68,11 +71,32 @@ public final class InboxModel {
 
     public func update(_ inputs: [InboxMachineInput], now: Date = Date()) {
         lastInputs = inputs
+        pruneDismissed(inputs, now: now)
         let next = InboxBuilder.build(inputs, dismissed: dismissed, now: now)
         if next != groups { groups = next }
         if let s = selectedId, !cardIds.contains(s) { selectedId = nil }
         let live = Set(next.flatMap(\.cards).compactMap(\.questionId))
         for key in answers.keys where !live.contains(key) { answers[key] = nil }
+    }
+
+    func pruneDismissed(_ inputs: [InboxMachineInput], now: Date) {
+        guard !dismissed.isEmpty else {
+            if !dismissedSeen.isEmpty { dismissedSeen = [:] }
+            return
+        }
+        let live = InboxBuilder.liveIds(inputs, now: now)
+        var keep = dismissed
+        for id in dismissed {
+            if live.contains(id) {
+                dismissedSeen[id] = now
+            } else if now.timeIntervalSince(dismissedSeen[id] ?? now) >= Self.dismissedGrace {
+                keep.remove(id)
+            } else if dismissedSeen[id] == nil {
+                dismissedSeen[id] = now
+            }
+        }
+        if keep != dismissed { dismissed = keep }
+        dismissedSeen = dismissedSeen.filter { keep.contains($0.key) }
     }
 
     public var shown: [InboxGroup] {
@@ -107,7 +131,8 @@ public final class InboxModel {
         return order.map { InboxFilter(id: $0, name: names[$0] ?? $0, count: counts[$0] ?? 0) }
     }
 
-    public func dismiss(_ cardId: String) {
+    public func dismiss(_ cardId: String, now: Date = Date()) {
+        dismissedSeen[cardId] = now
         if selectedId == cardId {
             let ids = cardIds
             let i = ids.firstIndex(of: cardId) ?? 0

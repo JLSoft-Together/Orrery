@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wireframe: thẻ Các bước và Đã đổi file cuối lượt chat</title>
+<style>
+@font-face{font-family:"OrreryUI";src:url("../../assets/fonts/inter.ttf") format("truetype");font-weight:100 900;font-display:swap}
+@font-face{font-family:"OrreryMono";src:url("../../assets/fonts/jetbrains-mono.ttf") format("truetype");font-weight:100 800;font-display:swap}
+:root,[data-theme="orrery-dark"]{
+--canvas:#131315;--surface:#1b1b1f;--control:#212125;--ink:#ececf1;--ink-muted:#a6a6b0;--ink-faint:#a0a0aa;
+--line:#ffffff17;--line-strong:#ffffff29;--hover:#ececf10f;--fill:#ececf112;--fill-strong:#ececf11f;
+--accent:#e8835d;--accent-ink:#f5a27f;--on-accent:#1a110d;--accent-soft:#e8835d24;--focus:#e8835d;
+--working:#8ab4ff;--working-soft:#8ab4ff1a;--waiting:#f2d36b;--idle:#a9bbc3;--done:#7fe0b2;--done-soft:#7fe0b224;--error:#ffa3ab;--stale:#a9bbc3;
+--add:#7fe0b2;--del:#ffa3ab;--mod:#8ab4ff;--add-soft:#7fe0b224;--del-soft:#ffa3ab1f;--mod-soft:#8ab4ff1f;
+--claude:#eb9a75;--codex:#a49cf0;color-scheme:dark}
+[data-theme="orrery-light"]{
+--canvas:#f3f3f6;--surface:#fafafc;--control:#ffffff;--ink:#1c1c1e;--ink-muted:#55555b;--ink-faint:#5a5a61;
+--line:#1c3c501a;--line-strong:#1c3c502e;--hover:#1c1c1e0f;--fill:#1c1c1e12;--fill-strong:#1c1c1e1f;
+--accent:#bd5128;--accent-ink:#a8461f;--on-accent:#ffffff;--accent-soft:#bd512824;--focus:#bd5128;
+--working:#2563a8;--working-soft:#2563a81a;--waiting:#7f5c00;--idle:#586a73;--done:#18663f;--done-soft:#18663f24;--error:#ab2b3a;--stale:#586a73;
+--add:#18663f;--del:#ab2b3a;--mod:#0060a8;--add-soft:#18663f24;--del-soft:#ab2b3a1f;--mod-soft:#0060a81f;
+--claude:#a24d2d;--codex:#5e4fc0;color-scheme:light}
+[data-theme="galaxy"]{
+--canvas:#000000;--surface:#08080a;--control:#0d0d10;--ink:#ececf1;--ink-muted:#a6a6b0;--ink-faint:#94949e;
+--line:#ffffff17;--line-strong:#ffffff29;--hover:#ececf10f;--fill:#ececf112;--fill-strong:#ececf11f;
+--accent:#e8835d;--accent-ink:#f0946f;--on-accent:#1a110d;--accent-soft:#e8835d24;--focus:#e8835d;
+--working:#8ab4ff;--working-soft:#8ab4ff1a;--waiting:#f2d36b;--idle:#a9bbc3;--done:#7fe0b2;--done-soft:#7fe0b224;--error:#ffa3ab;--stale:#a9bbc3;
+--add:#7fe0b2;--del:#ffa3ab;--mod:#8ab4ff;--add-soft:#7fe0b224;--del-soft:#ffa3ab1f;--mod-soft:#8ab4ff1f;
+--claude:#eb9a75;--codex:#a49cf0;color-scheme:dark}
+:root{--r-card:18px;--r-ctl:12px;--r-in:8px;--ease:cubic-bezier(.2,0,0,1);--ui:"OrreryUI",-apple-system,BlinkMacSystemFont,"Helvetica Neue",system-ui,sans-serif;--mono:"OrreryMono",ui-monospace,SFMono-Regular,Menlo,monospace}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--canvas);color:var(--ink);font:14px/21px var(--ui);overflow-x:hidden;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.wrap{max-width:1040px;margin:0 auto;padding:16px 16px 72px}
+.top{position:sticky;top:0;z-index:10;background:var(--canvas);border-bottom:1px solid var(--line);padding:10px 16px;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between}
+.top h1{font-size:15px;line-height:20px;margin:0;font-weight:650;flex:1 1 220px;min-width:0}
+.ctl{display:flex;flex-wrap:wrap;gap:8px}
+.seg{display:inline-flex;background:var(--fill);border-radius:var(--r-ctl);padding:2px}
+.seg button{border:0;background:transparent;padding:5px 10px;border-radius:10px;font-size:13px;line-height:18px;min-height:32px}
+.seg button[aria-pressed="true"]{background:var(--control);box-shadow:0 0 0 1px var(--line-strong)}
+h2{font-size:18px;line-height:28px;margin:32px 0 4px;font-weight:650}
+.lead{margin:0 0 12px;color:var(--ink-muted);font-size:13px;line-height:18px;max-width:70ch}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px;align-items:start}
+.frame{min-width:0}
+.cap{display:flex;align-items:center;gap:8px;margin:0 0 6px;font-size:13px;line-height:18px;font-weight:600}
+.cap small{font-weight:400;color:var(--ink-muted)}
+.pane{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-card);padding:12px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.msg{margin:0;color:var(--ink-muted);font-size:13px;line-height:19px}
+.ghost{border:1px dashed var(--line-strong);border-radius:var(--r-in);padding:10px;color:var(--ink-faint);font-size:12px;line-height:17px}
+.card{background:var(--control);border:1px solid var(--line);border-radius:14px;overflow:hidden;min-width:0}
+.hd{display:flex;align-items:center;gap:8px;padding:9px 12px;min-width:0}
+.hd .ttl{display:flex;align-items:center;gap:6px;font-weight:600;font-size:13px;line-height:18px;flex:1;min-width:0}
+.hd .ttl svg{flex:none;color:var(--ink-muted)}
+.prog{font-variant-numeric:tabular-nums;font-size:12px;line-height:16px;font-weight:600;color:var(--ink-muted);background:var(--fill);border-radius:999px;padding:2px 8px;flex:none}
+.bar{height:3px;background:var(--fill);margin:0 12px;border-radius:2px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--done);border-radius:2px;transition:width 220ms var(--ease)}
+.steps{list-style:none;margin:0;padding:6px 12px 8px;display:flex;flex-direction:column;gap:2px}
+.st{display:flex;gap:10px;align-items:flex-start;padding:5px 0;min-width:0}
+.st svg{flex:none;margin-top:2px}
+.st .tx{min-width:0;flex:1}
+.st .t{font-size:13px;line-height:19px;overflow-wrap:anywhere}
+.st .sub{font-size:12px;line-height:16px;color:var(--working);display:flex;align-items:center;gap:4px;margin-top:1px}
+.st.done .t{color:var(--ink-faint)}
+.st.pending .t{color:var(--ink-muted)}
+.st.active .t{color:var(--ink);font-weight:600}
+.st.done svg{color:var(--done)}
+.st.active svg{color:var(--working)}
+.st.pending svg{color:var(--idle)}
+.running .ring-dot{transform-origin:center;animation:pulse 1.6s var(--ease) infinite}
+@keyframes pulse{0%,100%{transform:scale(.7);opacity:.7}50%{transform:scale(1);opacity:1}}
+.reduce *,.reduce *::before{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){.running .ring-dot{animation:none}.bar i{transition:none}}
+.ft{display:flex;align-items:center;gap:8px;padding:7px 12px;border-top:1px solid var(--line);font-size:12px;line-height:16px;color:var(--ink-muted);flex-wrap:wrap}
+.src{display:inline-flex;align-items:center;gap:5px;min-width:0}
+.src::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;flex:none}
+.src.claude{color:var(--claude)}
+.src.codex{color:var(--codex)}
+.sp{flex:1}
+.stt{display:inline-flex;align-items:center;gap:4px;font-weight:600}
+.stt.run{color:var(--working)}.stt.ok{color:var(--done)}.stt.old{color:var(--stale)}
+.note{padding:0 12px 8px;font-size:12px;line-height:17px;color:var(--ink-muted)}
+.stale .st.active svg,.stale .st .t{opacity:.85}
+.stale .bar i{background:var(--stale)}
+.fh{display:flex;align-items:center;gap:8px;padding:9px 12px;flex-wrap:wrap}
+.fh .ttl{font-weight:600;font-size:13px;line-height:18px;display:flex;align-items:center;gap:6px;flex:1 1 auto;min-width:0}
+.fh .ttl svg{color:var(--ink-muted);flex:none}
+.tot{font-family:var(--mono);font-size:12px;line-height:16px;font-variant-numeric:tabular-nums;display:inline-flex;gap:6px}
+.pl{color:var(--add)}.mi{color:var(--del)}
+.files{list-style:none;margin:0;padding:0 6px 4px}
+.fr{display:flex;align-items:center;gap:8px;padding:5px 6px;border-radius:var(--r-in);min-width:0}
+.fr:hover{background:var(--hover)}
+.fr .ic{flex:none;color:var(--ink-muted)}
+.fr .nm{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:var(--mono);font-size:12px;line-height:18px}
+.fr .nm span{color:var(--ink-faint)}
+.bd{flex:none;width:20px;height:20px;border-radius:6px;display:grid;place-items:center;font-size:11px;line-height:1;font-weight:700;font-family:var(--mono)}
+.bd.A{color:var(--add);background:var(--add-soft)}.bd.M{color:var(--mod);background:var(--mod-soft)}.bd.D{color:var(--del);background:var(--del-soft)}
+.pm{flex:none;display:inline-flex;gap:1px}
+.pm i{width:5px;height:10px;border-radius:1px;background:var(--fill-strong)}
+.pm i.a{background:var(--add)}.pm i.d{background:var(--del)}
+.fr .n{flex:none;font-family:var(--mono);font-size:11px;line-height:14px;font-variant-numeric:tabular-nums;color:var(--ink-muted);min-width:34px;text-align:right}
+.fa{display:flex;gap:8px;padding:6px 12px 10px;flex-wrap:wrap}
+.btn{border:1px solid var(--line-strong);background:transparent;border-radius:var(--r-ctl);padding:6px 12px;font-size:13px;line-height:18px;min-height:32px;display:inline-flex;align-items:center;gap:6px}
+.btn:hover{background:var(--hover)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:600}
+.btn.pri:hover{filter:brightness(1.06)}
+.btn.lnk{border-color:transparent;color:var(--accent-ink)}
+.chip{display:inline-flex;align-items:center;gap:5px;font-size:12px;line-height:16px;font-weight:600;font-variant-numeric:tabular-nums;border-radius:999px;padding:2px 8px 2px 5px;background:var(--fill);color:var(--ink-muted);white-space:nowrap;flex:none}
+.chip.run{color:var(--working);background:var(--working-soft)}
+.chip.ok{color:var(--done);background:var(--done-soft)}
+.chip.old{color:var(--stale)}
+.chip svg{flex:none}
+.rows{display:flex;flex-direction:column;gap:2px}
+.row{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:var(--r-ctl);min-width:0}
+.row:hover{background:var(--hover)}
+.row .ag{flex:none;width:8px;height:8px;border-radius:50%}
+.row .bx{flex:1;min-width:0}
+.row .l1{font-size:13px;line-height:18px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .l2{font-size:12px;line-height:16px;color:var(--ink-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.side{max-width:280px}
+.side .row{flex-wrap:wrap;row-gap:4px}
+.side .row .bx{flex:1 1 100%}
+.tbl{width:100%;border-collapse:collapse;font-size:13px;line-height:18px}
+.tbl th,.tbl td{text-align:left;vertical-align:top;padding:7px 8px;border-bottom:1px solid var(--line)}
+.tbl th{font-weight:600;color:var(--ink-muted);font-size:12px}
+.tbl td:first-child{white-space:nowrap}
+@media (max-width:560px){.tbl,.tbl tbody,.tbl tr,.tbl td{display:block;width:100%}.tbl thead{display:none}.tbl tr{border-bottom:1px solid var(--line);padding:6px 0}.tbl td{border:0;padding:2px 0}.tbl td:first-child{font-weight:600;white-space:normal}}
+.q{margin:8px 0 0;padding-left:20px;max-width:72ch}
+.q li{margin:4px 0}
+.toast{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:var(--control);border:1px solid var(--line-strong);border-radius:var(--r-ctl);padding:8px 14px;font-size:13px;max-width:calc(100vw - 32px);opacity:0;pointer-events:none;transition:opacity 150ms var(--ease)}
+.toast.on{opacity:1}
+</style>
+</head>
+<body>
+<div class="top">
+<h1 id="title"></h1>
+<div class="ctl">
+<div class="seg" id="themeSeg" role="group"></div>
+<div class="seg" id="langSeg" role="group"></div>
+<div class="seg" role="group"><button id="rmBtn" aria-pressed="false"></button></div>
+</div>
+</div>
+<div class="wrap" id="app"></div>
+<div class="toast" id="toast" role="status"></div>
+<script>
+const I={
+vi:{title:"Wireframe: thẻ Các bước và Đã đổi file cuối lượt chat",themes:{"orrery-dark":"Orrery tối","orrery-light":"Orrery sáng",galaxy:"Galaxy"},rm:"Giảm chuyển động",
+plan:"Các bước",filesT:"Đã đổi {n} file",more:"Xem thêm {n}",less:"Thu gọn",view:"Xem thay đổi",openCp:"Mở ChangesPane (mẫu)",
+run:"Đang chạy",ok:"Hoàn tất",old:"Cũ",oldNote:"Session đã ngắt kết nối, giữ trạng thái cuối",
+subag:"2 subagent đang chạy",live:"đang cập nhật",
+srcC:"Claude Code, TodoWrite",srcX:"Codex, update_plan",
+s1:"Đọc ChatView và PaneFeed",s2:"Thêm model PlanCard vào core-vm",s3:"Nối event TodoWrite và update_plan",s4:"Dựng thẻ Các bước trong SwiftUI",s5:"Dựng khối Đã đổi file",s6:"Chạy test và rà soát",
+x1:"Đọc định dạng rollout của Codex",x2:"Map update_plan sang PlanCard",x3:"Thêm test golden cho plan",x4:"Cập nhật .code_index",xexp:"Plan đổi theo từng lượt, bước nào Codex bỏ thì ẩn.",
+msgRun:"Con đang dựng thẻ, còn vài bước.",msgDone:"Xong. Thẻ hiện ở cuối lượt, bấm Xem thay đổi để mở diff.",msgNo:"Con đã trả lời, lượt này không có plan.",msgNone:"Hỏi đáp thường, không sửa file.",
+n1:"1. Đang chạy",n2:"2. Xong hết",n3:"3. Có file đổi, không có plan",n4:"4. Rỗng: không plan, không file",n5:"5. Session stale",n6:"6. Danh sách file mở rộng",
+g3:"Không có plan thì không dựng thẻ Các bước. Khối file vẫn hiện nếu có file đổi.",g4:"Không render gì, không chừa khoảng trống.",
+h1:"Trạng thái cuối lượt",l1:"Ba khối dựng từ cùng dữ liệu của lượt cuối. Bước in_progress có hiệu ứng nhẹ, tắt khi bật Giảm chuyển động hoặc hệ điều hành yêu cầu.",
+h2:"Biến thể theo nguồn",l2:"Cùng một thẻ cho Claude Code (TodoWrite, Task) và Codex (update_plan). Chỉ khác nhãn nguồn nhỏ ở chân thẻ và dòng giải thích tuỳ chọn của Codex.",
+h3:"Chip thu gọn",l3:"Dùng ở Inbox và sidebar phải. Có icon, chữ và màu. Không có plan thì không hiện chip.",
+inbox:"Inbox",sidebar:"Sidebar phải",
+r1:"Dựng thẻ Các bước",r1b:"Orrery, chờ bạn duyệt",r2:"Sửa lỗi đồng bộ cache",r2b:"Codex, đang chạy",r3:"Thêm màn Disk",r3b:"Claude Code, xong",r4:"Hỏi đáp tài liệu",r4b:"Claude Code, không có plan",
+chipT:"Trạng thái chip",
+h4:"Câu hỏi cần chốt",
+q1:"Thẻ Các bước chỉ hiện ở lượt cuối của session, hay giữ ở mọi lượt trong lịch sử chat?",q2:"Bước Codex bỏ khỏi plan: ẩn đi hay gạch mờ?",q3:"Danh sách file lấy từ git diff của cwd hay từ tool.span của lượt? (mẫu vẽ theo tool.span)",q4:"Chip Inbox: bấm vào chip nhảy tới thẻ trong pane hay chỉ là nhãn?",q5:"Có cần trạng thái bước bị huỷ (cancelled) không? Mẫu chưa vẽ.",
+steps:"bước",stepOf:"{a}/{b}",chipSteps:"{a}/{b} bước"},
+en:{title:"Wireframe: Steps card and changed files at end of chat turn",themes:{"orrery-dark":"Orrery dark","orrery-light":"Orrery light",galaxy:"Galaxy"},rm:"Reduce motion",
+plan:"Steps",filesT:"Changed {n} files",more:"Show {n} more",less:"Show less",view:"View changes",openCp:"Open ChangesPane (sample)",
+run:"Running",ok:"Complete",old:"Stale",oldNote:"Session disconnected, last state kept",
+subag:"2 subagents running",live:"updating",
+srcC:"Claude Code, TodoWrite",srcX:"Codex, update_plan",
+s1:"Read ChatView and PaneFeed",s2:"Add PlanCard model to core-vm",s3:"Wire TodoWrite and update_plan events",s4:"Build Steps card in SwiftUI",s5:"Build Changed files block",s6:"Run tests and review",
+x1:"Read the Codex rollout format",x2:"Map update_plan to PlanCard",x3:"Add golden test for plan",x4:"Update .code_index",xexp:"The plan changes each turn, steps Codex drops are hidden.",
+msgRun:"Building the card, a few steps left.",msgDone:"Done. The card shows at the end of the turn, press View changes to open the diff.",msgNo:"Answered, this turn has no plan.",msgNone:"Plain Q and A, no files changed.",
+n1:"1. Running",n2:"2. All done",n3:"3. Files changed, no plan",n4:"4. Empty: no plan, no files",n5:"5. Stale session",n6:"6. File list expanded",
+g3:"No plan means no Steps card. The files block still shows when files changed.",g4:"Render nothing, leave no gap.",
+h1:"End of turn states",l1:"Three blocks built from the same last-turn data. The in_progress step has a light effect, off with Reduce motion or the OS setting.",
+h2:"Variants by source",l2:"One card for Claude Code (TodoWrite, Task) and Codex (update_plan). Only the small source label in the footer and the optional Codex explanation line differ.",
+h3:"Compact chip",l3:"Used in Inbox and the right sidebar. Icon, text and color. No plan means no chip.",
+inbox:"Inbox",sidebar:"Right sidebar",
+r1:"Build Steps card",r1b:"Orrery, waiting for you",r2:"Fix cache sync bug",r2b:"Codex, running",r3:"Add Disk screen",r3b:"Claude Code, done",r4:"Docs Q and A",r4b:"Claude Code, no plan",
+chipT:"Chip states",
+h4:"Open questions",
+q1:"Does the Steps card show only on the last turn of a session, or on every turn in chat history?",q2:"A step Codex dropped from the plan: hide it or show it dimmed with strike?",q3:"Files come from git diff of cwd or from the turn's tool.span? (sample follows tool.span)",q4:"Inbox chip: does a click jump to the card in the pane or is it a label only?",q5:"Need a cancelled step state? Not drawn yet.",
+steps:"steps",stepOf:"{a}/{b}",chipSteps:"{a}/{b} steps"}
+};
+let lang="vi",theme="orrery-dark",reduce=false;
+const t=(k,p)=>{let s=I[lang][k]??k;if(p)for(const x in p)s=s.replace("{"+x+"}",p[x]);return s};
+const num=n=>n.toLocaleString(lang==="vi"?"de-DE":"en-US");
+const ico={
+done:'<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="currentColor"/><path d="M4.8 8.3l2.2 2.2 4.2-4.6" fill="none" stroke="var(--control)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+active:'<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.2" fill="none" stroke="currentColor" stroke-width="1.6"/><circle class="ring-dot" cx="8" cy="8" r="2.6" fill="currentColor"/></svg>',
+pending:'<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="2.4 2.2"/></svg>',
+list:'<svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 4h8M5.5 8h8M5.5 12h8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="2.6" cy="4" r="1" fill="currentColor"/><circle cx="2.6" cy="8" r="1" fill="currentColor"/><circle cx="2.6" cy="12" r="1" fill="currentColor"/></svg>',
+file:'<svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 1.8h5l3.2 3.2v9.2H4z" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><path d="M9 1.8V5h3.2" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>',
+diff:'<svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 2.5v7M2.5 6h5M9 11.5h5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M11 2.5v3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" opacity="0"/></svg>',
+clock:'<svg width="12" height="12" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 4.5V8l2.3 1.4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>',
+sync:'<svg width="12" height="12" viewBox="0 0 16 16" aria-hidden="true"><path d="M13 8a5 5 0 0 1-8.7 3.3M3 8a5 5 0 0 1 8.7-3.3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M11.8 1.8v3h-3M4.2 14.2v-3h3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+check:'<svg width="12" height="12" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.4l3 3 6-6.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+};
+function ring(a,b,cls){const r=5.5,c=2*Math.PI*r,d=b?c*a/b:0;return `<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="${r}" fill="none" stroke="currentColor" stroke-opacity=".28" stroke-width="2"/><circle cx="7" cy="7" r="${r}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-dasharray="${d} ${c}" transform="rotate(-90 7 7)"/></svg>`}
+const PLAN={claude:["s1","s2","s3","s4","s5","s6"],codex:["x1","x2","x3","x4"]};
+function stepStates(kind,state){
+  const keys=PLAN[kind],n=keys.length;
+  let done;
+  if(state==="done")done=n;else if(kind==="claude")done=3;else done=1;
+  return keys.map((k,i)=>({k,s:i<done?"done":(i===done&&state!=="done"?"active":"pending")}));
+}
+function planCard(kind,state){
+  const st=stepStates(kind,state),n=st.length,d=st.filter(x=>x.s==="done").length;
+  const stale=state==="stale";
+  const run=state==="run";
+  const stt=state==="done"?`<span class="stt ok">${ico.check}${t("ok")}</span>`:stale?`<span class="stt old">${ico.clock}${t("old")}</span>`:`<span class="stt run">${ico.sync}${t("run")}</span>`;
+  const rows=st.map(x=>`<li class="st ${x.s}">${ico[x.s]}<div class="tx"><div class="t">${t(x.k)}</div>${x.s==="active"&&kind==="claude"?`<div class="sub">${ico.sync}${t("subag")}</div>`:""}</div></li>`).join("");
+  return `<section class="card plan ${run?"running":""} ${stale?"stale":""}" aria-label="${t("plan")}">
+<div class="hd"><span class="ttl">${ico.list}${t("plan")}</span><span class="prog" aria-label="${d} / ${n}">${d}/${n}</span></div>
+<div class="bar"><i style="width:${Math.round(100*d/n)}%"></i></div>
+${kind==="codex"?`<div class="note" style="padding-top:8px">${t("xexp")}</div>`:""}
+<ol class="steps">${rows}</ol>
+${stale?`<div class="note">${t("oldNote")}</div>`:""}
+<div class="ft"><span class="src ${kind}">${t(kind==="claude"?"srcC":"srcX")}</span><span class="sp"></span>${stt}</div></section>`;
+}
+const FILES=[["apps/mac/Sources/FeatureChat/PlanCardView.swift","A",212,0],["apps/mac/Sources/FeatureChat/ChangedFilesView.swift","A",148,0],["apps/mac/Sources/FeatureChat/ChatView.swift","M",34,2],["apps/core/crates/core-vm/src/plan.rs","A",187,0],["apps/core/crates/core-vm/src/frame.rs","M",41,1],["apps/core/crates/core-vm/src/state.rs","M",22,1],["apps/core/crates/ffi-swift/src/vm_dto/plan.rs","A",96,0],["apps/core/crates/core-transcript/src/todo.rs","A",118,0],["apps/core/crates/core-transcript/src/codex_plan.rs","A",104,0],["apps/mac/Sources/FeatureInbox/Model/InboxBuilder.swift","M",18,1],["apps/mac/Sources/FeatureInbox/PlanChip.swift","A",63,0],["apps/mac/Sources/FeatureTerminal/PaneFeed.swift","M",27,1],["apps/core/crates/ui-base/i18n/vi.ftl","M",14,0],["apps/core/crates/ui-base/i18n/en.ftl","M",14,0],["apps/core/crates/core-vm/tests/golden/plan.json","A",72,0],["apps/mac/Sources/FeatureChat/LegacyPlanStub.swift","D",0,0],["packages/shared/src/types.ts","M",9,0],["docs/claude-code-integration.md","M",31,0],["docs/codex-integration.md","M",28,0],[".code_index/core-vm.md","M",12,0],[".code_index/_meta.md","M",1,0]];
+(function fix(){let a=0,d=0;FILES.forEach(f=>{a+=f[2];d+=f[3]});FILES[20][2]+=1371-a;FILES[15][3]=0;FILES[15][2]=0;let ad=0;FILES.forEach(f=>ad+=f[3]);FILES[15][3]=13-ad;})();
+function pm(a,d){const tot=a+d;if(!tot)return '<span class="pm"><i></i><i></i><i></i><i></i><i></i></span>';let na=Math.round(5*a/tot);if(a>0&&na===0)na=1;if(d>0&&na===5)na=4;let h="";for(let i=0;i<5;i++)h+=`<i class="${i<na?"a":"d"}"></i>`;return `<span class="pm" aria-hidden="true">${h}</span>`}
+function fileRow(f){const i=f[0].lastIndexOf("/"),dir=f[0].slice(0,i+1),nm=f[0].slice(i+1);const lab={A:lang==="vi"?"Thêm":"Added",M:lang==="vi"?"Sửa":"Modified",D:lang==="vi"?"Xoá":"Deleted"}[f[1]];const cnt=f[1]==="D"?"\u2212"+f[3]:(f[3]?`+${f[2]} \u2212${f[3]}`:`+${f[2]}`);return `<li class="fr" title="${f[0]}"><span class="ic">${ico.file}</span><span class="nm"><span>${dir}</span>${nm}</span><span class="bd ${f[1]}" aria-label="${lab}" title="${lab}">${f[1]}</span>${pm(f[2],f[3])}<span class="n">${cnt}</span></li>`}
+function filesBlock(id,o){
+  const all=o.partial?FILES.slice(0,4):FILES;const n=all.length;
+  const ta=all.reduce((s,f)=>s+f[2],0),td=all.reduce((s,f)=>s+f[3],0);
+  const exp=!!o.expanded;const vis=exp?all:all.slice(0,3);const rest=n-3;
+  return `<section class="card" data-fb="${id}" aria-label="${t("filesT",{n})}">
+<div class="fh"><span class="ttl">${ico.diff}${t("filesT",{n})}${o.partial?` <span style="font-weight:400;color:var(--working)">(${t("live")})</span>`:""}</span><span class="tot"><span class="pl">+${num(ta)}</span><span class="mi">\u2212${num(td)}</span></span></div>
+<ul class="files">${vis.map(fileRow).join("")}</ul>
+<div class="fa">${rest>0?`<button class="btn lnk" data-toggle="${id}" aria-expanded="${exp}">${exp?t("less"):t("more",{n:rest})}</button>`:""}<span class="sp"></span><button class="btn pri" data-open>${t("view")}</button></div></section>`;
+}
+const state={fb:{f2:false,f6:true}};
+function frame(cap,body,msg){return `<div class="frame"><p class="cap">${cap}</p><div class="pane"><p class="msg">${msg}</p>${body}</div></div>`}
+function chip(kind,a,b){if(kind==="none")return"";const c=kind==="ok"?"ok":kind==="old"?"old":"run";return `<span class="chip ${c}">${ring(a,b)}<span>${t("chipSteps",{a,b})}</span>${kind==="old"?`<span>${t("old")}</span>`:""}</span>`}
+function rowEl(color,l1,l2,ch){return `<div class="row"><span class="ag" style="background:${color}"></span><div class="bx"><div class="l1">${l1}</div><div class="l2">${l2}</div></div>${ch}</div>`}
+function render(){
+  document.documentElement.dataset.theme=theme;document.documentElement.lang=lang;
+  document.body.classList.toggle("reduce",reduce);
+  document.getElementById("title").textContent=t("title");
+  document.title=t("title");
+  document.getElementById("themeSeg").innerHTML=Object.keys(I.vi.themes).map(k=>`<button data-theme="${k}" aria-pressed="${k===theme}">${t("themes")[k]}</button>`).join("");
+  document.getElementById("langSeg").innerHTML=["vi","en"].map(k=>`<button data-lang="${k}" aria-pressed="${k===lang}">${k.toUpperCase()}</button>`).join("");
+  const rb=document.getElementById("rmBtn");rb.textContent=t("rm");rb.setAttribute("aria-pressed",reduce);
+  const s1=frame(t("n1"),planCard("claude","run")+filesBlock("f1",{partial:true}),t("msgRun"));
+  const s2=frame(t("n2"),planCard("claude","done")+filesBlock("f2",{expanded:state.fb.f2}),t("msgDone"));
+  const s3b=frame(t("n3"),filesBlock("f3",{})+`<div class="ghost">${t("g3")}</div>`,t("msgNo"));
+  const s4=frame(t("n4"),`<div class="ghost">${t("g4")}</div>`,t("msgNone"));
+  const s5=frame(t("n5"),planCard("claude","stale")+filesBlock("f5",{}),t("msgRun"));
+  const s6=frame(t("n6"),filesBlock("f6",{expanded:state.fb.f6}),t("msgDone"));
+  const vc=frame("Claude Code",planCard("claude","run"),t("msgRun"));
+  const vx=frame("Codex",planCard("codex","run"),t("msgRun"));
+  const chips=[["run",3,6],["ok",6,6],["old",3,6],["none",0,0]];
+  const inbox=`<div class="pane"><div class="rows">`+
+    rowEl("var(--claude)",t("r1"),t("r1b"),chip("run",3,6))+
+    rowEl("var(--codex)",t("r2"),t("r2b"),chip("run",1,4))+
+    rowEl("var(--claude)",t("r3"),t("r3b"),chip("ok",6,6))+
+    rowEl("var(--claude)",t("r4"),t("r4b"),"")+`</div></div>`;
+  const side=`<div class="pane side"><div class="rows">`+
+    rowEl("var(--claude)",t("r1"),"",chip("run",3,6))+
+    rowEl("var(--codex)",t("r2"),"",chip("old",1,4))+
+    rowEl("var(--claude)",t("r3"),"",chip("ok",6,6))+`</div></div>`;
+  const chipRow=`<div class="pane" style="flex-direction:row;flex-wrap:wrap;gap:12px;align-items:center">${chips.map(c=>c[0]==="none"?`<span class="ghost">${t("g4")}</span>`:chip(c[0],c[1],c[2])).join("")}</div>`;
+  document.getElementById("app").innerHTML=
+   `<h2>${t("h1")}</h2><p class="lead">${t("l1")}</p><div class="grid">${s1}${s2}${s3b}${s4}${s5}${s6}</div>
+    <h2>${t("h2")}</h2><p class="lead">${t("l2")}</p><div class="grid">${vc}${vx}</div>
+    <h2>${t("h3")}</h2><p class="lead">${t("l3")}</p>
+    <div class="grid"><div class="frame"><p class="cap">${t("inbox")}</p>${inbox}</div><div class="frame"><p class="cap">${t("sidebar")}</p>${side}</div><div class="frame"><p class="cap">${t("chipT")}</p>${chipRow}</div></div>
+    <h2>${t("h4")}</h2><ol class="q">${[1,2,3,4,5].map(i=>`<li>${t("q"+i)}</li>`).join("")}</ol>`;
+}
+function toast(m){const e=document.getElementById("toast");e.textContent=m;e.classList.add("on");clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove("on"),1600)}
+document.addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.theme){theme=b.dataset.theme;render()}
+  else if(b.dataset.lang){lang=b.dataset.lang;render()}
+  else if(b.id==="rmBtn"){reduce=!reduce;render()}
+  else if(b.dataset.toggle){const k=b.dataset.toggle;state.fb[k]=!state.fb[k];render()}
+  else if(b.dataset.open){toast(t("openCp"))}
+});
+render();
+</script>
+</body>
+</html>

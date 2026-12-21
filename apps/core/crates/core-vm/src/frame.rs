@@ -29,6 +29,7 @@ impl SliceMask {
     pub const SETTINGS: SliceMask = SliceMask(1 << 13);
     pub const REPLIES: SliceMask = SliceMask(1 << 14);
     pub const STALE: SliceMask = SliceMask(1 << 15);
+    pub const PROMPT_SEARCH: SliceMask = SliceMask(1 << 16);
 
     pub fn contains(self, other: SliceMask) -> bool {
         self.0 & other.0 == other.0 && other.0 != 0

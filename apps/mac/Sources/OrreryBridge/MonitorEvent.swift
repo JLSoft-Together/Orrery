@@ -102,6 +102,8 @@ public enum ClientCommand: Sendable, Equatable {
     case timeline
     case toolStats(days: Int, project: String?)
     case sensitiveIgnore(project: String, rule: String, on: Bool)
+    case promptSearchStart(searchId: String, query: String, days: Int, project: String?)
+    case promptSearchCancel(searchId: String)
 
     public var json: String {
         let object: [String: Any] = {
@@ -117,6 +119,8 @@ public enum ClientCommand: Sendable, Equatable {
             case .timeline: ["type": "timeline.get"]
             case .sensitiveIgnore(let p, let r, let on): ["type": "sensitive.ignore", "project": p, "rule": r, "on": on]
             case .toolStats(let d, let p): ["type": "toolstats.get", "days": d, "project": p.map { $0 as Any } ?? NSNull()]
+            case .promptSearchStart(let id, let q, let d, let p): ["type": "promptSearch.start", "searchId": id, "query": q, "days": d, "project": p.map { $0 as Any } ?? NSNull()]
+            case .promptSearchCancel(let id): ["type": "promptSearch.cancel", "searchId": id]
             }
         }()
         let data = (try? JSONSerialization.data(withJSONObject: object, options: [.sortedKeys])) ?? Data()

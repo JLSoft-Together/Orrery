@@ -12,7 +12,13 @@ public final class DevicesModel {
     public private(set) var selection = Selection()
     public internal(set) var note: String?
     public internal(set) var busy: String?
-    public var pendingWipe: String?
+    public var renaming: String?
+    public var renameText = ""
+    public var filter: DevicesFilter = .all {
+        didSet { selection.retain(shownRows.map(\.key)) }
+    }
+    public var enabledTools: Set<DeviceTool> = []
+    public var apkSizeReady = false
     public var addOpen = false
     public var address = ""
     public var code = ""
@@ -24,9 +30,12 @@ public final class DevicesModel {
     public internal(set) var pairedHint = false
     public internal(set) var rowBusy: Set<String> = []
     @ObservationIgnored public var onTool: ((DeviceTool, DeviceRow) -> Void)?
+    @ObservationIgnored public var onConnectPhone: (() -> Void)?
     @ObservationIgnored var qrGen = 0
     @ObservationIgnored let hub: ChannelHub
     @ObservationIgnored private var listener: UUID?
+    @ObservationIgnored var probeTask: Task<Void, Never>?
+    @ObservationIgnored var probedFor: Bool?
 
     public init(hub: ChannelHub) {
         self.hub = hub
@@ -38,6 +47,9 @@ public final class DevicesModel {
     }
 
     public func unlisten() {
+        probeTask?.cancel()
+        probeTask = nil
+        probedFor = nil
         if let listener { hub.unlisten(listener) }
         listener = nil
     }
@@ -54,7 +66,7 @@ public final class DevicesModel {
     public var avdError: String? { avds.error.map { $0.detail.isEmpty ? $0.key : $0.detail } }
     public var pairInput: WifiPairInput { WifiPairInput.validate(address: address, code: code) }
     public var canPair: Bool { available && busy == nil && pairInput.isSubmittable }
-    public var allSelected: Bool { selection.allSelected(total: rows.count) }
+    public var allSelected: Bool { selection.allSelected(total: shownRows.count) }
     public var selectedCount: Int { selection.keys.count }
     public func isSelected(_ key: String) -> Bool { selection.contains(key) }
 
@@ -75,11 +87,12 @@ public final class DevicesModel {
             avds = .failed(e)
         }
         rebuild()
+        await probeIfNeeded()
     }
 
     func rebuild() {
         rows = DeviceMerge.merge(MergeInput(adb: snap.value?.devices ?? [], avds: avds.value ?? [])).rows
-        selection.retain(rows.map(\.key))
+        selection.retain(shownRows.map(\.key))
     }
 
     public func toggle(_ key: String) {
@@ -87,7 +100,7 @@ public final class DevicesModel {
     }
 
     public func toggleAll() {
-        if allSelected { selection.clear() } else { selection.selectAll(rows.map(\.key)) }
+        if allSelected { selection.clear() } else { selection.selectAll(shownRows.map(\.key)) }
     }
 
     public func startAvd(_ name: String, mode: AvdMode) async {
@@ -98,12 +111,7 @@ public final class DevicesModel {
         await perform("ccm:avd-stop", DevicesDTO.avdStopArgs(name), label: name)
     }
 
-    public func requestWipe(_ name: String) { pendingWipe = name }
-    public func cancelWipe() { pendingWipe = nil }
-
-    public func confirmWipe() async {
-        guard let name = pendingWipe else { return }
-        pendingWipe = nil
+    public func wipeAvd(_ name: String) async {
         await startAvd(name, mode: .wipe)
     }
 

@@ -29,7 +29,7 @@ lib.rs
 
 - `state.rs::MonitorState::apply(events, now_ms) -> Changes`: gom op theo loại, `flush_entities`, clear `focus.agent` khi agent bị xoá, `activity.push`.
 - `hydrate(snapshot, &mut Changes)`: snapshot thay toàn bộ store, bật SNAPSHOT + slice liên quan.
-- `usage: UsageStore` (buckets thứ tự chèn, roots, scan), `history: HistoryStore` (sessions, timeline, heatmap, toolStats); snapshot reset usage, invalidate history. Chưa giữ: promptSearch, ui feed. snoozes / resources / sensitive lưu thô.
+- `usage: UsageStore` (buckets thứ tự chèn, roots, scan), `history: HistoryStore` (sessions, timeline, heatmap, toolStats); snapshot reset usage, invalidate history. promptSearch (slice PROMPT_SEARCH). Chưa giữ: ui feed. snoozes / resources / sensitive lưu thô.
 
 ## Derive (WP-02.8, 02.10)
 

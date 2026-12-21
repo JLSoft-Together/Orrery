@@ -39,19 +39,11 @@ final class DevicesModelTests: XCTestCase {
         XCTAssertNil(m.busy)
     }
 
-    func testWipeNeedsConfirm() async {
+    func testWipeGoesThroughCoreCommand() async {
         let (m, _, fake) = make(RunFixtures.replies.merging(["ccm:avd-start": .object(["ok": .bool(true)])]) { $1 })
         await m.reload()
-        m.requestWipe("Tablet_API_34")
-        XCTAssertEqual(m.pendingWipe, "Tablet_API_34")
-        XCTAssertEqual(fake.called("ccm:avd-start"), 0)
-        m.cancelWipe()
-        await m.confirmWipe()
-        XCTAssertEqual(fake.called("ccm:avd-start"), 0)
-        m.requestWipe("Tablet_API_34")
-        await m.confirmWipe()
+        await m.wipeAvd("Tablet_API_34")
         XCTAssertEqual(fake.calls.last { $0.0 == "ccm:avd-start" }?.1, [.string("Tablet_API_34"), .string("wipe")])
-        XCTAssertNil(m.pendingWipe)
     }
 
     func testPairChoosesConnectOrPair() async {

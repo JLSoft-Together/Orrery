@@ -29,8 +29,9 @@ public enum AppOverlay {
     case note(SessionRef)
     case projects, layouts, overview
     case restore(RestorePickerModel)
-    case planBoard, prompts, queue(String)
+    case planBoard, prompts, queue(String), cmdHistory(String)
     case secretGuard
+    case deviceTool(DeviceToolSession)
 }
 
 public struct TitleChrome: Sendable, Equatable {
@@ -152,6 +153,7 @@ public final class AppModel {
         settings.onFontSize = { [weak self] size in self?.terminals.fontSize = CGFloat(size) }
         settings.onLanguage = { [weak self] in self?.languageRevision += 1; self?.pushLocale() }
         history.open = { [weak self] id in self?.openSession(id) }
+        wireDevicesPanel()
         let terms = terminals
         paneInput = WorkspacePaneInput(paste: { text, id in terms.paste(text, tabId: id) }, fallback: LoggingPaneInput())
     }

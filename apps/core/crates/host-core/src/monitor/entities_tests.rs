@@ -163,3 +163,27 @@ fn history_events_reach_the_entity_parts() {
     assert!(h.tool_stats.as_deref().is_some_and(|t| t.contains("\"Edit\"")));
     assert!(h.timeline.is_none());
 }
+
+#[test]
+fn prompt_search_events_reach_the_entity_parts() {
+    let (fake, rec, _pump) = rig();
+    fake.emit(vec![
+        event(json!({ "type": "history.data", "payload": { "sessions": [json!({ "id": "r1", "title": "One", "endedAt": "2026-12-16T10:00:00.000Z", "inputTokens": 1, "outputTokens": 2, "cacheReadTokens": 3, "subagents": 0 })] } })),
+        event(json!({ "type": "heatmap.data", "payload": { "days": [{ "day": "2026-12-16", "hours": [0, 1, 2] }] } })),
+    ]);
+    wait_until("history frame", || rec.parts().iter().any(|p| p.history.as_ref().is_some_and(|h| h.heatmap.is_some())));
+    let n = rec.parts().len();
+    let hit = json!({ "sessionId": "11111111-2222-3333-4444-555555555555", "cwd": "/tmp/p", "cwdExists": true, "lastAt": "2026-12-16T10:00:00.000Z", "matches": 2, "snippets": ["fix the bug"] });
+    fake.emit(vec![
+        event(json!({ "type": "promptSearch.progress", "payload": { "searchId": "s1", "filesDone": 2, "filesTotal": 5, "hits": [hit] } })),
+        event(json!({ "type": "promptSearch.done", "payload": { "searchId": "s1", "state": "done", "filesDone": 5, "filesTotal": 5, "sessions": 1 } })),
+    ]);
+    wait_until("prompt search frame", || rec.parts()[n..].iter().any(|p| p.history.as_ref().is_some_and(|h| h.prompt_search.as_deref().is_some_and(|t| t.contains("\"state\":\"done\"")))));
+    let h = rec.parts().into_iter().rev().find_map(|p| p.history).unwrap();
+    assert!(h.sessions.is_none() && h.heatmap.is_none() && h.timeline.is_none() && h.tool_stats.is_none());
+    assert!(rec.parts()[n..].iter().filter_map(|p| p.history.as_ref()).all(|h| h.sessions.is_none() && h.heatmap.is_none()));
+    let text = h.prompt_search.expect("prompt search part");
+    assert!(text.contains("\"searchId\":\"s1\""));
+    assert!(text.contains("fix the bug"));
+    assert!(text.contains("\"filesTotal\":5"));
+}

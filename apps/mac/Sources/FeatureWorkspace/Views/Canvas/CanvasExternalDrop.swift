@@ -24,6 +24,8 @@ struct CanvasDropDelegate: DropDelegate {
     let model: WorkspaceModel
     let drop: ExternalDropModel
     let rects: [String: CGRect]
+    let spring: TabSpringDriver
+    let tabFrames: TabFrameBook
 
     func validateDrop(info: DropInfo) -> Bool {
         info.hasItemsConforming(to: [.plainText])
@@ -31,18 +33,26 @@ struct CanvasDropDelegate: DropDelegate {
 
     func dropEntered(info: DropInfo) {
         drop.update(info.location, rects: rects)
+        springHover(info.location)
     }
 
     func dropUpdated(info: DropInfo) -> DropProposal? {
         drop.update(info.location, rects: rects)
+        springHover(info.location)
         return DropProposal(operation: .copy)
     }
 
     func dropExited(info: DropInfo) {
         drop.clear()
+        spring.cancel()
+    }
+
+    private func springHover(_ point: CGPoint) {
+        spring.hover(TabSpring.target(at: point, frames: tabFrames.frames, excluding: nil))
     }
 
     func performDrop(info: DropInfo) -> Bool {
+        spring.cancel()
         let hit = CanvasDropGeometry.hit(at: info.location, rects: rects)
         drop.clear()
         guard let hit, let zone = hit.zone, let provider = info.itemProviders(for: [.plainText]).first else { return false }

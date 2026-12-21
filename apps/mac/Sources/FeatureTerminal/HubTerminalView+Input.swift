@@ -92,7 +92,7 @@ extension HubTerminalView {
             send(source: self, data: bytes[...])
             return true
         case .bookmarkToggle:
-            if let line = currentLine() { _ = toggleBookmark(line: line) }
+            if let line = currentLine() { toggleBookmark(line: line) }
             return true
         case .bookmarkJump(let dir):
             jump(lines: marks.bookmarks.map(\.line), dir: dir)
@@ -134,7 +134,9 @@ extension HubTerminalView {
     }
 
     func syncReadPause() {
-        let want = Self.pausesHiddenReads && (window == nil || isHiddenOrHasHiddenAncestor)
+        let away = window == nil || isHiddenOrHasHiddenAncestor
+        feeder?.setHidden(away)
+        let want = Self.pausesHiddenReads && away
         guard want != readPaused else { return }
         readPaused = want
         pane?.setReadPaused(want)

@@ -1,4 +1,5 @@
 import SwiftUI
+import OrreryBridge
 
 public enum TabDivider {
     public static func between(active: Int, count: Int, index: Int) -> Bool {
@@ -10,6 +11,12 @@ public struct Tab<Leading: View>: View {
     @Environment(ThemeStore.self) private var theme
     @Environment(\.elevationChrome) private var chrome
     @State private var hovering = false
+    @State private var flashSeq = 0
+    @State private var flashLevel = 0.0
+    @State private var flashStatus: SessionStatus = .done
+    @State private var labelSeq = 0
+    @State private var labelLevel = 0.0
+    let fx: TabFx
     let title: String
     let active: Bool
     let groupFocused: Bool
@@ -20,7 +27,8 @@ public struct Tab<Leading: View>: View {
     let onDoubleTap: (() -> Void)?
     let leading: Leading
 
-    public init(_ title: String, active: Bool, groupFocused: Bool, dividerAfter: Bool = false, onTap: @escaping () -> Void, onClose: @escaping () -> Void, onMore: (() -> Void)? = nil, onDoubleTap: (() -> Void)? = nil, @ViewBuilder leading: () -> Leading) {
+    public init(_ title: String, active: Bool, groupFocused: Bool, dividerAfter: Bool = false, fx: TabFx = TabFx(), onTap: @escaping () -> Void, onClose: @escaping () -> Void, onMore: (() -> Void)? = nil, onDoubleTap: (() -> Void)? = nil, @ViewBuilder leading: () -> Leading) {
+        self.fx = fx
         self.onMore = onMore
         self.onDoubleTap = onDoubleTap
         self.title = title
@@ -40,6 +48,7 @@ public struct Tab<Leading: View>: View {
             leading
             KitText(title, .small, tone: active ? .primary : .secondary, truncation: .tail)
                 .opacity(active && !groupFocused ? Dim.Tabs.unfocusedInk : 1)
+                .background(RoundedRectangle(cornerRadius: Dim.Tabs.labelRadius, style: .continuous).fill(p.accent.with(alpha: Dim.Tabs.labelAlpha).color).opacity(labelLevel))
             Spacer(minLength: 0)
             if let onMore {
                 IconButton(.more, label: L.s("ws.tabMenu"), size: .xs, action: onMore)
@@ -56,14 +65,50 @@ public struct Tab<Leading: View>: View {
         .frame(height: Dim.Tabs.height)
         .frame(minWidth: Dim.Tabs.min, maxWidth: Dim.Tabs.max)
         .background(shape.fill(fill(p).color))
+        .overlay { shape.fill(Tone.status(flashStatus).rgba(p).with(alpha: Dim.Tabs.flashAlpha).color).opacity(flashLevel).allowsHitTesting(false) }
+        .overlay { if fx.dropTarget { shape.stroke(p.accent.color, lineWidth: Size.focusRing).allowsHitTesting(false) } }
+        .scaleEffect(fx.dropTarget && theme.motion == .full ? Dim.Tabs.dropScale : 1)
+        .animation(theme.motion == .full ? .spring(response: Dim.Tabs.springResponse, dampingFraction: Dim.Tabs.springDamping) : nil, value: fx.dropTarget)
         .contentShape(shape)
         .overlay(alignment: .trailing) { divider(p) }
         .onTapGesture(perform: onTap)
         .simultaneousGesture(TapGesture(count: 2).onEnded { onDoubleTap?() })
         .onHover { hovering = $0 }
+        .onChange(of: fx.status) { old, new in
+            guard TabFlash.shouldFlash(from: old, to: new), let new else { return }
+            flashStatus = new
+            snap { flashLevel = 1 }
+            flashSeq += 1
+        }
+        .onChange(of: title) {
+            guard theme.motion == .full else { return }
+            snap { labelLevel = 1 }
+            labelSeq += 1
+        }
+        .task(id: flashSeq) { await fade(seq: flashSeq) { flashLevel = 0 } }
+        .task(id: labelSeq) { await fade(seq: labelSeq) { labelLevel = 0 } }
         .accessibilityElement(children: .contain)
         .accessibilityAddTraits(active ? [.isButton, .isSelected] : .isButton)
         .accessibilityAction(named: L.s("ws.tabMenu")) { onMore?() }
+    }
+
+    private func snap(_ change: () -> Void) {
+        var t = Transaction()
+        t.disablesAnimations = true
+        withTransaction(t, change)
+    }
+
+    private func fade(seq: Int, _ change: @escaping () -> Void) async {
+        guard seq > 0 else { return }
+        if theme.motion != .full {
+            try? await Task.sleep(for: .seconds(TabFlash.staticHoldSeconds))
+            guard !Task.isCancelled else { return }
+            snap(change)
+            return
+        }
+        try? await Task.sleep(for: .milliseconds(40))
+        guard !Task.isCancelled else { return }
+        withAnimation(.easeOut(duration: Motion.seconds(theme.motion, .signal))) { change() }
     }
 
     private func fill(_ p: Palette) -> RGBA {

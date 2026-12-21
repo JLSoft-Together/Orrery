@@ -4,7 +4,7 @@ use core_store::extra::{Dict, SensitiveSettings, SnoozeEntry};
 use core_store::{ActivityEvent, Agent, MonitorEvent, MonitorSnapshot, TerminalSession};
 use serde_json::Value;
 
-use crate::entities::{Activity, EntityMap, EntityOp, Extras, Favorites, HistoryStore, Peers, ToolSpans, UsageStore};
+use crate::entities::{Activity, EntityMap, EntityOp, Extras, Favorites, HistoryStore, Peers, PromptSearchStore, ToolSpans, UsageStore};
 use crate::frame::{Changes, SliceMask};
 
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
@@ -255,9 +255,19 @@ impl MonitorState {
                 self.history.tool_stats = Some(std::sync::Arc::new(t.clone()));
                 return SliceMask::HISTORY;
             }
-            E::PromptSearchProgress(_)
-            | E::PromptSearchDone(_)
-            | E::PromptSearchOpenResult(_)
+            E::PromptSearchProgress(p) => {
+                if let Some(next) = PromptSearchStore::progress(self.history.prompt_search.as_deref(), p) {
+                    self.history.prompt_search = Some(std::sync::Arc::new(next));
+                }
+                return SliceMask::PROMPT_SEARCH;
+            }
+            E::PromptSearchDone(p) => {
+                if let Some(next) = PromptSearchStore::done(self.history.prompt_search.as_deref(), p) {
+                    self.history.prompt_search = Some(std::sync::Arc::new(next));
+                }
+                return SliceMask::PROMPT_SEARCH;
+            }
+            E::PromptSearchOpenResult(_)
             | E::TranscriptSearchProgress(_)
             | E::TranscriptSearchDone(_) => return SliceMask::SEARCH,
             _ => return SliceMask::REPLIES,

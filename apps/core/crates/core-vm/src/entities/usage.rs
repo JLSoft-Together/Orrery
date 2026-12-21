@@ -75,6 +75,7 @@ pub struct HistoryStore {
     pub timeline: Option<Arc<DayTimeline>>,
     pub heatmap: Option<Arc<UsageHeatmap>>,
     pub tool_stats: Option<Arc<ToolStats>>,
+    pub prompt_search: Option<Arc<super::PromptSearchStore>>,
 }
 
 impl HistoryStore {

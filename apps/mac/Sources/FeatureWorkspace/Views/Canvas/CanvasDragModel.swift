@@ -20,6 +20,8 @@ final class CanvasDragModel {
     private(set) var title = ""
     private(set) var pointer: CGPoint = .zero
     var size: CGSize = .zero
+    let spring = TabSpringDriver()
+    @ObservationIgnored var tabFrames: TabFrameBook?
     @ObservationIgnored private let session = WsDrag()
     @ObservationIgnored private var started = false
     @ObservationIgnored private var cancelled = false
@@ -41,6 +43,9 @@ final class CanvasDragModel {
         if next.dragging {
             state = next
             installMonitor()
+            spring.hover(tabFrames.flatMap { TabSpring.target(at: point, frames: $0.frames, excluding: group) })
+        } else {
+            spring.cancel()
         }
     }
 
@@ -51,6 +56,7 @@ final class CanvasDragModel {
     }
 
     private func reset() {
+        spring.cancel()
         if started { session.cancel() }
         started = false
         cancelled = false
@@ -60,6 +66,7 @@ final class CanvasDragModel {
     }
 
     private func abort() {
+        spring.cancel()
         session.escape()
         cancelled = true
         state = nil

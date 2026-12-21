@@ -33,6 +33,7 @@ public final class GitLogModel {
     public var previewOpen: Bool { didSet { defaults.set(previewOpen, forKey: Keys.preview) } }
     public var popupBlock: Int?
     public var note: GitNote?
+    public let refsModel: GitLogRefsModel
     @ObservationIgnored public var openCurrent: ((String) -> Void)?
     @ObservationIgnored let engine: GitLogEngine
     @ObservationIgnored let defaults: UserDefaults
@@ -57,13 +58,15 @@ public final class GitLogModel {
         static let layout = "ccm.mac.log.v1.layout"
     }
 
-    public init(repo: String, defaults: UserDefaults = .standard, watcher: any RepoWatching = NoRepoWatcher()) {
+    public init(repo: String, defaults: UserDefaults = .standard, watcher: any RepoWatching = NoRepoWatcher(), ops: any GitBranchOperating = ProcessGitSource(timeout: 15)) {
         self.repo = repo
         self.defaults = defaults
         self.watcher = watcher
+        refsModel = GitLogRefsModel(defaults: defaults, ops: ops)
         engine = GitLogEngine(cwd: repo)
         previewOpen = defaults.object(forKey: Keys.preview) as? Bool ?? true
         diffLayout = DiffLayoutMode(rawValue: defaults.string(forKey: Keys.layout) ?? "") ?? .inline
+        refsModel.log = self
     }
 
     public var selected: String? { snap.selected }
@@ -111,6 +114,8 @@ public final class GitLogModel {
     public func setFilters(_ patch: [String: Any]) { drive(engine.setFilters(patch)) }
 
     public func clearFilters() { setFilters(GitLogFilters.clearPatch) }
+
+    public func revealCommit(_ hash: String) { drive(engine.reveal(hash)) }
 
     public func select(_ hash: String?) {
         guard hash != snap.selected else { return }
@@ -179,6 +184,7 @@ public final class GitLogModel {
             rows.append(contentsOf: engine.rows(before..<s.count))
         }
         snap = s
+        refsModel.snapshotChanged(s)
         if s.selected == nil {
             shown = nil
             diffFull = false

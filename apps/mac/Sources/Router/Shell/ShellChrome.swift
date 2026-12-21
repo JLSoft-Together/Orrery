@@ -62,6 +62,10 @@ public enum SysSample {
     }
 }
 
+public enum InboxAnchor: Sendable, Equatable {
+    case statusBar, titleBar
+}
+
 @MainActor
 @Observable
 public final class ShellChrome {
@@ -71,6 +75,7 @@ public final class ShellChrome {
     public private(set) var threads = ProcessInfo.processInfo.activeProcessorCount
     public var statusOpen = false
     public var inboxOpen = false
+    public var inboxAnchor: InboxAnchor = .statusBar
     public var quotaOpen: String?
     public var accountOpen: String?
     public private(set) var accounts: [AccountChipMenu] = []
@@ -82,6 +87,20 @@ public final class ShellChrome {
 
     public init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
+    }
+
+    public func openInbox(anchor: InboxAnchor) {
+        inboxAnchor = anchor
+        inboxOpen = true
+    }
+
+    public func closeInbox() {
+        inboxOpen = false
+        inboxAnchor = .statusBar
+    }
+
+    public func toggleInbox(anchor: InboxAnchor) {
+        if inboxOpen, inboxAnchor == anchor { closeInbox() } else { openInbox(anchor: anchor) }
     }
 
     public var sysEnabled: Bool { defaults.object(forKey: Self.sysKey) as? Bool ?? true }

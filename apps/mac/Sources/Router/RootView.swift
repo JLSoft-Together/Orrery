@@ -12,6 +12,7 @@ import FeatureOrbit
 import FeatureUsage
 import FeaturePalette
 import FeatureSettings
+import FeatureRun
 
 public struct RootView: View {
     @Bindable var app: AppModel
@@ -24,7 +25,7 @@ public struct RootView: View {
 
     public var body: some View {
         VStack(spacing: 0) {
-            TitleBarView(title: app.windowTitle, chrome: app.chrome, commands: { app.perform(.palette) }, jump: { app.perform(.jump) })
+            TitleBarView(title: app.windowTitle, chrome: app.chrome, commands: { app.perform(.palette) }, jump: { app.perform(.jump) }) { InboxChip(app: app, anchor: .titleBar) }
             if app.compact {
                 CompactView(model: app.orbit, actions: app.compactActions) { app.toggleCompact() }
                     .background { SkyBackdrop() }
@@ -111,7 +112,7 @@ public struct RootView: View {
         case .orbit:
             OrbitView(model: app.orbit, actions: app.orbitActions, loading: app.monitor.connection == .connecting && app.monitor.state.terminals.isEmpty, stale: app.monitor.isStale)
         case .usage:
-            UsageView(model: app.usage)
+            UsageView(model: app.usage, connection: app.monitor.connection, retry: { app.retryUsage() })
         case .run, .devices, .disk, .history:
             ToolPages(app: app)
         case .settings:
@@ -150,8 +151,10 @@ public struct RootView: View {
                     commit: { app.commitOverview($0) }, dismiss: { app.dismissOverview() }
                 )
             }
-        case .planBoard, .prompts, .queue, .secretGuard:
+        case .planBoard, .prompts, .queue, .secretGuard, .cmdHistory:
             ToolOverlays(app: app)
+        case .deviceTool(let session):
+            DeviceToolDialog(session: session, dismiss: { app.overlay = nil })
         case nil:
             EmptyView()
         }

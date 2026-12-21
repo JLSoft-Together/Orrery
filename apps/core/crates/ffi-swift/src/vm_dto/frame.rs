@@ -58,11 +58,12 @@ pub struct HistoryEntitiesDto {
     pub timeline: Option<String>,
     pub heatmap: Option<String>,
     pub tool_stats: Option<String>,
+    pub prompt_search: Option<String>,
 }
 
 impl From<HistoryParts> for HistoryEntitiesDto {
     fn from(p: HistoryParts) -> Self {
-        HistoryEntitiesDto { sessions: p.sessions, timeline: p.timeline, heatmap: p.heatmap, tool_stats: p.tool_stats }
+        HistoryEntitiesDto { sessions: p.sessions, timeline: p.timeline, heatmap: p.heatmap, tool_stats: p.tool_stats, prompt_search: p.prompt_search }
     }
 }
 

@@ -157,6 +157,7 @@ public final class UsageModel {
     public var project: String?
     public var model: String?
     public var selectedDay: String?
+    public var columns: UsageColumnWidths { didSet { if columns != oldValue { defaults.set(columns.encoded(), forKey: UsageColumnWidths.storageKey) } } }
     public private(set) var report = UsageReport(quotas: [], projects: [], models: [], total: UsageRow(id: "total", name: "total", path: nil, messages: 0, input: 0, output: 0, cacheRead: 0, cacheWrite: 0), scan: nil, hasUsage: false)
     @ObservationIgnored private var input: (PlanLimits?, PlanLimits?, UsageSnapshot?, [String], CoreUsage?) = (nil, nil, nil, [], nil)
     @ObservationIgnored private let defaults: UserDefaults
@@ -165,6 +166,7 @@ public final class UsageModel {
         self.defaults = defaults
         period = UsagePeriod(rawValue: defaults.string(forKey: Self.periodKey) ?? "") ?? .today
         metric = UsageMetric(rawValue: defaults.string(forKey: Self.metricKey) ?? "") ?? .tokens
+        columns = UsageColumnWidths.decode(defaults.data(forKey: UsageColumnWidths.storageKey))
     }
 
     public var query: UsageQuery {

@@ -97,6 +97,16 @@ public enum InboxBuilder {
         }
     }
 
+    static func liveIds(_ inputs: [InboxMachineInput], now: Date) -> Set<String> {
+        var ids: Set<String> = []
+        for input in inputs {
+            for t in input.state.orderedTerminals {
+                if let c = card(t, input: input, now: now) { ids.insert(c.id) }
+            }
+        }
+        return ids
+    }
+
     static func waitingMessage(_ waitingFor: String?, core: CoreInboxItem?) -> String? {
         if let w = waitingFor, !w.isEmpty { return w }
         guard let q = core?.question, !q.isEmpty else { return waitingFor }

@@ -1,0 +1,5 @@
+# mac cmdhist (MAC-B11B, WP-08.P5.14)
+
+| File | Vai trò |
+|---|---|
+| `FeatureTerminal/CmdHist/{CmdHistRules,CmdHistModel,CmdHistPicker}.swift`, `Router/AppModel+CmdHist.swift` | MAC-B11B (P5.14): Cmd+Shift+H (`TermKeys`; Ctrl+R KHÔNG bắt, để shell reverse-i-search `.history` -> `TerminalRegistry.onHistory`) mở overlay `AppOverlay.cmdHistory(tabId)` (`CmdHistPicker`, SizedDialog + KitTextField, ↑ ↓ Enter, Esc). Đọc `ccm:cmdhist-list [cwd]` qua `ChannelHub` (cwd tuyệt đối, newest trước, max 200), mask lại bằng `NotificationText.mask`, lọc theo token (không phân biệt hoa thường). Enter = `TerminalRegistry.insertCommand` (chỉ chèn text, KHÔNG Enter; nhiều dòng mà bracketed paste tắt thì chỉ chèn dòng đầu + toast `term.hist.multiline`). Phase `loading / ready / noProject / failed`. Ghi: `HubTerminalView.onCommands` (delta marks `history` = lệnh tin cậy) -> `TerminalRegistry.forwardCommands` (chỉ `at` > đã thấy, theo tab) -> `AppModel.recordCommands` -> `ccm:cmdhist-add` (core mask + dedupe lệnh cuối). Chưa có nút xoá (`cmdhist-remove`), Shift+Enter chạy, chip FreqCommands |

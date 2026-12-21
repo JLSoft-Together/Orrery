@@ -5,6 +5,7 @@ mod kinds;
 mod map;
 mod peers;
 mod peers_recent;
+mod prompt_search;
 mod time;
 mod tool_spans;
 mod usage;
@@ -16,6 +17,7 @@ pub use kinds::{agent_lineage, agents_by_terminal, main_agent_of, subagents, ter
 pub use map::{Entity, EntityMap, EntityOp, KeyDelta};
 pub use peers::{opened_link_id, other_end, peer_link_id, PeerPulse, PeerRole, Peers, COORDINATING_MIN, FRESH_MS, WARM_MS};
 pub use peers_recent::{recent_for, PeerDir, PeerNote, PeerRecent, BOTH_MS, RECEIVED_MS, SENT_MS};
+pub use prompt_search::PromptSearchStore;
 pub use time::parse_ms;
 pub use tool_spans::{ToolSpans, KEEP_MS, PRUNE_EVERY_MS};
 pub use usage::{HistoryStore, UsageStore};

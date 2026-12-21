@@ -72,9 +72,14 @@ final class TermKeysTests: XCTestCase {
         XCTAssertEqual(TermKeys.decide(key(46, [.control, .option]), c), .bookmarkToggle)
         XCTAssertEqual(TermKeys.decide(key(126, [.control, .option]), c), .bookmarkJump(-1))
         XCTAssertEqual(TermKeys.decide(key(125, [.control, .option]), c), .bookmarkJump(1))
-        XCTAssertEqual(TermKeys.decide(key(15, .control), c), .history)
+        XCTAssertEqual(TermKeys.decide(key(15, .control), c), .pass)
         XCTAssertEqual(TermKeys.decide(key(15, [.control, .shift]), c), .pass)
+        XCTAssertEqual(TermKeys.decide(key(15, [.control, .option]), c), .pass)
+        XCTAssertEqual(TermKeys.decide(key(4, [.command, .shift]), c), .history)
+        XCTAssertEqual(TermKeys.decide(key(4, .command), c), .pass)
+        XCTAssertEqual(TermKeys.decide(key(4, .shift), c), .pass)
         c.canHistory = false
+        XCTAssertEqual(TermKeys.decide(key(4, [.command, .shift]), c), .pass)
         XCTAssertEqual(TermKeys.decide(key(15, .control), c), .pass)
         c.isShell = false
         XCTAssertEqual(TermKeys.decide(key(46, [.control, .option]), c), .pass)

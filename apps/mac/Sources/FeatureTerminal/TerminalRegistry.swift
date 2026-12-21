@@ -16,6 +16,11 @@ public final class TerminalRegistry {
     public var onMarks: (@MainActor (String) -> Void)?
     public var onWake: (@MainActor (String) -> Void)?
     public var onHistory: (@MainActor (String) -> Void)?
+    public var onCommands: (@MainActor (String, [HubHistoryEntry]) -> Void)?
+    private var historySeen: [String: UInt64] = [:]
+    public let cmdHistWriter = CmdHistWriter()
+    public var onNotice: (@MainActor (String, TermNotice) -> Void)?
+    private var lastParked: Set<String> = []
     public var onOpenFile: (@MainActor (String, Int?, Int?) -> Void)?
     public static let fontRange = 10...22
     public var fontSize: CGFloat = Dim.Terminal.fontSize {
@@ -70,7 +75,9 @@ public final class TerminalRegistry {
         v.onReady = { [weak self] in self?.onPaneReady?(tabId) }
         v.onMarks = { [weak self] in self?.onMarks?(tabId) }
         v.onWake = { [weak self] in self?.wake(tabId) }
+        v.onNotice = { [weak self] notice in self?.onNotice?(tabId, notice) }
         if onHistory != nil { v.onHistory = { [weak self] in self?.onHistory?(tabId) } }
+        v.onCommands = { [weak self] entries in self?.forwardCommands(tabId, entries) }
         v.onOpenFile = { [weak self] path, line, col in self?.onOpenFile?(path, line, col) }
         v.findBarProvider = { [weak self] in MainActor.assumeIsolated { TermFindBar(theme: self?.theme) } }
         views[tabId] = v
@@ -85,6 +92,14 @@ public final class TerminalRegistry {
             plan: { [weak self] owner in self?.reopen.removeValue(forKey: tabId) ?? HubPlan.open(owner: owner, hasSession: session, cwd: dir, command: command) }
         )
         return v
+    }
+
+    private func forwardCommands(_ tabId: String, _ entries: [HubHistoryEntry]) {
+        let seen = historySeen[tabId] ?? 0
+        let fresh = entries.filter { $0.at > seen }
+        guard let newest = fresh.map(\.at).max() else { return }
+        historySeen[tabId] = newest
+        onCommands?(tabId, fresh)
     }
 
     public var runningIds: [String] {
@@ -145,6 +160,9 @@ public final class TerminalRegistry {
     }
 
     public func syncParked(_ parkedTabs: Set<String>, tabs: [String]) {
+        let released = lastParked.subtracting(parkedTabs).intersection(deferred)
+        lastParked = parkedTabs
+        deferred.subtract(released)
         woken.formIntersection(parkedTabs)
         for id in tabs { setParked(id, parkedTabs.contains(id) && !woken.contains(id)) }
     }
@@ -170,6 +188,21 @@ public final class TerminalRegistry {
         return true
     }
 
+    public enum CommandInsert: Sendable, Equatable { case full, firstLine, unavailable }
+
+    public func insertCommand(_ text: String, tabId: String) -> CommandInsert {
+        guard let v = views[tabId] else { return .unavailable }
+        let bracketed = Self.bracketedMode(of: v)
+        let plan = CmdHistRules.insertion(text, bracketed: bracketed)
+        guard !plan.text.isEmpty else { return .unavailable }
+        v.pasteText(Self.pasteClean(plan.text))
+        return plan.firstLineOnly ? .firstLine : .full
+    }
+
+    static func bracketedMode(of view: TerminalView) -> Bool {
+        view.terminalInputStateSnapshot()?.bracketedPasteMode ?? false
+    }
+
     nonisolated static func pasteClean(_ text: String) -> String {
         PasteText.clean(text)
     }
@@ -186,6 +219,7 @@ public final class TerminalRegistry {
         deferred.remove(tabId)
         woken.remove(tabId)
         reopen[tabId] = nil
+        historySeen[tabId] = nil
         guard let v = views.removeValue(forKey: tabId) else { return }
         applied[tabId] = nil
         if let local = v as? LocalProcessTerminalView { local.terminate() }

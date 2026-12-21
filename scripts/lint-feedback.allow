@@ -29,3 +29,11 @@ apps/mac/Sources/FeatureNotify/BoundedPost.swift own-timer
 apps/mac/Sources/Router/AppModel+Mcp.swift own-timer
 # ghi snapshot restore trễ 1s, 1 task, finish huỷ và ghi cuối
 apps/mac/Sources/FeatureWorkspace/Model/RestoreStore.swift own-timer
+# spring load tab 600 ms khi kéo pane, 1 task, huỷ khi đổi tab đích / thả / Esc
+apps/mac/Sources/FeatureWorkspace/Model/TabSpring.swift own-timer
+# timeout 15s chờ snapshot usage đầu tiên, 1 task theo id (hasUsage, attempt), huỷ khi nhận snapshot
+apps/mac/Sources/FeatureUsage/UsageView.swift own-timer
+# deadline 10s chờ core trả lời tìm prompt, 1 task theo searchId, huỷ khi có kết quả / huỷ tìm
+apps/mac/Sources/FeatureDisk/PromptSearchModel.swift own-timer
+# flush 1s khi pane ẩn, cờ timer giữ tối đa 1 timer chờ, tick xả hết rồi tự dừng
+apps/mac/Sources/FeatureTerminal/PaneFeed.swift own-timer

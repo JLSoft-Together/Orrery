@@ -2,15 +2,9 @@
 
 
 
-- 2026-12-17 WIN-LOG11, WIN-SPLIT6, WIN-GIT8, WIN-FIND6: Git Log, diff 2 cột, luồng commit / stash / conflict (`win-git.md`), mở nhanh + tìm + TODO (`win-find.md`), `term::LocalPty` cho test
-- 2026-12-17 Ô gõ toast cho agent rảnh (`host-core-answer.md`), trang Thông báo Windows nối core (`win-settings.md`), conflict web: `mergeConflicts.ts::hasMarkers`
-- 2026-12-18 Xem file (`win-files.md`), refs / push / branch / stash, chọn chữ 2 cột (`win-git.md`), push chốt 1 hash + quét bị cắt thì chặn (`core-desk-preview.md`)
-- 2026-12-18 Push / commit từ điện thoại quét secret ở host: `remote/secret_gate.rs`, docs `remote-integration.md` 4.6.1
 - 2026-12-18 Rail theo Orca (`win-rail.md`), mở lại cửa sổ từ tray / lần hai (`win-window.md`, `core-instance-turnover.md`)
-- 2026-12-18 Orca OP3-OP11 + WIN-DATA17 / FIRSTRUN19: khung win (`win-shell.md`), workspace (`win-workspace.md`), diff / files / find / settings / kit tokens, dữ liệu release vs debug + backup lần mở đầu (`win.md`, `host-core-identity.md`), bảng `lookup-native-win.md`
-- 2026-12-18 ORCA-OP10: parity test `orca_parity*.rs` + `DEVIATIONS`, cảnh ảnh Orca (`win-e2e-orca.md`), 110 ảnh neutral ở `.jin/shots-op10`, 6 lệch đo được + 8 lệch nhìn thấy trong `ORCA-OP10-report.md`
-- 2026-12-18 ORCA-FIX10A: header pane gập theo bề rộng đo thật + dải tab lên titlebar khi 1 nhóm (`win-workspace.md`, `win-shell.md`); pill trạng thái luôn icon + chữ, không có bậc icon-only; bỏ lệch `ws.strip.in-titlebar`
-- 2026-12-18 ORCA-FIX10B: ô stash framed, chip palette, diff 19, Files empty ring, chip TODO 1 hàng (`win-files.md`, `win-kit.md`), toolbar Quỹ đạo Board 3 hàng; test `fix10b_forms`
+- 2026-12-18 Orca OP3-OP11 + WIN-DATA17 / FIRSTRUN19: khung win, workspace, diff, dữ liệu release vs debug (`win-shell.md`, `win.md`, `lookup-native-win.md`)
+- 2026-12-18 ORCA-FIX10A: header pane gập theo bề rộng đo thật, pill trạng thái luôn icon + chữ (`win-workspace.md`, `win-shell.md`)
 - 2026-12-18 G2-INSTALLER: bộ cài native nhận + gỡ Tauri 4.x (`/S /UPDATE`, max 60s), template NSIS riêng (cargo-packager 0.11.8 ghim), Packager.toml bỏ khoá lạ, bỏ kênh tauri; test `dist-native-nsis.test.mjs`
 - 2026-12-20 MAC-BASE-1220: dựng lại core mac, neutral + Geist mặc định, attach cài preview::ipc, snapshot ghim font system; chi tiết mac-appearance.md
 - MAC-P7.19: ghi chú diff dùng core notes_prompt qua ffi git_diff_notes, nút + gutter, danh sách đầu diff (mac-git-diff.md)
@@ -35,3 +29,13 @@
 - 2026-12-21 MAC-FIX-B8: sửa review batch 8 (Notifier policy trước nhóm, giữ reply waiting, post tuần tự, expire nhóm; record_of chọn Main ổn định); mac-ffi-gaps.md
 - 2026-12-21 MAC-MCP-HEAD: nhãn "thiếu MCP" + "Nạp lại MCP" ở pane head mac (ffi `mcp_pane_missing`, facade `mcp_pane_facts`, `TermOpenDto::AgentResume`, `McpWatch`, `TerminalRegistry.restart`); xem `mac-mcp-head.md`
 - 2026-12-21 MAC-FIX-B9: sửa review batch 9 (Nạp lại MCP có gate trạng thái + chủ pane + confirm, MCP watch theo sự kiện bỏ timer 5 s, facade None cho pty lạ, RestoreStore debounce + xoá khi đóng hết, mode off không chặn startLayout, a11y picker, coalesced khi merge, BoundedPost, main_provider so epoch); mac-mcp-head.md
+- 2026-12-21 MAC-B10A: chip Inbox trên title bar (`InboxChip(anchor:)`, `ShellChrome.inboxAnchor`, `TitleBarView` slot `extra`), prune `InboxModel.dismissed` (grace 600 s, `InboxBuilder.liveIds`), TAB-011 spring load + TAB-012 flash tab (`mac-tab-fx.md`), `mac-orca-shell.md`
+- 2026-12-21 MAC-B10C: Usage ProjectTable kéo cột + reset (lưu pref), picker phóng to / thu nhỏ, loading shimmer / lỗi + thử lại (mac-usage-history.md); Settings > Devices dùng chung DevicesPanel, lọc, confirm forget, cờ capability (mac-devices.md)
+- 2026-12-21 MAC-B10B: History mac: TimelineChart, tìm prompt in-process (slice riêng `PROMPT_SEARCH`); mac-usage-history.md
+- 2026-12-21 FIX-B10I: progress tìm prompt chỉ gửi `prompt_search`, cache timeline, rời History thì huỷ search
+- 2026-12-21 MAC-B10E: terminal mac: pane ẩn gom byte trong `PaneFeed` (max 2 MiB, flush 1 s / khi có DA-DSR / khi hiện lại), `TermNotice` toast bookmark, remote wake nhả deferred tab trong `TerminalRegistry.syncParked`; mac-core.md
+- 2026-12-21 MAC-B10F: Devices alias, `HostConfirmGate` (confirm 1 lần), `probeCapabilities`, chọn tất cả theo filter; mac-devices.md
+- 2026-12-21 MAC-B10H: PaneFeed sửa review: timer không kẹt sau flush cap / DA, asksTerminal ghép đuôi chunk + thêm dạng OSC / CSI t / DECRQM / CSI > q / CSI ? u, xả khối 256 KiB giữ thứ tự; mac-core.md
+- 2026-12-21 MAC-B11B: picker lịch sử lệnh Cmd+Shift+H (cmdhist list / add, chỉ chèn, không Enter); mac-cmdhist.md
+- 2026-12-21 MAC-B11A: dialog 5 công cụ thiết bị (capture, UI test, app data, perf, files) mở từ hàng Devices qua `AppOverlay.deviceTool`; mac-devices.md
+- 2026-12-21 MAC-B11C: Git Log mac: refs tree + toolbar (Fetch / Update / New / Delete / Compare / Favorite / Navigate), phím j k F7 `[` `]` Alt+↑↓ không cướp ô nhập / terminal; Push / Stash / account treo FFI; mac-git-refs.md

@@ -66,6 +66,11 @@ public struct GitLogFilters: Codable, Sendable, Equatable {
 public struct GitLogRef: Codable, Sendable, Equatable {
     public var ref: String
     public var name: String
+    public var hash: String? = nil
+    public var upstream: String? = nil
+    public var ahead: Int? = nil
+    public var behind: Int? = nil
+    public var gone: Bool? = nil
 }
 
 public struct GitLogRemote: Codable, Sendable, Equatable {
@@ -226,6 +231,7 @@ public final class GitLogEngine: @unchecked Sendable {
     public func loadMore() -> [GitLogCmd] { GitLogCmd.parse(ffi.loadMore(nowMs: now, tzMin: tz)) }
     public func select(_ hash: String?) -> [GitLogCmd] { GitLogCmd.parse(ffi.select(hash: hash)) }
     public func debounceFired() -> [GitLogCmd] { GitLogCmd.parse(ffi.debounceFired(nowMs: now, tzMin: tz)) }
+    public func reveal(_ hash: String, maxPages: UInt32 = 10) -> [GitLogCmd] { GitLogCmd.parse(ffi.reveal(hash: hash, maxPages: maxPages, nowMs: now, tzMin: tz)) }
 
     public func setFilters(_ patch: [String: Any]) -> [GitLogCmd] {
         guard let data = try? JSONSerialization.data(withJSONObject: patch), let text = String(data: data, encoding: .utf8) else { return [] }

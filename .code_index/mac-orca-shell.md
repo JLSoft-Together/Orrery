@@ -26,3 +26,9 @@ Lý do: header gộp không còn thanh riêng; nút hover hiện khi pane focus 
 MAC-FIX-B3: pill mode có nhãn a11y + tooltip "Chuyển sang ..." (`ws.mode.switchTo`); slot hover của header (queue, Files, Changes, Log, menu) có `accessibilityActions` khi đang ẩn; `keepSide` chuyển từ `body` sang `.task(id:)` (`keepCurrentSide`); `toggleSideRight` bỏ qua khi compact / focus mode.
 
 MAC-FIX-B4: `SideRightSlot` dựng tab qua `AppModel.visibleSideTab` (gọi `toolModels.keepSide` trước khi tạo model, model tab đang hiện không bị evict); `toggleSideRight` khi compact / focus mode hiện toast `side.blocked` thay vì im lặng; `RailRowView` ghép chuỗi worktree qua `rail.worktree.meta`.
+
+## MAC-B10A: chip Inbox title bar, prune dismissed
+
+- `Router/Shell/InboxChip.swift` nhận `anchor: InboxAnchor` (`.statusBar` mặc định, `.titleBar`); 1 popover `InboxPanel` + `InboxModel` chung, `ShellChrome.inboxOpen` + `inboxAnchor` quyết định chip nào mở popover (arrow top / bottom); chip title bar không hiện KeyHint, kitID `chip/inbox-title`.
+- `Router/Shell/TitleBarView.swift` generic `Extra` (slot trước 2 TitleHint), `RootView` truyền `InboxChip(app:, anchor: .titleBar)`.
+- `FeatureInbox/Model/InboxModel.swift`: `pruneDismissed` trong `update`; id dismissed không còn card live (`InboxBuilder.liveIds`, bỏ qua snooze) quá `dismissedGrace` 600 s kể từ lần cuối thấy live (hoặc từ lúc dismiss) thì bỏ khỏi `dismissed`; mất kết nối ngắn không làm card đã dismiss hiện lại. Test `Tests/FeatureInboxTests/InboxDismissedPruneTests.swift`.

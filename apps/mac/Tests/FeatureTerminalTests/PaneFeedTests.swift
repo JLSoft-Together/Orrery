@@ -15,7 +15,8 @@ final class FeedPane: HubPane {
     func detach() { detached.withLock { $0 += 1 } }
     func kill() { killed.withLock { $0 += 1 } }
     func bookmarks() -> [HubBookmark] { [] }
-    func toggleBookmark(line: Int) -> HubBookmarkToggle? { nil }
+    let toggleResult = Mutex<HubBookmarkToggle?>(nil)
+    func toggleBookmark(line: Int) -> HubBookmarkToggle? { toggleResult.withLock { $0 } }
     func setReadPaused(_ value: Bool) { paused.withLock { $0.append(value) } }
 }
 
@@ -117,6 +118,7 @@ final class PaneFeedTests: XCTestCase {
         XCTAssertEqual(ids.count, 1)
         XCTAssertEqual(ids.first, view.feeder?.paneId)
         XCTAssertEqual(HotBytes.shared.count, before + 1)
+        view.feeder?.setHidden(false)
         Array("from-core\r\n".utf8).withUnsafeBufferPointer { _ = HotBytes.shared.deliver(ids[0], $0) }
         XCTAssertTrue(screen(view).contains("from-core"))
         view.close()

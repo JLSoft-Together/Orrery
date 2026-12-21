@@ -44,6 +44,8 @@ struct GroupView<Pane: View>: View {
     let hooks: WorkspaceHooks
     let pane: (PaneTab, Bool) -> Pane
     var dragHandle: PaneDragHandle?
+    var tabFrames: TabFrameBook?
+    var springTab: String?
 
     private func moreBinding(_ id: String) -> Binding<Bool> {
         Binding(get: { moreTabId == id }, set: { if !$0, moreTabId == id { moreTabId = nil } })
@@ -74,7 +76,7 @@ struct GroupView<Pane: View>: View {
                             model.renamingTabId = nil
                         }
                     } else {
-                        Tab(tab.title, active: tab.id == group.active?.id, groupFocused: focused, dividerAfter: TabDivider.between(active: activeIndex, count: shown.count, index: index)) {
+                        Tab(tab.title, active: tab.id == group.active?.id, groupFocused: focused, dividerAfter: TabDivider.between(active: activeIndex, count: shown.count, index: index), fx: TabFx(status: hooks.tabStatus(tab), dropTarget: springTab == tab.id)) {
                             model.layout.activate(tab.id)
                         } onClose: {
                             hooks.closeTab(tab.id)
@@ -90,6 +92,8 @@ struct GroupView<Pane: View>: View {
                                 KitIcon(tab.icon, size: .sm, tone: .tertiary)
                             }
                         }
+                        .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(CanvasSpace.name)) } action: { tabFrames?.set(tab.id, group: group.id, rect: $0) }
+                        .onDisappear { tabFrames?.set(tab.id, group: group.id, rect: nil) }
                         .draggable(CanvasDropPayload.tabPayload(tab.id))
                         .kitContextMenu(TabMenu.entries(tab: tab, model: model, hooks: hooks))
                         .kitMenuPopover(isPresented: moreBinding(tab.id), entries: TabMenu.entries(tab: tab, model: model, hooks: hooks))

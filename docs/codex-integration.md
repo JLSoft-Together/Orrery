@@ -164,3 +164,11 @@ Same feature as §11aw of `claude-code-integration.md`; only what differs for Co
 - **Env stripped for account panes:** `OPENAI_API_KEY`, `CODEX_API_KEY` (`core-desk/src/accounts/env.rs:6`).
 - **Shim.** The `codex` wrapper reads `codex.active` and sets `CODEX_HOME`; a user value that differs from `ORRERY_INJECTED_CODEX_HOME` is kept (`shim.rs:34`).
 - **Limits.** Codex `rate_limits` per account is not built; limit history `byHome` is fed by the Claude status line only. A thread opened outside Orrery counts as `system`. Same shim limits as §11aw.
+
+## 10. Plan / todo (2026-12-21, checked on the 177 local rollouts, `cli_version` 0.163.0 seen; docs elsewhere cover 0.162.1 and 0.169.0)
+
+Question: does a rollout carry the agent's step list (`update_plan`)?
+
+- Counted over all `~/.codex/sessions/**/rollout-*.jsonl` (177 files): `response_item` `function_call` names seen: `wait` (38) only; `custom_tool_call` name `exec` (545); `event_msg` `item_completed` `item.type`: `UserMessage`, `AgentMessage`, `CommandExecution`, `Reasoning`, `Extension`, `ImageView`. **No `update_plan` call and no plan item type seen** in these files.
+- So `update_plan` arguments (`plan[{step, status}]`, `explanation`) and the status values: not seen, do not implement the Codex part from a guess. First capture a rollout from a session that really made a plan (Codex TUI with plan mode, or ask the owner for one), then add a golden.
+- Already available for the turn card on Codex: file changes from `item_completed` `CommandExecution` / patch items (`chat/codex.rs:170`, `add` / `delete` line counts), subagent threads from `session_meta.source.parent_thread_id`.

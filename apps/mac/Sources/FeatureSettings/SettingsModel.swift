@@ -1,4 +1,5 @@
 import Foundation
+import SwiftUI
 import Observation
 import OrreryBridge
 import OrreryUI
@@ -100,6 +101,7 @@ public final class SettingsModel {
     }
     @ObservationIgnored public var loginItem: (get: () -> Bool?, set: (Bool) -> Bool?)?
     @ObservationIgnored public var onLanguage: (() -> Void)?
+    @ObservationIgnored public var devicesPanel: (() -> AnyView)?
     @ObservationIgnored public var onFontSize: ((Int) -> Void)?
     @ObservationIgnored private let defaults: UserDefaults
     @ObservationIgnored private var hitsMemo: (key: HitsKey, hits: [SettingsEntry])?

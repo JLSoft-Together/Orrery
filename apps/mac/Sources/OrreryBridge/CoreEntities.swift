@@ -50,6 +50,7 @@ public struct CoreEntities: Sendable, Equatable {
         if let t = h.timeline { out.append(.timeline(t)) }
         if let t = h.heatmap { out.append(.heatmap(t)) }
         if let t = h.toolStats { out.append(.toolStats(t)) }
+        if let t = h.promptSearch { out.append(.promptSearch(t)) }
         return out
     }
 

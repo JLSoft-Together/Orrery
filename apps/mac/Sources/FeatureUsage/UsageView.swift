@@ -5,9 +5,15 @@ import OrreryUI
 public struct UsageView: View {
     @Bindable var model: UsageModel
     @State private var picker = false
+    @State private var timedOut = false
+    @State private var attempt = 0
+    let connection: ConnectionState
+    let retry: (() -> Void)?
 
-    public init(model: UsageModel) {
+    public init(model: UsageModel, connection: ConnectionState = .live, retry: (() -> Void)? = nil) {
         self.model = model
+        self.connection = connection
+        self.retry = retry
     }
 
     public var body: some View {
@@ -36,6 +42,12 @@ public struct UsageView: View {
             if picker {
                 UsageProjectPicker(model: model, projects: r.detail?.projects ?? [], dismiss: { picker = false })
             }
+        }
+        .task(id: "\(r.hasUsage)-\(attempt)") {
+            timedOut = false
+            guard !r.hasUsage else { return }
+            try? await Task.sleep(for: .seconds(UsageLoadState.timeoutSeconds))
+            if !Task.isCancelled { timedOut = true }
         }
         .kitID("view", "usage")
     }
@@ -77,9 +89,14 @@ public struct UsageView: View {
     }
 
     @ViewBuilder private func tokens(_ r: UsageReport) -> some View {
-        if !r.hasUsage {
+        switch UsageLoadState.of(hasUsage: r.hasUsage, connection: connection, timedOut: timedOut) {
+        case .loading:
+            UsageSkeleton()
+        case .failed:
+            UsageFailed(retry: retry.map { run in { timedOut = false; attempt += 1; run() } })
+        case .empty:
             EmptyState(.usage, title: L.s("usage.none.title"), message: L.s("usage.none.message"))
-        } else {
+        case .ready:
             if let scan = r.scan, scan.state == .scanning {
                 InlineNote(L.f("usage.scanning", scan.filesDone, scan.filesTotal), icon: .refresh)
             }

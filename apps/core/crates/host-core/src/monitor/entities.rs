@@ -29,15 +29,17 @@ pub struct HistoryParts {
     pub timeline: Option<String>,
     pub heatmap: Option<String>,
     pub tool_stats: Option<String>,
+    pub prompt_search: Option<String>,
 }
 
-fn history_of(state: &MonitorState) -> Option<HistoryParts> {
+fn history_of(state: &MonitorState, core: bool, search: bool) -> Option<HistoryParts> {
     let h = &state.history;
     let parts = HistoryParts {
-        sessions: h.loaded.then(|| h.sessions.iter().filter_map(text).collect()),
-        timeline: h.timeline.as_deref().and_then(text),
-        heatmap: h.heatmap.as_deref().and_then(text),
-        tool_stats: h.tool_stats.as_deref().and_then(text),
+        sessions: (core && h.loaded).then(|| h.sessions.iter().filter_map(text).collect()),
+        timeline: core.then(|| h.timeline.as_deref().and_then(text)).flatten(),
+        heatmap: core.then(|| h.heatmap.as_deref().and_then(text)).flatten(),
+        tool_stats: core.then(|| h.tool_stats.as_deref().and_then(text)).flatten(),
+        prompt_search: search.then(|| h.prompt_search.as_deref().and_then(text)).flatten(),
     };
     (parts != HistoryParts::default()).then_some(parts)
 }
@@ -112,8 +114,10 @@ pub fn entity_parts(snapshot: &VmSnapshot, ch: &Changes, full: bool) -> Option<E
     if has(SliceMask::USAGE) {
         p.usage = Some(usage_of(state));
     }
-    if has(SliceMask::HISTORY) {
-        p.history = history_of(state);
+    let core = has(SliceMask::HISTORY);
+    let search = has(SliceMask::PROMPT_SEARCH);
+    if core || search {
+        p.history = history_of(state, core, search);
     }
     Some(p)
 }

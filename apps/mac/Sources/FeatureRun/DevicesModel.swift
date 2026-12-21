@@ -30,6 +30,7 @@ public final class DevicesModel {
     public internal(set) var pairedHint = false
     public internal(set) var rowBusy: Set<String> = []
     @ObservationIgnored public var onTool: ((DeviceTool, DeviceRow) -> Void)?
+    @ObservationIgnored public var paste: DeviceAgentPaste?
     @ObservationIgnored public var onConnectPhone: (() -> Void)?
     @ObservationIgnored var qrGen = 0
     @ObservationIgnored let hub: ChannelHub

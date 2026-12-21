@@ -20,6 +20,7 @@ struct PrefEntry: Equatable, Identifiable {
     var key: String
     var type: String
     var value: String
+    var raw: JSONValue = .null
     var id: String { key }
     var sensitive: Bool { PrefMask.isSensitive(key) }
 }
@@ -33,7 +34,7 @@ struct DbTable: Equatable, Identifiable {
 
 struct AppDataDetail: Equatable {
     enum Kind: Equatable {
-        case prefs([PrefEntry])
+        case prefs([PrefEntry], hasOriginal: Bool)
         case db(handle: String, tables: [DbTable], walFrames: Int)
     }
 
@@ -47,12 +48,18 @@ public final class DeviceAppDataModel {
     let id: String
     @ObservationIgnored let hub: ChannelHub
     @ObservationIgnored let defaults: UserDefaults
-    @ObservationIgnored private var gen = 0
-    @ObservationIgnored private var detailGen = 0
+    @ObservationIgnored var gen = 0
+    @ObservationIgnored var detailGen = 0
     var state: ToolLoad<AppDataListing> = .idle
     var detail: ToolLoad<AppDataDetail> = .idle
     var openName: String?
     public var pkg: String
+    var edit = PrefEditState()
+    var dbView = DbViewState()
+    public internal(set) var working = false
+    var actionNote: ToolNote?
+    public var pendingClear = false
+    var backup = BackupState()
 
     public init(id: String, hub: ChannelHub, defaults: UserDefaults = .standard) {
         self.id = id
@@ -84,7 +91,7 @@ public final class DeviceAppDataModel {
         guard g == detailGen else { return }
         switch r {
         case .failure(let f): detail = .failed(f.text)
-        case .success(let v): detail = .ready(AppDataDetail(name: name, kind: .prefs(Self.prefs(v))))
+        case .success(let v): detail = .ready(AppDataDetail(name: name, kind: .prefs(Self.prefs(v), hasOriginal: v.flag("hasOriginal"))))
         }
     }
 
@@ -110,6 +117,8 @@ public final class DeviceAppDataModel {
 
     func closeDetail() async {
         detailGen += 1
+        edit = PrefEditState()
+        dbView = DbViewState()
         if case .ready(let d) = detail, case .db(let handle, _, _) = d.kind {
             _ = await hub.call("ccm:appdata-db-close", [.string(handle)])
         }
@@ -148,7 +157,7 @@ public final class DeviceAppDataModel {
             } else {
                 text = ""
             }
-            return PrefEntry(key: e.text("key"), type: e.text("type"), value: text)
+            return PrefEntry(key: e.text("key"), type: e.text("type"), value: text, raw: raw ?? .null)
         }
     }
 

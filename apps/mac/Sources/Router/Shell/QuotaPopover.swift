@@ -22,6 +22,13 @@ struct QuotaChip: View {
     let icon: Icon
     let limits: PlanLimits?
 
+    private var todayCost: Double? {
+        guard let u = app.core.usage, u.todayCost > 0 || u.todayUnpriced else { return nil }
+        return u.todayCost
+    }
+
+    private var todayUnpriced: Bool { app.core.usage?.todayUnpriced ?? false }
+
     var body: some View {
         let now = app.clock.now
         let stale = QuotaLevel.stale(limits, now: now)
@@ -52,7 +59,7 @@ struct QuotaChip: View {
         .accessibilityAddTraits(.isButton)
         .kitID("chip", "quota.\(id)")
         .popover(isPresented: Binding(get: { app.shell.quotaOpen == id }, set: { if !$0 { app.shell.quotaOpen = nil } }), arrowEdge: .top) {
-            QuotaPopover(name: name, limits: limits, stale: stale, now: now) {
+            QuotaPopover(name: name, limits: limits, stale: stale, now: now, todayCost: todayCost, todayUnpriced: todayUnpriced) {
                 app.shell.quotaOpen = nil
                 app.perform(.usage)
             }
@@ -65,6 +72,8 @@ struct QuotaPopover: View {
     let limits: PlanLimits?
     let stale: Bool
     let now: Date
+    let todayCost: Double?
+    let todayUnpriced: Bool
     let openUsage: () -> Void
 
     var body: some View {
@@ -74,6 +83,12 @@ struct QuotaPopover: View {
                 if stale { InlineNote(L.s("status.stale.note"), tone: .tertiary, icon: .waiting) }
                 window(L.s("status.window.5h"), limits?.fiveHour, hours: QuotaForecast.windowHours)
                 window(L.s("status.window.7d"), limits?.sevenDay, hours: 7 * 24)
+                if let todayCost {
+                    HStack(spacing: Space.sm) {
+                        KitIcon(todayUnpriced ? .info : .usage, size: .sm, tone: todayUnpriced ? .status(.waiting) : .secondary)
+                        KitText(todayCost > 0 ? L.f(todayUnpriced ? "status.costToday.min" : "status.costToday", MonitorAttention.usd(todayCost)) : L.s("usage.noPrice"), .small, tone: .secondary)
+                    }
+                }
                 HStack {
                     Spacer()
                     KitButton(L.s("status.openUsage"), icon: .usage, action: openUsage)

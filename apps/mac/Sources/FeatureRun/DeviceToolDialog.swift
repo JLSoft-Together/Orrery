@@ -35,6 +35,8 @@ enum DeviceToolLayout {
     static let sizeColumn: CGFloat = 80
     static let timeColumn: CGFloat = 150
     static let labelColumn: CGFloat = 96
+    static let densityField: CGFloat = 160
+    static let setEditor: CGFloat = 90
 }
 
 struct ToolTitle {

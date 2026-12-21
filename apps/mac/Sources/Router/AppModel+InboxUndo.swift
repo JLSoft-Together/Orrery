@@ -12,7 +12,8 @@ extension AppModel {
             review: { [weak self] in self?.reviewWithCodex($0) },
             snooze: { [weak self] in self?.snoozeFromInbox($0) },
             close: { [weak self] in self?.page = .workspace },
-            dismissed: { [weak self] in self?.inboxDismissed($0) }
+            dismissed: { [weak self] in self?.inboxDismissed($0) },
+            openPlan: { [weak self] in self?.openPlan($0) }
         )
     }
 

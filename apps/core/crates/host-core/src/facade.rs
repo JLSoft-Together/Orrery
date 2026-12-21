@@ -17,6 +17,7 @@ pub use crate::ui::{
 pub use crate::term_hub::{
     LifeTap, BoardPane, Bookmark, BookmarkKind, CmdEntry, FinishedCommand, KeysError, MarksDelta, MenuChoices, ScreenAsk, TermEvent, TermHub, TermMenuItem, TermMenuKind, TermOpen, TermPane, TermSink, Toggle,
 };
+pub use term_core::anchor::{relocate_row, row_hash};
 pub use crate::instance::{CtlEvent, CtlSink, Instance, InstanceOptions, InstanceStart, QuitAsk};
 pub use crate::web::WebBoot;
 pub use core_instance::HelloReply;

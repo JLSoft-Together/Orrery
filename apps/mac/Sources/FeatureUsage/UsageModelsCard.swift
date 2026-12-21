@@ -19,7 +19,7 @@ struct UsageModelsCard: View {
                 let on = model.model == g.id
                 Button { model.model = on ? nil : g.id } label: {
                     HStack(spacing: Space.sm) {
-                        Circle().fill(color(detail, g.id)).frame(width: 8, height: 8)
+                        Circle().fill(color(detail, g.id)).frame(width: Size.dot, height: Size.dot)
                         KitText(Format.shortModel(g.id) ?? g.id, .small).frame(width: Size.sizeBar, alignment: .leading)
                         SizeBar(fraction: top > 0 ? g.value / top : 0, tone: .secondary)
                         KitText(UsageText.value(g.value, metric: model.metric), .monoSmall, tone: .secondary).frame(width: Size.statColumn, alignment: .trailing)
@@ -31,7 +31,9 @@ struct UsageModelsCard: View {
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityElement(children: .combine)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(Format.shortModel(g.id) ?? g.id)
+                .accessibilityValue(UsageA11y.modelValue(value: UsageText.value(g.value, metric: model.metric), unpriced: g.unpriced > 0))
                 .accessibilityAddTraits(on ? .isSelected : [])
                 .kitID("row", "usage-model-\(g.id)")
             }

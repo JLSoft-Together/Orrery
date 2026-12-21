@@ -67,10 +67,14 @@ struct TimelineChart: View {
                     }
                 }
                 KitButton(showHours ? L.s("history.tl.hideHours") : L.s("history.tl.showHours"), icon: showHours ? .chevronUp : .timeline, variant: .secondary, id: "history-timeline-hours") { showHours.toggle() }
+                    .accessibilityValue(A11yText.fold(showHours) ?? "")
                 if showHours, let span = data.span { HoursView(data: data, span: span, zone: zone, open: open) }
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(L.s("history.timeline"))
+        .accessibilityValue(HistoryA11y.timelineValue(data))
         .kitID("chart", "history-timeline")
     }
 }
@@ -112,6 +116,7 @@ struct SummaryRow: View {
         }
         .accessibilityElement(children: .combine)
         .accessibilityLabel(L.f("history.tl.laneLabel", lane.title, TimelineText.short(lane.total(.working)), TimelineText.short(lane.total(.waiting))))
+        .accessibilityAction(named: L.s("history.open")) { if lane.live { open(lane.id) } }
     }
 }
 

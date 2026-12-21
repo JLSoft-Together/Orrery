@@ -10,14 +10,16 @@ public struct InboxActions {
     public var snooze: (SessionRef) -> Void
     public var close: () -> Void
     public var dismissed: (String) -> Void
+    public var openPlan: (SessionRef) -> Void
 
     public init(
         answer: @escaping (String, AnswerChoice) -> Void, openPane: @escaping (SessionRef) -> Void,
         viewDiff: @escaping (SessionRef) -> Void = { _ in }, review: @escaping (SessionRef) -> Void = { _ in },
         snooze: @escaping (SessionRef) -> Void = { _ in }, close: @escaping () -> Void = {},
-        dismissed: @escaping (String) -> Void = { _ in }
+        dismissed: @escaping (String) -> Void = { _ in }, openPlan: @escaping (SessionRef) -> Void = { _ in }
     ) {
         self.dismissed = dismissed
+        self.openPlan = openPlan
         self.snooze = snooze
         self.close = close
         self.answer = answer
@@ -93,14 +95,21 @@ struct InboxGroupView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: Space.md) {
             HStack(spacing: Space.md) {
-                KitIcon(.hosts, size: .md, tone: .secondary)
-                KitText(group.machine.name, .smallStrong)
-                if let role = group.machine.role { RoleBadge(role) }
-                KitText([group.project, group.branch].compactMap { $0 }.joined(separator: " / "), .small, tone: .secondary, truncation: .middle)
-                Tag(group.sessionTitle)
+                HStack(spacing: Space.md) {
+                    KitIcon(.hosts, size: .md, tone: .secondary)
+                    KitText(group.machine.name, .smallStrong)
+                    if let role = group.machine.role { RoleBadge(role) }
+                    KitText([group.project, group.branch].compactMap { $0 }.joined(separator: " / "), .small, tone: .secondary, truncation: .middle)
+                    Tag(group.sessionTitle)
+                }
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(InboxA11y.groupLabel(group))
+                .accessibilityAddTraits(.isHeader)
+                if let plan = group.plan, let ref = group.cards.first?.session {
+                    PlanChip(plan) { actions.openPlan(ref) }
+                }
             }
-            .accessibilityElement(children: .combine)
-            .accessibilityAddTraits(.isHeader)
+            .accessibilityElement(children: .contain)
             ForEach(group.cards) { card in
                 InboxCardView(card: card, selected: model.selectedId == card.id, answer: card.questionId.flatMap { model.answers[$0] }, canSend: model.canSend(card), actions: actions) {
                     model.dismiss(card.id)
@@ -163,6 +172,9 @@ struct InboxCardView: View {
             }
             note
         }
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(InboxA11y.cardLabel(card))
+        .accessibilityAddTraits(selected ? .isSelected : [])
         .kitID("inbox", card.id)
         .contentShape(Rectangle())
         .onTapGesture { select() }

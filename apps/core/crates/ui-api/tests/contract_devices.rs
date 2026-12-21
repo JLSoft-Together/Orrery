@@ -92,6 +92,8 @@ fn missing_adb() -> Vec<Step> {
         s("ccm:appdata-prefs-read", json!(["abc", "com.ex", "p.xml"])),
         s("ccm:appdata-prefs-write", json!(["abc", "com.ex", "p.xml", {"key": "k", "type": "string", "before": "a", "after": "b"}])),
         s("ccm:appdata-prefs-restore", json!(["abc", "com.ex", "p.xml"])),
+        s("ccm:appdata-export", json!(["abc", "com.ex"])),
+        s("ccm:appdata-import", json!(["abc", "com.ex", "Pixel"])),
         sd("ccm:dev-remove", json!([["abc"]])),
     ]
 }
@@ -183,6 +185,8 @@ fn table() -> Vec<Row> {
         row!("ccm:appdata-prefs-read", AppPrefsReq, AppPrefs),
         row!("ccm:appdata-prefs-write", AppPrefsWriteReq, AppPrefs),
         row!("ccm:appdata-prefs-restore", AppPrefsReq, AppPrefs),
+        row!("ccm:appdata-export", AppDataListReq, AppDataExport),
+        row!("ccm:appdata-import", AppDataImportReq, AppDataImport),
         row!("ccm:dev-install", DevInstallReq, DevResult),
         row!("ccm:dev-open-pair", DevOpenPairReq, DevResult),
         row!("ccm:dev-reverse", DevReverseReq, DevResult),
@@ -260,6 +264,8 @@ fn inline() -> Vec<(&'static str, Value, Value)> {
         ("ccm:appdata-db-open", json!(["a", "com.ex", "a.db"]), json!({"ok": true, "handle": TRANSFER, "name": "a.db", "size": 100, "tables": [{"name": "t", "type": "table", "sql": "create", "rows": 3}, {"name": "v", "type": "view", "sql": "", "rows": null}], "wal": "applied", "walFrames": 2})),
         ("ccm:appdata-db-rows", json!([TRANSFER, "t", 0]), rows.clone()),
         ("ccm:appdata-db-query", json!([TRANSFER, "select 1"]), rows),
+        ("ccm:appdata-export", json!(["a", "com.ex"]), json!({"ok": true, "local": "/d/com.ex-appdata-20261221-101112.tar", "name": "com.ex-appdata-20261221-101112.tar", "inDir": "/d", "files": 3, "bytes": 1024, "skipped": 0})),
+        ("ccm:appdata-import", json!(["a", "com.ex", "Pixel"]), json!({"ok": true, "pkg": "com.ex", "files": 3, "bytes": 1024})),
         ("ccm:appdata-prefs-read", json!(["a", "com.ex", "p.xml"]), json!({"ok": true, "name": "p.xml", "entries": [{"key": "k", "type": "string", "value": "v"}, {"key": "s", "type": "set", "value": ["a", "b"]}], "hasOriginal": true})),
         ("ccm:dev-pkg-version", json!(["a", "com.ex"]), json!({"ok": true, "installed": false})),
         ("ccm:dev-built-apk", json!(["/p", ":app", "debug"]), json!({"ok": true, "apk": "/p/app.apk", "appId": null})),
@@ -296,5 +302,5 @@ fn fixtures_roundtrip_through_the_typed_structs() {
 
 #[test]
 fn every_devices_channel_has_a_typed_row() {
-    assert_rows(ui_api::devices::channels(), &table(), 65);
+    assert_rows(ui_api::devices::channels(), &table(), 67);
 }

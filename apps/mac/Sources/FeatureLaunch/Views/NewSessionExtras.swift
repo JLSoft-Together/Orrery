@@ -14,6 +14,22 @@ extension NewSessionSheet {
         }
     }
 
+    @ViewBuilder var accountGroup: some View {
+        if model.showAccounts {
+            FieldGroup(L.s("launch.account")) {
+                VStack(alignment: .leading, spacing: Space.xs) {
+                    FlowRow(spacing: Space.sm) {
+                        ForEach(model.accountChoices) { a in
+                            FilterChip(a.label, icon: .account, selected: model.accountNow == a.id) { model.setAccount(a.id) }
+                                .kitID("launch", "account-\(a.id)")
+                        }
+                    }
+                    KitText(L.s("launch.account.note"), .small, tone: .tertiary, lines: 2)
+                }
+            }
+        }
+    }
+
     @ViewBuilder var recentGroup: some View {
         let recent = model.recent
         if !recent.isEmpty {

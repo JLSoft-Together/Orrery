@@ -56,12 +56,13 @@ public struct InboxGroup: Sendable, Equatable, Identifiable {
     public var branch: String?
     public var sessionTitle: String
     public var cards: [InboxCard]
+    public var plan: PlanProgress?
     var sortKey: (Int, String)
 }
 
 extension InboxGroup {
     public static func == (a: InboxGroup, b: InboxGroup) -> Bool {
-        a.id == b.id && a.machine == b.machine && a.project == b.project && a.branch == b.branch && a.sessionTitle == b.sessionTitle && a.cards == b.cards
+        a.id == b.id && a.machine == b.machine && a.project == b.project && a.branch == b.branch && a.sessionTitle == b.sessionTitle && a.cards == b.cards && a.plan == b.plan
     }
 }
 
@@ -70,12 +71,14 @@ public struct InboxMachineInput: Sendable {
     public var state: MonitorState
     public var questions: [String: PendingQuestion]
     public var core: [String: CoreInboxItem]
+    public var plans: [String: PlanProgress]
 
-    public init(info: MachineInfo, state: MonitorState, questions: [String: PendingQuestion] = [:], core: [String: CoreInboxItem] = [:]) {
+    public init(info: MachineInfo, state: MonitorState, questions: [String: PendingQuestion] = [:], core: [String: CoreInboxItem] = [:], plans: [String: PlanProgress] = [:]) {
         self.info = info
         self.state = state
         self.questions = questions
         self.core = core
+        self.plans = plans
     }
 }
 
@@ -88,7 +91,7 @@ public enum InboxBuilder {
                 groups.append(InboxGroup(
                     id: "\(input.info.id)/\(t.id)", machine: input.info,
                     project: Format.lastPathComponent(t.cwd), branch: t.gitBranch, sessionTitle: t.displayName,
-                    cards: [card], sortKey: (card.section.rank * 10 + card.kind.rank, t.lastActivityAt ?? "")
+                    cards: [card], plan: input.plans[t.id], sortKey: (card.section.rank * 10 + card.kind.rank, t.lastActivityAt ?? "")
                 ))
             }
         }

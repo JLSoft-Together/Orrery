@@ -138,6 +138,7 @@ struct HitRow: View {
         }
         .padding(.vertical, Space.md)
         .accessibilityElement(children: .contain)
+        .accessibilityLabel(HistoryA11y.hitLabel(hit, title: title))
         .kitID("row", "history-prompt-\(hit.sessionId)")
     }
 
@@ -145,11 +146,14 @@ struct HitRow: View {
         HStack(spacing: Space.sm) {
             if let live {
                 KitButton(L.s("history.open"), variant: .ghost, id: "history-prompt-open") { open(live.id) }
+                    .accessibilityLabel(L.f("history.open.for", title))
             } else {
                 if let reason { KitText(L.s(reason), .caption, tone: .tertiary, lines: 1) }
                 KitButton(L.s("history.resume"), variant: .ghost, disabled: reason != nil, id: "history-prompt-resume") { resume(hit) }
+                    .accessibilityLabel(L.f("history.resume.for", title))
             }
             KitButton(copied ? L.s("history.ps.copied") : L.s("history.ps.copyId"), icon: copied ? .done : .copy, variant: .ghost, id: "history-prompt-copy", action: copy)
+                .accessibilityLabel(L.f("history.ps.copyFor", title))
         }
     }
 }

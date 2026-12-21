@@ -3,15 +3,24 @@ pub mod codex;
 pub mod edits;
 pub mod export;
 pub mod page;
+pub mod plan;
+mod item_json;
+mod plan_builder;
+mod text;
 
 #[cfg(test)]
 mod edits_tests;
 #[cfg(test)]
+mod plan_tests;
+#[cfg(test)]
 mod tests;
 
 use crate::time::parse_iso;
-use serde_json::{json, Map, Value};
-use std::collections::HashMap;
+use serde_json::Value;
+use plan::{PlanData, PlanState};
+pub use text::{last_paragraph, line_count, rel_path, strip_tag_blocks};
+use text::{clip, keep_raw, norm};
+use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 
 pub const PAGE: usize = 30;
@@ -85,6 +94,7 @@ pub enum Body {
     Ai { raw: String },
     Tools { sum: [u64; 7], items: Vec<Tool>, more: u64 },
     Files { root: String, files: Vec<FileRow>, more: u64 },
+    Plan(PlanData),
     Sys { kind: &'static str, raw: Option<String> },
 }
 
@@ -119,130 +129,6 @@ pub fn ms_of(at: Option<&str>) -> Option<i64> {
     at.and_then(parse_iso)
 }
 
-fn keep_raw(raw: &mut String) {
-    if raw.len() > RAW_KEEP * 4 {
-        let mut end = RAW_KEEP * 4;
-        while !raw.is_char_boundary(end) {
-            end -= 1;
-        }
-        raw.truncate(end);
-    }
-}
-
-fn clip(s: &str, max: usize) -> String {
-    s.chars().take(max).collect()
-}
-
-fn norm(p: &str) -> String {
-    p.replace('\\', "/")
-}
-
-pub fn rel_path(path: &str, root: &str) -> Option<String> {
-    let p = norm(path);
-    let r = norm(root.trim_end_matches(['/', '\\']));
-    if r.is_empty() {
-        return None;
-    }
-    let windows = r.as_bytes().get(1) == Some(&b':') || r.starts_with("//");
-    let hit = if windows { p.len() > r.len() && p[..r.len()].eq_ignore_ascii_case(&r) && p.is_char_boundary(r.len()) } else { p.starts_with(&r) };
-    if !hit || p.as_bytes().get(r.len()) != Some(&b'/') {
-        return if is_relative(&p) { Some(p.trim_start_matches("./").to_owned()) } else { None };
-    }
-    let rest = p[r.len() + 1..].to_owned();
-    (!rest.is_empty()).then_some(rest)
-}
-
-fn is_relative(p: &str) -> bool {
-    !(p.starts_with('/') || p.starts_with('~') || p.as_bytes().get(1) == Some(&b':'))
-}
-
-pub fn line_count(text: &str) -> u64 {
-    if text.is_empty() {
-        return 0;
-    }
-    let n = text.split('\n').count() as u64;
-    if text.ends_with('\n') {
-        n - 1
-    } else {
-        n
-    }
-}
-
-pub fn strip_tag_blocks(text: &str, tag: &str) -> String {
-    let open = format!("<{tag}>");
-    let close = format!("</{tag}>");
-    let mut out = String::with_capacity(text.len());
-    let mut rest = text;
-    while let Some(start) = rest.find(&open) {
-        out.push_str(&rest[..start]);
-        match rest[start..].find(&close) {
-            Some(end) => rest = &rest[start + end + close.len()..],
-            None => {
-                rest = "";
-                break;
-            }
-        }
-    }
-    out.push_str(rest);
-    out
-}
-
-pub fn last_paragraph(text: &str) -> String {
-    let mut kept = Vec::new();
-    let mut fenced = false;
-    for line in text.lines() {
-        if line.trim_start().starts_with("```") {
-            fenced = !fenced;
-            kept.push("");
-            continue;
-        }
-        kept.push(if fenced { "" } else { line });
-    }
-    let joined = kept.join("\n");
-    let last = joined.split("\n\n").map(str::trim).filter(|p| !p.is_empty()).last().unwrap_or("");
-    last.lines().map(plain_line).collect::<Vec<_>>().join("\n")
-}
-
-fn plain_line(line: &str) -> String {
-    let t = line.trim_start();
-    let t = t.trim_start_matches('#').trim_start();
-    let t = t.strip_prefix("- ").or_else(|| t.strip_prefix("* ")).or_else(|| t.strip_prefix("> ")).unwrap_or(t);
-    let mut out = String::with_capacity(t.len());
-    let mut rest = t;
-    while let Some(i) = rest.find(['[', '*', '_', '`']) {
-        out.push_str(&rest[..i]);
-        let tail = &rest[i..];
-        if tail.starts_with('[') {
-            if let Some(close) = tail.find("](") {
-                if let Some(end) = tail[close..].find(')') {
-                    out.push_str(&tail[1..close]);
-                    rest = &tail[close + end + 1..];
-                    continue;
-                }
-            }
-            out.push('[');
-            rest = tail.strip_prefix('[').unwrap_or(tail);
-        } else if let Some(r) = tail.strip_prefix("**").or_else(|| tail.strip_prefix("__")) {
-            rest = r;
-        } else if let Some(r) = tail.strip_prefix('`') {
-            rest = r;
-        } else {
-            let c = &tail[..1];
-            let prev = out.chars().last();
-            let next = tail[1..].chars().next();
-            let word = |c: Option<char>| c.is_some_and(char::is_alphanumeric);
-            if !(word(prev) && word(next)) && (word(prev) || word(next)) {
-                rest = &tail[1..];
-            } else {
-                out.push_str(c);
-                rest = &tail[1..];
-            }
-        }
-    }
-    out.push_str(rest);
-    out
-}
-
 impl Item {
     fn new(id: String, seq: u64, at: Option<i64>, turn: Option<u64>, body: Body) -> Item {
         Item { id: clip(&id, ID_MAX), seq, rev: 0, at, turn, body, dirty: true }
@@ -259,83 +145,9 @@ impl Item {
             Body::Ai { .. } => "ai",
             Body::Tools { .. } => "tools",
             Body::Files { .. } => "files",
+            Body::Plan(_) => "plan",
             Body::Sys { .. } => "sys",
         }
-    }
-
-    pub fn to_json(&self, clean: &dyn Clean) -> Value {
-        let mut m = Map::new();
-        m.insert("id".into(), Value::from(self.id.clone()));
-        m.insert("k".into(), Value::from(self.kind()));
-        m.insert("seq".into(), Value::from(self.seq));
-        m.insert("rev".into(), Value::from(self.rev));
-        if let Some(at) = self.at {
-            m.insert("at".into(), Value::from(at));
-        }
-        match &self.body {
-            Body::Me { raw } | Body::Ai { raw } => {
-                let max = if matches!(self.body, Body::Me { .. }) { ME_MAX } else { AI_MAX };
-                let (text, cut) = clean.block(raw, max);
-                m.insert("text".into(), Value::from(text));
-                if cut {
-                    m.insert("cut".into(), Value::Bool(true));
-                }
-            }
-            Body::Tools { sum, items, more } => {
-                let mut s = Map::new();
-                for (i, n) in sum.iter().enumerate().filter(|(_, n)| **n > 0) {
-                    s.insert(CATS[i].into(), Value::from(*n));
-                }
-                m.insert("sum".into(), Value::Object(s));
-                let list: Vec<Value> = items
-                    .iter()
-                    .map(|t| {
-                        let mut o = json!({ "tool": clip(&clean.line(&t.tool, TOOL_NAME_MAX), TOOL_NAME_MAX), "cat": t.cat });
-                        if let Some(target) = t.target.as_deref().map(|x| clean.line(x, TARGET_MAX)).filter(|x| !x.is_empty()) {
-                            o["target"] = Value::from(target);
-                        }
-                        if t.err {
-                            o["err"] = Value::Bool(true);
-                        }
-                        o
-                    })
-                    .collect();
-                m.insert("items".into(), Value::Array(list));
-                if *more > 0 {
-                    m.insert("more".into(), Value::from(*more));
-                }
-            }
-            Body::Files { root, files, more } => {
-                m.insert("root".into(), Value::from(root.clone()));
-                let list: Vec<Value> = files
-                    .iter()
-                    .map(|f| {
-                        let mut o = json!({ "path": clean.line(&f.path, PATH_MAX) });
-                        if f.add > 0 {
-                            o["add"] = Value::from(f.add);
-                        }
-                        if f.del > 0 {
-                            o["del"] = Value::from(f.del);
-                        }
-                        if f.out {
-                            o["out"] = Value::Bool(true);
-                        }
-                        o
-                    })
-                    .collect();
-                m.insert("files".into(), Value::Array(list));
-                if *more > 0 {
-                    m.insert("more".into(), Value::from(*more));
-                }
-            }
-            Body::Sys { kind, raw } => {
-                m.insert("kind".into(), Value::from(*kind));
-                if let Some(t) = raw.as_deref().map(|r| clean.line(r, SYS_MAX)).filter(|t| !t.is_empty()) {
-                    m.insert("text".into(), Value::from(t));
-                }
-            }
-        }
-        Value::Object(m)
     }
 }
 
@@ -357,13 +169,17 @@ pub struct Builder {
     open_ai: Option<(usize, String)>,
     tool_ix: HashMap<String, (usize, usize)>,
     files_ix: Option<usize>,
+    plan: PlanState,
+    plan_ix: Option<usize>,
+    agents: HashSet<String>,
+    session: Option<String>,
     out: Vec<Item>,
     pub touched: Option<Vec<Touch>>,
 }
 
 impl Builder {
     pub fn new(agent: Agent, root: &str, keep_all: bool) -> Builder {
-        Builder { agent, root: root.to_owned(), keep_all, items: Vec::new(), turns: Vec::new(), turn: None, open_tools: None, open_ai: None, tool_ix: HashMap::new(), files_ix: None, out: Vec::new(), touched: None }
+        Builder { agent, root: root.to_owned(), keep_all, items: Vec::new(), turns: Vec::new(), turn: None, open_tools: None, open_ai: None, tool_ix: HashMap::new(), files_ix: None, plan: PlanState::default(), plan_ix: None, agents: HashSet::new(), session: None, out: Vec::new(), touched: None }
     }
 
     pub fn feed(&mut self, line: &[u8], off: u64) {
@@ -404,6 +220,8 @@ impl Builder {
         self.open_ai = None;
         self.tool_ix.clear();
         self.files_ix = None;
+        self.plan_ix = None;
+        self.plan.recap = None;
     }
 
     fn push(&mut self, item: Item) -> usize {

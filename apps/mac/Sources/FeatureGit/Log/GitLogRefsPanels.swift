@@ -18,6 +18,7 @@ struct GitLogBranchBanners: View {
                 .frame(height: Size.tab)
                 .hairline(.bottom)
                 .accessibilityElement(children: .contain)
+                .accessibilityLabel(L.f("log.branches.comparing", Self.short(a), Self.short(b)))
                 .kitID("banner", "git.log.compare")
             }
             if let n = refs.notice {

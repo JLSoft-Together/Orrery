@@ -9,6 +9,7 @@ struct UsageProjectTable: View {
     @State private var search = ""
     @State private var key: UsageSortKey = .tokens
     @State private var ascending = false
+    @State private var pageIndex = 0
     @State private var available: CGFloat = .greatestFiniteMagnitude
 
     private static let columns: [UsageSortKey] = [.name, .tokens, .cost, .models, .days, .last]
@@ -16,11 +17,12 @@ struct UsageProjectTable: View {
     var body: some View {
         let cols = model.columns.fitted(available: available, gap: Space.sm)
         let shown = UsageProjectSort.sort(UsageProjectSort.filter(rows, search: search), key: key, ascending: ascending)
+        let page = UsagePage(index: pageIndex, total: shown.count)
         Card(spacing: Space.sm) {
             HStack(spacing: Space.md) {
                 SectionLabel(L.s("usage.projects"))
                 Spacer(minLength: Space.md)
-                KitTextField(L.s("usage.projectSearch"), text: $search, icon: .search, id: "usage-project-search").frame(width: 200)
+                KitTextField(L.s("usage.projectSearch"), text: $search, icon: .search, id: "usage-project-search").frame(width: UsageMetrics.searchWidth)
                 IconButton(.refresh, label: L.s("usage.col.reset"), id: "usage-col-reset") { model.columns.reset() }
                     .disabled(model.columns.isDefault)
                 IconButton(.list, label: L.s("usage.pickProject"), id: "usage-project-picker") { openPicker() }
@@ -30,16 +32,23 @@ struct UsageProjectTable: View {
             if shown.isEmpty {
                 KitText(L.s(search.isEmpty ? "usage.emptyPeriod" : "usage.noMatch"), .small, tone: .tertiary).padding(.vertical, Space.md)
             } else {
-                KitBigList(shown, name: "usage-projects", spacing: 0, scrolls: false, maxHeight: 420) { r in
+                KitBigList(page.slice(shown), name: "usage-projects", spacing: 0, scrolls: false, maxHeight: 420) { r in
                     let on = model.project == r.id
                     Button { model.project = on ? nil : r.id } label: { line(r, on: on, cols: cols) }
                         .buttonStyle(.plain)
-                        .accessibilityElement(children: .combine)
+                        .accessibilityElement(children: .ignore)
+                        .accessibilityLabel(UsageProjectSort.name(r.id))
+                        .accessibilityValue(UsageA11y.projectValue(r))
                         .accessibilityAddTraits(on ? .isSelected : [])
                         .kitID("row", "usage-project-\(UsageProjectSort.name(r.id))")
                 }
+                if !page.isSingle { UsagePager(page: page) { pageIndex = $0 } }
             }
         }
+        .onChange(of: rows.map(\.id)) { old, new in pageIndex = UsagePage.index(keeping: pageIndex, old: old, new: new) }
+        .onChange(of: search) { pageIndex = 0 }
+        .onChange(of: key) { pageIndex = 0 }
+        .onChange(of: ascending) { pageIndex = 0 }
         .kitID("table", "usage-projects")
     }
 
@@ -65,6 +74,7 @@ struct UsageProjectTable: View {
                     }
                 }
                 .accessibilityLabel(L.s("usage.col.\(col.rawValue)"))
+                .accessibilityValue(UsageA11y.sortValue(active: active, ascending: ascending))
                 .accessibilityAddTraits(active ? .isSelected : [])
                 .kitID("button", "usage-sort-\(col.rawValue)")
             }

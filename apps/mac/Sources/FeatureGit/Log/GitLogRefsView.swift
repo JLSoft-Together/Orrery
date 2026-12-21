@@ -92,7 +92,9 @@ struct GitLogRefCell: View {
                 if node.gone { KitText(L.s("log.refs.gone"), .caption, tone: .status(.error)) }
             }
         }
-        .accessibilityElement(children: .combine)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(node.a11yLabel(title: title, picked: picked))
+        .accessibilityAddTraits(node.kind == .section ? .isHeader : [])
         .kitID("row", "git.log.ref." + node.id)
     }
 

@@ -240,6 +240,16 @@ pub fn register(desk: &mut Desk, m: &Arc<DeviceManager>, data_dir: &Path) {
         (Some(id), Some(k), Some(n)) => a.restore_prefs(id, k, n),
         _ => invalid(),
     }));
+    let a = appdata.clone();
+    on!("ccm:appdata-export", move |_, args| Ok::<Value, DeskError>(match (id_of(arg(args, 0)), pkg_of(arg(args, 1))) {
+        (Some(id), Some(k)) => a.export(id, k),
+        _ => invalid(),
+    }));
+    let a = appdata.clone();
+    on!("ccm:appdata-import", move |_, args| Ok::<Value, DeskError>(match (id_of(arg(args, 0)), pkg_of(arg(args, 1))) {
+        (Some(id), Some(k)) => a.import(id, k, &device_label(arg(args, 2))),
+        _ => invalid(),
+    }));
 }
 
 fn prefs_name(v: &Value) -> Option<&str> {

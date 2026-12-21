@@ -15,6 +15,11 @@ public enum GitLogMetrics {
     public static let splitMin = 0.2
     public static let splitMax = 0.8
     public static let minMiddle: CGFloat = 240
+    public static let textMin: CGFloat = 140
+    public static let branchMax: CGFloat = 190
+    public static let userMax: CGFloat = 160
+    public static let dateMax: CGFloat = 160
+    public static let dateField: CGFloat = 120
 
     public static func widthKey() -> String { "ccm.mac.log.v1.side" }
     public static func splitKey() -> String { "ccm.mac.log.v1.split" }

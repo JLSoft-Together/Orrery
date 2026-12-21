@@ -234,3 +234,32 @@ dto! {
 }
 
 pub type AppPrefs = PreviewOutcome<AppPrefsOk>;
+
+dto! {
+    #[serde(rename_all = "camelCase")]
+    pub struct AppDataExportOk {
+        pub ok: bool,
+        pub local: String,
+        pub name: String,
+        pub in_dir: String,
+        pub files: u32,
+        #[cfg_attr(test, ts(type = "number"))]
+        pub bytes: f64,
+        pub skipped: u32,
+    }
+}
+
+pub type AppDataExport = PreviewOutcome<AppDataExportOk>;
+
+dto! {
+    #[serde(rename_all = "camelCase")]
+    pub struct AppDataImportOk {
+        pub ok: bool,
+        pub pkg: String,
+        pub files: u32,
+        #[cfg_attr(test, ts(type = "number"))]
+        pub bytes: f64,
+    }
+}
+
+pub type AppDataImport = PreviewOutcome<AppDataImportOk>;

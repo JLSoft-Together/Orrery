@@ -116,3 +116,13 @@ mod tests {
         assert_eq!(term_join_wrapped_links(sel.clone(), vec![], 15), sel);
     }
 }
+
+#[uniffi::export]
+pub fn term_row_hash(text: String) -> u64 {
+    host_core::facade::row_hash(&text)
+}
+
+#[uniffi::export]
+pub fn term_relocate_row(hash: u64, old: i64, first_abs: i64, hashes: Vec<u64>) -> Option<i64> {
+    host_core::facade::relocate_row(hash, old, first_abs, &hashes)
+}

@@ -146,11 +146,20 @@ extension WorkspaceModel {
 
     @discardableResult
     public func dropExternal(_ payload: CanvasDropPayload, onto target: String, zone: String) -> Bool {
+        let placed = place(payload, onto: target, zone: zone)
+        if !placed { onDropRejected?() }
+        return placed
+    }
+
+    private func place(_ payload: CanvasDropPayload, onto target: String, zone: String) -> Bool {
         switch payload {
         case .tab(let id):
             return layout.moveTab(id, onto: target, zone: zone)
         case .project(let path):
             return layout.placeNew(.shell, title: L.s("ws.shellTitle"), cwd: path, onto: target, zone: zone) != nil
+        case .session(let ref):
+            let meta = sessionMeta?(ref)
+            return layout.placeSession(ref, title: meta?.title ?? ref.id, cwd: meta?.cwd, onto: target, zone: zone) != nil
         case .file(let path):
             let dir = path.hasSuffix("/") && path.count > 1 ? String(path.dropLast()) : (path as NSString).deletingLastPathComponent
             guard !dir.isEmpty else { return false }

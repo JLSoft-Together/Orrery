@@ -157,6 +157,8 @@ mod wired {
         ui.answer_confirm(Some(0));
         assert_eq!(ok(&core, "devices.confirm", json!({ "kind": "wipe", "name": "Pixel" })), json!(true));
         assert_eq!(ok(&core, "devices.confirm", json!({ "kind": "nope" })), json!(false));
+        ui.answer_confirm(Some(0));
+        assert_eq!(ok(&core, "devices.confirm", json!({ "kind": "appdata-import", "pkg": "com.ex", "device": "Pixel", "file": "a.tar" })), json!(true));
         let _ = std::fs::remove_dir_all(dir);
     }
 }

@@ -23,10 +23,12 @@ final class PaneFeed: Sendable {
     private let hold = OSAllocatedUnfairLock(initialState: Hold())
     private let order = NSLock()
     private let router: HotBytes
+    private let prompt: PromptTracker?
 
-    init(view: TerminalView, router: HotBytes = .shared) {
+    init(view: TerminalView, router: HotBytes = .shared, prompt: PromptTracker? = nil) {
         self.view = view
         self.router = router
+        self.prompt = prompt
     }
 
     var paneId: UInt64? { idBox.withLock { $0 } }
@@ -69,6 +71,7 @@ final class PaneFeed: Sendable {
             $0.bytes += n
         }
         let copy = Array(buffer)
+        prompt?.feed(copy[...])
         let action = order.withLock { () -> (drain: Bool, arm: Bool) in
             let (hidden, empty, tail) = hold.withLock { ($0.hidden, $0.bytes.isEmpty, $0.tail) }
             if !hidden && empty {

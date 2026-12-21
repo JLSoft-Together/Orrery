@@ -14,6 +14,7 @@ struct GitLogRefsToolbar: View {
                 busyButton(.refresh, "log.branches.fetch", .fetch, id: "git.log.refs.fetch", enabled: refs.canWrite) { Task { await refs.fetch() } }
                 busyButton(.down, "log.branches.update", .update, id: "git.log.refs.update", enabled: refs.canUpdate) { Task { await refs.update() } }
                 IconButton(.search, label: L.s("log.branches.search"), id: "git.log.refs.search") { refs.searching.toggle() }
+                    .accessibilityAddTraits(refs.searching ? .isSelected : [])
                 IconButton(.more, label: L.s("log.branches.more"), id: "git.log.refs.more") { refs.menuOpen = true }
                     .kitMenuPopover(isPresented: $refs.menuOpen, entries: entries())
             }

@@ -6,19 +6,52 @@ struct DeviceAppDataView: View {
     @Bindable var model: DeviceAppDataModel
     let name: String
     let dismiss: () -> Void
-    @State private var revealed: Set<String> = []
 
     var body: some View {
-        DialogCard(.data, title: ToolTitle.text("appData.button", name), dismiss: dismiss, size: .xl, id: "device-app-data") {
-            HStack(alignment: .bottom, spacing: Space.md) {
-                PkgField(text: $model.pkg, valid: model.pkg.isEmpty || model.pkgReady, id: "device-app-data-pkg") { Task { await model.load() } }
-                KitButton(L.s("devtools.data.load"), icon: .refresh, variant: .primary, disabled: !model.pkgReady || model.state.isLoading, id: "device-app-data-load") { Task { await model.load() } }
+        ZStack {
+            DialogCard(.data, title: ToolTitle.text("appData.button", name), dismiss: dismiss, size: .xl, id: "device-app-data") {
+                HStack(alignment: .bottom, spacing: Space.md) {
+                    PkgField(text: $model.pkg, valid: model.pkg.isEmpty || model.pkgReady, id: "device-app-data-pkg") { Task { await model.load() } }
+                    KitButton(L.s("devtools.data.load"), icon: .refresh, variant: .primary, disabled: !model.pkgReady || model.state.isLoading, id: "device-app-data-load") { Task { await model.load() } }
+                }
+                KitText(L.s("devtools.data.writeHint"), .caption, tone: .tertiary, lines: 2)
+                KitText(L.s("devtools.data.exportHint"), .caption, tone: .tertiary, lines: 2)
+                if let n = model.actionNote { InlineNote(n.text, tone: .status(n.error ? .error : .done), icon: n.error ? .error : .done).kitID("status", "device-app-data-note") }
+                if let kind = model.backup.running { backupRunning(kind) }
+                if model.backup.retry != nil, model.actionNote?.error == true, !model.working {
+                    KitButton(L.s("devtools.data.retry"), icon: .refresh, id: "device-app-data-retry") { Task { await model.retryBackup() } }
+                }
+                listArea
+            } footer: {
+                KitButton(L.s("devtools.data.clear"), icon: .trash, variant: .danger, disabled: model.listedPkg == nil || model.working, id: "device-app-data-clear") { model.pendingClear = true }
+                KitButton(L.s("devtools.data.export"), icon: .exportFile, disabled: model.listedPkg == nil || model.working, id: "device-app-data-export") { Task { await model.runExport() } }
+                KitButton(L.s("devtools.data.import"), icon: .importFile, disabled: model.listedPkg == nil || model.working, id: "device-app-data-import") { model.requestImport() }
+                ToolFooter(dismiss: dismiss, id: "device-app-data")
             }
-            KitText(L.s("devtools.data.readOnly"), .caption, tone: .tertiary)
-            listArea
-        } footer: {
-            ToolFooter(dismiss: dismiss, id: "device-app-data")
+            confirms
         }
+    }
+
+    @ViewBuilder private var confirms: some View {
+        if model.pendingClear, let pkg = model.listedPkg {
+            ConfirmCard(.trash, title: L.s("devtools.data.clear.title"), message: L.f("devtools.data.clear.message", pkg, name), preview: [L.f("devtools.data.confirm.device", name), L.f("devtools.data.confirm.pkg", pkg)], confirmTitle: L.s("devtools.data.clear.confirm"), confirm: { Task { await model.confirmClear() } }, cancel: { model.pendingClear = false })
+        } else if model.backup.pendingImport, let pkg = model.listedPkg {
+            ConfirmCard(.importFile, title: L.s("devtools.data.import.title"), message: L.f("devtools.data.import.message", pkg, name), preview: [L.f("devtools.data.confirm.device", name), L.f("devtools.data.confirm.pkg", pkg), L.s("devtools.data.confirm.overwrite")], confirmTitle: L.s("devtools.data.import.confirm"), confirm: { Task { await model.confirmImport(device: name) } }, cancel: { model.dismissImport() })
+        } else if model.edit.pendingWrite, let pkg = model.listedPkg, let key = model.edit.key, let file = model.openName {
+            ConfirmCard(.edit, title: L.s("devtools.data.prefs.writeTitle"), message: L.f("devtools.data.prefs.writeMessage", pkg, name), preview: [L.f("devtools.data.confirm.device", name), L.f("devtools.data.confirm.pkg", pkg), L.f("devtools.data.confirm.file", file), L.f("devtools.data.confirm.key", key), L.f("devtools.data.confirm.change", PrefShown.text(model.edit.before), PrefShown.text(model.editAfter ?? .null))], confirmTitle: L.s("devtools.data.prefs.writeConfirm"), confirm: { Task { await model.confirmWrite() } }, cancel: { model.dismissConfirm() })
+        } else if model.edit.pendingRestore, let pkg = model.listedPkg, let file = model.openName {
+            ConfirmCard(.undo, title: L.s("devtools.data.prefs.restoreTitle"), message: L.f("devtools.data.prefs.restoreMessage", pkg, name), preview: [L.f("devtools.data.confirm.device", name), L.f("devtools.data.confirm.pkg", pkg), L.f("devtools.data.confirm.file", file)], confirmTitle: L.s("devtools.data.prefs.restoreConfirm"), confirm: { Task { await model.confirmRestore() } }, cancel: { model.dismissConfirm() })
+        }
+    }
+
+    @ViewBuilder private func backupRunning(_ kind: BackupKind) -> some View {
+        let text = L.s(kind == .export ? "devtools.data.export.running" : "devtools.data.import.running")
+        HStack(spacing: Space.sm) {
+            Spinner(label: text)
+            KitText(text, .small, tone: .secondary)
+            Text(model.backup.started, style: .timer).kitFont(.small)
+        }
+        .kitID("status", "device-app-data-backup")
     }
 
     @ViewBuilder private var listArea: some View {
@@ -31,7 +64,7 @@ struct DeviceAppDataView: View {
         case .failed(let m):
             ToolFailure(message: m, id: "device-app-data") { Task { await model.load() } }
         case .ready(let l):
-            if let _ = model.openName { detail } else { listing(l) }
+            if model.openName != nil { detail } else { listing(l) }
         }
     }
 
@@ -84,60 +117,18 @@ struct DeviceAppDataView: View {
             case .failed(let m):
                 ToolFailure(message: m, id: "device-app-data-detail") { Task { await model.reopen() } }
             case .ready(let d):
-                detailBody(d)
+                switch d.kind {
+                case .prefs(let entries, let hasOriginal): DeviceAppPrefsView(model: model, entries: entries, hasOriginal: hasOriginal)
+                case .db(_, let tables, let frames): DeviceAppDbView(model: model, tables: tables, frames: frames)
+                }
             }
         }
     }
+}
 
-    private func revealButton(_ key: String) -> some View {
-        let shown = revealed.contains(key)
-        return IconButton(shown ? .shareOn : .read, label: L.f(shown ? "devtools.data.hideValue" : "devtools.data.showValue", key), size: .xs, id: "device-app-data-reveal-\(key)") {
-            if shown { revealed.remove(key) } else { revealed.insert(key) }
-        }
-    }
-
-    @ViewBuilder private func detailBody(_ d: AppDataDetail) -> some View {
-        switch d.kind {
-        case .prefs(let entries):
-            if entries.isEmpty {
-                EmptyState(.file, title: L.s("devtools.data.prefsEmpty.title"), message: L.s("devtools.data.prefsEmpty.message"))
-                    .frame(height: DeviceToolLayout.bodyHeight / 2)
-            } else {
-                ScrollView(.vertical) {
-                    Card(spacing: 0) {
-                        ForEach(entries) { e in
-                            HStack(alignment: .top, spacing: Space.md) {
-                                KitText(e.key, .small).frame(width: DeviceToolLayout.keyColumn, alignment: .leading)
-                                Chip(e.type, tone: .secondary)
-                                KitText(e.sensitive && !revealed.contains(e.key) ? String(repeating: "\u{2022}", count: 8) : e.value, .small, tone: .secondary, lines: 3).frame(maxWidth: .infinity, alignment: .leading)
-                                if e.sensitive { revealButton(e.key) }
-                            }
-                            .padding(.horizontal, Space.md)
-                            .padding(.vertical, Space.xs)
-                            .accessibilityElement(children: .combine)
-                        }
-                    }
-                }
-                .frame(maxHeight: DeviceToolLayout.bodyHeight)
-            }
-        case .db(_, let tables, let frames):
-            if frames > 0 { KitText(L.f("devtools.data.walFrames", frames), .caption, tone: .tertiary) }
-            ScrollView(.vertical) {
-                Card(spacing: 0) {
-                    ForEach(tables) { t in
-                        HStack(spacing: Space.md) {
-                            KitIcon(.list, tone: .secondary)
-                            KitText(t.name, .body).frame(maxWidth: .infinity, alignment: .leading)
-                            Chip(t.type, tone: .secondary)
-                            KitText(t.rows.map { L.f("devtools.data.rows", ToolInt.count($0)) } ?? "-", .small, tone: .tertiary)
-                        }
-                        .frame(minHeight: Size.row)
-                        .padding(.horizontal, Space.md)
-                        .accessibilityElement(children: .combine)
-                    }
-                }
-            }
-            .frame(maxHeight: DeviceToolLayout.bodyHeight)
-        }
+enum PrefShown {
+    static func text(_ v: JSONValue) -> String {
+        if let a = v.array { return "[" + a.compactMap(\.string).joined(separator: ", ") + "]" }
+        return v.string ?? ""
     }
 }

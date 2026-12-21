@@ -45,13 +45,21 @@ struct SysChip: View {
     var body: some View {
         if let cpu = app.shell.cpu, app.shell.sysEnabled {
             let warn = SysSample.warn(cpu)
-            HStack(spacing: Space.xs) {
-                KitIcon(warn ? .shield : .resources, size: .sm, tone: warn ? .status(.waiting) : .secondary)
-                KitText(L.f("status.cpu", cpu), warn ? .smallStrong : .small, tone: warn ? .primary : .secondary).fixedSize()
+            Button { app.shell.feeds.sysOpen.toggle() } label: {
+                HStack(spacing: Space.xs) {
+                    KitIcon(warn ? .shield : .resources, size: .sm, tone: warn ? .status(.waiting) : .secondary)
+                    KitText(L.f("status.cpu", cpu), warn ? .smallStrong : .small, tone: warn ? .primary : .secondary).fixedSize()
+                }
+                .contentShape(Rectangle())
             }
+            .buttonStyle(.plain)
             .help(L.f("status.cpu.help", cpu, app.shell.threads))
             .accessibilityElement(children: .combine)
+            .accessibilityAddTraits(.isButton)
             .kitID("chip", "sys")
+            .popover(isPresented: Binding(get: { app.shell.feeds.sysOpen }, set: { app.shell.feeds.sysOpen = $0 }), arrowEdge: .top) {
+                SysPopover(app: app, cpu: cpu)
+            }
         }
     }
 }

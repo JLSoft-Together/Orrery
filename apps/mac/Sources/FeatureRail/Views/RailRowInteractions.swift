@@ -30,23 +30,35 @@ struct RailSessionInteractions: ViewModifier {
             let base = content
                 .onGeometryChange(for: CGFloat.self) { $0.frame(in: .named(RailSpace.name)).minY } action: { box.y = $0 }
                 .onHover { model.rowHover(ref, y: box.y, inside: $0) }
-            if row.marked {
-                base
-                    .draggable(SessionPins.key(ref))
-                    .dropDestination(for: String.self) { items, _ in drop(items, onto: ref) } isTargeted: { targeted = $0 }
-                    .overlay(alignment: .top) { if targeted { RailDropLine() } }
-            } else {
-                base
-            }
+            base
+                .draggable(beginDrag(ref))
+                .dropDestination(for: String.self) { items, _ in drop(items, onto: ref) } isTargeted: { targeted = $0 }
+                .overlay(alignment: .top) { if targeted, canDrop(onto: ref) { RailDropLine() } }
         } else {
             content
         }
     }
 
+    private func beginDrag(_ ref: SessionRef) -> String {
+        model.dragSource = ref
+        return RailPinDrop.payload(ref)
+    }
+
+    private func canDrop(onto target: SessionRef) -> Bool {
+        guard let source = model.dragSource else { return false }
+        return model.dropVerdict(source: source, target: target) != .reject
+    }
+
     private func drop(_ items: [String], onto target: SessionRef) -> Bool {
-        guard let key = items.first, let source = RailPinDrop.parse(key),
-              RailPinDrop.accepts(source: source, target: target, rows: model.rows) else { return false }
-        actions.movePin(source, target)
+        model.dragSource = nil
+        guard let key = items.first, let source = RailPinDrop.parse(key), source != target else { return false }
+        switch model.dropVerdict(source: source, target: target) {
+        case .pin: actions.movePin(source, target)
+        case .merge: actions.mergeSession(source, target)
+        case .reject:
+            actions.dropRejected()
+            return false
+        }
         return true
     }
 }

@@ -178,6 +178,7 @@ public struct CoreUsage: Sendable, Equatable {
     public let total: CoreUsageRow
     public let models: [CoreUsageRow]
     public let projects: [CoreUsageRow]
+    public var todayUnpriced = false
     public var detail = CoreUsageDetail()
 
     public init(startDay: String, selectedDay: String?, heroTotal: Double, dailyAverage: Double?, todayCost: Double, todayVolume: UInt64, total: CoreUsageRow, models: [CoreUsageRow], projects: [CoreUsageRow]) {
@@ -198,6 +199,7 @@ public struct CoreUsage: Sendable, Equatable {
             todayCost: dto.todayCost, todayVolume: dto.todayVolume, total: CoreUsageRow(id: "total", agg: dto.totals),
             models: dto.byModel.map { CoreUsageRow(id: $0.id, agg: $0.agg) }, projects: dto.byProject.map { CoreUsageRow(id: $0.id, agg: $0.agg) }
         )
+        todayUnpriced = dto.todayUnpriced
         detail = CoreUsageDetail(dto)
     }
 }

@@ -58,8 +58,9 @@ public struct HubCommand: Sendable, Equatable, Identifiable {
     public let elapsedMs: UInt64
     public let endedAt: UInt64
     public let line: Int
+    public let hash: UInt64
 
-    public init(id: UInt64, trusted: Bool, command: String, exitCode: Int, elapsedMs: UInt64, endedAt: UInt64, line: Int) {
+    public init(id: UInt64, trusted: Bool, command: String, exitCode: Int, elapsedMs: UInt64, endedAt: UInt64, line: Int, hash: UInt64 = 0) {
         self.id = id
         self.trusted = trusted
         self.command = command
@@ -67,6 +68,7 @@ public struct HubCommand: Sendable, Equatable, Identifiable {
         self.elapsedMs = elapsedMs
         self.endedAt = endedAt
         self.line = line
+        self.hash = hash
     }
 }
 
@@ -75,12 +77,14 @@ public struct HubBookmark: Sendable, Equatable, Identifiable {
     public let kind: String
     public let line: Int
     public let detail: String
+    public let hash: UInt64
 
-    public init(id: UInt64, kind: String, line: Int, detail: String) {
+    public init(id: UInt64, kind: String, line: Int, detail: String, hash: UInt64 = 0) {
         self.id = id
         self.kind = kind
         self.line = line
         self.detail = detail
+        self.hash = hash
     }
 }
 
@@ -116,12 +120,12 @@ public struct HubMarks: Sendable, Equatable {
 
     init(_ dto: MarksDto) {
         finished = dto.finished.map {
-            HubCommand(id: $0.id, trusted: $0.trusted, command: $0.command, exitCode: Int($0.exitCode), elapsedMs: $0.elapsedMs, endedAt: $0.endedAt, line: Int($0.line))
+            HubCommand(id: $0.id, trusted: $0.trusted, command: $0.command, exitCode: Int($0.exitCode), elapsedMs: $0.elapsedMs, endedAt: $0.endedAt, line: Int($0.line), hash: $0.hash)
         }
         dropped = dto.dropped
         running = dto.running
         runningChanged = dto.runningChanged
-        bookmarks = dto.bookmarks.map { HubBookmark(id: $0.id, kind: $0.kind, line: Int($0.line), detail: $0.detail) }
+        bookmarks = dto.bookmarks.map { HubBookmark(id: $0.id, kind: $0.kind, line: Int($0.line), detail: $0.detail, hash: $0.hash) }
         bookmarksDropped = dto.bookmarksDropped
         history = dto.history.map { HubHistoryEntry(command: $0.cmd, code: Int($0.code), ms: $0.ms, at: $0.at) }
     }

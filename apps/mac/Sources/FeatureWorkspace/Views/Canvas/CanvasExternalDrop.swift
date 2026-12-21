@@ -58,8 +58,13 @@ struct CanvasDropDelegate: DropDelegate {
         guard let hit, let zone = hit.zone, let provider = info.itemProviders(for: [.plainText]).first else { return false }
         let target = hit.group
         _ = provider.loadObject(ofClass: String.self) { text, _ in
-            guard let text, let payload = CanvasDropPayload.parse(text) else { return }
-            Task { @MainActor in model.dropExternal(payload, onto: target, zone: zone) }
+            Task { @MainActor in
+                if let text, let payload = CanvasDropPayload.parse(text) {
+                    model.dropExternal(payload, onto: target, zone: zone)
+                } else {
+                    model.onDropRejected?()
+                }
+            }
         }
         return true
     }

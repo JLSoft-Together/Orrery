@@ -129,7 +129,17 @@ fn scrub_field(v: &mut Value, field: &str) {
     }
 }
 
+pub fn plan_counts(item: &mut Value) {
+    if item["k"] == "plan" {
+        if let Some(obj) = item.as_object_mut() {
+            obj.remove("items");
+            obj.remove("recap");
+        }
+    }
+}
+
 pub fn scrub_item(item: &mut Value) {
+    plan_counts(item);
     if let Some(obj) = item.as_object_mut() {
         obj.remove("root");
     }
@@ -155,18 +165,32 @@ pub fn scrub_items(items: &mut [Value]) {
     }
 }
 
-pub fn scrub_reply(reply: &mut Value) {
-    if let Some(list) = reply.get_mut("items").and_then(Value::as_array_mut) {
-        scrub_items(list);
+pub fn scrub_chat(msg: ChatMsg) -> ChatMsg {
+    map_chat(msg, scrub_items, true)
+}
+
+pub fn gate_chat(msg: ChatMsg, guest: bool, view: bool) -> ChatMsg {
+    if guest {
+        scrub_chat(msg)
+    } else if view {
+        view_chat(msg)
+    } else {
+        msg
     }
 }
 
-pub fn scrub_chat(msg: ChatMsg) -> ChatMsg {
+pub fn view_chat(msg: ChatMsg) -> ChatMsg {
+    map_chat(msg, |items| items.iter_mut().for_each(plan_counts), false)
+}
+
+fn map_chat(msg: ChatMsg, f: fn(&mut [Value]), guest: bool) -> ChatMsg {
     match msg {
         ChatMsg::Reply { id, result, watch } => ChatMsg::Reply {
             id,
             result: result.map(|mut v| {
-                scrub_reply(&mut v);
+                if let Some(list) = v.get_mut("items").and_then(Value::as_array_mut) {
+                    f(list);
+                }
                 v
             }),
             watch,
@@ -176,13 +200,13 @@ pub fn scrub_chat(msg: ChatMsg) -> ChatMsg {
                 .into_iter()
                 .map(|row| match row {
                     PollRow::Items { pane, gen, mut items } => {
-                        scrub_items(&mut items);
+                        f(&mut items);
                         PollRow::Items { pane, gen, items }
                     }
                     other => other,
                 })
                 .collect(),
         },
-        ChatMsg::Last { full, .. } => ChatMsg::Last { full, rows: Vec::new() },
+        ChatMsg::Last { full, rows } => ChatMsg::Last { full, rows: if guest { Vec::new() } else { rows } },
     }
 }

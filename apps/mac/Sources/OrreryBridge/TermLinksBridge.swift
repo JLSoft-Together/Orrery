@@ -35,3 +35,15 @@ public enum TermLinksBridge {
         OrreryFFI.termJoinWrappedLinks(selection: selection, uris: uris, cols: UInt32(clamping: max(cols, 0)))
     }
 }
+
+public enum TermAnchorBridge {
+    public static let radius = 5
+
+    public static func hash(_ text: String) -> UInt64 {
+        OrreryFFI.termRowHash(text: text)
+    }
+
+    public static func relocate(hash: UInt64, old: Int, firstAbs: Int, hashes: [UInt64]) -> Int? {
+        OrreryFFI.termRelocateRow(hash: hash, old: Int64(old), firstAbs: Int64(firstAbs), hashes: hashes).map(Int.init)
+    }
+}

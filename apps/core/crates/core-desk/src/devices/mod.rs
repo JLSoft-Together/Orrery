@@ -1,6 +1,9 @@
 pub mod adb;
 pub mod adb_io;
 pub mod appdata;
+pub mod appdata_io;
+pub mod appdata_parse;
+pub mod appdata_tar;
 pub mod avd;
 pub mod devfs;
 pub mod emulators;

@@ -15,3 +15,5 @@ date	module	old	new	changed	reason
 2026-12-16	http_build	8ada234c5f37	1adade97932e	1	add 1 case(s)
 2026-12-16	json_flat	176c7eda0559	314a7b3ed5ee	4	add 4 case(s)
 2026-12-16	search_runs	f13a65f78217	44ed94300ffc	5	add 5 case(s)
+2026-12-21	chat_model	09007e6ff44d	1dd583fbe705	27	chat plan card: add 2 hand-written cases (plan item parse, plan held before files), synthetic, no TS source
+2026-12-21	chat_model	1dd583fbe705	d262e5592b03	27	plan card golden source fix

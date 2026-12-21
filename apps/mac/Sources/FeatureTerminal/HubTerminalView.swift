@@ -13,6 +13,7 @@ public final class HubTerminalView: TerminalView, TerminalViewDelegate, KeyReser
     private(set) var spawned = false
     private(set) var paneId: String?
     private(set) var marks = ShellMarks()
+    let prompt = PromptTracker()
     private(set) var grid: (cols: Int, rows: Int)?
     private(set) var cwd: String?
     var isShell = true
@@ -70,7 +71,7 @@ public final class HubTerminalView: TerminalView, TerminalViewDelegate, KeyReser
             self.spawned = what.spawned
             if case .shell = what { self.isShell = true } else { self.isShell = false }
             let size = self.terminalDimensions
-            let feeder = PaneFeed(view: self)
+            let feeder = PaneFeed(view: self, prompt: self.prompt)
             self.feeder = feeder
             guard let session = await hub.openHot(what, cols: size.cols, rows: size.rows, paneId: feeder.open()) else {
                 feeder.close()
@@ -105,6 +106,7 @@ public final class HubTerminalView: TerminalView, TerminalViewDelegate, KeyReser
                 pending.removeAll()
             }
         case .data(let bytes):
+            prompt.feed(bytes[...])
             feed(byteArray: bytes[...])
         case .exit:
             end(nil)

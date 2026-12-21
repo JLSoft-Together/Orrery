@@ -69,8 +69,8 @@ struct StatusPopover: View {
     private func line(_ label: String, _ w: LimitWindow) -> some View {
         let s = QuotaLevel.status(w.usedPct)
         return HStack(spacing: Space.sm) {
-            KitText(label, .small, tone: .tertiary).frame(width: 24, alignment: .leading)
-            Meter(fraction: w.usedPct / 100, tone: .status(s), width: 120)
+            KitText(label, .small, tone: .tertiary).frame(width: Size.quotaLabel, alignment: .leading)
+            Meter(fraction: w.usedPct / 100, tone: .status(s), width: Size.quotaBar)
             KitIcon(Icon.status(s), size: .sm, tone: .status(s))
             KitText(String(Int(w.usedPct.rounded())) + "%", .small, tone: .status(s))
             let reset = Format.until(w.resetsAt)

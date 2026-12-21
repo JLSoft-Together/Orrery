@@ -25,7 +25,7 @@ struct UsageDailyChart: View {
                     KitText(t.label, .caption, tone: .tertiary).frame(width: g.plot.x - 4, alignment: .trailing).position(x: (g.plot.x - 4) / 2, y: t.y)
                 }
                 ForEach(Array(g.xLabels.enumerated()), id: \.offset) { _, l in
-                    KitText(l.text, .caption, tone: .tertiary).frame(width: 44).position(x: l.x, y: g.plot.y + g.plot.h + 12)
+                    KitText(l.text, .caption, tone: .tertiary).frame(width: UsageMetrics.xLabelWidth).position(x: l.x, y: g.plot.y + g.plot.h + 12)
                 }
                 if let i = hover, i < days.count, i < g.xCenters.count {
                     tooltip(days[i]).position(x: min(max(g.xCenters[i], 90), max(geo.size.width - 90, 90)), y: 36)
@@ -46,9 +46,16 @@ struct UsageDailyChart: View {
             .focusEffectDisabled()
             .onKeyPress(.leftArrow) { step(-1) }
             .onKeyPress(.rightArrow) { step(1) }
+            .onKeyPress(.home) { jump(first: true) }
+            .onKeyPress(.end) { jump(first: false) }
+            .overlay {
+                if focused { RoundedRectangle(cornerRadius: Radius.tag, style: .continuous).strokeBorder(p.accent.color, lineWidth: Size.focusRing) }
+            }
             .accessibilityElement()
             .accessibilityLabel(L.s("usage.chart.label"))
             .accessibilityValue(summary(model))
+            .accessibilityHint(L.s("usage.chart.hint"))
+            .accessibilityAdjustableAction { dir in _ = step(dir == .increment ? 1 : -1) }
             .kitID("chart", "usage-daily")
         }
         .frame(height: Self.height)
@@ -86,7 +93,7 @@ struct UsageDailyChart: View {
             KitText(d.day, .smallStrong)
             ForEach(series, id: \.self) { s in
                 HStack(spacing: Space.sm) {
-                    Circle().fill(ChartModel.color(theme.palette, UsageSeries.index(s)).color).frame(width: 8, height: 8)
+                    Circle().fill(ChartModel.color(theme.palette, UsageSeries.index(s)).color).frame(width: Size.dot, height: Size.dot)
                     KitText(L.s("usage.series.\(s)"), .caption, tone: .secondary)
                     Spacer(minLength: Space.md)
                     KitText(UsageText.value(d.value(s), metric: metric), .monoSmall, tone: .secondary)
@@ -99,7 +106,7 @@ struct UsageDailyChart: View {
             }
         }
         .padding(Space.md)
-        .frame(width: 180)
+        .frame(width: UsageMetrics.tooltipWidth)
         .elevation(.floating, surface: .raised, radius: Radius.card)
         .allowsHitTesting(false)
         .accessibilityElement(children: .combine)
@@ -109,6 +116,12 @@ struct UsageDailyChart: View {
 
     private func summary(_ model: ChartModel) -> String {
         (selected.map { L.f("usage.chart.selected", $0) + " " } ?? "") + model.summary
+    }
+
+    private func jump(first: Bool) -> KeyPress.Result {
+        guard let target = first ? days.first : days.last else { return .ignored }
+        if target.day != selected { pick(target.day) }
+        return .handled
     }
 
     private func step(_ delta: Int) -> KeyPress.Result {

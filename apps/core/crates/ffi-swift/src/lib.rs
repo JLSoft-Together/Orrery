@@ -97,7 +97,7 @@ pub use syntax::{syntax_spans, syntax_supports, syntax_within_limit, SyntaxHighl
 pub use history_ffi::{history_filter_sessions, history_heat_grid, history_heat_level, history_resume_state, history_tool_stats, recap_build, recap_csv_text};
 pub use devices_ffi::{devices_browser_list, devices_frame_fit, devices_step_zoom, devices_zoom_max, devices_zoom_min, BrowserDeviceDto, FrameFitDto};
 pub use usage_ffi::{usage_cache_hit_rate, usage_change, usage_limits_stale, usage_select_day, usage_toggle_series};
-pub use term_links::{term_find_links, term_join_wrapped_links, TermLinkDto, TermLinkKindDto};
+pub use term_links::{term_find_links, term_join_wrapped_links, term_relocate_row, term_row_hash, TermLinkDto, TermLinkKindDto};
 pub use theme::{theme_chrome, theme_pane, theme_resolve, theme_shape, theme_variant_key, theme_variants, ThemeVariantDto};
 pub use theme_dto::{ChromeDto, PaneDto, ShapeDto, TokensDto};
 pub use tray::{tray_resolve, tray_row_label, tray_state, tray_tooltip, TrayStateDto, TrayStateSummaryDto, TrayWaitingRowDto};

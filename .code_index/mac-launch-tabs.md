@@ -37,3 +37,7 @@ Report: `.planning/native-ui/wp/MAC-P5.13b-report.md`. Không FFI mới.
 | LCH-006 "Dùng gần nhất" | `Views/NewSessionExtras.swift` (`Tag` trên hàng Recent đầu) | yêu thích: chưa có nguồn favorites, treo |
 
 Test: `Tests/FeatureWorkspaceTests/TabOverflowTests.swift`, `Tests/FeatureLaunchTests/LaunchP513bTests.swift`, `Tests/AppShellTests/P513bShellTests.swift`.
+
+## MAC-B14D (LCH-010 account chip)
+
+Không FFI mới. LCH-010: `Model/LaunchAccounts.swift` (parse `ccm:accounts-list`, chỉ loggedIn), `NewSessionModel+Accounts.swift` (`showAccounts` local và > 1 account, `ensureAccount`), `Views/NewSessionExtras.swift` (`accountGroup`), `AppModel+Launch.swift` (`pickLaunchAccount`), `LaunchHooks.accounts / pickAccount`. Pick chạy trong `prepare()` trước khi mở, chỉ khi khác pick hiện tại; lỗi thì `launch.accountFailed`, sheet giữ nguyên. Resume không đổi account. Test: `LaunchAccountsTests`.

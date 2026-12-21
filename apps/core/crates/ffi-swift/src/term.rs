@@ -23,6 +23,7 @@ pub struct FinishedCommandDto {
     pub elapsed_ms: u64,
     pub ended_at: u64,
     pub line: i64,
+    pub hash: u64,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
@@ -31,6 +32,7 @@ pub struct BookmarkDto {
     pub kind: String,
     pub line: i64,
     pub detail: String,
+    pub hash: u64,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
@@ -81,13 +83,13 @@ pub struct BookmarkToggleDto {
 
 impl From<&FinishedCommand> for FinishedCommandDto {
     fn from(c: &FinishedCommand) -> Self {
-        FinishedCommandDto { id: c.id, trusted: c.trusted, command: c.command.clone(), exit_code: c.exit_code, elapsed_ms: c.elapsed_ms, ended_at: c.ended_at, line: c.line }
+        FinishedCommandDto { id: c.id, trusted: c.trusted, command: c.command.clone(), exit_code: c.exit_code, elapsed_ms: c.elapsed_ms, ended_at: c.ended_at, line: c.line, hash: c.hash }
     }
 }
 
 impl From<&Bookmark> for BookmarkDto {
     fn from(b: &Bookmark) -> Self {
-        BookmarkDto { id: b.id, kind: b.kind.as_str().to_owned(), line: b.line, detail: b.detail.clone() }
+        BookmarkDto { id: b.id, kind: b.kind.as_str().to_owned(), line: b.line, detail: b.detail.clone(), hash: b.hash }
     }
 }
 

@@ -208,3 +208,13 @@ final class RailModelShellTests: XCTestCase {
         XCTAssertEqual(m.selection.count, m.sessionOrder.count)
     }
 }
+
+final class RailSessionDragTests: XCTestCase {
+    func testPayloadRoundTripAndLegacyKey() {
+        let ref = SessionRef(machine: "m", id: "s")
+        XCTAssertEqual(RailPinDrop.parse(RailPinDrop.payload(ref)), ref)
+        XCTAssertEqual(RailPinDrop.parse("m|s"), ref)
+        XCTAssertNil(RailPinDrop.parse("ws.session:nobar"))
+        XCTAssertEqual(RailPinDrop.payload(ref), "ws.session:m|s")
+    }
+}

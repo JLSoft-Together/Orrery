@@ -97,8 +97,10 @@ extension AppModel {
 
     func refreshInbox() {
         let hints = Dictionary(core.inbox.compactMap { i in i.terminalId.map { ($0, i) } }, uniquingKeysWith: { a, _ in a })
+        scanPlans()
+        let plans = localPlanProgress
         inbox.update(machineStates.map { m in
-            InboxMachineInput(info: m.info, state: m.state, questions: hub.questions(machine: m.info.id), core: m.info.isLocal ? hints : [:])
+            InboxMachineInput(info: m.info, state: m.state, questions: hub.questions(machine: m.info.id), core: m.info.isLocal ? hints : [:], plans: m.info.isLocal ? plans : [:])
         })
     }
 

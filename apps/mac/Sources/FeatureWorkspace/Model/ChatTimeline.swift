@@ -8,6 +8,8 @@ public enum ChatItemKind: Sendable, Equatable {
     case agent(name: String, status: SessionStatus)
     case note(String)
     case needsYou(String)
+    case plan(PlanCardModel)
+    case changedFiles(ChangedFilesModel)
 }
 
 public struct ChatItem: Sendable, Equatable, Identifiable {
@@ -17,6 +19,10 @@ public struct ChatItem: Sendable, Equatable, Identifiable {
 
 public enum ChatTimeline {
     public static let maxItems = 300
+
+    public static func build(session: TerminalSession?, agents: [Agent], activity: [ActivityEvent], turns: [ChatTurnCards]) -> [ChatItem] {
+        inserting(turns, into: build(session: session, agents: agents, activity: activity))
+    }
 
     public static func build(session: TerminalSession?, agents: [Agent], activity: [ActivityEvent]) -> [ChatItem] {
         var items: [ChatItem] = []

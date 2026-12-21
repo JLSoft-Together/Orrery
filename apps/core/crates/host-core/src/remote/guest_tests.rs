@@ -13,7 +13,8 @@ use tokio_tungstenite::WebSocketStream;
 
 use super::config::now_secs;
 use super::devices::Device;
-use super::guest_filter::{guest_allows, guest_snapshot, scrub_item, scrub_paths, GUEST_COMMANDS};
+use super::chat::{ChatMsg, PollRow};
+use super::guest_filter::{gate_chat, guest_allows, guest_snapshot, plan_counts, scrub_item, scrub_paths, GUEST_COMMANDS};
 use super::guest_link::{clean_panes, fragment, fresh_secret, read_fragment, Book, Refusal, CREATE_MAX, MAX_LINKS, MAX_TTL, MIN_TTL};
 use super::role::{NEEDS, PTY_INPUT};
 use super::test_util::*;
@@ -467,4 +468,45 @@ fn only_claude_codex_and_shell_terminals_can_be_shared_and_revoke_all_kills_ever
     assert!(ctx.guests.rev() > rev);
     assert_eq!(rig.remote.call("ccm:remote-guest", &[json!({ "op": "list" })]).unwrap()["links"], json!([]));
     rig.remote.enable(false);
+}
+
+#[test]
+fn plan_cards_keep_only_counts_for_view_and_guest() {
+    let card = json!({ "k": "plan", "source": "desktop", "items": [{ "text": "step", "status": "done" }], "done": 1, "total": 3, "recap": "r", "subagents_running": 1 });
+    let mut view = card.clone();
+    plan_counts(&mut view);
+    assert_eq!(view, json!({ "k": "plan", "source": "desktop", "done": 1, "total": 3, "subagents_running": 1 }));
+    let mut guest = card;
+    scrub_item(&mut guest);
+    assert_eq!(guest, view);
+    let mut tools = json!({ "k": "tools", "items": [{ "tool": "Read" }] });
+    plan_counts(&mut tools);
+    assert_eq!(tools["items"][0]["tool"], "Read");
+}
+
+#[test]
+fn chat_gate_drops_plan_items_and_recap_for_view_on_reply_and_polled() {
+    let card = || json!({ "k": "plan", "source": "desktop", "items": [{ "text": "step", "status": "done" }], "done": 1, "total": 3, "recap": "r", "subagents_running": 1 });
+    let counts = json!({ "k": "plan", "source": "desktop", "done": 1, "total": 3, "subagents_running": 1 });
+    let reply = ChatMsg::Reply { id: "a".into(), result: Ok(json!({ "items": [card(), { "k": "ai", "text": "hi" }] })), watch: None };
+    match gate_chat(reply, false, true) {
+        ChatMsg::Reply { result: Ok(v), .. } => {
+            assert_eq!(v["items"][0], counts);
+            assert_eq!(v["items"][1]["text"], "hi");
+        }
+        _ => panic!("reply"),
+    }
+    let polled = ChatMsg::Polled { rows: vec![PollRow::Items { pane: "p1".into(), gen: "g".into(), items: vec![card()] }] };
+    match gate_chat(polled, false, true) {
+        ChatMsg::Polled { rows } => match &rows[0] {
+            PollRow::Items { items, .. } => assert_eq!(items[0], counts),
+            _ => panic!("row"),
+        },
+        _ => panic!("polled"),
+    }
+    let full = ChatMsg::Reply { id: "b".into(), result: Ok(json!({ "items": [card()] })), watch: None };
+    match gate_chat(full, false, false) {
+        ChatMsg::Reply { result: Ok(v), .. } => assert_eq!(v["items"][0], card()),
+        _ => panic!("reply"),
+    }
 }

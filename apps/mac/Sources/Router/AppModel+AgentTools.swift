@@ -36,6 +36,8 @@ extension AppModel {
             for c in [ClientCommand.history, .heatmap, .timeline, .toolStats(days: 30, project: nil)] { self?.monitor.send(c) }
         }
         history.hasTerminals = !state.terminalOrder.isEmpty
+        workspace.sessionMeta = { [weak self] ref in self?.session(ref).map { (title: $0.displayName, cwd: ref.isLocal ? $0.cwd : nil) } }
+        workspace.onDropRejected = { [weak self] in self?.rejectDrop() }
         history.promptSearch.send = { [weak self] in self?.monitor.send($0) }
         history.update(sessions: sessions, spans: spans, feed: state.history)
         history.askIfNeeded()

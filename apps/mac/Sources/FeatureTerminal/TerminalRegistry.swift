@@ -5,7 +5,8 @@ import OrreryBridge
 
 @MainActor
 public final class TerminalRegistry {
-    private var views: [String: TerminalView] = [:]
+    var views: [String: TerminalView] = [:]
+    var freqModels: [String: FreqCommandsModel] = [:]
     private var applied: [String: Palette] = [:]
     private var woken: Set<String> = []
     private var deferred: Set<String> = []
@@ -18,7 +19,7 @@ public final class TerminalRegistry {
     public var onHistory: (@MainActor (String) -> Void)?
     public var onCommands: (@MainActor (String, [HubHistoryEntry]) -> Void)?
     private var historySeen: [String: UInt64] = [:]
-    public let cmdHistWriter = CmdHistWriter()
+    public let cmdHistWriter = CmdHistWriter(tombstones: CmdHistTombstones(defaults: .standard))
     public var onNotice: (@MainActor (String, TermNotice) -> Void)?
     private var lastParked: Set<String> = []
     public var onOpenFile: (@MainActor (String, Int?, Int?) -> Void)?
@@ -188,15 +189,25 @@ public final class TerminalRegistry {
         return true
     }
 
-    public enum CommandInsert: Sendable, Equatable { case full, firstLine, unavailable }
+    public enum CommandInsert: Sendable, Equatable { case full, firstLine, notShell, busy, unavailable }
 
     public func insertCommand(_ text: String, tabId: String) -> CommandInsert {
-        guard let v = views[tabId] else { return .unavailable }
-        let bracketed = Self.bracketedMode(of: v)
+        guard let v = views[tabId] as? HubTerminalView else { return .unavailable }
+        let plan = Self.insertPlan(text, facts: v.commandFacts, bracketed: Self.bracketedMode(of: v))
+        if let paste = plan.paste { v.pasteText(Self.pasteClean(paste)) }
+        return plan.result
+    }
+
+    nonisolated static func insertPlan(_ text: String, facts: CommandFacts, bracketed: Bool) -> (result: CommandInsert, paste: String?) {
+        switch CommandGate.insert(facts) {
+        case .notShell: return (.notShell, nil)
+        case .busy: return (.busy, nil)
+        case .unavailable, .noIntegration: return (.unavailable, nil)
+        case nil: break
+        }
         let plan = CmdHistRules.insertion(text, bracketed: bracketed)
-        guard !plan.text.isEmpty else { return .unavailable }
-        v.pasteText(Self.pasteClean(plan.text))
-        return plan.firstLineOnly ? .firstLine : .full
+        guard !plan.text.isEmpty else { return (.unavailable, nil) }
+        return (plan.firstLineOnly ? .firstLine : .full, plan.text)
     }
 
     static func bracketedMode(of view: TerminalView) -> Bool {
@@ -220,6 +231,7 @@ public final class TerminalRegistry {
         woken.remove(tabId)
         reopen[tabId] = nil
         historySeen[tabId] = nil
+        freqModels[tabId] = nil
         guard let v = views.removeValue(forKey: tabId) else { return }
         applied[tabId] = nil
         if let local = v as? LocalProcessTerminalView { local.terminate() }

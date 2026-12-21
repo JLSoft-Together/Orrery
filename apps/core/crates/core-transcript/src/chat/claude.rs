@@ -1,4 +1,6 @@
 use super::{line_count, ms_of, strip_tag_blocks, Builder};
+use crate::origin::task_notifications;
+use crate::signal::Signal;
 use crate::toolsum::{host_home, host_platform, tool_summary_of};
 use serde_json::Value;
 
@@ -63,11 +65,30 @@ pub fn prompt_text(content: &Value) -> Option<String> {
     (!text.is_empty()).then(|| text.to_owned())
 }
 
-fn tool_results(b: &mut Builder, content: &Value) {
-    for block in content.as_array().into_iter().flatten() {
-        if s(&block["type"]) == Some("tool_result") && block["is_error"] == Value::Bool(true) {
-            if let Some(id) = s(&block["tool_use_id"]) {
-                b.tool_err(id);
+fn tool_results(b: &mut Builder, rec: &Value, at: Option<i64>) {
+    let launched = s(&rec["toolUseResult"]["status"]) == Some("async_launched");
+    for block in rec["message"]["content"].as_array().into_iter().flatten() {
+        if s(&block["type"]) != Some("tool_result") {
+            continue;
+        }
+        let Some(id) = s(&block["tool_use_id"]) else { continue };
+        if block["is_error"] == Value::Bool(true) {
+            b.tool_err(id);
+        }
+        if !launched {
+            b.agent_ended(at, id);
+        }
+    }
+}
+
+fn notified(b: &mut Builder, text: &str, at: Option<i64>) {
+    if !text.contains("<task-notification>") {
+        return;
+    }
+    for sig in task_notifications(text, None) {
+        if let Signal::TaskNotification { tool_use_id: Some(id), status, .. } = sig {
+            if matches!(status.as_str(), "completed" | "failed" | "stopped") {
+                b.agent_ended(at, &id);
             }
         }
     }
@@ -125,6 +146,12 @@ fn assistant(b: &mut Builder, rec: &Value, off: u64, at: Option<i64>) {
                 let rel = raw.filter(|_| matches!(name, "Read" | "Edit" | "Write" | "MultiEdit" | "NotebookEdit")).and_then(|p| super::rel_path(p, &b.root));
                 let target = rel.or_else(|| tool_summary_of(name, input, host_home(), host_platform()));
                 b.tool(off, at, s(&block["id"]), name, target);
+                if matches!(name, "Agent" | "Task") {
+                    if let Some(id) = s(&block["id"]) {
+                        b.agent_started(at, id);
+                    }
+                }
+                b.plan_tool(at, name, input);
                 if let Some((path, add, del)) = edits_of(name, input) {
                     b.file(at, &path, add, del);
                 }
@@ -139,11 +166,15 @@ pub fn feed(b: &mut Builder, rec: &Value, off: u64) {
         return;
     }
     let at = ms_of(s(&rec["timestamp"]));
+    if let Some(id) = s(&rec["sessionId"]) {
+        b.session_seen(at, id);
+    }
     match s(&rec["type"]) {
         Some("assistant") => assistant(b, rec, off, at),
         Some("user") => {
             let content = &rec["message"]["content"];
-            tool_results(b, content);
+            tool_results(b, rec, at);
+            notified(b, &texts(content), at);
             if rec["isMeta"] == Value::Bool(true) || rec["isCompactSummary"] == Value::Bool(true) || rec["isVisibleInTranscriptOnly"] == Value::Bool(true) {
                 return;
             }
@@ -154,8 +185,16 @@ pub fn feed(b: &mut Builder, rec: &Value, off: u64) {
             }
             b.me(off, at, text);
         }
+        Some("queue-operation") => {
+            if let Some(t) = s(&rec["content"]) {
+                notified(b, t, at);
+            }
+        }
         Some("system") => match s(&rec["subtype"]) {
-            Some("compact_boundary") => b.sys(off, at, "compact", None),
+            Some("compact_boundary") => {
+                b.agents_reset(at);
+                b.sys(off, at, "compact", None);
+            }
             Some("api_error") => b.sys(off, at, "error", s(&rec["content"]).map(str::to_owned)),
             _ => {}
         },

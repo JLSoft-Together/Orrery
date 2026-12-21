@@ -69,11 +69,11 @@ struct HunkPopup: View {
                     }
                     .padding(.vertical, Space.xs)
                 }
-                .frame(maxHeight: 256)
+                .frame(maxHeight: Size.popupScroll)
                 .accessibilityLabel(L.s("diff.popup.before"))
             }
         }
-        .frame(width: 440)
+        .frame(width: Size.detailPanel)
         .kitID("hunk", "popup")
         .onKeyPress(.escape) { onClose(); return .handled }
     }
@@ -87,7 +87,7 @@ struct HunkPopup: View {
             s[lo..<hi].backgroundColor = p.error.with(alpha: 0.34).color
         }
         return Text(s)
-            .font(TypeStyle.mono.font)
+            .kitFont(.mono)
             .foregroundStyle(p.ink.color)
             .lineLimit(1)
             .padding(.horizontal, Space.md)

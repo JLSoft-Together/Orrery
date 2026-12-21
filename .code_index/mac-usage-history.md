@@ -4,7 +4,7 @@ Report: `.planning/native-ui/wp/MAC-P11.8-9-report.md`. Logic thuần ở core-v
 
 ## ffi-swift (file mới, không đụng core-vm)
 - `apps/core/crates/ffi-swift/src/usage_ffi.rs`: `usage_change`, `usage_cache_hit_rate`, `usage_toggle_series` (giữ >= 1 series hiện), `usage_select_day` (bấm lại bỏ chọn, ngoài khoảng thì nil), `usage_limits_stale(updated_at, now_ms)` (30 phút, `LIMITS_STALE_MS`).
-- `apps/core/crates/ffi-swift/src/history_ffi.rs`: trả JSON string. `history_heat_grid`, `history_heat_level`, `history_tool_stats` (error_rate, bar_scale, total), `history_resume_state`, `history_filter_sessions` (gập dấu, trả index), `recap_build` (recap + kỳ trước), `recap_csv_text`. Input recap dựng từ JSON `{day, span, buckets, projectNames, history, timeline, nowMs, tzOffsetMin}`. Cargo: ffi-swift thêm `core-store`, `serde` vào `[dependencies]`.
+- `apps/core/crates/ffi-swift/src/history_ffi.rs`: trả JSON string. `history_heat_grid`, `history_heat_level`, `history_tool_stats` (error_rate, bar_scale, total), `history_resume_state`, `history_filter_sessions` (gập dấu, trả index), `recap_build` (recap + kỳ trước), `recap_csv_text`. Input recap dựng từ JSON `{day, span, buckets, projectNames, history, timeline, nowMs, tzOffsetMin}`.
 - Test: `cargo test --offline -p ffi-swift --lib -- usage_ffi history_ffi` (9).
 
 ## Bridge (OrreryBridge)
@@ -15,7 +15,6 @@ Report: `.planning/native-ui/wp/MAC-P11.8-9-report.md`. Logic thuần ở core-v
 ## FeatureUsage
 - `UsageReport.swift`: `UsagePeriod` (+30 ngày), `UsageMetric`, `UsageQuery`, `UsageModel` (metric persist, hidden series, project / model / selectedDay, `pickDay`, `toggleSeries`), `QuotaCardData.stale`.
 - `UsageView` (khung, filter chip, overlay picker), `UsageHero` (tổng, so kỳ trước, chip series, bảng thay biểu đồ), `UsageDailyChart` (cột chồng, hover tooltip, bấm / phím mũi tên chọn ngày), `UsageModelsCard` ("Chưa có giá"), `UsageProjectTable` (sort, tìm, KitBigList), `UsageProjectPicker` + `UsageInfo`, `UsageLimits` (quota stale = icon + chữ stale, không hiện %), `UsageLogic` (`UsageText`, `UsageProjectSort`).
-- Router: `CoreContexts.usage(UsageQuery)` đẩy metric / hidden / project / model / selectedDay vào `set_usage_query`; `RootView` onChange `app.usage.query`.
 
 ## FeatureDisk (History*)
 - `HistoryFeedData.swift`: `HistoryData.derive(..., feed:)` gộp session đã kết thúc từ feed, heat + tool stats từ core (có error rate), `HistoryResume` (reason qua core). `HistoryModel`: `search` (core fold), `shown`, `requestFeed` / `askIfNeeded`.
@@ -38,3 +37,6 @@ Report: `.planning/native-ui/wp/MAC-P11.8-9-report.md`. Logic thuần ở core-v
 - Timeline dùng `DayTimeline` (đoạn theo trạng thái working / waiting / idle) như bản web đã xoá, không phải `ToolSpan`; spec ghi "đoạn theo tool" nhưng web không có.
 - HIS-010 AwaySummary đã có sẵn toàn app: `FeatureOrbit/Model/Away.swift` (`AwayTracker`) + `AwayBanner` trong `Router/SignalBanners.swift` (mở từng session, bỏ qua); không làm bản thứ 2 trong History.
 - Test: `FeatureDiskTests/{HistoryTimelineTests,PromptSearchTests}`, `OrreryBridgeTests/HistoryEntitiesTests`, Rust `core-vm entities::prompt_search`, `host-core monitor::entities_tests::prompt_search_events_reach_the_entity_parts`.
+
+## MAC-B14A Usage (hoàn tất USG-010 / 011 / 015)
+- `UsagePager.swift`: `UsagePage` (size 15, clamp, slice) + `UsagePager` (prev / next, `usage-page-*`), bảng chỉ hiện khi > 15 dòng, về trang 1 khi đổi tìm / sort. `UsageA11y.swift` row + sort value. Scene `SceneSnapshotTests/UsageSceneTests` (table, picker). Lỗi riêng chỉ có timeout 15s hoặc offline, không có kênh lỗi core.

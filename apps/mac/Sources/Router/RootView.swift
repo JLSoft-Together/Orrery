@@ -81,7 +81,9 @@ public struct RootView: View {
                         projectMenu: { app.railProjectMenu($0) },
                         rename: { app.rename($0, alias: $1) },
                         bulkMenu: { app.bulkMenu($0) },
-                        movePin: { app.movePin($0, to: $1) }
+                        movePin: { app.movePin($0, to: $1) },
+                        mergeSession: { app.mergeSession($0, into: $1) },
+                        dropRejected: { app.rejectDrop() }
                     ),
                     mask: { app.shell.share.shown($0) },
                     showsPages: false
@@ -224,6 +226,11 @@ struct PaneContent: View {
             } else {
                 TerminalPaneView(registry: app.terminals, tabId: tab.id, cwd: tab.cwd, command: tab.command, processId: tab.session.flatMap { app.session($0)?.processId }, palette: app.theme.terminalPalette, focused: focused, generation: app.mcpWatch.generation(of: tab.id))
                     .kitSurface(.well)
+                    .safeAreaInset(edge: .bottom, spacing: 0) {
+                        if app.freqBarVisible(tab) {
+                            FreqCommandsBar(model: app.freqModel(for: tab), fill: { app.insertFreq(tabId: tab.id, $0) })
+                        }
+                    }
                     .overlay(alignment: .topTrailing) {
                         if app.terminals.isLiveHub(tab.id) {
                             TerminalMarksButton(registry: app.terminals, tabId: tab.id, revision: app.marksRevision).padding(Space.sm)
@@ -232,8 +239,8 @@ struct PaneContent: View {
             }
         case .chat:
             let ref = tab.session ?? SessionRef(id: "")
-            let state = app.state(of: ref.machine) ?? MonitorState()
-            ChatView(items: ChatTimeline.build(session: state.terminals[ref.id], agents: state.agents(of: ref.id), activity: state.activity(of: ref.id)))
+            ChatView(items: app.chatItems(ref), session: ref, viewChanges: { app.viewDiff(ref) })
+                .task(id: app.planStamp(ref)) { await app.refreshPlan(ref) }
         }
     }
 }

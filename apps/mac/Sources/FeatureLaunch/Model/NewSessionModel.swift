@@ -81,6 +81,7 @@ public final class NewSessionModel {
             if !applyingDefault { defaults.set(agent.rawValue, forKey: Self.agentPref) }
             model = Self.savedModel(agent, defaults)
             if let t = selectedTemplate, t.agent != agent.rawValue { selectedTemplateId = nil }
+            account = nil
         }
     }
     public var selectedTemplateId: String?
@@ -101,8 +102,10 @@ public final class NewSessionModel {
     public var worktreeName = "" {
         didSet { if worktreeName != oldValue { error = nil } }
     }
-    public private(set) var creating = false
-    public private(set) var error: String?
+    public internal(set) var creating = false
+    public internal(set) var error: String?
+    public internal(set) var accounts = LaunchAccounts.empty
+    public internal(set) var account: String?
     @ObservationIgnored let defaults: UserDefaults
     @ObservationIgnored private let git: any GitSource
     @ObservationIgnored let hooks: LaunchHooks
@@ -223,18 +226,24 @@ public final class NewSessionModel {
 
     public func prepare() async -> LaunchRequest? {
         guard canCreate else { return nil }
-        guard worktree else { return request() }
-        guard let repo = projectPath, let path = worktreePath else { return nil }
         creating = true
         error = nil
         defer { creating = false }
+        guard let change = await ensureAccount() else { return nil }
+        guard worktree else { return LaunchRequest(machine: machineId, cwd: projectPath, agent: agent, model: model, template: selectedTemplate, project: projectPath) }
+        guard let repo = projectPath, let path = worktreePath else {
+            await revertAccount(change)
+            return nil
+        }
         do {
             try await git.addWorktree(repo: repo, path: path, branch: branchName)
         } catch GitError.rejected(let s) {
             error = s
+            await revertAccount(change)
             return nil
         } catch {
             self.error = L.s(error as? GitError == .invalidName ? "launch.worktree.invalid" : "launch.worktree.failed")
+            await revertAccount(change)
             return nil
         }
         return LaunchRequest(machine: machineId, cwd: path, agent: agent, model: model, template: selectedTemplate, project: repo)

@@ -60,7 +60,7 @@ struct GitLogFilterBar: View {
         VStack(spacing: 0) {
             HStack(spacing: Space.sm) {
                 KitTextField(L.s("log.filter.text"), text: Binding(get: { model.filters.text }, set: { model.setFilters(["text": $0]) }), icon: .search, id: "git.log.text")
-                    .frame(minWidth: 140)
+                    .frame(minWidth: GitLogMetrics.textMin)
                 FilterChip(L.s("log.filter.regex"), selected: model.filters.regex) { model.setFilters(["regex": !model.filters.regex]) }
                     .kitID("chip", "git.log.regex")
                 FilterChip(L.s("log.filter.matchCase"), selected: model.filters.matchCase) { model.setFilters(["matchCase": !model.filters.matchCase]) }
@@ -76,16 +76,18 @@ struct GitLogFilterBar: View {
                 KitSelect(L.s("log.filter.branch"), id: "git.log.branch", placeholder: L.s("log.filter.branch"), options: model.branchOptions(), selection: Binding(
                     get: { model.filters.branch ?? "" }, set: { model.pick("branch", $0) }
                 ))
-                .frame(maxWidth: 190)
+                .frame(maxWidth: GitLogMetrics.branchMax)
                 KitSelect(L.s("log.filter.user"), id: "git.log.user", placeholder: L.s("log.filter.user"), options: model.userOptions(), selection: Binding(
                     get: { model.filters.author ?? "" }, set: { model.pick("author", $0) }
                 ))
-                .frame(maxWidth: 160)
+                .frame(maxWidth: GitLogMetrics.userMax)
                 KitSelect(L.s("log.filter.date"), id: "git.log.date", placeholder: L.s("log.filter.date"), options: model.dateOptions(), selection: Binding(
                     get: { model.filters.date }, set: { model.setFilters(["date": $0 ?? "any"]) }
                 ))
-                .frame(maxWidth: 160)
+                .frame(maxWidth: GitLogMetrics.dateMax)
                 KitMenuButton(pathTitle, icon: .folder, variant: .ghost, entries: pathEntries)
+                    .accessibilityLabel(L.s("log.filter.paths"))
+                    .accessibilityValue(model.filters.paths.isEmpty ? L.s("log.filter.anyPath") : pathTitle)
                     .kitID("menu", "git.log.paths")
                 Spacer(minLength: 0)
                 if model.flat {
@@ -107,9 +109,11 @@ struct GitLogFilterBar: View {
     private var range: some View {
         HStack(spacing: Space.sm) {
             KitText(L.s("log.filter.from"), .small, tone: .tertiary)
-            KitTextField("YYYY-MM-DD", text: Binding(get: { model.filters.from }, set: { model.setFilters(["from": $0]) }), id: "git.log.from").frame(width: 120)
+            KitTextField("YYYY-MM-DD", text: Binding(get: { model.filters.from }, set: { model.setFilters(["from": $0]) }), id: "git.log.from").frame(width: GitLogMetrics.dateField)
+                .accessibilityElement(children: .contain).accessibilityLabel(L.s("log.filter.from"))
             KitText(L.s("log.filter.to"), .small, tone: .tertiary)
-            KitTextField("YYYY-MM-DD", text: Binding(get: { model.filters.to }, set: { model.setFilters(["to": $0]) }), id: "git.log.to").frame(width: 120)
+            KitTextField("YYYY-MM-DD", text: Binding(get: { model.filters.to }, set: { model.setFilters(["to": $0]) }), id: "git.log.to").frame(width: GitLogMetrics.dateField)
+                .accessibilityElement(children: .contain).accessibilityLabel(L.s("log.filter.to"))
             Spacer(minLength: 0)
         }
         .padding(.horizontal, Space.md)

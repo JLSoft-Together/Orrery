@@ -48,9 +48,9 @@ struct GroupFrameView: View {
             KitText(L.f("ws.frame.count", frame.keys.count), .small, tone: .tertiary)
             KitText(title, .smallStrong, truncation: .tail)
                 .fixedSize()
-                .frame(width: length, height: 16)
+                .frame(width: length, height: Size.frameRail)
                 .rotationEffect(.degrees(-90))
-                .frame(width: 16, height: length)
+                .frame(width: Size.frameRail, height: length)
         }
         .padding(.top, Space.md)
         .frame(width: rect.width)
@@ -66,7 +66,7 @@ struct GroupFrameView: View {
                 KitTextField(L.s("ws.frame.rename"), text: $draft, autoFocus: true, id: "ws-frame-name") {
                     commit()
                 }
-                .frame(maxWidth: 180)
+                .frame(maxWidth: Size.frameName)
             } else {
                 KitText(title, .smallStrong, truncation: .middle)
                     .onTapGesture(count: 2) {

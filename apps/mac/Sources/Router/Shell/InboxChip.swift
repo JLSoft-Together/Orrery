@@ -23,6 +23,8 @@ struct InboxChip: View {
         .buttonStyle(.plain)
         .help(L.f("inbox.chip.help", CommandId.answerNext.shortcut?.display ?? ""))
         .accessibilityLabel(A11yText.joined(A11yText.tone(tone), L.f("inbox.chip", total)))
+        .accessibilityValue(A11yText.fold(app.shell.inboxOpen && app.shell.inboxAnchor == anchor) ?? "")
+        .accessibilityHint(L.f("inbox.chip.help", CommandId.answerNext.shortcut?.display ?? ""))
         .kitID("chip", anchor == .titleBar ? "inbox-title" : "inbox")
         .popover(isPresented: Binding(get: { app.shell.inboxOpen && app.shell.inboxAnchor == anchor }, set: { if !$0, app.shell.inboxAnchor == anchor { app.shell.closeInbox() } }), arrowEdge: anchor == .titleBar ? .bottom : .top) {
             InboxPanel(model: app.inbox, actions: panelActions, openPage: { app.openInboxPage() })

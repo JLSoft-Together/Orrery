@@ -6,16 +6,25 @@ public enum CanvasDropPayload: Equatable, Sendable {
     case tab(String)
     case project(String)
     case file(String)
+    case session(SessionRef)
 
+    public static let sessionPrefix = "ws.session:"
     public static let tabPrefix = "ws.tab:"
     public static let filePrefix = "ws.file:"
     public static let projectPrefix = "project:"
 
     public static func tabPayload(_ id: String) -> String { tabPrefix + id }
     public static func filePayload(_ path: String) -> String { filePrefix + path }
+    public static func sessionPayload(_ ref: SessionRef) -> String { sessionPrefix + SessionPins.key(ref) }
 
     public static func parse(_ text: String) -> CanvasDropPayload? {
         if text.hasPrefix(tabPrefix) { return nonEmpty(text.dropFirst(tabPrefix.count)).map(CanvasDropPayload.tab) }
+        if text.hasPrefix(sessionPrefix) {
+            let raw = String(text.dropFirst(sessionPrefix.count))
+            guard let i = raw.firstIndex(of: "|") else { return nil }
+            let machine = String(raw[..<i]), id = String(raw[raw.index(after: i)...])
+            return machine.isEmpty || id.isEmpty ? nil : .session(SessionRef(machine: machine, id: id))
+        }
         if text.hasPrefix(filePrefix) { return nonEmpty(text.dropFirst(filePrefix.count)).map(CanvasDropPayload.file) }
         if text.hasPrefix(projectPrefix) {
             guard let raw = nonEmpty(text.dropFirst(projectPrefix.count)), raw.hasPrefix("p:") else { return nil }
@@ -121,6 +130,15 @@ extension WorkspaceLayout {
             return existing.id
         }
         let tab = PaneTab(id: nextId("t"), source: source, title: title, cwd: cwd)
+        return insertTab(tab, onto: target, zone: zone) ? tab.id : nil
+    }
+
+    @discardableResult
+    public mutating func placeSession(_ ref: SessionRef, title: String, cwd: String?, onto target: String, zone: String) -> String? {
+        if let existing = allTabs.first(where: { $0.session == ref }) {
+            return moveTab(existing.id, onto: target, zone: zone) ? existing.id : nil
+        }
+        let tab = PaneTab(id: nextId("t"), source: .session(ref), title: title, cwd: cwd)
         return insertTab(tab, onto: target, zone: zone) ? tab.id : nil
     }
 

@@ -4,9 +4,21 @@ import OrreryUI
 
 public struct ChatView: View {
     let items: [ChatItem]
+    let session: SessionRef?
+    let viewChanges: () -> Void
+    let focus: PlanFocus
+    @State private var scroll: ScrollRequest<String>?
 
-    public init(items: [ChatItem]) {
+    public init(items: [ChatItem], session: SessionRef? = nil, focus: PlanFocus = .shared, viewChanges: @escaping () -> Void = {}) {
         self.items = items
+        self.session = session
+        self.focus = focus
+        self.viewChanges = viewChanges
+    }
+
+    private func consumeFocus() {
+        guard let session, let request = focus.consume(for: session), let id = ChatTimeline.lastPlanItemId(in: items) else { return }
+        scroll = ScrollRequest(id: id, serial: request.serial)
     }
 
     public var body: some View {
@@ -16,8 +28,8 @@ public struct ChatView: View {
                 if items.isEmpty {
                     EmptyState(.chat, title: L.s("chat.empty.title"), message: L.s("chat.empty.message"))
                 } else {
-                    KitList(items, spacing: Dim.Chat.rowGap, anchorBottom: true) { item in
-                        ChatRow(item: item, column: column)
+                    KitList(items, spacing: Dim.Chat.rowGap, anchorBottom: true, scrollTo: scroll) { item in
+                        ChatRow(item: item, column: column, viewChanges: viewChanges)
                             .frame(width: column, alignment: .leading)
                             .frame(maxWidth: .infinity)
                     }
@@ -31,6 +43,8 @@ public struct ChatView: View {
             .frame(maxWidth: .infinity)
         }
         .kitSurface(.surface)
+        .onChange(of: focus.request) { consumeFocus() }
+        .task { consumeFocus() }
     }
 
     private var composer: some View {
@@ -47,6 +61,7 @@ public struct ChatView: View {
 struct ChatRow: View {
     let item: ChatItem
     var column: CGFloat = Dim.Chat.column
+    var viewChanges: () -> Void = {}
 
     var body: some View {
         switch item.kind {
@@ -82,6 +97,14 @@ struct ChatRow: View {
             .padding(.leading, Space.x5)
         case .note(let kind):
             KitText(L.s("chat.note.\(kind)"), .caption, tone: .tertiary).padding(.leading, Space.x5)
+        case .plan(let model):
+            PlanCardView(model)
+                .frame(maxWidth: Dim.Chat.column, alignment: .leading)
+                .padding(.leading, Space.x5)
+        case .changedFiles(let model):
+            ChangedFilesView(model, viewChanges: viewChanges)
+                .frame(maxWidth: Dim.Chat.column, alignment: .leading)
+                .padding(.leading, Space.x5)
         case .needsYou(let reason):
             Panel {
                 VStack(alignment: .leading, spacing: Space.md) {

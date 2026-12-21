@@ -20,6 +20,8 @@ public final class WorkspaceModel {
     public let rightSide: RightSideModel
     @ObservationIgnored let defaults: UserDefaults
     @ObservationIgnored var undoTask: Task<Void, Never>?
+    @ObservationIgnored public var onDropRejected: (() -> Void)?
+    @ObservationIgnored public var sessionMeta: ((SessionRef) -> (title: String, cwd: String?)?)?
 
     public init(defaults: UserDefaults = .standard) {
         self.defaults = defaults

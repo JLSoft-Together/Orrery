@@ -5,6 +5,9 @@ use serde_json::Value;
 
 use crate::js::cut_utf16;
 
+pub use super::plan::ChatPlanItem;
+use super::plan::parse_plan;
+
 pub const TOOL_CATS: [&str; 7] = ["edit", "run", "read", "search", "web", "agent", "other"];
 pub const SYS_KINDS: [&str; 4] = ["stop", "error", "limit", "compact"];
 
@@ -57,6 +60,15 @@ pub enum ChatBody {
         files: Vec<ChatFile>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
         more: Option<u64>,
+    },
+    Plan {
+        source: String,
+        items: Vec<ChatPlanItem>,
+        done: u32,
+        total: u32,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        recap: Option<String>,
+        subagents_running: u32,
     },
     Sys {
         kind: String,
@@ -170,6 +182,7 @@ pub fn parse_chat_item(raw: &Value) -> Option<ChatItem> {
             let files = o.get("files").and_then(Value::as_array).map(|a| a.iter().filter_map(parse_file).collect()).unwrap_or_default();
             ChatBody::Files { root: text(o.get("root"), 1000).unwrap_or_default(), files, more }
         }
+        "plan" => parse_plan(o),
         "sys" => {
             let kind = o.get("kind").and_then(Value::as_str).filter(|k| SYS_KINDS.contains(k)).unwrap_or("error").to_string();
             ChatBody::Sys { kind, text: text(o.get("text"), 300).filter(|t| !t.is_empty()) }
@@ -248,15 +261,20 @@ pub fn chat_view(log: &ChatLog) -> Vec<ChatItem> {
     let mut held: Vec<ChatItem> = Vec::new();
     for item in sorted {
         match item.body {
-            ChatBody::Files { .. } => {
+            ChatBody::Files { .. } | ChatBody::Plan { .. } => {
                 held.push(item.clone());
                 continue;
             }
-            ChatBody::Me { .. } => out.append(&mut held),
+            ChatBody::Me { .. } => flush(&mut out, &mut held),
             _ => {}
         }
         out.push(item.clone());
     }
-    out.append(&mut held);
+    flush(&mut out, &mut held);
     out
+}
+
+fn flush(out: &mut Vec<ChatItem>, held: &mut Vec<ChatItem>) {
+    held.sort_by_key(|i| !matches!(i.body, ChatBody::Plan { .. }));
+    out.append(held);
 }

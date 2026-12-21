@@ -195,6 +195,7 @@ extension Dim {
         public static let fontSize: CGFloat = 14
         public static let lineHeight: Double = 1.0
         public static let pad: CGFloat = 4
+        public static let freqChipMax: CGFloat = 220
     }
 
     public enum Chat {

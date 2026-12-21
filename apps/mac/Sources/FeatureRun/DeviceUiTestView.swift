@@ -49,11 +49,37 @@ struct DeviceUiTestView: View {
                 Segmented(DeviceUiTestModel.fontScales.map { ($0, L.f("devtools.ui.fontValue", Int(($0 * 100).rounded()))) }, selection: Binding(get: { s.fontScale }, set: { v in Task { await model.set(.fontScale(v)) } }), disabled: model.working ? Set(DeviceUiTestModel.fontScales) : [], label: L.s("devtools.ui.font"), id: "device-ui-test-font")
             }
             Hairline()
-            info(L.s("devtools.ui.density"), density(s))
-            info(L.s("devtools.ui.locale"), s.localeSupported ? (s.localeCurrent ?? "-") : L.s("devtools.ui.localeNeedsPkg"))
+            densityRow(s)
+            localeRow(s)
             changed(s)
         }
         .kitID("panel", "device-ui-test-controls")
+    }
+
+    private func densityRow(_ s: UiTestState) -> some View {
+        VStack(alignment: .leading, spacing: Space.xs) {
+            info(L.s("devtools.ui.density"), density(s))
+            HStack(spacing: Space.md) {
+                KitTextField(L.f("devtools.ui.densityPlaceholder", UiInput.densityRange.lowerBound, UiInput.densityRange.upperBound), text: $model.densityText, id: "device-ui-test-density") { Task { await model.applyDensity() } }
+                    .frame(width: DeviceToolLayout.densityField)
+                KitButton(L.s("devtools.ui.apply"), disabled: model.working || model.densityValue == nil, id: "device-ui-test-density-apply") { Task { await model.applyDensity() } }
+                KitButton(L.s("devtools.ui.densityReset"), icon: .undo, disabled: model.working || s.densityOverride == nil, id: "device-ui-test-density-reset") { Task { await model.resetDensity() } }
+            }
+        }
+    }
+
+    private func localeRow(_ s: UiTestState) -> some View {
+        VStack(alignment: .leading, spacing: Space.xs) {
+            info(L.s("devtools.ui.locale"), s.localeSupported ? (s.localeCurrent ?? "-") : L.s("devtools.ui.localeNeedsPkg"))
+            if s.localeSupported {
+                HStack(spacing: Space.md) {
+                    KitTextField(L.s("devtools.ui.localePlaceholder"), text: $model.localeText, id: "device-ui-test-locale") { Task { await model.applyLocale() } }
+                        .frame(width: DeviceToolLayout.densityField)
+                    KitButton(L.s("devtools.ui.apply"), disabled: model.working || !model.canSetLocale, id: "device-ui-test-locale-apply") { Task { await model.applyLocale() } }
+                }
+                if !model.localeOk { KitText(L.s("devtools.ui.localeInvalid"), .caption, tone: .status(.error)) }
+            }
+        }
     }
 
     private func density(_ s: UiTestState) -> String {

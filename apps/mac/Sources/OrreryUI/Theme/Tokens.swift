@@ -89,6 +89,14 @@ public enum Size {
     public static let colorPad: CGFloat = 140
     public static let colorPickerWidth: CGFloat = 240
     public static let fontField: CGFloat = 200
+    public static let popupScroll: CGFloat = 256
+    public static let dragChip: CGFloat = 240
+    public static let frameRail: CGFloat = 16
+    public static let frameName: CGFloat = 180
+    public static let shareBar: CGFloat = 520
+    public static let quotaLabel: CGFloat = 24
+    public static let quotaBar: CGFloat = 120
+    public static let dragIcon: CGFloat = 14
 }
 
 public enum IconSize: CGFloat, Sendable {

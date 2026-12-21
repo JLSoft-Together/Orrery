@@ -4,7 +4,7 @@ use std::time::Duration;
 use core_pty::control::{CoreToMain, MainToCore, Resolved};
 use core_pty::hub::{Control, Event, Hub};
 use core_pty::ws::{self, Auth};
-use term_core::client::{Endpoint, Launch, PtyClient, SpawnSpec, NATIVE_ORIGIN};
+use term_core::client::{AttachMode, Endpoint, Launch, PtyClient, SpawnSpec, NATIVE_ORIGIN};
 use term_core::record::{capture, validate, Recording, Stop};
 use term_core::{ModelConfig, Platform, TermModel};
 use tokio::net::TcpListener;

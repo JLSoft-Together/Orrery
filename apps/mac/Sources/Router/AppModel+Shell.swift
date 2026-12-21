@@ -2,6 +2,7 @@ import Foundation
 import OrreryBridge
 import OrreryUI
 import FeatureRail
+import FeatureWorkspace
 
 extension AppModel {
     public var shell: ShellChrome { ShellChrome.shared }
@@ -22,6 +23,17 @@ extension AppModel {
         shell.share.toggle()
         let on = shell.share.on
         showToast(ToastItem(on ? .shareOn : .read, title: L.s(on ? "share.toast.on" : "share.toast.off")))
+    }
+
+    public func mergeSession(_ source: SessionRef, into target: SessionRef) {
+        guard rail.dropVerdict(source: source, target: target) != .reject else { return rejectDrop() }
+        openSession(target)
+        guard let group = workspace.layout.focusedGroup?.id else { return rejectDrop() }
+        workspace.dropExternal(.session(source), onto: group, zone: "center")
+    }
+
+    func rejectDrop() {
+        showToast(ToastItem(.info, title: L.s("drop.rejected"), tone: .status(.waiting), seconds: 4))
     }
 
     public func railProjectMenu(_ ref: SessionRef) -> [MenuEntry] {

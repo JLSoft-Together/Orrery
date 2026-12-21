@@ -32,12 +32,13 @@ struct TermGutterMark: Equatable {
     enum Kind: Equatable { case ok, failed, bookmark }
     let abs: Int
     let kind: Kind
+    var hash: UInt64 = 0
 }
 
 enum TermGutter {
     static func marks(_ m: ShellMarks) -> [TermGutterMark] {
-        var out = m.commands.filter { $0.line >= 0 }.map { TermGutterMark(abs: $0.line, kind: $0.exitCode == 0 ? .ok : .failed) }
-        out += m.bookmarks.filter { $0.line >= 0 }.map { TermGutterMark(abs: $0.line, kind: .bookmark) }
+        var out = m.commands.filter { $0.line >= 0 }.map { TermGutterMark(abs: $0.line, kind: $0.exitCode == 0 ? .ok : .failed, hash: $0.hash) }
+        out += m.bookmarks.filter { $0.line >= 0 }.map { TermGutterMark(abs: $0.line, kind: .bookmark, hash: $0.hash) }
         return out
     }
 }
@@ -49,7 +50,27 @@ final class TermOverlayView: NSView {
         didSet { if hover != oldValue { needsDisplay = true } }
     }
     var gutter: [TermGutterMark] = [] {
-        didSet { if gutter != oldValue { needsDisplay = true } }
+        didSet {
+            guard gutter != oldValue else { return }
+            gutterRevision &+= 1
+            needsDisplay = true
+        }
+    }
+    private var gutterRevision = 0
+    private var anchorCache = TermAnchorCache()
+
+    private func placements(_ g: TermGeometry) -> [TermPlacement?] {
+        let key = TermAnchorKey(revision: gutterRevision, topAbs: g.topAbs, rows: g.rows, liveTop: term?.anchorLiveTop() ?? 0)
+        let marks = gutter
+        let reach = TermAnchor.radius
+        return anchorCache.resolve(key) {
+            let rows = marks.contains { $0.hash != 0 } ? term?.anchorRows(max(g.topAbs - reach, 0)..<(g.topAbs + g.rows + reach)) ?? [:] : [:]
+            return marks.map { mark in
+                guard mark.abs >= g.topAbs - reach, mark.abs < g.topAbs + g.rows + reach else { return nil }
+                let placed = TermAnchor.place(mark, rows: rows)
+                return TermPlacement(abs: placed.abs, drifted: placed.drifted)
+            }
+        }
     }
     var colors = Colors()
 
@@ -73,13 +94,17 @@ final class TermOverlayView: NSView {
     override func draw(_ dirtyRect: NSRect) {
         guard hasContent, let g = term?.geometry() else { return }
         let barW: CGFloat = 3
-        for mark in gutter {
-            guard let r = g.rect(abs: mark.abs, colStart: 0, colEnd: 1) else { continue }
+        let placements = placements(g)
+        for (i, mark) in gutter.enumerated() {
+            guard i < placements.count, let placed = placements[i] else { continue }
+            guard let r = g.rect(abs: placed.abs, colStart: 0, colEnd: 1) else { continue }
+            let base: NSColor
             switch mark.kind {
-            case .ok: colors.ok.withAlphaComponent(0.8).setFill()
-            case .failed: colors.failed.setFill()
-            case .bookmark: colors.bookmark.setFill()
+            case .ok: base = colors.ok.withAlphaComponent(0.8)
+            case .failed: base = colors.failed
+            case .bookmark: base = colors.bookmark
             }
+            (placed.drifted ? base.withAlphaComponent(0.25) : base).setFill()
             let x = mark.kind == .bookmark ? bounds.maxX - barW : 0
             CGRect(x: x, y: r.minY + 1, width: barW, height: max(r.height - 2, 1)).fill()
         }

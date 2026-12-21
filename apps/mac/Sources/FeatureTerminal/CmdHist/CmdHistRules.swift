@@ -6,6 +6,15 @@ public struct CmdHistEntry: Equatable, Identifiable, Sendable {
     public let code: Int
     public let ms: UInt64
     public let at: UInt64
+    public let raw: String
+
+    public init(cmd: String, code: Int, ms: UInt64, at: UInt64, raw: String? = nil) {
+        self.cmd = cmd
+        self.code = code
+        self.ms = ms
+        self.at = at
+        self.raw = raw ?? cmd
+    }
 
     public var id: String { "\(at)|\(cmd)" }
     public var failed: Bool { code != 0 }
@@ -29,6 +38,14 @@ public enum CmdHistRules {
         return (stripControls(body), !bracketed && multi)
     }
 
+    public static func runnable(_ cmd: String) -> String? {
+        let unified = cmd.replacingOccurrences(of: "\r\n", with: "\n").replacingOccurrences(of: "\r", with: "\n")
+        let line = unified.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !line.isEmpty, !line.contains("\n") else { return nil }
+        let clean = stripControls(line).trimmingCharacters(in: .whitespaces)
+        return clean.isEmpty ? nil : clean
+    }
+
     static func stripControls(_ text: String) -> String {
         var out = String.UnicodeScalarView()
         for u in text.unicodeScalars {
@@ -50,7 +67,7 @@ public enum CmdHistRules {
             guard let raw = v["cmd"]?.string, let at = v["at"]?.number, at >= 0 else { continue }
             let cmd = mask(raw).trimmingCharacters(in: .whitespacesAndNewlines)
             guard !cmd.isEmpty else { continue }
-            out.append(CmdHistEntry(cmd: cmd, code: v["code"]?.int ?? 0, ms: UInt64(max(0, v["ms"]?.number ?? 0)), at: UInt64(at)))
+            out.append(CmdHistEntry(cmd: cmd, code: v["code"]?.int ?? 0, ms: UInt64(max(0, v["ms"]?.number ?? 0)), at: UInt64(at), raw: raw))
             if out.count >= maxRows { break }
         }
         return out

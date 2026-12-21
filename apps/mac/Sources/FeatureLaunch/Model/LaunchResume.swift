@@ -64,11 +64,17 @@ public struct LaunchHooks {
     public var isRepo: (String) -> Bool
     public var stamp: () -> Int
     public var retry: () -> Void
+    public var accounts: @MainActor () async -> LaunchAccounts?
+    public var pickAccount: @MainActor (String, String) async -> Bool
 
     public init(
         resume: @escaping (String) -> LaunchResumeList = { _ in .none }, isRepo: @escaping (String) -> Bool = { _ in false },
-        stamp: @escaping () -> Int = { 0 }, retry: @escaping () -> Void = {}
+        stamp: @escaping () -> Int = { 0 }, retry: @escaping () -> Void = {},
+        accounts: @escaping @MainActor () async -> LaunchAccounts? = { nil },
+        pickAccount: @escaping @MainActor (String, String) async -> Bool = { _, _ in false }
     ) {
+        self.accounts = accounts
+        self.pickAccount = pickAccount
         self.resume = resume
         self.isRepo = isRepo
         self.stamp = stamp

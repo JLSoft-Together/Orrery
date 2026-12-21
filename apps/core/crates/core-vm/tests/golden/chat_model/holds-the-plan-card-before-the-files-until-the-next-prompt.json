@@ -1,0 +1,120 @@
+{
+  "format": "orrery-golden/1",
+  "module": "chat_model",
+  "fn": "chatView",
+  "case": "holds-the-plan-card-before-the-files-until-the-next-prompt",
+  "source": "hand-written",
+  "sourceHash": "hand-written:chat-plan-card",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "input": [
+    {
+      "gen": "g",
+      "agent": null,
+      "older": null,
+      "items": {
+        "m1": {
+          "id": "m1",
+          "k": "me",
+          "rev": 0,
+          "seq": 1,
+          "text": "q"
+        },
+        "f1": {
+          "id": "f1",
+          "k": "files",
+          "rev": 0,
+          "seq": 2,
+          "root": "",
+          "files": []
+        },
+        "p1": {
+          "id": "p1",
+          "k": "plan",
+          "rev": 0,
+          "seq": 3,
+          "source": "todo",
+          "items": [
+            {
+              "text": "A",
+              "status": "done"
+            }
+          ],
+          "done": 1,
+          "total": 1,
+          "subagents_running": 0
+        },
+        "a1": {
+          "id": "a1",
+          "k": "ai",
+          "rev": 0,
+          "seq": 4,
+          "text": "answer"
+        },
+        "m2": {
+          "id": "m2",
+          "k": "me",
+          "rev": 0,
+          "seq": 10,
+          "text": "next"
+        }
+      }
+    }
+  ],
+  "output": [
+    {
+      "id": "m1",
+      "k": "me",
+      "rev": 0,
+      "seq": 1,
+      "text": "q"
+    },
+    {
+      "id": "a1",
+      "k": "ai",
+      "rev": 0,
+      "seq": 4,
+      "text": "answer"
+    },
+    {
+      "id": "p1",
+      "k": "plan",
+      "rev": 0,
+      "seq": 3,
+      "source": "todo",
+      "items": [
+        {
+          "text": "A",
+          "status": "done"
+        }
+      ],
+      "done": 1,
+      "total": 1,
+      "subagents_running": 0
+    },
+    {
+      "id": "f1",
+      "k": "files",
+      "rev": 0,
+      "seq": 2,
+      "root": "",
+      "files": []
+    },
+    {
+      "id": "m2",
+      "k": "me",
+      "rev": 0,
+      "seq": 10,
+      "text": "next"
+    }
+  ],
+  "asserted": [],
+  "compare": {
+    "float": 1e-09,
+    "unordered": [],
+    "known_diff": []
+  }
+}

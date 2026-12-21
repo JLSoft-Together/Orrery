@@ -277,6 +277,7 @@ pub struct UsageView {
     pub project_rows: Vec<ProjectRow>,
     pub today_cost: f64,
     pub today_tokens: u64,
+    pub today_unpriced: bool,
 }
 
 pub use super::usage_view::{select_day, start_day};

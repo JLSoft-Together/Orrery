@@ -32,6 +32,8 @@ pub const CHANNELS: &[&str] = &[
     "ccm:appdata-prefs-read",
     "ccm:appdata-prefs-write",
     "ccm:appdata-prefs-restore",
+    "ccm:appdata-export",
+    "ccm:appdata-import",
 ];
 
 pos_req!(RecSaveReq { 0 token: s, 1 name: s });
@@ -47,6 +49,7 @@ pos_req!(AppDbOpenReq { 0 id: s, 1 pkg: s, 2 name: s });
 pos_req!(AppDbRowsReq { 0 handle: s, 1 table: s, 2 page: u });
 pos_req!(AppDbQueryReq { 0 handle: s, 1 sql: v });
 pos_req!(AppPrefsReq { 0 id: s, 1 pkg: s, 2 name: s });
+pos_req!(AppDataImportReq { 0 id: s, 1 pkg: s, 2 device: s });
 pos_req!(AppPrefsWriteReq { 0 id: s, 1 pkg: s, 2 name: s, 3 edit: v });
 
 pub fn register(desk: &mut Desk) {
@@ -75,4 +78,6 @@ pub fn register(desk: &mut Desk) {
     bind::<AppPrefsReq, AppPrefs>(desk, MODULE, "ccm:appdata-prefs-read");
     bind::<AppPrefsWriteReq, AppPrefs>(desk, MODULE, "ccm:appdata-prefs-write");
     bind::<AppPrefsReq, AppPrefs>(desk, MODULE, "ccm:appdata-prefs-restore");
+    bind::<AppDataListReq, AppDataExport>(desk, MODULE, "ccm:appdata-export");
+    bind::<AppDataImportReq, AppDataImport>(desk, MODULE, "ccm:appdata-import");
 }

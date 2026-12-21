@@ -39,6 +39,7 @@ pub struct Bookmark {
     pub kind: BookmarkKind,
     pub line: i64,
     pub detail: String,
+    pub hash: u64,
 }
 
 #[derive(Debug)]
@@ -82,12 +83,18 @@ impl BookmarkList {
         }
         self.seq += 1;
         let id = self.seq;
-        self.items.push(Bookmark { id, kind, line, detail: detail.to_owned() });
+        self.items.push(Bookmark { id, kind, line, detail: detail.to_owned(), hash: 0 });
         while self.items.len() > self.max {
             let top = self.sorted()[0].id;
             self.drop_mark(top);
         }
         Some(id)
+    }
+
+    pub fn set_hash(&mut self, id: u64, hash: u64) {
+        if let Some(b) = self.items.iter_mut().find(|b| b.id == id) {
+            b.hash = hash;
+        }
     }
 
     pub fn at(&self, line: i64) -> Option<&Bookmark> {

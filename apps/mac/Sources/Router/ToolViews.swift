@@ -34,7 +34,7 @@ struct ToolOverlays: View {
         case .queue(let id):
             QueueDialog(store: app.queues, paneKey: id, title: app.workspace.layout.allTabs.first { $0.id == id }?.title ?? "", fill: { app.pasteInto(tabId: id, $0) }, dismiss: { app.overlay = nil })
         case .cmdHistory(let id):
-            CmdHistPicker(model: app.cmdHistModel(for: id), insert: { app.insertHistory(tabId: id, $0) }, dismiss: { app.overlay = nil })
+            CmdHistPicker(model: app.cmdHistModel(for: id), insert: { app.insertHistory(tabId: id, $0) }, run: { app.runHistory(tabId: id, $0) }, dismiss: { app.overlay = nil })
         case .secretGuard:
             SecretGuardDialog(hits: app.secretHits, unstage: { app.unstageSecret($0) }, cancel: { app.finishSecret(false) }, proceed: { app.finishSecret(true) })
         default:

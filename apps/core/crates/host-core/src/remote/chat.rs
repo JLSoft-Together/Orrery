@@ -190,7 +190,7 @@ impl Phone {
     }
 
     pub(super) async fn on_chat(&mut self, msg: ChatMsg) -> bool {
-        let msg = if self.guest.is_some() { super::guest_filter::scrub_chat(msg) } else { msg };
+        let msg = super::guest_filter::gate_chat(msg, self.guest.is_some(), self.role() == super::role::Role::View);
         match msg {
             ChatMsg::Reply { id, result, watch } => {
                 self.x.chat.jobs = self.x.chat.jobs.saturating_sub(1);

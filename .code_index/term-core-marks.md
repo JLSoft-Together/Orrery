@@ -12,7 +12,8 @@ Model gốc, bất biến chung: `term-core.md`. Port `shellMarks.ts`, `termBook
 | `apps/core/crates/term-core/src/marks/prompt.rs` | `elapsed_text`, `output_prompt` (max 4000, giữ đuôi, redact từng dòng, chỉ redact phần đuôi cần dùng) |
 | `apps/core/crates/term-core/src/marks/redact.rs` | `redact_line` (port `runCrash.ts::redactLine`), `sanitize` (port `agentHandoff.ts::sanitize`), `truncate` theo UTF-16, `is_js_space` / `js_trim` |
 | `apps/core/crates/term-core/src/marks/mod.rs` | hằng `COMMANDS_MAX`, `COMMAND_TEXT_MAX`, `LONG_COMMAND_MS`, `OUTPUT_PROMPT_MAX`, `REPLAY_MS`; `escape_value`; `unescape_value` = `term_proto::osc_parse::unescape` |
-| `apps/core/crates/term-core/src/bookmarks.rs` | `BookmarkList` (max 50, trùng dòng bị từ chối, tràn thì bỏ dòng trên cùng), `TermBookmarks` (`toggle`, `add_error`, `add_server`, `jump` + `note_jump` bỏ qua bookmark vừa nhảy), `current_line` |
+| `apps/core/crates/term-core/src/bookmarks.rs` | `BookmarkList` (max 50, trùng dòng bị từ chối, tràn thì bỏ dòng trên cùng), `TermBookmarks` (`toggle`, `add_error`, `add_server`, `jump` + `note_jump` bỏ qua bookmark vừa nhảy), `current_line`; `Bookmark.hash` + `FinishedCommand.hash` = `anchor::row_hash` của hàng lúc tạo (0 = chưa biết) |
+| `apps/core/crates/term-core/src/anchor.rs` | MAC-B13B: `row_hash(text)` (FNV-1a 64, bỏ trailing space / tab / NUL, không style, không bao giờ 0), `relocate_row(hash, old, first_abs, hashes)` dò ±5 hàng gần nhất (hoà thì abs nhỏ hơn), hash 0 = tin `old`, không thấy = None; façade `pub use`, FFI `term_row_hash` / `term_relocate_row`; `Track` ghi hash khi toggle / error bookmark / lệnh xong |
 | `apps/core/crates/term-core/src/history.rs` | `CmdEntry`, `filter_history`, `move_selection`, `pick_mode`, `paste_text`, `clock_text(at, now, offset_min)`, `finish_plan` (bookmark lỗi + mục lịch sử) |
 
 ## Bất biến

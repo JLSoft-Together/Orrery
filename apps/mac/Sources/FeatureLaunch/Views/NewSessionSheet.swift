@@ -24,6 +24,10 @@ public struct NewSessionSheet: View {
     }
 
     private var main: some View {
+        mainCard.task { await model.loadAccounts() }
+    }
+
+    private var mainCard: some View {
         DialogCard(.plus, title: L.s("launch.title"), dismiss: dismiss) {
             FieldGroup(L.s("launch.machine")) {
                 VStack(spacing: Space.sm) {
@@ -66,6 +70,7 @@ public struct NewSessionSheet: View {
                     )
                 }
             }
+            accountGroup
             templatesGroup
             soonBanner
             KeyAction(Self.cycleKey) { model.cycleModel() }

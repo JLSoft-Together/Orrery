@@ -1,0 +1,113 @@
+{
+  "format": "orrery-golden/1",
+  "module": "chat_model",
+  "fn": "parseChatItem",
+  "case": "parses-a-plan-item-and-clamps-text-status-and-counts",
+  "source": "hand-written",
+  "sourceHash": "hand-written:chat-plan-card",
+  "env": {
+    "tz": "Asia/Ho_Chi_Minh",
+    "now": "2026-12-09T10:00:00.000Z",
+    "locale": "en-US"
+  },
+  "steps": [
+    {
+      "input": [
+        {
+          "id": "p:1",
+          "k": "plan",
+          "seq": 3,
+          "rev": 2,
+          "source": "desktop",
+          "done": 1,
+          "total": 40,
+          "items": [
+            {
+              "text": "Read code",
+              "status": "done"
+            },
+            {
+              "text": "Write fix",
+              "status": "active"
+            },
+            {
+              "text": "Odd",
+              "status": "weird"
+            },
+            {
+              "text": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+              "status": "pending"
+            },
+            {
+              "status": "done"
+            },
+            {
+              "text": "  ",
+              "status": "done"
+            }
+          ],
+          "recap": "All set",
+          "subagents_running": 2
+        }
+      ],
+      "output": {
+        "id": "p:1",
+        "k": "plan",
+        "seq": 3,
+        "rev": 2,
+        "source": "desktop",
+        "done": 1,
+        "total": 40,
+        "items": [
+          {
+            "text": "Read code",
+            "status": "done"
+          },
+          {
+            "text": "Write fix",
+            "status": "active"
+          },
+          {
+            "text": "Odd",
+            "status": "pending"
+          },
+          {
+            "text": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "status": "pending"
+          }
+        ],
+        "recap": "All set",
+        "subagents_running": 2
+      }
+    },
+    {
+      "input": [
+        {
+          "id": "p:2",
+          "k": "plan",
+          "seq": 4,
+          "items": "nope",
+          "source": "zzz",
+          "done": 9
+        }
+      ],
+      "output": {
+        "id": "p:2",
+        "k": "plan",
+        "seq": 4,
+        "rev": 0,
+        "source": "desktop",
+        "items": [],
+        "done": 0,
+        "total": 0,
+        "subagents_running": 0
+      }
+    }
+  ],
+  "asserted": [],
+  "compare": {
+    "float": 1e-09,
+    "unordered": [],
+    "known_diff": []
+  }
+}

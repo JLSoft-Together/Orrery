@@ -31,7 +31,7 @@
 "card_menu": {"hash":"sha256:50de2062b5eaacfbb74cff159f6ece9454500b85bb4d487d93c8ffe2e269058c","cases":9},
 "chat_export": {"hash":"sha256:f6bfa137178380ab4d4bd37ece247e9ad62a65c1d32c81d6fa1e404c47ab3845","cases":1},
 "chat_markdown": {"hash":"sha256:fb5654feca60b32fae077b8838bca65139847e7df0ad80ba4be1db2e7ba764c1","cases":10},
-"chat_model": {"hash":"sha256:09007e6ff44d1a40604bc11ba0d676b291b02ee0b22c7f826d039fa544a7a9d8","cases":25},
+"chat_model": {"hash":"sha256:d262e5592b0315bd2a869ba96ce7e36599ce3ed9da54b00591f40df7aa8fad32","cases":27},
 "chat_turn_at": {"hash":"sha256:9c2b598322d5bbc667473d9cb448192cae603575ad91ad2299fbd78ef4fcbaf6","cases":1},
 "checklist": {"hash":"sha256:b2a7aec5197c6969de6942460bcb41805a6ca9ca862ae22f87e2fe8fb7502485","cases":9},
 "checks": {"hash":"sha256:20f8542884e93c571628151410bfe7d9bd7e708a8d4fb91960288a0fd8b7064c","cases":4},

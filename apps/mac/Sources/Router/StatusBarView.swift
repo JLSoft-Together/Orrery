@@ -19,6 +19,8 @@ struct StatusBarView: View {
             PaletteHintChip(app: app)
             ShareChip(app: app)
             InboxChip(app: app)
+            PhoneChip(app: app)
+            CliChip(app: app)
             headerChips
             connection
             SysChip(app: app)
@@ -35,6 +37,15 @@ struct StatusBarView: View {
             if ramMB == 0 || now.timeIntervalSince(old) >= 30 || app.clock.ticks % 3 == 0 { ramMB = Self.footprintMB() }
         }
         .task { await app.shell.loadAccounts(app.channels) }
+        .task {
+            while !Task.isCancelled {
+                if NSApp.occlusionState.contains(.visible) {
+                    await app.shell.feeds.loadPhone(app.channels)
+                    await app.shell.feeds.loadCli(app.channels)
+                }
+                try? await Task.sleep(for: .seconds(60))
+            }
+        }
         .task {
             while !Task.isCancelled {
                 if NSApp.occlusionState.contains(.visible) { app.shell.sample() }

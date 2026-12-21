@@ -123,6 +123,7 @@ pub struct UsageViewDto {
     pub project_rows: Vec<ProjectRowDto>,
     pub today_cost: f64,
     pub today_volume: u64,
+    pub today_unpriced: bool,
 }
 
 impl From<&UsageView> for UsageViewDto {
@@ -147,6 +148,7 @@ impl From<&UsageView> for UsageViewDto {
             project_rows: u.project_rows.iter().map(ProjectRowDto::from).collect(),
             today_cost: u.today_cost,
             today_volume: u.today_tokens,
+            today_unpriced: u.today_unpriced,
         }
     }
 }

@@ -12,7 +12,7 @@ struct ShareBar: View {
             } actions: {
                 KitButton(L.s("share.bar.off"), variant: .ghost) { app.toggleShare() }
             }
-            .frame(maxWidth: 520)
+            .frame(maxWidth: Size.shareBar)
             .padding(.bottom, Size.statusBar + Space.lg)
             .accessibilityAddTraits(.updatesFrequently)
             .kitID("banner", "share")

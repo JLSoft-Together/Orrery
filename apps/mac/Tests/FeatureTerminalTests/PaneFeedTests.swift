@@ -10,7 +10,11 @@ final class FeedPane: HubPane {
     let detached = Mutex(0)
     let killed = Mutex(0)
     let paused = Mutex<[Bool]>([])
-    func input(_ bytes: [UInt8]) -> Bool { true }
+    let inputs = Mutex<[[UInt8]]>([])
+    func input(_ bytes: [UInt8]) -> Bool {
+        inputs.withLock { $0.append(bytes) }
+        return true
+    }
     func resize(cols: Int, rows: Int) {}
     func detach() { detached.withLock { $0 += 1 } }
     func kill() { killed.withLock { $0 += 1 } }

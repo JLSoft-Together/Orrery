@@ -71,6 +71,7 @@ public enum InboxAnchor: Sendable, Equatable {
 public final class ShellChrome {
     public static let sysKey = "ccm.footerSys"
     public let share = ShareState()
+    public let feeds = FooterFeeds()
     public private(set) var cpu: Int?
     public private(set) var threads = ProcessInfo.processInfo.activeProcessorCount
     public var statusOpen = false

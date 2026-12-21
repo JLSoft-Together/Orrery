@@ -84,8 +84,11 @@ impl PlanState {
                 s.status = PlanStatus::Done;
             }
         }
-        if let Some(s) = index_of(&input["start"]).and_then(|n| self.steps.get_mut(n)) {
-            s.status = PlanStatus::Active;
+        if let Some(n) = index_of(&input["start"]).filter(|n| *n < self.steps.len()) {
+            for s in self.steps.iter_mut().filter(|s| s.status == PlanStatus::Active) {
+                s.status = PlanStatus::Pending;
+            }
+            self.steps[n].status = PlanStatus::Active;
         }
         if input["advance"] == Value::Bool(true) {
             self.advance();
@@ -99,7 +102,7 @@ impl PlanState {
             self.steps[i].status = PlanStatus::Done;
         }
         let from = active.map_or(0, |i| i + 1);
-        let next = self.steps.iter().skip(from).position(|s| s.status == PlanStatus::Pending).map(|p| p + from).or_else(|| self.steps.iter().position(|s| s.status == PlanStatus::Pending));
+        let next = self.steps.iter().skip(from).position(|s| s.status == PlanStatus::Pending).map(|p| p + from);
         if let Some(i) = next {
             self.steps[i].status = PlanStatus::Active;
         }
@@ -120,6 +123,10 @@ impl PlanState {
         }
         self.recap = recap;
         true
+    }
+
+    pub fn empty(&self, subagents: u32) -> PlanData {
+        PlanData { source: self.source, steps: Vec::new(), recap: None, subagents }
     }
 
     pub fn data(&self, subagents: u32) -> Option<PlanData> {

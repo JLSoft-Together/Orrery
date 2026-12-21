@@ -1,5 +1,6 @@
 use std::time::{SystemTime, UNIX_EPOCH};
 
+use term_core::anchor::row_hash;
 use term_core::bookmarks::{Bookmark, TermBookmarks, Toggle};
 use term_core::history::{finish_plan, CmdEntry};
 use term_core::marks::{FinishedCommand, ShellMarks};
@@ -88,6 +89,7 @@ impl Track {
             let plan = finish_plan(done, self.marks.is_active(), true);
             if let Some((line, code)) = plan.error_bookmark {
                 if let Some(id) = self.bookmarks.add_error(line, code) {
+                    self.stamp_hash(id, line);
                     out.bookmarks.extend(self.bookmarks.list().get(id).cloned());
                 }
             }
@@ -112,8 +114,17 @@ impl Track {
         out
     }
 
+    fn stamp_hash(&mut self, id: u64, line: i64) {
+        let hash = self.model.line_text(line).map_or(0, |t| row_hash(&t));
+        self.bookmarks.list_mut().set_hash(id, hash);
+    }
+
     pub fn toggle_bookmark(&mut self, line: i64) -> Toggle {
-        self.bookmarks.toggle(line)
+        let t = self.bookmarks.toggle(line);
+        if let Toggle::Added(id) = t {
+            self.stamp_hash(id, line);
+        }
+        t
     }
 
     pub fn bookmarks(&self) -> Vec<Bookmark> {
@@ -168,6 +179,24 @@ mod tests {
         let cleared = t.reset();
         assert_eq!(cleared.bookmarks_dropped.len(), 1);
         assert_eq!(t.size(), (80, 24));
+    }
+
+    #[test]
+    fn bookmarks_and_finished_commands_carry_the_row_hash() {
+        let mut t = Track::new(80, 24);
+        t.ready(Some("n1"), false, 1_000);
+        let mut bytes = Vec::new();
+        bytes.extend_from_slice(b"\x1b]633;A\x07$ \x1b]633;B\x07");
+        bytes.extend_from_slice(b"\x1b]633;E;false;n1\x07false\x1b]633;C\x07\r\n");
+        bytes.extend_from_slice(b"\x1b]633;D;2\x07hello world\r\n");
+        let d = t.feed(&bytes, 2_000);
+        let done = &d.finished[0];
+        assert_ne!(done.hash, 0);
+        assert_eq!(done.hash, row_hash("$ false"));
+        assert_eq!(d.bookmarks[0].hash, done.hash);
+        let Toggle::Added(id) = t.toggle_bookmark(done.line + 1) else { panic!("not added") };
+        let b = t.bookmarks().into_iter().find(|b| b.id == id).expect("bookmark");
+        assert_eq!(b.hash, row_hash("hello world"));
     }
 
     #[test]

@@ -17,15 +17,23 @@ Index kế: `mac.md` (FeatureRail round 6), `mac-views.md` (overlay core), `mac-
 - `Router/Shell/FooterChips.swift`: `PaletteHintChip`, `ShareChip` (`aria` giá trị bật / tắt, tooltip có ⌃⌥H), `SysChip` (CPU %, icon cảnh báo + chữ đậm khi >= 85, ẩn khi chưa có mẫu hoặc pref `ccm.footerSys` = false), `AccountChip` (FTR-007: popover chọn 1 chạm, dòng "Tự chọn", lỗi hiện chữ).
 - `Router/Shell/QuotaPopover.swift`: `QuotaChip` (2 meter 5h / 7d, % + icon dự báo, mờ 60% + chữ khi stale > 30 phút), popover từng cửa sổ (reset sau, giờ reset, dự báo đầy, nút mở Usage).
 - `Router/Shell/StatusPopover.swift`: nút kết nối ở footer mở popover (nguồn, stale, limit Claude + Codex, lần cập nhật cuối).
+- `Router/Shell/FooterFeeds.swift`: `FooterFeeds` (`ShellChrome.feeds`): `loadPhone` (`ccm:remote-status` + `ccm:remote-guard {op:get}` khi remote bật, rồi `ChipCore.phone`), `loadCli` (`ccm:cli-versions`, cache 10 phút, `force` cho nút Refresh), `cliOutdated`; `StatusBarView` nạp mỗi 60 giây chỉ khi cửa sổ hiện.
+- `Router/Shell/FooterFeedChips.swift`: `PhoneChip` (RAIL-026: ẩn khi remote tắt, tone idle / live / alert = icon + chữ, `snooze` khi push tắt hết, bấm mở Settings > Remote; chưa nháy dòng), `CliChip` + `CliPopover` (FTR-004: chỉ hiện khi có CLI cũ hơn bản đã kiểm, Refresh, Update / Doctor gõ lệnh qua `pasteFocused` không Enter, tắt khi chưa có pane), `SysPopover` (CPU, luồng, RAM app, xung đột port; chưa có dialog Resources đầy đủ = P11 RES-002).
+- `Router/Shell/QuotaPopover.swift`: dòng `status.costToday` từ `app.core.usage.todayCost` (core tính mọi agent, ẩn khi 0).
 - `Router/Shell/ShareBar.swift`: banner nổi dưới "Đang chia sẻ màn hình" + nút Tắt, overlay ở `RootView`.
 - `Router/AppModel+Shell.swift`: `performShell` (`toggleRail`, `filterRail`, `shareMode`), `toggleShare` (toast + tên), `railProjectMenu` (thêm Lên / Xuống). `StatusBarView` dựng từ các chip trên, poll CPU 3 giây chỉ khi cửa sổ hiện.
 - Lệnh mới `CommandId.toggleRail` (⌥⌘B), `.filterRail` (⌥⌘F), `.shareMode` (⌃⌥H, id core `wsShareMode` đã ánh xạ trong `RegistryCommands`, mục menu do registry core cấp). ⌘⇧B của web đã là Plan board trên mac nên rail toggle dùng ⌥⌘B.
 
+## Kéo thả (RAIL-020 / 021)
+
+- Hàng session luôn `draggable(RailPinDrop.payload)` = `ws.session:<machine>|<id>`; `RailPinDrop.parse` nhận cả khoá cũ `machine|id`. Thả lên hàng khác: cùng ghim + cùng worktree = đổi thứ tự ghim; cùng project = `RailActions.mergeSession` (`AppModel.mergeSession`: mở hàng đích, chuyển / mở tab nguồn vào cùng group, zone center). Khác project: bỏ qua, chưa có nhãn chặn.
+- Canvas: `CanvasDropPayload.session` (`FeatureWorkspace/Model/CanvasDrop.swift`, `WorkspaceLayout.placeSession`, `WorkspaceModel.sessionMeta` do `refreshTools` gắn) nhận thả vào zone (tách / gộp).
+
 ## FFI / Bridge
 
-- `ffi-swift/src/rail_shell.rs`: `CoreHandle::share_on / share_set / share_toggle` (`host_core::Services`, đồng bộ với che notification phía Rust), `share_mask_text` (`core_vm::text::mask_text`), `accounts_chip_menus_json` (`core_vm::accounts::chip::chip_menus`, không truyền limit).
-- `OrreryBridge/ShareBridge.swift`: `ShareBackend` + `FfiShareBackend`, `CoreHost.shareBackend` (AppController gọi `app.shell.share.attach` sau boot), `ShareMask.text`, `AccountChips.menus(list:)`.
+- `ffi-swift/src/rail_shell.rs`: `CoreHandle::share_on / share_set / share_toggle` (`host_core::Services`, đồng bộ với che notification phía Rust), `share_mask_text` (`core_vm::text::mask_text`), `accounts_chip_menus_json` (`core_vm::accounts::chip::chip_menus`, không truyền limit), `phone_chip_json` (`derive::phone_chip`, thêm `pushMuted`), `cli_rows_json` / `cli_update_command` / `cli_doctor_command` (`derive::cli_version`).
+- `OrreryBridge/ShareBridge.swift`: `ShareBackend` + `FfiShareBackend`, `CoreHost.shareBackend` (AppController gọi `app.shell.share.attach` sau boot), `ShareMask.text`, `AccountChips.menus(list:)`; `OrreryBridge/ChipBridge.swift`: `ChipCore.phone / cliRows / updateCommand / doctorCommand`.
 
 ## Test
 
-`Tests/FeatureRailTests/RailShellTests.swift`, `Tests/AppShellTests/ShellChromeTests.swift`, `Tests/OrreryBridgeTests/ShareBridgeTests.swift`.
+`Tests/FeatureRailTests/RailShellTests.swift`, `Tests/AppShellTests/ShellChromeTests.swift`, `Tests/OrreryBridgeTests/{ShareBridgeTests,ChipBridgeTests}.swift`, `Tests/FeatureWorkspaceTests/CanvasSessionDropTests.swift`.

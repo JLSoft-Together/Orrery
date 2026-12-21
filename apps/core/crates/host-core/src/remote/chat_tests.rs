@@ -227,3 +227,23 @@ fn pane_question_is_masked_capped_and_snoozed_must_be_true() {
     assert!(panes[2].get("question").is_none());
     assert!(panes[3].get("question").is_none());
 }
+
+#[test]
+fn plan_card_text_and_recap_are_masked_by_the_shell_clean() {
+    use core_transcript::chat::Builder;
+    let ts = "2026-12-21T01:00:00.000Z";
+    let mut b = Builder::new(Agent::Claude, "/work/api", true);
+    let lines = [
+        json!({ "type": "user", "timestamp": ts, "message": { "role": "user", "content": "go" } }),
+        json!({ "type": "assistant", "timestamp": ts, "message": { "id": "m1", "model": "m", "content": [{ "type": "tool_use", "id": "p1", "name": "mcp__ccd_turn__update_plan", "input": { "items": [{ "content": "Set API_KEY=abc123 first", "status": "in_progress" }] } }] } }),
+        json!({ "type": "assistant", "timestamp": ts, "message": { "id": "m2", "model": "m", "content": [{ "type": "tool_use", "id": "w1", "name": "mcp__ccd_turn__wrap_up", "input": { "recap": "sent Bearer abcdefghijkl to api" } }] } }),
+    ];
+    for (i, l) in lines.iter().enumerate() {
+        b.feed(l.to_string().as_bytes(), 1 + i as u64 * 100);
+    }
+    let card = b.items.iter().find(|i| i.kind() == "plan").unwrap().to_json(&ShellClean);
+    let raw = card.to_string();
+    assert!(!raw.contains("abc123") && !raw.contains("abcdefghijkl"), "{raw}");
+    assert_eq!(card["items"][0]["text"], "Set API_KEY=•••• first");
+    assert_eq!(card["recap"], "sent Bearer •••• to api");
+}

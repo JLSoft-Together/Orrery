@@ -4,6 +4,7 @@ use super::prompt::{output_prompt, PromptFacts};
 use super::text::range_text;
 use super::tracker::{CommandTracker, ShellCommand};
 use super::REPLAY_MS;
+use crate::anchor::row_hash;
 use crate::model::{MarkAt, TermModel};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -15,6 +16,7 @@ pub struct FinishedCommand {
     pub elapsed_ms: u64,
     pub ended_at: u64,
     pub line: i64,
+    pub hash: u64,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -129,6 +131,8 @@ impl ShellMarks {
         if replaying {
             return None;
         }
+        let line = cmd.line(oldest);
+        let hash = model.line_text(line).map_or(0, |t| row_hash(&t));
         Some(FinishedCommand {
             id: cmd.id,
             trusted: cmd.trusted,
@@ -136,7 +140,8 @@ impl ShellMarks {
             exit_code: cmd.exit_code.unwrap_or_default(),
             elapsed_ms: cmd.elapsed_ms.unwrap_or_default(),
             ended_at: cmd.ended_at.unwrap_or(now),
-            line: cmd.line(oldest),
+            line,
+            hash,
         })
     }
 

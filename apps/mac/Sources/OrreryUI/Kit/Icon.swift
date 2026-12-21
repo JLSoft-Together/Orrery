@@ -143,6 +143,9 @@ public enum Icon: String, Sendable, CaseIterable {
     case laptop = "laptopcomputer"
     case rotate = "rotate.right"
     case tablet = "ipad"
+    case stepDone = "checkmark.circle.fill"
+    case stepActive = "record.circle"
+    case stepPending = "circle.dashed"
 
     public static func status(_ s: SessionStatus) -> Icon {
         switch s {

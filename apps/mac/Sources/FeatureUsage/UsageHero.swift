@@ -63,7 +63,7 @@ struct UsageHero: View {
             ForEach(UsageSeries.all, id: \.self) { key in
                 let on = !model.hidden.contains(key)
                 HStack(spacing: Space.xs) {
-                    Circle().fill(ChartModel.color(theme.palette, UsageSeries.index(key)).color).frame(width: 8, height: 8)
+                    Circle().fill(ChartModel.color(theme.palette, UsageSeries.index(key)).color).frame(width: Size.dot, height: Size.dot).accessibilityHidden(true)
                     FilterChip(L.s("usage.series.\(key)"), selected: on) { model.toggleSeries(key) }.kitID("chip", "usage-series-\(key)")
                 }
             }

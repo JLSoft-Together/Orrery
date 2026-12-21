@@ -123,8 +123,8 @@ final class CoreDerivedTests: XCTestCase {
 
     func testMarksMapAndReduce() {
         let dto = MarksDto(
-            finished: [FinishedCommandDto(id: 1, trusted: true, command: "ls", exitCode: 0, elapsedMs: 12, endedAt: 100, line: 4)], dropped: [],
-            running: 2, runningChanged: true, bookmarks: [BookmarkDto(id: 9, kind: "error", line: 4, detail: "ls")], bookmarksDropped: [],
+            finished: [FinishedCommandDto(id: 1, trusted: true, command: "ls", exitCode: 0, elapsedMs: 12, endedAt: 100, line: 4, hash: 5)], dropped: [],
+            running: 2, runningChanged: true, bookmarks: [BookmarkDto(id: 9, kind: "error", line: 4, detail: "ls", hash: 5)], bookmarksDropped: [],
             history: [CmdEntryDto(cmd: "ls", code: 0, ms: 12, at: 100)]
         )
         var m = ShellMarks()

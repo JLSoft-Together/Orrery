@@ -76,6 +76,11 @@ extension RailModel {
         return nil
     }
 
+    public func dropVerdict(source: SessionRef, target: SessionRef) -> RailPinDrop.Verdict {
+        let same = projectId(of: source).map { $0 == projectId(of: target) } ?? false
+        return RailPinDrop.verdict(source: source, target: target, rows: rows, sameProject: same)
+    }
+
     func setProjectOrder(_ order: [String]) {
         projectOrder = Array(order.prefix(RailProjectOrder.limit))
         defaults.set(projectOrder, forKey: RailProjectOrder.key)

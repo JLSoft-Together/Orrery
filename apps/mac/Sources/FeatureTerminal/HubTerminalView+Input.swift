@@ -95,10 +95,10 @@ extension HubTerminalView {
             if let line = currentLine() { toggleBookmark(line: line) }
             return true
         case .bookmarkJump(let dir):
-            jump(lines: marks.bookmarks.map(\.line), dir: dir)
+            jump(lines: anchoredLines(marks.bookmarks.map { ($0.line, $0.hash) }), dir: dir)
             return true
         case .markJump(let dir):
-            return jump(lines: marks.commands.map(\.line), dir: dir)
+            return jump(lines: anchoredLines(marks.commands.map { ($0.line, $0.hash) }), dir: dir)
         case .history:
             guard let onHistory else { return false }
             onHistory()
@@ -110,6 +110,26 @@ extension HubTerminalView {
             copy(self)
             return true
         }
+    }
+
+    func runLine(_ text: String) -> TerminalRegistry.CommandRun {
+        guard let line = CmdHistRules.runnable(text) else { return .multiline }
+        if let block = CommandGate.run(commandFacts) { return TerminalRegistry.CommandRun(block) }
+        guard let pane else { return .unavailable }
+        pane.input(Array(line.utf8) + [13])
+        return .ran
+    }
+
+    var commandFacts: CommandFacts {
+        let scan = self.prompt.current
+        return CommandFacts(
+            shell: isShell,
+            live: isLive,
+            normalBuffer: terminalContentSnapshot(region: .viewport)?.bufferKind == .normal,
+            running: marks.running != nil,
+            integrated: scan.integrated,
+            atPrompt: scan.atPrompt
+        )
     }
 
     func showFind() {

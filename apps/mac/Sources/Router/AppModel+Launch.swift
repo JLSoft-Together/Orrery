@@ -18,9 +18,23 @@ extension AppModel {
                 retry: { [weak self] in
                     self?.history.appeared()
                     self?.history.askIfNeeded()
-                }
+                },
+                accounts: { [weak self] in await self?.launchAccounts() },
+                pickAccount: { [weak self] provider, id in await self?.pickLaunchAccount(provider: provider, id: id) ?? false }
             )
         )
+    }
+
+    func launchAccounts() async -> LaunchAccounts? {
+        guard case .success(let value) = await channels.call("ccm:accounts-list", []) else { return nil }
+        return LaunchAccounts.parse(value)
+    }
+
+    func pickLaunchAccount(provider: String, id: String) async -> Bool {
+        let reply = await channels.call("ccm:accounts-pick", [.string(provider), .string(id)])
+        guard !LaunchAccounts.isFailure(reply) else { return false }
+        await shell.loadAccounts(channels)
+        return true
     }
 
     func resumeList(for project: String) -> LaunchResumeList {

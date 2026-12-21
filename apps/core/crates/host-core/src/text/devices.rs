@@ -163,6 +163,15 @@ impl Text {
                     ask(format!("Restore the original SharedPreferences file of {pkg}?"), format!("{file} goes back to the copy kept before the first change from Orrery. The app is force-stopped first."), "Restore and stop app")
                 }
             }
+            "appdata-import" => {
+                let (pkg, device, file) = (t("pkg"), t("device"), t("file"));
+                let at = if device.is_empty() { pkg.clone() } else { format!("{pkg} / {device}") };
+                if vi {
+                    ask(format!("Ghi đè dữ liệu app {pkg} từ file sao lưu?"), format!("{at}\n{file}\n\nDữ liệu app (shared_prefs, databases, files) trên thiết bị bị ghi đè bằng nội dung file. Ứng dụng sẽ bị dừng (force-stop) trước. File không có trong bản sao được giữ nguyên; lỗi giữa chừng có thể để dữ liệu dở. Không hoàn tác được."), "Ghi đè và dừng ứng dụng")
+                } else {
+                    ask(format!("Overwrite the data of {pkg} from the backup file?"), format!("{at}\n{file}\n\nThe app data (shared_prefs, databases, files) on the device is overwritten with the file content. The app is force-stopped first. Files not in the backup are left unchanged; a failure midway can leave the data incomplete. This cannot be undone."), "Overwrite and stop app")
+                }
+            }
             _ => None,
         }
     }

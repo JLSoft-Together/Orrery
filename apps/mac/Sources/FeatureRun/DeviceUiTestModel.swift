@@ -18,12 +18,16 @@ enum UiChange: Equatable {
     case night(dark: Bool)
     case fontScale(Double)
     case animations(off: Bool)
+    case density(Int?)
+    case locale(pkg: String, tag: String)
 
     var json: JSONValue {
         switch self {
         case .night(let dark): .object(["key": .string("night"), "value": .string(dark ? "yes" : "no")])
         case .fontScale(let f): .object(["key": .string("fontScale"), "value": .number(f)])
         case .animations(let off): .object(["key": .string("animations"), "off": .bool(off)])
+        case .density(let d): .object(["key": .string("density"), "value": d.map { .number(Double($0)) } ?? .null])
+        case .locale(let pkg, let tag): .object(["key": .string("locale"), "pkg": .string(pkg), "value": .string(tag)])
         }
     }
 }
@@ -42,6 +46,8 @@ public final class DeviceUiTestModel {
     public private(set) var working = false
     public private(set) var actionError: String?
     public var confirmRestore = false
+    public var densityText = ""
+    public var localeText = ""
 
     public init(id: String, hub: ChannelHub, defaults: UserDefaults = .standard) {
         self.id = id
@@ -102,5 +108,45 @@ public final class DeviceUiTestModel {
             animationsOff: s.flag("animationsOff"), localeSupported: s["locale"]?.flag("supported") ?? false,
             localeCurrent: s["locale"]?.opt("current"), changed: (s["changed"]?.array ?? []).compactMap(\.string)
         )
+    }
+}
+
+enum UiInput {
+    static let densityRange = 72...1000
+
+    static func density(_ s: String) -> Int? {
+        guard let n = Int(s.trimmingCharacters(in: .whitespaces)), densityRange.contains(n) else { return nil }
+        return n
+    }
+
+    static func localeValid(_ s: String) -> Bool {
+        let t = s.trimmingCharacters(in: .whitespaces)
+        if t.isEmpty { return true }
+        guard t.count <= 35 else { return false }
+        let parts = t.split(separator: "-", omittingEmptySubsequences: false)
+        guard let first = parts.first, (2...3).contains(first.count), first.allSatisfy({ $0.isASCII && $0.isLetter }) else { return false }
+        return parts.dropFirst().allSatisfy { (2...8).contains($0.count) && $0.allSatisfy { $0.isASCII && ($0.isLetter || $0.isNumber) } }
+    }
+}
+
+extension DeviceUiTestModel {
+    var densityValue: Int? { UiInput.density(densityText) }
+    var localeOk: Bool { UiInput.localeValid(localeText) }
+    var canSetLocale: Bool { state.value?.localeSupported == true && pkgReady && localeOk }
+    var pkgReady: Bool { PkgRule.isValid(pkg) }
+
+    func applyDensity() async {
+        guard let d = densityValue else { return }
+        await set(.density(d))
+    }
+
+    func resetDensity() async {
+        densityText = ""
+        await set(.density(nil))
+    }
+
+    func applyLocale() async {
+        guard canSetLocale else { return }
+        await set(.locale(pkg: pkg, tag: localeText.trimmingCharacters(in: .whitespaces)))
     }
 }

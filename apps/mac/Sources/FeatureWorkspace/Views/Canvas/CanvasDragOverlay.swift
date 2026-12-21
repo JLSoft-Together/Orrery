@@ -59,7 +59,7 @@ struct CanvasDragOverlay: View {
         }
         .padding(.horizontal, Space.lg)
         .frame(height: Size.chip + 4)
-        .frame(maxWidth: 240)
+        .frame(maxWidth: Size.dragChip)
         .shapeChrome(RoundedRectangle(cornerRadius: Radius.control), fill: p.raised, stroke: p.line2)
         .fixedSize()
         .position(x: drag.pointer.x + (flip ? -130 : 130), y: drag.pointer.y + 18)
@@ -83,7 +83,7 @@ struct CompassTilesView: View {
                     .overlay(RoundedRectangle(cornerRadius: Radius.control).strokeBorder(on ? p.accent.color : p.line2.color, lineWidth: 1))
                     .overlay {
                         Image(systemName: symbol(tile.zone))
-                            .font(.system(size: 14, weight: .semibold))
+                            .kitFont(size: Size.dragIcon, weight: .semibold)
                             .foregroundStyle(on ? p.onAccent.color : p.ink2.color)
                     }
                     .frame(width: tile.size, height: tile.size)

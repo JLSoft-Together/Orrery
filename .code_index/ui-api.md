@@ -73,6 +73,10 @@ Xem `ui-api-p3.md`.
 
 Xem `ui-api-workspace.md`.
 
+## Kênh host-core typed (WP-02.17a / d / e)
+
+Xem `ui-api-host.md` (101 kênh shell: files_ipc, preview_ipc, chat, remote, disk map / move / clean / organize / apps / ram).
+
 ## Liên kết
 
 - Spec: `.planning/native-ui/SPEC-02-ui-api-core-vm.md` mục A4, A5, A7; `SPEC-00-architecture.md` mục 3.1, 6.

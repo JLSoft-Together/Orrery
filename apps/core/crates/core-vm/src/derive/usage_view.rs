@@ -232,8 +232,12 @@ impl UsageView {
         let top_projects = by_project.iter().take(TOP_PROJECTS).cloned().collect();
         let mut today_cost = 0.0;
         let mut today_tokens = 0;
+        let mut today_unpriced = false;
         for b in all.iter().filter(|b| b.day == q.today) {
-            today_cost += bucket_cost(b).unwrap_or(0.0);
+            match bucket_cost(b) {
+                Some(c) => today_cost += c,
+                None => today_unpriced = true,
+            }
             today_tokens += b.input + b.output + b.cache_write5m + b.cache_write1h;
         }
         UsageView {
@@ -256,6 +260,7 @@ impl UsageView {
             project_rows: ctx.project_rows(all),
             today_cost,
             today_tokens,
+            today_unpriced,
         }
     }
 }

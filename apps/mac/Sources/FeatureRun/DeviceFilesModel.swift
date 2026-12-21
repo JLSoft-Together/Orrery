@@ -55,12 +55,17 @@ public final class DeviceFilesModel {
             path = root
         }
     }
-    private(set) var listed: FsListed?
+    internal(set) var listed: FsListed?
     public private(set) var path = "/sdcard"
     public var newFolder = ""
-    public private(set) var working = false
+    public internal(set) var working = false
     public private(set) var actionError: String?
     var pending: Pending?
+    var transfer: TransferProgress?
+    var transferNote: ToolNote?
+    var pulledLocal: String?
+    var pendingDrop: [String]?
+    @ObservationIgnored var listener: UUID?
 
     public init(id: String, hub: ChannelHub, defaults: UserDefaults = .standard) {
         self.id = id

@@ -3,7 +3,7 @@ import OrreryBridge
 @testable import FeatureTerminal
 
 final class CmdHistWriterTests: XCTestCase {
-    private final class Sink: @unchecked Sendable {
+    fileprivate final class Sink: @unchecked Sendable {
         private let lock = NSLock()
         private var rows: [UInt64] = []
         func add(_ at: UInt64) { lock.lock(); rows.append(at); lock.unlock() }
@@ -44,5 +44,34 @@ final class CmdHistWriterTests: XCTestCase {
         let writer = CmdHistWriter()
         await writer.record(project: "/p", [entry(9), entry(5), entry(7)], list: { _ in [] }, add: { _, e in sink.add(e.at) })
         XCTAssertEqual(sink.added, [5, 7, 9])
+    }
+}
+
+extension CmdHistWriterTests {
+    func testRemovedEntryIsNotResurrectedAfterRestart() async {
+        let sink = Sink()
+        let tomb = CmdHistTombstones()
+        tomb.add("/p", 2)
+        let writer = CmdHistWriter(tombstones: tomb)
+        let stored = [CmdHistEntry(cmd: "c1", code: 0, ms: 1, at: 1)]
+        await writer.record(project: "/p", [HubHistoryEntry(command: "c1", code: 0, ms: 1, at: 1), HubHistoryEntry(command: "c2", code: 0, ms: 1, at: 2), HubHistoryEntry(command: "c3", code: 0, ms: 1, at: 3)], list: { _ in stored }, add: { _, e in sink.add(e.at) })
+        XCTAssertEqual(sink.added, [3])
+    }
+
+    func testForgetBlocksLaterReplay() async {
+        let sink = Sink()
+        let writer = CmdHistWriter()
+        await writer.record(project: "/p", [], list: { _ in [] }, add: { _, _ in })
+        await writer.forget(project: "/p", at: 7)
+        await writer.record(project: "/p", [HubHistoryEntry(command: "c7", code: 0, ms: 1, at: 7)], list: { _ in [] }, add: { _, e in sink.add(e.at) })
+        XCTAssertTrue(sink.added.isEmpty)
+    }
+
+    func testOlderReplayOfNewestRepeatedCommandIsSkipped() async {
+        let sink = Sink()
+        let writer = CmdHistWriter()
+        let stored = [CmdHistEntry(cmd: "make", code: 0, ms: 1, at: 9)]
+        await writer.record(project: "/p", [HubHistoryEntry(command: "make", code: 0, ms: 1, at: 5), HubHistoryEntry(command: "make", code: 0, ms: 1, at: 9)], list: { _ in stored }, add: { _, e in sink.add(e.at) })
+        XCTAssertTrue(sink.added.isEmpty)
     }
 }

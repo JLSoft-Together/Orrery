@@ -95,6 +95,7 @@ public final class AppModel {
     public internal(set) var core = CoreDerived()
     public var marksRevision = 0
     public let mcpWatch = McpWatch()
+    public let planFeed = PlanFeed()
     @ObservationIgnored var coreTask: Task<Void, Never>?
     @ObservationIgnored var lastContexts = CoreContextCache()
     @ObservationIgnored public var paneWake: FfiPaneWake?

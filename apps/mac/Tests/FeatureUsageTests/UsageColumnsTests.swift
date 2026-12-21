@@ -105,3 +105,37 @@ final class UsageColumnsTests: XCTestCase {
         XCTAssertLessThanOrEqual(tiny.width, 300)
     }
 }
+
+final class UsagePageTests: XCTestCase {
+    func testClampsAndSlices() {
+        let rows = Array(0..<40)
+        let p = UsagePage(index: 9, total: rows.count)
+        XCTAssertEqual(p.count, 3)
+        XCTAssertEqual(p.index, 2)
+        XCTAssertEqual(p.slice(rows), Array(30..<40))
+        XCTAssertTrue(p.hasPrev)
+        XCTAssertFalse(p.hasNext)
+    }
+
+    func testEmptyAndSingle() {
+        let p = UsagePage(index: 0, total: 0)
+        XCTAssertTrue(p.isSingle)
+        XCTAssertEqual(p.slice([Int]()), [])
+        XCTAssertTrue(UsagePage(index: 0, total: UsagePage.size).isSingle)
+        XCTAssertFalse(UsagePage(index: 0, total: UsagePage.size + 1).isSingle)
+    }
+
+    func testFirstPage() {
+        let p = UsagePage(index: -3, total: 20)
+        XCTAssertEqual(p.index, 0)
+        XCTAssertEqual(p.slice(Array(0..<20)), Array(0..<15))
+        XCTAssertFalse(p.hasPrev)
+        XCTAssertTrue(p.hasNext)
+    }
+
+    func testPageIndexResetsWhenRowsChange() {
+        XCTAssertEqual(UsagePage.index(keeping: 2, old: ["a", "b"], new: ["a", "b"]), 2)
+        XCTAssertEqual(UsagePage.index(keeping: 2, old: ["a", "b"], new: ["a"]), 0)
+        XCTAssertEqual(UsagePage.index(keeping: 0, old: [], new: ["a"]), 0)
+    }
+}

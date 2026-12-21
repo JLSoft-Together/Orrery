@@ -73,12 +73,25 @@ public struct RailSelect: Equatable, Sendable {
 }
 
 public enum RailPinDrop {
-    public static func parse(_ key: String) -> SessionRef? {
+    public static let prefix = "ws.session:"
+
+    public static func payload(_ ref: SessionRef) -> String { prefix + SessionPins.key(ref) }
+
+    public static func parse(_ text: String) -> SessionRef? {
+        let key = text.hasPrefix(prefix) ? String(text.dropFirst(prefix.count)) : text
         guard let i = key.firstIndex(of: "|") else { return nil }
         let machine = String(key[..<i])
         let id = String(key[key.index(after: i)...])
         guard !machine.isEmpty, !id.isEmpty else { return nil }
         return SessionRef(machine: machine, id: id)
+    }
+
+    public enum Verdict: Sendable, Equatable { case pin, merge, reject }
+
+    public static func verdict(source: SessionRef, target: SessionRef, rows: [RailRow], sameProject: Bool) -> Verdict {
+        guard source != target else { return .reject }
+        if accepts(source: source, target: target, rows: rows) { return .pin }
+        return sameProject ? .merge : .reject
     }
 
     public static func accepts(source: SessionRef, target: SessionRef, rows: [RailRow]) -> Bool {

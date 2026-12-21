@@ -1,4 +1,5 @@
 import SwiftUI
+import OrreryBridge
 
 public enum ListRowTint: Sendable, Equatable {
     case standard, rail
@@ -223,9 +224,11 @@ public struct KitList<Item: Identifiable, Row: View>: View {
     let spacing: CGFloat
     let anchorBottom: Bool
     let feedback: FeedbackPhase
+    let scrollTo: ScrollRequest<Item.ID>?
     let row: (Item) -> Row
 
-    public init(_ items: [Item], spacing: CGFloat = Space.xxs, anchorBottom: Bool = false, feedback: FeedbackPhase = .none, @ViewBuilder row: @escaping (Item) -> Row) {
+    public init(_ items: [Item], spacing: CGFloat = Space.xxs, anchorBottom: Bool = false, feedback: FeedbackPhase = .none, scrollTo: ScrollRequest<Item.ID>? = nil, @ViewBuilder row: @escaping (Item) -> Row) {
+        self.scrollTo = scrollTo
         self.feedback = feedback
         self.items = items
         self.spacing = spacing
@@ -234,12 +237,20 @@ public struct KitList<Item: Identifiable, Row: View>: View {
     }
 
     public var body: some View {
-        ScrollView(.vertical) {
-            LazyVStack(alignment: .leading, spacing: spacing) {
-                ForEach(items) { row($0) }
+        ScrollViewReader { proxy in
+            ScrollView(.vertical) {
+                LazyVStack(alignment: .leading, spacing: spacing) {
+                    ForEach(items) { row($0) }
+                }
+            }
+            .defaultScrollAnchor(anchorBottom ? .bottom : .top)
+            .onChange(of: scrollTo) { _, request in
+                if let request { proxy.scrollTo(request.id, anchor: .top) }
+            }
+            .task {
+                if let scrollTo { proxy.scrollTo(scrollTo.id, anchor: .top) }
             }
         }
-        .defaultScrollAnchor(anchorBottom ? .bottom : .top)
         .scrollIndicators(.automatic)
         .opacity(feedback.disablesInput ? 0.6 : 1)
         .allowsHitTesting(!feedback.disablesInput)

@@ -7,7 +7,7 @@ Khung chung, bất biến: `ui-api.md`. Kiểu bọc giống `ui-api-git.md`: `b
 | `apps/core/crates/ui-api/src/pos.rs` | `pos_req!(Name { 0 field: kind, ... })`: Req từ tham số vị trí; kind `s` String, `b` bool, `u` u64, `v` Value; `to_args` luôn đủ arity (Null cho field vắng) |
 | `apps/core/crates/ui-api/src/run/{mod,types}.rs` | 27 kênh `ccm:run-*`: `RunConfig` (enum tag `type`: flutter / android / custom), `RunSession`, `RunResult` (untagged Failed / Done), `RunEnv` (tag `kind`), `RunDetectResult`, `ToolchainReport`, `RunHistory*`, `RunSettings`, `RunTemplates` |
 | `apps/core/crates/ui-api/src/devices/conn.rs` | 23 kênh `ccm:dev-*` (kết nối, uidump, ui-read / set / restore, manifest, launch) + `ccm:avd-*` |
-| `apps/core/crates/ui-api/src/devices/data.rs` | 25 kênh: `dev-rec-*`, `devfs-*`, `perf-*`, `appdata-*` |
+| `apps/core/crates/ui-api/src/devices/data.rs` | 27 kênh: `dev-rec-*`, `devfs-*`, `perf-*`, `appdata-*` |
 | `apps/core/crates/ui-api/src/devices/tools.rs` | 17 kênh: `dev-install` / `open-pair` / `reverse` / `pkg-version` / `variant` / `built-apk`, `apk-*`, `capture-*`, `phone-*` |
 | `apps/core/crates/ui-api/src/devices/types{,_data,_misc}.rs` | Resp: kết quả lỗi dùng chung `wire::PreviewOutcome<T>` (`{ok:false,error,detail?}`), alias `DevResult`, `DevCapture`, `PerfMeasure`, `ApkResult`... |
 | `apps/core/crates/ui-api/src/preview/{mod,types}.rs` | 19 kênh: `ccm:layout-*`, `ccm:drawable-render`, `ccm:layouts-*`, `ccm:fwp-*`; lỗi layout là `LayoutOutcome<T>` (`{ok:false,code,detail?}`, khác `error`) |

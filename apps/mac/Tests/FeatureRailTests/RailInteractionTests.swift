@@ -198,3 +198,17 @@ final class RailPinTests: XCTestCase {
         XCTAssertEqual(RailIcons.rows(t, collapsed: [rows[0].id]).count, 1)
     }
 }
+
+final class RailDropVerdictTests: XCTestCase {
+    func testSameProjectUnpinnedMerges() {
+        XCTAssertEqual(RailPinDrop.verdict(source: ref("a"), target: ref("b"), rows: [], sameProject: true), .merge)
+    }
+
+    func testOtherProjectIsRejected() {
+        XCTAssertEqual(RailPinDrop.verdict(source: ref("a"), target: ref("b"), rows: [], sameProject: false), .reject)
+    }
+
+    func testSelfDropIsRejected() {
+        XCTAssertEqual(RailPinDrop.verdict(source: ref("a"), target: ref("a"), rows: [], sameProject: true), .reject)
+    }
+}

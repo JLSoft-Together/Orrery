@@ -28,12 +28,26 @@ struct ToolFail: Error, Equatable {
 }
 
 enum DeviceToolText {
-    static let extra: Set<String> = ["permission", "not-found", "not-dir", "exists", "too-large", "not-debuggable", "busy", "no-db"]
+    static let extra: Set<String> = [
+        "permission", "not-found", "not-dir", "exists", "too-large", "not-debuggable", "busy", "no-db",
+        "changed", "no-original", "gone", "not-sqlite", "pull-failed", "no-launcher",
+        "bad-archive", "unsafe-archive", "pkg-mismatch", "empty",
+    ]
+    static let withDetail: Set<String> = ["sql-rejected", "sql-error", "write-failed", "partial", "failed", "clear-failed", "record-failed"]
 
     static func message(code: String?, detail: String?) -> String {
         guard let code, !code.isEmpty else { return detail ?? L.s("devices.error.denied") }
-        if extra.contains(code) { return L.s("devtools.error.\(code)") }
+        if extra.contains(code) || withDetail.contains(code) {
+            let base = L.s("devtools.error.\(code)")
+            guard withDetail.contains(code), let detail, !detail.isEmpty else { return base }
+            return "\(base) \(detail)"
+        }
         return DevErrorText.message(code: code, detail: detail)
+    }
+
+    static func isCancelled(_ r: Result<JSONValue, ChannelError>) -> Bool {
+        if case .success(let v) = r { return v["ok"]?.bool != true && v["error"]?.string == "cancelled" }
+        return false
     }
 
     static func channel(_ e: ChannelError) -> String {

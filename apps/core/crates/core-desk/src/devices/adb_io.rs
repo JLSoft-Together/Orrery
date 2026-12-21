@@ -55,11 +55,11 @@ impl Adb {
         self.stream(list, timeout_ms, max, None)
     }
 
-    pub fn shell_input(&self, id: &str, args: &[String], input: &[u8], timeout_ms: u64) -> Option<Streamed> {
+    pub fn shell_input(&self, id: &str, args: &[String], input: Vec<u8>, timeout_ms: u64) -> Option<Streamed> {
         self.used(id);
         let mut list = vec!["-s".to_string(), id.to_string(), "shell".to_string()];
         list.extend(args.iter().cloned());
-        self.stream(list, timeout_ms, 64 * 1024, Some(input.to_vec()))
+        self.stream(list, timeout_ms, 64 * 1024, Some(input))
     }
 
     fn stream(&self, args: Vec<String>, timeout_ms: u64, max: usize, input: Option<Vec<u8>>) -> Option<Streamed> {
@@ -107,6 +107,7 @@ impl Adb {
         if let (Some(data), Some(mut si)) = (input, child.stdin.take()) {
             std::thread::spawn(move || {
                 let _ = si.write_all(&data);
+                drop(data);
             });
         }
         drop(readers_tx);
@@ -131,8 +132,8 @@ impl Adb {
             r.overflow = true;
             r.code = None;
         }
-        r.out = out_buf.lock().unwrap().clone();
-        r.err = err_buf.lock().unwrap().clone();
+        r.out = std::mem::take(&mut *out_buf.lock().unwrap());
+        r.err = std::mem::take(&mut *err_buf.lock().unwrap());
         Some(r)
     }
 }

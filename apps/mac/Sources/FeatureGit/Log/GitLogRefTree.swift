@@ -35,6 +35,24 @@ public struct LogRefOptions: Sendable, Equatable {
     }
 }
 
+extension LogRefNode {
+    public func a11yLabel(title: String, picked: Bool = false) -> String {
+        guard isRef || kind == .head else { return title }
+        let aheadText: String? = ahead > 0 ? L.f("log.refs.ahead", ahead) : nil
+        let behindText: String? = behind > 0 ? L.f("log.refs.behind", behind) : nil
+        return A11yText.joined(
+            title,
+            refKind == "tag" ? L.s("log.refs.tag") : nil,
+            current ? L.s("log.refs.current") : nil,
+            favorite ? L.s("log.refs.favoriteMark") : nil,
+            tracked ? L.s("log.refs.tracked") : nil,
+            aheadText, behindText,
+            gone ? L.s("log.refs.gone") : nil,
+            picked ? L.s("log.refs.picked") : nil
+        )
+    }
+}
+
 public enum LogRefTree {
     struct Leaf {
         var ref: String

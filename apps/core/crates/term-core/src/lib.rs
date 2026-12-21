@@ -1,3 +1,4 @@
+pub mod anchor;
 pub mod bookmarks;
 pub mod copy;
 pub mod dump;

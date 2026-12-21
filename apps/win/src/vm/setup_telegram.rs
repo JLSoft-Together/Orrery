@@ -121,6 +121,10 @@ pub fn err_key(code: &str) -> &'static str {
         "invalid-token" => "w9.tele.err.token",
         "not-paired" => "w9.tele.err.notPaired",
         "offline" | "network" => "w9.tele.err.network",
+        "invalid-project" => "w9.tele.err.project",
+        "invalid-link" => "w9.tele.err.link",
+        "too-many" => "w9.tele.err.tooMany",
+        "no-rights" => "w9.tele.err.rights",
         _ => "w9.tele.err.failed",
     }
 }

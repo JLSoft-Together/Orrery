@@ -1,11 +1,13 @@
 use super::data::{self, CI_MIN, Ci, Fetch, Issue, IssueDetail, MergeGate, MergeMethod, Pr, Tab, Throttle};
+use super::view_ops::{CreateForm, LogState};
 use crate::vm::git_remote::{self, Access, OpError};
-use gpui::Context;
+use gpui::{Context, FocusHandle};
 use std::time::Instant;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Note {
     Merged { sha: Option<String>, branch_kept: bool },
+    BranchDeleted(String),
     Failed(OpError),
 }
 
@@ -23,7 +25,13 @@ pub struct GitRemoteView {
     pub(super) note: Option<Note>,
     pub(super) clock: Throttle,
     pub(super) drawn: bool,
-    seq: u64,
+    pub(super) seq: u64,
+    pub(super) create: Option<CreateForm>,
+    pub(super) log: Option<LogState>,
+    pub(super) watching: Option<String>,
+    pub(super) closed: Option<Pr>,
+    pub(super) focus: Option<FocusHandle>,
+    pub(super) focus_pending: bool,
 }
 
 impl GitRemoteView {
@@ -43,6 +51,12 @@ impl GitRemoteView {
             clock: Throttle::default(),
             drawn: false,
             seq: 0,
+            create: None,
+            log: None,
+            watching: None,
+            closed: None,
+            focus: None,
+            focus_pending: false,
         }
     }
 
@@ -68,12 +82,16 @@ impl GitRemoteView {
 
     pub fn set_branch(&mut self, branch: Option<String>, cx: &mut Context<Self>) {
         if self.branch != branch {
-            self.branch = branch;
+            let old = std::mem::replace(&mut self.branch, branch);
             self.seq += 1;
             self.pr = Fetch::Idle;
             self.ci = Fetch::Idle;
             self.note = None;
             self.merging = false;
+            self.create = None;
+            self.log = None;
+            self.closed = None;
+            self.release_watch(old, cx);
             self.clock.reset();
             if self.branch.is_some() {
                 self.load_pr(Access::Quiet, cx);
@@ -114,16 +132,23 @@ impl GitRemoteView {
             }
             let parsed = data::parse_pr(reply);
             let sha = parsed.as_ref().ok().and_then(Option::as_ref).map(|p| p.head_sha.clone()).filter(|s| !s.is_empty());
+            let none = matches!(parsed, Ok(None));
             v.pr = Fetch::from_result(parsed);
+            if !none {
+                v.closed = None;
+            }
             match sha {
                 Some(sha) => v.load_ci(sha, cx),
                 None => v.ci = Fetch::Idle,
+            }
+            if none {
+                v.load_closed(cx);
             }
             cx.notify();
         });
     }
 
-    fn load_ci(&mut self, sha: String, cx: &mut Context<Self>) {
+    pub(super) fn load_ci(&mut self, sha: String, cx: &mut Context<Self>) {
         if self.ci.ready().is_none() {
             self.ci = Fetch::Loading;
         }
@@ -133,7 +158,13 @@ impl GitRemoteView {
                 return;
             }
             match data::parse_ci(reply) {
-                Ok(ci) => v.ci = Fetch::Ready(ci),
+                Ok(ci) => {
+                    if let Some(branch) = v.branch.clone() {
+                        crate::vm::ci_board::record(cx, &v.repo, &branch, board_state(ci.state));
+                    }
+                    v.ci = Fetch::Ready(ci);
+                    v.sync_watch(cx);
+                }
                 Err(e) if v.ci.ready().is_none() => v.ci = Fetch::Failed(e),
                 Err(_) => {}
             }
@@ -148,6 +179,7 @@ impl GitRemoteView {
             return;
         }
         self.tab = Some(tab);
+        self.focus_pending = true;
         match tab {
             Tab::Pr if self.pr.ready().is_none() && self.branch.is_some() => {
                 self.clock.reset();
@@ -162,6 +194,8 @@ impl GitRemoteView {
     pub fn close(&mut self, cx: &mut Context<Self>) {
         self.tab = None;
         self.detail = None;
+        self.create = None;
+        self.log = None;
         cx.notify();
     }
 
@@ -233,5 +267,15 @@ impl GitRemoteView {
     pub fn dismiss_note(&mut self, cx: &mut Context<Self>) {
         self.note = None;
         cx.notify();
+    }
+}
+
+fn board_state(s: data::CiState) -> Option<crate::vm::ci_board::BoardCi> {
+    use crate::vm::ci_board::BoardCi;
+    match s {
+        data::CiState::Success => Some(BoardCi::Success),
+        data::CiState::Failure => Some(BoardCi::Failure),
+        data::CiState::Pending => Some(BoardCi::Pending),
+        _ => None,
     }
 }

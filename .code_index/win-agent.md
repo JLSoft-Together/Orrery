@@ -28,7 +28,7 @@ Dialog dạng sheet dùng chung, thanh agent trên pane, release build, công c�
 | QUE-003 | `features/agent/queue.rs`: `start_edit`, Enter lưu, Esc huỷ |
 | PQ-003/004 | `features/agent/picker.rs` + `vm/prompt_io.rs` (`prompts-import` -> trùng tiêu đề chọn Giữ cả hai / Ghi đè / Bỏ qua, `prompts-export`) |
 | PAL-010..016 | `features/palette/view.rs` + `vm/palette_rank.rs`: All max 5 dòng / nhóm + "Hiện thêm", tab Files (`walk_files` bỏ thư mục nặng, max 20000, hiện max 50), session xếp theo status |
-| PAL-001..016 (P8.4) | `features/palette/{filter,scope,view,render}.rs`: rank / prefix / cycle / file match đi qua `core_vm::search::{palette::match_text,next::parse_next_prefix,cycle_next_scope,fuzzy::fuzzy_filter}` (không còn bản tự viết); list ảo hoá `uniform_list` phẳng (`Line::Header` / `Line::Row`, cùng cao `row_h`), Tab / Shift+Tab đổi scope, mũi tên + scroll `Nearest`; chord `Ctrl+K` bind `Orrery && !Terminal`, `Ctrl+Shift+K` (paletteTerm) mở trong terminal; test id `kit.input.palette`, `kit.segment.palette-scope.<scope>`, `kit.row.palette.<pos>`, `kit.list.palette`, `kit.empty.palette`; test `tests/palette_win.rs` |
+| PAL-001..016 (P8.4) | `features/palette/{filter,scope,view,render}.rs`: rank / prefix / cycle / file match đi qua `core_vm::search::{palette::match_text,next::parse_next_prefix,cycle_next_scope,fuzzy::fuzzy_filter}` (không còn bản tự viết); list ảo hoá `uniform_list` phẳng (`Line::Header` / `Line::Row`, cùng cao `row_h`), Tab / Shift+Tab đổi scope, mũi tên + scroll `Nearest`; chord `Ctrl+K` (`Orrery && !Terminal`), `Ctrl+Shift+K` trong terminal; test `tests/palette_win.rs` |
 | FLT | `features/rail/render.rs`: lọc All / Cần xử lý / Đang chạy / Xong (`rows::filter_status`) |
 
 ## W4 G13
@@ -38,7 +38,6 @@ Dialog dạng sheet dùng chung, thanh agent trên pane, release build, công c�
 | Share mode | `vm/share.rs`: `ShareBackend` (`MemoryShare`, `CoreShare(CoreSlot)` -> host-core `services().share_on/set_share`), global `ShareLink` (`install` ở `Root::new`, `is_on`, `shown` = `core_vm::text::mask_text`, `toggle`); `Services.share`; chip `statusbar/view.rs::share_chip`, banner `app/banners.rs::share_banner`, `Root::toggle_share` (toast), lệnh `Command::ShareMode`, mask tiêu đề cửa sổ. Phím `wsShareMode` vẫn NO_OP (keymap_cmd, W1) |
 | Review with Codex | pill `ws.head.<g>.review` + mục menu `review` ở header pane (`workspace/head.rs`, `head_menu.rs`) -> `WorkspaceEvent::Review` -> `Root::review` (chỉ local, chỉ khi bấm, không submit prompt) |
 | Checkpoint | `agent/turn.rs`: act `take` -> `ccm:cp-take {root, label: "manual"}`, xong tải lại từ checkpoint mới |
-| Heavy / Sleep / Interrupted | không cần UI mới: heavy là flush policy core, Sleep ở Settings (`ccm:awake-*`), interrupted ở Quỹ đạo |
 
 Test: `tests/agent_gaps_w4.rs`, unit trong `vm/share.rs`, `agent/turn.rs`, `workspace/head_menu.rs`.
 
@@ -64,3 +63,4 @@ Test: `tests/agent_gaps_w4.rs`, unit trong `vm/share.rs`, `agent/turn.rs`, `work
 `tests/ui_round10.rs` (turn review + commit chỉ khi bấm, resume dán không Enter, release không build khi preflight đỏ, clean quét đúng nhóm + xoá đúng chọn, kill đúng target, queue sửa tại chỗ, palette max 5 + file). Unit trong từng file sheet + `vm/{resume,ctx_meter,turn,palette_rank,perm,prompt_io,qr}.rs`. Fixture: `vm/fixture_r10.rs`.
 
 WIN-GAPS-1216 palette: `vm/palette_rank.rs::session_bucket` map `Status` -> `BucketInput` -> `core_vm bucket_of` (needs / running / doneUnseen / recent = 0..3; Idle / Stale = recent). Row và header cao `Size::PALETTE_ROW` 52 (uniform_list). Ô tìm có nút xoá `kit.button.palette-clear` (hiện khi query không rỗng, key `palette.clear`).
+- R2 G13: `cp-revert-hunk` chỉ ở sheet Turn review chế độ cặp before / after (`cp-file-diff` cần 2 id checkpoint): nút Hunks -> `turn_hunks.rs::HunkView` (patch Discard, 1 confirm, bỏ hunk sau khi xong). `cp-set`: nút Bật / Tắt ở chân sheet (`on` từ `cp-state`, 1 confirm, reply bool trần). i18n `r10`. Console / Job popover: core không có kênh.

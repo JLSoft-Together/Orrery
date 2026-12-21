@@ -82,5 +82,10 @@
   "files.edit.confirm.reloadOk": "Bỏ và nạp lại",
   "files.edit.confirm.keepOk": "Ghi đè",
   "files.edit.confirm.cancel": "Huỷ",
-  "files.edit.leave.blocked": "Xử lý thay đổi trên đĩa trước, rồi mới lưu"
+  "files.edit.leave.blocked": "Xử lý thay đổi trên đĩa trước, rồi mới lưu",
+  "files.goto.noWord": "Chưa đi tới được: đặt con trỏ vào một từ trước",
+  "files.split.tip": "Xem trước markdown cạnh editor",
+  "files.problems.summary": "{errors} lỗi, {warnings} cảnh báo ({label})",
+  "files.problems.prev": "Lỗi trước (Shift+F8)",
+  "files.problems.next": "Lỗi sau (F8)"
 }

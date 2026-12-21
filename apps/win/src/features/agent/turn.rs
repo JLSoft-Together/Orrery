@@ -1,6 +1,7 @@
 use crate::ui::i18n::{t, t_args};
 use crate::ui::icons::Icon;
-use crate::ui::kit::{ButtonKind, SheetAct, SheetModel, SheetRow, Step};
+use super::turn_hunks::HunkView;
+use crate::ui::kit::{ButtonKind, SheetAct, SheetModel, SheetRow, Step, confirm};
 use crate::vm::channels::{Reply, bool_of, list_of, num_of, str_of};
 use crate::vm::turn::{TurnFile, parse_files, turn_summary};
 use gpui::{App, SharedString};
@@ -20,16 +21,18 @@ pub struct TurnReviewSheet {
     pub pair: Option<(String, String)>,
     pub files: Vec<TurnFile>,
     pub error: Option<String>,
+    pub on: Option<bool>,
+    pub hunks: Option<HunkView>,
     stage: Stage,
 }
 
 impl TurnReviewSheet {
     pub fn new(root: String) -> TurnReviewSheet {
-        TurnReviewSheet { root, checkpoint: None, pair: None, files: Vec::new(), error: None, stage: Stage::State }
+        TurnReviewSheet { root, checkpoint: None, pair: None, files: Vec::new(), error: None, on: None, hunks: None, stage: Stage::State }
     }
 
     pub fn for_pair(root: String, before: String, after: String) -> TurnReviewSheet {
-        TurnReviewSheet { root, checkpoint: None, pair: Some((before, after)), files: Vec::new(), error: None, stage: Stage::Diff }
+        TurnReviewSheet { root, checkpoint: None, pair: Some((before, after)), files: Vec::new(), error: None, on: None, hunks: None, stage: Stage::Diff }
     }
 
     fn abs(&self, path: &str) -> String {
@@ -59,6 +62,9 @@ impl SheetModel for TurnReviewSheet {
     }
 
     fn load(&self) -> Option<(&'static str, Vec<Value>)> {
+        if let (Some(h), Some((before, after))) = (&self.hunks, &self.pair) {
+            return Some(h.load(&self.root, before, after));
+        }
         if let Some((before, after)) = &self.pair {
             return Some(("ccm:cp-diff", vec![json!({ "root": self.root, "id": before, "to": after })]));
         }
@@ -74,11 +80,16 @@ impl SheetModel for TurnReviewSheet {
             return false;
         }
         self.error = None;
+        if let Some(h) = &mut self.hunks {
+            h.parse(data);
+            return false;
+        }
         if self.pair.is_some() {
             self.files = parse_files(data);
             return false;
         }
         if self.checkpoint.is_none() {
+            self.on = data.get("on").and_then(Value::as_bool);
             self.checkpoint = newest_checkpoint(data);
             self.stage = Stage::Diff;
             return self.checkpoint.is_some();
@@ -94,6 +105,9 @@ impl SheetModel for TurnReviewSheet {
     }
 
     fn hint(&self, cx: &App) -> Option<SharedString> {
+        if let (Some(h), None) = (&self.hunks, &self.error) {
+            return Some(h.hint(cx));
+        }
         Some(match &self.error {
             Some(e) => t_args(cx, "agent.turn.error", &[("error", e.clone())]),
             None if self.pair.is_some() => t(cx, "agent.turn.pairHint"),
@@ -102,16 +116,21 @@ impl SheetModel for TurnReviewSheet {
     }
 
     fn field(&self, cx: &App) -> Option<SharedString> {
-        self.pair.is_none().then(|| t(cx, "agent.turn.message"))
+        (self.pair.is_none() && self.hunks.is_none()).then(|| t(cx, "agent.turn.message"))
     }
 
     fn rows(&self, cx: &App) -> Vec<SheetRow> {
+        if let Some(h) = &self.hunks {
+            return h.rows(cx);
+        }
         self.files
             .iter()
             .map(|f| {
                 let mut actions = vec![SheetAct::new("diff", t(cx, "agent.turn.diff"), ButtonKind::Ghost).icon(Icon::Diff)];
                 if self.pair.is_none() {
                     actions.push(SheetAct::new("undo", t(cx, "agent.turn.undo"), ButtonKind::Danger).enabled(self.checkpoint.is_some()));
+                } else {
+                    actions.push(SheetAct::new("hunks", t(cx, "agent.turn.hunks"), ButtonKind::Ghost).icon(Icon::Diff).enabled(f.status != "D"));
                 }
                 SheetRow {
                     id: f.path.clone(),
@@ -126,11 +145,19 @@ impl SheetModel for TurnReviewSheet {
     }
 
     fn foot(&self, _: &[String], field: &str, cx: &App) -> Vec<SheetAct> {
+        if let Some(h) = &self.hunks {
+            return h.foot(cx);
+        }
         if self.pair.is_some() {
             return vec![SheetAct::new("keep", t(cx, "agent.turn.keep"), ButtonKind::Ghost)];
         }
         let ready = !self.files.is_empty() && !field.trim().is_empty() && self.pair.is_none();
+        let toggle = match self.on {
+            Some(true) => t(cx, "agent.turn.cpDisable"),
+            _ => t(cx, "agent.turn.cpEnable"),
+        };
         vec![
+            SheetAct::new("cpset", toggle, ButtonKind::Ghost).enabled(self.on.is_some()),
             SheetAct::new("take", t(cx, "agent.turn.take"), ButtonKind::Ghost).icon(Icon::Clock),
             SheetAct::new("keep", t(cx, "agent.turn.keep"), ButtonKind::Ghost),
             SheetAct::new("push", t(cx, "agent.turn.commitPush"), ButtonKind::Secondary).enabled(ready),
@@ -138,8 +165,27 @@ impl SheetModel for TurnReviewSheet {
         ]
     }
 
-    fn act(&mut self, act: &str, row: Option<&str>, _: &[String], field: &str, _: &App) -> Step {
+    fn act(&mut self, act: &str, row: Option<&str>, _: &[String], field: &str, cx: &App) -> Step {
         match (act, row) {
+            ("hunks", Some(p)) if self.pair.is_some() => {
+                self.hunks = Some(HunkView::new(p));
+                Step::Reload
+            }
+            ("hunkback", _) => {
+                self.hunks = None;
+                Step::Reload
+            }
+            ("revhunk", Some(i)) => match &mut self.hunks {
+                Some(h) => h.revert(&self.root, i),
+                None => Step::Nothing,
+            },
+            ("cpset", _) => match self.on {
+                Some(on) => {
+                    let (title, body, ok) = if on { ("agent.turn.cpDisableTitle", "agent.turn.cpDisableBody", "agent.turn.cpDisable") } else { ("agent.turn.cpEnableTitle", "agent.turn.cpEnableBody", "agent.turn.cpEnable") };
+                    confirm(t(cx, title), t(cx, body), t(cx, ok), t(cx, "agent.turn.cancel"), Step::Call { channel: "ccm:cp-set", args: vec![json!({ "root": self.root, "on": !on })] })
+                }
+                None => Step::Nothing,
+            },
             ("diff", Some(p)) => Step::Open(self.abs(p)),
             ("undo", Some(p)) => match &self.checkpoint {
                 Some(id) => Step::Call { channel: "ccm:cp-restore", args: vec![json!({ "root": self.root, "id": id, "paths": [p] })] },
@@ -160,6 +206,19 @@ impl SheetModel for TurnReviewSheet {
             Ok(v) => v,
             Err(e) => return Step::Note(t_args(cx, e.key(), &[("detail", e.detail())])),
         };
+        if act == "revhunk" {
+            return match &mut self.hunks {
+                Some(h) => h.reverted(v, cx),
+                None => Step::Nothing,
+            };
+        }
+        if act == "cpset" {
+            if v.as_bool() == Some(true) {
+                self.on = self.on.map(|o| !o);
+                return Step::Note(t(cx, "agent.turn.cpSaved"));
+            }
+            return Step::Note(t(cx, "agent.turn.cpFailed"));
+        }
         if act == "take" {
             if !bool_of(v, "ok") {
                 return Step::Note(t_args(cx, "agent.turn.takeFailed", &[("error", str_of(v, "error").unwrap_or("failed").to_owned())]));
@@ -187,6 +246,9 @@ impl SheetModel for TurnReviewSheet {
     }
 
     fn empty(&self, cx: &App) -> (SharedString, SharedString) {
+        if self.hunks.is_some() {
+            return (t(cx, "agent.turn.hunkEmpty"), t(cx, "agent.turn.hunkEmptyBody"));
+        }
         (t(cx, "agent.turn.emptyTitle"), t(cx, "agent.turn.emptyBody"))
     }
 }
@@ -239,5 +301,45 @@ mod tests {
         assert_eq!(cx.update(|cx| s.act("undo", Some("src/a.rs"), &[], "", cx)), Step::Nothing);
         assert!(!s.parse(&json!({ "ok": false, "error": "unknown" })));
         assert_eq!(s.error.as_deref(), Some("unknown"));
+    }
+
+    #[gpui::test]
+    fn cp_set_asks_once_then_flips_the_state(cx: &mut gpui::TestAppContext) {
+        cx.update(|cx| crate::ui::i18n::set_locale(ui_base::i18n::Locale::En, cx));
+        let mut s = TurnReviewSheet::new("/r".into());
+        assert_eq!(cx.update(|cx| s.act("cpset", None, &[], "", cx)), Step::Nothing);
+        assert!(!s.parse(&json!({ "ok": true, "on": true, "list": [] })));
+        assert_eq!(s.on, Some(true));
+        let Step::Confirm { then, .. } = cx.update(|cx| s.act("cpset", None, &[], "", cx)) else { panic!("expected a confirm") };
+        assert_eq!(*then, Step::Call { channel: "ccm:cp-set", args: vec![json!({ "root": "/r", "on": false })] });
+        let bad = cx.update(|cx| s.replied("cpset", &Ok(json!(false)), cx));
+        assert!(matches!(bad, Step::Note(_)));
+        assert_eq!(s.on, Some(true));
+        let ok = cx.update(|cx| s.replied("cpset", &Ok(json!(true)), cx));
+        assert!(matches!(ok, Step::Note(_)));
+        assert_eq!(s.on, Some(false));
+        let foot = cx.update(|cx| s.foot(&[], "", cx));
+        assert_eq!(foot[0].id, "cpset");
+        assert!(foot[0].enabled);
+    }
+
+    #[gpui::test]
+    fn hunk_view_opens_only_in_pair_mode_and_loads_the_file_diff(cx: &mut gpui::TestAppContext) {
+        cx.update(|cx| crate::ui::i18n::set_locale(ui_base::i18n::Locale::En, cx));
+        let mut single = TurnReviewSheet::new("/r".into());
+        assert_eq!(cx.update(|cx| single.act("hunks", Some("a.rs"), &[], "", cx)), Step::Nothing);
+        let mut s = TurnReviewSheet::for_pair("/r".into(), "b1".into(), "a1".into());
+        s.parse(&json!({ "ok": true, "files": [{ "path": "a.rs", "status": "M" }, { "path": "d.rs", "status": "D" }] }));
+        let rows = cx.update(|cx| s.rows(cx));
+        assert!(rows[0].actions.iter().any(|a| a.id == "hunks" && a.enabled));
+        assert!(rows[1].actions.iter().any(|a| a.id == "hunks" && !a.enabled));
+        assert_eq!(cx.update(|cx| s.act("hunks", Some("a.rs"), &[], "", cx)), Step::Reload);
+        assert_eq!(s.load().map(|l| l.0), Some("ccm:cp-file-diff"));
+        s.parse(&json!({ "ok": true, "text": "--- a/a.rs\n+++ b/a.rs\n@@ -1 +1 @@\n-a\n+b\n", "tooLarge": false }));
+        assert_eq!(cx.update(|cx| s.rows(cx)).len(), 1);
+        assert_eq!(cx.update(|cx| s.foot(&[], "", cx))[0].id, "hunkback");
+        assert!(cx.update(|cx| s.field(cx)).is_none());
+        assert_eq!(cx.update(|cx| s.act("hunkback", None, &[], "", cx)), Step::Reload);
+        assert_eq!(s.load().map(|l| l.0), Some("ccm:cp-diff"));
     }
 }

@@ -146,5 +146,16 @@
   "w6.restore.undoHint": "Puts back your app settings from just before the restore. Names, devices, run and update data are not changed by this",
   "w6.restore.undone": "Restore undone",
   "w6.restore.err.undo": "The saved copy could not be read",
-  "w6.restore.err.noUndo": "The undo copy could not be saved. The restore continues without it"
+  "w6.restore.err.noUndo": "The undo copy could not be saved. The restore continues without it",
+  "w6.setup.chip": "Setup: {n} left",
+  "w6.theme.random": "Random palette",
+  "w6.plugin.title": "Plugins from the catalog",
+  "w6.plugin.hint": "Installs for your user with the Claude CLI. New plugins load in new sessions.",
+  "w6.plugin.install": "Install",
+  "w6.plugin.installing": "Installing",
+  "w6.plugin.installed": "Installed",
+  "w6.plugin.remove": "Uninstall",
+  "w6.mcp.login": "Sign in",
+  "w6.mcp.loginTitle": "Sign in to {name}?",
+  "w6.mcp.loginBody": "The Claude CLI opens the browser for this MCP server. Tokens stay with the Claude CLI, Orrery never sees them."
 }

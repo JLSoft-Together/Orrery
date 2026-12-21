@@ -166,3 +166,20 @@ fn utf16_queries() {
     assert_eq!(s.text_utf16(0..99).1, 0..5);
     assert_eq!(s.selected_utf16().0, 0..0);
 }
+
+#[test]
+fn word_at_caret_prefers_a_one_line_selection() {
+    let mut s = EditorState::new("let foo_bar = 1;\nx");
+    s.move_to(Pos::new(0, 6), false);
+    assert_eq!(s.word_at_caret().as_deref(), Some("foo_bar"));
+    s.move_to(Pos::new(0, 3), false);
+    assert_eq!(s.word_at_caret().as_deref(), Some("let"));
+    s.move_to(Pos::new(0, 14), false);
+    s.move_to(Pos::new(0, 15), true);
+    assert_eq!(s.word_at_caret().as_deref(), Some("1"));
+    s.move_to(Pos::new(0, 0), false);
+    s.move_to(Pos::new(1, 1), true);
+    assert_eq!(s.word_at_caret(), None);
+    s.move_to(Pos::new(0, 12), false);
+    assert_eq!(s.word_at_caret(), None);
+}

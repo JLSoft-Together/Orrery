@@ -22,8 +22,5 @@ W6 (G8, 21/12): catalog `i18n/w6` (khoá `w6.*`, nạp ở `ui/i18n.rs`, `tests/
 - Onboarding / What's new: `vm/onboarding.rs` (`OnboardingPrefs` trong `Prefs.onboarding`: `whats_new_seen`, `tour_done`, `setup_done`, `setup_hidden`; `decide` = cài mới -> Tour, nâng bản -> WhatsNew), `features/onboarding/{tour,whats_new}.rs` mở bằng `Root::open_dialog`; `main_win::run` gọi `offer_intro` chỉ với nguồn Core, không e2e.
 Test: `tests/w6_{restore,bug_report,extensions,intro,theme}.rs` + unit trong các `vm/` trên.
 
-W9 (G6, 21/12): catalog `i18n/w9` (khoá `w9.*`). Logic thuần `vm/setup_{accounts,telegram,github,deepseek,secret}.rs` dùng lại `core_vm::{accounts,telegram,deepseek}`; kiểm token / key do core làm. State chung `settings/accounts_setup.rs` (`SettingsView.setup`: 3 ô `TextInput::secret()`, `busy` 1 lệnh một lúc, `notes` theo `Section`, `Confirm` inline). Token: `take_secret` xoá ô trước khi gửi, gửi 1 lần qua channel (core seal vào keychain), lỗi -> khoá i18n, `detail` qua `clean_detail` (thay chuỗi vừa gõ + `mask_secrets`). Ô secret hiện `•`, chặn copy.
-- Accounts (`accounts.rs`): radio chọn / auto, Đăng nhập lại, Xoá (confirm inline, args `[provider,id,[]]`), Thêm account -> `Login` Waiting, nghe `ccm:accounts-login` / `-changed` (thêm vào `FORWARDED`), nút Huỷ.
-- Telegram (`telegram.rs`, `telegram_pair.rs`): 4 bước token, ghép đôi (mã + countdown + link `t.me`), bật / nhận, gửi thử; đổi / xoá token, bỏ ghép đôi có confirm; `ccm:telegram-event {state}` cập nhật trực tiếp.
-- GitHub (`github.rs`): thêm, mặc định, xoá (core hỏi native, `cancelled` im lặng). DeepSeek (`deepseek.rs`): cài, key, xoá key, telemetry, đồng bộ.
-Test `tests/w9_setup.rs`.
+
+W9 (G6) + R4 (Telegram route / mẫu, plugin, palette ngẫu nhiên, chip Setup): `win-setup.md`.

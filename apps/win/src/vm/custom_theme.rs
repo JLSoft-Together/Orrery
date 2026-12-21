@@ -51,6 +51,23 @@ pub fn reset(prefs: &mut Prefs) {
     prefs.custom_theme = None;
 }
 
+pub fn palette_ids() -> Vec<String> {
+    let d = db();
+    d.ids().filter(|id| d.is_palette(id)).map(str::to_owned).collect()
+}
+
+pub fn random_palette(cfg: &CustomThemeConfig, seed: u32) -> CustomThemeConfig {
+    let d = db();
+    let ids: Vec<String> = palette_ids().into_iter().filter(|id| d.palette_accent(id).is_some_and(|a| !a.eq_ignore_ascii_case(&cfg.accent))).collect();
+    let Some(id) = ids.get(seed as usize % ids.len().max(1)) else { return cfg.clone() };
+    let fresh = d.seed_custom(id, &cfg.recent);
+    CustomThemeConfig { auto_glow: cfg.auto_glow, clarity: cfg.clarity, ..fresh }
+}
+
+pub fn time_seed() -> u32 {
+    std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.subsec_nanos() ^ (d.as_secs() as u32)).unwrap_or(0)
+}
+
 pub fn is_default(cfg: &CustomThemeConfig) -> bool {
     let s = seed();
     cfg.accent == s.accent && cfg.auto_glow == s.auto_glow && (cfg.clarity - CUSTOM_CLARITY_DEFAULT).abs() < 0.5 && cfg.glow_a.is_none() && cfg.glow_b.is_none() && cfg.tint.is_none()
@@ -58,6 +75,19 @@ pub fn is_default(cfg: &CustomThemeConfig) -> bool {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn random_palette_changes_accent_and_keeps_glow_and_clarity() {
+        let base = super::with_clarity(&super::with_auto_glow(&super::seed(), false), 75);
+        assert!(super::palette_ids().len() > 1);
+        for seed in 0..8 {
+            let next = super::random_palette(&base, seed);
+            assert_ne!(next.accent.to_ascii_lowercase(), base.accent.to_ascii_lowercase());
+            assert!(!next.auto_glow);
+            assert_eq!(super::clarity_step(&next), 75);
+            assert!(super::palette_ids().contains(&next.seed));
+        }
+    }
+
     use super::*;
 
     #[test]

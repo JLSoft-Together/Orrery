@@ -258,17 +258,46 @@ impl Guard {
     }
 
     pub fn set_trust(&self, list: &[String]) -> Result<(), &'static str> {
+        self.edit_trust(|_| Ok(list.to_vec()))
+    }
+
+    pub fn add_trust(&self, raw: &str) -> Result<bool, &'static str> {
+        let c = Cidr::parse(raw).ok_or("invalid")?.text();
+        let mut added = false;
+        self.edit_trust(|cur| {
+            let mut next = cur.to_vec();
+            if !next.contains(&c) {
+                next.push(c.clone());
+                added = true;
+            }
+            Ok(next)
+        })?;
+        Ok(added)
+    }
+
+    pub fn remove_trust(&self, raw: &str) -> Result<bool, &'static str> {
+        let c = Cidr::parse(raw).ok_or("invalid")?.text();
+        let mut removed = false;
+        self.edit_trust(|cur| {
+            removed = cur.contains(&c);
+            Ok(cur.iter().filter(|t| **t != c).cloned().collect())
+        })?;
+        Ok(removed)
+    }
+
+    fn edit_trust(&self, next: impl FnOnce(&[String]) -> Result<Vec<String>, &'static str>) -> Result<(), &'static str> {
+        let mut st = lock(&self.state);
+        let list = next(&st.file.trust)?;
         if list.len() > MAX_GUARD_RULES {
             return Err("full");
         }
         let mut out: Vec<String> = Vec::new();
-        for raw in list {
+        for raw in &list {
             let c = Cidr::parse(raw).ok_or("invalid")?.text();
             if !out.contains(&c) {
                 out.push(c);
             }
         }
-        let mut st = lock(&self.state);
         let trusted: Vec<Cidr> = out.iter().filter_map(|t| Cidr::parse(t)).collect();
         st.file.lan.retain(|r| row_cidr(r).is_none_or(|c| !trusted.iter().any(|t| t.overlaps(&c))));
         st.strikes.retain(|k, _| Cidr::parse(k).is_none_or(|c| !trusted.iter().any(|t| t.overlaps(&c))));

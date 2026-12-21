@@ -128,6 +128,7 @@ impl SettingsView {
         let tv = self.tele();
         let mut rows = vec![self.tele_steps(&tv, cx), self.token_step(&tv, cx), self.pair_step(&tv, now_ms(), cx)];
         rows.extend(self.enable_step(&tv, cx));
+        rows.extend(self.telegram_routes(cx));
         if let Some(e) = tv.last_error.clone() {
             rows.push(div().py(Space::SM).child(kit::status_label(Status::Error, SharedString::from(e), cx)));
         }

@@ -84,7 +84,7 @@ impl FilesView {
                 this.send_http(ix, cx);
             }
         }));
-        kit::list_row(("files-http-req", ix), false, cx)
+        kit::list_row(("files-http-req", ix), self.http.at == Some(ix), cx)
             .h(Files::FIND_HIT_H)
             .child(kit::mono(SharedString::from(method.to_owned()), Tone::Accent, cx).flex_none().w(Files::HTTP_METHOD_W))
             .child(kit::truncate(SharedString::from(label)).flex_1().min_w_0())

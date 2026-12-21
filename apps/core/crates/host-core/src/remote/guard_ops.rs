@@ -53,6 +53,14 @@ impl Remote {
                     _ => Err("invalid"),
                 }
             }
+            "trust-add" => match text(arg, "cidr") {
+                Some(c) => ctx.guard.add_trust(&c),
+                None => Err("invalid"),
+            },
+            "trust-remove" => match text(arg, "cidr") {
+                Some(c) => ctx.guard.remove_trust(&c),
+                None => Err("invalid"),
+            },
             "trust" => {
                 let list: Option<Vec<String>> = arg.get("list").and_then(Value::as_array).map(|a| a.iter().filter_map(Value::as_str).map(str::to_owned).collect());
                 match list {

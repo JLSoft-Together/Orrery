@@ -104,6 +104,24 @@ fn trusted_ips_and_live_session_ips_are_never_auto_blocked() {
 }
 
 #[test]
+fn trust_add_and_remove_edit_one_entry_and_keep_the_rest() {
+    let g = Guard::load(&temp_dir("guard-trust-edit"));
+    g.set_trust(&["10.1.0.0/16".into()]).unwrap();
+    assert_eq!(g.add_trust("192.168.5.9/24"), Ok(true));
+    assert_eq!(g.add_trust("192.168.5.0/24"), Ok(false));
+    assert_eq!(g.json(1)["trusted"], json!(["10.1.0.0/16", "192.168.5.0/24"]));
+    assert_eq!(g.add_trust("1.0.0.0/4"), Err("invalid"));
+    assert_eq!(g.remove_trust("10.1.9.9/16"), Ok(true));
+    assert_eq!(g.remove_trust("10.1.0.0/16"), Ok(false));
+    assert_eq!(g.json(1)["trusted"], json!(["192.168.5.0/24"]));
+    for i in 0..31 {
+        g.add_trust(&format!("10.{i}.0.0/16")).unwrap();
+    }
+    assert_eq!(g.add_trust("172.16.0.0/12"), Err("full"));
+    assert_eq!(g.json(1)["trusted"].as_array().map(Vec::len), Some(32));
+}
+
+#[test]
 fn manual_blocks_refuse_wide_ranges_and_live_ips_and_unblock_all_always_clears() {
     let g = Guard::load(&temp_dir("guard-manual"));
     let now = 1_000;
@@ -254,6 +272,10 @@ fn twenty_bad_lan_handshakes_block_the_ip_alert_once_and_the_desktop_can_always_
     assert_eq!(rig.remote.guard_call(&json!({ "op": "block", "cidr": "0.0.0.0/0" }))["error"], "invalid");
     assert_eq!(rig.remote.guard_call(&json!({ "op": "trust", "list": ["10.0.0.0/8", "fd00::/8"] }))["error"], "invalid");
     assert_eq!(rig.remote.guard_call(&json!({ "op": "trust", "list": ["10.0.0.0/8"] }))["state"]["trusted"], json!(["10.0.0.0/8"]));
+    assert_eq!(rig.remote.guard_call(&json!({ "op": "trust-add", "cidr": "192.168.1.4/24" }))["state"]["trusted"], json!(["10.0.0.0/8", "192.168.1.0/24"]));
+    assert_eq!(rig.remote.guard_call(&json!({ "op": "trust-add", "cidr": "bad" }))["error"], "invalid");
+    assert_eq!(rig.remote.guard_call(&json!({ "op": "trust-add" }))["error"], "invalid");
+    assert_eq!(rig.remote.guard_call(&json!({ "op": "trust-remove", "cidr": "10.0.0.0/8" }))["state"]["trusted"], json!(["192.168.1.0/24"]));
     rig.remote.enable(false);
 }
 

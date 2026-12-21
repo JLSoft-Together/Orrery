@@ -4,11 +4,10 @@ use crate::ui::kit::{ButtonKind, SheetAct, SheetModel, SheetRow, Step, confirm};
 use crate::vm::channels::{Reply, bool_of, list_of, num_of, str_of};
 use crate::vm::status::Status;
 use gpui::{App, SharedString};
-use serde_json::{Value, json};
+use serde_json::Value;
 
-pub const DEVICE_W: u32 = 1080;
-pub const DEVICE_H: u32 = 2400;
-pub const DEVICE_DPI: u32 = 420;
+use super::options::{PreviewOptions, shot_path};
+use std::path::PathBuf;
 
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct LayoutEnv {
@@ -79,12 +78,12 @@ pub fn diag_status(sev: &str) -> Status {
     }
 }
 
-pub fn render_args(drawable: bool, file: &str) -> Vec<Value> {
-    if drawable {
-        vec![json!({ "file": file, "width": DEVICE_W, "height": DEVICE_H, "density": DEVICE_DPI, "night": false })]
-    } else {
-        vec![json!({ "file": file, "device": { "width": DEVICE_W, "height": DEVICE_H, "density": DEVICE_DPI }, "night": false, "scale": 0.5 })]
-    }
+pub fn render_args(drawable: bool, file: &str, opts: &PreviewOptions) -> Vec<Value> {
+    opts.args(drawable, file)
+}
+
+pub fn shot_dir() -> PathBuf {
+    std::env::temp_dir().join("orrery-win-preview")
 }
 
 pub struct LayoutSheet {
@@ -93,12 +92,18 @@ pub struct LayoutSheet {
     pub env: Option<LayoutEnv>,
     pub result: Option<Rendered>,
     pub error: Option<(String, Option<String>)>,
+    pub opts: PreviewOptions,
+    pub shot: Option<(PathBuf, u32, u32)>,
+    pub shot_error: Option<String>,
+    pub dir: PathBuf,
     drawable: bool,
 }
 
 impl LayoutSheet {
     pub fn new(root: String, file: String, drawable: bool) -> LayoutSheet {
-        LayoutSheet { root, file, env: None, result: None, error: None, drawable }
+        let pruned = shot_dir();
+        std::thread::spawn(move || crate::vm::local_fetch::prune_dir(&pruned, std::path::Path::new(""), std::time::Duration::from_secs(86_400)));
+        LayoutSheet { root, file, env: None, result: None, error: None, opts: PreviewOptions::default(), shot: None, shot_error: None, dir: shot_dir(), drawable }
     }
 
     pub fn is_drawable(&self) -> bool {
@@ -107,6 +112,42 @@ impl LayoutSheet {
 
     fn ready(&self) -> bool {
         self.env.as_ref().is_some_and(|e| e.bundle == "ready")
+    }
+
+    fn option_rows(&self, cx: &App) -> Vec<SheetRow> {
+        let group = Some(t(cx, "run.pv.opts").to_string());
+        let (w, h, d) = self.opts.dims();
+        let change = || vec![SheetAct::new("opt", t(cx, "run.pv.change"), ButtonKind::Secondary).icon(Icon::Refresh)];
+        let mut rows = vec![
+            SheetRow {
+                id: "opt:device".into(),
+                title: t(cx, "run.pv.opt.device").to_string(),
+                detail: Some(format!("{} {w}x{h} {d}dpi", t(cx, &format!("run.pv.device.{}", self.opts.device_id())))),
+                group: group.clone(),
+                actions: change(),
+                ..Default::default()
+            },
+            SheetRow {
+                id: "opt:theme".into(),
+                title: t(cx, "run.pv.opt.theme").to_string(),
+                detail: Some(t(cx, if self.opts.night { "run.pv.theme.dark" } else { "run.pv.theme.light" }).to_string()),
+                group: group.clone(),
+                actions: change(),
+                ..Default::default()
+            },
+        ];
+        if !self.drawable {
+            let loc = self.opts.locale_id();
+            rows.push(SheetRow {
+                id: "opt:locale".into(),
+                title: t(cx, "run.pv.opt.locale").to_string(),
+                detail: Some(if loc.is_empty() { t(cx, "run.pv.locale.default").to_string() } else { loc.to_owned() }),
+                group,
+                actions: change(),
+                ..Default::default()
+            });
+        }
+        rows
     }
 }
 
@@ -140,6 +181,11 @@ impl SheetModel for LayoutSheet {
         self.drawable = tab == "drawable";
         self.result = None;
         self.error = None;
+        self.shot = None;
+        self.shot_error = None;
+    }
+    fn image(&self) -> Option<PathBuf> {
+        self.shot.as_ref().map(|(p, _, _)| p.clone())
     }
     fn field(&self, cx: &App) -> Option<SharedString> {
         Some(t(cx, "run.pv.field"))
@@ -175,8 +221,19 @@ impl SheetModel for LayoutSheet {
                 rows.push(SheetRow { id: id.into(), title: t(cx, label).to_string(), detail: Some(detail), status: Some(st), group: env_group.clone(), ..Default::default() });
             }
         }
+        rows.extend(self.option_rows(cx));
         let Some(r) = &self.result else { return rows };
         let group = Some(t(cx, "run.pv.result").to_string());
+        if let Some(e) = &self.shot_error {
+            rows.push(SheetRow {
+                id: "shot:err".into(),
+                title: t(cx, "run.pv.shotFailed").to_string(),
+                detail: Some(e.clone()),
+                status: Some((Status::Error, t(cx, "run.pv.bad"))),
+                group: group.clone(),
+                ..Default::default()
+            });
+        }
         if r.png_url.is_some() {
             rows.push(SheetRow {
                 id: "image".into(),
@@ -213,17 +270,28 @@ impl SheetModel for LayoutSheet {
             SheetAct::new("render", t(cx, "run.pv.render"), ButtonKind::Primary).icon(Icon::Play).enabled(self.ready() && !field.trim().is_empty()),
         ]
     }
-    fn act(&mut self, act: &str, _: Option<&str>, _: &[String], field: &str, cx: &App) -> Step {
+    fn act(&mut self, act: &str, row: Option<&str>, _: &[String], field: &str, cx: &App) -> Step {
         match act {
             "reload" => Step::Reload,
+            "opt" => {
+                match row {
+                    Some("opt:device") => self.opts.next_device(),
+                    Some("opt:theme") => self.opts.toggle_night(),
+                    Some("opt:locale") => self.opts.next_locale(),
+                    _ => {}
+                }
+                Step::Nothing
+            }
             "render" => {
                 let file = field.trim();
                 if file.is_empty() {
                     return Step::Note(t(cx, "run.pv.needFile"));
                 }
                 self.file = file.to_owned();
+                self.shot = None;
+                self.shot_error = None;
                 let channel = if self.drawable { "ccm:drawable-render" } else { "ccm:layout-render" };
-                Step::Call { channel, args: render_args(self.drawable, file) }
+                Step::Call { channel, args: render_args(self.drawable, file, &self.opts) }
             }
             "download" => confirm(t(cx, "run.pv.downloadTitle"), t(cx, "run.pv.downloadBody"), t(cx, "run.pv.download"), t(cx, "set.cancel"), Step::Call { channel: "ccm:layout-download", args: Vec::new() }),
             "image" => self.result.as_ref().and_then(|r| r.png_url.clone()).map_or(Step::Nothing, Step::Open),
@@ -233,20 +301,28 @@ impl SheetModel for LayoutSheet {
     fn replied(&mut self, act: &str, reply: &Reply, cx: &App) -> Step {
         let v = match reply {
             Ok(v) => v,
+            Err(e) if act == "fetch" => {
+                self.shot_error = Some(e.detail());
+                return Step::Nothing;
+            }
             Err(e) => return Step::Note(t_args(cx, e.key(), &[("detail", e.detail())])),
         };
         match act {
-            "render" => {
-                match parse_render(v) {
-                    Ok(r) => {
-                        self.result = Some(r);
-                        self.error = None;
-                    }
-                    Err(e) => {
-                        self.result = None;
-                        self.error = Some(e);
-                    }
+            "render" => match parse_render(v) {
+                Ok(r) => {
+                    let fetch = r.png_url.clone().map(|url| Step::Fetch { dest: shot_path(&self.dir, &url), url });
+                    self.result = Some(r);
+                    self.error = None;
+                    fetch.unwrap_or(Step::Nothing)
                 }
+                Err(e) => {
+                    self.result = None;
+                    self.error = Some(e);
+                    Step::Nothing
+                }
+            },
+            "fetch" => {
+                self.shot = str_of(v, "path").map(|p| (PathBuf::from(p), num_of(v, "width").unwrap_or(0.0) as u32, num_of(v, "height").unwrap_or(0.0) as u32));
                 Step::Nothing
             }
             "download" => Step::Reload,
@@ -261,6 +337,7 @@ impl SheetModel for LayoutSheet {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use serde_json::json;
 
     #[test]
     fn parses_render_success_and_failure() {
@@ -275,9 +352,9 @@ mod tests {
 
     #[test]
     fn render_args_differ_per_kind_and_status_parses() {
-        let l = render_args(false, "/p/a.xml");
+        let l = render_args(false, "/p/a.xml", &PreviewOptions::default());
         assert_eq!((l[0]["device"]["density"].as_u64(), l[0]["scale"].as_f64()), (Some(420), Some(0.5)));
-        let d = render_args(true, "/p/d.xml");
+        let d = render_args(true, "/p/d.xml", &PreviewOptions::default());
         assert_eq!((d[0]["width"].as_u64(), d[0].get("device").is_none()), (Some(1080), true));
         let e = parse_status(&json!({ "jar": true, "bundle": { "state": "ready" }, "jdk": { "ok": false }, "daemon": "stopped" }));
         assert_eq!((e.jar, e.bundle.as_str(), e.jdk_ok, e.daemon.as_str()), (true, "ready", false, "stopped"));

@@ -32,19 +32,21 @@ impl ExtensionsView {
             kit::setting_row(t(cx, "w6.ext.skills"), None, kit::mono(SharedString::from(format!("{} / {}", st.user_skills, st.project_skills)), Tone::Secondary, cx), cx),
             kit::setting_row(t(cx, "w6.ext.marketplaces"), None, kit::mono(SharedString::from(st.marketplaces.to_string()), Tone::Secondary, cx), cx),
         ];
-        for p in &st.plugins {
+        for (i, p) in st.plugins.iter().enumerate() {
             let scope = t(cx, &format!("w6.ext.scope.{}", p.scope));
-            rows.push(kit::setting_row(SharedString::from(p.id.clone()), Some(scope), flag(p.enabled, cx), cx));
+            let control = self.plugin_control(i, p, flag(p.enabled, cx), cx);
+            rows.push(kit::setting_row(SharedString::from(p.id.clone()), Some(scope), control, cx));
         }
         rows
     }
 
     fn mcp_rows(&self, list: &[McpView], cx: &mut Context<Self>) -> Vec<Div> {
         list.iter()
-            .map(|m| {
+            .enumerate()
+            .map(|(i, m)| {
                 let (icon, tone) = mcp_state(&m.state);
                 let sub = [m.plugin.clone(), Some(m.scopes.join(", ")).filter(|s| !s.is_empty())].into_iter().flatten().collect::<Vec<_>>().join(", ");
-                let state = div().flex().items_center().gap(Space::SM).child(kit::icon(icon, tone, cx)).child(kit::caption(SharedString::from(m.state.clone()), cx));
+                let state = div().flex().items_center().gap(Space::SM).child(kit::icon(icon, tone, cx)).child(kit::caption(SharedString::from(m.state.clone()), cx)).children(self.mcp_login_button(i, &m.name, &m.state, cx));
                 kit::setting_row(SharedString::from(m.name.clone()), Some(SharedString::from(sub)).filter(|s| !s.is_empty()), state, cx)
             })
             .collect()
@@ -57,7 +59,7 @@ impl ExtensionsView {
             Load::Idle | Load::Loading => out = out.child(kit::shimmer(2, cx)),
             Load::Failed(e) => out = out.child(kit::notice(t_args(cx, e.key(), &[("detail", e.detail())]), cx)),
             Load::Ready(None) => out = out.child(kit::notice(t(cx, "w6.ext.noCli"), cx)),
-            Load::Ready(Some(st)) => out = out.child(card(self.status_rows(st, cx), cx)),
+            Load::Ready(Some(st)) => out = out.child(card(self.status_rows(st, cx), cx)).child(self.catalog_group(&st.plugins, cx)),
         }
         let mcp = group(t(cx, "w6.ext.mcp"), cx);
         let mcp = match &self.mcp {

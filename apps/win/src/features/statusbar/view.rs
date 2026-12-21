@@ -94,6 +94,7 @@ pub fn statusbar(
             b.child(item(cx).child(kit::icon(Icon::Desktop, Tone::Secondary, cx)).child(t_args(cx, "sbar.hosts", &[("count", online.to_string())])))
         })
         .child(kit::status_label(st, conn_text, cx))
+        .when_some(crate::vm::setup_chip::shown(cx).zip(crate::vm::setup_chip::opener(cx)), |b, (n, open)| b.child(item(cx).id("sbar-setup").debug_selector(|| "status-bar.setup".into()).cursor_pointer().on_click(move |_, w, cx| open(w, cx)).child(kit::status_label(Status::Waiting, t_args(cx, "w6.setup.chip", &[("n", n.to_string())]), cx))))
         .child(share_chip(share_on, on_share, cx))
         .child(
             item(cx)

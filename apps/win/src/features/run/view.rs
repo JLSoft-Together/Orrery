@@ -1,3 +1,4 @@
+use super::apk::{self, ApkInfo, ApkNote};
 use crate::vm::channels::{self, ChannelEvent, Load};
 use crate::vm::run_crash::{CrashGroup, crash_blocks, group_crashes};
 use crate::vm::run_dto::{self as rd, RunConfig, RunDetectResult, RunDevice, RunEvent, RunHistoryEntry, RunLogLine};
@@ -22,6 +23,10 @@ pub enum RunTool {
     Layout,
     Drawable,
     Flutter,
+    History,
+    Toolchain,
+    Scripts,
+    Libs,
 }
 
 pub struct RunView {
@@ -37,6 +42,9 @@ pub struct RunView {
     pub(super) crashes: Vec<CrashGroup>,
     pub(super) tab: RunTab,
     pub(super) error: Option<String>,
+    pub(super) apk: Option<ApkInfo>,
+    pub(super) apk_note: Option<ApkNote>,
+    pub(super) apk_busy: bool,
     _subs: Vec<Subscription>,
 }
 
@@ -82,6 +90,9 @@ impl RunView {
             crashes: Vec::new(),
             tab: RunTab::Log,
             error: None,
+            apk: None,
+            apk_note: None,
+            apk_busy: false,
             _subs: subs,
         };
         v.set_root(root, cx);
@@ -141,8 +152,41 @@ impl RunView {
 
     pub fn open_tool(&mut self, tool: RunTool, cx: &mut Context<Self>) {
         if let Some(root) = self.root.clone() {
-            cx.emit(RunUiEvent::Tool(tool, root, self.config.clone()));
+            let arg = match tool {
+                RunTool::Toolchain | RunTool::Libs => Some(self.kind_hint().to_owned()),
+                _ => self.config.clone(),
+            };
+            cx.emit(RunUiEvent::Tool(tool, root, arg));
         }
+    }
+
+    pub fn apk(&self) -> Option<&ApkInfo> {
+        self.apk.as_ref()
+    }
+
+    pub fn apk_note(&self) -> Option<&ApkNote> {
+        self.apk_note.as_ref()
+    }
+
+    pub fn kind_hint(&self) -> &'static str {
+        let by_config = self.config.as_deref().and_then(|id| self.configs.ready()?.iter().find(|c| c.id == id)).map(|c| c.config_type.as_str());
+        let by_detect = self.detect.ready().and_then(|d| d.as_ref()).and_then(|d| d.projects.first()).map(|p| p.kind.as_str());
+        if by_config.or(by_detect) == Some("android") { "android" } else { "flutter" }
+    }
+
+    pub fn offer_apk(&mut self, cx: &mut Context<Self>) {
+        let Some(apk) = self.apk.clone() else { return };
+        if self.apk_busy {
+            return;
+        }
+        self.apk_busy = true;
+        self.apk_note = None;
+        channels::request(cx, "ccm:remote-offer-apk", apk::offer_args(&apk.session_id), |this, r, cx| {
+            this.apk_busy = false;
+            this.apk_note = Some(apk::parse_offer(&r));
+            cx.notify();
+        });
+        cx.notify();
     }
 
     pub fn crash_count(&self) -> usize {
@@ -211,6 +255,15 @@ impl RunView {
     pub fn on_event(&mut self, ev: &ChannelEvent, cx: &mut Context<Self>) {
         if ev.name != "ccm:run-event" {
             return;
+        }
+        if let Some(found) = apk::parse_session_apk(&ev.payload) {
+            let same = self.apk.as_ref().map(|a| a.session_id.as_str()) == ev.payload["session"]["id"].as_str();
+            if found.is_some() || same {
+                if found.as_ref().map(|a| &a.session_id) != self.apk.as_ref().map(|a| &a.session_id) {
+                    self.apk_note = None;
+                }
+                self.apk = found;
+            }
         }
         let Some(e) = rd::parse_run_event(&ev.payload) else { return };
         match &e {

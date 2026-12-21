@@ -1,4 +1,5 @@
 mod beat;
+mod ci_chip;
 mod dnd;
 mod filter;
 pub mod geom;

@@ -6,6 +6,9 @@ use gpui::{Context, Window, prelude::*};
 
 impl Root {
     pub fn offer_intro(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let root = cx.entity().downgrade();
+        crate::vm::setup_chip::install(std::rc::Rc::new(move |w, cx| root.update(cx, |r, cx| r.show_tour(w, cx)).unwrap_or_default()), cx);
+        crate::vm::setup_chip::refresh(cx);
         if self.overlay.is_some() {
             return;
         }

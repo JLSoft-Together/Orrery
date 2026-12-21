@@ -180,6 +180,8 @@ pub fn error_key(code: &str) -> &'static str {
         "unknown" | "not-repo" => "w8.wt.err.unknown",
         "busy" => "w8.wt.err.busy",
         "nothing" => "w8.wt.err.nothing",
+        "invalid-name" => "w8.wt.err.invalidName",
+        "git" => "w8.wt.err.git",
         "timeout" => "w8.wt.err.timeout",
         "denied" => "w8.wt.err.denied",
         "unavailable" => "w8.wt.err.unavailable",

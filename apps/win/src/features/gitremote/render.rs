@@ -6,7 +6,7 @@ use crate::ui::kit::{self, ButtonKind, Tone};
 use crate::ui::theme::theme;
 use crate::ui::tokens::{Size, Space};
 use crate::vm::status::Status;
-use gpui::{AnyElement, App, Context, IntoElement, MouseButton, Render, SharedString, Window, deferred, div, prelude::*};
+use gpui::{AnyElement, App, Context, IntoElement, KeyDownEvent, MouseButton, Render, SharedString, Window, deferred, div, prelude::*};
 
 pub(super) fn open_url(url: &str, cx: &mut App) {
     if safe_url(url) {
@@ -19,8 +19,12 @@ fn short(sha: &str) -> String {
 }
 
 impl Render for GitRemoteView {
-    fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         self.drawn = true;
+        let focus = self.focus.get_or_insert_with(|| cx.focus_handle()).clone();
+        if std::mem::take(&mut self.focus_pending) && self.tab.is_some() {
+            window.focus(&focus, cx);
+        }
         if self.branch.is_none() || self.pr.error().is_some_and(|e| data::quiet_code(&e.code)) {
             return div().into_any_element();
         }
@@ -40,12 +44,12 @@ impl Render for GitRemoteView {
         };
         let pr_chip = kit::chip("w8-pr", Some(Icon::Branch), label, cx).debug_selector(|| "w8-pr".to_owned()).cursor_pointer().when(self.tab == Some(Tab::Pr), |c| c.bg(th.fill_strong)).on_click(cx.listener(|this, _, _, cx| this.toggle(Tab::Pr, cx)));
         let issues = kit::icon_button("w8-issues", Icon::List, cx).tooltip(kit::tip(t(cx, "w8.issues.title"))).on_click(cx.listener(|this, _, _, cx| this.toggle(Tab::Issues, cx)));
-        div().relative().flex().flex_none().items_center().gap(Space::SM).children(ci_chip).child(pr_chip).child(issues).children(self.panel(cx)).into_any_element()
+        div().relative().flex().flex_none().items_center().gap(Space::SM).children(ci_chip).child(pr_chip).child(issues).children(self.panel(&focus, cx)).into_any_element()
     }
 }
 
 impl GitRemoteView {
-    fn panel(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
+    fn panel(&self, focus: &gpui::FocusHandle, cx: &mut Context<Self>) -> Option<AnyElement> {
         let tab = self.tab?;
         let tabs = kit::segmented(cx)
             .child(kit::segment("w8-tab-pr", t(cx, "w8.tab.pr"), tab == Tab::Pr, cx).on_click(cx.listener(|this, _, _, cx| this.show_tab(Tab::Pr, cx))))
@@ -63,6 +67,13 @@ impl GitRemoteView {
             .max_h(Size::PALETTE_LIST * 1.6)
             .gap(Space::SM)
             .occlude()
+            .track_focus(focus)
+            .on_key_down(cx.listener(|this, ev: &KeyDownEvent, _, cx| {
+                if ev.keystroke.key == "escape" {
+                    cx.stop_propagation();
+                    this.close(cx);
+                }
+            }))
             .on_mouse_down_out(cx.listener(|this, _, _, cx| this.close(cx)))
             .child(div().flex().items_center().gap(Space::SM).px(Space::SM).child(tabs).child(div().flex_1()).child(kit::icon_button("w8-reload", Icon::Refresh, cx).tooltip(kit::tip(t(cx, "w8.reload"))).on_click(cx.listener(|this, _, _, cx| this.refresh_tab(cx)))))
             .child(body);
@@ -91,13 +102,19 @@ impl GitRemoteView {
     }
 
     fn pr_tab(&self, cx: &mut Context<Self>) -> AnyElement {
+        if let Some(f) = &self.create {
+            return self.create_view(f, cx);
+        }
+        if let Some(l) = &self.log {
+            return self.log_view(l, cx);
+        }
         if let Some(e) = self.pr.error() {
             return self.error_line(&e.code, e.detail.as_deref(), cx);
         }
         match self.pr() {
             Some(pr) => self.pr_body(pr, cx),
             None if self.pr.loading() => kit::caption(t(cx, "w8.loading"), cx).p(Space::SM).into_any_element(),
-            None => kit::caption(t_args(cx, "w8.pr.none", &[("branch", self.branch.clone().unwrap_or_default())]), cx).p(Space::SM).into_any_element(),
+            None => self.no_pr(cx),
         }
     }
 
@@ -121,6 +138,7 @@ impl GitRemoteView {
             .px(Space::SM)
             .child(kit::button("w8-open-pr", Some(Icon::Link), t(cx, "w8.open"), ButtonKind::Secondary, true, cx).on_click(cx.listener(move |_, _, _, cx| open_url(&url, cx))))
             .child(div().flex_1())
+            .children(self.can_delete_branch().then(|| kit::button("w8-del-branch", Some(Icon::Trash), t(cx, "w8.pr.delBranch"), ButtonKind::Danger, true, cx).on_click(cx.listener(|this, _, _, cx| this.delete_branch(cx)))))
             .child(kit::button("w8-merge", Some(Icon::Commit), t(cx, "w8.pr.merge"), ButtonKind::Primary, self.can_merge(), cx).debug_selector(|| "w8-merge".to_owned()).when(self.can_merge(), |b| b.on_click(cx.listener(|this, _, _, cx| this.merge(cx)))));
         div()
             .flex()
@@ -140,6 +158,16 @@ impl GitRemoteView {
     fn run_row(&self, ix: usize, r: &CiRun, cx: &mut Context<Self>) -> AnyElement {
         let s = r.state.status();
         let url = r.url.clone();
+        let label = div()
+            .id(("w8-run-label", ix))
+            .flex()
+            .flex_1()
+            .min_w_0()
+            .items_center()
+            .gap(Space::SM)
+            .when(url.is_some(), |d| d.cursor_pointer().on_click(cx.listener(move |_, _, _, cx| open_url(url.as_deref().unwrap_or_default(), cx))))
+            .child(kit::status_icon(s, cx).flex_none())
+            .child(kit::body(SharedString::from(r.name.clone()), cx).flex_1().min_w_0().truncate());
         div()
             .id(("w8-run", ix))
             .flex()
@@ -148,10 +176,10 @@ impl GitRemoteView {
             .px(Space::SM)
             .py(Space::XXS)
             .rounded(crate::ui::shape::radius(crate::ui::shape::Corner::Control, cx))
-            .when(url.is_some(), |d| d.cursor_pointer().hover(|s| s.bg(theme(cx).fill)).on_click(cx.listener(move |_, _, _, cx| open_url(url.as_deref().unwrap_or_default(), cx))))
-            .child(kit::status_icon(s, cx).flex_none())
-            .child(kit::body(SharedString::from(r.name.clone()), cx).flex_1().min_w_0().truncate())
+            .hover(|s| s.bg(theme(cx).fill))
+            .child(label)
             .child(kit::caption(t(cx, r.state.key()), cx).flex_none())
+            .children(r.job_id.map(|_| kit::icon_button(("w8-run-log", ix), Icon::Terminal, cx).tooltip(kit::tip(t(cx, "w8.log.open"))).on_click(cx.listener(move |this, _, _, cx| this.open_log(ix, cx)))))
             .into_any_element()
     }
 
@@ -184,6 +212,7 @@ impl GitRemoteView {
                 let text = if *branch_kept { SharedString::from(format!("{base} {}", t(cx, "w8.pr.branchKept"))) } else { base };
                 (Icon::Done, Tone::Status(Status::Done), text)
             }
+            Note::BranchDeleted(b) => (Icon::Done, Tone::Status(Status::Done), t_args(cx, "w8.pr.branchDeleted", &[("branch", b.clone())])),
             Note::Failed(e) => (Icon::Error, Tone::Status(Status::Error), SharedString::from(format!("{} {}", t(cx, data::error_key(&e.code)), e.detail.clone().unwrap_or_default()))),
         };
         div()

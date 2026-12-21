@@ -1,3 +1,4 @@
+use super::apk::{self, ApkInfo, ApkNote};
 use super::view::{RunTab, RunTool, RunUiEvent, RunView};
 use crate::ui::i18n::{t, t_args};
 use crate::ui::icons::Icon;
@@ -68,6 +69,10 @@ impl RunView {
             (RunTool::Layout, "run-tool-layout", Icon::Layout, "run.tools.layout"),
             (RunTool::Drawable, "run-tool-drawable", Icon::FileImage, "run.tools.drawable"),
             (RunTool::Flutter, "run-tool-flutter", Icon::Phone, "run.tools.flutter"),
+            (RunTool::History, "run-tool-history", Icon::History, "run.tools.history"),
+            (RunTool::Toolchain, "run-tool-toolchain", Icon::Tool, "run.tools.toolchain"),
+            (RunTool::Scripts, "run-tool-scripts", Icon::Terminal, "run.tools.scripts"),
+            (RunTool::Libs, "run-tool-libs", Icon::Download, "run.tools.libs"),
         ] {
             row = row.child(kit::button(id, Some(icon), t(cx, key), ButtonKind::Ghost, on, cx).on_click(cx.listener(move |this, _, _, cx| this.open_tool(tool, cx))));
         }
@@ -145,7 +150,26 @@ impl RunView {
         if let Some(e) = &self.error {
             col = col.child(kit::banner(Icon::Error, Status::Error, cx).child(SharedString::from(e.clone())));
         }
+        if let Some(apk) = &self.apk {
+            col = col.child(self.apk_row(apk, cx));
+        }
         col
+    }
+
+    fn apk_row(&self, apk: &ApkInfo, cx: &mut Context<Self>) -> Div {
+        let label = t_args(cx, "run.apk.ready", &[("app", apk.application_id.clone()), ("variant", apk.variant.clone()), ("size", apk::size_label(apk.size))]);
+        let mut row = div().flex().flex_wrap().items_center().gap(Space::MD).child(kit::icon(Icon::Phone, Tone::Secondary, cx)).child(div().flex_1().min_w_0().child(kit::truncate(label))).child(
+            kit::button("run-apk-offer", Some(Icon::Send), t(cx, "run.apk.send"), ButtonKind::Secondary, !self.apk_busy, cx).on_click(cx.listener(|this, _, _, cx| this.offer_apk(cx))),
+        );
+        let note = self.apk_note.as_ref().map(|n| match n {
+            ApkNote::Sent(c) => (Status::Done, t_args(cx, "run.apk.sent", &[("n", c.to_string())])),
+            ApkNote::Refused(code) => (Status::Waiting, t(cx, apk::refusal_key(code))),
+            ApkNote::Failed(d) => (Status::Error, t_args(cx, "run.apk.failed", &[("detail", d.clone())])),
+        });
+        if let Some((st, text)) = note {
+            row = row.child(kit::status_label(st, text, cx));
+        }
+        row
     }
 
     fn log_rows(&self, range: Range<usize>, cx: &mut Context<Self>) -> Vec<AnyElement> {

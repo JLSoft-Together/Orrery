@@ -47,10 +47,12 @@ impl OnboardingView {
     fn refresh(&mut self, cx: &mut Context<Self>) {
         channels::request(cx, ob::STATUS_LINE, Vec::new(), |this, r, cx| {
             this.status_line = line_from(r);
+            crate::vm::setup_chip::publish_lines(this.status_line, this.hooks, cx);
             cx.notify();
         });
         channels::request(cx, ob::HOOKS, Vec::new(), |this, r, cx| {
             this.hooks = line_from(r);
+            crate::vm::setup_chip::publish_lines(this.status_line, this.hooks, cx);
             cx.notify();
         });
     }
@@ -91,6 +93,7 @@ impl OnboardingView {
             "notify" | "toast" => {
                 let flag = if id == "notify" { "notifyEnable" } else { "toast" };
                 prefs_store::update(cx, |p| p.set_flag(flag, true));
+                crate::vm::setup_chip::publish_lines(self.status_line, self.hooks, cx);
                 cx.notify();
             }
             "statusLine" => self.write(ob::STATUS_LINE_ENABLE, Vec::new(), "statusLine", cx),

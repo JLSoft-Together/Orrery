@@ -7,7 +7,7 @@ use crate::ui::tokens::parts::SettingsPage as Page;
 use crate::ui::tokens::{Size, Space};
 use crate::vm::remote_model::{Phone, REVOKE, REVOKE_ALL, ROLE, Role, RoleChange, STATUS, phones, role_args, role_change};
 use crate::vm::status::Status;
-use gpui::{Context, Div, SharedString, Window, div, prelude::*};
+use gpui::{Context, Div, Window, div, prelude::*};
 use serde_json::{Value, json};
 
 const RELOAD: &[&str] = &[STATUS];
@@ -74,9 +74,10 @@ impl SettingsView {
             .py(Page::ROW_PAD_Y)
             .when(i > 0, |d| d.border_t_1().border_color(theme(cx).line))
             .child(kit::icon(Icon::Phone, Tone::Secondary, cx))
-            .child(div().flex_1().min_w_0().flex().flex_col().child(kit::truncate(SharedString::from(phone.name.clone()))).child(kit::caption(SharedString::from(phone.platform.clone()), cx)))
+            .child(self.phone_name_cell(phone, cx))
             .child(self.role_picker(i, phone, cx))
             .child(kit::status_label(st, t(cx, label), cx))
+            .child(self.phone_tools(i, phone, cx))
             .child(revoke)
     }
 
@@ -88,7 +89,7 @@ impl SettingsView {
         }
         let mut card = super::look::card(cx);
         for (i, p) in list.iter().enumerate() {
-            card = card.child(self.phone_row(i, p, cx));
+            card = card.child(self.phone_row(i, p, cx)).children(self.phone_check(p, cx));
         }
         let all = kit::button("w10-revoke-all", Some(Icon::Trash), t(cx, "remote.revokeAll.button"), ButtonKind::Ghost, !self.remote_busy(), cx)
             .on_click(cx.listener(|this, _, window, cx| this.revoke_all(window, cx)));

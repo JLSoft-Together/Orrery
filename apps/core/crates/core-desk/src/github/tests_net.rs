@@ -383,3 +383,48 @@ fn stalled_log_returns_the_tail_read_so_far_as_cut() {
     let err = super::api::fetch_tail(&silent, TOKEN, "/x", std::time::Duration::from_millis(800), 1024, 1 << 20).err();
     assert_eq!(err, Some(super::api::NetErr::Timeout));
 }
+
+#[test]
+fn branch_delete_needs_a_closed_same_repo_pr_and_never_the_default_or_a_branch_with_an_open_pr() {
+    let pull = |n: u64, state: &str, head: &str, head_repo: &str| json!({"number": n, "state": state, "head": {"ref": head, "sha": "abc1234", "repo": {"full_name": head_repo}}, "base": {"ref": "main", "repo": {"full_name": "o/r"}}});
+    let f = fake(Box::new(move |_, p| {
+        let open = p.contains("state=open");
+        let closed = p.contains("state=closed");
+        match p {
+            "/repos/o/r" => (200, vec![], j(json!({"default_branch": "main"}))),
+            "/repos/o/r/pulls/9" => (200, vec![], j(pull(9, "closed", "feat/x", "o/r"))),
+            "/repos/o/r/pulls/10" => (200, vec![], j(pull(10, "closed", "fork", "evil/r"))),
+            _ if open && p.contains("head=o%3Aopen") => (200, vec![], j(json!([pull(11, "open", "open", "o/r")]))),
+            _ if open => (200, vec![], j(json!([]))),
+            _ if closed && p.contains("head=o%3Afeat%2Fx") => (200, vec![], j(json!([pull(9, "closed", "feat/x", "o/r")]))),
+            _ if closed && p.contains("head=o%3Afork") => (200, vec![], j(json!([pull(10, "closed", "fork", "evil/r")]))),
+            _ if closed => (200, vec![], j(json!([]))),
+            _ => (404, vec![], j(json!({"message": "Not Found"}))),
+        }
+    }));
+    let r = repo(&f);
+    assert!(pulls::deletable_head(&r, "feat/x").is_ok());
+    assert_eq!(pulls::deletable_head(&r, "main").unwrap_err().code, "invalid");
+    assert_eq!(pulls::deletable_head(&r, "bad..ref").unwrap_err().code, "invalid");
+    assert_eq!(pulls::deletable_head(&r, "open").unwrap_err().code, "gh.notMergeable");
+    assert_eq!(pulls::deletable_head(&r, "none").unwrap_err().code, "gh.notFound");
+    assert_eq!(pulls::deletable_head(&r, "fork").unwrap_err().code, "gh.forkHead");
+    assert!(f.seen.lock().unwrap().iter().all(|s| s.method == "GET"));
+}
+
+#[test]
+fn closed_pr_lookup_asks_for_the_newest_closed_one_and_create_inputs_are_checked() {
+    let f = fake(Box::new(|_, p| match p {
+        _ if p.starts_with("/repos/o/r/pulls?") => (200, vec![], j(json!([{"number": 3, "state": "closed", "merged_at": "2026-12-01T00:00:00Z", "head": {"ref": "feat/x", "sha": "abc1234"}, "base": {"ref": "main"}}]))),
+        "/repos/o/r/pulls/3" => (200, vec![], j(json!({"number": 3, "state": "closed", "merged": true, "head": {"ref": "feat/x", "sha": "abc1234"}, "base": {"ref": "main"}}))),
+        _ => (404, vec![], j(json!({"message": "Not Found"}))),
+    }));
+    let r = repo(&f);
+    let pr = pulls::find_closed_pr(&r, "feat/x").unwrap().unwrap();
+    assert_eq!((pr["number"].as_u64(), pr["state"].as_str()), (Some(3), Some("merged")));
+    let first = f.seen.lock().unwrap()[0].path.clone();
+    assert!(first.contains("state=closed") && first.contains("sort=updated") && first.contains("direction=desc") && first.contains("per_page=1"));
+    assert!(pulls::create_ok("main", "feat/x", " t "));
+    assert!(!pulls::create_ok("main", "main", "t"));
+    assert!(!pulls::create_ok("main", "feat/x", "  "));
+}

@@ -3,7 +3,7 @@ use super::root::Root;
 use crate::features::devices::{AppDataSheet, CaptureSheet, FilesSheet, DevQrSheet, DeviceTool, PerfSheet, UiTestSheet};
 use crate::features::disk::{AgentDataSheet, AppsSheet, CleanSheet, DiskTool, DupesSheet, MoveSheet, OrganizeSheet, SnapSheet};
 use crate::features::resources::ProcSheet;
-use crate::features::run::{ConfigSheet, EnvSheet, I18nSheet, ReleaseSheet, RunTool};
+use crate::features::run::{ConfigSheet, EnvSheet, HistorySheet, I18nSheet, LibsSheet, ReleaseSheet, RunTool, ScriptsSheet, ToolchainSheet};
 use crate::features::preview::{FlutterPreviewSheet, LayoutSheet};
 use crate::features::settings::PhonePairSheet;
 use gpui::{Context, Window};
@@ -76,6 +76,18 @@ impl Root {
             }
             RunTool::Flutter => {
                 self.open_sheet("flutterpreview", FlutterPreviewSheet::new(root), sid, window, cx);
+            }
+            RunTool::History => {
+                self.open_sheet("runhistory", HistorySheet::new(root), sid, window, cx);
+            }
+            RunTool::Toolchain => {
+                self.open_sheet("runtoolchain", ToolchainSheet::new(root, config.as_deref().unwrap_or("flutter")), sid, window, cx);
+            }
+            RunTool::Scripts => {
+                self.open_sheet("runscripts", ScriptsSheet::new(root), sid, window, cx);
+            }
+            RunTool::Libs => {
+                self.open_sheet("libscheck", LibsSheet::new(root, config.as_deref().unwrap_or("flutter")), sid, window, cx);
             }
         }
     }

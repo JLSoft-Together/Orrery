@@ -114,6 +114,7 @@ fn confirm_declined_matches_the_old_handlers() {
             call("ccm:wt-suggest", |p| json!([{"dir": p.r()}])),
             call("ccm:wt-take", |p| json!([{"dir": p.r(), "from": "feature", "path": "f.txt"}])),
             call("ccm:cp-restore", |p| json!([{"root": p.r(), "id": p.id(0), "paths": ["a.txt"]}])),
+            call("ccm:cp-revert-hunk", |p| json!([{"root": p.r(), "path": "a.txt", "patch": "@@ -1 +1 @@\n-x\n+y\n"}])),
             call("ccm:wt-sweep", |p| json!([{"op": "remove", "paths": [p.w()], "sessions": [], "busy": []}])),
         ]
     };

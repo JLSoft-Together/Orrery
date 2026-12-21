@@ -214,7 +214,20 @@ pub fn register(desk: &mut Desk, env: &DeskEnv) {
     desk.on(MODULE, "ccm:cp-revert-hunk", move |ctx, args| {
         let req = arg(args, 0);
         let Some(repo) = cp_repo(ctx, field(req, "root")) else { return Ok(denied()) };
-        Ok(c.revert_hunk(&repo, field(req, "path"), field(req, "patch")))
+        if !gate::has_cap(&gate::caps(ctx), "confirmRun") {
+            return Ok(denied());
+        }
+        let path = js_string(field(req, "path"));
+        let lines: Vec<String> = js_string(field(req, "patch")).lines().take(12).map(String::from).collect();
+        if !confirm_run(ctx, "restore", &path, "", lines) {
+            return Ok(json!({"ok": false, "error": "cancelled"}));
+        }
+        if c.is_on(&repo) {
+            let _ = c.take(&repo, "before revert hunk");
+        }
+        let res = c.revert_hunk(&repo, field(req, "path"), field(req, "patch"));
+        gate::invalidate(ctx, &repo);
+        Ok(res)
     });
     desk.on(MODULE, "ccm:cp-restore", move |ctx, args| {
         let req = arg(args, 0);

@@ -27,6 +27,8 @@ dto! {
             #[serde(default, skip_serializing_if = "Option::is_none")]
             remote: Option<String>,
             head: String,
+            #[serde(default, skip_serializing_if = "Option::is_none")]
+            closed: Option<bool>,
         },
         Base {
             root: String,

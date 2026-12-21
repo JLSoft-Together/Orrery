@@ -69,6 +69,9 @@ impl SettingsView {
         }
         if relay.on() {
             row = row.child(kit::button("w10-relay-off", None, t(cx, "remote.relay.off"), ButtonKind::Danger, idle, cx).on_click(cx.listener(|this, _, window, cx| this.relay_off(window, cx))));
+            if relay.account.is_some() {
+                row = row.child(kit::button("w10-relay-delete", Some(Icon::Trash), t(cx, "remote.relay.deleteWorker"), ButtonKind::Ghost, idle, cx).on_click(cx.listener(|this, _, _, cx| this.relay_delete_worker(cx))));
+            }
             if relay.update {
                 row = row.child(
                     kit::button("w10-relay-update", Some(Icon::Refresh), t(cx, "remote.relay.update"), ButtonKind::Secondary, idle, cx)
@@ -125,6 +128,7 @@ impl SettingsView {
             rows.push(label_value(t(cx, "remote.push.project"), p.clone(), cx));
         }
         rows.extend(failed_banner(push.error.as_deref(), cx));
+        rows.push(self.push_setup_buttons(push.configured, cx));
         let idle = !self.remote_busy();
         for (i, p) in phones(status).into_iter().enumerate() {
             if !p.has_push() {

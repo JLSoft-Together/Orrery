@@ -103,6 +103,15 @@ impl Doc {
         }
     }
 
+    pub fn swap_md(&mut self, md: MdDoc) {
+        let at = self.md_list.logical_scroll_top();
+        let rows = md.rows.len();
+        self.md_list.reset(rows);
+        self.tables.clear();
+        self.md = Some(Rc::new(md));
+        self.md_list.scroll_to(ListOffset { item_ix: at.item_ix.min(rows.saturating_sub(1)), offset_in_item: at.offset_in_item });
+    }
+
     pub fn tree_on(&self) -> bool {
         self.mode == ViewMode::Preview && self.json.is_some()
     }

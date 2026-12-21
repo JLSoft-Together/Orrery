@@ -207,6 +207,17 @@ pub fn confirm_spec(locale: &str, kind: &str, req: &Value) -> Option<Confirm> {
 
 {line}{tail}"), "Merge")
         }
+        "ghCreate" => {
+            let (repo, head, base, title) = (text(req, "repo"), text(req, "head"), text(req, "base"), text(req, "title"));
+            if head.is_empty() || base.is_empty() {
+                return None;
+            }
+            if vi {
+                spec(format!("Tạo pull request {head} -> {base}?"), format!("{repo}\n\n{title}"), "Tạo")
+            } else {
+                spec(format!("Create pull request {head} -> {base}?"), format!("{repo}\n\n{title}"), "Create")
+            }
+        }
         "http" => {
             let (host, method) = (text(req, "host"), text(req, "method"));
             if vi {
@@ -337,5 +348,8 @@ mod tests {
         let d = confirm_spec("en", "ghMerge", &json!({"deleteBranch": "feat/x", "repo": "o/r"})).unwrap();
         assert_eq!((d.message.as_str(), d.ok), ("Delete branch feat/x on GitHub?", "Delete"));
         assert!(confirm_spec("en", "ghMerge", &json!({})).is_none());
+        let c = confirm_spec("en", "ghCreate", &json!({"repo": "o/r", "head": "feat/x", "base": "main", "title": "Add x"})).unwrap();
+        assert_eq!((c.message.as_str(), c.ok), ("Create pull request feat/x -> main?", "Create"));
+        assert!(confirm_spec("en", "ghCreate", &json!({"repo": "o/r"})).is_none());
     }
 }

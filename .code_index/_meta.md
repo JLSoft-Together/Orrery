@@ -2,15 +2,6 @@
 
 
 
-- 2026-12-21 MAC-B12C: a11y đợt 10-11 (refs tree, filter bar, History, Usage, Inbox); nhãn thuần `*A11y.swift` + test, 13 raw-style về token; QA tay `qa/a11y.md` 50-63; mac-a11y-b12c.md
-- 2026-12-21 MAC-B12A: cmdhist xoá mục, Shift+Enter chạy (chỉ shell), chip Hay dùng, tombstone ghi; mac-cmdhist.md
-- 2026-12-21 MAC-B12B: dialog thiết bị: quay màn hình, cây UI + lớp a11y, chèn đường dẫn ảnh vào pane agent (không Enter), sửa prefs / xem + query db / xoá dữ liệu app (confirm), pull / push / kéo thả file, density / locale; mac-devices-tools.md
-- 2026-12-21 MAC-B13A: xuất / nhập dữ liệu app Android: core `ccm:appdata-export|import` (tar + manifest, run-as, max 512 MiB, confirm ghi đè), mac nút Xuất / Nhập + confirm + thử lại; mac-devices-tools.md, core-desk-devices.md
-- 2026-12-21 MAC-B13B: neo gutter mark / bookmark theo hash hàng: term-core `anchor.rs` (`row_hash`, `relocate_row` ±5), `Bookmark.hash` + `FinishedCommand.hash`, FFI `term_row_hash` / `term_relocate_row`, mac `TermAnchor` (lệch = vẽ mờ, nhảy bỏ qua); term-core-marks.md, mac-core.md
-- 2026-12-21 FIX-PC-CORE: thẻ các bước: list rỗng ẩn thẻ cũ, advance không quay vòng, start giữ 1 active, reset subagent theo session / compact, tách mod.rs thành item_json / text / plan_builder, gate_chat; chat-plan-card.md
-- 2026-12-21 FIX-PC-MAC: nối thẻ các bước mac: `PlanLog` parse `ccm:chat` plan / files / me, `PlanFeed` (poll / page, debounce, không polling), `chatItems` dựng turns, neo thẻ theo prompt kế, Inbox chip từ JSON thật, chữ "Đang làm"; mac-plan-card.md
-- 2026-12-21 B13C: type hoá 101 kênh host-core (files/preview/chat/remote/disk), legacy 148 -> 47; ui-api-host.md
-- 2026-12-21 INTEG-UIAPI: bỏ 7 kênh không handler (capture-guest, capture-rect, prefs-apply, prefs-import, window, window-bg, zoom), registry 447 / legacy 40, contract_devices 67 row, ts-gen xanh; mac-core.md rút gọn
 - 2026-12-21 FIX12A: guard chạy / chèn lệnh lịch sử (CommandGate, ShellPromptScan, toast i18n mới); mac-cmdhist.md
 - 2026-12-21 MAC-B14B: soát P10.5/P10.13, dialog overlay chính + Tips + density/clearTerm đã nối từ MAC-WIRE / P10.5b, chỉ đóng status; mac-app-wire.md, mac-settings-theme.md
 - 2026-12-21 MAC-B14A: Usage bảng project phân trang 15 dòng (`UsagePager`), snapshot scene usage-project-table / picker, a11y row + sort; mac-usage-history.md
@@ -36,4 +27,8 @@
 - 2026-12-21 W11 G11: Run sheet config edit + env (mask) + .env check + i18n scan + release (preflight xanh mới build), `features/preview/` Layout / Drawable / Flutter; catalog `i18n/w11`; win-run-preview.md
 - 2026-12-21 W9 G6: Settings accounts (thêm / đăng nhập lại / xoá / chọn), Telegram wizard (token keychain, ghép đôi, bật, gửi thử), GitHub accounts, DeepSeek; `TextInput::secret()`; `accounts-login` / `-changed` vào `FORWARDED`; catalog `i18n/w9`; win-settings.md
 - 2026-12-21 W10 G7: Settings Remote: role (nâng 1 confirm), thu hồi, access log, relay, push, share link, APK; i18n/w10; win-remote.md
-- 2026-12-21 W8 G9: PR panel + chip CI + Issue (`features/gitremote/`), worktree menu / merge / xoá / sweep (`features/worktree/`), gắn vào header ChangesView; confirm do core (ghMerge, wtsweep); CI refresh max 1 lần / 60 s; catalog `i18n/w8`; win-gitremote.md
+- 2026-12-21 W8 G9: PR panel + chip CI + Issue, worktree merge / xoá / sweep, gắn header ChangesView; confirm do core; win-gitremote.md
+- 2026-12-22 W11 R3 G11: Run history (ghim / xoá 1 confirm), toolchain + SDK dự án, scripts, libs (core_vm lib_versions), APK offer chỉ khi bấm; Preview vẽ PNG trong sheet (`Step::Fetch` + `ui/kit/sheet_fetch.rs`, giải mã ngoài UI thread), chọn device / sáng-tối / locale; win-run-preview.md
+- 2026-12-22 W8 R1 G9: tạo PR, log job + watch CI, xoá nhánh PR, Esc, tạo worktree, wt-diff / config / suggest, chip CI rail (`gitremote/board.rs`); win-gitremote.md
+- 2026-12-22 R2 G10/G13: F12, split md, env HTTP theo thư mục, problem bar (thiếu nguồn), cp-revert-hunk + cp-set; win-files.md, win-agent.md
+- 2026-12-22 R4 G7/G6/G8: Remote tin cậy + chặn tay CIDR, đổi tên phone, remote-check, keep awake, cài / gỡ push, xoá Worker; Telegram route / topic / mẫu trả lời; plugin catalog cài / gỡ, MCP login, palette ngẫu nhiên, chip Setup (chờ nối app); DeepSeek bỏ theo chủ nhân; win-remote.md, win-settings.md

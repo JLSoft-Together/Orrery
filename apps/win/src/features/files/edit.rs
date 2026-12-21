@@ -110,6 +110,7 @@ impl FilesView {
         let editor = cx.new(|cx| CodeEditor::new(&path, &view.text, cx));
         let sub = cx.subscribe(&editor, |this, _, ev: &EditorEvent, cx| match ev {
             EditorEvent::Changed => this.on_edited(cx),
+            EditorEvent::Caret => this.track_http_caret(cx),
         });
         let mini = Rc::new(editor.read(cx).minimap_rows());
         self.doc.set_mode(ViewMode::Source);
@@ -134,6 +135,7 @@ impl FilesView {
             _sub: sub,
         });
         self.schedule_outline(cx);
+        self.refresh_split(cx);
         cx.notify();
     }
 
@@ -145,6 +147,7 @@ impl FilesView {
         }
         e.mini_timer.set(cx, Duration::from_millis(MINI_DEBOUNCE_MS), |v: &mut FilesView, cx| v.refresh_mini(cx));
         self.schedule_outline(cx);
+        self.schedule_split(cx);
         cx.notify();
     }
 
@@ -295,6 +298,14 @@ impl FilesView {
         if self.edit.is_some() {
             if is_save_key(&info, mac) {
                 self.save(cx);
+                return true;
+            }
+            if info.key == "f8" {
+                self.step_problem(if info.shift_key { -1 } else { 1 }, cx);
+                return true;
+            }
+            if let Some(kind) = super::goto::goto_key(&info.key, info.shift_key) {
+                self.goto_at_caret(kind, cx);
                 return true;
             }
             return false;

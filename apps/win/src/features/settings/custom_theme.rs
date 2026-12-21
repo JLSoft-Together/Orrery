@@ -81,13 +81,14 @@ impl SettingsView {
         for (s, key) in ct::CLARITY_STEPS.into_iter().zip(["w6.theme.clarity.low", "w6.theme.clarity.mid", "w6.theme.clarity.high"]) {
             seg = seg.child(kit::segment(SharedString::from(format!("custom-clarity-{s}")), t(cx, key), s == step, cx).on_click(cx.listener(move |_, _, _, cx| apply_custom(&ct::with_clarity(&current(cx), s), cx))));
         }
+        let random = kit::button("custom-theme-random", Some(Icon::Refresh), t(cx, "w6.theme.random"), ButtonKind::Secondary, true, cx).on_click(cx.listener(|_, _, _, cx| apply_custom(&ct::random_palette(&current(cx), ct::time_seed()), cx)));
         let use_it = kit::button("custom-theme-use", Some(Icon::Theme), t(cx, "w6.theme.use"), ButtonKind::Primary, !on_custom, cx).on_click(cx.listener(|_, _, _, cx| use_custom(cx)));
         let reset = kit::button("custom-theme-reset", Some(Icon::Undo), t(cx, "w6.theme.reset"), ButtonKind::Secondary, !ct::is_default(&cfg), cx).on_click(cx.listener(|_, _, _, cx| reset_custom(cx)));
         let mut rows = vec![
             div().flex().flex_col().gap(Space::MD).child(accent).child(picker).child(div().flex().items_center().gap(Space::MD).child(swatches).child(keep)),
             kit::setting_row(t(cx, "w6.theme.autoGlow"), Some(t(cx, "w6.theme.autoGlowHint")), glow, cx),
             kit::setting_row(t(cx, "w6.theme.clarity"), None, seg, cx),
-            div().flex().items_center().justify_end().gap(Space::MD).child(reset).child(use_it),
+            div().flex().items_center().justify_end().gap(Space::MD).child(random).child(reset).child(use_it),
         ];
         if ct::adjusted(&cfg, dark) {
             rows.insert(1, div().flex().items_center().gap(Space::SM).child(kit::icon(Icon::Info, Tone::Status(Status::Waiting), cx)).child(kit::caption(t(cx, "w6.theme.adjusted"), cx)));

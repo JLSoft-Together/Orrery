@@ -343,8 +343,12 @@ pub fn record(outs: &[Out]) {
 pub fn req_rt<R: ui_api::args::FromArgs + ui_api::wire::ToArgs>(args: &Value) -> Vec<String> {
     let list = args.as_array().cloned().unwrap_or_default();
     let req = R::from_args(&list).unwrap();
+    let mut back = req.to_args();
+    while back.len() > list.len() && back.last() == Some(&Value::Null) {
+        back.pop();
+    }
     let mut out = Vec::new();
-    same(args, &Value::Array(req.to_args()), "$", &mut out);
+    same(args, &Value::Array(back), "$", &mut out);
     out
 }
 

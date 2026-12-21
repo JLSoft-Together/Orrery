@@ -1,8 +1,10 @@
+use super::http_env::{pick_env, remember, remembered, request_at};
 use super::http_model::{HttpOutcome, dynamic, load_envs, parse_outcome, send_args};
 use super::load::hub_of;
 use super::view::{FilesView, Viewer};
 use crate::ui::kit::Timer;
 use crate::vm::channels::{Reply, hub, request};
+use crate::vm::prefs_store;
 use core_vm::http_file::{HttpEnvs, HttpFile, build_request, env_names, env_vars, is_http_file, parse_http_file};
 use gpui::{AppContext, ClipboardItem, Context};
 use serde_json::json;
@@ -32,6 +34,7 @@ pub(super) struct HttpState {
     pub seq: u64,
     pub token: u64,
     pub env_token: u64,
+    pub at: Option<usize>,
     pub envs_for: Option<String>,
     pub debounce: Timer,
 }
@@ -79,7 +82,27 @@ impl FilesView {
         cx.notify();
     }
 
+    pub fn http_at(&self) -> Option<usize> {
+        self.http.at
+    }
+
+    pub(super) fn track_http_caret(&mut self, cx: &mut Context<Self>) {
+        if !self.http.open {
+            return;
+        }
+        let line = self.edit.as_ref().map(|e| e.editor.read(cx).caret().line + 1);
+        let at = self.http.parsed.as_ref().zip(line).and_then(|(f, l)| request_at(f, l));
+        if at != self.http.at {
+            self.http.at = at;
+            cx.notify();
+        }
+    }
+
     pub fn set_http_env(&mut self, name: Option<String>, cx: &mut Context<Self>) {
+        if let Some(path) = self.open.clone() {
+            let keep = name.clone();
+            prefs_store::update(cx, |p| remember(&mut p.ccm, &path, keep.as_deref()));
+        }
         self.http.env = name;
         self.http.warn = None;
         cx.notify();
@@ -113,6 +136,7 @@ impl FilesView {
             let _ = this.update(cx, |v, cx| {
                 if v.http.token == mine {
                     v.http.parsed = Some(Rc::new(file));
+                    v.track_http_caret(cx);
                     cx.notify();
                 }
             });
@@ -154,12 +178,8 @@ impl FilesView {
                 v.http.public = public;
                 v.http.private = private;
                 let names = v.http_envs();
-                if v.http.env.as_ref().is_some_and(|e| !names.contains(e)) {
-                    v.http.env = None;
-                }
-                if v.http.env.is_none() {
-                    v.http.env = names.into_iter().next();
-                }
+                let saved = v.open.as_deref().and_then(|p| prefs_store::try_get(cx).and_then(|pr| remembered(&pr.ccm, p)));
+                v.http.env = pick_env(v.http.env.as_deref(), saved.as_deref(), &names);
                 cx.notify();
             });
         })

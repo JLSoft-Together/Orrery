@@ -60,6 +60,7 @@ pub enum Step {
     Field(String),
     Reload,
     Close,
+    Fetch { url: String, dest: std::path::PathBuf },
     Seq(Vec<Step>),
 }
 
@@ -336,6 +337,23 @@ impl<M: SheetModel> SheetView<M> {
             Step::Field(text) => self.set_field(&text, cx),
             Step::Reload => self.reload(cx),
             Step::Close => cx.emit(Dismiss),
+            Step::Fetch { url, dest } => {
+                self.busy = true;
+                let act = std::mem::take(&mut self.pending);
+                let task = cx.background_spawn(async move { crate::vm::local_fetch::fetch_png(&url, &dest) });
+                cx.spawn(async move |this, cx| {
+                    let got = task.await;
+                    let _ = this.update(cx, |v, cx| {
+                        v.busy = false;
+                        v.pending.clone_from(&act);
+                        let reply = got.map(|f| f.to_value()).map_err(channels::ChannelError::Failed);
+                        let next = v.model.replied("fetch", &reply, cx);
+                        v.run(next, None, cx);
+                        cx.notify();
+                    });
+                })
+                .detach();
+            }
             Step::Seq(steps) => {
                 let mut w = window;
                 for s in steps {

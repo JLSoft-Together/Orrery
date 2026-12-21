@@ -26,6 +26,7 @@ const NL_MARK: f32 = 6.0;
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum EditorEvent {
     Changed,
+    Caret,
 }
 
 pub struct CodeEditor {
@@ -93,6 +94,10 @@ impl CodeEditor {
         self.st.sel().head
     }
 
+    pub fn word_at_caret(&self) -> Option<String> {
+        self.st.word_at_caret()
+    }
+
     pub fn visible(&self) -> Range<usize> {
         let st = self.scroll.0.borrow();
         let (off, b) = (st.base_handle.offset(), st.base_handle.bounds());
@@ -141,6 +146,7 @@ impl CodeEditor {
             cx.emit(EditorEvent::Changed);
         }
         self.scroll.scroll_to_item(self.st.sel().head.line, ScrollStrategy::Nearest);
+        cx.emit(EditorEvent::Caret);
         cx.notify();
     }
 

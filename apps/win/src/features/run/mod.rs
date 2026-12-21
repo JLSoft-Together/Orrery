@@ -1,12 +1,22 @@
+mod apk;
 mod config;
 mod envcheck;
+mod history;
 mod i18n_scan;
+mod libs;
 mod release;
 mod render;
+mod scripts;
+mod toolchain;
 mod view;
 
+pub use apk::{ApkInfo, ApkNote, parse_offer, parse_session_apk};
 pub use config::{ConfigSheet, config_json, parse_pair, set_field};
 pub use envcheck::EnvSheet;
+pub use history::HistorySheet;
 pub use i18n_scan::I18nSheet;
+pub use libs::LibsSheet;
 pub use release::ReleaseSheet;
+pub use scripts::ScriptsSheet;
+pub use toolchain::ToolchainSheet;
 pub use view::{LOG_CAP, RunTool, RunUiEvent, RunView, crash_prompt};

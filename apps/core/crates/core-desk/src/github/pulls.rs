@@ -124,9 +124,49 @@ pub fn find_pr(r: &RepoRef, head: &str) -> Result<Option<Value>, GhErr> {
     }
 }
 
+pub fn find_closed_pr(r: &RepoRef, head: &str) -> Result<Option<Value>, GhErr> {
+    if !branch_ok(head) {
+        return Err(GhErr::new("invalid"));
+    }
+    let q = format!("/pulls?state=closed&sort=updated&direction=desc&per_page=1&head={}", encode_component(&format!("{}:{head}", r.owner)));
+    let list = r.get(&q, "Pull requests (read)")?;
+    let Some(first) = list.as_array().and_then(|a| a.first()) else { return Ok(None) };
+    let number = first.get("number").and_then(Value::as_u64).unwrap_or(0);
+    if number == 0 {
+        return Ok(Some(pr_view(first)));
+    }
+    match r.get(&format!("/pulls/{number}"), "Pull requests (read)") {
+        Ok(full) => Ok(Some(pr_view(&full))),
+        Err(_) => Ok(Some(pr_view(first))),
+    }
+}
+
+pub fn create_ok(base: &str, head: &str, title: &str) -> bool {
+    branch_ok(base) && branch_ok(head) && base != head && !title.trim().is_empty()
+}
+
+pub fn deletable_head(r: &RepoRef, branch: &str) -> Result<(), GhErr> {
+    if !branch_ok(branch) || branch == default_branch(r)? {
+        return Err(GhErr::new("invalid"));
+    }
+    if find_pr(r, branch)?.is_some() {
+        return Err(GhErr::new("gh.notMergeable"));
+    }
+    let Some(closed) = find_closed_pr(r, branch)? else { return Err(GhErr::new("gh.notFound")) };
+    let number = closed.get("number").and_then(Value::as_u64).unwrap_or(0);
+    let facts = pr_facts(r, number)?;
+    if facts.open || facts.head != branch {
+        return Err(GhErr::new("gh.notMergeable"));
+    }
+    if !facts.same_repo() {
+        return Err(GhErr::new("gh.forkHead"));
+    }
+    Ok(())
+}
+
 pub fn create_pr(r: &RepoRef, base: &str, head: &str, title: &str, body: &str) -> Result<Value, GhErr> {
     let title = title.trim();
-    if !branch_ok(base) || !branch_ok(head) || base == head || title.is_empty() {
+    if !create_ok(base, head, title) {
         return Err(GhErr::new("invalid"));
     }
     let payload = json!({

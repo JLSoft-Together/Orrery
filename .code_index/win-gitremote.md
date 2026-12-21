@@ -20,3 +20,23 @@ Con của `win-git.md`. Dùng lại kênh core có sẵn (`ccm:gh-pr`, `ccm:gh-c
 - CI refresh theo sự kiện (đổi nhánh, mở panel, nút tải lại, sau merge) hoặc max 1 lần / 60 s qua `ChangesView::load`; không timer riêng. `refresh_if_due` bỏ qua khi pane chưa vẽ lại từ lần tick trước (`drawn`).
 - Repo không phải GitHub / không có remote / core offline: không vẽ chip.
 - Link chỉ mở khi `https://` (`safe_url`).
+
+## R1 (22/12): phần G9 còn lại
+
+| Việc | File |
+|---|---|
+| Data thuần PR / log / watch | `gitremote/ops.rs`: `title_from_branch`, `Bases::choices` (max 8, default đầu, bỏ head), `can_create`, `create_args`, `parse_log` (max 200 dòng), watch / unwatch / `deleteBranch` args |
+| State + request | `gitremote/view_ops.rs`: `open_create`, `pick_base`, `create_pr`, `open_log`, `delete_branch`, `sync_watch` |
+| Vẽ | `gitremote/render_ops.rs` (form tạo PR, xem log job, "chưa có PR" + nút tạo) |
+| Chip CI ở rail | `gitremote/board.rs`: `CiBoard` Global (CI theo repo + nhánh, ghi ở `load_ci`), `rail_chip(key)` cho hàng worktree; gắn 1 dòng ở `features/rail/render.rs::worktree_row` |
+| Worktree | `worktree/ops.rs` (`wt-diff`, `wt-config`, `wt-suggest`, `wt-approve`, `new_path`), `view_ops.rs` (`toggle_files`, `toggle_config`, `suggest`, `approve`, `open_create`, `create_worktree`), `ops_render.rs`. `app/git_header.rs` gắn `ProcessGitSource` |
+| Test | `tests/gitremote_r1.rs`, `tests/worktree_r1.rs` |
+
+- Tạo PR: core `gh-pr create` không có confirm; nút "Tạo pull request" trong form (hiện đủ head / base / title) là confirm duy nhất, `creating` chặn bấm đôi, lỗi giữ form. Body là TextInput 1 dòng (kit chưa có ô nhiều dòng).
+- Xoá nhánh PR: chỉ khi PR đã đóng / merge; core confirm `ghMerge` 1 lần; huỷ thì im lặng.
+- Watch CI: `gh-ci watch` đúng 1 lần mỗi sha khi CI `pending` (chỉ ở `load_ci`, tức pane đã vẽ), `unwatch` khi CI xong; không timer riêng, refresh vẫn max 1 lần / 60 s. Win chưa nhận event `ci.done` / `gh-event` của core.
+- Tạo worktree: `GitSource::add_worktree` ngoài UI thread (cùng đường màn Launch), đường dẫn `worktree_path` cạnh repo, nút Tạo là confirm duy nhất, tên nhánh qua `is_valid_ref_name`.
+- `wt-suggest` / `wt-approve`: core confirm 1 lần (`confirmRun`).
+- Esc: popover PR và worktree `track_focus` + `on_key_down("escape")`, đóng cả form / chi tiết đang mở.
+- Chip CI rail chỉ có dữ liệu của nhánh đã mở trong Changes (không polling thêm); chưa có mục menu rail riêng (menu "Xem thay đổi" đã dẫn tới Changes có chip PR / worktree).
+- Review R1: core `gh-pr create` giờ confirm kind `ghCreate` (host-core `text/preview.rs`), `deleteBranch` tự kiểm (`pulls::deletable_head`: không default branch, không có PR open, có PR đóng cùng repo); `find` nhận `closed: true` (`find_closed_pr`) để nút Xoá nhánh hiện với PR đóng ngoài app (`GitRemoteView::closed`). `vm/ci_board.rs` chỉ giữ dữ liệu, chip vẽ ở `features/rail/ci_chip.rs` (icon + nhãn ngắn); đổi nhánh thì `unwatch` nhánh cũ. Log CI mỗi dòng truncate.

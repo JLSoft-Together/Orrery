@@ -82,5 +82,10 @@
   "files.edit.confirm.reloadOk": "Discard and reload",
   "files.edit.confirm.keepOk": "Overwrite",
   "files.edit.confirm.cancel": "Cancel",
-  "files.edit.leave.blocked": "Resolve the disk change first, then save"
+  "files.edit.leave.blocked": "Resolve the disk change first, then save",
+  "files.goto.noWord": "Cannot jump: put the caret on a word first",
+  "files.split.tip": "Live preview next to the editor",
+  "files.problems.summary": "{errors} errors, {warnings} warnings ({label})",
+  "files.problems.prev": "Previous problem (Shift+F8)",
+  "files.problems.next": "Next problem (F8)"
 }

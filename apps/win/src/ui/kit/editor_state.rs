@@ -194,6 +194,16 @@ impl EditorState {
         true
     }
 
+    pub fn word_at_caret(&self) -> Option<String> {
+        let (a, b) = self.sel.range();
+        if a != b {
+            let text = self.buf.slice(a, b);
+            return (a.line == b.line && !text.trim().is_empty() && text.chars().count() <= 120).then(|| text.trim().to_owned());
+        }
+        let r = self.buf.word_at(self.sel.head);
+        (r.start != r.end).then(|| self.buf.slice(r.start, r.end))
+    }
+
     pub fn selected_text(&self) -> String {
         let (a, b) = self.sel.range();
         self.buf.slice(a, b)

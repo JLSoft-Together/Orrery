@@ -17,7 +17,8 @@ impl FilesView {
         let Some(e) = self.edit.as_ref() else { return div().into_any_element() };
         let (editor, mini, visible, seek) = (e.editor.clone(), e.mini.clone(), e.editor.read(cx).visible(), e.editor.clone());
         let map = kit::Minimap::new("files-edit-minimap", mini, visible).on_seek(move |line, _, cx| seek.update(cx, |ed, cx| ed.seek(line, cx)));
-        let body = div().flex_1().min_h_0().flex().child(div().flex_1().min_w_0().h_full().child(editor)).child(map).children(self.right_panels(cx));
+        let split = self.split_panel(cx);
+        let body = div().flex_1().min_h_0().flex().child(div().flex_1().min_w_0().h_full().child(editor)).child(map).children(split).children(self.right_panels(cx));
         let strip = self.edit_strip(cx);
         let banners = self.edit_banners(cx);
         div().size_full().flex().flex_col().child(strip).children(banners).child(body).into_any_element()
@@ -49,6 +50,9 @@ impl FilesView {
             .child(kit::icon(icon, Tone::Status(status), cx))
             .child(kit::text(t(cx, key), Type::SM, Tone::Status(status), cx))
             .child(div().flex_1());
+        if self.split_supported() {
+            row = row.child(kit::toggle_button("files-split-toggle", Icon::Split, self.split_open(), cx).tooltip(kit::tip(t(cx, "files.split.tip"))).on_click(cx.listener(|this, _, _, cx| this.toggle_split(cx))));
+        }
         if self.outline_supported() {
             row = row.child(kit::toggle_button("files-outline-toggle", Icon::List, self.outline.open, cx).tooltip(kit::tip(t(cx, "files.outline.tip"))).on_click(cx.listener(|this, _, _, cx| this.toggle_outline(cx))));
         }
@@ -60,9 +64,9 @@ impl FilesView {
             .into_any_element()
     }
 
-    fn edit_banners(&self, cx: &mut Context<Self>) -> Vec<AnyElement> {
+    fn edit_banners(&mut self, cx: &mut Context<Self>) -> Vec<AnyElement> {
+        let mut out: Vec<AnyElement> = self.problem_bar(cx).into_iter().collect();
         let Some(e) = self.edit.as_ref() else { return Vec::new() };
-        let mut out = Vec::new();
         match e.note.clone() {
             Some(EditNote::Conflict(_)) if e.confirm.is_some() => out.push(self.confirm_banner(e.confirm, cx)),
             Some(EditNote::Conflict(_)) => out.push(

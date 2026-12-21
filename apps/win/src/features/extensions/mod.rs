@@ -1,4 +1,5 @@
 mod hooks;
+mod plugins;
 mod status;
 mod view;
 

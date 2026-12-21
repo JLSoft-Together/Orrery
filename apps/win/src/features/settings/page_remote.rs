@@ -69,6 +69,7 @@ impl SettingsView {
         let mut rows = vec![
             self.flash_row("remote", kit::setting_row(t(cx, "set.remote.enable"), Some(t(cx, "set.remote.enableHint")), toggle, cx), cx),
             kit::setting_row(t(cx, "set.remote.listening"), None, yes_no(bool_of(v, "listening"), cx), cx),
+            self.keep_awake_row(v, cx),
             label_value(t(cx, "set.remote.relay"), t(cx, &format!("set.remote.relay.{relay}")).to_string(), cx),
             label_value(t(cx, "set.remote.address"), if addrs.is_empty() { "-".to_owned() } else { format!("{addrs} : {port}") }, cx),
         ];
@@ -86,7 +87,7 @@ impl SettingsView {
         }
         let v = load.ready().cloned().unwrap_or(Value::Null);
         col = col.children(super::remote_act::failed_banner(self.remote.failed.as_deref(), cx)).child(self.remote_status(&v, cx)).child(self.remote_phones(&v, cx));
-        col = col.child(self.remote_access(cx)).child(self.remote_relay(cx)).child(self.remote_push(&v, cx)).child(self.remote_share(cx)).child(self.remote_apk(cx));
+        col = col.child(self.remote_access(cx)).child(self.remote_guard_rules(cx)).child(self.remote_relay(cx)).child(self.remote_push(&v, cx)).child(self.remote_share(cx)).child(self.remote_apk(cx));
         col.into_any_element()
     }
 

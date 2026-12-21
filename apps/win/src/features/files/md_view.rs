@@ -143,13 +143,14 @@ impl FilesView {
         let ink = Ink { link: &link, layouts: &self.md_layouts, row: ix, select, color: kit::diff_select_color(theme(cx)) };
         let end = ix + 1 == doc.rows.len();
         let in_list = matches!(b, MdBlock::List { .. }) && !row.last;
-        div()
-            .id(("files-md-row", ix))
-            .w_full()
-            .cursor_text()
-            .on_mouse_down(MouseButton::Left, cx.listener(move |this, ev: &MouseDownEvent, window, cx| this.text_press(ix, ev, window, cx)))
-            .on_mouse_move(cx.listener(move |this, ev: &MouseMoveEvent, window, cx| this.text_drag(ix, ev, window, cx)))
-            .child(
+        let mut el = div().id(("files-md-row", ix)).w_full();
+        if self.edit.is_none() {
+            el = el
+                .cursor_text()
+                .on_mouse_down(MouseButton::Left, cx.listener(move |this, ev: &MouseDownEvent, window, cx| this.text_press(ix, ev, window, cx)))
+                .on_mouse_move(cx.listener(move |this, ev: &MouseMoveEvent, window, cx| this.text_drag(ix, ev, window, cx)));
+        }
+        el.child(
                 div()
                     .w_full()
                     .max_w(Size::HAIRLINE * MD_MAX_COLS)

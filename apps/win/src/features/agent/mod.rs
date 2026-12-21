@@ -6,6 +6,7 @@ mod prefill;
 mod queue;
 mod session;
 mod turn;
+mod turn_hunks;
 
 pub use context::{CtxSourcesSheet, PermSheet};
 pub use notes::NotesSheet;

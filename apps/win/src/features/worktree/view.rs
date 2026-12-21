@@ -1,8 +1,12 @@
 use super::data::{self, COMPARE_MAX, Compare, MergeMode, Removal, WtRow};
+use super::ops::{Between, Config};
+use crate::ui::kit::TextInput;
 use crate::vm::fetch::Fetch;
+use crate::vm::git::GitSource;
 use crate::vm::channels::hub;
 use crate::vm::git_remote::{self, Access, OpError};
-use gpui::{App, AppContext, Context};
+use gpui::{App, AppContext, Context, Entity, FocusHandle, Subscription};
+use std::sync::Arc;
 use std::collections::HashMap;
 use std::rc::Rc;
 
@@ -13,6 +17,8 @@ pub enum Busy {
     Merge(String),
     Remove(String),
     Sweep,
+    Config,
+    Create,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -20,6 +26,9 @@ pub enum Note {
     Merged { branch: String, hash: String },
     Removed(usize),
     Skipped(Vec<String>),
+    Created { branch: String },
+    Suggested { path: String, existed: bool },
+    Approved(usize),
     Failed(OpError),
 }
 
@@ -31,12 +40,36 @@ pub struct WorktreeView {
     pub(super) busy: Option<Busy>,
     pub(super) note: Option<Note>,
     activity: Option<ActivityFn>,
-    seq: u64,
+    pub(super) seq: u64,
+    pub(super) expanded: Option<String>,
+    pub(super) diff: Fetch<Between>,
+    pub(super) config: Option<Fetch<Config>>,
+    pub(super) branch_input: Option<(Entity<TextInput>, Subscription)>,
+    pub(super) git: Option<Arc<dyn GitSource>>,
+    pub(super) focus: FocusHandle,
+    pub(super) focus_pending: bool,
 }
 
 impl WorktreeView {
     pub fn new(repo: String, cx: &mut Context<Self>) -> WorktreeView {
-        let mut v = WorktreeView { repo, rows: Fetch::Idle, compare: HashMap::new(), open: false, busy: None, note: None, activity: None, seq: 0 };
+        let focus = cx.focus_handle();
+        let mut v = WorktreeView {
+            repo,
+            rows: Fetch::Idle,
+            compare: HashMap::new(),
+            open: false,
+            busy: None,
+            note: None,
+            activity: None,
+            seq: 0,
+            expanded: None,
+            diff: Fetch::Idle,
+            config: None,
+            branch_input: None,
+            git: None,
+            focus,
+            focus_pending: false,
+        };
         v.scan(Access::Quiet, cx);
         v
     }
@@ -81,6 +114,7 @@ impl WorktreeView {
     pub fn toggle(&mut self, cx: &mut Context<Self>) {
         self.open = !self.open;
         if self.open {
+            self.focus_pending = true;
             self.note = None;
             self.scan(Access::Ask, cx);
         }
@@ -89,6 +123,9 @@ impl WorktreeView {
 
     pub fn close(&mut self, cx: &mut Context<Self>) {
         self.open = false;
+        self.expanded = None;
+        self.config = None;
+        self.branch_input = None;
         cx.notify();
     }
 
@@ -131,11 +168,11 @@ impl WorktreeView {
         .detach();
     }
 
-    fn row(&self, path: &str) -> Option<WtRow> {
+    pub(super) fn row(&self, path: &str) -> Option<WtRow> {
         self.rows().iter().find(|r| r.path == path).cloned()
     }
 
-    fn settle(&mut self, note: Option<Note>, cx: &mut Context<Self>) {
+    pub(super) fn settle(&mut self, note: Option<Note>, cx: &mut Context<Self>) {
         self.busy = None;
         self.note = note;
         self.scan(Access::Quiet, cx);

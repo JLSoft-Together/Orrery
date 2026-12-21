@@ -101,6 +101,7 @@ impl FilesView {
         put(&mut self.doc, kind, md, data);
         self.refresh_outline(cx);
         self.http_after_show(cx);
+        self.problems.recompute(self.open.as_deref());
         if self.viewer == Viewer::Failed(crate::vm::files::FileError::Denied) {
             self.probe_gate(cx);
         }

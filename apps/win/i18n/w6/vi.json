@@ -146,5 +146,16 @@
   "w6.restore.undoHint": "Trả lại cài đặt app trước lúc restore. Dữ liệu names, devices, run và updates không bị đổi bởi nút này",
   "w6.restore.undone": "Đã hoàn tác restore",
   "w6.restore.err.undo": "Không đọc được bản đã lưu",
-  "w6.restore.err.noUndo": "Không lưu được bản hoàn tác. Restore vẫn tiếp tục nhưng không có bản này"
+  "w6.restore.err.noUndo": "Không lưu được bản hoàn tác. Restore vẫn tiếp tục nhưng không có bản này",
+  "w6.setup.chip": "Thiết lập: còn {n}",
+  "w6.theme.random": "Bảng màu ngẫu nhiên",
+  "w6.plugin.title": "Plugin từ danh mục",
+  "w6.plugin.hint": "Cài cho user của bạn bằng Claude CLI. Plugin mới có hiệu lực ở phiên mới.",
+  "w6.plugin.install": "Cài",
+  "w6.plugin.installing": "Đang cài",
+  "w6.plugin.installed": "Đã cài",
+  "w6.plugin.remove": "Gỡ",
+  "w6.mcp.login": "Đăng nhập",
+  "w6.mcp.loginTitle": "Đăng nhập {name}?",
+  "w6.mcp.loginBody": "Claude CLI mở trình duyệt cho MCP server này. Token do Claude CLI giữ, Orrery không thấy."
 }

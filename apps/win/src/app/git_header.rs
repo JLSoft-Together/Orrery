@@ -3,7 +3,9 @@ use crate::features::gitremote::GitRemoteView;
 use crate::features::worktree::{Activity, ActivityFn, WorktreeView};
 use crate::vm::model::VmModel;
 use gpui::{App, AppContext, WeakEntity};
+use crate::vm::git_process::ProcessGitSource;
 use std::rc::Rc;
+use std::sync::Arc;
 use std::time::{SystemTime, UNIX_EPOCH};
 
 pub fn activity(vm: &VmModel) -> Activity {
@@ -20,6 +22,7 @@ pub fn parts(repo: &str, act: ActivityFn, cx: &mut App) -> HeaderParts {
     let remote = cx.new(|_| GitRemoteView::new(repo.to_owned()));
     let worktree = cx.new(|cx| {
         let mut w = WorktreeView::new(repo.to_owned(), cx);
+        w.set_git(Arc::new(ProcessGitSource::default()));
         w.set_activity(act, cx);
         w
     });

@@ -45,6 +45,8 @@ pub struct SettingsView {
     pub(super) keys: super::keys_edit::KeyEdit,
     pub(super) setup: super::accounts_setup::Setup,
     pub(super) remote: crate::vm::remote_share::RemoteUi,
+    pub(super) remote_tools: super::remote_tools::RemoteTools,
+    pub(super) tele_routes: super::telegram_routes::TeleRoutes,
     _subs: Vec<Subscription>,
 }
 
@@ -123,6 +125,8 @@ impl SettingsView {
             keys: super::keys_edit::KeyEdit::new(cx),
             setup: super::accounts_setup::Setup::new(cx),
             remote: Default::default(),
+            remote_tools: super::remote_tools::RemoteTools::new(cx),
+            tele_routes: super::telegram_routes::TeleRoutes::new(cx),
             _subs: subs,
         };
         v.load_page(cx);

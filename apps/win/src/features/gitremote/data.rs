@@ -217,6 +217,7 @@ pub struct CiRun {
     pub name: String,
     pub state: CiState,
     pub url: Option<String>,
+    pub job_id: Option<u64>,
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -236,7 +237,7 @@ pub fn parse_ci(reply: Reply) -> Result<Ci, OpError> {
     let runs = v
         .get("runs")
         .and_then(Value::as_array)
-        .map(|a| a.iter().map(|r| CiRun { name: text(r, "name").unwrap_or_default(), state: CiState::parse(&text(r, "state").unwrap_or_default()), url: text(r, "url").filter(|u| safe_url(u)) }).collect())
+        .map(|a| a.iter().map(|r| CiRun { name: text(r, "name").unwrap_or_default(), state: CiState::parse(&text(r, "state").unwrap_or_default()), url: text(r, "url").filter(|u| safe_url(u)), job_id: r.get("jobId").and_then(Value::as_u64).filter(|n| *n > 0) }).collect())
         .unwrap_or_default();
     Ok(Ci { state: CiState::parse(&text(&v, "state").unwrap_or_default()), runs, sha: text(&v, "sha").unwrap_or_default() })
 }
@@ -309,6 +310,7 @@ pub fn error_key(code: &str) -> &'static str {
         "gh.http" | "network" => "w8.err.network",
         "gh.login" => "w8.err.login",
         "gh.missing" => "w8.err.missing",
+        "gh.logGone" => "w8.err.logGone",
         "gh.issuesOff" => "w8.err.issuesOff",
         "gh.forkHead" => "w8.err.forkHead",
         "no-remote" => "w8.err.noRemote",

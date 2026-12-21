@@ -85,6 +85,7 @@ impl GhIpc {
 
     pub fn pr(&self, ctx: &Ctx, req: &Value) -> Value {
         let out = match s(req, "op") {
+            "find" if req.get("closed") == Some(&json!(true)) => self.with_repo(ctx, req, |_, r| pulls::find_closed_pr(r, s(req, "head")).map(|pr| json!({"pr": pr}))),
             "find" => self.with_repo(ctx, req, |_, r| pulls::find_pr(r, s(req, "head")).map(|pr| json!({"pr": pr}))),
             "base" => self.with_repo(ctx, req, |_, r| {
                 let default = pulls::default_branch(r)?;
@@ -92,6 +93,13 @@ impl GhIpc {
                 Ok(json!({"default": default, "branches": branches}))
             }),
             "create" => self.with_repo(ctx, req, |sc, r| {
+                if !pulls::create_ok(s(req, "base"), s(req, "head"), s(req, "title")) {
+                    return Err(GhErr::new("invalid"));
+                }
+                let ask = json!({"repo": format!("{}/{}", sc.owner, sc.name), "head": s(req, "head"), "base": s(req, "base"), "title": s(req, "title").trim()});
+                if !gate::confirm(ctx, "ghCreate", ask) {
+                    return Err(GhErr::new("cancelled"));
+                }
                 let pr = pulls::create_pr(r, s(req, "base"), s(req, "head"), s(req, "title"), s(req, "body"))?;
                 let watch = self.watch_target(sc, s(req, "head"), s(&pr, "headSha"), pr.get("number").and_then(Value::as_u64));
                 Ok(json!({"pr": pr, "watch": watch}))
@@ -150,6 +158,7 @@ impl GhIpc {
             return Err(GhErr::new("invalid"));
         }
         self.with_repo(ctx, req, |sc, r| {
+            pulls::deletable_head(r, branch)?;
             if !gate::confirm(ctx, "ghMerge", json!({"deleteBranch": branch, "repo": format!("{}/{}", sc.owner, sc.name)})) {
                 return Err(GhErr::new("cancelled"));
             }

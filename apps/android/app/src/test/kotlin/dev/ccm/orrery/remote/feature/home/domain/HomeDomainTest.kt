@@ -245,6 +245,22 @@ class HomeDomainTest {
     }
 
     @Test
+    fun phaseIsOfflineWhenNoMachineIsReadyOrConnecting() {
+        val machines = listOf(mk("a", "A", 1), mk("b", "B", 2))
+        val facts = mapOf("a" to MachineFacts(link = LinkState(LinkStatus.Offline)), "b" to MachineFacts())
+        assertEquals(HomePhase.Offline, buildHomeModel(machines, facts, CalmTracker(0), 0).phase)
+    }
+
+    @Test
+    fun phaseIsConnectingWhileAnyMachineConnectsAndConnectedWhenOneIsReady() {
+        val machines = listOf(mk("a", "A", 1), mk("b", "B", 2))
+        val connecting = mapOf("a" to MachineFacts(link = LinkState(LinkStatus.Offline)), "b" to MachineFacts(link = LinkState(LinkStatus.Handshaking)))
+        assertEquals(HomePhase.Connecting, buildHomeModel(machines, connecting, CalmTracker(0), 0).phase)
+        val one = mapOf("a" to MachineFacts(link = LinkState(LinkStatus.Offline)), "b" to MachineFacts(link = ready))
+        assertEquals(HomePhase.Connected, buildHomeModel(machines, one, CalmTracker(0), 0).phase)
+    }
+
+    @Test
     fun oldDataLineWaitsForTheCalmGraceBeforeAppearing() {
         val machines = listOf(mk("a", "A", 1))
         val connecting = LinkState(LinkStatus.Reconnecting, attempt = 1)

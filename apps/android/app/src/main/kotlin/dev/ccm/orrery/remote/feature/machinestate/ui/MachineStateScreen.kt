@@ -32,6 +32,7 @@ import dev.ccm.orrery.remote.core.kit.OrreryToastHost
 import dev.ccm.orrery.remote.core.kit.OrreryTopBar
 import dev.ccm.orrery.remote.core.kit.ToastEffect
 import dev.ccm.orrery.remote.core.kit.rememberNowMillis
+import dev.ccm.orrery.remote.core.kit.navBarContentPadding
 import dev.ccm.orrery.remote.core.theme.Orrery
 import androidx.compose.material3.Text
 
@@ -69,7 +70,7 @@ fun MachineStatesBody(ui: MachineStatesUi, nowMillis: Long, actions: StateAction
     PullToRefreshBox(isRefreshing = ui.refreshing, onRefresh = onRefresh, modifier = modifier) {
         LazyVerticalGrid(
             columns = GridCells.Adaptive(MIN_CARD_WIDTH),
-            contentPadding = PaddingValues(16.dp),
+            contentPadding = navBarContentPadding(16.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
             modifier = Modifier.fillMaxSize().testTag("state-list"),

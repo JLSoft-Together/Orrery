@@ -46,6 +46,7 @@ import dev.ccm.orrery.remote.core.kit.OrreryToastHost
 import dev.ccm.orrery.remote.core.kit.OrreryTopBar
 import dev.ccm.orrery.remote.core.kit.SkeletonRows
 import dev.ccm.orrery.remote.core.kit.ToastEffect
+import dev.ccm.orrery.remote.core.kit.navBarContentPadding
 import dev.ccm.orrery.remote.core.theme.Orrery
 import dev.ccm.orrery.remote.feature.testdev.domain.TestApp
 import dev.ccm.orrery.remote.feature.testdev.domain.TestDevView
@@ -100,7 +101,7 @@ private fun TestDevBody(ui: TestDevUi, view: TestDevView, vm: TestDevViewModel, 
     val app = ui.app
     LazyColumn(
         modifier = Modifier.fillMaxSize().testTag("qd-list"),
-        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 32.dp),
+        contentPadding = navBarContentPadding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 32.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         if (!ui.full) {

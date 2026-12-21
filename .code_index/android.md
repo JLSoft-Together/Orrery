@@ -51,3 +51,10 @@ App điện thoại viết lại (plan `.planning/PLAN-mobile-compose.md`; repor
 ## Liên kết
 
 Hợp đồng `docs/remote-integration.md`, app cũ `apps/mobile/.code_index/mobile.md`, `protocol.md`, `rust-core.md`, desktop kit `.planning/native-ui/SPEC-04-design-system.md`.
+
+## MC-C1 (hardening)
+
+- Roborazzi chuẩn là mac; ghi baseline lọc `recordRoborazziDebug --tests '*X*'`, không ghi cả bộ.
+- Home: `HomeModel.phase` (`HomePhase` Connected / Connecting / Offline, `homePhaseOf`); Offline thì `OfflineNotice` (icon CloudOff + chữ + nút "Thử lại" gọi `onReconnect` mọi máy chưa revoked), nhãn section theo phase (`home_section_*`, thay `home_connected` sai nghĩa).
+- App lock: `AppLock.load` khi chưa có `applock.enabled` thì mặc định = `!isDeviceInsecure()`; khoá đã lưu thì giữ nguyên; `applock.default.v`=2 ghi lúc load (bump khi đổi default).
+- Insets: `core/kit/Insets.kt::navBarContentPadding` (bottom + nav bars) cho list route đứng riêng; màn trong `OrreryNavSuite` (tab) KHÔNG pad (bar đã chiếm inset); `SettingsRoute` / `UpdateRoute` / `ViewerMenu` pad ở entry / cột scroll.

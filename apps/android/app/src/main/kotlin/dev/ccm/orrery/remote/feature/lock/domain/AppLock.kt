@@ -43,7 +43,8 @@ class AppLock(
 
     suspend fun load() {
         val (enabled, timeout) = try {
-            (kv.read(LOCK_ENABLED_KEY) != "0") to LockTimeout.parse(kv.read(LOCK_TIMEOUT_KEY))
+            val on = resolveEnabled()
+            on to LockTimeout.parse(kv.read(LOCK_TIMEOUT_KEY))
         } catch (error: CancellationException) {
             throw error
         } catch (error: Exception) {
@@ -52,6 +53,21 @@ class AppLock(
         wallAt = null
         monoAt = null
         mutable.update { it.copy(enabled = enabled, timeout = timeout, loaded = true, locked = enabled) }
+    }
+
+    private suspend fun resolveEnabled(): Boolean {
+        val stored = kv.read(LOCK_ENABLED_KEY)
+        if (stored != null) return stored != "0"
+        val on = !auth.isDeviceInsecure()
+        try {
+            kv.write(LOCK_ENABLED_KEY, if (on) "1" else "0")
+            kv.write(LOCK_DEFAULT_VERSION_KEY, LOCK_DEFAULT_VERSION)
+        } catch (error: CancellationException) {
+            throw error
+        } catch (error: Exception) {
+            Unit
+        }
+        return on
     }
 
     private fun ask(): Deferred<AuthOutcome> {

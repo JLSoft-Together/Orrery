@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -51,7 +52,7 @@ fun ViewerMenuScreen(root: String, tools: List<ViewerTool>, onPick: (ViewerTool)
     Column(modifier.fillMaxSize().background(Orrery.colors.canvas)) {
         OrreryTopBar(title = baseName(root), subtitle = root, onBack = onBack, backDescription = stringResource(R.string.back))
         Column(
-            Modifier.verticalScroll(rememberScrollState()).padding(Orrery.shape.pad),
+            Modifier.verticalScroll(rememberScrollState()).padding(Orrery.shape.pad).navigationBarsPadding(),
             verticalArrangement = Arrangement.spacedBy(Orrery.shape.gap),
         ) {
             for (tool in tools) {

@@ -4,6 +4,8 @@ import dev.ccm.orrery.remote.core.secret.MemorySecureKv
 import dev.ccm.orrery.remote.core.time.AppClock
 import dev.ccm.orrery.remote.feature.lock.domain.AppLock
 import dev.ccm.orrery.remote.feature.lock.domain.DeviceAuth
+import dev.ccm.orrery.remote.feature.lock.domain.LOCK_DEFAULT_VERSION
+import dev.ccm.orrery.remote.feature.lock.domain.LOCK_DEFAULT_VERSION_KEY
 import dev.ccm.orrery.remote.feature.lock.domain.LOCK_ENABLED_KEY
 import dev.ccm.orrery.remote.feature.lock.domain.LOCK_TIMEOUT_KEY
 import dev.ccm.orrery.remote.feature.lock.domain.LockTimeout
@@ -50,6 +52,54 @@ class AppLockTest {
         val s = lock.state.value
         assertTrue(s.enabled && s.locked && s.loaded)
         assertEquals(LockTimeout.Hour1, s.timeout)
+    }
+
+    @Test
+    fun defaultsToDisabledWhenDeviceHasNoScreenLock() = runTest {
+        val lock = build(FakeDeviceAuth(insecure = true))
+        lock.load()
+        val s = lock.state.value
+        assertFalse(s.enabled)
+        assertFalse(s.shut)
+        assertFalse(s.hostLocked)
+    }
+
+    @Test
+    fun explicitChoiceSurvivesOnInsecureDevice() = runTest {
+        val kv = MemorySecureKv(mapOf(LOCK_ENABLED_KEY to "1"))
+        val lock = build(FakeDeviceAuth(insecure = true), kv)
+        lock.load()
+        assertTrue(lock.state.value.enabled)
+    }
+
+    @Test
+    fun explicitOffSurvivesOnSecureDevice() = runTest {
+        val lock = build(FakeDeviceAuth(insecure = false), MemorySecureKv(mapOf(LOCK_ENABLED_KEY to "0")))
+        lock.load()
+        assertFalse(lock.state.value.enabled)
+    }
+
+    @Test
+    fun firstLoadPersistsDefaultAndStampsVersion() = runTest {
+        val kv = MemorySecureKv()
+        build(FakeDeviceAuth(insecure = true), kv).load()
+        assertEquals(LOCK_DEFAULT_VERSION, kv.read(LOCK_DEFAULT_VERSION_KEY))
+        assertEquals("0", kv.read(LOCK_ENABLED_KEY))
+    }
+
+    @Test
+    fun defaultIsAppliedOnceEvenIfScreenLockChangesLater() = runTest {
+        val kv = MemorySecureKv()
+        val auth = FakeDeviceAuth(insecure = false)
+        build(auth, kv).load()
+        assertEquals("1", kv.read(LOCK_ENABLED_KEY))
+        auth.insecure = true
+        val second = build(auth, kv)
+        second.load()
+        assertTrue(second.state.value.enabled)
+        assertTrue(second.turnOffWithoutAuth())
+        assertFalse(second.state.value.enabled)
+        assertEquals("0", kv.read(LOCK_ENABLED_KEY))
     }
 
     @Test

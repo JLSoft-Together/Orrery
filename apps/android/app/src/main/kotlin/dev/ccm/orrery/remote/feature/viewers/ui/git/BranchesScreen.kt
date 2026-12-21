@@ -45,6 +45,7 @@ import dev.ccm.orrery.remote.core.kit.OrreryIconButton
 import dev.ccm.orrery.remote.core.kit.OrreryToastHost
 import dev.ccm.orrery.remote.core.kit.OrreryTopBar
 import dev.ccm.orrery.remote.core.kit.ToastEffect
+import dev.ccm.orrery.remote.core.kit.navBarContentPadding
 import dev.ccm.orrery.remote.core.theme.Orrery
 import dev.ccm.orrery.remote.feature.viewers.domain.git.LocalRef
 import dev.ccm.orrery.remote.feature.viewers.domain.git.NamedRef
@@ -76,7 +77,7 @@ fun BranchesScreen(vm: BranchesViewModel, onBack: () -> Unit, modifier: Modifier
 private fun BranchList(info: RefsInfo, full: Boolean, fetching: Boolean, vm: BranchesViewModel) {
     LazyColumn(
         Modifier.fillMaxSize().testTag("branch-list"),
-        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 16.dp),
+        contentPadding = navBarContentPadding(start = 16.dp, end = 16.dp, bottom = 16.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         item(key = "buttons") {

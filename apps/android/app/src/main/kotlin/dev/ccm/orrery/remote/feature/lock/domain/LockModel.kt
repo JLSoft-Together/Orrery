@@ -4,6 +4,8 @@ import dev.ccm.orrery.remote.remote.command.AuthOutcome
 
 const val LOCK_ENABLED_KEY = "applock.enabled"
 const val LOCK_TIMEOUT_KEY = "applock.timeout"
+const val LOCK_DEFAULT_VERSION_KEY = "applock.default.v"
+const val LOCK_DEFAULT_VERSION = "2"
 
 enum class LockTimeout(val key: String, val millis: Long) {
     EveryOpen("everyOpen", 0L),

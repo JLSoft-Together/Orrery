@@ -51,6 +51,7 @@ import dev.ccm.orrery.remote.core.kit.SectionLabel
 import dev.ccm.orrery.remote.core.kit.SkeletonRows
 import dev.ccm.orrery.remote.core.kit.StateHost
 import dev.ccm.orrery.remote.core.kit.ToastEffect
+import dev.ccm.orrery.remote.core.kit.navBarContentPadding
 import dev.ccm.orrery.remote.core.theme.Orrery
 import dev.ccm.orrery.remote.feature.checklist.domain.CheckView
 import dev.ccm.orrery.remote.feature.checklist.domain.ChecklistData
@@ -107,7 +108,7 @@ fun ChecklistContent(
 ) {
     LazyColumn(
         modifier = modifier.fillMaxSize().testTag("cl-list"),
-        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 32.dp),
+        contentPadding = navBarContentPadding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 32.dp),
     ) {
         item(key = "summary") { ChecklistSummary(data) }
         item(key = "gap") { Spacer(Modifier.height(4.dp)) }

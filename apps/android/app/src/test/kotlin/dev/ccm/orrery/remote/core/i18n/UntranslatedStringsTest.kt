@@ -16,7 +16,7 @@ class UntranslatedStringsTest {
         "v_commit_detail", "v_local_branches", "v_remote_branches", "v_tags", "v_fetch", "v_push_action", "v_push_title",
         "v_run_config", "v_run_hot_reload", "run_log_title", "ws_title", "settings_app_name", "act_tool", "chat_pane_actions",
         "chat_session", "chat_verb_web", "chat_verb_agent", "chat_context", "away_compact", "share_pane", "share_offline",
-        "qd_online", "qd_emulator", "qd_log", "tile_label", "settings_role_chat",
+        "home_section_offline", "qd_online", "qd_emulator", "qd_log", "tile_label", "settings_role_chat",
     )
 
     private fun load(folder: String): Map<String, String> {

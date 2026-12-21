@@ -2,6 +2,7 @@ package dev.ccm.orrery.remote.feature.home.domain
 
 import dev.ccm.orrery.remote.remote.link.CalmTracker
 import dev.ccm.orrery.remote.remote.link.LinkState
+import dev.ccm.orrery.remote.remote.link.isConnecting
 import dev.ccm.orrery.remote.remote.link.showsRetryBanner
 import dev.ccm.orrery.remote.remote.link.LinkStatus
 import dev.ccm.orrery.remote.remote.machines.Machine
@@ -41,13 +42,22 @@ data class MachineCardModel(
 
 data class DuplicateModel(val id: String, val title: String, val pairedOn: String, val revoked: Boolean, val link: LinkState)
 
+enum class HomePhase { Connected, Connecting, Offline }
+
 data class HomeModel(
     val cards: List<MachineCardModel>,
     val duplicates: List<DuplicateModel>,
     val allWaiting: Int,
     val empty: Boolean,
     val deadlineMillis: Long?,
+    val phase: HomePhase = HomePhase.Connected,
 )
+
+fun homePhaseOf(cards: List<MachineCardModel>): HomePhase = when {
+    cards.isEmpty() || cards.any { it.active } -> HomePhase.Connected
+    cards.any { it.link == null || it.link.status.isConnecting() } -> HomePhase.Connecting
+    else -> HomePhase.Offline
+}
 
 private fun linkOf(machine: Machine, facts: MachineFacts): LinkState =
     if (machine.revoked) LinkState(status = LinkStatus.Revoked) else facts.link
@@ -93,5 +103,8 @@ fun buildHomeModel(
         DuplicateModel(m.id, m.displayName, pairedDayText(m.pairedAt, zone), m.revoked, linkOf(m, factsOf(m.id)))
     }
     val waiting = switchableMachines(machines, ready).sumOf { factsOf(it.id).inboxWaiting }
-    return HomeModel(cards, duplicates, waiting, machines.isEmpty(), deadline)
+    return HomeModel(cards, duplicates, waiting, machines.isEmpty(), deadline, homePhaseOf(cards))
 }
+
+fun MachineCardModel.retryable(): Boolean =
+    !revoked && (link?.status == LinkStatus.Offline || link?.status == LinkStatus.Reconnecting)

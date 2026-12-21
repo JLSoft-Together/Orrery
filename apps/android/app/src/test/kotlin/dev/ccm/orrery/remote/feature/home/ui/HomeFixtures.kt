@@ -69,3 +69,21 @@ fun calmState(): HomeUiState {
     )
     return HomeUiState.Loaded(buildHomeModel(machines, facts, CalmTracker(0), NOW, ZoneOffset.UTC))
 }
+
+fun offlineState(): HomeUiState {
+    val machines = listOf(mk("a", "Studio", 1, alias = "Desk"), mk("b", "Laptop", 2), mk("r", "Old PC", 3, revoked = true))
+    val facts = mapOf(
+        "a" to MachineFacts(link = LinkState(LinkStatus.Offline, reason = LinkReason.DesktopAbsent, attempt = 2), stale = true, hasWorkspace = true, updatedAt = 1_797_249_600_000L, tally = PaneTally(panes = 3)),
+        "b" to MachineFacts(link = LinkState(LinkStatus.Idle)),
+    )
+    return HomeUiState.Loaded(buildHomeModel(machines, facts, CalmTracker(0), NOW, ZoneOffset.UTC))
+}
+
+fun connectingState(): HomeUiState {
+    val machines = listOf(mk("a", "Studio", 1), mk("b", "Laptop", 2))
+    val facts = mapOf(
+        "a" to MachineFacts(link = LinkState(LinkStatus.Offline)),
+        "b" to MachineFacts(link = LinkState(LinkStatus.Handshaking)),
+    )
+    return HomeUiState.Loaded(buildHomeModel(machines, facts, CalmTracker(0), NOW, ZoneOffset.UTC))
+}

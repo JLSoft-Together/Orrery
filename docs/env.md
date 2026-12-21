@@ -48,3 +48,7 @@ Nguồn: `apps/core/crates/core-serve/src/config.rs::ServeConfig` (serve), `apps
 - `ORRERY_PHONE_BUILD` (`flutter` mặc định | `compose`): chọn đường build APK phone cho `scripts/remote-apk.mjs` và `scripts/dist-native.mjs` (qua `scripts/phone-apk.mjs`); cờ `--compose` / `--flutter` thắng biến. `ORRERY_APK` vẫn bỏ qua build, chỉ verify cert theo backend đang chọn.
 - `JIN_MAX_THREADS`, `JIN_MAX_MEM_MB`: build release Android (G14) thêm `--max-workers=<n>` và `-Dorg.gradle.jvmargs=-Xmx<mb>m` khi có (`core-desk/src/release_build/plan.rs::Limits`); build Flutter không truyền được.
 - Dev: `cargo run -j 4 -p core-bin --bin orrery-core -- serve --dev` trong `apps/core` chạy core rời (cổng `127.0.0.1:4317`, không app key, không terminal). Đặt `CCM_DATA_DIR` riêng để timeline demo không lẫn vào dữ liệu thật.
+
+## Secrets CI release APK Compose
+
+`.github/workflows/remote-apk.yml` chạy khi push tag `remote-apk-v<ver>` (khớp `source` trong `apps/core/version.json`) hoặc workflow_dispatch. Repo secrets cần tạo: `ANDROID_KEYSTORE_B64` (keystore base64), `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`. Thiếu 1 trong 4 thì job tự bỏ qua (không fail). Workflow ghi keystore vào `$RUNNER_TEMP` + `apps/android/key.properties` tạm, xoá ở bước `if: always()`, so SHA-256 chữ ký APK với `apps/android/cert.sha256`, rồi đẩy `orrery-remote.apk` lên release pre-release `remote-apk-v<ver>`.

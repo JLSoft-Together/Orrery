@@ -35,6 +35,7 @@ import dev.ccm.orrery.remote.core.kit.OrreryTopBar
 import dev.ccm.orrery.remote.core.kit.SkeletonRows
 import dev.ccm.orrery.remote.core.kit.ToastEffect
 import dev.ccm.orrery.remote.core.kit.rememberNowMillis
+import dev.ccm.orrery.remote.core.kit.navBarContentPadding
 import dev.ccm.orrery.remote.core.theme.Orrery
 import dev.ccm.orrery.remote.feature.actions.api.MenuUndoHost
 import dev.ccm.orrery.remote.feature.inbox.api.InboxTarget
@@ -64,7 +65,7 @@ fun AllInboxScreen(
                 )
                 else -> LazyColumn(
                     Modifier.fillMaxSize().testTag("all-list"),
-                    contentPadding = PaddingValues(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 24.dp),
+                    contentPadding = navBarContentPadding(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 24.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     items(ui.inbox.rows, key = { it.key }, contentType = { "row" }) { item ->

@@ -42,6 +42,7 @@ import dev.ccm.orrery.remote.core.kit.SkeletonRows
 import dev.ccm.orrery.remote.core.kit.StateHost
 import dev.ccm.orrery.remote.core.kit.UiState
 import dev.ccm.orrery.remote.core.kit.ToastEffect
+import dev.ccm.orrery.remote.core.kit.navBarContentPadding
 import dev.ccm.orrery.remote.core.theme.Orrery
 import dev.ccm.orrery.remote.feature.chat.domain.OpenTarget
 import dev.ccm.orrery.remote.feature.home.api.MachineSwitchChip
@@ -155,7 +156,7 @@ private fun InboxList(
     val colors = Orrery.colors
     LazyColumn(
         Modifier.fillMaxSize().testTag("chat-home-list"),
-        contentPadding = PaddingValues(start = 16.dp, top = 6.dp, end = 16.dp, bottom = 32.dp),
+        contentPadding = navBarContentPadding(start = 16.dp, top = 6.dp, end = 16.dp, bottom = 32.dp),
     ) {
         if (content.searchable) {
             item(key = "search", contentType = "search") {

@@ -87,7 +87,7 @@ class LockGateTest {
     @Test
     fun noScreenLockOffersTurnOffWithConfirm() {
         val auth = FakeDeviceAuth(AuthOutcome.NotAvailable, insecure = true)
-        val kv = MemorySecureKv()
+        val kv = MemorySecureKv(mapOf(LOCK_ENABLED_KEY to "1"))
         val lock = lockWith(auth, kv)
         rule.setContent { OrreryTheme(darkTheme = true) { LockGate(lock) { Text("secret", Modifier.testTag("content")) } } }
         rule.waitUntil(3_000) { lock.state.value.last == AuthOutcome.NotAvailable }

@@ -1,6 +1,7 @@
 package dev.ccm.orrery.remote.feature.home.ui
 
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -111,6 +112,35 @@ class HomeScreenTest {
         rule.onNodeWithText("Reconnecting in 9s, attempt 3").assertIsDisplayed()
         rule.onNodeWithText("Retry now").performClick()
         assertEquals(listOf("retry:b"), taps.calls)
+    }
+
+    @Test
+    fun offlineRetryHitsOnlyLiveUnrevokedMachinesWithCooldown() {
+        show(offlineState())
+        rule.onNodeWithTag("home-offline").assertIsDisplayed()
+        rule.onNodeWithText("No computer connected").assertIsDisplayed()
+        rule.onNodeWithText("Connected").assertDoesNotExist()
+        rule.onNodeWithTag("home-offline-retry").performClick()
+        assertEquals(listOf("retry:a"), taps.calls)
+        rule.onNodeWithTag("home-offline-retry").performClick()
+        assertEquals(listOf("retry:a"), taps.calls)
+        rule.mainClock.advanceTimeBy(RETRY_COOLDOWN_MILLIS + 100)
+        rule.onNodeWithTag("home-offline-retry").performClick()
+        assertEquals(listOf("retry:a", "retry:a"), taps.calls)
+    }
+
+    @Test
+    fun connectingDisablesRetry() {
+        show(connectingState())
+        rule.onNodeWithText("Connecting to your computers").assertIsDisplayed()
+        rule.onNodeWithTag("home-offline-retry").assertIsNotEnabled()
+    }
+
+    @Test
+    fun connectedHidesOfflineNotice() {
+        show(twoMachinesState())
+        rule.onNodeWithTag("home-offline").assertDoesNotExist()
+        rule.onNodeWithText("CONNECTED, 3").assertIsDisplayed()
     }
 
     @Test

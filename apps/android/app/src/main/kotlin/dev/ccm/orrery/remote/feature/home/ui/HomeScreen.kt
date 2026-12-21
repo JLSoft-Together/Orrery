@@ -39,7 +39,9 @@ import dev.ccm.orrery.remote.core.kit.SectionLabel
 import dev.ccm.orrery.remote.core.kit.SkeletonRows
 import dev.ccm.orrery.remote.core.theme.Orrery
 import dev.ccm.orrery.remote.feature.home.domain.HomeModel
+import dev.ccm.orrery.remote.feature.home.domain.HomePhase
 import dev.ccm.orrery.remote.feature.home.domain.MenuAction
+import dev.ccm.orrery.remote.feature.home.domain.retryable
 import dev.ccm.orrery.remote.remote.machines.MAX_MACHINE_ALIAS
 
 class HomeActions(
@@ -106,7 +108,15 @@ private fun HomeList(model: HomeModel, actions: HomeActions, nowMillis: () -> Lo
             verticalArrangement = Arrangement.spacedBy(Orrery.shape.gap),
         ) {
             item(key = "waiting") { AllWaitingStrip(model.allWaiting, actions.onOpenInbox) }
-            item(key = "connected") { SectionLabel(stringResource(R.string.home_connected), count = model.cards.size) }
+            if (model.phase != HomePhase.Connected) {
+                item(key = "offline") {
+                    OfflineNotice(
+                        enabled = model.phase == HomePhase.Offline,
+                        onRetry = { model.cards.filter { it.retryable() }.forEach { actions.onRetryNow(it.id) } },
+                    )
+                }
+            }
+            item(key = "connected") { SectionLabel(stringResource(model.phase.sectionRes()), count = model.cards.size) }
             items(model.cards, key = { it.id }) { card ->
                 MachineCard(
                     card = card,

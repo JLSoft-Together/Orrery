@@ -45,6 +45,7 @@ import dev.ccm.orrery.remote.core.kit.RailState
 import dev.ccm.orrery.remote.core.kit.SkeletonRows
 import dev.ccm.orrery.remote.core.kit.ToastEffect
 import dev.ccm.orrery.remote.core.kit.rememberNowMillis
+import dev.ccm.orrery.remote.core.kit.navBarContentPadding
 import dev.ccm.orrery.remote.core.theme.Orrery
 import dev.ccm.orrery.remote.feature.actions.api.MenuUndoHost
 import dev.ccm.orrery.remote.feature.inbox.api.NeedsItem
@@ -86,7 +87,7 @@ fun NeedsYouScreen(vm: NeedsYouViewModel, nowMillis: () -> Long, actions: NeedsA
                 )
                 else -> LazyColumn(
                     Modifier.fillMaxSize().testTag("needs-list"),
-                    contentPadding = PaddingValues(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 24.dp),
+                    contentPadding = navBarContentPadding(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 24.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     items(ui.rows, key = { it.key }, contentType = { it::class.simpleName }) { row ->

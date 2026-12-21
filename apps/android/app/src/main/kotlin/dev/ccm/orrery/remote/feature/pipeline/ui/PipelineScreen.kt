@@ -37,6 +37,7 @@ import dev.ccm.orrery.remote.core.kit.SectionLabel
 import dev.ccm.orrery.remote.core.kit.ShimmerHost
 import dev.ccm.orrery.remote.core.kit.SkeletonBlock
 import dev.ccm.orrery.remote.core.kit.ToastEffect
+import dev.ccm.orrery.remote.core.kit.navBarContentPadding
 import dev.ccm.orrery.remote.core.theme.Orrery
 import dev.ccm.orrery.remote.feature.pipeline.domain.PaneRef
 import dev.ccm.orrery.remote.feature.pipeline.domain.PipelineCard
@@ -110,7 +111,7 @@ private fun PipelineContent(data: PipelineData, ui: PipelineUi, actions: BoardAc
                 }
             }
         } else {
-            LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxSize()) {
+            LazyColumn(contentPadding = navBarContentPadding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxSize()) {
                 if (data.total > 0) item(key = "summary") { PipelineSummary(data.done, data.total) }
                 for (column in PipelineColumn.entries) {
                     val inColumn = cards.filter { it.column == column }

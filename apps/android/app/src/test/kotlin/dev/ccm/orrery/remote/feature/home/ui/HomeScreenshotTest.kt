@@ -38,6 +38,8 @@ class HomeScreenshotEnTest : HomeShots("en") {
     @Test fun machinesLight() = shoot("machines", false, twoMachinesState())
     @Test fun machinesDark() = shoot("machines", true, twoMachinesState())
     @Test fun loadingLight() = shoot("loading", false, HomeUiState.Loading)
+    @Test fun offlineLight() = shoot("offline", false, offlineState())
+    @Test fun offlineDark() = shoot("offline", true, offlineState())
 }
 
 @RunWith(RobolectricTestRunner::class)
@@ -45,4 +47,5 @@ class HomeScreenshotEnTest : HomeShots("en") {
 @Config(sdk = [35], qualifiers = "vi-w360dp-h900dp-xxhdpi")
 class HomeScreenshotViTest : HomeShots("vi") {
     @Test fun machinesLight() = shoot("machines", false, twoMachinesState())
+    @Test fun offlineLight() = shoot("offline", false, offlineState())
 }

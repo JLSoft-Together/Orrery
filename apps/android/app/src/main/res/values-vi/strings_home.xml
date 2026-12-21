@@ -2,4 +2,11 @@
 <resources>
     <string name="home_reconnect">Kết nối lại</string>
     <string name="home_debug_menu">Công cụ phát triển</string>
+    <string name="home_section_connected">Đã kết nối</string>
+    <string name="home_section_connecting">Đang kết nối</string>
+    <string name="home_section_offline">Offline</string>
+    <string name="home_offline_title">Chưa kết nối tới máy nào</string>
+    <string name="home_connecting_title">Đang kết nối tới máy của bạn</string>
+    <string name="home_offline_body">Kiểm tra máy tính đang bật và Orrery đang chạy, rồi thử lại.</string>
+    <string name="home_offline_retry">Thử lại</string>
 </resources>

@@ -42,6 +42,7 @@ import dev.ccm.orrery.remote.core.kit.OrreryToastHost
 import dev.ccm.orrery.remote.core.kit.OrreryTopBar
 import dev.ccm.orrery.remote.core.kit.SkeletonRows
 import dev.ccm.orrery.remote.core.kit.ToastEffect
+import dev.ccm.orrery.remote.core.kit.navBarContentPadding
 import dev.ccm.orrery.remote.core.theme.Orrery
 import dev.ccm.orrery.remote.feature.viewers.domain.baseName
 import dev.ccm.orrery.remote.feature.viewers.domain.run.RunSessionInfo
@@ -74,7 +75,7 @@ fun RunScreen(
 private fun RunBody(ui: RunUi, vm: RunViewModel, onOpenLog: (RunSessionInfo) -> Unit, modifier: Modifier) {
     LazyColumn(
         modifier = modifier.fillMaxWidth().testTag("run-list"),
-        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 32.dp),
+        contentPadding = navBarContentPadding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 32.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         item(key = "setup") {

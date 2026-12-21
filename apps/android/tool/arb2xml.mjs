@@ -146,7 +146,7 @@ export function renderXml(entries) {
 }
 
 export function readArb(file) {
-  return JSON.parse(readFileSync(file, 'utf8'))
+  return JSON.parse(readFileSync(file, 'utf8').replace(/^\uFEFF/, ''))
 }
 
 export function convert(en, vi) {

@@ -48,6 +48,7 @@ import dev.ccm.orrery.remote.core.kit.ErrorState
 import dev.ccm.orrery.remote.core.kit.LoadingState
 import dev.ccm.orrery.remote.core.kit.OrreryIconButton
 import dev.ccm.orrery.remote.core.kit.OrreryTopBar
+import dev.ccm.orrery.remote.core.kit.navBarContentPadding
 import dev.ccm.orrery.remote.core.theme.Orrery
 import dev.ccm.orrery.remote.feature.viewers.domain.git.LogCommit
 import dev.ccm.orrery.remote.feature.viewers.ui.viewerErrorText
@@ -95,7 +96,7 @@ private fun CommitList(ui: LogUi, vm: LogViewModel, onOpen: (LogCommit) -> Unit)
         snapshotFlow { listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: 0 }.collect(vm::onVisible)
     }
     PullToRefreshBox(isRefreshing = ui.loading && ui.commits.isNotEmpty() && !ui.more, onRefresh = vm::reload, modifier = Modifier.fillMaxSize()) {
-        LazyColumn(Modifier.fillMaxSize().testTag("log-list"), state = listState) {
+        LazyColumn(Modifier.fillMaxSize().testTag("log-list"), state = listState, contentPadding = navBarContentPadding()) {
             itemsIndexed(ui.commits, key = { _, c -> c.hash }) { index, commit ->
                 CommitRow(commit, first = index == 0, last = index == ui.commits.lastIndex && !ui.more, onClick = { onOpen(commit) })
             }

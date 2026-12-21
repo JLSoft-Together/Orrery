@@ -11,11 +11,18 @@ import androidx.compose.material.icons.outlined.Dashboard
 import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material.icons.outlined.FrontHand
 import androidx.compose.material.icons.rounded.ChevronRight
+import androidx.compose.material.icons.rounded.CloudOff
 import androidx.compose.material.icons.rounded.Computer
 import androidx.compose.material.icons.rounded.QrCodeScanner
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import kotlinx.coroutines.delay
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -27,12 +34,15 @@ import dev.ccm.orrery.remote.core.kit.ButtonKind
 import dev.ccm.orrery.remote.core.kit.EmptyState
 import dev.ccm.orrery.remote.core.kit.LinkPill
 import dev.ccm.orrery.remote.core.kit.ListRow
+import dev.ccm.orrery.remote.core.kit.NoticeCard
+import dev.ccm.orrery.remote.core.kit.NoticeTone
 import dev.ccm.orrery.remote.core.kit.OrreryButton
 import dev.ccm.orrery.remote.core.kit.OrreryCard
 import dev.ccm.orrery.remote.core.kit.OrreryIconTile
 import dev.ccm.orrery.remote.core.kit.quietSize
 import dev.ccm.orrery.remote.core.theme.Orrery
 import dev.ccm.orrery.remote.feature.home.domain.DuplicateModel
+import dev.ccm.orrery.remote.feature.home.domain.HomePhase
 
 @Composable
 fun AllWaitingStrip(count: Int, onClick: () -> Unit, modifier: Modifier = Modifier) {
@@ -100,6 +110,41 @@ fun EmptyMachines(onPair: () -> Unit) {
                 icon = Icons.Rounded.QrCodeScanner,
                 expand = false,
                 modifier = Modifier.testTag("pair-empty"),
+            )
+        },
+    )
+}
+
+const val RETRY_COOLDOWN_MILLIS = 3_000L
+
+fun HomePhase.sectionRes(): Int = when (this) {
+    HomePhase.Connected -> R.string.home_section_connected
+    HomePhase.Connecting -> R.string.home_section_connecting
+    HomePhase.Offline -> R.string.home_section_offline
+}
+
+@Composable
+fun OfflineNotice(onRetry: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) {
+    var cooling by remember { mutableStateOf(false) }
+    LaunchedEffect(cooling) {
+        if (cooling) {
+            delay(RETRY_COOLDOWN_MILLIS)
+            cooling = false
+        }
+    }
+    NoticeCard(
+        tone = NoticeTone.Warning,
+        title = stringResource(if (enabled) R.string.home_offline_title else R.string.home_connecting_title),
+        body = if (enabled) stringResource(R.string.home_offline_body) else null,
+        icon = Icons.Rounded.CloudOff,
+        modifier = modifier.testTag("home-offline"),
+        trailing = {
+            OrreryButton(
+                label = stringResource(R.string.home_offline_retry),
+                onClick = if (enabled && !cooling) ({ cooling = true; onRetry() }) else null,
+                kind = ButtonKind.Ghost,
+                expand = false,
+                modifier = Modifier.testTag("home-offline-retry"),
             )
         },
     )

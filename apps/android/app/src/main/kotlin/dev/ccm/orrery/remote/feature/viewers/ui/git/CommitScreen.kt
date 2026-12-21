@@ -29,6 +29,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.ccm.orrery.remote.R
 import dev.ccm.orrery.remote.core.kit.ListRow
 import dev.ccm.orrery.remote.core.kit.OrreryTopBar
+import dev.ccm.orrery.remote.core.kit.navBarContentPadding
 import dev.ccm.orrery.remote.core.theme.Orrery
 import dev.ccm.orrery.remote.feature.viewers.domain.baseName
 import dev.ccm.orrery.remote.feature.viewers.domain.git.CommitDetail
@@ -48,7 +49,7 @@ fun CommitScreen(vm: CommitViewModel, onBack: () -> Unit, onOpenFile: (CommitFil
 fun CommitBody(detail: CommitDetail, onOpenFile: (CommitFile) -> Unit) {
     LazyColumn(
         Modifier.fillMaxSize().testTag("commit-body"),
-        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 16.dp),
+        contentPadding = navBarContentPadding(start = 16.dp, end = 16.dp, bottom = 16.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         item(key = "head") {

@@ -38,6 +38,7 @@ import dev.ccm.orrery.remote.core.kit.OrreryIconButton
 import dev.ccm.orrery.remote.core.kit.OrreryTextField
 import dev.ccm.orrery.remote.core.kit.OrreryTopBar
 import dev.ccm.orrery.remote.core.kit.SkeletonLines
+import dev.ccm.orrery.remote.core.kit.navBarContentPadding
 import dev.ccm.orrery.remote.core.theme.Orrery
 import dev.ccm.orrery.remote.feature.viewers.domain.AsyncState
 import dev.ccm.orrery.remote.feature.viewers.domain.FileList
@@ -96,7 +97,7 @@ private fun SearchBody(ui: ExplorerUi, files: AsyncState<FileList>, vm: Explorer
             ui.hits.isEmpty() -> EmptyState(title = stringResource(R.string.v_no_matches), art = { Icon(Icons.Outlined.SearchOff, null, tint = Orrery.colors.inkFaint, modifier = Modifier.padding(8.dp)) })
             else -> LazyColumn(
                 Modifier.fillMaxSize().testTag("explorer-hits"),
-                contentPadding = PaddingValues(16.dp),
+                contentPadding = navBarContentPadding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 items(ui.hits, key = { it }) { rel ->
@@ -128,7 +129,7 @@ private fun TreeBody(ui: ExplorerUi, vm: ExplorerViewModel, onOpenFile: (String)
             art = { Icon(Icons.Rounded.FolderOpen, null, tint = Orrery.colors.inkFaint, modifier = Modifier.padding(8.dp)) },
         )
         else -> PullToRefreshBox(isRefreshing = ui.refreshing, onRefresh = vm::pullRefresh, modifier = Modifier.fillMaxSize()) {
-            LazyColumn(Modifier.fillMaxSize().testTag("explorer-list")) {
+            LazyColumn(Modifier.fillMaxSize().testTag("explorer-list"), contentPadding = navBarContentPadding()) {
                 items(ui.rows, key = { "${it.depth}:${it.entry.path}" }) { row ->
                     val entry = row.entry
                     ExplorerRow(

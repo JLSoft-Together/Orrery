@@ -2,4 +2,11 @@
 <resources>
     <string name="home_reconnect">Reconnect</string>
     <string name="home_debug_menu">Developer tools</string>
+    <string name="home_section_connected">Connected</string>
+    <string name="home_section_connecting">Connecting</string>
+    <string name="home_section_offline">Offline</string>
+    <string name="home_offline_title">No computer connected</string>
+    <string name="home_connecting_title">Connecting to your computers</string>
+    <string name="home_offline_body">Check that the computer is on and Orrery is running, then retry.</string>
+    <string name="home_offline_retry">Retry</string>
 </resources>

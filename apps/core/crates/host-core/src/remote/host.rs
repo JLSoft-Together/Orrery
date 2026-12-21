@@ -47,6 +47,13 @@ impl Host for CoreHost {
         });
     }
 
+    fn push_allowed(&self, terminal: &str, kind: &str) -> bool {
+        match self.core() {
+            Some(core) => crate::services::level_gate::terminal_allowed(&core, terminal, crate::services::level_gate::push_kind(kind)),
+            None => true,
+        }
+    }
+
     fn tap(&self) -> Option<StoreTap> {
         let core = self.core()?;
         let tap = lock(&core.serve).as_ref().and_then(crate::serve::Serve::tap);

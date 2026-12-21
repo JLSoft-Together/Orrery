@@ -6,6 +6,12 @@ public enum NotifyLevel: String, Sendable, CaseIterable, Equatable {
 }
 
 public enum NotifyLevelCore {
+    public static func canonical(_ path: String) -> String {
+        var out = URL(fileURLWithPath: path).resolvingSymlinksInPath().path
+        while out.count > 1, out.hasSuffix("/") { out.removeLast() }
+        return out
+    }
+
     public static func level(raw: String?, cwd: String?) -> NotifyLevel {
         NotifyLevel(rawValue: OrreryFFI.notifyLevelFor(raw: raw, cwd: cwd)) ?? .all
     }

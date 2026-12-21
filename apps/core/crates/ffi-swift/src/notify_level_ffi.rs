@@ -1,4 +1,8 @@
+use std::sync::Arc;
+
 use core_vm::notify::level::{level_allows, level_for, parse_levels, with_level, NotifyLevel};
+
+use crate::handle::CoreHandle;
 
 fn level_name(l: NotifyLevel) -> &'static str {
     match l {
@@ -6,6 +10,16 @@ fn level_name(l: NotifyLevel) -> &'static str {
         NotifyLevel::Waiting => "waiting",
         NotifyLevel::Off => "off",
     }
+}
+
+#[uniffi::export]
+pub fn notify_levels_load(core: Arc<CoreHandle>) -> Option<String> {
+    host_core::facade::notify_levels_get(core.host()).map(Option::unwrap_or_default)
+}
+
+#[uniffi::export]
+pub fn notify_levels_save(core: Arc<CoreHandle>, raw: String) -> bool {
+    host_core::facade::notify_levels_set(core.host(), &raw)
 }
 
 #[uniffi::export]

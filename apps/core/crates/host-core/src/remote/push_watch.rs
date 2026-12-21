@@ -133,6 +133,9 @@ impl Ctx {
     }
 
     pub fn push_terminal_after(&self, terminal: &str, kind: &str, worked: Option<u64>, now: Instant) -> usize {
+        if !self.host.push_allowed(terminal, kind) {
+            return 0;
+        }
         let Some(pane) = self.board.summary().and_then(|s| pane_of(&s, terminal)) else { return 0 };
         self.push_pane(&pane, kind, terminal, worked, now)
     }

@@ -6,6 +6,7 @@ public enum Prefs {
     public static let language = "ccm.mac.lang.v1"
     public static let notifications = "ccm.mac.notify.enabled.v1"
     public static let notifyProjects = "ccm.notify.projects"
+    public static let notifyProjectsMigrated = "ccm.mac.notify.projects.migrated.v1"
     public static let codeWrap = "ccm.mac.code.wrap.v1"
     public static let terminalFontSizeDefault = 14
 

@@ -90,7 +90,9 @@ pub fn deliver(core: &HostCore, msg: &Value) {
         Some("toast.show") => {
             let Some(t) = parse_full(msg) else { return };
             let test = t.tag == tag_of("test");
-            core.ui().notify(&notice_for(core, &t));
+            if super::level_gate::toast_allowed(core, &t) {
+                core.ui().notify(&notice_for(core, &t));
+            }
             if !cfg!(windows) {
                 crate::attention::handle(core, msg);
             }
@@ -107,7 +109,7 @@ pub fn raise(core: &HostCore, facts: &Facts, now_ms: i64, offset_min: i32, r: &R
     if !flag(core, KEY_NOTIFY, true) || facts.is_quiet(now_ms, offset_min) {
         return false;
     }
-    if !level_allows(level_for(&facts.levels, r.cwd), r.kind) {
+    if !level_allows(level_for(&facts.levels, r.cwd.map(super::level_gate::canon).as_deref()), r.kind) {
         return false;
     }
     if !svc.admit(&format!("{}|{}", r.key, r.kind), now_ms) {

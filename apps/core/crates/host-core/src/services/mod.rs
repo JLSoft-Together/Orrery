@@ -8,6 +8,7 @@ pub mod checkpoints;
 pub mod ci;
 pub mod facts;
 pub mod inbox;
+pub mod level_gate;
 pub mod notify;
 pub mod push;
 pub mod resources;

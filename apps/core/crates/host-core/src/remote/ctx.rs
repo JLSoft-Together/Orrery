@@ -62,6 +62,9 @@ pub struct PtyEndpoint {
 pub trait Host: Send + Sync + 'static {
     fn notify(&self, title: &str, body: &str);
     fn telegram(&self, _text: &str) {}
+    fn push_allowed(&self, _terminal: &str, _kind: &str) -> bool {
+        true
+    }
     fn tap(&self) -> Option<StoreTap>;
     fn welcome(&self) -> Welcome;
     fn control(&self) -> bool {

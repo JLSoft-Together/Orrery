@@ -48,7 +48,7 @@ impl BadgeState {
 }
 
 pub fn tray_raw(facts: &Facts) -> Value {
-    let allows = |cwd: Option<&str>| level_for(&facts.levels, cwd) != NotifyLevel::Off;
+    let allows = |cwd: Option<&str>| level_for(&facts.levels, cwd.map(super::level_gate::canon).as_deref()) != NotifyLevel::Off;
     let items: Vec<TrayItem> = facts.items.iter().map(|i| TrayItem { reason: i.reason, terminal_id: i.terminal_id.clone(), question: i.question.clone() }).collect();
     let by_id: BTreeMap<String, TrayTerminal> =
         facts.terminals.iter().map(|t| (t.id.clone(), TrayTerminal { provider: t.provider.clone(), cwd: t.cwd.clone(), title: None })).collect();

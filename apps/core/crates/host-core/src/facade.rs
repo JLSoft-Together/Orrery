@@ -219,6 +219,15 @@ pub fn mcp_pane_facts(core: &Arc<HostCore>, pty_id: &str) -> Option<McpFacts> {
     link.reg.mcp_state(pty_id).map(|(called, age)| McpFacts { has_token: true, called, age_ms: age as u64 })
 }
 
+pub fn notify_levels_get(core: &HostCore) -> Option<Option<String>> {
+    core.prefs().map(|p| p.get(crate::services::facts::KEY_LEVELS))
+}
+
+pub fn notify_levels_set(core: &HostCore, raw: &str) -> bool {
+    let Some(prefs) = core.prefs() else { return false };
+    prefs.apply(&[core_prefs::PrefOp::Set { key: crate::services::facts::KEY_LEVELS.to_owned(), value: raw.to_owned() }]).is_ok()
+}
+
 pub fn ws_save_panes(core: &HostCore, json: &str) -> bool {
     core.workspace_service().save_panes(json)
 }

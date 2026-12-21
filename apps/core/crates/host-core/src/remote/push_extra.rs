@@ -215,6 +215,9 @@ impl Ctx {
     }
 
     pub fn push_running(&self, terminal: &str, started_ms: u64, now: Instant) -> usize {
+        if !self.host.push_allowed(terminal, "running") {
+            return 0;
+        }
         let Some(pane) = self.board.summary().and_then(|s| pane_of(&s, terminal)) else { return 0 };
         self.queue_pane(&pane, "running", terminal, None, Some(started_ms), now)
     }

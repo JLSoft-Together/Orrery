@@ -2,9 +2,8 @@
 
 
 
+- 2026-12-21 MAC-B17B: mức thông báo project một nguồn ở core prefs `ccm.notify.projects` (facade `notify_levels_get/set`, ffi `notify_levels_load/save`, mac `NotifyLevelPort` + migrate UserDefaults một lần); host-core lọc toast + push phone theo mức (`services/level_gate.rs`); mac-notify-level.md
 - 2026-12-21 MAC-B15A: `agent_status::watch` đọc status + emit trước khi gắn FSEvents watcher (attach chặn worker tới 14 s); History HIS-007 tool không dùng: `history_unused_items` ffi + `ccm:ext-status` -> `UnusedToolsPanel`; mac-usage-history.md, core-desk.md
-- 2026-12-21 MAC-RESTORE: mac khôi phục workspace lần trước (RestoreMode ask / auto / off, RestoreStore last + cờ tắt sạch, RestorePickerDialog); mac-orca-workspace.md
-- 2026-12-21 MAC-FIX-B8: sửa review batch 8 (Notifier policy trước nhóm, giữ reply waiting, post tuần tự, expire nhóm; record_of chọn Main ổn định); mac-notify-level.md
 - 2026-12-21 MAC-MCP-HEAD: nhãn "thiếu MCP" + "Nạp lại MCP" ở pane head mac (ffi `mcp_pane_missing`, facade `mcp_pane_facts`, `TermOpenDto::AgentResume`, `McpWatch`, `TerminalRegistry.restart`); xem `mac-mcp-head.md`
 - 2026-12-21 MAC-FIX-B9: sửa review batch 9 (Nạp lại MCP có gate + confirm, MCP watch theo sự kiện, RestoreStore debounce, BoundedPost, main_provider so epoch); mac-mcp-head.md
 - 2026-12-21 MAC-B10A: chip Inbox trên title bar (`InboxChip(anchor:)`, `ShellChrome.inboxAnchor`, `TitleBarView` slot `extra`), prune `InboxModel.dismissed` (grace 600 s, `InboxBuilder.liveIds`), TAB-011 spring load + TAB-012 flash tab (`mac-tab-fx.md`), `mac-orca-shell.md`
@@ -40,4 +39,4 @@
 - 2026-12-21 MAC-B16B: xoá data / ghi prefs / import / xoá file chỉ 1 NSAlert core (ghi tên thiết bị + serial + pkg, `Text::who`), bỏ ConfirmCard; menu giả lập gắn Devices, URL mở bằng NSWorkspace chỉ http / https (`BrowserLink`); mac-devices-tools.md
 - 2026-12-21 MAC-B16A: NTF-003 pref `ccm.notify.group` (mặc định bật) + RAIL-018 mức thông báo project (all / waiting / off) trong menu rail, ffi `notify_level_*`, `MenuEntry.checked`; mac-notify-level.md
 - 2026-12-21 WP-02.21 B16D: core-vm editor::{encoding, session, minimap}, json_tree::parse_tree (YAML), golden phần 2; core-vm-files.md
-- 2026-12-21 WP-02.17g B16C: 40 kênh legacy cuối typed (qa, release_build, build_check, dev_actions, handoff_kit), legacy 0; ui-api-host.md
+- 2026-12-21 WP-09.7 B17A: mac scene shell-monitor (3 baseline) + test shell-workspace / shell-files (CardFrame không clip, terminal trống nếu clip); chờ build sạch để ghi baseline; mac-scene-snapshots.md

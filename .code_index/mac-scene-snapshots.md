@@ -16,6 +16,8 @@ Không chạy env nào = so với baseline, thiếu baseline thì FAIL.
 
 Node: `scenes.json` thêm cờ `mac: true` (scene mac có) và `platforms: ["mac"]` (scene chỉ mac, win bỏ qua), set `mac`; `apps/e2e-native/shots.mjs record|check --platform mac` gọi `lib/shots-mac.mjs` (`swift test --filter SceneSnapshotTests`, gom PNG vào `out/shots/captured`) rồi dùng lại cổng pixel 0,3% + ui-compare của win.
 
-Chưa phủ: shell-workspace / shell-monitor / shell-files (cần AppModel đầy đủ; bản ghép tay shell-workspace terminal ra trống, đã bỏ), theme cũ. Scene width 375: usage header tràn (Segmented không co), cần xem khi duyệt. Scene history cần ghi lại sau khi B15A (HistoryView / HistoryUnusedView) xong.
+B17A (`WorkspaceSceneTests`): `shell(stop:clip:)` ghép AppRailView + RailView + card; shell-monitor = OrbitView grid (baseline đã ghi, 3 theme vi 1280); shell-workspace / shell-files dùng `clip: false` (CardFrame test, không `clipShape`) vì `shellCard` clip bo góc làm NSView SwiftTerm không vào `cacheDisplay` (terminal ra trống); 2 scene này chưa ghi baseline (build bị chặn), cần ghi + xem lại terminal có chữ.
+
+Chưa phủ: theme cũ. Pane terminal trong shell-workspace / shell-files vẫn trống (NSView SwiftTerm không vào ảnh kể cả không clip); nội dung terminal kiểm ở scene `terminal--*`. Scene width 375: usage header tràn (Segmented không co), cần xem khi duyệt.
 
 Liên kết: `.planning/native-ui/wp/MAC-09.7-report.md`, `e2e-map.md`, test cũ cùng nhóm `OrreryUISnapshotTests`, `FeatureGitTests/GitLogSnapshotTests`.

@@ -325,6 +325,7 @@ impl HostCore {
 | `ws_save_panes(core, ...)` | `WorkspaceService` lưu danh sách pane | mục 5.5 |
 | `ws_wake(core, keys) -> Vec<String>` | `WorkspaceService` đánh thức pane đang parked theo key (MAC-WIRE-2) | mục 5.5 |
 | `mcp_pane_facts(core, pty_id) -> Option<McpFacts>` | `HostCore::mcp_link().reg.mcp_state(pty_id)` (None khi server MCP tắt; id chưa đăng ký trả `McpFacts::default()`); `ffi-swift` gọi `core_vm::workspace::pane_state::mcp_missing_for` để ra nhãn "thiếu MCP" (PHD-015) | mục 5.5, header pane mac |
+| `notify_levels_get(core) -> Option<String>` / `notify_levels_set(core, raw) -> bool` | đọc / ghi `ccm.notify.projects` trong `HostCore::prefs()` (một nguồn duy nhất; `Facts::read`, `services::level_gate` cho toast / push đọc cùng key); `ffi-swift` bọc `notify_levels_load` / `notify_levels_save` | mục 5.5, mức thông báo project mac (RAIL-018) |
 
 Ngoài bảng hàm, façade chỉ có `pub use` (không phải `pub fn`; gồm `row_hash`, `relocate_row` của `term_core::anchor`, MAC-B13B) để `ffi-swift` không chạm module khác: kiểu `Bounds`, `AppearanceStore`, hằng `APPEARANCE_FILE`, module `autostart`, `channel`, `tray_state`, `tray_waiting` (hàm thuần, không giữ state). Test `ffi_swift_uses_only_facade` chỉ chấp nhận đường `host_core::facade::...`.
 

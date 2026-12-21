@@ -129,6 +129,8 @@ pub const FACADE: &[&str] = &[
     "ws_wake",
     "ws_save_panes",
     "mcp_pane_facts",
+    "notify_levels_get",
+    "notify_levels_set",
 ];
 
 pub fn rule_for(name: &str) -> Option<&'static Rule> {

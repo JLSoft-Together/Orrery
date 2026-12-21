@@ -93,7 +93,7 @@ pub use shell::{appearance_bounds, appearance_zoom, set_appearance_zoom, appeara
 pub use monitor::{MonitorObserver, MonitorTapFfi};
 pub use motion::*;
 pub use notify_group_ffi::{notify_group_join, notify_group_window_ms, NotifyGroupDto, NotifyGroupMemberDto, NotifyGroupStateDto};
-pub use notify_level_ffi::{notify_level_allows, notify_level_for, notify_level_set};
+pub use notify_level_ffi::{notify_level_allows, notify_level_for, notify_level_set, notify_levels_load, notify_levels_save};
 pub use term::{BookmarkDto, BookmarkToggleDto, CmdEntryDto, FinishedCommandDto, MarksDto, MenuChoicesDto, MenuItemDto, TermEventDto, TermHubFfi, TermOpenDto, TermPaneFfi, TermSinkCallback};
 pub use syntax::{syntax_spans, syntax_supports, syntax_within_limit, SyntaxHighlighter, SyntaxSpanDto};
 pub use history_ffi::{history_filter_sessions, history_heat_grid, history_heat_level, history_resume_state, history_tool_stats, history_unused_items, recap_build, recap_csv_text};

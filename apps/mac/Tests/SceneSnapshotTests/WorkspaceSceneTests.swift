@@ -9,6 +9,23 @@ import SwiftTerm
 @testable import FeatureFiles
 @testable import FeatureGit
 @testable import FeatureRail
+@testable import FeatureOrbit
+
+private struct CardFrame: ViewModifier {
+    let clip: Bool
+    func body(content: Content) -> some View {
+        if clip {
+            content.shellCard(railShown: true, statusShown: false)
+        } else {
+            let shape = RoundedRectangle(cornerRadius: Dim.Frame.cardRadius, style: .continuous)
+            content
+                .background { SkyBackdrop() }
+                .kitSurface(.canvas)
+                .overlay { shape.strokeBorder(Color.gray.opacity(0.3), lineWidth: Dim.Frame.cardLine) }
+                .padding(ShellCardInsets.make(railShown: true, statusShown: false))
+        }
+    }
+}
 
 @MainActor
 final class WorkspaceSceneTests: XCTestCase {
@@ -140,15 +157,15 @@ final class WorkspaceSceneTests: XCTestCase {
         return m
     }
 
-    private func shell<Main: View>(@ViewBuilder _ main: () -> Main) -> some View {
+    private func shell<Main: View>(stop: AppRailStop = AppRailStops.workspace, clip: Bool = true, @ViewBuilder _ main: () -> Main) -> some View {
         let actions = RailActions(openSession: { _ in }, search: {}, inbox: {}, settings: {}, help: {})
         return HStack(spacing: 0) {
-            AppRailView(selected: AppRailStops.workspace.id, waiting: 2) { _ in }
-            RailView(model: railModel(), selectedSession: nil, inboxSelected: false, loading: false, actions: actions, showsPages: false)
+            AppRailView(selected: stop.id, waiting: 2) { _ in }
+            RailView(model: railModel(), selectedSession: nil, inboxSelected: false, orbitSelected: stop.id == AppRailStops.orbit.id, loading: false, actions: actions, showsPages: false)
             main()
                 .padding(Space.md)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .shellCard(railShown: true, statusShown: false)
+                .modifier(CardFrame(clip: clip))
         }
         .environment(AgeClock(now: Self.now))
     }
@@ -159,6 +176,45 @@ final class WorkspaceSceneTests: XCTestCase {
             return shell {
                 WorkspaceView(model: WorkspaceModel(defaults: SnapDefaults.make("scene-shell-empty")), hooks: hooks) { _, _ in EmptyView() }
             }
+        }
+    }
+
+    func testShellWorkspace() async {
+        await SceneHarness.run(SceneSpec(id: "shell-workspace", settle: 0.8)) { _, theme in
+            let body = await canvas(theme)
+            return shell(clip: false) { body }
+        }
+    }
+
+    func testShellFiles() async {
+        await SceneHarness.run(SceneSpec(id: "shell-files", settle: 0.8)) { _, theme in
+            let m = WorkspaceModel(defaults: SnapDefaults.make("scene-shell-files"))
+            m.layout.openShell(title: "zsh", cwd: Self.repo)
+            m.layout.openTool(.files, title: "Files", cwd: Self.repo)
+            let reg = terminalRegistry(theme, tabs: m.layout.allTabs.filter { $0.source == .shell }.map(\.id))
+            let files = await filesModel()
+            let hooks = hooks()
+            return shell(clip: false) {
+                WorkspaceView(model: m, hooks: hooks) { tab, _ in
+                    switch tab.source {
+                    case .files: FilesView(model: files)
+                    default: self.terminalPane(reg, theme, id: tab.id)
+                    }
+                }
+            }
+        }
+    }
+
+    func testShellMonitor() async {
+        await SceneHarness.run(SceneSpec(id: "shell-monitor", settle: 0.4)) { _, _ in
+            let m = OrbitModel(defaults: SnapDefaults.make("scene-shell-orbit"))
+            m.layout = .grid
+            let local = MachineInfo(id: MachineInfo.localId, name: "Local Mac", link: .local, reach: .online)
+            var inputs = [OrbitMachineInput(info: local, state: MonitorState(snapshot: SampleData.snapshot(now: Self.now)))]
+            for p in SampleData.peers(now: Self.now) { inputs.append(OrbitMachineInput(info: p.info, state: p.state)) }
+            m.update(inputs, pins: [], now: Self.now)
+            let actions = OrbitActions(open: { _ in }, viewChanges: { _ in }, menu: { _ in [] }, rename: { _, _ in }, togglePin: { _ in }, stop: { _ in }, dismiss: { _ in })
+            return shell(stop: AppRailStops.orbit) { OrbitView(model: m, actions: actions, loading: false) }
         }
     }
 

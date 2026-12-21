@@ -150,3 +150,5 @@ Plan: `.planning/PLAN-v110-modules.md`. Pipeline `v110-modules`.
 - [x] WIN-CLEAN-1217 commit d3f73718: native-arch 36 -> 2 (ffi-swift vm_dto, ui-base generated ngoài phạm vi), own-timer win 0; lint-ui-strings còn 3 lỗi mac.
 - [x] Review cuối đợt (opus) `WIN-1217-final-review.md`: 1 HIGH (4 màn launch P5.10 chưa nối vào app), 6 MED (SessionRef ở inbox / rail pin / open_project / board detail, focus sau close_overlay, toast không timeout).
 - [~] WIN-FIX-1217 (sonnet) sửa 12 mục review cuối đợt.
+
+- [x] 2026-12-21 20:30 đợt 12-16 commit 3e6bea94 + c31f7a92 (chưa push); handoff mới: .planning/HANDOFF-2026-12-21-2030-mac.md

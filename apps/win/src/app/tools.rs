@@ -94,6 +94,8 @@ impl ToolPanes for AppToolPanes {
         match tool {
             ToolTab::Changes { repo } => {
                 let (repo, deps) = (repo.clone(), self.changes_deps(repo));
+                let repo_key = repo.clone();
+                let vm_weak = self.vm.clone();
                 let open = open_source(window.window_handle());
                 let log = open_log(window.window_handle());
                 let push = open_log_push(window.window_handle());
@@ -102,6 +104,8 @@ impl ToolPanes for AppToolPanes {
                     v.set_open_source(open);
                     v.set_open_log(log);
                     v.set_open_push(push);
+                    let parts = crate::app::git_header::parts(&repo_key, crate::app::git_header::activity_fn(vm_weak), cx);
+                    v.set_header(parts);
                     v
                 })
                 .into()

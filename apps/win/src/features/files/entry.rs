@@ -130,6 +130,9 @@ impl FilesView {
         self.entry.menu = None;
         self.entry.op = None;
         self.entry.error = None;
+        if self.is_dirty() && self.edit.as_ref().is_some_and(|e| within(&e.path, path)) {
+            self.entry.error = Some("files.entry.dirty");
+        }
         self.entry.trash = Some(TrashAsk { path: path.to_owned(), name: name_of(path).to_owned(), dir });
         cx.notify();
     }
@@ -225,6 +228,9 @@ impl FilesView {
 
     pub fn confirm_trash(&mut self, cx: &mut Context<Self>) {
         let Some(ask) = self.entry.trash.clone().filter(|_| !self.entry.busy) else { return };
+        if self.entry.error == Some("files.entry.dirty") {
+            return;
+        }
         if hub_of(cx).is_none() {
             return;
         }

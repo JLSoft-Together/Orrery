@@ -140,5 +140,11 @@
   "w6.theme.clarity.high": "High",
   "w6.theme.adjusted": "The accent was adjusted to stay readable on this scheme",
   "w6.theme.use": "Use custom theme",
-  "w6.theme.reset": "Reset"
+  "w6.theme.reset": "Reset",
+  "w6.restore.undo": "Undo restore",
+  "w6.restore.undoTitle": "Undo the last restore",
+  "w6.restore.undoHint": "Puts back your app settings from just before the restore. Names, devices, run and update data are not changed by this",
+  "w6.restore.undone": "Restore undone",
+  "w6.restore.err.undo": "The saved copy could not be read",
+  "w6.restore.err.noUndo": "The undo copy could not be saved. The restore continues without it"
 }

@@ -18,6 +18,11 @@ impl ChangesView {
         self.open_source = Some(open);
     }
 
+    pub fn set_header(&mut self, parts: super::view::HeaderParts) {
+        self.header = parts.views;
+        self.on_branch = Some(parts.on_branch);
+    }
+
     pub fn set_open_log(&mut self, open: super::view::OpenLogFn) {
         self.open_log = Some(open);
     }

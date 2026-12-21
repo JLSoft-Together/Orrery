@@ -25,6 +25,10 @@ pub fn get(cx: &App) -> &Prefs {
     &cx.global::<PrefsStore>().prefs
 }
 
+pub fn dir(cx: &App) -> Option<PathBuf> {
+    cx.try_global::<PrefsStore>().and_then(|s| s.dir.clone())
+}
+
 pub fn try_get(cx: &App) -> Option<&Prefs> {
     cx.try_global::<PrefsStore>().map(|s| &s.prefs)
 }

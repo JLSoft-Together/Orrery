@@ -52,6 +52,7 @@ impl RenderOnce for Sunburst {
         let bounds = Rc::new(Cell::new(Bounds::default()));
         let wedges = Rc::new(self.wedges);
         let rings = self.rings;
+        let shapes: Rc<Vec<Wedge>> = Rc::new(wedges.iter().map(|x| x.wedge).collect());
         let (b_paint, w_paint) = (bounds.clone(), wedges.clone());
         let plot = canvas(
             move |b, _, _| b_paint.set(b),
@@ -83,21 +84,19 @@ impl RenderOnce for Sunburst {
         .size_full();
         let mut stage = div().id(self.id).relative().w(px(self.side)).h(px(self.side)).flex_none().child(plot);
         if let Some(f) = self.on_pick.clone() {
-            let (b, w) = (bounds.clone(), wedges.clone());
+            let (b, w) = (bounds.clone(), shapes.clone());
             stage = stage.on_mouse_down(MouseButton::Left, move |ev: &MouseDownEvent, window, cx| {
                 let (dx, dy) = offset(b.get(), ev.position);
-                let list: Vec<Wedge> = w.iter().map(|x| x.wedge).collect();
-                if let Some(i) = hit(&list, rings, dx, dy) {
+                if let Some(i) = hit(&w, rings, dx, dy) {
                     f(i, ev.modifiers.platform || ev.modifiers.control, window, cx);
                 }
             });
         }
         if let Some(f) = self.on_hover.clone() {
-            let (b, w) = (bounds, wedges);
+            let (b, w) = (bounds, shapes);
             stage = stage.on_mouse_move(move |ev: &MouseMoveEvent, window, cx| {
                 let (dx, dy) = offset(b.get(), ev.position);
-                let list: Vec<Wedge> = w.iter().map(|x| x.wedge).collect();
-                f(hit(&list, rings, dx, dy), window, cx);
+                f(hit(&w, rings, dx, dy), window, cx);
             });
         }
         stage

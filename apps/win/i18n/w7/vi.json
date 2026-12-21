@@ -171,5 +171,18 @@
   "history.recap.next": "Sau",
   "history.recap.today": "Hôm nay",
   "history.recap.emptyTitle": "Không có usage trong kỳ này",
-  "history.recap.emptyBody": "Chọn ngày hoặc tuần khác."
+  "history.recap.emptyBody": "Chọn ngày hoặc tuần khác.",
+  "devices.files.confirm.mkdir.title": "Tạo thư mục trên thiết bị?",
+  "devices.files.confirm.mkdir.body": "{name} ({serial})\nPackage: {package}\nThư mục mới: {path}",
+  "devices.files.confirm.mkdir.ok": "Tạo thư mục",
+  "devices.files.confirm.push.title": "Tải file lên thiết bị?",
+  "devices.files.confirm.push.body": "{name} ({serial})\nPackage: {package}\nThư mục đích: {path}\nFile trùng tên sẽ được hỏi trước khi thay thế.",
+  "devices.files.confirm.push.ok": "Chọn file và tải lên",
+  "devices.files.pkgInvalid": "Tên package không hợp lệ.",
+  "devices.files.confirm.delete.title": "Xoá file này khỏi thiết bị?",
+  "devices.files.confirm.delete.body": "{name} ({serial})\nPackage: {package}\nFile: {path}\nKhông hoàn tác được.",
+  "devices.files.confirm.delete.ok": "Xoá file",
+  "devices.files.confirm.deleteDir.title": "Xoá thư mục này và mọi thứ bên trong?",
+  "devices.files.confirm.deleteDir.body": "{name} ({serial})\nPackage: {package}\nThư mục: {path}\nThư mục và toàn bộ file bên trong sẽ bị xoá. Không hoàn tác được.",
+  "devices.files.confirm.deleteDir.ok": "Xoá thư mục"
 }

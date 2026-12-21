@@ -140,5 +140,11 @@
   "w6.theme.clarity.high": "Cao",
   "w6.theme.adjusted": "Accent đã được chỉnh để đủ đọc trên bảng màu này",
   "w6.theme.use": "Dùng theme tuỳ chỉnh",
-  "w6.theme.reset": "Đặt lại"
+  "w6.theme.reset": "Đặt lại",
+  "w6.restore.undo": "Hoàn tác restore",
+  "w6.restore.undoTitle": "Hoàn tác lần restore gần nhất",
+  "w6.restore.undoHint": "Trả lại cài đặt app trước lúc restore. Dữ liệu names, devices, run và updates không bị đổi bởi nút này",
+  "w6.restore.undone": "Đã hoàn tác restore",
+  "w6.restore.err.undo": "Không đọc được bản đã lưu",
+  "w6.restore.err.noUndo": "Không lưu được bản hoàn tác. Restore vẫn tiếp tục nhưng không có bản này"
 }

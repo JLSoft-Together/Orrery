@@ -171,5 +171,18 @@
   "history.recap.next": "Next",
   "history.recap.today": "Today",
   "history.recap.emptyTitle": "No usage in this period",
-  "history.recap.emptyBody": "Pick another day or week."
+  "history.recap.emptyBody": "Pick another day or week.",
+  "devices.files.confirm.mkdir.title": "Create folder on the device?",
+  "devices.files.confirm.mkdir.body": "{name} ({serial})\nPackage: {package}\nNew folder: {path}",
+  "devices.files.confirm.mkdir.ok": "Create folder",
+  "devices.files.confirm.push.title": "Upload files to the device?",
+  "devices.files.confirm.push.body": "{name} ({serial})\nPackage: {package}\nDestination folder: {path}\nExisting files with the same name will ask before they are replaced.",
+  "devices.files.confirm.push.ok": "Choose files and upload",
+  "devices.files.pkgInvalid": "This is not a valid package name.",
+  "devices.files.confirm.delete.title": "Delete this file from the device?",
+  "devices.files.confirm.delete.body": "{name} ({serial})\nPackage: {package}\nFile: {path}\nThis cannot be undone.",
+  "devices.files.confirm.delete.ok": "Delete file",
+  "devices.files.confirm.deleteDir.title": "Delete this folder and everything inside?",
+  "devices.files.confirm.deleteDir.body": "{name} ({serial})\nPackage: {package}\nFolder: {path}\nThe folder and all files inside it will be deleted. This cannot be undone.",
+  "devices.files.confirm.deleteDir.ok": "Delete folder"
 }

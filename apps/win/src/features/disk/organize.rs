@@ -1,3 +1,4 @@
+use super::organize_parse::*;
 use super::snap::when;
 use crate::ui::i18n::{t, t_args};
 use crate::ui::icons::Icon;
@@ -8,77 +9,6 @@ use crate::vm::status::Status;
 use gpui::{App, SharedString};
 use serde_json::{Value, json};
 use std::collections::BTreeSet;
-
-pub const MODES: [&str; 2] = ["type", "month"];
-
-#[derive(Clone, Debug, Default, PartialEq)]
-pub struct Source {
-    pub path: String,
-    pub label: String,
-    pub ok: bool,
-    pub reason: Option<String>,
-}
-
-#[derive(Clone, Debug, Default, PartialEq)]
-pub struct Item {
-    pub id: String,
-    pub name: String,
-    pub folder: String,
-    pub size: f64,
-}
-
-#[derive(Clone, Debug, Default, PartialEq)]
-pub struct Plan {
-    pub id: String,
-    pub source: String,
-    pub items: Vec<Item>,
-    pub skipped: usize,
-    pub error: Option<String>,
-}
-
-#[derive(Clone, Debug, Default, PartialEq)]
-pub struct Run {
-    pub id: String,
-    pub at: f64,
-    pub source: String,
-    pub moved: f64,
-    pub bytes: f64,
-    pub undone: bool,
-    pub auto: bool,
-}
-
-pub fn parse_sources(v: &Value) -> Vec<Source> {
-    list_of(v, "sources").iter().filter_map(|s| Some(Source { path: str_of(s, "path")?.to_owned(), label: str_of(s, "label").unwrap_or("").to_owned(), ok: bool_of(s, "ok"), reason: str_of(s, "reason").map(str::to_owned) })).collect()
-}
-
-pub fn parse_runs(v: &Value) -> Vec<Run> {
-    list_of(v, "runs")
-        .iter()
-        .filter_map(|r| Some(Run { id: str_of(r, "id")?.to_owned(), at: num_of(r, "at").unwrap_or(0.0), source: str_of(r, "source").unwrap_or("").to_owned(), moved: num_of(r, "moved").unwrap_or(0.0), bytes: num_of(r, "bytes").unwrap_or(0.0), undone: bool_of(r, "undone"), auto: bool_of(r, "auto") }))
-        .collect()
-}
-
-pub fn parse_plan(v: &Value) -> Plan {
-    Plan {
-        id: str_of(v, "id").unwrap_or("").to_owned(),
-        source: str_of(v, "source").unwrap_or("").to_owned(),
-        items: list_of(v, "items").iter().filter_map(|i| Some(Item { id: str_of(i, "id")?.to_owned(), name: str_of(i, "name").unwrap_or("").to_owned(), folder: str_of(i, "folder").unwrap_or("").to_owned(), size: num_of(i, "size").unwrap_or(0.0) })).collect(),
-        skipped: list_of(v, "skipped").len(),
-        error: str_of(v, "error").map(str::to_owned),
-    }
-}
-
-pub fn error_key(code: &str) -> &'static str {
-    match code {
-        "unknown" => "disk.organize.err.unknown",
-        "expired" => "disk.organize.err.expired",
-        "empty" => "disk.organize.err.empty",
-        "changed" => "disk.organize.err.changed",
-        "missing" => "disk.organize.err.missing",
-        "unreadable" => "disk.organize.err.unreadable",
-        _ => "disk.organize.err.other",
-    }
-}
 
 pub fn next_mode(cur: &str) -> &'static str {
     let i = MODES.iter().position(|m| *m == cur).unwrap_or(0);
@@ -94,11 +24,12 @@ pub struct OrganizeSheet {
     pub plan: Option<Plan>,
     pub excluded: BTreeSet<String>,
     pub tab: &'static str,
+    pub failure: Option<String>,
 }
 
 impl OrganizeSheet {
     pub fn new() -> OrganizeSheet {
-        OrganizeSheet { sources: Vec::new(), source: String::new(), mode: "type".into(), auto: false, runs: Vec::new(), plan: None, excluded: BTreeSet::new(), tab: "sources" }
+        OrganizeSheet { sources: Vec::new(), source: String::new(), mode: "type".into(), auto: false, runs: Vec::new(), plan: None, excluded: BTreeSet::new(), tab: "sources", failure: None }
     }
 
     fn apply_state(&mut self, v: &Value) {
@@ -152,11 +83,18 @@ impl SheetModel for OrganizeSheet {
         if v.is_null() {
             return false;
         }
-        if self.tab == "plan" {
-            self.plan = Some(parse_plan(v));
-            self.excluded.clear();
-        } else {
-            self.apply_state(v);
+        match reply_kind(v) {
+            ReplyKind::Failure => self.failure = str_of(v, "error").map(str::to_owned),
+            ReplyKind::Plan => {
+                self.failure = None;
+                self.plan = Some(parse_plan(v));
+                self.excluded.clear();
+            }
+            ReplyKind::State => {
+                self.failure = None;
+                self.apply_state(v);
+            }
+            ReplyKind::Other => {}
         }
         false
     }
@@ -170,6 +108,9 @@ impl SheetModel for OrganizeSheet {
         self.tab = tab;
     }
     fn hint(&self, cx: &App) -> Option<SharedString> {
+        if let Some(e) = &self.failure {
+            return Some(t(cx, error_key(e)));
+        }
         Some(match self.tab {
             "plan" => match &self.plan {
                 Some(p) if p.error.is_some() => t(cx, error_key(p.error.as_deref().unwrap_or(""))),
@@ -362,5 +303,25 @@ mod tests {
         let args = json!({ "plan": s.plan.as_ref().unwrap().id, "exclude": s.excluded.iter().collect::<Vec<_>>() });
         assert_eq!(args, json!({ "plan": "p1", "exclude": ["1"] }));
         assert_eq!(error_key("expired"), "disk.organize.err.expired");
+    }
+
+    #[test]
+    fn replies_are_routed_by_content_not_by_tab() {
+        let plan = json!({ "id": "p1", "source": "/dl", "items": [{ "id": "0", "name": "a", "folder": "F", "size": 1 }], "skipped": [] });
+        let mut s = OrganizeSheet::new();
+        s.tab = "plan";
+        s.parse(&plan);
+        s.parse(&state());
+        assert_eq!(s.plan.as_ref().map(|p| p.items.len()), Some(1));
+        assert_eq!((s.source.as_str(), s.runs.len()), ("/dl", 1));
+        s.tab = "sources";
+        s.parse(&json!({ "id": "p2", "source": "/dl", "items": [], "skipped": [] }));
+        assert_eq!(s.plan.as_ref().map(|p| p.id.as_str()), Some("p2"));
+        s.excluded.insert("0".into());
+        s.parse(&json!({ "error": "expired" }));
+        assert_eq!((s.plan.as_ref().map(|p| p.id.as_str()), s.excluded.len(), s.failure.as_deref()), (Some("p2"), 1, Some("expired")));
+        s.parse(&json!({ "unrelated": true }));
+        assert_eq!(s.plan.as_ref().map(|p| p.id.as_str()), Some("p2"));
+        assert_eq!(reply_kind(&json!({ "state": { "settings": {} } })), ReplyKind::State);
     }
 }

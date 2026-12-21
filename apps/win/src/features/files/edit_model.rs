@@ -68,6 +68,15 @@ pub fn save_args(path: &str, text: &str, expected_mtime: f64) -> Vec<Value> {
     vec![json!({"path": path, "text": text, "expectedMtime": expected_mtime})]
 }
 
+pub fn recreate_args(path: &str, text: &str) -> Vec<Value> {
+    vec![json!({"path": path, "text": text})]
+}
+
+pub fn minimap_of(text: &str) -> Vec<crate::ui::kit::MinimapRow> {
+    use crate::ui::kit::{MinimapRow, MinimapTone};
+    text.split('\n').map(|l| MinimapRow::of_line(l, MinimapTone::Plain)).collect()
+}
+
 pub fn save_outcome(reply: &Reply) -> SaveOutcome {
     let Ok(v) = reply else { return SaveOutcome::Failed("files.edit.err.failed") };
     if v.get("ok") == Some(&Value::Bool(true)) {
@@ -89,6 +98,12 @@ pub enum EditNote {
     Conflict(f64),
     Failed(&'static str),
     Gone,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum Confirm {
+    Reload,
+    Keep(f64),
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]

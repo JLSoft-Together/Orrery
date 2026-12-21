@@ -21,7 +21,7 @@ pub fn page_channels(page: &str) -> &'static [&'static str] {
         "general" => &["ccm:login-item", "ccm:awake-state"],
         "workspace" => &["ccm:prompts-get"],
         "notify" => &["ccm:telegram-state", "ccm:phone-state"],
-        "remote" => &["ccm:remote-status"],
+        "remote" => &["ccm:remote-status", "ccm:remote-guard", "ccm:remote-relay-status", "ccm:remote-push-status", "ccm:remote-guest", "ccm:remote-install"],
         "devices" => &["ccm:dev-snapshot"],
         "accounts" => &["ccm:accounts-list"],
         "integrations" => &["ccm:gh-accounts", "ccm:deepseek-status", "ccm:capture-get"],
@@ -31,10 +31,13 @@ pub fn page_channels(page: &str) -> &'static [&'static str] {
     }
 }
 
-fn read_args(channel: &str) -> Vec<Value> {
+pub(super) fn read_args(channel: &str) -> Vec<Value> {
     match channel {
         "ccm:login-item" => vec![Value::Null],
         crate::vm::file_access::FULL_ACCESS => crate::vm::file_access::read_args(),
+        crate::vm::remote_model::GUARD => crate::vm::remote_model::guard_get(),
+        crate::vm::remote_share::GUEST => crate::vm::remote_share::guest_list(),
+        crate::vm::remote_share::INSTALL => crate::vm::remote_share::install_op("get"),
         _ => Vec::new(),
     }
 }
@@ -50,8 +53,13 @@ impl SettingsView {
         if !matches!(self.data.get(channel), Some(Load::Ready(_))) {
             self.data.insert(channel, Load::Loading);
         }
+        let seq = self.remote.seq.issue(channel);
         channels::request(cx, channel, args, move |this, r, cx| {
+            if !this.remote.seq.fresh(channel, seq) {
+                return;
+            }
             this.data.insert(channel, Load::from_reply(r, Value::clone));
+            this.after_remote_fetch(channel, cx);
             cx.notify();
         });
         cx.notify();
@@ -65,6 +73,7 @@ impl SettingsView {
             this.busy = None;
             match (r, then) {
                 (Ok(v), Then::Store(key)) => {
+                    this.remote.seq.issue(key);
                     this.data.insert(key, Load::Ready(v));
                 }
                 (Ok(v), Then::Refetch(key)) => {

@@ -378,11 +378,13 @@ fn guest_ops_need_a_registered_relay_and_a_running_remote() {
     assert_eq!(rig.remote.call("ccm:remote-guest", &[json!({ "op": "list" })]).unwrap()["error"], "off");
     rig.remote.enable(true);
     assert!(rig.remote.publish(&summary()));
+    assert!(rig.remote.guest_summary().is_some_and(|s| s["tabs"][0]["panes"][0]["key"] == "p1"));
     let r = rig.remote.call("ccm:remote-guest", &[json!({ "op": "create", "panes": ["p1"], "ttl": MIN_TTL })]).unwrap();
     assert_eq!(r["error"], "no_relay");
     assert_eq!(rig.remote.call("ccm:remote-guest", &[json!({ "op": "revoke", "id": "guest-x" })]).unwrap()["error"], "notFound");
     assert_eq!(rig.remote.call("ccm:remote-guest", &[json!({ "op": "zap" })]).unwrap()["error"], "invalid");
     rig.remote.enable(false);
+    assert_eq!(rig.remote.guest_summary(), None);
 }
 
 #[test]

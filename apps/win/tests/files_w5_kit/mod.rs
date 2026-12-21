@@ -18,6 +18,7 @@ pub struct Disk {
     pub log: Mutex<Vec<(String, Value)>>,
     pub clock: Mutex<f64>,
     pub deny_write: Mutex<bool>,
+    pub flaky_reads: Mutex<u32>,
     pub http_reply: Mutex<Option<Value>>,
 }
 
@@ -61,6 +62,13 @@ impl Channels for Disk {
             "ccm:watch" | "ccm:unwatch" => Ok(json!(true)),
             "ccm:read-file" => {
                 let p = a.as_str().unwrap_or_default();
+                {
+                    let mut f = self.flaky_reads.lock();
+                    if *f > 0 {
+                        *f -= 1;
+                        return Ok(json!({"kind": "missing", "path": p, "size": 0, "mtimeMs": 0}));
+                    }
+                }
                 Ok(match self.files.lock().get(p) {
                     Some((t, m)) if t.contains('\u{fffd}') => json!({"kind": "text", "path": p, "text": t, "size": t.len(), "mtimeMs": m, "invalidUtf8": true}),
                     Some((t, m)) => json!({"kind": "text", "path": p, "text": t, "size": t.len(), "mtimeMs": m}),
@@ -74,7 +82,7 @@ impl Channels for Disk {
                 let p = s("path");
                 let files = self.files.lock();
                 let Some(cur) = files.get(&p).cloned() else { return Ok(json!({"ok": false, "error": "missing"})) };
-                if (cur.1 - a["expectedMtime"].as_f64().unwrap_or(-1.0)).abs() > 0.5 {
+                if a["expectedMtime"].as_f64().is_some_and(|e| (cur.1 - e).abs() > 0.5) {
                     return Ok(json!({"ok": false, "error": "conflict"}));
                 }
                 drop(files);

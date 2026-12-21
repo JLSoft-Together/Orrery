@@ -76,6 +76,7 @@ pub struct DiskView {
     pub(super) busy: bool,
     pub(super) sun_kids: std::collections::HashMap<String, Vec<crate::vm::disk_fmt::DiskEntry>>,
     pub(super) sun_hover: Option<usize>,
+    pub(super) sun_loading: std::collections::HashSet<String>,
     _subs: Vec<Subscription>,
 }
 
@@ -103,6 +104,7 @@ impl DiskView {
             busy: false,
             sun_kids: std::collections::HashMap::new(),
             sun_hover: None,
+            sun_loading: std::collections::HashSet::new(),
             _subs: subs,
         };
         v.reload(cx);
@@ -150,6 +152,7 @@ impl DiskView {
         self.path = Some(path.to_owned());
         self.children = Load::Loading;
         self.sun_kids.clear();
+        self.sun_loading.clear();
         self.sun_hover = None;
         self.selected.clear();
         let args = dd::children_args(path, "size", CHILD_LIMIT);

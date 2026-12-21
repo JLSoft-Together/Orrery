@@ -1,9 +1,8 @@
 use super::data::{Then, card_of, label_value, state_line, yes_no};
 use super::view::SettingsView;
-use crate::ui::i18n::{t, t_args};
+use crate::ui::i18n::t;
 use crate::ui::icons::Icon;
-use crate::ui::kit::{self, ButtonKind, Tone};
-use crate::ui::tokens::{Size, Space};
+use crate::ui::kit;
 use crate::vm::channels::{bool_of, list_of, num_of, str_of};
 use gpui::{AnyElement, Context, Div, IntoElement, PromptLevel, SharedString, Window, div, prelude::*};
 use serde_json::{Value, json};
@@ -79,41 +78,6 @@ impl SettingsView {
         card_of(rows, cx)
     }
 
-    fn paired_list(&self, v: &Value, cx: &mut Context<Self>) -> Div {
-        let list = paired(v);
-        let mut col = crate::features::settings::look::group(t_args(cx, "set.remote.devicesCount", &[("count", list.len().to_string())]), cx);
-        if list.is_empty() {
-            return col.child(kit::empty_state(Icon::Phone, t(cx, "set.remote.emptyTitle"), t(cx, "set.remote.emptyBody"), cx).h(Size::OVERVIEW_H));
-        }
-        let mut card = super::look::card(cx);
-        for (i, d) in list.into_iter().enumerate() {
-            let id = d.id.clone();
-            let name = d.name.clone();
-            let st = if d.connected { crate::vm::status::Status::Working } else { crate::vm::status::Status::Idle };
-            card = card.child(
-                div()
-                    .id(("set-remote-dev", i))
-                    .flex()
-                    .items_center()
-                    .gap(Space::MD)
-                    .min_h(crate::ui::tokens::parts::SettingsPage::ROW_MIN_H).py(crate::ui::tokens::parts::SettingsPage::ROW_PAD_Y).when(i > 0, |d| d.border_t_1().border_color(crate::ui::theme::theme(cx).line))
-                    .child(kit::icon(Icon::Phone, Tone::Secondary, cx))
-                    .child(div().flex_1().min_w_0().flex().flex_col().child(kit::truncate(SharedString::from(d.name))).child(kit::caption(SharedString::from(d.platform), cx)))
-                    .child(kit::tag(t(cx, &format!("set.remote.role.{}", d.role)), cx))
-                    .child(kit::status_label(st, t(cx, if d.connected { "set.remote.connected" } else { "set.remote.idle" }), cx))
-                    .child(kit::button(("set-remote-revoke", i), None, t(cx, "set.remote.revoke"), ButtonKind::Danger, self.busy.is_none(), cx).on_click(cx.listener(
-                        move |this, _, window, cx| {
-                            let id = id.clone();
-                            let (title, detail, ok) = (t_args(cx, "set.remote.revokeTitle", &[("name", name.clone())]), t(cx, "set.remote.revokeBody"), t(cx, "set.remote.revoke"));
-                            this.confirm(window, cx, title, detail, ok, move |this, cx| this.act("ccm:remote-revoke", vec![json!(id)], Then::Refetch("ccm:remote-status"), cx));
-                        },
-                    ))),
-            );
-        }
-        col = col.child(card);
-        self.flash_row("remoteDevices", col, cx)
-    }
-
     pub(super) fn remote_page(&mut self, cx: &mut Context<Self>) -> AnyElement {
         let load = self.data("ccm:remote-status").clone();
         let mut col = div().flex().flex_col().gap(crate::ui::tokens::parts::SettingsPage::GROUP_GAP).child(kit::notice(t(cx, "set.remote.note"), cx));
@@ -121,7 +85,8 @@ impl SettingsView {
             return col.child(s).into_any_element();
         }
         let v = load.ready().cloned().unwrap_or(Value::Null);
-        col = col.child(self.remote_status(&v, cx)).child(self.paired_list(&v, cx));
+        col = col.children(super::remote_act::failed_banner(self.remote.failed.as_deref(), cx)).child(self.remote_status(&v, cx)).child(self.remote_phones(&v, cx));
+        col = col.child(self.remote_access(cx)).child(self.remote_relay(cx)).child(self.remote_push(&v, cx)).child(self.remote_share(cx)).child(self.remote_apk(cx));
         col.into_any_element()
     }
 

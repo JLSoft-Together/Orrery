@@ -1,14 +1,17 @@
 use super::doc::ViewMode;
-use super::edit_model::{DiskView, EditNote, Leave, SaveOutcome, block_key, block_of, disk_action, read_disk, save_args, save_outcome};
+use super::edit_model::{Confirm, DiskView, EditNote, Leave, SaveOutcome, block_key, block_of, minimap_of, save_args, save_outcome};
 use super::load::hub_of;
 use super::view::{FilesView, Viewer};
-use crate::ui::kit::{CodeEditor, EditorEvent, MinimapRow, now_ms};
+use crate::ui::kit::{CodeEditor, EditorEvent, MinimapRow, Timer, now_ms};
 use crate::vm::channels::{Reply, request};
-use core_vm::editor::edit_block::{DiskChange, KeyInfo, is_edit_key, is_save_key};
+use core_vm::editor::edit_block::{KeyInfo, is_edit_key, is_save_key};
 use core_vm::editor::session::EditorSession;
 use gpui::{AppContext, Context, Entity, KeyDownEvent, Subscription, Window};
 use serde_json::json;
 use std::rc::Rc;
+use std::time::Duration;
+
+const MINI_DEBOUNCE_MS: u64 = 400;
 
 pub(super) struct EditState {
     pub id: u64,
@@ -22,6 +25,11 @@ pub(super) struct EditState {
     pub checking: bool,
     pub leave: Option<Leave>,
     pub leave_after_save: bool,
+    pub leave_blocked: bool,
+    pub confirm: Option<Confirm>,
+    pub mini_token: u64,
+    pub mini_timer: Timer,
+    pub recheck: Timer,
     _sub: Subscription,
 }
 
@@ -118,6 +126,11 @@ impl FilesView {
             checking: false,
             leave: None,
             leave_after_save: false,
+            leave_blocked: false,
+            confirm: None,
+            mini_token: 0,
+            mini_timer: Timer::default(),
+            recheck: Timer::default(),
             _sub: sub,
         });
         self.schedule_outline(cx);
@@ -130,14 +143,35 @@ impl FilesView {
         if matches!(e.note, Some(EditNote::Failed(_))) {
             e.note = None;
         }
-        e.mini = Rc::new(e.editor.read(cx).minimap_rows());
+        e.mini_timer.set(cx, Duration::from_millis(MINI_DEBOUNCE_MS), |v: &mut FilesView, cx| v.refresh_mini(cx));
         self.schedule_outline(cx);
         cx.notify();
     }
 
+    pub(super) fn refresh_mini(&mut self, cx: &mut Context<Self>) {
+        let Some(e) = self.edit.as_mut() else { return };
+        e.mini_token += 1;
+        let (id, mine, text) = (e.id, e.mini_token, e.editor.read(cx).text());
+        let task = cx.background_spawn(async move { minimap_of(&text) });
+        cx.spawn(async move |this, cx| {
+            let rows = task.await;
+            let _ = this.update(cx, |v, cx| {
+                if let Some(e) = v.edit.as_mut().filter(|e| e.id == id && e.mini_token == mine) {
+                    e.mini = Rc::new(rows);
+                    cx.notify();
+                }
+            });
+        })
+        .detach();
+    }
+
     pub fn save(&mut self, cx: &mut Context<Self>) {
         let Some(e) = self.edit.as_mut() else { return };
-        if matches!(e.note, Some(EditNote::Conflict(_) | EditNote::Gone)) {
+        if matches!(e.note, Some(EditNote::Conflict(_))) {
+            return;
+        }
+        if matches!(e.note, Some(EditNote::Gone)) {
+            self.save_recreate(cx);
             return;
         }
         let Some(rev) = e.session.begin_save() else { return };
@@ -146,7 +180,7 @@ impl FilesView {
         cx.notify();
     }
 
-    fn saved(&mut self, id: u64, rev: u64, reply: Reply, cx: &mut Context<Self>) {
+    pub(super) fn saved(&mut self, id: u64, rev: u64, reply: Reply, cx: &mut Context<Self>) {
         let Some(e) = self.edit.as_mut().filter(|e| e.id == id) else { return };
         match save_outcome(&reply) {
             SaveOutcome::Saved(m) => {
@@ -175,51 +209,7 @@ impl FilesView {
         cx.notify();
     }
 
-    pub(super) fn edit_disk_changed(&mut self, cx: &mut Context<Self>) {
-        self.check_disk(false, cx);
-    }
-
-    fn check_disk(&mut self, forced: bool, cx: &mut Context<Self>) {
-        let Some(e) = self.edit.as_mut() else { return };
-        if e.checking || (e.session.saving.is_some() && !forced) {
-            return;
-        }
-        e.checking = true;
-        let (id, path) = (e.id, e.path.clone());
-        let hub = crate::vm::channels::hub(cx);
-        let task = cx.background_spawn(async move { read_disk(&*hub, &path) });
-        cx.spawn(async move |this, cx| {
-            let next = task.await;
-            let _ = this.update(cx, |v, cx| v.disk_checked(id, forced, next, cx));
-        })
-        .detach();
-    }
-
-    fn disk_checked(&mut self, id: u64, forced: bool, next: Option<DiskView>, cx: &mut Context<Self>) {
-        let Some(e) = self.edit.as_mut().filter(|e| e.id == id) else { return };
-        e.checking = false;
-        if e.session.saving.is_some() {
-            return;
-        }
-        let Some(view) = next.filter(DiskView::is_text) else {
-            e.note = Some(EditNote::Gone);
-            cx.notify();
-            return;
-        };
-        if forced {
-            e.note = Some(EditNote::Conflict(view.mtime_ms));
-            cx.notify();
-            return;
-        }
-        match disk_action(Some(&view), e.mtime_ms, e.session.is_dirty()) {
-            DiskChange::Ignore => {}
-            DiskChange::Conflict => e.note = Some(EditNote::Conflict(view.mtime_ms)),
-            DiskChange::Reload => self.apply_disk(view, cx),
-        }
-        cx.notify();
-    }
-
-    fn apply_disk(&mut self, view: DiskView, cx: &mut Context<Self>) {
+    pub(super) fn apply_disk(&mut self, view: DiskView, cx: &mut Context<Self>) {
         let Some(e) = self.edit.as_mut() else { return };
         if block_of(Some(&view)).is_some() {
             e.note = Some(EditNote::Failed("files.edit.block.encoding"));
@@ -230,36 +220,9 @@ impl FilesView {
         e.mtime_ms = view.mtime_ms;
         e.session.mark_clean();
         e.note = None;
-        e.mini = Rc::new(e.editor.read(cx).minimap_rows());
+        e.confirm = None;
+        self.refresh_mini(cx);
         self.schedule_outline(cx);
-    }
-
-    pub fn conflict_reload(&mut self, cx: &mut Context<Self>) {
-        let Some(e) = self.edit.as_ref() else { return };
-        let (id, path) = (e.id, e.path.clone());
-        request(cx, "ccm:read-file", vec![json!(path)], move |v: &mut FilesView, reply, cx| {
-            if v.edit.as_ref().is_none_or(|e| e.id != id) {
-                return;
-            }
-            match reply.ok().and_then(|r| super::edit_model::parse_view(&r)).filter(DiskView::is_text) {
-                Some(view) => v.apply_disk(view, cx),
-                None => {
-                    if let Some(e) = v.edit.as_mut() {
-                        e.note = Some(EditNote::Gone);
-                    }
-                }
-            }
-            cx.notify();
-        });
-    }
-
-    pub fn conflict_keep(&mut self, cx: &mut Context<Self>) {
-        let Some(e) = self.edit.as_mut() else { return };
-        let Some(EditNote::Conflict(m)) = e.note.clone() else { return };
-        e.mtime_ms = m;
-        e.note = None;
-        e.session.failed = false;
-        self.save(cx);
     }
 
     pub fn finish_edit(&mut self, cx: &mut Context<Self>) {
@@ -295,6 +258,12 @@ impl FilesView {
 
     pub fn leave_save(&mut self, cx: &mut Context<Self>) {
         let Some(e) = self.edit.as_mut() else { return };
+        if matches!(e.note, Some(EditNote::Conflict(_))) {
+            e.leave_blocked = true;
+            cx.notify();
+            return;
+        }
+        e.leave_blocked = false;
         e.leave_after_save = true;
         self.save(cx);
     }
@@ -308,6 +277,7 @@ impl FilesView {
     pub fn leave_cancel(&mut self, cx: &mut Context<Self>) {
         if let Some(e) = self.edit.as_mut() {
             e.leave = None;
+            e.leave_blocked = false;
             e.leave_after_save = false;
             cx.notify();
         }

@@ -89,7 +89,7 @@ impl FilesView {
             .child(
                 kit::button_row()
                     .child(kit::button("files-trash-cancel", None, t(cx, "files.entry.cancel"), ButtonKind::Secondary, true, cx).on_click(cx.listener(|this, _, _, cx| this.cancel_entry(cx))))
-                    .child(kit::button("files-trash-ok", Some(Icon::Trash), t(cx, "files.entry.trashOk"), ButtonKind::Danger, !self.entry.busy, cx).on_click(cx.listener(|this, _, _, cx| this.confirm_trash(cx)))),
+                    .child(kit::button("files-trash-ok", Some(Icon::Trash), t(cx, "files.entry.trashOk"), ButtonKind::Danger, !self.entry.busy && self.entry.error != Some("files.entry.dirty"), cx).on_click(cx.listener(|this, _, _, cx| this.confirm_trash(cx)))),
             )
             .into_any_element()
     }

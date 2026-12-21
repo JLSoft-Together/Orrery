@@ -75,5 +75,12 @@
   "files.http.err.getBody": "Request GET và HEAD không được có body",
   "files.http.err.cancelled": "Request đã bị huỷ",
   "files.http.err.timeout": "Request quá thời gian chờ",
-  "files.http.err.failed": "Request thất bại"
+  "files.http.err.failed": "Request thất bại",
+  "files.edit.saveAgain": "Lưu lại",
+  "files.edit.confirm.reload": "Bỏ các thay đổi chưa lưu của {name} và nạp lại từ đĩa?",
+  "files.edit.confirm.keep": "Ghi đè {name} trên đĩa bằng bản của chủ nhân?",
+  "files.edit.confirm.reloadOk": "Bỏ và nạp lại",
+  "files.edit.confirm.keepOk": "Ghi đè",
+  "files.edit.confirm.cancel": "Huỷ",
+  "files.edit.leave.blocked": "Xử lý thay đổi trên đĩa trước, rồi mới lưu"
 }

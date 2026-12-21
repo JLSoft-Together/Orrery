@@ -30,6 +30,7 @@ pub struct TextInput {
     disabled: bool,
     all: bool,
     frame: Option<FieldSize>,
+    secret: bool,
 }
 
 impl EventEmitter<InputEvent> for TextInput {}
@@ -54,6 +55,7 @@ impl TextInput {
             disabled: false,
             all: false,
             frame: None,
+            secret: false,
         }
     }
 
@@ -91,6 +93,19 @@ impl TextInput {
         self.disabled
     }
 
+    pub fn secret(mut self) -> TextInput {
+        self.secret = true;
+        self
+    }
+
+    pub fn is_secret(&self) -> bool {
+        self.secret
+    }
+
+    fn shown(&self, text: &str) -> String {
+        if self.secret { crate::vm::setup_secret::dots(text) } else { text.to_owned() }
+    }
+
     pub fn framed(mut self, size: FieldSize) -> TextInput {
         self.frame = Some(size);
         self
@@ -121,7 +136,7 @@ impl TextInput {
     }
 
     fn changed(&mut self, cx: &mut Context<Self>) {
-        cx.emit(InputEvent::Changed(self.edit.text().to_owned()));
+        cx.emit(InputEvent::Changed(if self.secret { String::new() } else { self.edit.text().to_owned() }));
         cx.notify();
     }
 
@@ -185,7 +200,7 @@ impl TextInput {
                     false
                 }
             },
-            "c" if secondary && (ks.modifiers.shift || all) => {
+            "c" if secondary && !self.secret && (ks.modifiers.shift || all) => {
                 self.all = all;
                 cx.write_to_clipboard(ClipboardItem::new_string(self.edit.text().to_owned()));
                 false
@@ -216,13 +231,13 @@ impl Render for TextInput {
             row = row.child(caret).child(div().text_color(th.ink_faint).child(self.placeholder.clone()));
         } else {
             if self.all {
-                row = row.child(div().bg(th.accent.opacity(0.35)).child(SharedString::from(format!("{before}{after}")))).child(caret);
+                row = row.child(div().bg(th.accent.opacity(0.35)).child(SharedString::from(self.shown(&format!("{before}{after}"))))).child(caret);
             } else {
-                row = row.child(SharedString::from(before.to_owned()));
+                row = row.child(SharedString::from(self.shown(before)));
                 if self.edit.is_composing() {
-                    row = row.child(div().border_b_1().border_color(th.ink).child(SharedString::from(self.edit.marked().to_owned())));
+                    row = row.child(div().border_b_1().border_color(th.ink).child(SharedString::from(self.shown(self.edit.marked()))));
                 }
-                row = row.child(caret).child(SharedString::from(after.to_owned()));
+                row = row.child(caret).child(SharedString::from(self.shown(after)));
             }
         }
         let (focus, slot, entity) = (self.focus.clone(), self.bounds.clone(), cx.entity());
@@ -238,7 +253,7 @@ impl Render for TextInput {
         .absolute()
         .size_full();
         let id = self.name.as_ref().map_or_else(|| SharedString::from("text-input"), |n| e2e_id("input", n));
-        let node = mark(e2e_id("input", self.name.as_deref().unwrap_or("text-input")), "textfield").value(self.edit.text().to_string()).enabled(!self.disabled).focused(self.focus.is_focused(window));
+        let node = mark(e2e_id("input", self.name.as_deref().unwrap_or("text-input")), "textfield").value(self.shown(self.edit.text())).enabled(!self.disabled).focused(self.focus.is_focused(window));
         let show_clear = self.search && !self.edit.text().is_empty() && !self.disabled;
         let mut d = div()
             .id(id.clone())
@@ -284,6 +299,9 @@ impl Render for TextInput {
 
 impl EntityInputHandler for TextInput {
     fn text_for_range(&mut self, range: Range<usize>, adjusted: &mut Option<Range<usize>>, _: &mut Window, _: &mut Context<Self>) -> Option<String> {
+        if self.secret {
+            return None;
+        }
         let (text, got) = self.edit.text_for_range(range);
         *adjusted = Some(got);
         Some(text)
@@ -295,6 +313,9 @@ impl EntityInputHandler for TextInput {
     }
 
     fn marked_text_range(&self, _: &mut Window, _: &mut Context<Self>) -> Option<Range<usize>> {
+        if self.secret {
+            return None;
+        }
         self.edit.marked_range()
     }
 
@@ -315,7 +336,7 @@ impl EntityInputHandler for TextInput {
     }
 
     fn replace_and_mark_text_in_range(&mut self, _: Option<Range<usize>>, text: &str, _: Option<Range<usize>>, _: &mut Window, cx: &mut Context<Self>) {
-        if self.disabled {
+        if self.disabled || self.secret {
             return;
         }
         if std::mem::take(&mut self.all) {

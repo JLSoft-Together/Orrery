@@ -74,6 +74,7 @@ impl ChangesView {
                         .on_click(cx.listener(|this, _, window, cx| this.open_stash(window, cx))),
                 )
             })
+            .children(self.header.clone())
             .child(kit::icon_button("chg-reload", Icon::Refresh, cx).tooltip(kit::tip(t(cx, "changes.reload"))).on_click(cx.listener(|this, _, _, cx| this.load(cx))))
             .into_any_element()
     }

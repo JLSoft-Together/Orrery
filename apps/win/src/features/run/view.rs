@@ -11,6 +11,17 @@ pub const LOG_CAP: usize = 5000;
 pub enum RunUiEvent {
     FillAgent(String),
     Release,
+    Tool(RunTool, String, Option<String>),
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum RunTool {
+    Config,
+    Env,
+    I18n,
+    Layout,
+    Drawable,
+    Flutter,
 }
 
 pub struct RunView {
@@ -126,6 +137,12 @@ impl RunView {
             this.history = Load::from_reply(r, rd::parse_run_history_list);
             cx.notify();
         });
+    }
+
+    pub fn open_tool(&mut self, tool: RunTool, cx: &mut Context<Self>) {
+        if let Some(root) = self.root.clone() {
+            cx.emit(RunUiEvent::Tool(tool, root, self.config.clone()));
+        }
     }
 
     pub fn crash_count(&self) -> usize {

@@ -114,8 +114,10 @@ fn files_sheet_lists_enters_and_sends_core_requests(cx: &mut TestAppContext) {
     assert_eq!(lists.last().unwrap().1, vec![json!("emu-5554"), json!({ "kind": "sdcard" }), json!("/sdcard/Download")]);
     sheet.update(cx, |s, cx| s.trigger("delete", Some("a.txt"), None, cx));
     cx.run_until_parked();
-    let del = fake.calls().into_iter().find(|(c, _)| c == "ccm:devfs-delete").unwrap();
-    assert_eq!(del.1, vec![json!("emu-5554"), json!({ "kind": "sdcard" }), json!("/sdcard/Download/a.txt"), json!(false)]);
+    assert_eq!(fake.called("ccm:devfs-delete"), 0);
+    sheet.update(cx, |s, cx| s.trigger("delete", Some("Download"), None, cx));
+    cx.run_until_parked();
+    assert_eq!(fake.called("ccm:devfs-delete"), 0);
     sheet.update(cx, |s, cx| s.trigger("pull", Some("a.txt"), None, cx));
     cx.run_until_parked();
     let pull = fake.calls().into_iter().find(|(c, _)| c == "ccm:devfs-pull").unwrap();
@@ -212,4 +214,57 @@ fn recap_sheet_sums_buckets_and_stays_local(cx: &mut TestAppContext) {
     cx.run_until_parked();
     assert_eq!(sheet.read_with(cx, |s, _| s.model().total()), 120);
     assert!(fake.calls().is_empty());
+}
+
+#[gpui::test]
+fn install_drops_replies_from_a_cancelled_flow(cx: &mut TestAppContext) {
+    let fake = Arc::new(installer());
+    globals(cx, fake.clone());
+    let dev = cx.new(DevicesView::new);
+    cx.run_until_parked();
+    dev.update(cx, |d, cx| {
+        d.start_install(vec![pixel()], cx);
+        d.cancel_install(cx);
+        d.start_install(vec![galaxy()], cx);
+    });
+    cx.run_until_parked();
+    assert_eq!(fake.called("ccm:apk-analyze"), 1);
+    dev.read_with(cx, |d, _| {
+        let f = d.install_flow().expect("flow");
+        assert_eq!((f.phase, f.targets.len(), f.targets[0].serial.as_str()), (Phase::Confirm, 1, "192.168.1.31:5555"));
+    });
+    assert_eq!(fake.called("ccm:dev-install"), 0);
+}
+
+#[gpui::test]
+fn files_writes_need_confirm_and_app_scope_needs_valid_package(cx: &mut TestAppContext) {
+    let fake = Arc::new(
+        FakeChannels::default()
+            .with("ccm:devfs-list", json!({ "ok": true, "path": "/sdcard", "skipped": 0, "entries": [] }))
+            .with("ccm:devfs-mkdir", json!({ "ok": true }))
+            .with("ccm:devfs-push", json!({ "ok": true, "files": [], "skipped": [] })),
+    );
+    globals(cx, fake.clone());
+    let sheet = cx.new(|cx| SheetView::new(FilesSheet::new("emu-5554".into(), "Pixel".into()), cx));
+    cx.run_until_parked();
+    sheet.update(cx, |s, cx| {
+        s.set_field("Photos", cx);
+        s.trigger("mkdir", None, None, cx);
+        s.trigger("push", None, None, cx);
+    });
+    cx.run_until_parked();
+    assert_eq!((fake.called("ccm:devfs-mkdir"), fake.called("ccm:devfs-push")), (0, 0));
+    assert!(sheet.read_with(cx, |s, _| s.model().transfer.is_none()));
+    sheet.update(cx, |s, cx| {
+        s.set_field("not a package", cx);
+        s.trigger("openApp", None, None, cx);
+    });
+    cx.run_until_parked();
+    assert!(sheet.read_with(cx, |s, _| s.model().pkg.is_none()));
+    sheet.update(cx, |s, cx| {
+        s.set_field("com.ex.app", cx);
+        s.trigger("openApp", None, None, cx);
+    });
+    cx.run_until_parked();
+    assert_eq!(sheet.read_with(cx, |s, _| s.model().pkg.clone()), Some("com.ex.app".to_owned()));
 }

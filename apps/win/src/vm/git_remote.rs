@@ -44,11 +44,11 @@ impl OpError {
 
 pub type OpResult = Result<(), OpError>;
 
-fn is_ok(v: &Value) -> bool {
+pub(crate) fn is_ok(v: &Value) -> bool {
     v.get("ok") == Some(&Value::Bool(true))
 }
 
-fn settled(reply: Reply) -> Result<Value, OpError> {
+pub(crate) fn settled(reply: Reply) -> Result<Value, OpError> {
     match reply {
         Ok(v) if is_ok(&v) => Ok(v),
         Ok(v) => Err(OpError::of_value(&v)),

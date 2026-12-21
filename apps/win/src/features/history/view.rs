@@ -110,7 +110,7 @@ impl HistoryView {
     fn sessions(&self, cx: &mut Context<Self>) -> Div {
         let mut col = kit::section(t(cx, "history.recent"), cx);
         let q = self.query.clone();
-        let shown = self.data.sessions.iter().filter(|s| q.is_empty() || matches(&q, &fold(&format!("{} {}", s.title, s.project))));
+        let shown = self.data.sessions.iter().filter(|s| q.is_empty() || matches(&q, &s.folded));
         for (i, s) in shown.enumerate() {
             let id = s.id.clone();
             let when = s.minutes.map_or_else(|| "-".to_owned(), |m| t_args(cx, "history.minutes", &[("n", m.to_string())]).to_string());
@@ -134,7 +134,7 @@ impl HistoryView {
 }
 
 fn col_is_empty(d: &HistoryData, q: &str) -> bool {
-    !d.sessions.iter().any(|s| matches(q, &fold(&format!("{} {}", s.title, s.project))))
+    !d.sessions.iter().any(|s| matches(q, &s.folded))
 }
 
 impl Render for HistoryView {

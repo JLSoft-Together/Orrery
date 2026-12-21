@@ -43,6 +43,8 @@ pub struct SettingsView {
     pub(super) prompt_title: Entity<TextInput>,
     pub(super) prompt_body: Entity<TextInput>,
     pub(super) keys: super::keys_edit::KeyEdit,
+    pub(super) setup: super::accounts_setup::Setup,
+    pub(super) remote: crate::vm::remote_share::RemoteUi,
     _subs: Vec<Subscription>,
 }
 
@@ -87,7 +89,11 @@ impl SettingsView {
         let prompt_body = cx.new(|cx| TextInput::new(t(cx, "set.prompts.body"), None, cx));
         let mut subs = vec![sub];
         if let Some(bus) = channels::bus(cx) {
-            subs.push(cx.subscribe(&bus, |this, _, ev: &ChannelEvent, cx| this.on_update_event(ev, cx)));
+            subs.push(cx.subscribe(&bus, |this, _, ev: &ChannelEvent, cx| {
+                this.on_update_event(ev, cx);
+                this.on_remote_event(ev, cx);
+                this.on_setup_event(ev, cx);
+            }));
         }
         let mut v = SettingsView {
             focus: cx.focus_handle(),
@@ -115,9 +121,12 @@ impl SettingsView {
             prompt_title,
             prompt_body,
             keys: super::keys_edit::KeyEdit::new(cx),
+            setup: super::accounts_setup::Setup::new(cx),
+            remote: Default::default(),
             _subs: subs,
         };
         v.load_page(cx);
+        v.refresh_undo(cx);
         v
     }
 
@@ -129,7 +138,9 @@ impl SettingsView {
         self.page = page;
         self.note = None;
         self.error = None;
+        self.remote.created = None;
         self.drop_key_edit();
+        self.leave_setup(cx);
         self.remember_page(cx);
         self.load_page(cx);
         cx.notify();

@@ -12,7 +12,7 @@ use crate::vm::prefs::SidePanel;
 use crate::vm::prefs_store;
 use crate::vm::watch::RepoWatcher;
 use core_vm::diff::DiffLayout;
-use gpui::{App, AppContext, Context, Entity, FocusHandle, Focusable, Subscription, Task, actions};
+use gpui::{AnyView, App, AppContext, Context, Entity, FocusHandle, Focusable, Subscription, Task, actions};
 use std::rc::Rc;
 use std::sync::Arc;
 
@@ -21,6 +21,13 @@ actions!(changes, [ToggleChangesSide, ToggleChangesWrap, CommitStaged, ToggleDif
 pub type OpenSourceFn = Rc<dyn Fn(&str, &str, usize, &mut App)>;
 
 pub type OpenLogFn = Rc<dyn Fn(&str, &mut App)>;
+
+pub type OnBranchFn = Rc<dyn Fn(Option<String>, &mut App)>;
+
+pub struct HeaderParts {
+    pub views: Vec<AnyView>,
+    pub on_branch: OnBranchFn,
+}
 
 pub type TargetsFn = Rc<dyn Fn(&App) -> Vec<CommentTarget>>;
 
@@ -65,6 +72,8 @@ pub struct ChangesView {
     pub(super) numstat: GitNumstat,
     pub(super) collapsed: super::sections::Collapsed,
     pub(super) file_list: super::sections::FileList,
+    pub(super) header: Vec<AnyView>,
+    pub(super) on_branch: Option<OnBranchFn>,
     token: u64,
     status_token: u64,
     pub(super) focus: FocusHandle,
@@ -135,6 +144,8 @@ impl ChangesView {
             numstat: GitNumstat::default(),
             collapsed: Default::default(),
             file_list: Default::default(),
+            header: Vec::new(),
+            on_branch: None,
             token: 0,
             status_token: 0,
             focus: cx.focus_handle(),
@@ -179,6 +190,10 @@ impl ChangesView {
                 v.state.flow.set_stamp(stamp.filter(|_| result.is_ok()));
                 v.drop_amend_text(amended, cx);
                 v.state.branches = branches;
+                let current = v.state.current_branch().map(str::to_owned);
+                if let Some(f) = v.on_branch.clone() {
+                    f(current, cx);
+                }
                 if let Some(keep) = v.state.set_files(result).filter(|_| v.compact.is_none()) {
                     v.select(&keep.path, true, cx);
                 }

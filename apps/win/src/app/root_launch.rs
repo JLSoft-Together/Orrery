@@ -104,11 +104,33 @@ impl Root {
         }
         self.show_page(super::root::Page::Workspace, window, cx);
         self.workspace.update(cx, |w, cx| w.launch(req, window, cx));
+        if let Some(term) = self.workspace.read(cx).active_terminal() {
+            self.track_account(term.downgrade().into(), req, cx);
+        }
         let Some(text) = req.prefill.clone() else { return };
         match self.workspace.read(cx).active_terminal() {
             Some(term) => self.prefill_when_ready(term, text, cx),
             None => self.note_toast(crate::ui::i18n::t(cx, "tpl.prefillLost").to_string(), cx),
         }
+    }
+
+    fn track_account(&mut self, pane: gpui::AnyWeakEntity, req: &LaunchRequest, cx: &mut Context<Self>) {
+        let provider = req.agent.id();
+        if !crate::vm::setup_accounts::providers().contains(&provider) {
+            return;
+        }
+        if let Some(a) = req.account.clone() {
+            crate::vm::setup_accounts::record_in_use(cx, pane, provider, &a);
+            return;
+        }
+        let hub = crate::vm::channels::hub(cx);
+        let task = cx.background_spawn(async move { hub.call(crate::vm::setup_accounts::LIST, &[]).ok().and_then(|v| pick_of(&v, provider)) });
+        cx.spawn(async move |_, cx| {
+            if let Some(a) = task.await {
+                cx.update(|cx| crate::vm::setup_accounts::record_in_use(cx, pane, provider, &a));
+            }
+        })
+        .detach();
     }
 
     fn prefill_when_ready(&mut self, term: Entity<crate::term::TerminalView>, text: String, cx: &mut Context<Self>) {

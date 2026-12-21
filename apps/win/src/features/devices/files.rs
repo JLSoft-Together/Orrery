@@ -1,6 +1,6 @@
 use crate::ui::i18n::{t, t_args};
 use crate::ui::icons::Icon;
-use crate::ui::kit::{ButtonKind, SheetAct, SheetModel, SheetRow, Step};
+use crate::ui::kit::{ButtonKind, SheetAct, SheetModel, SheetRow, Step, confirm};
 use crate::vm::channels::{ChannelEvent, Reply, bool_of, list_of, num_of, str_of};
 use crate::vm::disk_fmt::format_size;
 use gpui::{App, SharedString};
@@ -83,11 +83,12 @@ pub struct FilesSheet {
     pub skipped: u32,
     pub tab: &'static str,
     pub transfer: Option<String>,
+    pub pending: Option<String>,
 }
 
 impl FilesSheet {
     pub fn new(serial: String, name: String) -> FilesSheet {
-        FilesSheet { serial, name, pkg: None, dir: "/sdcard".into(), entries: Vec::new(), error: None, skipped: 0, tab: "sdcard", transfer: None }
+        FilesSheet { serial, name, pkg: None, dir: "/sdcard".into(), entries: Vec::new(), error: None, skipped: 0, tab: "sdcard", transfer: None, pending: None }
     }
 
     fn scope(&self) -> Value {
@@ -103,6 +104,15 @@ impl FilesSheet {
 
     fn entry(&self, name: Option<&str>) -> Option<&Entry> {
         self.entries.iter().find(|e| Some(e.name.as_str()) == name)
+    }
+
+    fn confirm_write(&self, kind: &str, target: String, then: Step, cx: &App) -> Step {
+        let place = match &self.pkg {
+            Some(p) if self.tab == "app" => p.clone(),
+            _ => t(cx, "devices.files.sdcard").to_string(),
+        };
+        let args = [("name", self.name.clone()), ("serial", self.serial.clone()), ("package", place), ("path", target)];
+        confirm(t(cx, &format!("devices.files.confirm.{kind}.title")), t_args(cx, &format!("devices.files.confirm.{kind}.body"), &args), t(cx, &format!("devices.files.confirm.{kind}.ok")), t(cx, "set.cancel"), then)
     }
 
     fn start(&mut self, label: String, channel: &'static str, args: Vec<Value>) -> Step {
@@ -168,6 +178,9 @@ impl SheetModel for FilesSheet {
         &["ccm:devfs-progress"]
     }
     fn event(&mut self, ev: &ChannelEvent, cx: &App) -> Step {
+        if self.transfer.is_none() && self.pending.is_some() && str_of(&ev.payload, "transfer") == self.pending.as_deref() {
+            self.transfer = self.pending.take();
+        }
         let Some(tid) = &self.transfer else { return Step::Nothing };
         if str_of(&ev.payload, "transfer") != Some(tid.as_str()) {
             return Step::Nothing;
@@ -203,7 +216,7 @@ impl SheetModel for FilesSheet {
         let typed = !field.trim().is_empty();
         let mut v = vec![SheetAct::new("up", t(cx, "devices.files.up"), ButtonKind::Ghost).icon(Icon::ArrowLeft).enabled(self.dir != self.floor())];
         if self.tab == "app" {
-            v.push(SheetAct::new("openApp", t(cx, "devices.files.openApp"), ButtonKind::Secondary).enabled(typed));
+            v.push(SheetAct::new("openApp", t(cx, "devices.files.openApp"), ButtonKind::Secondary).enabled(super::appdata::valid_pkg(field.trim())));
         }
         let ready = self.tab == "sdcard" || self.pkg.is_some();
         v.push(SheetAct::new("mkdir", t(cx, "devices.files.mkdir"), ButtonKind::Secondary).icon(Icon::Plus).enabled(typed && ready));
@@ -221,6 +234,9 @@ impl SheetModel for FilesSheet {
                 Step::Reload
             }
             "openApp" => {
+                if !super::appdata::valid_pkg(field.trim()) {
+                    return Step::Note(t(cx, "devices.files.pkgInvalid"));
+                }
                 self.pkg = Some(field.trim().to_owned());
                 self.dir = "/".to_owned();
                 Step::Reload
@@ -232,9 +248,17 @@ impl SheetModel for FilesSheet {
                 }
                 None => Step::Nothing,
             },
-            "mkdir" => Step::Call { channel: "ccm:devfs-mkdir", args: vec![json!(self.serial), scope, json!(self.dir), json!(field.trim())] },
+            "mkdir" => {
+                let target = join(&self.dir, field.trim());
+                let call = Step::Call { channel: "ccm:devfs-mkdir", args: vec![json!(self.serial), scope, json!(self.dir), json!(field.trim())] };
+                self.confirm_write("mkdir", target, call, cx)
+            }
             "delete" => match self.entry(row) {
-                Some(e) => Step::Call { channel: "ccm:devfs-delete", args: vec![json!(self.serial), scope, json!(join(&self.dir, &e.name)), json!(e.is_dir())] },
+                Some(e) => {
+                    let path = join(&self.dir, &e.name);
+                    let call = Step::Call { channel: "ccm:devfs-delete", args: vec![json!(self.serial), scope, json!(path), json!(e.is_dir())] };
+                    self.confirm_write(if e.is_dir() { "deleteDir" } else { "delete" }, path, call, cx)
+                }
                 None => Step::Nothing,
             },
             "pull" => {
@@ -246,9 +270,10 @@ impl SheetModel for FilesSheet {
             }
             "push" => {
                 let tid = transfer_id();
-                self.transfer = Some(tid.clone());
+                self.pending = Some(tid.clone());
                 let req = json!({ "scope": scope, "dir": self.dir, "transfer": tid, "source": { "kind": "pick" } });
-                self.start(t(cx, "devices.files.pushing").to_string(), "ccm:devfs-push", vec![json!(self.serial), req])
+                let run = self.start(t(cx, "devices.files.pushing").to_string(), "ccm:devfs-push", vec![json!(self.serial), req]);
+                self.confirm_write("push", self.dir.clone(), run, cx)
             }
             "cancel" => self.transfer.clone().map_or(Step::Nothing, |tid| Step::Call { channel: "ccm:devfs-cancel", args: vec![json!(tid)] }),
             _ => Step::Nothing,
@@ -260,6 +285,9 @@ impl SheetModel for FilesSheet {
         }
         let clear = Step::Progress(None, SharedString::default());
         self.transfer = None;
+        if act == "push" || act == "pull" {
+            self.pending = None;
+        }
         let v = match reply {
             Ok(v) => v.clone(),
             Err(e) => return Step::Seq(vec![clear, Step::Note(t_args(cx, e.key(), &[("detail", e.detail())]))]),

@@ -104,6 +104,10 @@ impl Ctx {
 }
 
 impl Remote {
+    pub fn guest_summary(&self) -> Option<Value> {
+        self.running_ctx().ok().and_then(|c| c.summary())
+    }
+
     pub(super) fn guest_call(&self, arg: &Value) -> Value {
         match self.running_ctx() {
             Ok(ctx) => ctx.guest_op(arg),

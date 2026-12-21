@@ -7,6 +7,9 @@ use crate::vm::channels::{self, Reply, bool_of, num_of, str_of};
 use crate::vm::status::Status;
 use gpui::{AnyElement, Context, IntoElement, SharedString, div, prelude::*};
 use serde_json::{Value, json};
+use std::sync::atomic::{AtomicU64, Ordering};
+
+static FLOW_TOKEN: AtomicU64 = AtomicU64::new(1);
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct Target {
@@ -38,11 +41,12 @@ pub struct InstallFlow {
     pub apk: Option<ApkInfo>,
     pub phase: Phase,
     pub results: Vec<(Target, Option<String>)>,
+    pub token: u64,
 }
 
 impl InstallFlow {
     pub fn new(targets: Vec<Target>) -> InstallFlow {
-        InstallFlow { targets, apk: None, phase: Phase::Picking, results: Vec::new() }
+        InstallFlow { targets, apk: None, phase: Phase::Picking, results: Vec::new(), token: FLOW_TOKEN.fetch_add(1, Ordering::Relaxed) }
     }
 
     pub fn failed(&self) -> usize {
@@ -119,13 +123,22 @@ impl DevicesView {
         if self.install.is_some() || targets.is_empty() {
             return;
         }
-        self.install = Some(InstallFlow::new(targets));
+        let flow = InstallFlow::new(targets);
+        let token = flow.token;
+        self.install = Some(flow);
         self.note = None;
-        channels::request(cx, "ccm:apk-pick", vec![Value::Null], |this, r, cx| this.apk_picked(r, cx));
+        channels::request(cx, "ccm:apk-pick", vec![Value::Null], move |this, r, cx| this.apk_picked(token, r, cx));
         cx.notify();
     }
 
-    fn apk_picked(&mut self, reply: Reply, cx: &mut Context<Self>) {
+    fn flow_is(&self, token: u64) -> bool {
+        self.install.as_ref().is_some_and(|f| f.token == token)
+    }
+
+    fn apk_picked(&mut self, token: u64, reply: Reply, cx: &mut Context<Self>) {
+        if !self.flow_is(token) {
+            return;
+        }
         let path = reply.as_ref().ok().and_then(|v| v.as_str()).map(str::to_owned);
         let Some(path) = path else {
             self.install = None;
@@ -141,6 +154,9 @@ impl DevicesView {
         }
         let args = vec![json!({ "path": path })];
         channels::request(cx, "ccm:apk-analyze", args, move |this, r, cx| {
+            if !this.flow_is(token) {
+                return;
+            }
             if let Some(f) = &mut this.install {
                 if let Ok(v) = &r {
                     f.apk = Some(parse_apk(&path, v));
@@ -179,8 +195,12 @@ impl DevicesView {
             self.reload(cx);
             return;
         };
+        let token = f.token;
         let args = vec![json!(target.serial), json!(apk)];
         channels::request(cx, "ccm:dev-install", args, move |this, r, cx| {
+            if !this.flow_is(token) {
+                return;
+            }
             if let Some(f) = &mut this.install {
                 f.results.push((target, error_code(&r)));
             }

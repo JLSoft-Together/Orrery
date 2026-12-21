@@ -1,6 +1,6 @@
 # win: app Windows GPUI (`apps/win`, khung sớm)
 
-Khung app native Windows theo wireframe Orca (`.planning/native-ui/wireframe-orca/`), cây module SPEC-05 §1.2. Workspace Cargo riêng, toolchain 1.100.1, pin `gpui-kit =0.13.0` + `gpui-pre =0.3.16` (`apps/win/GPUI_PIN.md`). Chạy được trên mac. Kit + token + syntax: `win-kit.md`. Report: `.planning/native-ui/wp/WIN-SKELETON-report.md`. Board, banner, snooze / ghi chú, rail peek / phím / 3 bề rộng, workspace P5, chip clash P8: `win-monitor.md`. Core thật in-process: `win-host.md`. P8-P11 (kênh ccm, trang công cụ, Settings): `win-tools.md`. Git / Changes: `win-git.md`. Launch, template, Recent: `win-launch.md`. Menu Inbox: `win-inbox.md`. Terminal qua hub: `win-host-term.md`. Frame WP-05.10: `win-monitor-frames.md`.
+Khung app native Windows theo wireframe Orca (`.planning/native-ui/wireframe-orca/`), cây module SPEC-05 §1.2. Workspace Cargo riêng, toolchain 1.100.1, pin `gpui-kit =0.13.0` + `gpui-pre =0.3.16` (`apps/win/GPUI_PIN.md`). Chạy được trên mac. Kit + token + syntax: `win-kit.md`. Report: `.planning/native-ui/wp/WIN-SKELETON-report.md`. Board, banner, snooze / ghi chú, rail peek / phím / 3 bề rộng, workspace P5, chip clash P8: `win-monitor.md`. Core thật in-process: `win-host.md`. P8-P11 (kênh ccm, trang công cụ, Settings): `win-tools.md`. Git / Changes: `win-git.md`. PR, CI, issue, worktree: `win-gitremote.md`. Launch, template, Recent: `win-launch.md`. Menu Inbox: `win-inbox.md`. Terminal qua hub: `win-host-term.md`. Frame WP-05.10: `win-monitor-frames.md`.
 
 ## Đường vào
 

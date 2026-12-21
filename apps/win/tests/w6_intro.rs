@@ -102,3 +102,19 @@ fn whats_new_shows_recent_releases_and_close_marks_the_version_seen(cx: &mut Tes
     assert!(closed.get());
     cx.update(|_, cx| assert_eq!(prefs_store::get(cx).onboarding.whats_new_seen.as_deref(), Some(orrery_win::boot::single::version())));
 }
+
+#[gpui::test]
+fn core_cancel_is_silent_and_a_real_failure_shows_the_banner(cx: &mut TestAppContext) {
+    let f = fake();
+    f.set("ccm:statusline-enable", json!("cancelled"));
+    boot(cx, f.clone());
+    let (v, cx) = cx.add_window_view(|_, cx| OnboardingView::new(cx));
+    cx.run_until_parked();
+    v.update(cx, |s, cx| s.enable("statusLine", cx));
+    cx.run_until_parked();
+    assert!(!v.read_with(cx, |s, _| s.setup_failed()));
+    f.set("ccm:statusline-enable", json!("failed"));
+    v.update(cx, |s, cx| s.enable("statusLine", cx));
+    cx.run_until_parked();
+    assert!(v.read_with(cx, |s, _| s.setup_failed()));
+}

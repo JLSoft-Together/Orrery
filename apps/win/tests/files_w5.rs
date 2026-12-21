@@ -2,7 +2,7 @@ mod files_w5_kit;
 
 use files_w5_kit::*;
 use gpui::TestAppContext;
-use orrery_win::features::files::{EditNote, EntryOp, Leave, Viewer};
+use orrery_win::features::files::{Confirm, EditNote, EntryOp, Leave, Viewer};
 use orrery_win::vm::channels::publish;
 use serde_json::json;
 use std::sync::Arc;
@@ -63,6 +63,9 @@ fn disk_change_reloads_when_clean_and_conflicts_when_dirty(cx: &mut TestAppConte
 
     view.update(cx, |v, cx| v.conflict_keep(cx));
     cx.run_until_parked();
+    assert!(disk.calls("ccm:file-write").is_empty());
+    view.update(cx, |v, cx| v.confirm_accept(cx));
+    cx.run_until_parked();
     assert_eq!(disk.text("/r/a.rs").as_deref(), Some("mine fresh\n"));
     assert!(view.read_with(cx, |v, _| !v.is_dirty() && v.edit_note().is_none()));
 }
@@ -77,6 +80,10 @@ fn save_conflict_from_the_core_and_reload_choice(cx: &mut TestAppContext) {
     cx.run_until_parked();
     assert!(matches!(view.read_with(cx, |v, _| v.edit_note().cloned()), Some(EditNote::Conflict(_))));
     view.update(cx, |v, cx| v.conflict_reload(cx));
+    cx.run_until_parked();
+    assert_eq!(view.read_with(cx, |v, _| v.edit_confirm()), Some(Confirm::Reload));
+    assert!(view.read_with(cx, |v, cx| v.edit_text(cx)).is_some_and(|t| t.starts_with("mine ")));
+    view.update(cx, |v, cx| v.confirm_accept(cx));
     cx.run_until_parked();
     assert_eq!(view.read_with(cx, |v, cx| v.edit_text(cx)).as_deref(), Some("theirs\n"));
     assert!(view.read_with(cx, |v, _| !v.is_dirty() && v.edit_note().is_none()));

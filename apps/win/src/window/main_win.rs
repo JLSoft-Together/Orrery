@@ -291,6 +291,7 @@ pub fn run(opts: StartOpts) {
         #[cfg(feature = "host")]
         if let Some(w) = wiring.as_ref().filter(|_| !fixture) {
             services.share = Arc::new(crate::vm::share::CoreShare(w.slot.clone()));
+            crate::vm::remote_share::install(Arc::new(crate::vm::remote_share::CorePanes(w.slot.clone())), cx);
         }
         let (w, h) = opts.size;
         let frame = super::frame::MainFrame { look: super::look::LookStore::new(&crate::boot::single::data_dir(), wiring_slot(&wiring)), slot: wiring_slot(&wiring), notifier: services.notifier.clone(), hide_on_close: wiring.is_some() };

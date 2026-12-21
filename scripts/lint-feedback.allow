@@ -37,3 +37,5 @@ apps/mac/Sources/FeatureUsage/UsageView.swift own-timer
 apps/mac/Sources/FeatureDisk/PromptSearchModel.swift own-timer
 # flush 1s khi pane ẩn, cờ timer giữ tối đa 1 timer chờ, tick xả hết rồi tự dừng
 apps/mac/Sources/FeatureTerminal/PaneFeed.swift own-timer
+# countdown mã ghép đôi Telegram, chỉ chạy khi đang chờ ghép đôi, tự dừng khi xong hoặc hết hạn
+apps/win/src/features/settings/accounts_setup.rs own-timer

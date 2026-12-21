@@ -1,6 +1,7 @@
-use super::edit_model::EditNote;
+use super::edit_model::{Confirm, EditNote};
+use super::entry_model::name_of;
 use super::view::FilesView;
-use crate::ui::i18n::t;
+use crate::ui::i18n::{t, t_args};
 use crate::ui::icons::Icon;
 use crate::ui::kit::{self, ButtonKind, Tone};
 use crate::ui::tokens::{Space, Type};
@@ -26,7 +27,9 @@ impl FilesView {
         let Some(e) = self.edit.as_ref() else { return div().into_any_element() };
         let saving = e.session.saving.is_some();
         let dirty = e.session.is_dirty();
-        let blocked = matches!(e.note, Some(EditNote::Conflict(_) | EditNote::Gone));
+        let gone = matches!(e.note, Some(EditNote::Gone));
+        let blocked = matches!(e.note, Some(EditNote::Conflict(_)));
+        let (save_key, save_on) = if gone { ("files.edit.saveAgain", !saving) } else { ("files.edit.save", dirty && !saving && !blocked) };
         let (icon, status, key) = if saving {
             (Icon::Working, Status::Working, "files.edit.state.saving")
         } else if dirty {
@@ -52,7 +55,7 @@ impl FilesView {
         if self.http_supported() {
             row = row.child(kit::toggle_button("files-http-toggle", Icon::Globe, self.http.open, cx).tooltip(kit::tip(t(cx, "files.http.tip"))).on_click(cx.listener(|this, _, _, cx| this.toggle_http(cx))));
         }
-        row.child(kit::button("files-save", Some(Icon::Check), t(cx, "files.edit.save"), ButtonKind::Primary, dirty && !saving && !blocked, cx).on_click(cx.listener(|this, _, _, cx| this.save(cx))))
+        row.child(kit::button("files-save", Some(Icon::Check), t(cx, save_key), ButtonKind::Primary, save_on, cx).on_click(cx.listener(|this, _, _, cx| this.save(cx))))
             .child(kit::button("files-done", None, t(cx, "files.edit.done"), ButtonKind::Secondary, true, cx).on_click(cx.listener(|this, _, _, cx| this.finish_edit(cx))))
             .into_any_element()
     }
@@ -61,6 +64,7 @@ impl FilesView {
         let Some(e) = self.edit.as_ref() else { return Vec::new() };
         let mut out = Vec::new();
         match e.note.clone() {
+            Some(EditNote::Conflict(_)) if e.confirm.is_some() => out.push(self.confirm_banner(e.confirm, cx)),
             Some(EditNote::Conflict(_)) => out.push(
                 kit::banner(Icon::Waiting, Status::Waiting, cx)
                     .id("files-conflict")
@@ -83,7 +87,7 @@ impl FilesView {
                     .debug_selector(|| "files-leave".into())
                     .mx(Space::LG)
                     .mb(Space::XS)
-                    .child(div().flex_1().min_w_0().child(t(cx, "files.edit.leave")))
+                    .child(div().flex_1().min_w_0().child(t(cx, if e.leave_blocked { "files.edit.leave.blocked" } else { "files.edit.leave" })))
                     .child(kit::button("files-leave-cancel", None, t(cx, "files.edit.leave.cancel"), ButtonKind::Ghost, true, cx).on_click(cx.listener(|this, _, _, cx| this.leave_cancel(cx))))
                     .child(kit::button("files-leave-discard", None, t(cx, "files.edit.leave.discard"), ButtonKind::Danger, true, cx).on_click(cx.listener(|this, _, _, cx| this.leave_discard(cx))))
                     .child(kit::button("files-leave-save", Some(Icon::Check), t(cx, "files.edit.leave.save"), ButtonKind::Primary, true, cx).on_click(cx.listener(|this, _, _, cx| this.leave_save(cx))))
@@ -91,6 +95,23 @@ impl FilesView {
             );
         }
         out
+    }
+
+    fn confirm_banner(&self, what: Option<Confirm>, cx: &mut Context<Self>) -> AnyElement {
+        let name = self.edit.as_ref().map(|e| name_of(&e.path).to_owned()).unwrap_or_default();
+        let (ask, ok, kind) = match what {
+            Some(Confirm::Keep(_)) => ("files.edit.confirm.keep", "files.edit.confirm.keepOk", ButtonKind::Danger),
+            _ => ("files.edit.confirm.reload", "files.edit.confirm.reloadOk", ButtonKind::Danger),
+        };
+        kit::banner(Icon::Waiting, Status::Waiting, cx)
+            .id("files-confirm")
+            .debug_selector(|| "files-confirm".into())
+            .mx(Space::LG)
+            .mb(Space::XS)
+            .child(div().flex_1().min_w_0().child(t_args(cx, ask, &[("name", name)])))
+            .child(kit::button("files-confirm-cancel", None, t(cx, "files.edit.confirm.cancel"), ButtonKind::Ghost, true, cx).on_click(cx.listener(|this, _, _, cx| this.confirm_cancel(cx))))
+            .child(kit::button("files-confirm-ok", None, t(cx, ok), kind, true, cx).on_click(cx.listener(|this, _, _, cx| this.confirm_accept(cx))))
+            .into_any_element()
     }
 
     fn note_banner(&self, key: &'static str, id: &'static str, cx: &mut Context<Self>) -> AnyElement {

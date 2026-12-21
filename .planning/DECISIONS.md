@@ -89,3 +89,8 @@
   - Core principle: "Gửi ảnh cho agent" (Devices) chèn đường dẫn PNG vào pane agent chủ nhân chọn, không Enter, chỉ khi chủ nhân bấm: ghi thành ngoại lệ 17.
   - Xoá dữ liệu app / ghi prefs / import appdata: chỉ 1 confirm, NSAlert của core có tên thiết bị + serial; bỏ ConfirmCard trong app.
   - Baseline snapshot mới vẫn cần chủ nhân xem bằng mắt; commit không chờ.
+- 2026-12-21 Main chốt (chủ nhân giao làm liên tục, win dev trên mac):
+  - `apps/win` build + test được trên macOS; test phím theo nền tảng, test titlebar / ctrl-f Windows-only để `ignore` ngoài Windows.
+  - Mọi thao tác ghi / xoá chỉ 1 confirm, ưu tiên confirm native của core (backup restore gửi thêm `file`; devfs delete / mkdir / push nêu tên + serial + package).
+  - Xoá worktree từ win: chỉ `wt-sweep remove` (1 confirm core), không chạy lệnh cleanup của `.orrery/worktree.json` (cleanup chạy trong thư mục worktree, sau xoá không còn; chạy trước thì phải thêm confirm).
+  - Ô secret win: che ký tự, không copy, không đưa chữ cho IME, xoá khi rời trang; token chỉ lưu qua keychain của core.

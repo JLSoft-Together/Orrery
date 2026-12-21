@@ -3,6 +3,7 @@ pub mod banners;
 pub mod commands;
 pub mod confirm;
 pub mod dialog_wait;
+pub mod git_header;
 pub mod host_ctx;
 #[cfg(feature = "host")]
 pub mod host_ctx_core;

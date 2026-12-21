@@ -1,6 +1,7 @@
 use std::collections::{HashMap, HashSet};
 
-use core_store::extra::{DayTimeline, LaneStatus, ResponseStats, SessionRecord, UsageBucket};
+pub use core_store::extra::UsageBucket;
+use core_store::extra::{DayTimeline, LaneStatus, ResponseStats, SessionRecord};
 use serde::{Deserialize, Serialize};
 
 use crate::derive::header::js_round;

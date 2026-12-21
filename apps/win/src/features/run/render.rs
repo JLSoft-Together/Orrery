@@ -1,4 +1,4 @@
-use super::view::{RunTab, RunUiEvent, RunView};
+use super::view::{RunTab, RunTool, RunUiEvent, RunView};
 use crate::ui::i18n::{t, t_args};
 use crate::ui::icons::Icon;
 use crate::ui::kit::{self, ButtonKind, Tone};
@@ -56,6 +56,22 @@ impl RunView {
                 kit::button("run-release", Some(Icon::Download), t(cx, "release.open"), ButtonKind::Secondary, self.root.is_some(), cx)
                     .on_click(cx.listener(|_, _, _, cx| cx.emit(RunUiEvent::Release))),
             )
+    }
+
+    fn tools(&self, cx: &mut Context<Self>) -> Div {
+        let on = self.root.is_some();
+        let mut row = div().flex().flex_wrap().items_center().gap(Space::MD);
+        for (tool, id, icon, key) in [
+            (RunTool::Config, "run-tool-config", Icon::Gear, "run.tools.config"),
+            (RunTool::Env, "run-tool-env", Icon::Key, "run.tools.env"),
+            (RunTool::I18n, "run-tool-i18n", Icon::Globe, "run.tools.i18n"),
+            (RunTool::Layout, "run-tool-layout", Icon::Layout, "run.tools.layout"),
+            (RunTool::Drawable, "run-tool-drawable", Icon::FileImage, "run.tools.drawable"),
+            (RunTool::Flutter, "run-tool-flutter", Icon::Phone, "run.tools.flutter"),
+        ] {
+            row = row.child(kit::button(id, Some(icon), t(cx, key), ButtonKind::Ghost, on, cx).on_click(cx.listener(move |this, _, _, cx| this.open_tool(tool, cx))));
+        }
+        row
     }
 
     fn picker(&self, cx: &mut Context<Self>) -> Div {
@@ -227,6 +243,7 @@ impl Render for RunView {
                 .flex_col()
                 .gap(Space::XL)
                 .child(self.header(cx))
+                .child(self.tools(cx))
                 .child(self.picker(cx))
                 .child(self.bar(cx))
                 .child(self.tabs(cx))

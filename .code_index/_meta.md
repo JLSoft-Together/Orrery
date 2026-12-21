@@ -2,9 +2,6 @@
 
 
 
-- 2026-12-21 MAC-B11C: Git Log mac: refs tree + toolbar (Fetch / Update / New / Delete / Compare / Favorite / Navigate), phím j k F7 `[` `]` Alt+↑↓ không cướp ô nhập / terminal; Push / Stash / account treo FFI; mac-git-refs.md
-- 2026-12-21 PLAN-CARD-MAC: thẻ Các bước + Đã đổi file + chip Inbox (model Swift thuần, chờ FFI); mac-plan-card.md
-- 2026-12-21 PLAN-CARD-CORE: Body::Plan (update_plan / wrap_up / TodoWrite) + core-vm ChatBody::Plan + phone view chỉ đếm; chat-plan-card.md
 - 2026-12-21 MAC-B12C: a11y đợt 10-11 (refs tree, filter bar, History, Usage, Inbox); nhãn thuần `*A11y.swift` + test, 13 raw-style về token; QA tay `qa/a11y.md` 50-63; mac-a11y-b12c.md
 - 2026-12-21 MAC-B12A: cmdhist xoá mục, Shift+Enter chạy (chỉ shell), chip Hay dùng, tombstone ghi; mac-cmdhist.md
 - 2026-12-21 MAC-B12B: dialog thiết bị: quay màn hình, cây UI + lớp a11y, chèn đường dẫn ảnh vào pane agent (không Enter), sửa prefs / xem + query db / xoá dữ liệu app (confirm), pull / push / kéo thả file, density / locale; mac-devices-tools.md
@@ -35,3 +32,8 @@
 - 2026-12-21 W7 G12: devices cài APK (`InstallFlow`, 1 xác nhận tên + serial + package), File trên máy, App data; disk Organize, Agent data, Sunburst (`vm/sunburst.rs`, `kit/sunburst.rs`); usage chọn project + bảng; history Recap (`core_vm` `build_recap`) + tìm session; `devfs-progress` vào `FORWARDED`; catalog `i18n/w7`; win-tools.md
 - 2026-12-21 W6 G8: backup restore (1 dialog có tên file), onboarding tour + checklist, What's new, bug report che secret, Extensions + hooks (trang Tích hợp), theme tuỳ chỉnh qua `ThemeInputs`; catalog `i18n/w6`; win-settings.md
 - 2026-12-21 W5 G10: Files sửa / lưu (dirty, Ctrl/Cmd+S, mtime guard, conflict, chặn non-UTF-8), tạo / đổi tên / xoá vào thùng rác (1 confirm), outline, minimap trong editor, HTTP panel; catalog `i18n/w5`; win-files.md
+- 2026-12-21 W5 fix review b7798ec3: Gone retry 300 ms + "Lưu lại", confirm cho conflict reload / keep, minimap debounce nền, chặn xoá file dirty; edit_guard.rs, files_w5_guard.rs
+- 2026-12-21 W11 G11: Run sheet config edit + env (mask) + .env check + i18n scan + release (preflight xanh mới build), `features/preview/` Layout / Drawable / Flutter; catalog `i18n/w11`; win-run-preview.md
+- 2026-12-21 W9 G6: Settings accounts (thêm / đăng nhập lại / xoá / chọn), Telegram wizard (token keychain, ghép đôi, bật, gửi thử), GitHub accounts, DeepSeek; `TextInput::secret()`; `accounts-login` / `-changed` vào `FORWARDED`; catalog `i18n/w9`; win-settings.md
+- 2026-12-21 W10 G7: Settings Remote: role (nâng 1 confirm), thu hồi, access log, relay, push, share link, APK; i18n/w10; win-remote.md
+- 2026-12-21 W8 G9: PR panel + chip CI + Issue (`features/gitremote/`), worktree menu / merge / xoá / sweep (`features/worktree/`), gắn vào header ChangesView; confirm do core (ghMerge, wtsweep); CI refresh max 1 lần / 60 s; catalog `i18n/w8`; win-gitremote.md

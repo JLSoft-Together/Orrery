@@ -46,8 +46,9 @@ pub fn build(items: &[DiskEntry], kids: &HashMap<String, Vec<DiskEntry>>, select
 impl DiskView {
     pub(super) fn load_sun_kids(&mut self, cx: &mut Context<Self>) {
         let Some(c) = self.children.ready() else { return };
-        let dirs: Vec<String> = c.items.iter().filter(|e| e.dir).take(KIDS_TOP).map(|e| e.path.clone()).filter(|p| !self.sun_kids.contains_key(p)).collect();
+        let dirs: Vec<String> = c.items.iter().filter(|e| e.dir).take(KIDS_TOP).map(|e| e.path.clone()).filter(|p| !self.sun_kids.contains_key(p) && !self.sun_loading.contains(p)).collect();
         for p in dirs {
+            self.sun_loading.insert(p.clone());
             let args = dd::children_args(&p, "size", KIDS_LIMIT);
             let key = p.clone();
             let from = self.path.clone();
@@ -55,6 +56,7 @@ impl DiskView {
                 if this.path != from {
                     return;
                 }
+                this.sun_loading.remove(&key);
                 if let Ok(v) = r
                     && let Some(ch) = dd::parse_children(&v)
                 {

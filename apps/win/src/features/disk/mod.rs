@@ -3,6 +3,7 @@ mod clean;
 mod map;
 mod more;
 mod organize;
+mod organize_parse;
 mod render;
 mod snap;
 mod sunburst;

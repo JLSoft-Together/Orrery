@@ -3,7 +3,8 @@ use super::root::Root;
 use crate::features::devices::{AppDataSheet, CaptureSheet, FilesSheet, DevQrSheet, DeviceTool, PerfSheet, UiTestSheet};
 use crate::features::disk::{AgentDataSheet, AppsSheet, CleanSheet, DiskTool, DupesSheet, MoveSheet, OrganizeSheet, SnapSheet};
 use crate::features::resources::ProcSheet;
-use crate::features::run::ReleaseSheet;
+use crate::features::run::{ConfigSheet, EnvSheet, I18nSheet, ReleaseSheet, RunTool};
+use crate::features::preview::{FlutterPreviewSheet, LayoutSheet};
 use crate::features::settings::PhonePairSheet;
 use gpui::{Context, Window};
 
@@ -53,6 +54,28 @@ impl Root {
             }
             DiskTool::Snapshots => {
                 self.open_sheet("snap", SnapSheet::new(), sid, window, cx);
+            }
+        }
+    }
+
+    pub fn open_run_tool(&mut self, tool: RunTool, root: String, config: Option<String>, window: &mut Window, cx: &mut Context<Self>) {
+        let sid = self.workspace.read(cx).active_session().unwrap_or_default();
+        match tool {
+            RunTool::Config => {
+                self.open_sheet("runconfig", ConfigSheet::new(root, config), sid, window, cx);
+            }
+            RunTool::Env => {
+                self.open_sheet("envcheck", EnvSheet::new(root), sid, window, cx);
+            }
+            RunTool::I18n => {
+                self.open_sheet("i18nscan", I18nSheet::new(root), sid, window, cx);
+            }
+            RunTool::Layout | RunTool::Drawable => {
+                let file = format!("{}/", root.trim_end_matches(['/', '\\']));
+                self.open_sheet("layoutpreview", LayoutSheet::new(root, file, tool == RunTool::Drawable), sid, window, cx);
+            }
+            RunTool::Flutter => {
+                self.open_sheet("flutterpreview", FlutterPreviewSheet::new(root), sid, window, cx);
             }
         }
     }

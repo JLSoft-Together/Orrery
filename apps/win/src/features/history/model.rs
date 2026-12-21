@@ -17,6 +17,7 @@ pub struct SessionRow {
     pub started: Option<i64>,
     pub minutes: Option<i64>,
     pub live: bool,
+    pub folded: String,
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -47,10 +48,13 @@ pub fn derive(state: &MonitorState, now: i64, tz: &TimeZone) -> HistoryData {
         .map(|t| {
             let started = secs(t.started_at.as_deref());
             let end = secs(t.ended_at.as_deref()).unwrap_or(now);
+            let title = session_title(t);
+            let project = t.cwd.as_deref().map(project_name).unwrap_or_default();
             SessionRow {
                 id: t.id.clone(),
-                title: session_title(t),
-                project: t.cwd.as_deref().map(project_name).unwrap_or_default(),
+                folded: crate::vm::fold::fold(&format!("{title} {project}")),
+                title,
+                project,
                 status: session_status(t),
                 started,
                 minutes: started.map(|s| (end - s).max(0) / 60),

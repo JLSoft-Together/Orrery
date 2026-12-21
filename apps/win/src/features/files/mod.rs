@@ -1,6 +1,7 @@
 mod browse;
 mod doc;
 mod edit;
+mod edit_guard;
 mod edit_model;
 mod edit_render;
 mod entry;
@@ -38,7 +39,7 @@ pub use doc::{Ask, Gate, ViewMode};
 pub use load::gate_of;
 pub use look::heading_scale;
 
-pub use edit_model::{EditNote, Leave};
+pub use edit_model::{Confirm, EditNote, Leave};
 pub use http::HttpTab;
 pub use http_model::{HttpOutcome, HttpReply};
 pub use entry::{EntryMenu, EntryOp, TrashAsk};

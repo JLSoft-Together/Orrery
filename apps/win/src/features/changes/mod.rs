@@ -27,4 +27,4 @@ pub mod wanted;
 
 pub use compact::OpenDiffFn;
 pub use sel_state::TextSel;
-pub use view::{ChangesDeps, ChangesView, CommitStaged, Menu, OpenLogFn, OpenSourceFn, ToggleChangesSide, ToggleChangesWrap, ToggleDiffOptions};
+pub use view::{ChangesDeps, ChangesView, CommitStaged, HeaderParts, Menu, OpenLogFn, OpenSourceFn, ToggleChangesSide, ToggleChangesWrap, ToggleDiffOptions};

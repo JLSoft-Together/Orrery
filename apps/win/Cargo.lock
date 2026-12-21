@@ -6070,7 +6070,6 @@ dependencies = [
  "alacritty_terminal",
  "async-channel",
  "core-instance",
- "core-store",
  "core-syntax",
  "core-vm",
  "dirs 6.0.0",

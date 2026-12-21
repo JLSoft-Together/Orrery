@@ -82,6 +82,10 @@ impl OnboardingView {
         cx.emit(Dismiss);
     }
 
+    pub fn setup_failed(&self) -> bool {
+        self.failed
+    }
+
     pub fn enable(&mut self, id: &str, cx: &mut Context<Self>) {
         match id {
             "notify" | "toast" => {
@@ -104,7 +108,7 @@ impl OnboardingView {
         cx.notify();
         channels::request(cx, channel, args, |this, r, cx| {
             this.busy = None;
-            this.failed = !matches!(r.as_ref().ok().and_then(Value::as_str), Some("ok" | "ours"));
+            this.failed = !matches!(r.as_ref().ok().and_then(Value::as_str), Some("ok" | "ours" | "cancelled"));
             this.refresh(cx);
             cx.notify();
         });

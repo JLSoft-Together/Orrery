@@ -42,7 +42,7 @@
   "files.entry.trashAsk": "Move {name} to the Trash?",
   "files.entry.trashAskDir": "Move the folder {name} and everything in it to the Trash?",
   "files.entry.trashOk": "Move to Trash",
-  "files.entry.dirty": "Save or discard your changes before renaming this file",
+  "files.entry.dirty": "Save or discard your changes before renaming or deleting this file",
   "files.entry.err.exists": "An item with this name already exists",
   "files.entry.err.denied": "This folder does not allow changes",
   "files.entry.err.missing": "The item no longer exists",
@@ -75,5 +75,12 @@
   "files.http.err.getBody": "GET and HEAD requests cannot have a body",
   "files.http.err.cancelled": "The request was cancelled",
   "files.http.err.timeout": "The request timed out",
-  "files.http.err.failed": "The request failed"
+  "files.http.err.failed": "The request failed",
+  "files.edit.saveAgain": "Save again",
+  "files.edit.confirm.reload": "Discard your unsaved edits to {name} and reload it from disk?",
+  "files.edit.confirm.keep": "Overwrite {name} on disk with your version?",
+  "files.edit.confirm.reloadOk": "Discard and reload",
+  "files.edit.confirm.keepOk": "Overwrite",
+  "files.edit.confirm.cancel": "Cancel",
+  "files.edit.leave.blocked": "Resolve the disk change first, then save"
 }

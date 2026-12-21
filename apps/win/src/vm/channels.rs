@@ -154,7 +154,9 @@ pub struct Bus(pub Entity<EventBus>);
 
 impl Global for Bus {}
 
-pub const FORWARDED: [&str; 19] = [
+pub const FORWARDED: [&str; 21] = [
+    "ccm:accounts-login",
+    "ccm:accounts-changed",
     "ccm:run-event",
     "ccm:devfs-progress",
     "ccm:diskclean-progress",

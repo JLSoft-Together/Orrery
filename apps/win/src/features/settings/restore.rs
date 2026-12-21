@@ -4,7 +4,6 @@ use crate::ui::icons::Icon;
 use crate::ui::kit::{self, Button, ButtonKind, Dialog, DialogSize, Tone};
 use crate::ui::tokens::Space;
 use crate::vm::channels;
-use crate::vm::prefs_store;
 use crate::vm::restore::{self, Preview, RestoreError};
 use gpui::{AnyElement, Context, Div, IntoElement, SharedString, div, prelude::*};
 
@@ -16,6 +15,8 @@ pub struct Restore {
     pub(super) selected: Vec<String>,
     pub(super) failure: Option<&'static str>,
     pub(super) relaunch: bool,
+    pub(super) undo: Option<std::path::PathBuf>,
+    pub(super) undoing: bool,
 }
 
 impl SettingsView {
@@ -91,22 +92,13 @@ impl SettingsView {
         self.restore.failure = None;
         cx.notify();
         channels::request(cx, restore::APPLY, p.apply_args(&self.restore.selected), |this, r, cx| {
-            this.restore.applying = false;
             match r.map(|v| restore::parse_applied(&v)) {
-                Ok(Ok(a)) => {
-                    prefs_store::update(cx, |prefs| {
-                        restore::apply_local(prefs, &a.local);
-                    });
-                    cx.refresh_windows();
-                    this.restore.preview = None;
-                    this.restore.selected.clear();
-                    this.restore.relaunch = true;
-                    this.note = Some("w6.restore.done");
-                }
+                Ok(Ok(a)) => return this.finish_restore(a, cx),
                 Ok(Err(RestoreError::Cancelled)) => {}
                 Ok(Err(e)) => this.restore.failure = e.key(),
                 Err(e) => this.error = Some(e),
             }
+            this.restore.applying = false;
             cx.notify();
         });
     }
@@ -121,6 +113,9 @@ impl SettingsView {
         let mut col = div().flex().flex_col().gap(Space::SM).child(kit::setting_row(t(cx, "w6.restore.title.row"), Some(t(cx, "w6.restore.hint")), pick, cx));
         if let Some(key) = self.restore.failure {
             col = col.child(kit::notice(t(cx, key), cx));
+        }
+        if let Some(row) = self.undo_row(cx) {
+            col = col.child(row);
         }
         if self.restore.relaunch {
             let go = kit::button("settings-backup-relaunch", Some(Icon::Refresh), t(cx, "w6.restore.relaunch"), ButtonKind::Primary, true, cx).on_click(cx.listener(|this, _, _, cx| this.relaunch_app(cx)));

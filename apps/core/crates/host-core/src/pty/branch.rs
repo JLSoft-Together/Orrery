@@ -170,7 +170,7 @@ mod tests {
         let wait = || rx.recv_timeout(Duration::from_secs(30)).unwrap();
         b.track("p1", &repo.to_string_lossy());
         assert_eq!(wait(), ("p1".into(), Some("trunk".into())));
-        let deadline = std::time::Instant::now() + Duration::from_secs(30);
+        let deadline = std::time::Instant::now() + Duration::from_secs(120);
         while !lock(&b.map).get("p1").is_some_and(|t| t.watcher.is_some()) {
             assert!(std::time::Instant::now() < deadline, "watcher not installed");
             std::thread::sleep(Duration::from_millis(20));

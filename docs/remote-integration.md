@@ -147,7 +147,7 @@ Bảng cố định (lệnh ngoài bảng → `denied`); path luôn tuyệt đ�
 | `fs.files` | `{root}` | `ccm:list-files` | danh sách file |
 | `fs.read` | `{path}` | `ccm:read-file` | `{kind: text|binary|image|too-large|missing, path, size, mtimeMs, text?, eol?, bom?}` (desk đọc max 2 MiB, nhị phân / ảnh không có nội dung) |
 | `fs.write` | `{path, text, base?}` (`base` = `mtimeMs` đã đọc → `conflict`) | `ccm:file-write` | `{ok, …}` hoặc `{ok:false, error}` (chỉ ghi đè file có sẵn, 20 / phút) |
-| `fs.watch` / `fs.unwatch` | `{root}` | `ccm:watch` / `unwatch` | `true` / `false` |
+| `fs.watch` / `fs.unwatch` | `{root}` | `ccm:watch` / `unwatch` | `true` / `false`; `fs.watch` / `git.watch` timeout 120 s (FSEvents mất 20 s+ để start khi fseventsd bận) |
 | `git.status` · `git.diff` · `git.file` | `{root}` · `{root, path, opts?}` · `{path}` | `ccm:changes-status` / `changes-diff` / `changes-file` | như desktop |
 | `git.watch` / `git.unwatch` | `{root}` | `ccm:changes-watch` / `changes-unwatch` | `true` / `false` |
 | `git.stage` · `git.unstage` · `git.commit` | `{root, paths[]|hunk}` · `{root, paths[]}` · `{root, message, amend?}` | `ccm:git-stage` / `git-unstage` / `git-commit` | `{ok, …}`; amend hỏi xác nhận; commit có quét secret (4.6.1), 120 s |

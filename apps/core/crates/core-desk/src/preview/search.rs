@@ -25,16 +25,48 @@ pub fn clean_query(v: &Value) -> Option<Query> {
     Some(Query { q: q.to_string(), regex: t("regex"), case_sensitive: t("caseSensitive"), word: t("word") })
 }
 
-pub fn grep_args(q: &Query) -> Vec<&str> {
-    let mut a = vec!["grep", "-n", "--column", "-I", "-z", "--untracked", "--no-color", if q.regex { "-E" } else { "-F" }];
+fn single(c: char, mut it: impl Iterator<Item = char>) -> Option<char> {
+    match (it.next(), it.next()) {
+        (Some(o), None) if o != c => Some(o),
+        _ => None,
+    }
+}
+
+fn other_case(c: char) -> Option<char> {
+    single(c, c.to_lowercase()).or_else(|| single(c, c.to_uppercase()))
+}
+
+pub fn fold_fixed(q: &str) -> Option<String> {
+    if q.is_ascii() || !q.chars().any(|c| !c.is_ascii() && other_case(c).is_some()) {
+        return None;
+    }
+    let mut out = String::new();
+    for c in q.chars() {
+        match other_case(c) {
+            Some(o) if !c.is_ascii() => out.push_str(&format!("({c}|{o})")),
+            _ => {
+                if "\\.[]()*+?{}|^$".contains(c) {
+                    out.push('\\');
+                }
+                out.push(c);
+            }
+        }
+    }
+    Some(out)
+}
+
+pub fn grep_args(q: &Query) -> Vec<String> {
+    let folded = if q.regex || q.case_sensitive { None } else { fold_fixed(&q.q) };
+    let mode = if q.regex || folded.is_some() { "-E" } else { "-F" };
+    let mut a: Vec<String> = ["grep", "-n", "--column", "-I", "-z", "--untracked", "--no-color", mode].map(String::from).to_vec();
     if !q.case_sensitive {
-        a.push("-i");
+        a.push("-i".into());
     }
     if q.word {
-        a.push("-w");
+        a.push("-w".into());
     }
-    a.push("-e");
-    a.push(&q.q);
+    a.push("-e".into());
+    a.push(folded.unwrap_or_else(|| q.q.clone()));
     a
 }
 
@@ -83,7 +115,9 @@ pub fn parse_grep(out: &str, max: usize) -> (Vec<Value>, bool) {
 pub fn search(dir: &str, q: &Query, signal: Arc<AtomicBool>) -> Value {
     let mut o = ExecOpts::timeout(15_000).with_max(MAX_BYTES);
     o.signal = Some(signal.clone());
-    let res = exec_git(Path::new(dir), &grep_args(q), &o);
+    let args = grep_args(q);
+    let refs: Vec<&str> = args.iter().map(String::as_str).collect();
+    let res = exec_git(Path::new(dir), &refs, &o);
     if signal.load(Ordering::SeqCst) {
         return json!({"ok": false, "error": "cancelled"});
     }
@@ -197,6 +231,17 @@ pub fn list_commands(dirs: &[(PathBuf, &str)]) -> Vec<Value> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn non_ascii_fixed_queries_fold_case_through_alternation() {
+        assert_eq!(fold_fixed("abc.d"), None);
+        assert_eq!(fold_fixed("\u{111}\u{103}ng (x)").as_deref(), Some("(\u{111}|\u{110})(\u{103}|\u{102})ng \\(x\\)"));
+        assert_eq!(fold_fixed("\u{6f22}a"), None);
+        let q = Query { q: "\u{111}a".into(), regex: false, case_sensitive: false, word: false };
+        assert!(grep_args(&q).iter().any(|a| a == "-E"));
+        let exact = Query { q: "\u{111}a".into(), regex: false, case_sensitive: true, word: false };
+        assert!(grep_args(&exact).iter().any(|a| a == "-F"));
+    }
 
     #[test]
     fn grep_and_describe() {

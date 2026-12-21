@@ -267,14 +267,15 @@ fn watch_events_reach_only_the_watching_device_and_the_watcher_goes_with_the_ses
     let e = engine(&rig, vec![root.clone()]);
     runtime().block_on(async {
         let (mut ws_a, mut ta) = open(&rig, "dev-a").await;
+        send_json(&mut ws_a, &mut ta, json!({ "t": "fs.watch", "root": root, "id": "w" })).await;
+        assert_eq!(until_json_within(&mut ws_a, &mut ta, Duration::from_secs(130), |v| v["re"] == "w").await["data"], true);
         let (mut ws_b, mut tb) = open(&rig, "dev-b").await;
-        assert_eq!(ask(&mut ws_a, &mut ta, "w", json!({ "t": "fs.watch", "root": root })).await["data"], true);
         assert_eq!(ask(&mut ws_a, &mut ta, "w-again", json!({ "t": "fs.watch", "root": root })).await["data"], true);
         assert_eq!(ask(&mut ws_b, &mut tb, "none", json!({ "t": "fs.unwatch", "root": root })).await["error"], "denied");
         assert!(e.watcher.has(&root));
         tokio::time::sleep(Duration::from_millis(400)).await;
         std::fs::write(work.join("new.txt"), "x").unwrap();
-        let ev = until_json(&mut ws_a, &mut ta, |v| v["t"] == "fs.changed").await;
+        let ev = until_json_within(&mut ws_a, &mut ta, Duration::from_secs(60), |v| v["t"] == "fs.changed").await;
         assert_eq!(ev["root"], root.as_str());
         assert!(ev["paths"].to_string().contains("new.txt"), "{ev}");
         let other = tokio::time::timeout(Duration::from_millis(1500), until_json(&mut ws_b, &mut tb, |v| v["t"] == "fs.changed")).await;

@@ -6,7 +6,7 @@ use serde_json::{json, Value};
 use super::role::Role;
 use super::secret_gate_tests::*;
 use super::test_util::*;
-use super::viewer_tests::{ask, engine, git, open};
+use super::viewer_tests::{ask, engine, git};
 use crate::sync::lock;
 
 fn commit_cmd(repo: &Repo, message: &str) -> Value {

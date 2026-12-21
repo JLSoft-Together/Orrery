@@ -281,6 +281,28 @@ pub async fn send_raw(ws: &mut Ws, t: &mut Transport, kind: u8, flags: u8, strea
     ws.send(Message::Binary(t.seal(&plain).unwrap().into())).await.unwrap();
 }
 
+pub async fn until_json_within(ws: &mut Ws, t: &mut Transport, wait: Duration, want: impl Fn(&Value) -> bool) -> Value {
+    let deadline = std::time::Instant::now() + wait;
+    loop {
+        let step = tokio::time::timeout(Duration::from_secs(5), recv_frame(ws, t)).await;
+        let f = match step {
+            Ok(r) => r.expect("socket closed"),
+            Err(_) => {
+                assert!(std::time::Instant::now() < deadline, "no matching json within {wait:?}");
+                ws.send(Message::Binary(t.seal(&Frame::new(Kind::Ping, 0, Vec::new()).encode().unwrap()).unwrap().into())).await.expect("ping");
+                continue;
+            }
+        };
+        if f.kind != Kind::Json {
+            continue;
+        }
+        let v: Value = serde_json::from_slice(&f.payload).unwrap();
+        if want(&v) {
+            return v;
+        }
+    }
+}
+
 pub async fn until_json(ws: &mut Ws, t: &mut Transport, want: impl Fn(&Value) -> bool) -> Value {
     loop {
         let f = recv_frame(ws, t).await.expect("socket closed");

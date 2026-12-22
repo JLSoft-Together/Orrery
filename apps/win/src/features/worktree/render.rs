@@ -34,7 +34,7 @@ impl WorktreeView {
             return None;
         }
         let eligible = data::eligible_paths(self.rows()).len();
-        let free = self.busy().is_none();
+        let free = self.busy().is_none() && self.offer().is_none();
         let sweep = kit::button("w8-wt-sweep", Some(Icon::Trash), t_args(cx, "w8.wt.sweep", &[("count", eligible.to_string())]), ButtonKind::Secondary, free && eligible > 0, cx).when(free && eligible > 0, |b| b.on_click(cx.listener(|this, _, _, cx| this.sweep(cx))));
         let new_btn = kit::icon_button("w8-wt-new", Icon::Plus, cx).debug_selector(|| "w8-wt-new".to_owned()).tooltip(kit::tip(t(cx, "w8.wt.new.open"))).on_click(cx.listener(|this, _, _, cx| this.open_create(cx)));
         let cfg_btn = kit::toggle_button("w8-wt-cfg", Icon::Gear, self.config().is_some(), cx).debug_selector(|| "w8-wt-cfg".to_owned()).tooltip(kit::tip(t(cx, "w8.wt.cfg.head"))).on_click(cx.listener(|this, _, _, cx| this.toggle_config(cx)));
@@ -67,6 +67,7 @@ impl WorktreeView {
             .child(head)
             .children(self.create_form(cx))
             .children(self.config_section(cx))
+            .children(self.offer_card(cx))
             .child(body)
             .children(self.note().map(|n| self.note_line(n, cx)));
         Some(deferred(panel).with_priority(1).into_any_element())
@@ -80,7 +81,7 @@ impl WorktreeView {
         let th = theme(cx).clone();
         let cmp = self.compare_of(&r.path).cloned();
         let busy_here = matches!(self.busy(), Some(Busy::Merge(p) | Busy::Remove(p)) if *p == r.path);
-        let free = self.busy().is_none();
+        let free = self.busy().is_none() && self.offer().is_none();
         let state = match r.clean {
             Some(true) => kit::status_label(Status::Done, t(cx, "w8.wt.clean"), cx),
             Some(false) => kit::status_label(Status::Error, t(cx, "w8.wt.dirty"), cx),
@@ -134,6 +135,7 @@ impl WorktreeView {
             Note::Created { branch } => (Icon::Done, Tone::Status(Status::Done), t_args(cx, "w8.wt.new.done", &[("branch", branch.clone())])),
             Note::Suggested { path, existed } => (Icon::Done, Tone::Status(Status::Done), t_args(cx, if *existed { "w8.wt.cfg.existed" } else { "w8.wt.cfg.written" }, &[("path", path.clone())])),
             Note::Approved(n) => (Icon::Done, Tone::Status(Status::Done), t_args(cx, "w8.wt.cfg.approvedN", &[("count", n.to_string())])),
+            Note::Cleanup { path, error } => Self::cleanup_note(path, error, cx),
             Note::Failed(e) => (Icon::Error, Tone::Status(Status::Error), SharedString::from(format!("{} {}", t(cx, data::error_key(&e.code)), e.detail.clone().unwrap_or_default()))),
         };
         div()

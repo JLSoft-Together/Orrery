@@ -59,6 +59,7 @@
   "agent.notes.editing": "Editing",
   "agent.notes.open": "Open link",
   "agent.notes.saved": "Saved",
+  "agent.notes.stale": "Not saved: the notes changed elsewhere. Reloaded, check and try again.",
   "agent.notes.viewHint": "Links open files in the workspace or http(s) pages. Other schemes are blocked.",
   "agent.notes.editHint": "Each change is saved to the notes file at once.",
   "agent.notes.emptyTitle": "No notes yet",

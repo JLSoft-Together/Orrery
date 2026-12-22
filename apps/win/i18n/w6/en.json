@@ -84,6 +84,8 @@
   "w6.bug.err.failed": "Could not build the report",
   "w6.ext.hooks": "Hooks",
   "w6.ext.hooksHint": "Claude Code hooks from user, project and plugin settings. Switch one off to stop it from running.",
+  "w6.ext.hooksProject": "Project hooks are from {path}, the tab open in Workspace.",
+  "w6.ext.hooksNoProject": "Open a project tab in Workspace to see its hooks here.",
   "w6.ext.hooksEmpty": "No hooks found",
   "w6.ext.disableAll": "All hooks are disabled in Claude Code settings",
   "w6.ext.unreadable": "The {source} settings file could not be read",

@@ -51,11 +51,13 @@ pub struct NotesSheet {
     pub mode: NotesMode,
     pub editing: Option<usize>,
     loaded: bool,
+    mtime: Value,
+    typed: Option<String>,
 }
 
 impl NotesSheet {
     pub fn new(root: String) -> NotesSheet {
-        NotesSheet { root, lines: Vec::new(), mode: NotesMode::View, editing: None, loaded: false }
+        NotesSheet { root, lines: Vec::new(), mode: NotesMode::View, editing: None, loaded: false, mtime: Value::Null, typed: None }
     }
 
     pub fn text(&self) -> String {
@@ -67,7 +69,7 @@ impl NotesSheet {
     }
 
     fn save(&self) -> Step {
-        Step::Call { channel: "ccm:notes-write", args: vec![json!({ "root": self.root, "text": self.text() })] }
+        Step::Call { channel: "ccm:notes-write", args: vec![json!({ "root": self.root, "text": self.text(), "expectedMtime": self.mtime })] }
     }
 
     fn resolve(&self, href: &str) -> String {
@@ -94,6 +96,7 @@ impl SheetModel for NotesSheet {
     fn parse(&mut self, v: &Value) -> bool {
         if !v.is_null() {
             self.loaded = bool_of(v, "ok");
+            self.mtime = v.get("mtimeMs").cloned().unwrap_or_default();
             self.lines = str_of(v, "text").map(|t| t.lines().map(str::to_owned).collect()).unwrap_or_default();
         }
         false
@@ -154,11 +157,13 @@ impl SheetModel for NotesSheet {
             }
             ("delLine", Some(i)) if i < self.lines.len() => {
                 self.lines.remove(i);
+                self.typed = None;
                 self.editing = None;
                 self.save()
             }
             ("enter", _) if !field.trim().is_empty() => {
                 let line = field.trim_end().to_owned();
+                self.typed = Some(line.clone());
                 match self.editing.take() {
                     Some(i) if i < self.lines.len() => self.lines[i] = line,
                     _ => self.lines.push(line),
@@ -170,7 +175,16 @@ impl SheetModel for NotesSheet {
     }
     fn replied(&mut self, _: &str, reply: &Reply, cx: &App) -> Step {
         match reply {
-            Ok(v) if bool_of(v, "ok") => Step::Note(t(cx, "agent.notes.saved")),
+            Ok(v) if bool_of(v, "ok") => {
+                self.mtime = v.get("mtimeMs").cloned().unwrap_or_default();
+                Step::Note(t(cx, "agent.notes.saved"))
+            }
+            Ok(v) if str_of(v, "error") == Some("stale") => {
+                self.loaded = false;
+                self.editing = None;
+                let field = self.typed.take().map(Step::Field);
+                Step::Seq([Step::Note(t(cx, "agent.notes.stale"))].into_iter().chain(field).chain([Step::Reload]).collect())
+            }
             Ok(v) => Step::Note(t_args(cx, "agent.failed", &[("error", str_of(v, "error").unwrap_or("failed").to_owned())])),
             Err(e) => Step::Note(t_args(cx, e.key(), &[("detail", e.detail())])),
         }
@@ -197,13 +211,19 @@ mod tests {
 
     #[gpui::test]
     fn edit_add_and_delete_save_whole_text(cx: &mut gpui::TestAppContext) {
+        cx.update(|cx| crate::ui::i18n::set_locale(ui_base::i18n::Locale::En, cx));
         let mut n = NotesSheet::new("/r".into());
-        n.parse(&json!({ "ok": true, "text": "a\nb\n" }));
+        n.parse(&json!({ "ok": true, "text": "a\nb\n", "mtimeMs": 5 }));
         assert_eq!(n.load(), None);
         let step = cx.update(|cx| n.act("delLine", Some("0"), &[], "", cx));
-        assert_eq!(step, Step::Call { channel: "ccm:notes-write", args: vec![json!({ "root": "/r", "text": "b\n" })] });
+        assert_eq!(step, Step::Call { channel: "ccm:notes-write", args: vec![json!({ "root": "/r", "text": "b\n", "expectedMtime": 5 })] });
         let step = cx.update(|cx| n.act("enter", None, &[], "c ", cx));
         assert!(matches!(step, Step::Seq(_)));
         assert_eq!(n.text(), "b\nc\n");
+        cx.update(|cx| n.replied("enter", &Ok(json!({ "ok": true, "mtimeMs": 9 })), cx));
+        assert_eq!(n.save(), Step::Call { channel: "ccm:notes-write", args: vec![json!({ "root": "/r", "text": "b\nc\n", "expectedMtime": 9 })] });
+        let step = cx.update(|cx| n.replied("enter", &Ok(json!({ "ok": false, "error": "stale" })), cx));
+        assert!(matches!(&step, Step::Seq(s) if matches!(s.as_slice(), [Step::Note(_), Step::Field(f), Step::Reload] if f == "c")), "{step:?}");
+        assert!(n.load().is_some());
     }
 }

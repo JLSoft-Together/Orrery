@@ -62,13 +62,21 @@ impl Root {
         if self.page != Page::Settings {
             self.settings_back = self.page;
         }
+        let project = crate::vm::extensions::project_dir(self.workspace.read(cx).active_cwd(cx), dirs::home_dir().as_deref());
         match &self.settings {
-            Some((v, _)) => v.update(cx, |v, cx| v.set_page(page, cx)),
+            Some((v, _)) => {
+                v.update(cx, |v, cx| v.set_page(page, cx));
+                if let Some(ext) = self.extensions.as_ref().and_then(gpui::WeakEntity::upgrade) {
+                    ext.update(cx, |e, cx| e.set_project(project, cx));
+                }
+            }
             None => {
+                let ext = cx.new(crate::features::extensions::ExtensionsView::new);
+                ext.update(cx, |e, cx| e.set_project(project, cx));
+                self.extensions = Some(ext.downgrade());
                 let view = cx.new(|cx| {
                     let mut v = SettingsView::new(page, shortcut_items_for(&stored(cx)), about_info(), cx);
                     v.set_key_host(key_host(), cx);
-                    let ext = cx.new(crate::features::extensions::ExtensionsView::new);
                     v.set_integrations_extra(ext.into(), cx);
                     v
                 });

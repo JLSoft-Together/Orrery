@@ -59,6 +59,7 @@
   "agent.notes.editing": "Đang sửa",
   "agent.notes.open": "Mở link",
   "agent.notes.saved": "Đã lưu",
+  "agent.notes.stale": "Chưa lưu: ghi chú đã đổi ở nơi khác. Đã tải lại, hãy xem rồi làm lại.",
   "agent.notes.viewHint": "Link mở file trong workspace hoặc trang http(s). Scheme khác bị chặn.",
   "agent.notes.editHint": "Mỗi thay đổi được lưu ngay vào file ghi chú.",
   "agent.notes.emptyTitle": "Chưa có ghi chú",

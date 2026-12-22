@@ -1,3 +1,4 @@
+use super::cleanup::Offer;
 use super::data::{self, COMPARE_MAX, Compare, MergeMode, Removal, WtRow};
 use super::ops::{Between, Config};
 use crate::ui::kit::TextInput;
@@ -30,6 +31,7 @@ pub enum Note {
     Suggested { path: String, existed: bool },
     Approved(usize),
     Failed(OpError),
+    Cleanup { path: String, error: OpError },
 }
 
 pub struct WorktreeView {
@@ -48,6 +50,7 @@ pub struct WorktreeView {
     pub(super) git: Option<Arc<dyn GitSource>>,
     pub(super) focus: FocusHandle,
     pub(super) focus_pending: bool,
+    pub(super) offer: Option<Offer>,
 }
 
 impl WorktreeView {
@@ -69,6 +72,7 @@ impl WorktreeView {
             git: None,
             focus,
             focus_pending: false,
+            offer: None,
         };
         v.scan(Access::Quiet, cx);
         v
@@ -126,6 +130,7 @@ impl WorktreeView {
         self.expanded = None;
         self.config = None;
         self.branch_input = None;
+        self.offer = None;
         cx.notify();
     }
 
@@ -194,25 +199,20 @@ impl WorktreeView {
     }
 
     pub fn remove(&mut self, path: &str, cx: &mut Context<Self>) {
-        let Some(row) = self.row(path).filter(|r| self.busy.is_none() && r.can_remove()) else { return };
-        self.busy = Some(Busy::Remove(row.path.clone()));
-        self.note = None;
-        self.remove_paths(vec![row.path], cx);
-        cx.notify();
+        let Some(row) = self.row(path).filter(|r| self.busy.is_none() && self.offer.is_none() && r.can_remove()) else { return };
+        let kind = Busy::Remove(row.path.clone());
+        self.prepare_removal(vec![row], kind, cx);
     }
 
     pub fn sweep(&mut self, cx: &mut Context<Self>) {
-        let paths = data::eligible_paths(self.rows());
-        if paths.is_empty() || self.busy.is_some() {
+        let rows: Vec<WtRow> = self.rows().iter().filter(|r| r.can_remove()).cloned().collect();
+        if rows.is_empty() || self.busy.is_some() || self.offer.is_some() {
             return;
         }
-        self.busy = Some(Busy::Sweep);
-        self.note = None;
-        self.remove_paths(paths, cx);
-        cx.notify();
+        self.prepare_removal(rows, Busy::Sweep, cx);
     }
 
-    fn remove_paths(&mut self, paths: Vec<String>, cx: &mut Context<Self>) {
+    pub(super) fn remove_paths(&mut self, paths: Vec<String>, cx: &mut Context<Self>) {
         let (repo, act) = (self.repo.clone(), self.current_activity(cx));
         git_remote::ask(cx, &repo, data::SWEEP, data::remove_args(&paths, &act), Access::Ask, move |v: &mut WorktreeView, reply, cx| match data::parse_remove(reply) {
             Ok(done) => v.settle(removal_note(done), cx),

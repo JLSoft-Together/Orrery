@@ -149,12 +149,14 @@ impl WtCompareView {
         let take = kit::button("x5-take", Some(if gone { Icon::Trash } else { Icon::Download }), t_args(cx, label, &[("branch", target)]), ButtonKind::Danger, can, cx)
             .debug_selector(|| "x5-take".to_owned())
             .when(can, |b| b.on_click(cx.listener(|this, _, _, cx| this.take(cx))));
+        let deletes = self.undo_for(&path).is_some_and(|u| u.deletes);
         let undo = self.undo_for(&path).is_some().then(|| {
+            let hint = if deletes { "x5.wt.undoHintDeletes" } else { "x5.wt.undoHint" };
             let free = self.can_undo();
             let button = kit::button("x5-undo", Some(Icon::Undo), t(cx, "x5.wt.undo"), ButtonKind::Secondary, free, cx)
                 .debug_selector(|| "x5-undo".to_owned())
                 .when(free, |b| b.on_click(cx.listener(|this, _, _, cx| this.undo(cx))));
-            div().flex().items_center().gap(Space::SM).child(button).child(kit::caption(t(cx, "x5.wt.undoHint"), cx).flex_1().min_w_0())
+            div().flex().items_center().gap(Space::SM).child(button).child(kit::caption(t(cx, hint), cx).flex_1().min_w_0())
         });
         let body: AnyElement = match &self.patch {
             Fetch::Failed(e) => failure("x5-patch-retry", &e.clone(), cx, |v, cx| {

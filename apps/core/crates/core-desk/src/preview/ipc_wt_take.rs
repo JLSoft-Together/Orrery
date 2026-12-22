@@ -17,9 +17,16 @@ pub fn register(desk: &mut Desk) {
             return Ok(denied());
         }
         let delete = field(req, "delete") == &json!(true);
+        let trash = gate::has_cap(&gate::caps(ctx), "trash");
         let (mut res, taken) = wt_take::take(&repo, field(req, "from"), field(req, "path"), delete, &|kind, lines, branch, file| confirm_run(ctx, kind, file, branch, lines.to_vec()));
         if let Some(t) = taken {
-            res["undo"] = json!(u.remember(t));
+            let hard = t.before.is_none() && !trash;
+            if let Some(token) = u.remember(t) {
+                res["undo"] = json!(token);
+                if hard {
+                    res["undoDeletes"] = json!(true);
+                }
+            }
         }
         Ok(res)
     });

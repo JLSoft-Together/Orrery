@@ -51,6 +51,7 @@
   "x5.wt.deleted": "Deleted in target, staged, not committed",
   "x5.wt.undo": "Undo",
   "x5.wt.undoHint": "Puts the target file back exactly as it was. Available until Orrery quits, and only while the file stays as taken.",
+  "x5.wt.undoHintDeletes": "Removes the file again. It is deleted for good, not sent to the Recycle Bin, but the branch you took it from still has it. Available until Orrery quits, and only while the file stays as taken.",
   "x5.wt.undone": "Undone, the target file is back as before",
   "x5.wt.undo.err.changed": "Not undone: the file changed after the take. Nothing was written, your edits are kept.",
   "x5.wt.undo.err.expired": "Not undone: this undo is gone (Orrery restarted or the file was taken again).",

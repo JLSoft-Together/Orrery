@@ -51,6 +51,7 @@
   "x5.wt.deleted": "Đã xoá ở đích, đã stage, chưa commit",
   "x5.wt.undo": "Hoàn tác",
   "x5.wt.undoHint": "Trả file ở đích về đúng như trước. Dùng được tới khi thoát Orrery, và chỉ khi file vẫn như lúc lấy.",
+  "x5.wt.undoHintDeletes": "Xoá lại file này. File bị xoá hẳn, không vào Thùng rác, nhưng nhánh đã lấy vẫn còn file. Dùng được tới khi thoát Orrery, và chỉ khi file vẫn như lúc lấy.",
   "x5.wt.undone": "Đã hoàn tác, file ở đích trở lại như trước",
   "x5.wt.undo.err.changed": "Không hoàn tác: file đã đổi sau khi lấy. Không ghi gì, phần bạn sửa vẫn còn.",
   "x5.wt.undo.err.expired": "Không hoàn tác: không còn bản để hoàn tác (Orrery đã mở lại hoặc file đã được lấy lần nữa).",

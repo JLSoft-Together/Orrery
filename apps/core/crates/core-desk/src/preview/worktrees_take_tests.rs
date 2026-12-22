@@ -147,3 +147,67 @@ fn a_deletion_is_only_taken_when_asked() {
     assert!(undo.is_some());
     let _ = fs::remove_dir_all(&dir);
 }
+
+fn flagged_nested(tag: &str, flag: &str) -> PathBuf {
+    let dir = repo(tag);
+    sh(&dir, &["switch", "-q", "feature"]);
+    fs::create_dir_all(dir.join("a")).unwrap();
+    fs::write(dir.join("a").join("b.txt"), "feature b\n").unwrap();
+    sh(&dir, &["add", "-A"]);
+    sh(&dir, &["commit", "-q", "-m", "b"]);
+    sh(&dir, &["switch", "-q", "main"]);
+    fs::create_dir_all(dir.join("a")).unwrap();
+    fs::write(dir.join("a").join("b.txt"), "main b\n").unwrap();
+    sh(&dir, &["add", "-A"]);
+    sh(&dir, &["commit", "-q", "-m", "b main"]);
+    sh(&dir, &["update-index", flag, "a/b.txt", "f.txt"]);
+    fs::write(dir.join("a").join("b.txt"), "hidden b\n").unwrap();
+    fs::write(dir.join("f.txt"), "hidden f\n").unwrap();
+    dir
+}
+
+#[test]
+fn paths_git_would_normalise_are_refused_so_a_flagged_file_cannot_slip_through() {
+    for flag in ["--skip-worktree", "--assume-unchanged"] {
+        let dir = flagged_nested("plainpath", flag);
+        for rel in ["a//b.txt", "./f.txt", "a/./b.txt", "a/b.txt/", "a\\\\b.txt", ".\\f.txt"] {
+            let (res, undo) = take_full(&dir, rel, false, &|| panic!("must not ask"));
+            assert_eq!(res, json!({"ok": false, "error": "unknown"}), "{rel}");
+            assert!(undo.is_none());
+        }
+        let (res, _) = take_full(&dir, "a/b.txt", false, &|| panic!("must not ask"));
+        assert_eq!(res["ok"], false);
+        assert_eq!(read(&dir, "a/b.txt"), "hidden b\n");
+        assert_eq!(read(&dir, "f.txt"), "hidden f\n");
+        let _ = fs::remove_dir_all(&dir);
+    }
+}
+
+#[test]
+fn a_change_between_the_last_check_and_the_checkout_is_noticed() {
+    let dir = repo("seen");
+    let root = dir.to_string_lossy().to_string();
+    let abs = dir.join("f.txt").to_string_lossy().to_string();
+    let seen = Seen::of(&root, "f.txt", &abs);
+    assert!(seen.holds(&root, "f.txt", &abs));
+    fs::write(dir.join("f.txt"), "typed in between\n").unwrap();
+    assert!(!seen.holds(&root, "f.txt", &abs));
+    fs::write(dir.join("f.txt"), "main\n").unwrap();
+    assert!(seen.holds(&root, "f.txt", &abs));
+    sh(&dir, &["rm", "-q", "--cached", "f.txt"]);
+    assert!(!seen.holds(&root, "f.txt", &abs));
+    let _ = fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn a_file_over_the_undo_limit_is_still_taken_but_has_no_undo() {
+    let dir = repo("big");
+    fs::write(dir.join("f.txt"), vec![b'x'; (MAX_UNDO_BYTES + 1) as usize]).unwrap();
+    sh(&dir, &["add", "f.txt"]);
+    sh(&dir, &["commit", "-q", "-m", "big"]);
+    let (res, undo) = take_full(&dir, "f.txt", false, &|| ());
+    assert_eq!(res, json!({"ok": true}));
+    assert!(undo.is_none());
+    assert_eq!(read(&dir, "f.txt"), "feature\n");
+    let _ = fs::remove_dir_all(&dir);
+}

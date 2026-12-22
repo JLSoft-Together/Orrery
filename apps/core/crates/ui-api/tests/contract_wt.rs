@@ -69,11 +69,11 @@ fn steps() -> Vec<Step> {
             git(&p.root, &["clean", "-fdq"]);
         }),
         call("ccm:wt-take", |p| json!([{"dir": p.r(), "from": "feature", "path": "f.txt"}])),
-        call("ccm:wt-take-undo", |p| json!([{"dir": p.r(), "token": "take-2"}])),
-        call("ccm:wt-take-undo", |p| json!([{"dir": p.r(), "token": "take-2"}])),
+        call("ccm:wt-take-undo", |p| json!([{"dir": p.r(), "token": p.token(1)}])),
+        call("ccm:wt-take-undo", |p| json!([{"dir": p.r(), "token": p.token(1)}])),
         call("ccm:wt-take", |p| json!([{"dir": p.r(), "from": "feature", "path": "f.txt", "delete": true}])),
         act(|p| p.write("f.txt", "edited after take\n")),
-        call("ccm:wt-take-undo", |p| json!([{"dir": p.r(), "token": "take-3"}])),
+        call("ccm:wt-take-undo", |p| json!([{"dir": p.r(), "token": p.token(2)}])),
         act(|p| {
             git(&p.root, &["reset", "-q", "--hard"]);
             git(&p.root, &["clean", "-fdq"]);

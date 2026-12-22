@@ -28,7 +28,7 @@ pub struct WtCompareView {
     pub(super) patch: Fetch<FilePatch>,
     pub(super) diff: DiffList,
     pub(super) results: BTreeMap<String, Outcome>,
-    undos: BTreeMap<String, UndoTicket>,
+    undos: BTreeMap<(String, String), UndoTicket>,
     busy: Option<String>,
     pub(super) scroll: UniformListScrollHandle,
     side_seq: u64,
@@ -249,7 +249,7 @@ impl WtCompareView {
 
     pub fn undo_for(&self, path: &str) -> Option<&UndoTicket> {
         let into = self.pair()?.into.path;
-        self.undos.get(path).filter(|u| u.dir == into)
+        self.undos.get(&(into, path.to_owned()))
     }
 
     pub fn can_undo(&self) -> bool {
@@ -259,26 +259,27 @@ impl WtCompareView {
     pub fn undo(&mut self, cx: &mut Context<Self>) {
         let Some(path) = self.selected.clone().filter(|_| self.can_undo()) else { return };
         let Some(ticket) = self.undo_for(&path).cloned() else { return };
+        let dir = ticket.dir.clone();
         self.busy = Some(path.clone());
         let hub = hub(cx);
         let task = cx.background_spawn(async move { wt::undo(hub.as_ref(), &ticket) });
         cx.spawn(async move |this, cx| {
             let outcome = task.await;
-            let _ = this.update(cx, |v, cx| v.undone(path, outcome, cx));
+            let _ = this.update(cx, |v, cx| v.undone(dir, path, outcome, cx));
         })
         .detach();
         cx.notify();
     }
 
-    fn undone(&mut self, path: String, outcome: Outcome, cx: &mut Context<Self>) {
+    fn undone(&mut self, dir: String, path: String, outcome: Outcome, cx: &mut Context<Self>) {
         self.busy = None;
         let spent = match &outcome {
             Outcome::Undone => true,
-            Outcome::UndoFailed(e) => e.code == "expired",
+            Outcome::UndoFailed(e) => matches!(e.code.as_str(), "expired" | "stale"),
             _ => false,
         };
         if spent {
-            self.undos.remove(&path);
+            self.undos.remove(&(dir, path.clone()));
         }
         self.results.insert(path, outcome);
         self.load_sides(cx);
@@ -299,7 +300,7 @@ impl WtCompareView {
             let (outcome, undo) = task.await;
             let _ = this.update(cx, |v, cx| {
                 if let Some(u) = undo {
-                    v.undos.insert(path.clone(), u);
+                    v.undos.insert((u.dir.clone(), path.clone()), u);
                 }
                 v.taken(path, outcome, cx)
             });

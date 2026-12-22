@@ -138,6 +138,7 @@ pub enum Outcome {
 pub struct UndoTicket {
     pub dir: String,
     pub token: String,
+    pub deletes: bool,
 }
 
 pub fn take(hub: &dyn Channels, ticket: &Ticket) -> Outcome {
@@ -155,7 +156,7 @@ pub fn take_undoable(hub: &dyn Channels, ticket: &Ticket) -> (Outcome, Option<Un
         settled(call_repo(hub, &ticket.pair.into.path, TAKE, &ticket.pair.take_args_for(&ticket.path, ticket.delete), Access::Ask))
     })();
     match checked {
-        Ok(v) => (Outcome::Taken, str_of(&v, "undo").map(|t| UndoTicket { dir: ticket.pair.into.path.clone(), token: t.to_owned() })),
+        Ok(v) => (Outcome::Taken, str_of(&v, "undo").map(|t| UndoTicket { dir: ticket.pair.into.path.clone(), token: t.to_owned(), deletes: v["undoDeletes"] == json!(true) })),
         Err(e) if e.cancelled() => (Outcome::Cancelled, None),
         Err(e) => (Outcome::Failed(e), None),
     }

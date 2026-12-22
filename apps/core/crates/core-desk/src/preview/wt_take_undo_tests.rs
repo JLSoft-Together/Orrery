@@ -19,7 +19,7 @@ fn stage(dir: &Path, rel: &str) -> String {
 fn taken(store: &TakeUndo, dir: &Path, rel: &str, delete: bool) -> String {
     let (res, t) = take_full(dir, rel, delete, &|| ());
     assert_eq!(res, json!({"ok": true}));
-    store.remember(t.expect("undo record"))
+    store.remember(t.expect("undo record")).expect("token")
 }
 
 fn undo(store: &TakeUndo, dir: &Path, token: &str) -> Value {
@@ -139,9 +139,90 @@ fn tokens_are_single_use_per_repo_and_only_the_last_take_of_a_path_is_kept() {
     sh(&dir, &["reset", "-q", "--hard"]);
     let newer = taken(&store, &dir, "f.txt", false);
     assert_ne!(older, newer);
+    assert!(newer.len() >= 32 && newer.bytes().all(|b| b.is_ascii_hexdigit()), "{newer}");
     assert_eq!(store.len(), 1);
     assert_eq!(undo(&store, &dir, &older)["error"], "expired");
     assert_eq!(undo(&store, &dir, &newer), json!({"ok": true}));
     assert_eq!(fs::read(dir.join("f.txt")).unwrap(), b"main\n");
+    let _ = fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn a_held_index_lock_fails_the_undo_cleanly_and_a_retry_after_the_lock_goes_works() {
+    let dir = repo("undolock");
+    let staged = stage(&dir, "f.txt");
+    let store = TakeUndo::default();
+    let token = taken(&store, &dir, "f.txt", false);
+    let lock = dir.join(".git").join("index.lock");
+    fs::write(&lock, "").unwrap();
+    assert_eq!(undo(&store, &dir, &token)["error"], "failed");
+    assert_eq!(fs::read(dir.join("f.txt")).unwrap(), b"main\n");
+    assert_eq!(store.len(), 1);
+    fs::remove_file(&lock).unwrap();
+    assert_eq!(undo(&store, &dir, &token), json!({"ok": true}));
+    assert_eq!(fs::read(dir.join("f.txt")).unwrap(), b"main\n");
+    assert_eq!(stage(&dir, "f.txt"), staged);
+    assert_eq!(status(&dir), "");
+    assert!(store.is_empty());
+    let _ = fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn a_held_index_lock_during_the_undo_of_a_new_file_is_recoverable_too() {
+    let dir = repo("undolocknew");
+    let store = TakeUndo::default();
+    let token = taken(&store, &dir, "deep/er/n.txt", false);
+    let lock = dir.join(".git").join("index.lock");
+    fs::write(&lock, "").unwrap();
+    assert_eq!(undo(&store, &dir, &token)["error"], "failed");
+    assert!(!dir.join("deep/er/n.txt").exists());
+    fs::remove_file(&lock).unwrap();
+    assert_eq!(undo(&store, &dir, &token), json!({"ok": true}));
+    assert_eq!(stage(&dir, "deep/er/n.txt"), "");
+    assert_eq!(status(&dir), "");
+    let _ = fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn a_file_edited_after_a_failed_index_step_is_still_refused() {
+    let dir = repo("undolockedit");
+    let store = TakeUndo::default();
+    let token = taken(&store, &dir, "f.txt", false);
+    let lock = dir.join(".git").join("index.lock");
+    fs::write(&lock, "").unwrap();
+    assert_eq!(undo(&store, &dir, &token)["error"], "failed");
+    fs::remove_file(&lock).unwrap();
+    fs::write(dir.join("f.txt"), "someone else\n").unwrap();
+    assert_eq!(undo(&store, &dir, &token)["error"], "changed");
+    assert_eq!(fs::read(dir.join("f.txt")).unwrap(), b"someone else\n");
+    let _ = fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn a_flag_set_after_the_take_refuses_the_undo_and_keeps_the_flag() {
+    let dir = repo("undoflag");
+    let store = TakeUndo::default();
+    let token = taken(&store, &dir, "f.txt", false);
+    sh(&dir, &["update-index", "--skip-worktree", "f.txt"]);
+    assert_eq!(undo(&store, &dir, &token), json!({"ok": false, "error": "skip-worktree"}));
+    assert_eq!(fs::read(dir.join("f.txt")).unwrap(), b"feature\n");
+    assert!(out(&dir, &["ls-files", "-v", "--", "f.txt"]).starts_with('S'));
+    assert_eq!(store.len(), 1);
+    sh(&dir, &["update-index", "--no-skip-worktree", "f.txt"]);
+    sh(&dir, &["update-index", "--assume-unchanged", "f.txt"]);
+    assert_eq!(undo(&store, &dir, &token)["error"], "assume-unchanged");
+    let _ = fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn a_refused_undo_keeps_the_record_and_a_later_retry_works() {
+    let dir = repo("undounlocked");
+    let store = TakeUndo::default();
+    let token = taken(&store, &dir, "f.txt", false);
+    fs::write(dir.join("f.txt"), "edit\n").unwrap();
+    assert_eq!(undo(&store, &dir, &token)["error"], "changed");
+    assert_eq!(store.len(), 1);
+    fs::write(dir.join("f.txt"), "feature\n").unwrap();
+    assert_eq!(undo(&store, &dir, &token), json!({"ok": true}));
     let _ = fs::remove_dir_all(&dir);
 }

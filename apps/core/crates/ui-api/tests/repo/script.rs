@@ -35,6 +35,9 @@ pub fn play(desk: &Desk, repo: &Repo, steps: &[Step], io: &Io) -> Vec<Outcome> {
                 if let Some(id) = value.get("id").and_then(Value::as_str) {
                     repo.ids.borrow_mut().push(id.to_string());
                 }
+                if let Some(token) = value.get("undo").and_then(Value::as_str) {
+                    repo.tokens.borrow_mut().push(token.to_string());
+                }
                 out.push(Outcome { channel, args: norm(&args, &subs), out: norm(&value, &subs) });
             }
         }

@@ -2,7 +2,7 @@
   "args": [
     {
       "dir": "<B>/main",
-      "token": "take-2"
+      "token": "<hex>"
     }
   ],
   "output": {

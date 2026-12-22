@@ -156,6 +156,7 @@ fn flag_and_undo_notes_exist_in_both_languages_and_name_the_flag(cx: &mut TestAp
         undo_error_key("stale"),
         "x5.wt.undo",
         "x5.wt.undoHint",
+        "x5.wt.undoHintDeletes",
         "x5.wt.undone",
         "x5.wt.deleted",
         "x5.wt.takeDelete",
@@ -188,4 +189,45 @@ fn clicking_undo_after_take_sends_exactly_one_undo(cx: &mut TestAppContext) {
     assert_eq!(hub.of("ccm:wt-take-undo"), [json!({ "dir": ROOT, "token": "take-a.txt" })]);
     view.read_with(vcx, |v, _| assert_eq!(v.result("a.txt"), Some(&Outcome::Undone)));
     assert!(vcx.debug_bounds("x5-undo").is_none());
+}
+
+#[gpui::test]
+fn a_stale_undo_drops_the_ticket_so_the_button_goes_away(cx: &mut TestAppContext) {
+    let (hub, world) = hub();
+    let view = mount(cx, &hub);
+    take(cx, &view, "a.txt");
+    world.lock().undo = Some(json!({ "ok": false, "error": "stale" }));
+    undo(cx, &view);
+    assert!(matches!(result(cx, &view, "a.txt"), Some(Outcome::UndoFailed(e)) if e.code == "stale"));
+    assert!(!can_undo(cx, &view));
+    view.read_with(cx, |v, _| assert!(v.undo_for("a.txt").is_none()));
+}
+
+#[gpui::test]
+fn tickets_are_kept_per_target_and_path(cx: &mut TestAppContext) {
+    let (hub, _) = hub();
+    let view = mount(cx, &hub);
+    take(cx, &view, "a.txt");
+    view.update(cx, |v, cx| v.swap(cx));
+    cx.run_until_parked();
+    take(cx, &view, "a.txt");
+    view.read_with(cx, |v, _| assert_eq!(v.undo_for("a.txt").map(|u| u.dir.as_str()), Some(WT)));
+    view.update(cx, |v, cx| v.swap(cx));
+    cx.run_until_parked();
+    view.read_with(cx, |v, _| assert_eq!(v.undo_for("a.txt").map(|u| u.dir.as_str()), Some(ROOT)));
+}
+
+#[gpui::test]
+fn an_undo_that_deletes_for_good_says_so(cx: &mut TestAppContext) {
+    let (hub, world) = hub();
+    world.lock().take.insert("a.txt".into(), json!({ "ok": true, "undo": "t1", "undoDeletes": true }));
+    let view = mount(cx, &hub);
+    take(cx, &view, "a.txt");
+    take(cx, &view, "gone.txt");
+    view.read_with(cx, |v, _| {
+        assert_eq!(v.undo_for("a.txt").map(|u| u.deletes), Some(true));
+        assert_eq!(v.undo_for("gone.txt").map(|u| u.deletes), Some(false));
+    });
+    cx.update(|cx| set_locale(Locale::En, cx));
+    assert!(cx.update(|cx| t(cx, "x5.wt.undoHintDeletes").contains("Recycle Bin")));
 }

@@ -158,10 +158,13 @@ dto! {
 
 dto! {
     #[cfg_attr(test, ts(optional_fields))]
+    #[serde(rename_all = "camelCase")]
     pub struct WtTaken {
         pub ok: bool,
         #[serde(skip_serializing_if = "Option::is_none")]
         pub undo: Option<String>,
+        #[serde(skip_serializing_if = "Option::is_none")]
+        pub undo_deletes: Option<bool>,
     }
 }
 

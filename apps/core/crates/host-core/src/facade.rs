@@ -228,6 +228,10 @@ pub fn notify_levels_set(core: &HostCore, raw: &str) -> bool {
     prefs.apply(&[core_prefs::PrefOp::Set { key: crate::services::facts::KEY_LEVELS.to_owned(), value: raw.to_owned() }]).is_ok()
 }
 
+pub fn app_flags_set(core: &HostCore, flags: &[(String, bool)]) -> bool {
+    crate::services::app_flags::set(core, flags)
+}
+
 pub fn ws_save_panes(core: &HostCore, json: &str) -> bool {
     core.workspace_service().save_panes(json)
 }

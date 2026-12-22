@@ -5,6 +5,18 @@ use gpui::{App, Global};
 use serde_json::{Map, Value, json};
 use std::sync::Arc;
 
+pub type Flags = Vec<(String, bool)>;
+
+pub struct FlagLink(pub Arc<dyn Fn(Flags) + Send + Sync>);
+
+impl Global for FlagLink {}
+
+const CORE_FLAGS: [&str; 8] = ["notifyEnable", "break", "clickMenu", "menuToast", "bugReportNudge", "secretGuard", "shell", "compactAuto"];
+
+pub fn core_flags(p: &Prefs) -> Flags {
+    CORE_FLAGS.iter().filter_map(|id| super::pref_defs::def(id).map(|d| (d.key.to_owned(), p.flag(id)))).collect()
+}
+
 pub struct NotifyLink(pub Arc<dyn SessionCommands>);
 
 impl Global for NotifyLink {}
@@ -80,6 +92,10 @@ fn push_locale(before: &Prefs, after: &Prefs, cx: &App) {
 
 pub fn push(before: &Prefs, after: &Prefs, cx: &App) {
     push_locale(before, after, cx);
+    let flags = core_flags(after);
+    if let Some(link) = cx.try_global::<FlagLink>().filter(|_| flags != core_flags(before)) {
+        (link.0)(flags);
+    }
     let Some(link) = cx.try_global::<NotifyLink>() else { return };
     if let Some(patch) = patch(before, after) {
         link.0.send(CoreCommand::Notify(patch));
@@ -133,5 +149,33 @@ mod tests {
         assert_eq!(all, [CoreCommand::Notify(json!({ "kinds": { "done": true } }))]);
         let wire: Value = serde_json::from_str(&all[0].to_json()).unwrap_or_default();
         assert_eq!(wire, json!({ "type": crate::vm::dto::NOTIFY_UPDATE, "kinds": { "done": true } }));
+    }
+
+    #[test]
+    fn core_flags_carry_the_eight_switches_with_their_storage_keys() {
+        let mut p = Prefs::default();
+        for id in CORE_FLAGS {
+            p.set_flag(id, false);
+        }
+        let flags = core_flags(&p);
+        assert_eq!(flags.len(), 8);
+        assert!(flags.iter().all(|(k, on)| k.starts_with("ccm.") && !on));
+        assert!(flags.iter().any(|(k, _)| k == "ccm.secretGuard"));
+    }
+
+    #[gpui::test]
+    fn only_a_changed_switch_reaches_the_core(cx: &mut TestAppContext) {
+        let got: Arc<std::sync::Mutex<Vec<Flags>>> = Arc::default();
+        let seen = got.clone();
+        cx.update(|cx| {
+            cx.set_global(PrefsStore::memory(Prefs::default()));
+            cx.set_global(FlagLink(Arc::new(move |f| seen.lock().unwrap().push(f))));
+            prefs_store::update(cx, |p| p.set_flag("clash", false));
+            prefs_store::update(cx, |p| p.set_flag("clickMenu", false));
+        });
+        let got = got.lock().unwrap();
+        assert_eq!(got.len(), 1);
+        assert!(got[0].contains(&("ccm.clickMenu".to_owned(), false)));
+        assert!(got[0].contains(&("ccm.secretGuard".to_owned(), true)));
     }
 }

@@ -1,4 +1,5 @@
 pub mod actions;
+pub mod app_flags;
 pub mod answer;
 pub mod auto;
 pub mod away;

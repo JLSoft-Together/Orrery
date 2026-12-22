@@ -7,6 +7,10 @@ import OrreryBridge
 public final class SettingsPrefStore {
     @ObservationIgnored private let defaults: UserDefaults
     private var revision = 0
+    @ObservationIgnored private var corePort: (any AppFlagsPort)?
+    @ObservationIgnored private var coreSent: [String: Bool]?
+
+    public static let coreFlagIDs = ["notifyEnable", "break", "clickMenu", "menuToast", "bugReportNudge", "secretGuard", "shell", "compactAuto"]
 
     public static let legacyKeys: [String: String] = [
         "notifyEnable": Prefs.notifications,
@@ -21,6 +25,25 @@ public final class SettingsPrefStore {
 
     public func touch() {
         revision &+= 1
+        pushCore()
+    }
+
+    public var coreFlags: [String: Bool] {
+        Dictionary(uniqueKeysWithValues: Self.coreFlagIDs.compactMap { id in PrefDefs.def(id).map { ($0.key, flag(id)) } })
+    }
+
+    public func attachCore(_ port: any AppFlagsPort) {
+        corePort = port
+        coreSent = nil
+        pushCore()
+    }
+
+    private func pushCore() {
+        guard let corePort else { return }
+        let flags = coreFlags
+        guard flags != coreSent else { return }
+        coreSent = flags
+        corePort.save(flags)
     }
 
     public func storageKey(_ id: String) -> String {
@@ -56,6 +79,7 @@ public final class SettingsPrefStore {
             defaults.set(value, forKey: key)
         }
         revision &+= 1
+        pushCore()
     }
 
     public func sanitize() {

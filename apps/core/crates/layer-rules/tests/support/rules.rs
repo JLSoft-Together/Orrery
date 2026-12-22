@@ -132,6 +132,7 @@ pub const FACADE: &[&str] = &[
     "mcp_pane_facts",
     "notify_levels_get",
     "notify_levels_set",
+    "app_flags_set",
 ];
 
 pub fn rule_for(name: &str) -> Option<&'static Rule> {

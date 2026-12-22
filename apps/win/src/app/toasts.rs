@@ -17,6 +17,7 @@ use std::sync::Arc;
 use std::time::Duration;
 
 pub const EVENT: &str = "ccm:toasts";
+pub const BREAK_OFF: &str = "break-off";
 pub const NOTE_TOAST_ID: &str = "inbox-none";
 pub const NOTE_TOAST_MS: u64 = 6000;
 
@@ -191,6 +192,9 @@ impl Root {
     pub fn act_toast(&mut self, id: &str, action: &str, cx: &mut Context<Self>) {
         if let Some(p) = Self::port(cx) {
             p.act(id, action);
+        }
+        if action == BREAK_OFF {
+            crate::vm::prefs_store::update(cx, |p| p.set_flag("break", false));
         }
         self.close_toast(id, cx);
     }

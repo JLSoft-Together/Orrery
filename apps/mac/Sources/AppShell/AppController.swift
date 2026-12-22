@@ -181,6 +181,7 @@ public final class AppController: NSObject {
         app.useHub(FfiTerminalHub(slot: core.slot))
         app.toasts.port = FfiToastPort(slot: core.slot)
         app.paneWake = FfiPaneWake(slot: core.slot)
+        app.settings.prefs.attachCore(FfiAppFlagsPort(slot: core.slot))
         Task { await app.settings.notifyLevels.attach(FfiNotifyLevelPort(slot: core.slot)) }
         let hooks = makeHooks(app: app)
         let events = InstanceEvents { [weak self] action in

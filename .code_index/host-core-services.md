@@ -54,3 +54,4 @@ Chạy thẳng bằng Rust cho app native (không cờ `__ccmShell.native.<id>`,
 - `busy` chưa thấy được `prefill` / `compact` của pane (chỉ có gửi đang bay): cần WorkspaceService (WP-01.14 / 01.18).
 - D25 phím từ guest (`onForwardKey`, BRW-015) thuộc SPEC-08a; `Open` link native chờ workspace thật.
 - D14: chưa có gate theo `visibilityState` thật (dùng `HostUi::main_visible`); chưa có consumer UI cho `ccm:away` / report resources.
+- `services/app_flags.rs::set` (`facade::app_flags_set`): nhận đúng 8 khoá công tắc từ app win / mac, ghi vào prefs core.

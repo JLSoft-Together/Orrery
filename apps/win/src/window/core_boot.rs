@@ -70,6 +70,11 @@ pub fn core_source(notifier: Arc<dyn Notifier>, cx: &mut App) -> (Box<dyn Sessio
     wire_replies(slot.clone(), notifier.clone(), refusal_text(cx));
     let (ui, fx, rx, flags) = bridge(notifier, t(cx, "notify.open").to_string());
     let (commands, cmd_rx) = ChannelCommands::pair();
+    if let Some(prefs) = crate::vm::prefs_store::try_get(cx) {
+        slot.set_flags(crate::vm::notify_sync::core_flags(prefs));
+    }
+    let flag_slot = slot.clone();
+    cx.set_global(crate::vm::notify_sync::FlagLink(Arc::new(move |flags| flag_slot.set_flags(flags))));
     let locale = crate::features::settings::locale_id(cx.global::<crate::ui::i18n::I18n>().locale());
     let source = CoreSource::new(slot.clone(), ui, fx).with_commands(cmd_rx).with_locale(locale);
     cx.set_global(PaneHosts(Arc::new(HubHost::new(slot.clone()))));

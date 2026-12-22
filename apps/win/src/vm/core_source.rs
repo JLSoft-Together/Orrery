@@ -17,6 +17,7 @@ pub struct CoreSlot {
     core: OnceLock<Arc<HostCore>>,
     hub: OnceLock<Arc<TermHub>>,
     guards: Mutex<Vec<ObserveGuard>>,
+    flags: Mutex<super::notify_sync::Flags>,
     stopped: AtomicBool,
     ready: Mutex<bool>,
     wake: Condvar,
@@ -51,6 +52,20 @@ impl CoreSlot {
         }
         drop(ready);
         self.core.get().filter(|_| !self.stopped())
+    }
+
+    pub fn set_flags(&self, flags: super::notify_sync::Flags) {
+        let mut held = self.flags.lock();
+        *held = flags;
+        self.write_flags(&held);
+    }
+
+    fn write_flags(&self, flags: &[(String, bool)]) {
+        if let Some(core) = self.core.get().filter(|_| !self.stopped())
+            && !facade::app_flags_set(core, flags)
+        {
+            eprintln!("orrery-win: settings switches not stored in the core");
+        }
     }
 
     fn mark_ready(&self) {
@@ -213,6 +228,7 @@ impl CoreSource {
         crate::host::keychain::install_os(&core);
         crate::boot::first_run::import_prefs_on_start(&core);
         let _ = self.slot.core.set(core.clone());
+        self.slot.write_flags(&self.slot.flags.lock());
         facade::attach(&core, self.ui.clone(), self.fx.clone());
         host_core::preview::ipc::install(&core);
         if let Some(locale) = &self.locale {

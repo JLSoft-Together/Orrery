@@ -26,6 +26,7 @@ extension AppModel {
 
     public func actCoreToast(_ id: String, _ action: String) {
         toasts.port?.act(id, action)
+        if action == "break-off" { settings.prefs.setFlag("break", false) }
         closeCoreToast(id)
     }
 

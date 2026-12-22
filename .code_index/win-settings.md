@@ -24,3 +24,4 @@ Test: `tests/w6_{restore,bug_report,extensions,intro,theme}.rs` + unit trong cá
 
 
 W9 (G6) + R4 (Telegram route / mẫu, plugin, palette ngẫu nhiên, chip Setup): `win-setup.md`.
+- `vm/notify_sync.rs::core_flags` + `FlagLink` -> `CoreSlot::set_flags`: 8 công tắc core cũng đọc, ghi lúc boot và khi đổi; toast `break-off` tắt luôn pref `break`.

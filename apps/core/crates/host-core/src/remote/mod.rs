@@ -68,7 +68,7 @@ mod relay_setup;
 mod revoke;
 mod role;
 mod role_gate;
-mod secret_gate;
+pub(crate) mod secret_gate;
 mod session;
 mod status;
 mod text;

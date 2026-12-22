@@ -35,3 +35,4 @@
 - 2026-12-22 Gỡ hẳn DeepSeek: phone, scripts, docs, code index (tài liệu tích hợp đã xoá; ngoại lệ 2 rút lại).
 - 2026-12-22 S1 đến S5 win: CI nghe `ccm:gh-event`, Telegram giờ yên lặng / tổng kết, share mode che mọi bề mặt; diff 2 cột wrap + Review with Codex; lịch sử file, blame, so ảnh; problem bar có nguồn, autosave, chặn đóng / thoát khi chưa lưu; release-check, Shots, Tips; core khoá `dev-variant` theo serial; win-files-edit.md, win-diff.md
 - 2026-12-22 Agent Android `core-adb` + 6 channel + 6 tool MCP, cài XAPK / APKS / APKM + OBB; win: problem bar check + terminal, bản nháp khôi phục, Include content desktop, Job popover, Shots build + cài; core-adb.md, core-desk-device-agent.md, win-files-drafts.md
+- 2026-12-22 8 công tắc Settings (thông báo, nhắc nghỉ, click menu, chống lộ secret...) nối tới prefs của core; host-core-services.md, win-settings.md, mac-settings-prefs.md

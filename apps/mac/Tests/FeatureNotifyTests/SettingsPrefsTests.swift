@@ -225,4 +225,28 @@ final class SettingsPrefsTests: XCTestCase {
         let shortcuts = try axIDs(.shortcuts, m)
         XCTAssertTrue(shortcuts.contains("kit.switch.settings.field.ccm.keyHints"), "\(shortcuts.sorted())")
     }
+
+    @MainActor
+    func testCoreSwitchesAreSentOnAttachAndOnlyWhenOneChanges() throws {
+        final class Port: AppFlagsPort, @unchecked Sendable {
+            var got: [[String: Bool]] = []
+            func save(_ flags: [String: Bool]) { got.append(flags) }
+        }
+        let suite = "core-flags-\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let store = SettingsPrefStore(defaults: defaults)
+        store.setFlag("secretGuard", false)
+        let port = Port()
+        store.attachCore(port)
+        XCTAssertEqual(port.got.count, 1)
+        XCTAssertEqual(port.got[0].count, 8)
+        XCTAssertEqual(port.got[0]["ccm.secretGuard"], false)
+        XCTAssertEqual(port.got[0]["ccm.clickMenu"], true)
+        store.setFlag("clash", false)
+        XCTAssertEqual(port.got.count, 1)
+        store.setFlag("clickMenu", false)
+        XCTAssertEqual(port.got.count, 2)
+        XCTAssertEqual(port.got[1]["ccm.clickMenu"], false)
+    }
 }

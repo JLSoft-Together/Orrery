@@ -1,3 +1,4 @@
+use std::collections::HashMap;
 use std::sync::Arc;
 
 use core_vm::notify::level::{level_allows, level_for, parse_levels, with_level, NotifyLevel};
@@ -20,6 +21,11 @@ pub fn notify_levels_load(core: Arc<CoreHandle>) -> Option<String> {
 #[uniffi::export]
 pub fn notify_levels_save(core: Arc<CoreHandle>, raw: String) -> bool {
     host_core::facade::notify_levels_set(core.host(), &raw)
+}
+
+#[uniffi::export]
+pub fn app_flags_save(core: Arc<CoreHandle>, flags: HashMap<String, bool>) -> bool {
+    host_core::facade::app_flags_set(core.host(), &flags.into_iter().collect::<Vec<_>>())
 }
 
 #[uniffi::export]

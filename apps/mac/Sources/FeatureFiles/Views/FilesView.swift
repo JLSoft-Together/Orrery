@@ -5,6 +5,7 @@ import OrreryUI
 public struct FilesView: View {
     @Bindable var model: FilesModel
     @AppStorage(Prefs.codeWrap) private var wrap = true
+    @FocusState private var treeFocus: Bool
 
     public static let splitId = "files"
     public static let splitKey = Shortcut("b", [.command, .option])
@@ -35,7 +36,49 @@ public struct FilesView: View {
         return true
     }
 
-    @ViewBuilder private var tree: some View {
+    static func treeKey(_ characters: String, _ modifiers: EventModifiers, _ model: FilesModel) -> Bool {
+        guard model.canEditTree, model.edit == nil, model.entry.op == nil, model.entry.trash == nil, let path = model.openPath else { return false }
+        let name = switch characters {
+        case "\u{7F}", "\u{8}": "Backspace"
+        case "\u{F728}": "Delete"
+        case "\u{F709}": "F6"
+        default: characters
+        }
+        let key = FileRules.entryKey(
+            name, shift: modifiers.contains(.shift), ctrl: modifiers.contains(.control),
+            meta: modifiers.contains(.command), alt: modifiers.contains(.option)
+        )
+        switch key {
+        case .rename: model.startRename(path, directory: false)
+        case .trash: model.startTrash(path, directory: false)
+        case nil: return false
+        }
+        return true
+    }
+
+    private var tree: some View {
+        VStack(spacing: 0) {
+            if model.canEditTree {
+                EntryToolbar(model: model)
+                EntryBar(model: model)
+            }
+            listing
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .contentShape(Rectangle())
+                .contextMenu {
+                    if model.canEditTree {
+                        Button(L.s("files.entry.newFile")) { model.startNew(directory: false, parent: model.root) }
+                        Button(L.s("files.entry.newFolder")) { model.startNew(directory: true, parent: model.root) }
+                    }
+                }
+                .focusable(model.canEditTree)
+                .focusEffectDisabled()
+                .focused($treeFocus)
+                .onKeyPress(phases: .down) { press in Self.treeKey(press.characters, press.modifiers, model) ? .handled : .ignored }
+        }
+    }
+
+    @ViewBuilder private var listing: some View {
         switch model.rootPhase {
         case .loading:
             ShimmerRows().padding(Space.md).frame(maxHeight: .infinity, alignment: .top)
@@ -48,7 +91,10 @@ public struct FilesView: View {
                 ListRow(
                     row.entry.name, depth: row.depth, fold: row.entry.isDirectory ? row.expanded : nil,
                     selected: model.openPath == row.entry.path, style: .files,
-                    onTap: { Task { await model.activate(row) } },
+                    onTap: {
+                        treeFocus = true
+                        Task { await model.activate(row) }
+                    },
                     onFold: { Task { await model.toggle(row.entry.path) } }
                 ) {
                     KitIcon(row.entry.isDirectory ? .folder : .file, size: .md, tone: .tertiary)
@@ -56,6 +102,11 @@ public struct FilesView: View {
                     if row.loading { Shimmer(width: Size.button) }
                 }
                 .draggable(FilesView.dragPayload(row.entry.path, directory: row.entry.isDirectory))
+                .contextMenu {
+                    if model.canEditTree {
+                        EntryMenu(model: model, path: row.entry.path, directory: row.entry.isDirectory, depth: row.depth + 1)
+                    }
+                }
             }
             .padding(Space.sm)
         }
@@ -85,13 +136,24 @@ public struct FilesView: View {
             .padding(.horizontal, Space.lg)
             .paneHeadHeight()
             .hairline(.bottom)
-            if let edit = model.edit {
+            if let offer = model.offer, model.viewer == .text {
+                DraftOfferBanner(model: model, offer: offer)
+            }
+            if let compare = model.offer?.compare, model.viewer == .text {
+                DraftCompareView(compare: compare, wrap: wrap)
+            } else if let edit = model.edit {
                 FileEditPanel(model: model, edit: edit, wrap: wrap).frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
                 if let key = model.editBlock {
-                    Banner(.info, title: L.s(key), tone: .status(.waiting), close: { model.dismissEditBlock() }) { EmptyView() }
-                        .padding(.horizontal, Space.lg)
-                        .padding(.vertical, Space.xs)
+                    Banner(.info, title: L.s(key), tone: .status(.waiting), close: { model.dismissEditBlock() }) {
+                        EmptyView()
+                    } actions: {
+                        if model.editDenied, let path = model.openPath {
+                            AccessButton(model: model, folder: model.accessFolder(path)) { await model.allowEdit() }
+                        }
+                    }
+                    .padding(.horizontal, Space.lg)
+                    .padding(.vertical, Space.xs)
                 }
                 content
                     .frame(maxWidth: .infinity, maxHeight: .infinity)

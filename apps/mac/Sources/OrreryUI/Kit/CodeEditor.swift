@@ -56,6 +56,8 @@ public final class CodeEditorModel {
         rebuildBands()
     }
 
+    public func replaceAll(_ text: String) { core.replaceAll(text) }
+
     public func ranges(of query: String, max: Int) -> [NSRange] { core.ranges(of: query, max: max) }
 
     public func reveal(_ range: NSRange) { core.reveal(range) }

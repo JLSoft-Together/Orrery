@@ -54,7 +54,15 @@ public struct RootView: View {
         .onChange(of: app.windowTitle, initial: true) { onTitle(app.windowTitle) }
         .onChange(of: app.theme.id) { app.terminals.retheme(app.theme.terminalPalette) }
         .onChange(of: app.theme.terminalClear) { app.terminals.retheme(app.theme.terminalPalette) }
-        .task { app.start() }
+        .sheet(isPresented: Bindable(app.editorDesk.drafts).listOpen) {
+            DraftListDialog(center: app.editorDesk.drafts) { app.openPaletteFile($0.path, root: $0.root) }
+                .themed(app.theme)
+                .environment(app.clock)
+        }
+        .task {
+            app.start()
+            await app.editorDesk.drafts.checkStartup()
+        }
     }
 
     @ViewBuilder private var shell: some View {
@@ -92,6 +100,7 @@ public struct RootView: View {
             }
             VStack(spacing: Space.md) {
                 SignalBanners(app: app)
+                DraftNotice(center: app.editorDesk.drafts)
                 main.frame(maxWidth: .infinity, maxHeight: .infinity)
             }
             .padding(Space.md)

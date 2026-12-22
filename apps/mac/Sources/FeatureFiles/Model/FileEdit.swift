@@ -6,7 +6,7 @@ import OrreryUI
 @MainActor
 @Observable
 public final class FileEdit {
-    public let path: String
+    public internal(set) var path: String
     public let editor = CodeEditorModel()
     public internal(set) var state = EditorState()
     public internal(set) var note: EditNote?
@@ -15,6 +15,10 @@ public final class FileEdit {
     public internal(set) var leaveBlocked = false
     public internal(set) var hits: [NSRange] = []
     public internal(set) var hitCursor = 0
+    public internal(set) var draftRefusal: DraftRefusal?
+    @ObservationIgnored var draft = DraftState()
+    @ObservationIgnored var drafts: DraftQueue?
+    @ObservationIgnored var draftTiming = DraftTiming()
 
     @ObservationIgnored let session = EditorSession()
     @ObservationIgnored let hub: ChannelHub
@@ -46,6 +50,7 @@ public final class FileEdit {
         self.hub = hub
         self.autoSave = autoSave
         mtime = view.mtimeMs
+        draft.base = view.text
         editor.setText(view.text, path: path)
         editor.onChange = { [weak self] in self?.edited() }
         editor.onSave = { [weak self] in self?.save() }
@@ -80,6 +85,7 @@ public final class FileEdit {
         armAutosave()
         publish()
         scheduleFind()
+        armDraft()
     }
 
     public func save(auto: Bool = false) {
@@ -92,7 +98,9 @@ public final class FileEdit {
         pendingTrigger = nil
         guard let rev = session.beginSave() else { return }
         publish()
-        write(rev, EditArgs.save(path, editor.text, mtime: mtime, auto: auto))
+        let text = editor.text
+        draft.sent = text
+        write(rev, EditArgs.save(path, text, mtime: mtime, auto: auto))
     }
 
     private func write(_ rev: UInt64, _ args: [JSONValue]) {
@@ -118,7 +126,9 @@ public final class FileEdit {
                 return
             }
             note = nil
-            write(rev, EditArgs.save(path, editor.text, mtime: nil, auto: false))
+            let text = editor.text
+            draft.sent = text
+            write(rev, EditArgs.save(path, text, mtime: nil, auto: false))
         }
     }
 
@@ -135,6 +145,7 @@ public final class FileEdit {
             blocked = false
             retriedBusy = false
             publish()
+            savedDraft()
             afterSaved()
         case .conflict:
             session.finishSave(rev, ok: false)
@@ -180,6 +191,7 @@ public final class FileEdit {
     func detach() {
         alive = false
         cancelAutosave()
+        stopDraft()
         findTask?.cancel()
         editor.onChange = {}
         editor.onSave = {}

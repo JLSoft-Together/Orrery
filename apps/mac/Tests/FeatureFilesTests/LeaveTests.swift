@@ -132,13 +132,15 @@ final class LeaveTests: EditCase {
         other.close()
     }
 
-    func testDraftFlushNeverClaimsDraftsWereKept() async throws {
+    func testDraftFlushAnswersTrueOnlyOnceEveryDraftIsStored() async throws {
         let e = try await startEditing()
         hub.emit(ChannelEvent(name: ChannelEventBridge.editorDraftFlushEvent, payload: .number(1)))
         await until("clean") { self.disk.count("ccm:editor-save-reply") == 1 }
         type(e, "x")
         hub.emit(ChannelEvent(name: ChannelEventBridge.editorDraftFlushEvent, payload: .number(2)))
         await until("dirty") { self.disk.count("ccm:editor-save-reply") == 2 }
-        XCTAssertEqual(disk.args("ccm:editor-save-reply"), [[.number(1), .bool(true)], [.number(2), .bool(false)]])
+        XCTAssertEqual(disk.args("ccm:editor-save-reply"), [[.number(1), .bool(true)], [.number(2), .bool(true)]])
+        XCTAssertEqual(disk.drafts.first?["text"]?.string, "one\ntwo\nx")
+        XCTAssertEqual(disk.drafts.first?["exit"]?.bool, true)
     }
 }

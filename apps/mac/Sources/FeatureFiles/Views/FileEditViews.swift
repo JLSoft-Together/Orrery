@@ -10,7 +10,13 @@ struct FileEditPanel: View {
     var body: some View {
         VStack(spacing: 0) {
             FileEditStrip(model: model, edit: edit)
-            FileEditBanners(edit: edit)
+            FileEditBanners(model: model, edit: edit)
+            if let why = edit.draftRefusal, edit.isDirty {
+                Banner(.info, title: L.s(why.key), tone: .status(.waiting)) { EmptyView() }
+                    .wrappingTitle()
+                    .padding(.horizontal, Space.lg)
+                    .padding(.vertical, Space.xs)
+            }
             CodeEditor(edit.editor, wrap: wrap, lineNumbers: true)
                 .id(ObjectIdentifier(edit))
                 .kitSurface(.sunken)
@@ -59,6 +65,7 @@ struct FileEditStrip: View {
 }
 
 struct FileEditBanners: View {
+    let model: FilesModel
     let edit: FileEdit
 
     var body: some View {
@@ -84,7 +91,11 @@ struct FileEditBanners: View {
                 }
             }
         case .failed(let key):
-            Banner(.error, title: L.s(key), tone: .status(.error)) { EmptyView() }
+            Banner(.error, title: L.s(key), tone: .status(.error)) {
+                if key == SaveOutcome.deniedKey {
+                    AccessButton(model: model, folder: model.accessFolder(edit.path)) { await model.allowSave() }
+                }
+            }
         case .gone:
             Banner(.error, title: L.s("files.edit.gone"), tone: .status(.error)) { EmptyView() }
         case nil:

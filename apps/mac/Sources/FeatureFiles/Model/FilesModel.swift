@@ -12,10 +12,10 @@ public enum ViewerState: Sendable, Equatable {
 public final class FilesModel {
     public static let readLimit = 2 << 20
 
-    public private(set) var tree: FileTreeState
-    public private(set) var rows: [FileTreeRow] = []
-    public private(set) var rootPhase: LoadPhase = .loading
-    public private(set) var openPath: String?
+    public internal(set) var tree: FileTreeState
+    public internal(set) var rows: [FileTreeRow] = []
+    public internal(set) var rootPhase: LoadPhase = .loading
+    public internal(set) var openPath: String?
     public private(set) var viewer: ViewerState = .none
     public private(set) var lines: [CodeLine] = []
     public private(set) var matches: [TextMatch] = []
@@ -25,6 +25,9 @@ public final class FilesModel {
     public internal(set) var edit: FileEdit?
     public internal(set) var editBlock: String?
     public internal(set) var startingEdit = false
+    public internal(set) var offer: DraftOffer?
+    public internal(set) var entry = EntryState()
+    public internal(set) var access = AccessPhase.idle
     public var query = "" {
         didSet {
             guard query != oldValue else { return }
@@ -33,13 +36,18 @@ public final class FilesModel {
     }
     @ObservationIgnored private var raw: [String] = []
     @ObservationIgnored private var base: [CodeLine] = []
-    @ObservationIgnored private let source: any FileSource
+    @ObservationIgnored let source: any FileSource
     @ObservationIgnored private var openToken = 0
     @ObservationIgnored private var searchToken = 0
     @ObservationIgnored let desk: EditorDesk?
     @ObservationIgnored let watch: FolderWatch?
     @ObservationIgnored var editToken = 0
     @ObservationIgnored var closed = false
+    @ObservationIgnored var offerToken = 0
+    @ObservationIgnored var entryToken = 0
+    @ObservationIgnored var lastFolder: String?
+    @ObservationIgnored var retryApply: Duration = .milliseconds(200)
+    @ObservationIgnored var compareDeadline: Duration = .seconds(10)
 
     public init(root: String, source: any FileSource, desk: EditorDesk? = nil) {
         self.tree = FileTreeState(root: root)
@@ -64,6 +72,7 @@ public final class FilesModel {
     }
 
     public func activate(_ row: FileTreeRow) async {
+        lastFolder = row.entry.isDirectory ? row.entry.path : EntryRules.parent(row.entry.path)
         if row.entry.isDirectory { await toggle(row.entry.path) } else { await open(row.entry.path) }
     }
 
@@ -109,6 +118,8 @@ public final class FilesModel {
         lines = []
         matches = []
         watchOpenFile()
+        access = .idle
+        lookForDraft()
         await read(path, quiet: false)
     }
 
@@ -146,6 +157,21 @@ public final class FilesModel {
         } catch {
             if mine == openToken, !quiet { viewer = .failed(LoadFailure(error)) }
         }
+    }
+
+    func closeDocument() {
+        openToken += 1
+        editToken += 1
+        forgetOffer()
+        openPath = nil
+        viewer = .none
+        language = nil
+        syntax = nil
+        raw = []
+        base = []
+        lines = []
+        matches = []
+        watchOpenFile()
     }
 
     public func next() {

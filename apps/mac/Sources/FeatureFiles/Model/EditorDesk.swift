@@ -14,6 +14,8 @@ public final class EditorDesk {
 
     public let hub: ChannelHub
     public var autoSave: () -> AutoSavePrefs
+    public let drafts: DraftCenter
+    var draftDeadline: Duration = .milliseconds(800)
     var reportRetry: Duration = .seconds(1)
     private var slots: [Slot] = []
     private var sent: Report?
@@ -26,6 +28,8 @@ public final class EditorDesk {
     public init(hub: ChannelHub, autoSave: @escaping () -> AutoSavePrefs = { AutoSavePrefs() }) {
         self.hub = hub
         self.autoSave = autoSave
+        drafts = DraftCenter(hub: hub)
+        drafts.queue.liveOwners = { [weak self] in self?.edits.map(\.draft.owner) ?? [] }
         hub.listen { [weak self] event in self?.received(event) }
     }
 
@@ -51,7 +55,7 @@ public final class EditorDesk {
     private func received(_ event: ChannelEvent) {
         switch event.name {
         case ChannelEventBridge.editorSaveAllEvent: saveAll(event.payload)
-        case ChannelEventBridge.editorDraftFlushEvent: reply(event.payload, dirty.isEmpty)
+        case ChannelEventBridge.editorDraftFlushEvent: flushDrafts(event.payload)
         case ChannelEventBridge.previewChangedEvent:
             for slot in slots { slot.model?.diskChanged(event.payload) }
         default: break
@@ -77,6 +81,62 @@ public final class EditorDesk {
                 if left == 0 { self?.reply(id, all) }
             }
         }
+    }
+
+    private func flushDrafts(_ id: JSONValue) {
+        Task { reply(id, await keepDrafts()) }
+    }
+
+    public func keepDrafts() async -> Bool {
+        let targets = dirty
+        guard !targets.isEmpty else { return true }
+        let wait = Waiting(targets.count)
+        let limit = draftDeadline
+        return await withCheckedContinuation { c in
+            wait.answer = c
+            for edit in targets { edit.keepDraft { wait.one($0) } }
+            Task {
+                try? await Task.sleep(for: limit)
+                wait.finish(false)
+            }
+        }
+    }
+
+    private final class Waiting {
+        var answer: CheckedContinuation<Bool, Never>?
+        private var left: Int
+        private var all = true
+
+        init(_ count: Int) { left = count }
+
+        func one(_ ok: Bool) {
+            left -= 1
+            all = all && ok
+            if left == 0 { finish(all) }
+        }
+
+        func finish(_ ok: Bool) {
+            answer?.resume(returning: ok)
+            answer = nil
+        }
+    }
+
+    private var models: [FilesModel] { slots.compactMap(\.model) }
+
+    func dirtyWithin(_ path: String) -> Bool {
+        dirty.contains { EntryRules.within($0.path, path) }
+    }
+
+    func changed(_ dir: String) async {
+        for model in models { await model.folderChanged(dir) }
+    }
+
+    func renamed(_ from: String, to: String) async {
+        for model in models { await model.entryRenamed(from, to: to) }
+    }
+
+    func removed(_ path: String) async {
+        for model in models { await model.entryRemoved(path) }
     }
 
     private func current() -> Report {

@@ -1,6 +1,384 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "files.draft.found": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Unsaved draft from %@." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Có bản nháp chưa lưu lúc %@." } }
+      }
+    },
+    "files.draft.changed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Unsaved draft from %@. The file on disk changed after this draft started." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Có bản nháp chưa lưu lúc %@. Tệp trên đĩa đã đổi từ lúc bắt đầu sửa." } }
+      }
+    },
+    "files.draft.failed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "The draft from %@ could not be read. Try again." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Không đọc được bản nháp lúc %@. Hãy thử lại." } }
+      }
+    },
+    "files.draft.failed.short": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Could not read the drafts." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Không đọc được bản nháp." } }
+      }
+    },
+    "files.draft.restore": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Restore" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Khôi phục" } }
+      }
+    },
+    "files.draft.compare": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Compare" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "So sánh" } }
+      }
+    },
+    "files.draft.hide": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Hide compare" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Ẩn so sánh" } }
+      }
+    },
+    "files.draft.discard": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Discard draft" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Bỏ nháp" } }
+      }
+    },
+    "files.draft.discardConfirm": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Discard for good" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Bỏ hẳn" } }
+      }
+    },
+    "files.draft.legend": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Removed lines are on disk, added lines are in the draft." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Dòng bị xoá là trên đĩa, dòng thêm là trong bản nháp." } }
+      }
+    },
+    "files.draft.same": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "The draft matches the file on disk." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Bản nháp giống tệp trên đĩa." } }
+      }
+    },
+    "files.draft.compareFailed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Could not compare. Hide and try again." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Không so sánh được. Ẩn rồi thử lại." } }
+      }
+    },
+    "files.draft.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Unsaved drafts (%lld)" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Bản nháp chưa lưu (%lld)" } }
+      }
+    },
+    "files.draft.open": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Open file" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Mở tệp" } }
+      }
+    },
+    "files.draft.copy": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Copy text" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Sao chép nội dung" } }
+      }
+    },
+    "files.draft.copied": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Copied" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đã sao chép" } }
+      }
+    },
+    "files.draft.none": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "No drafts left." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Không còn bản nháp." } }
+      }
+    },
+    "files.draft.close": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Close" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đóng" } }
+      }
+    },
+    "files.draft.notice": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Unsaved drafts found: %lld" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Có %lld bản nháp chưa lưu" } }
+      }
+    },
+    "files.draft.view": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "View" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Xem" } }
+      }
+    },
+    "files.draft.dismiss": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Hide this notice" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Ẩn thông báo" } }
+      }
+    },
+    "files.draft.off.large": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "This file is too large for a new recovery draft (max 2 MB). Save to keep your changes." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "File này quá lớn nên không có bản nháp mới (max 2 MB). Lưu để giữ thay đổi." } }
+      }
+    },
+    "files.draft.off.secret": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "No recovery draft for files that may hold secrets. Save to keep your changes." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "File có thể chứa bí mật nên không tạo bản nháp. Lưu để giữ thay đổi." } }
+      }
+    },
+    "files.entry.newFile": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "New file" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "File mới" } }
+      }
+    },
+    "files.entry.newFolder": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "New folder" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Thư mục mới" } }
+      }
+    },
+    "files.entry.rename": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Rename" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đổi tên" } }
+      }
+    },
+    "files.entry.trash": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Move to Trash" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Chuyển vào thùng rác" } }
+      }
+    },
+    "files.entry.name": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Name" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Tên" } }
+      }
+    },
+    "files.entry.createIn": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "New in %@" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Tạo trong %@" } }
+      }
+    },
+    "files.entry.renameFrom": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Rename %@" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đổi tên %@" } }
+      }
+    },
+    "files.entry.create": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Create" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Tạo" } }
+      }
+    },
+    "files.entry.renameOk": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Rename" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đổi tên" } }
+      }
+    },
+    "files.entry.cancel": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Cancel" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Huỷ" } }
+      }
+    },
+    "files.entry.trashAsk": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Move %@ to the Trash?" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Chuyển %@ vào thùng rác?" } }
+      }
+    },
+    "files.entry.trashAskDir": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Move the folder %@ and everything in it to the Trash?" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Chuyển thư mục %@ và mọi thứ bên trong vào thùng rác?" } }
+      }
+    },
+    "files.entry.trashOk": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Move to Trash" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Chuyển vào thùng rác" } }
+      }
+    },
+    "files.entry.dirty": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Save or discard your changes before renaming or deleting this file" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Lưu hoặc bỏ thay đổi trước khi đổi tên file này" } }
+      }
+    },
+    "files.entry.err.exists": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "An item with this name already exists" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đã có mục trùng tên" } }
+      }
+    },
+    "files.entry.err.denied": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "This folder does not allow changes" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Thư mục này không cho phép thay đổi" } }
+      }
+    },
+    "files.entry.err.missing": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "The item no longer exists" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Mục này không còn nữa" } }
+      }
+    },
+    "files.entry.err.busy": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Another program is using the item, try again" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Chương trình khác đang dùng mục này, thử lại sau" } }
+      }
+    },
+    "files.entry.err.failed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "The change did not work" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Thay đổi không thành công" } }
+      }
+    },
+    "files.entry.bad.empty": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Enter a name" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Nhập tên" } }
+      }
+    },
+    "files.entry.bad.space": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "The name cannot start or end with a space" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Tên không được bắt đầu hoặc kết thúc bằng dấu cách" } }
+      }
+    },
+    "files.entry.bad.control": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "The name cannot contain control characters" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Tên không được chứa ký tự điều khiển" } }
+      }
+    },
+    "files.entry.bad.separator": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "The name cannot contain / or \\" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Tên không được chứa / hoặc \\" } }
+      }
+    },
+    "files.entry.bad.character": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "The name cannot contain < > : \" | ? *" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Tên không được chứa < > : \" | ? *" } }
+      }
+    },
+    "files.entry.bad.reserved": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "This name is reserved" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Tên này đã được giữ trước" } }
+      }
+    },
+    "files.entry.bad.dot": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "The name cannot end with a dot" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Tên không được kết thúc bằng dấu chấm" } }
+      }
+    },
+    "files.entry.bad.device": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "This name is reserved by the system" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Tên này do hệ thống giữ" } }
+      }
+    },
+    "files.entry.bad.long": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "The name is too long" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Tên quá dài" } }
+      }
+    },
+    "files.access.allow": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Allow folder %@" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Cho phép thư mục %@" } }
+      }
+    },
+    "files.access.refused": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Access was refused." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đã từ chối cấp quyền." } }
+      }
+    },
+    "files.draft.retry": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Retry" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Thử lại" } }
+      }
+    },
     "usage.sort.asc": {
       "extractionState": "manual",
       "localizations": {

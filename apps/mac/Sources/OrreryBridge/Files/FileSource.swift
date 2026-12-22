@@ -58,7 +58,7 @@ public struct LocalFileSource: FileSource {
             }
             return FileSort.sorted(items.map { u in
                 let v = try? u.resourceValues(forKeys: Set(keys))
-                return FileEntry(name: u.lastPathComponent, path: u.path, isDirectory: v?.isDirectory ?? false, size: v?.fileSize.map(Int64.init))
+                return FileEntry(name: u.lastPathComponent, path: (dir as NSString).appendingPathComponent(u.lastPathComponent), isDirectory: v?.isDirectory ?? false, size: v?.fileSize.map(Int64.init))
             })
         }
     }

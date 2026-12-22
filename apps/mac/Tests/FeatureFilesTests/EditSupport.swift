@@ -11,6 +11,18 @@ final class DiskChannels: Channels, @unchecked Sendable {
     private var forced: [String: [JSONValue]] = [:]
     private var broken: Set<String> = []
     var watchOk = true
+    private var stored: [String: [String: JSONValue]] = [:]
+
+    var drafts: [[String: JSONValue]] { lock.withLock { stored.keys.sorted().compactMap { stored[$0] } } }
+
+    func seed(_ path: String, owner: String, text: String, root: String, baseMtime: Double, seq: Double = 1) {
+        lock.withLock {
+            stored[path + "|" + owner] = [
+                "path": .string(path), "owner": .string(owner), "text": .string(text), "root": .string(root),
+                "baseMtime": .number(baseMtime), "seq": .number(seq), "time": .number(1_700_000_000_000),
+            ]
+        }
+    }
 
     func hold(_ channel: String) { lock.withLock { _ = held.insert(channel) } }
 
@@ -59,8 +71,72 @@ final class DiskChannels: Channels, @unchecked Sendable {
         case "ccm:file-write": write(args[0])
         case "ccm:create-entry": create(args[0])
         case "ccm:watch": .bool(watchOk)
+        case "ccm:draft-write": draftWrite(args[0])
+        case "ccm:draft-list": draftList(args[0])
+        case "ccm:draft-read": draftRead(args[0])
+        case "ccm:draft-delete": draftDelete(args[0])
+        case "ccm:rename-entry": rename(args[0])
+        case "ccm:trash-entry": trash(args[0])
         default: .bool(true)
         }
+    }
+
+    static func no(_ error: String, _ reason: String? = nil) -> JSONValue {
+        var o: [String: JSONValue] = ["ok": .bool(false), "error": .string(error)]
+        if let reason { o["reason"] = .string(reason) }
+        return .object(o)
+    }
+
+    private static let yes = JSONValue.object(["ok": .bool(true)])
+
+    private func draftWrite(_ o: JSONValue) -> JSONValue {
+        guard case .object(let all) = o, let path = o["path"]?.string, let owner = o["owner"]?.string else { return Self.no("denied") }
+        let key = path + "|" + owner
+        return lock.withLock {
+            if let old = stored[key]?["seq"]?.number, old > o["seq"]?.number ?? 0 { return Self.no("stale") }
+            var row = all
+            row["time"] = .number(1_700_000_000_000)
+            row["live"] = nil
+            stored[key] = row
+            return Self.yes
+        }
+    }
+
+    private func draftList(_ o: JSONValue) -> JSONValue {
+        let only = o["path"]?.string
+        let rows = drafts.filter { only == nil || $0["path"]?.string == only }.map { d -> JSONValue in
+            var row = d
+            let path = d["path"]?.string ?? ""
+            if only != nil { row["changed"] = .bool(Self.mtime(path) != d["baseMtime"]?.number) }
+            row["text"] = nil
+            return .object(row)
+        }
+        return .object(["ok": .bool(true), "drafts": .array(rows)])
+    }
+
+    private func draftRead(_ o: JSONValue) -> JSONValue {
+        let key = (o["path"]?.string ?? "") + "|" + (o["owner"]?.string ?? "")
+        guard let row = lock.withLock({ stored[key] }), let text = row["text"] else { return Self.no("missing") }
+        return .object(["ok": .bool(true), "text": text])
+    }
+
+    private func draftDelete(_ o: JSONValue) -> JSONValue {
+        let key = (o["path"]?.string ?? "") + "|" + (o["owner"]?.string ?? "")
+        lock.withLock { stored[key] = nil }
+        return Self.yes
+    }
+
+    private func rename(_ o: JSONValue) -> JSONValue {
+        let path = o["path"]?.string ?? ""
+        let to = (path as NSString).deletingLastPathComponent + "/" + (o["name"]?.string ?? "")
+        if FileManager.default.fileExists(atPath: to) { return Self.no("exists") }
+        do { try FileManager.default.moveItem(atPath: path, toPath: to) } catch { return Self.no("missing") }
+        return Self.yes
+    }
+
+    private func trash(_ o: JSONValue) -> JSONValue {
+        do { try FileManager.default.removeItem(atPath: o["path"]?.string ?? "") } catch { return Self.no("missing") }
+        return Self.yes
     }
 
     static func mtime(_ path: String) -> Double? {
@@ -88,7 +164,11 @@ final class DiskChannels: Channels, @unchecked Sendable {
     private func create(_ o: JSONValue) -> JSONValue {
         let path = (o["parent"]?.string ?? "") + "/" + (o["name"]?.string ?? "")
         if FileManager.default.fileExists(atPath: path) { return .object(["ok": .bool(false), "error": .string("exists")]) }
-        TempDir.put(path, "", at: 1_700_000_500_000)
+        if o["kind"]?.string == "directory" {
+            try? FileManager.default.createDirectory(atPath: path, withIntermediateDirectories: false)
+        } else {
+            TempDir.put(path, "", at: 1_700_000_500_000)
+        }
         return .object(["ok": .bool(true)])
     }
 }

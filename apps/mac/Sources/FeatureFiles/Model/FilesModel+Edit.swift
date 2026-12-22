@@ -26,6 +26,8 @@ extension FilesModel {
             path: path, view: view, root: inside ? root : (path as NSString).deletingLastPathComponent,
             hub: desk.hub, autoSave: { [weak desk] in desk?.autoSave() ?? AutoSavePrefs() }
         )
+        next.drafts = desk.drafts.queue
+        next.draftTiming = desk.drafts.timing
         next.onState = { [weak desk] in desk?.report() }
         next.onProceed = { [weak self] to in self?.leftEdit(to) }
         edit = next
@@ -68,6 +70,7 @@ extension FilesModel {
 
     public func close() {
         closed = true
+        forgetOffer()
         edit?.detach()
         dropEdit()
         watch?.want(nil)

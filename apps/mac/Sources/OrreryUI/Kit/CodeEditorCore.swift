@@ -83,6 +83,13 @@ final class EditorCore: NSObject, NSTextViewDelegate, NSTextStorageDelegate {
 
     func markWrap(_ on: Bool) { wraps = on }
 
+    func replaceAll(_ text: String) {
+        let all = NSRange(location: 0, length: (textView.string as NSString).length)
+        guard textView.shouldChangeText(in: all, replacementString: text) else { return }
+        textView.textStorage?.replaceCharacters(in: all, with: NSAttributedString(string: text, attributes: textView.typingAttributes))
+        textView.didChangeText()
+    }
+
     func setText(_ text: String, path: String?) {
         self.path = path
         suppress = true

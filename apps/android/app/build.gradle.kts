@@ -158,6 +158,7 @@ baselineProfile {
 tasks.withType<Test>().configureEach {
     systemProperty("jna.library.path", rustOut.get().dir("host").asFile.path)
     systemProperty("orrery.repo", repoRoot.path)
+    systemProperty("user.timezone", "Asia/Ho_Chi_Minh")
     maxHeapSize = "1g"
 }
 

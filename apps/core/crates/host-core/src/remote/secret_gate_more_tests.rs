@@ -7,6 +7,8 @@ use super::role::Role;
 use super::secret_gate_tests::*;
 use super::test_util::*;
 use super::viewer_tests::{ask, engine, git};
+#[cfg(windows)]
+use super::viewer_tests::open;
 use crate::sync::lock;
 
 fn commit_cmd(repo: &Repo, message: &str) -> Value {

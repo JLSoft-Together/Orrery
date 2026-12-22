@@ -138,7 +138,7 @@ fn auto_pass_moves_only_files_newer_than_the_switch_and_broadcasts() {
     put(&dl, "new.png", 10);
     let mut moved = false;
     for _ in 0..40 {
-        if dl.join("Ảnh").join("new.png").exists() {
+        if dl.join("Ảnh").join("new.png").exists() && !lock(&events).is_empty() {
             moved = true;
             break;
         }

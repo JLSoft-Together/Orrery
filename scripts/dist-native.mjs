@@ -325,7 +325,7 @@ export function macSteps(c) {
     steps.push(
       cmdStep('core', `[${arch.label}] mac-core --release (xcframework + sidecar)`, 'node', [path.join(ROOT, 'scripts', 'mac-core.mjs'), '--release'], { spec: 2, env: { NATIVE_ARCH_ACTUAL: arch.xcode, ORRERY_CHANNEL: c.o.channel, ...updaterKeyEnv(c.o.channel, process.env) } }),
       cmdStep('xcodegen', `[${arch.label}] xcodegen generate`, 'xcodegen', ['generate'], { spec: 3, cwd: MAC }),
-      cmdStep('archive', `[${arch.label}] xcodebuild archive ${c.info.scheme}`, 'xcodebuild', ['-project', 'Orrery.xcodeproj', '-scheme', c.info.scheme, '-configuration', 'Release', '-destination', 'generic/platform=macOS', `ARCHS=${arch.xcode}`, 'ONLY_ACTIVE_ARCH=NO', 'CODE_SIGN_IDENTITY=-', '-archivePath', d.archive, 'archive'], { spec: 3, cwd: MAC }),
+      cmdStep('archive', `[${arch.label}] xcodebuild archive ${c.info.scheme}`, 'xcodebuild', ['-project', 'Orrery.xcodeproj', '-scheme', c.info.scheme, '-configuration', 'Release', '-destination', 'generic/platform=macOS', `ARCHS=${arch.xcode}`, 'ONLY_ACTIVE_ARCH=NO', 'CODE_SIGN_IDENTITY=-', '-skipPackagePluginValidation', '-archivePath', d.archive, 'archive'], { spec: 3, cwd: MAC }),
       jsStep('embed', `[${arch.label}] Chép app từ archive, nhúng apk + layout-daemon vào Resources`, () => embedMac(d), { spec: 4 }),
     )
     for (const [cmd, args] of codesignPlan(d.stagedApp, d.entitlements)) steps.push(cmdStep('codesign', `[${arch.label}] ${cmd} ${path.basename(args[args.length - 1])} (ad-hoc, không --deep, không hardened runtime)`, cmd, args, { spec: 4 }))

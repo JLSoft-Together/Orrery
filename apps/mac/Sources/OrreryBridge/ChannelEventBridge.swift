@@ -12,6 +12,7 @@ public final class ChannelEventBridge: ChannelEventCallback {
     public static let setupEvents = ["ccm:accounts-login", "ccm:accounts-changed", "ccm:telegram-event", "ccm:remote-changed"]
     public static let diskToolEvents = [
         "ccm:diskclean-progress", "ccm:diskmap-dupes-progress", "ccm:diskmap-dupes-done", "ccm:diskmove-progress", "ccm:diskmap-snap-new", "ccm:diskmap-schedule",
+        "ccm:agentdata-event", "ccm:organize-changed",
     ]
     public static let forwarded = [
         updateEvent, runEvent, diskProgressEvent, diskDoneEvent, previewChangedEvent, editorSaveAllEvent, editorDraftFlushEvent,

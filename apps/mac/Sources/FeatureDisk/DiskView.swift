@@ -20,7 +20,23 @@ public struct DiskView: View {
         case .snapshots: SnapView(model: model.tools.snap)
         case .move: MoveView(model: model.tools.move)
         case .memory: MemoryView(model: model.tools.memory)
+        case .organize: OrganizeView(model: model.tools.organize)
+        case .agent: AgentDataView(model: model.tools.agent)
         }
+    }
+
+    private var tabs: some View {
+        ViewThatFits(in: .horizontal) {
+            tabRow(DiskTab.allCases)
+            VStack(alignment: .leading, spacing: Space.xs) {
+                tabRow(Array(DiskTab.allCases.prefix(5)))
+                tabRow(Array(DiskTab.allCases.dropFirst(5)))
+            }
+        }
+    }
+
+    private func tabRow(_ list: [DiskTab]) -> some View {
+        Segmented(list.map { ($0, L.s("m6.tab.\($0.rawValue)")) }, selection: Binding(get: { model.tools.tab }, set: { model.tools.tab = $0 }), label: L.s("m6.tab.label"))
     }
 
     public init(model: DiskModel) {
@@ -38,9 +54,7 @@ public struct DiskView: View {
                     if let e = model.unavailable {
                         EmptyState(.disk, title: L.s("disk.unavailable.title"), message: L.s(e.key) + (e.detail.isEmpty ? "" : " " + e.detail))
                     } else {
-                        Segmented(
-                            DiskTab.allCases.map { ($0, L.s("m6.tab.\($0.rawValue)")) }, selection: Binding(get: { model.tools.tab }, set: { model.tools.tab = $0 }), label: L.s("m6.tab.label")
-                        )
+                        tabs
                         content
                     }
                 }
@@ -48,6 +62,9 @@ public struct DiskView: View {
             }
         }
         .elevation(.raised, surface: .surface)
+        .overlay {
+            if model.tools.tab == .organize { OrganizeConfirm(model: model.tools.organize) }
+        }
         .task {
             model.tools.start()
             await model.reload()

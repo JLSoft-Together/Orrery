@@ -68,6 +68,33 @@ final class DataSceneTests: XCTestCase {
         }
     }
 
+    func testDiskOrganize() async {
+        await SceneHarness.run(SceneSpec(id: "disk-organize", themes: [.orreryLight, .orreryDark])) { _, _ in
+            let decode = { (text: String) in try! JSONDecoder().decode(JSONValue.self, from: Data(text.utf8)) }
+            var replies = DiskFixtures.replies
+            replies["ccm:organize-state"] = decode(#"{"settings":{"sources":["/Users/demo/Downloads"],"source":"/Users/demo/Downloads","mode":"type","kinds":["image","doc","archive"],"rules":[],"auto":false},"sources":[{"path":"/Users/demo/Downloads","label":"downloads","ok":true},{"path":"/Volumes/Old/Drop","label":"custom","ok":false,"reason":"missing"}],"runs":[]}"#)
+            let m = DiskModel(hub: ChannelHub(channels: FakeChannels(replies)))
+            await m.reload()
+            m.tools.tab = .organize
+            await m.tools.organize.open()
+            return DiskView(model: m)
+        }
+    }
+
+    func testDiskAgentData() async {
+        await SceneHarness.run(SceneSpec(id: "disk-agent", themes: [.orreryLight, .orreryDark])) { _, _ in
+            let decode = { (text: String) in try! JSONDecoder().decode(JSONValue.self, from: Data(text.utf8)) }
+            var replies = DiskFixtures.replies
+            replies["ccm:agentdata-state"] = decode(#"{"places":[{"agent":"claude","root":"/Users/demo/.claude","exists":true,"linkTarget":null,"move":null},{"agent":"codex","root":"/Users/demo/.codex","exists":true,"linkTarget":"/Volumes/Data/.codex","move":{"target":"/Volumes/Data/.codex","backup":"/Users/demo/.codex.orrery-moved-1","phase":"linked","originalDeleted":false}}],"claudeApp":null,"busy":null,"recovered":[]}"#)
+            replies["ccm:agentdata-scan"] = decode(#"[{"agent":"claude","root":"/Users/demo/.claude","exists":true,"files":4210,"bytes":2362232012,"groups":[{"id":"transcripts","kind":"history","cleanable":false,"idleOnly":false,"files":3100,"bytes":1825361100,"entries":[]},{"id":"debugLogs","kind":"cache","cleanable":true,"idleOnly":false,"files":900,"bytes":429496729,"entries":[]},{"id":"shellSnapshots","kind":"cache","cleanable":true,"idleOnly":true,"files":210,"bytes":107374182,"entries":[]}]}]"#)
+            let m = DiskModel(hub: ChannelHub(channels: FakeChannels(replies)))
+            await m.reload()
+            m.tools.tab = .agent
+            await m.tools.agent.open()
+            return DiskView(model: m)
+        }
+    }
+
     func testPrompts() async {
         await SceneHarness.run(SceneSpec(id: "prompts")) { _, _ in
             let d = SnapDefaults.make("scene-pr")

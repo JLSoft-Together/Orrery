@@ -3,7 +3,7 @@ import OrreryBridge
 import OrreryUI
 @testable import FeatureDisk
 
-private final class GateChannels: Channels, @unchecked Sendable {
+final class GateChannels: Channels, @unchecked Sendable {
     let fake: FakeChannels
     private let lock = NSLock()
     private var held: Set<String>
@@ -28,11 +28,11 @@ private final class GateChannels: Channels, @unchecked Sendable {
     }
 }
 
-private func json(_ text: String) -> JSONValue {
+func json(_ text: String) -> JSONValue {
     try! JSONDecoder().decode(JSONValue.self, from: Data(text.utf8))
 }
 
-private func sent(_ fake: FakeChannels, _ channel: String) -> [[JSONValue]] {
+func sent(_ fake: FakeChannels, _ channel: String) -> [[JSONValue]] {
     fake.calls.filter { $0.0 == channel }.map(\.1)
 }
 

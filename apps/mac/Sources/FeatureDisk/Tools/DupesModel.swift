@@ -31,6 +31,7 @@ public final class DupesModel {
     public private(set) var notice: ToolNotice?
     public let outcome = DiskOutcome()
     @ObservationIgnored private var generation = 0
+    @ObservationIgnored private var stale = 0
 
     public init(hub: ChannelHub) {
         self.hub = hub
@@ -57,7 +58,11 @@ public final class DupesModel {
         selection.clear()
         outcome.clear()
         let reply = await hub.call("ccm:diskmap-dupes", [.object(["level": .string("balanced")])])
-        guard mine == generation, running else { return }
+        guard mine == generation, running else {
+            if case .success(let v) = reply, ToolParse.flag(v["started"]) { return }
+            stale = max(stale - 1, 0)
+            return
+        }
         switch reply {
         case .failure(let e):
             running = false
@@ -74,6 +79,7 @@ public final class DupesModel {
     public func cancel() async {
         guard running else { return }
         generation += 1
+        stale += 1
         running = false
         progress = nil
         notice = .cancelled
@@ -100,6 +106,10 @@ public final class DupesModel {
     }
 
     func handle(_ ev: ChannelEvent) {
+        if stale > 0 {
+            if ev.name == "ccm:diskmap-dupes-done" { stale -= 1 }
+            return
+        }
         guard running else { return }
         let p = ev.payload
         if ev.name == "ccm:diskmap-dupes-progress" {

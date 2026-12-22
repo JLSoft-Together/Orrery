@@ -3,7 +3,7 @@ import Observation
 import OrreryBridge
 
 public enum DiskTab: String, Sendable, CaseIterable {
-    case files, clean, dupes, apps, snapshots, move, memory
+    case files, clean, dupes, apps, snapshots, move, memory, organize, agent
 }
 
 @MainActor
@@ -16,6 +16,8 @@ public final class DiskTools {
     public let snap: SnapModel
     public let move: MoveModel
     public let memory: MemoryModel
+    public let organize: OrganizeModel
+    public let agent: AgentDataModel
     @ObservationIgnored private let hub: ChannelHub
     @ObservationIgnored private var listener: UUID?
 
@@ -27,6 +29,8 @@ public final class DiskTools {
         snap = SnapModel(hub: hub)
         move = MoveModel(hub: hub)
         memory = MemoryModel(hub: hub)
+        organize = OrganizeModel(hub: hub)
+        agent = AgentDataModel(hub: hub)
     }
 
     public func start() {
@@ -36,6 +40,8 @@ public final class DiskTools {
             self?.dupes.handle(ev)
             self?.snap.handle(ev)
             self?.move.handle(ev)
+            self?.organize.handle(ev)
+            self?.agent.handle(ev)
         }
     }
 }

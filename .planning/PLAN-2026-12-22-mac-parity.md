@@ -32,7 +32,7 @@ Chủ nhân 22/12: "Làm tiếp mac". Làm trên máy mac, mỗi lúc 1 subagent
 | M4 | Accounts, Telegram, ghép điện thoại + relay + push + share link | M0 | XONG MỘT PHẦN: account, GitHub, Telegram, ghép điện thoại. Còn M4b: relay, push, link chia sẻ, gửi APK; giờ yên lặng, tóm tắt, mẫu trả lời Telegram |
 | M5 | Run: sửa / nhập config, problem bar, build check, so APK, release-check, cài APK vào máy | M1a | |
 | M6 | Disk: dọn rác, app, trùng lặp, snapshot, chuyển ổ, RAM | M0 | XONG trừ sunburst |
-| M7 | Disk: Organize, dữ liệu agent | M6 | |
+| M7 | Disk: Organize, dữ liệu agent | M6 | XONG |
 | M8 | So sánh hai đoạn chữ, hai worktree; outline / usages | M1, M3 | |
 | M9 | Agent tools: extensions, quyền, ghi chú, memory doctor | M0 | |
 | M11 | Ngoài các gói trên: khôi phục backup, bug report, onboarding statusline / hooks, preview Layout / Flutter | M1b | |

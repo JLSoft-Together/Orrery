@@ -13,14 +13,15 @@
 | `apps/core/crates/core-desk/src/preview/log.rs` | Git Log (đồ thị, refs, filter) |
 | `apps/core/crates/core-desk/src/preview/branches.rs` | tạo / fast-forward / fetch / xoá nhánh, push range |
 | `apps/core/crates/core-desk/src/preview/worktrees.rs` | worktree; `take_file` kiểm lại sau hộp hỏi (`take_blocker`, lỗi `dirty` / `stale`), test `worktrees_take_tests.rs` |
-| `apps/core/crates/core-desk/src/preview/checkpoints.rs` | checkpoint theo turn |
+| `apps/core/crates/core-desk/src/preview/checkpoints.rs` | checkpoint theo turn; `file_diff` không có `to` = so với cây làm việc, trả `seen`; `revert_live_hunk` từ chối `stale` khi file khác `seen`; cùng giây thì sắp thêm theo tên ref |
 | `apps/core/crates/core-desk/src/preview/history.rs` | Local History |
 | `apps/core/crates/core-desk/src/preview/explorer.rs` | cây Explorer, list-dir |
 | `apps/core/crates/core-desk/src/preview/search.rs` | tìm trong file, tìm session |
 | `apps/core/crates/core-desk/src/preview/secrets.rs` | `scan_staged`, `scan_push` (chặn lộ token khi commit / push) |
 | `.../preview/secrets/{walk,blobs,run}.rs` | đọc diff (đường dẫn octal, dòng dài theo đoạn 16 KB chồng 1 KB), đọc thử mọi blob git báo nhị phân (`cat-file --batch`, không lọc theo attr), text thì quét lại với `--text --full-history`; thiếu blob nào thì `partial`, chạy quét trong 16 MB / 20 s; bản `_strict` chỉ nhận allow đã có trên remote |
 | `.../preview/ipc_guard.rs` | kênh nội bộ `desk:git-{push,commit}-{check,pinned}` cho điện thoại: quét, trả dấu vân tay, chỉ chạy khi còn khớp |
-| `apps/core/crates/core-desk/src/preview/deny.rs`, `perm.rs` | quyền deny / permission advisor |
+| `apps/core/crates/core-desk/src/preview/deny.rs`, `perm.rs` | quyền deny / permission advisor; diff trong hộp hỏi qua `shown_diff` (che secret) |
+| `apps/core/crates/core-desk/src/preview/take_undo.rs` | hoàn tác `wt-take` (`ccm:wt-take-undo`); win-compare.md |
 | `apps/core/crates/core-desk/src/preview/i18n.rs` | quét chuỗi i18n dự án |
 | `apps/core/crates/core-desk/src/preview/envcheck.rs`, `scripts.rs`, `checks.rs` | .env, Scripts, kiểm dự án |
 | `apps/core/crates/core-desk/src/preview/memdoctor.rs`, `memlint.rs` | kiểm file memory / CLAUDE.md |

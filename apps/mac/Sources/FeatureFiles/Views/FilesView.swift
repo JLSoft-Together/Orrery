@@ -32,6 +32,10 @@ public struct FilesView: View {
         }
         .onChange(of: model.edit.map(ObjectIdentifier.init)) { bindGoto() }
         .onAppear { bindGoto() }
+        .onChange(of: model.wantsFlutter) { _, wants in
+            if !wants { model.flutter?.close() }
+        }
+        .onDisappear { model.flutter?.close() }
         .task { await model.start() }
     }
 
@@ -162,7 +166,7 @@ public struct FilesView: View {
                             .help(L.s("files.edit.tip"))
                     }
                 }
-                if let path = model.openPath, PreviewKind.of(path) != nil, model.hasText {
+                if let path = model.openPath, model.hasText, PreviewKind.of(path) != nil || model.renderKind(path) != nil || model.isFlutterSource(path) {
                     FilterChip(L.s("m8.preview.toggle"), icon: .split, selected: model.preview) { model.preview.toggle() }
                 }
                 if model.edit != nil {
@@ -227,6 +231,13 @@ public struct FilesView: View {
                 DocPreviewPane(kind: kind, source: { model.textSnapshot }, stamp: model.outlineStamp, delayed: model.edit != nil)
                     .id(path)
                     .hairline(.leading)
+            } else if model.preview, let path = model.openPath, let kind = model.renderKind(path), let hub = model.desk?.hub, model.hasText {
+                RenderPreviewPane(model: RenderPreviewModel(root: model.root, path: path, kind: kind, hub: hub), source: { model.textSnapshot }, stamp: model.renderStamp, delayed: model.edit != nil)
+                    .id(path)
+                    .hairline(.leading)
+            } else if model.preview, let path = model.openPath, model.isFlutterSource(path), let hub = model.desk?.hub, model.hasText {
+                FlutterPreviewPane(model: model.flutterModel(hub), path: path)
+                    .hairline(.leading)
             }
         }
     }
@@ -253,9 +264,17 @@ public struct FilesView: View {
                     .kitSurface(.sunken)
             }
         case .binary(let size):
-            EmptyState(.binary, title: L.s("files.binary"), message: Self.bytes(size))
+            if let path = model.openPath, RenderRules.isImage(path) {
+                ImageFileView(path: path, root: model.root).id("\(path)|\(size)")
+            } else {
+                EmptyState(.binary, title: L.s("files.binary"), message: Self.bytes(size))
+            }
         case .tooLarge(let size):
-            EmptyState(.binary, title: L.s("files.tooLarge"), message: L.f("files.tooLarge.message", Self.bytes(size), Self.bytes(Int64(FilesModel.readLimit))))
+            if let path = model.openPath, RenderRules.isImage(path) {
+                ImageFileView(path: path, root: model.root).id("\(path)|\(size)")
+            } else {
+                EmptyState(.binary, title: L.s("files.tooLarge"), message: L.f("files.tooLarge.message", Self.bytes(size), Self.bytes(Int64(FilesModel.readLimit))))
+            }
         case .failed(let f):
             EmptyState(.error, title: L.s("files.failed"), message: L.s(f.messageKey))
         }

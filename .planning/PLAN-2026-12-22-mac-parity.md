@@ -35,7 +35,7 @@ Chủ nhân 22/12: "Làm tiếp mac". Làm trên máy mac, mỗi lúc 1 subagent
 | M7 | Disk: Organize, dữ liệu agent | M6 | XONG |
 | M8 | So sánh hai đoạn chữ, hai worktree; outline / usages | M1, M3 | XONG. Còn hở: cây YAML, F12 chỉ chạy khi đang sửa file, "Dừng" tìm kiếm chỉ bỏ kết quả |
 | M9 | Agent tools: extensions, quyền, ghi chú, memory doctor | M0 | XONG. Còn hở: `unity`, `godot-editor`, `godot-funplay` chưa có trong danh mục; tab shell tự gõ `claude` không có chip chờ limit |
-| M11 | Ngoài các gói trên: khôi phục backup, bug report, onboarding statusline / hooks, preview Layout / Flutter | M1b | XONG MỘT PHẦN: khôi phục backup, báo lỗi, quyền thư mục, hộp bật statusline / hooks. Còn: preview Layout / Flutter, sao lưu / khôi phục phần Giao diện và Cài đặt trên mac |
+| M11 | Ngoài các gói trên: khôi phục backup, bug report, onboarding statusline / hooks, preview Layout / Flutter | M1b | XONG MỘT PHẦN: khôi phục backup, báo lỗi, quyền thư mục, hộp bật statusline / hooks. Xem trước Layout / drawable / Flutter trong pane Files đã có (9-patch chỉ xem ảnh thô, không huỷ được khi đang tải). Còn: sao lưu / khôi phục phần Giao diện và Cài đặt trên mac |
 | M10 | Test cả bộ, đóng gói dmg Preview, chủ nhân thử | tất cả | |
 
 ## Luật

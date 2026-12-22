@@ -14,6 +14,27 @@ extension FilesModel {
         return { shown.map(\.text).joined(separator: "\n") }
     }
 
+    func renderKind(_ path: String) -> RenderKind? {
+        desk == nil ? nil : RenderRules.kind(path)
+    }
+
+    func isFlutterSource(_ path: String) -> Bool {
+        desk != nil && path.hasSuffix(".dart") && RenderRules.inside(path, root: root)
+    }
+
+    var wantsFlutter: Bool {
+        preview && openPath.map(isFlutterSource) == true
+    }
+
+    func flutterModel(_ hub: ChannelHub) -> FlutterPreviewModel {
+        if let flutter { return flutter }
+        let made = FlutterPreviewModel(hub: hub)
+        flutter = made
+        return made
+    }
+
+    var renderStamp: String { "\(outlineStamp)|\(textRevision)" }
+
     public var outlineStamp: String {
         "\(openPath ?? "")|\(edit?.state.revision ?? 0)|\(edit == nil ? lines.count : -1)|\(viewer == .text)"
     }

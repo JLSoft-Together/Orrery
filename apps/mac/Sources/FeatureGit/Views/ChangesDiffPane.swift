@@ -48,7 +48,9 @@ struct ChangesDiffPane: View {
     }
 
     @ViewBuilder private var diff: some View {
-        if model.rows.isEmpty {
+        if let picture = model.picture, picture.path == model.selected {
+            PictureDiffView(picture: picture)
+        } else if model.rows.isEmpty {
             if model.diffLoading {
                 ShimmerRows().padding(Space.xl).frame(maxHeight: .infinity, alignment: .top)
             } else {

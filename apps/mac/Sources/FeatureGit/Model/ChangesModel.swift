@@ -42,7 +42,11 @@ public final class ChangesModel {
     @ObservationIgnored public var unsaved: (@MainActor (String) -> Bool)?
     public internal(set) var canAmend = false
     public internal(set) var amendHead: String?
+    @ObservationIgnored var amendText: String?
+    @ObservationIgnored var amendToken = 0
     public internal(set) var stashes: StashPanelState?
+    public internal(set) var checkpoints: CheckpointModel?
+    public internal(set) var picture: ChangePicture?
     @ObservationIgnored var stashSeq = 0
     @ObservationIgnored let core: CoreRepo?
     @ObservationIgnored var coreReady = false
@@ -179,10 +183,12 @@ public final class ChangesModel {
         if layout == .split { await recompute() }
         diffLoading = false
         comments.reconcile(path: change.path, rows: rows)
+        await loadPicture(change, mine)
     }
 
     func clearDiff() {
         selected = nil
+        picture = nil
         rows = []
         added = 0
         removed = 0

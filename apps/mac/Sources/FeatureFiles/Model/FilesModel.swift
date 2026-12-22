@@ -47,6 +47,8 @@ public final class FilesModel {
     @ObservationIgnored var offerToken = 0
     @ObservationIgnored var entryToken = 0
     public internal(set) var history: HistoryState?
+    public internal(set) var blame: BlameState?
+    @ObservationIgnored var blameToken = 0
     @ObservationIgnored var historyToken = 0
     @ObservationIgnored var lastFolder: String?
     @ObservationIgnored var retryApply: Duration = .milliseconds(200)
@@ -155,6 +157,7 @@ public final class FilesModel {
                 lines = built.1
                 viewer = .text
                 search(keeping: quiet ? cursor : 0)
+                followBlame()
             case .binary(let size): viewer = .binary(size)
             case .tooLarge(let size): viewer = .tooLarge(size)
             }
@@ -166,6 +169,8 @@ public final class FilesModel {
     func closeDocument() {
         openToken += 1
         editToken += 1
+        blameToken += 1
+        blame = nil
         forgetOffer()
         openPath = nil
         viewer = .none

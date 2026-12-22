@@ -26,7 +26,18 @@ public struct CodeLine: Sendable, Equatable, Identifiable {
     }
 }
 
+public struct CodeNote: Sendable, Equatable {
+    public var text: String
+    public var tip: String
+
+    public init(text: String, tip: String) {
+        self.text = text
+        self.tip = tip
+    }
+}
+
 public struct CodeLineStyle: Sendable, Equatable {
+    public var notes: [CodeNote]?
     public var language: SyntaxLanguage?
     public var wrap: Bool
     public var twoGutters: Bool

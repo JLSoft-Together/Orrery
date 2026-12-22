@@ -116,6 +116,7 @@ public protocol GitSource: Sendable {
     func numstat(repo: String) async throws -> [String: GitNumstat]
     func root(repo: String) async -> String
     func head(repo: String) async -> String
+    func headMessage(repo: String) async -> String
     func stamp(repo: String, change: GitFileChange) async -> String
     func discardGroup(repo: String, change: GitFileChange, staged: Bool, seen: String) async throws
     func markResolved(repo: String, path: String) async throws
@@ -137,6 +138,7 @@ extension GitSource {
     public func numstat(repo: String) async throws -> [String: GitNumstat] { [:] }
     public func root(repo: String) async -> String { repo }
     public func head(repo: String) async -> String { "" }
+    public func headMessage(repo: String) async -> String { "" }
     public func stamp(repo: String, change: GitFileChange) async -> String { "" }
     public func discardGroup(repo: String, change: GitFileChange, staged: Bool, seen: String) async throws { throw GitError.unavailable }
     public func markResolved(repo: String, path: String) async throws { throw GitError.unavailable }

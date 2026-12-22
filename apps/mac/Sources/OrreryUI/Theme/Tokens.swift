@@ -53,6 +53,7 @@ public enum Size {
     public static let trafficLights: CGFloat = 78
     public static let filesTree: CGFloat = 260
     public static let gutter: CGFloat = 44
+    public static let blame: CGFloat = 180
     public static let findField: CGFloat = 220
     public static let settingsLabel: CGFloat = 200
     public static let commentField: CGFloat = 320

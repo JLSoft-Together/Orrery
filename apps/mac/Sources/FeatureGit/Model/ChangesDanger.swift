@@ -92,19 +92,33 @@ extension ChangesModel {
         if case .success(let v) = merge, v["kind"]?.string != nil { next = false }
         canAmend = next
         if let seen = amendHead, seen != head || !next {
-            amendHead = nil
+            dropAmend()
             note = GitNote(text: L.s("git.m2.amend.moved"), error: true)
         }
     }
 
     public func setAmend(_ on: Bool) async {
+        amendToken += 1
+        let mine = amendToken
         guard on else {
-            amendHead = nil
+            dropAmend()
             return
         }
         guard canAmend, !busy else { return }
         let head = await git.head(repo: repo)
-        amendHead = head.isEmpty ? nil : head
+        let message = await git.headMessage(repo: repo)
+        guard mine == amendToken, !head.isEmpty else { return }
+        amendHead = head
+        if commitMessage.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty, !message.isEmpty {
+            commitMessage = message
+            amendText = message
+        }
+    }
+
+    func dropAmend() {
+        amendHead = nil
+        if let amendText, commitMessage == amendText { commitMessage = "" }
+        amendText = nil
     }
 
     func commitAmend() async {
@@ -120,6 +134,7 @@ extension ChangesModel {
             switch CoreRepo.settled(await core.call("ccm:git-commit", [.object(req)])) {
             case .success(let v):
                 commitMessage = ""
+                amendText = nil
                 note = GitNote(text: L.f("git.commit.done", v["subject"]?.string ?? ""), error: false)
             case .failure(let e):
                 if !e.cancelled { note = GitNote(text: Self.amendError(e), error: true) }

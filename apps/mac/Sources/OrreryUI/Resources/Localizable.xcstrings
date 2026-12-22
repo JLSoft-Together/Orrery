@@ -42921,6 +42921,461 @@
         "en": { "stringUnit": { "state": "translated", "value": "Restore failed. The file was not changed." } },
         "vi": { "stringUnit": { "state": "translated", "value": "Khôi phục lỗi. File chưa bị đổi." } }
       }
+    },
+    "files.m2b.blame.hide": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Hide blame" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Ẩn blame" } }
+      }
+    },
+    "git.m2b.cp.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Checkpoints" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Checkpoint" } }
+      }
+    },
+    "git.m2b.cp.open": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Checkpoints and turn review" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Checkpoint và xem lại turn" } }
+      }
+    },
+    "git.m2b.cp.take": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Take checkpoint" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Tạo checkpoint" } }
+      }
+    },
+    "git.m2b.cp.enable": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Enable checkpoints" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Bật checkpoint" } }
+      }
+    },
+    "git.m2b.cp.disable": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Disable checkpoints" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Tắt checkpoint" } }
+      }
+    },
+    "git.m2b.cp.enableTitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Enable checkpoints for this project?" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Bật checkpoint cho project này?" } }
+      }
+    },
+    "git.m2b.cp.disableTitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Disable checkpoints for this project?" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Tắt checkpoint cho project này?" } }
+      }
+    },
+    "git.m2b.cp.enableBody": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "A checkpoint is taken when each turn starts." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Mỗi turn bắt đầu sẽ lưu 1 checkpoint." } }
+      }
+    },
+    "git.m2b.cp.disableBody": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "No new checkpoint is taken, and the saved checkpoints of this project are deleted." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Không lưu checkpoint mới, và checkpoint đã lưu của project này bị xoá." } }
+      }
+    },
+    "git.m2b.cp.failed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Checkpoints are not available" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Không có checkpoint" } }
+      }
+    },
+    "git.m2b.cp.empty": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "No checkpoint yet" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Chưa có checkpoint" } }
+      }
+    },
+    "git.m2b.cp.off": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Checkpoints are off for this project" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Checkpoint đang tắt cho project này" } }
+      }
+    },
+    "git.m2b.cp.emptyBody": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Checkpoints are taken when a turn starts." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Checkpoint được tạo khi bắt đầu turn." } }
+      }
+    },
+    "git.m2b.cp.kind.before": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Before turn" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Trước turn" } }
+      }
+    },
+    "git.m2b.cp.kind.after": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "After turn" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Sau turn" } }
+      }
+    },
+    "git.m2b.cp.kind.manual": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Manual" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Thủ công" } }
+      }
+    },
+    "git.m2b.cp.scope.since": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Since then" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Từ đó đến nay" } }
+      }
+    },
+    "git.m2b.cp.scope.turn": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "This turn" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Turn này" } }
+      }
+    },
+    "git.m2b.cp.sinceHint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Files changed since this checkpoint. Restore puts one file back and asks first." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "File đổi từ checkpoint này. Khôi phục trả 1 file về và hỏi trước." } }
+      }
+    },
+    "git.m2b.cp.turnHint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Files changed in this turn. Reverting a hunk only works while the file still matches the end of the turn." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "File đổi trong turn này. Chỉ hoàn tác hunk được khi file còn khớp với cuối turn." } }
+      }
+    },
+    "git.m2b.cp.same": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Nothing changed" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Không có thay đổi" } }
+      }
+    },
+    "git.m2b.cp.hunks": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Hunks" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Hunk" } }
+      }
+    },
+    "git.m2b.cp.restore": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Restore" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Khôi phục" } }
+      }
+    },
+    "git.m2b.cp.back": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Back to files" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Về danh sách file" } }
+      }
+    },
+    "git.m2b.cp.tooLarge": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "The diff of this file is too large to split into hunks" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Diff của file này quá lớn để tách hunk" } }
+      }
+    },
+    "git.m2b.cp.noHunks": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "No hunks left" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Hết hunk" } }
+      }
+    },
+    "git.m2b.cp.revertHunk": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Revert hunk" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Hoàn tác hunk" } }
+      }
+    },
+    "git.m2b.cp.hunkReverted": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Hunk reverted" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đã hoàn tác hunk" } }
+      }
+    },
+    "git.m2b.cp.hunkStale": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "The file changed since this turn, the hunk was not reverted" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "File đã đổi sau turn này, chưa hoàn tác hunk" } }
+      }
+    },
+    "git.m2b.cp.restored": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Restored %@" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đã khôi phục %@" } }
+      }
+    },
+    "git.m2b.cp.taken": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Checkpoint saved" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đã lưu checkpoint" } }
+      }
+    },
+    "git.m2b.cp.setFailed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Could not change the checkpoint setting" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Không đổi được cài đặt checkpoint" } }
+      }
+    },
+    "git.m2b.cp.error.denied": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Orrery has no access to this folder." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Orrery không có quyền vào thư mục này." } }
+      }
+    },
+    "git.m2b.cp.error.busy": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Another checkpoint operation is running." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đang có thao tác checkpoint khác." } }
+      }
+    },
+    "git.m2b.cp.error.unknown": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "That checkpoint no longer exists." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Checkpoint này không còn." } }
+      }
+    },
+    "git.m2b.cp.error.off": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Checkpoints are off." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Checkpoint đang tắt." } }
+      }
+    },
+    "git.m2b.cp.error.unavailable": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "The core did not answer." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Core không trả lời." } }
+      }
+    },
+    "git.m2b.cp.error.failed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Git failed." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Git lỗi." } }
+      }
+    },
+    "files.m2b.blame.toggle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Show blame" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Hiện blame" } }
+      }
+    },
+    "files.m2b.blame.uncommitted": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Uncommitted" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Chưa commit" } }
+      }
+    },
+    "files.m2b.blame.err.untracked": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "No blame: this file has not been committed yet." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Không có blame: file này chưa được commit." } }
+      }
+    },
+    "files.m2b.blame.err.notRepo": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "No blame: this file is not in a git repository." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Không có blame: file này không nằm trong git repository." } }
+      }
+    },
+    "files.m2b.blame.err.tooLarge": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "No blame: the result is too large." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Không có blame: kết quả quá lớn." } }
+      }
+    },
+    "files.m2b.blame.err.denied": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "No blame: Orrery has no access to this file." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Không có blame: Orrery không có quyền đọc file này." } }
+      }
+    },
+    "files.m2b.blame.err.failed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Blame could not be read." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Không đọc được blame." } }
+      }
+    },
+    "git.m2b.image.sides": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "HEAD %@ compared with the working file %@" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "HEAD %@ so với file đang có %@" } }
+      }
+    },
+    "git.m2b.image.old": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "HEAD version" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Bản HEAD" } }
+      }
+    },
+    "git.m2b.image.new": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Working file" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "File đang có" } }
+      }
+    },
+    "git.m2b.image.added": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Added" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Thêm mới" } }
+      }
+    },
+    "git.m2b.image.deleted": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Deleted" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đã xoá" } }
+      }
+    },
+    "git.m2b.image.none": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "No image on either side" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Không bên nào có ảnh" } }
+      }
+    },
+    "git.m2b.image.err.lfs": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Stored in Git LFS, only the pointer is here." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Lưu bằng Git LFS, ở đây chỉ có pointer." } }
+      }
+    },
+    "git.m2b.image.err.tooLarge": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "The image is too large to decode." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Ảnh quá lớn để giải mã." } }
+      }
+    },
+    "git.m2b.image.err.unsupported": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "This image format is not supported." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Định dạng ảnh này chưa hỗ trợ." } }
+      }
+    },
+    "git.m2b.image.err.denied": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Orrery has no access to this file." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Orrery không có quyền đọc file này." } }
+      }
+    },
+    "git.m2b.image.err.failed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Image could not be compared" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Không so được ảnh" } }
+      }
+    },
+    "git.m2b.push.account": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "GitHub account" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Tài khoản GitHub" } }
+      }
+    },
+    "git.m2b.push.accountAuto": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Automatic" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Tự động" } }
+      }
+    },
+    "git.m2b.push.accountAutoAs": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Automatic (%@)" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Tự động (%@)" } }
+      }
+    },
+    "git.m2b.push.accountSystem": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Git Credential Manager" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Git Credential Manager" } }
+      }
+    },
+    "git.m2b.push.noteNobody": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "None of your accounts can reach %@. Git Credential Manager is used." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Không tài khoản nào của bạn vào được %@. Đang dùng Git Credential Manager." } }
+      }
+    },
+    "git.m2b.push.noteNone": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "%@ has no access to %@." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "%@ không có quyền vào %@." } }
+      }
+    },
+    "git.m2b.push.noteRead": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "%@ can read %@ but not push to it." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "%@ đọc được %@ nhưng không push được." } }
+      }
+    },
+    "git.m2b.push.accountFailed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "The account could not be saved. The previous choice is still used." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Không lưu được tài khoản. Vẫn dùng lựa chọn cũ." } }
+      }
     }
   },
   "version": "1.0"

@@ -42,6 +42,7 @@ public struct ChangesView: View {
         .overlay { confirm }
         .overlay { StashDialog(model: model) }
         .overlay { StashListDialog(model: model) }
+        .overlay { CheckpointDialog(changes: model) }
         .onAppear { model.setVisible(true) }
         .onDisappear { model.setVisible(false) }
     }
@@ -74,6 +75,10 @@ public struct ChangesView: View {
                 .help(L.s("git.stash.help"))
             if model.hasStashPanel {
                 KitButton(L.s("git.m2.stash.open"), variant: .ghost, id: "changes.stashes") { Task { await model.openStashes() } }
+            }
+            if model.hasCheckpoints {
+                IconButton(.history, label: L.s("git.m2b.cp.open"), id: "changes.checkpoints") { Task { await model.openCheckpoints() } }
+                    .help(L.s("git.m2b.cp.open"))
             }
             if let review = context.review {
                 KitButton(L.s("changes.review"), icon: .codex, disabled: model.files.isEmpty, action: review)

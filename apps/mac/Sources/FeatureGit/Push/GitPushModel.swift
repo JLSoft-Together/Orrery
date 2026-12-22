@@ -58,6 +58,8 @@ public struct PushForm: Sendable, Equatable {
     public var typed = false
     public var failure: CoreOpError?
     public var blocked: SecretStop?
+    public var accounts: PushAccounts?
+    public var savingAccount = false
 
     public var current: PushPreview? {
         guard let p = preview, !loading, p.remote == remote, p.branch == branch else { return nil }
@@ -65,7 +67,7 @@ public struct PushForm: Sendable, Equatable {
     }
 
     public var badName: Bool { (preview != nil || typed) && !GitRefName.isValid(branch) }
-    var ready: Bool { !busy && !badName && current.map { !$0.commits.isEmpty || !$0.exists } == true }
+    var ready: Bool { !busy && !savingAccount && !badName && current.map { !$0.commits.isEmpty || !$0.exists } == true }
     public var canPush: Bool { blocked == nil && ready }
     public var canPushAnyway: Bool { blocked != nil && ready && current?.head.isEmpty == false }
     public var target: String { remote + "/" + branch }
@@ -88,6 +90,8 @@ public final class GitPushModel {
     @ObservationIgnored let core: CoreRepo
     @ObservationIgnored var seq = 0
     @ObservationIgnored var opened = 0
+    @ObservationIgnored var accountSeq = 0
+    @ObservationIgnored var accountTask: Task<Void, Never>?
     @ObservationIgnored var typing: Task<Void, Never>?
     @ObservationIgnored var typingDelay: Duration = .milliseconds(250)
 
@@ -179,6 +183,7 @@ public final class GitPushModel {
             now.previewError = e
         }
         form = now
+        if now.preview != nil, now.accounts?.remote != now.remote { accountTask = Task { [weak self] in await self?.loadAccounts() } }
     }
 
     public func submit() async {
@@ -228,6 +233,7 @@ public final class GitPushModel {
     }
 
     public static func errorText(_ e: CoreOpError, name: String) -> String {
+        if e.code == "account" { return L.s("git.m2b.push.accountFailed") }
         let known = ["denied", "gone", "stale", "invalid", "exists", "no-upstream", "non-ff", "remote-rejected", "no-remote", "auth", "timeout", "unavailable", "conflict"]
         let key = "git.m2.push.error." + (known.contains(e.code) ? e.code : "failed")
         let text = L.f(key, name)

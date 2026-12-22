@@ -11,3 +11,4 @@ Không sửa `apps/win`, không sửa `apps/core` trừ `crates/ffi-swift`; cầ
 5. MCP catalog: `unity`, `godot-editor`, `godot-funplay` nếu Windows có.
 ## Phạm vi
 `FeatureDisk`, `FeatureFiles`, phần Devices của mục 4, bridge / Router extension liên quan.
+6. `Router/FilesPane.swift`: nút "Chạy check của dự án" đang chiếm hẳn 1 hàng trống trong pane Files. Khi chưa có kết quả thì để thành nút icon trên header pane Files như Windows; chỉ hiện hàng khi đang chọn / đang chạy / có kết quả. Nút HTTP tương tự: đưa lên header, không thêm hàng.

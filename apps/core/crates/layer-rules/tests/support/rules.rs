@@ -91,6 +91,7 @@ pub const FACADE: &[&str] = &[
     "prepare",
     "attach",
     "install_preview_ipc",
+    "use_layout_kit",
     "boot",
     "boot_with",
     "config_from",

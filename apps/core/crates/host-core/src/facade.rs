@@ -28,6 +28,11 @@ pub fn config_from(version: &str, args: &[String], get: &dyn Fn(&str) -> Option<
     Ok(HostConfig { version: version.to_owned(), serve: shell.serve, data_dir: shell.data_dir, core_bin: shell.core_bin, port: shell.port, app_key: shell.key })
 }
 
+pub fn use_layout_kit(cfg: &HostConfig) {
+    let exe = std::env::current_exe().ok().and_then(|p| p.parent().map(std::path::Path::to_path_buf));
+    crate::resources::apply_layout_env(&cfg.data_dir, exe.as_deref(), &crate::config::repo_root());
+}
+
 pub fn prepare(cfg: HostConfig) -> Result<Arc<HostCore>, BootError> {
     let core = HostCore::prepare(cfg)?;
     match core_prefs::Prefs::open(&core.data_dir) {

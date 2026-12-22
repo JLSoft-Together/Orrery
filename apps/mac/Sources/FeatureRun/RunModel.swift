@@ -33,8 +33,15 @@ public final class RunModel {
     public private(set) var crashes: [CrashGroup] = []
     public private(set) var error: String?
     public private(set) var busy = false
-    public var sheet: RunSheet?
+    public var sheet: RunSheet? {
+        didSet {
+            if case .env(let m) = oldValue { m.forget() }
+        }
+    }
     public internal(set) var problems = RunProblems()
+    public let checks: CheckStore
+    public var historyDelete: RunHistoryEntry?
+    public internal(set) var historyNote: String?
     @ObservationIgnored public var mask: @Sendable (String) -> String = { $0 }
     @ObservationIgnored var scanner: @Sendable ([String], String) -> [TerminalProblem] = { TerminalProblems.scan($0, cwd: $1) }
     @ObservationIgnored var scanDelay = Duration.milliseconds(500)
@@ -49,6 +56,8 @@ public final class RunModel {
 
     public init(hub: ChannelHub) {
         self.hub = hub
+        checks = CheckStore(hub: hub)
+        checks.mask = { [weak self] in self?.mask($0) ?? $0 }
     }
 
     public func listen() {
@@ -86,6 +95,9 @@ public final class RunModel {
         configs = .idle
         devices = .idle
         history = .idle
+        historyDelete = nil
+        historyNote = nil
+        checks.closePicker()
         logRefs = []
         sheet = nil
         configId = nil
@@ -208,5 +220,6 @@ extension RunModel {
 
     public func clearProblems(under root: String) {
         problems.clear(under: root)
+        checks.clear(under: root)
     }
 }

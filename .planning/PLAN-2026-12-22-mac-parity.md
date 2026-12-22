@@ -42,7 +42,7 @@ Chủ nhân 22/12: "Làm tiếp mac". Làm trên máy mac, mỗi lúc 1 subagent
 
 | Gói | Nội dung | Model | Trạng thái |
 |---|---|---|---|
-| N1 | Run: toolchain, script, thư viện, env, i18n, lịch sử, HTTP | sonnet | ĐANG LÀM |
+| N1 | Run: toolchain, script, thư viện, env, i18n, lịch sử, HTTP | sonnet | XONG, 2288 test |
 | N2 | Firebase, trang APK, worktree.json, Git tự làm mới, chip CI / limit | sonnet | ĐANG LÀM |
 | N3 | Sunburst, dữ liệu agent, YAML, F12, kênh lẻ | sonnet | |
 | N4 | Soát lại devtools, terminal, rail / Orbit / Inbox, History / Usage, Settings so với Windows; sửa phần thiếu | sonnet | |

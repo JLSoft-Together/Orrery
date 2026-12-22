@@ -29,7 +29,7 @@ Chủ nhân 22/12: "Làm tiếp mac". Làm trên máy mac, mỗi lúc 1 subagent
 | M1b | Nháp khôi phục, tạo / đổi tên / xoá, xin quyền thư mục (sonnet) | M1a | XONG, 1906 test đạt |
 | M2 | Git: push có xem trước, amend, stash pop / drop, discard all, đánh dấu hết conflict, checkpoint; lịch sử file, blame, so ảnh | M1a | XONG. Còn hở: incoming / outgoing, so ảnh trong Git Log, turn review theo session |
 | M3 | PR / CI / worktree | M2 | XONG. Còn hở: lệnh setup / cleanup của worktree (`.orrery/worktree.json`), checklist trước merge, chip CI ở header / rail |
-| M4 | Accounts, Telegram, ghép điện thoại + relay + push + share link | M0 | XONG MỘT PHẦN: account, GitHub, Telegram, ghép điện thoại. Còn M4b (chưa có code, đề bài `wp/MAC-M4b.md`): relay, push, link chia sẻ, gửi APK; giờ yên lặng, tóm tắt, mẫu trả lời Telegram |
+| M4 | Accounts, Telegram, ghép điện thoại + relay + push + share link | M0 | XONG. Còn hở: cài / gỡ file Firebase, trang tải APK app điện thoại, chia sẻ pane shell |
 | M5 | Run: sửa / nhập config, problem bar, build check, so APK, release-check, cài APK vào máy | M1a | XONG MỘT PHẦN. Còn: gỡ rồi cài lại (core có `ccm:dev-reinstall`), mở file:dòng cho config custom, banner lỗi trong pane Files |
 | M6 | Disk: dọn rác, app, trùng lặp, snapshot, chuyển ổ, RAM | M0 | XONG trừ sunburst |
 | M7 | Disk: Organize, dữ liệu agent | M6 | XONG |

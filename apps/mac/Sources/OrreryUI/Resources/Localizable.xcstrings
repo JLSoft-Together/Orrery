@@ -2461,6 +2461,867 @@
         "vi": { "stringUnit": { "state": "translated", "value": "Khi có điện thoại đã ghép, máy không ngủ để điện thoại nối tới được." } }
       }
     },
+    "m4b.err.token_invalid": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "That token is not a valid Cloudflare token" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Token Cloudflare không hợp lệ" } }
+      }
+    },
+    "m4b.err.no_account": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "No Cloudflare account found for that login" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Không tìm thấy tài khoản Cloudflare" } }
+      }
+    },
+    "m4b.err.no_token": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "No Cloudflare token saved. Paste one again" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Chưa có token Cloudflare, dán lại token" } }
+      }
+    },
+    "m4b.err.keyring": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "The system keychain is not available" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Không dùng được keychain của máy" } }
+      }
+    },
+    "m4b.err.not_configured": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Push is not set up on this computer" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Máy này chưa cài push" } }
+      }
+    },
+    "m4b.err.no_device": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "This phone has not registered for push" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Điện thoại này chưa đăng ký push" } }
+      }
+    },
+    "m4b.push.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Push notifications" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Thông báo push" } }
+      }
+    },
+    "m4b.push.configured": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Push set up" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đã cài push" } }
+      }
+    },
+    "m4b.push.setupHint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Set up once with the Firebase files, following the guide in the phone app." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "File Firebase cài 1 lần theo hướng dẫn trong app điện thoại." } }
+      }
+    },
+    "m4b.push.noPhones": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "No paired phone yet." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Chưa ghép điện thoại nào." } }
+      }
+    },
+    "m4b.push.none": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Not registered for push" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Chưa đăng ký push" } }
+      }
+    },
+    "m4b.push.phoneHint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Via %@, %@." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Qua %@, %@." } }
+      }
+    },
+    "m4b.push.contentOn": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "content included" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "có nội dung" } }
+      }
+    },
+    "m4b.push.contentOff": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "content hidden" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "ẩn nội dung" } }
+      }
+    },
+    "m4b.push.test": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Send test" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Gửi thử" } }
+      }
+    },
+    "m4b.push.sent": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Test notification sent" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đã gửi thông báo thử" } }
+      }
+    },
+    "m4b.push.include": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Include content for %@" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Gửi kèm nội dung tới %@" } }
+      }
+    },
+    "m4b.push.includeHint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Turn off to block it from this computer. Content is sent only when the phone also allows it." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Tắt để chặn từ máy này. Nội dung chỉ gửi khi điện thoại cũng cho phép." } }
+      }
+    },
+    "m4b.push.includePhoneOff": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Turned off on the phone" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đang tắt trên điện thoại" } }
+      }
+    },
+    "m4b.push.includeOld": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "The app on this phone cannot receive content yet. Update the phone app." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "App trên điện thoại này chưa nhận được nội dung, cần cập nhật app." } }
+      }
+    },
+    "m4b.push.includeTitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Include content for %@?" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Gửi kèm nội dung tới %@?" } }
+      }
+    },
+    "m4b.push.includeBody": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Notifications to %@ will carry the agent, session, project and pending question, secrets masked, max 120 characters." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Thông báo tới %@ sẽ có agent, phiên, project và câu hỏi đang chờ, đã che secret, max 120 ký tự." } }
+      }
+    },
+    "m4b.push.includeOk": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Include content" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Gửi kèm nội dung" } }
+      }
+    },
+    "m4b.share.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Share links" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Link chia sẻ" } }
+      }
+    },
+    "m4b.share.hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "View-only link for someone else: pane list, status and masked chat. Single-use ticket, 30 minutes to 24 hours." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Link chỉ xem cho người khác: danh sách pane, trạng thái và chat đã che. Vé dùng 1 lần, 30 phút tới 24 giờ." } }
+      }
+    },
+    "m4b.share.needRelay": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Share links need Remote on and the relay ready." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Link chia sẻ cần bật Remote và relay đã sẵn sàng." } }
+      }
+    },
+    "m4b.share.created": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "New link" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Link mới" } }
+      }
+    },
+    "m4b.share.createdHint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Shown only here, %@ left. Copy it now." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Chỉ hiện ở đây, còn %@. Chép ngay." } }
+      }
+    },
+    "m4b.share.copy": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Copy link" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Chép link" } }
+      }
+    },
+    "m4b.share.close": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Close" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đóng" } }
+      }
+    },
+    "m4b.share.empty": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "No open link." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Không có link nào đang mở." } }
+      }
+    },
+    "m4b.share.linkDetail": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "%@ panes, %@ left" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "%@ pane, còn %@" } }
+      }
+    },
+    "m4b.share.state.open": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Open" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đang mở" } }
+      }
+    },
+    "m4b.share.state.waiting": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Not opened yet" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Chưa mở" } }
+      }
+    },
+    "m4b.share.state.used": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Used" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đã dùng" } }
+      }
+    },
+    "m4b.share.state.expired": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Expired" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Hết hạn" } }
+      }
+    },
+    "m4b.share.revoke": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Revoke" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Thu hồi" } }
+      }
+    },
+    "m4b.share.revokeTitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Revoke this share link?" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Thu hồi link chia sẻ này?" } }
+      }
+    },
+    "m4b.share.revokeBody": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "The guest is disconnected at once and the link stops working." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Khách bị ngắt ngay và link ngừng chạy." } }
+      }
+    },
+    "m4b.share.noPanes": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "No running Claude or Codex pane to share." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Không có pane Claude hay Codex đang chạy để chia sẻ." } }
+      }
+    },
+    "m4b.share.pick": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Panes to share" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Pane chia sẻ" } }
+      }
+    },
+    "m4b.share.ttl": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Expires after" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Hết hạn sau" } }
+      }
+    },
+    "m4b.share.ttl.min": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "%@ min" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "%@ phút" } }
+      }
+    },
+    "m4b.share.ttl.hour": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "%@ h" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "%@ giờ" } }
+      }
+    },
+    "m4b.share.create": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Create link" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Tạo link" } }
+      }
+    },
+    "m4b.share.createTitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Share %@ panes for %@?" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Chia sẻ %@ pane trong %@?" } }
+      }
+    },
+    "m4b.share.createBody": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Panes: %@. For %@, anyone who opens the link first can view their status and masked chat, without typing, until it expires or you revoke it." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Pane: %@. Trong %@, người mở link đầu tiên xem được trạng thái và chat đã che của các pane này, không gõ được, tới khi hết hạn hoặc bị thu hồi." } }
+      }
+    },
+    "m4b.share.err.pick": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Pick 1 to 16 panes first" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Chọn từ 1 tới 16 pane trước" } }
+      }
+    },
+    "m4b.share.err.ttl": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "The duration must be 30 minutes to 24 hours" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Thời hạn phải từ 30 phút tới 24 giờ" } }
+      }
+    },
+    "m4b.share.err.no_relay": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "The relay is not ready" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Relay chưa sẵn sàng" } }
+      }
+    },
+    "m4b.share.err.invalid": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Those panes cannot be shared" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Không chia sẻ được các pane này" } }
+      }
+    },
+    "m4b.share.err.kind": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Only Claude, Codex and shell panes can be shared" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Chỉ chia sẻ được pane Claude, Codex hoặc shell" } }
+      }
+    },
+    "m4b.share.err.full": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Too many open links. Revoke one first" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Quá nhiều link đang mở, thu hồi bớt trước" } }
+      }
+    },
+    "m4b.share.err.notFound": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "That link no longer exists" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Link này không còn" } }
+      }
+    },
+    "m4b.share.err.off": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Remote is off" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Remote đang tắt" } }
+      }
+    },
+    "m4b.share.err.noLink": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "No link was returned" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Không nhận được link" } }
+      }
+    },
+    "m4b.relay.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Relay" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Relay" } }
+      }
+    },
+    "m4b.relay.state": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Relay" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Relay" } }
+      }
+    },
+    "m4b.relay.hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Reaches this computer from outside your LAN through your own Cloudflare relay. Off by default." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Nối tới máy này khi không cùng mạng LAN, qua relay Cloudflare của chính chủ nhân. Mặc định tắt." } }
+      }
+    },
+    "m4b.relay.state.ready": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "On" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Bật" } }
+      }
+    },
+    "m4b.relay.state.none": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Off" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Tắt" } }
+      }
+    },
+    "m4b.relay.state.deploying": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Installing" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đang cài" } }
+      }
+    },
+    "m4b.relay.state.error": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Error" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Lỗi" } }
+      }
+    },
+    "m4b.relay.state.unknown": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Unknown" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Không rõ" } }
+      }
+    },
+    "m4b.relay.url": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Address" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Địa chỉ" } }
+      }
+    },
+    "m4b.relay.account": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Account" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Tài khoản" } }
+      }
+    },
+    "m4b.relay.on": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Turn on with Cloudflare sign-in" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Bật bằng đăng nhập Cloudflare" } }
+      }
+    },
+    "m4b.relay.tokenHelp": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Or use a Cloudflare API token. It is sent once and kept in the system keychain." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Hoặc dùng API token Cloudflare. Token gửi 1 lần và giữ trong keychain của máy." } }
+      }
+    },
+    "m4b.relay.tokenHint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Cloudflare API token" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "API token Cloudflare" } }
+      }
+    },
+    "m4b.relay.token": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Use token" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Dùng token" } }
+      }
+    },
+    "m4b.relay.tokenEmpty": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Paste a token first" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Dán token trước" } }
+      }
+    },
+    "m4b.relay.pick": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Pick the Cloudflare account for the relay." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Chọn tài khoản Cloudflare cho relay." } }
+      }
+    },
+    "m4b.relay.update": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Update relay" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Cập nhật relay" } }
+      }
+    },
+    "m4b.relay.off": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Turn relay off" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Tắt relay" } }
+      }
+    },
+    "m4b.relay.deleteWorker": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Turn off and delete Worker" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Tắt và xoá Worker" } }
+      }
+    },
+    "m4b.relay.onTitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Turn the relay on?" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Bật relay?" } }
+      }
+    },
+    "m4b.relay.onBody": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Paired phones will be able to reach this computer over the internet. Data stays end-to-end encrypted." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Điện thoại đã ghép sẽ nối được tới máy này qua Internet. Dữ liệu vẫn mã hoá đầu cuối." } }
+      }
+    },
+    "m4b.relay.onOk": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Turn on" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Bật" } }
+      }
+    },
+    "m4b.relay.offTitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Turn the relay off?" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Tắt relay?" } }
+      }
+    },
+    "m4b.relay.offBody": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Phones outside your LAN and share links stop working, and the saved Cloudflare token is removed. The Worker stays on Cloudflare." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Điện thoại ngoài mạng LAN và link chia sẻ ngừng chạy, token Cloudflare đã lưu bị xoá. Worker trên Cloudflare vẫn giữ." } }
+      }
+    },
+    "m4b.relay.offOk": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Turn off" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Tắt" } }
+      }
+    },
+    "m4b.apk.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Send APK to phone" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Gửi APK cho điện thoại" } }
+      }
+    },
+    "m4b.apk.hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "APK files from your Run builds. Sent to paired phones that receive notification content." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "File APK từ các lần build ở Run. Gửi tới điện thoại đã ghép có bật nội dung thông báo." } }
+      }
+    },
+    "m4b.apk.empty": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "No built APK yet." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Chưa có APK nào được build." } }
+      }
+    },
+    "m4b.apk.send": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Send" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Gửi" } }
+      }
+    },
+    "m4b.apk.refresh": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Refresh list" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Tải lại danh sách" } }
+      }
+    },
+    "m4b.apk.sendTitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Send %@ to your phones?" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Gửi %@ cho điện thoại?" } }
+      }
+    },
+    "m4b.apk.sendBody": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Every paired phone with notification content on gets a one-time download link that expires." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Mọi điện thoại đã ghép có bật nội dung thông báo sẽ nhận link tải dùng 1 lần và có hạn." } }
+      }
+    },
+    "m4b.apk.sent": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Offered to %@ phones" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đã đề nghị tới %@ điện thoại" } }
+      }
+    },
+    "m4b.apk.err.off": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Remote is off" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Remote đang tắt" } }
+      }
+    },
+    "m4b.apk.err.invalid": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "This build cannot be sent" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Bản build này không gửi được" } }
+      }
+    },
+    "m4b.apk.err.none": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "No paired phone is ready to receive it" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Chưa có điện thoại đã ghép nào sẵn sàng nhận" } }
+      }
+    },
+    "m4b.apk.err.offline": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "The build list is not available yet" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Chưa đọc được danh sách build" } }
+      }
+    },
+    "m4b.apk.err.notFound": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "That run no longer exists" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Phiên chạy không còn" } }
+      }
+    },
+    "m4b.apk.err.limit": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Too many offers. Try again later" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đề nghị quá nhiều, thử lại sau" } }
+      }
+    },
+    "m4b.apk.err.noApk": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "That run has no APK" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Phiên chạy này không có APK" } }
+      }
+    },
+    "m4b.apk.err.gone": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "The APK file is gone" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "File APK không còn" } }
+      }
+    },
+    "m4b.apk.err.outside": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "The APK is outside the project build folder" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "APK nằm ngoài thư mục build của project" } }
+      }
+    },
+    "m4b.apk.err.notApk": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "That file is not an APK" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "File này không phải APK" } }
+      }
+    },
+    "m4b.apk.err.lan": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "No LAN address or relay to send through" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Không có địa chỉ LAN hay relay để gửi" } }
+      }
+    },
+    "m4b.tele.quiet": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Quiet hours" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Giờ yên lặng" } }
+      }
+    },
+    "m4b.tele.quietHint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "No agent status, CI results, daily summary or briefs during these hours. Limit, disk and run failure alerts still go out." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Trong khung giờ này không gửi trạng thái agent, kết quả CI, tổng kết ngày và bản tin. Cảnh báo giới hạn, ổ đĩa và run lỗi vẫn gửi." } }
+      }
+    },
+    "m4b.tele.quietFrom": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Quiet from" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Yên lặng từ" } }
+      }
+    },
+    "m4b.tele.quietTo": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Quiet until" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Yên lặng đến" } }
+      }
+    },
+    "m4b.tele.earlier": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Earlier" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Sớm hơn" } }
+      }
+    },
+    "m4b.tele.later": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Later" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Muộn hơn" } }
+      }
+    },
+    "m4b.tele.summary": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Daily summary" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Tổng kết ngày" } }
+      }
+    },
+    "m4b.tele.summaryHint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "One message a day about session activity, to the chats linked to each project. Skipped during quiet hours." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Mỗi ngày 1 tin về hoạt động session, gửi tới chat đã gắn với project. Bỏ qua nếu rơi vào giờ yên lặng." } }
+      }
+    },
+    "m4b.tele.summaryAt": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Send summary at" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Giờ gửi tổng kết" } }
+      }
+    },
+    "m4b.tele.morning": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Morning brief" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Bản tin sáng" } }
+      }
+    },
+    "m4b.tele.morningHint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "What ran overnight, sent once between 05:00 and 12:00." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Những gì đã chạy qua đêm, gửi 1 lần trong khoảng 05:00 đến 12:00." } }
+      }
+    },
+    "m4b.tele.every": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Periodic brief" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Bản tin định kỳ" } }
+      }
+    },
+    "m4b.tele.everyHint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Project status, sent only when something changed." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Trạng thái project, chỉ gửi khi có thay đổi." } }
+      }
+    },
+    "m4b.tele.off": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Off" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Tắt" } }
+      }
+    },
+    "m4b.tele.tpl.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Reply templates" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Mẫu trả lời" } }
+      }
+    },
+    "m4b.tele.tpl.hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Buttons under a pending question in Telegram. Tapping one types its text into that pane, never on a permission prompt. Max 8." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Nút dưới câu hỏi đang chờ trong Telegram. Bấm nút thì gõ nội dung vào đúng pane đó, không bao giờ với hỏi quyền. Max 8." } }
+      }
+    },
+    "m4b.tele.tpl.labelHint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Button label, max 24 characters" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Nhãn nút, max 24 ký tự" } }
+      }
+    },
+    "m4b.tele.tpl.textHint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Text to type, max 200 characters" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Nội dung gõ vào, max 200 ký tự" } }
+      }
+    },
+    "m4b.tele.tpl.add": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Add" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Thêm" } }
+      }
+    },
+    "m4b.tele.tpl.remove": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Remove" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Bỏ" } }
+      }
+    },
+    "m4b.tele.tpl.err.full": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Max 8 templates" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Max 8 mẫu" } }
+      }
+    },
+    "m4b.tele.tpl.err.label": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "The label must be 1 to 24 characters" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Nhãn dài 1 đến 24 ký tự" } }
+      }
+    },
+    "m4b.tele.tpl.err.text": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "The text must be 1 to 200 characters" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Nội dung dài 1 đến 200 ký tự" } }
+      }
+    },
     "m4.remote.awake.title": {
       "extractionState": "manual",
       "localizations": {

@@ -41,7 +41,7 @@ struct RemoteAskCard: View {
     var body: some View {
         if let a = remote.asking {
             let t = Self.texts(a)
-            ConfirmCard(.shield, title: t.title, message: t.body, confirmTitle: t.ok, destructive: a != .enable) {
+            ConfirmCard(.shield, title: t.title, message: t.body, confirmTitle: t.ok, destructive: a.destructive) {
                 Task { await remote.confirm() }
             } cancel: {
                 remote.dropAsk()
@@ -60,6 +60,12 @@ struct RemoteAskCard: View {
         case .notMe(let who, _, _): (L.f("m4.remote.log.notMeTitle", who), L.s("m4.remote.log.notMeBody"), L.s("m4.remote.log.notMe"))
         case .block(let cidr, let ttl): (L.f("m4.remote.manual.title", cidr), L.f("m4.remote.manual.body", L.s(ttl.key)), L.s("m4.remote.manual.ok"))
         case .trust(let cidr): (L.f("m4.remote.trust.addTitle", cidr), L.s("m4.remote.trust.addBody"), L.s("m4.remote.trust.add"))
+        case .relayToken, .relayQuick: (L.s("m4b.relay.onTitle"), L.s("m4b.relay.onBody"), L.s("m4b.relay.onOk"))
+        case .relayOff: (L.s("m4b.relay.offTitle"), L.s("m4b.relay.offBody"), L.s("m4b.relay.offOk"))
+        case .includeContent(_, let name): (L.f("m4b.push.includeTitle", name), L.f("m4b.push.includeBody", name), L.s("m4b.push.includeOk"))
+        case .share(_, let names, let ttl): (L.f("m4b.share.createTitle", String(names.count), ShareLimits.text(ttl)), L.f("m4b.share.createBody", names.joined(separator: "; "), ShareLimits.text(ttl)), L.s("m4b.share.create"))
+        case .revokeLink: (L.s("m4b.share.revokeTitle"), L.s("m4b.share.revokeBody"), L.s("m4b.share.revoke"))
+        case .sendApk(_, let name): (L.f("m4b.apk.sendTitle", name), L.s("m4b.apk.sendBody"), L.s("m4b.apk.send"))
         }
     }
 }

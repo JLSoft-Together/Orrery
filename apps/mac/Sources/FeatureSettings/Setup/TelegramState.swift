@@ -58,6 +58,10 @@ public struct TeleState: Sendable, Equatable {
     public var receiving = false
     public var lastError: String?
     public var routes: [TeleRoute] = []
+    public var quiet: TeleQuiet?
+    public var summary: TeleSummary?
+    public var brief: TeleBrief?
+    public var templates: [TeleTemplate]?
 
     public init(_ v: JSONValue?) {
         guard let v else { return }
@@ -69,6 +73,10 @@ public struct TeleState: Sendable, Equatable {
         receiving = v["receiving"]?.bool ?? false
         lastError = Self.text(v["lastError"]).map { SetupText.clean($0) }
         routes = (v["routes"]?.array ?? []).compactMap(TeleRoute.init)
+        quiet = TeleQuiet(v["quiet"])
+        summary = TeleSummary(v["summary"])
+        brief = TeleBrief(v["brief"])
+        templates = v["templates"]?.array?.compactMap(TeleTemplate.init)
     }
 
     private static func text(_ v: JSONValue?) -> String? {

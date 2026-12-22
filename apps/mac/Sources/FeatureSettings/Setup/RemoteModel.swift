@@ -1,3 +1,4 @@
+import AppKit
 import Foundation
 import Observation
 import OrreryBridge
@@ -12,6 +13,11 @@ public enum RemoteAsk: Sendable, Equatable {
     case notMe(who: String, row: Int, args: JSONValue)
     case block(String, BlockTTL)
     case trust(String)
+    case relayToken, relayQuick, relayOff
+    case includeContent(id: String, name: String)
+    case share(keys: [String], names: [String], ttl: Int)
+    case revokeLink(String)
+    case sendApk(id: String, name: String)
 }
 
 @MainActor
@@ -23,26 +29,39 @@ public final class RemoteModel {
 
     public let desk: SetupDesk
     public let pairing = PhonePairing()
-    public private(set) var asking: RemoteAsk?
+    public internal(set) var asking: RemoteAsk?
     public private(set) var checks: [String: PhoneCheck] = [:]
     public private(set) var renaming: String?
     public var alias = ""
     public var trustText = ""
     public var blockText = ""
     public var ttl: BlockTTL = .hour
+    public var relayToken = ""
+    public internal(set) var relayAccounts: [RelayAccount] = []
+    @ObservationIgnored var relayQuickPick = false
+    public internal(set) var shareKeys: [String] = []
+    public var shareTTL = ShareLimits.presets[0]
+    public internal(set) var created: GuestCreated?
+    @ObservationIgnored public var sharePanes: () -> [SharePane] = { [] }
+    @ObservationIgnored var copy: (String) -> Void = { text in
+        NSPasteboard.general.clearContents()
+        NSPasteboard.general.setString(text, forType: .string)
+    }
     @ObservationIgnored var now: () -> Date = { Date() } {
         didSet { pairing.now = now }
     }
-    @ObservationIgnored private let store: SettingsChannelStore
+    @ObservationIgnored let store: SettingsChannelStore
 
     init(store: SettingsChannelStore) {
         self.store = store
         desk = SetupDesk { Self.failure($0) }
-        desk.late = { [weak self] _ in Task { await self?.reload() } }
+        desk.late = { [weak self] channel in Task { await self?.reloadLate(channel) } }
     }
 
-    nonisolated static func failure(_ code: String) -> SetupNote {
+    nonisolated static func failure(_ code: String) -> SetupNote? {
         switch code {
+        case "cancelled": nil
+        case "token_invalid", "no_account", "no_token", "keyring", "not_configured", "no_device": SetupNote("m4b.err.\(code)")
         case "invalid", "live", "full": SetupNote("m4.remote.cidr.\(code)")
         default: SetupNote("m4.remote.failed", arg: String(SetupText.clean(code).prefix(40)))
         }
@@ -62,8 +81,14 @@ public final class RemoteModel {
         await store.fetch(Self.guardChannel)
     }
 
+    private func reloadLate(_ channel: String) async {
+        await reload()
+        if channel.hasPrefix("ccm:remote-relay") { await store.fetch(Self.relay) }
+        if channel == Self.guest { await reloadGuest() }
+    }
+
     @discardableResult
-    private func act(_ channel: String, _ args: [JSONValue]) async -> Bool {
+    func act(_ channel: String, _ args: [JSONValue]) async -> Bool {
         guard desk.idle else { return false }
         let mine = desk.epoch
         let ok = await desk.run(channel, args, falseFails: true) != nil
@@ -127,7 +152,10 @@ public final class RemoteModel {
         ask(make(typed))
     }
 
-    public func dropAsk() { asking = nil }
+    public func dropAsk() {
+        if asking == .relayToken { relayToken = "" }
+        asking = nil
+    }
 
     public func confirm() async {
         guard let a = asking else { return }
@@ -139,17 +167,29 @@ public final class RemoteModel {
             if phone.phoneRole != role { await sendRole(id, role) }
         case .revoke(let id, _):
             if known(id) != nil { await act("ccm:remote-revoke", [.string(id)]) }
-        case .revokeAll: await act("ccm:remote-revoke-all", [])
+        case .revokeAll:
+            if await act("ccm:remote-revoke-all", []) {
+                created = nil
+                await reloadGuest()
+            }
         case .unblock(let key): await guardOp("unblock", ["key": .string(key)])
         case .notMe(_, _, let args): await act(Self.guardChannel, [args])
         case .block(let cidr, let ttl):
             if await guardOp("block", ["cidr": .string(cidr), "ttl": ttl.json]) { blockText = "" }
         case .trust(let cidr):
             if await guardOp("trust-add", ["cidr": .string(cidr)]) { trustText = "" }
+        case .relayToken: await sendRelayToken()
+        case .relayQuick: await quickRelay()
+        case .relayOff: await removeRelay(deleteWorker: false)
+        case .includeContent(let id, _):
+            if known(id) != nil { await sendPush(id, ["content": .bool(true)]) }
+        case .share(let keys, _, let ttl): await createLink(keys, ttl)
+        case .revokeLink(let id): await revokeLink(id)
+        case .sendApk(let id, _): await sendApk(id)
         }
     }
 
-    private func known(_ id: String) -> PairedDevice? {
+    func known(_ id: String) -> PairedDevice? {
         let phone = phones.first { $0.id == id }
         if phone == nil { desk.say(SetupNote("m4.remote.gone")) }
         return phone
@@ -187,9 +227,12 @@ public final class RemoteModel {
         guard event.name == Self.event, event.payload["devices"]?.array != nil else { return }
         pairing.seen(event.payload)
         guard store.loaded(Self.status) else { return }
-        let before = statusJSON?["guardRev"]?.number
+        let old = statusJSON
         store.put(Self.status, event.payload)
-        if before != event.payload["guardRev"]?.number { Task { [store] in await store.fetch(Self.guardChannel) } }
+        let changed: ([String]) -> Bool = { keys in keys.contains { old?[$0] != event.payload[$0] } }
+        if changed(["guardRev"]) { Task { [store] in await store.fetch(Self.guardChannel) } }
+        if changed(["relay", "relayUrl", "relayRegistered"]), store.loaded(Self.relay) { Task { [store] in await store.fetch(Self.relay) } }
+        if changed(["guestRev"]), store.loaded(Self.guest) { Task { [weak self] in await self?.reloadGuest() } }
     }
 
     func leave() {
@@ -201,5 +244,11 @@ public final class RemoteModel {
         trustText = ""
         blockText = ""
         ttl = .hour
+        relayToken = ""
+        relayAccounts = []
+        relayQuickPick = false
+        shareKeys = []
+        shareTTL = ShareLimits.presets[0]
+        created = nil
     }
 }

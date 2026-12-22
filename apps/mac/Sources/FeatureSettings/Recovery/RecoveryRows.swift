@@ -25,7 +25,11 @@ struct RestoreRows: View {
                             model.doors.reveal(URL(fileURLWithPath: dir, isDirectory: true))
                         }
                     }
-                    KitButton(L.s("m11.restore.quit"), variant: .primary, id: "settings-backup-quit") { model.doors.quit() }
+                    if let restart = model.doors.restart {
+                        KitButton(L.s("m13.restore.reopen"), icon: .refresh, variant: .primary, id: "settings-backup-reopen") { restart() }
+                    } else {
+                        KitButton(L.s("m11.restore.quit"), variant: .primary, id: "settings-backup-quit") { model.doors.quit() }
+                    }
                 }
             }
         }

@@ -53,6 +53,14 @@ public struct GitDiffStat: Sendable, Codable, Equatable {
     }
 }
 
+public struct LimitHit: Sendable, Codable, Equatable {
+    public var resetsAt: String?
+
+    public init(resetsAt: String? = nil) {
+        self.resetsAt = resetsAt
+    }
+}
+
 public struct TerminalSession: Sendable, Codable, Equatable, Identifiable {
     public var id: String
     public var title: String
@@ -75,6 +83,7 @@ public struct TerminalSession: Sendable, Codable, Equatable, Identifiable {
     public var compactTrigger: String?
     public var deniedCount: Int?
     public var deniedTools: [String]?
+    public var limitHit: LimitHit?
 
     public init(
         id: String, title: String, cwd: String? = nil, provider: Provider? = nil, status: SessionStatus,

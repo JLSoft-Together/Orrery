@@ -15,6 +15,15 @@ public enum QuotaForecast {
     }
 }
 
+public enum LimitReset {
+    public static let grace: TimeInterval = 15
+
+    public static func date(_ resetsAt: String?, now: Date) -> Date? {
+        guard let at = Format.date(resetsAt), at.addingTimeInterval(grace) > now else { return nil }
+        return at
+    }
+}
+
 public struct ClashFile: Sendable, Equatable, Identifiable {
     public var path: String
     public var others: [String]

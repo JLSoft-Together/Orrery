@@ -10,6 +10,8 @@ public enum AgentTab: String, Sendable, CaseIterable {
 @Observable
 public final class AgentToolsModel {
     public var tab = AgentTab.notes
+    @ObservationIgnored public var resumeHandoff: (@MainActor (_ root: String, _ name: String) -> Void)?
+    @ObservationIgnored public var fill: HandoffFill?
     public private(set) var root = ""
     public private(set) var session: String?
     public private(set) var others: [Checkout] = []
@@ -65,6 +67,8 @@ public final class AgentToolsModel {
     }
 
     public func closing() {
+        extensions.closing()
+        handoff.closing()
         let dirty = notes
         if dirty.canSave { Task { await dirty.save() } }
     }

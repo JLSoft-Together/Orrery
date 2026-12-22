@@ -52,9 +52,14 @@ Test: `FeatureNotifyTests/Setup{Accounts,Telegram,Remote}Tests.swift` (`SetupSup
 
 Bất biến:
 - App không hỏi lại việc core đã hỏi: nhập backup, toàn quyền, ghi `settings.json`. App chỉ hỏi "quên thư mục".
-- Không gọi `ccm:backup-relaunch`: `MacUi.quit(restart:)` không mở lại app. File đã chuẩn bị áp dụng ở lần mở sau (`desk:backup-apply-pending`); nút là Thoát bình thường.
+- Không gọi `ccm:backup-relaunch` (xem gói M12b cuối file). File đã chuẩn bị áp dụng ở lần mở sau (`desk:backup-apply-pending`).
 - Mac không ghi `local` (khoá `ccm.*`) từ backup, và export trên mac cũng không chứa pref (`readPageStorage` trả nil). `appearance`, `settings`, `github` bị khoá tick.
 - Bản an toàn `backups/pre-import-*.json` đã lọc secret và `env`, không phải bản nguyên.
 - Nhập đang chạy (`applying`) không bị reset khi rời trang, để kết quả muộn vẫn báo.
 
 Test: `FeatureNotifyTests/Recovery{Restore,Bug,AccessSetup}Tests.swift`, `SceneSnapshotTests/RecoverySceneTests.swift`.
+
+## Gói M12b: tự mở lại sau khôi phục
+
+`AppShell/Core/Relaunch.swift`: `RelaunchIntent` arm khi bấm "Thoát và mở lại" (`doors.restart`) hoặc host gọi `quit(restart: true)` (`MacUiHooks.restart`). Nút đi qua `NSApp.terminate` -> `QuitFlow`; huỷ thì disarm. Được duyệt thì `finishQuit` spawn `/bin/sh` chờ PID cũ thoát (max 60s, quá thì không mở) rồi `open -n` đúng bundle, giữ `CCM_DATA_DIR`. Không chạy từ `.app` thì không có nút, giữ "Thoát Orrery".
+Không gọi `ccm:backup-relaunch` (core tắt trước khi Swift kịp lưu nháp), việc mở lại do app tự làm.

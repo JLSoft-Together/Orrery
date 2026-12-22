@@ -6,6 +6,7 @@ public struct MacUiHooks: Sendable {
     public var show: @MainActor @Sendable () -> Void
     public var settings: @MainActor @Sendable () -> Void
     public var quit: @MainActor @Sendable () -> Void
+    public var restart: (@MainActor @Sendable () -> Void)?
     public var notice: @MainActor @Sendable (NoticeDto) -> Void = { _ in }
     public var withdraw: @MainActor @Sendable (String) -> Void = { _ in }
     public var tray: @MainActor @Sendable () -> Void = {}
@@ -175,7 +176,7 @@ public final class MacUi: HostUiCallback {
     }
 
     public func quit(restart: Bool) {
-        MainHop.post(hooks.quit)
+        MainHop.post(restart ? hooks.restart ?? hooks.quit : hooks.quit)
     }
 
     public func fontInstalled(family: String) -> Bool {

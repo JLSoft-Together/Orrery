@@ -2758,8 +2758,8 @@
     "m11.restore.doneHint": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Nothing has changed yet. Quit Orrery and open it again to apply." } },
-        "vi": { "stringUnit": { "state": "translated", "value": "Chưa có gì thay đổi. Thoát Orrery rồi mở lại để áp dụng." } }
+        "en": { "stringUnit": { "state": "translated", "value": "Nothing has changed yet. It is applied when Orrery opens again." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Chưa có gì thay đổi. Dữ liệu được áp dụng khi Orrery mở lại." } }
       }
     },
     "m11.restore.quit": {
@@ -2790,11 +2790,263 @@
         "vi": { "stringUnit": { "state": "translated", "value": "Bản sao lưu không chứa biến môi trường hay giá trị giống secret. Ghi đè file sẽ làm mất chúng trên máy này, bản an toàn cũng không lấy lại được." } }
       }
     },
+    "m13.limit.chip": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Limit, resets %@" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Hết limit, mở lại lúc %@" } }
+      }
+    },
+    "m13.limit.help": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "This agent hit its usage limit. The time comes from its session log." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Agent này đã hết limit. Giờ lấy từ log của session." } }
+      }
+    },
+    "m13.ext.mcpCatalog": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "MCP catalog" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Danh mục MCP" } }
+      }
+    },
+    "m13.ext.mcpCatalogHint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Adding a server runs third-party code. You see the exact command and confirm it first." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Thêm server là chạy mã của bên thứ ba. Bạn xem đúng lệnh và xác nhận trước." } }
+      }
+    },
+    "m13.ext.userOnly": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "User scope only" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Chỉ phạm vi người dùng" } }
+      }
+    },
+    "m13.ext.setUp": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Set up" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Thiết lập" } }
+      }
+    },
+    "m13.ext.optional": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "%@ (optional)" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "%@ (không bắt buộc)" } }
+      }
+    },
+    "m13.ext.badField": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "%@ is missing or has the wrong format" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "%@ còn thiếu hoặc sai định dạng" } }
+      }
+    },
+    "m13.ext.custom": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Add from your own source" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Thêm từ nguồn tự nhập" } }
+      }
+    },
+    "m13.ext.customHint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Only add sources you trust. You see the exact command and confirm it first. Scope follows the choice above." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Chỉ thêm nguồn bạn tin. Bạn xem đúng lệnh và xác nhận trước. Phạm vi theo lựa chọn ở trên." } }
+      }
+    },
+    "m13.ext.kind.marketplace": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Marketplace" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Marketplace" } }
+      }
+    },
+    "m13.ext.kind.mcp": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "MCP server" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "MCP server" } }
+      }
+    },
+    "m13.ext.kind.plugin": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Plugin" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Plugin" } }
+      }
+    },
+    "m13.ext.repo": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "GitHub repository" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Repository GitHub" } }
+      }
+    },
+    "m13.ext.pluginId": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Plugin id" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Mã plugin" } }
+      }
+    },
+    "m13.ext.name": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Server name" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Tên server" } }
+      }
+    },
+    "m13.ext.header": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Header (optional, kept secret)" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Header (không bắt buộc, được giữ kín)" } }
+      }
+    },
+    "m13.ext.add": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Add" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Thêm" } }
+      }
+    },
+    "m13.ext.added": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Done" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đã xong" } }
+      }
+    },
+    "m13.ext.offers": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "%@: %lld plugins available" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "%@: có %lld plugin" } }
+      }
+    },
+    "m13.ext.bad.repo": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Enter the repository as owner/name" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Nhập repository dạng owner/tên" } }
+      }
+    },
+    "m13.ext.bad.plugin": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Enter the plugin as name@marketplace" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Nhập plugin dạng tên@marketplace" } }
+      }
+    },
+    "m13.ext.bad.name": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Use up to 40 letters, digits, - or _" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Dùng tối đa 40 chữ, số, - hoặc _" } }
+      }
+    },
+    "m13.ext.bad.url": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Enter an http or https address without a user name or password" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Nhập địa chỉ http hoặc https, không kèm tên đăng nhập hay mật khẩu" } }
+      }
+    },
+    "m13.ext.bad.header": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Use \"Name: value\" without quotes or backslashes" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Dùng dạng \"Tên: giá trị\", không có dấu nháy kép hay dấu gạch chéo ngược" } }
+      }
+    },
+    "m13.handoff.resume": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "New Claude session" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Phiên Claude mới" } }
+      }
+    },
+    "m13.handoff.resumeLine": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Read %@ and continue from the next step." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đọc %@ rồi làm tiếp từ bước kế." } }
+      }
+    },
+    "m13.handoff.queued": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "The line could not be filled in yet. It is in this pane's queue, use Fill now when the agent is ready." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Chưa điền được câu vào ô nhập. Câu đang ở hàng đợi của pane, bấm Điền ngay khi agent sẵn sàng." } }
+      }
+    },
+    "m13.dup.import": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "%lld prompts have the same title as saved ones" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Có %lld prompt trùng tiêu đề với prompt đã lưu" } }
+      }
+    },
+    "m13.dup.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "A prompt named \"%@\" already exists" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đã có prompt tên \"%@\"" } }
+      }
+    },
+    "m13.dup.queue": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "This text is already in the queue at position %lld" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Nội dung này đã có trong hàng đợi ở vị trí %lld" } }
+      }
+    },
+    "m13.dup.queueAgain": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Add again" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Thêm bản nữa" } }
+      }
+    },
+    "m13.dup.both": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Keep both" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Giữ cả hai" } }
+      }
+    },
+    "m13.dup.overwrite": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Overwrite" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Ghi đè" } }
+      }
+    },
+    "m13.dup.skip": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Skip" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Bỏ qua" } }
+      }
+    },
+    "m13.restore.reopen": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Quit and reopen" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Thoát và mở lại" } }
+      }
+    },
     "m11.restore.restart": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Orrery cannot reopen itself on macOS. After the confirmation, quit and open it again." } },
-        "vi": { "stringUnit": { "state": "translated", "value": "Orrery chưa tự mở lại được trên macOS. Sau khi xác nhận, hãy thoát rồi mở lại." } }
+        "en": { "stringUnit": { "state": "translated", "value": "The imported data is applied the next time Orrery opens. After confirming, use the button on this page to restart." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Dữ liệu nhập được áp dụng khi mở lại Orrery. Sau khi xác nhận, bấm nút mở lại ở trang này." } }
       }
     },
     "m11.restore.replacesPending": {
@@ -8059,13 +8311,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Import adds new prompts and skips exact duplicates."
+            "value": "Import adds new prompts. If a title already exists, you choose what to do."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nhập chỉ thêm prompt mới, bỏ qua bản trùng y hệt."
+            "value": "Nhập thêm prompt mới. Nếu trùng tiêu đề, bạn chọn cách xử lý."
           }
         }
       }

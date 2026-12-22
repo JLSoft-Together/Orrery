@@ -6,7 +6,10 @@ extension AppController {
     public func shouldTerminate() -> NSApplication.TerminateReply {
         if ProcessInfo.processInfo.environment["ORRERY_SNAPSHOT_DIR"] != nil || quitApproved { return finishQuit() }
         guard let app, core.isUp else {
-            guard QuitGuard.confirm(running: app?.runningPaneCount ?? 0) else { return .terminateCancel }
+            guard QuitGuard.confirm(running: app?.runningPaneCount ?? 0) else {
+                relaunch.cancel()
+                return .terminateCancel
+            }
             return finishQuit()
         }
         let flow = quitFlow ?? makeQuitFlow(app: app)
@@ -17,6 +20,17 @@ extension AppController {
     func quitNow() {
         quitApproved = true
         if let quitFlow, quitFlow.asking { quitFlow.approve() } else { AppQuit.request() }
+    }
+
+    func restart() {
+        guard relaunch.possible else { return }
+        relaunch.arm()
+        AppQuit.request()
+    }
+
+    func restartNow() {
+        relaunch.arm()
+        quitNow()
     }
 
     private func makeQuitFlow(app: AppModel) -> QuitFlow {
@@ -33,8 +47,9 @@ extension AppController {
         ))
     }
 
-    private func settleQuit(_ ok: Bool) {
+    func settleQuit(_ ok: Bool) {
         guard ok else {
+            relaunch.cancel()
             AppQuit.reply(false)
             return
         }
@@ -43,6 +58,7 @@ extension AppController {
     }
 
     private func finishQuit() -> NSApplication.TerminateReply {
+        relaunch.quitApproved()
         statusMenu?.remove()
         return core.requestQuit { [weak self] in self?.app?.stop() }
     }

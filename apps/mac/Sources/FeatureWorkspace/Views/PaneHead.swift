@@ -55,6 +55,23 @@ struct PaneHeader: View {
         }
     }
 
+    @ViewBuilder private func limitChip(_ now: Date) -> some View {
+        if let at = LimitReset.date(info.limitResetsAt, now: now) {
+            HStack(spacing: Space.xxs) {
+                KitIcon(.waiting, size: .sm, tone: .status(.waiting))
+                KitText(L.f("m13.limit.chip", Self.resetText(at, now: now)), .caption, tone: .status(.waiting))
+            }
+            .fixedSize()
+            .help(L.s("m13.limit.help"))
+            .accessibilityElement(children: .combine)
+        }
+    }
+
+    static func resetText(_ at: Date, now: Date) -> String {
+        if Calendar.current.isDate(at, inSameDayAs: now) { return Format.clock(at) }
+        return "\(at.formatted(.dateTime.weekday(.abbreviated).locale(L.locale))) \(Format.clock(at))"
+    }
+
     private var name: some View {
         HStack(spacing: Space.xs) {
             if dragHandle != nil { KitIcon(.drag, size: .xs, tone: .tertiary) }
@@ -85,6 +102,8 @@ struct PaneHeader: View {
                 }
                 .accessibilityElement(children: .combine)
             }
+        case .limit:
+            ClockReader { now in limitChip(now) }
         case .clash:
             HeadPill(L.f("ws.clash", info.clash.count), icon: .clash, tone: .status(.waiting), help: L.s("ws.clash.help"), id: "head-clash") {
                 clashOpen.toggle()

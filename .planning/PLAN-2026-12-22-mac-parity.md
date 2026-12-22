@@ -34,8 +34,8 @@ Chủ nhân 22/12: "Làm tiếp mac". Làm trên máy mac, mỗi lúc 1 subagent
 | M6 | Disk: dọn rác, app, trùng lặp, snapshot, chuyển ổ, RAM | M0 | XONG trừ sunburst |
 | M7 | Disk: Organize, dữ liệu agent | M6 | XONG |
 | M8 | So sánh hai đoạn chữ, hai worktree; outline / usages | M1, M3 | XONG. Còn hở: cây YAML, F12 chỉ chạy khi đang sửa file, "Dừng" tìm kiếm chỉ bỏ kết quả |
-| M9 | Agent tools: extensions, quyền, ghi chú, memory doctor | M0 | XONG MỘT PHẦN. Còn: cài MCP từ catalog và nguồn tự nhập, chip chờ limit, resume từ handoff, báo session bị chồng file, chọn cách xử lý prompt trùng |
-| M11 | Ngoài các gói trên: khôi phục backup, bug report, onboarding statusline / hooks, preview Layout / Flutter | M1b | XONG MỘT PHẦN: khôi phục backup, báo lỗi, quyền thư mục, hộp bật statusline / hooks. Còn: preview Layout / Flutter, tự mở lại app sau khi khôi phục (`MacUi.quit` bỏ qua `restart`), sao lưu / khôi phục phần Giao diện và Cài đặt trên mac |
+| M9 | Agent tools: extensions, quyền, ghi chú, memory doctor | M0 | XONG. Còn hở: `unity`, `godot-editor`, `godot-funplay` chưa có trong danh mục; tab shell tự gõ `claude` không có chip chờ limit |
+| M11 | Ngoài các gói trên: khôi phục backup, bug report, onboarding statusline / hooks, preview Layout / Flutter | M1b | XONG MỘT PHẦN: khôi phục backup, báo lỗi, quyền thư mục, hộp bật statusline / hooks. Còn: preview Layout / Flutter, sao lưu / khôi phục phần Giao diện và Cài đặt trên mac |
 | M10 | Test cả bộ, đóng gói dmg Preview, chủ nhân thử | tất cả | |
 
 ## Luật

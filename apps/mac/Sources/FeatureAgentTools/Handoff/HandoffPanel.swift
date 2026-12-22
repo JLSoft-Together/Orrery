@@ -4,6 +4,7 @@ import OrreryUI
 struct HandoffPanel: View {
     let model: HandoffModel
     let prompts: PromptStore
+    let resume: (String) -> Void
 
     var body: some View {
         ToolScroll {
@@ -28,6 +29,7 @@ struct HandoffPanel: View {
                     Tag(ToolText.size(f.bytes))
                 } trailing: {
                     KitButton(L.s("m9.handoff.preview"), icon: .read) { Task { await model.open(f.name) } }
+                    KitButton(L.s("m13.handoff.resume"), icon: .run, disabled: HandoffResume.line(f.name) == nil) { resume(f.name) }
                 }
                 if model.selected == f.name, let state = model.preview {
                     ToolLoad(state: state, rows: 3, retry: { Task { await model.open(f.name) } }) { lines in
@@ -43,6 +45,15 @@ struct HandoffPanel: View {
         case nil: EmptyView()
         case .exported(let n): InlineNote(L.f("m9.prompts.exported", n), tone: .status(.done), icon: .check)
         case .imported(let added, let skipped): InlineNote(L.f("m9.prompts.imported", added, skipped), tone: .status(.done), icon: .check)
+        case .duplicates(let n):
+            InlineNote(L.f("m13.dup.import", n), tone: .status(.waiting), icon: .info)
+            HStack(spacing: Space.md) {
+                Spacer(minLength: 0)
+                KitButton(L.s("action.cancel"), disabled: model.transferring) { model.cancelImport() }
+                KitButton(L.s("m13.dup.skip"), disabled: model.transferring) { Task { await model.resolveImport(.skip, prompts) } }
+                KitButton(L.s("m13.dup.both"), disabled: model.transferring) { Task { await model.resolveImport(.both, prompts) } }
+                KitButton(L.s("m13.dup.overwrite"), variant: .danger, disabled: model.transferring) { Task { await model.resolveImport(.overwrite, prompts) } }
+            }
         case .invalid: InlineNote(L.s("m9.prompts.invalid"), tone: .status(.error), icon: .toolFailed)
         case .failed(let f): ToolFailure(fail: f)
         }

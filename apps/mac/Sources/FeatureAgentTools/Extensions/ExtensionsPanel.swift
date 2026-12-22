@@ -8,13 +8,17 @@ struct ExtensionsPanel: View {
         ToolScroll {
             if let f = model.fail { ToolFailure(fail: f) }
             if model.busy != nil { InlineNote(L.s("m9.ext.busy"), tone: .accent, icon: .info) }
+            if model.added { InlineNote(L.s("m13.ext.added"), tone: .status(.done), icon: .check) }
             ToolHeading(L.s("m9.ext.installed"))
             ToolLoad(state: model.status, retry: { Task { await model.loadStatus() } }) { status($0) }
             ToolHeading(L.s("m9.mcp.title"))
             ToolHint(L.s("m9.mcp.hint"))
             ToolLoad(state: model.mcp, rows: 2, retry: { Task { await model.loadMcp(fresh: true) } }) { mcp($0) }
+            McpCatalogList(model: model, status: model.status.value, servers: model.mcp.value ?? [])
+            SourceAddForm(model: model)
             HooksPanel(model: model)
         }
+        .onDisappear { model.dropSecrets() }
     }
 
     @ViewBuilder private func status(_ s: ExtStatus) -> some View {

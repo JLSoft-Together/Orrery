@@ -20,6 +20,7 @@ public struct SetupDoors {
     public var readClipboard: @MainActor () -> String? = { NSPasteboard.general.string(forType: .string) }
     public var reveal: @MainActor (URL) -> Void = { NSWorkspace.shared.activateFileViewerSelecting([$0]) }
     public var quit: @MainActor () -> Void = { RunLoop.main.perform { MainActor.assumeIsolated { NSApp.terminate(nil) } } }
+    public var restart: (@MainActor () -> Void)?
     public var dataDir: @MainActor () -> String? = { nil }
     public var home: String = NSHomeDirectory()
 

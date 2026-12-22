@@ -153,3 +153,4 @@ Plan: `.planning/PLAN-v110-modules.md`. Pipeline `v110-modules`.
 
 - [x] 2026-12-21 20:30 đợt 12-16 commit 3e6bea94 + c31f7a92 (chưa push); handoff mới: .planning/HANDOFF-2026-12-21-2030-mac.md
 - [x] 2026-12-22 09:30 gỡ hẳn DeepSeek, win R1-R4 commit 3a393d64; handoff mới: .planning/HANDOFF-2026-12-22-0930-mac-win.md
+- [x] 2026-12-22 18:56 Handoff mac mới: `.planning/HANDOFF-2026-12-22-1856-mac.md`. Dừng theo lệnh chủ nhân, 2 agent M8 + M4b đã tắt, chưa có code dở.

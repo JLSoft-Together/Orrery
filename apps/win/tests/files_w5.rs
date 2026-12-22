@@ -166,7 +166,7 @@ fn create_rename_and_trash_go_through_the_core(cx: &mut TestAppContext) {
     view.update(cx, |v, cx| v.commit_entry(cx));
     cx.run_until_parked();
     assert_eq!(disk.calls("ccm:create-entry")[0], json!({"root": "/r", "parent": "/r", "name": "new.rs", "kind": "file"}));
-    assert_eq!(view.read_with(cx, |v, _| v.open_path().map(str::to_owned)).as_deref(), Some("/r/new.rs"));
+    assert_eq!(view.read_with(cx, |v, _| v.open_path().map(|p| p.replace('\\', "/"))).as_deref(), Some("/r/new.rs"));
     assert!(view.read_with(cx, |v, _| v.tree_rows().iter().any(|r| r.entry.name == "new.rs")));
 
     view.update(cx, |v, cx| v.start_new(false, None, cx));

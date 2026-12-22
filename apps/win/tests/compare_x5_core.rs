@@ -7,7 +7,7 @@ use orrery_win::vm::commands::ChannelCommands;
 use orrery_win::vm::core_source::{CoreChannels, CoreSlot, CoreSource, Lookup};
 use orrery_win::vm::notify::RecordingNotifier;
 use orrery_win::vm::source::SessionSource;
-use orrery_win::vm::wt_compare::{self as wt, Outcome, Pair, Side, Ticket};
+use orrery_win::vm::wt_compare::{self as wt, Outcome, Pair, Ticket};
 use serde_json::json;
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
@@ -65,7 +65,7 @@ fn git(dir: &Path, args: &[&str]) {
 fn compare_and_take_between_two_real_worktrees() {
     let dir = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join(format!("compare-x5-{}", std::process::id()));
     let lookup = isolate(&dir);
-    let dir = std::fs::canonicalize(&dir).expect("real dir");
+    let dir = PathBuf::from(std::fs::canonicalize(&dir).expect("real dir").to_string_lossy().trim_start_matches(r"\\?\"));
     assert!(!dir.join("app").exists());
     let main = dir.join("app");
     std::fs::create_dir_all(&main).expect("repo");
@@ -122,7 +122,7 @@ fn compare_and_take_between_two_real_worktrees() {
     assert_eq!(log().lines().count(), 2, "{}", log());
     assert!(log().contains("f.txt") && log().contains("feature"), "{}", log());
 
-    let flipped = Pair { from: Side { path: repo.clone(), branch: "main".into(), clean: None, main: true }, into: pair.from.clone() };
+    let flipped = Pair { from: side("main"), into: pair.from.clone() };
     let back = Ticket { repo: repo.clone(), shown: wt::load_patch(&core, &flipped, "f.txt").expect("patch"), pair: flipped, path: "f.txt".into() };
     assert_eq!(wt::take(&core, &back), Outcome::Taken);
     assert_eq!(read(&other, "f.txt"), "base\n");

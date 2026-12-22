@@ -18,6 +18,16 @@ Theo `.planning/HANDOFF-2026-12-22-1745-win.md`. Repo máy này: `F:\work\web\Or
 - `ui-api` `contract_host.rs`: `diskmap-fastscan {"drive":"C"}` trên Windows chạy quét MFT thật, host ra `started`, typed ra `busy`. Windows dùng ổ không hợp lệ để hai bên cùng `unsupported`. Nhánh MFT hợp lệ chỉ được phủ ở `core-disk` `mft_pipe`.
 - `ffi-swift` không lỗi trên Windows.
 
+## W2. Test + clippy `apps/win` (ĐẠT)
+
+- 2571 pass, 0 fail, 2 ignored; clippy `-D warnings` sạch. `perf_orbit` xanh (3 test, 1,35 s). Log `.jin/logs/w2-win-*.txt`.
+- 23 test đỏ lần đầu, đều do test viết cho mac, không có bug trong `apps/win/src`:
+  - `compare_x5_core`: `canonicalize` ra `\\?\F:\...` git không nhận; cặp lấy ngược tự dựng `Side` lệch đường dẫn core.
+  - `cmdhist_x4`: `/w` không tuyệt đối trên Windows, dùng `C:\w`.
+  - `files_*`: Disk giả chỉ hiểu `/`, thêm `slashed()` (lưu ý: đổi cả nội dung chuỗi, test nội dung có `\` sau này phải tránh kit này).
+  - `s1_share_table`: nhãn máy dùng `os_name()` thay "Local Mac".
+- Clippy cảnh báo ở crate phụ thuộc (không đỏ): `core-desk` `mut` thừa, `host-core` `rustls ring::default_provider` deprecated.
+
 ## Quyết định chủ nhân
 
 - 22/12: đồng ý build bộ cài release ở W7 (`npm run dist:native -- --win --preview`). Chủ nhân tự bấm cài.

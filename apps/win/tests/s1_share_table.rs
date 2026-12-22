@@ -250,14 +250,17 @@ fn painted(name: &str, shared: bool) -> Vec<String> {
 
 #[test]
 fn every_drawn_surface_hides_session_text_while_sharing() {
+    let os = orrery_win::ui::i18n::os_name();
+    let jump = format!("Local {os} / qzx-proj / qzx-title");
+    let projects = format!("qzx-proj / Local {os}");
     let surfaces = [
         ("rail and panes", "qzx-title-L00"),
         ("inbox", "qzx-ask"),
         ("history", "Recent sessions"),
         ("resources", "PID"),
         ("queue", "Queue: qzx-title"),
-        ("palette jump", "Local Mac / qzx-proj / qzx-title"),
-        ("palette projects", "qzx-proj / Local Mac"),
+        ("palette jump", &jump),
+        ("palette projects", &projects),
         ("orbit board", "Orbit"),
         ("orbit projects and detail", "qzx-proj / qzx-branch, "),
         ("orbit compact", "qzx-wait"),

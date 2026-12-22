@@ -91,7 +91,7 @@ fn text_typed_while_a_rename_is_pending_moves_to_the_new_name(cx: &mut TestAppCo
     });
     paint(cx);
     assert!(view.read_with(cx, |v, _| v.is_dirty()));
-    assert_eq!(view.read_with(cx, |v, _| v.open_path().map(str::to_owned)).as_deref(), Some("/r/z.rs"));
+    assert_eq!(view.read_with(cx, |v, _| v.open_path().map(|p| p.replace('\\', "/"))).as_deref(), Some("/r/z.rs"));
     view.update(cx, |v, cx| v.save(cx));
     paint(cx);
     assert_eq!(disk.text("/r/z.rs"), Some(format!("x{ORIGINAL}")));

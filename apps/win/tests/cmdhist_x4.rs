@@ -91,6 +91,8 @@ fn view(root: &Entity<Root>, term: Option<Entity<TerminalView>>, shell: bool, cw
     v
 }
 
+const W: &str = if cfg!(windows) { "C:\\w" } else { "/w" };
+
 fn entry(cmd: &str, at: u64) -> CmdEntry {
     CmdEntry { cmd: cmd.into(), code: 0, ms: 1, at }
 }
@@ -185,7 +187,7 @@ fn insert_types_without_enter_and_run_adds_it(cx: &mut TestAppContext) {
     let (root, _fake, cx) = setup(cx, FakeChannels::default().with(LIST, stored()));
     let wire = Arc::new(Wire::default());
     let t = term(PROMPT, &wire, cx);
-    let v = view(&root, Some(t), true, Some("/w"), cx);
+    let v = view(&root, Some(t), true, Some(W), cx);
     v.update(cx, |v, cx| v.insert(0, cx));
     assert_eq!(wire.typed(), "cargo test --locked");
     wire.typed.lock().clear();
@@ -198,11 +200,11 @@ fn blocked_actions_type_nothing_and_say_why(cx: &mut TestAppContext) {
     let (root, _fake, cx) = setup(cx, FakeChannels::default().with(LIST, stored()));
     let wire = Arc::new(Wire::default());
     let bare = term(b"$ ", &wire, cx);
-    let v = view(&root, Some(bare), true, Some("/w"), cx);
+    let v = view(&root, Some(bare), true, Some(W), cx);
     v.update(cx, |v, cx| v.run(0, cx));
     assert_eq!(v.read_with(cx, |v, _| v.note()), Some("x4.block.noIntegration"));
     let agent = term(PROMPT, &wire, cx);
-    let v = view(&root, Some(agent.clone()), false, Some("/w"), cx);
+    let v = view(&root, Some(agent.clone()), false, Some(W), cx);
     v.update(cx, |v, cx| v.insert(0, cx));
     v.update(cx, |v, cx| v.run(0, cx));
     assert_eq!(v.read_with(cx, |v, _| v.note()), Some("x4.block.notShell"));
@@ -210,7 +212,7 @@ fn blocked_actions_type_nothing_and_say_why(cx: &mut TestAppContext) {
     let inside: Terminal = serde_json::from_value(json!({"id": "s", "title": "t", "status": "idle", "provider": "codex", "parentProcessId": 42})).unwrap();
     let vm = root.read_with(cx, |r, _| r.vm().clone());
     vm.update(cx, |m, _| m.state.terminals.push(inside));
-    let v = view(&root, Some(agent), true, Some("/w"), cx);
+    let v = view(&root, Some(agent), true, Some(W), cx);
     v.update(cx, |v, cx| v.insert(0, cx));
     assert_eq!(v.read_with(cx, |v, _| v.note()), Some("x4.block.notShell"));
     assert_eq!(wire.typed(), "");
@@ -222,7 +224,7 @@ fn states_cover_no_project_empty_failure_and_retry(cx: &mut TestAppContext) {
     let v = view(&root, None, false, None, cx);
     assert_eq!(v.read_with(cx, |v, _| v.project().map(str::to_owned)), None);
     assert_eq!(fake.called(LIST), 0);
-    let v = view(&root, None, false, Some("/w"), cx);
+    let v = view(&root, None, false, Some(W), cx);
     assert!(v.read_with(cx, |v, _| matches!(v.items(), Load::Failed(_))));
     fake.set(LIST, json!([]));
     v.update(cx, |v, cx| v.load(cx));
@@ -234,7 +236,7 @@ fn states_cover_no_project_empty_failure_and_retry(cx: &mut TestAppContext) {
 #[gpui::test]
 fn removing_takes_two_steps_and_a_failure_brings_the_row_back(cx: &mut TestAppContext) {
     let (root, fake, cx) = setup(cx, FakeChannels::default().with(LIST, stored()).with(REMOVE, json!(true)));
-    let v = view(&root, None, false, Some("/w"), cx);
+    let v = view(&root, None, false, Some(W), cx);
     v.update(cx, |v, cx| v.request_remove(0, cx));
     cx.run_until_parked();
     assert_eq!(fake.called(REMOVE), 0);
@@ -256,7 +258,7 @@ fn ctrl_shift_h_opens_filters_and_escapes(cx: &mut TestAppContext) {
     let wire = Arc::new(Wire::default());
     let host = wire.clone();
     cx.update(|_, cx| cx.set_global(PaneHosts(Arc::new(Host(host)))));
-    root.update_in(cx, |r, window, cx| r.workspace().clone().update(cx, |w, cx| w.new_shell_in("/w", window, cx)));
+    root.update_in(cx, |r, window, cx| r.workspace().clone().update(cx, |w, cx| w.new_shell_in(W, window, cx)));
     cx.run_until_parked();
     wire.feeds.lock()[0].data(PROMPT);
     cx.simulate_keystrokes("ctrl-shift-h");
@@ -289,7 +291,7 @@ fn finished_commands_of_a_shell_tab_are_recorded_once(cx: &mut TestAppContext) {
     let wire = Arc::new(Wire::default());
     let host = wire.clone();
     cx.update(|_, cx| cx.set_global(PaneHosts(Arc::new(Host(host)))));
-    root.update_in(cx, |r, window, cx| r.workspace().clone().update(cx, |w, cx| w.new_shell_in("/w", window, cx)));
+    root.update_in(cx, |r, window, cx| r.workspace().clone().update(cx, |w, cx| w.new_shell_in(W, window, cx)));
     cx.run_until_parked();
     let feed = wire.feeds.lock()[0].clone();
     for _ in 0..2 {
@@ -298,7 +300,7 @@ fn finished_commands_of_a_shell_tab_are_recorded_once(cx: &mut TestAppContext) {
         cx.run_until_parked();
     }
     assert_eq!(fake.called(ADD), 1);
-    assert_eq!(fake.calls().iter().find(|c| c.0 == ADD).unwrap().1[0], json!("/w"));
+    assert_eq!(fake.calls().iter().find(|c| c.0 == ADD).unwrap().1[0], json!(W));
 }
 
 #[gpui::test]

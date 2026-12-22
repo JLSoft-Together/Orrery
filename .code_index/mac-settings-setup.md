@@ -22,7 +22,7 @@ Bất biến:
 - `SettingsChannelStore` đánh số từng channel: trả lời cũ không đè dữ liệu mới từ event. `ccm:remote-guard` tải lại khi `guardRev` đổi.
 - Chuỗi tiền tố `m4.`.
 
-Chưa có: cài / gỡ file Firebase cho push, gửi AAB (core chỉ nhận `.apk`). Pane mở bằng "Tự chọn" chỉ biết account là `auto`.
+Chưa có: gửi AAB (core chỉ nhận `.apk`). Pane mở bằng "Tự chọn" chỉ biết account là `auto`.
 
 Gói M4b (chuỗi `m4b.`):
 
@@ -63,3 +63,10 @@ Test: `FeatureNotifyTests/Recovery{Restore,Bug,AccessSetup}Tests.swift`, `SceneS
 
 `AppShell/Core/Relaunch.swift`: `RelaunchIntent` arm khi bấm "Thoát và mở lại" (`doors.restart`) hoặc host gọi `quit(restart: true)` (`MacUiHooks.restart`). Nút đi qua `NSApp.terminate` -> `QuitFlow`; huỷ thì disarm. Được duyệt thì `finishQuit` spawn `/bin/sh` chờ PID cũ thoát (max 60s, quá thì không mở) rồi `open -n` đúng bundle, giữ `CCM_DATA_DIR`. Không chạy từ `.app` thì không có nút, giữ "Thoát Orrery".
 Không gọi `ccm:backup-relaunch` (core tắt trước khi Swift kịp lưu nháp), việc mở lại do app tự làm.
+
+## Điện thoại (N2)
+
+- Firebase: `push_ffi.rs` (`push_setup_files`) đọc file trong Rust (max 100 KB, phải là JSON object) rồi gọi `ccm:remote-push-setup`; Swift chỉ giữ đường dẫn (`PushFiles` trong `FfiChannels.swift`). Gỡ: `RemoteAsk.removePush`.
+- APK app điện thoại: `Setup/RemoteModel+Install.swift` + `InstallBlock` (`ccm:remote-install` get/pick/clear/start/stop). Rời trang hoặc reply muộn thì `stop`.
+- Relay token từ clipboard: `ccm:remote-relay-clipboard` (core tự đọc clipboard), 1 account thì deploy luôn.
+- `ccm:phone-event` cập nhật `ccm:phone-state`. Share link gồm cả pane shell (`agent: "shell"`).

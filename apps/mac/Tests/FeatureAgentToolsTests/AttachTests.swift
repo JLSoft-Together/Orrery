@@ -38,7 +38,8 @@ final class AttachTests: XCTestCase {
         m.canInsert = { true }
         m.toggle("/b c")
         m.send()
-        XCTAssertEqual(pasted, ["\"/b c\""])
+        XCTAssertEqual(pasted, ["'/b c'"])
+        XCTAssertEqual(AttachModel.quote("/x/$(id).png"), "'/x/$(id).png'")
         XCTAssertEqual(m.sent, ["/b c"])
         m.clearSent()
         XCTAssertEqual(m.items, ["/a"])

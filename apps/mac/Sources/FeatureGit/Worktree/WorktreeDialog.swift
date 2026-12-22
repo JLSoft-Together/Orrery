@@ -10,13 +10,20 @@ struct WorktreeDialog: View {
 
     var body: some View {
         if model.open {
-            DialogCard(.worktree, title: L.s(model.cross == nil ? "m3.wt.title" : "m8.wt.title"), dismiss: { model.close() }, size: .xl, id: "worktrees") {
+            DialogCard(.worktree, title: L.s(model.cross != nil ? "m8.wt.title" : model.config != nil ? "n2.wt.cfg.title" : "m3.wt.title"), dismiss: { model.close() }, size: .xl, id: "worktrees") {
                 if let cross = model.cross {
                     WorktreeCrossView(model: cross).frame(height: Self.crossHeight)
                 } else {
                     if let note = model.note {
                         InlineNote(note.text, tone: note.error ? .status(.error) : .secondary, icon: note.error ? .error : .done) { model.note = nil }
                     }
+                    if model.config != nil {
+                        ScrollView {
+                            VStack(alignment: .leading, spacing: Space.sm) { WorktreeConfigView(model: model) }
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                        }
+                        .frame(height: Self.height)
+                    } else {
                     VStack(alignment: .leading, spacing: Space.xs) {
                         HStack(spacing: Space.sm) {
                             KitTextField(L.s("m3.wt.new.hint"), text: $model.branchName, icon: .branch, id: "m3.wt.branch") { Task { await model.create() } }
@@ -37,10 +44,16 @@ struct WorktreeDialog: View {
                             .frame(maxWidth: .infinity, alignment: .leading)
                     }
                     .frame(height: Self.height)
+                    }
                 }
             } footer: {
-                KitButton(L.s(model.cross == nil ? "m8.wt.open" : "m8.wt.back"), icon: .diff, variant: .ghost, disabled: model.busy != nil, id: "m8.wt.toggle") { model.toggleCross() }
+                if model.config == nil {
+                    KitButton(L.s(model.cross == nil ? "m8.wt.open" : "m8.wt.back"), icon: .diff, variant: .ghost, disabled: model.busy != nil, id: "m8.wt.toggle") { model.toggleCross() }
+                }
                 if model.cross == nil {
+                    KitButton(L.s(model.config == nil ? "n2.wt.cfg.open" : "m8.wt.back"), icon: .file, variant: .ghost, disabled: model.busy != nil || model.setupOffer != nil || model.cleanupOffer != nil, id: "n2.wt.cfg.toggle") { model.toggleConfig() }
+                }
+                if model.cross == nil, model.config == nil {
                     KitButton(L.s("m3.reload"), icon: .refresh, variant: .ghost, disabled: model.busy != nil, id: "m3.wt.reload") { Task { await model.scan(ask: true) } }
                     KitButton(L.f("m3.wt.sweep", model.removable.count), icon: .trash, variant: .danger, disabled: !sweepable, id: "m3.wt.sweep") { Task { await model.sweep() } }
                         .opacity(sweepable ? 1 : 0.45)

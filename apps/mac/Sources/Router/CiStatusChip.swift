@@ -7,6 +7,7 @@ struct CiLook: Equatable {
     var tabId: String
     var state: CiState
     var branch: String
+    var root: String?
 }
 
 extension AppModel {
@@ -16,10 +17,18 @@ extension AppModel {
             guard let remote = toolModels.logs[tab.id]?.remote, let report = remote.ci.value, report.state != .none, let branch = remote.branch else { continue }
             if cwd == remote.root || cwd.hasPrefix(remote.root + "/") { return CiLook(tabId: tab.id, state: report.state, branch: branch) }
         }
-        return nil
+        let feed = toolModels.ci
+        guard let remote = feed.remote, feed.cwd == cwd, let report = remote.ci.value, report.state != .none, let branch = remote.branch else { return nil }
+        return CiLook(tabId: "", state: report.state, branch: branch, root: remote.root)
     }
 
     func openCi(_ look: CiLook) {
+        if let root = look.root {
+            openTool(.log, cwd: root)
+            guard let tab = workspace.layout.allTabs.first(where: { $0.source == .log && $0.cwd == root }), let remote = logModel(for: tab).remote else { return }
+            Task { await remote.open(.pr) }
+            return
+        }
         guard let tab = workspace.layout.allTabs.first(where: { $0.id == look.tabId }), let remote = toolModels.logs[look.tabId]?.remote else { return }
         page = .workspace
         workspace.layout.activate(tab.id)

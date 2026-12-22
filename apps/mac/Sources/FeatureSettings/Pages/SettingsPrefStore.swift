@@ -10,6 +10,9 @@ public final class SettingsPrefStore {
     @ObservationIgnored private var corePort: (any AppFlagsPort)?
     @ObservationIgnored private var coreSent: [String: Bool]?
 
+    @ObservationIgnored public var onNotifyChange: (() -> Void)?
+    @ObservationIgnored private var notifySent: NotifyPatch?
+
     public static let coreFlagIDs = ["notifyEnable", "break", "clickMenu", "menuToast", "bugReportNudge", "secretGuard", "shell", "compactAuto"]
 
     public nonisolated static let legacyKeys: [String: String] = [
@@ -26,7 +29,33 @@ public final class SettingsPrefStore {
     public func touch() {
         revision &+= 1
         pushCore()
+        onNotifyChange?()
     }
+
+    public var notifyPatch: NotifyPatch {
+        var patch = NotifyPatch()
+        if isStored("toast") { patch.toast = flag("toast") }
+        for row in PrefDefs.notifyKinds where isStored(row.toast) { patch.kinds[row.kind] = flag(row.toast) }
+        if ["quiet", "quietFrom", "quietTo"].contains(where: isStored) {
+            patch.quiet = NotifyQuiet(enabled: flag("quiet"), from: time("quietFrom"), to: time("quietTo"))
+        }
+        if isStored("stuck") { patch.stuckMinutes = count("stuck") }
+        if isStored("idle") { patch.idleMinutes = count("idle") }
+        return patch
+    }
+
+    public func takeNotifyPatch() -> NotifyPatch? {
+        let patch = notifyPatch
+        guard !patch.isEmpty, patch != notifySent else { return nil }
+        notifySent = patch
+        return patch
+    }
+
+    public func forgetNotifySent() {
+        notifySent = nil
+    }
+
+    private func isStored(_ id: String) -> Bool { rawStored(id) != nil }
 
     public var coreFlags: [String: Bool] {
         Dictionary(uniqueKeysWithValues: Self.coreFlagIDs.compactMap { id in PrefDefs.def(id).map { ($0.key, flag(id)) } })
@@ -80,6 +109,7 @@ public final class SettingsPrefStore {
         }
         revision &+= 1
         pushCore()
+        onNotifyChange?()
     }
 
     public func sanitize() {

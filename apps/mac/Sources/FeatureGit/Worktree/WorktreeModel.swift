@@ -6,7 +6,7 @@ import OrreryUI
 public enum WorktreeBusy: Sendable, Equatable {
     case merge(String)
     case remove(String)
-    case sweep, create, setup
+    case sweep, create, setup, config
 }
 
 @MainActor
@@ -30,6 +30,13 @@ public final class WorktreeModel {
     public internal(set) var checklists: [String: WorktreeChecklist] = [:]
     public internal(set) var checklistOpen: String?
     public var checklistDraft = ""
+    public var scriptDraft = ""
+    public internal(set) var scriptEditing: String?
+    public internal(set) var checking: Set<String> = []
+    public internal(set) var config: RemoteLoad<WorktreeConfig>?
+    @ObservationIgnored var checkRepos: [String: String] = [:]
+    @ObservationIgnored var configSeq = 0
+    @ObservationIgnored public var runCheck: (@MainActor (String, String, String, @escaping @MainActor (Int32?) -> Void) -> Void)?
     public internal(set) var removals: [String: ChecklistRemoval] = [:]
     @ObservationIgnored var removalTimers: [String: Task<Void, Never>] = [:]
     @ObservationIgnored var undoDelay = Duration.seconds(6)
@@ -85,6 +92,10 @@ public final class WorktreeModel {
         checklists = [:]
         checklistOpen = nil
         checklistDraft = ""
+        scriptEditing = nil
+        scriptDraft = ""
+        config = nil
+        configSeq += 1
         if open { Task { await scan(ask: true) } }
     }
 
@@ -101,6 +112,9 @@ public final class WorktreeModel {
         setupOffer = nil
         cleanupOffer = nil
         cross = nil
+        config = nil
+        configSeq += 1
+        scriptEditing = nil
         expanded = nil
         fileSeq += 1
         files = .idle

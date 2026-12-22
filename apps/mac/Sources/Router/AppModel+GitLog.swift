@@ -25,6 +25,10 @@ extension AppModel {
         m.worktrees?.mask = { NotificationText.mask($0) }
         m.worktrees?.unsaved = { [weak self] path in self?.editorDesk.unsaved(under: path) ?? false }
         m.worktrees?.sessions = { [weak self] in self?.worktreeSessions() ?? [] }
+        m.worktrees?.runCheck = { [weak self] path, title, script, done in
+            guard let self else { return done(nil) }
+            self.openCheckTerminal(path, title: title, script: script, done: done)
+        }
         m.worktrees?.openTerminal = { [weak self] path, title, script in self?.openSetupTerminal(path, title: title, script: script) }
         let listener = channels.listen { [weak m] event in m?.remote?.receive(event) }
         m.onStop = { [weak channels] in channels?.unlisten(listener) }

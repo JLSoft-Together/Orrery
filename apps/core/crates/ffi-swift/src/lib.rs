@@ -38,6 +38,7 @@ mod motion;
 mod notify_group_ffi;
 mod notify_level_ffi;
 mod palette;
+mod push_ffi;
 mod rail_shell;
 mod term;
 mod term_links;

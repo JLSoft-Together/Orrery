@@ -62,6 +62,7 @@ extension AppModel {
         let open = workspace.layout.allTabs.filter { $0.session == ref }.count
         var out: [MenuEntry] = [
             MenuEntry(id: "open", title: L.s("orbit.action.open"), icon: .openPane) { [weak self] in self?.openSession(ref) },
+            MenuEntry(id: "beside", title: L.s("rail.menu.beside"), icon: .split) { [weak self] in self?.openBeside(ref) },
             MenuEntry(id: "detail", title: L.s("orbit.action.detail"), icon: .orbit) { [weak self] in self?.showOrbit(select: ref) },
             MenuEntry(id: "rename", title: L.s("orbit.action.rename"), icon: .rename, disabled: !local) { [weak self] in self?.beginRename(ref) },
             MenuEntry(id: "pin", title: L.s(pinned ? "orbit.action.unpin" : "orbit.action.pin"), icon: .pin) { [weak self] in self?.togglePin(ref) },
@@ -74,6 +75,7 @@ extension AppModel {
         }
         if let cwd = t.cwd {
             out.append(MenuEntry(id: "copyCwd", title: L.s("orbit.action.copyCwd"), icon: .copy, separatorBefore: true) { [weak self] in self?.copyNotice(cwd) })
+            if local { out.append(MenuEntry(id: "reveal", title: L.s("rail.menu.reveal"), icon: .folder) { [weak self] in self?.revealFolder(cwd) }) }
         }
         out.append(MenuEntry(id: "copyId", title: L.s("orbit.action.copyId"), icon: .copy) { [weak self] in self?.copyNotice(t.id) })
         if open > 0 {

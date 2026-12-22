@@ -17,6 +17,18 @@ public struct SetupDoors {
         }
     }
 
+    public var pickFile: @MainActor (_ prompt: String, _ done: @escaping @MainActor (String?) -> Void) -> Void = { prompt, done in
+        let panel = NSOpenPanel()
+        panel.canChooseDirectories = false
+        panel.canChooseFiles = true
+        panel.allowsMultipleSelection = false
+        panel.message = prompt
+        panel.begin { result in
+            let path = result == .OK ? panel.url?.path : nil
+            Task { @MainActor in done(path) }
+        }
+    }
+
     public var readClipboard: @MainActor () -> String? = { NSPasteboard.general.string(forType: .string) }
     public var reveal: @MainActor (URL) -> Void = { NSWorkspace.shared.activateFileViewerSelecting([$0]) }
     public var quit: @MainActor () -> Void = { RunLoop.main.perform { MainActor.assumeIsolated { NSApp.terminate(nil) } } }
@@ -45,7 +57,13 @@ extension SettingsModel {
             self.accounts.handle(event)
             self.telegram.handle(event)
             self.remote.handle(event)
+            self.handlePhone(event)
         }
+    }
+
+    func handlePhone(_ event: ChannelEvent) {
+        guard event.name == ChannelEventBridge.phoneEvent, channels.loaded("ccm:phone-state"), case .object = event.payload["state"] else { return }
+        channels.put("ccm:phone-state", event.payload["state"] ?? .null)
     }
 
     func enterSetup(_ page: SettingsPage) {
@@ -91,6 +109,19 @@ extension SettingsModel {
 
     func openLink(_ raw: String) {
         if let url = URL(string: raw) { doors.open(url) }
+    }
+
+    func pickPushFiles() {
+        let remote = remote
+        guard remote.desk.idle else { return }
+        let mine = remote.desk.epoch
+        doors.pickFile(L.s("m4b.push.pickGs")) { [weak self] google in
+            guard let google, let self, remote.desk.epoch == mine else { return }
+            self.doors.pickFile(L.s("m4b.push.pickSa")) { account in
+                guard let account, remote.desk.epoch == mine else { return }
+                Task { await remote.setupPush(PushFiles(googleServices: google, serviceAccount: account)) }
+            }
+        }
     }
 
     func pickRouteFolder() {

@@ -111,7 +111,7 @@ struct InboxGroupView: View {
             }
             .accessibilityElement(children: .contain)
             ForEach(group.cards) { card in
-                InboxCardView(card: card, selected: model.selectedId == card.id, answer: card.questionId.flatMap { model.answers[$0] }, canSend: model.canSend(card), actions: actions) {
+                InboxCardView(card: card, selected: model.selectedId == card.id, answer: card.questionId.flatMap { model.answers[$0] }, canSend: model.canSend(card), actions: actions, model: model) {
                     model.dismiss(card.id)
                     actions.dismissed(card.id)
                 } select: {
@@ -128,6 +128,7 @@ struct InboxCardView: View {
     let answer: AnswerState?
     let canSend: Bool
     let actions: InboxActions
+    let model: InboxModel
     let dismiss: () -> Void
     let select: () -> Void
 
@@ -146,6 +147,7 @@ struct InboxCardView: View {
             if let message = card.message, !message.isEmpty { KitText(message, .body, tone: .secondary, lines: 3) }
             if let detail = card.detail { CodeBlock(detail) }
             if let diff = card.diff { CodeBlock(L.f("inbox.diff", diff.files, diff.insertions, diff.deletions)) }
+            if card.takesText { replyRow }
             FlowRow {
                 ForEach(Array(card.choices.enumerated()), id: \.element.id) { i, choice in
                     KitButton(choice.label, variant: i == 0 ? .primary : .secondary, disabled: !canSend) {
@@ -180,6 +182,21 @@ struct InboxCardView: View {
         .onTapGesture { select() }
     }
 
+    private var replyRow: some View {
+        HStack(spacing: Space.md) {
+            KitTextField(
+                L.s("inbox.reply.placeholder"), text: Binding(get: { model.drafts[card.id] ?? "" }, set: { model.drafts[card.id] = $0 }),
+                id: "inbox-reply-\(card.id)", onSubmit: send
+            )
+            KitButton(L.s("inbox.reply.send"), icon: .send, variant: .primary, disabled: !model.canSendText(card.id), action: send)
+                .kitID("inbox", card.id, part: "send")
+        }
+    }
+
+    private func send() {
+        Task { await model.sendDraft(card.id) }
+    }
+
     private var tint: Tone? {
         switch card.kind {
         case .changes: .status(.done)
@@ -200,6 +217,8 @@ struct InboxCardView: View {
             }
         } else if !card.choices.isEmpty {
             KitText(L.s("inbox.note.owner"), .caption, tone: .tertiary)
+        } else if card.takesText {
+            KitText(L.s("inbox.reply.note"), .caption, tone: .tertiary, lines: 2)
         }
     }
 }

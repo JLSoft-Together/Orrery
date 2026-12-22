@@ -26,6 +26,26 @@ public enum IpcReply {
     }
 }
 
+public struct PushFiles: Sendable, Equatable {
+    public static let channel = "ccm:remote-push-setup"
+    public var googleServices: String
+    public var serviceAccount: String
+
+    public init(googleServices: String, serviceAccount: String) {
+        self.googleServices = googleServices
+        self.serviceAccount = serviceAccount
+    }
+
+    public init?(_ channel: String, _ args: [JSONValue]) {
+        guard channel == Self.channel, let gs = args.first?["googleServicesPath"]?.string, let sa = args.first?["serviceAccountPath"]?.string else { return nil }
+        self.init(googleServices: gs, serviceAccount: sa)
+    }
+
+    public var args: [JSONValue] {
+        [.object(["googleServicesPath": .string(googleServices), "serviceAccountPath": .string(serviceAccount)])]
+    }
+}
+
 public struct FfiChannels: Channels {
     private let slot: CoreSlot
     private let page: String
@@ -42,11 +62,17 @@ public struct FfiChannels: Channels {
     public func call(_ channel: String, _ args: [JSONValue], cancel: CancelToken?) async -> Result<JSONValue, ChannelError> {
         guard let host = await slot.wait() else { return .failure(.offline) }
         let page = page
-        let json = IpcReply.argsJSON(args)
+        let files = PushFiles(channel, args)
+        let json = files == nil ? IpcReply.argsJSON(args) : ""
         return await withCheckedContinuation { done in
             DispatchQueue.global(qos: .userInitiated).async {
                 do {
-                    done.resume(returning: .success(IpcReply.parse(try host.handle.ipcDispatchCancel(page: page, channel: channel, argsJson: json, cancel: cancel))))
+                    let reply = if let files {
+                        try host.handle.pushSetupFiles(page: page, googleServices: files.googleServices, serviceAccount: files.serviceAccount)
+                    } else {
+                        try host.handle.ipcDispatchCancel(page: page, channel: channel, argsJson: json, cancel: cancel)
+                    }
+                    done.resume(returning: .success(IpcReply.parse(reply)))
                 } catch {
                     done.resume(returning: .failure(IpcReply.error(error)))
                 }

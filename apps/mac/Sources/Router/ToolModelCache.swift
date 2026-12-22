@@ -12,6 +12,8 @@ final class ToolModelCache {
         self.watcher = watcher
     }
 
+    let ci = CiFeed()
+    let limits = ShellLimits()
     var changes: [String: ChangesModel] = [:]
     var files: [String: FilesModel] = [:]
     var logs: [String: GitLogModel] = [:]

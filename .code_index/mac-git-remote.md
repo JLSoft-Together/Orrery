@@ -20,7 +20,7 @@ Theo `apps/win/src/features/{gitremote,worktree}`. Mở từ toolbar Git Log: ch
 - Không polling: tải PR khi đổi repo / nhánh, sau push, hoặc quá 60s ở lần Git Log refresh; CI theo `ci.done` sau `watch`.
 - Chữ từ GitHub (issue, log, lỗi) hiện dạng chữ thường, có mask; link chỉ mở khi bấm.
 
-Chưa có trên mac: xem / tạo / duyệt riêng `.orrery/worktree.json` (`ccm:wt-suggest`), chạy script của checklist, xoá riêng worktree mới dùng gần đây (giống Windows).
+Chưa có trên mac: xoá riêng worktree mới dùng gần đây (giống Windows).
 
 Test: `FeatureGitTests/{RemoteTests,WorktreeTests}`, `AppShellTests/WorktreeCoreLiveTests` (core thật, repo tạm), scene `git-pr`, `git-worktrees`.
 
@@ -33,8 +33,15 @@ Test: `FeatureGitTests/{RemoteTests,WorktreeTests}`, `AppShellTests/WorktreeCore
 | `FeatureTerminal/TerminalRegistry.swift::runOnStart`, `Router/AppModel+Worktree.swift` | setup chạy 1 lần trong terminal local, không lưu vào layout |
 | `OrreryBridge/Git/GitRangeSource.swift`, `FeatureGit/Log/GitRange{Model,Dialog}.swift` | incoming / outgoing so upstream (không fetch) |
 | `FeatureGit/Log/GitLogModel+Picture.swift` | so ảnh trước / sau của commit, dùng `PictureDiffView` |
-| `Router/CiStatusChip.swift` | chip CI ở status bar, đọc `RemoteModel.ci` của Git Log đã mở, không gọi mạng |
+| `Router/CiStatusChip.swift` | chip CI ở status bar, đọc `RemoteModel.ci` của Git Log đã mở, không có thì của `CiFeed` (N2) |
 
 - Setup: lệnh luôn hiện trước, bấm mới chạy; chưa duyệt thì core hỏi thêm (`wtsetup`). Lệnh đổi so với lúc hiện thì không chạy. Lệnh có ký tự ẩn / xuống dòng bị khoá.
 - Xoá: `check` mọi worktree, có cleanup thì hiện lệnh, `run`, rồi `wt-sweep remove` (core hỏi xoá). Cleanup lỗi / huỷ thì không gửi remove. Đóng dialog / đổi repo bỏ reply muộn (`flow`, `seq`).
 - Test: `FeatureGitTests/{WorktreeConfigTests,GitRangeTests}`, `FeatureTerminalTests/StartupScriptTests`, `SceneSnapshotTests/M12SceneTests`.
+
+## worktree.json, checklist script, chip (N2)
+
+- `Worktree/{WorktreeModel+File,WorktreeConfigView}.swift`: nút worktree.json trong dialog; `wt-config` / `wt-suggest` / `wt-approve`. Trước khi approve đọc lại file, lệnh đổi thì hiện lại.
+- `Worktree/WorktreeModel+Check.swift` + `FeatureTerminal/CheckRun.swift`: script hiện nguyên văn, chỉ chạy khi bấm, tab mới `-i -c`; `setCheck` running rồi pass / fail theo exit code, đóng tab thì idle. Script / HEAD đổi thì không chạy. Windows desktop không có nút chạy.
+- `Router/AppModel+StatusFeeds.swift`: `CiFeed` cho chip CI khi chưa mở Git Log (tick status bar, max 1 lần / 60s); `ShellLimits` gắn chip chờ limit cho tab shell tự gõ `claude` (khớp `hub.ownerOf(pid)` với pane id).
+- Changes / Git Log tự làm mới đã có sẵn (`ChangesModel+Watch`, `GitLogModel+Watch`), dừng khi pane ẩn.

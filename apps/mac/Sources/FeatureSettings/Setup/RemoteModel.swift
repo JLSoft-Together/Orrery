@@ -13,11 +13,12 @@ public enum RemoteAsk: Sendable, Equatable {
     case notMe(who: String, row: Int, args: JSONValue)
     case block(String, BlockTTL)
     case trust(String)
-    case relayToken, relayQuick, relayOff
+    case relayToken, relayClipboard, relayQuick, relayOff
     case includeContent(id: String, name: String)
     case share(keys: [String], names: [String], ttl: Int)
     case revokeLink(String)
     case sendApk(id: String, name: String)
+    case removePush
 }
 
 @MainActor
@@ -42,6 +43,7 @@ public final class RemoteModel {
     public internal(set) var shareKeys: [String] = []
     public var shareTTL = ShareLimits.presets[0]
     public internal(set) var created: GuestCreated?
+    public internal(set) var installLive: InstallLive?
     @ObservationIgnored public var sharePanes: () -> [SharePane] = { [] }
     @ObservationIgnored var copy: (String) -> Void = { text in
         NSPasteboard.general.clearContents()
@@ -62,6 +64,7 @@ public final class RemoteModel {
         switch code {
         case "cancelled": nil
         case "token_invalid", "no_account", "no_token", "keyring", "not_configured", "no_device": SetupNote("m4b.err.\(code)")
+        case "file_missing", "file_too_big", "bad_json", "bad_service_account", "no_android_client", "mismatch_project": SetupNote("m4b.err.\(code)")
         case "invalid", "live", "full": SetupNote("m4.remote.cidr.\(code)")
         default: SetupNote("m4.remote.failed", arg: String(SetupText.clean(code).prefix(40)))
         }
@@ -85,6 +88,7 @@ public final class RemoteModel {
         await reload()
         if channel.hasPrefix("ccm:remote-relay") { await store.fetch(Self.relay) }
         if channel == Self.guest { await reloadGuest() }
+        if channel == Self.install { await stopInstall() }
     }
 
     @discardableResult
@@ -179,6 +183,7 @@ public final class RemoteModel {
         case .trust(let cidr):
             if await guardOp("trust-add", ["cidr": .string(cidr)]) { trustText = "" }
         case .relayToken: await sendRelayToken()
+        case .relayClipboard: await clipboardRelay()
         case .relayQuick: await quickRelay()
         case .relayOff: await removeRelay(deleteWorker: false)
         case .includeContent(let id, _):
@@ -186,6 +191,7 @@ public final class RemoteModel {
         case .share(let keys, _, let ttl): await createLink(keys, ttl)
         case .revokeLink(let id): await revokeLink(id)
         case .sendApk(let id, _): await sendApk(id)
+        case .removePush: await removePush()
         }
     }
 
@@ -232,11 +238,19 @@ public final class RemoteModel {
         let changed: ([String]) -> Bool = { keys in keys.contains { old?[$0] != event.payload[$0] } }
         if changed(["guardRev"]) { Task { [store] in await store.fetch(Self.guardChannel) } }
         if changed(["relay", "relayUrl", "relayRegistered"]), store.loaded(Self.relay) { Task { [store] in await store.fetch(Self.relay) } }
+        if changed(["enabled", "running"]) {
+            if event.payload["running"]?.bool != true { installLive = nil }
+            if store.loaded(Self.install) { Task { [store] in await store.fetch(Self.install) } }
+        }
         if changed(["guestRev"]), store.loaded(Self.guest) { Task { [weak self] in await self?.reloadGuest() } }
     }
 
     func leave() {
         pairing.stop()
+        if installLive != nil || desk.busy.contains(Self.install) {
+            installLive = nil
+            Task { await stopInstall() }
+        }
         desk.reset()
         asking = nil
         checks = [:]

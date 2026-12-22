@@ -1,5 +1,6 @@
 import SwiftUI
 import OrreryBridge
+import Router
 
 public protocol DropSink: Sendable {
     func dropped(paths: [String], into target: PaneTarget) async -> PaneInputResult
@@ -31,6 +32,16 @@ public struct FileDropModifier: ViewModifier {
             Task { _ = await sink.dropped(paths: paths, into: target) }
             return true
         } isTargeted: { targeted = $0 }
+    }
+}
+
+struct WindowFileDrop: ViewModifier {
+    let app: AppModel
+
+    func body(content: Content) -> some View {
+        content.dropDestination(for: URL.self) { urls, _ in
+            app.pasteDroppedFiles(DropPaths.text(DropPaths.extract(urls)))
+        }
     }
 }
 

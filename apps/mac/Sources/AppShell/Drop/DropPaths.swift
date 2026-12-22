@@ -8,7 +8,7 @@ public enum DropPaths {
         var out: [String] = []
         for url in urls where url.isFileURL {
             let path = url.standardizedFileURL.path
-            guard !path.isEmpty, seen.insert(path).inserted else { continue }
+            guard !path.isEmpty, !path.unicodeScalars.contains(where: CharacterSet.controlCharacters.contains), seen.insert(path).inserted else { continue }
             out.append(path)
             if out.count == maxFiles { break }
         }

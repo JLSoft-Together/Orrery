@@ -55,7 +55,7 @@ pub async fn core_prepare_env(cfg: HostConfigDto, env: HashMap<String, String>, 
 }
 
 impl CoreHandle {
-    fn dispatch_checked(&self, page: &str, channel: &str, args_json: &str, cancel: Option<&CancelToken>) -> Result<String, OrreryError> {
+    pub(crate) fn dispatch_checked(&self, page: &str, channel: &str, args_json: &str, cancel: Option<&CancelToken>) -> Result<String, OrreryError> {
         if cancel.is_some_and(CancelToken::flag) {
             return Err(api_error("cancelled", None));
         }

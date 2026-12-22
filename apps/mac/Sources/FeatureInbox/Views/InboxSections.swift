@@ -37,6 +37,7 @@ enum InboxKeyHandling {
     @MainActor
     static func handle(_ press: KeyPress, model: InboxModel, actions: InboxActions) -> KeyPress.Result {
         guard press.modifiers.isDisjoint(with: [.command, .control, .option]) else { return .ignored }
+        guard !(NSApp?.keyWindow?.firstResponder is NSTextView) else { return .ignored }
         let key = press.characters.lowercased()
         switch (press.key, key) {
         case (.downArrow, _), (_, "j"): model.move(1)

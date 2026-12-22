@@ -12,6 +12,7 @@ public final class TerminalRegistry {
     private var deferred: Set<String> = []
     private var reopen: [String: HubOpen] = [:]
     private var startup: [String: String] = [:]
+    var checks: [String: CheckRun] = [:]
     public var hub: (any TerminalHub)?
     public var theme: ThemeStore?
     public var onPaneReady: (@MainActor (String) -> Void)?
@@ -49,6 +50,7 @@ public final class TerminalRegistry {
         }
         materialize(tabId)
         let script = startup.removeValue(forKey: tabId)
+        let check = checks[tabId]
         if let hub, script == nil, processId != nil || reopen[tabId] != nil || HubPlan.open(owner: nil, hasSession: false, cwd: cwd, command: command) != nil {
             return hubView(tabId: tabId, hub: hub, cwd: cwd, command: command, processId: processId, palette: palette)
         }
@@ -66,7 +68,9 @@ public final class TerminalRegistry {
         for key in env.keys where key.hasPrefix("CLAUDE_CODE_") || key.hasPrefix("CODEX_") || key.hasPrefix("ORRERY_") { env[key] = nil }
         let pairs = env.map { "\($0.key)=\($0.value)" }
         let name = "-" + (shell as NSString).lastPathComponent
-        let args = script.map { dir == cwd ? Self.startupArgs(script: $0, shell: shell) : [] } ?? Self.args(command: command, shell: shell)
+        let args = script.map { dir == cwd ? (check == nil ? Self.startupArgs(script: $0, shell: shell) : Self.checkArgs(script: $0)) : [] } ?? Self.args(command: command, shell: shell)
+        v.processDelegate = check
+        if dir != cwd { check?.finish(nil) }
         v.startProcess(executable: shell, args: args, environment: pairs, execName: name, currentDirectory: dir)
         return v
     }
@@ -234,6 +238,7 @@ public final class TerminalRegistry {
         woken.remove(tabId)
         reopen[tabId] = nil
         startup[tabId] = nil
+        checks.removeValue(forKey: tabId)?.finish(nil)
         historySeen[tabId] = nil
         freqModels[tabId] = nil
         guard let v = views.removeValue(forKey: tabId) else { return }

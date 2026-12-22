@@ -240,6 +240,9 @@ impl CoreSource {
             match facade::boot_with(&core, self.options) {
                 Ok(()) => {
                     host_core::disk::start(&core);
+                    if crate::vm::core_env::current() == crate::vm::core_env::Identity::Real && self.lookup.is_none() {
+                        core.migrate_bridges();
+                    }
                     self.slot.mark_ready();
                     return Some(core);
                 }

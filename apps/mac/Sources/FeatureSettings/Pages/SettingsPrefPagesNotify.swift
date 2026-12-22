@@ -38,9 +38,11 @@ struct NotifyEventsSection: View {
             }
             ForEach(PrefDefs.notifyKinds, id: \.kind) { row in
                 HStack(spacing: Space.md) {
+                    let title = L.s("settingsV79.events.\(row.kind)")
+                    let hint = L.s("settings.toastKind.\(row.kind)")
                     VStack(alignment: .leading, spacing: Space.xxs) {
-                        KitText(L.s("settingsV79.events.\(row.kind)"), .body)
-                        KitText(L.s("settings.toastKind.\(row.kind)"), .small, tone: .tertiary, lines: 2)
+                        KitText(title, .body)
+                        if hint != title { KitText(hint, .small, tone: .tertiary, lines: 2) }
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     cell(row.toast, enabled: prefs.flag("toast"), kind: row.kind)

@@ -132,6 +132,7 @@ impl AgentDataView {
         self.progress = None;
         if op == Op::Scan {
             self.scanned(reply, stopped, cx);
+            self.load(cx);
         } else {
             self.outcome(op, reply, stopped, cx);
         }
@@ -150,7 +151,6 @@ impl AgentDataView {
                         self.roots = Load::Idle;
                     }
                     self.note = Some(Note::bad(t(cx, if stopped { "disk.agent.scanStopped" } else { "disk.agent.err.busy" })));
-                    self.load(cx);
                 }
             },
             Err(e) => self.roots = Load::Failed(e),

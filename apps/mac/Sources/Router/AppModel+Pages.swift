@@ -13,6 +13,7 @@ extension AppModel {
         case .disk: show(.disk)
         case .history: show(.history)
         case .planBoard: openPlanBoard()
+        case .agentTools: openAgentTools()
         case .prompts: overlay = .prompts
         case .queue: openQueue()
         case .zoomIn: theme.applyZoom(.zoomIn)

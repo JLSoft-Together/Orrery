@@ -43,13 +43,15 @@ public struct FfiChannels: Channels {
         guard let host = await slot.wait() else { return .failure(.offline) }
         let page = page
         let json = IpcReply.argsJSON(args)
-        return await Task.detached(priority: .userInitiated) { () -> Result<JSONValue, ChannelError> in
-            do {
-                return .success(IpcReply.parse(try host.handle.ipcDispatchCancel(page: page, channel: channel, argsJson: json, cancel: cancel)))
-            } catch {
-                return .failure(IpcReply.error(error))
+        return await withCheckedContinuation { done in
+            DispatchQueue.global(qos: .userInitiated).async {
+                do {
+                    done.resume(returning: .success(IpcReply.parse(try host.handle.ipcDispatchCancel(page: page, channel: channel, argsJson: json, cancel: cancel))))
+                } catch {
+                    done.resume(returning: .failure(IpcReply.error(error)))
+                }
             }
-        }.value
+        }
     }
 }
 

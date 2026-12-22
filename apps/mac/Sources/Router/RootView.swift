@@ -162,7 +162,7 @@ public struct RootView: View {
                     commit: { app.commitOverview($0) }, dismiss: { app.dismissOverview() }
                 )
             }
-        case .planBoard, .prompts, .queue, .secretGuard, .cmdHistory:
+        case .planBoard, .prompts, .queue, .secretGuard, .cmdHistory, .agentTools:
             ToolOverlays(app: app)
         case .deviceTool(let session):
             DeviceToolDialog(session: session, dismiss: { app.overlay = nil })

@@ -1,0 +1,23 @@
+import Foundation
+import OrreryBridge
+import OrreryUI
+import FeatureWorkspace
+import FeatureAgentTools
+
+extension AppModel {
+    func openAgentTools() {
+        guard let cwd = toolCwd else { return }
+        let focused = workspace.focusedTab.flatMap(\.session).flatMap { ref in ref.isLocal ? session(ref) : nil }
+        let current = focused?.cwd == cwd ? focused : nil
+        var seen: Set<String> = [cwd]
+        var others: [Checkout] = []
+        for t in monitor.state.orderedTerminals where t.endedAt == nil {
+            guard let dir = t.cwd, !dir.isEmpty, seen.insert(dir).inserted else { continue }
+            others.append(Checkout(cwd: dir, label: Format.lastPathComponent(dir) ?? dir))
+        }
+        let model = agentTools ?? AgentToolsModel(hub: channels)
+        agentTools = model
+        model.point(root: cwd, session: current?.id, others: others)
+        overlay = .agentTools
+    }
+}

@@ -40,7 +40,7 @@ public struct Shortcut: Sendable, Hashable {
 public enum CommandId: String, Sendable, CaseIterable {
     case palette, jump, newSession, newShell, splitRight, closeTab, toggleChat, needsYou, orbit, usage, files, changes, gitLog, settings, nextTheme
     case compact, commandPanel, reopenClosed, overview, focusMode, projects, layouts
-    case run, devices, disk, history, planBoard, prompts, queue
+    case run, devices, disk, history, planBoard, prompts, queue, agentTools
     case zoomIn, zoomOut, zoomReset
     case toggleRail, filterRail, shareMode, answerNext, sideRight
     case paneZoom, dimInactive
@@ -79,6 +79,7 @@ public enum CommandId: String, Sendable, CaseIterable {
         case .planBoard: Shortcut("b", [.command, .shift])
         case .prompts: Shortcut(";", .command)
         case .queue: Shortcut("q", [.command, .shift])
+        case .agentTools: nil
         case .zoomIn: Shortcut("=", .command)
         case .zoomOut: Shortcut("-", .command)
         case .zoomReset: Shortcut("0", .command)
@@ -131,6 +132,7 @@ public enum CommandId: String, Sendable, CaseIterable {
         case .planBoard: .plan
         case .prompts: .prompt
         case .queue: .queue
+        case .agentTools: .settings
         case .zoomIn, .zoomOut, .zoomReset: .zoom
         case .toggleRail: .sidebarHide
         case .filterRail: .search

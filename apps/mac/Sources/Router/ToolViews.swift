@@ -29,6 +29,10 @@ struct ToolOverlays: View {
             if let m = app.planBoard {
                 PlanBoardDialog(model: m) { app.overlay = nil }
             }
+        case .agentTools:
+            if let m = app.agentTools {
+                AgentToolsDialog(model: m, prompts: app.prompts) { app.overlay = nil }
+            }
         case .prompts:
             PromptPickerDialog(store: app.prompts, vars: app.promptVars, insert: { app.pasteFocused($0) }, dismiss: { app.overlay = nil })
         case .queue(let id):

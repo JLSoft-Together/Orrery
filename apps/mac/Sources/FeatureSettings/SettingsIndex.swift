@@ -42,6 +42,8 @@ enum SettingsIndex {
     ]
 
     static let agents: [SettingsEntry] = [
+        SettingsEntry("statusLine", .agents, "m11.setup.statusLine", words: "status line bridge thiet lap"),
+        SettingsEntry("hooks", .agents, "m11.setup.hooks", words: "hooks bridge thiet lap"),
         SettingsEntry("defaultAgent", .agents, "settings.agent", detail: "settings.agent.detail", words: "agent claude codex shell mac dinh default"),
         SettingsEntry("accounts", .agents, "settings.page.accounts", detail: "set2.short.accounts", long: "settings.accounts.note", words: "account tai khoan dang nhap login claude codex"),
         .pref("clickMenu", .agents, words: "menu chon click"),
@@ -93,6 +95,10 @@ enum SettingsIndex {
         SettingsEntry("update", .about, "set.about.update", detail: "set2.short.update", long: "upd.autoCheckHint", words: "update cap nhat ban moi"),
         SettingsEntry("whatsNew", .about, "whatsNew.title", words: "whats new co gi moi release"),
         SettingsEntry("backup", .about, "set.data.backup", detail: "set.data.backupHint", words: "backup sao luu xuat export"),
+        SettingsEntry("backupRestore", .about, "m11.restore.row", words: "restore import khoi phuc nhap backup"),
+        SettingsEntry("fullAccess", .about, "m11.access.full", words: "file access folder quyen thu muc toan quyen"),
+        SettingsEntry("forgetGrants", .about, "m11.access.forget", words: "grants forget quen quyen thu muc"),
+        SettingsEntry("bugReport", .about, "m11.bug.row", words: "bug report log bao loi"),
         SettingsEntry("capture", .about, "set.int.capture", words: "capture chup anh screenshot thu muc"),
         SettingsEntry("agentData", .about, "set.data.agent", words: "agent data du lieu claude codex"),
         SettingsEntry("disk", .about, "set.data.disk", detail: "set2.short.disk", long: "set.data.diskOpen", words: "disk o dia dung luong"),

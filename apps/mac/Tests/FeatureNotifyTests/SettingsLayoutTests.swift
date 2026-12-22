@@ -130,10 +130,10 @@ final class SettingsLayoutTests: XCTestCase {
     }
 
     func testChannelsPerNewPage() {
-        XCTAssertEqual(SettingsChannelStore.channels(for: .agents), ["ccm:accounts-list"])
+        XCTAssertEqual(SettingsChannelStore.channels(for: .agents), ["ccm:accounts-list", "ccm:statusline-state", "ccm:hooks-state"])
         XCTAssertTrue(SettingsChannelStore.channels(for: .connect).contains("ccm:remote-status"))
         XCTAssertTrue(SettingsChannelStore.channels(for: .connect).contains("ccm:telegram-state"))
-        XCTAssertEqual(SettingsChannelStore.channels(for: .about), ["ccm:capture-get", "ccm:agentdata-state"])
+        XCTAssertEqual(SettingsChannelStore.channels(for: .about), ["ccm:capture-get", "ccm:agentdata-state", "ccm:full-access"])
         XCTAssertTrue(SettingsChannelStore.channels(for: .notify).isEmpty)
     }
 }

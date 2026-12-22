@@ -76,6 +76,7 @@ public final class AppController: NSObject {
         }
         if env["ORRERY_SNAPSHOT_DIR"] == nil { LoginItem.retireLegacy() }
         app.settings.loginItem = (get: { LoginItem.get() }, set: { LoginItem.set($0) })
+        app.settings.doors.dataDir = { [weak self] in self?.core.dataDir }
         self.app = app
         lookup.bind(app)
         let window = makeWindow(app: app)

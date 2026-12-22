@@ -17,6 +17,12 @@ public struct SetupDoors {
         }
     }
 
+    public var readClipboard: @MainActor () -> String? = { NSPasteboard.general.string(forType: .string) }
+    public var reveal: @MainActor (URL) -> Void = { NSWorkspace.shared.activateFileViewerSelecting([$0]) }
+    public var quit: @MainActor () -> Void = { RunLoop.main.perform { MainActor.assumeIsolated { NSApp.terminate(nil) } } }
+    public var dataDir: @MainActor () -> String? = { nil }
+    public var home: String = NSHomeDirectory()
+
     public init() {}
 }
 
@@ -29,6 +35,10 @@ extension SettingsModel {
     func attachSetup(_ hub: ChannelHub?) {
         for desk in [accounts.desk, github.desk, telegram.desk, remote.desk] { desk.hub = hub }
         remote.pairing.hub = hub
+        restore.hub = hub
+        bug.hub = hub
+        access.hub = hub
+        bridge.hub = hub
         hub?.listen { [weak self] event in
             guard let self, let hub, self.hub === hub else { return }
             self.accounts.handle(event)
@@ -43,7 +53,13 @@ extension SettingsModel {
 
     func leaveSetup(_ page: SettingsPage) {
         switch page {
-        case .agents: accounts.leave()
+        case .agents:
+            accounts.leave()
+            bridge.leave()
+        case .about:
+            restore.leave()
+            bug.leave()
+            access.leave()
         case .connect:
             github.leave()
             telegram.leave()
@@ -53,6 +69,18 @@ extension SettingsModel {
     }
 
     public func dropAsks() -> Bool {
+        if access.asking {
+            access.dropAsk()
+            return true
+        }
+        if bug.preview != nil {
+            bug.close()
+            return true
+        }
+        if restore.preview != nil {
+            restore.cancel()
+            return true
+        }
         guard remote.asking != nil || telegram.asking != nil || accounts.removing != nil else { return false }
         remote.dropAsk()
         telegram.dropAsk()

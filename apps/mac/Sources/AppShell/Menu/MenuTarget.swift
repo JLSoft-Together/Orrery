@@ -48,8 +48,13 @@ final class MenuTarget: NSObject, NSMenuItemValidation {
         guard ProcessInfo.processInfo.environment["ORRERY_SNAPSHOT_DIR"] == nil else { return }
         Task { @MainActor [weak app, weak window] in
             try? await Task.sleep(for: .seconds(4))
-            guard let app, app.settings.whatsNew.offer(fresh: WhatsNewModel.isFresh()) else { return }
-            app.settings.open(.whatsNew)
+            guard let app else { return }
+            let fresh = WhatsNewModel.isFresh()
+            var setup = false
+            if ProcessInfo.processInfo.environment["ORRERY_E2E_TOKEN"] == nil { setup = await app.settings.offerSetup(fresh: fresh) }
+            let news = app.settings.whatsNew.offer(fresh: fresh)
+            guard setup || news else { return }
+            if !setup { app.settings.open(.whatsNew) }
             reveal(window)
         }
     }

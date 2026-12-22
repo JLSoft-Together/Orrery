@@ -39,3 +39,22 @@ Gói M4b (chuỗi `m4b.`):
 - Test: `FeatureNotifyTests/Setup{RelayShare,PushApk,TeleExtra}Tests.swift`.
 
 Test: `FeatureNotifyTests/Setup{Accounts,Telegram,Remote}Tests.swift` (`SetupSupport.swift`: `HeldChannels` giữ trả lời lại), `AppShellTests/AccountUseTests.swift`, `SceneSnapshotTests/SetupSceneTests.swift`.
+
+## Gói M11a: khôi phục backup, báo lỗi, quyền thư mục, bridge (chuỗi `m11.`)
+
+| File (`FeatureSettings/Recovery/`) | Vai trò |
+|---|---|
+| `RestoreState.swift`, `RestoreModel.swift` | `ccm:backup-pick` / `-apply`; phần nào mac nhập được (`RestoreSupport`) |
+| `BugReportModel.swift` | `ccm:bug-report-preview` / `-save`, chép bằng `ccm:logs copy` rồi đọc lại clipboard để hiện |
+| `FileAccessModel.swift` | `ccm:full-access`, `ccm:grant-folder`, `ccm:forget-grants` |
+| `BridgeSetupModel.swift` | `ccm:statusline-*`, `ccm:hooks-*`; `other` vẫn bật được (core chain) |
+| `RecoveryRows.swift`, `RecoveryDialogs.swift`, `SettingsModel+Recovery.swift` | View; `offerSetup` mở `SettingsDialog.setup` 1 lần ở máy mới (gọi từ `MenuTarget.offerWhatsNew`, bỏ qua khi e2e) |
+
+Bất biến:
+- App không hỏi lại việc core đã hỏi: nhập backup, toàn quyền, ghi `settings.json`. App chỉ hỏi "quên thư mục".
+- Không gọi `ccm:backup-relaunch`: `MacUi.quit(restart:)` không mở lại app. File đã chuẩn bị áp dụng ở lần mở sau (`desk:backup-apply-pending`); nút là Thoát bình thường.
+- Mac không ghi `local` (khoá `ccm.*`) từ backup, và export trên mac cũng không chứa pref (`readPageStorage` trả nil). `appearance`, `settings`, `github` bị khoá tick.
+- Bản an toàn `backups/pre-import-*.json` đã lọc secret và `env`, không phải bản nguyên.
+- Nhập đang chạy (`applying`) không bị reset khi rời trang, để kết quả muộn vẫn báo.
+
+Test: `FeatureNotifyTests/Recovery{Restore,Bug,AccessSetup}Tests.swift`, `SceneSnapshotTests/RecoverySceneTests.swift`.

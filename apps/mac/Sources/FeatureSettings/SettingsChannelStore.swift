@@ -36,16 +36,16 @@ public final class SettingsChannelStore {
     public nonisolated static func channels(for page: SettingsPage) -> [String] {
         switch page {
         case .general: ["ccm:login-item", "ccm:awake-state"]
-        case .agents: ["ccm:accounts-list"]
+        case .agents: ["ccm:accounts-list", "ccm:statusline-state", "ccm:hooks-state"]
         case .connect: ["ccm:telegram-state", "ccm:phone-state", "ccm:remote-status", "ccm:remote-guard", "ccm:remote-relay-status", "ccm:remote-push-status", "ccm:remote-guest", "ccm:run-sessions", "ccm:dev-snapshot", "ccm:gh-accounts"]
-        case .about: ["ccm:capture-get", "ccm:agentdata-state"]
+        case .about: ["ccm:capture-get", "ccm:agentdata-state", "ccm:full-access"]
         case .appearance, .terminal, .notify, .shortcuts: []
         }
     }
 
     public nonisolated static func readArgs(_ channel: String) -> [JSONValue] {
         switch channel {
-        case "ccm:login-item": [.null]
+        case "ccm:login-item", "ccm:full-access": [.null]
         case "ccm:remote-guard": [.object(["op": .string("get")])]
         case "ccm:remote-guest": [.object(["op": .string("list")])]
         default: []

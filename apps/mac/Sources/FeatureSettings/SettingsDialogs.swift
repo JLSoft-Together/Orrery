@@ -3,7 +3,7 @@ import OrreryBridge
 import OrreryUI
 
 public enum SettingsDialog: String, Sendable, Equatable {
-    case shortcuts, whatsNew, update
+    case shortcuts, whatsNew, update, setup
 }
 
 extension SettingsModel {
@@ -30,6 +30,7 @@ public struct SettingsDialogLayer: View {
         case .shortcuts: ShortcutsDialog(shortcuts: model.shortcuts, prefs: model.prefs, dismiss: model.closeDialog)
         case .whatsNew: WhatsNewDialog(model: model.whatsNew, dismiss: model.closeDialog)
         case .update: UpdateDialog(model: model.update, dismiss: model.closeDialog)
+        case .setup: SetupDialog(model: model, dismiss: model.closeDialog)
         case nil: EmptyView()
         }
     }

@@ -4,7 +4,7 @@ use crate::ui::i18n::t;
 use crate::ui::icons::Icon;
 use crate::ui::kit::{InputEvent, TextInput};
 use crate::vm::fetch::Fetch;
-use crate::vm::git::GitSource;
+use crate::vm::git::{GitError, GitSource};
 use crate::vm::git_remote::{self, Access, OpError};
 use gpui::{AppContext, Context, Entity};
 use std::sync::Arc;
@@ -145,12 +145,16 @@ impl WorktreeView {
         if !self.can_create(cx) {
             return;
         }
-        let (Some(git), Some(path)) = (self.git.clone(), ops::new_path(&self.repo, &self.new_branch(cx))) else { return };
+        let Some(git) = self.git.clone() else { return };
         let branch = self.new_branch(cx);
         self.busy = Some(Busy::Create);
         self.note = None;
-        let (repo, p, b) = (self.repo.clone(), path, branch.clone());
-        let task = cx.background_spawn(async move { git.add_worktree(&repo, &p, &b) });
+        let (repo, b) = (self.repo.clone(), branch.clone());
+        let task = cx.background_spawn(async move {
+            let main = ops::main_checkout(git.as_ref(), &repo);
+            let path = ops::new_path(&main, &b).ok_or(GitError::InvalidName)?;
+            git.add_worktree(&repo, &path, &b)
+        });
         cx.spawn(async move |this, cx| {
             let result = task.await;
             let _ = this.update(cx, |v, cx| match result {

@@ -213,12 +213,21 @@ impl WorktreeView {
     }
 
     fn remove_paths(&mut self, paths: Vec<String>, cx: &mut Context<Self>) {
-        let (repo, act) = (self.repo.clone(), self.current_activity(cx));
-        git_remote::ask(cx, &repo, data::SWEEP, data::remove_args(&paths, &act), Access::Ask, move |v: &mut WorktreeView, reply, cx| match data::parse_remove(reply) {
-            Ok(done) => v.settle(removal_note(done), cx),
-            Err(e) if e.cancelled() => v.settle(None, cx),
-            Err(e) => v.settle(Some(Note::Failed(e)), cx),
+        let (repo, act, hub) = (self.repo.clone(), self.current_activity(cx), hub(cx));
+        let items: Vec<(String, String)> = paths.iter().filter_map(|p| self.row(p)).filter_map(|r| Some((r.root, r.branch?))).collect();
+        let task = cx.background_spawn(async move {
+            data::run_cleanups(hub.as_ref(), &repo, &items)?;
+            data::parse_remove(git_remote::call_repo(hub.as_ref(), &repo, data::SWEEP, &data::remove_args(&paths, &act), Access::Ask))
         });
+        cx.spawn(async move |this, cx| {
+            let result = task.await;
+            let _ = this.update(cx, |v, cx| match result {
+                Ok(done) => v.settle(removal_note(done), cx),
+                Err(e) if e.cancelled() => v.settle(None, cx),
+                Err(e) => v.settle(Some(Note::Failed(e)), cx),
+            });
+        })
+        .detach();
     }
 
     pub fn dismiss_note(&mut self, cx: &mut Context<Self>) {

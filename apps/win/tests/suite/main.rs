@@ -296,6 +296,8 @@ mod window_reopen;
 mod window_titlebar;
 #[path = "../worktree_r1.rs"]
 mod worktree_r1;
+#[path = "../worktree_w4c.rs"]
+mod worktree_w4c;
 #[path = "../worktree_w8.rs"]
 mod worktree_w8;
 #[path = "../ws_fix12b.rs"]

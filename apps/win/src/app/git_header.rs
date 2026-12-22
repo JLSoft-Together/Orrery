@@ -1,6 +1,7 @@
 use crate::features::changes::HeaderParts;
 use crate::features::gitremote::GitRemoteView;
 use crate::features::worktree::{Activity, ActivityFn, WorktreeView};
+use crate::vm::dto::Terminal;
 use crate::vm::model::VmModel;
 use gpui::{App, AppContext, WeakEntity};
 use crate::vm::git_process::ProcessGitSource;
@@ -10,7 +11,11 @@ use std::time::{SystemTime, UNIX_EPOCH};
 
 pub fn activity(vm: &VmModel) -> Activity {
     let now = SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_millis() as f64).unwrap_or(0.0);
-    let cwds: Vec<String> = vm.state.terminals.iter().filter_map(|t| t.cwd.clone()).collect();
+    live_activity(&vm.state.terminals, now)
+}
+
+pub fn live_activity(terminals: &[Terminal], now: f64) -> Activity {
+    let cwds: Vec<String> = terminals.iter().filter(|t| t.ended_at.is_none()).filter_map(|t| t.cwd.clone()).collect();
     Activity { sessions: cwds.iter().map(|c| (c.clone(), now)).collect(), busy: cwds }
 }
 

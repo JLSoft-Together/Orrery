@@ -88,6 +88,7 @@
   "w8.wt.err.unknown": "The worktree or branch was not found.",
   "w8.wt.err.busy": "Another worktree action is running.",
   "w8.wt.err.nothing": "Nothing could be removed right now.",
+  "w8.wt.err.cleanupFailed": "The cleanup command failed, the worktree was not removed.",
   "w8.wt.err.timeout": "The action timed out.",
   "w8.wt.err.denied": "Orrery has no access to this folder yet.",
   "w8.wt.err.unavailable": "The core is not available.",

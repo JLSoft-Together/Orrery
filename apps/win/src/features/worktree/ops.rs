@@ -1,5 +1,5 @@
 use crate::vm::channels::Reply;
-use crate::vm::git::{GitError, is_valid_ref_name, worktree_path};
+use crate::vm::git::{GitError, GitSource, is_valid_ref_name, worktree_path};
 use crate::vm::git_remote::{OpError, settled};
 use serde::Deserialize;
 use serde_json::{Value, json};
@@ -108,6 +108,10 @@ pub fn parse_suggested(reply: Reply) -> Result<(String, bool), OpError> {
 pub fn new_path(repo: &str, branch: &str) -> Option<String> {
     let name = branch.trim();
     is_valid_ref_name(name).then(|| worktree_path(repo, name))
+}
+
+pub fn main_checkout(git: &dyn GitSource, repo: &str) -> String {
+    git.worktrees(repo).ok().and_then(|l| l.into_iter().next()).map_or_else(|| repo.to_owned(), |w| w.path)
 }
 
 pub fn git_op_error(e: &GitError) -> OpError {

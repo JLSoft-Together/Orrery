@@ -19,7 +19,7 @@ final class CoreLiveTests: XCTestCase {
         let dir = FileManager.default.temporaryDirectory.appendingPathComponent("orrery-mac-live-\(ProcessInfo.processInfo.processIdentifier)")
         try? FileManager.default.removeItem(at: dir)
         try FileManager.default.createDirectory(at: dir.appendingPathComponent("claude/projects"), withIntermediateDirectories: true)
-        let port = Int.random(in: 47100...47900)
+        let port = FreePort.next()
         CoreEnv.apply([
             "CCM_DATA_DIR": dir.path, "CCM_PORT": String(port), "CLAUDE_CONFIG_DIR": dir.appendingPathComponent("claude").path,
             "CCM_CODEX": "0", "CCM_VERIFY_PROCESSES": "0",

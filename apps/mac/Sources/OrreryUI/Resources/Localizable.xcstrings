@@ -25490,13 +25490,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld devices, %lld selected"
+            "value": "Devices: %lld, selected: %lld"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld thiết bị, đã chọn %lld"
+            "value": "Thiết bị: %lld, đã chọn: %lld"
           }
         }
       }

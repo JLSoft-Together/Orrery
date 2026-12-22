@@ -19,7 +19,7 @@ final class BackupCoreLiveTests: XCTestCase {
             try? FileManager.default.removeItem(at: base)
         }
         CoreEnv.apply([
-            "CCM_DATA_DIR": root + "/data", "CCM_PORT": String(Int.random(in: 47100...47900)), "CLAUDE_CONFIG_DIR": root + "/data/claude",
+            "CCM_DATA_DIR": root + "/data", "CCM_PORT": String(FreePort.next()), "CLAUDE_CONFIG_DIR": root + "/data/claude",
             "CCM_CODEX": "0", "CCM_VERIFY_PROCESSES": "0",
         ])
         defaults.set("galaxy", forKey: ThemeStore.prefKey)

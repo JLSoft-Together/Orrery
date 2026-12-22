@@ -66,8 +66,8 @@ struct DeviceUiTreeBody: View {
         VStack(alignment: .leading, spacing: Space.sm) {
             KitTextField(L.s("devtools.tree.search"), text: $model.query, icon: .search, id: "device-tree-search")
             HStack(spacing: Space.md) {
-                KitToggle(L.s("devtools.tree.overlay"), id: "device-tree-overlay", isOn: $model.showOverlay).disabled(model.shot == nil)
-                KitToggle(L.f("devtools.tree.onlyIssues", model.issueCount), id: "device-tree-issues", isOn: $model.onlyIssues)
+                KitToggle(L.s("devtools.tree.overlay"), id: "device-tree-overlay", showsLabel: true, isOn: $model.showOverlay).disabled(model.shot == nil)
+                KitToggle(L.f("devtools.tree.onlyIssues", model.issueCount), id: "device-tree-issues", showsLabel: true, isOn: $model.onlyIssues)
             }
             KitText(L.f("devtools.tree.count", d.nodes.count), .caption, tone: .tertiary)
         }

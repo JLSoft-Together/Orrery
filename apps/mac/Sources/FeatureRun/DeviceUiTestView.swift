@@ -40,9 +40,9 @@ struct DeviceUiTestView: View {
     private func controls(_ s: UiTestState) -> some View {
         VStack(alignment: .leading, spacing: Space.lg) {
             if let sdk = s.sdk { KitText(L.f("devtools.ui.sdk", sdk), .caption, tone: .tertiary) }
-            KitToggle(L.s("devtools.ui.dark"), id: "device-ui-test-dark", isOn: Binding(get: { s.night == "yes" }, set: { v in Task { await model.set(.night(dark: v)) } }))
+            KitToggle(L.s("devtools.ui.dark"), id: "device-ui-test-dark", showsLabel: true, isOn: Binding(get: { s.night == "yes" }, set: { v in Task { await model.set(.night(dark: v)) } }))
                 .disabled(model.working)
-            KitToggle(L.s("devtools.ui.animationsOff"), id: "device-ui-test-animations", isOn: Binding(get: { s.animationsOff }, set: { v in Task { await model.set(.animations(off: v)) } }))
+            KitToggle(L.s("devtools.ui.animationsOff"), id: "device-ui-test-animations", showsLabel: true, isOn: Binding(get: { s.animationsOff }, set: { v in Task { await model.set(.animations(off: v)) } }))
                 .disabled(model.working)
             VStack(alignment: .leading, spacing: Space.xs) {
                 KitText(L.s("devtools.ui.font"), .small, tone: .secondary)

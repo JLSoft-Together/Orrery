@@ -3,9 +3,9 @@ use super::sel_state::TextSel;
 use crate::ui::i18n::t;
 use crate::ui::icons::Icon;
 use crate::ui::kit::{CodeScroll, FieldSize, SplitScroll, TextArea, TextAreaEvent, TextInput};
-use crate::vm::git_flow::CancelFlag;
 use crate::vm::comments::CommentTarget;
 use crate::vm::git::{GitDiffSide, GitNumstat, GitSource};
+use crate::vm::git_flow::CancelFlag;
 use crate::vm::notes::NoteStore;
 use crate::vm::pane_input::PaneInput;
 use crate::vm::prefs::SidePanel;
@@ -64,6 +64,9 @@ pub struct ChangesView {
     pub(super) ctx: Option<(gpui::Point<gpui::Pixels>, usize)>,
     pub(super) tsel: TextSel,
     pub(super) split: SplitScroll,
+    pub(super) wrapped: super::render_split_wrap::SplitWrap,
+    pub(super) review: Option<super::review::ReviewHook>,
+    pub(super) pics: crate::features::changes::pics::ImageSlot,
     pub(super) shown: Option<(String, GitDiffSide)>,
     pub(super) opt_ix: Option<usize>,
     pub(super) open_source: Option<OpenSourceFn>,
@@ -136,6 +139,9 @@ impl ChangesView {
             ctx: None,
             tsel: TextSel::default(),
             split: SplitScroll::default(),
+            wrapped: Default::default(),
+            review: None,
+            pics: Default::default(),
             shown: None,
             opt_ix: None,
             open_source: None,
@@ -298,6 +304,10 @@ impl ChangesView {
                 }
                 let jumped = v.state.jump.is_some();
                 v.state.set_diff(build);
+                v.sync_pairs();
+                if moved {
+                    v.wrapped.scroll.scroll_to(0);
+                }
                 v.shown = Some(key);
                 if jumped || (!same && !moved && v.state.opts.layout == DiffLayout::Split) {
                     v.reveal_current();
@@ -325,11 +335,17 @@ impl ChangesView {
 
     pub fn toggle_wrap(&mut self, cx: &mut Context<Self>) {
         prefs_store::update(cx, |p| p.code_wrap = !p.code_wrap);
+        self.reveal_current();
         cx.notify();
     }
 
     pub fn side_panel(&self, cx: &App) -> SidePanel {
         prefs_store::try_get(cx).map(|p| p.changes_side).unwrap_or_default()
+    }
+
+    pub fn first_visible_row(&self, cx: &App) -> usize {
+        let wrap = self.wrap(cx);
+        if wrap && self.split_active() { self.wrapped.scroll.visible(true).start } else { self.code.visible(wrap).start }
     }
 
     pub fn toggle_side(&mut self, cx: &mut Context<Self>) {

@@ -32,6 +32,7 @@ pub struct OptItem {
 pub enum OptRow {
     Section(&'static str),
     Item(OptItem),
+    Note(&'static str),
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -84,6 +85,21 @@ pub fn option_rows(o: &DiffOpts, can_open: bool) -> Vec<OptRow> {
     rows.push(item(OptAction::PrevFile, "diff.opt.prevFile", None, true, "Left"));
     rows.push(item(OptAction::NextFile, "diff.opt.nextFile", None, true, "Right"));
     rows.push(item(OptAction::OpenSource, "diff.opt.open", None, can_open, "F4"));
+    rows
+}
+
+pub fn lock_wrapped(mut rows: Vec<OptRow>) -> Vec<OptRow> {
+    let mut after = None;
+    for (ix, row) in rows.iter_mut().enumerate() {
+        let OptRow::Item(item) = row else { continue };
+        if matches!(item.action, OptAction::Align | OptAction::Sync) {
+            item.enabled = false;
+            after = Some(ix + 1);
+        }
+    }
+    if let Some(at) = after {
+        rows.insert(at, OptRow::Note("diff.opt.wrapLocked"));
+    }
     rows
 }
 

@@ -5,6 +5,12 @@ use std::time::{Duration, Instant};
 use host_core::facade::{self, BootError, HostConfig, HostCore};
 use host_core::testing::{FakeEffects, FakeUi};
 
+static STDIN: Mutex<()> = Mutex::new(());
+
+fn alone() -> std::sync::MutexGuard<'static, ()> {
+    STDIN.lock().unwrap_or_else(std::sync::PoisonError::into_inner)
+}
+
 fn free_port() -> u16 {
     std::net::TcpListener::bind(("127.0.0.1", 0)).unwrap().local_addr().unwrap().port()
 }
@@ -37,6 +43,7 @@ fn prepare(tag: &str, port: u16) -> (Arc<HostCore>, PathBuf) {
 
 #[test]
 fn boot_serves_the_monitor_and_shutdown_stops_it() {
+    let _alone = alone();
     let port = free_port();
     let (core, dir) = prepare("a", port);
     assert!(facade::monitor_attach(&core, |_| {}).is_none());
@@ -69,6 +76,7 @@ fn boot_serves_the_monitor_and_shutdown_stops_it() {
 
 #[test]
 fn a_headless_boot_streams_real_vm_frames_with_the_header() {
+    let _alone = alone();
     let port = free_port();
     let (core, dir) = prepare("vm", port);
     facade::attach(&core, Arc::new(FakeUi::new()), Arc::new(FakeEffects::new()));

@@ -2,7 +2,7 @@ use crate::ui::i18n::{t, t_args};
 use crate::ui::icons::Icon;
 use crate::ui::kit::{ButtonKind, SheetAct, SheetModel, SheetRow, Step};
 use crate::vm::channels::{Reply, bool_of, list_of, num_of, str_of};
-use crate::vm::qr::b64_decode;
+use crate::vm::png_file::write_png;
 use crate::vm::status::Status;
 use gpui::{App, SharedString};
 use serde_json::{Value, json};
@@ -35,11 +35,7 @@ impl CaptureSheet {
     }
 
     pub fn save_png(&mut self, b64: &str) -> Option<PathBuf> {
-        let bytes = b64_decode(b64)?;
-        std::fs::create_dir_all(&self.dir).ok()?;
-        let safe: String = self.serial.chars().map(|c| if c.is_ascii_alphanumeric() { c } else { '_' }).collect();
-        let path = self.dir.join(format!("{safe}-{}.png", jiff::Timestamp::now().as_millisecond()));
-        std::fs::write(&path, bytes).ok()?;
+        let path = write_png(&self.dir, &self.serial, b64)?;
         self.shots.insert(0, path.clone());
         Some(path)
     }

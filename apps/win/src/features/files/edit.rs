@@ -1,3 +1,5 @@
+use super::autosave::Trigger;
+use super::closing::{Closer, Waiter};
 use super::doc::ViewMode;
 use super::edit_model::{Confirm, DiskView, EditNote, Leave, SaveOutcome, block_key, block_of, minimap_of, save_args, save_outcome};
 use super::load::hub_of;
@@ -30,6 +32,14 @@ pub(super) struct EditState {
     pub mini_token: u64,
     pub mini_timer: Timer,
     pub recheck: Timer,
+    pub autosave: Timer,
+    pub pending_trigger: Option<Trigger>,
+    pub blocked: bool,
+    pub closer: Option<Closer>,
+    pub waiting: Option<Waiter>,
+    pub writes: u64,
+    pub retried_busy: bool,
+    pub focus_subs: Vec<Subscription>,
     _sub: Subscription,
 }
 
@@ -132,8 +142,17 @@ impl FilesView {
             mini_token: 0,
             mini_timer: Timer::default(),
             recheck: Timer::default(),
+            autosave: Timer::default(),
+            pending_trigger: None,
+            blocked: false,
+            closer: None,
+            waiting: None,
+            writes: 0,
+            retried_busy: false,
+            focus_subs: Vec::new(),
             _sub: sub,
         });
+        self.sync_problem_marks(cx);
         self.schedule_outline(cx);
         self.refresh_split(cx);
         cx.notify();
@@ -142,12 +161,13 @@ impl FilesView {
     fn on_edited(&mut self, cx: &mut Context<Self>) {
         let Some(e) = self.edit.as_mut() else { return };
         e.session.edit(now_ms() as f64);
-        if matches!(e.note, Some(EditNote::Failed(_))) {
+        if !e.blocked && matches!(e.note, Some(EditNote::Failed(_))) {
             e.note = None;
         }
         e.mini_timer.set(cx, Duration::from_millis(MINI_DEBOUNCE_MS), |v: &mut FilesView, cx| v.refresh_mini(cx));
         self.schedule_outline(cx);
         self.schedule_split(cx);
+        self.arm_autosave(cx);
         cx.notify();
     }
 
@@ -169,6 +189,10 @@ impl FilesView {
     }
 
     pub fn save(&mut self, cx: &mut Context<Self>) {
+        self.save_with(false, cx);
+    }
+
+    pub(super) fn save_with(&mut self, auto: bool, cx: &mut Context<Self>) {
         let Some(e) = self.edit.as_mut() else { return };
         if matches!(e.note, Some(EditNote::Conflict(_))) {
             return;
@@ -177,9 +201,11 @@ impl FilesView {
             self.save_recreate(cx);
             return;
         }
+        e.autosave.cancel();
+        e.pending_trigger = None;
         let Some(rev) = e.session.begin_save() else { return };
         let (id, path, mtime, text) = (e.id, e.path.clone(), e.mtime_ms, e.editor.read(cx).text());
-        request(cx, "ccm:file-write", save_args(&path, &text, mtime), move |v: &mut FilesView, reply, cx| v.saved(id, rev, reply, cx));
+        request(cx, "ccm:file-write", save_args(&path, &text, mtime, auto), move |v: &mut FilesView, reply, cx| v.saved(id, rev, reply, cx));
         cx.notify();
     }
 
@@ -189,24 +215,45 @@ impl FilesView {
             SaveOutcome::Saved(m) => {
                 e.session.finish_save(rev, true);
                 e.mtime_ms = m;
+                e.writes += 1;
                 e.note = None;
-                if e.leave_after_save && !e.session.is_dirty() {
-                    e.leave_after_save = false;
-                    if let Some(to) = e.leave.take() {
-                        self.proceed(to, cx);
+                e.blocked = false;
+                e.retried_busy = false;
+                let dirty = e.session.is_dirty();
+                if dirty && (e.waiting.is_some() || (e.leave_after_save && e.leave.is_some())) {
+                    self.save(cx);
+                    return;
+                }
+                if !dirty {
+                    if e.leave_after_save {
+                        e.leave_after_save = false;
+                        if let Some(to) = e.leave.take() {
+                            self.proceed(to, cx);
+                            return;
+                        }
+                    }
+                    if let Some(done) = e.waiting.take() {
+                        done(true, cx);
                         return;
                     }
                 }
+                self.arm_autosave(cx);
             }
             SaveOutcome::Conflict => {
                 e.session.finish_save(rev, false);
                 e.leave_after_save = false;
+                if let Some(done) = e.waiting.take() {
+                    done(false, cx);
+                }
                 self.check_disk(true, cx);
             }
             SaveOutcome::Failed(key) => {
                 e.session.finish_save(rev, false);
                 e.leave_after_save = false;
                 e.note = Some(EditNote::Failed(key));
+                if let Some(done) = e.waiting.take() {
+                    done(false, cx);
+                }
             }
         }
         cx.notify();
@@ -216,78 +263,26 @@ impl FilesView {
         let Some(e) = self.edit.as_mut() else { return };
         if block_of(Some(&view)).is_some() {
             e.note = Some(EditNote::Failed("files.edit.block.encoding"));
+            e.blocked = true;
+            e.autosave.cancel();
             return;
         }
         let path = e.path.clone();
         e.editor.update(cx, |ed, cx| ed.set_text(&path, &view.text, cx));
         e.mtime_ms = view.mtime_ms;
         e.session.mark_clean();
+        e.autosave.cancel();
+        e.blocked = false;
         e.note = None;
         e.confirm = None;
         self.refresh_mini(cx);
         self.schedule_outline(cx);
     }
 
-    pub fn finish_edit(&mut self, cx: &mut Context<Self>) {
-        self.guard_leave(Leave::Close, cx);
-    }
-
-    pub(super) fn guard_leave(&mut self, to: Leave, cx: &mut Context<Self>) -> bool {
-        let Some(e) = self.edit.as_mut() else { return false };
-        if let Leave::Open(p, _) = &to
-            && *p == e.path
-        {
-            return true;
+    pub(super) fn drop_edit(&mut self, cx: &mut Context<Self>) {
+        if let Some(done) = self.edit.take().and_then(|e| e.waiting) {
+            done(false, cx);
         }
-        if e.session.is_dirty() {
-            e.leave = Some(to);
-            cx.notify();
-            return true;
-        }
-        self.proceed(to, cx);
-        true
-    }
-
-    fn proceed(&mut self, to: Leave, cx: &mut Context<Self>) {
-        let Some(e) = self.edit.take() else { return };
-        match to {
-            Leave::Close => self.start_load(&e.path, cx),
-            Leave::Open(p, line) => {
-                self.target = line;
-                self.start_load(&p, cx);
-            }
-        }
-    }
-
-    pub fn leave_save(&mut self, cx: &mut Context<Self>) {
-        let Some(e) = self.edit.as_mut() else { return };
-        if matches!(e.note, Some(EditNote::Conflict(_))) {
-            e.leave_blocked = true;
-            cx.notify();
-            return;
-        }
-        e.leave_blocked = false;
-        e.leave_after_save = true;
-        self.save(cx);
-    }
-
-    pub fn leave_discard(&mut self, cx: &mut Context<Self>) {
-        if let Some(to) = self.edit.as_mut().and_then(|e| e.leave.take()) {
-            self.proceed(to, cx);
-        }
-    }
-
-    pub fn leave_cancel(&mut self, cx: &mut Context<Self>) {
-        if let Some(e) = self.edit.as_mut() {
-            e.leave = None;
-            e.leave_blocked = false;
-            e.leave_after_save = false;
-            cx.notify();
-        }
-    }
-
-    pub(super) fn drop_edit(&mut self) {
-        self.edit = None;
         self.edit_block = None;
         self.edit_busy = false;
     }
@@ -310,6 +305,16 @@ impl FilesView {
             }
             return false;
         }
+        if self.viewer == Viewer::Text {
+            if info.key == "f8" {
+                self.step_problem(if info.shift_key { -1 } else { 1 }, cx);
+                return true;
+            }
+            if let Some(kind) = super::goto::goto_key(&info.key, info.shift_key) {
+                self.goto_at_caret(kind, cx);
+                return true;
+            }
+        }
         if is_edit_key(&info) && self.focus.is_focused(window) && self.viewer == Viewer::Text && !self.doc.tree_on() {
             self.begin_edit(cx);
             return true;
@@ -322,6 +327,14 @@ impl FilesView {
             e.focus_pending = false;
             let h = gpui::Focusable::focus_handle(e.editor.read(cx), cx);
             window.focus(&h, cx);
+            e.focus_subs = vec![
+                cx.on_blur(&h, window, |v: &mut FilesView, _, cx| v.autosave(Trigger::Blur, cx)),
+                cx.observe_window_activation(window, |v: &mut FilesView, window, cx| {
+                    if !window.is_window_active() {
+                        v.autosave(Trigger::Window, cx);
+                    }
+                }),
+            ];
         }
     }
 }

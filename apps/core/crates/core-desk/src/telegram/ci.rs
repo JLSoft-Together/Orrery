@@ -56,6 +56,9 @@ impl Tg {
             Tg::route_for(&st, s(ev, "root"))
         };
         let Some(route) = route else { return false };
+        if self.quiet_now() {
+            return false;
+        }
         let vi = self.vi();
         let Some(html) = ci_html(vi, ev) else { return false };
         self.send_text(&route, &html, None, ci_keys(vi, ev), Some(true)).is_none()

@@ -123,11 +123,12 @@ pub struct Variants {
     dir: PathBuf,
     active: Mutex<HashMap<String, Instant>>,
     restoring: Mutex<HashSet<String>>,
+    locks: Mutex<HashMap<String, Arc<Mutex<()>>>>,
 }
 
 impl Variants {
     pub fn new(sh: Arc<dyn Shell>, dir: PathBuf) -> Arc<Self> {
-        Arc::new(Variants { sh, dir, active: Mutex::new(HashMap::new()), restoring: Mutex::new(HashSet::new()) })
+        Arc::new(Variants { sh, dir, active: Mutex::new(HashMap::new()), restoring: Mutex::new(HashSet::new()), locks: Mutex::new(HashMap::new()) })
     }
 
     fn path(&self, id: &str) -> PathBuf {
@@ -176,7 +177,19 @@ impl Variants {
         self.active.lock().unwrap().get(id).is_some_and(|t| now.saturating_duration_since(*t) < ACTIVE_MAX)
     }
 
+    fn lock_of(&self, id: &str) -> Arc<Mutex<()>> {
+        self.locks.lock().unwrap().entry(id.to_string()).or_default().clone()
+    }
+
+    pub fn release(&self, id: &str) {
+        let lock = self.lock_of(id);
+        let _held = lock.lock().unwrap_or_else(|e| e.into_inner());
+        self.mark(id, false);
+    }
+
     pub fn apply(&self, id: &str, req: &Request) -> Value {
+        let lock = self.lock_of(id);
+        let _held = lock.lock().unwrap_or_else(|e| e.into_inner());
         let mut saved = self.load(id).unwrap_or(Saved { serial: id.to_string(), night: None, font: None });
         if req.night.is_some() && saved.night.is_none() {
             match self.sh.sh(id, &["cmd", "uimode", "night"]).and_then(|o| parse_night(&o)) {
@@ -204,7 +217,7 @@ impl Variants {
         for c in cmds {
             let args: Vec<&str> = c.iter().map(String::as_str).collect();
             if self.sh.sh(id, &args).is_none() {
-                let back = self.restore(id);
+                let back = self.restore_held(id);
                 return err_detail("apply-failed", if is_ok(&back) { "restored" } else { "restore-failed" });
             }
         }
@@ -212,6 +225,12 @@ impl Variants {
     }
 
     pub fn restore(&self, id: &str) -> Value {
+        let lock = self.lock_of(id);
+        let _held = lock.lock().unwrap_or_else(|e| e.into_inner());
+        self.restore_held(id)
+    }
+
+    fn restore_held(&self, id: &str) -> Value {
         if !self.path(id).exists() {
             self.mark(id, false);
             return json!({"ok": true, "restored": false});
@@ -229,6 +248,7 @@ impl Variants {
             }
         }
         if failed {
+            self.mark(id, false);
             return err("restore-failed");
         }
         let _ = std::fs::remove_file(self.path(id));
@@ -245,7 +265,11 @@ impl Variants {
             if !self.restoring.lock().unwrap().insert(s.serial.clone()) {
                 continue;
             }
-            let r = self.restore(&s.serial);
+            let r = {
+                let lock = self.lock_of(&s.serial);
+                let _held = lock.lock().unwrap_or_else(|e| e.into_inner());
+                if self.is_active(&s.serial, now) { err("busy") } else { self.restore_held(&s.serial) }
+            };
             self.restoring.lock().unwrap().remove(&s.serial);
             if is_ok(&r) {
                 done.push(s.serial);
@@ -281,6 +305,9 @@ fn handle(m: &DeviceManager, req: &Value) -> Value {
     let Some(parsed) = parsed else { return invalid() };
     let ready = m.ready_check(id);
     if !is_ok(&ready) {
+        if parsed.is_none() {
+            m.variants.release(id);
+        }
         return ready;
     }
     match parsed {

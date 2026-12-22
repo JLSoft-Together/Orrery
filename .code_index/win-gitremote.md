@@ -34,9 +34,11 @@ Con của `win-git.md`. Dùng lại kênh core có sẵn (`ccm:gh-pr`, `ccm:gh-c
 
 - Tạo PR: core `gh-pr create` không có confirm; nút "Tạo pull request" trong form (hiện đủ head / base / title) là confirm duy nhất, `creating` chặn bấm đôi, lỗi giữ form. Body là TextInput 1 dòng (kit chưa có ô nhiều dòng).
 - Xoá nhánh PR: chỉ khi PR đã đóng / merge; core confirm `ghMerge` 1 lần; huỷ thì im lặng.
-- Watch CI: `gh-ci watch` đúng 1 lần mỗi sha khi CI `pending` (chỉ ở `load_ci`, tức pane đã vẽ), `unwatch` khi CI xong; không timer riêng, refresh vẫn max 1 lần / 60 s. Win chưa nhận event `ci.done` / `gh-event` của core.
+- Watch CI: `gh-ci watch` đúng 1 lần mỗi sha khi CI `pending` (chỉ ở `load_ci`, tức pane đã vẽ), `unwatch` khi CI xong; không timer riêng, refresh vẫn max 1 lần / 60 s.
 - Tạo worktree: `GitSource::add_worktree` ngoài UI thread (cùng đường màn Launch), đường dẫn `worktree_path` cạnh repo, nút Tạo là confirm duy nhất, tên nhánh qua `is_valid_ref_name`.
 - `wt-suggest` / `wt-approve`: core confirm 1 lần (`confirmRun`).
 - Esc: popover PR và worktree `track_focus` + `on_key_down("escape")`, đóng cả form / chi tiết đang mở.
-- Chip CI rail chỉ có dữ liệu của nhánh đã mở trong Changes (không polling thêm); chưa có mục menu rail riêng (menu "Xem thay đổi" đã dẫn tới Changes có chip PR / worktree).
+- Chip CI rail chỉ có dữ liệu của nhánh đã mở trong Changes hoặc có event (không polling thêm); chưa có mục menu rail riêng (menu "Xem thay đổi" đã dẫn tới Changes có chip PR / worktree).
+- Event `ccm:gh-event` (`ci.done`) forward qua `vm/channels.rs`; `vm/ci_board.rs` (`CiDone`, `apply_event`) bỏ payload thiếu `root` / `branch` hoặc state lạ, so path đã chuẩn hoá dấu phân cách. Rail (`features/rail/ci_chip.rs::follow`) ghi board ngay (timeout / neutral gỡ chip), panel (`view_ops.rs::follow`) đổi state + tải lại run khi trùng repo, nhánh, sha. Win không tạo toast (core đã toast). Test `tests/s1_events_share.rs`.
 - Review R1: core `gh-pr create` giờ confirm kind `ghCreate` (host-core `text/preview.rs`), `deleteBranch` tự kiểm (`pulls::deletable_head`: không default branch, không có PR open, có PR đóng cùng repo); `find` nhận `closed: true` (`find_closed_pr`) để nút Xoá nhánh hiện với PR đóng ngoài app (`GitRemoteView::closed`). `vm/ci_board.rs` chỉ giữ dữ liệu, chip vẽ ở `features/rail/ci_chip.rs` (icon + nhãn ngắn); đổi nhánh thì `unwatch` nhánh cũ. Log CI mỗi dòng truncate.
+- Chip nhánh linked worktree: `ci_board::chip_state` tra theo thư mục worktree (`WorktreeTable`), fallback thư mục project. `repo_path` bỏ hoa thường trên Windows. `load_ci` có `ci_seq`, reply `status` cũ bị bỏ.

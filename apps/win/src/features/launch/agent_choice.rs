@@ -122,8 +122,8 @@ impl Render for AgentChoiceView {
         for (i, c) in self.choices.clone().iter().enumerate() {
             let row = kit::menu_item(("agent-choice", i), i == self.selected, cx)
                 .child(kit::status_icon(c.status, cx))
-                .child(div().flex_1().min_w_0().child(kit::truncate(SharedString::from(c.title.clone()))))
-                .child(kit::caption(SharedString::from(c.project.clone()), cx))
+                .child(div().flex_1().min_w_0().child(kit::truncate(SharedString::from(crate::vm::share::name(cx, &c.title)))))
+                .child(kit::caption(SharedString::from(crate::vm::share::name(cx, &c.project)), cx))
                 .when(i < KEYS_MAX, |r| r.child(kit::kbd(SharedString::from((i + 1).to_string()), cx)))
                 .on_click(cx.listener(move |this, _, _, cx| this.pick(i, cx)));
             list = list.child(row);

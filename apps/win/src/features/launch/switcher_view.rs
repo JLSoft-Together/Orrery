@@ -101,9 +101,9 @@ impl ProjectSwitcherView {
 
     fn row(&self, i: usize, e: &SwitchEntry, selected: bool, cx: &mut Context<Self>) -> gpui::AnyElement {
         let (machine, path) = (e.machine.clone(), e.path.clone());
-        let mut main = div().flex_1().min_w_0().flex().items_center().gap(Space::SM).child(kit::truncate(SharedString::from(e.name.clone())));
+        let mut main = div().flex_1().min_w_0().flex().items_center().gap(Space::SM).child(kit::truncate(SharedString::from(crate::vm::share::name(cx, &e.name))));
         if let Some(b) = &e.branch {
-            main = main.child(kit::caption(SharedString::from(b.clone()), cx));
+            main = main.child(kit::caption(SharedString::from(crate::vm::share::name(cx, b)), cx));
         }
         let mut row = kit::menu_item(("switch-row", i), selected, cx).min_h(row_h()).when(i == 0, |r| r.debug_selector(|| "swi-row".into())).child(kit::icon(Icon::Folder, Tone::Secondary, cx)).child(main);
         if e.needs > 0 {

@@ -107,7 +107,10 @@ fn handle(root: &mut Root, call: UiCall, window: &mut Window, cx: &mut Context<R
             crate::window::visibility::reveal(window);
             root.open_settings_page(page, window, cx);
         }
-        UiCall::Quit => cx.quit(),
+        UiCall::Quit => {
+            crate::features::files::registry::approve_exit(cx);
+            cx.quit();
+        }
         UiCall::Badge(count, attention) => {
             if let Some(o) = &root.os {
                 o.badge(count as usize, attention);

@@ -117,8 +117,8 @@ impl HistoryView {
             col = col.child(
                 kit::table_row(("hist-session", i), false, cx)
                     .child(kit::status_icon(s.status, cx))
-                    .child(div().flex_1().min_w_0().child(kit::truncate(SharedString::from(s.title.clone()))))
-                    .child(kit::cell(Size::COL_MD).child(kit::caption(SharedString::from(s.project.clone()), cx)))
+                    .child(div().flex_1().min_w_0().child(kit::truncate(SharedString::from(crate::vm::share::name(cx, &s.title)))))
+                    .child(kit::cell(Size::COL_MD).child(kit::caption(SharedString::from(crate::vm::share::name(cx, &s.project)), cx)))
                     .child(kit::cell(Size::COL_SM).child(kit::caption(SharedString::from(when), cx)))
                     .child(
                         kit::button_sized(("hist-open", i), None, t(cx, if s.live { "history.open" } else { "history.view" }), ButtonKind::Ghost, kit::ButtonSize::Xs, true, cx)

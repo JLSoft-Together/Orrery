@@ -25,7 +25,8 @@ impl<M: SheetModel> SheetView<M> {
         }
         let mut text = div().flex_1().min_w_0().flex().flex_col().child(truncate(SharedString::from(r.title.clone())));
         if let Some(d) = &r.detail {
-            text = text.child(caption(SharedString::from(d.clone()), cx).overflow_hidden().whitespace_nowrap().text_ellipsis());
+            let line = caption(SharedString::from(d.clone()), cx);
+            text = text.child(if r.wrap { line } else { line.overflow_hidden().whitespace_nowrap().text_ellipsis() });
         }
         row = row.child(text);
         if let Some(b) = &r.badge {

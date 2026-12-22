@@ -7,6 +7,14 @@ pub trait ToolPanes {
     fn reveal(&self, view: &AnyView, path: &str, line: Option<u32>, window: &mut Window, cx: &mut App);
     fn focus(&self, view: &AnyView, window: &mut Window, cx: &mut App) -> bool;
 
+    fn unsaved(&self, _: &AnyView, _: &App) -> bool {
+        false
+    }
+
+    fn request_close(&self, _: &AnyView, done: Box<dyn FnOnce(&mut App)>, cx: &mut App) {
+        done(cx);
+    }
+
     fn location(&self, _: &AnyView, _: &App) -> Option<(String, Option<u32>)> {
         None
     }

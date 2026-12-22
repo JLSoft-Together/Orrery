@@ -23,8 +23,8 @@ impl OrbitView {
         kit::status_row(("cmd-row", i), status, false, cx)
             .cursor_default()
             .child(div().w(Size::STATUS_W).flex_none().overflow_hidden().child(lead))
-            .child(kit::truncate(SharedString::from(r.title.clone())).w(Size::CMD_SESSION_W).flex_none())
-            .child(kit::mono(SharedString::from(r.command.clone()), Tone::Primary, cx).flex_1().min_w_0().overflow_hidden().text_ellipsis().whitespace_nowrap())
+            .child(kit::truncate(SharedString::from(crate::vm::share::name(cx, &r.title))).w(Size::CMD_SESSION_W).flex_none())
+            .child(kit::mono(SharedString::from(crate::vm::share::name(cx, &r.command)), Tone::Primary, cx).flex_1().min_w_0().overflow_hidden().text_ellipsis().whitespace_nowrap())
             .child(div().w(Size::CMD_TOOL_W).flex_none().child(kit::tag(SharedString::from(r.tool.clone()), cx)))
             .child(kit::caption(r.secs.map(age_label).unwrap_or_default(), cx).w(Size::CMD_TIME_W).flex_none().text_right())
             .child(open)
@@ -36,7 +36,7 @@ impl OrbitView {
         let longest = rows.first()?;
         let mut summary = t_args(cx, "orbit.cmd.summary", &[("count", rows.len().to_string())]).to_string();
         if let Some(s) = longest.secs {
-            summary.push_str(&t_args(cx, "orbit.cmd.longest", &[("age", age_label(s)), ("command", longest.command.clone())]));
+            summary.push_str(&t_args(cx, "orbit.cmd.longest", &[("age", age_label(s)), ("command", crate::vm::share::name(cx, &longest.command))]));
         }
         let open = self.commands_open;
         let th = theme(cx);

@@ -1,5 +1,5 @@
-use crate::features::changes::{ChangesDeps, ChangesView};
 use crate::app::root::Root;
+use crate::features::changes::{ChangesDeps, ChangesView};
 use crate::features::files::FilesView;
 use crate::features::gitlog::{LogDeps, LogView};
 use crate::features::workspace::ToolPanes;
@@ -36,7 +36,12 @@ pub fn comment_targets(vm: &VmModel, repo: &str) -> Vec<CommentTarget> {
 }
 
 pub fn source_at(repo: &str, rel: &str) -> Option<(String, String)> {
-    Path::new(repo).ancestors().find(|dir| dir.join(".git").exists()).map(|dir| (dir, dir.join(rel))).filter(|(_, file)| file.is_file()).map(|(dir, file)| (dir.to_string_lossy().into_owned(), file.to_string_lossy().into_owned()))
+    Path::new(repo)
+        .ancestors()
+        .find(|dir| dir.join(".git").exists())
+        .map(|dir| (dir, dir.join(rel)))
+        .filter(|(_, file)| file.is_file())
+        .map(|(dir, file)| (dir.to_string_lossy().into_owned(), file.to_string_lossy().into_owned()))
 }
 
 fn open_source(handle: AnyWindowHandle) -> crate::features::changes::OpenSourceFn {
@@ -59,12 +64,44 @@ fn open_source(handle: AnyWindowHandle) -> crate::features::changes::OpenSourceF
     })
 }
 
+fn open_review(handle: AnyWindowHandle) -> crate::features::changes::OpenLogFn {
+    Rc::new(move |repo: &str, cx: &mut App| {
+        let repo = repo.to_owned();
+        cx.defer(move |cx| {
+            if let Some(root) = handle.downcast::<super::root::Root>() {
+                let _ = root.update(cx, |r, window, cx| r.review_repo(repo, window, cx));
+            }
+        });
+    })
+}
+
 fn open_log(handle: AnyWindowHandle) -> crate::features::changes::OpenLogFn {
     Rc::new(move |repo: &str, cx: &mut App| {
         let Some(root) = handle.downcast::<Root>() else { return };
         let repo = repo.to_owned();
         cx.spawn(async move |cx| {
             let _ = root.update(cx, |r, window, cx| r.open_log(&repo, window, cx));
+        })
+        .detach();
+    })
+}
+
+fn open_commit(handle: AnyWindowHandle) -> crate::features::files::filehist::OpenCommitFn {
+    Rc::new(move |repo: &str, hash: &str, cx: &mut App| {
+        let Some(root) = handle.downcast::<Root>() else { return };
+        let (repo, hash) = (repo.to_owned(), hash.to_owned());
+        cx.spawn(async move |cx| {
+            let _ = root.update(cx, |r, window, cx| r.open_commit_at(&repo, &hash, window, cx));
+        })
+        .detach();
+    })
+}
+
+fn open_notice(handle: AnyWindowHandle) -> crate::features::files::filehist::NoticeFn {
+    Rc::new(move |text: String, cx: &mut App| {
+        let Some(root) = handle.downcast::<Root>() else { return };
+        cx.spawn(async move |cx| {
+            let _ = root.update(cx, |r, _, cx| r.note_toast(text, cx));
         })
         .detach();
     })
@@ -84,7 +121,13 @@ fn open_log_push(handle: AnyWindowHandle) -> crate::features::changes::OpenLogFn
 impl AppToolPanes {
     fn changes_deps(&self, repo: &str) -> ChangesDeps {
         let (vm, repo) = (self.vm.clone(), repo.to_owned());
-        let targets = Rc::new(move |cx: &App| vm.upgrade().map(|vm: Entity<VmModel>| comment_targets(vm.read(cx), &repo)).unwrap_or_default());
+        let targets = Rc::new(move |cx: &App| {
+            let mut list = vm.upgrade().map(|vm: Entity<VmModel>| comment_targets(vm.read(cx), &repo)).unwrap_or_default();
+            for target in &mut list {
+                target.title = crate::vm::share::name(cx, &target.title);
+            }
+            list
+        });
         ChangesDeps { git: self.services.git.clone(), watcher: self.services.watcher.clone(), input: self.services.input.clone(), notes: self.services.notes.clone(), targets }
     }
 }
@@ -99,11 +142,13 @@ impl ToolPanes for AppToolPanes {
                 let open = open_source(window.window_handle());
                 let log = open_log(window.window_handle());
                 let push = open_log_push(window.window_handle());
+                let review = open_review(window.window_handle());
                 cx.new(|cx| {
                     let mut v = ChangesView::new(repo, deps, cx);
                     v.set_open_source(open);
                     v.set_open_log(log);
                     v.set_open_push(push);
+                    v.set_review(review, crate::features::changes::system_codex_probe(), cx);
                     let parts = crate::app::git_header::parts(&repo_key, crate::app::git_header::activity_fn(vm_weak), cx);
                     v.set_header(parts);
                     v
@@ -113,8 +158,13 @@ impl ToolPanes for AppToolPanes {
             ToolTab::Files { root } => {
                 let (root, files, find) = (root.clone(), self.services.files.clone(), self.services.find.clone());
                 let wanted = root.clone();
+                let commit = open_commit(window.window_handle());
+                let (notice, watcher) = (open_notice(window.window_handle()), self.services.watcher.clone());
                 let view = cx.new(|cx| {
                     let mut v = FilesView::new(root, files, cx);
+                    v.set_open_commit(commit);
+                    v.set_notice(notice);
+                    v.set_repo_watcher(watcher);
                     v.set_find_source(find, cx);
                     v
                 });
@@ -141,6 +191,17 @@ impl ToolPanes for AppToolPanes {
     fn reveal(&self, view: &AnyView, path: &str, line: Option<u32>, _: &mut Window, cx: &mut App) {
         if let Ok(files) = view.clone().downcast::<FilesView>() {
             files.update(cx, |f, cx| f.reveal(path, line, cx));
+        }
+    }
+
+    fn unsaved(&self, view: &AnyView, cx: &App) -> bool {
+        view.clone().downcast::<FilesView>().is_ok_and(|f| f.read(cx).is_dirty())
+    }
+
+    fn request_close(&self, view: &AnyView, done: Box<dyn FnOnce(&mut App)>, cx: &mut App) {
+        match view.clone().downcast::<FilesView>() {
+            Ok(files) => files.update(cx, |f, cx| f.request_close(done, cx)),
+            Err(_) => done(cx),
         }
     }
 

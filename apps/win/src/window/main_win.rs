@@ -79,6 +79,7 @@ pub fn install_globals(opts: &StartOpts, os_dark: bool, cx: &mut App) {
     cx.set_global(I18n::new(opts.locale.or(saved_locale).unwrap_or_else(locale_from_env)));
     crate::app::keymap::install(cx);
     crate::vm::channels::install_bus(cx);
+    crate::vm::problem_store::install(cx);
     if matches!(opts.source, SourceKind::Fixture | SourceKind::Load { .. }) {
         cx.set_global(crate::vm::channels::ChannelHub(Arc::new(crate::vm::fixture_channels::sample())));
     }
@@ -319,6 +320,9 @@ pub fn run(opts: StartOpts) {
             crate::boot::single::publish();
             attach_wiring(&root, wiring, window, cx);
             apply_start_layout(&root, &opts2, window, cx);
+            if matches!(opts2.source, SourceKind::Core) && !cfg!(feature = "e2e") {
+                root.update(cx, |r, cx| r.sweep_variants(cx));
+            }
             if opts2.prefs && opts2.open.is_empty() && !opts2.shell {
                 root.update(cx, |r, cx| {
                     r.restore_start_layout(window, cx);

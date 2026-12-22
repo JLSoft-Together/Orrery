@@ -109,8 +109,8 @@ impl ResourcesView {
             let pid = tm.process_id.map_or_else(|| "-".to_owned(), |p| p.to_string());
             list = list.child(
                 kit::table_row(("res-row", i), false, cx)
-                    .child(kit::cell(Size::COL_LG).child(SharedString::from(session_title(tm))))
-                    .child(kit::cell(Size::COL_MD).child(SharedString::from(tm.cwd.as_deref().map(project_name).unwrap_or_default())))
+                    .child(kit::cell(Size::COL_LG).child(SharedString::from(crate::vm::share::name(cx, &session_title(tm)))))
+                    .child(kit::cell(Size::COL_MD).child(SharedString::from(crate::vm::share::name(cx, &tm.cwd.as_deref().map(project_name).unwrap_or_default()))))
                     .child(kit::cell(Size::COL_MD).child(kit::status_label(st, t(cx, st.key()), cx)))
                     .child(kit::cell(Size::COL_SM).child(kit::mono(SharedString::from(pid), Tone::Secondary, cx))),
             );

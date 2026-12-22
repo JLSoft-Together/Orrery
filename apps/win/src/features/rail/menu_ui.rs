@@ -1,5 +1,5 @@
 use super::menu::{BulkItem, MenuFacts, MenuItem, bulk_gate, menu_items};
-use super::shape::{Gate, RailAgent, RegroupOp};
+use super::shape::{Gate, RailAgent, RegroupOp, WHY_SHARE};
 use super::view::{RailEvent, RailView};
 use crate::ui::i18n::{t, t_args};
 use crate::ui::icons::{Icon, sized};
@@ -123,6 +123,9 @@ impl RailView {
     }
 
     fn start_edit(&mut self, id: &str, note: bool, window: &mut Window, cx: &mut Context<Self>) {
+        if crate::vm::share::is_on(cx) {
+            return;
+        }
         let vm = self.vm.read(cx);
         let text = if note {
             vm.note_of(id).unwrap_or_default().to_owned()
@@ -188,21 +191,22 @@ impl RailView {
         }
         let facts = self.facts(&id, cx)?;
         let title = self.title_of(&id, cx);
-        let mut col = div().flex().flex_col().child(kit::menu_section(SharedString::from(title), cx));
+        let mut col = div().flex().flex_col().child(kit::menu_section(SharedString::from(crate::vm::share::name(cx, &title)), cx));
         for (i, entry) in menu_items(&facts, &self.shape, &id).into_iter().enumerate() {
             let item = entry.item;
             let label = match item {
                 MenuItem::ViewChanges => t_args(cx, item.key(), &[("count", facts.diff_files.to_string())]),
                 MenuItem::MoveTo(g) => {
                     let g = usize::from(g);
-                    let name = self.shape.group_label(g).map(|sid| self.title_of(sid, cx)).unwrap_or_default();
+                    let name = self.shape.group_label(g).map(|sid| crate::vm::share::name(cx, &self.title_of(sid, cx))).unwrap_or_default();
                     t_args(cx, item.key(), &[("n", (g + 1).to_string()), ("title", name)])
                 }
                 _ => t(cx, item.key()),
             };
             let pick = id.clone();
             let row = menu_row(("rail-menu", i), item.icon(), label, item.danger(), cx);
-            col = col.child(match entry.gate {
+            let gate = if crate::vm::share::is_on(cx) && matches!(item, MenuItem::Rename | MenuItem::Note) { Gate::Off(WHY_SHARE) } else { entry.gate };
+            col = col.child(match gate {
                 Gate::On => row.on_click(cx.listener(move |this, _, window, cx| this.pick(&pick, item, window, cx))),
                 Gate::Off(why) => row.opacity(DISABLED_OPACITY).child(kit::caption(t(cx, why), cx)),
             });

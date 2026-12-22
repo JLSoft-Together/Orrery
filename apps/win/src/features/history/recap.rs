@@ -131,7 +131,7 @@ impl SheetModel for RecapSheet {
         let g = t(cx, "history.recap.models").to_string();
         out.extend(r.models.iter().map(|m| SheetRow { id: format!("m:{}", m.id), title: m.id.clone(), meta: Some(compact(m.tokens)), group: Some(g.clone()), ..Default::default() }));
         let g = t(cx, "history.recap.projects").to_string();
-        out.extend(r.projects.iter().map(|p| SheetRow { id: format!("p:{}", p.id), title: p.id.clone(), meta: Some(compact(p.tokens)), group: Some(g.clone()), ..Default::default() }));
+        out.extend(r.projects.iter().map(|p| SheetRow { id: format!("p:{}", p.id), title: crate::vm::share::name(cx, &p.id), meta: Some(compact(p.tokens)), group: Some(g.clone()), ..Default::default() }));
         out
     }
     fn foot(&self, _: &[String], _: &str, cx: &App) -> Vec<SheetAct> {

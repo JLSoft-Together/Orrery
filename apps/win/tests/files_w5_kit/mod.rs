@@ -3,7 +3,9 @@
 use gpui::{Entity, EntityInputHandler, TestAppContext, VisualTestContext};
 use orrery_win::boot::args::StartOpts;
 use orrery_win::features::files::FilesView;
-use orrery_win::vm::channels::{ChannelError, ChannelHub, Channels, Reply};
+use orrery_win::vm::channels::{ChannelError, ChannelHub, Channels, Reply, publish};
+use orrery_win::vm::prefs_store;
+use std::time::Duration;
 use orrery_win::vm::files::LocalFileSource;
 use orrery_win::window::main_win::install_globals;
 use parking_lot::Mutex;
@@ -20,6 +22,8 @@ pub struct Disk {
     pub deny_write: Mutex<bool>,
     pub flaky_reads: Mutex<u32>,
     pub http_reply: Mutex<Option<Value>>,
+    pub busy_writes: Mutex<u32>,
+    pub full: Mutex<Vec<(String, Vec<Value>)>>,
 }
 
 pub fn parent(p: &str) -> String {
@@ -50,6 +54,7 @@ impl Disk {
 impl Channels for Disk {
     fn call(&self, channel: &str, args: &[Value]) -> Reply {
         self.log.lock().push((channel.to_owned(), args.first().cloned().unwrap_or(Value::Null)));
+        self.full.lock().push((channel.to_owned(), args.to_vec()));
         let a = args.first().cloned().unwrap_or(Value::Null);
         let s = |k: &str| a.get(k).and_then(Value::as_str).unwrap_or_default().to_owned();
         match channel {
@@ -76,6 +81,13 @@ impl Channels for Disk {
                 })
             }
             "ccm:file-write" => {
+                {
+                    let mut b = self.busy_writes.lock();
+                    if *b > 0 {
+                        *b -= 1;
+                        return Ok(json!({"ok": false, "error": "busy"}));
+                    }
+                }
                 if *self.deny_write.lock() {
                     return Ok(json!({"ok": false, "error": "denied"}));
                 }
@@ -164,3 +176,36 @@ pub fn type_text(view: &Entity<FilesView>, s: &str, cx: &mut VisualTestContext) 
     cx.run_until_parked();
 }
 
+
+pub fn mode(value: &'static str, cx: &mut VisualTestContext) {
+    cx.update(|_, cx| prefs_store::update(cx, |p| p.set_choice("autoSave", value)));
+}
+
+pub fn wait(ms: u64, cx: &mut VisualTestContext) {
+    cx.executor().advance_clock(Duration::from_millis(ms));
+    paint(cx);
+}
+
+pub fn writes(disk: &Disk) -> usize {
+    disk.calls("ccm:file-write").len()
+}
+
+pub fn editing<'a>(value: &'static str, cx: &'a mut TestAppContext) -> (Arc<Disk>, gpui::Entity<FilesView>, &'a mut VisualTestContext) {
+    let (disk, view, cx) = world(cx);
+    mode(value, cx);
+    start_edit(&view, cx);
+    (disk, view, cx)
+}
+
+pub fn run(payload: Value, cx: &mut VisualTestContext) {
+    cx.update(|_, cx| publish("ccm:run-event", payload, cx));
+    paint(cx);
+}
+
+pub fn session(id: &str, kind: &str, at: u32, cx: &mut VisualTestContext) {
+    run(json!({"type": "session", "session": {"id": id, "configId": "dbg", "configName": "debug", "type": kind, "cwd": "/r", "startedAt": at, "state": "building"}}), cx);
+}
+
+pub fn fail(id: &str, file: &str, line: u32, severity: &str, cx: &mut VisualTestContext) {
+    run(json!({"type": "error", "sessionId": id, "error": {"file": file, "line": line, "col": 1, "message": "bad", "severity": severity}}), cx);
+}

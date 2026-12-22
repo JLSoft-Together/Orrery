@@ -141,14 +141,14 @@ impl NewSessionView {
             return None;
         }
         let list = self.model.resumes_here();
-        let project = self.model.project_info().map(|p| p.name.clone()).unwrap_or_default();
+        let project = crate::vm::share::name(cx, &self.model.project_info().map(|p| p.name.clone()).unwrap_or_default());
         let mut col = div().flex().flex_col().gap(Space::XS);
         if list.is_empty() {
             col = col.child(kit::caption(t(cx, "launch.resume.none"), cx));
         }
         for r in visible(list, self.more) {
             let key = NavKey::Resume(r.id.clone());
-            let spec = OptionSpec { title: SharedString::from(r.name.clone()), subtitle: Some(SharedString::from(when(&r.ended_at))), selected: self.sel.as_ref() == Some(&key), disabled: false, compact: true };
+            let spec = OptionSpec { title: SharedString::from(crate::vm::share::name(cx, &r.name)), subtitle: Some(SharedString::from(when(&r.ended_at))), selected: self.sel.as_ref() == Some(&key), disabled: false, compact: true };
             let id = SharedString::from(format!("launch-resume-{}", r.id));
             col = col.child(kit::option_card(id, spec, Some(Icon::History), None, cx).on_click(cx.listener(move |this, _, _, cx| this.run_nav(key.clone(), cx))));
         }

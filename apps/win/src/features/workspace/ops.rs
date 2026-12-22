@@ -1,6 +1,7 @@
+use super::closing::After;
 use super::layout::{LocalLaunch, TabId, TabKind, ToolTab};
 use super::layout_ops::CLOSED_MAX;
-use super::view::{WorkspaceEvent, WorkspaceView};
+use super::view::WorkspaceView;
 use crate::vm::layouts::SavedLayout;
 use gpui::{App, Context, Window};
 
@@ -35,10 +36,7 @@ impl WorkspaceView {
     }
 
     pub fn close_tab(&mut self, id: TabId, window: &mut Window, cx: &mut Context<Self>) {
-        self.remember(id);
-        if self.layout.close(id) {
-            self.after_change(window, cx);
-        }
+        self.gate(After::Close(id), window, cx);
     }
 
     pub fn closed_count(&self) -> usize {
@@ -72,17 +70,12 @@ impl WorkspaceView {
         self.layout.to_saved(name)
     }
 
+    pub fn restores(&self) -> u32 {
+        self.restores
+    }
+
     pub fn restore_layout(&mut self, saved: &SavedLayout, window: &mut Window, cx: &mut Context<Self>) {
-        let next = {
-            let vm = self.vm.read(cx);
-            self.layout.restored(saved, &|id| vm.state_of(id).is_some())
-        };
-        self.layout = next;
-        self.saved_weights = self.layout.weights();
-        if self.saved_weights.len() >= 2 {
-            cx.emit(WorkspaceEvent::Weights(self.saved_weights.clone()));
-        }
-        self.after_change(window, cx);
+        self.gate(After::Restore(Box::new(saved.clone())), window, cx);
     }
 
     fn tab_root(&self, kind: &TabKind, cx: &App) -> Option<String> {

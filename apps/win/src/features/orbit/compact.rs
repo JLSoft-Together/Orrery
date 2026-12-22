@@ -60,7 +60,7 @@ impl OrbitView {
             let tool = row.detail_tool.clone().unwrap_or_default();
             return Some(t_args(cx, &key, &[("tool", tool)]));
         }
-        row.detail.as_deref().map(|d| SharedString::from(clip_detail(d)))
+        row.detail.as_deref().map(|d| SharedString::from(crate::vm::share::name(cx, &clip_detail(d))))
     }
 
     fn until_label(&self, ms: f64) -> String {
@@ -78,9 +78,9 @@ impl OrbitView {
             Some(WaitReason::Permission) => kit::icon(Icon::Shield, Tone::Status(Status::Waiting), cx).into_any_element(),
             _ => kit::status_icon(status, cx).into_any_element(),
         };
-        let detail: Option<SharedString> = if g == Group::Waiting { Self::wait_text(row, cx) } else { row.detail.as_deref().map(|d| SharedString::from(clip_detail(d))) };
+        let detail: Option<SharedString> = if g == Group::Waiting { Self::wait_text(row, cx) } else { row.detail.as_deref().map(|d| SharedString::from(crate::vm::share::name(cx, &clip_detail(d)))) };
         let title_size = if big { Type::LG } else { Type::BASE };
-        let title = kit::truncate(SharedString::from(row.title.clone())).text_size(title_size).text_color(th.ink);
+        let title = kit::truncate(SharedString::from(crate::vm::share::name(cx, &row.title))).text_size(title_size).text_color(th.ink);
         let name = div()
             .flex_1()
             .min_w(Size::STATUS_W)
@@ -112,7 +112,7 @@ impl OrbitView {
                 .overflow_hidden()
                 .items_center()
                 .gap(Space::SM)
-                .when_some(row.detail.as_deref(), |d, x| d.child(kit::tag(SharedString::from(clip_detail(x)), cx)))
+                .when_some(row.detail.as_deref().map(|x| crate::vm::share::name(cx, &clip_detail(x))), |d, x| d.child(kit::tag(SharedString::from(x), cx)))
                 .child(kit::caption(t(cx, status.key()), cx));
             base = base.child(extras);
         }

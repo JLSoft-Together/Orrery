@@ -153,12 +153,19 @@ impl ChangesView {
         }
     }
 
+    pub fn image_diff(&self) -> Option<&gpui::Entity<crate::features::changes::pics::ImageDiff>> {
+        self.pics.view()
+    }
+
     pub(super) fn diff_panel(&mut self, cx: &mut Context<Self>) -> AnyElement {
         let note = if self.side_panel(cx).collapsed { self.note_line(cx) } else { None };
         if let Some(panel) = self.conflict_panel(cx) {
             return div().size_full().flex().flex_col().children(note).child(div().flex_1().min_h_0().child(panel)).into_any_element();
         }
-        let body: AnyElement = if self.state.diff_loading && self.state.diff.rows.is_empty() {
+        let file = self.state.current().cloned();
+        let body: AnyElement = if let Some(pictures) = self.pics.show(&self.repo, file.as_ref(), self.refreshes, cx) {
+            pictures
+        } else if self.state.diff_loading && self.state.diff.rows.is_empty() {
             kit::shimmer(8, cx).p(Space::XL).into_any_element()
         } else if let Some(key) = self.state.diff.failed {
             kit::empty_state(Icon::Error, t(cx, "changes.diffFailed"), t(cx, key), cx).into_any_element()

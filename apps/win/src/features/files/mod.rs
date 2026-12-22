@@ -1,3 +1,5 @@
+mod autosave;
+mod closing;
 mod browse;
 mod doc;
 mod edit;
@@ -7,6 +9,7 @@ mod edit_render;
 mod entry;
 mod entry_model;
 mod entry_render;
+pub mod filehist;
 mod explore;
 mod explore_render;
 mod goto;

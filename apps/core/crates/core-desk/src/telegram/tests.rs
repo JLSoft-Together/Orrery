@@ -408,3 +408,17 @@ fn ci_done_goes_to_the_project_topic_with_an_open_pr_button() {
     assert!(last.get("reply_markup").is_none());
     w.tg.stop();
 }
+
+#[test]
+fn ci_done_stays_quiet_during_quiet_hours() {
+    let w = world();
+    setup(&w, false);
+    let ev = json!({"root": proj("/p/app"), "branch": "b", "state": "success", "url": "https://github.com/o/r/pull/1"});
+    w.tg.lock().data.quiet = json!({"enabled": true, "from": "00:00", "to": "23:59"});
+    let before = sent_texts(&w).len();
+    assert!(!w.tg.ci_done(&ev));
+    assert_eq!(sent_texts(&w).len(), before);
+    w.tg.lock().data.quiet = json!({"enabled": false, "from": "00:00", "to": "23:59"});
+    assert!(w.tg.ci_done(&ev));
+    w.tg.stop();
+}

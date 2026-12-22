@@ -189,7 +189,7 @@ pub fn chat_view(state: &MonitorState, terminal_id: &str, viewport: Pixels, cx: 
         .text_size(Chat::TEXT)
         .line_height(relative(Chat::LINE))
         .text_color(th.extra.chat_ink)
-        .child(session_title(term));
+        .child(crate::vm::share::name(cx, &session_title(term)));
     let mut col = div().debug_selector(|| "chat-column".into()).w_full().max_w(Chat::COLUMN).flex().flex_col().gap(Chat::ROW_GAP).min_w_0().child(user);
     if list.is_empty() {
         col = col.child(empty_note(cx));

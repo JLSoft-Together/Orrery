@@ -245,6 +245,16 @@ pub fn rename_retry(from: &Path, to: &Path, tries: usize) -> Result<(), std::io:
 }
 
 pub fn write_text_file(req: &Value, allowed: &[String], on_saved: &dyn Fn(&str, &str)) -> Value {
+    write_checked(req, allowed, None, on_saved)
+}
+
+pub fn write_text_file_kept(req: &Value, allowed: &[String], keep: &dyn Fn(&str, &str) -> bool) -> Value {
+    write_checked(req, allowed, Some(keep), &|_, _| {})
+}
+
+type Keep<'a> = Option<&'a dyn Fn(&str, &str) -> bool>;
+
+fn write_checked(req: &Value, allowed: &[String], keep: Keep<'_>, on_saved: &dyn Fn(&str, &str)) -> Value {
     let fail = |e: &str| json!({"ok": false, "error": e});
     let file = req.get("path").and_then(Value::as_str).filter(|f| is_absolute(f));
     let text = req.get("text").and_then(Value::as_str);
@@ -276,6 +286,9 @@ pub fn write_text_file(req: &Value, allowed: &[String], on_saved: &dyn Fn(&str, 
     }
     let Some(decoded) = decode_utf8(&current) else { return fail("encoding") };
     let bytes = encode_for_disk(text, eol_of(&decoded), has_bom(&current));
+    if bytes != current && keep.is_some_and(|k| !k(&real, &decoded)) {
+        return fail("history");
+    }
     let dir = dirname(&real);
     let temp = Path::new(&dir).join(format!(".{}.{}.ccm-tmp", crate::util::basename(&real), random_hex(4)));
     let mut opts = std::fs::OpenOptions::new();

@@ -96,7 +96,14 @@ mod tests {
     use super::*;
 
     fn note(id: u64) -> DiffComment {
-        DiffComment { id, path: "a.rs".into(), start_line: Some(1), end_line: Some(1), snippet: vec!["x".into()], text: format!("n{id}"), stale: true }
+        DiffComment { id, path: "a.rs".into(), start_line: Some(1), end_line: Some(1), snippet: vec!["x".into()], text: format!("n{id}"), side: None, stale: true }
+    }
+
+    #[test]
+    fn notes_saved_before_sides_existed_still_load() {
+        let old = r#"{"repo":"/r","notes":[{"id":1,"path":"a.rs","start_line":2,"end_line":null,"snippet":["x"],"text":"t"}]}"#;
+        let file: NoteFile = serde_json::from_str(old).expect("old file");
+        assert_eq!((file.notes[0].id, file.notes[0].side), (1, None));
     }
 
     #[test]

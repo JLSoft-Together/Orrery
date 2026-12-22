@@ -898,7 +898,7 @@ Removed 2026-12-22 (owner): no `deepseek` preset, Monitor source, Settings page 
 - **Files from Telegram** (photo / voice / audio / video / document replying to the bot or with `@bot` in the caption): `getFile` + download (Bot API limit 20 MB) → `saveInbound` `<project>/.orrery/telegram/<stamp>-<name>` (name sanitised, secret names refused, `/.orrery/` appended to the repo's `info/exclude`) → prompt "the user sent … saved at <path>" + caption. No speech-to-text.
 - **Alerts** (`alerts`, default on): `phone` episodes `limit` / `disk` (already filtered by the collector's toast kinds / quiet hours) → General of every routed group; `RunManager` session `failed` → project topic, once per run session.
 - **Day summary** (`summary.enabled/at`): counters per route project from every telegram episode (done, minutes, waits, permissions) and failed runs; main `tick()` each minute sends one message per group after `at`, once a day.
-- **Telegram quiet hours** (`quiet`, may cross midnight): done / waiting / permission episodes and the summary are skipped; alerts, run failures and answers to the owner still go out.
+- **Telegram quiet hours** (`quiet`, may cross midnight): done / waiting / permission episodes, CI results and the summary are skipped; alerts, run failures and answers to the owner still go out.
 
 ### 11an-c. More Telegram commands (v84, `.planning/PLAN-v84-telegram-more.md`, 2026-11-04)
 

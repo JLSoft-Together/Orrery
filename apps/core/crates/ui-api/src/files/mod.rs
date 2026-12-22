@@ -28,7 +28,7 @@ pub const CHANNELS: &[&str] = &[
 ];
 
 obj_req!(LogReadReq { path => "path": s, from => "from": f, end => "end": f, bytes => "bytes": f });
-obj_req!(FileWriteReq { path => "path": s, text => "text": s, expected_mtime => "expectedMtime": f });
+obj_req!(FileWriteReq { path => "path": s, text => "text": s, expected_mtime => "expectedMtime": f, require_history => "requireHistory": v, auto => "auto": v });
 obj_req!(LhReadReq { path => "path": s, id => "id": v });
 obj_req!(ListDirReq { root => "root": s, dir => "dir": s });
 obj_req!(CreateEntryReq { root => "root": s, parent => "parent": s, name => "name": v, kind => "kind": v });

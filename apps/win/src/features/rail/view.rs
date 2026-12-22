@@ -91,6 +91,7 @@ pub struct RailView {
     pub(super) status_filter: crate::vm::orbit::StatusFilter,
     _obs: Subscription,
     _filter_sub: Subscription,
+    _ci_sub: Subscription,
 }
 
 impl EventEmitter<RailEvent> for RailView {}
@@ -144,6 +145,7 @@ impl RailView {
             status_filter: Default::default(),
             _obs: obs,
             _filter_sub: filter_sub,
+            _ci_sub: super::ci_chip::follow(cx),
         };
         v.refresh(cx);
         v

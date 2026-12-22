@@ -44,7 +44,8 @@ pub fn waiting_count(vm: &VmModel) -> usize {
 }
 
 #[cfg(feature = "host")]
-pub fn tray_waiting(vm: &VmModel) -> Waiting {
+pub fn tray_waiting(vm: &VmModel, shared: bool) -> Waiting {
+    let shown = |text: &str| if shared && !text.is_empty() { crate::vm::share::HIDDEN.to_owned() } else { text.to_owned() };
     let (mut total, mut running, mut errors) = (0usize, 0usize, 0usize);
     let mut rows = Vec::new();
     for (t, local) in terminals(vm) {
@@ -54,8 +55,8 @@ pub fn tray_waiting(vm: &VmModel) -> Waiting {
                 rows.push(serde_json::json!({
                     "id": t.id,
                     "agent": t.provider.as_deref().unwrap_or(""),
-                    "project": t.alias.as_deref().filter(|a| !a.is_empty()).unwrap_or(&t.title),
-                    "question": t.waiting_for.as_deref().unwrap_or(""),
+                    "project": shown(t.alias.as_deref().filter(|a| !a.is_empty()).unwrap_or(&t.title)),
+                    "question": shown(t.waiting_for.as_deref().unwrap_or("")),
                 }));
             }
             Status::Working => running += 1,
@@ -71,6 +72,7 @@ pub struct OsHub {
     #[cfg(feature = "host")]
     model: TrayModel,
     badge: Option<usize>,
+    shared: bool,
     wake: async_channel::Sender<Duration>,
 }
 
@@ -81,6 +83,7 @@ impl OsHub {
             #[cfg(feature = "host")]
             model: TrayModel::new(Labels::for_locale(ui_base::i18n::Locale::En), variant(), 1.0),
             badge: None,
+            shared: false,
             wake,
         }
     }
@@ -109,7 +112,8 @@ impl OsHub {
         self.sync_waiting(vm, cx);
     }
 
-    pub fn sync_waiting(&mut self, vm: &VmModel, _cx: &App) {
+    pub fn sync_waiting(&mut self, vm: &VmModel, cx: &App) {
+        self.shared = crate::vm::share::is_on(cx);
         let n = waiting_count(vm);
         if self.badge != Some(n) {
             self.badge = Some(n);
@@ -139,7 +143,7 @@ impl OsHub {
 
     #[cfg(feature = "host")]
     fn flush(&mut self, vm: &VmModel) {
-        self.model.set_waiting(tray_waiting(vm));
+        self.model.set_waiting(tray_waiting(vm, self.shared));
         match self.model.poll(Instant::now()) {
             Poll::Apply(view) => {
                 #[cfg(feature = "e2e")]
@@ -245,7 +249,10 @@ impl Root {
             }
             OsEvent::SetLogin(on) => self.set_login(on, cx),
             OsEvent::QuitRequest => crate::boot::single::request_quit(),
-            OsEvent::Quit => cx.quit(),
+            OsEvent::Quit => {
+                crate::features::files::registry::approve_exit(cx);
+                cx.quit();
+            }
         }
     }
 
@@ -316,7 +323,7 @@ mod tests {
             assert!(waiting > 0);
             hub.sync_labels(&vm, cx);
             hub.sync_waiting(&vm, cx);
-            let w = tray_waiting(&vm);
+            let w = tray_waiting(&vm, false);
             assert!(w.total > 0 && w.rows.iter().all(|r| !r.id.is_empty()));
             {
                 let r = rec.borrow();

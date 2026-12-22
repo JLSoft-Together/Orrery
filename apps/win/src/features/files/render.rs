@@ -8,7 +8,7 @@ use crate::ui::kit::{self, ButtonKind, CodeLine, LineExt, LineTone, SplitSpec, T
 use crate::ui::syntax::Span;
 use crate::ui::theme::theme;
 use crate::ui::tokens::shell::Files;
-use crate::ui::tokens::parts::Editor;
+use crate::ui::tokens::parts::{CodeView, Editor};
 use crate::ui::tokens::{Size, Space};
 use crate::vm::doc_links::below;
 use crate::vm::file_view::ReadError;
@@ -100,11 +100,15 @@ impl FilesView {
         let select = self.fsel.sel.and_then(|s| s.span(ix, l.len())).and_then(|r| clamp(&r)).filter(|r| r.start < r.end).map(|r| (r, color));
         let text = if cut { format!("{shown}{}", kit::ELLIPSIS) } else { l.clone() };
         let line = CodeLine { gutters: &gutters, text: &text, tone, marks: &marks, current: cur, spans: &spans, wrap, selected: false };
-        kit::code_line_sized(("fv-line", ix), line, LineExt { select, ..LineExt::default() }, kit::gutter_width(self.lines.len()), cx)
+        let mark = self.problems.lines.get(&ix).map(|m| kit::problem_mark(("fv-mark", ix), ix, m, CodeView::ROW, cx));
+        let row = kit::code_line_sized(("fv-line", ix), line, LineExt { select, ..LineExt::default() }, kit::gutter_width(self.lines.len()) + kit::mark_slot(&self.problems.lines), cx)
+            .relative()
+            .children(mark)
             .cursor_text()
             .on_mouse_down(MouseButton::Left, cx.listener(move |this, ev: &MouseDownEvent, window, cx| this.text_press(ix, ev, window, cx)))
             .on_mouse_move(cx.listener(move |this, ev: &MouseMoveEvent, window, cx| this.text_drag(ix, ev, window, cx)))
-            .into_any_element()
+            .into_any_element();
+        self.with_blame(ix, row, wrap, cx)
     }
 
     pub(super) fn tree_panel(&mut self, cx: &mut Context<Self>) -> AnyElement {
@@ -194,6 +198,7 @@ impl Render for FilesView {
             .children(self.can_start_edit().then(|| kit::icon_button("files-edit", Icon::Edit, cx).debug_selector(|| "files-edit".into()).flex_none().tooltip(kit::tip(t(cx, "files.edit.tip"))).on_click(cx.listener(|this, _, _, cx| this.begin_edit(cx)))))
             .children((self.can_start_edit() && self.outline_supported()).then(|| kit::toggle_button("files-outline", Icon::List, self.outline.open, cx).debug_selector(|| "files-outline".into()).flex_none().tooltip(kit::tip(t(cx, "files.outline.tip"))).on_click(cx.listener(|this, _, _, cx| this.toggle_outline(cx)))))
             .children((self.can_start_edit() && self.http_supported()).then(|| kit::toggle_button("files-http", Icon::Globe, self.http.open, cx).debug_selector(|| "files-http".into()).flex_none().tooltip(kit::tip(t(cx, "files.http.tip"))).on_click(cx.listener(|this, _, _, cx| this.toggle_http(cx)))))
+            .children(self.hist_buttons(cx))
             .child(kit::toggle_button("files-wrap", Icon::Wrap, wrap, cx).debug_selector(|| "files-wrap".into()).flex_none().tooltip(kit::tip(t(cx, "code.wrap"))).on_click(cx.listener(|this, _, _, cx| this.toggle_wrap(cx))));
         let spec = SplitSpec { id: "files-split", width: side.width, collapsed: side.collapsed };
         let (tree, viewer) = (self.side_panel(cx), div().size_full().bg(theme(cx).extra.editor_surface).child(self.viewer_panel(cx)).into_any_element());

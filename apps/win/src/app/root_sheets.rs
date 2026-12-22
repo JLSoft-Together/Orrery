@@ -3,10 +3,10 @@ use super::root::Root;
 use crate::features::devices::{AppDataSheet, CaptureSheet, FilesSheet, DevQrSheet, DeviceTool, PerfSheet, UiTestSheet};
 use crate::features::disk::{AgentDataSheet, AppsSheet, CleanSheet, DiskTool, DupesSheet, MoveSheet, OrganizeSheet, SnapSheet};
 use crate::features::resources::ProcSheet;
-use crate::features::run::{ConfigSheet, EnvSheet, HistorySheet, I18nSheet, LibsSheet, ReleaseSheet, RunTool, ScriptsSheet, ToolchainSheet};
+use crate::features::run::{ConfigSheet, EnvSheet, HistorySheet, I18nSheet, LibsSheet, ReleaseCheckSheet, ReleaseSheet, RunTool, ShotsSheet, ScriptsSheet, ToolchainSheet};
 use crate::features::preview::{FlutterPreviewSheet, LayoutSheet};
 use crate::features::settings::PhonePairSheet;
-use gpui::{Context, Window};
+use gpui::{AppContext, Context, Window};
 
 impl Root {
     pub fn run_sheet_tool(&mut self, tool: ToolCmd, window: &mut Window, cx: &mut Context<Self>) {
@@ -86,10 +86,27 @@ impl Root {
             RunTool::Scripts => {
                 self.open_sheet("runscripts", ScriptsSheet::new(root), sid, window, cx);
             }
+            RunTool::ReleaseCheck => {
+                self.open_sheet("releasecheck", ReleaseCheckSheet::new(root), sid, window, cx);
+            }
+            RunTool::Shots => {
+                let dir = std::env::temp_dir().join("orrery-win-captures");
+                self.sweep_variants(cx);
+                let agent = !sid.is_empty();
+                self.open_sheet("runshots", ShotsSheet::new(crate::vm::channels::hub(cx), dir, agent), sid, window, cx);
+            }
             RunTool::Libs => {
                 self.open_sheet("libscheck", LibsSheet::new(root, config.as_deref().unwrap_or("flutter")), sid, window, cx);
             }
         }
+    }
+
+    pub fn sweep_variants(&mut self, cx: &mut Context<Self>) {
+        let hub = crate::vm::channels::hub(cx);
+        cx.background_spawn(async move {
+            let _ = hub.call("ccm:dev-variant", &[serde_json::json!({ "op": "sweep" })]);
+        })
+        .detach();
     }
 
     pub fn open_recap(&mut self, window: &mut Window, cx: &mut Context<Self>) {

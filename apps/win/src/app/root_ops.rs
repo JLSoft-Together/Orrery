@@ -18,6 +18,9 @@ use gpui::{App, AppContext, Context, Focusable, Window};
 
 impl Root {
     pub fn show_page(&mut self, page: Page, window: &mut Window, cx: &mut Context<Self>) {
+        if page == Page::Inbox && self.page != Page::Inbox {
+            self.tips_pointer(core_vm::update::tips::TipAction::Attention, window, cx);
+        }
         if page == Page::Settings && self.settings.is_none() {
             let remembered = crate::features::settings::SettingsView::remembered_page(cx);
             self.open_settings_page(remembered, window, cx);
@@ -192,9 +195,13 @@ impl Root {
 
     pub fn review(&mut self, session: &str, window: &mut Window, cx: &mut Context<Self>) {
         if let Some((true, Some(cwd))) = self.local_cwd(session, cx) {
-            self.show_page(Page::Workspace, window, cx);
-            self.workspace.update(cx, |w, cx| w.launch_local(LocalLaunch::review(cwd), window, cx));
+            self.review_repo(cwd, window, cx);
         }
+    }
+
+    pub fn review_repo(&mut self, cwd: String, window: &mut Window, cx: &mut Context<Self>) {
+        self.show_page(Page::Workspace, window, cx);
+        self.workspace.update(cx, |w, cx| w.launch_local(LocalLaunch::review(cwd), window, cx));
     }
 
     pub fn open_palette(&mut self, kind: PaletteKind, window: &mut Window, cx: &mut Context<Self>) {

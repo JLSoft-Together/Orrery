@@ -22,9 +22,10 @@ impl OrbitView {
         let title = self.card_title(&r, &row.title, cx);
         let (r1, r2, r3) = (r.clone(), r.clone(), r);
         let th = theme(cx);
+        let project = crate::vm::share::name(cx, &row.project);
         let sub = match row.files {
-            Some(n) => format!("{}, {}", row.project, t_args(cx, "board.done.files", &[("count", (n as u64).to_string())])),
-            None => row.project.clone(),
+            Some(n) => format!("{}, {}", project, t_args(cx, "board.done.files", &[("count", (n as u64).to_string())])),
+            None => project,
         };
         kit::list_row(SharedString::from(format!("board-done-{}", board_model::skey(s))), sel, cx)
             .h(self.row_h())

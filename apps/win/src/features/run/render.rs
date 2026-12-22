@@ -73,6 +73,8 @@ impl RunView {
             (RunTool::Toolchain, "run-tool-toolchain", Icon::Tool, "run.tools.toolchain"),
             (RunTool::Scripts, "run-tool-scripts", Icon::Terminal, "run.tools.scripts"),
             (RunTool::Libs, "run-tool-libs", Icon::Download, "run.tools.libs"),
+            (RunTool::ReleaseCheck, "run-tool-release-check", Icon::Checklist, "run.tools.releaseCheck"),
+            (RunTool::Shots, "run-tool-shots", Icon::Device, "run.tools.shots"),
         ] {
             row = row.child(kit::button(id, Some(icon), t(cx, key), ButtonKind::Ghost, on, cx).on_click(cx.listener(move |this, _, _, cx| this.open_tool(tool, cx))));
         }

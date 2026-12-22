@@ -114,6 +114,10 @@ impl Timer {
     pub fn cancel(&mut self) {
         self.0 = None;
     }
+
+    pub fn is_set(&self) -> bool {
+        self.0.is_some()
+    }
 }
 
 pub fn follow<V: 'static>(cx: &mut Context<V>, get: fn(&V) -> &Wait, next: Option<Duration>) {

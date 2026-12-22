@@ -212,3 +212,12 @@ fn imports_mode_hides_import_only_blocks_and_reports_the_count() {
     let none = build_diff_opts(SAMPLE_DIFF, "rows.rs", &DiffOpts { whitespace: DiffWhitespace::Imports, ..base() });
     assert_eq!(none.hidden_imports, 0);
 }
+
+#[test]
+fn wrapped_split_disables_align_and_sync_and_says_why() {
+    let rows = lock_wrapped(option_rows(&split_opts(), true));
+    assert!(items(&rows).iter().filter(|i| matches!(i.action, OptAction::Align | OptAction::Sync)).all(|i| !i.enabled));
+    let at = rows.iter().position(|r| *r == OptRow::Note("diff.opt.wrapLocked")).expect("reason");
+    assert!(matches!(rows[at - 1], OptRow::Item(i) if i.action == OptAction::Sync));
+    assert_eq!(items(&rows).iter().filter(|i| i.enabled).count(), items(&option_rows(&split_opts(), true)).iter().filter(|i| i.enabled).count() - 2);
+}

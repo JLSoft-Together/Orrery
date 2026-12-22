@@ -116,7 +116,7 @@ impl Root {
             return;
         }
         for id in fire {
-            let title = self.vm.read(cx).state.terminal(&id).map(session_title).unwrap_or_default();
+            let title = crate::vm::share::name(cx, &self.vm.read(cx).state.terminal(&id).map(session_title).unwrap_or_default());
             let n = crate::vm::notify::Notification {
                 id: format!("context:{id}"),
                 thread: "context".into(),
@@ -195,7 +195,7 @@ impl Root {
     }
 
     pub fn open_queue(&mut self, sid: String, window: &mut Window, cx: &mut Context<Self>) {
-        let title = self.vm.read(cx).state.terminal(&sid).map(session_title).unwrap_or_default();
+        let title = crate::vm::share::name(cx, &self.vm.read(cx).state.terminal(&sid).map(session_title).unwrap_or_default());
         let target = sid.clone();
         let view = cx.new(|cx| crate::features::agent::QueueView::new(sid, title, cx));
         let sub = cx.subscribe(&view, move |this, _, ev: &crate::features::agent::QueueEvent, cx| match ev {

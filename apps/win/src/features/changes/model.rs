@@ -3,10 +3,11 @@ use crate::vm::comments::{DiffComment, is_stale};
 use crate::vm::diff::{DiffRowKind, diff_counts};
 use crate::vm::git::{GitBranch, GitChangeKind, GitDiffSide, GitError, GitFileChange};
 use crate::vm::status::Status;
+use core_vm::diff::Side;
 use std::rc::Rc;
 
 mod tones;
-pub use super::model_inline::{DiffBuild, build_diff, build_diff_opts, build_fetched};
+pub use super::model_inline::{DiffBuild, SplitSources, build_diff, build_diff_opts, build_fetched, side_number, split_sources};
 pub use tones::*;
 
 #[derive(Clone, Debug, PartialEq)]
@@ -60,6 +61,7 @@ pub struct ChangesState {
     pub note: Option<Note>,
     pub confirm: Option<Confirm>,
     pub sel: Option<(usize, usize)>,
+    pub sel_side: Option<Side>,
     pub comments: Vec<DiffComment>,
     pub next_id: u64,
     pub current: Option<usize>,
@@ -87,6 +89,7 @@ impl Default for ChangesState {
             note: None,
             confirm: None,
             sel: None,
+            sel_side: None,
             comments: Vec::new(),
             next_id: 1,
             current: None,
@@ -195,9 +198,16 @@ impl ChangesState {
 
     fn reconcile(&mut self) {
         let Some(path) = self.selected.clone() else { return };
-        let texts: Vec<&str> = self.diff.rows.iter().filter(|r| is_code(r.kind)).map(|r| r.text.as_str()).collect();
+        let rows = &self.diff.rows;
+        let texts = |side: Option<Side>| rows.iter().filter(|r| is_code(r.kind) && side.is_none_or(|s| side_number(r, s).is_some())).map(|r| r.text.as_str()).collect::<Vec<_>>();
+        let (all, old, new) = (texts(None), texts(Some(Side::Left)), texts(Some(Side::Right)));
         for c in self.comments.iter_mut().filter(|c| c.path == path) {
-            c.stale = is_stale(c, &texts);
+            let shown = match c.side {
+                None => &all,
+                Some(Side::Left) => &old,
+                Some(Side::Right) => &new,
+            };
+            c.stale = is_stale(c, shown);
         }
     }
 
@@ -206,7 +216,10 @@ impl ChangesState {
     }
 
     pub fn can_apply_hunks(&self) -> bool {
-        !self.locked() && !self.diff.lossy && self.diff.patch.can_apply() && self.current().is_some_and(|c| !matches!(c.kind, GitChangeKind::Untracked | GitChangeKind::Conflicted | GitChangeKind::Renamed))
+        !self.locked()
+            && !self.diff.lossy
+            && self.diff.patch.can_apply()
+            && self.current().is_some_and(|c| !matches!(c.kind, GitChangeKind::Untracked | GitChangeKind::Conflicted | GitChangeKind::Renamed))
     }
 
     pub fn current_branch(&self) -> Option<&str> {
@@ -221,6 +234,17 @@ impl ChangesState {
             (Some((a, _)), true) => Some((a, ix)),
             _ => Some((ix, ix)),
         };
+        self.sel_side = None;
+    }
+
+    pub fn select_side_row(&mut self, side: Side, ix: usize, extend: bool) {
+        let same = self.sel_side == Some(side);
+        self.select_row(ix, extend && same);
+        self.sel_side = self.sel.map(|_| side);
+    }
+
+    pub fn is_side_selected(&self, side: Side, ix: usize) -> bool {
+        self.sel_side.is_none_or(|s| s == side) && self.is_selected(ix)
     }
 
     pub fn sel_range(&self) -> Option<(usize, usize)> {

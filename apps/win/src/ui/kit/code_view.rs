@@ -2,7 +2,10 @@ use super::editor_scrollbar::{SbState, ScrollSrc, bars};
 use crate::ui::theme::theme;
 use crate::ui::tokens::Size;
 use crate::ui::tokens::parts::CodeView;
-use gpui::{AnyElement, Context, ListAlignment, ListHorizontalSizingBehavior, ListState, Pixels, ScrollStrategy, UniformListScrollHandle, Window, div, list, prelude::*, px, uniform_list};
+use gpui::{
+    AnyElement, Context, ListAlignment, ListHorizontalSizingBehavior, ListOffset, ListState, Pixels, ScrollStrategy, UniformListScrollHandle, Window, div, list, prelude::*, px,
+    uniform_list,
+};
 use std::ops::Range;
 use std::rc::Rc;
 
@@ -89,7 +92,7 @@ impl CodeScroll {
     pub fn scroll_to(&self, ix: usize) {
         if ix < self.count {
             self.uniform.scroll_to_item(ix, ScrollStrategy::Center);
-            self.list.scroll_to_reveal_item(ix);
+            self.list.scroll_to(ListOffset { item_ix: ix, offset_in_item: px(0.0) });
         }
     }
 }

@@ -30,6 +30,7 @@ mod restore_undo;
 mod search;
 mod telegram;
 mod telegram_pair;
+mod telegram_times;
 mod telegram_routes;
 mod update_model;
 mod update_view;

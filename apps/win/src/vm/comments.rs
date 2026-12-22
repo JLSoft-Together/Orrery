@@ -1,4 +1,5 @@
 use super::machines::SessionRef;
+use core_vm::diff::Side;
 use serde::{Deserialize, Serialize};
 
 pub const PROMPT_MAX: usize = 6000;
@@ -14,6 +15,8 @@ pub struct DiffComment {
     pub end_line: Option<u32>,
     pub snippet: Vec<String>,
     pub text: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub side: Option<Side>,
     #[serde(skip)]
     pub stale: bool,
 }
@@ -42,11 +45,14 @@ pub fn snippet<'a>(lines: impl IntoIterator<Item = &'a str>) -> Vec<String> {
     lines.into_iter().take(SNIPPET_LINES).map(cut).collect()
 }
 
+const OLD_SIDE: &str = " (old side of the diff: line numbers are from the previous version, HEAD or the staged copy, not the current file)";
+
 pub fn build_prompt(comments: &[DiffComment], repo_name: &str) -> (String, usize) {
     let mut text = format!("Review notes on my uncommitted changes in {repo_name}. Please address each one:\n");
     let mut included = 0;
     for (i, c) in comments.iter().enumerate() {
-        let mut block = format!("\n{}. {}\n", i + 1, c.location());
+        let old = if c.side == Some(Side::Left) { OLD_SIDE } else { "" };
+        let mut block = format!("\n{}. {}{old}\n", i + 1, c.location());
         for s in &c.snippet {
             block.push_str(&format!("   > {s}\n"));
         }
@@ -80,7 +86,7 @@ mod tests {
     use super::*;
 
     fn note(path: &str, a: Option<u32>, b: Option<u32>, text: &str) -> DiffComment {
-        DiffComment { id: 1, path: path.into(), start_line: a, end_line: b, snippet: snippet(["let x = 1;", "x += 2;"]), text: text.into(), stale: false }
+        DiffComment { id: 1, path: path.into(), start_line: a, end_line: b, snippet: snippet(["let x = 1;", "x += 2;"]), text: text.into(), side: None, stale: false }
     }
 
     #[test]
@@ -95,6 +101,15 @@ mod tests {
         assert!(p.chars().count() <= PROMPT_MAX);
         assert!(n < 200 && p.contains("more notes not included"));
         assert_eq!(note("p", None, None, "").location(), "p");
+    }
+
+    #[test]
+    fn only_old_side_notes_say_their_numbers_are_old() {
+        let old = DiffComment { side: Some(Side::Left), ..note("a.rs", Some(2), None, "t") };
+        let new = DiffComment { side: Some(Side::Right), ..note("b.rs", Some(2), None, "t") };
+        let (p, _) = build_prompt(&[old, new], "r");
+        assert!(p.contains(&format!("1. a.rs:2{OLD_SIDE}\n")));
+        assert!(p.contains("2. b.rs:2\n"));
     }
 
     #[test]

@@ -125,7 +125,7 @@ impl ChangesView {
         }
         self.tsel.claimed = true;
         window.focus(&self.focus, cx);
-        let wrap = side.is_none() && self.wrap(cx);
+        let wrap = self.wrap(cx);
         let hit = if wrap { Some(TextPos { item: ix, col: 0 }) } else { self.text_hit(side, ix, ev.position, window) };
         let Some(pos) = hit else { return };
         let diff = self.state.diff.clone();
@@ -141,7 +141,7 @@ impl ChangesView {
             Press::Caret => DiffSel::caret(pos),
         };
         self.tsel.handled = press == Press::Grow;
-        if side.is_none() && ev.click_count >= 2 && !sel.is_empty() && self.comment_input.read(cx).text().is_empty() {
+        if ev.click_count >= 2 && !sel.is_empty() && self.comment_input.read(cx).text().is_empty() {
             self.clear_selection(cx);
         }
         self.tsel.sel = Some(sel);
@@ -179,7 +179,7 @@ impl ChangesView {
         self.tsel.last_hit = Some(key);
         let Some(anchor) = self.tsel.sel.map(|s| s.anchor) else { return };
         let diff = self.state.diff.clone();
-        let next = if side.is_none() && self.wrap(cx) {
+        let next = if self.wrap(cx) {
             kit::diff_rows_sel(items_of(&diff, side), anchor.item, ix)
         } else {
             let Some(head) = self.text_hit(side, ix, ev.position, window) else { return };
@@ -260,11 +260,11 @@ impl ChangesView {
         let diff = self.state.diff.clone();
         let items = items_of(&diff, side);
         let Some(head) = kit::diff_step_head(items, sel.head, rows) else { return true };
-        let next = if side.is_none() && self.wrap(cx) { kit::diff_rows_sel(items, sel.anchor.item, head.item) } else { DiffSel { head, ..sel } };
+        let next = if self.wrap(cx) { kit::diff_rows_sel(items, sel.anchor.item, head.item) } else { DiffSel { head, ..sel } };
         self.tsel.sel = Some(next);
         match side {
             None => self.code.reveal(head.item),
-            Some(s) => self.split.reveal(s, head.item),
+            Some(s) => self.reveal_split(s, head.item, cx),
         }
         cx.notify();
         true

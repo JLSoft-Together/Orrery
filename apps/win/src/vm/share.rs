@@ -57,6 +57,24 @@ pub fn name(cx: &App, text: &str) -> String {
     if is_on(cx) { HIDDEN.to_owned() } else { text.to_owned() }
 }
 
+pub fn choice(cx: &App, label: &str, ordinal: usize) -> String {
+    if is_on(cx) { masked_choice(label, ordinal) } else { label.to_owned() }
+}
+
+pub fn masked_choice(label: &str, ordinal: usize) -> String {
+    let trimmed = label.trim();
+    let head: String = trimmed.chars().take_while(|c| c.is_alphabetic()).collect();
+    if ["yes", "no", "allow", "deny", "cancel"].contains(&trimmed.to_ascii_lowercase().as_str()) {
+        trimmed.to_owned()
+    } else if ["yes", "no"].contains(&head.to_ascii_lowercase().as_str()) {
+        format!("{head} {HIDDEN}")
+    } else if ordinal == 0 {
+        HIDDEN.to_owned()
+    } else {
+        format!("{ordinal} {HIDDEN}")
+    }
+}
+
 pub fn toggle(cx: &App) -> bool {
     let Some(link) = cx.try_global::<ShareLink>() else { return false };
     link.0.set(!link.0.is_on())
@@ -73,6 +91,15 @@ mod tests {
         assert!(m.set(true));
         assert!(m.is_on());
         assert!(!m.set(false));
+    }
+
+    #[test]
+    fn only_fixed_answer_words_survive_masking() {
+        assert_eq!(masked_choice("Yes", 1), "Yes");
+        assert_eq!(masked_choice("No", 3), "No");
+        assert_eq!(masked_choice("Yes, and don't ask again for rm -rf build", 2), format!("Yes {HIDDEN}"));
+        assert_eq!(masked_choice("Run cargo test", 3), format!("3 {HIDDEN}"));
+        assert_eq!(masked_choice("Run cargo test", 0), HIDDEN);
     }
 
     #[gpui::test]

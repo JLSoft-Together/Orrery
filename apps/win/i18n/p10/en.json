@@ -6,7 +6,7 @@
   "wsRestore.mode": "When the app opens",
   "wsRestore.modeHint": "What happens to the terminals and agents from last time. Agents come back with their conversation; nothing is sent to them.",
   "settings.autoSave": "Auto save",
-  "settings.autoSaveHint": "Saves edited files by itself, as VS Code. Delay: when you stop typing. Focus: when the editor loses focus. Window: when the app does. A file that changed on disk is never overwritten: the conflict bar asks first. With auto save on, closing a pane or quitting saves instead of asking.",
+  "settings.autoSaveHint": "Saves edited files by itself, as VS Code. Delay: when you stop typing. Focus: when the editor loses focus. Window: when the app does. A file that changed on disk is never overwritten: the conflict bar asks first. Closing a Files tab or quitting with unsaved text: auto save on saves first and keeps the tab if that fails; off asks to Save, Discard or Cancel. Windows shutdown or sign-out never asks: auto save on tries a quick save (max 200 ms), off loses unsaved text.",
   "settings.autoSaveDelay": "Auto save delay",
   "settings.minimap": "Code minimap",
   "settings.minimapHint": "A zoomed-out overview of the file beside the file viewer. Click or drag it to scroll.",

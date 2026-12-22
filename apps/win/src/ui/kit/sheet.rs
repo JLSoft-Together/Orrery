@@ -19,6 +19,7 @@ pub struct SheetRow {
     pub selectable: bool,
     pub group: Option<String>,
     pub actions: Vec<SheetAct>,
+    pub wrap: bool,
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -61,6 +62,7 @@ pub enum Step {
     Reload,
     Close,
     Fetch { url: String, dest: std::path::PathBuf },
+    Delay { tag: &'static str, wait: std::time::Duration },
     Seq(Vec<Step>),
 }
 
@@ -122,6 +124,15 @@ pub trait SheetModel: 'static {
     fn event(&mut self, _: &ChannelEvent, _: &App) -> Step {
         Step::Nothing
     }
+    fn timeout(&self) -> Option<std::time::Duration> {
+        None
+    }
+    fn tab_keeps_selection(&self) -> bool {
+        false
+    }
+    fn wrap_hub(&self, hub: std::sync::Arc<dyn channels::Channels>) -> std::sync::Arc<dyn channels::Channels> {
+        hub
+    }
     fn preselect(&self) -> Vec<String> {
         Vec::new()
     }
@@ -139,8 +150,9 @@ pub struct SheetView<M: SheetModel> {
     pub(super) progress: Option<(Option<f32>, SharedString)>,
     pub(super) input: Option<Entity<TextInput>>,
     pub(super) focus: FocusHandle,
-    pending: String,
+    pub(super) pending: String,
     seeded: bool,
+    pub(super) generation: u64,
     _subs: Vec<Subscription>,
 }
 
@@ -194,6 +206,7 @@ impl<M: SheetModel> SheetView<M> {
             focus: cx.focus_handle(),
             pending: String::new(),
             seeded: false,
+            generation: 0,
             _subs: subs,
         };
         v.reload(cx);
@@ -239,10 +252,19 @@ impl<M: SheetModel> SheetView<M> {
             cx.notify();
             return;
         };
-        if self.state != SheetState::Ready {
+        let limit = self.model.timeout();
+        if self.state != SheetState::Ready || limit.is_some() {
             self.state = SheetState::Loading;
         }
-        channels::request(cx, channel, args, |this, r, cx| {
+        self.generation += 1;
+        let turn = self.generation;
+        if let Some(wait) = limit {
+            self.arm_timeout(turn, wait, cx);
+        }
+        channels::request(cx, channel, args, move |this, r, cx| {
+            if limit.is_some() && this.generation != turn {
+                return;
+            }
             match r {
                 Ok(v) => {
                     if this.model.parse(&v) {
@@ -283,7 +305,9 @@ impl<M: SheetModel> SheetView<M> {
 
     pub fn set_tab(&mut self, tab: &'static str, cx: &mut Context<Self>) {
         self.model.set_tab(tab);
-        self.selected.clear();
+        if !self.model.tab_keeps_selection() {
+            self.selected.clear();
+        }
         self.note = None;
         self.reload(cx);
     }
@@ -306,7 +330,8 @@ impl<M: SheetModel> SheetView<M> {
             Step::Call { channel, args } => {
                 self.busy = true;
                 let act = std::mem::take(&mut self.pending);
-                channels::request(cx, channel, args, move |this, r, cx| {
+                let hub = self.model.wrap_hub(channels::hub(cx));
+                channels::request_on(cx, hub, channel, args, move |this, r, cx| {
                     this.busy = false;
                     this.pending.clone_from(&act);
                     let next = this.model.replied(&act, &r, cx);
@@ -337,23 +362,8 @@ impl<M: SheetModel> SheetView<M> {
             Step::Field(text) => self.set_field(&text, cx),
             Step::Reload => self.reload(cx),
             Step::Close => cx.emit(Dismiss),
-            Step::Fetch { url, dest } => {
-                self.busy = true;
-                let act = std::mem::take(&mut self.pending);
-                let task = cx.background_spawn(async move { crate::vm::local_fetch::fetch_png(&url, &dest) });
-                cx.spawn(async move |this, cx| {
-                    let got = task.await;
-                    let _ = this.update(cx, |v, cx| {
-                        v.busy = false;
-                        v.pending.clone_from(&act);
-                        let reply = got.map(|f| f.to_value()).map_err(channels::ChannelError::Failed);
-                        let next = v.model.replied("fetch", &reply, cx);
-                        v.run(next, None, cx);
-                        cx.notify();
-                    });
-                })
-                .detach();
-            }
+            Step::Fetch { url, dest } => self.fetch(url, dest, cx),
+            Step::Delay { tag, wait } => self.delay(tag, wait, cx),
             Step::Seq(steps) => {
                 let mut w = window;
                 for s in steps {

@@ -23,9 +23,19 @@
   - Trang cài đặt cũ `deepseek` mở sang Integrations (win) / Connect (mac).
   - Ngoại lệ 2 trong `docs/core-principle.md` giữ số, ghi là đã rút.
 
+### Đợt win S1 đến S5 (22/12, sau commit gỡ DeepSeek)
+
+- Kiểm tra cuối: win 2389 pass, 0 fail; core cả workspace 4608 pass, 0 fail; clippy cả hai sạch; `ts-gen --check` khớp 624 file; 5 script check sạch. Chưa chạy lại test Swift của mac: `ffi-swift` không đổi, core chỉ đổi phía trong.
+- S1: CI nghe `ccm:gh-event`, Telegram giờ yên lặng / tổng kết ngày, share mode che tên ở mọi bề mặt (bảng test `tests/s1_share_table.rs`).
+- S2: diff 2 cột có wrap, ghi chú theo từng bên, nút Review with Codex (`.code_index/win-diff.md`).
+- S3: lịch sử file + khôi phục, blame, so ảnh. S4: problem bar có nguồn từ Run, autosave (mặc định tắt), chặn mất chữ khi đóng tab / thoát / cập nhật / đổi tên (`.code_index/win-files-edit.md`).
+- S5: `release-check`, Shots, Tips. Core khoá `dev-variant` theo serial, mở app thì tự trả lại cài đặt thiết bị còn sót.
+- `native_boot` từng fail chập chờn vì hai test giành stdin của process, đã cho chạy lần lượt.
+- Chưa ai xem các màn mới bằng mắt trong app thật. Chưa thử tắt máy / logoff trên Windows thật.
+
 ## 3. Việc tiếp (theo thứ tự)
 
-1. Win còn thiếu, ghi trong GAP: bảng CI chưa nghe core watch event (`gh-event`), nguồn dữ liệu problem bar, Console / Job popover (chưa có channel core), Tips, shots, `release-check`, "Include content" chỉnh từ desktop (chưa có lệnh core).
+1. Win còn thiếu: problem bar chưa đọc `ccm:check-run` và output terminal; Console / Job popover và "Include content" từ desktop cần thêm channel core; Shots chưa tự build + cài; tắt autosave thì tắt máy Windows vẫn mất chữ chưa lưu (cần bản nháp khôi phục).
 2. Cần máy Windows hoặc điện thoại: G2, G3, G14 (win); H1, H2, H4, H5 (Compose).
 3. Chủ nhân duyệt bằng mắt: baseline trong `apps/mac/Tests/SceneSnapshotTests/baseline/` và ảnh Compose `home_offline_*`.
 4. QA tay (chủ nhân): VoiceOver, IME, cursor link, paste ảnh, J / K Git Log, nạp lại MCP với session thật, chip CLI Update / Doctor, gửi ảnh cho agent.

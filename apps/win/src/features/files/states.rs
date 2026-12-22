@@ -21,6 +21,9 @@ pub fn image_label(info: &ImageInfo) -> String {
 impl FilesView {
     pub(super) fn viewer_panel(&mut self, cx: &mut Context<Self>) -> AnyElement {
         let msg = |icon, title: SharedString, body: SharedString, cx: &mut Context<Self>| kit::empty_state(icon, title, body, cx).into_any_element();
+        if let Some(history) = self.history_panel() {
+            return history;
+        }
         match self.viewer.clone() {
             Viewer::None => msg(Icon::File, t(cx, "files.pick.title"), t(cx, "files.pick.body"), cx),
             Viewer::Loading => kit::shimmer(10, cx).p(Space::XL).into_any_element(),
@@ -98,6 +101,7 @@ impl FilesView {
         }
         let block = self.edit_block.map(|k| kit::notice(t(cx, k), cx).mx(Space::LG).mb(Space::XS));
         let strip = self.mode_strip(cx);
+        let problems = self.problem_bar(cx);
         let body = if self.doc.md_on() {
             self.md_panel(cx)
         } else if self.doc.tree_on() {
@@ -105,7 +109,7 @@ impl FilesView {
         } else {
             self.code_panel(cx)
         };
-        div().size_full().flex().flex_col().children(strip).children(block).child(body).into_any_element()
+        div().size_full().flex().flex_col().children(strip).children(problems).children(block).children(self.blame_strip(cx)).child(body).into_any_element()
     }
 
     pub(super) fn tree_state(&self, text: SharedString, retry: bool, cx: &mut Context<Self>) -> AnyElement {

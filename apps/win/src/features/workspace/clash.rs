@@ -90,7 +90,7 @@ impl WorkspaceView {
             let vm = self.vm.read(cx);
             clashes
                 .iter()
-                .map(|c| c.others.iter().map(|o| vm.state.terminal(o).map(crate::vm::tree::session_title).unwrap_or_else(|| o.clone())).collect::<Vec<_>>().join(", "))
+                .map(|c| c.others.iter().map(|o| crate::vm::share::name(cx, &vm.state.terminal(o).map(crate::vm::tree::session_title).unwrap_or_else(|| o.clone()))).collect::<Vec<_>>().join(", "))
                 .collect()
         };
         let (shown, more) = summarize(&clashes);

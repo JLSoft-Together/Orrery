@@ -72,6 +72,8 @@ pub struct Prefs {
     pub side_right: RightSide,
     #[serde(rename = "ccm.shortcuts", deserialize_with = "or_default")]
     pub shortcuts: Option<String>,
+    #[serde(rename = "ccm.tips", deserialize_with = "or_default")]
+    pub tips_state: Option<String>,
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
@@ -184,6 +186,7 @@ impl Default for Prefs {
             custom_theme: None,
             side_right: RightSide::default(),
             shortcuts: None,
+            tips_state: None,
         }
     }
 }

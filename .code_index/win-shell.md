@@ -31,3 +31,5 @@ Test: `window_orca_frame.rs`, `window_titlebar.rs`, `pages_op9.rs`, `rail_orca4.
 
 - FIX12D: sidebar phải hiện thì thân = [cột trái (titlebar + hàng), cột sidebar]; titlebar dừng ở mép sidebar, bỏ chừa 138 và nút `titlebar.side-right`; nút cửa sổ vẽ sau cùng đè hàng đầu sidebar (`app/root_view.rs`, `app/titlebar.rs::title_bar`).
 - FIX12C: toast `app/toasts.rs` gập khi >= 2 (ghost nâng `Toast::PEEK` 14, co 5%), xoè khi rê `#app-toasts` (global `StackExpanded`); test `fix12c.rs`.
+
+Tips phím tắt (S5 22/12): `apps/win/src/app/tips.rs`. Phím: `Root::run_cmd` gọi `tips_key`. Chuột: observer workspace trong `root.rs` (`tips_layout` so tab / group) + `show_page(Inbox)`; bỏ qua khi phím, share mode, có overlay, tắt Tips. Trạng thái ở prefs `ccm.tips` (`tips_state`). Chưa có tip `tab` / `focus` vì win chưa làm Ctrl+Alt+1..9 và wsFocus.

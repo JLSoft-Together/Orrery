@@ -33,3 +33,4 @@
 - 2026-12-22 R2 G10/G13: F12, split md, env HTTP theo thư mục, problem bar (thiếu nguồn), cp-revert-hunk + cp-set; win-files.md, win-agent.md
 - 2026-12-22 R4 G7/G6/G8: Remote tin cậy + chặn tay CIDR, đổi tên phone, remote-check, keep awake, cài / gỡ push, xoá Worker; Telegram route / topic / mẫu trả lời; plugin catalog cài / gỡ, MCP login, palette ngẫu nhiên, chip Setup (chờ nối app); DeepSeek bỏ theo chủ nhân; win-remote.md, win-settings.md
 - 2026-12-22 Gỡ hẳn DeepSeek: phone, scripts, docs, code index (tài liệu tích hợp đã xoá; ngoại lệ 2 rút lại).
+- 2026-12-22 S1 đến S5 win: CI nghe `ccm:gh-event`, Telegram giờ yên lặng / tổng kết, share mode che mọi bề mặt; diff 2 cột wrap + Review with Codex; lịch sử file, blame, so ảnh; problem bar có nguồn, autosave, chặn đóng / thoát khi chưa lưu; release-check, Shots, Tips; core khoá `dev-variant` theo serial; win-files-edit.md, win-diff.md

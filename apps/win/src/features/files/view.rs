@@ -98,6 +98,7 @@ pub struct FilesView {
     pub(super) problems: super::problems::ProblemState,
     pub(super) split: super::split_md::SplitState,
     pub(super) entry: EntryUi,
+    pub(crate) hist: crate::features::files::filehist::Hooks,
     search_token: u64,
     _subs: Vec<Subscription>,
 }
@@ -168,9 +169,18 @@ impl FilesView {
             problems: super::problems::ProblemState::default(),
             split: super::split_md::SplitState::default(),
             entry: EntryUi::new(cx),
+            hist: Default::default(),
             search_token: 0,
             _subs: subs,
         };
+        if let Some(store) = crate::vm::problem_store::store(cx) {
+            v._subs.push(cx.observe(&store, |v: &mut FilesView, store, cx| {
+                let runs = store.read(cx).runs();
+                v.set_problem_runs(runs, cx);
+            }));
+            let runs = store.read(cx).runs();
+            v.set_problem_runs(runs, cx);
+        }
         v.load_root(cx);
         v
     }

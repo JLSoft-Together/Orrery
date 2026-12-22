@@ -105,7 +105,7 @@ impl RailView {
                 gap: f32::from(SideTree::AGENT_GAP),
             })
         });
-        let editing = self.renaming.as_ref().filter(|(r, _)| r == id).map(|(_, i)| i.clone());
+        let editing = self.renaming.as_ref().filter(|(r, _)| r == id && !crate::vm::share::is_on(cx)).map(|(_, i)| i.clone());
         let name: AnyElement = match editing {
             Some(input) => div().flex_1().min_w_0().h_full().overflow_hidden().flex().items_center().child(div().w_full().child(input)).into_any_element(),
             None => kit::truncate(SharedString::from(title.clone())).into_any_element(),
@@ -242,7 +242,7 @@ impl RailView {
             .w(SideTree::STATUS_SLOT)
             .h(Type::BASE_LINE)
             .child(glyph);
-        let title = div().flex().items_center().gap(SideTree::AGENT_GAP).h(Type::BASE_LINE).child(kit::truncate(name.clone())).children(super::ci_chip::chip(cx, &row.key)).when(row.open, |d| d.child(kit::count(*count, cx))).child(self.hover_chevron(ix, row, cx));
+        let title = div().flex().items_center().gap(SideTree::AGENT_GAP).h(Type::BASE_LINE).child(kit::truncate(name.clone())).children(super::ci_chip::chip(cx, &self.vm.read(cx).worktrees.table, &row.key)).when(row.open, |d| d.child(kit::count(*count, cx))).child(self.hover_chevron(ix, row, cx));
         let text = div().flex_1().min_w_0().flex().flex_col().gap(SideTree::CARD_PAD_Y).child(title).when(!row.open, |d| {
             let total = t_args(cx, "rail.bulk.count", &[("count", count.to_string())]);
             d.child(

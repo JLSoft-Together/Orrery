@@ -35,12 +35,12 @@ fn section(title: SharedString, body: impl IntoElement, cx: &App) -> Div {
 impl OrbitView {
     fn head(&self, s: &OrbitSession, cx: &mut Context<Self>) -> Div {
         let place = match &s.machine_name {
-            Some(m) => m.clone(),
+            Some(m) => crate::vm::share::name(cx, m),
             None => t_args(cx, "pane.local", &[("os", os_name().into())]).to_string(),
         };
         let sub = match &s.branch {
-            Some(b) => format!("{} / {b}, {place}", s.project),
-            None => format!("{}, {place}", s.project),
+            Some(b) => format!("{} / {}, {place}", crate::vm::share::name(cx, &s.project), crate::vm::share::name(cx, b)),
+            None => format!("{}, {place}", crate::vm::share::name(cx, &s.project)),
         };
         let r = crate::vm::machines::SessionRef::new(&s.machine, &s.id);
         let (id1, id2, id3) = (r.clone(), r.clone(), r.clone());
@@ -73,14 +73,14 @@ impl OrbitView {
         let title_el = self.detail_title(&r, &s.title, cx);
         let mut col = div().flex().flex_col().gap(Space::MD).child(tags).child(title_el).child(kit::caption(SharedString::from(sub), cx));
         if let Some(n) = s.note.clone() {
-            let line = div().flex().items_start().gap(Space::SM).child(kit::icon(Icon::Comment, Tone::Tertiary, cx)).child(kit::body(SharedString::from(n), cx).flex_1().min_w_0());
+            let line = div().flex().items_start().gap(Space::SM).child(kit::icon(Icon::Comment, Tone::Tertiary, cx)).child(kit::body(SharedString::from(crate::vm::share::name(cx, &n)), cx).flex_1().min_w_0());
             col = col.child(kit::card(None, cx).child(line));
         }
         if let Some(signals) = self.signals_row(s, cx) {
             col = col.child(signals);
         }
         if s.status == Status::Waiting {
-            let why = s.waiting_for.clone().unwrap_or_else(|| t(cx, "status.waiting").to_string());
+            let why = s.waiting_for.as_deref().map_or_else(|| t(cx, "status.waiting").to_string(), |w| crate::vm::share::name(cx, w));
             col = col.child(kit::card(Some(Tone::Status(Status::Waiting)), cx).child(kit::status_label(Status::Waiting, t_args(cx, "orbit.waitingFor", &[("what", why)]), cx)));
         }
         col.child(buttons)
@@ -100,7 +100,7 @@ impl OrbitView {
                     .gap(Space::MD)
                     .pl(kit::indent(a.depth))
                     .child(kit::status_label(a.status, t(cx, a.status.key()), cx).w(Size::STATUS_W))
-                    .child(kit::truncate(SharedString::from(a.label.clone())).flex_1().min_w_0().text_size(Type::SM))
+                    .child(kit::truncate(SharedString::from(crate::vm::share::name(cx, &a.label))).flex_1().min_w_0().text_size(Type::SM))
                     .when_some(a.tool.clone(), |d, tool| d.child(kit::tag(tool, cx))),
             );
         }
@@ -110,7 +110,7 @@ impl OrbitView {
     }
 
     fn lane_label(l: &AgentLane, cx: &App) -> SharedString {
-        l.label.clone().map_or_else(|| t(cx, "orbit.mainAgent"), SharedString::from)
+        l.label.as_deref().map_or_else(|| t(cx, "orbit.mainAgent"), |v| SharedString::from(crate::vm::share::name(cx, v)))
     }
 
     fn timeline_section(&self, d: &SessionDetail, cx: &App) -> Div {

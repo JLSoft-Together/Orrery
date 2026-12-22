@@ -84,6 +84,7 @@
   "files.edit.confirm.cancel": "Cancel",
   "files.edit.leave.blocked": "Resolve the disk change first, then save",
   "files.goto.noWord": "Cannot jump: put the caret on a word first",
+  "files.goto.noWordWrap": "Line wrap is on, so the viewer cannot read the word at the caret. Turn wrap off or press Edit, then F12.",
   "files.split.tip": "Live preview next to the editor",
   "files.problems.summary": "{errors} errors, {warnings} warnings ({label})",
   "files.problems.prev": "Previous problem (Shift+F8)",

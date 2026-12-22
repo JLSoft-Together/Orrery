@@ -3,6 +3,8 @@ use super::ops::{self, Bases, Log};
 use super::view::{GitRemoteView, Note};
 use crate::ui::i18n::t;
 use crate::ui::kit::{InputEvent, TextInput};
+use crate::vm::channels::{ChannelEvent, install_bus};
+use crate::vm::ci_board::{BoardCi, CiDone, EVENT, repo_path};
 use crate::vm::git_remote::{self, Access, OpError};
 use gpui::{AppContext, Context, Entity, Subscription};
 use std::time::Instant;
@@ -218,6 +220,41 @@ impl GitRemoteView {
             }
             cx.notify();
         });
+        cx.notify();
+    }
+
+    pub(super) fn follow(&mut self, cx: &mut Context<Self>) {
+        if self.events.is_some() {
+            return;
+        }
+        let bus = install_bus(cx);
+        self.events = Some(cx.subscribe(&bus, |v: &mut GitRemoteView, _, ev: &ChannelEvent, cx| {
+            if ev.name == EVENT
+                && let Some(done) = CiDone::parse(&ev.payload)
+            {
+                v.ci_done(done, cx);
+            }
+        }));
+    }
+
+    fn ci_done(&mut self, done: CiDone, cx: &mut Context<Self>) {
+        if self.branch.as_deref() != Some(done.branch.as_str()) || repo_path(&done.root) != repo_path(&self.repo) {
+            return;
+        }
+        let shown = self.ci().map(|c| c.sha.clone()).filter(|s| !s.is_empty()).or_else(|| self.pr().map(|p| p.head_sha.clone()).filter(|s| !s.is_empty()));
+        let Some(sha) = shown.filter(|s| done.sha.is_empty() || *s == done.sha) else { return };
+        self.watching = None;
+        if !done.timed_out {
+            if let Fetch::Ready(ci) = &mut self.ci {
+                ci.state = match done.state {
+                    Some(BoardCi::Success) => CiState::Success,
+                    Some(BoardCi::Failure) => CiState::Failure,
+                    Some(BoardCi::Pending) => CiState::Pending,
+                    None => CiState::Neutral,
+                };
+            }
+            self.load_ci(sha, cx);
+        }
         cx.notify();
     }
 

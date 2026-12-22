@@ -98,6 +98,10 @@ pub fn hub(cx: &App) -> Arc<dyn Channels> {
 
 pub fn request<V: 'static>(cx: &mut Context<V>, channel: &str, args: Vec<Value>, done: impl FnOnce(&mut V, Reply, &mut Context<V>) + 'static) {
     let hub = hub(cx);
+    request_on(cx, hub, channel, args, done);
+}
+
+pub fn request_on<V: 'static>(cx: &mut Context<V>, hub: Arc<dyn Channels>, channel: &str, args: Vec<Value>, done: impl FnOnce(&mut V, Reply, &mut Context<V>) + 'static) {
     let ch = channel.to_owned();
     let task = cx.background_spawn(async move { hub.call(&ch, &args) });
     cx.spawn(async move |this, cx| {
@@ -154,7 +158,9 @@ pub struct Bus(pub Entity<EventBus>);
 
 impl Global for Bus {}
 
-pub const FORWARDED: [&str; 21] = [
+pub const FORWARDED: [&str; 23] = [
+    "ccm:gh-event",
+    "ccm:editor-save-all",
     "ccm:accounts-login",
     "ccm:accounts-changed",
     "ccm:run-event",

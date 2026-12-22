@@ -6,7 +6,7 @@
   "wsRestore.mode": "Khi mở app",
   "wsRestore.modeHint": "Các terminal và agent của lần trước sẽ ra sao. Agent mở lại kèm cuộc hội thoại cũ; không gửi gì cho agent.",
   "settings.autoSave": "Tự động lưu",
-  "settings.autoSaveHint": "Tự lưu tệp đang sửa, giống VS Code. Chờ: khi bạn ngừng gõ. Rời pane: khi trình sửa mất focus. Rời app: khi cửa sổ app mất focus. Tệp đã đổi trên đĩa không bao giờ bị ghi đè: thanh xung đột hỏi trước. Khi bật, đóng pane hoặc thoát app sẽ lưu thay vì hỏi.",
+  "settings.autoSaveHint": "Tự lưu tệp đang sửa, giống VS Code. Chờ: khi bạn ngừng gõ. Rời pane: khi trình sửa mất focus. Rời app: khi cửa sổ app mất focus. Tệp đã đổi trên đĩa không bao giờ bị ghi đè: thanh xung đột hỏi trước. Đóng tab Files hoặc thoát app khi còn chữ chưa lưu: đang bật thì lưu trước, lưu không được thì giữ tab; đang tắt thì hỏi Lưu, Bỏ hay Huỷ. Tắt máy hoặc đăng xuất Windows không hỏi: đang bật thì cố lưu nhanh (max 200 ms), đang tắt thì chữ chưa lưu sẽ mất.",
   "settings.autoSaveDelay": "Thời gian chờ tự lưu",
   "settings.minimap": "Minimap code",
   "settings.minimapHint": "Bản thu nhỏ của cả tệp bên cạnh trình xem tệp. Bấm hoặc kéo trên đó để cuộn.",

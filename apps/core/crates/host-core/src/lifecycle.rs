@@ -1,5 +1,5 @@
 use std::path::{Path, PathBuf};
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, OnceLock};
 use std::time::Duration;
 
@@ -11,11 +11,13 @@ use crate::core::HostCore;
 use crate::hosts::confirm::E2E_CONFIRM;
 use crate::sync::lock;
 use crate::ui::{Confirm, DialogKind};
+use crate::workspace::page::ask_to_save;
 
 pub use crate::workspace::page::save_reply_key;
 
 const CENSUS_WAIT: Duration = Duration::from_secs(3);
 pub const SAVE_WAIT: Duration = Duration::from_secs(15);
+static SAVE_SEQ: AtomicU64 = AtomicU64::new(0);
 
 pub struct QuitText {
     en: bool,
@@ -98,6 +100,15 @@ pub struct LifeState {
     previous: OnceLock<bool>,
     pages: Mutex<Vec<String>>,
     confirming: AtomicBool,
+    save_wait_ms: AtomicU64,
+}
+
+struct Confirming<'a>(&'a AtomicBool);
+
+impl Drop for Confirming<'_> {
+    fn drop(&mut self) {
+        self.0.store(false, Ordering::SeqCst);
+    }
 }
 
 fn home() -> PathBuf {
@@ -239,11 +250,33 @@ impl HostCore {
         (files, state["autoSave"] == Value::Bool(true), pages)
     }
 
-    fn save_all(&self, labels: &[String]) -> bool {
-        match self.page() {
-            Some(page) => page.save_editors(labels, SAVE_WAIT),
-            None => self.workspace().save_all_editors(SAVE_WAIT),
+    fn save_wait(&self) -> Duration {
+        match self.life.save_wait_ms.load(Ordering::SeqCst) {
+            0 => SAVE_WAIT,
+            ms => Duration::from_millis(ms),
         }
+    }
+
+    #[cfg(test)]
+    pub(crate) fn set_save_wait(&self, wait: Duration) {
+        self.life.save_wait_ms.store(wait.as_millis() as u64, Ordering::SeqCst);
+    }
+
+    fn save_all(&self, labels: &[String]) -> bool {
+        let wait = self.save_wait();
+        match self.page() {
+            Some(page) => page.save_editors(labels, wait),
+            None if self.is_native() => ask_to_save(self, &SAVE_SEQ, labels, wait),
+            None => self.workspace().save_all_editors(wait),
+        }
+    }
+
+    pub(crate) fn may_leave(&self) -> bool {
+        if self.life.confirming.swap(true, Ordering::SeqCst) {
+            return false;
+        }
+        let _busy = Confirming(&self.life.confirming);
+        self.confirm_unsaved(&QuitText::of(&self.locale()))
     }
 
     fn save_failed(&self, t: &QuitText) {
@@ -298,8 +331,10 @@ impl HostCore {
         }
         let core = self.clone();
         let spawned = std::thread::Builder::new().name("quit-confirm".into()).spawn(move || {
-            let ok = core.ask_quit();
-            core.life.confirming.store(false, Ordering::SeqCst);
+            let ok = {
+                let _busy = Confirming(&core.life.confirming);
+                core.ask_quit()
+            };
             done(ok);
         });
         if let Err(e) = spawned {

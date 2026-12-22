@@ -9,6 +9,7 @@ mod hover;
 pub mod layout;
 pub mod layout_ops;
 mod look;
+mod closing;
 mod ops;
 mod overview;
 mod pane;

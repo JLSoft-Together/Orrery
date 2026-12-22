@@ -25,7 +25,7 @@ fn keeps_selection_and_counts_diff() {
 #[test]
 fn restored_notes_merge_and_mark_missing_files_stale() {
     let mut s = ChangesState::default();
-    let n = |id: u64, path: &str| DiffComment { id, path: path.into(), start_line: Some(1), end_line: None, snippet: Vec::new(), text: "t".into(), stale: false };
+    let n = |id: u64, path: &str| DiffComment { id, path: path.into(), start_line: Some(1), end_line: None, snippet: Vec::new(), text: "t".into(), side: None, stale: false };
     s.comments.push(n(1, "a"));
     s.restore_comments(vec![n(1, "a"), n(7, "gone")]);
     assert_eq!(s.comments.iter().map(|c| c.id).collect::<Vec<_>>(), [7, 1]);
@@ -63,4 +63,23 @@ fn row_selection_extends_and_skips_meta() {
     assert_eq!(s.sel_range(), Some((first, first + 3)));
     assert!(s.is_selected(first + 1));
     assert!(s.can_apply_hunks());
+}
+
+#[test]
+fn a_note_goes_stale_when_a_line_inside_it_changes() {
+    let mut s = ChangesState { selected: Some("f".into()), ..ChangesState::default() };
+    let note = |id: u64, side| DiffComment {
+        id,
+        path: "f".into(),
+        start_line: Some(1),
+        end_line: Some(3),
+        snippet: vec!["one".into(), "two".into(), "three".into()],
+        text: "t".into(),
+        side,
+        stale: false,
+    };
+    s.comments = vec![note(1, None), note(2, Some(core_vm::diff::Side::Left)), note(3, Some(core_vm::diff::Side::Right))];
+    s.set_diff(build_diff("--- a/f\n+++ b/f\n@@ -1,3 +1,3 @@\n one\n-two\n+TWO\n three\n", "f"));
+    let stale: Vec<bool> = s.comments.iter().map(|c| c.stale).collect();
+    assert_eq!(stale, [true, false, true]);
 }

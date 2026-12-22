@@ -2,6 +2,7 @@ use super::code::{gutter_width, merge_highlights, syntax_color};
 use super::code_view::{visible_rows, widest_line};
 use super::editor_buf::Pos;
 use super::editor_keys::key_edit;
+use super::editor_marks::{LineProblems, mark_slot, problem_mark};
 use super::editor_scrollbar::{SbState, ScrollSrc, bars};
 use super::editor_state::EditorState;
 use super::minimap::{MinimapRow, MinimapTone};
@@ -30,7 +31,7 @@ pub enum EditorEvent {
 }
 
 pub struct CodeEditor {
-    st: EditorState,
+    pub(super) st: EditorState,
     syntax: CodeSyntax,
     path: String,
     focus: FocusHandle,
@@ -39,6 +40,7 @@ pub struct CodeEditor {
     sb: SbState,
     dragging: bool,
     widest: usize,
+    pub(super) marks: LineProblems,
 }
 
 impl EventEmitter<EditorEvent> for CodeEditor {}
@@ -67,6 +69,7 @@ impl CodeEditor {
             area: Rc::new(Cell::new(Bounds::default())),
             dragging: false,
             sb: SbState::default(),
+            marks: LineProblems::default(),
         }
     }
 
@@ -115,7 +118,7 @@ impl CodeEditor {
     }
 
     pub fn gutter(&self) -> Pixels {
-        gutter_width(self.line_count())
+        gutter_width(self.line_count()) + mark_slot(&self.marks)
     }
 
     fn rebuild(&mut self) {
@@ -140,7 +143,7 @@ impl CodeEditor {
         self.widest = widest_line(self.st.buf().lines());
     }
 
-    fn after(&mut self, edited: bool, cx: &mut Context<Self>) {
+    pub(super) fn after(&mut self, edited: bool, cx: &mut Context<Self>) {
         if edited {
             self.sync();
             cx.emit(EditorEvent::Changed);
@@ -293,8 +296,10 @@ impl CodeEditor {
             .whitespace_nowrap()
             .font(fonts::mono())
             .text_size(Editor::TEXT)
+            .relative()
             .child(gutter)
             .child(body)
+            .children(self.marks.get(&ix).map(|m| problem_mark(("ce-mark", ix), ix, m, Editor::ROW, cx)))
             .into_any_element()
     }
 }

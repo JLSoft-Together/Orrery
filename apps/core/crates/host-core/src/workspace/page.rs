@@ -100,24 +100,28 @@ impl PageWorkspace {
 
     pub fn save_editors(&self, labels: &[String], wait: Duration) -> bool {
         let Some(core) = self.core.upgrade() else { return labels.is_empty() };
-        let ui = core.ui();
-        let mut waits = Vec::new();
-        for label in labels {
-            let id = self.save_seq.fetch_add(1, Ordering::SeqCst) + 1;
-            let key = save_reply_key(label, id);
-            let rx = core.asks().open(&key);
-            ui.emit(Target::Owner(label.clone()), SAVE_ALL_EVENT, json!(id));
-            waits.push((key, rx));
-        }
-        let deadline = Instant::now() + wait;
-        let mut ok = true;
-        for (key, rx) in waits {
-            let got = rx.recv_timeout(deadline.saturating_duration_since(Instant::now())).ok();
-            core.asks().close(&key);
-            ok &= got == Some(Value::Bool(true));
-        }
-        ok
+        ask_to_save(&core, &self.save_seq, labels, wait)
     }
+}
+
+pub(crate) fn ask_to_save(core: &HostCore, seq: &AtomicU64, labels: &[String], wait: Duration) -> bool {
+    let ui = core.ui();
+    let mut waits = Vec::new();
+    for label in labels {
+        let id = seq.fetch_add(1, Ordering::SeqCst) + 1;
+        let key = save_reply_key(label, id);
+        let rx = core.asks().open(&key);
+        ui.emit(Target::Owner(label.clone()), SAVE_ALL_EVENT, json!(id));
+        waits.push((key, rx));
+    }
+    let deadline = Instant::now() + wait;
+    let mut ok = true;
+    for (key, rx) in waits {
+        let got = rx.recv_timeout(deadline.saturating_duration_since(Instant::now())).ok();
+        core.asks().close(&key);
+        ok &= got == Some(Value::Bool(true));
+    }
+    ok
 }
 
 impl WorkspaceHost for PageWorkspace {

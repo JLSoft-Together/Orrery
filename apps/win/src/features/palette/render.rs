@@ -1,11 +1,18 @@
 use super::scope::Scope;
-use super::view::{Line, PaletteView, Row, Section};
+use super::view::{Line, PaletteItem, PaletteView, Row, Section};
 use crate::ui::i18n::{t, t_args};
 use crate::ui::icons::Icon;
 use crate::ui::kit::{self, e2e_id, e2e_part, mark, Tone};
 use crate::ui::tokens::parts::Palette;
 use crate::ui::tokens::{Size, Space, Type};
 use gpui::Pixels;
+
+fn shown_label(item: &PaletteItem, cx: &gpui::App) -> SharedString {
+    match item.section {
+        Section::Sessions | Section::Projects => SharedString::from(crate::vm::share::name(cx, &item.label)),
+        _ => item.label.clone(),
+    }
+}
 
 fn row_h() -> Pixels {
     Palette::ROW_PAD_Y * 2.0 + Type::MD_LINE
@@ -23,7 +30,7 @@ impl PaletteView {
         let Some(row) = self.rows.get(pos).copied() else { return div().into_any_element() };
         let sel = pos == self.selected;
         let name = match row {
-            Row::Item(ix) => self.items[ix].label.clone(),
+            Row::Item(ix) => shown_label(&self.items[ix], cx),
             Row::More(_, n) => t_args(cx, "palette.more", &[("count", n.to_string())]),
             Row::File(i) => SharedString::from(self.index.files.get(i).cloned().unwrap_or_default()),
         };
@@ -33,7 +40,7 @@ impl PaletteView {
             Row::Item(ix) => {
                 let item = &self.items[ix];
                 base.child(kit::icon(item.icon, Tone::Secondary, cx))
-                    .child(kit::truncate(item.label.clone()))
+                    .child(kit::truncate(shown_label(item, cx)))
                     .when_some(item.hint.clone(), |r, h| r.child(kit::kbd(h, cx)))
                     .into_any_element()
             }

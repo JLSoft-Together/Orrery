@@ -167,7 +167,7 @@ impl OrbitView {
                     .gap(crate::ui::tokens::Space::MD)
                     .px(crate::ui::tokens::Space::MD)
                     .child(kit::status_icon(a.status, cx))
-                    .child(kit::truncate(SharedString::from(a.label.clone())).flex_1().min_w_0())
+                    .child(kit::truncate(SharedString::from(crate::vm::share::name(cx, &a.label))).flex_1().min_w_0())
                     .children(a.tool.clone().map(|tool| kit::tag(tool, cx))),
             );
         }
@@ -189,7 +189,7 @@ impl OrbitView {
             col = col.child(
                 kit::menu_item(("board-project", i), on, cx)
                     .child(kit::icon(if on { Icon::Check } else { Icon::Folder }, Tone::Secondary, cx))
-                    .child(kit::truncate(SharedString::from(p)))
+                    .child(kit::truncate(SharedString::from(crate::vm::share::name(cx, &p))))
                     .on_click(cx.listener(move |this, _, _, cx| this.set_project(Some(pick.clone()), cx))),
             );
         }
@@ -209,7 +209,7 @@ impl OrbitView {
         let mut row = div().flex().flex_none().items_center().gap(crate::ui::tokens::Space::SM).child(kit::caption(t(cx, "board.group.label"), cx)).child(seg);
         if self.project_pickable() {
             let label = match self.project_filter() {
-                Some(p) => t_args(cx, "board.project.pick", &[("name", p)]),
+                Some(p) => t_args(cx, "board.project.pick", &[("name", crate::vm::share::name(cx, &p))]),
                 None => t(cx, "board.project.all"),
             };
             row = row.child(kit::chip("orbit-project", Some(Icon::Folder), label, cx).on_click(cx.listener(|this, _, _, cx| this.open_project_menu(cx))));

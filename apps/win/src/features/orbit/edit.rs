@@ -63,7 +63,7 @@ impl OrbitView {
     }
 
     pub fn start_rename(&mut self, r: crate::vm::machines::SessionRef, cx: &mut Context<Self>) {
-        if !r.is_local() {
+        if !r.is_local() || crate::vm::share::is_on(cx) {
             return;
         }
         let Some(title) = self.session_at(&r).map(|s| s.title.clone()) else { return };
@@ -74,7 +74,7 @@ impl OrbitView {
     }
 
     pub fn start_note(&mut self, r: crate::vm::machines::SessionRef, cx: &mut Context<Self>) {
-        if !r.is_local() || self.session_at(&r).is_none() {
+        if !r.is_local() || self.session_at(&r).is_none() || crate::vm::share::is_on(cx) {
             return;
         }
         let text = self.vm.read(cx).note_of(&r.id).unwrap_or_default().to_owned();
@@ -148,7 +148,7 @@ impl OrbitView {
     }
 
     pub(super) fn note_layer(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
-        let e = self.ui.edit.as_ref().filter(|e| e.kind == EditKind::Note)?;
+        let e = self.ui.edit.as_ref().filter(|e| e.kind == EditKind::Note && !crate::vm::share::is_on(cx))?;
         let title = self.session_at(&e.target)?.title.clone();
         let had = self.vm.read(cx).note_of(&e.target.id).is_some();
         let len = note_len(e.input.read(cx).text());
@@ -186,11 +186,11 @@ impl OrbitView {
 impl OrbitView {
     pub(super) fn card_title(&self, r: &crate::vm::machines::SessionRef, title: &str, cx: &mut Context<Self>) -> gpui::Stateful<gpui::Div> {
         let id = SharedString::from(format!("board-name-{}-{}", r.machine, r.id));
-        if let Some(input) = self.rename_input_for(r) {
+        if let Some(input) = self.rename_input_for(r).filter(|_| !crate::vm::share::is_on(cx)) {
             return div().id(id).child(input);
         }
         let th = crate::ui::theme::theme(cx);
-        let name = div().id(id).overflow_hidden().text_ellipsis().whitespace_nowrap().text_color(th.ink).font_weight(gpui::FontWeight::MEDIUM).child(SharedString::from(title.to_owned()));
+        let name = div().id(id).overflow_hidden().text_ellipsis().whitespace_nowrap().text_color(th.ink).font_weight(gpui::FontWeight::MEDIUM).child(SharedString::from(crate::vm::share::name(cx, title)));
         if !r.is_local() {
             return name;
         }
@@ -206,7 +206,7 @@ impl OrbitView {
 
 impl OrbitView {
     pub(super) fn detail_title(&self, r: &crate::vm::machines::SessionRef, title: &str, cx: &mut Context<Self>) -> AnyElement {
-        let head = kit::heading(SharedString::from(title.to_owned()), cx);
+        let head = kit::heading(SharedString::from(crate::vm::share::name(cx, title)), cx);
         if !r.is_local() {
             return head.into_any_element();
         }

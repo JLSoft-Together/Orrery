@@ -182,3 +182,46 @@ fn a_corrupt_or_foreign_file_is_ignored_then_dropped_on_restore() {
     assert_eq!(v.restore("R58M")["error"], json!("corrupt"));
     let _ = std::fs::remove_dir_all(dir);
 }
+
+#[test]
+fn a_restore_sent_while_apply_is_running_waits_and_wins() {
+    let dir = tmp("race");
+    let (entered_tx, entered_rx) = std::sync::mpsc::channel::<()>();
+    let (go_tx, go_rx) = std::sync::mpsc::channel::<()>();
+    let (entered, go) = (Mutex::new(entered_tx), Mutex::new(go_rx));
+    let hook: Hook = Box::new(move |_, a| match a {
+        ["cmd", "uimode", "night"] => Some("Night mode: no\n".into()),
+        ["cmd", "uimode", "night", "yes"] => {
+            entered.lock().unwrap().send(()).unwrap();
+            go.lock().unwrap().recv().unwrap();
+            Some(String::new())
+        }
+        _ => Some(String::new()),
+    });
+    let fake = Arc::new(Fake { log: Mutex::new(Vec::new()), hook });
+    let v = Variants::new(fake.clone(), dir.clone());
+    let a = v.clone();
+    let apply = std::thread::spawn(move || a.apply("R58M", &Request { night: Some(true), font: None }));
+    entered_rx.recv().unwrap();
+    let r = v.clone();
+    let restore = std::thread::spawn(move || r.restore("R58M"));
+    std::thread::sleep(std::time::Duration::from_millis(100));
+    assert!(!restore.is_finished());
+    go_tx.send(()).unwrap();
+    assert_eq!(apply.join().unwrap()["ok"], json!(true));
+    assert_eq!(restore.join().unwrap(), json!({"ok": true, "restored": true}));
+    assert_eq!(writes(&fake), vec!["R58M: cmd uimode night yes", "R58M: cmd uimode night no"]);
+    assert!(v.pending().is_empty());
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+#[test]
+fn a_released_or_failed_restore_is_swept_without_waiting_ten_minutes() {
+    let (v, _, dir) = make("release", device("no", "1.0"));
+    v.apply("R58M", &dark_big());
+    let ready = vec!["R58M".to_string()];
+    assert!(v.restore_ready(&ready, Instant::now()).is_empty());
+    v.release("R58M");
+    assert_eq!(v.restore_ready(&ready, Instant::now()), ready);
+    let _ = std::fs::remove_dir_all(dir);
+}

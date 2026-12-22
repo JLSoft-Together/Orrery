@@ -41,18 +41,18 @@ pub fn render(e: &NotifyEvent, coalesced: usize, seq: u64, cx: &App) -> Notifica
     let (id, thread) = Notification::ids(e, seq);
     let head = t(cx, e.kind.key()).to_string();
     let mut body = match &e.detail {
-        Some(d) if !d.is_empty() => format!("{head}: {d}"),
+        Some(d) if !d.is_empty() => format!("{head}: {}", crate::vm::share::name(cx, d)),
         _ => head,
     };
     if coalesced > 0 {
         body.push('\n');
         body.push_str(&t_args(cx, "notify.more", &[("count", coalesced.to_string())]));
     }
-    let project = if e.project.is_empty() { "~" } else { e.project.as_str() };
+    let project = if e.project.is_empty() { "~".to_owned() } else { crate::vm::share::name(cx, &e.project) };
     Notification {
         id,
         thread,
-        title: clip(&format!("{project}: {}", e.title), 120),
+        title: clip(&format!("{project}: {}", crate::vm::share::name(cx, &e.title)), 120),
         body: clip(&body, BODY_MAX),
         session: e.session.clone(),
         security: e.kind == NotifyKind::Security,

@@ -33,3 +33,5 @@ Test: `tests/rail_orca4.rs` (bounds thật), `tests/rail_orca4_motion.rs`.
 - Id trùng giữa hai máy bị chặn ở mọi thao tác.
 - Thả hàng ghim lên hàng ghim là đổi thứ tự ghim. Thả hàng chưa ghim lên hàng ghim là gộp.
 - Đủ 4 nhóm thì tách bị chặn kèm lý do.
+- Share mode: mọi tên trên rail qua `vm/share::name` (hàng, tooltip, peek, ghost kéo, tiêu đề menu, "chuyển tới nhóm"); Đổi tên / Ghi chú bị khoá (`WHY_SHARE`, `start_edit` trả sớm, ô đang sửa bị ẩn) vì ô nhập hiện title thật. Header pane: `workspace/pane.rs::tab_info` che mọi tab session còn terminal, cả khi Stale; `chat.rs` bubble đầu và popover clash cũng che. Mac chỉ mask secret / email trong peek, win che cả tên.
+- Share mode ngoài rail: che lúc vẽ bằng `share::name` (palette mục Sessions / Projects, orbit, history, resources, launch switcher / agent / resume, banner, toast win, inbox, tray, queue, đích comment); nhãn trả lời qua `share::choice` (chỉ giữ Yes / No / Allow / Deny / Cancel). Tìm kiếm / sắp xếp vẫn trên tên thật; Orbit khoá rename / note. Bảng kiểm `tests/s1_share_table.rs` ghi mọi chuỗi được layout (`build_with_text_system`); thêm bề mặt mới thì thêm 1 dòng.

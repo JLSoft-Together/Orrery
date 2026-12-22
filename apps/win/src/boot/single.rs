@@ -263,11 +263,11 @@ mod backend {
     }
 
     pub fn publish(slot: &Arc<CoreSlot>) {
-        if no_single() {
-            return;
-        }
         if let Ok(mut g) = quit_slot().lock() {
             *g = Some(slot.clone());
+        }
+        if no_single() {
+            return;
         }
         let slot = slot.clone();
         let spawned = std::thread::Builder::new().name("instance-publish".into()).spawn(move || {

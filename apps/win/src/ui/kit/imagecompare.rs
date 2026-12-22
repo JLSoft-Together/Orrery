@@ -118,6 +118,12 @@ pub fn diff_blocks(a: &[u8], b: &[u8], width: u32, height: u32, block: u32, thre
     report
 }
 
+pub fn contain(box_w: f32, box_h: f32, width: u32, height: u32) -> (f32, f32, f32) {
+    let (w, h) = (width.max(1) as f32, height.max(1) as f32);
+    let scale = (box_w / w).min(box_h / h);
+    ((box_w - w * scale) / 2.0, (box_h - h * scale) / 2.0, scale)
+}
+
 type Change = Rc<dyn Fn(CompareModel, &mut Window, &mut App)>;
 
 #[derive(IntoElement)]
@@ -175,9 +181,10 @@ impl RenderOnce for ImageCompare {
                     canvas(
                         |_, _, _| (),
                         move |b, _, window, _| {
-                            let (sx, sy) = (b.size.width / w as f32, b.size.height / h as f32);
+                            let (left, top, scale) = contain(f32::from(b.size.width), f32::from(b.size.height), w, h);
+                            let (sx, sy) = (px(scale), px(scale));
                             for d in &report.blocks {
-                                let origin = point(b.origin.x + sx * d.x as f32, b.origin.y + sy * d.y as f32);
+                                let origin = point(b.origin.x + px(left) + sx * d.x as f32, b.origin.y + px(top) + sy * d.y as f32);
                                 window.paint_quad(fill(Bounds { origin, size: size(sx * d.w as f32, sy * d.h as f32) }, tint));
                             }
                         },
@@ -261,6 +268,12 @@ mod tests {
     #[test]
     fn short_buffers_yield_empty_report() {
         assert_eq!(diff_blocks(&[0; 8], &[0; 8], 40, 40, 16, 16), DiffReport::default());
+    }
+
+    #[test]
+    fn diff_blocks_follow_the_letterboxed_picture() {
+        assert_eq!(contain(400.0, 200.0, 100, 100), (100.0, 0.0, 2.0));
+        assert_eq!(contain(200.0, 400.0, 100, 100), (0.0, 100.0, 2.0));
     }
 
     #[test]

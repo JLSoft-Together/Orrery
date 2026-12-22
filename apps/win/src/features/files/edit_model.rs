@@ -64,8 +64,12 @@ pub enum SaveOutcome {
     Failed(&'static str),
 }
 
-pub fn save_args(path: &str, text: &str, expected_mtime: f64) -> Vec<Value> {
-    vec![json!({"path": path, "text": text, "expectedMtime": expected_mtime})]
+pub fn save_args(path: &str, text: &str, expected_mtime: f64, auto: bool) -> Vec<Value> {
+    let mut args = json!({"path": path, "text": text, "expectedMtime": expected_mtime});
+    if auto {
+        args["auto"] = Value::Bool(true);
+    }
+    vec![args]
 }
 
 pub fn recreate_args(path: &str, text: &str) -> Vec<Value> {
@@ -109,6 +113,7 @@ pub enum Confirm {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Leave {
     Close,
+    Tab,
     Open(String, Option<usize>),
 }
 
@@ -196,7 +201,7 @@ mod tests {
         assert_eq!(save_outcome(&Ok(json!({"ok": false, "error": "busy"}))), SaveOutcome::Failed("files.edit.err.busy"));
         assert_eq!(save_outcome(&Ok(json!({"ok": false}))), SaveOutcome::Failed("files.edit.err.failed"));
         assert_eq!(save_outcome(&Err(crate::vm::channels::ChannelError::Offline)), SaveOutcome::Failed("files.edit.err.failed"));
-        let args = save_args("/r/a.rs", "x", 5.0);
+        let args = save_args("/r/a.rs", "x", 5.0, false);
         assert_eq!(args[0]["expectedMtime"], json!(5.0));
         assert_eq!(args[0]["path"], json!("/r/a.rs"));
     }

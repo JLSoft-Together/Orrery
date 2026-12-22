@@ -67,6 +67,9 @@ impl HostCore {
     }
 
     pub fn relaunch(&self) {
+        if !self.may_leave() {
+            return;
+        }
         self.quitting.store(true, Ordering::SeqCst);
         self.shutdown();
         self.ui().quit(true);

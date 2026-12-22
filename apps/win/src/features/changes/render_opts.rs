@@ -12,8 +12,14 @@ impl ChangesView {
     pub(super) fn diff_controls(&self, cx: &mut Context<Self>) -> AnyElement {
         let layout = self.state.opts.layout;
         let seg = kit::segmented(cx)
-            .child(kit::segment("chg-lay-i", t(cx, "diff.layout.inline"), layout == DiffLayout::Inline, cx).on_click(cx.listener(|this, _, _, cx| this.set_layout(DiffLayout::Inline, cx))))
-            .child(kit::segment("chg-lay-s", t(cx, "diff.layout.split"), layout == DiffLayout::Split, cx).on_click(cx.listener(|this, _, _, cx| this.set_layout(DiffLayout::Split, cx))));
+            .child(
+                kit::segment("chg-lay-i", t(cx, "diff.layout.inline"), layout == DiffLayout::Inline, cx)
+                    .on_click(cx.listener(|this, _, _, cx| this.set_layout(DiffLayout::Inline, cx))),
+            )
+            .child(
+                kit::segment("chg-lay-s", t(cx, "diff.layout.split"), layout == DiffLayout::Split, cx)
+                    .on_click(cx.listener(|this, _, _, cx| this.set_layout(DiffLayout::Split, cx))),
+            );
         div()
             .flex()
             .flex_none()
@@ -30,9 +36,10 @@ impl ChangesView {
 
     pub(super) fn options_layer(&self, cx: &mut Context<Self>) -> AnyElement {
         let mut list = div().id("chg-opts").flex().flex_col().max_h(Size::PALETTE_LIST * 1.4).overflow_y_scroll();
-        for (ix, row) in self.option_list().into_iter().enumerate() {
+        for (ix, row) in self.option_list(cx).into_iter().enumerate() {
             match row {
                 OptRow::Section(key) => list = list.child(kit::menu_section(t(cx, key), cx)),
+                OptRow::Note(key) => list = list.child(kit::caption(t(cx, key), cx).flex_none().px(Space::MD)),
                 OptRow::Item(it) => {
                     let action = it.action;
                     let tone = if it.enabled { Tone::Accent } else { Tone::Tertiary };
@@ -46,7 +53,13 @@ impl ChangesView {
                 }
             }
         }
-        let pop = kit::popover(cx).absolute().top(Size::PANE_HEAD).right(Space::XL).w(Size::CARD_MAX / 2.0).on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation()).child(list);
+        let pop = kit::popover(cx)
+            .absolute()
+            .top(Size::PANE_HEAD)
+            .right(Space::XL)
+            .w(Size::CARD_MAX / 2.0)
+            .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
+            .child(list);
         let backdrop = div().absolute().inset_0().on_mouse_down(
             MouseButton::Left,
             cx.listener(|this, _, _, cx| {

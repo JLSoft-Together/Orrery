@@ -81,7 +81,7 @@ pub fn core_source(notifier: Arc<dyn Notifier>, cx: &mut App) -> (Box<dyn Sessio
         super::close::mark_quitting();
         crate::boot::single::begin_close();
         super::visibility::conceal_all(cx);
-        stop.shutdown();
+        crate::features::files::registry::save_then_stop(cx, || stop.shutdown());
         async {}
     })
     .detach();

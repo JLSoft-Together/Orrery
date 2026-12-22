@@ -1,10 +1,10 @@
 use super::code::{CodeLine, LineExt, LineTone};
 use super::diff_line::diff_code_line;
+use super::diff_line::flatten;
 use super::diff_model::{DiffKind, byte_marks, trim_cr};
 use super::diffview::{CURRENT_TINT, mark_color, select_color, tone_of};
 use super::text::{Tone, caption, mono};
 use crate::ui::syntax::Span;
-use super::diff_line::flatten;
 use crate::ui::theme::{Theme, mix, theme};
 use crate::ui::tokens::parts::CodeView;
 use crate::ui::tokens::{Size, Space};
@@ -291,6 +291,8 @@ pub struct SplitPaint<'a> {
     pub action: Option<AnyElement>,
     pub label: Option<SharedString>,
     pub text_sel: Option<Range<usize>>,
+    pub wrap: bool,
+    pub selected: bool,
 }
 
 fn bare(id: ElementId) -> Stateful<Div> {
@@ -313,7 +315,8 @@ pub fn split_row(id: impl Into<ElementId>, row: &SplitRow, paint: SplitPaint<'_>
             };
             let gutters = [number.and_then(|n| u32::try_from(n).ok())];
             let tone = if paint.tint { tone_of(kind) } else { LineTone::Plain };
-            let cl = CodeLine { gutters: &gutters, text: trim_cr(&line.text), tone, marks: paint.marks, current: None, spans: paint.spans, wrap: false, selected: false };
+            let cl =
+                CodeLine { gutters: &gutters, text: trim_cr(&line.text), tone, marks: paint.marks, current: None, spans: paint.spans, wrap: paint.wrap, selected: paint.selected };
             let select = paint.text_sel.filter(|r| r.start < r.end).map(|r| (r, select_color(th)));
             let ext = LineExt { lead: Some(paint.action), mark_color: if paint.tint { mark_color(kind, th) } else { None }, select };
             diff_code_line(id, cl, ext, cx)

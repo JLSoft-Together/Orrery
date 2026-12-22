@@ -120,7 +120,7 @@ impl InboxView {
             kit::filter_chip("inbox-all", None, t(cx, "inbox.all"), Some(total), self.state.filter.is_none(), cx).on_click(cx.listener(|this, _, _, cx| this.set_filter(None, cx))),
         );
         for MachineCount { id, name, count: n } in machines {
-            let label = name.map(SharedString::from).unwrap_or_else(|| t_args(cx, "pane.local", &[("os", os_name().into())]));
+            let label = name.map(|n| SharedString::from(crate::vm::share::name(cx, &n))).unwrap_or_else(|| t_args(cx, "pane.local", &[("os", os_name().into())]));
             let on = self.state.filter.as_deref() == Some(id.as_str());
             let fid = id.clone();
             h = h.child(kit::filter_chip(SharedString::from(format!("inbox-f-{id}")), None, label, Some(n), on, cx).on_click(cx.listener(move |this, _, _, cx| {
@@ -143,8 +143,8 @@ impl InboxView {
     fn answer_note(&self, card: &InboxCard, cx: &App) -> Option<AnyElement> {
         let state = card.question_id.as_ref().and_then(|q| self.state.answers.get(q)).or_else(|| self.menu_note(card));
         let el = match state {
-            Some(AnswerState::Sending(label)) => kit::status_label(Status::Working, t_args(cx, "inbox.sending", &[("choice", label.clone())]), cx),
-            Some(AnswerState::Sent(label)) => kit::status_label(Status::Done, t_args(cx, "inbox.sent", &[("choice", label.clone())]), cx),
+            Some(AnswerState::Sending(label)) => kit::status_label(Status::Working, t_args(cx, "inbox.sending", &[("choice", crate::vm::share::choice(cx, label, 0))]), cx),
+            Some(AnswerState::Sent(label)) => kit::status_label(Status::Done, t_args(cx, "inbox.sent", &[("choice", crate::vm::share::choice(cx, label, 0))]), cx),
             Some(AnswerState::Unavailable) => kit::status_label(Status::Stale, t(cx, "inbox.unavailable"), cx),
             Some(AnswerState::Refused) => kit::status_label(Status::Error, t(cx, "inbox.refused"), cx),
             Some(AnswerState::Changed) => kit::status_label(Status::Stale, t(cx, "inbox.menu.changed"), cx),
@@ -172,20 +172,20 @@ impl InboxView {
             .child(div().flex_1())
             .when_some(card.age.clone(), |d, age| d.child(kit::icon(Icon::Clock, Tone::Tertiary, cx)).child(kit::caption(age, cx)));
         let message = match card.kind {
-            CardKind::Waiting => card.message.clone().map(|w| t_args(cx, "chat.waitingFor", &[("what", w)]).to_string()),
+            CardKind::Waiting => card.message.as_deref().map(|w| t_args(cx, "chat.waitingFor", &[("what", crate::vm::share::name(cx, w))]).to_string()),
             CardKind::Error => Some(t(cx, "inbox.errorBody").to_string()),
-            _ => card.message.clone(),
+            _ => card.message.as_deref().map(|m| crate::vm::share::name(cx, m)),
         };
         let detail = match card.diff {
             Some(d) => Some(t_args(cx, "inbox.diff", &[("files", d.files.to_string()), ("add", d.insertions.to_string()), ("del", d.deletions.to_string())]).to_string()),
-            None => card.detail.clone(),
+            None => card.detail.as_deref().map(|d| crate::vm::share::name(cx, d)),
         };
         let can_send = self.state.can_send(card);
         let mut buttons = kit::button_row();
         for (i, choice) in card.choices.iter().enumerate() {
             let kind = if i == 0 { ButtonKind::Primary } else { ButtonKind::Secondary };
             let (cid, ck) = (card.id.clone(), choice.key.clone());
-            let b = kit::button(SharedString::from(format!("ans-{}-{}", card.id, choice.key)), None, SharedString::from(choice.label.clone()), kind, can_send, cx);
+            let b = kit::button(SharedString::from(format!("ans-{}-{}", card.id, choice.key)), None, SharedString::from(crate::vm::share::choice(cx, &choice.label, i + 1)), kind, can_send, cx);
             buttons = buttons.child(if can_send {
                 b.on_click(cx.listener(move |this, _, _, cx| {
                     this.answer(&cid, &ck, cx);
@@ -249,14 +249,14 @@ impl InboxView {
 
     fn render_group(&self, g: &InboxGroup, cx: &mut Context<Self>) -> AnyElement {
         let place = match (&g.project, &g.branch) {
-            (Some(p), Some(b)) => format!("{p} / {b}"),
-            (Some(p), None) => p.clone(),
+            (Some(p), Some(b)) => format!("{} / {}", crate::vm::share::name(cx, p), crate::vm::share::name(cx, b)),
+            (Some(p), None) => crate::vm::share::name(cx, p),
             _ => String::new(),
         };
-        let mut head = kit::group_header(Icon::Desktop, cx).child(kit::strong(Self::machine_name(&g.machine, cx), Tone::Primary, cx)).child(SharedString::from(place));
+        let mut head = kit::group_header(Icon::Desktop, cx).child(kit::strong(SharedString::from(if g.machine.id == crate::vm::machines::LOCAL_ID { Self::machine_name(&g.machine, cx).to_string() } else { crate::vm::share::name(cx, &Self::machine_name(&g.machine, cx)) }), Tone::Primary, cx)).child(SharedString::from(place));
         head = match g.machine.role {
             Some(r) => head.child(kit::tag(t_args(cx, "inbox.role", &[("role", t(cx, r.key()).to_string())]), cx)),
-            None => head.child(kit::tag(SharedString::from(g.title.clone()), cx)),
+            None => head.child(kit::tag(SharedString::from(crate::vm::share::name(cx, &g.title)), cx)),
         };
         let mut col = div().flex().flex_col().gap(Space::MD).child(head);
         for c in &g.cards {

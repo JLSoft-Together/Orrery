@@ -1,5 +1,6 @@
 use super::edit_model::EditNote;
 use super::view::FilesView;
+use crate::ui::kit::{EditorState, Pos};
 use crate::vm::explorer_find::SearchOpts;
 use crate::vm::explorer_tabs::ExplorerTab;
 use crate::vm::prefs_store;
@@ -10,6 +11,16 @@ use gpui::Context;
 pub enum Goto {
     Definition,
     Usages,
+}
+
+const NO_WORD: &str = "files.goto.noWord";
+const NO_WORD_WRAPPED: &str = "files.goto.noWordWrap";
+
+fn line_word(line: &str, from: usize, to: usize) -> Option<String> {
+    let mut st = EditorState::new(line);
+    st.move_to(Pos::new(0, from), false);
+    st.move_to(Pos::new(0, to), true);
+    st.word_at_caret()
 }
 
 pub fn goto_key(key: &str, shift: bool) -> Option<Goto> {
@@ -25,15 +36,35 @@ pub fn goto_plan(word: &str, kind: Goto) -> (String, SearchOpts) {
 
 impl FilesView {
     pub fn goto_at_caret(&mut self, kind: Goto, cx: &mut Context<Self>) {
-        let word = self.edit.as_ref().and_then(|e| e.editor.read(cx).word_at_caret());
+        let word = match self.edit.as_ref() {
+            Some(e) => e.editor.read(cx).word_at_caret(),
+            None => self.viewer_word(),
+        };
         let Some(word) = word else {
             if let Some(e) = self.edit.as_mut() {
-                e.note = Some(EditNote::Failed("files.goto.noWord"));
+                e.note = Some(EditNote::Failed(NO_WORD));
+            } else {
+                self.edit_block = Some(if self.wrap(cx) { NO_WORD_WRAPPED } else { NO_WORD });
             }
             cx.notify();
             return;
         };
+        if matches!(self.edit_block, Some(NO_WORD | NO_WORD_WRAPPED)) {
+            self.edit_block = None;
+        }
         self.goto_symbol(&word, kind, cx);
+    }
+
+    pub fn viewer_word(&self) -> Option<String> {
+        if self.doc.md_on() || self.doc.tree_on() {
+            return None;
+        }
+        let (a, b) = match self.fsel.sel.filter(|s| !s.is_empty()) {
+            Some(s) if s.anchor.item == s.head.item => (s.anchor, s.head),
+            Some(_) => return None,
+            None => (self.fsel.caret?, self.fsel.caret?),
+        };
+        line_word(self.lines.get(a.item)?, a.col, b.col)
     }
 
     pub fn goto_symbol(&mut self, word: &str, kind: Goto, cx: &mut Context<Self>) {

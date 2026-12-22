@@ -1,5 +1,5 @@
 use super::model::EdgeJump;
-use super::model_opts::{OptAction, OptRow, StepResult, apply_option, move_focus, needs_rebuild, needs_refetch, option_rows};
+use super::model_opts::{OptAction, OptRow, StepResult, apply_option, lock_wrapped, move_focus, needs_rebuild, needs_refetch, option_rows};
 use super::view::{ChangesView, Menu, OpenSourceFn};
 use crate::vm::prefs_store;
 use core_vm::diff::{DiffLayout, DiffOpts, read_diff_opts, write_diff_opts};
@@ -55,6 +55,9 @@ impl ChangesView {
         }
         self.state.opts = opts;
         self.state.edge = None;
+        if opts.layout != old.layout {
+            self.state.sel_side = None;
+        }
         prefs_store::update(cx, |p| p.diff_opts = Some(write_diff_opts(&opts)));
         if needs_refetch(&old, &opts) {
             self.state.expanded_split.clear();
@@ -75,8 +78,9 @@ impl ChangesView {
         self.toggle_menu(Menu::Options, cx);
     }
 
-    pub fn option_list(&self) -> Vec<OptRow> {
-        option_rows(&self.state.opts, self.open_source.is_some())
+    pub fn option_list(&self, cx: &App) -> Vec<OptRow> {
+        let rows = option_rows(&self.state.opts, self.open_source.is_some());
+        if self.state.opts.layout == DiffLayout::Split && self.wrap(cx) { lock_wrapped(rows) } else { rows }
     }
 
     pub fn run_option(&mut self, action: OptAction, cx: &mut Context<Self>) {
@@ -121,6 +125,7 @@ impl ChangesView {
         if self.state.opts.layout == DiffLayout::Split && !diff.split.frags.is_empty() {
             if let Some(f) = diff.split.frags.iter().find(|f| f.block == block) {
                 self.split.reveal_fragment(f);
+                self.wrapped.scroll.scroll_to(crate::ui::kit::split_pair_start(&diff.split.frags, f));
             }
         } else if let Some(ix) = diff.inline.scroll_target(block) {
             self.code.scroll_to(ix);
@@ -157,7 +162,7 @@ impl ChangesView {
     }
 
     fn options_key(&mut self, key: &str, cx: &mut Context<Self>) -> bool {
-        let rows = self.option_list();
+        let rows = self.option_list(cx);
         match key {
             "down" | "up" => {
                 self.opt_ix = move_focus(&rows, self.opt_ix, if key == "up" { -1 } else { 1 });

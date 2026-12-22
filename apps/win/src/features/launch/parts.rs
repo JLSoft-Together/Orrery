@@ -41,7 +41,7 @@ impl NewSessionView {
     pub(super) fn machines(&self, cx: &mut Context<Self>) -> impl IntoElement {
         let mut col = div().flex().flex_col().gap(Space::SM);
         for m in &self.model.machines {
-            let title = if m.info.is_local() { t_args(cx, "pane.local", &[("os", os_name().into())]) } else { SharedString::from(m.info.name.clone()) };
+            let title = if m.info.is_local() { t_args(cx, "pane.local", &[("os", os_name().into())]) } else { SharedString::from(crate::vm::share::name(cx, &m.info.name)) };
             let spec = OptionSpec { title, subtitle: Some(Self::subtitle(m, cx)), selected: m.info.id == self.model.machine_id, disabled: !m.selectable(), compact: false };
             let id = m.info.id.clone();
             let tag = kit::tag(Self::machine_tag(m, cx), cx).into_any_element();
@@ -56,7 +56,7 @@ impl NewSessionView {
     pub(super) fn projects(&self, cx: &mut Context<Self>) -> impl IntoElement {
         let mut row = div().flex().flex_wrap().gap(Space::SM);
         for p in self.model.projects() {
-            let spec = compact(SharedString::from(p.name.clone()), self.model.project.as_deref() == Some(p.path.as_str()), false);
+            let spec = compact(SharedString::from(crate::vm::share::name(cx, &p.name)), self.model.project.as_deref() == Some(p.path.as_str()), false);
             let path = p.path.clone();
             row = row.child(kit::option_card(SharedString::from(format!("launch-p-{path}")), spec, Some(Icon::Folder), None, cx).on_click(cx.listener(move |this, _, _, cx| {
                 this.pick_project(&path, cx);
@@ -86,8 +86,8 @@ impl NewSessionView {
         let detail = match self.model.mode {
             WorktreeMode::New => {
                 let input = self.branch_input(cx);
-                let base = self.model.project_info().map(|p| p.name.clone()).unwrap_or_default();
-                let target = self.model.new_worktree_path().map(|p| kit::caption(t_args(cx, "launch.wt.path", &[("path", p)]), cx).truncate());
+                let base = crate::vm::share::name(cx, &self.model.project_info().map(|p| p.name.clone()).unwrap_or_default());
+                let target = self.model.new_worktree_path().map(|p| kit::caption(t_args(cx, "launch.wt.path", &[("path", crate::vm::share::name(cx, &p))]), cx).truncate());
                 let field = kit::field_box(cx).child(div().flex_1().min_w_0().child(input)).child(kit::caption(t_args(cx, "launch.wt.from", &[("base", base)]), cx));
                 Some(div().flex().flex_col().gap(Space::XS).child(field).children(target).into_any_element())
             }
@@ -95,7 +95,7 @@ impl NewSessionView {
                 let mut row = div().flex().flex_wrap().gap(Space::SM);
                 for w in self.model.worktrees() {
                     let label = w.branch.clone().unwrap_or_else(|| crate::vm::tree::project_name(&w.path));
-                    let spec = compact(SharedString::from(label), self.model.existing.as_deref() == Some(w.path.as_str()), false);
+                    let spec = compact(SharedString::from(crate::vm::share::name(cx, &label)), self.model.existing.as_deref() == Some(w.path.as_str()), false);
                     let path = w.path.clone();
                     row = row.child(kit::option_card(SharedString::from(format!("launch-wte-{path}")), spec, Some(Icon::Branch), None, cx).on_click(cx.listener(
                         move |this, _, _, cx| {

@@ -1,7 +1,8 @@
 use super::data::{self, CI_MIN, Ci, Fetch, Issue, IssueDetail, MergeGate, MergeMethod, Pr, Tab, Throttle};
 use super::view_ops::{CreateForm, LogState};
+use crate::vm::channels::Reply;
 use crate::vm::git_remote::{self, Access, OpError};
-use gpui::{Context, FocusHandle};
+use gpui::{Context, FocusHandle, Subscription};
 use std::time::Instant;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -26,12 +27,14 @@ pub struct GitRemoteView {
     pub(super) clock: Throttle,
     pub(super) drawn: bool,
     pub(super) seq: u64,
+    pub(super) ci_seq: u64,
     pub(super) create: Option<CreateForm>,
     pub(super) log: Option<LogState>,
     pub(super) watching: Option<String>,
     pub(super) closed: Option<Pr>,
     pub(super) focus: Option<FocusHandle>,
     pub(super) focus_pending: bool,
+    pub(super) events: Option<Subscription>,
 }
 
 impl GitRemoteView {
@@ -51,12 +54,14 @@ impl GitRemoteView {
             clock: Throttle::default(),
             drawn: false,
             seq: 0,
+            ci_seq: 0,
             create: None,
             log: None,
             watching: None,
             closed: None,
             focus: None,
             focus_pending: false,
+            events: None,
         }
     }
 
@@ -81,9 +86,11 @@ impl GitRemoteView {
     }
 
     pub fn set_branch(&mut self, branch: Option<String>, cx: &mut Context<Self>) {
+        self.follow(cx);
         if self.branch != branch {
             let old = std::mem::replace(&mut self.branch, branch);
             self.seq += 1;
+            self.ci_seq += 1;
             self.pr = Fetch::Idle;
             self.ci = Fetch::Idle;
             self.note = None;
@@ -152,24 +159,32 @@ impl GitRemoteView {
         if self.ci.ready().is_none() {
             self.ci = Fetch::Loading;
         }
-        let (mine, repo) = (self.seq, self.repo.clone());
-        git_remote::ask(cx, &repo, data::CI, data::status_args(&repo, &sha), Access::Quiet, move |v: &mut GitRemoteView, reply, cx| {
-            if v.seq != mine {
-                return;
-            }
-            match data::parse_ci(reply) {
-                Ok(ci) => {
-                    if let Some(branch) = v.branch.clone() {
-                        crate::vm::ci_board::record(cx, &v.repo, &branch, board_state(ci.state));
-                    }
-                    v.ci = Fetch::Ready(ci);
-                    v.sync_watch(cx);
+        let mine = self.begin_ci();
+        let repo = self.repo.clone();
+        git_remote::ask(cx, &repo, data::CI, data::status_args(&repo, &sha), Access::Quiet, move |v: &mut GitRemoteView, reply, cx| v.settle_ci(mine, reply, cx));
+    }
+
+    pub fn begin_ci(&mut self) -> u64 {
+        self.ci_seq += 1;
+        self.ci_seq
+    }
+
+    pub fn settle_ci(&mut self, seq: u64, reply: Reply, cx: &mut Context<Self>) {
+        if seq != self.ci_seq {
+            return;
+        }
+        match data::parse_ci(reply) {
+            Ok(ci) => {
+                if let Some(branch) = self.branch.clone() {
+                    crate::vm::ci_board::record(cx, &self.repo, &branch, board_state(ci.state));
                 }
-                Err(e) if v.ci.ready().is_none() => v.ci = Fetch::Failed(e),
-                Err(_) => {}
+                self.ci = Fetch::Ready(ci);
+                self.sync_watch(cx);
             }
-            cx.notify();
-        });
+            Err(e) if self.ci.ready().is_none() => self.ci = Fetch::Failed(e),
+            Err(_) => {}
+        }
+        cx.notify();
     }
 
     pub fn toggle(&mut self, tab: Tab, cx: &mut Context<Self>) {

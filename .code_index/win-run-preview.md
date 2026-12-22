@@ -23,4 +23,9 @@ Test: `apps/win/tests/w11_run.rs` (G11 gốc) + `apps/win/tests/w11_run_r3.rs` (
 
 Ghi chú: `layouts-*` là workspace layouts (đã có `features/launch/layouts_view.rs`), không thuộc preview.
 
-Chưa làm: `release-check` riêng (`release-check|mark|verify|remember`), shots (chưa có kênh rõ), chọn style theme `@style/...` cho preview, tự mở preview từ Files.
+S5 (22/12):
+- `run/release_check.rs` `ReleaseCheckSheet`: chỉ `ccm:release-check [root]`, chuỗi lấy từ catalog `ui-base` qua `ui/i18n.rs::base_args`, timeout 30s + nút chạy lại.
+- `run/shots.rs` `ShotsSheet`: max 3 thiết bị Android ready, chụp lần lượt; biến thể Sáng / Tối / Chữ lớn = `ccm:dev-variant apply` (1 confirm) -> đợi 2s -> `dev-screencap` -> `restore`. Đóng sheet: `Drop` đặt cờ + `restore`; `wrap_hub` (`Guarded`) restore lại khi `apply` về sau cờ. Core khoá theo serial cho `apply` / `restore`; restore lỗi hoặc thiết bị mất thì bỏ mark active nên lần thấy thiết bị sau trả lại ngay. `op: sweep` gọi nền lúc mở app và mở Shots (`Root::sweep_variants`). Không build / cài / mở app (bản Tauri có, core không có kênh gộp).
+- `ui/kit/sheet.rs`: `Step::Delay`, `SheetModel::timeout()` (trả lời muộn bị bỏ), `SheetRow.wrap`.
+
+Chưa làm: `release-mark|verify|remember`, shots kèm build + cài, chọn style theme `@style/...` cho preview, tự mở preview từ Files.

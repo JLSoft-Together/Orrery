@@ -299,7 +299,7 @@ impl SheetModel for OverlapSheet {
                 SheetRow {
                     id: format!("{i}\u{1f}{f}"),
                     title: f.clone(),
-                    group: Some(format!("{} ({})", c.label, branch.clone().unwrap_or_default())),
+                    group: Some(format!("{} ({})", crate::vm::share::name(cx, &c.label), crate::vm::share::name(cx, &branch.clone().unwrap_or_default()))),
                     actions: vec![
                         SheetAct::new("dry", t(cx, "agent.overlap.dry"), ButtonKind::Ghost).enabled(branch.is_some() && self.mine.as_ref().and_then(|m| m.0.as_ref()).is_some()),
                         SheetAct::new("tell", t(cx, "agent.overlap.tell"), ButtonKind::Secondary).icon(Icon::Send),

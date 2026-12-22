@@ -1,7 +1,7 @@
 use gpui::{App, Global, SharedString};
 use ui_base::i18n::{Args, Catalog, Locale};
 
-const EN: [&str; 17] = [
+const EN: [&str; 19] = [
     include_str!("../../i18n/en.json"),
     include_str!("../../i18n/p8/en.json"),
     include_str!("../../i18n/p9/en.json"),
@@ -19,8 +19,10 @@ const EN: [&str; 17] = [
     include_str!("../../i18n/w8/en.json"),
     include_str!("../../i18n/w11/en.json"),
     include_str!("../../i18n/w10/en.json"),
+    include_str!("../../i18n/s3/en.json"),
+    include_str!("../../i18n/s5/en.json"),
 ];
-const VI: [&str; 17] = [
+const VI: [&str; 19] = [
     include_str!("../../i18n/vi.json"),
     include_str!("../../i18n/p8/vi.json"),
     include_str!("../../i18n/p9/vi.json"),
@@ -38,9 +40,11 @@ const VI: [&str; 17] = [
     include_str!("../../i18n/w8/vi.json"),
     include_str!("../../i18n/w11/vi.json"),
     include_str!("../../i18n/w10/vi.json"),
+    include_str!("../../i18n/s3/vi.json"),
+    include_str!("../../i18n/s5/vi.json"),
 ];
 
-pub const FILES: [(&str, &str); 17] = [
+pub const FILES: [(&str, &str); 19] = [
     ("i18n/en.json", "i18n/vi.json"),
     ("i18n/p8/en.json", "i18n/p8/vi.json"),
     ("i18n/p9/en.json", "i18n/p9/vi.json"),
@@ -58,6 +62,8 @@ pub const FILES: [(&str, &str); 17] = [
     ("i18n/w8/en.json", "i18n/w8/vi.json"),
     ("i18n/w11/en.json", "i18n/w11/vi.json"),
     ("i18n/w10/en.json", "i18n/w10/vi.json"),
+    ("i18n/s3/en.json", "i18n/s3/vi.json"),
+    ("i18n/s5/en.json", "i18n/s5/vi.json"),
 ];
 
 pub struct I18n {
@@ -98,6 +104,12 @@ pub fn t(cx: &App, key: &str) -> SharedString {
 pub fn t_args(cx: &App, key: &str, args: &[(&str, String)]) -> SharedString {
     let a = args.iter().fold(Args::new(), |a, (k, v)| a.set(k, v));
     cx.global::<I18n>().text(key, &a).into()
+}
+
+pub fn base_args(cx: &App, key: &str, args: &[(&str, String)]) -> SharedString {
+    static BASE: std::sync::OnceLock<Catalog> = std::sync::OnceLock::new();
+    let a = args.iter().fold(Args::new(), |a, (k, v)| a.set(k, v));
+    BASE.get_or_init(Catalog::load).t(cx.global::<I18n>().locale(), key, &a).into()
 }
 
 pub fn set_locale(locale: Locale, cx: &mut App) {

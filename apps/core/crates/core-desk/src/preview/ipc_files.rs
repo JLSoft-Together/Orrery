@@ -58,9 +58,15 @@ pub fn register(desk: &mut Desk, env: &DeskEnv, history: Arc<LocalHistory>) {
     let h = history.clone();
     desk.on(MODULE, "ccm:file-write", move |ctx, args| {
         let on = history_on(ctx);
-        Ok(files::write_text_file(arg(args, 0), &write_roots(ctx), &|real, prev| {
+        let req = arg(args, 0);
+        if field(req, "requireHistory") == &json!(true) {
+            return Ok(files::write_text_file_kept(req, &write_roots(ctx), &|real, prev| on && h.record(real, prev)));
+        }
+        let next = req.get("text").and_then(Value::as_str).unwrap_or_default();
+        let auto = req.get("auto") == Some(&Value::Bool(true));
+        Ok(files::write_text_file(req, &write_roots(ctx), &|real, prev| {
             if on {
-                h.record(real, prev);
+                h.record_save(real, prev, next, auto);
             }
         }))
     });

@@ -93,7 +93,7 @@ impl OrbitView {
     fn lane_row(&self, ix: usize, li: usize, cx: &mut Context<Self>) -> AnyElement {
         let l = &self.data.lanes[li];
         let place = match &l.machine_name {
-            Some(m) => SharedString::from(m.clone()),
+            Some(m) => SharedString::from(crate::vm::share::name(cx, m)),
             None => t_args(cx, "pane.local", &[("os", os_name().into())]),
         };
         div()
@@ -104,9 +104,9 @@ impl OrbitView {
             .gap(Space::MD)
             .px(Space::MD)
             .child(kit::icon(Icon::Folder, Tone::Secondary, cx))
-            .child(kit::strong(SharedString::from(l.project.clone()), Tone::Primary, cx).flex_none())
+            .child(kit::strong(SharedString::from(crate::vm::share::name(cx, &l.project)), Tone::Primary, cx).flex_none())
             .child(kit::tag(place, cx))
-            .child(kit::caption(SharedString::from(l.path.clone()), cx).flex_1().min_w_0().truncate())
+            .child(kit::caption(SharedString::from(crate::vm::share::name(cx, &l.path)), cx).flex_1().min_w_0().truncate())
             .when(l.running > 0, |d| d.child(kit::status_label(Status::Working, SharedString::from(l.running.to_string()), cx)))
             .when(l.needs > 0, |d| d.child(kit::status_label(Status::Waiting, t_args(cx, "orbit.needs", &[("count", l.needs.to_string())]), cx)))
             .child(kit::count(l.sessions.len(), cx))
@@ -140,7 +140,7 @@ impl OrbitView {
             .child(kit::icon(provider_icon(s.provider), Tone::Tertiary, cx))
             .child(title.flex_1().min_w_0())
             .when(s.pinned, |d| d.child(kit::icon(Icon::Pin, Tone::Accent, cx)))
-            .when_some(s.branch.clone(), |d, b| d.child(kit::tag(b, cx)))
+            .when_some(s.branch.as_deref().map(|b| crate::vm::share::name(cx, b)), |d, b| d.child(kit::tag(b, cx)))
             .when_some(s.model.clone(), |d, m| d.child(kit::tag(m, cx)))
             .when(c.total() > 0, |d| {
                 d.child(
@@ -166,7 +166,7 @@ impl OrbitView {
             .text_size(Type::SM)
             .child(kit::status_label(a.status, t(cx, a.status.key()), cx).w(Size::STATUS_W))
             .child(kit::icon(Icon::Agent, Tone::Tertiary, cx))
-            .child(kit::truncate(SharedString::from(a.label.clone())).flex_1().min_w_0())
+            .child(kit::truncate(SharedString::from(crate::vm::share::name(cx, &a.label))).flex_1().min_w_0())
             .when_some(a.kind.clone(), |d, k| d.child(kit::tag(k, cx)))
             .when_some(a.tool.clone(), |d, tool| d.child(kit::tag(tool, cx)))
             .into_any_element()

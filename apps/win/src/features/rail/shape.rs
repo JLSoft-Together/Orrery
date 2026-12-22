@@ -1,6 +1,7 @@
 use std::collections::HashSet;
 
 pub const WHY_REMOTE: &str = "rail.why.remote";
+pub const WHY_SHARE: &str = "rail.why.share";
 pub const WHY_NEED_TWO: &str = "rail.why.needTwo";
 pub const WHY_SAME_TAB: &str = "rail.why.sameTab";
 pub const WHY_ALONE: &str = "rail.why.alone";

@@ -1,3 +1,4 @@
+use super::edit_model::EditNote;
 use super::edit_model::Leave;
 use super::load::hub_of;
 use super::view::{FilesView, Viewer};
@@ -98,6 +99,10 @@ impl FilesView {
         self.entry.last_dir.clone().or_else(|| self.open.as_deref().map(|p| parent_of(p).to_owned())).filter(|d| within(d, &self.tree.root)).unwrap_or_else(|| self.tree.root.clone())
     }
 
+    fn dirty_within(&self, path: &str) -> bool {
+        self.edit.as_ref().is_some_and(|e| e.session.is_dirty() && within(&e.path, path))
+    }
+
     fn start_op(&mut self, op: EntryOp, text: &str, cx: &mut Context<Self>) {
         self.entry.menu = None;
         self.entry.trash = None;
@@ -117,7 +122,7 @@ impl FilesView {
     }
 
     pub fn start_rename(&mut self, path: &str, dir: bool, cx: &mut Context<Self>) {
-        if self.is_dirty() && self.edit.as_ref().is_some_and(|e| within(&e.path, path)) {
+        if self.dirty_within(path) {
             self.entry.error = Some("files.entry.dirty");
             self.entry.op = Some(EntryOp::Rename { path: path.to_owned(), dir });
             cx.notify();
@@ -130,7 +135,7 @@ impl FilesView {
         self.entry.menu = None;
         self.entry.op = None;
         self.entry.error = None;
-        if self.is_dirty() && self.edit.as_ref().is_some_and(|e| within(&e.path, path)) {
+        if self.dirty_within(path) {
             self.entry.error = Some("files.entry.dirty");
         }
         self.entry.trash = Some(TrashAsk { path: path.to_owned(), name: name_of(path).to_owned(), dir });
@@ -158,6 +163,12 @@ impl FilesView {
     pub fn commit_entry(&mut self, cx: &mut Context<Self>) {
         let Some(op) = self.entry.op.clone().filter(|_| !self.entry.busy) else { return };
         if self.entry.error == Some("files.entry.dirty") {
+            return;
+        }
+        if let EntryOp::Rename { path, .. } = &op
+            && self.dirty_within(path)
+        {
+            self.entry_fail("files.entry.dirty", cx);
             return;
         }
         let name = self.entry.input.read(cx).text().to_owned();
@@ -218,8 +229,18 @@ impl FilesView {
         let to = join(&parent, name);
         self.resync(parent, cx);
         let Some(open) = self.open.clone().filter(|o| within(o, from)) else { return };
+        if self.dirty_within(from) {
+            let at = from.trim_end_matches(['/', '\\']).len();
+            let moved = format!("{to}{}", open.get(at..).unwrap_or(&norm(&open)[norm(from).len()..]));
+            if let Some(e) = self.edit.as_mut() {
+                e.path.clone_from(&moved);
+            }
+            self.open = Some(moved);
+            self.refresh_problems(cx);
+            return;
+        }
         if norm(&open) == norm(from) {
-            self.drop_edit();
+            self.drop_edit(cx);
             self.start_load(&to, cx);
         } else {
             self.close_doc(cx);
@@ -234,6 +255,11 @@ impl FilesView {
         if hub_of(cx).is_none() {
             return;
         }
+        if self.dirty_within(&ask.path) {
+            self.entry.error = Some("files.entry.dirty");
+            cx.notify();
+            return;
+        }
         self.entry.busy = true;
         let args = trash_args(&self.tree.root, &ask.path);
         request(cx, "ccm:trash-entry", args, move |v: &mut FilesView, reply, cx| v.trashed(ask, reply, cx));
@@ -246,7 +272,11 @@ impl FilesView {
                 self.entry.trash = None;
                 self.entry.error = None;
                 self.resync(parent_of(&ask.path).to_owned(), cx);
-                if self.open.as_deref().is_some_and(|o| within(o, &ask.path)) {
+                if self.dirty_within(&ask.path) {
+                    if let Some(e) = self.edit.as_mut() {
+                        e.note = Some(EditNote::Gone);
+                    }
+                } else if self.open.as_deref().is_some_and(|o| within(o, &ask.path)) {
                     self.close_doc(cx);
                 }
             }
@@ -256,7 +286,7 @@ impl FilesView {
     }
 
     pub(super) fn close_doc(&mut self, cx: &mut Context<Self>) {
-        self.drop_edit();
+        self.drop_edit(cx);
         self.open = None;
         self.viewer = Viewer::None;
         self.token += 1;

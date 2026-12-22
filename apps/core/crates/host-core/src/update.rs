@@ -266,6 +266,9 @@ fn launch(prep: &Prepared) -> bool {
 fn restart(core: &HostCore, p: &Value) -> bool {
     let Some(prep) = lock(&core.hosts.prepared).clone() else { return false };
     let Some(me) = core.arc() else { return false };
+    if !core.may_leave() {
+        return false;
+    }
     let version = p.get("version").and_then(Value::as_str).unwrap_or_default().to_owned();
     let pending = p.get("pending").cloned().unwrap_or(Value::Null);
     let local = crate::hosts::read_local(core);

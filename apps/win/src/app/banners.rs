@@ -13,7 +13,7 @@ pub const CONFLICT_SHOW_MS: i64 = 15 * 60_000;
 
 fn session_chip(prefix: &'static str, i: usize, s: &AwaySession, cx: &mut Context<Root>) -> AnyElement {
     let id = s.id.clone();
-    kit::chip((prefix, i), Some(s.status.icon()), SharedString::from(s.title.clone()), cx)
+    kit::chip((prefix, i), Some(s.status.icon()), SharedString::from(crate::vm::share::name(cx, &s.title)), cx)
         .cursor_pointer()
         .on_click(cx.listener(move |this, _, window, cx| this.run(super::commands::Command::OpenSession(id.clone()), window, cx)))
         .into_any_element()
@@ -71,7 +71,7 @@ impl Root {
         let more = all.len().saturating_sub(1);
         let c = all.into_iter().next()?;
         let vm = self.vm.read(cx);
-        let title_of = |id: &str| vm.state.terminal(id).map(session_title).unwrap_or_else(|| id.to_owned());
+        let title_of = |id: &str| crate::vm::share::name(cx, &vm.state.terminal(id).map(session_title).unwrap_or_else(|| id.to_owned()));
         let text = match &c.holder {
             Some(h) => {
                 let by = match &h.session_id {

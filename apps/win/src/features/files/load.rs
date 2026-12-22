@@ -44,6 +44,7 @@ impl FilesView {
         self.outline.items = None;
         self.http_new_file();
         self.open = Some(path.to_owned());
+        self.hist_file_changed();
         self.viewer = Viewer::Loading;
         self.lines = Arc::new(Vec::new());
         self.items = Arc::new(Vec::new());
@@ -80,6 +81,7 @@ impl FilesView {
         let (q, scroll) = (self.query.clone(), self.target.is_none());
         self.run_find(&q, scroll, cx);
         self.scroll_to_target();
+        self.hist_landed(cx);
         if self.stale {
             self.refresh(cx);
         }
@@ -101,7 +103,7 @@ impl FilesView {
         put(&mut self.doc, kind, md, data);
         self.refresh_outline(cx);
         self.http_after_show(cx);
-        self.problems.recompute(self.open.as_deref());
+        self.refresh_problems(cx);
         if self.viewer == Viewer::Failed(crate::vm::files::FileError::Denied) {
             self.probe_gate(cx);
         }
@@ -114,11 +116,12 @@ impl FilesView {
         if self.open.as_deref().is_some_and(|p| touches(&ev.payload, p)) {
             self.refresh(cx);
             self.edit_disk_changed(cx);
+            self.hist_disk_changed(cx);
         }
         self.tree_changed(&ev.payload, cx);
     }
 
-    fn refresh(&mut self, cx: &mut Context<Self>) {
+    pub(crate) fn refresh(&mut self, cx: &mut Context<Self>) {
         self.stale = true;
         let (Some(path), Some(known), false) = (self.open.clone(), self.stamp, self.refreshing) else { return };
         self.stale = false;
@@ -150,6 +153,7 @@ impl FilesView {
             self.filter_tree(&q, cx);
         }
         self.run_find(&q, false, cx);
+        self.hist_reloaded(cx);
         cx.notify();
     }
 

@@ -128,7 +128,7 @@ impl OrbitView {
             .min_w_0()
             .text_size(Type::SM)
             .child(kit::icon(provider_icon(s.provider), Tone::Tertiary, cx))
-            .child(kit::truncate(SharedString::from(s.project.clone())).text_color(th.ink_faint))
+            .child(kit::truncate(SharedString::from(crate::vm::share::name(cx, &s.project))).text_color(th.ink_faint))
             .child(div().max_w(Size::STATUS_W).overflow_hidden().child(status))
             .children(live.meter.map(|m| {
                 let txt = board_model::meter_text(&m);
@@ -250,7 +250,7 @@ impl OrbitView {
         } else if l.name.is_empty() {
             t(cx, "board.lane.none")
         } else {
-            SharedString::from(l.name.clone())
+            SharedString::from(crate::vm::share::name(cx, &l.name))
         };
         let ic = match (ended, l.agent.as_deref()) {
             (true, _) => Icon::Check,

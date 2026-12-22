@@ -31,7 +31,7 @@ pub fn shell_name() -> String {
 pub fn tab_info(tab: &Tab, vm: &VmModel, cx: &App) -> TabInfo {
     let mut info = tab_info_raw(tab, vm, cx);
     if crate::vm::share::is_on(cx) {
-        if matches!(tab.kind, TabKind::Session(_)) && info.status != Some(Status::Stale) {
+        if matches!(&tab.kind, TabKind::Session(id) if vm.state_of(id).is_some_and(|(_, s)| s.terminal(id).is_some())) {
             info.label = crate::vm::share::HIDDEN.into();
         }
         info.project = info.project.map(|_| crate::vm::share::HIDDEN.to_owned());
@@ -129,6 +129,8 @@ mod tests {
         assert_eq!(hidden.label.as_ref(), share::HIDDEN);
         assert_eq!(hidden.branch.as_deref(), Some(share::HIDDEN));
         assert_eq!(hidden.project.as_deref(), Some(share::HIDDEN));
+        let gone = Tab { id: TabId(3), kind: TabKind::Session("t-none".into()), mode: ViewMode::Terminal };
+        assert_ne!(cx.update(|cx| tab_info(&gone, vm.read(cx), cx)).label.as_ref(), share::HIDDEN);
         let changes = Tab { id: TabId(2), kind: TabKind::Tool(ToolTab::Changes { repo: "/work/secret-repo".into() }), mode: ViewMode::Terminal };
         let info = cx.update(|cx| tab_info(&changes, vm.read(cx), cx));
         assert_eq!(info.project.as_deref(), Some(share::HIDDEN));

@@ -6,7 +6,7 @@ use std::time::Duration;
 use super::*;
 use crate::core::ShellKind;
 use crate::desk_wire::{boot, env_for, wire, EmitHook, HostCall};
-use crate::testing::{lock, temp_core, FakeUi, FakeWorkspace};
+use crate::testing::{lock, temp_core, FakeEffects, FakeUi, FakeWorkspace};
 use crate::ui::HostUi;
 
 const MAIN: &str = "main";
@@ -252,5 +252,132 @@ fn no_quit_is_asked_while_quitting() {
     let (core, dir) = temp_core("quit-quitting");
     core.quitting.store(true, Ordering::SeqCst);
     assert!(!core.confirm_quit(|_| {}));
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+#[test]
+fn a_native_shell_is_asked_to_save_its_editors_before_quitting() {
+    if std::env::var(E2E_CONFIRM).is_ok() {
+        return;
+    }
+    let ui = Arc::new(FakeUi::new().with_main(true));
+    let (core, dir) = temp_core("quit-native-save");
+    std::fs::create_dir_all(&dir).unwrap();
+    core.attach(ui.clone(), ShellKind::Native(Arc::new(FakeEffects::new())));
+    let host: HostCall = Arc::new(|_, method, _| Err(format!("no host for {method}")));
+    let on_emit: EmitHook = Arc::new(|_, _| {});
+    wire(&core, boot(&env_for(&dir, "9.9.9")), host, on_emit);
+    core.editor_dirty(MAIN, &json!([{"name": "a.ts", "path": "/w/a.ts"}]), &json!(true));
+    let (replier_core, replier_ui) = (core.clone(), ui.clone());
+    let replier = std::thread::spawn(move || {
+        let start = std::time::Instant::now();
+        while start.elapsed() < Duration::from_secs(10) {
+            let asked = replier_ui.emitted().into_iter().find(|(_, e, _)| e == crate::workspace::page::SAVE_ALL_EVENT);
+            if let Some(id) = asked.and_then(|(_, _, p)| p.as_u64()) {
+                let key = crate::workspace::page::save_reply_key(MAIN, id);
+                if replier_core.asks().reply(&key, json!(true)) {
+                    return true;
+                }
+            }
+            std::thread::yield_now();
+        }
+        false
+    });
+    assert!(quit_answer(&core));
+    assert!(replier.join().unwrap());
+    assert!(lock(&ui.confirms).is_empty());
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+fn native(tag: &str, ui: Arc<FakeUi>, auto: bool) -> (Arc<HostCore>, PathBuf) {
+    let (core, dir) = temp_core(tag);
+    std::fs::create_dir_all(&dir).unwrap();
+    core.attach(ui, ShellKind::Native(Arc::new(FakeEffects::new())));
+    let host: HostCall = Arc::new(|_, method, _| Err(format!("no host for {method}")));
+    let on_emit: EmitHook = Arc::new(|_, _| {});
+    wire(&core, boot(&env_for(&dir, "9.9.9")), host, on_emit);
+    core.editor_dirty(MAIN, &json!([{"name": "a.ts", "path": "/w/a.ts"}]), &json!(auto));
+    (core, dir)
+}
+
+fn cancelling(answer: usize) -> Arc<FakeUi> {
+    let ui = Arc::new(FakeUi::new().with_main(true));
+    ui.answer_confirm(Some(answer));
+    ui
+}
+
+#[test]
+fn cancelling_on_an_update_restart_answers_no_and_leaves_no_pending_file() {
+    if std::env::var(E2E_CONFIRM).is_ok() {
+        return;
+    }
+    let ui = cancelling(2);
+    let (core, dir) = native("update-cancel", ui.clone(), false);
+    *lock(&core.hosts.prepared) = Some(crate::update::Prepared::Nsis(dir.join("setup.exe")));
+    let pending = dir.join("pending.json");
+    let args = json!({"version": "9.9.10", "pending": {"file": pending.to_string_lossy(), "text": "{}"}});
+    assert_eq!(crate::update::call(&core, "update.restart", &args), Some(json!(false)));
+    assert!(!pending.exists());
+    assert!(!core.quitting.load(Ordering::SeqCst));
+    assert_eq!(lock(&ui.confirms).len(), 1);
+    assert!(!core.may_leave());
+    assert_eq!(lock(&ui.confirms).len(), 2);
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+#[test]
+fn cancelling_on_a_relaunch_keeps_the_app_running() {
+    if std::env::var(E2E_CONFIRM).is_ok() {
+        return;
+    }
+    let ui = cancelling(2);
+    let (core, dir) = native("relaunch-cancel", ui.clone(), false);
+    core.relaunch();
+    assert!(!core.quitting.load(Ordering::SeqCst));
+    assert_eq!(lock(&ui.confirms).len(), 1);
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+#[test]
+fn a_save_that_never_answers_asks_instead_of_leaving() {
+    if std::env::var(E2E_CONFIRM).is_ok() {
+        return;
+    }
+    let ui = cancelling(2);
+    let (core, dir) = native("save-timeout", ui.clone(), true);
+    core.set_save_wait(Duration::from_millis(50));
+    let start = std::time::Instant::now();
+    assert!(!quit_answer(&core));
+    assert!(start.elapsed() < Duration::from_secs(10));
+    assert_eq!(lock(&ui.confirms).len(), 1);
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+#[test]
+fn a_save_answered_no_is_reported_and_cancels() {
+    if std::env::var(E2E_CONFIRM).is_ok() {
+        return;
+    }
+    let ui = cancelling(0);
+    let (core, dir) = native("save-false", ui.clone(), false);
+    let (replier_core, replier_ui) = (core.clone(), ui.clone());
+    let replier = std::thread::spawn(move || {
+        let start = std::time::Instant::now();
+        while start.elapsed() < Duration::from_secs(10) {
+            let asked = replier_ui.emitted().into_iter().find(|(_, e, _)| e == crate::workspace::page::SAVE_ALL_EVENT);
+            if let Some(id) = asked.and_then(|(_, _, p)| p.as_u64()) {
+                if replier_core.asks().reply(&crate::workspace::page::save_reply_key(MAIN, id), json!(false)) {
+                    return true;
+                }
+            }
+            std::thread::yield_now();
+        }
+        false
+    });
+    assert!(!quit_answer(&core));
+    assert!(replier.join().unwrap());
+    let asked = lock(&ui.confirms).clone();
+    assert_eq!(asked.len(), 2);
+    assert_eq!(asked[1].kind, DialogKind::Error);
     let _ = std::fs::remove_dir_all(dir);
 }

@@ -4,6 +4,7 @@ use crate::util::mtime_ms;
 use regex::Regex;
 use serde_json::{json, Value};
 use sha1::{Digest, Sha1};
+use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Mutex, OnceLock};
@@ -11,6 +12,7 @@ use std::sync::{Mutex, OnceLock};
 pub const LH_MAX_BYTES: u64 = 2 * 1024 * 1024;
 pub const LH_KEEP: usize = 50;
 pub const LH_MAX_AGE_MS: f64 = 7.0 * 24.0 * 60.0 * 60.0 * 1000.0;
+pub const LH_AUTO_GAP_MS: f64 = 5.0 * 60.0 * 1000.0;
 pub const NOTES_MAX_BYTES: usize = 1024 * 1024;
 
 pub fn sha1_hex(s: &str) -> String {
@@ -34,29 +36,57 @@ fn seq_of(id: &str) -> f64 {
     id_re().captures(id).and_then(|c| c.get(2).map(|m| m.as_str().parse().unwrap_or(0.0))).unwrap_or(0.0)
 }
 
+fn keep_new(target: &Path, write: impl FnOnce(&mut std::fs::File) -> std::io::Result<()>) -> bool {
+    let Ok(mut f) = std::fs::OpenOptions::new().write(true).create_new(true).open(target) else { return false };
+    let done = write(&mut f).is_ok();
+    drop(f);
+    if !done {
+        let _ = std::fs::remove_file(target);
+    }
+    done
+}
+
 pub struct LocalHistory {
     data_dir: PathBuf,
     lock: Mutex<()>,
     swept: AtomicBool,
+    auto: Mutex<HashMap<String, (String, f64)>>,
 }
 
 impl LocalHistory {
     pub fn new(data_dir: PathBuf) -> Self {
-        LocalHistory { data_dir, lock: Mutex::new(()), swept: AtomicBool::new(false) }
+        LocalHistory { data_dir, lock: Mutex::new(()), swept: AtomicBool::new(false), auto: Mutex::default() }
     }
 
     pub fn dir_of(&self, file: &str) -> PathBuf {
         self.data_dir.join("history").join(sha1_hex(&root_key(file)))
     }
 
-    pub fn record(&self, file: &str, previous: &str) {
+    pub fn record_save(&self, file: &str, previous: &str, next: &str, auto: bool) {
+        self.record_save_at(file, previous, next, auto, crate::util::now_ms());
+    }
+
+    fn record_save_at(&self, file: &str, previous: &str, next: &str, auto: bool, now: f64) {
+        let mark = |s: &str| sha1_hex(&s.trim_start_matches('\u{feff}').replace('\r', ""));
+        let seen = mark(previous);
+        let follows = auto && self.auto.lock().unwrap().get(file).is_some_and(|(m, at)| *m == seen && now - at <= LH_AUTO_GAP_MS);
+        let kept = follows || self.record(file, previous);
+        let mut last = self.auto.lock().unwrap();
+        if auto && kept {
+            last.insert(file.to_owned(), (mark(next), now));
+        } else {
+            last.remove(file);
+        }
+    }
+
+    pub fn record(&self, file: &str, previous: &str) -> bool {
         if previous.contains('\0') || previous.len() as u64 > LH_MAX_BYTES {
-            return;
+            return false;
         }
         let _g = self.lock.lock().unwrap();
         let dir = self.dir_of(file);
         if std::fs::create_dir_all(&dir).is_err() {
-            return;
+            return false;
         }
         let now = crate::util::now_ms().floor();
         let stamp = format!("{:013}", now as u64);
@@ -68,14 +98,14 @@ impl LocalHistory {
             n += 1;
         }
         let target = dir.join(format!("{id}.txt"));
-        let ok = std::fs::OpenOptions::new().write(true).create_new(true).open(&target).and_then(|mut f| std::io::Write::write_all(&mut f, previous.as_bytes()));
-        if ok.is_err() {
-            return;
+        if !keep_new(&target, |f| std::io::Write::write_all(f, previous.as_bytes())) {
+            return false;
         }
         self.prune(&dir, now);
         if !self.swept.swap(true, Ordering::SeqCst) {
             self.sweep(now);
         }
+        true
     }
 
     fn ids(&self, dir: &Path) -> Vec<String> {
@@ -212,5 +242,71 @@ impl NotesStore {
             Ok(m) => json!({"ok": true, "mtimeMs": mtime_ms(&m)}),
             Err(_) => failed,
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::preview::files::write_text_file_kept;
+
+    fn dir(tag: &str) -> PathBuf {
+        let d = std::env::temp_dir().join(format!("orrery-lh-{tag}-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&d);
+        std::fs::create_dir_all(&d).expect("dir");
+        d
+    }
+
+    #[test]
+    fn a_half_written_version_is_removed() {
+        let d = dir("half");
+        let target = d.join("1.txt");
+        let kept = keep_new(&target, |f| {
+            std::io::Write::write_all(f, b"ha")?;
+            Err(std::io::Error::other("disk full"))
+        });
+        assert!(!kept && !target.exists());
+        assert!(keep_new(&target, |f| std::io::Write::write_all(f, b"all")) && target.exists());
+        let _ = std::fs::remove_dir_all(d);
+    }
+
+    #[test]
+    fn a_write_that_needs_history_stops_when_nothing_can_be_kept() {
+        let d = dir("need");
+        let file = d.join("a.txt");
+        std::fs::write(&file, "old\n").expect("file");
+        let history = LocalHistory::new(d.join("data"));
+        assert!(!history.record("x", "a\0b"));
+        let req = json!({"path": file.to_string_lossy(), "text": "new\n"});
+        let roots = [d.to_string_lossy().into_owned()];
+        let refused = write_text_file_kept(&req, &roots, &|_, _| false);
+        assert_eq!(refused["error"], json!("history"));
+        assert_eq!(std::fs::read_to_string(&file).expect("read"), "old\n");
+        let done = write_text_file_kept(&req, &roots, &|real, prev| history.record(real, prev));
+        assert_eq!(done["ok"], json!(true));
+        assert_eq!(std::fs::read_to_string(&file).expect("read"), "new\n");
+        let _ = std::fs::remove_dir_all(d);
+    }
+
+    #[test]
+    fn a_run_of_autosaves_keeps_only_the_version_before_it() {
+        let dir = std::env::temp_dir().join(format!("orrery-lh-auto-{}", std::process::id()));
+        let h = LocalHistory::new(dir.clone());
+        let count = || h.list("/w/a.rs")["versions"].as_array().map_or(0, Vec::len);
+        h.record_save("/w/a.rs", "one\r\n", "two\n", true);
+        h.record_save("/w/a.rs", "two\r\n", "three\n", true);
+        h.record_save("/w/a.rs", "three\n", "four\n", true);
+        assert_eq!(count(), 1);
+        h.record_save("/w/a.rs", "agent wrote this\n", "five\n", true);
+        assert_eq!(count(), 2);
+        h.record_save("/w/a.rs", "five\n", "six\n", false);
+        assert_eq!(count(), 3);
+        h.record_save("/w/a.rs", "six\n", "seven\n", true);
+        assert_eq!(count(), 4);
+        h.record_save_at("/w/a.rs", "seven\n", "eight\n", true, crate::util::now_ms() + LH_AUTO_GAP_MS - 1000.0);
+        assert_eq!(count(), 4);
+        h.record_save_at("/w/a.rs", "eight\n", "nine\n", true, crate::util::now_ms() + 2.0 * LH_AUTO_GAP_MS);
+        assert_eq!(count(), 5);
+        let _ = std::fs::remove_dir_all(dir);
     }
 }

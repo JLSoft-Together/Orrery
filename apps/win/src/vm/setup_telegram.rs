@@ -1,3 +1,4 @@
+use super::pref_defs::{is_hm, shift_time};
 use super::setup_secret::clean_detail;
 use core_vm::telegram::{countdown, pair_link};
 use serde_json::{Value, json};
@@ -9,6 +10,8 @@ pub const UNPAIR: &str = "ccm:telegram-unpair";
 pub const TEST: &str = "ccm:telegram-test";
 pub const EVENT: &str = "ccm:telegram-event";
 pub const BOTFATHER: &str = core_vm::telegram::BOTFATHER_URL;
+pub const BRIEF_HOURS: [u64; 4] = [0, 1, 2, 4];
+pub const TIME_STEP: i32 = 30;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Step {
@@ -31,6 +34,58 @@ impl Step {
     }
 }
 
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Quiet {
+    pub enabled: bool,
+    pub from: String,
+    pub to: String,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Summary {
+    pub enabled: bool,
+    pub at: String,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Brief {
+    pub morning: bool,
+    pub hours: u64,
+}
+
+fn time(v: &Value, k: &str) -> Option<String> {
+    v.get(k).and_then(Value::as_str).filter(|s| is_hm(s)).map(str::to_owned)
+}
+
+fn quiet(v: &Value) -> Option<Quiet> {
+    Some(Quiet { enabled: v.get("enabled")?.as_bool()?, from: time(v, "from")?, to: time(v, "to")? })
+}
+
+fn summary(v: &Value) -> Option<Summary> {
+    Some(Summary { enabled: v.get("enabled")?.as_bool()?, at: time(v, "at")? })
+}
+
+fn brief(v: &Value) -> Option<Brief> {
+    Some(Brief { morning: v.get("morning")?.as_bool()?, hours: v.get("hours")?.as_u64().filter(|h| BRIEF_HOURS.contains(h))? })
+}
+
+pub fn step_quiet(at: &str, delta: i32, other: &str) -> String {
+    let next = shift_time(at, delta);
+    if next == other { shift_time(&next, delta) } else { next }
+}
+
+pub fn quiet_args(q: &Quiet) -> Vec<Value> {
+    vec![json!({ "quiet": { "enabled": q.enabled, "from": q.from, "to": q.to } })]
+}
+
+pub fn summary_args(s: &Summary) -> Vec<Value> {
+    vec![json!({ "summary": { "enabled": s.enabled, "at": s.at } })]
+}
+
+pub fn brief_args(b: Brief) -> Vec<Value> {
+    vec![json!({ "brief": { "morning": b.morning, "hours": b.hours } })]
+}
+
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Tele {
     pub configured: bool,
@@ -42,6 +97,9 @@ pub struct Tele {
     pub enabled: bool,
     pub receiving: bool,
     pub last_error: Option<String>,
+    pub quiet: Option<Quiet>,
+    pub summary: Option<Summary>,
+    pub brief: Option<Brief>,
 }
 
 fn text(v: &Value, k: &str) -> Option<String> {
@@ -60,6 +118,9 @@ pub fn parse(v: &Value) -> Tele {
         enabled: flag("enabled"),
         receiving: flag("receiving"),
         last_error: text(v, "lastError").map(|e| clean_detail(&e, "")),
+        quiet: v.get("quiet").and_then(quiet),
+        summary: v.get("summary").and_then(summary),
+        brief: v.get("brief").and_then(brief),
     }
 }
 
@@ -156,6 +217,25 @@ mod tests {
         assert!(!t.pairing(80_000.0));
         assert_eq!(t.link().as_deref(), Some("https://t.me/OrreryBot?start=123456"));
         assert_eq!(t.bot_label().as_deref(), Some("@OrreryBot"));
+    }
+
+    #[test]
+    fn quiet_stepper_never_lands_on_the_other_end() {
+        assert_eq!(step_quiet("22:00", 30, "22:30"), "23:00");
+        assert_eq!(step_quiet("23:00", -30, "22:30"), "22:00");
+        assert_eq!(step_quiet("23:30", 30, "00:00"), "00:30");
+        assert_eq!(step_quiet("22:00", 30, "07:00"), "22:30");
+    }
+
+    #[test]
+    fn time_options_parse_only_complete_values() {
+        let t = parse(&json!({"quiet": {"enabled": true, "from": "23:00", "to": "07:00"}, "summary": {"enabled": false, "at": "21:00"}, "brief": {"morning": true, "hours": 2}}));
+        assert_eq!(t.quiet, Some(Quiet { enabled: true, from: "23:00".into(), to: "07:00".into() }));
+        assert_eq!(t.summary, Some(Summary { enabled: false, at: "21:00".into() }));
+        assert_eq!(t.brief, Some(Brief { morning: true, hours: 2 }));
+        let t = parse(&json!({"quiet": {"enabled": true, "from": "25:00", "to": "07:00"}, "summary": {"enabled": true}, "brief": {"morning": true, "hours": 3}}));
+        assert_eq!((t.quiet, t.summary, t.brief), (None, None, None));
+        assert_eq!(brief_args(Brief { morning: false, hours: 4 }), vec![json!({"brief": {"morning": false, "hours": 4}})]);
     }
 
     #[test]

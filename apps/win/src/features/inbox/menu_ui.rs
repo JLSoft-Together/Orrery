@@ -195,7 +195,7 @@ impl InboxView {
         for (i, o) in opts.options.iter().enumerate() {
             let kind = if i == 0 { ButtonKind::Primary } else { ButtonKind::Secondary };
             let (cid, sig, index) = (card.id.clone(), opts.sig.clone(), o.index);
-            let b = kit::button(SharedString::from(format!("mnu-{}-{}", card.id, o.index)), None, SharedString::from(o.label.clone()), kind, !busy, cx);
+            let b = kit::button(SharedString::from(format!("mnu-{}-{}", card.id, o.index)), None, SharedString::from(crate::vm::share::choice(cx, &o.label, i + 1)), kind, !busy, cx);
             row = row.child(if busy {
                 b
             } else {

@@ -1,23 +1,57 @@
-use super::view::FilesView;
+use super::doc::ViewMode;
+use super::view::{FilesView, Viewer};
 use crate::ui::i18n::{t, t_args};
 use crate::ui::icons::Icon;
-use crate::ui::kit;
+use crate::ui::kit::{self, LineProblem, LineProblems};
 use crate::ui::tokens::Space;
 use crate::vm::status::Status;
-use core_vm::editor::problems::{FileProblems, ProblemRun, problems_for, step_problem};
+use core_vm::editor::problems::{FileProblems, Problem, ProblemRun, problems_for, step_problem};
+use core_vm::git_view::changes::path_key;
 use gpui::{AnyElement, Context, IntoElement, SharedString, div, prelude::*};
+use std::collections::BTreeMap;
+use std::rc::Rc;
 
 #[derive(Default)]
 pub(super) struct ProblemState {
     pub runs: Vec<ProblemRun>,
     pub file: Option<FileProblems>,
     pub at: usize,
+    pub lines: LineProblems,
+}
+
+fn by_line(items: &[Problem]) -> LineProblems {
+    let mut out: BTreeMap<usize, (bool, String)> = BTreeMap::new();
+    for p in items {
+        let slot = out.entry((p.line as usize).saturating_sub(1)).or_default();
+        slot.0 |= p.severity == "error";
+        if !slot.1.is_empty() {
+            slot.1.push('\n');
+        }
+        slot.1.push_str(&p.message);
+    }
+    Rc::new(out.into_iter().map(|(line, (error, text))| (line, LineProblem { error, text: text.into() })).collect())
+}
+
+pub fn runs_under(mut runs: Vec<ProblemRun>, root: &str) -> Vec<ProblemRun> {
+    let mac = cfg!(target_os = "macos");
+    let mut prefix = path_key(root, mac);
+    if !prefix.ends_with('/') {
+        prefix.push('/');
+    }
+    for run in &mut runs {
+        run.errors.retain(|e| path_key(&e.file, mac).starts_with(&prefix));
+    }
+    runs
 }
 
 impl ProblemState {
     pub fn recompute(&mut self, path: Option<&str>) {
-        self.file = path.and_then(|p| problems_for(&self.runs, p, cfg!(target_os = "macos")));
-        self.at = 0;
+        let next = path.and_then(|p| problems_for(&self.runs, p, cfg!(target_os = "macos")));
+        if next.as_ref().map(|f| &f.items) != self.file.as_ref().map(|f| &f.items) {
+            self.at = 0;
+            self.lines = next.as_ref().map(|f| by_line(&f.items)).unwrap_or_default();
+        }
+        self.file = next;
     }
 
     pub fn step(&mut self, line0: f64, dir: i32) -> Option<usize> {
@@ -30,10 +64,25 @@ impl ProblemState {
 
 impl FilesView {
     pub fn set_problem_runs(&mut self, runs: Vec<ProblemRun>, cx: &mut Context<Self>) {
-        self.problems.runs = runs;
+        self.problems.runs = runs_under(runs, &self.tree.root);
+        self.refresh_problems(cx);
+    }
+
+    pub(super) fn refresh_problems(&mut self, cx: &mut Context<Self>) {
         let path = self.open.clone();
         self.problems.recompute(path.as_deref());
+        self.sync_problem_marks(cx);
         cx.notify();
+    }
+
+    pub(super) fn sync_problem_marks(&mut self, cx: &mut Context<Self>) {
+        let Some(e) = self.edit.as_ref() else { return };
+        let marks = if self.open.as_deref() == Some(e.path.as_str()) { self.problems.lines.clone() } else { LineProblems::default() };
+        e.editor.update(cx, |ed, cx| ed.set_problem_marks(marks, cx));
+    }
+
+    pub fn problem_lines(&self) -> &LineProblems {
+        &self.problems.lines
     }
 
     pub fn problem_summary(&self) -> Option<(usize, usize)> {
@@ -41,10 +90,20 @@ impl FilesView {
     }
 
     pub fn step_problem(&mut self, dir: i32, cx: &mut Context<Self>) {
-        let caret = self.edit.as_ref().map_or(0.0, |e| e.editor.read(cx).caret().line as f64);
+        let caret = match self.edit.as_ref() {
+            Some(e) => e.editor.read(cx).caret().line as f64,
+            None => self.target.map_or(-1.0, |l| l as f64),
+        };
         let Some(line) = self.problems.step(caret, dir) else { return };
+        let line = line.saturating_sub(1);
         if let Some(e) = self.edit.as_ref() {
-            e.editor.update(cx, |ed, cx| ed.seek(line.saturating_sub(1), cx));
+            e.editor.update(cx, |ed, cx| ed.go_to_line(line, cx));
+        } else if self.viewer == Viewer::Text {
+            if self.doc.md_on() || self.doc.tree_on() {
+                self.set_doc_mode(ViewMode::Source, cx);
+            }
+            self.target = Some(line);
+            self.scroll_to_target();
         }
         cx.notify();
     }
@@ -90,8 +149,21 @@ mod tests {
         assert_eq!(s.at, 1);
         assert_eq!(s.step(8.0, 1), Some(3));
         assert_eq!(s.step(0.0, -1), Some(9));
+        let lines: Vec<(usize, bool)> = s.lines.iter().map(|(l, m)| (*l, m.error)).collect();
+        assert_eq!(lines, [(2, true), (8, false)]);
         s.recompute(Some("/r/none.rs"));
+        assert!(s.lines.is_empty());
         assert!(s.file.is_none());
         assert_eq!(s.step(0.0, 1), None);
+    }
+
+    #[test]
+    fn files_outside_the_project_are_dropped() {
+        let mut r = run();
+        r.errors.push(Problem { file: "/rx/c.rs".into(), line: 1.0, col: 1.0, message: "m".into(), severity: "error".into() });
+        r.errors.push(Problem { file: "/other/a.rs".into(), line: 1.0, col: 1.0, message: "m".into(), severity: "error".into() });
+        let kept = runs_under(vec![r], "/r");
+        assert!(kept[0].errors.iter().all(|e| e.file.starts_with("/r/")));
+        assert_eq!(kept[0].errors.len(), 3);
     }
 }

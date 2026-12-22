@@ -134,7 +134,7 @@ impl Render for RestorePickerView {
             }
             row = row
                 .child(kit::icon(Icon::Folder, kit::Tone::Secondary, cx))
-                .child(div().flex_1().min_w_0().child(kit::truncate(SharedString::from(name))))
+                .child(div().flex_1().min_w_0().child(kit::truncate(SharedString::from(crate::vm::share::name(cx, &name)))))
                 .child(kit::caption(t_args(cx, "switch.tabs", &[("count", p.sessions.to_string())]), cx));
             if gone {
                 row = row.child(kit::tag(t(cx, "restore.gone"), cx));

@@ -1,4 +1,4 @@
-use super::model::{Note, is_code};
+use super::model::{Note, is_code, side_number};
 use super::view::{ChangesView, Menu};
 use crate::vm::comments::{COMMENTS_MAX, CommentTarget, DiffComment, build_prompt, snippet};
 use crate::vm::pane_input::AnswerOutcome;
@@ -46,8 +46,9 @@ impl ChangesView {
         let (a, b) = self.state.sel_range()?;
         let path = self.state.selected.clone()?;
         let rows = &self.state.diff.rows;
-        let picked: Vec<_> = rows.get(a..=b)?.iter().filter(|r| is_code(r.kind)).collect();
-        let line = |r: &crate::vm::diff::DiffRow| r.new_line.or(r.old_line);
+        let side = self.state.sel_side;
+        let picked: Vec<_> = rows.get(a..=b)?.iter().filter(|r| is_code(r.kind) && side.is_none_or(|s| side_number(r, s).is_some())).collect();
+        let line = |r: &crate::vm::diff::DiffRow| side.map_or_else(|| r.new_line.or(r.old_line), |s| side_number(r, s));
         Some(DiffComment {
             id: self.state.next_id,
             path,
@@ -55,6 +56,7 @@ impl ChangesView {
             end_line: picked.last().and_then(|r| line(r)),
             snippet: snippet(picked.iter().map(|r| r.text.as_str())),
             text: String::new(),
+            side,
             stale: false,
         })
     }
@@ -121,7 +123,9 @@ impl ChangesView {
                         v.persist_notes(cx);
                         Note::Sent(sent_ids.len())
                     }
-                    AnswerOutcome::Unavailable | AnswerOutcome::TextOnly | AnswerOutcome::Changed | AnswerOutcome::Busy | AnswerOutcome::Draft => Note::Key("changes.comment.unavailable"),
+                    AnswerOutcome::Unavailable | AnswerOutcome::TextOnly | AnswerOutcome::Changed | AnswerOutcome::Busy | AnswerOutcome::Draft => {
+                        Note::Key("changes.comment.unavailable")
+                    }
                     AnswerOutcome::Refused => Note::Key("changes.comment.refused"),
                 });
                 cx.notify();

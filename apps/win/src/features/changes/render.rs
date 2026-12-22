@@ -64,8 +64,11 @@ impl ChangesView {
             .child(kit::caption(summary, cx).flex_1().min_w_0())
             .when(s.busy, |d| d.child(kit::icon(Icon::Working, Tone::Tertiary, cx)))
             .when(!compact, |d| {
-                d.child(self.diff_controls(cx))
-                    .child(kit::toggle_button("chg-wrap", Icon::Wrap, self.wrap(cx), cx).tooltip(kit::tip(t(cx, "code.wrap"))).on_click(cx.listener(|this, _, _, cx| this.toggle_wrap(cx))))
+                d.child(self.diff_controls(cx)).child(
+                    kit::toggle_button("chg-wrap", Icon::Wrap, self.wrap(cx), cx)
+                        .tooltip(kit::tip(t(cx, "code.wrap")))
+                        .on_click(cx.listener(|this, _, _, cx| this.toggle_wrap(cx))),
+                )
             })
             .when(s.can_stash(), |d| {
                 d.child(
@@ -74,8 +77,12 @@ impl ChangesView {
                         .on_click(cx.listener(|this, _, window, cx| this.open_stash(window, cx))),
                 )
             })
+            .children(self.review_button(cx))
             .children(self.header.clone())
-            .child(kit::icon_button("chg-reload", Icon::Refresh, cx).tooltip(kit::tip(t(cx, "changes.reload"))).on_click(cx.listener(|this, _, _, cx| this.load(cx))))
+            .child(kit::icon_button("chg-reload", Icon::Refresh, cx).tooltip(kit::tip(t(cx, "changes.reload"))).on_click(cx.listener(|this, _, _, cx| {
+                this.probe_codex(cx);
+                this.load(cx)
+            })))
             .into_any_element()
     }
 
@@ -121,7 +128,11 @@ impl ChangesView {
             return Some(self.secret_layer(hits.clone(), cx));
         }
         let (title, body, ok): (SharedString, SharedString, &str) = match c {
-            Confirm::DiscardFile(f) => (t(cx, "changes.confirm.discardFile"), SharedString::from([vec![f.change.path.clone(), t(cx, super::flow::discard_reason(f.change.kind)).to_string()], f.preview.clone()].concat().join("\n")), "changes.discard"),
+            Confirm::DiscardFile(f) => (
+                t(cx, "changes.confirm.discardFile"),
+                SharedString::from([vec![f.change.path.clone(), t(cx, super::flow::discard_reason(f.change.kind)).to_string()], f.preview.clone()].concat().join("\n")),
+                "changes.discard",
+            ),
             Confirm::DiscardAll(p) => {
                 let shown: Vec<String> = p.changes.iter().take(super::flow::PREVIEW_LINES).map(|f| f.path.clone()).collect();
                 let more = p.changes.len().saturating_sub(shown.len());
@@ -216,7 +227,14 @@ impl Render for ChangesView {
             .flex()
             .flex_col()
             .on_key_down(cx.listener(|this, ev: &KeyDownEvent, window, cx| this.on_key(ev, window, cx)))
-            .on_mouse_down(MouseButton::Left, cx.listener(|this, _, _, cx| if this.close_ctx() { cx.notify() }))
+            .on_mouse_down(
+                MouseButton::Left,
+                cx.listener(|this, _, _, cx| {
+                    if this.close_ctx() {
+                        cx.notify()
+                    }
+                }),
+            )
             .on_mouse_move(cx.listener(|this, ev: &MouseMoveEvent, _, cx| this.text_track(ev, cx)))
             .on_mouse_up(MouseButton::Left, cx.listener(|this, _: &MouseUpEvent, _, cx| this.finish_drag(cx)))
             .on_mouse_up_out(MouseButton::Left, cx.listener(|this, _: &MouseUpEvent, _, cx| this.finish_drag(cx)))

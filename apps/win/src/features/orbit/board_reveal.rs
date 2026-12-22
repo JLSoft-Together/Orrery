@@ -24,7 +24,7 @@ impl OrbitView {
         };
         let mut line = div().flex().items_center().gap(Space::SM).min_w_0().overflow_hidden().text_size(Type::SM);
         if let Some(b) = branch {
-            line = line.child(kit::icon(Icon::Branch, Tone::Tertiary, cx)).child(kit::truncate(SharedString::from(b)).flex_none().max_w(Size::BRANCH_MAX).text_color(th.ink_muted));
+            line = line.child(kit::icon(Icon::Branch, Tone::Tertiary, cx)).child(kit::truncate(SharedString::from(crate::vm::share::name(cx, &b))).flex_none().max_w(Size::BRANCH_MAX).text_color(th.ink_muted));
         }
         match turn {
             Some(tn) => line = self.turn_parts(line, r, &tn, sk, cx),

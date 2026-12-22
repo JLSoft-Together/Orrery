@@ -126,7 +126,8 @@ impl Root {
                     prefs_store::update(cx, |p| p.group_weights = w);
                 }
             }),
-            cx.observe(&workspace, |this, _, cx| {
+            cx.observe_in(&workspace, window, |this, _, window, cx| {
+                this.tips_layout(window, cx);
                 this.sync_host(cx);
                 this.save_last_layout(cx);
             }),

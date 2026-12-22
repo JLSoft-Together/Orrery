@@ -55,6 +55,7 @@ pub fn handler(id: &str) -> Handler {
 
 impl Root {
     pub fn run_cmd(&mut self, id: &str, window: &mut Window, cx: &mut Context<Self>) {
+        self.tips_key(id, cx);
         match handler(id) {
             Handler::Run(c) => self.run(c, window, cx),
             Handler::Palette(k) => self.open_palette(k, window, cx),

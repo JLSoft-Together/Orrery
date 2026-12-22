@@ -84,6 +84,7 @@
   "files.edit.confirm.cancel": "Huỷ",
   "files.edit.leave.blocked": "Xử lý thay đổi trên đĩa trước, rồi mới lưu",
   "files.goto.noWord": "Chưa đi tới được: đặt con trỏ vào một từ trước",
+  "files.goto.noWordWrap": "Đang bật ngắt dòng nên chế độ xem không lấy được từ tại con trỏ. Tắt ngắt dòng hoặc bấm Sửa rồi nhấn F12.",
   "files.split.tip": "Xem trước markdown cạnh editor",
   "files.problems.summary": "{errors} lỗi, {warnings} cảnh báo ({label})",
   "files.problems.prev": "Lỗi trước (Shift+F8)",

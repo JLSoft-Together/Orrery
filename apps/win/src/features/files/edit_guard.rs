@@ -37,20 +37,25 @@ impl FilesView {
             return;
         }
         e.checking = true;
-        let (id, path) = (e.id, e.path.clone());
+        let (id, path, writes) = (e.id, e.path.clone(), e.writes);
         let hub = crate::vm::channels::hub(cx);
         let task = cx.background_spawn(async move { read_disk(&*hub, &path) });
         cx.spawn(async move |this, cx| {
             let next = task.await;
-            let _ = this.update(cx, |v, cx| v.disk_checked(id, forced, retry, next, cx));
+            let _ = this.update(cx, |v, cx| v.disk_checked((id, writes), forced, retry, next, cx));
         })
         .detach();
     }
 
-    fn disk_checked(&mut self, id: u64, forced: bool, retry: bool, next: Option<DiskView>, cx: &mut Context<Self>) {
+    fn disk_checked(&mut self, (id, writes): (u64, u64), forced: bool, retry: bool, next: Option<DiskView>, cx: &mut Context<Self>) {
         let Some(e) = self.edit.as_mut().filter(|e| e.id == id) else { return };
         if e.session.saving.is_some() {
             e.checking = false;
+            return;
+        }
+        if e.writes != writes {
+            e.checking = false;
+            self.run_check(forced, retry, cx);
             return;
         }
         let Some(view) = next.filter(DiskView::is_text) else {
@@ -166,6 +171,9 @@ impl FilesView {
         if field("error", "exists") {
             e.session.finish_save(rev, false);
             e.leave_after_save = false;
+            if let Some(done) = e.waiting.take() {
+                done(false, cx);
+            }
             self.check_disk(true, cx);
             return;
         }
@@ -174,10 +182,53 @@ impl FilesView {
             e.session.finish_save(rev, false);
             e.leave_after_save = false;
             e.note = Some(EditNote::Failed("files.edit.err.failed"));
+            if let Some(done) = e.waiting.take() {
+                done(false, cx);
+            }
             cx.notify();
             return;
         }
         let (path, text) = (e.path.clone(), e.editor.read(cx).text());
         request(cx, "ccm:file-write", recreate_args(&path, &text), move |v: &mut FilesView, reply, cx| v.saved(id, rev, reply, cx));
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::vm::channels::{ChannelHub, FakeChannels};
+    use crate::vm::files::LocalFileSource;
+    use gpui::{EntityInputHandler, TestAppContext};
+    use std::sync::Arc;
+
+    fn read(text: &str, mtime: f64) -> Value {
+        json!({"kind": "text", "path": "/r/a.rs", "text": text, "size": text.len(), "mtimeMs": mtime})
+    }
+
+    #[gpui::test]
+    fn a_disk_read_older_than_the_last_save_is_dropped_and_read_again(cx: &mut TestAppContext) {
+        let fake = Arc::new(FakeChannels::default().with("ccm:read-file", read("old\n", 1.0)).with("ccm:file-write", json!({"ok": true, "mtimeMs": 2.0})));
+        let hub = fake.clone();
+        cx.update(|cx| crate::window::main_win::install_globals(&crate::boot::args::StartOpts { prefs: false, ..Default::default() }, false, cx));
+        cx.update(|cx| cx.set_global(ChannelHub(hub)));
+        let (view, cx) = cx.add_window_view(|_, cx| FilesView::new("/r".into(), Arc::new(LocalFileSource), cx));
+        view.update(cx, |v, cx| v.open_file("/r/a.rs", None, cx));
+        cx.run_until_parked();
+        view.update(cx, |v, cx| v.begin_edit(cx));
+        cx.run_until_parked();
+        let editor = view.read_with(cx, |v, _| v.editor().cloned()).expect("editor");
+        cx.update(|window, app| editor.update(app, |e, cx| e.replace_text_in_range(None, "new ", window, cx)));
+        view.update(cx, |v, cx| v.save(cx));
+        cx.run_until_parked();
+        fake.set("ccm:read-file", read("new old\n", 2.0));
+        let stale = super::super::edit_model::parse_view(&read("old\n", 1.0));
+        view.update(cx, |v, cx| {
+            let id = v.edit.as_ref().map(|e| e.id).expect("edit");
+            v.disk_checked((id, 0), false, true, stale, cx);
+        });
+        assert_eq!(view.read_with(cx, |v, cx| v.edit_text(cx)).as_deref(), Some("new old\n"));
+        cx.run_until_parked();
+        assert_eq!(view.read_with(cx, |v, cx| v.edit_text(cx)).as_deref(), Some("new old\n"));
+        assert!(view.read_with(cx, |v, _| v.edit_note().is_none()));
     }
 }

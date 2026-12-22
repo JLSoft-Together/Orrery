@@ -27,6 +27,8 @@ pub enum RunTool {
     Toolchain,
     Scripts,
     Libs,
+    ReleaseCheck,
+    Shots,
 }
 
 pub struct RunView {

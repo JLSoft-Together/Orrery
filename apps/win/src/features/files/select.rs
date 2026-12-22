@@ -11,6 +11,7 @@ const AUTO_TICK: Duration = Duration::from_millis(60);
 #[derive(Default)]
 pub(super) struct FileSel {
     pub sel: Option<DiffSel>,
+    pub caret: Option<TextPos>,
     pub dragging: bool,
     pub claimed: bool,
     pub hold: i32,
@@ -39,6 +40,7 @@ impl FileSel {
 
     pub fn reset(&mut self) {
         self.sel = None;
+        self.caret = None;
         self.claimed = false;
         self.stop_drag();
     }
@@ -129,7 +131,7 @@ impl FilesView {
         }
         let DiffItem::Row(r) = self.items.get(ix)? else { return None };
         let end = kit::shown_end(&r.text);
-        let x = at.x - self.fsel.area.get().origin.x - self.code.offset_x() - kit::code_text_left_for(self.lines.len());
+        let x = at.x - self.fsel.area.get().origin.x - self.code.offset_x() - kit::code_text_left_for(self.lines.len()) - self.hist.blame_offset() - kit::mark_slot(&self.problems.lines);
         let col = kit::diff_col_at(window, &r.text[..end], x);
         Some(TextPos { item: ix, col: kit::clamp_pos_to_line(col, end, r.text.len()) })
     }
@@ -152,6 +154,7 @@ impl FilesView {
             Press::Caret => DiffSel::caret(pos),
         };
         self.fsel.sel = Some(sel);
+        self.fsel.caret = (!wrap && !self.doc.md_on()).then_some(pos);
         self.fsel.dragging = ev.click_count < 2;
         self.fsel.last_hit = None;
         self.fsel.press = Some(ev.position);

@@ -165,7 +165,8 @@ mod tests {
             .map(|f| std::fs::read_to_string(format!("{}/src/features/settings/{f}.rs", env!("CARGO_MANIFEST_DIR"))).expect("read page source"))
             .collect::<Vec<_>>()
             .join("\n");
-        for d in pref_defs::DEFS {
+        const NO_PLAYBACK_ON_WIN: [&str; 1] = ["sound"];
+        for d in pref_defs::DEFS.iter().filter(|d| !NO_PLAYBACK_ON_WIN.contains(&d.id)) {
             assert!(sources.contains(&format!("\"{}\"", d.id)), "no page renders {}", d.id);
         }
     }

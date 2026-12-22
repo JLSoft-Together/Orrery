@@ -201,7 +201,7 @@ impl Render for AgentDataView {
             .w(Dialog::W_XL)
             .max_h(Size::MODAL_H)
             .child(kit::modal_head(Icon::Agent, t(cx, "disk.agent.title"), cx))
-            .child(div().id("agentdata-body").flex_1().min_h_0().overflow_y_scroll().px(Dialog::PAD).py(Space::SM).child(self.body(cx)))
+            .child(div().id("agentdata-body").flex_1().min_h_0().overflow_y_scroll().track_scroll(&self.scroll).px(Dialog::PAD).py(Space::SM).child(self.body(cx)))
             .child(foot)
     }
 }

@@ -30,7 +30,7 @@ fn parse(text: &str) -> Option<Hunk> {
         let line = body[i];
         let kind = line.chars().next()?;
         let no_eol = body.get(i + 1).map(|n| n.starts_with('\\')).unwrap_or(false);
-        let mut raw = line[kind.len_utf8()..].as_bytes().to_vec();
+        let mut raw = line.as_bytes()[kind.len_utf8()..].to_vec();
         if !no_eol {
             raw.push(b'\n');
         }

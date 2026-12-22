@@ -27,5 +27,6 @@
   "run.apkc.retry": "So lại",
   "run.apkc.failed": "Không so được",
   "run.apkc.files": "File",
-  "devices.noAvd": "Chưa có máy ảo nào. Tạo trong Android Studio."
+  "devices.noAvd": "Chưa có máy ảo nào. Tạo trong Android Studio.",
+  "settingsW10.quietGroup": "Giờ yên lặng"
 }

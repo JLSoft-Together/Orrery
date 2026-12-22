@@ -30,3 +30,12 @@ fn a_failed_connect_shows_the_translated_text_not_the_error_code() {
     let bare = parse_dev_result(&serde_json::json!({"ok": false}));
     assert_eq!(failure_text(&bare, &|k| k.to_owned(), "fallback"), "fallback");
 }
+
+#[test]
+fn an_online_row_is_static_done_not_the_spinning_working_status() {
+    use orrery_win::vm::devices_caption::connection_status;
+    use orrery_win::vm::status::Status;
+    assert_eq!(connection_status(true), Status::Done);
+    assert_eq!(connection_status(false), Status::Idle);
+    assert!(!matches!(Status::Done.icon(), orrery_win::ui::icons::Icon::Working));
+}

@@ -84,14 +84,18 @@ impl SettingsView {
         if self.env.terminals {
             events.push(self.flag_row("clash", true, cx));
         }
-        let mut sound = vec![self.flag_row("sound", true, cx)];
+        let mut sound = Vec::new();
         if self.env.notify_data {
             sound.push(self.flag_row("quiet", true, cx));
             sound.push(self.time_row("quietFrom", p.flag("quiet"), cx));
             sound.push(self.time_row("quietTo", p.flag("quiet"), cx));
             sound.push(self.count_row("idle", &minutes_label, cx));
         }
-        vec![(t(cx, "settingsV79.channels"), channels), (t(cx, "settingsV79.eventsTitle"), events), (t(cx, "settingsV79.soundGroup"), sound)]
+        let mut groups = vec![(t(cx, "settingsV79.channels"), channels), (t(cx, "settingsV79.eventsTitle"), events)];
+        if !sound.is_empty() {
+            groups.push((t(cx, "settingsW10.quietGroup"), sound));
+        }
+        groups
     }
 
     pub(in crate::features::settings) fn group_card(&self, title: SharedString, rows: Vec<Div>, cx: &mut Context<Self>) -> Div {

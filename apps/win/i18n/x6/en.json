@@ -27,5 +27,6 @@
   "run.apkc.retry": "Compare again",
   "run.apkc.failed": "Cannot compare",
   "run.apkc.files": "Files",
-  "devices.noAvd": "No virtual devices. Create one in Android Studio."
+  "devices.noAvd": "No virtual devices. Create one in Android Studio.",
+  "settingsW10.quietGroup": "Quiet hours"
 }

@@ -15,7 +15,7 @@ impl DevicesView {
         let key = r.key.clone();
         let sel = self.selection.contains(&r.key);
         let online = r.is_online();
-        let st = if online { Status::Working } else { Status::Idle };
+        let st = crate::vm::devices_caption::connection_status(online);
         let renaming = r.adb.as_ref().is_some_and(|a| self.renaming() == Some(a.id.as_str()));
         let title = if renaming {
             self.rename_box(cx)

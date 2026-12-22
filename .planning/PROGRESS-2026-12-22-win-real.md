@@ -179,6 +179,19 @@ LOW chưa sửa:
 
 Kiểm: `cargo test --locked -j 4` ở `apps/win` 2633 pass, 0 fail, 2 ignored; core-desk `adb_track_frames` 1 pass; clippy win sạch; clippy core-desk `-D warnings` đỏ 2 chỗ có từ trước, không phải của W9 (`devices/bundle_stage.rs:38` `mut` thừa, `preview/hunk_apply.rs:33` `sliced_string_as_bytes`); `npm run qa` 8/9, chỉ đỏ `layer-rules::ffi_swift_uses_only_facade` (của máy mac).
 
+## W10. Dọn 6 mục LOW còn lại (ĐẠT, chưa lái bằng e2e)
+
+Kiểm bằng đọc code + test + clippy; chưa chụp ảnh e2e (layout thuần, bản e2e không dựng lại).
+
+1. Agent data: `features/disk/agentdata.rs` `show_note` đặt note rồi cuộn thân dialog về đầu (`scroll: ScrollHandle`, `track_scroll` ở `agentdata_render.rs`). Dùng cho kết quả Strip / Clean, lỗi dừng, lỗi quét bận.
+2. Devices: hàng điện thoại Online dùng `Status::Done` (icon check, màu `done`) qua `vm/devices_caption::connection_status`; Offline vẫn `Idle`. Spinner chỉ còn ở banner đang chạy. Test `devices_w4b::an_online_row_is_static_done_*`.
+3. `Ctrl+K`: giữ cho terminal (chuỗi `^K` xoá tới cuối dòng), đúng spec golden `sk_palette_chord` và changelog ("Ctrl+Shift+K palette inside terminals"). Phím tài liệu hoá `paletteTerm` = `Ctrl+Shift+K` có sẵn trong bảng phím Settings và keymap win; thêm test `ui::keymap::palette_is_ctrl_k_outside_the_terminal_and_ctrl_shift_k_inside_it`. Chưa bấm thử trong app.
+4. `ccm.sound`: win không có playback âm thanh nào, nên bỏ hàng công tắc ở Settings > Notify (nhóm còn lại đổi tên "Quiet hours" / "Giờ yên lặng", key `settingsW10.quietGroup` ở `i18n/x6`). Def `sound` giữ trong `pref_defs` để đồng bộ với core / mac; test `every_def_is_rendered_by_a_page` loại `sound`.
+5. Clippy core-desk sạch: `devices/bundle_stage.rs` (`mut builder` chỉ cần trên unix, tách theo `cfg`), `preview/hunk_apply.rs` (`line.as_bytes()[n..]`). `host-core` `rustls::crypto::ring::default_provider` deprecated từ rustls 0.23.48 ("no post-quantum"): không có hàm thay thế trong backend `ring`, chỉ có đường `aws-lc-rs` (đổi dependency), nên để nguyên.
+6. Sheet kit: hàng `wrap` có detail dùng `h_auto` + `min_h` + `whitespace_normal` (`ui/kit/sheet_render.rs`), detail dài xuống dòng, không còn bị cắt / dính hàng kế.
+
+Kiểm: `apps/win` 1441 lib + 1108 suite + các bin khác pass, 0 fail; core-desk 833 lib + test khác pass; clippy win `-D warnings` sạch (chỉ còn cảnh báo deprecated của host-core, không phải code win); `npm run qa` 8/9, chỉ đỏ `layer-rules::ffi_swift_uses_only_facade` (máy mac).
+
 ## Quyết định chủ nhân
 
 - 22/12: đồng ý build bộ cài release ở W7 (`npm run dist:native -- --win --preview`). Chủ nhân tự bấm cài.

@@ -6,6 +6,7 @@ use super::sheet::{SheetModel, SheetRow, SheetState, SheetView};
 use super::status::{status_label, tag};
 use super::surface::{empty_state, shimmer};
 use super::text::{Tone, caption, truncate};
+use crate::ui::shape;
 use crate::ui::tokens::parts::Dialog;
 use crate::ui::tokens::{Size, Space};
 use gpui::{AnyElement, Context, IntoElement, KeyDownEvent, Render, SharedString, Window, div, prelude::*};
@@ -16,6 +17,9 @@ impl<M: SheetModel> SheetView<M> {
     fn row_el(&self, i: usize, r: &SheetRow, cx: &mut Context<Self>) -> AnyElement {
         let sel = self.selected.contains(&r.id);
         let mut row = list_row((SharedString::from(format!("sheet-row-{}", self.model.id())), i), sel, cx).gap(Space::MD);
+        if r.wrap && r.detail.is_some() {
+            row = row.h_auto().min_h(shape::row_h(cx)).py(Space::XS);
+        }
         if r.selectable {
             let id = r.id.clone();
             row = row.child(checkbox(("sheet-check", i), sel, !self.busy, cx).on_click(cx.listener(move |this, _, _, cx| this.toggle(&id, cx))));
@@ -26,7 +30,7 @@ impl<M: SheetModel> SheetView<M> {
         let mut text = div().flex_1().min_w_0().flex().flex_col().child(truncate(SharedString::from(r.title.clone())));
         if let Some(d) = &r.detail {
             let line = caption(SharedString::from(d.clone()), cx);
-            text = text.child(if r.wrap { line } else { line.overflow_hidden().whitespace_nowrap().text_ellipsis() });
+            text = text.child(if r.wrap { line.whitespace_normal() } else { line.overflow_hidden().whitespace_nowrap().text_ellipsis() });
         }
         row = row.child(text);
         if let Some(b) = &r.badge {

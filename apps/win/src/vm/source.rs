@@ -16,7 +16,7 @@ pub enum Conn {
 pub enum SourceMsg {
     Conn(Conn),
     Events(Vec<Event>),
-    Host(HostFeed),
+    Host(Box<HostFeed>),
     Touched(Touched),
     Screen { terminal_id: String, ansi: String },
 }

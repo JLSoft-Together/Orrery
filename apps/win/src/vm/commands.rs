@@ -11,6 +11,12 @@ pub enum CoreCommand {
     Note { id: String, note: Option<String> },
     Snooze { id: String, minutes: Option<i64> },
     JobStop { id: String },
+    HistoryGet,
+    TimelineGet,
+    HeatmapGet,
+    ToolStatsGet,
+    PromptSearchStart { id: String, query: String, days: u32 },
+    PromptSearchCancel { id: String },
     Notify(serde_json::Value),
 }
 
@@ -23,6 +29,12 @@ impl CoreCommand {
             CoreCommand::Note { id, note } => json!({"type": "terminal.note", "terminalId": id, "note": note}),
             CoreCommand::Snooze { id, minutes } => json!({"type": "terminal.snooze", "terminalId": id, "minutes": minutes}),
             CoreCommand::JobStop { id } => json!({"type": "job.stop", "jobId": id}),
+            CoreCommand::HistoryGet => json!({"type": "history.get"}),
+            CoreCommand::TimelineGet => json!({"type": "timeline.get"}),
+            CoreCommand::HeatmapGet => json!({"type": "heatmap.get"}),
+            CoreCommand::ToolStatsGet => json!({"type": "toolstats.get", "days": 30, "project": null}),
+            CoreCommand::PromptSearchStart { id, query, days } => json!({"type": "promptSearch.start", "searchId": id, "query": query, "days": days, "project": null}),
+            CoreCommand::PromptSearchCancel { id } => json!({"type": "promptSearch.cancel", "searchId": id}),
             CoreCommand::Notify(patch) => {
                 let mut v = patch.clone();
                 v["type"] = json!(super::dto::NOTIFY_UPDATE);

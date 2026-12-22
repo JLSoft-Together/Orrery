@@ -1,3 +1,4 @@
+use super::history_feed::HistoryFeed;
 use serde::Deserialize;
 use serde_json::Value;
 use std::collections::BTreeMap;
@@ -60,6 +61,7 @@ pub struct HostFeed {
     pub rail: Option<RailPart>,
     pub inbox: Option<Vec<InboxEntry>>,
     pub usage: Option<Value>,
+    pub history: HistoryFeed,
 }
 
 impl HostFeed {
@@ -81,6 +83,8 @@ pub struct HostView {
     pub rail_order: Vec<String>,
     pub inbox: Vec<InboxEntry>,
     pub usage: Option<Value>,
+    pub history: HistoryFeed,
+    pub history_rev: u64,
 }
 
 fn replace<T: PartialEq>(slot: &mut T, next: T) -> bool {
@@ -117,6 +121,10 @@ impl HostView {
                 changed = true;
             }
             self.usage = Some(u);
+        }
+        if self.history.merge(feed.history) {
+            self.history_rev += 1;
+            changed = true;
         }
         changed
     }

@@ -58,6 +58,21 @@ impl Root {
                 });
                 self.arm_resume(cx);
             }
+            "recap.csv" => {
+                let saving = crate::features::history::save_csv(payload, cx);
+                cx.spawn(async move |this, cx| {
+                    let saved = saving.await;
+                    let _ = this.update(cx, |root, cx| {
+                        let key = match saved {
+                            crate::features::history::Saved::Done => "x2.recap.saved",
+                            crate::features::history::Saved::Failed => "x2.recap.saveFailed",
+                            crate::features::history::Saved::Cancelled => return,
+                        };
+                        root.note_toast(crate::ui::i18n::t(cx, key).to_string(), cx);
+                    });
+                })
+                .detach();
+            }
             "resume.cancel" => {
                 prefs_store::update(cx, |p| resume::without(&mut p.resume, payload));
                 self.arm_resume(cx);

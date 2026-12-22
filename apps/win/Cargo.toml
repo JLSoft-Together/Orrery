@@ -33,6 +33,10 @@ name = "fix_1216_core"
 path = "tests/fix_1216_core.rs"
 
 [[test]]
+name = "history_x2_core"
+path = "tests/history_x2_core.rs"
+
+[[test]]
 name = "host_ui"
 path = "tests/host_ui.rs"
 

@@ -130,6 +130,8 @@ mod fix_1216;
 mod fix_1217;
 #[path = "../fix_1218.rs"]
 mod fix_1218;
+#[path = "../history_x2.rs"]
+mod history_x2;
 #[path = "../git_log.rs"]
 mod git_log;
 #[path = "../gitlog_w2.rs"]

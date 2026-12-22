@@ -11,6 +11,9 @@ impl Root {
                 let cwd = self.workspace.read(cx).active_cwd(cx);
                 run.update(cx, |r, cx| r.set_root(cwd, cx));
             }
+            if let Ok(history) = v.clone().downcast::<crate::features::history::HistoryView>() {
+                history.update(cx, |h, cx| h.appeared(cx));
+            }
             return;
         }
         let view: Option<gpui::AnyView> = match page {
@@ -19,6 +22,7 @@ impl Root {
                 let sub = cx.subscribe_in(&v, window, |this, _, ev: &crate::features::history::HistoryEvent, window, cx| match ev {
                     crate::features::history::HistoryEvent::OpenSession(id) => this.open_session(id, window, cx),
                     crate::features::history::HistoryEvent::OpenRecap => this.open_recap(window, cx),
+                    crate::features::history::HistoryEvent::Resume(req) => this.resume_session(req, window, cx),
                 });
                 self.keep(sub);
                 Some(v.into())
@@ -74,6 +78,15 @@ impl Root {
         let n = clash_notice(&fresh, cx);
         self.services.notifier.post(&n);
         self.posted.push(n);
+    }
+
+    pub fn resume_session(&mut self, req: &crate::vm::launch::LaunchRequest, window: &mut Window, cx: &mut Context<Self>) {
+        self.show_page(Page::Workspace, window, cx);
+        self.workspace.update(cx, |w, cx| {
+            if !req.command().is_some_and(|c| w.focus_command(&c, window, cx)) {
+                w.launch(req, window, cx);
+            }
+        });
     }
 
     pub fn fill_active_agent(&mut self, text: String, cx: &mut Context<Self>) {

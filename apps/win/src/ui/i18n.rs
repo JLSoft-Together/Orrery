@@ -1,7 +1,7 @@
 use gpui::{App, Global, SharedString};
 use ui_base::i18n::{Args, Catalog, Locale};
 
-const EN: [&str; 22] = [
+const EN: [&str; 23] = [
     include_str!("../../i18n/en.json"),
     include_str!("../../i18n/p8/en.json"),
     include_str!("../../i18n/p9/en.json"),
@@ -24,8 +24,9 @@ const EN: [&str; 22] = [
     include_str!("../../i18n/w1p/en.json"),
     include_str!("../../i18n/dr/en.json"),
     include_str!("../../i18n/x1/en.json"),
+    include_str!("../../i18n/x2/en.json"),
 ];
-const VI: [&str; 22] = [
+const VI: [&str; 23] = [
     include_str!("../../i18n/vi.json"),
     include_str!("../../i18n/p8/vi.json"),
     include_str!("../../i18n/p9/vi.json"),
@@ -48,9 +49,10 @@ const VI: [&str; 22] = [
     include_str!("../../i18n/w1p/vi.json"),
     include_str!("../../i18n/dr/vi.json"),
     include_str!("../../i18n/x1/vi.json"),
+    include_str!("../../i18n/x2/vi.json"),
 ];
 
-pub const FILES: [(&str, &str); 22] = [
+pub const FILES: [(&str, &str); 23] = [
     ("i18n/en.json", "i18n/vi.json"),
     ("i18n/p8/en.json", "i18n/p8/vi.json"),
     ("i18n/p9/en.json", "i18n/p9/vi.json"),
@@ -73,6 +75,7 @@ pub const FILES: [(&str, &str); 22] = [
     ("i18n/w1p/en.json", "i18n/w1p/vi.json"),
     ("i18n/dr/en.json", "i18n/dr/vi.json"),
     ("i18n/x1/en.json", "i18n/x1/vi.json"),
+    ("i18n/x2/en.json", "i18n/x2/vi.json"),
 ];
 
 pub struct I18n {

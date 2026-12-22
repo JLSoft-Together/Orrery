@@ -296,6 +296,14 @@ impl WorkspaceView {
         self.after_change(window, cx);
     }
 
+    pub fn focus_command(&mut self, command: &str, window: &mut Window, cx: &mut Context<Self>) -> bool {
+        let found = self.layout.focus_command(command);
+        if found {
+            self.after_change(window, cx);
+        }
+        found
+    }
+
     pub fn open_sessions(&self) -> std::collections::HashSet<String> {
         self.layout
             .groups

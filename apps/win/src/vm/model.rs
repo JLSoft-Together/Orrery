@@ -228,7 +228,7 @@ impl VmModel {
                         super::prefs_store::mirror_notify(cx, &n);
                         changed = true;
                     }
-                    let host_changed = self.host.apply(feed);
+                    let host_changed = self.host.apply(*feed);
                     host_dirty |= host_changed;
                     changed |= host_changed;
                 }

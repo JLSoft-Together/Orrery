@@ -155,7 +155,7 @@ pub fn sink(tx: Sender<SourceMsg>, resync: Resync) -> Box<dyn Fn(Frame) + Send +
             let _ = tx.try_send(SourceMsg::Events(out.events));
         }
         if !out.host.is_empty() {
-            let _ = tx.try_send(SourceMsg::Host(out.host));
+            let _ = tx.try_send(SourceMsg::Host(Box::new(out.host)));
         }
         if !touched.is_empty() {
             let _ = tx.try_send(SourceMsg::Touched(touched));

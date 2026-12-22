@@ -208,6 +208,16 @@ impl Layout {
     }
 }
 
+impl Layout {
+    pub fn focus_command(&mut self, command: &str) -> bool {
+        let found = self.groups.iter().enumerate().find_map(|(g, grp)| grp.tabs.iter().position(|t| matches!(&t.kind, TabKind::Local(l) if l.command.as_deref() == Some(command))).map(|i| (g, i)));
+        let Some((g, i)) = found else { return false };
+        self.groups[g].active = i;
+        self.focused = g;
+        true
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

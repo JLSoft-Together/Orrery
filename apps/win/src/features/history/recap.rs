@@ -5,7 +5,7 @@ use crate::vm::dto::UsageBucket as DtoBucket;
 use crate::vm::tree::project_name;
 use crate::vm::usage::compact;
 use core_vm::derive::local::{FixedZone, day_key, shift_day};
-use core_vm::derive::recap::{PeriodTotals, Recap, RecapInput, UsageBucket, build_recap, period_days, period_totals};
+use core_vm::derive::recap::{PeriodTotals, Recap, RecapInput, UsageBucket, build_recap, period_days, period_totals, recap_csv};
 use gpui::{App, SharedString};
 use serde_json::Value;
 use std::collections::HashMap;
@@ -40,22 +40,42 @@ pub struct RecapSheet {
     pub span: usize,
     pub recap: Option<Recap>,
     pub previous: Option<PeriodTotals>,
+    history: Vec<Value>,
 }
 
 impl RecapSheet {
     pub fn new(buckets: &[DtoBucket], now_ms: i64, offset_min: i32) -> RecapSheet {
         let today = day_key(now_ms, &FixedZone(offset_min));
         let names = buckets.iter().map(|b| (b.project.clone(), if b.project.is_empty() { "~".to_owned() } else { project_name(&b.project) })).collect();
-        let mut s = RecapSheet { buckets: buckets.iter().map(convert).collect(), names, now_ms, offset_min, day: today.clone(), today, span: 1, recap: None, previous: None };
+        let mut s = RecapSheet { buckets: buckets.iter().map(convert).collect(), names, now_ms, offset_min, day: today.clone(), today, span: 1, recap: None, previous: None, history: Vec::new() };
         s.compute();
         s
     }
 
+    pub fn with_history(mut self, records: Vec<Value>) -> RecapSheet {
+        self.history = records;
+        self.compute();
+        self
+    }
+
+    pub fn file_tag(&self) -> String {
+        if self.span == 1 { self.day.clone() } else { format!("week-{}", self.day) }
+    }
+
+    pub fn has_data(&self) -> bool {
+        self.recap.as_ref().is_some_and(|r| r.tokens.messages > 0 || !r.ended.is_empty())
+    }
+
+    pub fn csv(&self) -> Option<String> {
+        self.recap.as_ref().filter(|_| self.has_data()).map(recap_csv)
+    }
+
     pub fn compute(&mut self) {
+        let records: Vec<_> = self.history.iter().filter_map(|v| serde_json::from_value(v.clone()).ok()).collect();
         let names = &self.names;
         let project_of = |dir: &str| names.get(dir).cloned().unwrap_or_else(|| dir.to_owned());
         let zone = FixedZone(self.offset_min);
-        let recap = build_recap(&RecapInput { day: &self.day, span: self.span, buckets: &self.buckets, project_of: &project_of, history: &[], timeline: None, response: None, now_ms: self.now_ms, zone: &zone });
+        let recap = build_recap(&RecapInput { day: &self.day, span: self.span, buckets: &self.buckets, project_of: &project_of, history: &records, timeline: None, response: None, now_ms: self.now_ms, zone: &zone });
         let before = period_days(&self.day, self.span * 2);
         self.previous = Some(period_totals(&self.buckets, &before[..self.span])).filter(|p| p.tokens > 0);
         self.recap = Some(recap);
@@ -116,6 +136,9 @@ impl SheetModel for RecapSheet {
             (t(cx, "history.recap.output"), SharedString::from(compact(r.tokens.output))),
             (t(cx, "history.recap.messages"), SharedString::from(r.tokens.messages.to_string())),
         ];
+        if !r.ended.is_empty() {
+            v.push((t(cx, "x2.recap.ended"), SharedString::from(r.ended.len().to_string())));
+        }
         if let Some(p) = change_pct(self.total(), self.previous.map_or(0, |p| p.tokens)) {
             v.push((t(cx, "history.recap.change"), SharedString::from(format!("{p:+}%"))));
         }
@@ -139,6 +162,7 @@ impl SheetModel for RecapSheet {
             SheetAct::new("prev", t(cx, "history.recap.prev"), ButtonKind::Ghost).icon(Icon::ArrowLeft),
             SheetAct::new("next", t(cx, "history.recap.next"), ButtonKind::Ghost).enabled(self.day < self.today),
             SheetAct::new("today", t(cx, "history.recap.today"), ButtonKind::Secondary).enabled(self.day != self.today),
+            SheetAct::new("csv", t(cx, "x2.recap.csv"), ButtonKind::Ghost).icon(Icon::Download).enabled(self.has_data()),
         ]
     }
     fn act(&mut self, act: &str, _: Option<&str>, _: &[String], _: &str, _: &App) -> Step {
@@ -146,6 +170,7 @@ impl SheetModel for RecapSheet {
             "prev" => self.step(true),
             "next" => self.step(false),
             "today" => self.day = self.today.clone(),
+            "csv" => return self.csv().map_or(Step::Nothing, |csv| Step::Event("recap.csv", super::export::payload(&self.file_tag(), &csv))),
             _ => return Step::Nothing,
         }
         Step::Reload
@@ -184,5 +209,22 @@ mod tests {
         s.compute();
         assert_eq!((s.total(), s.recap.as_ref().unwrap().per_day.len()), (200, 7));
         assert_eq!(change_pct(1, 0), None);
+    }
+
+    #[test]
+    fn csv_lists_ended_sessions_of_the_period_and_defuses_formulas() {
+        let now = 1_766_300_000_000i64;
+        let today = day_key(now, &FixedZone(0));
+        let at = jiff::Timestamp::from_millisecond(now).unwrap().to_string();
+        let record = |title: &str, ended: &str| serde_json::json!({"id": title, "title": title, "cwd": "@cwd", "endedAt": ended, "inputTokens": 1, "outputTokens": 2, "cacheReadTokens": 3, "subagents": 0});
+        let s = RecapSheet::new(&[], now, 0);
+        assert_eq!(s.csv(), None);
+        let s = s.with_history(vec![record("=1+1", &at), record("say \"hi\",\nbye", &at), record("-old", "2020-01-01T00:00:00Z"), serde_json::json!({"title": "broken"})]);
+        let csv = s.csv().unwrap();
+        assert!(csv.starts_with("title,cwd,branch"));
+        assert!(csv.contains("\r\n'=1+1,'@cwd,"), "{csv}");
+        assert!(csv.contains("\"say \"\"hi\"\",\nbye\""), "{csv}");
+        assert!(!csv.contains("-old"));
+        assert_eq!(s.file_tag(), today);
     }
 }

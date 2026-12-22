@@ -68,6 +68,7 @@ pub mod git_remote;
 pub mod git_sample;
 pub mod git_write;
 pub mod heatmap;
+pub mod history_feed;
 pub mod host_tree;
 pub mod host_usage;
 pub mod host_view;

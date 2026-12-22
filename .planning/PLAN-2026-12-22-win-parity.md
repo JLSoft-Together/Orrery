@@ -7,8 +7,8 @@ Chủ nhân: "Làm tiếp phần win". Soát bằng cách so `ui-api/src/channel
 | WP | Nội dung | Vùng file | i18n | Model | Review | Trạng thái |
 |---|---|---|---|---|---|---|
 | X1 | Devices: xem DB (`appdata-db-*`), xem / sửa / khôi phục prefs (`appdata-prefs-*`), alias, tìm máy trong mạng, nối nhiều máy, ngắt, chuyển Wi-Fi, bỏ máy, tự nối, mở app, xoá dữ liệu app, huỷ / bỏ bản quay | `features/devices/` | `x1` | sonnet | opus | XONG |
-| X2 | History: tìm prompt toàn lịch sử, timeline, mục chưa dùng, feed session đã kết thúc, xuất CSV recap | `features/history/` | `x2` | sonnet | sonnet | GIAO |
-| X3 | Disk: Organize thêm / bỏ nguồn, sửa rules, junk; Agent data strip / move / undo / xoá bản gốc / bỏ / huỷ | `features/disk/` | `x3` | sonnet | opus | CHỜ |
+| X2 | History: tìm prompt toàn lịch sử, timeline, mục chưa dùng, feed session đã kết thúc, xuất CSV recap | `features/history/` | `x2` | sonnet | sonnet | XONG |
+| X3 | Disk: Organize thêm / bỏ nguồn, sửa rules, junk; Agent data strip / move / undo / xoá bản gốc / bỏ / huỷ | `features/disk/` | `x3` | sonnet | opus | GIAO |
 | X4 | Lịch sử lệnh của terminal (`cmdhist-*`, có guard), chip phiên bản CLI (`cli-versions`), các phím còn NO_OP | `features/workspace/`, `term/`, `features/statusbar/`, `app/keymap_cmd.rs` | `x4` | sonnet | sonnet | CHỜ |
 | X5 | So hai đoạn chữ, so hai agent / giữ bên nào (`wt-compare`, `wt-file-diff`, `wt-take`), checkpoint hunk so với cây làm việc | `features/changes/`, `features/worktree/`, `features/agent/` | `x5` | sonnet | opus | CHỜ |
 | X6 | Run: nhập config (`run-config-import`), giả lập (`run-emulators`, `run-launch-emulator`), Build check / lịch sử / so bản build (`build-*`), `apk-compare` | `features/run/` | `x6` | sonnet | sonnet | CHỜ |

@@ -114,7 +114,8 @@ impl Root {
         let now = jiff::Timestamp::now();
         let offset = jiff::tz::TimeZone::system().to_offset(now).seconds() / 60;
         let buckets: Vec<_> = self.vm.read(cx).state.usage.buckets.values().cloned().collect();
-        self.open_sheet("recap", crate::features::history::RecapSheet::new(&buckets, now.as_millisecond(), offset), String::new(), window, cx);
+        let ended = self.vm.read(cx).host.history.sessions.clone().unwrap_or_default();
+        self.open_sheet("recap", crate::features::history::RecapSheet::new(&buckets, now.as_millisecond(), offset).with_history(ended), String::new(), window, cx);
     }
 
     pub fn open_device_tool(&mut self, tool: DeviceTool, serial: String, name: String, window: &mut Window, cx: &mut Context<Self>) {

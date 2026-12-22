@@ -1,5 +1,6 @@
 use super::dto::Event;
 use super::feed::{Memo, Parts, UsageParts, events};
+use super::history_feed::HistoryFeed;
 use super::host_view::{HostFeed, HostHeader, InboxEntry, RailHeadView, RailPart};
 use host_core::facade::{Frame, RailFrame, SliceMask, VmSnapshot};
 use serde::Serialize;
@@ -82,6 +83,21 @@ fn entries(items: &[host_core::facade::InboxItem]) -> Vec<InboxEntry> {
         .collect()
 }
 
+fn history_part(vf: &Frame, snap: &VmSnapshot) -> HistoryFeed {
+    let ch = &vf.frame.changes;
+    let full = vf.frame.full || ch.slices.contains(SliceMask::SNAPSHOT);
+    let core = full || ch.slices.contains(SliceMask::HISTORY);
+    let search = full || ch.slices.contains(SliceMask::PROMPT_SEARCH);
+    let h = &snap.state.history;
+    HistoryFeed {
+        sessions: (core && h.loaded).then(|| vals(h.sessions.iter())),
+        timeline: h.timeline.as_ref().filter(|_| core).and_then(|t| val(t.as_ref())),
+        heatmap: h.heatmap.as_ref().filter(|_| core).and_then(|t| val(t.as_ref())),
+        tool_stats: h.tool_stats.as_ref().filter(|_| core).and_then(|t| val(t.as_ref())),
+        search: h.prompt_search.as_ref().filter(|_| search).and_then(|t| val(t.as_ref())),
+    }
+}
+
 pub fn host_feed(vf: &Frame, snap: &VmSnapshot) -> HostFeed {
     let extras = vf.frame.full || vf.frame.changes.slices.contains(SliceMask::SNAPSHOT) || vf.frame.changes.slices.contains(SliceMask::EXTRAS);
     HostFeed {
@@ -92,6 +108,7 @@ pub fn host_feed(vf: &Frame, snap: &VmSnapshot) -> HostFeed {
         rail: vf.rail.as_ref().filter(|r| !r.is_empty()).map(rail_part),
         inbox: vf.inbox.as_ref().map(|i| entries(i)),
         usage: vf.usage.as_ref().and_then(|u| val(u.as_ref())),
+        history: history_part(vf, snap),
     }
 }
 

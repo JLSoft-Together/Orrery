@@ -38,3 +38,4 @@
 - 2026-12-22 8 công tắc Settings (thông báo, nhắc nghỉ, click menu, chống lộ secret...) nối tới prefs của core; host-core-services.md, win-settings.md, mac-settings-prefs.md
 - 2026-12-22 test win gộp vào `apps/win/tests/suite/main.rs` (file mới phải khai báo, `arch.rs` kiểm; test bật core thật phải để binary riêng, chung tiến trình là chập chờn), core debug chỉ giữ số dòng; giảm cache build
 - 2026-12-22 win Devices: xem DB / prefs của app, alias, tìm và nối máy, xoá dữ liệu app; win-tools.md
+- 2026-12-22 win History: tìm prompt, timeline, chưa dùng, session đã kết thúc, CSV recap; win-history.md

@@ -78,5 +78,6 @@
   "devices.err.sqlError": "Query failed.",
   "devices.err.writeFailed": "Writing to the device failed.",
   "devices.err.partial": "The operation stopped midway. Check the data on the device.",
+  "devices.err.emulatorMissing": "Android emulator not found. Install it from Android Studio.",
   "devices.err.clearFailed": "Could not clear the app data."
 }

@@ -135,7 +135,7 @@ impl DevicesView {
 
 impl Render for DevicesView {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let avd_err = self.avds.ready().and_then(|r| r.as_ref().err()).cloned();
+        let avd_err = self.avds.ready().and_then(|r| r.as_ref().err()).map(|e| crate::vm::devices_conn::conn_error_key(e).map_or_else(|| e.clone(), |k| t(cx, k).to_string()));
         let adb = self.snap.ready().and_then(|s| s.adb.clone());
         let head = div()
             .flex()

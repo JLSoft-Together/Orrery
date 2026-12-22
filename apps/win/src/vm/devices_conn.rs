@@ -77,6 +77,7 @@ pub fn conn_error_key(code: &str) -> Option<&'static str> {
         "timeout" => "devices.err.timeout",
         "mdns-unavailable" => "devices.err.mdns",
         "no-devices" => "devices.err.noDevices",
+        "emulator-missing" => "devices.err.emulatorMissing",
         _ => return None,
     })
 }
@@ -111,6 +112,7 @@ mod tests {
         assert_eq!(first_failure(&batch).unwrap().error.as_deref(), Some("timeout"));
         assert!(first_failure(&json!([])).is_none());
         assert_eq!(conn_error_key("mdns-unavailable"), Some("devices.err.mdns"));
+        assert_eq!(conn_error_key("emulator-missing"), Some("devices.err.emulatorMissing"));
         assert_eq!(conn_error_key("weird"), None);
     }
 }

@@ -58,6 +58,7 @@
   "agent.notes.delete": "Delete",
   "agent.notes.editing": "Editing",
   "agent.notes.open": "Open link",
+  "agent.notes.conflict": "The notes changed elsewhere, so your last edit was not saved. Showing the latest notes.",
   "agent.notes.saved": "Saved",
   "agent.notes.viewHint": "Links open files in the workspace or http(s) pages. Other schemes are blocked.",
   "agent.notes.editHint": "Each change is saved to the notes file at once.",

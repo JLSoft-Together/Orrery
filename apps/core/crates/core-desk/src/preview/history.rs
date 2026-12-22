@@ -210,7 +210,7 @@ impl NotesStore {
         }
     }
 
-    pub fn write(&self, root: &str, text: &Value) -> Value {
+    pub fn write(&self, root: &str, text: &Value, expected: Option<f64>) -> Value {
         let Some(text) = text.as_str() else { return json!({"ok": false, "error": "denied"}) };
         if crate::js::len(text) > NOTES_MAX_BYTES || text.len() > NOTES_MAX_BYTES {
             return json!({"ok": false, "error": "too-large"});
@@ -218,6 +218,12 @@ impl NotesStore {
         let _g = self.lock.lock().unwrap();
         let file = self.file_of(root);
         let failed = json!({"ok": false, "error": "failed"});
+        if let Some(want) = expected {
+            let held = std::fs::metadata(&file).ok().is_some_and(|m| (mtime_ms(&m) - want).abs() <= 0.5);
+            if !held {
+                return json!({"ok": false, "error": "conflict"});
+            }
+        }
         if text.is_empty() {
             return match std::fs::remove_file(&file) {
                 Ok(()) => json!({"ok": true, "mtimeMs": null}),
@@ -308,5 +314,28 @@ mod tests {
         h.record_save_at("/w/a.rs", "eight\n", "nine\n", true, crate::util::now_ms() + 2.0 * LH_AUTO_GAP_MS);
         assert_eq!(count(), 5);
         let _ = std::fs::remove_dir_all(dir);
+    }
+
+    #[test]
+    fn notes_write_refuses_when_the_file_changed_since_it_was_read() {
+        let d = dir("notes-mtime");
+        let n = NotesStore::new(d.clone());
+        let root = d.to_string_lossy().to_string();
+        assert_eq!(n.write(&root, &json!("x"), Some(1.0))["error"], "conflict");
+        let first = n.write(&root, &json!("one"), None);
+        assert_eq!(first["ok"], true);
+        let seen = first["mtimeMs"].as_f64();
+        let second = n.write(&root, &json!("two"), seen);
+        assert_eq!(second["ok"], true);
+        let file = n.file_of(&root);
+        let touched = std::time::SystemTime::now() + std::time::Duration::from_secs(5);
+        std::fs::OpenOptions::new().write(true).open(&file).unwrap().set_modified(touched).unwrap();
+        let stale = n.write(&root, &json!("three"), second["mtimeMs"].as_f64());
+        assert_eq!(stale, json!({"ok": false, "error": "conflict"}));
+        assert_eq!(std::fs::read_to_string(&file).unwrap(), "two");
+        assert_eq!(n.write(&root, &json!(""), second["mtimeMs"].as_f64())["error"], "conflict");
+        assert!(file.exists());
+        assert_eq!(n.write(&root, &json!("four"), None)["ok"], true);
+        let _ = std::fs::remove_dir_all(&d);
     }
 }

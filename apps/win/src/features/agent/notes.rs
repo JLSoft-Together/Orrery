@@ -51,11 +51,12 @@ pub struct NotesSheet {
     pub mode: NotesMode,
     pub editing: Option<usize>,
     loaded: bool,
+    mtime: Option<f64>,
 }
 
 impl NotesSheet {
     pub fn new(root: String) -> NotesSheet {
-        NotesSheet { root, lines: Vec::new(), mode: NotesMode::View, editing: None, loaded: false }
+        NotesSheet { root, lines: Vec::new(), mode: NotesMode::View, editing: None, loaded: false, mtime: None }
     }
 
     pub fn text(&self) -> String {
@@ -67,7 +68,11 @@ impl NotesSheet {
     }
 
     fn save(&self) -> Step {
-        Step::Call { channel: "ccm:notes-write", args: vec![json!({ "root": self.root, "text": self.text() })] }
+        let mut req = json!({ "root": self.root, "text": self.text() });
+        if let Some(m) = self.mtime {
+            req["expectedMtime"] = json!(m);
+        }
+        Step::Call { channel: "ccm:notes-write", args: vec![req] }
     }
 
     fn resolve(&self, href: &str) -> String {
@@ -94,6 +99,7 @@ impl SheetModel for NotesSheet {
     fn parse(&mut self, v: &Value) -> bool {
         if !v.is_null() {
             self.loaded = bool_of(v, "ok");
+            self.mtime = v.get("mtimeMs").and_then(Value::as_f64);
             self.lines = str_of(v, "text").map(|t| t.lines().map(str::to_owned).collect()).unwrap_or_default();
         }
         false
@@ -170,7 +176,14 @@ impl SheetModel for NotesSheet {
     }
     fn replied(&mut self, _: &str, reply: &Reply, cx: &App) -> Step {
         match reply {
-            Ok(v) if bool_of(v, "ok") => Step::Note(t(cx, "agent.notes.saved")),
+            Ok(v) if bool_of(v, "ok") => {
+                self.mtime = v.get("mtimeMs").and_then(Value::as_f64);
+                Step::Note(t(cx, "agent.notes.saved"))
+            }
+            Ok(v) if str_of(v, "error") == Some("conflict") => {
+                self.loaded = false;
+                Step::Seq(vec![Step::Note(t(cx, "agent.notes.conflict")), Step::Reload])
+            }
             Ok(v) => Step::Note(t_args(cx, "agent.failed", &[("error", str_of(v, "error").unwrap_or("failed").to_owned())])),
             Err(e) => Step::Note(t_args(cx, e.key(), &[("detail", e.detail())])),
         }
@@ -205,5 +218,21 @@ mod tests {
         let step = cx.update(|cx| n.act("enter", None, &[], "c ", cx));
         assert!(matches!(step, Step::Seq(_)));
         assert_eq!(n.text(), "b\nc\n");
+    }
+
+    #[gpui::test]
+    fn saves_carry_the_mtime_they_read_and_a_conflict_reloads(cx: &mut gpui::TestAppContext) {
+        cx.update(|cx| crate::window::main_win::install_globals(&crate::boot::args::StartOpts { prefs: false, ..Default::default() }, false, cx));
+        let mut n = NotesSheet::new("/r".into());
+        n.parse(&json!({ "ok": true, "text": "a\nb\n", "mtimeMs": 5.0 }));
+        let step = cx.update(|cx| n.act("delLine", Some("0"), &[], "", cx));
+        assert_eq!(step, Step::Call { channel: "ccm:notes-write", args: vec![json!({ "root": "/r", "text": "b\n", "expectedMtime": 5.0 })] });
+        let saved = cx.update(|cx| n.replied("delLine", &Ok(json!({ "ok": true, "mtimeMs": 6.0 })), cx));
+        assert!(matches!(saved, Step::Note(_)));
+        let step = cx.update(|cx| n.act("delLine", Some("0"), &[], "", cx));
+        assert_eq!(step, Step::Call { channel: "ccm:notes-write", args: vec![json!({ "root": "/r", "text": "", "expectedMtime": 6.0 })] });
+        let lost = cx.update(|cx| n.replied("delLine", &Ok(json!({ "ok": false, "error": "conflict" })), cx));
+        assert!(matches!(&lost, Step::Seq(s) if matches!(s.as_slice(), [Step::Note(_), Step::Reload])));
+        assert!(n.load().is_some());
     }
 }

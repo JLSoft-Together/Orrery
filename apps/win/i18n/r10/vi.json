@@ -58,6 +58,7 @@
   "agent.notes.delete": "Xoá",
   "agent.notes.editing": "Đang sửa",
   "agent.notes.open": "Mở link",
+  "agent.notes.conflict": "Ghi chú đã đổi ở nơi khác nên lần sửa vừa rồi chưa được lưu. Đang hiện bản mới nhất.",
   "agent.notes.saved": "Đã lưu",
   "agent.notes.viewHint": "Link mở file trong workspace hoặc trang http(s). Scheme khác bị chặn.",
   "agent.notes.editHint": "Mỗi thay đổi được lưu ngay vào file ghi chú.",

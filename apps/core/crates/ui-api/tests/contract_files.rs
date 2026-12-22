@@ -120,6 +120,7 @@ fn history_and_notes_answer_like_the_old_ones() {
     case(&old, &new, "ccm:notes-read", json!([null]), true, false);
     case(&old, &new, "ccm:notes-write", json!([{"root": p(""), "text": "remember"}]), true, true);
     case(&old, &new, "ccm:notes-write", json!([{"root": p(""), "text": 5}]), true, false);
+    case(&old, &new, "ccm:notes-write", json!([{"root": p(""), "text": "remember", "expectedMtime": 1}]), true, false);
     case(&old, &new, "ccm:notes-write", json!([{"text": "x"}]), true, false);
     let owner = "00000000000000aa";
     case(&old, &new, "ccm:draft-list", json!([{}]), true, false);

@@ -70,13 +70,16 @@ struct RunTabs: View {
                 KitText(L.s("run.noHistory"), .small, tone: .tertiary).padding(Space.md)
             } else {
                 VStack(spacing: 0) {
-                    ForEach(items) { e in
+                    if let note = model.historyNote { InlineNote(note, tone: .status(.error), icon: .error) }
+                    ForEach(RunModel.ordered(items)) { e in
                         HStack(spacing: Space.md) {
                             KitIcon(e.succeeded ? .done : .error, tone: .status(e.succeeded ? .done : .error))
                             KitText([e.config, e.device ?? ""].joined(separator: " "), .body, tone: .secondary)
                             Spacer(minLength: 0)
-                            if e.pinned { KitIcon(.pin, tone: .tertiary) }
                             KitText(L.f("run.lines", Int(e.lines)), .caption, tone: .tertiary).frame(minWidth: Size.runCol, alignment: .trailing)
+                            if e.pinned { Chip(L.s("run.hist.pin"), icon: .pin, tone: .secondary) }
+                            IconButton(.pin, label: L.s(e.pinned ? "run.hist.unpin" : "run.hist.pinAct")) { Task { await model.pin(e) } }
+                            IconButton(.trash, label: L.s("run.hist.delete")) { model.historyDelete = e }
                         }
                         .frame(height: Size.row)
                         .padding(.horizontal, Space.md)

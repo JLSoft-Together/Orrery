@@ -97,10 +97,12 @@ public final class ReleaseBuildModel {
     public private(set) var starting = false
     public private(set) var state: String?
     public private(set) var lastLine = ""
-    public private(set) var error: String?
-    public private(set) var info: String?
+    public internal(set) var error: String?
+    public internal(set) var info: String?
+    public var sendPending: ReleaseApp.Built?
+    public internal(set) var sending = false
     @ObservationIgnored private var seen: [String: RunSession] = [:]
-    @ObservationIgnored private let hub: ChannelHub
+    @ObservationIgnored let hub: ChannelHub
     @ObservationIgnored private var generation = 0
 
     public init(hub: ChannelHub, root: String) {
@@ -149,6 +151,7 @@ public final class ReleaseBuildModel {
         apps = .loading
         info = nil
         pending = nil
+        sendPending = nil
         let plan = await hub.call("ccm:release-build-plan", [.string(root)])
         guard mine == generation else { return }
         switch plan {

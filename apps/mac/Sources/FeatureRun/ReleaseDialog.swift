@@ -67,6 +67,13 @@ struct ReleaseBuildDialog: View {
                     confirm: { Task { await model.confirm() } }, cancel: { model.pending = nil }
                 )
             }
+            if let built = model.sendPending, let app = model.app {
+                ConfirmCard(
+                    .send, title: RunText.t("release.sendTitle", ["name": built.name]), message: RunText.t("release.sendBody", ["version": app.version]),
+                    confirmTitle: L.s("release.send"), destructive: false,
+                    confirm: { Task { await model.send() } }, cancel: { model.sendPending = nil }
+                )
+            }
         }
     }
 
@@ -95,6 +102,7 @@ struct ReleaseBuildDialog: View {
                         SectionLabel(L.s("m5.rel.lastBuild"))
                         RunInfoRow(RunInfo(id: b.path, title: b.name, detail: b.path, meta: "\(b.kind.uppercased()) \(b.version) \(b.size.map(BuildFormat.bytes) ?? "")")) {
                             KitButton(L.s("m5.rel.info"), icon: .info) { Task { await model.showInfo() } }
+                            KitButton(L.s("release.sendPhone"), icon: .send, disabled: !model.canSend) { model.requestSend() }
                         }
                     }
                 }

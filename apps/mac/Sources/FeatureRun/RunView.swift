@@ -31,7 +31,15 @@ public struct RunView: View {
             content
         }
         .elevation(.raised, surface: .surface)
-        .overlay { RunSheetHost(model: model) }
+        .overlay { RunSheetHost(model: model, actions: actions) }
+        .overlay {
+            if let e = model.historyDelete {
+                ConfirmCard(
+                    .trash, title: L.s("run.hist.deleteTitle"), message: RunText.t("run.hist.deleteBody", ["name": e.config]),
+                    confirmTitle: L.s("run.hist.delete"), confirm: { Task { await model.deleteHistory() } }, cancel: { model.historyDelete = nil }
+                )
+            }
+        }
         .task { model.listen() }
     }
 
@@ -47,6 +55,7 @@ public struct RunView: View {
                     RunPickers(model: model)
                     RunBar(model: model)
                     RunToolbar(model: model)
+                    if let root = model.cwd { CheckStrip(store: model.checks, root: root) }
                     if let root = model.cwd, !model.problemItems.isEmpty {
                         ProblemBar(items: model.problemItems, root: root, open: actions.openFile) { model.clearProblems() }
                     }

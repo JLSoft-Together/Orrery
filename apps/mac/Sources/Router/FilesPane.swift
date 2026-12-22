@@ -10,13 +10,15 @@ struct FilesPane: View {
 
     var body: some View {
         let root = tab.cwd ?? ""
-        let items = root.isEmpty ? [] : app.run.problems.items(under: root)
+        let items = root.isEmpty ? [] : app.run.problemItems(under: root)
         VStack(spacing: 0) {
             if !items.isEmpty {
                 ProblemBar(items: items, root: root, limit: 3, open: { app.openProblem($0, line: $1, root: root) }) { app.run.clearProblems(under: root) }
                     .padding(Space.md)
             }
-            FilesView(model: app.filesModel(for: tab))
+            if !root.isEmpty { CheckStrip(store: app.run.checks, root: root).padding(.horizontal, Space.md) }
+            let files = app.filesModel(for: tab)
+            HttpSidecar(model: files) { FilesView(model: files) }
         }
     }
 }

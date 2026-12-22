@@ -303,6 +303,7 @@ impl HostCore {
 |---|---|---|
 | `prepare(cfg) -> Arc<HostCore>`, `attach(core, ui, ShellKind::Native(fx))`, `shutdown(core)`, `confirm_quit(core) async` | `HostCore` mục 5.2 | 2.1 khởi động, gắn vỏ, mục 3 thoát |
 | `install_preview_ipc(core)` | `preview::ipc::install`: cài kênh `ccm:preview` cho vỏ native gắn sau `attach` (mac 2026-12-20, win gọi thẳng trong `core_source`); gọi lại chỉ log "already installed" | 2.1 khởi động |
+| `use_layout_kit(cfg)` | `resources::apply_layout_env`: nạp đường dẫn bộ render Layout cho vỏ native khởi động bằng `config_from` (mac 2026-12-23, win đi qua `ShellConfig::from_env`) |
 | `boot(core)` | Desk boot + wire (`hosts::call`), `start_mcp`, serve nhúng (`start_serve`, đợi `/health`); `PortInUse` / `Start` như `prepare`. Tách khỏi `prepare` để test façade không bind cổng (WP-06.0) | 2.1 khởi động, mục 3.1 bước 6 |
 | `boot_with(core, BootOptions { desk, mcp })`, `config_from(version, args, get) -> HostConfig` | `boot` = `boot_with(BootOptions::default())`; `BootOptions::headless()` tắt Desk + MCP (test, không ghi `orrery-mcp.json`). `config_from` dựng config từ hàm tra cứu (`ShellConfig::from_lookup`), không đọc / ghi env process (WP-HC-WIRE) | 2.1 khởi động |
 | `monitor_attach(core, sink) -> (snapshot, MonitorGuard)`, `monitor_send(core, json, reply)` | `HostCore::monitor` (TrustedTap trong process, cùng JSON với WS `/ws`) | cầu tạm cho `FfiCoreSource` tới khi `vm` có frame thật (WP-02.16) |

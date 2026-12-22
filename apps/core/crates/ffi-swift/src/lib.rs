@@ -21,6 +21,8 @@ mod git_diff_notes;
 mod git_diff_split;
 mod git_log_ffi;
 mod history_ffi;
+mod http_ffi;
+mod run_tools_ffi;
 mod usage_ffi;
 mod i18n;
 mod instance;
@@ -86,6 +88,8 @@ pub use git_diff_split::{
 };
 pub use git_log_ffi::{git_log_contains, git_log_diff, git_log_run, GitLogFfi};
 pub use i18n::i18n_t;
+pub use http_ffi::{http_build, http_env_list, http_env_valid, http_header_secret, http_is_file, http_items, http_pretty, http_status_tone, HttpBuiltDto, HttpItemDto, HttpPairDto};
+pub use run_tools_ffi::{libs_report, libs_scan};
 pub use instance::{instance_acquire, CtlEventDto, InstanceAskCallback, InstanceEventCallback, InstanceFfi, InstanceKindDto, InstanceRequestDto, InstanceStartDto, PeerHelloDto};
 pub use kit_geom::{
     kit_chart_alt_rows, kit_chart_hit_index, kit_chart_layout, kit_gauge, kit_heatmap, kit_heatmap_size, kit_qr_matrix, kit_qr_quiet_size, kit_sparkline, kit_markdown_layout, AltRowDto,

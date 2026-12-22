@@ -33,4 +33,20 @@ FFI `terminalProblems` (`ffi-swift/src/term_problems.rs`) qua `OrreryBridge/Term
 
 ## Chưa có
 
-- Toolchain, scripts, libs, env check, i18n scan, ghim / xoá lịch sử Run, gửi / offer APK, verify chữ ký release.
+- Verify chữ ký release, gửi release qua Telegram / USB từ hộp Build release. `ccm:build-event` không có nơi dùng (Windows cũng không).
+
+## Công cụ dự án (N1, 2026-12-23)
+
+| Việc | File |
+|---|---|
+| Toolchain / SDK, scripts, env, i18n, thư viện | `{Toolchain,Scripts,Env,I18n,Libs}Model.swift`, `ToolDialogs.swift`, `RunText.swift` |
+| FFI lib_versions + http_file | `ffi-swift/src/{run_tools_ffi,http_ffi}.rs`, `OrreryBridge/RunToolsCore.swift` |
+| Check dự án (Run và pane Files) | `CheckStore.swift`, `CheckStrip.swift`, `RunModel+Problems.swift` |
+| Ghim / xoá lịch sử, gửi APK sang điện thoại | `RunModel+History.swift`, `ReleaseModel+Send.swift` |
+| Panel HTTP (file `.http` / `.rest`, pane Files) | `FeatureFiles/{Model/HttpPanelModel,Views/HttpPanel}.swift`, `Router/FilesPane.swift` |
+| Test | `RunN1Tests.swift`, `HttpPanelTests.swift`, `RunN1SceneTests.swift` |
+
+- Giá trị env: chỉ giữ 1 giá trị đã hiện, xoá khi đóng sheet (`RunModel.sheet` didSet) hoặc kiểm lại; reply muộn bị bỏ.
+- `ccm:libs-check` / `libs-vulns` chỉ gọi khi bấm Kiểm tra phiên bản.
+- HTTP: core hỏi confirm, app không hỏi. Header nhạy cảm và cookie che; body và URL không log, không lưu.
+- App confirm: đặt SDK, xoá lịch sử, gửi APK.

@@ -285,6 +285,32 @@ fn dirty_config_asks_before_pick_or_reload_and_cancel_keeps_the_draft(cx: &mut T
 }
 
 #[gpui::test]
+fn a_config_changed_elsewhere_is_not_overwritten_on_the_first_save(cx: &mut TestAppContext) {
+    let fake = Arc::new(FakeChannels::default().with("ccm:run-configs", configs()).with("ccm:run-config-save", json!({ "id": "c1", "name": "main", "type": "flutter", "flavor": "prod" })));
+    globals(cx, fake.clone());
+    let sheet = cx.new(|cx| SheetView::new(ConfigSheet::new("/p".into(), Some("c1".into())), cx));
+    cx.run_until_parked();
+    sheet.update(cx, |s, cx| {
+        s.trigger("edit", Some("f:flavor"), None, cx);
+        s.set_field("prod", cx);
+        s.trigger("apply", None, None, cx);
+    });
+    let mut moved = configs();
+    moved[0]["args"] = json!("--from-elsewhere");
+    fake.set("ccm:run-configs", moved);
+    let save = |cx: &mut TestAppContext| {
+        sheet.update(cx, |s, cx| s.trigger("save", None, None, cx));
+        cx.run_until_parked();
+    };
+    save(cx);
+    assert_eq!(fake.called("ccm:run-config-save"), 0);
+    sheet.read_with(cx, |s, _| assert!(s.model().dirty));
+    save(cx);
+    assert_eq!(fake.called("ccm:run-config-save"), 1);
+    sheet.read_with(cx, |s, _| assert!(!s.model().dirty));
+}
+
+#[gpui::test]
 fn closing_the_flutter_sheet_stops_a_started_preview_once(cx: &mut TestAppContext) {
     let fake = Arc::new(FakeChannels::default().with("ccm:fwp-stop", json!({ "ok": true })));
     globals(cx, fake.clone());

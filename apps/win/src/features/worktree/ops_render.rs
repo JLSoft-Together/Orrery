@@ -11,10 +11,9 @@ use gpui::{AnyElement, Context, SharedString, div, prelude::*};
 impl WorktreeView {
     pub(super) fn create_form(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
         let (input, _) = self.branch_input.as_ref()?;
-        let branch = self.new_branch(cx);
         let ready = self.can_create(cx);
         let busy = self.busy() == Some(&super::view::Busy::Create);
-        let path = ops::new_path(&self.repo, &branch);
+        let path = self.new_path(cx);
         let hint = match path {
             Some(p) => kit::caption(t_args(cx, "w8.wt.new.at", &[("path", p)]), cx),
             None => kit::caption(t(cx, "w8.wt.new.rule"), cx),

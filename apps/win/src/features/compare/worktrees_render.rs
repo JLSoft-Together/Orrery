@@ -7,7 +7,7 @@ use crate::ui::tokens::{Size, Space};
 use crate::vm::fetch::Fetch;
 use crate::vm::git_remote::OpError;
 use crate::vm::status::Status;
-use crate::vm::wt_compare::{DiffEntry, Outcome, Side, error_key};
+use crate::vm::wt_compare::{DiffEntry, Outcome, Side, error_key, undo_error_key};
 use gpui::{AnyElement, App, Context, IntoElement, KeyDownEvent, Render, SharedString, Window, div, prelude::*, uniform_list};
 
 fn failure(id: &'static str, e: &OpError, cx: &mut Context<WtCompareView>, retry: fn(&mut WtCompareView, &mut Context<WtCompareView>)) -> AnyElement {
@@ -24,6 +24,8 @@ fn failure(id: &'static str, e: &OpError, cx: &mut Context<WtCompareView>, retry
 fn outcome_line(o: &Outcome, cx: &App) -> gpui::Div {
     match o {
         Outcome::Taken => kit::status_label(Status::Done, t(cx, "x5.wt.taken"), cx),
+        Outcome::Undone => kit::status_label(Status::Done, t(cx, "x5.wt.undone"), cx),
+        Outcome::Kept(e) => kit::status_label(Status::Error, t(cx, undo_error_key(&e.code)), cx),
         Outcome::Cancelled => div(),
         Outcome::Failed(e) => kit::status_label(Status::Error, t(cx, error_key(&e.code)), cx),
     }
@@ -146,6 +148,11 @@ impl WtCompareView {
         let take = kit::button("x5-take", Some(Icon::Download), t_args(cx, "x5.wt.take", &[("branch", target)]), ButtonKind::Danger, can, cx)
             .debug_selector(|| "x5-take".to_owned())
             .when(can, |b| b.on_click(cx.listener(|this, _, _, cx| this.take(cx))));
+        let undo = self.can_undo().then(|| {
+            kit::button("x5-undo", Some(Icon::Refresh), t(cx, "x5.wt.undo"), ButtonKind::Secondary, true, cx)
+                .debug_selector(|| "x5-undo".to_owned())
+                .on_click(cx.listener(|this, _, _, cx| this.undo(cx)))
+        });
         let body: AnyElement = match &self.patch {
             Fetch::Failed(e) => failure("x5-patch-retry", &e.clone(), cx, |v, cx| {
                 if let Some(p) = v.selected().map(str::to_owned) {
@@ -161,7 +168,7 @@ impl WtCompareView {
             .flex_col()
             .size_full()
             .gap(Space::XS)
-            .child(div().flex().items_center().gap(Space::SM).child(kit::strong(SharedString::from(path.clone()), Tone::Primary, cx).flex_1().min_w_0().truncate()).child(take))
+            .child(div().flex().items_center().gap(Space::SM).child(kit::strong(SharedString::from(path.clone()), Tone::Primary, cx).flex_1().min_w_0().truncate()).children(undo).child(take))
             .child(kit::caption(t(cx, if gone { "x5.wt.onlyTarget" } else { "x5.wt.legend" }), cx))
             .children(self.result(&path).map(|o| outcome_line(o, cx)))
             .child(div().flex_1().min_h_0().overflow_hidden().child(body))

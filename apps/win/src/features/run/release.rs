@@ -91,15 +91,35 @@ pub struct ReleaseSheet {
     pub session: Option<String>,
     pub error: Option<String>,
     stage: Stage,
+    over: Vec<(String, SharedString)>,
+}
+
+const OVER_MAX: usize = 16;
+
+pub fn line_text(line: &Value) -> Option<&str> {
+    line.as_str().or_else(|| str_of(line, "text"))
 }
 
 impl ReleaseSheet {
     pub fn new(root: String) -> ReleaseSheet {
-        ReleaseSheet { root, apps: Vec::new(), app: 0, variant: "release", session: None, error: None, stage: Stage::Plan }
+        ReleaseSheet { root, apps: Vec::new(), app: 0, variant: "release", session: None, error: None, stage: Stage::Plan, over: Vec::new() }
     }
 
     pub fn current(&self) -> Option<&ReleaseApp> {
         self.apps.get(self.app)
+    }
+
+    fn finish(&mut self, sid: &str, note: SharedString) -> bool {
+        if self.session.as_deref() == Some(sid) {
+            self.session = None;
+            return true;
+        }
+        if self.session.is_none() && !self.over.iter().any(|(s, _)| s == sid) {
+            self.over.push((sid.to_owned(), note));
+            let extra = self.over.len().saturating_sub(OVER_MAX);
+            self.over.drain(..extra);
+        }
+        false
     }
 
     fn build_step(&self, artifact: &'static str, cx: &App) -> Step {
@@ -159,24 +179,29 @@ impl SheetModel for ReleaseSheet {
     }
     fn event(&mut self, ev: &ChannelEvent, cx: &App) -> Step {
         let p = &ev.payload;
-        let Some(sid) = self.session.clone() else { return Step::Nothing };
+        let mine = |sid: Option<&str>, own: &Option<String>| sid.is_some() && sid == own.as_deref();
         match str_of(p, "type") {
-            Some("log") if str_of(p, "sessionId") == Some(sid.as_str()) => {
-                let last = list_of(p, "lines").iter().rev().find_map(Value::as_str).unwrap_or("").chars().take(160).collect::<String>();
+            Some("log") if mine(str_of(p, "sessionId"), &self.session) => {
+                let last = list_of(p, "lines").iter().rev().find_map(line_text).unwrap_or("").chars().take(160).collect::<String>();
                 Step::Progress(None, SharedString::from(last))
             }
-            Some("session") if str_of(&p["session"], "id") == Some(sid.as_str()) => {
+            Some("session") => {
+                let Some(sid) = str_of(&p["session"], "id") else { return Step::Nothing };
                 let state = str_of(&p["session"], "state").unwrap_or("").to_owned();
                 let frac = num_of(&p["session"], "progress").map(|f| f as f32);
                 if matches!(state.as_str(), "done" | "stopped" | "failed" | "exited") {
-                    self.session = None;
-                    return Step::Seq(vec![Step::Progress(frac, t_args(cx, "release.state", &[("state", state)])), Step::Reload]);
+                    let text = t_args(cx, "release.state", &[("state", state)]);
+                    return if self.finish(sid, text.clone()) { Step::Seq(vec![Step::Progress(frac, text), Step::Reload]) } else { Step::Nothing };
+                }
+                if !mine(Some(sid), &self.session) {
+                    return Step::Nothing;
                 }
                 Step::Progress(frac, t_args(cx, "release.state", &[("state", state)]))
             }
-            Some("error") if str_of(p, "sessionId") == Some(sid.as_str()) => {
-                self.session = None;
-                Step::Note(t_args(cx, "release.failed", &[("error", str_of(&p["error"], "code").unwrap_or("failed").to_owned())]))
+            Some("error") => {
+                let Some(sid) = str_of(p, "sessionId") else { return Step::Nothing };
+                let text = t_args(cx, "release.failed", &[("error", str_of(&p["error"], "code").unwrap_or("failed").to_owned())]);
+                if self.finish(sid, text.clone()) { Step::Note(text) } else { Step::Nothing }
             }
             _ => Step::Nothing,
         }
@@ -303,7 +328,12 @@ impl SheetModel for ReleaseSheet {
         }
         match act {
             "apk" | "aab" => {
-                self.session = str_of(v, "sessionId").map(str::to_owned);
+                let sid = str_of(v, "sessionId").map(str::to_owned);
+                let over = std::mem::take(&mut self.over);
+                if let Some((_, text)) = over.into_iter().find(|(s, _)| Some(s) == sid.as_ref()) {
+                    return Step::Seq(vec![Step::Note(text), Step::Reload]);
+                }
+                self.session = sid;
                 Step::Progress(None, t(cx, "release.started"))
             }
             "info" => Step::Note(t_args(
@@ -326,23 +356,5 @@ impl SheetModel for ReleaseSheet {
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    fn plan() -> Value {
-        json!({ "ok": true, "root": "/p", "apps": [{ "kind": "flutter", "dir": "/p", "name": "Demo", "version": "1.2.0", "variants": ["release", "noAds"], "rows": [{ "id": "keystore", "status": "ok", "detail": "" }, { "id": "admobTest", "status": "warn", "detail": "test id" }], "green": true }] })
-    }
-
-    #[test]
-    fn plan_then_board_then_gate() {
-        let mut s = ReleaseSheet::new("/p".into());
-        assert!(s.parse(&plan()));
-        assert_eq!(s.load().map(|l| l.0), Some("ccm:release-board"));
-        assert!(!s.parse(&json!({ "ok": true, "apps": [{ "dir": "/p", "lastBuild": { "name": "app.apk", "path": "/p/build/app.apk", "kind": "apk", "fileSize": 1024, "versionName": "1.2.0" } }] })));
-        assert_eq!(s.apps[0].built.as_ref().map(|b| b.path.as_str()), Some("/p/build/app.apk"));
-        assert!(can_build(s.current(), "release") && can_build(s.current(), "noAds"));
-        s.apps[0].green = false;
-        assert!(!can_build(s.current(), "release"));
-        assert!(!can_build(None, "release"));
-    }
-}
+#[path = "release_tests.rs"]
+mod tests;

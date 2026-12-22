@@ -51,6 +51,22 @@ fn h1_discard_never_empties_a_renamed_file_added_with_intent(cx: &mut TestAppCon
 }
 
 #[gpui::test]
+fn h1_discarding_a_staged_rename_keeps_a_new_file_under_the_old_name(cx: &mut TestAppContext) {
+    let r = Repo::new("h1s");
+    r.write("old.txt", "one\ntwo\nthree\nfour\n");
+    r.save("base");
+    r.git(&["mv", "old.txt", "new.txt"]);
+    r.write("old.txt", "only copy\n");
+    let (view, cx) = mount(cx, &r, Arc::new(ProcessGitSource::default()));
+    view.read_with(cx, |v, _| assert_eq!(v.state().change("new.txt").map(|c| c.kind), Some(GitChangeKind::Renamed)));
+    view.update(cx, |v, cx| v.request_discard_staged(cx));
+    cx.run_until_parked();
+    confirm(&view, cx);
+    assert_eq!(r.read("old.txt"), "only copy\n");
+    assert_eq!(r.git(&["show", ":old.txt"]), "one\ntwo\nthree\nfour");
+}
+
+#[gpui::test]
 fn h2_prefix_settings_never_send_a_hunk_to_another_file(cx: &mut TestAppContext) {
     for (i, key) in ["diff.noprefix", "diff.mnemonicPrefix"].into_iter().enumerate() {
         let r = Repo::new(&format!("h2-{i}"));

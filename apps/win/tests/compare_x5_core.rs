@@ -122,6 +122,14 @@ fn compare_and_take_between_two_real_worktrees() {
     assert_eq!(log().lines().count(), 2, "{}", log());
     assert!(log().contains("f.txt") && log().contains("feature"), "{}", log());
 
+    assert_eq!(wt::undo(&core, &pair, "f.txt"), Outcome::Undone);
+    assert_eq!(read(&main, "f.txt"), "base\n");
+    assert!(matches!(wt::undo(&core, &pair, "f.txt"), Outcome::Kept(e) if e.code == "unknown"));
+    assert_eq!(wt::take(&core, &ticket("f.txt")), Outcome::Taken);
+    std::fs::write(main.join("f.txt"), "newer\n").expect("f");
+    assert!(matches!(wt::undo(&core, &pair, "f.txt"), Outcome::Kept(e) if e.code == "changed"));
+    assert_eq!(read(&main, "f.txt"), "newer\n");
+
     let flipped = Pair { from: Side { path: repo.clone(), branch: "main".into(), clean: None, main: true }, into: pair.from.clone() };
     let back = Ticket { repo: repo.clone(), shown: wt::load_patch(&core, &flipped, "f.txt").expect("patch"), pair: flipped, path: "f.txt".into() };
     assert_eq!(wt::take(&core, &back), Outcome::Taken);

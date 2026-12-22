@@ -41,7 +41,7 @@ impl TurnReviewSheet {
 }
 
 pub fn newest_checkpoint(v: &Value) -> Option<String> {
-    list_of(v, "list").iter().filter_map(|c| Some((num_of(c, "at").unwrap_or(0.0) as i64, str_of(c, "id")?.to_owned()))).max_by_key(|(at, _)| *at).map(|(_, id)| id)
+    list_of(v, "list").iter().rev().filter_map(|c| Some((num_of(c, "at").unwrap_or(0.0) as i64, str_of(c, "id")?.to_owned()))).max_by_key(|(at, _)| *at).map(|(_, id)| id)
 }
 
 impl SheetModel for TurnReviewSheet {
@@ -62,6 +62,9 @@ impl SheetModel for TurnReviewSheet {
     }
 
     fn load(&self) -> Option<(&'static str, Vec<Value>)> {
+        if let Some(live) = self.hunks.as_ref().and_then(|h| h.load_live(&self.root)) {
+            return Some(live);
+        }
         if let (Some(h), Some((before, after))) = (&self.hunks, &self.pair) {
             return Some(h.load(&self.root, before, after));
         }
@@ -128,6 +131,7 @@ impl SheetModel for TurnReviewSheet {
             .map(|f| {
                 let mut actions = vec![SheetAct::new("diff", t(cx, "agent.turn.diff"), ButtonKind::Ghost).icon(Icon::Diff)];
                 if self.pair.is_none() {
+                    actions.push(SheetAct::new("hunks", t(cx, "agent.turn.hunks"), ButtonKind::Ghost).icon(Icon::Diff).enabled(self.checkpoint.is_some() && f.status == "M"));
                     actions.push(SheetAct::new("undo", t(cx, "agent.turn.undo"), ButtonKind::Danger).enabled(self.checkpoint.is_some()));
                 } else {
                     actions.push(SheetAct::new("hunks", t(cx, "agent.turn.hunks"), ButtonKind::Ghost).icon(Icon::Diff).enabled(f.status != "D"));
@@ -167,8 +171,12 @@ impl SheetModel for TurnReviewSheet {
 
     fn act(&mut self, act: &str, row: Option<&str>, _: &[String], field: &str, cx: &App) -> Step {
         match (act, row) {
-            ("hunks", Some(p)) if self.pair.is_some() => {
-                self.hunks = Some(HunkView::new(p));
+            ("hunks", Some(p)) => {
+                self.hunks = match &self.checkpoint {
+                    _ if self.pair.is_some() => Some(HunkView::new(p)),
+                    Some(id) => Some(HunkView::live(p, id)),
+                    None => return Step::Nothing,
+                };
                 Step::Reload
             }
             ("hunkback", _) => {
@@ -215,6 +223,8 @@ impl SheetModel for TurnReviewSheet {
         if act == "cpset" {
             if v.as_bool() == Some(true) {
                 self.on = self.on.map(|o| !o);
+                self.checkpoint = None;
+                self.files.clear();
                 return Step::Note(t(cx, "agent.turn.cpSaved"));
             }
             return Step::Note(t(cx, "agent.turn.cpFailed"));
@@ -275,6 +285,27 @@ mod tests {
     }
 
     #[test]
+    fn two_checkpoints_of_one_second_pick_the_first_listed() {
+        let list = json!({ "ok": true, "list": [{ "id": "new", "at": 9000 }, { "id": "old", "at": 9000 }, { "id": "older", "at": 1000 }] });
+        assert_eq!(newest_checkpoint(&list).as_deref(), Some("new"));
+    }
+
+    #[gpui::test]
+    fn an_edited_file_opens_its_hunks_against_the_file_on_disk(cx: &mut gpui::TestAppContext) {
+        cx.update(|cx| crate::ui::i18n::set_locale(ui_base::i18n::Locale::En, cx));
+        let mut s = TurnReviewSheet::new("/r".into());
+        s.parse(&json!({ "ok": true, "on": true, "list": [{ "id": "cp1", "at": 1 }] }));
+        s.parse(&json!({ "ok": true, "files": [{ "path": "a.rs", "status": "M" }, { "path": "n.rs", "status": "A" }, { "path": "d.rs", "status": "D" }] }));
+        let rows = cx.update(|cx| s.rows(cx));
+        let open: Vec<bool> = rows.iter().map(|r| r.actions.iter().any(|a| a.id == "hunks" && a.enabled)).collect();
+        assert_eq!(open, [true, false, false]);
+        assert_eq!(cx.update(|cx| s.act("hunks", Some("a.rs"), &[], "", cx)), Step::Reload);
+        assert_eq!(s.load(), Some(("ccm:cp-file-diff", vec![json!({ "root": "/r", "from": "cp1", "path": "a.rs" })])));
+        assert_eq!(cx.update(|cx| s.act("hunkback", None, &[], "", cx)), Step::Reload);
+        assert_eq!(s.load(), Some(("ccm:cp-diff", vec![json!({ "root": "/r", "id": "cp1" })])));
+    }
+
+    #[test]
     fn picks_newest_checkpoint_then_diff() {
         let mut s = TurnReviewSheet::new("/r".into());
         assert_eq!(s.load().map(|l| l.0), Some("ccm:cp-state"));
@@ -324,7 +355,7 @@ mod tests {
     }
 
     #[gpui::test]
-    fn hunk_view_opens_only_in_pair_mode_and_loads_the_file_diff(cx: &mut gpui::TestAppContext) {
+    fn hunk_view_needs_a_checkpoint_and_loads_the_file_diff(cx: &mut gpui::TestAppContext) {
         cx.update(|cx| crate::ui::i18n::set_locale(ui_base::i18n::Locale::En, cx));
         let mut single = TurnReviewSheet::new("/r".into());
         assert_eq!(cx.update(|cx| single.act("hunks", Some("a.rs"), &[], "", cx)), Step::Nothing);

@@ -137,15 +137,20 @@ impl WorktreeView {
         self.branch_input.as_ref().map(|(i, _)| i.read(cx).text().trim().to_owned()).unwrap_or_default()
     }
 
+    pub fn new_path(&self, cx: &gpui::App) -> Option<String> {
+        let main = self.rows().iter().map(|r| r.root.as_str()).find(|r| !r.is_empty()).unwrap_or(&self.repo);
+        ops::new_path(main, &self.new_branch(cx))
+    }
+
     pub fn can_create(&self, cx: &gpui::App) -> bool {
-        self.busy.is_none() && self.git.is_some() && ops::new_path(&self.repo, &self.new_branch(cx)).is_some()
+        self.busy.is_none() && self.git.is_some() && self.new_path(cx).is_some()
     }
 
     pub fn create_worktree(&mut self, cx: &mut Context<Self>) {
         if !self.can_create(cx) {
             return;
         }
-        let (Some(git), Some(path)) = (self.git.clone(), ops::new_path(&self.repo, &self.new_branch(cx))) else { return };
+        let (Some(git), Some(path)) = (self.git.clone(), self.new_path(cx)) else { return };
         let branch = self.new_branch(cx);
         self.busy = Some(Busy::Create);
         self.note = None;

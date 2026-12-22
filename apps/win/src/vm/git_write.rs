@@ -151,11 +151,16 @@ impl ProcessGitSource {
         };
         let mut first = step.err();
         if let (GitChangeKind::Renamed, Some(old)) = (change.kind, change.old_path.as_deref())
-            && let Err(e) = self.write(repo, &discard_staged_args(&[old]), None)
+            && let Err(e) = self.old_name_back(repo, old)
         {
             first.get_or_insert(e);
         }
         first.map_or(Ok(()), Err)
+    }
+
+    fn old_name_back(&self, repo: &str, old: &str) -> Result<(), GitError> {
+        let taken = std::fs::symlink_metadata(self.abs(repo, old)?).is_ok();
+        self.write(repo, &if taken { unstage_head_args(&[old]) } else { discard_staged_args(&[old]) }, None).map(drop)
     }
 
     fn trash_unless(&self, repo: &str, path: &str, keep: bool) -> Result<(), GitError> {

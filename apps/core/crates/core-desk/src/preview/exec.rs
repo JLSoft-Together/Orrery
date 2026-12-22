@@ -231,9 +231,9 @@ pub fn exec_file_at(dir: Option<&Path>, file: &Path, args: &[&str], opts: &ExecO
         std::thread::sleep(Duration::from_millis(wait));
         wait = (wait * 2).min(10);
     };
-    let truncated = over.load(Ordering::SeqCst);
     let stdout = out.join().unwrap_or_default();
     let stderr = err.join().unwrap_or_default();
+    let truncated = over.load(Ordering::SeqCst);
     let code = if truncated && !timed_out && !aborted {
         Some(0)
     } else if timed_out || aborted {

@@ -35,7 +35,7 @@ fn repo(tag: &str) -> PathBuf {
 }
 
 fn take(dir: &Path, rel: &str, during: &dyn Fn()) -> Value {
-    take_file(&dir.to_string_lossy(), &json!("feature"), &json!(rel), &|_, _, _| {
+    take_file(&TakeLog::default(), &dir.to_string_lossy(), &json!("feature"), &json!(rel), &|_, _, _| {
         during();
         true
     })

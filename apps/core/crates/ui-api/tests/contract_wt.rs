@@ -53,6 +53,8 @@ fn steps() -> Vec<Step> {
         call("ccm:cp-diff", |p| json!([{"root": p.r(), "id": p.id(0)}])),
         call("ccm:cp-diff", |p| json!([{"root": p.r(), "id": "0000000000000000000000000000000000000000"}])),
         call("ccm:cp-file-diff", |p| json!([{"root": p.r(), "from": p.id(0), "to": p.id(1), "path": "a.txt"}])),
+        call("ccm:cp-file-diff", |p| json!([{"root": p.r(), "from": p.id(0), "path": "a.txt"}])),
+        call("ccm:cp-revert-hunk", |p| json!([{"root": p.r(), "from": p.id(0), "seen": "100644 blob 0", "path": "a.txt", "patch": "@@ -1 +1 @@\n-x\n+y\n"}])),
         call("ccm:cp-revert-hunk", |p| json!([{"root": p.r(), "path": "a.txt", "patch": "@@ -1 +1 @@\n-x\n+y\n"}])),
         call("ccm:cp-restore", |p| json!([{"root": p.r(), "id": p.id(0), "paths": ["a.txt", "u.txt"]}])),
         call("ccm:cp-set", |p| json!([{"root": p.r(), "on": false}])),
@@ -62,6 +64,8 @@ fn steps() -> Vec<Step> {
             git(&p.root, &["clean", "-fdq"]);
         }),
         call("ccm:wt-take", |p| json!([{"dir": p.r(), "from": "feature", "path": "f.txt"}])),
+        call("ccm:wt-take-undo", |p| json!([{"dir": p.r(), "path": "f.txt"}])),
+        call("ccm:wt-take-undo", |p| json!([{"dir": p.r(), "path": "f.txt"}])),
         act(|p| {
             git(&p.root, &["reset", "-q", "--hard"]);
             git(&p.root, &["clean", "-fdq"]);
@@ -157,6 +161,7 @@ fn table() -> Vec<Row> {
         row!("ccm:wt-diff", WtDiffReq, WtDiffResp),
         row!("ccm:wt-file-diff", WtFileDiffReq, WtFileDiffResp),
         row!("ccm:wt-take", WtTakeReq, WtTakeResp),
+        row!("ccm:wt-take-undo", WtTakeUndoReq, WtTakeResp),
         row!("ccm:wt-merge", WtMergeReq, WtMergeResp),
         row!("ccm:wt-config", WtDirReq, WtConfigResp),
         row!("ccm:wt-approve", WtApproveReq, WtApproveResp),
@@ -197,5 +202,5 @@ fn every_worktree_channel_has_a_typed_row() {
     let declared: std::collections::BTreeSet<&str> = ui_api::worktree::channels().into_iter().collect();
     let rows: std::collections::BTreeSet<&str> = table().iter().map(|r| r.channel).collect();
     assert_eq!(declared, rows);
-    assert_eq!(declared.len(), 20);
+    assert_eq!(declared.len(), 21);
 }

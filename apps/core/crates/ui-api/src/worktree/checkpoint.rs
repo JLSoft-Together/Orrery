@@ -45,20 +45,27 @@ dto! {
 
 dto! {
     #[derive(Default)]
+    #[cfg_attr(test, ts(optional_fields))]
     pub struct CpFileDiffReq {
         pub root: String,
         pub from: String,
-        pub to: String,
+        #[serde(skip_serializing_if = "Option::is_none")]
+        pub to: Option<String>,
         pub path: String,
     }
 }
 
 dto! {
     #[derive(Default)]
+    #[cfg_attr(test, ts(optional_fields))]
     pub struct CpRevertHunkReq {
         pub root: String,
         pub path: String,
         pub patch: String,
+        #[serde(skip_serializing_if = "Option::is_none")]
+        pub from: Option<String>,
+        #[serde(skip_serializing_if = "Option::is_none")]
+        pub seen: Option<String>,
     }
 }
 
@@ -145,10 +152,13 @@ dto! {
 
 dto! {
     #[serde(rename_all = "camelCase")]
+    #[cfg_attr(test, ts(optional_fields))]
     pub struct CpFileDiff {
         pub ok: bool,
         pub text: String,
         pub too_large: bool,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        pub seen: Option<String>,
     }
 }
 

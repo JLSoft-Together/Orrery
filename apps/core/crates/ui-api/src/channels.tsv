@@ -447,3 +447,4 @@ ccm:wt-merge	typed
 ccm:wt-suggest	typed
 ccm:wt-sweep	typed
 ccm:wt-take	typed
+ccm:wt-take-undo	typed

@@ -139,13 +139,17 @@ impl DiskView {
             }
             cx.notify();
         });
+        self.reload_status(cx);
+        if let Some(p) = self.path.clone() {
+            self.open(&p, cx);
+        }
+    }
+
+    fn reload_status(&mut self, cx: &mut Context<Self>) {
         channels::request(cx, "ccm:diskmap-status", Vec::new(), |this, r, cx| {
             this.status = Load::from_reply(r, dd::parse_status);
             cx.notify();
         });
-        if let Some(p) = self.path.clone() {
-            self.open(&p, cx);
-        }
     }
 
     pub fn open(&mut self, path: &str, cx: &mut Context<Self>) {
@@ -260,6 +264,7 @@ impl DiskView {
             "ccm:diskmap-progress" => self.progress = Some(dd::parse_progress(&ev.payload)),
             "ccm:diskmap-done" => {
                 self.progress = None;
+                self.reload_status(cx);
                 if let Some(p) = self.path.clone() {
                     self.open(&p, cx);
                 }

@@ -6578,6 +6578,608 @@
         }
       }
     },
+    "git.m2.push.open": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Push" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Push" } }
+      }
+    },
+    "git.m2.push.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Push commits" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Push commit" } }
+      }
+    },
+    "git.m2.push.noBranch": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Nothing to push: HEAD is not on a branch." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Không có gì để push: HEAD không nằm trên branch nào." } }
+      }
+    },
+    "git.m2.push.remote": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Remote" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Remote" } }
+      }
+    },
+    "git.m2.push.branch": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Remote branch" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Branch trên remote" } }
+      }
+    },
+    "git.m2.push.route": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "%@ to %@" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "%@ lên %@" } }
+      }
+    },
+    "git.m2.push.newBranch": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "New branch on %@" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Branch mới trên %@" } }
+      }
+    },
+    "git.m2.push.upstream": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Track %@ as upstream" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đặt %@ làm upstream" } }
+      }
+    },
+    "git.m2.push.outgoing": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Commits to push: %lld" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Số commit sẽ push: %lld" } }
+      }
+    },
+    "git.m2.push.more": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Only the first %lld commits are listed." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Chỉ liệt kê %lld commit đầu." } }
+      }
+    },
+    "git.m2.push.nothing": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Nothing to push: %@ already has every commit." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Không có gì để push: %@ đã có đủ commit." } }
+      }
+    },
+    "git.m2.push.noForce": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Never forced. If the remote has newer commits, update first." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Không bao giờ force. Nếu remote có commit mới hơn, hãy update trước." } }
+      }
+    },
+    "git.m2.push.action": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Push" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Push" } }
+      }
+    },
+    "git.m2.push.pushing": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Pushing..." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đang push..." } }
+      }
+    },
+    "git.m2.push.scanning": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Checking for secrets, then pushing..." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đang quét secret rồi push..." } }
+      }
+    },
+    "git.m2.push.secretsTitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Possible secrets: %lld. Nothing was pushed." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Nghi có secret: %lld. Chưa push gì." } }
+      }
+    },
+    "git.m2.push.secretsFailed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "The commits could not be checked for secrets. Nothing was pushed." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Không quét được secret trong các commit. Chưa push gì." } }
+      }
+    },
+    "git.m2.push.secretsSpot": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "%@, line %lld: %@" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "%@, dòng %lld: %@" } }
+      }
+    },
+    "git.m2.push.secretsMore": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "and %lld more" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "và %lld chỗ nữa" } }
+      }
+    },
+    "git.m2.push.back": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Back" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Quay lại" } }
+      }
+    },
+    "git.m2.push.anyway": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Push anyway" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Vẫn push" } }
+      }
+    },
+    "git.m2.push.done": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Pushed %@." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đã push %@." } }
+      }
+    },
+    "git.m2.push.doneNoUpstream": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Pushed %@, but the upstream could not be set." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đã push %@ nhưng không đặt được upstream." } }
+      }
+    },
+    "git.m2.push.error.denied": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Orrery may not write to this folder." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Orrery chưa được ghi vào thư mục này." } }
+      }
+    },
+    "git.m2.push.error.gone": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "%@ is gone or cannot be used here. Reload the log and try again." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "%@ không còn hoặc không dùng được ở đây. Tải lại log rồi thử lại." } }
+      }
+    },
+    "git.m2.push.error.stale": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "This branch has new commits since the preview. Review the list, then push again." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Branch vừa có commit mới. Xem lại danh sách rồi push lại." } }
+      }
+    },
+    "git.m2.push.error.invalid": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Not a valid branch name or start point." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Tên branch hoặc điểm bắt đầu không hợp lệ." } }
+      }
+    },
+    "git.m2.push.error.no-upstream": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "%@ has no upstream branch." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "%@ chưa có upstream." } }
+      }
+    },
+    "git.m2.push.error.non-ff": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "%@ has commits that are not here yet. Nothing was pushed. Update or fetch, then push again." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "%@ có commit chưa có ở đây. Chưa push gì. Update hoặc fetch rồi push lại." } }
+      }
+    },
+    "git.m2.push.error.remote-rejected": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "The remote refused the push." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Remote từ chối push." } }
+      }
+    },
+    "git.m2.push.error.no-remote": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "This repository has no remote." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Repo này chưa có remote." } }
+      }
+    },
+    "git.m2.push.error.auth": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "The remote refused the credentials, or this account has no access to the repository." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Remote từ chối thông tin đăng nhập, hoặc tài khoản không có quyền vào repo." } }
+      }
+    },
+    "git.m2.push.error.timeout": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "git took too long." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "git chạy quá lâu." } }
+      }
+    },
+    "git.m2.push.error.unavailable": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "The core is not ready. Try again in a moment." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Core chưa sẵn sàng. Thử lại sau giây lát." } }
+      }
+    },
+    "git.m2.push.error.conflict": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Local changes would be overwritten." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Thay đổi cục bộ sẽ bị ghi đè." } }
+      }
+    },
+    "git.m2.push.error.failed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "git failed." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "git chạy lỗi." } }
+      }
+    },
+    "git.m2.unsaved": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "A file in the Files pane has unsaved changes here. Save or discard them first." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Pane Files còn file chưa lưu ở đây. Hãy lưu hoặc bỏ thay đổi trước." } }
+      }
+    },
+    "git.m2.amend": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Amend the last commit" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Sửa commit cuối (amend)" } }
+      }
+    },
+    "git.m2.amend.action": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Amend" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Amend" } }
+      }
+    },
+    "git.m2.amend.moved": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "The last commit changed, so amend was turned off." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Commit cuối đã đổi nên đã tắt amend." } }
+      }
+    },
+    "git.m2.amend.pushed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "That commit is already pushed, so it cannot be amended." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Commit đó đã push nên không amend được." } }
+      }
+    },
+    "git.m2.amend.failed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Amend failed." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Amend lỗi." } }
+      }
+    },
+    "git.m2.discardAll": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Discard all" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Bỏ tất cả" } }
+      }
+    },
+    "git.m2.discardStaged": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Discard staged" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Bỏ phần đã stage" } }
+      }
+    },
+    "git.m2.discardAll.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Discard all unstaged changes?" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Bỏ tất cả thay đổi chưa stage?" } }
+      }
+    },
+    "git.m2.discardAll.message": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Files affected: %lld. Unstaged edits are lost. Untracked files moved to Trash: %lld. Staged changes are kept." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Số file bị đụng: %lld. Phần sửa chưa stage sẽ mất. File untracked chuyển vào Thùng rác: %lld. Phần đã stage được giữ." } }
+      }
+    },
+    "git.m2.discardStaged.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Discard all staged changes?" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Bỏ tất cả thay đổi đã stage?" } }
+      }
+    },
+    "git.m2.discardStaged.message": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Files affected: %lld. Staged changes are lost. New files moved to Trash: %lld. Edits you have not staged are kept on disk." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Số file bị đụng: %lld. Phần đã stage sẽ mất. File mới chuyển vào Thùng rác: %lld. Phần chưa stage vẫn giữ trên đĩa." } }
+      }
+    },
+    "git.m2.resolve": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Mark resolved" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đánh dấu đã giải quyết" } }
+      }
+    },
+    "git.m2.resolve.hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Mark resolved stages this file exactly as it is on disk now." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đánh dấu đã giải quyết sẽ stage file đúng như trên đĩa lúc này." } }
+      }
+    },
+    "git.m2.stash.open": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Stash list" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Danh sách stash" } }
+      }
+    },
+    "git.m2.stash.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Stash list" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Danh sách stash" } }
+      }
+    },
+    "git.m2.stash.empty": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "No stashes" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Chưa có stash" } }
+      }
+    },
+    "git.m2.stash.untracked": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "untracked" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "có untracked" } }
+      }
+    },
+    "git.m2.stash.apply": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Apply" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Apply" } }
+      }
+    },
+    "git.m2.stash.pop": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Pop" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Pop" } }
+      }
+    },
+    "git.m2.stash.drop": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Drop" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Drop" } }
+      }
+    },
+    "git.m2.stash.done.apply": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Applied %@. The stash is kept." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đã apply %@. Stash vẫn giữ." } }
+      }
+    },
+    "git.m2.stash.done.pop": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Popped %@." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đã pop %@." } }
+      }
+    },
+    "git.m2.stash.done.drop": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Dropped %@." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đã drop %@." } }
+      }
+    },
+    "git.m2.stash.error.conflict": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Applied with conflicts. The stash is kept; resolve the files, then drop it." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Apply bị conflict. Stash vẫn giữ; giải quyết các file rồi hãy drop." } }
+      }
+    },
+    "git.m2.stash.error.dirty": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Local changes would be overwritten. Nothing was applied." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Thay đổi cục bộ sẽ bị ghi đè. Chưa apply gì." } }
+      }
+    },
+    "git.m2.stash.error.gone": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "That stash is gone." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Stash đó không còn." } }
+      }
+    },
+    "git.m2.stash.error.denied": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Orrery may not write to this folder." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Orrery chưa được ghi vào thư mục này." } }
+      }
+    },
+    "git.m2.stash.error.timeout": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "git took too long." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "git chạy quá lâu." } }
+      }
+    },
+    "git.m2.stash.error.unavailable": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "The core is not ready. Try again in a moment." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Core chưa sẵn sàng. Thử lại sau giây lát." } }
+      }
+    },
+    "git.m2.stash.error.failed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "git failed." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "git chạy lỗi." } }
+      }
+    },
+    "files.m2.history.open": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Local history" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Lịch sử cục bộ" } }
+      }
+    },
+    "files.m2.history.close": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Close local history" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đóng lịch sử cục bộ" } }
+      }
+    },
+    "files.m2.history.empty.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "No saved versions" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Chưa có phiên bản nào" } }
+      }
+    },
+    "files.m2.history.empty.body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Orrery keeps the content before each save made in the app (50 versions per file, 7 days)." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Orrery giữ nội dung trước mỗi lần lưu trong app (50 phiên bản mỗi file, 7 ngày)." } }
+      }
+    },
+    "files.m2.history.legend": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Selected version compared with the current file" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "So phiên bản đã chọn với file hiện tại" } }
+      }
+    },
+    "files.m2.history.same": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Both sides have the same content." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Hai bên giống nhau." } }
+      }
+    },
+    "files.m2.history.loading": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Loading" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đang tải" } }
+      }
+    },
+    "files.m2.history.retry": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Try again" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Thử lại" } }
+      }
+    },
+    "files.m2.history.err.denied": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Orrery has no access to this file." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Orrery không có quyền với file này." } }
+      }
+    },
+    "files.m2.history.err.missing": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "This version no longer exists." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Phiên bản này không còn." } }
+      }
+    },
+    "files.m2.history.err.failed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Local history could not be read." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Không đọc được lịch sử cục bộ." } }
+      }
+    },
+    "files.m2.history.err.current": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "The current file could not be read as text." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Không đọc được file hiện tại dạng text." } }
+      }
+    },
+    "files.m2.history.restore": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Restore" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Khôi phục" } }
+      }
+    },
+    "files.m2.history.restore.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Restore this version?" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Khôi phục phiên bản này?" } }
+      }
+    },
+    "files.m2.history.restore.ask": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Overwrite the current file with the version from %@? The current content is kept in local history." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Ghi đè file hiện tại bằng phiên bản lúc %@? Nội dung hiện tại được giữ trong lịch sử cục bộ." } }
+      }
+    },
+    "files.m2.history.restore.done": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Restored." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đã khôi phục." } }
+      }
+    },
+    "files.m2.history.restore.changed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "The file changed on disk, so nothing was written. Check the diff and try again." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "File đã đổi trên đĩa nên chưa ghi gì. Xem lại diff rồi thử lại." } }
+      }
+    },
+    "files.m2.history.restore.unsaved": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "This file has unsaved changes. Save or discard them first." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "File này còn thay đổi chưa lưu. Hãy lưu hoặc bỏ trước." } }
+      }
+    },
+    "files.m2.history.restore.failed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Restore failed. The file was not changed." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Khôi phục lỗi. File chưa bị đổi." } }
+      }
+    },
     "git.stash.done": {
       "extractionState": "manual",
       "localizations": {

@@ -26,6 +26,7 @@ public struct FilesView: View {
             viewer
         }
         .kitSurface(.surface)
+        .overlay { RestoreConfirm(model: model) }
         .onKeyPress(phases: .down) { press in Self.editKey(press.characters, press.modifiers, model) ? .handled : .ignored }
         .task { await model.start() }
     }
@@ -132,6 +133,9 @@ public struct FilesView: View {
                             .help(L.s("files.edit.tip"))
                     }
                 }
+                if model.canShowHistory {
+                    IconButton(.history, label: L.s("files.m2.history.open"), id: "files-history") { Task { await model.openHistory() } }
+                }
             }
             .padding(.horizontal, Space.lg)
             .paneHeadHeight()
@@ -139,7 +143,9 @@ public struct FilesView: View {
             if let offer = model.offer, model.viewer == .text {
                 DraftOfferBanner(model: model, offer: offer)
             }
-            if let compare = model.offer?.compare, model.viewer == .text {
+            if let history = model.history, history.path == model.openPath, model.edit == nil {
+                FileHistoryPanel(model: model, state: history, wrap: wrap).frame(maxWidth: .infinity, maxHeight: .infinity)
+            } else if let compare = model.offer?.compare, model.viewer == .text {
                 DraftCompareView(compare: compare, wrap: wrap)
             } else if let edit = model.edit {
                 FileEditPanel(model: model, edit: edit, wrap: wrap).frame(maxWidth: .infinity, maxHeight: .infinity)

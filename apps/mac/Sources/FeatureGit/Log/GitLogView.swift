@@ -17,11 +17,16 @@ public struct GitLogView: View {
     public var body: some View {
         VStack(spacing: 0) {
             toolbar
+            if let n = model.push?.notice {
+                InlineNote(n.text, tone: n.error ? .status(.error) : .secondary, icon: n.error ? .error : .done) { model.push?.notice = nil }
+                    .hairline(.bottom)
+            }
             content
         }
         .kitSurface(.surface)
         .background { LogKeyMonitor { event, scope in model.handleKey(event, in: scope) } }
         .overlay { GitLogRefsDialogs(refs: model.refsModel) }
+        .overlay { if let push = model.push { GitPushDialog(model: push) } }
         .task { model.start() }
         .onAppear { model.setVisible(true) }
         .onDisappear { model.setVisible(false) }
@@ -35,6 +40,9 @@ public struct GitLogView: View {
             KitText(L.s("log.title"), .smallStrong)
             KitText(model.snap.root ?? model.repo, .small, tone: .tertiary, truncation: .middle)
             Spacer(minLength: Space.md)
+            if model.push != nil {
+                KitButton(L.s("git.m2.push.open"), icon: .send, variant: .ghost, disabled: model.snap.root == nil, id: "git.log.push") { Task { await model.openPush() } }
+            }
             IconButton(.sidebarShow, label: model.previewOpen ? L.s("log.diff.hidePreview") : L.s("log.diff.showPreview"), id: "git.log.preview") { model.togglePreview() }
                 .accessibilityValue(L.s(model.previewOpen ? "split.expanded" : "split.collapsed"))
         }

@@ -245,6 +245,7 @@ public final class GitLogRefsModel {
 
     public func update() async {
         guard canUpdate, let t = target else { return }
+        if t.current, blockedByUnsaved() { return }
         await run(.update, ok: L.f("log.branches.done.updated", t.name), name: t.name) { [ops, root] in
             try await ops.updateBranch(repo: root, name: t.name, current: t.current)
         }

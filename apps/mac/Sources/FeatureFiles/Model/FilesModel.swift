@@ -45,6 +45,8 @@ public final class FilesModel {
     @ObservationIgnored var closed = false
     @ObservationIgnored var offerToken = 0
     @ObservationIgnored var entryToken = 0
+    public internal(set) var history: HistoryState?
+    @ObservationIgnored var historyToken = 0
     @ObservationIgnored var lastFolder: String?
     @ObservationIgnored var retryApply: Duration = .milliseconds(200)
     @ObservationIgnored var compareDeadline: Duration = .seconds(10)

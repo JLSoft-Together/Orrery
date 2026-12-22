@@ -69,7 +69,7 @@ final class GitWriteTests: XCTestCase {
         try sh(["commit", "-q", "-m", "init"])
         let edited = body.replacingOccurrences(of: "line 2\n", with: "LINE 2\n").replacingOccurrences(of: "line 28\n", with: "LINE 28\n")
         try edited.write(toFile: dir + "/a.txt", atomically: true, encoding: .utf8)
-        let src = ProcessGitSource()
+        let src = ProcessGitSource(trash: { try FileManager.default.moveItem(atPath: $0.path, toPath: root + "/trashed-" + $0.lastPathComponent) })
         var status = try await src.status(repo: dir)
         let unstaged = DiffPatch.parse(try await src.diff(repo: dir, change: status[0], side: .unstaged))
         XCTAssertEqual(unstaged.hunks.count, 2)

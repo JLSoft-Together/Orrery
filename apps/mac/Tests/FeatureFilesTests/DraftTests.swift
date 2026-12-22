@@ -26,7 +26,8 @@ final class DraftTests: EditCase {
         type(e, "a")
         type(e, "b")
         XCTAssertEqual(disk.count("ccm:draft-write"), 0)
-        await until("written") { self.disk.count("ccm:draft-write") == 1 }
+        await until("written") { !self.written().isEmpty }
+        XCTAssertEqual(disk.count("ccm:draft-write"), 1)
         let first = try XCTUnwrap(written().first)
         XCTAssertEqual(first["text"]?.string, "one\ntwo\nab")
         XCTAssertEqual(first["root"]?.string, dir)
@@ -34,7 +35,8 @@ final class DraftTests: EditCase {
         XCTAssertEqual(first["owner"]?.string?.count, 16)
         XCTAssertTrue(first["owner"]!.string!.allSatisfy(\.isHexDigit))
         type(e, "c")
-        await until("again") { self.disk.count("ccm:draft-write") == 2 }
+        await until("again") { self.written().first?["text"]?.string == "one\ntwo\nabc" }
+        XCTAssertEqual(disk.count("ccm:draft-write"), 2)
         XCTAssertGreaterThan(written()[0]["seq"]!.number!, first["seq"]!.number!)
         XCTAssertEqual(written()[0]["owner"], first["owner"])
     }

@@ -24,6 +24,10 @@ extension ProcessGitSource {
     }
 
     public func discard(repo: String, change: GitFileChange) async throws {
+        if change.kind == .untracked {
+            try await moveToTrash(repo: repo, path: change.path)
+            return
+        }
         try await write(Self.discardArgs(change), repo: repo)
     }
 

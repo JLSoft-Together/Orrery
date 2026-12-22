@@ -42,6 +42,7 @@ extension ChangesModel {
     public func requestSwitch(_ name: String) async {
         guard let b = branches.first(where: { $0.name == name }), !b.current else { return }
         if files.isEmpty {
+            if await blockedByUnsaved(nil) { return }
             await write { try await self.git.switchBranch(repo: self.repo, name: name) }
         } else {
             confirm = .switchBranch(name)
@@ -51,6 +52,7 @@ extension ChangesModel {
     public func confirmPending() async {
         guard let pending = confirm else { return }
         confirm = nil
+        if await blockedByUnsaved(Self.touched(pending)) { return }
         switch pending {
         case .discardFile(let f):
             await write { try await self.git.discard(repo: self.repo, change: f) }
@@ -61,6 +63,8 @@ extension ChangesModel {
             await applyRevert(path: path, block: block)
         case .switchBranch(let name):
             await write { try await self.git.switchBranch(repo: self.repo, name: name) }
+        case .discardAll(let plan):
+            await runDiscardAll(plan)
         }
     }
 
@@ -76,6 +80,10 @@ extension ChangesModel {
         guard canCommit else { return }
         if let precommit, !(await precommit(repo, files.filter(\.staged).map(\.path))) { return }
         guard canCommit else { return }
+        if amending {
+            await commitAmend()
+            return
+        }
         let message = commitMessage
         if let summary = await write({ try await self.git.commit(repo: self.repo, message: message) }) {
             commitMessage = ""

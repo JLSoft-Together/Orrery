@@ -123,6 +123,12 @@ public final class EditorDesk {
 
     private var models: [FilesModel] { slots.compactMap(\.model) }
 
+    public func unsaved(under path: String) -> Bool {
+        let real = { (p: String) in URL(fileURLWithPath: p).resolvingSymlinksInPath().path }
+        let base = real(path)
+        return dirty.contains { EntryRules.within(real($0.path), base) }
+    }
+
     func dirtyWithin(_ path: String) -> Bool {
         dirty.contains { EntryRules.within($0.path, path) }
     }

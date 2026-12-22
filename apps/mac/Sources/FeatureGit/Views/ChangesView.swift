@@ -41,6 +41,7 @@ public struct ChangesView: View {
         .kitSurface(.surface)
         .overlay { confirm }
         .overlay { StashDialog(model: model) }
+        .overlay { StashListDialog(model: model) }
         .onAppear { model.setVisible(true) }
         .onDisappear { model.setVisible(false) }
     }
@@ -71,6 +72,9 @@ public struct ChangesView: View {
             }
             KitButton(L.s("git.stash"), icon: .fixture, variant: .ghost, disabled: !model.canStash) { model.requestStash() }
                 .help(L.s("git.stash.help"))
+            if model.hasStashPanel {
+                KitButton(L.s("git.m2.stash.open"), variant: .ghost, id: "changes.stashes") { Task { await model.openStashes() } }
+            }
             if let review = context.review {
                 KitButton(L.s("changes.review"), icon: .codex, disabled: model.files.isEmpty, action: review)
                     .help(L.s("changes.review.help"))
@@ -86,7 +90,11 @@ public struct ChangesView: View {
         case .loading:
             ShimmerRows().padding(Space.xl).frame(maxHeight: .infinity, alignment: .top)
         case .empty:
-            EmptyState(.done, title: L.s("changes.empty.title"), message: L.s("changes.empty.message"))
+            VStack(spacing: 0) {
+                EmptyState(.done, title: L.s("changes.empty.title"), message: L.s("changes.empty.message"))
+                    .frame(maxHeight: .infinity)
+                if model.canAmend { CommitBox(model: model) }
+            }
         case .failed(let f):
             EmptyState(.error, title: L.s("changes.failed"), message: L.s(f.messageKey)) {
                 KitButton(L.s("action.retry"), icon: .refresh) { Task { await model.load() } }
@@ -124,6 +132,13 @@ public struct ChangesView: View {
             ConfirmCard(
                 .branch, title: L.s("git.switch.title"), message: L.f("git.switch.message", name, model.files.count),
                 confirmTitle: L.s("git.switch.confirm"), destructive: false,
+                confirm: { Task { await model.confirmPending() } }, cancel: { model.cancelPending() }
+            )
+        case .discardAll(let plan):
+            ConfirmCard(
+                .discard, title: L.s(plan.staged ? "git.m2.discardStaged.title" : "git.m2.discardAll.title"),
+                message: L.f(plan.staged ? "git.m2.discardStaged.message" : "git.m2.discardAll.message", plan.changes.count, plan.trashed),
+                preview: plan.preview, confirmTitle: L.s("git.discard.confirm"),
                 confirm: { Task { await model.confirmPending() } }, cancel: { model.cancelPending() }
             )
         case nil:

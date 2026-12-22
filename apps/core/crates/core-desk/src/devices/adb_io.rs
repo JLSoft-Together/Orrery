@@ -27,6 +27,10 @@ enum Ended {
     Overflow,
 }
 
+pub fn exec_out_words(args: &[String]) -> Vec<String> {
+    vec!["exec-out".to_string(), args.join(" ")]
+}
+
 impl Adb {
     pub fn spawn_shell(&self, id: &str, args: &[String]) -> Option<Child> {
         self.used(id);
@@ -50,8 +54,8 @@ impl Adb {
 
     pub fn exec_out(&self, id: &str, args: &[String], timeout_ms: u64, max: usize) -> Option<Streamed> {
         self.used(id);
-        let mut list = vec!["-s".to_string(), id.to_string(), "exec-out".to_string()];
-        list.extend(args.iter().cloned());
+        let mut list = vec!["-s".to_string(), id.to_string()];
+        list.extend(exec_out_words(args));
         self.stream(list, timeout_ms, max, None)
     }
 
@@ -135,5 +139,16 @@ impl Adb {
         r.out = std::mem::take(&mut *out_buf.lock().unwrap());
         r.err = std::mem::take(&mut *err_buf.lock().unwrap());
         Some(r)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::exec_out_words;
+
+    #[test]
+    fn exec_out_sends_one_command_string_so_adb_keeps_the_shell_quoting() {
+        let args = ["run-as".to_string(), "'com.ex'".to_string(), "cat".to_string(), "'databases/a b.db'".to_string()];
+        assert_eq!(exec_out_words(&args), ["exec-out".to_string(), "run-as 'com.ex' cat 'databases/a b.db'".to_string()]);
     }
 }

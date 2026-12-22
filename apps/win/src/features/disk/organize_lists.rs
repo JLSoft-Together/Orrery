@@ -36,7 +36,8 @@ impl OrganizeView {
             return column().child(kit::field_error(t(cx, org::error_key(e)), cx));
         }
         if p.items.is_empty() {
-            return column().child(kit::empty_state(Icon::Done, t(cx, "disk.organize.emptyPlanTitle"), t(cx, "disk.organize.emptyPlanBody"), cx));
+            let body = if p.skipped > 0 { t_args(cx, "disk.organize.emptyPlanSkipped", &[("skipped", p.skipped.to_string())]) } else { t(cx, "disk.organize.emptyPlanBody") };
+            return column().child(kit::empty_state(Icon::Done, t(cx, "disk.organize.emptyPlanTitle"), body, cx));
         }
         let (count, bytes) = p.kept(&self.excluded);
         let items = Rc::new(p.items.clone());

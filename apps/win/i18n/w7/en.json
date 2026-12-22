@@ -131,6 +131,7 @@
   "disk.organize.emptyTitle": "No source folders",
   "disk.organize.emptyPlanTitle": "Nothing to move",
   "disk.organize.emptyPlanBody": "Every file is already sorted, or the folder has no files.",
+  "disk.organize.emptyPlanSkipped": "{skipped} files were skipped: hidden, still downloading, changed in the last 2 minutes, or blocked by a folder name. Press Rescan later.",
   "disk.organize.emptyRunsTitle": "No runs yet",
   "disk.organize.emptyRunsBody": "Runs appear here after you move files.",
   "disk.organize.err.unknown": "This folder is not a known source.",

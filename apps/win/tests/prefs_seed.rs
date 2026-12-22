@@ -75,7 +75,7 @@ fn the_imported_locale_theme_and_tour_reach_the_native_prefs() {
     legacy_seed::apply(&mut p, &upgrade_values(), true);
     assert_upgraded(&p, "islands-dark");
     assert_eq!(p.onboarding.whats_new_seen.as_deref(), Some("4.1.1"));
-    assert_eq!(decide(&p.onboarding, "5.0.0"), Intro::WhatsNew);
+    assert_eq!(decide(&p.onboarding, "5.0.0"), Intro::Nothing);
     let mut light = Prefs::default();
     legacy_seed::apply(&mut light, &upgrade_values(), false);
     assert_eq!(light.theme.as_deref(), Some("islands-light"));

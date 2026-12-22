@@ -4,7 +4,7 @@ use crate::ui::icons::Icon;
 use crate::ui::kit::{self, ButtonKind, Tone};
 use crate::ui::tokens::{Size, Space};
 use crate::vm::channels::Load;
-use crate::vm::disk_fmt::{DiskEntry, breadcrumbs, format_size, percent};
+use crate::vm::disk_fmt::{DiskEntry, breadcrumbs, count_text, format_size, percent};
 use crate::vm::status::Status;
 use gpui::{AnyElement, App, Context, Div, IntoElement, Render, SharedString, Window, div, prelude::*};
 
@@ -118,7 +118,7 @@ impl DiskView {
         if !self.query.is_empty() && self.query.chars().count() >= 2 {
             return match &self.results {
                 Load::Ready(r) => {
-                    let mut col = div().flex().flex_col().child(kit::caption(t_args(cx, "disk.results", &[("count", format!("{:.0}", r.total))]), cx));
+                    let mut col = div().flex().flex_col().child(kit::caption(t_args(cx, "disk.results", &[("count", count_text(r.total))]), cx));
                     for (i, e) in r.items.iter().enumerate() {
                         col = col.child(self.row(i, e, r.items.first().map_or(1.0, |f| f.size.max(1.0)), cx));
                     }
@@ -156,7 +156,7 @@ impl DiskView {
             out.push(kit::banner(Icon::Working, Status::Working, cx).child(t_args(
                 cx,
                 "disk.scanning",
-                &[("files", format!("{:.0}", p.files)), ("size", format_size(Some(p.bytes)))],
+                &[("files", count_text(p.files)), ("size", format_size(Some(p.bytes)))],
             )));
         }
         if !self.selected.is_empty() {

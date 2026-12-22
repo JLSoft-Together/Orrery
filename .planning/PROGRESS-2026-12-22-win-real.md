@@ -28,10 +28,31 @@ Theo `.planning/HANDOFF-2026-12-22-1745-win.md`. Repo máy này: `F:\work\web\Or
   - `s1_share_table`: nhãn máy dùng `os_name()` thay "Local Mac".
 - Clippy cảnh báo ở crate phụ thuộc (không đỏ): `core-desk` `mut` thừa, `host-core` `rustls ring::default_provider` deprecated.
 
+## W3. Màn nhóm A (ĐẠT sau khi sửa)
+
+| Màn | Kết quả |
+|---|---|
+| Disk, Organize | ĐẠT sau sửa: kế hoạch (11 chuyển, 3 bỏ qua), chạy, hoàn tác, rule, thư mục rỗng vào Recycle Bin. Organize từ chối thư mục trong `AppData` (đúng thiết kế) |
+| Disk, Agent data | ĐẠT xem + quét (dữ liệu giả `CLAUDE_CONFIG_DIR` tạm). Move từ chối đúng khi Claude đang chạy. Clean / strip CHƯA KIỂM: dữ liệu giả không có nhóm dọn được, không có ảnh |
+| Terminal `Ctrl+Shift+H` | ĐẠT trên PowerShell. cmd / Git Bash riêng CHƯA KIỂM: bản debug chỉ mở pane PowerShell |
+| Thanh trạng thái, chip CLI cũ | ĐẠT: Update / Doctor gõ lệnh, không Enter |
+
+Sáng + tối, không cuộn ngang. 6 lỗi đã sửa:
+1. Disk báo "Not available" cả bộ: `host_core::disk::start` chỉ shell Tauri cũ gọi. Win gọi sau boot (`vm/core_source.rs`).
+2. Organize rỗng báo "đã sắp xếp hết" dù có file bị bỏ qua.
+3. Agent data hiện "-0 files": `sum()` f64 rỗng ra -0.0 (core `agent_data/service.rs` + `vm/disk_fmt.rs`).
+4. Agent data kẹt "Measuring" sau scan.
+5. Banner lỗi bị cắt chữ.
+6. Banner "index rỗng" còn sau khi quét xong.
+
+Test win 2576 pass, 0 fail; clippy sạch.
+
 ## Quyết định chủ nhân
 
 - 22/12: đồng ý build bộ cài release ở W7 (`npm run dist:native -- --win --preview`). Chủ nhân tự bấm cài.
+- 22/12 (sau): chủ nhân cho con tự cài bản Preview và tự test W7 (thay cho việc chủ nhân bấm). Vẫn sao lưu `%LOCALAPPDATA%\ccm` trước khi cài; nếu 4.1.1 đang có pane chạy việc thì hỏi trước khi thoát.
 
 ## Báo máy mac
 
-(chưa có)
+- Core đổi (W3): `core-desk/src/agent_data/service.rs` tổng files / bytes dùng `fold(0.0)`, hết "-0 files". Cần build lại core.
+- App mac nhiều khả năng cũng chưa gọi `host_core::disk::start` sau boot (chỉ shell Tauri cũ gọi), nên Disk báo "Not available". Win sửa ở `apps/win/src/vm/core_source.rs` (start sau boot, stop trước shutdown); mac cần làm tương tự ở phía `ffi-swift` / `apps/mac`.

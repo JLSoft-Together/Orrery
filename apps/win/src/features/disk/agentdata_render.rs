@@ -7,7 +7,7 @@ use crate::ui::tokens::parts::Dialog;
 use crate::ui::tokens::{Size, Space};
 use crate::vm::channels::Load;
 use crate::vm::disk_agent::{self as ad, Op, Place, Root, Standing, State};
-use crate::vm::disk_fmt::format_size;
+use crate::vm::disk_fmt::{count_text, format_size};
 use crate::vm::status::Status;
 use gpui::{Context, Div, IntoElement, KeyDownEvent, Render, SharedString, Window, div, prelude::*};
 
@@ -71,7 +71,7 @@ impl AgentDataView {
                 row.child(kit::truncate(t(cx, &ad::group_key(&g.id))))
                     .children(g.idle_only.then(|| kit::tag(t(cx, "disk.agent.idleOnly"), cx)))
                     .child(kit::tag(t(cx, ad::kind_key(&g.kind)), cx))
-                    .child(kit::caption(t_args(cx, "disk.agent.files", &[("files", format!("{:.0}", g.files))]), cx).flex_none())
+                    .child(kit::caption(t_args(cx, "disk.agent.files", &[("files", count_text(g.files))]), cx).flex_none())
                     .child(kit::caption(SharedString::from(format_size(Some(g.bytes))), cx).flex_none()),
             );
         }
@@ -84,7 +84,7 @@ impl AgentDataView {
         let standing = place.standing();
         let (status, key) = standing_look(standing);
         let size = match (&self.roots, root) {
-            (_, Some(r)) if r.exists => Some(t_args(cx, "disk.agent.total", &[("size", format_size(Some(r.bytes))), ("files", format!("{:.0}", r.files))])),
+            (_, Some(r)) if r.exists => Some(t_args(cx, "disk.agent.total", &[("size", format_size(Some(r.bytes))), ("files", count_text(r.files))])),
             _ => None,
         };
         let mut col = column()

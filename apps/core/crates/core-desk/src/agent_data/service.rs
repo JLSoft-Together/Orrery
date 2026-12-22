@@ -264,8 +264,8 @@ impl AgentDataService {
                 g.entries.push((eb, entry));
             }
             groups.sort_by(|a, b| b.bytes.partial_cmp(&a.bytes).unwrap_or(std::cmp::Ordering::Equal));
-            let total_files: f64 = groups.iter().map(|g| g.files).sum();
-            let total_bytes: f64 = groups.iter().map(|g| g.bytes).sum();
+            let total_files: f64 = groups.iter().fold(0.0, |acc, g| acc + g.files);
+            let total_bytes: f64 = groups.iter().fold(0.0, |acc, g| acc + g.bytes);
             let list: Vec<Value> = groups.into_iter().map(Group::into_value).collect();
             out.push(json!({"agent": label, "root": root, "exists": true, "files": total_files, "bytes": total_bytes, "groups": list}));
         }

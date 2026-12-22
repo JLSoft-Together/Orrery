@@ -2,7 +2,7 @@ use crate::ui::i18n::{t, t_args};
 use crate::ui::icons::Icon;
 use crate::ui::kit::{ButtonKind, SheetAct, SheetModel, SheetRow, Step};
 use crate::vm::channels::{ChannelEvent, Reply, bool_of, list_of, num_of, str_of};
-use crate::vm::disk_fmt::format_size;
+use crate::vm::disk_fmt::{count_text, format_size};
 use crate::vm::status::Status;
 use gpui::{App, SharedString};
 use serde_json::{Value, json};
@@ -110,7 +110,7 @@ impl SheetModel for CleanSheet {
         let label = t_args(
             cx,
             "disk.clean.progress",
-            &[("cat", label_of(str_of(p, "category").unwrap_or(""))), ("count", format!("{:.0}", num_of(p, "count").unwrap_or(0.0))), ("size", format_size(num_of(p, "bytes")))],
+            &[("cat", label_of(str_of(p, "category").unwrap_or(""))), ("count", count_text(num_of(p, "count").unwrap_or(0.0))), ("size", format_size(num_of(p, "bytes")))],
         );
         Step::Progress(None, label)
     }
@@ -280,7 +280,7 @@ impl SheetModel for DupesSheet {
         let frac = (all > 0.0).then(|| (done / all) as f32);
         Step::Progress(
             frac,
-            t_args(cx, "disk.dupes.progress", &[("stage", str_of(p, "stage").unwrap_or("").to_owned()), ("groups", format!("{:.0}", num_of(p, "groups").unwrap_or(0.0)))]),
+            t_args(cx, "disk.dupes.progress", &[("stage", str_of(p, "stage").unwrap_or("").to_owned()), ("groups", count_text(num_of(p, "groups").unwrap_or(0.0)))]),
         )
     }
     fn stats(&self, cx: &App) -> Vec<(SharedString, SharedString)> {

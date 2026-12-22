@@ -13,6 +13,10 @@ fn group_digits(int: &str) -> String {
     out
 }
 
+pub fn count_text(count: f64) -> String {
+    if count.is_finite() { format!("{}", count.max(0.0).round() as u64) } else { "0".into() }
+}
+
 pub fn format_size(bytes: Option<f64>) -> String {
     let Some(bytes) = bytes.filter(|b| b.is_finite() && *b >= 0.0) else { return "-".into() };
     if bytes < 1024.0 {

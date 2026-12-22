@@ -308,3 +308,5 @@ mod disk_x3_agent;
 mod disk_x3_organize;
 #[path = "../run_x6.rs"]
 mod run_x6;
+#[path = "../disk_w3.rs"]
+mod disk_w3;

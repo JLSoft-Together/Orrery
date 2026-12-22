@@ -3,7 +3,7 @@ use super::organize::{OrganizeView, Tab};
 use crate::ui::i18n::{t, t_args};
 use crate::vm::channels::{self, Load, bool_of, list_of, num_of, str_of};
 use crate::vm::disk_dto as dd;
-use crate::vm::disk_fmt::format_size;
+use crate::vm::disk_fmt::{count_text, format_size};
 use crate::vm::disk_organize::{self as org, Junk, Ticket};
 use gpui::{Context, PromptLevel, SharedString, Window};
 use serde_json::{Value, json};
@@ -71,7 +71,7 @@ impl OrganizeView {
 
     pub fn ask_undo(&mut self, run: &str, window: &mut Window, cx: &mut Context<Self>) {
         let Some(r) = self.state().and_then(|s| s.runs.iter().find(|r| r.id == run && !r.undone)) else { return };
-        let body = t_args(cx, "disk.organize.undoRunBody", &[("count", format!("{:.0}", r.moved)), ("size", format_size(Some(r.bytes))), ("source", r.source.clone())]);
+        let body = t_args(cx, "disk.organize.undoRunBody", &[("count", count_text(r.moved)), ("size", format_size(Some(r.bytes))), ("source", r.source.clone())]);
         self.ask(t(cx, "disk.organize.undoTitle"), body, t(cx, "disk.organize.undo"), Ticket::Undo { run: run.to_owned() }, window, cx);
     }
 
@@ -108,7 +108,7 @@ impl OrganizeView {
             return;
         }
         let failed = list_of(v, "failed").len();
-        let text = t_args(cx, "disk.organize.ran", &[("count", format!("{:.0}", num_of(v, "moved").unwrap_or(0.0))), ("size", format_size(num_of(v, "bytes"))), ("failed", failed.to_string())]);
+        let text = t_args(cx, "disk.organize.ran", &[("count", count_text(num_of(v, "moved").unwrap_or(0.0))), ("size", format_size(num_of(v, "bytes"))), ("failed", failed.to_string())]);
         self.note = Some(Note { text, error: failed > 0 });
         self.tab = Tab::Runs;
         self.load(cx);
@@ -119,7 +119,7 @@ impl OrganizeView {
             self.note = Some(Note::bad(t(cx, org::error_key(code))));
         } else {
             let conflicts = list_of(v, "conflicts").len();
-            let text = t_args(cx, "disk.organize.undid", &[("count", format!("{:.0}", num_of(v, "restored").unwrap_or(0.0))), ("conflicts", conflicts.to_string())]);
+            let text = t_args(cx, "disk.organize.undid", &[("count", count_text(num_of(v, "restored").unwrap_or(0.0))), ("conflicts", conflicts.to_string())]);
             self.note = Some(Note { text, error: conflicts > 0 });
         }
         self.load(cx);

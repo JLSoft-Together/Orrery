@@ -89,7 +89,7 @@ fn theme_extras_come_from_ui_base_and_old_themes_keep_their_look() {
         let th = Theme::load(id);
         let (src, scheme) = id.source();
         match native(src, scheme) {
-            Some(n) => assert_eq!(th.extra, n.extra.map(hsla_of)),
+            Some(n) => assert_eq!(th.extra, ui_base::theme::extra::Extra { app_canvas: th.canvas, side_right: th.chrome, ..n.extra.map(hsla_of) }),
             None => assert_eq!((th.extra.seam, th.extra.menu_hover, th.extra.link, th.extra.scroll_thumb), (th.line_strong, th.hover, th.accent, th.fill_strong), "{}", id.as_str()),
         }
     }

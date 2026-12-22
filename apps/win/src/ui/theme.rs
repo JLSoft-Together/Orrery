@@ -261,6 +261,7 @@ impl Theme {
             tokens,
         }
         .galaxy_black()
+        .seamless()
     }
 
     fn galaxy_black(mut self) -> Theme {

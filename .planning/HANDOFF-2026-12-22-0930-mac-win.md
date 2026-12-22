@@ -30,15 +30,14 @@
 3. Chủ nhân duyệt bằng mắt: baseline trong `apps/mac/Tests/SceneSnapshotTests/baseline/` và ảnh Compose `home_offline_*`.
 4. QA tay (chủ nhân): VoiceOver, IME, cursor link, paste ảnh, J / K Git Log, nạp lại MCP với session thật, chip CLI Update / Doctor, gửi ảnh cho agent.
 
-Còn chờ chủ nhân trả lời:
-- Xoá cache build `apps/core/target/debug` (1,23 triệu file trong `deps`, link test rất chậm). Mặc định: chưa xoá.
+Cache build `apps/core/target/debug` đã xoá 22/12 (chủ nhân đồng ý): ổ đĩa trống từ 21 GB lên 353 GB. Lần build debug core kế tiếp build lại từ đầu.
 
 ## 4. Quyết định và ràng buộc
 
 - Không trailer `Co-Authored-By`. Không comment trong code. i18n en + vi, màu token, status = icon + chữ + màu. `AppModel.swift` ≤ 300 dòng.
 - Mỗi thao tác ghi ra ngoài chỉ hỏi confirm một lần. Token và mật khẩu do chủ nhân tự nhập.
 - Subagent luôn ghi `model`; cấm vòng `while` / `until` + `sleep`, `pgrep -f`, `tail -f`, `npm run qa`.
-- Test core đứng ở 0% CPU là do `apps/core/target/debug/deps` có 1,23 triệu file: binary nằm trong đó kẹt ở `_dyld_start` hơn 1 phút, chép ra thư mục khác chạy xong trong 0,07 giây (đã đo 22/12). Cách tránh: đặt `CARGO_TARGET_DIR` sang thư mục mới, hoặc xoá cache cũ khi chủ nhân đồng ý.
+- Test core đứng ở 0% CPU: xảy ra khi `target/debug/deps` có 1,23 triệu file (binary kẹt ở `_dyld_start` hơn 1 phút). Gặp lại thì đếm file trong `deps`, đặt `CARGO_TARGET_DIR` sang thư mục mới hoặc hỏi chủ nhân để xoá cache.
 - `host-core watch_events_reach_only…` hay fail khi máy tải nặng, chạy lại riêng.
 
 ## 5. File cần đọc lại

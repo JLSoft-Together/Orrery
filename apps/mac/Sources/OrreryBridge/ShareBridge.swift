@@ -21,11 +21,22 @@ public enum ShareMask {
     public static func text(_ value: String) -> String { shareMaskText(text: value) }
 }
 
+public struct AccountExpiry: Sendable, Equatable, Decodable {
+    public var unit: String
+    public var value: Int
+
+    public init(unit: String, value: Int) {
+        self.unit = unit
+        self.value = value
+    }
+}
+
 public struct AccountChipRow: Sendable, Equatable, Decodable, Identifiable {
     public var id: String
     public var email: String?
     public var loggedIn: Bool
     public var checked: Bool
+    public var expiry: AccountExpiry?
 }
 
 public struct AccountChipLabel: Sendable, Equatable, Decodable {

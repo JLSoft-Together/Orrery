@@ -26,6 +26,7 @@ extension AppModel {
 
     public func settingsEscape() {
         guard page == .settings else { return }
+        if settings.dropAsks() { return }
         if !settings.query.isEmpty {
             settings.query = ""
         } else {

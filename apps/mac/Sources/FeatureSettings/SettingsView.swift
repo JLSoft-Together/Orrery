@@ -75,6 +75,8 @@ public struct SettingsContent: View {
             .frame(maxWidth: .infinity)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .overlay { RemoteAskCard(remote: model.remote) }
+        .onDisappear { model.leaveSetup(model.page) }
         .onAppear { model.reload() }
         .task(id: model.page) { await model.refreshPage() }
     }

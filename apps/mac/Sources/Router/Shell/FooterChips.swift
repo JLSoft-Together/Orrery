@@ -112,6 +112,7 @@ struct AccountChip: View {
     private func row(_ id: String, _ title: String, checked: Bool, dim: Bool = false) -> some View {
         ListRow(title, selected: checked, onTap: {
             guard !checked else { return }
+            app.noteAccountUse()
             Task { await app.shell.pickAccount(app.channels, provider: menu.provider, id: id) }
         }) {
             KitIcon(checked ? .check : .minus, size: .sm, tone: checked ? .accent : .tertiary)

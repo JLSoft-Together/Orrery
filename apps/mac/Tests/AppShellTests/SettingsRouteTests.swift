@@ -50,6 +50,17 @@ final class SettingsRouteTests: XCTestCase {
         XCTAssertEqual(a.page, .workspace)
     }
 
+    func testEscapeDropsAConfirmBeforeLeaving() {
+        let a = app()
+        a.openSettings("remote")
+        a.settings.remote.ask(.revokeAll)
+        a.settingsEscape()
+        XCTAssertNil(a.settings.remote.asking)
+        XCTAssertEqual(a.page, .settings)
+        a.settingsEscape()
+        XCTAssertNotEqual(a.page, .settings)
+    }
+
     func testDeepLinkOldIdLandsOnNewGroup() {
         let a = app()
         a.openSettings("telegram")

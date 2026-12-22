@@ -16,6 +16,8 @@ public final class SettingsChannelStore {
     public private(set) var busy: String?
     public private(set) var error: ChannelError?
     public private(set) var noteKey: String?
+    @ObservationIgnored var intake: [String: (JSONValue) -> JSONValue] = [:]
+    @ObservationIgnored private var seq: [String: Int] = [:]
 
     public init(hub: ChannelHub? = nil) {
         self.hub = hub
@@ -24,7 +26,7 @@ public final class SettingsChannelStore {
     public nonisolated static func channels(for page: SettingsPage, env: SettingsEnv) -> [String] {
         channels(for: page).filter { ch in
             switch ch {
-            case "ccm:remote-status": SettingsGate.open(.remote, env)
+            case "ccm:remote-status", "ccm:remote-guard": SettingsGate.open(.remote, env)
             case "ccm:dev-snapshot": SettingsGate.open(.devices, env)
             default: true
             }
@@ -35,14 +37,18 @@ public final class SettingsChannelStore {
         switch page {
         case .general: ["ccm:login-item", "ccm:awake-state"]
         case .agents: ["ccm:accounts-list"]
-        case .connect: ["ccm:telegram-state", "ccm:phone-state", "ccm:remote-status", "ccm:dev-snapshot", "ccm:gh-accounts"]
+        case .connect: ["ccm:telegram-state", "ccm:phone-state", "ccm:remote-status", "ccm:remote-guard", "ccm:dev-snapshot", "ccm:gh-accounts"]
         case .about: ["ccm:capture-get", "ccm:agentdata-state"]
         case .appearance, .terminal, .notify, .shortcuts: []
         }
     }
 
     public nonisolated static func readArgs(_ channel: String) -> [JSONValue] {
-        channel == "ccm:login-item" ? [.null] : []
+        switch channel {
+        case "ccm:login-item": [.null]
+        case "ccm:remote-guard": [.object(["op": .string("get")])]
+        default: []
+        }
     }
 
     public nonisolated static func failureKey(_ v: JSONValue) -> String? {
@@ -57,10 +63,25 @@ public final class SettingsChannelStore {
         return await hub.call(channel, args)
     }
 
+    public func loaded(_ channel: String) -> Bool { data[channel] != nil }
+
+    private func issue(_ channel: String) -> Int {
+        let next = (seq[channel] ?? 0) + 1
+        seq[channel] = next
+        return next
+    }
+
+    public func put(_ channel: String, _ value: JSONValue) {
+        _ = issue(channel)
+        data[channel] = .ready(intake[channel]?(value) ?? value)
+    }
+
     public func fetch(_ channel: String) async {
+        let mine = issue(channel)
         if data[channel]?.value == nil { data[channel] = .loading }
         let r = await send(channel, Self.readArgs(channel))
-        data[channel] = Load.from(r) { $0 }
+        guard seq[channel] == mine else { return }
+        data[channel] = Load.from(r) { intake[channel]?($0) ?? $0 }
     }
 
     public func refresh(_ page: SettingsPage, env: SettingsEnv = .mac) async {
@@ -75,7 +96,7 @@ public final class SettingsChannelStore {
         let r = await send(channel, args)
         busy = nil
         switch (r, then) {
-        case (.success(let v), .store(let key)): data[key] = .ready(v)
+        case (.success(let v), .store(let key)): put(key, v)
         case (.success(let v), .refetch(let key)):
             noteKey = Self.failureKey(v)
             await fetch(key)

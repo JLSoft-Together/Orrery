@@ -81,6 +81,7 @@ public final class ShellChrome {
     public var accountOpen: String?
     public private(set) var accounts: [AccountChipMenu] = []
     public private(set) var accountError: String?
+    @ObservationIgnored var accountUse = AccountUse()
     @ObservationIgnored private var last: CpuTicks?
     @ObservationIgnored private let defaults: UserDefaults
 

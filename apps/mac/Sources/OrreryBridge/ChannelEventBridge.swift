@@ -9,9 +9,10 @@ public final class ChannelEventBridge: ChannelEventCallback {
     public static let previewChangedEvent = "ccm:preview-changed"
     public static let editorSaveAllEvent = "ccm:editor-save-all"
     public static let editorDraftFlushEvent = "ccm:editor-draft-flush"
+    public static let setupEvents = ["ccm:accounts-login", "ccm:accounts-changed", "ccm:telegram-event", "ccm:remote-changed"]
     public static let forwarded = [
         updateEvent, runEvent, diskProgressEvent, diskDoneEvent, previewChangedEvent, editorSaveAllEvent, editorDraftFlushEvent,
-    ]
+    ] + setupEvents
 
     private let deliver: @MainActor @Sendable (ChannelEvent) -> Void
 

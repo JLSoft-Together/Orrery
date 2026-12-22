@@ -18,6 +18,7 @@ final class DataSceneTests: XCTestCase {
         let d = SnapDefaults.make("scene-set")
         let m = SettingsModel(theme: ThemeStore(defaults: d, override: ThemeId.orreryDark.rawValue), defaults: d)
         m.hub = ChannelHub(channels: FakeChannels(SettingsFixtures.replies))
+        m.remote.now = { Date(timeIntervalSince1970: 1_765_803_600) }
         m.page = page
         await m.refreshPage()
         return m

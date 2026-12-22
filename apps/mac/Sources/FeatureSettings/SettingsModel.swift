@@ -41,6 +41,8 @@ public final class SettingsModel {
     public var page: SettingsPage {
         didSet {
             guard page != oldValue else { return }
+            leaveSetup(oldValue)
+            enterSetup(page)
             defaults.set(page.rawValue, forKey: SettingsPrefs.page)
         }
     }
@@ -49,7 +51,12 @@ public final class SettingsModel {
     public var query = ""
     public private(set) var advancedOpen: Set<SettingsPage> = []
     public private(set) var flash: String?
-    public let channels = SettingsChannelStore()
+    public let channels: SettingsChannelStore
+    public let accounts: AccountsModel
+    public let github: GitHubModel
+    public let telegram: TelegramModel
+    public let remote: RemoteModel
+    @ObservationIgnored public var doors = SetupDoors()
     public let prefs: SettingsPrefStore
     public let notifyLevels: NotifyLevelStore
     public let update = UpdateModel()
@@ -98,6 +105,7 @@ public final class SettingsModel {
         didSet {
             channels.hub = hub
             update.hub = hub
+            attachSetup(hub)
         }
     }
     @ObservationIgnored public var loginItem: (get: () -> Bool?, set: (Bool) -> Bool?)?
@@ -112,6 +120,12 @@ public final class SettingsModel {
         self.theme = theme
         self.env = env
         self.defaults = defaults
+        let store = SettingsChannelStore()
+        channels = store
+        accounts = AccountsModel(store: store)
+        github = GitHubModel(store: store)
+        telegram = TelegramModel(store: store)
+        remote = RemoteModel(store: store)
         prefs = SettingsPrefStore(defaults: defaults)
         notifyLevels = NotifyLevelStore(defaults: defaults)
         shortcuts = ShortcutsModel(defaults: defaults)
@@ -127,6 +141,7 @@ public final class SettingsModel {
         notifications = defaults.object(forKey: Prefs.notifications) as? Bool ?? true
         clashToast = defaults.object(forKey: SettingsPrefs.clashToast) as? Bool ?? true
         queueAutoFill = defaults.object(forKey: SettingsPrefs.queueAutoFill) as? Bool ?? true
+        wireSetup()
     }
 
     public var hits: [SettingsEntry] {

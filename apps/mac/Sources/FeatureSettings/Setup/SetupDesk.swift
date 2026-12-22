@@ -69,7 +69,7 @@ public final class SetupDesk {
         note = nil
     }
 
-    func run(_ channel: String, _ args: [JSONValue], secret: String? = nil, force: Bool = false, falseFails: Bool = false) async -> JSONValue? {
+    func run(_ channel: String, _ args: [JSONValue], secret: String? = nil, force: Bool = false, falseFails: Bool = false, keep: Set<String> = [], explain: ((String) -> SetupNote?)? = nil) async -> JSONValue? {
         guard force || idle else { return nil }
         let mine = epoch
         busy.append(channel)
@@ -85,8 +85,8 @@ public final class SetupDesk {
             note = SetupNote(e.key, detail: SetupText.clean(e.detail, secret: secret))
             return nil
         case .success(let v):
-            guard let code = SetupText.failure(v) ?? (falseFails && v.bool == false ? "failed" : nil) else { return v }
-            if var n = describe(code) {
+            guard let code = SetupText.failure(v) ?? (falseFails && v.bool == false ? "failed" : nil), !keep.contains(code) else { return v }
+            if var n = explain.map({ $0(code) }) ?? describe(code) {
                 n.detail = v["detail"]?.string.map { SetupText.clean($0, secret: secret) }
                 note = n
             }

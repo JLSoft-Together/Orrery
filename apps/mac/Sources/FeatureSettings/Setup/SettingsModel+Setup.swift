@@ -23,6 +23,7 @@ public struct SetupDoors {
 extension SettingsModel {
     func wireSetup() {
         channels.intake["ccm:telegram-state"] = { [weak telegram] v in telegram?.intake(v) ?? TelePairing.scrub(v) }
+        channels.intake["ccm:remote-guest"] = { GuestLink.scrub($0) }
     }
 
     func attachSetup(_ hub: ChannelHub?) {

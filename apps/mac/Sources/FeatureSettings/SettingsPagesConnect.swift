@@ -8,6 +8,7 @@ struct ConnectPage: View {
     var body: some View {
         SetGroup(L.s("set.tele.title")) {
             TelegramSection(model: model)
+            TelegramExtras(model: model)
         }
         .onAppear { model.enterSetup(.connect) }
         .onDisappear { model.leaveSetup(.connect) }
@@ -21,6 +22,9 @@ struct ConnectPage: View {
             } else {
                 RemoteSection(model: model)
             }
+        }
+        if model.lock(.remote) == nil {
+            RemoteExtraGroups(model: model)
         }
         SetGroup(L.s("set2.group.android")) {
             if let lock = model.lock(.devices) {

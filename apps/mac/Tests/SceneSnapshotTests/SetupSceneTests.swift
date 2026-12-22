@@ -65,6 +65,47 @@ final class SetupSceneTests: XCTestCase {
         }
     }
 
+    func testRemoteExtras() async {
+        let status: JSONValue = .object([
+            "enabled": .bool(true), "running": .bool(true), "relayRegistered": .bool(true),
+            "devices": .array([.object([
+                "deviceId": .string("p1"), "name": .string("Demo phone"), "push": .string("fcm"), "pushOn": .bool(true),
+                "pushContent": .bool(true), "pushContentPhone": .bool(true), "pushContentReady": .bool(true),
+            ])]),
+        ])
+        let extra: [String: JSONValue] = [
+            "ccm:remote-status": status,
+            "ccm:remote-push-status": .object(["configured": .bool(true), "tokens": .number(1), "projectId": .string("demo")]),
+            "ccm:remote-relay-status": .object(["state": .string("ready"), "url": .string("https://relay.example.dev"), "account": .string("Demo")]),
+            "ccm:remote-guest": .object(["ok": .bool(true), "links": .array([.object([
+                "id": .string("g1"), "panes": .array([.string("k1")]), "exp": .number(Self.now.timeIntervalSince1970 + 3600), "used": .bool(false), "live": .bool(true),
+            ])])]),
+            "ccm:run-sessions": .array([.object([
+                "id": .string("s1"),
+                "apk": .object(["path": .string("/work/demo/build/outputs/demo.apk"), "applicationId": .string("dev.example.demo"), "variant": .string("release")]),
+            ])]),
+        ]
+        await SceneHarness.run(spec("setup-remote-extras", 1150)) { _, _ in
+            let m = await model(.connect, extra)
+            m.remote.sharePanes = { [SharePane(key: "k1", agent: "claude", title: "demo")] }
+            return VStack(alignment: .leading, spacing: Space.lg) { RemoteExtraGroups(model: m) }.padding(Space.xl)
+        }
+    }
+
+    func testTelegramExtras() async {
+        let state: JSONValue = .object([
+            "configured": .bool(true),
+            "quiet": .object(["enabled": .bool(true), "from": .string("22:00"), "to": .string("07:00")]),
+            "summary": .object(["enabled": .bool(true), "at": .string("21:00")]),
+            "brief": .object(["morning": .bool(true), "hours": .number(2)]),
+            "templates": .array([.object(["id": .string("t1"), "label": .string("Go"), "text": .string("Continue")])]),
+        ])
+        await SceneHarness.run(spec("setup-telegram-extras", 620)) { _, _ in
+            let m = await model(.connect, ["ccm:telegram-state": state])
+            return SetGroup(L.s("set.tele.title")) { TelegramExtras(model: m) }.padding(Space.xl)
+        }
+    }
+
     func testRaiseConfirm() async {
         await SceneHarness.run(spec("setup-phone-raise", 700)) { _, _ in
             let m = await model(.connect)

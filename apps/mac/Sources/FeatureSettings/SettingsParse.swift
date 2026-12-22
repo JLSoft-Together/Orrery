@@ -9,6 +9,19 @@ public struct PairedDevice: Sendable, Equatable, Identifiable {
     public var platform: String
     public var revoking = false
     public var model: String?
+    public var push = "none"
+    public var pushOn = false
+    public var pushContent = false
+    public var pushContentReady = false
+    public var pushContentPhone = false
+    public var pushContentBlocked = false
+
+    public var hasPush: Bool { !push.isEmpty && push != "none" }
+    public var contentShown: Bool { pushContentPhone && !pushContentBlocked }
+    public var contentSwitchable: Bool { pushContentPhone && pushContentReady }
+    public var confirmName: String {
+        "\(name) (\([model, String(id.suffix(4))].compactMap { $0 }.joined(separator: ", ")))"
+    }
 
     public static func list(_ v: JSONValue?) -> [PairedDevice] {
         (v?["devices"]?.array ?? []).compactMap { d in
@@ -21,7 +34,13 @@ public struct PairedDevice: Sendable, Equatable, Identifiable {
                 connected: d["state"]?.string == "connected",
                 platform: d["platform"]?.string ?? "",
                 revoking: d["revoking"]?.bool ?? false,
-                model: d["model"]?.string.flatMap { $0.isEmpty ? nil : $0 }
+                model: d["model"]?.string.flatMap { $0.isEmpty ? nil : $0 },
+                push: d["push"]?.string ?? "none",
+                pushOn: d["pushOn"]?.bool ?? false,
+                pushContent: d["pushContent"]?.bool ?? false,
+                pushContentReady: d["pushContentReady"]?.bool ?? false,
+                pushContentPhone: d["pushContentPhone"]?.bool ?? false,
+                pushContentBlocked: d["pushContentBlocked"]?.bool ?? false
             )
         }
     }

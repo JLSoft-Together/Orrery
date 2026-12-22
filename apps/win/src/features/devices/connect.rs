@@ -2,7 +2,7 @@ use super::view::DevicesView;
 use crate::ui::i18n::{t, t_args};
 use crate::vm::channels::{self, Load};
 use crate::vm::devices::{self as dv};
-use crate::vm::devices_conn::{ALIAS_MAX, RowAction, conn_error_key, first_failure, remembered};
+use crate::vm::devices_conn::{ALIAS_MAX, RowAction, failure_text, first_failure, remembered};
 use gpui::{AppContext, Context, SharedString, Task, Window};
 use serde_json::{Value, json};
 
@@ -16,10 +16,7 @@ pub struct ConnectState {
 }
 
 pub(super) fn conn_message(r: &dv::DevResult, cx: &gpui::App) -> String {
-    match r.error.as_deref().filter(|e| !e.is_empty()) {
-        Some(code) => conn_error_key(code).map_or_else(|| code.to_owned(), |k| t(cx, k).to_string()),
-        None => r.detail.clone().unwrap_or_else(|| t(cx, "devices.failed").to_string()),
-    }
+    failure_text(r, &|k| t(cx, k).to_string(), &t(cx, "devices.failed"))
 }
 
 impl DevicesView {

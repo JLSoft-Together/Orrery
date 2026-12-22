@@ -16,11 +16,6 @@ impl DevicesView {
         let sel = self.selection.contains(&r.key);
         let online = r.is_online();
         let st = if online { Status::Working } else { Status::Idle };
-        let sub = match (&r.adb, &r.avd) {
-            (Some(a), _) => format!("{} {}", a.transport, a.id),
-            (None, Some(v)) => v.api.map_or_else(String::new, |api| format!("API {api}")),
-            _ => String::new(),
-        };
         let renaming = r.adb.as_ref().is_some_and(|a| self.renaming() == Some(a.id.as_str()));
         let title = if renaming {
             self.rename_box(cx)
@@ -37,7 +32,7 @@ impl DevicesView {
                     .flex()
                     .flex_col()
                     .child(title)
-                    .child(kit::caption(SharedString::from(format!("{} {sub}", r.model)), cx)),
+                    .child(kit::caption(SharedString::from(crate::vm::devices_caption::row_caption(r)), cx)),
             )
             .child(kit::status_label(st, t(cx, if online { "devices.online" } else { "devices.offline" }), cx));
         if let (true, Some(a)) = (online, &r.adb) {

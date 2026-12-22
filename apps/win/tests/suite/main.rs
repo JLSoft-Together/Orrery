@@ -312,3 +312,7 @@ mod disk_x3_organize;
 mod run_x6;
 #[path = "../disk_w3.rs"]
 mod disk_w3;
+#[path = "../settings_w4b.rs"]
+mod settings_w4b;
+#[path = "../devices_w4b.rs"]
+mod devices_w4b;

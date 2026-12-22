@@ -69,10 +69,12 @@ impl NotifyHub {
 
     pub fn observe(&mut self, vm: &VmModel, app_active: bool, cx: &App) -> Vec<Notification> {
         let events = self.tracker.events(&inputs(vm));
-        let enabled = prefs_store::try_get(cx).is_none_or(|p| p.notifications);
+        let prefs = prefs_store::try_get(cx);
+        let enabled = prefs.is_none_or(|p| p.notifications);
         if events.is_empty() || !enabled || app_active {
             return Vec::new();
         }
+        let events: Vec<NotifyEvent> = events.into_iter().filter(|e| prefs.is_none_or(|p| e.kind.allowed(p))).collect();
         let now = Instant::now();
         let out: Vec<Notification> = events
             .into_iter()

@@ -127,7 +127,7 @@ impl Root {
             prefs_store::update(cx, |p| p.context_warned = keep);
             self.agent.armed = Some(next);
         }
-        if fire.is_empty() || active || !prefs.notifications {
+        if fire.is_empty() || active || !prefs.notifications || !prefs.flag("notifyContext") {
             return;
         }
         for id in fire {

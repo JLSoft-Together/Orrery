@@ -138,6 +138,7 @@ fn call_mcp(core: &Arc<HostCore>, token: &mut Option<String>, tool: &str, args: 
     core.start_mcp();
     let link = core.mcp_link().ok_or_else(|| ErrorBody::unsupported("mcp server is not running"))?;
     if token.is_none() {
+        let _ = host_core::facade::term_hub(core).warm();
         let cwd = core.data_dir.to_string_lossy().into_owned();
         let issued = link.reg.add(MCP_PANE, "shell", &cwd, None, None);
         link.reg.spawned(MCP_PANE, std::process::id());

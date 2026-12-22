@@ -39,6 +39,14 @@ final class BuilderTests: XCTestCase {
         XCTAssertTrue(out.allSatisfy(\.visible))
     }
 
+    func testInfiniteFrameStillEncodes() {
+        let odd = FakeAX(axIdentifier: "a", axRole: "AXButton", axFrame: .null)
+        let out = E2ENodeBuilder.build(FakeAX(axChildren: [odd]), map: map)
+        XCTAssertEqual(out[0].bounds, E2EBounds(x: 0, y: 0, w: 0, h: 0))
+        XCTAssertFalse(out[0].visible)
+        XCTAssertNotEqual(out[0].json, .null)
+    }
+
     func testOffscreenAndZeroSizeAreNotVisible() {
         let off = FakeAX(axIdentifier: "a", axRole: "AXButton", axFrame: CGRect(x: 900, y: 100, width: 10, height: 10))
         let zero = FakeAX(axIdentifier: "b", axRole: "AXButton", axFrame: CGRect(x: 120, y: 120, width: 0, height: 0))

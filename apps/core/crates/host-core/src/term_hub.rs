@@ -166,6 +166,10 @@ impl TermHub {
             .ok_or_else(|| "term hub runtime".to_owned())
     }
 
+    pub fn warm(&self) -> Result<(), String> {
+        self.endpoint().map(drop)
+    }
+
     fn endpoint(&self) -> Result<Endpoint, String> {
         let core = self.core.upgrade().ok_or("core stopped")?;
         let ep = core.pty.endpoint()?;

@@ -92,6 +92,7 @@ struct GroupView<Pane: View>: View {
                                 KitIcon(tab.icon, size: .sm, tone: .tertiary)
                             }
                         }
+                        .kitID("tab", tab.id)
                         .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(CanvasSpace.name)) } action: { tabFrames?.set(tab.id, group: group.id, rect: $0) }
                         .onDisappear { tabFrames?.set(tab.id, group: group.id, rect: nil) }
                         .draggable(CanvasDropPayload.tabPayload(tab.id))

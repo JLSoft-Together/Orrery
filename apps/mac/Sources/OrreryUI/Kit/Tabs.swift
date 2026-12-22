@@ -87,8 +87,12 @@ public struct Tab<Leading: View>: View {
         }
         .task(id: flashSeq) { await fade(seq: flashSeq) { flashLevel = 0 } }
         .task(id: labelSeq) { await fade(seq: labelSeq) { labelLevel = 0 } }
-        .accessibilityElement(children: .contain)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(title)
+        .accessibilityValue(fx.status.map { L.s($0.labelKey) } ?? "")
         .accessibilityAddTraits(active ? [.isButton, .isSelected] : .isButton)
+        .accessibilityAction { onTap() }
+        .accessibilityAction(named: L.s("ws.closeTab")) { onClose() }
         .accessibilityAction(named: L.s("ws.tabMenu")) { onMore?() }
     }
 

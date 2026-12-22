@@ -36,10 +36,11 @@ public struct E2EBounds: Sendable, Equatable, Codable {
     public var h: Double
 
     public init(x: Double, y: Double, w: Double, h: Double) {
-        self.x = x
-        self.y = y
-        self.w = w
-        self.h = h
+        let finite = [x, y, w, h].allSatisfy(\.isFinite)
+        self.x = finite ? x : 0
+        self.y = finite ? y : 0
+        self.w = finite ? w : 0
+        self.h = finite ? h : 0
     }
 
     public var center: (x: Double, y: Double) { (x + w / 2, y + h / 2) }

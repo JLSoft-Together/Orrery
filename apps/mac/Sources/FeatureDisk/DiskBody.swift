@@ -15,17 +15,12 @@ struct DiskBanners: View {
             if !model.selected.isEmpty {
                 Banner(.trash, title: L.f("disk.selected", model.selected.count), tone: .status(.waiting)) {
                     KitButton(L.s("disk.clear"), variant: .ghost) { model.clearSelection() }
-                    KitButton(L.s("disk.trash"), icon: .trash, disabled: !model.canDelete) { model.requestDelete(permanent: false) }
-                    KitButton(L.s("disk.delete"), variant: .danger, disabled: !model.canDelete) { model.requestDelete(permanent: true) }
+                    KitButton(L.s("disk.trash"), icon: .trash, disabled: !model.canDelete) { Task { await model.delete(permanent: false) } }
+                    KitButton(L.s("disk.delete"), variant: .danger, disabled: !model.canDelete) { Task { await model.delete(permanent: true) } }
                 }
             }
-            if let d = model.deleted {
-                InlineNote(
-                    L.f(d.permanent ? "disk.deletedPerm" : "disk.deletedTrash", d.done.count, DiskFormat.size(d.freed), d.failed.count),
-                    tone: d.failed.isEmpty ? .secondary : .status(.waiting), icon: d.failed.isEmpty ? .done : .waiting,
-                    close: { model.dismissDeleted() }
-                )
-            }
+            ToolNoticeView(notice: model.note)
+            OutcomeView(outcome: model.outcome)
             if let n = model.notice { InlineNote(n, tone: .status(.error), icon: .error) }
         }
     }

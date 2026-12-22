@@ -6,11 +6,6 @@ public enum DiskMode: String, Sendable, CaseIterable {
     case list, map
 }
 
-public struct PendingDelete: Sendable, Equatable {
-    public var paths: [String]
-    public var permanent: Bool
-}
-
 @MainActor
 @Observable
 public final class DiskModel {
@@ -27,14 +22,16 @@ public final class DiskModel {
     public var query = ""
     public private(set) var results: Load<DiskSearchResult> = .idle
     public private(set) var progress: DiskProgress?
-    public private(set) var deleted: DiskDeleteResult?
     public private(set) var busy = false
-    public private(set) var pending: PendingDelete?
     public private(set) var notice: String?
+    public private(set) var note: ToolNotice?
+    public let tools: DiskTools
+    public let outcome = DiskOutcome()
     @ObservationIgnored private var listener: UUID?
 
     public init(hub: ChannelHub) {
         self.hub = hub
+        self.tools = DiskTools(hub: hub)
     }
 
     public var unavailable: ChannelError? {
@@ -49,7 +46,7 @@ public final class DiskModel {
     public var searching: Bool { query.trimmingCharacters(in: .whitespaces).count >= Self.minQuery }
     public var scanning: Bool { progress != nil }
     public var canScan: Bool { available && path != nil && !scanning }
-    public var canDelete: Bool { available && !selected.isEmpty && !busy && pending == nil }
+    public var canDelete: Bool { available && !selected.isEmpty && !busy }
     public var crumbs: [Crumb] { path.map(DiskPath.breadcrumbs) ?? [] }
 
     public func start() {
@@ -77,10 +74,10 @@ public final class DiskModel {
         }
     }
 
-    public func open(_ target: String) async {
+    public func open(_ target: String, keepSelection: Bool = false) async {
         path = target
         children = .loading
-        selected = []
+        if !keepSelection { selected = [] }
         let reply = await hub.call("ccm:diskmap-children", DiskDTO.childrenArgs(path: target, limit: Self.childLimit))
         guard path == target else { return }
         switch reply {
@@ -135,39 +132,29 @@ public final class DiskModel {
         _ = await hub.call("ccm:diskmap-cancel", [])
     }
 
-    public func requestDelete(permanent: Bool) {
+    public func delete(permanent: Bool) async {
         guard canDelete else { return }
-        pending = PendingDelete(paths: selected.sorted(), permanent: permanent)
-    }
-
-    public func cancelDelete() {
-        pending = nil
-    }
-
-    public func confirmDelete() async {
-        guard let p = pending, !busy else { return }
-        pending = nil
-        busy = true
-        let reply = await hub.call("ccm:diskmap-delete", DiskDTO.deleteArgs(paths: p.paths, permanent: p.permanent))
-        busy = false
-        switch reply {
-        case .success(let v):
-            let res = DiskDTO.delete(v)
-            for d in res.done { selected.remove(d.path) }
-            deleted = res
-            if let cur = path { await open(cur) }
-        case .failure(let e):
-            notice = e.detail.isEmpty ? nil : e.detail
+        let visible = searching ? results.value?.items : children.value?.items
+        let shown = Set((visible ?? []).map(\.path))
+        guard selected.isSubset(of: shown) else {
+            selected.formIntersection(shown)
+            note = .listChanged
+            return
         }
+        let paths = selected.sorted()
+        busy = true
+        note = nil
+        outcome.clear()
+        let (done, result) = outcome.apply(await hub.call("ccm:diskmap-delete", DiskDTO.deleteArgs(paths: paths, permanent: permanent)))
+        busy = false
+        note = result
+        selected.subtract(done)
+        if outcome.result != nil, let cur = path { await open(cur, keepSelection: true) }
     }
 
     public func reveal(_ p: String) async {
         guard available else { return }
         _ = await hub.call("ccm:diskmap-reveal", [.string(p)])
-    }
-
-    public func dismissDeleted() {
-        deleted = nil
     }
 
     func handle(_ ev: ChannelEvent) {

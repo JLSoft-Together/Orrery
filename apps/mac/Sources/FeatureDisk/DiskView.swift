@@ -5,6 +5,24 @@ import OrreryUI
 public struct DiskView: View {
     @Bindable var model: DiskModel
 
+    @ViewBuilder private var content: some View {
+        switch model.tools.tab {
+        case .files:
+            DiskVolumes(model: model)
+            if let s = model.status.value, !s.indexed { InlineNote(L.s("disk.notIndexed")) }
+            DiskToolbar(model: model)
+            DiskBanners(model: model)
+            DiskBody(model: model)
+            KitText(L.s("disk.safety"), .caption, tone: .tertiary, lines: 2)
+        case .clean: CleanView(model: model.tools.clean, root: model.path)
+        case .dupes: DupesView(model: model.tools.dupes)
+        case .apps: AppsView(model: model.tools.apps)
+        case .snapshots: SnapView(model: model.tools.snap)
+        case .move: MoveView(model: model.tools.move)
+        case .memory: MemoryView(model: model.tools.memory)
+        }
+    }
+
     public init(model: DiskModel) {
         self.model = model
     }
@@ -20,39 +38,21 @@ public struct DiskView: View {
                     if let e = model.unavailable {
                         EmptyState(.disk, title: L.s("disk.unavailable.title"), message: L.s(e.key) + (e.detail.isEmpty ? "" : " " + e.detail))
                     } else {
-                        DiskVolumes(model: model)
-                        if let s = model.status.value, !s.indexed { InlineNote(L.s("disk.notIndexed")) }
-                        DiskToolbar(model: model)
-                        DiskBanners(model: model)
-                        DiskBody(model: model)
-                        KitText(L.s("disk.safety"), .caption, tone: .tertiary, lines: 2)
+                        Segmented(
+                            DiskTab.allCases.map { ($0, L.s("m6.tab.\($0.rawValue)")) }, selection: Binding(get: { model.tools.tab }, set: { model.tools.tab = $0 }), label: L.s("m6.tab.label")
+                        )
+                        content
                     }
                 }
                 .padding(Space.xxl)
             }
         }
         .elevation(.raised, surface: .surface)
-        .overlay { if let p = model.pending { DiskConfirm(model: model, pending: p) } }
-        .task { await model.reload() }
+        .task {
+            model.tools.start()
+            await model.reload()
+        }
         .onDisappear { model.stop() }
-    }
-}
-
-struct DiskConfirm: View {
-    @Bindable var model: DiskModel
-    let pending: PendingDelete
-
-    var body: some View {
-        ConfirmCard(
-            .trash,
-            title: L.s(pending.permanent ? "disk.confirm.permTitle" : "disk.confirm.trashTitle"),
-            message: L.f(pending.permanent ? "disk.confirm.permMessage" : "disk.confirm.trashMessage", pending.paths.count),
-            preview: Array(pending.paths.prefix(8)),
-            confirmTitle: L.s(pending.permanent ? "disk.delete" : "disk.trash"),
-            destructive: true,
-            confirm: { Task { await model.confirmDelete() } },
-            cancel: { model.cancelDelete() }
-        )
     }
 }
 

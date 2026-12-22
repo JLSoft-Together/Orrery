@@ -52,6 +52,22 @@ final class DataSceneTests: XCTestCase {
         }
     }
 
+    func testDiskClean() async {
+        await SceneHarness.run(SceneSpec(id: "disk-clean", themes: [.orreryLight, .orreryDark])) { _, _ in
+            let decode = { (text: String) in try! JSONDecoder().decode(JSONValue.self, from: Data(text.utf8)) }
+            var replies = DiskFixtures.replies
+            replies["ccm:diskclean-categories"] = decode(#"[{"id":"node_modules","preselect":true},{"id":"xcode","preselect":true},{"id":"cache","preselect":false}]"#)
+            replies["ccm:diskclean-scan"] = decode(#"{"items":[{"path":"/Users/demo/work/app/node_modules","size":734003200,"category":"node_modules"},{"path":"/Users/demo/work/site/node_modules","size":209715200,"category":"node_modules","locked":"run"},{"path":"/Users/demo/Library/Developer/Xcode/DerivedData","size":5368709120,"category":"xcode","warn":true}]}"#)
+            let m = DiskModel(hub: ChannelHub(channels: FakeChannels(replies)))
+            await m.reload()
+            m.tools.tab = .clean
+            await m.tools.clean.load()
+            await m.tools.clean.scan(root: "/Users/demo/work")
+            if let first = m.tools.clean.items.first { m.tools.clean.toggle(first) }
+            return DiskView(model: m)
+        }
+    }
+
     func testPrompts() async {
         await SceneHarness.run(SceneSpec(id: "prompts")) { _, _ in
             let d = SnapDefaults.make("scene-pr")

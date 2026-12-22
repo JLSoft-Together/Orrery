@@ -43,6 +43,7 @@ extension AppModel {
             }
         }
         history.hasTerminals = !state.terminalOrder.isEmpty
+        disk.tools.clean.openPaths = { [weak self] in self?.workspace.layout.allTabs.compactMap(\.cwd) ?? [] }
         workspace.sessionMeta = { [weak self] ref in self?.session(ref).map { (title: $0.displayName, cwd: ref.isLocal ? $0.cwd : nil) } }
         workspace.onDropRejected = { [weak self] in self?.rejectDrop() }
         history.promptSearch.send = { [weak self] in self?.monitor.send($0) }

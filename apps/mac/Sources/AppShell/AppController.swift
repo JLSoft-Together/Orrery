@@ -25,6 +25,7 @@ public final class AppController: NSObject {
     private var replyInput: HubPaneInput?
     private var instance: InstanceHold?
     var quitApproved = false
+    var relaunch = RelaunchIntent.system()
     var quitFlow: QuitFlow?
     let links = LinkIntake()
 
@@ -76,6 +77,8 @@ public final class AppController: NSObject {
         }
         if env["ORRERY_SNAPSHOT_DIR"] == nil { LoginItem.retireLegacy() }
         app.settings.loginItem = (get: { LoginItem.get() }, set: { LoginItem.set($0) })
+        app.settings.doors.dataDir = { [weak self] in self?.core.dataDir }
+        if relaunch.possible { app.settings.doors.restart = { [weak self] in self?.restart() } }
         self.app = app
         lookup.bind(app)
         let window = makeWindow(app: app)
@@ -222,6 +225,7 @@ public final class AppController: NSObject {
             },
             quit: { [weak self] in self?.quitNow() }
         )
+        hooks.restart = { [weak self] in self?.restartNow() }
         hooks.notice = { [weak self] n in
             guard let poster = self?.poster, self?.app?.settings.notifications ?? false else { return }
             Task { await poster.post(notice: NoticeMapping.notice(n)) }

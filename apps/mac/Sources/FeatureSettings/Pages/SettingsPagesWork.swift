@@ -48,6 +48,9 @@ struct AgentsPage: View {
         SetGroup(L.s("settings.page.accounts")) {
             AccountsSection(model: model)
         }
+        SetGroup(L.s("m11.setup.group")) {
+            BridgeSetupRows(model: model)
+        }
         SetGroup(L.s("set2.group.sessions")) {
             PrefFlagRow(model: model, id: "clickMenu")
             PrefFlagRow(model: model, id: "menuToast")

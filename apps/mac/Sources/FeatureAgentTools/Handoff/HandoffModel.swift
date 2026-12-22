@@ -20,6 +20,7 @@ public struct HandoffFile: Sendable, Equatable, Identifiable {
 public enum PromptNote: Sendable, Equatable {
     case exported(Int)
     case imported(added: Int, skipped: Int)
+    case duplicates(Int)
     case invalid
     case failed(ToolFail)
 }
@@ -36,6 +37,8 @@ public final class HandoffModel {
     @ObservationIgnored private let hub: ChannelHub
     @ObservationIgnored private var seq = 0
     @ObservationIgnored private var previewSeq = 0
+    @ObservationIgnored private var epoch = 0
+    @ObservationIgnored private var pending: PromptImport?
 
     public init(root: String, hub: ChannelHub) {
         self.root = root
@@ -84,7 +87,10 @@ public final class HandoffModel {
         transferring = true
         defer { transferring = false }
         note = nil
+        pending = nil
+        let mine = epoch
         let reply = await hub.call("ccm:prompts-import")
+        guard mine == epoch else { return }
         if let f = ToolFail.of(reply) {
             if !f.silent { note = .failed(f) }
             return
@@ -94,17 +100,49 @@ public final class HandoffModel {
             return
         }
         await store.load()
+        guard mine == epoch else { return }
+        let plan = PromptImport(drafts: parsed.drafts, skipped: parsed.skipped)
+        let twins = plan.twins(in: store.items)
+        if twins > 0 {
+            pending = plan
+            note = .duplicates(twins)
+        } else {
+            await apply(plan, .both, store)
+        }
+    }
+
+    public func resolveImport(_ mode: DupMode, _ store: PromptStore) async {
+        guard !transferring, let plan = pending else { return }
+        pending = nil
+        transferring = true
+        defer { transferring = false }
+        note = nil
+        await apply(plan, mode, store)
+    }
+
+    public func cancelImport() {
+        guard !transferring else { return }
+        pending = nil
+        note = nil
+    }
+
+    public func closing() {
+        epoch += 1
+        pending = nil
+        note = nil
+    }
+
+    private func apply(_ plan: PromptImport, _ mode: DupMode, _ store: PromptStore) async {
+        let mine = epoch
         var added = 0
-        var skipped = parsed.skipped
-        for draft in parsed.drafts {
-            if store.items.contains(where: { $0.title == draft.title && $0.body == draft.body && $0.scope == draft.scope }) {
-                skipped += 1
-            } else if await store.save(draft) == nil {
+        var skipped = plan.skipped
+        for step in plan.steps(in: store.items, mode: mode) {
+            if let draft = step.draft, await store.save(draft, id: step.replace) == nil {
                 added += 1
             } else {
                 skipped += 1
             }
         }
-        note = .imported(added: added, skipped: skipped)
+        if mine == epoch { note = .imported(added: added, skipped: skipped) }
     }
 }

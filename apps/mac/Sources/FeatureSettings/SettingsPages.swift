@@ -25,6 +25,12 @@ struct AboutPage: View {
         SetGroup(L.s("set.page.data")) {
             DataSection(model: model)
         }
+        SetGroup(L.s("m11.access.title")) {
+            FileAccessRows(model: model)
+        }
+        SetGroup(L.s("m11.bug.group")) {
+            BugReportRows(model: model)
+        }
         StatusLine(store: model.channels)
         SetAdvanced(model: model, page: .about) {
             SettingsRow(L.s("settings.licenses")) { EmptyView() }

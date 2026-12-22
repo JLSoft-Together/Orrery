@@ -12,6 +12,7 @@ struct DataSection: View {
             }
         }
         .settingsFlash(model.flash == "backup")
+        RestoreRows(model: model)
         ChannelGate(load: model.channels.load("ccm:capture-get")) { v in
             let c = CaptureInfo(v)
             ValueRow(title: L.s("set.int.capture"), value: c.dir)

@@ -8,6 +8,7 @@ public struct PromptEditorView: View {
     @State private var draft = PromptDraft()
     @State private var creating = false
     @State private var error: PromptError?
+    @State private var twin: Prompt?
 
     public init(store: PromptStore) {
         self.store = store
@@ -56,6 +57,7 @@ public struct PromptEditorView: View {
                 KitTextField(PromptRules.scopeAll, text: $draft.scope)
             }
             if let error { InlineNote(L.s(error.key), tone: .status(.error), icon: .toolFailed) }
+            if let twin { twinChoice(twin) }
             HStack(spacing: Space.md) {
                 Spacer(minLength: 0)
                 KitButton(L.s("action.cancel"), key: .cancel, action: cancel)
@@ -66,7 +68,19 @@ public struct PromptEditorView: View {
         .elevation(.hairline, surface: .sunken, radius: Radius.card)
     }
 
+    private func twinChoice(_ p: Prompt) -> some View {
+        VStack(alignment: .leading, spacing: Space.sm) {
+            InlineNote(L.f("m13.dup.title", p.title), tone: .status(.waiting), icon: .info)
+            HStack(spacing: Space.md) {
+                Spacer(minLength: 0)
+                KitButton(L.s("m13.dup.both")) { commit(nil) }
+                KitButton(L.s("m13.dup.overwrite"), variant: .danger) { commit(p.id) }
+            }
+        }
+    }
+
     private func begin(_ p: Prompt?) {
+        twin = nil
         error = nil
         editing = p?.id
         creating = p == nil
@@ -74,13 +88,22 @@ public struct PromptEditorView: View {
     }
 
     private func cancel() {
+        twin = nil
         editing = nil
         creating = false
         error = nil
     }
 
     private func save() {
-        let id = editing
+        if editing == nil, let same = PromptRules.twin(draft.title, in: store.items) {
+            twin = same
+            return
+        }
+        commit(editing)
+    }
+
+    private func commit(_ id: String?) {
+        twin = nil
         let d = draft
         Task {
             error = await store.save(d, id: id)

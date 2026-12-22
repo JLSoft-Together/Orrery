@@ -11,6 +11,13 @@ public final class ExtensionsModel {
     public private(set) var hooks: ToolState<HookList> = .loading
     public private(set) var busy: String?
     public private(set) var fail: ToolFail?
+    public var form = SourceForm()
+    public var values: [String: String] = [:]
+    public private(set) var openEntry: String?
+    public private(set) var invalid: String?
+    public private(set) var sourceInvalid: String?
+    public private(set) var offers: PluginOffers?
+    public private(set) var added = false
     public private(set) var ran: [String: HookRun] = [:]
     public private(set) var loginAsk: String?
     public var installScope = "user"
@@ -18,6 +25,7 @@ public final class ExtensionsModel {
     @ObservationIgnored private var statusSeq = 0
     @ObservationIgnored private var mcpSeq = 0
     @ObservationIgnored private var hooksSeq = 0
+    @ObservationIgnored private var epoch = 0
 
     public init(root: String, hub: ChannelHub) {
         self.root = root
@@ -58,13 +66,17 @@ public final class ExtensionsModel {
         hooks = .from(reply, HookList.parse)
     }
 
-    private func perform(_ owner: String, _ channel: String, _ args: [JSONValue]) async -> JSONValue? {
+    private func perform(_ owner: String, _ channel: String, _ args: [JSONValue], secrets: [String] = []) async -> JSONValue? {
         guard busy == nil else { return nil }
         busy = owner
         fail = nil
+        added = false
+        let mine = epoch
         let reply = await hub.call(channel, args)
         busy = nil
-        if let f = ToolFail.of(reply) {
+        guard mine == epoch else { return nil }
+        if var f = ToolFail.of(reply) {
+            for secret in secrets where !secret.isEmpty { f.detail = f.detail.replacingOccurrences(of: secret, with: AgentMask.hidden) }
             if !f.silent { fail = f }
             return nil
         }
@@ -95,6 +107,68 @@ public final class ExtensionsModel {
 
     private func afterFailure() async {
         if fail != nil { await loadStatus() }
+    }
+
+    public func openForm(_ entry: McpEntry) {
+        values = [:]
+        invalid = nil
+        openEntry = openEntry == entry.id ? nil : entry.id
+    }
+
+    public func install(_ entry: McpEntry) async {
+        guard busy == nil else { return }
+        invalid = entry.invalidField(values)
+        guard invalid == nil else { return }
+        let clean = entry.cleaned(values)
+        let scope = entry.scopes.contains(installScope) ? installScope : entry.scopes.first ?? "user"
+        let secrets = entry.fields.filter(\.secret).compactMap { clean[$0.key] }
+        values = [:]
+        let req: JSONValue = .object(["id": .string(entry.id), "values": .object(clean.mapValues(JSONValue.string)), "scope": .string(scope), "dir": dirValue])
+        guard await perform(entry.id, "ccm:ext-install", [req], secrets: secrets) != nil else { return await afterFailure() }
+        openEntry = nil
+        added = true
+        await loadMcp(fresh: true)
+    }
+
+    public func addSource() async {
+        guard busy == nil else { return }
+        sourceInvalid = form.invalid
+        guard let req = form.request(scope: installScope, dir: root) else { return }
+        let sent = form
+        form.header = ""
+        offers = nil
+        guard let reply = await perform("source", "ccm:ext-source", [req], secrets: sent.secrets) else { return await afterFailure() }
+        added = true
+        if sent.kind == .marketplace { offers = PluginOffers.parse(reply) }
+        await loadStatus()
+        if sent.kind == .mcp { await loadMcp(fresh: true) }
+    }
+
+    public func installOffered(_ plugin: OfferedPlugin) async {
+        var one = SourceForm()
+        one.kind = .plugin
+        one.plugin = plugin.id
+        guard let req = one.request(scope: installScope, dir: root) else { return }
+        guard await perform(plugin.id, "ccm:ext-source", [req]) != nil else { return await afterFailure() }
+        added = true
+        await loadStatus()
+    }
+
+    public func closing() {
+        epoch += 1
+        dropSecrets()
+        loginAsk = nil
+        offers = nil
+        fail = nil
+        added = false
+    }
+
+    public func dropSecrets() {
+        values = [:]
+        form.header = ""
+        openEntry = nil
+        invalid = nil
+        sourceInvalid = nil
     }
 
     public func askLogin(_ name: String) {

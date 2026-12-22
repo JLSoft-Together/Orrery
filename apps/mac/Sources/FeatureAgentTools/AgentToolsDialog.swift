@@ -46,7 +46,7 @@ public struct AgentToolsDialog: View {
         case .perm: PermPanel(model: model.perm)
         case .extensions: ExtensionsPanel(model: model.extensions)
         case .session: SessionPanel(model: model.tools, others: model.others)
-        case .handoff: HandoffPanel(model: model.handoff, prompts: prompts)
+        case .handoff: HandoffPanel(model: model.handoff, prompts: prompts) { model.resumeHandoff?(model.root, $0) }
         }
     }
 

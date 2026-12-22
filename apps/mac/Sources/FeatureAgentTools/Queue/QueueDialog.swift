@@ -10,6 +10,7 @@ public struct QueueDialog: View {
     let dismiss: () -> Void
     @State private var text = ""
     @State private var rejected = false
+    @State private var twin: Int?
 
     public init(store: PromptQueueStore, paneKey: String, title: String, fill: @escaping (String) -> Void, dismiss: @escaping () -> Void) {
         self.store = store
@@ -29,6 +30,17 @@ public struct QueueDialog: View {
                     if rejected { KitText(L.s("tools.queue.rejected"), .small, tone: .status(.error)) }
                     Spacer(minLength: 0)
                     KitButton(L.s("tools.queue.add"), icon: .plus, variant: .primary, disabled: text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty, action: add)
+                }
+            }
+            if let twin {
+                InlineNote(L.f("m13.dup.queue", twin), tone: .status(.waiting), icon: .info)
+                HStack(spacing: Space.md) {
+                    Spacer(minLength: 0)
+                    KitButton(L.s("m13.dup.skip")) {
+                        self.twin = nil
+                        text = ""
+                    }
+                    KitButton(L.s("m13.dup.queueAgain"), action: append)
                 }
             }
             SettingsRow(L.s("tools.queue.pause"), detail: L.s("tools.queue.pauseDetail")) {
@@ -63,6 +75,12 @@ public struct QueueDialog: View {
     }
 
     private func add() {
+        twin = store.queue(paneKey).position(of: text)
+        if twin == nil { append() }
+    }
+
+    private func append() {
+        twin = nil
         rejected = !store.add(paneKey, text: text)
         if !rejected { text = "" }
     }

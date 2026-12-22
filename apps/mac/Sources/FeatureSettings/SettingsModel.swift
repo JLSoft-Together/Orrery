@@ -56,6 +56,10 @@ public final class SettingsModel {
     public let github: GitHubModel
     public let telegram: TelegramModel
     public let remote: RemoteModel
+    public let restore = RestoreModel()
+    public let bug = BugReportModel()
+    public let access: FileAccessModel
+    public let bridge: BridgeSetupModel
     @ObservationIgnored public var doors = SetupDoors()
     public let prefs: SettingsPrefStore
     public let notifyLevels: NotifyLevelStore
@@ -112,7 +116,7 @@ public final class SettingsModel {
     @ObservationIgnored public var onLanguage: (() -> Void)?
     @ObservationIgnored public var devicesPanel: (() -> AnyView)?
     @ObservationIgnored public var onFontSize: ((Int) -> Void)?
-    @ObservationIgnored private let defaults: UserDefaults
+    @ObservationIgnored let defaults: UserDefaults
     @ObservationIgnored private var hitsMemo: (key: HitsKey, hits: [SettingsEntry])?
     @ObservationIgnored private var flashTask: Task<Void, Never>?
 
@@ -126,6 +130,8 @@ public final class SettingsModel {
         github = GitHubModel(store: store)
         telegram = TelegramModel(store: store)
         remote = RemoteModel(store: store)
+        access = FileAccessModel(store: store)
+        bridge = BridgeSetupModel(store: store)
         prefs = SettingsPrefStore(defaults: defaults)
         notifyLevels = NotifyLevelStore(defaults: defaults)
         shortcuts = ShortcutsModel(defaults: defaults)

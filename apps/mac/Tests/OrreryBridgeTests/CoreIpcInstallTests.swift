@@ -9,7 +9,7 @@ final class CoreIpcInstallTests: XCTestCase {
         try FileManager.default.createDirectory(at: dir.appendingPathComponent("repo"), withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: dir) }
         CoreEnv.apply([
-            "CCM_DATA_DIR": dir.path, "CCM_PORT": String(Int.random(in: 47100...47900)),
+            "CCM_DATA_DIR": dir.path, "CCM_PORT": String(FreePort.next()),
             "CCM_CODEX": "0", "CCM_VERIFY_PROCESSES": "0",
         ])
         let host = try await CoreHost.prepare(version: "9.9.9", args: [])

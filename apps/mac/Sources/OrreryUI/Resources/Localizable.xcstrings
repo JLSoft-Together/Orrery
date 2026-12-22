@@ -25945,13 +25945,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld devices, %lld selected"
+            "value": "Devices: %lld, selected: %lld"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld thiết bị, đã chọn %lld"
+            "value": "Thiết bị: %lld, đã chọn: %lld"
           }
         }
       }
@@ -26071,23 +26071,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dừng"
-          }
-        }
-      }
-    },
-    "devices.gaps": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Screenshots, UI test and performance tools are not on this page yet."
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Chụp màn hình, UI test và đo hiệu năng chưa có ở trang này."
           }
         }
       }
@@ -35363,13 +35346,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Group by %@"
+            "value": "Group: %@"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nhóm theo %@"
+            "value": "Nhóm: %@"
           }
         }
       }
@@ -35380,13 +35363,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Group by %1$@, project %2$@"
+            "value": "Group: %1$@, project %2$@"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nhóm theo %1$@, project %2$@"
+            "value": "Nhóm: %1$@, project %2$@"
           }
         }
       }
@@ -54187,6 +54170,622 @@
       "localizations": {
         "en": { "stringUnit": { "state": "translated", "value": "Check %@" } },
         "vi": { "stringUnit": { "state": "translated", "value": "Kiểm %@" } }
+      }
+    },
+    "status.hosts.one": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "%lld host" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "%lld máy" } }
+      }
+    },
+    "status.sessions.one": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "%lld session" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "%lld session" } }
+      }
+    },
+    "status.terminals.one": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "%lld terminal" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "%lld terminal" } }
+      }
+    },
+    "ws.frame.count.one": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "%d pane" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "%d pane" } }
+      }
+    },
+    "projects.sessions.one": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "%d session" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "%d session" } }
+      }
+    },
+    "ws.layouts.panes.one": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "%d pane" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "%d pane" } }
+      }
+    },
+    "quit.running.one": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "%d pane is still running. Quitting closes it." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "%d pane vẫn đang chạy. Thoát sẽ đóng chúng." } }
+      }
+    },
+    "run.lines.one": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "%lld line" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "%lld dòng" } }
+      }
+    },
+    "restore.run.one": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Restore %d tab" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Khôi phục %d tab" } }
+      }
+    },
+    "restore.tabs.one": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "%d tab" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "%d tab" } }
+      }
+    },
+    "board.done.files.one": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "%d file" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "%d file" } }
+      }
+    },
+    "log.details.files.one": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "%d file" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "%d tệp" } }
+      }
+    },
+    "disk.mode.sun": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Sunburst" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Sunburst" } }
+      }
+    },
+    "disk.sun.hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Click a folder to open it. Command-click selects without opening." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Bấm thư mục để mở. Command-click để chọn mà không mở." } }
+      }
+    },
+    "disk.sun.rings": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Outer ring: %d folders expanded" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Vòng ngoài: đã mở rộng %d thư mục" } }
+      }
+    },
+    "disk.sun.table": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Sunburst as a list" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Sunburst dạng danh sách" } }
+      }
+    },
+    "disk.sun.row": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "%1$@, %2$@, %3$@, ring %4$d" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "%1$@, %2$@, %3$@, vòng %4$d" } }
+      }
+    },
+    "disk.sun.folder": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Folder" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Thư mục" } }
+      }
+    },
+    "disk.sun.file": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "File" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Tệp" } }
+      }
+    },
+    "disk.sun.select": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Select or clear" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Chọn hoặc bỏ chọn" } }
+      }
+    },
+    "m8.preview.invalidYaml": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "This file is not valid YAML." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Tệp này không phải YAML hợp lệ." } }
+      }
+    },
+    "m8.goto.selectWord": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Select one word in the file first, then press F12" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Chọn một từ trong file trước, rồi bấm F12" } }
+      }
+    },
+    "run.shots.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Shots" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Chụp màn hình" } }
+      }
+    },
+    "run.shots.hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Captures what is on screen on up to {max} Android devices. Light, Dark and Large font change the device setting for the shot, then put it back." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Chụp màn hình đang hiện trên max {max} thiết bị Android. Sáng, Tối, Chữ lớn sẽ đổi cài đặt của thiết bị để chụp rồi trả lại như cũ." } }
+      }
+    },
+    "run.shots.current": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "As is" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Giữ nguyên" } }
+      }
+    },
+    "run.shots.light": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Light" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Sáng" } }
+      }
+    },
+    "run.shots.dark": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Dark" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Tối" } }
+      }
+    },
+    "run.shots.font": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Large font" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Chữ lớn" } }
+      }
+    },
+    "run.shots.capture": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Capture" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Chụp" } }
+      }
+    },
+    "run.shots.reload": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Reload devices" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Nạp lại thiết bị" } }
+      }
+    },
+    "run.shots.pick": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Pick 1 to {max} devices first." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Hãy chọn từ 1 đến {max} thiết bị." } }
+      }
+    },
+    "run.shots.confirmTitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Change the setting on {count} devices?" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đổi cài đặt trên {count} thiết bị?" } }
+      }
+    },
+    "run.shots.confirmBody": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "{variant} is applied for the screenshot, then the old value is restored." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Áp dụng {variant} để chụp, sau đó trả lại giá trị cũ." } }
+      }
+    },
+    "run.shots.waiting": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Waiting" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đang đợi" } }
+      }
+    },
+    "run.shots.busy": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Capturing" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đang chụp" } }
+      }
+    },
+    "run.shots.done": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Captured" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đã chụp" } }
+      }
+    },
+    "run.shots.failed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Failed" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Lỗi" } }
+      }
+    },
+    "run.shots.restoreFailed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Setting not restored" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Chưa trả lại cài đặt" } }
+      }
+    },
+    "run.shots.restoreNote": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Could not restore the setting on: {names}. Orrery puts it back when it sees the device ready again." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Chưa trả lại được cài đặt trên: {names}. Orrery sẽ trả lại khi thấy thiết bị sẵn sàng trở lại." } }
+      }
+    },
+    "run.shots.summary": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "{done} of {total} captured" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đã chụp {done} trên {total}" } }
+      }
+    },
+    "run.shots.view": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Show" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Xem" } }
+      }
+    },
+    "run.shots.badImage": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "The image could not be saved." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Không lưu được ảnh." } }
+      }
+    },
+    "run.shots.emptyTitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "No Android device ready" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Chưa có thiết bị Android sẵn sàng" } }
+      }
+    },
+    "run.shots.emptyBody": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Connect a device or start an emulator, then reload." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Cắm thiết bị hoặc mở máy ảo rồi nạp lại." } }
+      }
+    },
+    "run.shots.noAgent": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Send to agent needs an agent pane selected." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Muốn gửi vào agent, hãy chọn một pane agent." } }
+      }
+    },
+    "run.shots.err.read-failed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Could not read the current setting, so nothing was changed." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Không đọc được cài đặt hiện tại nên chưa đổi gì." } }
+      }
+    },
+    "run.shots.err.save-failed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Could not save the old setting, so nothing was changed." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Không lưu được cài đặt cũ nên chưa đổi gì." } }
+      }
+    },
+    "run.shots.err.apply-failed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "The device did not accept the setting." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Thiết bị không nhận cài đặt này." } }
+      }
+    },
+    "run.shots.err.restore-failed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "The old setting could not be put back." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Không trả lại được cài đặt cũ." } }
+      }
+    },
+    "run.shots.err.corrupt": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "The saved setting was unreadable and was discarded." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Bản lưu cài đặt bị hỏng và đã được bỏ." } }
+      }
+    },
+    "run.shots.err.unknown": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "The device did not complete the request." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Thiết bị không hoàn tất yêu cầu." } }
+      }
+    },
+    "run.shots.build.button": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Build, install, capture" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Build, cài rồi chụp" } }
+      }
+    },
+    "run.shots.build.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Build and install on {count} devices?" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Build và cài vào {count} thiết bị?" } }
+      }
+    },
+    "run.shots.build.body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Builds {config}, installs it on {devices}, opens the app, then captures. The app is never uninstalled and its data is kept." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Build {config}, cài vào {devices}, mở app rồi chụp. Không gỡ app, dữ liệu giữ nguyên." } }
+      }
+    },
+    "run.shots.build.ok": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Build and install" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Build và cài" } }
+      }
+    },
+    "run.shots.build.building": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Building" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đang build" } }
+      }
+    },
+    "run.shots.build.installing": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Installing on {name}" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đang cài vào {name}" } }
+      }
+    },
+    "run.shots.build.busy": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Installing" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đang cài" } }
+      }
+    },
+    "run.shots.build.opening": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Waiting for the app to open" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Chờ app mở" } }
+      }
+    },
+    "run.shots.build.failed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Build did not finish: {code}. The log is in the Run tab." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Build chưa xong: {code}. Log ở tab Run." } }
+      }
+    },
+    "run.shots.build.signature": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "The installed app is signed with another key. Orrery does not uninstall it. Remove it yourself, then try again." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "App đã cài được ký bằng khóa khác. Orrery không gỡ app. Gỡ tay rồi thử lại." } }
+      }
+    },
+    "run.shots.build.storage": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Not enough storage on the device." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Thiết bị không đủ bộ nhớ." } }
+      }
+    },
+    "run.shots.build.abi": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "The APK has no code for this device's processor." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "APK không có mã cho CPU của thiết bị này." } }
+      }
+    },
+    "run.shots.build.downgrade": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "The device has a newer version. Orrery does not uninstall it." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Thiết bị đang có bản mới hơn. Orrery không gỡ app." } }
+      }
+    },
+    "run.shots.build.restricted": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "The device blocks installs over USB. Allow it on the device." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Thiết bị chặn cài qua USB. Cho phép trên thiết bị." } }
+      }
+    },
+    "run.tools.shots": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Shots" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Chụp màn hình" } }
+      }
+    },
+    "run.shots.more": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Shot actions" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Thao tác ảnh" } }
+      }
+    },
+    "run.shots.copyFailed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Could not copy the image." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Không sao chép được ảnh." } }
+      }
+    },
+    "run.shots.agent": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Send to agent" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Gửi cho agent" } }
+      }
+    },
+    "agent.attach.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Attachments" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đính kèm" } }
+      }
+    },
+    "agent.attach.add": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Add files" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Thêm file" } }
+      }
+    },
+    "agent.attach.added": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Added %d files" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đã thêm %d file" } }
+      }
+    },
+    "agent.attach.clearSent": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Clear sent" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Xoá mục đã gửi" } }
+      }
+    },
+    "agent.attach.emptyTitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "No attachments" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Chưa có đính kèm" } }
+      }
+    },
+    "agent.attach.emptyBody": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Add files or paste an image. Insert puts their paths into the pane input without sending." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Thêm file hoặc dán ảnh. Chèn sẽ điền đường dẫn vào ô nhập của pane, không gửi." } }
+      }
+    },
+    "agent.attach.hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Paths are pasted into the active agent pane, never sent with Enter." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đường dẫn được dán vào pane agent đang mở, không bao giờ tự Enter." } }
+      }
+    },
+    "agent.attach.insert": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Insert %d" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Chèn %d" } }
+      }
+    },
+    "agent.attach.noImage": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "No image on the clipboard" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Clipboard không có ảnh" } }
+      }
+    },
+    "agent.attach.paste": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Paste image" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Dán ảnh" } }
+      }
+    },
+    "agent.attach.pasted": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Image saved and added" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đã lưu ảnh và thêm vào danh sách" } }
+      }
+    },
+    "agent.attach.remove": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Remove" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Bỏ" } }
+      }
+    },
+    "agent.attach.sent": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Sent" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đã gửi" } }
+      }
+    },
+    "m9.tab.attach": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Attach" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đính kèm" } }
+      }
+    },
+    "agent.attach.more": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "More actions" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Thao tác khác" } }
+      }
+    },
+    "agent.attach.saveFailed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Could not save the pasted image." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Không lưu được ảnh vừa dán." } }
+      }
+    },
+    "files.external": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Open in external editor" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Mở bằng editor ngoài" } }
+      }
+    },
+    "files.external.denied": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Orrery does not open this file type." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Orrery không mở loại file này." } }
+      }
+    },
+    "files.external.failed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Could not open the file." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Không mở được file." } }
       }
     }
   },

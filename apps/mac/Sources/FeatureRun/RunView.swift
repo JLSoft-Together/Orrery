@@ -5,8 +5,10 @@ import OrreryUI
 public struct RunActions {
     public var paste: (String) -> Void
     public var openFile: (String, Int) -> Void
+    public var canPaste: @MainActor () -> Bool
 
-    public init(paste: @escaping (String) -> Void = { _ in }, openFile: @escaping (String, Int) -> Void = { _, _ in }) {
+    public init(paste: @escaping (String) -> Void = { _ in }, openFile: @escaping (String, Int) -> Void = { _, _ in }, canPaste: @escaping @MainActor () -> Bool = { true }) {
+        self.canPaste = canPaste
         self.openFile = openFile
         self.paste = paste
     }
@@ -55,7 +57,7 @@ public struct RunView: View {
                     RunPickers(model: model)
                     RunBar(model: model)
                     RunToolbar(model: model)
-                    if let root = model.cwd { CheckStrip(store: model.checks, root: root) }
+                    if let root = model.cwd { CheckStrip(store: model.checks, root: root, opener: true) }
                     if let root = model.cwd, !model.problemItems.isEmpty {
                         ProblemBar(items: model.problemItems, root: root, open: actions.openFile) { model.clearProblems() }
                     }

@@ -21,7 +21,6 @@ public struct DevicesPanel: View {
                 if model.addOpen { DeviceConnectBar(model: model) }
                 status
                 list
-                if !embedded { KitText(L.s("devices.gaps"), .caption, tone: .tertiary, lines: 2) }
             }
         }
         .task {
@@ -104,7 +103,7 @@ public struct DevicesPanel: View {
             } else {
                 Card(spacing: 0) {
                     HStack(spacing: Space.md) {
-                        KitToggle(L.f("devices.count", shown.count, model.selectedCount), isOn: Binding(get: { model.allSelected }, set: { _ in model.toggleAll() }))
+                        KitToggle(L.f("devices.count", shown.count, model.selectedCount), id: "devices-select-all", showsLabel: true, isOn: Binding(get: { model.allSelected }, set: { _ in model.toggleAll() }))
                         Spacer(minLength: 0)
                         if !embedded { KitButton(L.s("m5.install.button"), icon: .importFile, disabled: model.installTargets.isEmpty, id: "devices-install") { Task { await model.startInstall() } } }
                     }

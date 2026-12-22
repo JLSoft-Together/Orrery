@@ -218,7 +218,15 @@ final class FinderTests: XCTestCase {
         await model.refreshOutline()
         XCTAssertEqual(model.outline?.map(\.name), ["a", "b"])
         await model.goto(definition: true)
-        XCTAssertEqual(model.gotoNote, "m8.goto.needEdit")
+        XCTAssertEqual(model.gotoNote, "m8.goto.selectWord")
+        model.selectedText = { "a b" }
+        await model.goto(definition: true)
+        XCTAssertEqual(model.gotoNote, "m8.goto.selectWord")
+        model.selectedText = { " b\n" }
+        await model.goto(definition: true)
+        XCTAssertNil(model.gotoNote)
+        XCTAssertEqual(model.navTab, .search)
+        XCTAssertEqual(model.finder.text, CodeOutline.declarationQuery("b"))
         await model.open(root + "/ghi chú.txt")
         XCTAssertNil(model.gotoNote)
     }

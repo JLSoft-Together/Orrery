@@ -97,6 +97,10 @@ public final class AppKitUI: E2EUI {
         let flags = try E2EKeyCombo.modifiers(mods)
         let main = try primary()
         let c = n.bounds.center
+        if !NSApp.isActive, id.hasPrefix("kit.row."), button == nil || button == "left", count == 1, mods.isEmpty,
+           let view = main.contentView, AppKitAXNode(view).child(id: id)?.press() == true {
+            return E2EBounds(x: c.x, y: c.y, w: 0, h: 0)
+        }
         try clickAt(E2EFrameMap(windowFrame: main.frame).screenPoint(x: c.x, y: c.y), button: button, count: count, mods: flags)
         return E2EBounds(x: c.x, y: c.y, w: 0, h: 0)
     }
@@ -133,6 +137,32 @@ public final class AppKitUI: E2EUI {
         for e in parsed.events(windowNumber: win.windowNumber) { NSApp.sendEvent(e) }
     }
 
+    static func scrollView(in window: NSWindow, at screen: CGPoint) -> NSScrollView? {
+        guard let root = window.contentView else { return nil }
+        let point = window.convertPoint(fromScreen: screen)
+        var found: NSScrollView?
+        var queue: [NSView] = [root]
+        while !queue.isEmpty {
+            let v = queue.removeFirst()
+            guard !v.isHidden, v.convert(v.bounds, to: nil).contains(point) else { continue }
+            if let s = v as? NSScrollView { found = s }
+            queue.append(contentsOf: v.subviews)
+        }
+        return found
+    }
+
+    static func move(_ area: NSScrollView, dx: Double, dy: Double) {
+        guard let doc = area.documentView else { return }
+        let clip = area.contentView
+        let sign: Double = doc.isFlipped ? 1 : -1
+        let maxX = max(0, doc.frame.width - clip.bounds.width)
+        let maxY = max(0, doc.frame.height - clip.bounds.height)
+        let x = min(max(0, clip.bounds.origin.x + dx), maxX)
+        let y = min(max(0, clip.bounds.origin.y + dy * sign), maxY)
+        clip.scroll(to: NSPoint(x: x, y: y))
+        area.reflectScrolledClipView(clip)
+    }
+
     public func scroll(id: String, dx: Double, dy: Double, to: String?) throws(E2EFailure) -> Double {
         let n = try locate(id)
         try actionable(n)
@@ -152,6 +182,10 @@ public final class AppKitUI: E2EUI {
         let c = n.bounds.center
         let p = map.screenPoint(x: c.x, y: c.y)
         guard let w = windowAt(p) else { throw E2EFailure(.offscreen, "no window at point") }
+        if !NSApp.isActive, let area = Self.scrollView(in: w, at: p) {
+            Self.move(area, dx: ddx, dy: ddy)
+            return ddy
+        }
         let steps = abs(ddy) > 5000 ? 20 : 1
         for _ in 0..<steps {
             let sdy = Int32((-ddy / Double(steps)).rounded())

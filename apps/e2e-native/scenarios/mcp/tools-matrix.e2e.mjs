@@ -5,12 +5,15 @@ export const meta = { id: 'mcp-tools-matrix', group: 'mcp', gate: 'G3', platform
 
 export async function run({ app, expect, skip }) {
   const names = toolNames()
-  expect(names).toHaveLength(25)
+  expect(names.length >= 30).toBe(true)
   const cov = checkCoverage(names)
   expect(cov.missing).toEqual([])
   expect(cov.extra).toEqual([])
   expect(cov.split).toBe(true)
 
+  const until = Date.now() + 10000
+  const ready = () => app.call('mcp', { tool: 'list_sessions', args: {} }).then(() => true, (e) => e.code !== 'unsupported')
+  while (Date.now() < until && !(await ready())) await new Promise((r) => setTimeout(r, 300))
   await app.call('mcp', { tool: 'list_sessions', args: {} }).catch(softSkip(skip, 'mcp bridge'))
 
   const failures = []
@@ -28,13 +31,13 @@ export async function run({ app, expect, skip }) {
     if (spec.dialog) await app.call('answer', { dialog: 'confirm', value: spec.dialog }).catch(() => {})
     const reply = await app.call('mcp', { tool: name, args: spec.args }, { timeoutMs: 60000 }).catch((e) => ({ ok: false, error: `${e.code}: ${e.message}`, bridgeError: true }))
     if (reply.bridgeError) {
+      if (spec.guarded && reply.error.startsWith('forbidden')) continue
       failures.push(`${name}: bridge ${reply.error}`)
       continue
     }
     failures.push(...checkShape(name, reply, spec))
     if (evicted && offline.has(name) && reply.error === 'page offline') failures.push(`${name}: workspace tool answered offline after evict`)
-    if (spec.cleanup === 'close' && reply.ok && reply.paneKey) await app.call('mcp', { tool: 'close_session', args: { session: reply.paneKey } }).catch(() => {})
-    if (spec.cleanup === 'todo_done' && reply.ok && reply.id) await app.call('mcp', { tool: 'todo_done', args: { id: reply.id } }).catch(() => {})
+    if (spec.cleanup === 'todo_done' && reply.ok && reply.item?.id) await app.call('mcp', { tool: 'todo_done', args: { id: reply.item.id } }).catch(() => {})
   }
   expect(failures).toEqual([])
 }

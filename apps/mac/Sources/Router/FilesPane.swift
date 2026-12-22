@@ -16,9 +16,16 @@ struct FilesPane: View {
                 ProblemBar(items: items, root: root, limit: 3, open: { app.openProblem($0, line: $1, root: root) }) { app.run.clearProblems(under: root) }
                     .padding(Space.md)
             }
-            if !root.isEmpty { CheckStrip(store: app.run.checks, root: root).padding(.horizontal, Space.md) }
+            if !root.isEmpty, app.run.checks.shows(root) {
+                CheckStrip(store: app.run.checks, root: root).padding(Space.md)
+            }
             let files = app.filesModel(for: tab)
-            HttpSidecar(model: files) { FilesView(model: files) }
+            HttpSidecar(model: files) { http in
+                FilesView(model: files, headExtra: AnyView(HStack(spacing: Space.md) {
+                    http
+                    if !root.isEmpty { CheckButton(store: app.run.checks, root: root) }
+                }))
+            }
         }
     }
 }

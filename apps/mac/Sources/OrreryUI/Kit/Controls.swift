@@ -44,15 +44,28 @@ public struct KitToggle: View {
     @Environment(ThemeStore.self) private var theme
     let label: String
     let id: String?
+    let showsLabel: Bool
     @Binding var isOn: Bool
 
-    public init(_ label: String, id: String? = nil, isOn: Binding<Bool>) {
+    public init(_ label: String, id: String? = nil, showsLabel: Bool = false, isOn: Binding<Bool>) {
         self.label = label
         self.id = id
+        self.showsLabel = showsLabel
         self._isOn = isOn
     }
 
     public var body: some View {
+        if showsLabel {
+            HStack(spacing: Space.sm) {
+                toggle
+                KitText(label, .small, tone: .secondary).accessibilityHidden(true)
+            }
+        } else {
+            toggle
+        }
+    }
+
+    private var toggle: some View {
         Toggle(label, isOn: $isOn)
             .toggleStyle(.switch)
             .labelsHidden()

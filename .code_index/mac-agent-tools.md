@@ -37,3 +37,5 @@ Bất biến:
 - `closing()` tăng epoch: trả lời muộn bị bỏ.
 - `HandoffFill` chỉ dán vào đúng pane (`ownerOf(pid) == paneId`) khi agent `idle`; tối đa 90 lần x 1s, quá thì đưa câu vào hàng đợi. Tên file ngoài `[A-Za-z0-9._-]` không cho mở.
 - Chip limit chỉ có ở tab gắn session (tab shell chạy `claude` chưa có header từ session).
+
+Tab Đính kèm (MAC-N3): `Attach/{AttachModel,AttachPanel}.swift`. `ccm:pick-files` hoặc dán ảnh clipboard (lưu thư mục tạm), max 50; "Chèn" dán đường dẫn vào pane đang focus, không bấm Enter.

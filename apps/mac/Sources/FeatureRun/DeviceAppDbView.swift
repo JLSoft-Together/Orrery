@@ -45,7 +45,7 @@ struct DeviceAppDbView: View {
             HStack(spacing: Space.md) {
                 IconButton(.up, label: L.s("devtools.data.db.tables"), id: "device-app-data-tables") { model.closeTable() }
                 KitText(model.dbView.table ?? L.s("devtools.data.db.query"), .bodyStrong, lines: 1).frame(maxWidth: .infinity, alignment: .leading)
-                KitToggle(L.s("devtools.data.db.reveal"), id: "device-app-data-db-reveal", isOn: $model.dbView.revealSensitive)
+                KitToggle(L.s("devtools.data.db.reveal"), id: "device-app-data-db-reveal", showsLabel: true, isOn: $model.dbView.revealSensitive)
             }
             if model.dbView.showQuery { queryBar }
             result

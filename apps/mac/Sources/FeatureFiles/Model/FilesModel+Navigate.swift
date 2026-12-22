@@ -75,8 +75,8 @@ extension FilesModel {
     }
 
     public func goto(definition: Bool) async {
-        guard let word = wordAtCaret else {
-            gotoNote = edit == nil ? "m8.goto.needEdit" : "m8.goto.noWord"
+        guard let word = wordAtCaret ?? (edit == nil ? SelectedText.word(selectedText()) : nil) else {
+            gotoNote = edit == nil ? "m8.goto.selectWord" : "m8.goto.noWord"
             return
         }
         gotoNote = nil

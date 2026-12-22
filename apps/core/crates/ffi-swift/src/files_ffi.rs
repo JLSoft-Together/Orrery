@@ -2,6 +2,7 @@ use core_vm::diff::{text_diff, LineType, TEXT_DIFF_CONTEXT};
 use core_vm::explorer::menu::{explorer_key, explorer_menu, ExplorerKey, ExplorerMenuCtx, ExplorerMenuEntry, ExplorerMenuItem, KeyInput};
 use core_vm::explorer::tree::TreeRow;
 use core_vm::file_links::hover::is_secret_path;
+use core_vm::json_tree::parse_tree;
 
 const ENTRY_IDS: [&str; 4] = ["new-file", "new-folder", "rename", "trash"];
 
@@ -96,6 +97,11 @@ pub fn editor_draft_diff(disk: String, draft: String) -> DraftDiffDto {
     DraftDiffDto { identical: diff.identical, rows }
 }
 
+#[uniffi::export]
+pub fn editor_yaml_tree(text: String) -> Option<String> {
+    parse_tree("yaml", &text).ok().and_then(|v| serde_json::to_string(&v).ok())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -118,5 +124,12 @@ mod tests {
         assert!(d.rows.iter().any(|r| r.kind == DraftRowKindDto::Added && r.text == "c"));
         assert!(d.rows.iter().any(|r| r.kind == DraftRowKindDto::Removed && r.text == "b"));
         assert!(editor_secret_path("/r/.env".into()));
+    }
+
+    #[test]
+    fn yaml_becomes_ordered_json_and_bad_or_huge_input_is_refused() {
+        assert_eq!(editor_yaml_tree("b: 1\na:\n  - x\n".into()).as_deref(), Some(r#"{"b":1,"a":["x"]}"#));
+        assert_eq!(editor_yaml_tree("a: [1, 2".into()), None);
+        assert_eq!(editor_yaml_tree("a".repeat(300 * 1024)), None);
     }
 }

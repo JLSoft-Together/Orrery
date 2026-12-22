@@ -5,28 +5,20 @@ import OrreryUI
 
 public struct HttpSidecar<Content: View>: View {
     let model: FilesModel
-    let content: Content
+    let content: (HttpToggle?) -> Content
     @State private var panel: HttpPanelModel?
 
-    public init(model: FilesModel, @ViewBuilder content: () -> Content) {
+    public init(model: FilesModel, @ViewBuilder content: @escaping (HttpToggle?) -> Content) {
         self.model = model
-        self.content = content()
+        self.content = content
     }
 
     private var supported: Bool { model.viewer == .text && HttpPanelModel.supports(model.openPath) }
 
     public var body: some View {
         VStack(spacing: 0) {
-            if supported, let panel {
-                HStack(spacing: Space.md) {
-                    Spacer(minLength: 0)
-                    KitButton(L.s("files.http.tip"), icon: .send, id: "files-http-toggle") { Task { await panel.toggle() } }
-                }
-                .padding(.horizontal, Space.md)
-                .padding(.vertical, Space.xs)
-            }
             HStack(spacing: 0) {
-                content.frame(maxWidth: .infinity, maxHeight: .infinity)
+                content(supported ? panel.map(HttpToggle.init) : nil).frame(maxWidth: .infinity, maxHeight: .infinity)
                 if supported, let panel, panel.open {
                     HttpPanel(panel: panel, model: model)
                         .frame(width: Size.filesTree)
@@ -144,5 +136,14 @@ struct HttpPanel: View {
 
     static func size(_ bytes: Int64) -> String {
         ByteCountFormatter.string(fromByteCount: bytes, countStyle: .file)
+    }
+}
+
+public struct HttpToggle: View {
+    let panel: HttpPanelModel
+
+    public var body: some View {
+        IconButton(.send, label: L.s("files.http.tip"), id: "files-http-toggle") { Task { await panel.toggle() } }
+            .accessibilityAddTraits(panel.open ? .isSelected : [])
     }
 }

@@ -51,6 +51,11 @@ fn boot_serves_the_monitor_and_shutdown_stops_it() {
     facade::attach(&core, Arc::new(FakeUi::new()), Arc::new(FakeEffects::new()));
     facade::boot(&core).expect("boot");
     assert!(core.remote().is_some());
+    assert_eq!(core.previous_unclean(), Some(false));
+    let status = facade::ipc_dispatch(&core, "main", "ccm:diskmap-status", &[]).expect("disk map");
+    assert!(status.is_object(), "{status}");
+    let volumes = facade::ipc_dispatch(&core, "main", "ccm:diskmap-volumes", &[]).expect("disk volumes");
+    assert!(volumes.is_array(), "{volumes}");
     let seen: Arc<Mutex<Vec<String>>> = Arc::default();
     let sink = seen.clone();
     let (snapshot, guard) = facade::monitor_attach(&core, move |m| sink.lock().unwrap().push(m.to_string())).expect("tap");

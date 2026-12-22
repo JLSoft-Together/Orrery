@@ -1,3 +1,4 @@
+export CCM_SHELL_LOG=0
 R=$1; L=$2; P=$(cd "$(dirname "$0")" && pwd)
 mkdir -p "$L"; cd "$R/apps/mac" || exit 1
 find "$L" -name 'res*.txt' -delete; find "$L" -name '*Tests.log' -delete

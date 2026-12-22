@@ -101,7 +101,7 @@ public struct LayoutsDialog: View {
         return ListRow(layout.name, strong: true, onTap: { actions.open(layout) }) {
             KitIcon(isStart ? .star : .layouts, size: .md, tone: isStart ? .accent : .tertiary)
         } extra: {
-            Tag(L.f("ws.layouts.panes", layout.paneCount))
+            Tag(L.n("ws.layouts.panes", layout.paneCount))
             if isStart { Tag(L.s("ws.layouts.onStart"), tone: .accent) }
             AgeText(date: layout.savedAt)
         } trailing: {

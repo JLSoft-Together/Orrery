@@ -18,6 +18,8 @@ extension AppModel {
         let model = agentTools ?? AgentToolsModel(hub: channels)
         agentTools = model
         model.resumeHandoff = { [weak self] in self?.resumeHandoff(root: $0, name: $1) }
+        model.attach.insert = { [weak self] in self?.pasteFocused($0) }
+        model.attach.canInsert = { [weak self] in self?.workspace.focusedTab != nil }
         model.point(root: cwd, session: current?.id, others: others)
         if let tab { model.tab = tab }
         overlay = .agentTools

@@ -3,10 +3,12 @@ import OrreryBridge
 import OrreryUI
 
 public struct CheckStrip: View {
+    private let opener: Bool
     let store: CheckStore
     let root: String
 
-    public init(store: CheckStore, root: String) {
+    public init(store: CheckStore, root: String, opener: Bool = false) {
+        self.opener = opener
         self.store = store
         self.root = root
     }
@@ -17,7 +19,7 @@ public struct CheckStrip: View {
                 picker
             } else if let s = store.state(root) {
                 result(s)
-            } else {
+            } else if opener {
                 HStack(spacing: Space.md) {
                     KitButton(L.s("files.check.open"), icon: .tasks, id: "run-check-open") { Task { await store.open(root) } }
                     Spacer(minLength: 0)
@@ -100,5 +102,22 @@ public struct CheckStrip: View {
         case .cancelled: return (.stop, .secondary, RunText.t("files.check.cancelled", args))
         case .refused(let key): return (.error, .status(.error), RunText.t(key))
         }
+    }
+}
+
+public struct CheckButton: View {
+    let store: CheckStore
+    let root: String
+
+    public init(store: CheckStore, root: String) {
+        self.store = store
+        self.root = root
+    }
+
+    public var body: some View {
+        IconButton(.tasks, label: L.s("files.check.open"), id: "run-check-open") {
+            if store.picking == root { store.closePicker() } else { Task { await store.open(root) } }
+        }
+        .accessibilityAddTraits(store.picking == root ? .isSelected : [])
     }
 }

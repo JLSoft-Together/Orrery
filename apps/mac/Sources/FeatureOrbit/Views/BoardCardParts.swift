@@ -142,6 +142,6 @@ struct BoardDoneView: View {
 
     private func subtitle(_ row: DoneRow) -> String {
         guard let n = row.files else { return row.project }
-        return "\(row.project), " + L.f("board.done.files", n)
+        return "\(row.project), " + L.n("board.done.files", n)
     }
 }

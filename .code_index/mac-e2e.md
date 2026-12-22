@@ -42,3 +42,9 @@ Phía app: `OrreryBridge/E2EHooks.swift` (`NoticeLog` ring 500, ghi từ `MacUi.
 - `mcp`: bật `core.start_mcp()`, đăng ký pane giả `e2e-mcp` (`reg.add` + `reg.spawned`, token cache), POST JSON-RPC `tools/call` tới `127.0.0.1:<port>/mcp` bằng `std::net`, trả `structuredContent` (`{ok, ...}`); tool lạ -> `bad_args`, timeout 60s. `targets_agent_pane` cho `Cmd::Mcp` = `cmd.sends_input()` (`send_to_session`, `open_session submit:true` bị `forbidden` khi chưa `--agent-input`).
 - `seed_workspace`: `panes` (mặc định 0) + `addPane` (+1), tối thiểu 1, max 16, mở shell pane qua `app.workspace.layout.openShell`, trả `{panes:[tabId]}`. `waiting` / `menu` -> `unsupported` (cần session agent thật). `seed_telegram` / `seed_phone` -> `unsupported` (chờ hook host-core của gói win).
 - Test: Rust `e2e_ops::tests` (7, core thật + loopback MCP + instance tạm), Swift `OpsTests` (3, WebSocket thật) và `E2ESeedTests` (5).
+
+## Cô lập khi chạy app thật (2026-12-23)
+
+- `apps/e2e-native/lib/sandbox.mjs` trên mac đặt `HOME`, `CFFIXED_USER_HOME`, cổng và keyring riêng (`e2e-keyring.json`), không đọc Keychain thật. `E2EAttach.resetPrefs()` xoá defaults của bundle QA khi có `ORRERY_E2E` + token.
+- App không active (màn hình khoá): click trái vào `kit.row.*` đi qua accessibility press; nút dưới mép cuộn phải `app.scroll(<chữ trong trang>, {to})` trước khi click.
+- `L.n(key, count)` dùng `key + ".one"` khi count là 1.

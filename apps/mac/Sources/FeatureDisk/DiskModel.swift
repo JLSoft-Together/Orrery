@@ -3,7 +3,7 @@ import Observation
 import OrreryBridge
 
 public enum DiskMode: String, Sendable, CaseIterable {
-    case list, map
+    case list, map, sun
 }
 
 @MainActor
@@ -18,7 +18,12 @@ public final class DiskModel {
     public private(set) var path: String?
     public private(set) var children: Load<DiskChildren> = .idle
     public private(set) var selected: Set<String> = []
-    public var mode: DiskMode = .list
+    public var mode: DiskMode = .list {
+        didSet { if mode == .sun { Task { await loadSunKids() } } }
+    }
+    var sunKids: [String: [DiskEntry]] = [:]
+    @ObservationIgnored var sunLoading: Set<String> = []
+    @ObservationIgnored var sunEpoch = 0
     public var query = ""
     public private(set) var results: Load<DiskSearchResult> = .idle
     public private(set) var progress: DiskProgress?
@@ -65,7 +70,7 @@ public final class DiskModel {
         async let vols = hub.call("ccm:diskmap-volumes", [])
         async let stat = hub.call("ccm:diskmap-status", [])
         let (v, s) = await (vols, stat)
-        volumes = Load.from(v, DiskDTO.volumes)
+        volumes = Load.from(v) { DiskDTO.volumes($0).filter { !$0.isSystem } }
         status = Load.from(s, DiskDTO.status)
         if let p = path {
             await open(p)
@@ -77,6 +82,7 @@ public final class DiskModel {
     public func open(_ target: String, keepSelection: Bool = false) async {
         path = target
         children = .loading
+        dropSunKids()
         if !keepSelection { selected = [] }
         let reply = await hub.call("ccm:diskmap-children", DiskDTO.childrenArgs(path: target, limit: Self.childLimit))
         guard path == target else { return }
@@ -84,6 +90,7 @@ public final class DiskModel {
         case .success(let v): children = .ready(DiskDTO.children(v) ?? DiskChildren())
         case .failure(let e): children = .failed(e)
         }
+        await loadSunKids()
     }
 
     public func up() async {
@@ -135,7 +142,8 @@ public final class DiskModel {
     public func delete(permanent: Bool) async {
         guard canDelete else { return }
         let visible = searching ? results.value?.items : children.value?.items
-        let shown = Set((visible ?? []).map(\.path))
+        var shown = Set((visible ?? []).map(\.path))
+        if !searching, mode == .sun { shown.formUnion(sunItems.map(\.entry.path)) }
         guard selected.isSubset(of: shown) else {
             selected.formIntersection(shown)
             note = .listChanged

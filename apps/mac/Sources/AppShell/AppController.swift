@@ -56,6 +56,7 @@ public final class AppController: NSObject {
     }
 
     public func launch() {
+        E2EAttach.resetPrefs()
         let env = ProcessInfo.processInfo.environment
         let bundleId = Bundle.main.bundleIdentifier ?? "dev.ccm.orrery.shell.dev"
         L.language = UserDefaults.standard.string(forKey: Prefs.language).flatMap(AppLanguage.init(rawValue:)) ?? .system

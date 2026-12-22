@@ -3,12 +3,13 @@ import OrreryBridge
 import OrreryUI
 
 public enum PreviewKind: Sendable, Equatable {
-    case markdown, json
+    case markdown, json, yaml
 
     public static func of(_ path: String) -> PreviewKind? {
         switch (path as NSString).pathExtension.lowercased() {
         case "md", "markdown", "mdown": .markdown
         case "json": .json
+        case "yaml", "yml": .yaml
         default: nil
         }
     }
@@ -39,6 +40,10 @@ public enum DocPreview: Sendable {
             return .markdown(Array(blocks.prefix(maxBlocks)), cut: blocks.count > maxBlocks)
         case .json:
             var tree = JSONTree(text)
+            return tree.parse() ? .json(tree.rows, cut: tree.cut) : .invalid
+        case .yaml:
+            guard let converted = FileRules.yamlTree(text) else { return .invalid }
+            var tree = JSONTree(converted)
             return tree.parse() ? .json(tree.rows, cut: tree.cut) : .invalid
         }
     }

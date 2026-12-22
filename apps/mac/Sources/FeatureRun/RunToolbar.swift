@@ -13,6 +13,7 @@ struct RunToolbar: View {
                 entry("m5.tool.apk", .diff, .apk),
                 entry("m5.tool.check", .shield, .check),
                 entry("m5.tool.release", .run, .release, separator: true),
+                entry("run.tools.shots", .emulator, .shots, separator: true),
             ])
             KitMenuButton(L.s("run.menu.project"), icon: .folder, disabled: !model.available, entries: [
                 entry("m5.tool.import", .importFile, .imports),
@@ -53,6 +54,7 @@ struct RunSheetHost: View {
         case .libs(let m): LibsDialog(model: m, actions: actions) { model.closeSheet() }
         case .env(let m): EnvDialog(model: m, actions: actions) { model.closeSheet() }
         case .i18n(let m): I18nDialog(model: m, actions: actions) { model.closeSheet() }
+        case .shots(let m): ShotsDialog(model: m, actions: actions) { model.closeSheet() }
         case nil: EmptyView()
         }
     }

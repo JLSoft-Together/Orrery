@@ -50,7 +50,7 @@ final class CodeNavCoreLiveTests: XCTestCase {
         try sh(other, ["commit", "-q", "-am", "x"])
 
         CoreEnv.apply([
-            "CCM_DATA_DIR": root + "/data", "CCM_PORT": String(Int.random(in: 47100...47900)), "CLAUDE_CONFIG_DIR": root + "/data/claude",
+            "CCM_DATA_DIR": root + "/data", "CCM_PORT": String(FreePort.next()), "CLAUDE_CONFIG_DIR": root + "/data/claude",
             "CCM_CODEX": "0", "CCM_VERIFY_PROCESSES": "0",
         ])
         let asked = Mutex<[String]>([])

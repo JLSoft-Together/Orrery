@@ -20,8 +20,10 @@ Theo `apps/win/src/features/{files,compare}`. Cột cây của pane Files có 4 
 - Regex định nghĩa phải là ERE (`git grep -E`): `(?:` và `\b` kiểu `declaration_query` của core lỗi với git trên mac.
 - `ccm:search` không có channel huỷ: Dừng chỉ bỏ kết quả, lệnh sau mới huỷ lệnh trước trong core.
 - Reply cũ bị bỏ theo `token` / `outlineToken` / `jumpToken` / `listToken` / `patchToken`.
-- F12 chỉ chạy trong editor (bản đọc không có con trỏ); ở tab Outline có menu chuột phải.
+- Bản đọc: F12 / Shift+F12 (`ReadGotoKeys`) lấy chữ đang bôi qua Services requestor (`SelectedText`, pasteboard riêng), chỉ nhận 1 identifier. Chưa thử trên app thật. Tab Outline có menu chuột phải.
 
-Chưa có: cây YAML, panel HTTP, quick open mới.
+Cây YAML: `editor_yaml_tree` (`ffi-swift/src/files_ffi.rs`) đổi sang JSON giữ thứ tự key. Mở bằng editor ngoài (binary / quá lớn): `FilesModel+External.swift`, `ccm:open-path`. Header pane Files nhận `headExtra` (nút check, HTTP); `CheckStrip` chỉ hiện dòng khi đang chọn / có kết quả.
+
+Chưa có: quick open mới.
 
 Test: `FeatureFilesTests/NavigateTests`, `FeatureGitTests/WorktreeCrossTests`, `AppShellTests/CodeNavCoreLiveTests` (core thật, repo tạm), scene `files-find`, `git-wt-compare`.

@@ -3,7 +3,7 @@ import Observation
 import OrreryBridge
 
 public enum AgentTab: String, Sendable, CaseIterable {
-    case notes, context, perm, extensions, session, handoff
+    case notes, context, perm, extensions, session, handoff, attach
 }
 
 @MainActor
@@ -21,6 +21,7 @@ public final class AgentToolsModel {
     public private(set) var extensions: ExtensionsModel
     public private(set) var tools: SessionToolsModel
     public private(set) var handoff: HandoffModel
+    public private(set) var attach: AttachModel
     @ObservationIgnored private let hub: ChannelHub
     @ObservationIgnored private var drafts: [String: ProjectNotesModel] = [:]
 
@@ -32,6 +33,7 @@ public final class AgentToolsModel {
         extensions = ExtensionsModel(root: "", hub: hub)
         tools = SessionToolsModel(root: "", session: nil, hub: hub)
         handoff = HandoffModel(root: "", hub: hub)
+        attach = AttachModel(hub: hub)
     }
 
     public func point(root next: String, session nextSession: String?, others nextOthers: [Checkout]) {
@@ -63,6 +65,7 @@ public final class AgentToolsModel {
         case .extensions: await extensions.load()
         case .session: await tools.load()
         case .handoff: await handoff.load()
+        case .attach: break
         }
     }
 

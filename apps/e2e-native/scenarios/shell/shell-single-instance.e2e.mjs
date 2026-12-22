@@ -3,6 +3,7 @@ export const meta = { id: 'shell-single-instance', group: 'shell', gate: 'G3', p
 export async function run({ app, expect, skip }) {
   const before = await app.vm('counts').catch((e) => (e.code === 'unsupported' ? skip('vm unsupported') : Promise.reject(e)))
   await app.window('minimize')
+  await new Promise((r) => setTimeout(r, 3000))
   const r = await app.call('app', { op: 'second-instance', args: [] }).catch((e) => (e.code === 'unsupported' || e.code === 'bad_args' ? skip(`app second-instance: ${e.code}`) : Promise.reject(e)))
   expect(r.exited).toBe(true)
   expect(r.code).toBe(0)

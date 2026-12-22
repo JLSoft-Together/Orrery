@@ -25,7 +25,7 @@ final class EditorCoreLiveTests: XCTestCase {
         try? FileManager.default.removeItem(at: dir)
         try FileManager.default.createDirectory(at: dir.appendingPathComponent("claude/projects"), withIntermediateDirectories: true)
         CoreEnv.apply([
-            "CCM_DATA_DIR": dir.path, "CCM_PORT": String(Int.random(in: 47100...47900)), "CLAUDE_CONFIG_DIR": dir.appendingPathComponent("claude").path,
+            "CCM_DATA_DIR": dir.path, "CCM_PORT": String(FreePort.next()), "CLAUDE_CONFIG_DIR": dir.appendingPathComponent("claude").path,
             "CCM_CODEX": "0", "CCM_VERIFY_PROCESSES": "0",
         ])
         let picks = Mutex<[UInt32]>([])

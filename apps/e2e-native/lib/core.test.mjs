@@ -48,6 +48,20 @@ test('sandbox creates marker, env, token and disposes', () => {
   assert.equal(isInsideTemp(tmpdir()), false)
 })
 
+test('mac sandbox keeps secrets, home and the old profile inside the temp dir', () => {
+  const mac = createSandbox({ platform: 'darwin' })
+  for (const k of ['HOME', 'CFFIXED_USER_HOME', 'CCM_SHELL_WEBVIEW_DIR', 'CCM_ELECTRON_USER_DATA']) assert.ok(isInsideTemp(mac.env[k], mac.base), k)
+  assert.notEqual(mac.env.CCM_KEYRING_SERVICE, 'Orrery')
+  assert.ok(Number(mac.env.CCM_PORT) > 0)
+  assert.equal(mac.env.CCM_E2E_DEVTOOLS, '1')
+  assert.ok(mac.env.CCM_E2E_CDP_PORT)
+  mac.dispose()
+  const win = createSandbox({ platform: 'win32' })
+  assert.equal(win.env.HOME, undefined)
+  assert.equal(win.env.CCM_PORT, '0')
+  win.dispose()
+})
+
 test('expect', async () => {
   expect(1).toBe(1)
   expect({ a: [1] }).toEqual({ a: [1] })

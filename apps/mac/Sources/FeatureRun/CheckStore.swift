@@ -46,6 +46,8 @@ public final class CheckStore {
 
     public func state(_ root: String) -> CheckState? { states[root] }
 
+    public func shows(_ root: String) -> Bool { picking == root || states[root] != nil }
+
     static func parseOptions(_ v: JSONValue, flutter: Bool) -> [CheckPick] {
         var out = flutter ? [CheckPick(source: "flutter", name: "analyze", run: "flutter analyze --no-pub")] : []
         for g in v.objects("groups") {

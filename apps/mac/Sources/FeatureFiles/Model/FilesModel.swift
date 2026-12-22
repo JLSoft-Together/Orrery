@@ -1,3 +1,4 @@
+import AppKit
 import Foundation
 import Observation
 import OrreryBridge
@@ -51,6 +52,8 @@ public final class FilesModel {
     public internal(set) var navTab = NavTab.tree
     public internal(set) var outline: [OutlineItem]?
     public internal(set) var gotoNote: String?
+    public internal(set) var externalNote: String?
+    @ObservationIgnored var selectedText: @MainActor () -> String? = { SelectedText.of(NSApp.keyWindow?.firstResponder) }
     public var preview = false
     public let finder: FinderModel
     @ObservationIgnored var flutter: FlutterPreviewModel?
@@ -136,6 +139,7 @@ public final class FilesModel {
         matches = []
         watchOpenFile()
         gotoNote = nil
+        externalNote = nil
         access = .idle
         lookForDraft()
         await read(path, quiet: false)

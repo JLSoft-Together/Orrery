@@ -31,7 +31,7 @@ struct UsageHero: View {
             seriesChips
             if showTable {
                 dayTable(detail)
-            } else {
+            } else if detail.daily.contains(where: { $0.total != 0 }) {
                 UsageDailyChart(
                     days: detail.daily, series: detail.visibleSeries, selected: report.selectedDay, metric: model.metric,
                     pick: { model.pickDay($0) }

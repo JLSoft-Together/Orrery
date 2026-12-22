@@ -40,6 +40,8 @@ public enum FileRules {
 
     public static func isSecret(_ path: String) -> Bool { editorSecretPath(path: path) }
 
+    public static func yamlTree(_ text: String) -> String? { editorYamlTree(text: text) }
+
     public static func draftDiff(disk: String, draft: String) -> DraftDiff {
         let d = editorDraftDiff(disk: disk, draft: draft)
         return DraftDiff(identical: d.identical, lines: d.rows.map { r in

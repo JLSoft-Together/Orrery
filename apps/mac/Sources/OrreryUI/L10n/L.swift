@@ -27,6 +27,10 @@ public enum L {
         String(format: s(key), locale: locale, arguments: args)
     }
 
+    public static func n(_ key: String, _ count: Int) -> String {
+        f(count == 1 ? key + ".one" : key, count)
+    }
+
     public static var locale: Locale {
         language == .system ? Locale.current : Locale(identifier: language.rawValue)
     }

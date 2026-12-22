@@ -122,6 +122,24 @@ Thêm mark e2e cho công tắc, checkbox, nút, rail, ô nhập, thẻ theme.
 - Test: win 2621 pass, clippy sạch; core cả bộ 0 fail sau khi chạy lại (`contract_host::disk_channels_match_the_host` đỏ 1 lần rồi xanh, theo dõi).
 - Sửa kèm: `scripts/lint-test-ids.mjs` dùng `\` trên Windows làm test `collect on fixture tree` đỏ.
 
+## W7. Bộ cài Preview (đang làm)
+
+- Build: `apps/win/release/Orrery_Preview_Setup_5.0.0-preview.1.exe` 37,5 MB. Cần `ANDROID_HOME` (`%LOCALAPPDATA%\Android\Sdk`) cho bước ký APK, và `cargo install cargo-packager --version 0.11.8 --locked` (máy chưa có). Gói update chưa ký (thiếu khoá preview), `latest.json` không ghi. Bước version ghi đè 3 file version, đã trả lại.
+- Sao lưu `%LOCALAPPDATA%\ccm` vào `K:\backup\ccm-2026-12-22`: 57.844 file, 9 GB, 0 file lỗi, 1 thư mục không đọc được.
+- Cài `/S`: exit 0. "Orrery Preview" 5.0.0-preview.1 ở `%LOCALAPPDATA%\Orrery Preview`, 4.1.1 còn nguyên ở `%LOCALAPPDATA%\Orrery`.
+- Chủ nhân cho thoát 4.1.1 (23/12). Mở Preview: 1 process "Orrery Preview.exe" (core chạy trong process), nghe 127.0.0.1:4317 + 4320 LAN, RAM ~150 MB.
+- Mục 2 lần mở đầu: có cửa sổ; có native-first.json, backups\native-first-<ts>, prefs-import-<ts>.json, prefs.json có "imported" (83 key). LỖI: prefs nhập rồi nhưng không áp: ccm.locale=vi mà UI + menu tray tiếng Anh; ccm.tourDone=1 mà vẫn hiện tour "Welcome to Orrery, Step 1 of 4"; ccm.theme=islands-dark (themeFollow=1, nextTheme=random) mà status bar "Neutral Dark". Giao W7a sửa.
+- Mục 3 tray: X đóng cửa sổ, process còn, cửa sổ ẩn; bấm trái icon tray hiện cửa sổ; menu tray có Open dashboard, Compact window, Start with Windows (đang tích), Open log folder, Quit; Quit thoát hết sau 0,3 s; mở lại ngay có cửa sổ; chạy exe lần 2 vẫn 1 process.
+- Mục 5: 10 file chính (history, notes, aliases, favorites, layouts, run-settings, telegram, github-accounts, notify, adb-devices) trùng hash với backup. Session Claude Code đang chạy hiện live trong sidebar. Hook vẫn gọi bridge của 4.1.1 ở ccm\bin (Preview không ghi đè, bridge Preview khác hash).
+- Không lỗi trong shell.log từ lúc mở Preview.
+- Phụ: toast AUMID dev.ccm.orrery.shell.dev (data demo, "Permission request") còn trong Action Center từ các lần chạy bản debug trước, che vùng tray; đã xoá history của AUMID dev. Không phải Preview.
+- W7a (opus) sửa lỗi prefs: bản native giữ locale / theme / tour ở %APPDATA%\orrery-win\prefs-v1.json, không đọc ccm\prefs.json đã nhập; UI chọn theme / locale trước khi core nhập. Sửa: host-core prefs_boot_import::seed_values (chỉ đọc), win vm/legacy_seed.rs điền chỗ trống 1 lần (cờ legacy_seeded) ngay trong install_globals. themeFollow=1 lấy variant_for(themeBase, OS sáng/tối), chỉ áp 1 lần (native chưa có theo hệ thống liên tục). Commit 3134c084. Test: win 2630, host-core 1304, qa 7/7.
+- W7c: sau W7a hộp "Có gì mới" hiện mục 4.1.1 / 4.1.0 đã xem (changelog chưa có mục 5.0). Sửa phía win: chỉ hiện release mới hơn bản đã xem, không có thì không mở; mở tay vẫn ra danh sách mới nhất. Commit ece1b32e. Win 2631 pass.
+- Build lại 2 lần, cài đè /S: tiếng Việt, Islands Dark, không tour, không "Có gì mới". prefs-v1.json: locale=vi, theme=islands-dark, tour_done, legacy_seeded.
+- Telex: UniKey bật, gõ "tieengs vieetj" vào pane pwsh ra "tiếng việt". ĐẠT.
+- 6 pane pwsh mở bằng Ctrl+Shift+T, ĐẠT.
+- CHƯA KIỂM (cần chủ nhân): toast + trả lời từ toast, đăng xuất / đăng nhập Windows (autostart), điện thoại đã ghép.
+
 ## Quyết định chủ nhân
 
 - 22/12: đồng ý build bộ cài release ở W7 (`npm run dist:native -- --win --preview`). Chủ nhân tự bấm cài.
@@ -135,4 +153,5 @@ Thêm mark e2e cho công tắc, checkbox, nút, rail, ô nhập, thẻ theme.
 - Core đổi (W4c, chỉ thêm): `ccm:notes-write` nhận `expectedMtime` tuỳ chọn, mã lỗi mới `conflict`; `ccm:perm-allow` che secret phần hiển thị `diff` / `added`; `core_vm::history::tool_stats::mcp_tool_name` gộp `_` cho tên `claude.ai …`. Cần build lại core; mac có thể gửi `expectedMtime` khi lưu note.
 - Core đổi (W5, chỉ thêm): `ccm:cp-file-diff` nhận `to:"worktree"`, reply thêm `hash` (chỉ dạng mới); `ccm:cp-revert-hunk` nhận `expectHash`, mã lỗi mới `changed`; `cp-state.list` ổn định trong cùng giây; ref `refs/cp/<seq>` 13 chữ số, chỉ tạo mới. Revert giờ áp hunk trong bộ nhớ + rename atomic (không gọi `git apply`), `detail` của `stale` là chuỗi tĩnh. `CheckpointModel.swift` có thể dùng dạng mới. Cần build lại core.
 - Core đổi (W6, chỉ thêm): `ccm:wt-take` nhận `delete` tuỳ chọn, reply thêm `undo`, mã lỗi mới `skip-worktree` / `assume-unchanged`, hộp hỏi kind mới `takedelete` (`host-core/src/text/preview.rs`); kênh mới `ccm:wt-take-undo` (registry 450 kênh, `channels.tsv`). `replace_atomically` chuyển sang `preview/atomic_file.rs`. Cần build lại core; mac có thể thêm nút hoàn tác. Sau W6b: token `undo` là 32 ký tự hex, reply thêm `undoDeletes` tuỳ chọn, path có đoạn rỗng hoặc `.` trả `unknown`.
+- Core đổi (W7a, chỉ thêm): `host-core/src/prefs_boot_import.rs` thêm `seed_values` (chỉ đọc `ccm\prefs.json` đã nhập hoặc kho Tauri, trả `Values` / `Nothing` / `Later`). Mac nên kiểm cùng lỗi: prefs nhập từ 4.1 (locale, theme, tourDone) có tới UI SwiftUI không.
 - App mac nhiều khả năng cũng chưa gọi `host_core::disk::start` sau boot (chỉ shell Tauri cũ gọi), nên Disk báo "Not available". Win sửa ở `apps/win/src/vm/core_source.rs` (start sau boot, stop trước shutdown); mac cần làm tương tự ở phía `ffi-swift` / `apps/mac`.

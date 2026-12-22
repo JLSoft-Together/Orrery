@@ -225,7 +225,9 @@ impl ServiceIo for HostIo {
     }
 
     fn shell_exit(&self, pane_key: &str) -> Option<ShellExit> {
-        let code = self.core.upgrade()?.term_board.shell_exit(pane_key)?;
+        let core = self.core.upgrade()?;
+        let key = core.workspace_service().actual_key(pane_key);
+        let code = core.term_board.shell_exit(&key)?;
         Some(ShellExit { code: i32::try_from(code).unwrap_or(-1) })
     }
 

@@ -24,6 +24,7 @@ public struct PaneTab: Sendable, Equatable, Identifiable {
     public var command: String?
     public var renamed = false
     public var autoTitle: String?
+    public var coreKey: String?
 
     public init(id: String, source: PaneSource, title: String, cwd: String?, mode: PaneMode = .terminal, command: String? = nil) {
         self.command = command

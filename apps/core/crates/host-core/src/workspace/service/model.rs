@@ -2,6 +2,8 @@ use core_vm::workspace::store::WsTerminal;
 use core_vm::workspace::{Pane, PaneState, WorkspaceModel, WsAction, WsChanges, WsEnv, WsStorage};
 
 use super::io::ServiceIo;
+use super::mirror_carry::Tracked;
+use super::requests::PaneRequest;
 
 pub const PANES_KEY: &str = "ccm.workspace.panes";
 pub const LAST_KEY: &str = "ccm.workspace.last";
@@ -20,11 +22,12 @@ pub struct ModelMirror {
     seen: Option<Seen>,
     model: WorkspaceModel,
     rev: u64,
+    tracked: Tracked,
 }
 
 impl Default for ModelMirror {
     fn default() -> Self {
-        ModelMirror { seen: None, model: WorkspaceModel::load(&WsStorage::default(), WsEnv::default()), rev: 0 }
+        ModelMirror { seen: None, model: WorkspaceModel::load(&WsStorage::default(), WsEnv::default()), rev: 0, tracked: Tracked::default() }
     }
 }
 
@@ -34,7 +37,22 @@ impl ModelMirror {
     }
 
     pub fn load(&mut self, storage: &WsStorage, now: f64) {
-        self.model = WorkspaceModel::load(storage, WsEnv { now, ..WsEnv::default() });
+        let env = WsEnv { now, ..std::mem::take(&mut self.model.env) };
+        let old = std::mem::replace(&mut self.model, WorkspaceModel::load(storage, env));
+        self.tracked.carry(&old, &mut self.model, storage.session.as_deref());
+    }
+
+    pub fn adopt(&mut self, doc: &serde_json::Value) {
+        self.tracked.adopt(&mut self.model, doc);
+        self.seen = None;
+    }
+
+    pub fn requested(&mut self, r: &PaneRequest, seq: u64) {
+        self.tracked.requested(r, seq);
+    }
+
+    pub fn actual<'k>(&'k self, key: &'k str) -> &'k str {
+        self.tracked.actual(key)
     }
 
     pub fn model_mut(&mut self) -> &mut WorkspaceModel {
@@ -53,6 +71,9 @@ impl ModelMirror {
         let seen = Self::read_seen(io);
         let changed = self.seen.as_ref() != Some(&seen);
         if changed {
+            if self.seen.as_ref().is_some_and(|s| s.session != seen.session) {
+                self.tracked = Tracked::default();
+            }
             let storage = WsStorage { session: seen.session.clone(), last: seen.last.clone(), preset: seen.preset.clone(), recent: seen.recent.clone() };
             self.load(&storage, io.now_ms() as f64);
             self.seen = Some(seen);
@@ -79,6 +100,9 @@ impl ModelMirror {
                 }
                 if link.running && matches!(p.state, PaneState::Starting | PaneState::Parked) {
                     p.state = PaneState::Running;
+                }
+                if !link.running && p.state == PaneState::Running {
+                    p.state = PaneState::Exited;
                 }
             }
         }

@@ -191,7 +191,7 @@ pub fn answer(a: &mut Acts, action: WorkspaceAction, req: &Value) -> Value {
             Err(f) => fail(a, f),
             Ok(k) => {
                 a.m.dispatch(a.io, WsAction::Activate(k.clone()));
-                a.io.reveal(&k);
+                a.reveal(&k);
                 json!({ "ok": true, "action": "focus", "name": a.pane(&k).map(|p| a.name_of(p, true)).unwrap_or_default() })
             }
         },
@@ -232,7 +232,7 @@ fn open_new(a: &mut Acts, preset: &str, cwd: &str, prompt: Option<&str>, resume:
         let live = matches!(res, core_vm::workspace::WsOut::Open(core_vm::workspace::store::OpenResult::Err { ref error, .. }) if error == "live");
         return bad(if live { "busy" } else { "unavailable" });
     };
-    a.io.reveal(&pane_key);
+    a.reveal(&pane_key);
     let name = core_vm::workspace::base_of(cwd).to_owned();
     let name = if name.is_empty() { "Claude".into() } else { name };
     toast(a, &name, if resume.is_some() { "--resume" } else { prompt.unwrap_or("") });

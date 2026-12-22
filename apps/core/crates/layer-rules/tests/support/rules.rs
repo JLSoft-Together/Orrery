@@ -130,6 +130,7 @@ pub const FACADE: &[&str] = &[
     "e2e_attach",
     "ws_wake",
     "ws_save_panes",
+    "ws_take_requests",
     "mcp_pane_facts",
     "notify_levels_get",
     "notify_levels_set",

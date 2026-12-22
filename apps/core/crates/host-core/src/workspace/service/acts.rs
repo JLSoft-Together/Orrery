@@ -5,6 +5,7 @@ use serde_json::{json, Map, Value};
 
 use super::io::{ServiceIo, TermInfo};
 use super::model::ModelMirror;
+use super::requests::PaneRequest;
 
 pub const TYPED_CHUNK: usize = 3800;
 pub const LIST_MAX: usize = 16;
@@ -101,12 +102,18 @@ pub struct Acts<'a> {
     pub io: &'a dyn ServiceIo,
     pub m: &'a mut ModelMirror,
     pub notes: Vec<(String, String)>,
+    pub shows: Vec<PaneRequest>,
+    pub reveals: Vec<String>,
 }
 
 impl<'a> Acts<'a> {
     pub fn new(io: &'a dyn ServiceIo, m: &'a mut ModelMirror) -> Acts<'a> {
         m.refresh(io);
-        Acts { io, m, notes: Vec::new() }
+        Acts { io, m, notes: Vec::new(), shows: Vec::new(), reveals: Vec::new() }
+    }
+
+    pub fn reveal(&mut self, key: &str) {
+        self.reveals.push(key.to_owned());
     }
 
     pub fn pane(&self, key: &str) -> Option<&Pane> {

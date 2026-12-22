@@ -10,7 +10,7 @@ public final class TerminalRegistry {
     private var applied: [String: Palette] = [:]
     private var woken: Set<String> = []
     private var deferred: Set<String> = []
-    private var reopen: [String: HubOpen] = [:]
+    var reopen: [String: HubOpen] = [:]
     private var startup: [String: String] = [:]
     var checks: [String: CheckRun] = [:]
     public var hub: (any TerminalHub)?
@@ -175,7 +175,7 @@ public final class TerminalRegistry {
         for id in tabs { setParked(id, parkedTabs.contains(id) && !woken.contains(id)) }
     }
 
-    private func wake(_ tabId: String) {
+    func wake(_ tabId: String) {
         woken.insert(tabId)
         setParked(tabId, false)
         onWake?(tabId)

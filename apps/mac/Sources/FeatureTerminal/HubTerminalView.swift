@@ -69,7 +69,7 @@ public final class HubTerminalView: TerminalView, TerminalViewDelegate, KeyReser
             let found = await owner()
             guard let self, !Task.isCancelled, let what = plan(found) else { return }
             self.spawned = what.spawned
-            if case .shell = what { self.isShell = true } else { self.isShell = false }
+            self.isShell = what.isShell
             let size = self.terminalDimensions
             let feeder = PaneFeed(view: self, prompt: self.prompt)
             self.feeder = feeder

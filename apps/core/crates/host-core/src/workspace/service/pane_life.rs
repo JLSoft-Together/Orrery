@@ -60,11 +60,12 @@ impl WorkspaceService {
     }
 
     pub fn save_panes(&self, json: &str) -> bool {
-        if !serde_json::from_str::<serde_json::Value>(json).is_ok_and(|v| v.get("panes").is_some_and(|p| p.is_array())) {
-            return false;
-        }
+        let Some(doc) = serde_json::from_str::<serde_json::Value>(json).ok().filter(|v| v.get("panes").is_some_and(|p| p.is_array())) else { return false };
+        let mut m = lock(&self.model);
+        m.refresh(self.io.as_ref());
+        m.adopt(&doc);
         self.io.set_pref(super::model::PANES_KEY, json);
-        lock(&self.model).refresh(self.io.as_ref());
+        Acts::new(self.io.as_ref(), &mut m).flush_pending();
         true
     }
 

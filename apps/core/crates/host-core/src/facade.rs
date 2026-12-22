@@ -11,6 +11,7 @@ pub use crate::monitor::{
     UsageMetric, UsageQuery, UsageRange, UsageView, VmSnapshot, WorstLimit,
 };
 pub use crate::workspace::service::pane_life::McpFacts;
+pub use crate::workspace::service::requests::{OpenRequest, PaneKind, PaneRequest, PaneRequests};
 pub use crate::ui::{
     Attention, Capture, Confirm, DialogKind, HostUi, Notice, NoticeReply, NoticeReplyEvent, Pick, SaveAs, Target, ToastAction, UserDir,
 };
@@ -242,6 +243,10 @@ pub fn app_flags_set(core: &HostCore, flags: &[(String, bool)]) -> bool {
 
 pub fn ws_save_panes(core: &HostCore, json: &str) -> bool {
     core.workspace_service().save_panes(json)
+}
+
+pub fn ws_take_requests(core: &HostCore) -> PaneRequests {
+    core.workspace_service().take_requests()
 }
 
 pub fn vm(core: &HostCore) -> Arc<VmHandle> {

@@ -62,7 +62,7 @@ extension AppModel {
         return nil
     }
 
-    private func reveal(_ id: String) {
+    func reveal(_ id: String) {
         if let group = workspace.layout.groups.first(where: { $0.tabs.contains { $0.id == id } })?.id,
            let frame = workspace.layout.tree?.frames.first(where: { $0.folded && $0.keys.contains(group) }) {
             workspace.layout.toggleFold(frame.project)

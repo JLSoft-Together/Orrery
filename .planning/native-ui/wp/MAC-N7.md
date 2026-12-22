@@ -39,3 +39,11 @@ MCP `open_session {agent:"shell"}` trả `{"ok":true,"preset":"shell",...}` như
 ## Báo cáo
 
 `.planning/native-ui/wp/MAC-N7-report.md`: file đã đổi, thiết kế hàng đợi, việc Windows phải nối (hàm facade nào, gọi lúc nào), số test thật, phần chưa kiểm. Cập nhật `.code_index/` (`host-core-workspace.md` hoặc file cạnh nó, `mac-app-wire.md`, max 8 KB / file).
+
+## Nhật ký
+
+- Core: hàng đợi `requests.rs`, giữ pane và prompt qua mirror `mirror_carry.rs`, `TermOpen::Ticket`, facade + FFI `ws_take_requests`; cargo test 3 crate xanh, clippy sạch.
+- `mac-core.mjs`: build lại xcframework xong.
+- Mac: lấy và làm yêu cầu, tab nền chạy ngay, đánh thức pane parked, mirror có `seq` / `sessionId` / `origin`; bundle liên quan xanh.
+- Live test MCP `open_session` / `close_session` với core và pty thật: xanh.
+- Tự soát: thêm nhánh cho người ghi pref không qua `save_panes`, chỉ chuyển Running sang Exited; chạy lại test Rust và 5 bundle mac, xanh.

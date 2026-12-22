@@ -184,6 +184,7 @@ public final class AppController: NSObject {
             return await FfiNoticeReply(slot: slot).send(paneKey: paneKey, itemId: target.id, stamp: target.stamp, text: text)
         }
         app.paneWake = FfiPaneWake(slot: core.slot)
+        app.paneRequests.take = { [core] in core.liveHandle.map { FfiPaneRequests(handle: $0).take() } }
         app.settings.prefs.attachCore(FfiAppFlagsPort(slot: core.slot))
         Task { await app.settings.notifyLevels.attach(FfiNotifyLevelPort(slot: core.slot)) }
         let hooks = makeHooks(app: app)
@@ -200,6 +201,7 @@ public final class AppController: NSObject {
         Task { @MainActor [links, weak app] in
             guard let host = await slot.wait() else { return }
             links.attach { host.handle.noticeAction(actionId: $0) }
+            app?.drainPaneRequests()
             app?.shell.share.attach(host.shareBackend)
             host.forwardChannelEvents(ChannelEventBridge.forwarded) { [weak app] in app?.channels.emit($0) }
         }
@@ -241,6 +243,8 @@ public final class AppController: NSObject {
         hooks.tray = { [weak self] in self?.statusMenu?.refresh() }
         hooks.badge = { [weak self] count, _ in self?.dock?.setBadge(count: Int(count)) }
         hooks.toasts = { [weak self] rows in self?.app?.setCoreToasts(rows) }
+        hooks.workspaceChanged = { [weak self] _ in self?.app?.drainPaneRequests() }
+        hooks.revealPane = { [weak self] key, _ in self?.app?.revealCorePane(key) }
         return hooks
     }
 

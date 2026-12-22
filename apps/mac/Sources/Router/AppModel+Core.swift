@@ -40,7 +40,7 @@ extension AppModel {
 
     var corePaneFacts: CorePaneFacts {
         CorePaneFacts(
-            paneKey: { [terminals] tab in terminals.paneId(tab.id) ?? tab.id },
+            paneKey: { [terminals] tab in terminals.paneId(tab.id) ?? tab.coreKey ?? tab.id },
             preset: { [weak self] tab in
                 switch tab.source {
                 case .shell: return "shell"
@@ -62,7 +62,7 @@ extension AppModel {
         guard let feed = monitor.derived else { return }
         let railContext = CoreContexts.rail(workspace.layout, facts: corePaneFacts)
         let rail = CoreContexts.json(railContext)
-        workspaceMirror.submit(CoreContexts.json(CoreContexts.savedWorkspace(railContext)))
+        workspaceMirror.submit(CoreContexts.json(savedWorkspace(railContext)))
         if rail != lastContexts.rail {
             lastContexts.rail = rail
             feed.setRailContext(rail)

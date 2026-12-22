@@ -47,6 +47,7 @@ Chủ nhân 22/12: "Làm tiếp mac". Làm trên máy mac, mỗi lúc 1 subagent
 | N3 | Sunburst, dữ liệu agent, YAML, F12, kênh lẻ | sonnet | XONG, nút Dừng tìm chưa huỷ được trong core |
 | N4 | Soát lại devtools, terminal, rail / Orbit / Inbox, History / Usage, Settings so với Windows; sửa phần thiếu | sonnet | XONG, 2323 test, bảng đối chiếu `native-ui/GAP-mac-round2.md` |
 | N6 | Compact, lỗi từ terminal, hộp JWT / Base64..., menu rail, công tắc không tác dụng | sonnet | ĐANG LÀM |
+| N7 | Agent, điện thoại, Telegram, link mở / đóng pane thật trên mac (lỗi thấy khi chạy MCP thật) | opus | ĐANG LÀM |
 | N5 | Chạy app bản QA trong sandbox e2e, sửa lỗi, đóng lại dmg, handoff | main | |
 
 ## Luật

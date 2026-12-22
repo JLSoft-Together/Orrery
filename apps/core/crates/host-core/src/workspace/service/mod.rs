@@ -19,11 +19,13 @@ pub mod fake;
 pub mod handoff_merge;
 pub mod index;
 pub mod io;
+pub mod mirror_carry;
 pub mod model;
 pub mod notes;
 pub mod pane_life;
 pub mod phone;
 pub mod phone_ops;
+pub mod requests;
 pub mod route;
 pub mod run;
 pub mod run_calls;
@@ -49,11 +51,12 @@ pub struct WorkspaceService {
     statuses: Mutex<agent_status::AgentStatuses>,
     checks: checklist::Live,
     compact: Mutex<compact::Sweeper>,
+    requests: Mutex<requests::RequestQueue>,
 }
 
 impl WorkspaceService {
     pub fn new(io: Arc<dyn ServiceIo>) -> WorkspaceService {
-        WorkspaceService { io, model: Mutex::new(ModelMirror::default()), notes: Mutex::new(Notes::default()), run: Mutex::new(RunCache::default()), run_wait: run_calls::RUN_REPLY, extras: Mutex::default(), summary: Mutex::default(), statuses: Mutex::default(), checks: Default::default(), compact: Mutex::default() }
+        WorkspaceService { io, model: Mutex::new(ModelMirror::default()), notes: Mutex::new(Notes::default()), run: Mutex::new(RunCache::default()), run_wait: run_calls::RUN_REPLY, extras: Mutex::default(), summary: Mutex::default(), statuses: Mutex::default(), checks: Default::default(), compact: Mutex::default(), requests: Mutex::default() }
     }
 
     pub fn with_run_wait(mut self, wait: Duration) -> WorkspaceService {
@@ -131,6 +134,9 @@ impl WorkspaceService {
         use WorkspaceAction as W;
         let mut m = lock(&self.model);
         let mut a = acts::Acts::new(self.io.as_ref(), &mut m);
+        let before = requests::Shape::of(a.m.model());
+        let fixed = actual_pane(a.m, args);
+        let args = fixed.as_ref().unwrap_or(args);
         let out = match action {
             W::SessionOpen | W::WorkspaceShow | W::SessionList | W::SessionSendTo | W::SessionClose => agent_calls::answer(&mut a, action, args, caller),
             W::SessionStatus | W::SessionSend | W::SessionSendAll | W::SessionKeys | W::SessionTail | W::SessionCompact | W::SessionCloseOwner | W::SessionFocus | W::SessionCreate | W::SessionResumeList | W::SessionResume | W::SessionAnswer => telegram::answer(&mut a, action, args),
@@ -138,6 +144,7 @@ impl WorkspaceService {
             W::ChecklistRun => checklist::run(&mut a, &self.checks, self.io.clone(), args),
             _ => phone::answer(&mut a, &mut lock(&self.extras), action, args),
         };
+        self.emit(&mut a, &before);
         let pending = std::mem::take(&mut a.notes);
         summary::publish(&a, &mut lock(&self.summary));
         drop(m);
@@ -167,8 +174,10 @@ impl WorkspaceService {
             return;
         }
         let mut a = acts::Acts::new(self.io.as_ref(), &mut m);
+        let before = requests::Shape::of(a.m.model());
         a.flush_pending();
         compact::tick(&mut a, &mut lock(&self.compact));
+        self.emit(&mut a, &before);
         summary::publish(&a, &mut lock(&self.summary));
     }
 
@@ -195,6 +204,17 @@ impl WorkspaceService {
         let a = acts::Acts::new(self.io.as_ref(), &mut m);
         summary::build(&a, &mut lock(&self.summary))
     }
+}
+
+fn actual_pane(m: &ModelMirror, args: &Value) -> Option<Value> {
+    let key = args.get("cmd")?.get("paneKey")?.as_str()?;
+    let real = m.actual(key);
+    if real == key {
+        return None;
+    }
+    let mut out = args.clone();
+    out["cmd"]["paneKey"] = Value::from(real);
+    Some(out)
 }
 
 impl WorkspaceHost for WorkspaceService {
@@ -279,3 +299,5 @@ mod tests_panes;
 mod tests_p55;
 #[cfg(test)]
 mod tests_phone;
+#[cfg(test)]
+mod tests_requests;

@@ -41,6 +41,17 @@ fn agent_resume_reaches_the_spawn_spec_and_drops_the_launch_flags() {
 }
 
 #[test]
+fn a_ticket_open_sends_the_ticket_and_only_known_presets() {
+    let open = |preset: &str, ticket: &str| TermOpen::Ticket { preset: preset.into(), cwd: Some("/r".into()), resume: Some("s1".into()), ticket: ticket.into() }.launch();
+    let Some(Launch::Spawn(agent)) = open("claude", "tk") else { panic!() };
+    let value = agent.to_value(80, 24);
+    assert_eq!((&value["open"], &value["resume"], &value["shim"]), (&json!("tk"), &json!("s1"), &json!(true)));
+    let Some(Launch::Spawn(shell)) = open("shell", "tk") else { panic!() };
+    assert_eq!((shell.open.as_deref(), shell.resume, shell.integrate, shell.shim), (Some("tk"), None, Some(true), None));
+    assert!(open("rm", "tk").is_none() && open("claude", "").is_none());
+}
+
+#[test]
 fn owners_reply_keeps_only_numeric_pids() {
     let reply = json!({ "t": "owners", "owners": { "42": "pane-a", "x": "pane-b", "7": 3 } });
     let got = owners_of(&reply);

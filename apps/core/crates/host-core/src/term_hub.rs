@@ -34,6 +34,7 @@ pub enum TermOpen {
     Attach { id: String, view: bool },
     Shell { cwd: Option<String> },
     Agent { preset: String, cwd: Option<String>, model: Option<String>, permission: Option<String>, effort: Option<String>, resume: Option<String> },
+    Ticket { preset: String, cwd: Option<String>, resume: Option<String>, ticket: String },
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -89,6 +90,14 @@ impl TermOpen {
                 let opts = LaunchOpts { model: model.clone().filter(|m| !m.is_empty()), permission: permission.clone().filter(|m| !m.is_empty()), effort: effort.clone().filter(|m| !m.is_empty()) };
                 let launch = (opts != LaunchOpts::default() && resume.is_none()).then_some(opts);
                 Some(Launch::Spawn(Box::new(SpawnSpec { preset: preset.clone(), cwd: cwd.clone(), shim: Some(true), launch, resume, ..SpawnSpec::default() })))
+            }
+            TermOpen::Ticket { preset, cwd, resume, ticket } => {
+                let shell = preset == "shell";
+                if ticket.is_empty() || (!shell && preset != "claude" && preset != "codex") {
+                    return None;
+                }
+                let resume = resume.clone().filter(|r| !shell && !r.is_empty());
+                Some(Launch::Spawn(Box::new(SpawnSpec { preset: preset.clone(), cwd: cwd.clone(), resume, open: Some(ticket.clone()), integrate: shell.then_some(true), shim: (!shell).then_some(true), ..SpawnSpec::default() })))
             }
         }
     }

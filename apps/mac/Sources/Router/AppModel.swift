@@ -71,6 +71,7 @@ public final class AppModel {
     @ObservationIgnored let toolModels = ToolModelCache()
     @ObservationIgnored let launchTemplates: LaunchTemplateStore
     @ObservationIgnored let workspaceMirror = WorkspaceMirrorWriter()
+    @ObservationIgnored public let paneRequests = PaneRequestDesk()
     @ObservationIgnored let localeSync = LocaleSync()
     @ObservationIgnored let defaults: UserDefaults
     public var page: AppPage = .workspace

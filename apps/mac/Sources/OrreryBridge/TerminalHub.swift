@@ -6,6 +6,7 @@ public enum HubOpen: Sendable, Equatable {
     case shell(cwd: String?)
     case agent(preset: String, cwd: String?, model: String?)
     case agentResume(preset: String, cwd: String?, model: String?, resume: String)
+    case ticket(preset: String, cwd: String?, resume: String?, ticket: String)
 
     public var spawned: Bool {
         if case .attach = self { return false }
@@ -18,6 +19,7 @@ public enum HubOpen: Sendable, Equatable {
         case .shell(let cwd): .shell(cwd: cwd)
         case .agent(let preset, let cwd, let model): .agent(preset: preset, cwd: cwd, model: model)
         case .agentResume(let preset, let cwd, let model, let resume): .agentResume(preset: preset, cwd: cwd, model: model, resume: resume)
+        case .ticket(let preset, let cwd, let resume, let ticket): .ticket(preset: preset, cwd: cwd, resume: resume, ticket: ticket)
         }
     }
 }
@@ -102,6 +104,8 @@ public enum HubPlan {
         let preset = parts[0]
         var model: String?
         if let i = parts.firstIndex(where: { $0 == "--model" || $0 == "-m" }), i + 1 < parts.count { model = parts[i + 1] }
+        let mark = preset == "codex" ? "resume" : "--resume"
+        if let i = parts.firstIndex(of: mark), i + 1 < parts.count { return .agentResume(preset: preset, cwd: cwd, model: model, resume: parts[i + 1]) }
         return .agent(preset: preset, cwd: cwd, model: model)
     }
 }

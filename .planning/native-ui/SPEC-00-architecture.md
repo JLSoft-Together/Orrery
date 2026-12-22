@@ -325,6 +325,7 @@ impl HostCore {
 | `e2e_attach(core, adapter)` (chỉ feature `e2e`) | crate E2E (SPEC-09) | 8.1 |
 | `ws_save_panes(core, ...)` | `WorkspaceService` lưu danh sách pane | mục 5.5 |
 | `ws_wake(core, keys) -> Vec<String>` | `WorkspaceService` đánh thức pane đang parked theo key (MAC-WIRE-2) | mục 5.5 |
+| `ws_take_requests(core) -> PaneRequests` | hàng đợi yêu cầu pane do MCP, phone, Telegram hoặc link gây ra (`service/requests.rs`, max 64, mỗi yêu cầu lấy đúng 1 lần); vỏ gọi khi `workspace_changed` và lúc core sẵn sàng (MAC-N7) | mục 5.5 |
 | `mcp_pane_facts(core, pty_id) -> Option<McpFacts>` | `HostCore::mcp_link().reg.mcp_state(pty_id)` (None khi server MCP tắt; id chưa đăng ký trả `McpFacts::default()`); `ffi-swift` gọi `core_vm::workspace::pane_state::mcp_missing_for` để ra nhãn "thiếu MCP" (PHD-015) | mục 5.5, header pane mac |
 | `notify_levels_get(core) -> Option<String>` / `notify_levels_set(core, raw) -> bool` | đọc / ghi `ccm.notify.projects` trong `HostCore::prefs()` (một nguồn duy nhất; `Facts::read`, `services::level_gate` cho toast / push đọc cùng key); `ffi-swift` bọc `notify_levels_load` / `notify_levels_save` | mục 5.5, mức thông báo project mac (RAIL-018) |
 

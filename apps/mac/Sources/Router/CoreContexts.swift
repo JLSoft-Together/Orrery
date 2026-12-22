@@ -33,6 +33,7 @@ struct CoreRailTab: Encodable, Equatable {
     var key: String
     var root: CoreLayoutNode
     var focus: String
+    var name: String?
 }
 
 struct CoreRailPane: Encodable, Equatable {
@@ -79,12 +80,15 @@ struct CoreSavedPane: Encodable, Equatable {
     var kind: String
     var cwd: String?
     var parked: Bool?
+    var sessionId: String?
+    var origin: String?
 }
 
 struct CoreSavedWorkspace: Encodable, Equatable {
     var panes: [CoreSavedPane]
     var tabs: [CoreRailTab]
     var active: String?
+    var seq: UInt64?
 }
 
 enum CoreContexts {

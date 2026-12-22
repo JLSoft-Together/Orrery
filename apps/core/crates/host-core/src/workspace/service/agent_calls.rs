@@ -4,6 +4,7 @@ use core_vm::workspace::{WsAction, WsOut};
 use serde_json::{json, Value};
 
 use super::acts::{live, Acts, AGENT_PANES, LIST_MAX};
+use super::requests::{line_of, target_path, PaneRequest};
 use crate::workspace::{Caller, WorkspaceAction};
 
 fn err(e: &str) -> Value {
@@ -46,7 +47,7 @@ fn open(a: &mut Acts, args: &Value, caller: &Caller) -> Value {
     match out {
         WsOut::Open(OpenResult::Ok { pane_key, .. }) => {
             if source != Source::Mcp {
-                a.io.reveal(&pane_key);
+                a.reveal(&pane_key);
             }
             a.deliver(&pane_key);
             json!({ "ok": true, "paneKey": pane_key })
@@ -65,7 +66,11 @@ fn show(a: &mut Acts, args: &Value) -> Value {
     let spec = ShowSpec { path: path.to_owned(), line, diff: args.get("diff") == Some(&json!(true)), root: args.get("cwd").and_then(Value::as_str).map(str::to_owned) };
     let from = s(args, "from").to_owned();
     match a.m.dispatch(a.io, WsAction::ShowForAgent { from, spec }).out {
-        WsOut::Shown(p) => json!({ "ok": true, "tool": "open_in_workspace", "paneKey": p.pane_key, "reused": p.reused }),
+        WsOut::Shown(p) => {
+            let ask = a.pane(&p.pane_key).filter(|_| p.reused).map(|pane| PaneRequest::Show { key: p.pane_key.clone(), path: target_path(pane), line: line_of(pane.line), focus: false });
+            a.shows.extend(ask);
+            json!({ "ok": true, "tool": "open_in_workspace", "paneKey": p.pane_key, "reused": p.reused })
+        }
         WsOut::Text(e) => err(&e),
         _ => err("failed"),
     }

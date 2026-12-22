@@ -26,6 +26,7 @@ Tách từ `lookup-native.md`. Path tính từ gốc repo.
 | Usage + History + Recap mac: hero, chart ngày, models, project table, picker, plan limits stale; history feed, heat / tool stats core, search, recap + CSV / MD (P11.8-9) | `apps/mac/Sources/{FeatureUsage,FeatureDisk/History*}`, `ffi-swift/src/{usage_ffi,history_ffi}.rs` (`mac-usage-history.md`) |
 | History tool MCP / skill chưa dùng 30 ngày (HIS-007), feed lịch sử core đã nối | `apps/mac/Sources/FeatureDisk/{HistoryUnusedView,HistoryModel}.swift`, `ffi-swift/src/history_ffi.rs` (`mac-history-unused.md`) |
 | App mac nối terminal / tips / dialog / INB-010: `wireAppHooks`, parked + onOpenFile, tips toast, dialog overlay chính, Ctrl+Opt+Q (MAC-WIRE) | `apps/mac/Sources/Router/AppModel+{Terminal,Tips}.swift`, `AppShell/Menu/KeyMonitor.swift` (`mac-app-wire.md`) |
+| Pane do MCP, phone, Telegram, link mở / đóng: hàng đợi yêu cầu core sinh, mac làm (MAC-N7) | `apps/core/crates/host-core/src/workspace/service/requests.rs`, `apps/mac/Sources/Router/AppModel+WorkspaceRequests.swift::drainPaneRequests` (`ws-requests.md`) |
 | Jump palette Cmd+J mac (session / worktree / project / máy, tách Cmd+K) | `apps/mac/Sources/FeaturePalette/{Jump,PaletteModel,PaletteView}.swift`, `Router/AppModel+Palette.swift::jumpModel` (`mac-palette.md`) |
 | App rail 40, sidebar phải 350 (Cmd+L), header pane 24 mac (MAC-ORCA-C1) | `mac-orca-shell.md` |
 | Tab h26 / rail 280 / chat 736 / divider / line fit terminal mac (MAC-ORCA-C2) | `mac-orca-workspace.md` |

@@ -56,6 +56,7 @@ mod vm_tree_dto;
 mod ws_drag;
 mod ws_fold;
 mod ws_geom;
+mod ws_requests;
 mod ws_wake;
 
 pub use appearance_ffi::{
@@ -120,6 +121,7 @@ pub use vm_tree_dto::*;
 pub use ws_drag::*;
 pub use ws_fold::*;
 pub use ws_geom::*;
+pub use ws_requests::{ws_take_requests, PaneKindDto, PaneOpenDto, PaneRequestDto, PaneRequestsDto};
 pub use ws_wake::{ws_save_panes, ws_wake};
 
 uniffi::setup_scaffolding!("orrery_core");

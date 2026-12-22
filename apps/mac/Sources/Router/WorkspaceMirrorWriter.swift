@@ -7,6 +7,7 @@ final class WorkspaceMirrorWriter {
     private var last = ""
     private var latest = ""
     private var pending: Task<Void, Never>?
+    private var writing: Task<Void, Never>?
     private let delayMs: UInt64
     var write: (String) async -> Bool = { _ in false }
 
@@ -19,7 +20,7 @@ final class WorkspaceMirrorWriter {
         latest = json
         pending?.cancel()
         pending = nil
-        guard json != last else { return }
+        guard json != last || writing != nil else { return }
         let wait = delayMs
         pending = Task { [weak self] in
             try? await Task.sleep(nanoseconds: wait * 1_000_000)
@@ -29,13 +30,20 @@ final class WorkspaceMirrorWriter {
     }
 
     private func fire() async {
-        await flush()
         pending = nil
+        await flush()
     }
 
     func flush() async {
+        while let running = writing { await running.value }
         let json = latest
         guard json != last, !json.isEmpty else { return }
-        if await write(json) { last = json }
+        let task = Task { [weak self] in
+            guard let self else { return }
+            if await self.write(json) { self.last = json }
+            self.writing = nil
+        }
+        writing = task
+        await task.value
     }
 }

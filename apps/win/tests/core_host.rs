@@ -5,7 +5,8 @@ use orrery_win::term::hub::HubHost;
 use orrery_win::term::pane_input::HubPaneInput;
 use orrery_win::term::{PaneHost, PaneOpen, TermFeed, TermSession};
 use orrery_win::vm::commands::{ChannelCommands, CoreCommand, SessionCommands};
-use orrery_win::vm::core_source::{CoreSlot, CoreSource, Lookup};
+use orrery_win::vm::channels::Channels;
+use orrery_win::vm::core_source::{CoreChannels, CoreSlot, CoreSource, Lookup};
 use orrery_win::vm::dto::Terminal;
 use orrery_win::vm::machines::{LOCAL_ID, SessionRef};
 use orrery_win::vm::notify::RecordingNotifier;
@@ -124,6 +125,11 @@ fn in_process_core_boots_serves_the_monitor_and_runs_a_hub_shell() {
     assert!(wait(&rx, &mut state, |c, _| *c == Conn::Live, &mut conn), "never live: {conn:?}");
     assert!(wait(&rx, &mut state, |_, s| s.rev > 0, &mut conn), "no vm frame reached the monitor state");
     assert!(slot.core().is_some_and(|c| c.data_dir == dir));
+    let channels = CoreChannels::new(slot.clone());
+    for channel in ["ccm:diskmap-volumes", "ccm:diskmap-status", "ccm:organize-state"] {
+        let reply = channels.call(channel, &[]);
+        assert!(reply.is_ok(), "{channel} not served after boot: {reply:?}");
+    }
     assert!(commands.send(CoreCommand::ToolSpans { since: "2026-01-01T00:00:00Z".into() }));
     for want in [true, false, true] {
         assert!(commands.send(CoreCommand::Notify(serde_json::json!({ "kinds": { "done": want } }))));

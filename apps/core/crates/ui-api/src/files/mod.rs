@@ -39,7 +39,7 @@ obj_req!(CreateEntryReq { root => "root": s, parent => "parent": s, name => "nam
 obj_req!(RenameEntryReq { root => "root": s, path => "path": s, name => "name": v });
 obj_req!(TrashEntryReq { root => "root": s, path => "path": s });
 obj_req!(SearchReq { query => "query": v, dir => "dir": s });
-obj_req!(NotesWriteReq { root => "root": s, text => "text": v });
+obj_req!(NotesWriteReq { root => "root": s, text => "text": v, expected_mtime => "expectedMtime": v });
 obj_req!(DraftWriteReq { path => "path": s, root => "root": s, owner => "owner": s, text => "text": s, base_mtime => "baseMtime": f, seq => "seq": f, live => "live": v, exit => "exit": v });
 obj_req!(DraftListReq { path => "path": s, live => "live": v, seen => "seen": v });
 obj_req!(DraftRef { path => "path": s, owner => "owner": s });

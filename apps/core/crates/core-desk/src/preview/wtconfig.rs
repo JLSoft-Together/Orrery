@@ -238,6 +238,9 @@ pub fn cleanup_target(dir: &str, branch: &Value) -> Result<Target, (&'static str
         return Err(("dirty", String::new()));
     }
     let (_, cfg) = read(Path::new(&main.path));
+    if cfg.errors.iter().any(|e| e == "json" || e == "cleanup") {
+        return Err(("config", String::new()));
+    }
     Ok(Target { main: main.path, path, cleanup: cfg.cleanup })
 }
 

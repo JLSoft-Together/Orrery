@@ -14,8 +14,8 @@ Con của `win-git.md`. Dùng lại kênh core có sẵn (`ccm:gh-pr`, `ccm:gh-c
 
 ## Bất biến
 
-- Hộp xác nhận nằm ở core (native, 1 lần): `gh-pr merge` (`ghMerge`), `wt-merge`, `wt-sweep remove` (`wtsweep`, liệt kê lệnh `git worktree remove`). UI win không hiện confirm thứ hai.
-- Xoá worktree: chỉ `wt-sweep remove` (core confirm 1 lần, huỷ thì không chạy gì); không chạy `wt-cleanup run` (thư mục đã mất sau khi xoá, lệnh cleanup của `.orrery/worktree.json` chưa được hỗ trợ). `scan` / `remove` gửi `busy` + `sessions` lấy từ terminal đang mở (`app/git_header.rs::activity`, `WorktreeView::set_activity`) để core gắn lý do `open`. Nút Xoá tắt khi `clean != true` hoặc `eligible == false`.
+- Hộp xác nhận nằm ở core (native, 1 lần): `gh-pr merge` (`ghMerge`), `wt-merge`, `wt-sweep remove` (`wtsweep`, liệt kê lệnh `git worktree remove`). UI win không hiện confirm thứ hai, trừ thẻ lệnh cleanup.
+- Xoá worktree: chỉ `wt-sweep remove` (core confirm 1 lần, huỷ thì không chạy gì); có lệnh cleanup thì `cleanup.rs` hiện lệnh, bấm chạy mới gọi `wt-cleanup run` rồi mới xoá; lỗi / huỷ / lệnh đã đổi thì không xoá gì. `scan` / `remove` gửi `busy` + `sessions` lấy từ terminal đang mở (`app/git_header.rs::activity`, `WorktreeView::set_activity`) để core gắn lý do `open`. Nút Xoá tắt khi `clean != true` hoặc `eligible == false`.
 - Merge PR chỉ khi `merge_gate == Ready`; `merging` chặn bấm đôi; `cancelled` im lặng.
 - CI refresh theo sự kiện (đổi nhánh, mở panel, nút tải lại, sau merge) hoặc max 1 lần / 60 s qua `ChangesView::load`; không timer riêng. `refresh_if_due` bỏ qua khi pane chưa vẽ lại từ lần tick trước (`drawn`).
 - Repo không phải GitHub / không có remote / core offline: không vẽ chip.

@@ -84,6 +84,8 @@
   "w6.bug.err.failed": "Không tạo được báo cáo",
   "w6.ext.hooks": "Hook",
   "w6.ext.hooksHint": "Hook của Claude Code từ cài đặt user, project và plugin. Tắt hook để nó không chạy nữa.",
+  "w6.ext.hooksProject": "Hook của project lấy từ {path}, là tab đang mở ở Workspace.",
+  "w6.ext.hooksNoProject": "Mở tab của một project ở Workspace để thấy hook của project đó.",
   "w6.ext.hooksEmpty": "Không có hook nào",
   "w6.ext.disableAll": "Mọi hook đang bị tắt trong cài đặt Claude Code",
   "w6.ext.unreadable": "Không đọc được file cài đặt {source}",

@@ -1,6 +1,7 @@
 use super::changes::{common_dir, MAX_DIFF_BYTES};
 use super::exec::{exec_git, ExecOpts};
 use super::paths::{real_or_null, resolve_str, safe_repo_path};
+use super::take_undo::{self, TakeLog};
 use regex::Regex;
 use serde_json::{json, Value};
 use std::path::Path;
@@ -216,6 +217,9 @@ pub fn file_between(dir: &str, root: &str, a: &Value, b: &Value, rel: &Value) ->
 }
 
 fn take_blocker(root: &str, rel: &str, abs: &str) -> Option<Value> {
+    if take_undo::flagged(root, rel) {
+        return Some(err("flagged"));
+    }
     let dirty = git(root, &["status", "--porcelain", "--untracked-files=all", "--", rel], &ExecOpts::timeout(20_000));
     if !dirty.ok() {
         return Some(err_d("failed", &dirty.stderr));
@@ -227,7 +231,7 @@ fn take_blocker(root: &str, rel: &str, abs: &str) -> Option<Value> {
     (!dirty.stdout.trim().is_empty() || unseen || shadowed || abs.symlink_metadata().is_ok_and(|m| m.is_dir())).then(|| err("dirty"))
 }
 
-pub fn take_file(root: &str, from: &Value, rel: &Value, confirm: &dyn Fn(&[String], &str, &str) -> bool) -> Value {
+pub fn take_file(log: &TakeLog, root: &str, from: &Value, rel: &Value, confirm: &dyn Fn(&[String], &str, &str) -> bool) -> Value {
     let from = known_branch(root, from);
     let safe = safe_repo_path(root, rel);
     let (Some(from), Some(safe)) = (from, safe) else { return err("unknown") };
@@ -254,9 +258,11 @@ pub fn take_file(root: &str, from: &Value, rel: &Value, confirm: &dyn Fn(&[Strin
     if pin() != before {
         return err("stale");
     }
+    let Some(kept) = take_undo::before(root, &safe.rel, &safe.abs) else { return err("failed") };
     let r = format!("refs/heads/{from}");
     let res = git(root, &["checkout", &r, "--", &safe.rel], &ExecOpts::timeout(30_000));
     if res.ok() {
+        log.record(root, &safe.rel, &safe.abs, kept);
         json!({"ok": true})
     } else {
         err_d("failed", &res.stderr)

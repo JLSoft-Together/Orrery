@@ -8,6 +8,7 @@ pub const CHANNELS: &[&str] = &[
     "ccm:wt-diff",
     "ccm:wt-file-diff",
     "ccm:wt-take",
+    "ccm:wt-take-undo",
     "ccm:wt-merge",
     "ccm:wt-config",
     "ccm:wt-approve",
@@ -53,6 +54,14 @@ dto! {
 
 dto! {
     #[derive(Default)]
+    pub struct WtTakeUndoReq {
+        pub dir: String,
+        pub path: String,
+    }
+}
+
+dto! {
+    #[derive(Default)]
     #[cfg_attr(test, ts(optional_fields))]
     pub struct WtMergeReq {
         pub dir: String,
@@ -87,7 +96,7 @@ dto! {
     }
 }
 
-json_req!(WtCompareReq, WtDiffReq, WtFileDiffReq, WtTakeReq, WtMergeReq, WtDirReq, WtApproveReq, WtCleanupReq);
+json_req!(WtCompareReq, WtDiffReq, WtFileDiffReq, WtTakeReq, WtTakeUndoReq, WtMergeReq, WtDirReq, WtApproveReq, WtCleanupReq);
 
 dto! {
     pub struct WtCompare {
@@ -208,6 +217,7 @@ pub fn register(desk: &mut Desk) {
     bind::<WtDiffReq, WtDiffResp>(desk, MODULE, "ccm:wt-diff");
     bind::<WtFileDiffReq, WtFileDiffResp>(desk, MODULE, "ccm:wt-file-diff");
     bind::<WtTakeReq, WtTakeResp>(desk, MODULE, "ccm:wt-take");
+    bind::<WtTakeUndoReq, WtTakeResp>(desk, MODULE, "ccm:wt-take-undo");
     bind::<WtMergeReq, WtMergeResp>(desk, MODULE, "ccm:wt-merge");
     bind::<WtDirReq, WtConfigResp>(desk, MODULE, "ccm:wt-config");
     bind::<WtApproveReq, WtApproveResp>(desk, MODULE, "ccm:wt-approve");

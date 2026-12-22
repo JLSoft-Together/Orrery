@@ -109,22 +109,62 @@ fn removing_a_clean_merged_worktree_checks_then_removes_it_once(cx: &mut TestApp
         v.remove("/r/app-wt/done", cx);
     });
     cx.run_until_parked();
-    assert!(hub.of("ccm:wt-cleanup").is_empty());
+    assert_eq!(hub.ops("ccm:wt-cleanup"), ["check"]);
     let removes: Vec<Value> = hub.of("ccm:wt-sweep").into_iter().filter(|a| a["op"] == "remove").collect();
     assert_eq!(removes.len(), 1);
     assert_eq!(removes[0]["paths"], json!(["/r/app-wt/done"]));
     view.read_with(cx, |v, _| assert!(matches!(v.note(), Some(Note::Removed(1))) && v.busy().is_none()));
 }
 
+fn removals(hub: &Script) -> usize {
+    hub.of("ccm:wt-sweep").iter().filter(|a| a["op"] == "remove").count()
+}
+
 #[gpui::test]
-fn removal_is_one_sweep_request_and_never_runs_cleanup_before_it(cx: &mut TestAppContext) {
+fn cleanup_commands_are_shown_first_then_run_before_the_removal(cx: &mut TestAppContext) {
     let hub = wt(&["pnpm clean"]);
     let view = mount(cx, &hub);
     hub.clear();
     view.update(cx, |v, cx| v.remove("/r/app-wt/done", cx));
     cx.run_until_parked();
-    assert!(hub.of("ccm:wt-cleanup").is_empty());
-    assert_eq!(hub.of("ccm:wt-sweep").iter().filter(|a| a["op"] == "remove").count(), 1);
+    assert_eq!((hub.ops("ccm:wt-cleanup"), removals(&hub)), (vec!["check".to_owned()], 0));
+    view.read_with(cx, |v, _| assert!(v.busy().is_none() && v.offer().is_some_and(|o| o.items[0].commands == ["pnpm clean"])));
+    view.update(cx, |v, cx| v.cancel_cleanup(cx));
+    cx.run_until_parked();
+    assert_eq!((hub.ops("ccm:wt-cleanup").len(), removals(&hub)), (1, 0));
+    view.update(cx, |v, cx| v.sweep(cx));
+    cx.run_until_parked();
+    view.update(cx, |v, cx| v.confirm_cleanup(cx));
+    cx.run_until_parked();
+    assert_eq!((hub.ops("ccm:wt-cleanup"), removals(&hub)), (["check", "check", "check", "run"].map(str::to_owned).to_vec(), 1));
+    view.read_with(cx, |v, _| assert!(matches!(v.note(), Some(Note::Removed(1))) && v.offer().is_none()));
+}
+
+#[gpui::test]
+fn a_failed_cancelled_or_changed_cleanup_removes_nothing(cx: &mut TestAppContext) {
+    for code in ["cleanup-failed", "cancelled", "changed"] {
+        let hub = wt(&["pnpm clean"]);
+        let view = mount(cx, &hub);
+        view.update(cx, |v, cx| v.remove("/r/app-wt/done", cx));
+        cx.run_until_parked();
+        hub.when(move |ch, a| match (ch, a["phase"].as_str()) {
+            ("ccm:wt-cleanup", Some("run")) => Some(json!({ "ok": false, "error": code, "detail": "exit 1" })),
+            ("ccm:wt-cleanup", Some("check")) if code == "changed" => Some(json!({ "ok": true, "cleanup": ["rm -rf other"] })),
+            _ => None,
+        });
+        hub.clear();
+        view.update(cx, |v, cx| v.confirm_cleanup(cx));
+        cx.run_until_parked();
+        assert_eq!(removals(&hub), 0, "{code}");
+        assert_eq!(hub.ops("ccm:wt-cleanup").contains(&"run".to_owned()), code != "changed");
+        view.read_with(cx, |v, _| {
+            assert!(v.busy().is_none() && v.offer().is_none());
+            match v.note() {
+                Some(Note::Cleanup { path, error }) => assert_eq!((path.as_str(), error.code.as_str()), ("/r/app-wt/done", code)),
+                other => assert!(code == "cancelled" && other.is_none(), "{code} {other:?}"),
+            }
+        });
+    }
 }
 
 #[gpui::test]

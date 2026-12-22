@@ -7,6 +7,7 @@ pub const HEAD: &str = "ccm:overlap-files";
 pub const DIFF: &str = "ccm:wt-diff";
 pub const FILE_DIFF: &str = "ccm:wt-file-diff";
 pub const TAKE: &str = "ccm:wt-take";
+pub const TAKE_UNDO: &str = "ccm:wt-take-undo";
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Side {
@@ -39,6 +40,10 @@ impl Pair {
 
     pub fn take_args(&self, path: &str) -> Vec<Value> {
         vec![json!({ "dir": self.into.path, "from": self.from.branch, "path": path })]
+    }
+
+    pub fn undo_args(&self, path: &str) -> Vec<Value> {
+        vec![json!({ "dir": self.into.path, "path": path })]
     }
 
     fn still_in(&self, sides: &[Side]) -> bool {
@@ -119,6 +124,8 @@ pub struct Ticket {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Outcome {
     Taken,
+    Undone,
+    Kept(OpError),
     Cancelled,
     Failed(OpError),
 }
@@ -140,10 +147,27 @@ pub fn take(hub: &dyn Channels, ticket: &Ticket) -> Outcome {
     }
 }
 
+pub fn undo(hub: &dyn Channels, pair: &Pair, path: &str) -> Outcome {
+    match settled(call_repo(hub, &pair.into.path, TAKE_UNDO, &pair.undo_args(path), Access::Ask)) {
+        Ok(_) => Outcome::Undone,
+        Err(e) if e.cancelled() => Outcome::Taken,
+        Err(e) => Outcome::Kept(e),
+    }
+}
+
+pub fn undo_error_key(code: &str) -> &'static str {
+    match code {
+        "changed" => "x5.wt.undoErr.changed",
+        "unknown" => "x5.wt.undoErr.unknown",
+        other => error_key(other),
+    }
+}
+
 pub fn error_key(code: &str) -> &'static str {
     match code {
         "dirty" => "x5.wt.err.dirty",
         "stale" => "x5.wt.err.stale",
+        "flagged" => "x5.wt.err.flagged",
         "missing" => "x5.wt.err.missing",
         "unknown" | "not-repo" => "x5.wt.err.unknown",
         "denied" => "x5.wt.err.denied",

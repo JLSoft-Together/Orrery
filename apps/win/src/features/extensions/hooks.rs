@@ -53,6 +53,11 @@ impl ExtensionsView {
             Load::Ready(Err(e)) => head.child(kit::notice(t(cx, &e.key()), cx)),
             Load::Ready(Ok(m)) => {
                 let mut out = head.child(div().flex().items_center().gap(Space::XL).child(kit::caption(t(cx, "w6.ext.hooksHint"), cx).flex_1()).child(reload));
+                let scope = match &self.project {
+                    Some(p) => t_args(cx, "w6.ext.hooksProject", &[("path", p.clone())]),
+                    None => t(cx, "w6.ext.hooksNoProject"),
+                };
+                out = out.child(kit::caption(scope, cx));
                 if m.disable_all {
                     out = out.child(kit::notice(t(cx, "w6.ext.disableAll"), cx));
                 }

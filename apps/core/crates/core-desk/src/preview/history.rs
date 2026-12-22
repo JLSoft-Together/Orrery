@@ -210,7 +210,7 @@ impl NotesStore {
         }
     }
 
-    pub fn write(&self, root: &str, text: &Value) -> Value {
+    pub fn write(&self, root: &str, text: &Value, expected: Option<&Value>) -> Value {
         let Some(text) = text.as_str() else { return json!({"ok": false, "error": "denied"}) };
         if crate::js::len(text) > NOTES_MAX_BYTES || text.len() > NOTES_MAX_BYTES {
             return json!({"ok": false, "error": "too-large"});
@@ -218,6 +218,16 @@ impl NotesStore {
         let _g = self.lock.lock().unwrap();
         let file = self.file_of(root);
         let failed = json!({"ok": false, "error": "failed"});
+        if let Some(want) = expected {
+            let now = match std::fs::metadata(&file) {
+                Ok(m) => json!(mtime_ms(&m)),
+                Err(e) if e.kind() == std::io::ErrorKind::NotFound => Value::Null,
+                Err(_) => return failed,
+            };
+            if now.as_f64() != want.as_f64() || now.is_null() != want.is_null() {
+                return json!({"ok": false, "error": "stale", "mtimeMs": now});
+            }
+        }
         if text.is_empty() {
             return match std::fs::remove_file(&file) {
                 Ok(()) => json!({"ok": true, "mtimeMs": null}),
@@ -308,5 +318,19 @@ mod tests {
         h.record_save_at("/w/a.rs", "eight\n", "nine\n", true, crate::util::now_ms() + 2.0 * LH_AUTO_GAP_MS);
         assert_eq!(count(), 5);
         let _ = std::fs::remove_dir_all(dir);
+    }
+
+    #[test]
+    fn notes_changed_elsewhere_are_not_overwritten() {
+        let store = NotesStore::new(dir("notes"));
+        let first = store.write("/r", &json!("a"), Some(&Value::Null));
+        assert_eq!(first["ok"], json!(true), "{first}");
+        assert_eq!(store.write("/r", &json!("b"), Some(&Value::Null))["error"], json!("stale"));
+        assert_eq!(store.write("/r", &json!("b"), Some(&json!(1.0)))["error"], json!("stale"));
+        assert_eq!(store.read("/r")["text"], json!("a"));
+        assert_eq!(store.write("/r", &json!("c"), Some(&store.read("/r")["mtimeMs"]))["ok"], json!(true));
+        assert_eq!(store.write("/r", &json!("d"), None)["ok"], json!(true));
+        assert_eq!(store.write("/r", &json!(""), Some(&json!(1.0)))["error"], json!("stale"));
+        assert_eq!(store.read("/r")["text"], json!("d"));
     }
 }

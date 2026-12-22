@@ -302,13 +302,29 @@ fn quote(arg: &str) -> String {
 }
 
 pub fn show_command(step: &CliStep) -> String {
-    let masked = step.args.iter().map(|a| step.secrets.iter().fold(a.clone(), |s, secret| if secret.is_empty() { s } else { s.replace(secret.as_str(), "••••") }));
+    let hide = |s: String, secret: &String| {
+        if secret.is_empty() {
+            return s;
+        }
+        let quoted = js::stringify(&Value::String(secret.clone()));
+        s.replace(&quoted[1..quoted.len() - 1], "••••").replace(secret.as_str(), "••••")
+    };
+    let masked = step.args.iter().map(|a| step.secrets.iter().fold(a.clone(), hide));
     std::iter::once("claude".to_string()).chain(masked.map(|a| quote(&a))).collect::<Vec<_>>().join(" ")
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_secret_with_escaped_characters_is_hidden_inside_json() {
+        let secret = r#"ab"cd\ef"#.to_string();
+        let json = js::stringify(&json!({"env": {"KEY": secret.clone()}}));
+        let shown = show_command(&CliStep { args: vec![json, secret.clone()], secrets: vec![secret] });
+        assert!(!shown.contains("ab") && !shown.contains("cd") && !shown.contains("ef"), "{shown}");
+        assert_eq!(shown.matches("••••").count(), 2);
+    }
 
     #[test]
     fn orrery_installs_for_the_user_only_with_env_placeholders_and_no_token() {

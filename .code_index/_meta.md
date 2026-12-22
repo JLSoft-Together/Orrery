@@ -35,3 +35,5 @@
 - 2026-12-22 win: lịch sử lệnh terminal Ctrl+Shift+H (`features/cmdhist`, guard `term/cmd_gate.rs`), chip CLI cũ (`statusbar/cli.rs`), phím outline / usages; win-host-term.md
 - 2026-12-22 win: so hai đoạn chữ, so hai worktree / lấy file từ nhánh kia (`features/compare`); core `take_file` từ chối file bị ignore và file đổi khi hộp hỏi đang mở (`stale`); win-compare.md
 - 2026-12-22 win Run: nhập config có xem trước (`ccm:run-config-import` thêm tham số `"scan"` / mảng id), kiểm bản build + lịch sử + so hai bản, so hai APK; win-run-build.md
+- 2026-12-23 win: hunk checkpoint so với file trên đĩa, hoàn tác lấy file từ worktree (`preview/take_undo.rs`), sửa lỗi mất file khi bỏ rename đã stage, che secret trong hộp hỏi quyền; win-compare.md, win-agent.md, core-desk-preview.md
+- 2026-12-23 win: cleanup trước khi xoá worktree (`features/worktree/cleanup.rs`), hook theo project đang mở, `notes-write` có `expectedMtime`, `discard_file` trả lại tên cũ của rename; win-gitremote.md, core-desk-preview.md

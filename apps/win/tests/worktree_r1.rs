@@ -178,6 +178,21 @@ fn a_new_worktree_is_one_git_add_then_a_rescan_and_the_name_is_checked(cx: &mut 
 }
 
 #[gpui::test]
+fn a_new_worktree_opened_from_a_worktree_sits_next_to_the_main_checkout(cx: &mut TestAppContext) {
+    let w = wt();
+    install(cx, w.hub.clone());
+    let view = cx.new(|cx| WorktreeView::new("/r/app-wt/side".into(), cx));
+    view.update(cx, |v, cx| {
+        v.set_git(Arc::new(SampleGitSource::default()));
+        v.open_create(cx);
+    });
+    cx.run_until_parked();
+    let input = view.read_with(cx, |v, _| v.creating_input()).unwrap();
+    input.update(cx, |i, cx| i.set_text("feat/x", cx));
+    view.read_with(cx, |v, cx| assert_eq!(v.new_path(cx).as_deref(), Some("/r/app-wt/feat-x")));
+}
+
+#[gpui::test]
 fn a_refused_git_add_keeps_the_input_and_shows_the_reason(cx: &mut TestAppContext) {
     let w = wt();
     install(cx, w.hub.clone());

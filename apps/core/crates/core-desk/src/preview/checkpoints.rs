@@ -156,7 +156,7 @@ impl CheckpointStore {
             return Vec::new();
         }
         let count = format!("--count={KEEP}");
-        let res = self.git(root, &["for-each-ref", "--sort=-creatordate", &count, "--format=%(objectname)%00%(creatordate:unix)%00%(subject)", "refs/cp/"], 15_000);
+        let res = self.git(root, &["for-each-ref", "--sort=-refname", "--sort=-creatordate", &count, "--format=%(objectname)%00%(creatordate:unix)%00%(subject)", "refs/cp/"], 15_000);
         if !res.ok() {
             return Vec::new();
         }
@@ -205,7 +205,7 @@ impl CheckpointStore {
     }
 
     fn prune(&self, root: &str) {
-        let res = self.git(root, &["for-each-ref", "--sort=-creatordate", "--format=%(refname)", "refs/cp/"], 15_000);
+        let res = self.git(root, &["for-each-ref", "--sort=-refname", "--sort=-creatordate", "--format=%(refname)", "refs/cp/"], 15_000);
         let old: Vec<String> = res.stdout.split('\n').filter(|l| !l.is_empty()).skip(KEEP).map(String::from).collect();
         if old.is_empty() {
             return;
@@ -267,10 +267,22 @@ impl CheckpointStore {
     }
 
     pub fn file_diff(&self, root: &str, from: &Value, to: &Value, rel: &Value) -> Value {
+        let live = to.is_null();
         let from = self.known(root, from);
-        let to = self.known(root, to);
+        let to = if live { None } else { self.known(root, to) };
         let safe = safe_repo_path(root, rel);
-        let (Some(from), Some(to), Some(safe)) = (from, to, safe) else { return err("unknown") };
+        let (Some(from), Some(safe)) = (from, safe) else { return err("unknown") };
+        if !live && to.is_none() {
+            return err("unknown");
+        }
+        let _busy = if live {
+            let Some(b) = self.enter(root) else { return err("busy") };
+            Some(b)
+        } else {
+            None
+        };
+        let Some(to) = to.or_else(|| self.tree(root)) else { return err("failed") };
+        let seen = if live { Some(self.blob_in(root, &to, &safe.rel)) } else { None };
         let o = self.opts(root, 20_000, None).with_max(MAX_DIFF_BYTES);
         let res = exec_git(Path::new(root), &["diff", "--no-ext-diff", "--no-textconv", "--no-renames", &from, &to, "--", &safe.rel], &o);
         if res.truncated {
@@ -279,19 +291,47 @@ impl CheckpointStore {
         if !res.ok() {
             return json!({"ok": false, "error": "failed", "detail": detail(&res.stderr)});
         }
-        json!({"ok": true, "text": res.stdout, "tooLarge": false})
+        let mut out = json!({"ok": true, "text": res.stdout, "tooLarge": false});
+        if let Some(seen) = seen {
+            out["seen"] = json!(seen);
+        }
+        out
+    }
+
+    fn blob_in(&self, root: &str, tree: &str, rel: &str) -> String {
+        let res = self.git(root, &["ls-tree", "-z", tree, "--", rel], 10_000);
+        res.stdout.split('\t').next().unwrap_or("").to_string()
+    }
+
+    pub fn revert_live_hunk(&self, root: &str, from: &Value, seen: &Value, rel: &Value, patch: &Value) -> Value {
+        let Some(safe) = safe_repo_path(root, rel) else { return err("denied") };
+        let Some(text) = hunk_patch_for(&safe.rel, patch) else { return err("denied") };
+        let (Some(from), Some(seen)) = (self.known(root, from), seen.as_str()) else { return err("unknown") };
+        let Some(_busy) = self.enter(root) else { return err("busy") };
+        if seen.is_empty() || self.blob_in(root, &from, &safe.rel).is_empty() {
+            return err("whole");
+        }
+        let Some(now) = self.tree(root) else { return err("failed") };
+        if self.blob_in(root, &now, &safe.rel) != seen {
+            return err("stale");
+        }
+        self.apply_back(root, &text)
     }
 
     pub fn revert_hunk(&self, root: &str, rel: &Value, patch: &Value) -> Value {
         let Some(safe) = safe_repo_path(root, rel) else { return err("denied") };
         let Some(text) = hunk_patch_for(&safe.rel, patch) else { return err("denied") };
         let Some(_busy) = self.enter(root) else { return err("busy") };
+        self.apply_back(root, &text)
+    }
+
+    fn apply_back(&self, root: &str, text: &str) -> Value {
         let r = Path::new(root);
-        let check = exec_git(r, &["apply", "-R", "--whitespace=nowarn", "--check", "-"], &self.opts(root, 20_000, Some(&text)));
+        let check = exec_git(r, &["apply", "-R", "--whitespace=nowarn", "--check", "-"], &self.opts(root, 20_000, Some(text)));
         if !check.ok() {
             return json!({"ok": false, "error": "stale", "detail": detail(&check.stderr)});
         }
-        let res = exec_git(r, &["apply", "-R", "--whitespace=nowarn", "-"], &self.opts(root, 20_000, Some(&text)));
+        let res = exec_git(r, &["apply", "-R", "--whitespace=nowarn", "-"], &self.opts(root, 20_000, Some(text)));
         if res.ok() {
             json!({"ok": true})
         } else {
@@ -327,3 +367,7 @@ impl CheckpointStore {
         json!({"ok": true})
     }
 }
+
+#[cfg(test)]
+#[path = "checkpoints_tests.rs"]
+mod tests;

@@ -263,6 +263,24 @@ impl WtCompareView {
         cx.notify();
     }
 
+    pub fn can_undo(&self) -> bool {
+        let retry = |o: &Outcome| matches!(o, Outcome::Taken) || matches!(o, Outcome::Kept(e) if !matches!(e.code.as_str(), "changed" | "unknown"));
+        self.busy.is_none() && self.selected().and_then(|p| self.result(p)).is_some_and(retry)
+    }
+
+    pub fn undo(&mut self, cx: &mut Context<Self>) {
+        let (Some(pair), Some(path)) = (self.pair(), self.selected.clone().filter(|_| self.can_undo())) else { return };
+        self.busy = Some(path.clone());
+        let (hub, file) = (hub(cx), path.clone());
+        let task = cx.background_spawn(async move { wt::undo(hub.as_ref(), &pair, &file) });
+        cx.spawn(async move |this, cx| {
+            let outcome = task.await;
+            let _ = this.update(cx, |v, cx| v.taken(path, outcome, cx));
+        })
+        .detach();
+        cx.notify();
+    }
+
     fn taken(&mut self, path: String, outcome: Outcome, cx: &mut Context<Self>) {
         self.busy = None;
         if outcome != Outcome::Cancelled {

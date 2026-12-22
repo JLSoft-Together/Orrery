@@ -92,6 +92,7 @@
 - 2026-12-21 Main chốt (chủ nhân giao làm liên tục, win dev trên mac):
   - `apps/win` build + test được trên macOS; test phím theo nền tảng, test titlebar / ctrl-f Windows-only để `ignore` ngoài Windows.
   - Mọi thao tác ghi / xoá chỉ 1 confirm, ưu tiên confirm native của core (backup restore gửi thêm `file`; devfs delete / mkdir / push nêu tên + serial + package).
-  - Xoá worktree từ win: chỉ `wt-sweep remove` (1 confirm core), không chạy lệnh cleanup của `.orrery/worktree.json` (cleanup chạy trong thư mục worktree, sau xoá không còn; chạy trước thì phải thêm confirm).
+  - Xoá worktree từ win: chỉ `wt-sweep remove` (1 confirm core), không chạy lệnh cleanup của `.orrery/worktree.json` (cleanup chạy trong thư mục worktree, sau xoá không còn; chạy trước thì phải thêm confirm). Đã thay ngày 2026-12-23: chạy cleanup trước, dừng khi lỗi (dòng cuối file).
   - Ô secret win: che ký tự, không copy, không đưa chữ cho IME, xoá khi rời trang; token chỉ lưu qua keychain của core.
 - 2026-12-22 Chủ nhân: "Gỡ hẳn DeepSeek". Bỏ tính năng DeepSeek ở mọi nơi (core, win, mac, phone, docs); ngoại lệ 2 (`hand_back`) trong core-principle rút lại. Làm sau khi đợt win R1-R4 commit, để không đụng file settings đang sửa.
+- 2026-12-23 Main chốt (dễ đổi lại): win xoá worktree thì hiện lệnh cleanup, chạy trước khi xoá. Lệnh lỗi thì dừng và báo, không xoá worktree nào trong lượt đó.

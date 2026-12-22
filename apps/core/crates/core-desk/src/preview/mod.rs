@@ -34,6 +34,7 @@ pub mod search;
 pub mod secrets;
 pub mod spawn;
 pub mod stash;
+pub mod take_undo;
 pub mod worktrees;
 pub mod wt_sweep;
 pub mod wtconfig;

@@ -7,7 +7,7 @@ use crate::ui::tokens::Space;
 use crate::vm::channels::{self, Load};
 use crate::vm::extensions::{self as ex, ExtError, HooksModel, McpView, Ran, StatusView};
 use gpui::{App, Context, Div, FontWeight, IntoElement, Render, SharedString, Window, div, prelude::*};
-use serde_json::Value;
+use serde_json::{Value, json};
 
 pub struct ExtensionsView {
     pub(super) hooks: Load<Result<HooksModel, ExtError>>,
@@ -16,6 +16,8 @@ pub struct ExtensionsView {
     pub(super) busy: Option<String>,
     pub(super) ran: Option<(String, Result<Ran, ExtError>)>,
     pub(super) failure: Option<String>,
+    pub(super) project: Option<String>,
+    seq: u64,
 }
 
 pub(super) fn group(title: impl Into<SharedString>, cx: &App) -> Div {
@@ -34,19 +36,26 @@ pub(super) fn card(rows: Vec<Div>, cx: &App) -> Div {
 
 impl ExtensionsView {
     pub fn new(cx: &mut Context<Self>) -> ExtensionsView {
-        let mut v = ExtensionsView { hooks: Load::Idle, status: Load::Idle, mcp: Load::Idle, busy: None, ran: None, failure: None };
+        let mut v = ExtensionsView { hooks: Load::Idle, status: Load::Idle, mcp: Load::Idle, busy: None, ran: None, failure: None, project: None, seq: 0 };
         v.reload(cx);
         v
+    }
+
+    pub fn set_project(&mut self, project: Option<String>, cx: &mut Context<Self>) {
+        if self.project != project {
+            self.project = project;
+            self.ran = None;
+            self.failure = None;
+            self.hooks = Load::Loading;
+            self.reload_hooks(cx);
+        }
     }
 
     pub fn reload(&mut self, cx: &mut Context<Self>) {
         self.hooks = Load::Loading;
         self.status = Load::Loading;
         self.mcp = Load::Loading;
-        channels::request(cx, ex::HOOKS_LIST, vec![Value::Null], |this, r, cx| {
-            this.hooks = Load::from_reply(r, ex::parse_hooks);
-            cx.notify();
-        });
+        self.reload_hooks(cx);
         channels::request(cx, ex::EXT_STATUS, vec![Value::Null], |this, r, cx| {
             this.status = Load::from_reply(r, ex::parse_status);
             cx.notify();
@@ -65,7 +74,7 @@ impl ExtensionsView {
         self.busy = Some(id.to_owned());
         self.failure = None;
         cx.notify();
-        channels::request(cx, ex::HOOKS_TOGGLE, ex::toggle_args(id, on), |this, r, cx| {
+        channels::request(cx, ex::HOOKS_TOGGLE, ex::toggle_args(id, on, self.project.as_deref()), |this, r, cx| {
             this.busy = None;
             match r.map(|v| ex::parse_toggled(&v)) {
                 Ok(Ok(())) => this.reload_hooks(cx),
@@ -78,9 +87,13 @@ impl ExtensionsView {
     }
 
     fn reload_hooks(&mut self, cx: &mut Context<Self>) {
-        channels::request(cx, ex::HOOKS_LIST, vec![Value::Null], |this, r, cx| {
-            this.hooks = Load::from_reply(r, ex::parse_hooks);
-            cx.notify();
+        self.seq += 1;
+        let mine = self.seq;
+        channels::request(cx, ex::HOOKS_LIST, vec![json!(self.project)], move |this, r, cx| {
+            if this.seq == mine {
+                this.hooks = Load::from_reply(r, ex::parse_hooks);
+                cx.notify();
+            }
         });
     }
 
@@ -93,7 +106,7 @@ impl ExtensionsView {
         self.ran = None;
         cx.notify();
         let owner = id.to_owned();
-        channels::request(cx, ex::HOOKS_TEST, ex::test_args(id), move |this, r, cx| {
+        channels::request(cx, ex::HOOKS_TEST, ex::test_args(id, self.project.as_deref()), move |this, r, cx| {
             this.busy = None;
             match r.map(|v| ex::parse_ran(&v)) {
                 Ok(res) => this.ran = Some((owner, res)),

@@ -8,6 +8,7 @@ const NSP: &str = r"\s\x{feff}";
 struct Rules {
     userinfo: Regex,
     scheme: Regex,
+    member: Regex,
     named: Regex,
     flag: Regex,
     query: Regex,
@@ -18,6 +19,7 @@ fn rules() -> &'static Rules {
     R.get_or_init(|| Rules {
         userinfo: Regex::new(&format!(r"(://)[^/{NSP}:@]+:[^/{NSP}@]+@")).unwrap(),
         scheme: Regex::new(&format!(r"(?i)(?-u:\b)(Bearer|Basic|token){SP}+[A-Za-z0-9._~+/=-]{{8,}}")).unwrap(),
+        member: Regex::new(&format!(r#"(?i)("[A-Za-z0-9_.-]*{}[A-Za-z0-9_.-]*"{SP}*:{SP}*)"(?:[^"\\]|\\.)*""#, SECRET_NAME.replace("_?", "[_-]?"))).unwrap(),
         named: Regex::new(&format!(r#"(?i)(?-u:\b)({SECRET_NAME})({SP}*[=:]{SP}*)("[^"]*"|'[^']*'|[^{NSP};&|"']+)"#)).unwrap(),
         flag: Regex::new(&format!(r#"(?i)(--?[A-Za-z0-9-]*(?:token|secret|password|passwd|api-?key|auth|key)[A-Za-z0-9-]*)(=|{SP}+)("[^"]*"|'[^']*'|[^{NSP};&|"'-][^{NSP};&|"']*)"#)).unwrap(),
         query: Regex::new(r#"(?i)([?&](?:token|key|secret|sig|signature|access_token|api_key|apikey|password)=)[^&\s\x{feff}"']+"#).unwrap(),
@@ -36,6 +38,7 @@ pub fn mask_hook_text(text: &str, home: &str, platform: &str) -> String {
     let r = rules();
     let out = r.userinfo.replace_all(text, "${1}••••@");
     let out = r.scheme.replace_all(&out, "${1} ••••");
+    let out = r.member.replace_all(&out, "${1}\"••••\"");
     let out = r.named.replace_all(&out, |c: &regex::Captures| {
         if is_count(&c[1], &c[3]) {
             c[0].to_owned()
@@ -51,6 +54,13 @@ pub fn mask_hook_text(text: &str, home: &str, platform: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn masks_quoted_members() {
+        assert_eq!(mask_hook_text("+  \"API_TOKEN\": \"a\\\"b c\",", "", "darwin"), "+  \"API_TOKEN\": \"••••\",");
+        assert_eq!(mask_hook_text("{\"x-api-key\":\"k1\",\"model\":\"opus\"}", "", "darwin"), "{\"x-api-key\":\"••••\",\"model\":\"opus\"}");
+        assert_eq!(mask_hook_text("\"SessionStart\": [", "", "darwin"), "\"SessionStart\": [");
+    }
 
     #[test]
     fn masks_credentials() {

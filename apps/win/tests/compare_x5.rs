@@ -18,6 +18,7 @@ struct World {
     branch_of_wt: String,
     patches: HashMap<String, String>,
     take: HashMap<String, Value>,
+    undo: Option<Value>,
 }
 
 fn patch(line: &str) -> String {
@@ -43,6 +44,7 @@ fn hub() -> (Arc<Script>, Arc<Mutex<World>>) {
                 { "path": "gone.txt", "status": "D", "added": 0, "removed": 1, "binary": false } ] }),
             "ccm:wt-file-diff" => json!({ "ok": true, "text": w.patches.get(&path).cloned().unwrap_or_default(), "tooLarge": false }),
             "ccm:wt-take" => w.take.get(&path).cloned().unwrap_or_else(|| json!({ "ok": true })),
+            "ccm:wt-take-undo" => w.undo.clone().unwrap_or_else(|| json!({ "ok": true })),
             _ => return None,
         })
     });
@@ -79,6 +81,8 @@ fn code(view: &Entity<WtCompareView>, cx: &mut TestAppContext, path: &str) -> Op
     view.read_with(cx, |v, _| match v.result(path) {
         Some(Outcome::Failed(e)) => Some(e.code.clone()),
         Some(Outcome::Taken) => Some("taken".into()),
+        Some(Outcome::Undone) => Some("undone".into()),
+        Some(Outcome::Kept(e)) => Some(format!("kept {}", e.code)),
         Some(Outcome::Cancelled) => Some("cancelled".into()),
         None => None,
     })
@@ -165,6 +169,45 @@ fn each_file_keeps_its_own_outcome_and_the_list_reloads(cx: &mut TestAppContext)
 }
 
 #[gpui::test]
+fn undo_is_offered_only_after_a_take_and_sent_once(cx: &mut TestAppContext) {
+    let (hub, world) = hub();
+    let view = mount(cx, &hub);
+    pick(cx, &view, WT, ROOT);
+    let undo = |cx: &mut TestAppContext| {
+        view.update(cx, |v, cx| v.undo(cx));
+        cx.run_until_parked();
+    };
+    select(cx, &view, "a.txt");
+    undo(cx);
+    assert!(hub.of("ccm:wt-take-undo").is_empty());
+    take(cx, &view, "a.txt");
+    world.lock().undo = Some(json!({ "ok": false, "error": "cancelled" }));
+    undo(cx);
+    assert_eq!(code(&view, cx, "a.txt").as_deref(), Some("taken"));
+    world.lock().undo = None;
+    undo(cx);
+    assert_eq!(hub.of("ccm:wt-take-undo").last(), Some(&json!({ "dir": ROOT, "path": "a.txt" })));
+    assert_eq!(code(&view, cx, "a.txt").as_deref(), Some("undone"));
+    undo(cx);
+    assert_eq!(hub.of("ccm:wt-take-undo").len(), 2);
+}
+
+#[gpui::test]
+fn a_refused_undo_says_so_and_only_a_passing_failure_can_be_retried(cx: &mut TestAppContext) {
+    let (hub, world) = hub();
+    let view = mount(cx, &hub);
+    pick(cx, &view, WT, ROOT);
+    for (error, retry) in [("changed", false), ("unknown", false), ("failed", true)] {
+        take(cx, &view, "a.txt");
+        world.lock().undo = Some(json!({ "ok": false, "error": error }));
+        view.update(cx, |v, cx| v.undo(cx));
+        cx.run_until_parked();
+        assert_eq!(code(&view, cx, "a.txt"), Some(format!("kept {error}")));
+        view.read_with(cx, |v, _| assert_eq!(v.can_undo(), retry));
+    }
+}
+
+#[gpui::test]
 fn a_file_only_in_the_target_cannot_be_taken(cx: &mut TestAppContext) {
     let (hub, _) = hub();
     let view = mount(cx, &hub);
@@ -204,6 +247,11 @@ fn the_overwrite_button_sends_exactly_one_take(cx: &mut TestAppContext) {
     }
     assert_eq!(hub.of("ccm:wt-take"), [json!({ "dir": ROOT, "from": "feat", "path": "a.txt" })]);
     view.read_with(vcx, |v, _| assert_eq!(v.result("a.txt"), Some(&Outcome::Taken)));
+    let bounds = vcx.debug_bounds("x5-undo").expect("undo is painted");
+    vcx.simulate_click(bounds.center(), Modifiers::default());
+    vcx.run_until_parked();
+    assert_eq!(hub.of("ccm:wt-take-undo"), [json!({ "dir": ROOT, "path": "a.txt" })]);
+    view.read_with(vcx, |v, _| assert_eq!(v.result("a.txt"), Some(&Outcome::Undone)));
 }
 
 #[test]

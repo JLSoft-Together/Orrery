@@ -1,6 +1,6 @@
 use super::paths::{is_absolute, is_within, real_or_null};
-use super::perm::{plan_rules, read_settings, FileState};
-use crate::claude::diff::{format_settings, json_diff};
+use super::perm::{plan_rules, read_settings, shown_diff, FileState};
+use crate::claude::diff::format_settings;
 use crate::js;
 use core_transcript::jsstr::units;
 use regex::Regex;
@@ -145,7 +145,7 @@ pub fn write_deny(req: &DenyReq, confirm: &dyn Fn(Value) -> bool) -> Value {
     }
     let text = format_settings(&next, &read.text);
     let file_s = file.to_string_lossy().to_string();
-    if !confirm(json!({"file": file_s, "scope": scope, "added": added, "diff": json_diff(&read.text, &text)})) {
+    if !confirm(json!({"file": file_s, "scope": scope, "added": added, "diff": shown_diff(&read.text, &text)})) {
         return fail("cancelled");
     }
     let again = read_settings(&file);

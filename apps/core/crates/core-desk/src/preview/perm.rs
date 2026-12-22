@@ -1,6 +1,7 @@
 use super::paths::{is_within, real_or_null};
 use crate::claude::diff::{format_settings, json_diff};
-use crate::claude::write_atomic;
+use crate::claude::mask::mask_hook_text;
+use crate::claude::{write_atomic, Sys};
 use crate::js;
 use core_transcript::jsstr::{js_space, js_trim, units};
 use regex::Regex;
@@ -256,6 +257,11 @@ pub fn plan_rules(settings: &Map<String, Value>, key: &str, rules: &[String], de
     (Value::Object(next), added)
 }
 
+pub fn shown_diff(before: &str, after: &str) -> String {
+    let sys = Sys::from_env();
+    json_diff(before, after).split('\n').map(|l| mask_hook_text(l, &sys.home, sys.platform())).collect::<Vec<_>>().join("\n")
+}
+
 pub fn write_allow(root: &str, rules: &Value, confirm: &dyn Fn(Value) -> bool) -> Value {
     let fail = |e: &str| json!({"ok": false, "error": e});
     let clean = match clean_rules(rules) {
@@ -283,7 +289,7 @@ pub fn write_allow(root: &str, rules: &Value, confirm: &dyn Fn(Value) -> bool) -
     }
     let text = format_settings(&next, &read.text);
     let file_s = file.to_string_lossy().to_string();
-    if !confirm(json!({"file": file_s, "added": added, "diff": json_diff(&read.text, &text)})) {
+    if !confirm(json!({"file": file_s, "added": added, "diff": shown_diff(&read.text, &text)})) {
         return fail("cancelled");
     }
     let again = read_settings(&file);
@@ -300,6 +306,25 @@ pub fn write_allow(root: &str, rules: &Value, confirm: &dyn Fn(Value) -> bool) -
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_question_hides_secrets_that_the_settings_file_holds() {
+        let dir = std::env::temp_dir().join(format!("orrery-perm-{}-{}", std::process::id(), crate::util::now_ms() as u64));
+        std::fs::create_dir_all(dir.join(".claude")).unwrap();
+        let file = dir.join(".claude").join("settings.local.json");
+        std::fs::write(&file, "{\n  \"env\": { \"API_TOKEN\": \"tok-abcdef123456\" },\n  \"permissions\": { \"allow\": [] }\n}\n").unwrap();
+        let seen = std::cell::RefCell::new(Value::Null);
+        let res = write_allow(&dir.to_string_lossy(), &json!(["Bash(npm test:*)"]), &|q| {
+            *seen.borrow_mut() = q;
+            true
+        });
+        assert_eq!(res, json!({"ok": true, "added": ["Bash(npm test:*)"]}));
+        let diff = seen.borrow()["diff"].as_str().unwrap().to_string();
+        assert!(diff.contains("Bash(npm test:*)") && diff.contains("API_TOKEN"), "{diff}");
+        assert!(!diff.contains("abcdef123456"), "{diff}");
+        assert!(std::fs::read_to_string(&file).unwrap().contains("tok-abcdef123456"));
+        let _ = std::fs::remove_dir_all(&dir);
+    }
 
     #[test]
     fn rules_parse_and_risk() {

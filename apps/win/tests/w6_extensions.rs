@@ -109,3 +109,16 @@ fn failed_list_shows_its_error_and_offline_does_not_panic(cx: &mut TestAppContex
     cx.run_until_parked();
     assert!(v.read_with(cx, |s, _| s.hooks_model().is_none()));
 }
+
+#[gpui::test]
+fn hooks_follow_the_open_project(cx: &mut TestAppContext) {
+    let f = fake();
+    let (v, cx) = open(cx, f.clone());
+    v.update(cx, |s, cx| s.set_project(Some("/p/app".into()), cx));
+    cx.run_until_parked();
+    v.update(cx, |s, cx| s.toggle_hook("u:0", false, cx));
+    cx.run_until_parked();
+    let calls = f.calls();
+    assert!(calls.iter().any(|(c, a)| c == "ccm:hooks-list" && a[0] == json!("/p/app")));
+    assert!(calls.iter().any(|(c, a)| c == "ccm:hooks-toggle" && a[0]["dir"] == json!("/p/app")));
+}

@@ -32,6 +32,7 @@ public enum AppOverlay {
     case planBoard, prompts, queue(String), cmdHistory(String), agentTools
     case secretGuard
     case deviceTool(DeviceToolSession)
+    case textCompare(TextCompareModel)
 }
 
 public struct TitleChrome: Sendable, Equatable {

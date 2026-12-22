@@ -6,29 +6,37 @@ struct WorktreeDialog: View {
     @Bindable var model: WorktreeModel
 
     static let height = Size.row * 11
+    static let crossHeight = Size.row * 17
 
     var body: some View {
         if model.open {
-            DialogCard(.worktree, title: L.s("m3.wt.title"), dismiss: { model.close() }, size: .xl, id: "worktrees") {
-                if let note = model.note {
-                    InlineNote(note.text, tone: note.error ? .status(.error) : .secondary, icon: note.error ? .error : .done) { model.note = nil }
-                }
-                VStack(alignment: .leading, spacing: Space.xs) {
-                    HStack(spacing: Space.sm) {
-                        KitTextField(L.s("m3.wt.new.hint"), text: $model.branchName, icon: .branch, id: "m3.wt.branch") { Task { await model.create() } }
-                        KitButton(L.s(model.busy == .create ? "m3.wt.new.creating" : "m3.wt.new.submit"), icon: .plus, variant: .primary, disabled: !model.canCreate, id: "m3.wt.create") { Task { await model.create() } }
+            DialogCard(.worktree, title: L.s(model.cross == nil ? "m3.wt.title" : "m8.wt.title"), dismiss: { model.close() }, size: .xl, id: "worktrees") {
+                if let cross = model.cross {
+                    WorktreeCrossView(model: cross).frame(height: Self.crossHeight)
+                } else {
+                    if let note = model.note {
+                        InlineNote(note.text, tone: note.error ? .status(.error) : .secondary, icon: note.error ? .error : .done) { model.note = nil }
                     }
-                    KitText(model.newPath.map { L.f("m3.wt.new.at", $0) } ?? L.s("m3.wt.new.rule"), .caption, tone: .tertiary, truncation: .middle)
+                    VStack(alignment: .leading, spacing: Space.xs) {
+                        HStack(spacing: Space.sm) {
+                            KitTextField(L.s("m3.wt.new.hint"), text: $model.branchName, icon: .branch, id: "m3.wt.branch") { Task { await model.create() } }
+                            KitButton(L.s(model.busy == .create ? "m3.wt.new.creating" : "m3.wt.new.submit"), icon: .plus, variant: .primary, disabled: !model.canCreate, id: "m3.wt.create") { Task { await model.create() } }
+                        }
+                        KitText(model.newPath.map { L.f("m3.wt.new.at", $0) } ?? L.s("m3.wt.new.rule"), .caption, tone: .tertiary, truncation: .middle)
+                    }
+                    ScrollView {
+                        VStack(alignment: .leading, spacing: Space.md) { content }
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                    .frame(height: Self.height)
                 }
-                ScrollView {
-                    VStack(alignment: .leading, spacing: Space.md) { content }
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                }
-                .frame(height: Self.height)
             } footer: {
-                KitButton(L.s("m3.reload"), icon: .refresh, variant: .ghost, disabled: model.busy != nil, id: "m3.wt.reload") { Task { await model.scan(ask: true) } }
-                KitButton(L.f("m3.wt.sweep", model.removable.count), icon: .trash, variant: .danger, disabled: model.busy != nil || model.removable.isEmpty, id: "m3.wt.sweep") { Task { await model.sweep() } }
-                    .opacity(model.busy == nil && !model.removable.isEmpty ? 1 : 0.45)
+                KitButton(L.s(model.cross == nil ? "m8.wt.open" : "m8.wt.back"), icon: .diff, variant: .ghost, disabled: model.busy != nil, id: "m8.wt.toggle") { model.toggleCross() }
+                if model.cross == nil {
+                    KitButton(L.s("m3.reload"), icon: .refresh, variant: .ghost, disabled: model.busy != nil, id: "m3.wt.reload") { Task { await model.scan(ask: true) } }
+                    KitButton(L.f("m3.wt.sweep", model.removable.count), icon: .trash, variant: .danger, disabled: model.busy != nil || model.removable.isEmpty, id: "m3.wt.sweep") { Task { await model.sweep() } }
+                        .opacity(model.busy == nil && !model.removable.isEmpty ? 1 : 0.45)
+                }
                 Spacer(minLength: Space.md)
                 KitButton(L.s("action.close"), variant: .ghost, key: .cancel) { model.close() }
             }

@@ -31,6 +31,11 @@ public final class CodeEditorModel {
         core.textView.onWindowResign = { [weak self] in self?.onWindowResign() }
     }
 
+    public var onGoto: ((Bool) -> Void)? {
+        get { core.textView.onGoto }
+        set { core.textView.onGoto = newValue }
+    }
+
     public var text: String { core.textView.string }
     public var caret: Int { core.textView.selectedRange().location }
     public var showsMinimap: Bool { !bands.isEmpty && visible.count < lineCount }

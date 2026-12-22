@@ -24,6 +24,7 @@ public final class WorktreeModel {
     public internal(set) var expanded: String?
     public internal(set) var files: RemoteLoad<WorktreeFiles> = .idle
     public var branchName = ""
+    public internal(set) var cross: WorktreeCrossModel?
     @ObservationIgnored public var sessions: @MainActor () -> [WorktreeSession] = { [] }
     @ObservationIgnored public var unsaved: (@MainActor (String) -> Bool)?
     @ObservationIgnored public var mask: @Sendable (String) -> String = { $0 }
@@ -66,6 +67,7 @@ public final class WorktreeModel {
         expanded = nil
         files = .idle
         branchName = ""
+        cross = nil
         if open { Task { await scan(ask: true) } }
     }
 
@@ -77,9 +79,23 @@ public final class WorktreeModel {
 
     public func close() {
         open = false
+        cross = nil
         expanded = nil
         fileSeq += 1
         files = .idle
+    }
+
+    public func toggleCross() {
+        guard cross == nil, !repo.isEmpty else {
+            cross = nil
+            return
+        }
+        let next = WorktreeCrossModel(repo: repo, channels: channels, git: git)
+        next.sessions = sessions
+        next.unsaved = unsaved
+        next.mask = mask
+        next.onChanged = onChanged
+        cross = next
     }
 
     public func sessions(in row: WorktreeRow) -> [WorktreeSession] {

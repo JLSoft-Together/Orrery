@@ -61,14 +61,14 @@ impl EventEmitter<HistoryEvent> for HistoryView {}
 impl HistoryView {
     pub fn new(vm: Entity<VmModel>, cx: &mut Context<Self>) -> HistoryView {
         let obs = cx.observe(&vm, |this, _, cx| this.refresh(cx));
-        let filter = cx.new(|cx| TextInput::new(t(cx, "history.search"), Some(Icon::Search), cx));
+        let filter = cx.new(|cx| TextInput::new(t(cx, "history.search"), Some(Icon::Search), cx).named("hist-filter"));
         let filtered = cx.subscribe(&filter, |this, _, ev: &InputEvent, cx| match ev {
             InputEvent::Changed(q) => {
                 this.query = fold(q.trim());
                 cx.notify();
             }
         });
-        let prompt = cx.new(|cx| TextInput::new(t(cx, "x2.ps.placeholder"), Some(Icon::Search), cx));
+        let prompt = cx.new(|cx| TextInput::new(t(cx, "x2.ps.placeholder"), Some(Icon::Search), cx).named("hist-prompt"));
         let typed = cx.subscribe(&prompt, |this, _, ev: &InputEvent, cx| match ev {
             InputEvent::Changed(q) => this.set_prompt(q, cx),
         });

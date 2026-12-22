@@ -47,9 +47,54 @@ Sáng + tối, không cuộn ngang. 6 lỗi đã sửa:
 
 Test win 2576 pass, 0 fail; clippy sạch.
 
+## W2b. Bỏ thay đổi đã stage của file đổi tên (ĐẠT)
+
+- `vm/git_write.rs` `discard_staged_change`: tên cũ đang có trên đĩa thì chỉ `restore --staged`, không ghi đè file người dùng tạo lại. Test `changes_git8_write::h4_*` (đỏ trước sửa).
+
+## W4a. So sánh + Run (ĐẠT sau khi sửa)
+
+| Màn | Kết quả |
+|---|---|
+| So sánh, 2 đoạn chữ | ĐẠT (sáng); tối CHƯA KIỂM riêng |
+| So sánh, 2 worktree | ĐẠT (tối), lấy file đúng chiều; sáng CHƯA KIỂM |
+| Run, sửa config | ĐẠT sáng + tối |
+| Run, so 2 APK | ĐẠT (tối) |
+| Run, release build | ĐẠT mở sheet; build thật CHƯA KIỂM (cần project có keystore, preflight xanh) |
+| Run, kiểm bản build | CHƯA KIỂM: không có bản build project thật |
+
+4 nghi vấn của máy mac đều là lỗi thật, đã sửa (test `run_w4.rs`):
+1. Lưu config ghi đè file đổi ngoài app: giờ đọc lại, khác thì từ chối, giữ chỗ sửa. Khe nhỏ còn lại: core chưa kiểm phiên bản lúc ghi.
+2. Dòng tiến độ build luôn trống: core gửi object `{text}`, win đọc chuỗi.
+3. Build lỗi trước khi có `sessionId` kẹt "đang chạy": giữ event (max 64) rồi phát lại; reply không `sessionId` là lỗi.
+4. Config dùng chung lưu env dạng chữ thường: thêm dòng cảnh báo.
+
+LOW chưa sửa: hàng sheet kit cao cố định, detail dài nằm sát nhau. `changes_git8_write::m1_*` đỏ 1 lần khi chạy cả bộ lúc máy tải, chạy riêng xanh (theo dõi).
+
+## W4b. History + Settings + Devices
+
+| Màn | Kết quả |
+|---|---|
+| History: tìm prompt, timeline, tool chưa dùng, recap, export CSV | ĐẠT (tối); sáng CHƯA KIỂM |
+| Settings: công tắc thông báo | LỖI (đã sửa, bug 1); tối |
+| Settings: nhắc nghỉ, click menu, secret guard | ĐẠT (tối): core nhận cờ, file prefs của core ghi 0 sau khi thoát; nhắc nghỉ chỉ kiểm bằng cờ + code (chu kỳ 45 phút) |
+| Settings: tiếng (ccm.sound) | LOW chưa sửa: không có chỗ nào đọc cờ này |
+| Devices: danh sách, App data (đọc), đổi tên + trả lại | ĐẠT (tối) |
+| Devices: mở DB trong App data | LỖI (đã sửa, bug 2 ở core) |
+| Devices: Wi-Fi connect, đường lỗi | LỖI (đã sửa, bug 3); đường thành công CHƯA KIỂM (cần adb tcpip trên máy) |
+| Devices: chú thích hàng AVD | LỖI nhỏ (đã sửa, bug 4) |
+| Sáng cho 3 màn | CHƯA KIỂM: phải build lại app e2e sau khi thêm mark |
+
+1. Công tắc thông báo theo loại (Waiting/Done/Context) không có chỗ đọc ở win: `vm/notify.rs` `NotifyKind::allowed`, `app/notify_hub.rs` `observe`, `app/root_agent.rs` `check_context`. Test `settings_w4b::*`.
+2. `adb exec-out` nhận nhiều tham số nên adb nối lại làm mất dấu nháy: mở DB báo "no app with this package". Sửa ở core, thêm hàm, không đổi kênh: `core-desk/devices/adb_io.rs` `exec_out_words` + `files.rs`. Test `adb_io::tests::exec_out_*`.
+3. `features/devices/view.rs` `run` hiện mã lỗi thô (`connect-failed`): dùng `failure_text` (`vm/devices_conn.rs`). Test `devices_w4b::a_failed_connect_*`.
+4. Chú thích AVD lặp "API 24 API 24": `vm/devices_caption.rs`. Test `devices_w4b::an_emulator_caption_*`.
+
+Thêm mark e2e cho công tắc, checkbox, nút, rail, ô nhập, thẻ theme.
+
 ## Quyết định chủ nhân
 
 - 22/12: đồng ý build bộ cài release ở W7 (`npm run dist:native -- --win --preview`). Chủ nhân tự bấm cài.
+- 22/12: chủ nhân dặn để ý ổ cứng không được đầy. Sau mỗi gói đo: `target` một app > 45 GB, F trống < 100 GB hoặc C trống < 30 GB thì `cargo clean --profile dev` app đó giữa 2 gói (không lúc subagent đang build). Mốc lúc dặn: C 107 GB, F 285 GB trống; core target 24 GB, win target 38 GB.
 - 22/12 (sau): chủ nhân cho con tự cài bản Preview và tự test W7 (thay cho việc chủ nhân bấm). Vẫn sao lưu `%LOCALAPPDATA%\ccm` trước khi cài; nếu 4.1.1 đang có pane chạy việc thì hỏi trước khi thoát.
 
 ## Báo máy mac

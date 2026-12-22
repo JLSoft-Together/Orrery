@@ -73,8 +73,10 @@ impl SettingsView {
                 disabled: false,
                 compact: false,
             };
+            let mark = kit::mark(kit::e2e_id("button", &format!("settings-theme-{}", id.as_str())), "button").label(spec.title.clone());
             grid = grid.child(
                 kit::option_card(SharedString::from(format!("settings-theme-{}", id.as_str())), spec, Some(Icon::Theme), None, cx)
+                    .children(mark)
                     .w(crate::ui::tokens::Size::COL_LG)
                     .on_click(cx.listener(move |_, _, _, cx| super::apply_theme(id, cx))),
             );

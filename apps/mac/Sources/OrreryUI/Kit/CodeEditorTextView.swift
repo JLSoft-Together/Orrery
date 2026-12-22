@@ -8,6 +8,7 @@ final class EditorTextView: NSTextView {
     private var settingMarked = false
     var onHistory: () -> Void = {}
     var onSave: () -> Bool = { false }
+    var onGoto: ((Bool) -> Void)?
     var onBlur: () -> Void = {}
     var onWindowResign: () -> Void = {}
     private weak var lastWindow: NSWindow?
@@ -135,6 +136,14 @@ final class EditorTextView: NSTextView {
         let ok = super.resignFirstResponder()
         if ok { onBlur() }
         return ok
+    }
+
+    override func keyDown(with event: NSEvent) {
+        if event.keyCode == 111, let onGoto, !hasMarkedText() {
+            onGoto(!event.modifierFlags.contains(.shift))
+            return
+        }
+        super.keyDown(with: event)
     }
 
     override func performKeyEquivalent(with event: NSEvent) -> Bool {

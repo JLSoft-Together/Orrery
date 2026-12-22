@@ -50,3 +50,5 @@ apps/mac/Sources/FeatureFiles/Model/FileDraft.swift own-timer
 apps/mac/Sources/FeatureFiles/Model/DraftCenter.swift own-timer
 apps/mac/Sources/FeatureFiles/Model/DraftOffer.swift own-timer
 apps/mac/Sources/FeatureGit/Push/GitPushModel.swift own-timer
+# debounce 400ms outline / xem trước khi đang gõ, task(id:) huỷ khi chữ đổi
+apps/mac/Sources/FeatureFiles/Model/EditSettle.swift own-timer

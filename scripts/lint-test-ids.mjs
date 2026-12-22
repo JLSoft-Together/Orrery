@@ -198,8 +198,9 @@ export function collect(root = ROOT) {
   const macKitFiles = []
   const winDecl = new Set()
   const macDecl = new Set()
+  const rel = (f) => path.relative(root, f).split(path.sep).join('/')
   for (const f of walk(path.join(root, WIN_DIR), '.rs')) {
-    const r = path.relative(root, f)
+    const r = rel(f)
     if (r.startsWith('apps/win/src/e2e/')) continue
     const found = scanRust(readFileSync(f, 'utf8'), r)
     win.push(...found)
@@ -208,7 +209,7 @@ export function collect(root = ROOT) {
     if (r.startsWith(WIN_KIT) && !r.endsWith('/mod.rs') && !r.endsWith('/e2e.rs')) winKitFiles.push(r)
   }
   for (const f of walk(path.join(root, MAC_DIR), '.swift')) {
-    const r = path.relative(root, f)
+    const r = rel(f)
     const src = readFileSync(f, 'utf8')
     const found = scanSwift(src, r)
     mac.push(...found)
@@ -218,7 +219,7 @@ export function collect(root = ROOT) {
   }
   const scenarios = []
   for (const f of walk(path.join(root, SCENARIOS), '.e2e.mjs')) {
-    scenarios.push({ file: path.relative(root, f), ...scanScenario(readFileSync(f, 'utf8')) })
+    scenarios.push({ file: rel(f), ...scanScenario(readFileSync(f, 'utf8')) })
   }
   const stubPath = path.join(root, STUB)
   const stub = existsSync(stubPath) ? scanStub(readFileSync(stubPath, 'utf8')) : []

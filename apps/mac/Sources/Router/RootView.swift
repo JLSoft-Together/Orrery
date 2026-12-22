@@ -3,6 +3,7 @@ import OrreryBridge
 import OrreryUI
 import FeatureRail
 import FeatureWorkspace
+import FeatureAgentTools
 import FeatureTerminal
 import FeatureInbox
 import FeatureLaunch
@@ -51,10 +52,13 @@ public struct RootView: View {
         }
         .onChange(of: app.monitor.isStale) { app.refresh() }
         .onChange(of: app.monitor.isStale, initial: true) { app.syncNotifyPrefs() }
+        .environment(\.codeMinimap, app.settings.prefs.flag("minimap"))
+        .onChange(of: app.monitor.state.notify, initial: true) { app.mirrorNotifyPrefs() }
         .onChange(of: app.worktrees.table) { app.refresh() }
         .onChange(of: app.workspace.layout) { app.pushCoreContexts() }
         .onChange(of: app.usage.query) { app.pushCoreContexts() }
         .onChange(of: app.core.inbox) { app.refreshInbox() }
+        .onChange(of: app.problemRoots, initial: true) { app.terminals.problemScan.rootsChanged() }
         .onChange(of: app.windowTitle, initial: true) { onTitle(app.windowTitle) }
         .onChange(of: app.theme.id) { app.terminals.retheme(app.theme.terminalPalette) }
         .onChange(of: app.theme.terminalClear) { app.terminals.retheme(app.theme.terminalPalette) }
@@ -166,10 +170,16 @@ public struct RootView: View {
                     commit: { app.commitOverview($0) }, dismiss: { app.dismissOverview() }
                 )
             }
+        case .devTools(let model):
+            DevToolsDialog(model: model) { app.overlay = nil }
         case .planBoard, .prompts, .queue, .secretGuard, .cmdHistory, .agentTools:
             ToolOverlays(app: app)
         case .turnReview(let model, let name, let cwd):
             TurnReviewDialog(model: model, name: name, openChanges: { app.closeTurnReview(); app.openTool(.changes, cwd: cwd) }, dismiss: { app.closeTurnReview() })
+        case .agentChoice(let model):
+            AgentChoiceDialog(model: model) { app.overlay = nil }
+        case .handoffCompact(let model):
+            CompactDialog(model: model)
         case .textCompare(let model):
             TextCompareDialog(model: model) { app.overlay = nil }
         case .deviceTool(let session):
@@ -213,6 +223,7 @@ public struct RootView: View {
         ).with(clashMenu: { app.clashMenu($0, $1) }, queue: { app.overlay = .queue($0.id) }, queueCount: { app.queues.queue($0.id).items.count })
             .with(closeTabs: { app.requestClose($0) })
             .with(reloadMcp: { app.reloadMcp($0) }, ownsPane: { app.terminals.isSpawned($0.id) })
+            .with(compact: { app.compactAction($0) })
     }
 }
 

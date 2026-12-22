@@ -9,6 +9,7 @@ final class PaneFeed: Sendable {
 
     static let drainBlock = 256 * 1024
     static let tailMax = 32
+    static let signalDelay: TimeInterval = 1
 
     private struct Hold {
         var hidden = false
@@ -24,8 +25,11 @@ final class PaneFeed: Sendable {
     private let order = NSLock()
     private let router: HotBytes
     private let prompt: PromptTracker?
+    private let signal = OSAllocatedUnfairLock(initialState: false)
+    private let onOutput: (@MainActor @Sendable () -> Void)?
 
-    init(view: TerminalView, router: HotBytes = .shared, prompt: PromptTracker? = nil) {
+    init(view: TerminalView, router: HotBytes = .shared, prompt: PromptTracker? = nil, onOutput: (@MainActor @Sendable () -> Void)? = nil) {
+        self.onOutput = onOutput
         self.view = view
         self.router = router
         self.prompt = prompt
@@ -95,6 +99,18 @@ final class PaneFeed: Sendable {
             drainAll()
         } else if action.arm {
             DispatchQueue.main.asyncAfter(deadline: .now() + Self.hiddenFlush) { [self] in tick() }
+        }
+        announce()
+    }
+
+    private func announce() {
+        guard let onOutput, signal.withLock({ armed in
+            defer { armed = true }
+            return !armed
+        }) else { return }
+        DispatchQueue.main.asyncAfter(deadline: .now() + Self.signalDelay) { [self] in
+            signal.withLock { $0 = false }
+            MainActor.assumeIsolated { onOutput() }
         }
     }
 

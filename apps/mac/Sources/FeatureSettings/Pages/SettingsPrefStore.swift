@@ -55,6 +55,43 @@ public final class SettingsPrefStore {
         notifySent = nil
     }
 
+    public func mirrorNotify(_ value: JSONValue) {
+        let hook = onNotifyChange
+        onNotifyChange = nil
+        defer {
+            onNotifyChange = hook
+            notifySent = notifyPatch
+        }
+        if let toast = value["toast"]?.string, toast == "on" || toast == "off" { setFlag("toast", toast == "on") }
+        for row in PrefDefs.notifyKinds {
+            if let on = value["kinds"]?[row.kind]?.decode(Bool.self) { setFlag(row.toast, on) }
+        }
+        if let on = value["quiet"]?["enabled"]?.decode(Bool.self) { setFlag("quiet", on) }
+        if let from = value["quiet"]?["from"]?.string { setTime("quietFrom", from) }
+        if let to = value["quiet"]?["to"]?.string { setTime("quietTo", to) }
+        for (id, key) in [("stuck", "stuckMinutes"), ("idle", "idleMinutes")] {
+            if let n = value[key]?.decode(Int.self) { setCount(id, n) }
+        }
+    }
+
+    public func allowsInApp(_ kind: String) -> Bool {
+        switch kind {
+        case "waiting", "security": flag("notifyWaiting")
+        case "done": flag("notifyDone")
+        default: true
+        }
+    }
+
+    public func chimes(at now: Date = Date(), calendar: Calendar = .current) -> Bool {
+        guard flag("sound") else { return false }
+        guard flag("quiet") else { return true }
+        let parts = calendar.dateComponents([.hour, .minute], from: now)
+        let t = String(format: "%02d:%02d", parts.hour ?? 0, parts.minute ?? 0)
+        let from = time("quietFrom"), to = time("quietTo")
+        let quiet = from <= to ? t >= from && t < to : t >= from || t < to
+        return !quiet
+    }
+
     private func isStored(_ id: String) -> Bool { rawStored(id) != nil }
 
     public var coreFlags: [String: Bool] {

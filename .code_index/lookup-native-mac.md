@@ -42,3 +42,4 @@ Tách từ `lookup-native.md`. Path tính từ gốc repo.
 | Run: công cụ dự án, panel HTTP (MAC-N1) | `FeatureRun/ToolDialogs.swift` (`mac-run.md`) |
 | MAC-N3: sunburst, F12, YAML, chụp máy, đính kèm | `mac-{disk,code-nav,run,agent-tools}.md` |
 | MAC-N4: trả lời chữ Inbox, kéo tệp Finder vào terminal, công tắc thông báo -> core, menu Mở bên cạnh / Finder | `Router/AppModel+{NotifySync,FileDrop,Beside}.swift`, `FeatureInbox/Model/InboxModel.swift` (`mac-rail-shell.md`) |
+| MAC-N6: Compact, quét lỗi terminal, công cụ dev, nhóm rail, notify mirror | `mac-n6.md` |

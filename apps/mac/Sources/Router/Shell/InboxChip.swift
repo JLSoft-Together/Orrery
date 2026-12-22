@@ -16,7 +16,7 @@ struct InboxChip: View {
             HStack(spacing: Space.xs) {
                 KitIcon(waiting > 0 ? Icon.status(.waiting) : .inbox, size: .sm, tone: tone)
                 KitText(L.f("inbox.chip", total), waiting > 0 ? .smallStrong : .small, tone: waiting > 0 ? .primary : .secondary).fixedSize()
-                if answerable, anchor == .statusBar, let key = CommandId.answerNext.shortcut { KeyHint(key) }
+                if answerable, anchor == .statusBar, app.settings.prefs.flag("keyHints"), let key = CommandId.answerNext.shortcut { KeyHint(key) }
             }
             .contentShape(Rectangle())
         }

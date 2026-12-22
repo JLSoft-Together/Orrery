@@ -32,10 +32,5 @@ struct NotifyPage: View {
             PrefCountRow(model: model, id: "stuck", label: PrefLabels.minutes)
         }
         StatusLine(store: model.channels)
-        SetAdvanced(model: model, page: .notify) {
-            PrefCountRow(model: model, id: "contextWarn", label: PrefLabels.tokens)
-            PrefCountRow(model: model, id: "costWarn", label: PrefLabels.dollars)
-            PrefCountRow(model: model, id: "budget", label: PrefLabels.perDay)
-        }
     }
 }

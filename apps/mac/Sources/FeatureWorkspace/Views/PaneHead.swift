@@ -175,6 +175,9 @@ enum PaneHeadMenu {
             out.append(MenuEntry(id: "changes", title: L.s(CommandId.changes.titleKey), icon: .diff) { hooks.openTool(.changes, tab) })
             out.append(MenuEntry(id: "gitLog", title: L.s(CommandId.gitLog.titleKey), icon: .branch) { hooks.openTool(.log, tab) })
         }
+        if let compact = hooks.compact(tab) {
+            out.append(MenuEntry(id: "compact", title: L.s("compact.menu"), icon: .run) { compact() })
+        }
         out.append(MenuEntry(id: "reopen", title: L.s("ws.menu.reopen"), icon: .reopen, disabled: !model.layout.canReopen) { hooks.reopenClosed() })
         out.append(MenuEntry(id: "layouts", title: L.s("ws.menu.layouts"), icon: .layouts) { hooks.showLayouts() })
         out.append(MenuEntry(id: "overview", title: L.s("ws.menu.overview"), icon: .overview) { hooks.showOverview() })

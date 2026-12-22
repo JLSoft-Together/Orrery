@@ -133,7 +133,7 @@ final class SettingsPrefsTests: XCTestCase {
             XCTAssertNotNil(PrefDefs.def(row.toast))
             if let app = row.app { XCTAssertNotNil(PrefDefs.def(app)) }
         }
-        XCTAssertEqual(PrefDefs.notifyKinds.filter { $0.app != nil }.count, 6)
+        XCTAssertEqual(PrefDefs.notifyKinds.filter { $0.app != nil }.count, 2)
     }
 
     func testEveryLabelKeyIsTranslated() {
@@ -221,7 +221,7 @@ final class SettingsPrefsTests: XCTestCase {
         XCTAssertTrue(notify.contains("kit.switch.settings.field.ccm.sound"), "\(notify.sorted())")
         XCTAssertTrue(notify.contains("kit.button.settings.field.ccm.quiet.from.down"))
         XCTAssertTrue(notify.contains("kit.checkbox.settings.field.ccm.toast.kind.waiting"))
-        XCTAssertTrue(notify.contains("kit.segmented.settings.field.ccm.budget.0"))
+        XCTAssertTrue(notify.contains("kit.checkbox.settings.field.ccm.notify.waiting"))
         let shortcuts = try axIDs(.shortcuts, m)
         XCTAssertTrue(shortcuts.contains("kit.switch.settings.field.ccm.keyHints"), "\(shortcuts.sorted())")
     }

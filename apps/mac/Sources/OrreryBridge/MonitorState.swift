@@ -15,6 +15,7 @@ public struct MonitorState: Sendable, Equatable {
     public private(set) var snoozes: [String: SnoozeEntry] = [:]
     public private(set) var portConflicts: [PortConflict] = []
     public private(set) var history = HistoryFeed()
+    public private(set) var notify: JSONValue?
     public private(set) var lastSeq: Int?
     private var rawTerminals: [String: JSONValue] = [:]
     private var rawAgents: [String: JSONValue] = [:]
@@ -139,6 +140,7 @@ public struct MonitorState: Sendable, Equatable {
         if let s = e.snoozes { snoozes = s }
         if let c = e.portConflicts { portConflicts = c }
         for h in e.history { history.apply(h) }
+        if let n = e.notify { notify = n }
     }
 
     private mutating func reset(_ snap: MonitorSnapshot, raw: JSONValue?) {

@@ -5,8 +5,8 @@ import FeatureWorkspace
 import FeatureAgentTools
 
 extension AppModel {
-    func openAgentTools() {
-        guard let cwd = toolCwd else { return }
+    func openAgentTools(cwd explicit: String? = nil, tab: AgentTab? = nil) {
+        guard let cwd = explicit ?? toolCwd else { return }
         let focused = workspace.focusedTab.flatMap(\.session).flatMap { ref in ref.isLocal ? session(ref) : nil }
         let current = focused?.cwd == cwd ? focused : nil
         var seen: Set<String> = [cwd]
@@ -21,6 +21,7 @@ extension AppModel {
         model.attach.insert = { [weak self] in self?.pasteFocused($0) }
         model.attach.canInsert = { [weak self] in self?.workspace.focusedTab != nil }
         model.point(root: cwd, session: current?.id, others: others)
+        if let tab { model.tab = tab }
         overlay = .agentTools
     }
 }

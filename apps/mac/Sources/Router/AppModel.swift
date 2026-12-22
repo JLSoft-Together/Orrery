@@ -29,10 +29,10 @@ public enum AppOverlay {
     case note(SessionRef)
     case projects, layouts, overview
     case restore(RestorePickerModel)
-    case planBoard, prompts, queue(String), cmdHistory(String), agentTools
+    case planBoard, prompts, queue(String), cmdHistory(String), agentTools, devTools(DevToolsModel)
     case secretGuard
     case deviceTool(DeviceToolSession)
-    case textCompare(TextCompareModel)
+    case textCompare(TextCompareModel), handoffCompact(CompactModel), agentChoice(AgentChoiceModel)
     case turnReview(CheckpointModel, name: String, cwd: String)
 }
 
@@ -280,7 +280,7 @@ public final class AppModel {
         case .focusMode: toggleFocusMode()
         case .projects: openProjects()
         case .layouts: showLayouts()
-        case .gitLog, .run, .devices, .disk, .history, .planBoard, .agentTools, .prompts, .queue, .zoomIn, .zoomOut, .zoomReset, .toggleRail, .filterRail, .shareMode, .answerNext, .sideRight, .paneZoom, .dimInactive, .focusLeft, .focusRight, .focusUp, .focusDown, .swapLeft, .swapRight, .swapUp, .swapDown: performTool(command)
+        case .gitLog, .run, .devices, .disk, .history, .planBoard, .agentTools, .devTools, .prompts, .queue, .zoomIn, .zoomOut, .zoomReset, .toggleRail, .filterRail, .shareMode, .answerNext, .sideRight, .paneZoom, .dimInactive, .focusLeft, .focusRight, .focusUp, .focusDown, .swapLeft, .swapRight, .swapUp, .swapDown: performTool(command)
         }
     }
 

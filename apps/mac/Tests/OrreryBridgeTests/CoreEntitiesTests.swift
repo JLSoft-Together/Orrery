@@ -20,7 +20,7 @@ final class CoreEntitiesTests: XCTestCase {
         FrameDto(
             rev: 2, baseRev: 1, full: full, stale: stale, urgent: false, slices: 0, terminals: [], terminalsRemoved: removed, terminalOrder: order,
             agents: [], agentsRemoved: agentsRemoved, links: [], linksRemoved: [], activityAppended: 0, header: nil, rail: nil, tree: nil, statusBar: nil, inbox: nil, usage: nil,
-            entities: entities
+            entities: entities, notify: nil
         )
     }
 

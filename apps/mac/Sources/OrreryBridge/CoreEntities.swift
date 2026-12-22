@@ -19,11 +19,19 @@ public struct CoreEntities: Sendable, Equatable {
     public var snoozes: [String: SnoozeEntry]?
     public var portConflicts: [PortConflict]?
     public var history: [HistoryEvent] = []
+    public var notify: JSONValue?
 
     public init() {}
 
     public init?(frame: FrameDto) {
-        guard let e = frame.entities else { return nil }
+        let pushed = frame.notify.flatMap(JSONValue.parse)
+        guard let e = frame.entities else {
+            guard let pushed else { return nil }
+            stale = frame.stale
+            notify = pushed
+            return
+        }
+        notify = pushed
         full = e.full || frame.full
         stale = frame.stale
         terminals = e.terminals.compactMap(JSONValue.parse)
@@ -75,6 +83,6 @@ public struct CoreEntities: Sendable, Equatable {
     public var isEmpty: Bool {
         !full && terminals.isEmpty && terminalsRemoved.isEmpty && terminalOrder == nil && agents.isEmpty && agentsRemoved.isEmpty
             && activity.isEmpty && spans.isEmpty && spansRemoved.isEmpty && limits == nil && codexLimits == nil && usage == nil
-            && favorites == nil && snoozes == nil && portConflicts == nil && history.isEmpty
+            && favorites == nil && snoozes == nil && portConflicts == nil && history.isEmpty && notify == nil
     }
 }

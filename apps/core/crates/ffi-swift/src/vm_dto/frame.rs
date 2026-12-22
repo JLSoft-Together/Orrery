@@ -4,7 +4,7 @@ use super::header::HeaderDto;
 use super::inbox::InboxItemDto;
 use super::rail::RailFrameDto;
 use super::usage::UsageViewDto;
-use host_core::facade::{EntityParts, Frame, HistoryParts};
+use host_core::facade::{EntityParts, Frame, HistoryParts, SliceMask};
 
 fn ids(list: &[std::sync::Arc<str>]) -> Vec<String> {
     list.iter().map(|s| s.to_string()).collect()
@@ -33,6 +33,7 @@ pub struct FrameDto {
     pub inbox: Option<Vec<InboxItemDto>>,
     pub usage: Option<UsageViewDto>,
     pub entities: Option<EntitiesDto>,
+    pub notify: Option<String>,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
@@ -91,6 +92,8 @@ impl From<Frame> for FrameDto {
     fn from(f: Frame) -> Self {
         let c = &f.frame.changes;
         let entities = f.entities().map(EntitiesDto::from);
+        let extras = f.frame.full || c.slices.contains(SliceMask::SNAPSHOT) || c.slices.contains(SliceMask::EXTRAS);
+        let notify = f.snapshot.state.extras.notify.as_ref().filter(|_| extras).and_then(|n| serde_json::to_string(n).ok());
         FrameDto {
             rev: f.frame.rev.0,
             base_rev: f.frame.base_rev.0,
@@ -113,6 +116,7 @@ impl From<Frame> for FrameDto {
             inbox: f.inbox.as_deref().map(|l| l.iter().map(InboxItemDto::from).collect()),
             usage: f.usage.as_deref().map(UsageViewDto::from),
             entities,
+            notify,
         }
     }
 }

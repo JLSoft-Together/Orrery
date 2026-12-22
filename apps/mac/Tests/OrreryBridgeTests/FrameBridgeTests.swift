@@ -20,7 +20,7 @@ final class FrameBridgeTests: XCTestCase {
         FrameDto(
             rev: rev, baseRev: base, full: full, stale: false, urgent: false, slices: 0, terminals: order ?? [], terminalsRemoved: [],
             terminalOrder: order, agents: [], agentsRemoved: [], links: [], linksRemoved: [], activityAppended: 0, header: header,
-            rail: nil, tree: nil, statusBar: nil, inbox: nil, usage: nil, entities: nil
+            rail: nil, tree: nil, statusBar: nil, inbox: nil, usage: nil, entities: nil, notify: nil
         )
     }
 

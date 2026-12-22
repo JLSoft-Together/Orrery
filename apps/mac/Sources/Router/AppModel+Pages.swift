@@ -14,6 +14,7 @@ extension AppModel {
         case .history: show(.history)
         case .planBoard: openPlanBoard()
         case .agentTools: openAgentTools()
+        case .devTools: overlay = .devTools(DevToolsModel())
         case .prompts: overlay = .prompts
         case .queue: openQueue()
         case .zoomIn: theme.applyZoom(.zoomIn)

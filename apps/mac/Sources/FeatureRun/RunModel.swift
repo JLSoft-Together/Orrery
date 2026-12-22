@@ -43,6 +43,7 @@ public final class RunModel {
     public var historyDelete: RunHistoryEntry?
     public internal(set) var historyNote: String?
     @ObservationIgnored public var mask: @Sendable (String) -> String = { $0 }
+    @ObservationIgnored public var onClearProblems: ((String) -> Void)?
     @ObservationIgnored var scanner: @Sendable ([String], String) -> [TerminalProblem] = { TerminalProblems.scan($0, cwd: $1) }
     @ObservationIgnored var scanDelay = Duration.milliseconds(500)
     @ObservationIgnored var scanTasks: [String: Task<Void, Never>] = [:]
@@ -219,6 +220,7 @@ extension RunModel {
     }
 
     public func clearProblems(under root: String) {
+        onClearProblems?(root)
         problems.clear(under: root)
         checks.clear(under: root)
     }

@@ -387,8 +387,9 @@ public final class AppController: NSObject {
         app.notifier = Notifier(
             poster: poster, enabled: { settings.notifications }, appActive: { NSApp.isActive },
             groupEnabled: { settings.prefs.flag("notifyGroup") },
-            levelAllows: { settings.notifyLevels.allows($0.project, kind: $0.kind.levelKind) }
+            levelAllows: { settings.prefs.allowsInApp($0.kind.levelKind) && settings.notifyLevels.allows($0.project, kind: $0.kind.levelKind) }
         )
+        app.notifier?.chime = { if settings.prefs.chimes() { NSSound(named: "Glass")?.play() } }
     }
 
 }

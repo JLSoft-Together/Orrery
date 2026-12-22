@@ -35,3 +35,4 @@
 - 2026-12-22 win: lịch sử lệnh terminal Ctrl+Shift+H (`features/cmdhist`, guard `term/cmd_gate.rs`), chip CLI cũ (`statusbar/cli.rs`), phím outline / usages; win-host-term.md
 - 2026-12-22 win: so hai đoạn chữ, so hai worktree / lấy file từ nhánh kia (`features/compare`); core `take_file` từ chối file bị ignore và file đổi khi hộp hỏi đang mở (`stale`); win-compare.md
 - 2026-12-22 win Run: nhập config có xem trước (`ccm:run-config-import` thêm tham số `"scan"` / mảng id), kiểm bản build + lịch sử + so hai bản, so hai APK; win-run-build.md
+- 2026-12-23 mac N1 tới N7: `native_start.rs` khởi động disk / episode / power; hàng đợi yêu cầu pane từ MCP / phone / Telegram / link (`ws-requests.md`); Compact, quét lỗi terminal, công cụ dev (`mac-n6.md`)

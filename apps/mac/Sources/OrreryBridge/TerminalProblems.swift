@@ -7,6 +7,14 @@ public struct TerminalProblem: Sendable, Equatable {
     public var col: Int
     public var message: String
     public var severity: String
+
+    public init(file: String, line: Int, col: Int, message: String, severity: String) {
+        self.file = file
+        self.line = line
+        self.col = col
+        self.message = message
+        self.severity = severity
+    }
 }
 
 public enum TerminalProblems {

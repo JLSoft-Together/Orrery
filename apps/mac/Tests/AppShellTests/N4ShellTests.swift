@@ -63,7 +63,7 @@ final class N4ShellTests: XCTestCase {
         let a = app("n4.drop")
         a.page = .inbox
         XCTAssertFalse(a.pasteDroppedFiles("/a"))
-        XCTAssertEqual(a.toast?.title, L.s("drop.noTerminal"))
+        XCTAssertEqual(a.toast?.title, L.s("agentChoice.none"))
         XCTAssertFalse(a.pasteDroppedFiles(""))
     }
 

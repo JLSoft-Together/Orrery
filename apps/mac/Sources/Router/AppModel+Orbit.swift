@@ -69,6 +69,8 @@ extension AppModel {
             MenuEntry(id: "star", title: L.s("orbit.action.star"), icon: .star, disabled: !local) { [weak self] in self?.toggleFavorite(ref) },
         ]
         out += signalEntries(ref, t)
+        out += regroupEntries(ref)
+        out += agentEntries(ref, t)
         if local, (t.diff?.files ?? 0) > 0 {
             out.append(MenuEntry(id: "changes", title: L.f("orbit.viewChanges", t.diff?.files ?? 0), icon: .diff) { [weak self] in self?.viewDiff(ref) })
             out.append(MenuEntry(id: "turnReview", title: L.s("m14.turn.menu"), icon: .history) { [weak self] in self?.openTurnReview(ref) })

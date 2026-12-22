@@ -23,9 +23,13 @@ struct DeviceInstallDialog: View {
                     if let p = flow.problem { InlineNote(p, tone: .status(.error), icon: .error) }
                     ForEach(flow.results) { r in
                         RunInfoRow(RunInfo(
-                            id: r.id, title: r.target.name, detail: r.error ?? "",
+                            id: r.id, title: r.target.name, detail: [r.error, r.note].compactMap { $0 }.joined(separator: " "),
                             look: r.error == nil ? .ok : .fail, status: L.s(r.error == nil ? "m5.install.ok" : "m5.install.failed")
-                        ))
+                        )) {
+                            if flow.canReinstall(r) {
+                                KitButton(L.s("m12.reinstall.go"), icon: .trash, variant: .danger, id: "m12.reinstall.\(r.id)") { Task { await model.reinstall(r.id) } }
+                            }
+                        }
                     }
                     if flow.phase == .running { InlineNote(L.s("m5.install.running"), tone: .status(.working), icon: .working) }
                 }

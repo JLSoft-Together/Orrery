@@ -29,6 +29,11 @@ public struct PaneQueue: Sendable, Equatable, Codable {
         return true
     }
 
+    public func position(of text: String) -> Int? {
+        let t = Self.clean(text)
+        return items.firstIndex { $0.text == t }.map { $0 + 1 }
+    }
+
     public mutating func remove(_ id: String) {
         items.removeAll { $0.id == id }
     }

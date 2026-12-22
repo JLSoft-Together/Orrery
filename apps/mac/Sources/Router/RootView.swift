@@ -164,6 +164,10 @@ public struct RootView: View {
             }
         case .planBoard, .prompts, .queue, .secretGuard, .cmdHistory, .agentTools:
             ToolOverlays(app: app)
+        case .turnReview(let model, let name, let cwd):
+            TurnReviewDialog(model: model, name: name, openChanges: { app.closeTurnReview(); app.openTool(.changes, cwd: cwd) }, dismiss: { app.closeTurnReview() })
+        case .textCompare(let model):
+            TextCompareDialog(model: model) { app.overlay = nil }
         case .deviceTool(let session):
             DeviceToolDialog(session: session, dismiss: { app.overlay = nil })
         case nil:
@@ -218,7 +222,7 @@ struct PaneContent: View {
         case .changes:
             ChangesView(model: app.changesModel(for: tab), context: app.changesContext(for: tab))
         case .files:
-            FilesView(model: app.filesModel(for: tab))
+            FilesPane(app: app, tab: tab)
         case .log:
             GitLogView(model: app.logModel(for: tab))
         case .session, .shell:

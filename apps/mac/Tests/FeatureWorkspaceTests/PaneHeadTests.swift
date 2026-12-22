@@ -25,7 +25,7 @@ final class PaneHeadTests: XCTestCase {
         let plan = PaneHeadPlan.make(tab: tab, info: info(), focusMode: true, zoomHidden: 2, queueCount: 0)
         XCTAssertEqual(plan.pinned, [.status, .changes, .focus, .zoom, .mode])
         XCTAssertEqual(plan.hover, [.queue, .openFiles, .openChanges, .openLog, .menu])
-        XCTAssertEqual(Set(plan.all), Set(PaneHeadSlot.allCases).subtracting([.clash, .mcp]))
+        XCTAssertEqual(Set(plan.all), Set(PaneHeadSlot.allCases).subtracting([.limit, .clash, .mcp]))
     }
 
     func testMcpMissingPinsLabelAndOffersReloadInMenu() {

@@ -27,16 +27,16 @@ Chủ nhân 22/12: "Làm tiếp mac". Làm trên máy mac, mỗi lúc 1 subagent
 | M0 | Build core mac + `swift test` cả bộ, lấy mốc | - | XONG |
 | M1a | Sửa file: gắn CodeEditor, đọc / lưu qua core, đĩa đổi, conflict, tự lưu, giữ model đang sửa, hỏi khi đóng tab, thoát app qua luồng hỏi của core (opus) | M0 | XONG, 1878 test đạt |
 | M1b | Nháp khôi phục, tạo / đổi tên / xoá, xin quyền thư mục (sonnet) | M1a | XONG, 1906 test đạt |
-| M2 | Git: push có xem trước, amend, stash pop / drop, discard all, đánh dấu hết conflict, checkpoint; lịch sử file, blame, so ảnh | M1a | XONG. Còn hở: incoming / outgoing, so ảnh trong Git Log, turn review theo session |
-| M3 | PR / CI / worktree | M2 | XONG. Còn hở: lệnh setup / cleanup của worktree (`.orrery/worktree.json`), checklist trước merge, chip CI ở header / rail |
-| M4 | Accounts, Telegram, ghép điện thoại + relay + push + share link | M0 | XONG MỘT PHẦN: account, GitHub, Telegram, ghép điện thoại. M4b ĐANG LÀM trên máy mac: relay, push, link chia sẻ, gửi APK; giờ yên lặng, tóm tắt, mẫu trả lời Telegram |
-| M5 | Run: sửa / nhập config, problem bar, build check, so APK, release-check, cài APK vào máy | M1a | XONG MỘT PHẦN. Còn: gỡ rồi cài lại (core có `ccm:dev-reinstall`), mở file:dòng cho config custom, banner lỗi trong pane Files |
+| M2 | Git: push có xem trước, amend, stash pop / drop, discard all, đánh dấu hết conflict, checkpoint; lịch sử file, blame, so ảnh | M1a | XONG |
+| M3 | PR / CI / worktree | M2 | XONG. Còn hở: tạo / duyệt riêng `worktree.json`, chạy script checklist; chip CI chỉ có khi Git Log của project đang mở |
+| M4 | Accounts, Telegram, ghép điện thoại + relay + push + share link | M0 | XONG. Còn hở: cài / gỡ file Firebase, trang tải APK app điện thoại, chia sẻ pane shell |
+| M5 | Run: sửa / nhập config, problem bar, build check, so APK, release-check, cài APK vào máy | M1a | XONG |
 | M6 | Disk: dọn rác, app, trùng lặp, snapshot, chuyển ổ, RAM | M0 | XONG trừ sunburst |
 | M7 | Disk: Organize, dữ liệu agent | M6 | XONG |
-| M8 | So sánh hai đoạn chữ, hai worktree; outline / usages | M1, M3 | ĐANG LÀM trên máy mac |
-| M9 | Agent tools: extensions, quyền, ghi chú, memory doctor | M0 | XONG MỘT PHẦN. Còn: cài MCP từ catalog và nguồn tự nhập, chip chờ limit, resume từ handoff, báo session bị chồng file, chọn cách xử lý prompt trùng |
-| M11 | Ngoài các gói trên: khôi phục backup, bug report, onboarding statusline / hooks, preview Layout / Flutter | M1b | |
-| M10 | Test cả bộ, đóng gói dmg Preview, chủ nhân thử | tất cả | |
+| M8 | So sánh hai đoạn chữ, hai worktree; outline / usages | M1, M3 | XONG. Còn hở: cây YAML, F12 chỉ chạy khi đang sửa file, "Dừng" tìm kiếm chỉ bỏ kết quả |
+| M9 | Agent tools: extensions, quyền, ghi chú, memory doctor | M0 | XONG. Còn hở: `unity`, `godot-editor`, `godot-funplay` chưa có trong danh mục; tab shell tự gõ `claude` không có chip chờ limit |
+| M11 | Ngoài các gói trên: khôi phục backup, bug report, onboarding statusline / hooks, preview Layout / Flutter | M1b | XONG MỘT PHẦN: khôi phục backup, báo lỗi, quyền thư mục, hộp bật statusline / hooks. Xem trước Layout / drawable / Flutter trong pane Files đã có (9-patch chỉ xem ảnh thô, không huỷ được khi đang tải). Còn: sao lưu / khôi phục phần Giao diện và Cài đặt trên mac |
+| M10 | Test cả bộ, đóng gói dmg Preview, chủ nhân thử | tất cả | Test 2269, 0 lỗi; dmg Preview arm64 đóng gói được (Xcode 27.3 cần `ARCHS=` và `-skipPackagePluginValidation`, chủ nhân cho phép 23/12). Còn: chủ nhân thử app thật, dmg x64 chưa chạy |
 
 ## Luật
 

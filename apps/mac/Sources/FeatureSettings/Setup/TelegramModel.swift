@@ -25,6 +25,8 @@ public final class TelegramModel {
     public var link = ""
     public private(set) var project: String?
     public private(set) var chats: [TeleChat]?
+    public var templateLabel = ""
+    public var templateText = ""
     @ObservationIgnored var now: () -> Date = { Date() }
     @ObservationIgnored private var active = false
     @ObservationIgnored private var ticker: Task<Void, Never>?
@@ -93,7 +95,7 @@ public final class TelegramModel {
     }
 
     @discardableResult
-    private func change(_ channel: String, _ args: [JSONValue], secret: String? = nil, done: String? = nil) async -> Bool {
+    func change(_ channel: String, _ args: [JSONValue], secret: String? = nil, done: String? = nil) async -> Bool {
         guard let v = await desk.run(channel, args, secret: secret) else { return false }
         keep(v)
         if let done { desk.say(SetupNote(done, ok: true)) }
@@ -211,6 +213,8 @@ public final class TelegramModel {
         link = ""
         project = nil
         chats = nil
+        templateLabel = ""
+        templateText = ""
         desk.reset()
         if open { Task { await closeCode() } }
     }

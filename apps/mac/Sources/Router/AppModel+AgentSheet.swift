@@ -17,6 +17,7 @@ extension AppModel {
         }
         let model = agentTools ?? AgentToolsModel(hub: channels)
         agentTools = model
+        model.resumeHandoff = { [weak self] in self?.resumeHandoff(root: $0, name: $1) }
         model.point(root: cwd, session: current?.id, others: others)
         overlay = .agentTools
     }

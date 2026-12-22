@@ -34,7 +34,13 @@ public final class RunModel {
     public private(set) var error: String?
     public private(set) var busy = false
     public var sheet: RunSheet?
-    public private(set) var problems = RunProblems()
+    public internal(set) var problems = RunProblems()
+    @ObservationIgnored public var mask: @Sendable (String) -> String = { $0 }
+    @ObservationIgnored var scanner: @Sendable ([String], String) -> [TerminalProblem] = { TerminalProblems.scan($0, cwd: $1) }
+    @ObservationIgnored var scanDelay = Duration.milliseconds(500)
+    @ObservationIgnored var scanTasks: [String: Task<Void, Never>] = [:]
+    @ObservationIgnored var scanDirty: Set<String> = []
+    public private(set) var logRefs: [LogRef] = []
     @ObservationIgnored public internal(set) var sheetTask: Task<Void, Never>?
     @ObservationIgnored var releaseModel: ReleaseBuildModel?
     @ObservationIgnored public private(set) var loading: Task<Void, Never>?
@@ -80,6 +86,7 @@ public final class RunModel {
         configs = .idle
         devices = .idle
         history = .idle
+        logRefs = []
         sheet = nil
         configId = nil
         deviceId = nil
@@ -115,6 +122,7 @@ public final class RunModel {
         error = nil
         busy = true
         logBuffer.clear()
+        logRefs = []
         refreshLog()
         let r = await hub.call("ccm:run-start", RunDTO.startArgs(root: root, configId: cfg, deviceId: deviceId))
         busy = false
@@ -138,6 +146,7 @@ public final class RunModel {
 
     public func clearLog() {
         logBuffer.clear()
+        logRefs = []
         refreshLog()
     }
 
@@ -151,6 +160,9 @@ public final class RunModel {
 
     public func push(_ lines: [RunLogLine]) {
         logBuffer.append(lines)
+        if let s = tracker.current, !["flutter", "android"].contains(s.type), !s.cwd.isEmpty, s.cwd == cwd {
+            LogRef.add(lines.map(\.text), root: s.cwd, into: &logRefs)
+        }
         refreshLog()
     }
 
@@ -166,7 +178,7 @@ public final class RunModel {
         case .log(let sid, let lines):
             if tracker.current == nil || tracker.current?.id == sid { push(lines) }
         case .error(_, let err) where err.file.isEmpty:
-            error = err.message
+            error = mask(err.message)
         case .error:
             break
         case .devices(let d):
@@ -177,14 +189,24 @@ public final class RunModel {
             break
         }
         tracker.apply(e)
-        problems.apply(e)
+        if let scan = problems.apply(Self.masked(e, mask)) { scheduleScan(scan) }
         releaseModel?.apply(e)
     }
 }
 
 extension RunModel {
+    static func masked(_ e: RunEvent, _ mask: (String) -> String) -> RunEvent {
+        guard case .error(let sid, var err) = e else { return e }
+        err.message = mask(err.message)
+        return .error(sessionId: sid, error: err)
+    }
+
     public func clearProblems() {
         guard let root = cwd else { return }
+        clearProblems(under: root)
+    }
+
+    public func clearProblems(under root: String) {
         problems.clear(under: root)
     }
 }

@@ -84,6 +84,7 @@ public struct PaneHeaderInfo: Equatable {
     public var status: SessionStatus?
     public var changes: Int?
     public var clash: [ClashFile] = []
+    public var limitResetsAt: String?
     public var mcpMissing = false
 
     public init(machine: String, project: String?, branch: String?, status: SessionStatus?, changes: Int? = nil) {

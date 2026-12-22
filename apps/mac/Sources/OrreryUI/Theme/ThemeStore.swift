@@ -6,15 +6,15 @@ import OrreryBridge
 @MainActor
 @Observable
 public final class ThemeStore {
-    public static let prefKey = "ccm.mac.theme"
-    public static let customKey = "ccm.next.custom"
-    public static let randomKey = "ccm.next.randomPalette"
-    public static let motionKey = "ccm.next.motion"
-    public static let uiFontKey = "ccm.font.ui"
-    public static let codeFontKey = "ccm.font.code"
+    public nonisolated static let prefKey = "ccm.mac.theme"
+    public nonisolated static let customKey = "ccm.next.custom"
+    public nonisolated static let randomKey = "ccm.next.randomPalette"
+    public nonisolated static let motionKey = "ccm.next.motion"
+    public nonisolated static let uiFontKey = "ccm.font.ui"
+    public nonisolated static let codeFontKey = "ccm.font.code"
     public static let zoomKey = UIZoom.prefKey
-    public static let followKey = "ccm.themeFollow"
-    public static let starsKey = "ccm.stars"
+    public nonisolated static let followKey = "ccm.themeFollow"
+    public nonisolated static let starsKey = "ccm.stars"
 
     public var id: ThemeId {
         didSet {

@@ -4,6 +4,9 @@ import OrreryBridge
 public enum SettingsFixtures {
     public static let replies: [String: JSONValue] = [
         "ccm:login-item": .bool(false),
+        "ccm:full-access": .bool(false),
+        "ccm:statusline-state": .string("other"),
+        "ccm:hooks-state": .string("none"),
         "ccm:awake-state": .object(["mode": .string("plugged"), "active": .bool(true)]),
         "ccm:awake-mode": .object(["mode": .string("running"), "active": .bool(true)]),
         "ccm:telegram-state": .object([

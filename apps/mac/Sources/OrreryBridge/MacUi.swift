@@ -6,6 +6,7 @@ public struct MacUiHooks: Sendable {
     public var show: @MainActor @Sendable () -> Void
     public var settings: @MainActor @Sendable () -> Void
     public var quit: @MainActor @Sendable () -> Void
+    public var restart: (@MainActor @Sendable () -> Void)?
     public var notice: @MainActor @Sendable (NoticeDto) -> Void = { _ in }
     public var withdraw: @MainActor @Sendable (String) -> Void = { _ in }
     public var tray: @MainActor @Sendable () -> Void = {}
@@ -24,6 +25,7 @@ public struct MacUiHooks: Sendable {
     public var about: @MainActor @Sendable () -> Void = { NSApp.orderFrontStandardAboutPanel(nil) }
     public var revealPane: @MainActor @Sendable (String, Bool) -> Void = { _, _ in }
     public var workspaceChanged: @MainActor @Sendable (UInt64) -> Void = { _ in }
+    public var pageStorage: @Sendable () -> String? = { nil }
 
     public init(
         show: @escaping @MainActor @Sendable () -> Void,
@@ -118,7 +120,7 @@ public final class MacUi: HostUiCallback {
         MainHop.run { set.map { LoginItem.set($0) } ?? LoginItem.get() }
     }
 
-    public func readPageStorage(deadlineMs: UInt64) -> String? { nil }
+    public func readPageStorage(deadlineMs: UInt64) -> String? { hooks.pageStorage() }
 
     public func badge(count: UInt32, attention: Bool) {
         MainHop.post { [hooks] in hooks.badge(count, attention) }
@@ -175,7 +177,7 @@ public final class MacUi: HostUiCallback {
     }
 
     public func quit(restart: Bool) {
-        MainHop.post(hooks.quit)
+        MainHop.post(restart ? hooks.restart ?? hooks.quit : hooks.quit)
     }
 
     public func fontInstalled(family: String) -> Bool {

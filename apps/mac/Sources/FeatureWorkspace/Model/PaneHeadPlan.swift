@@ -2,7 +2,7 @@ import Foundation
 import OrreryBridge
 
 public enum PaneHeadSlot: String, Sendable, CaseIterable {
-    case status, clash, changes, queue, focus, zoom, mode, mcp
+    case status, limit, clash, changes, queue, focus, zoom, mode, mcp
     case openFiles, openChanges, openLog, menu
 }
 
@@ -23,6 +23,7 @@ public struct PaneHeadPlan: Sendable, Equatable {
         let agent = tab.session != nil || tab.source == .shell
         let actions = HeadActions.plan(agent: tab.sessionId != nil, chat: tab.sessionId != nil, width: width)
         if info.status != nil { pinned.append(.status) }
+        if info.limitResetsAt != nil { pinned.append(.limit) }
         if !info.clash.isEmpty { pinned.append(.clash) }
         if info.mcpMissing { pinned.append(.mcp) }
         if let n = info.changes, n > 0 { pinned.append(.changes) }

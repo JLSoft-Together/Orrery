@@ -6,7 +6,7 @@ import OrreryUI
 public enum WorktreeBusy: Sendable, Equatable {
     case merge(String)
     case remove(String)
-    case sweep, create
+    case sweep, create, setup
 }
 
 @MainActor
@@ -24,6 +24,17 @@ public final class WorktreeModel {
     public internal(set) var expanded: String?
     public internal(set) var files: RemoteLoad<WorktreeFiles> = .idle
     public var branchName = ""
+    public internal(set) var cross: WorktreeCrossModel?
+    public internal(set) var setupOffer: SetupOffer?
+    public internal(set) var cleanupOffer: CleanupOffer?
+    public internal(set) var checklists: [String: WorktreeChecklist] = [:]
+    public internal(set) var checklistOpen: String?
+    public var checklistDraft = ""
+    public internal(set) var removals: [String: ChecklistRemoval] = [:]
+    @ObservationIgnored var removalTimers: [String: Task<Void, Never>] = [:]
+    @ObservationIgnored var undoDelay = Duration.seconds(6)
+    @ObservationIgnored public var openTerminal: (@MainActor (String, String, String) -> Void)?
+    @ObservationIgnored var flow = 0
     @ObservationIgnored public var sessions: @MainActor () -> [WorktreeSession] = { [] }
     @ObservationIgnored public var unsaved: (@MainActor (String) -> Bool)?
     @ObservationIgnored public var mask: @Sendable (String) -> String = { $0 }
@@ -54,6 +65,7 @@ public final class WorktreeModel {
     public func setRepo(_ root: String?) {
         let next = root ?? ""
         guard next != repo else { return }
+        Task { await flushRemovals() }
         repo = next
         mainRoot = nil
         seq += 1
@@ -66,6 +78,13 @@ public final class WorktreeModel {
         expanded = nil
         files = .idle
         branchName = ""
+        cross = nil
+        flow += 1
+        setupOffer = nil
+        cleanupOffer = nil
+        checklists = [:]
+        checklistOpen = nil
+        checklistDraft = ""
         if open { Task { await scan(ask: true) } }
     }
 
@@ -76,10 +95,28 @@ public final class WorktreeModel {
     }
 
     public func close() {
+        Task { await flushRemovals() }
         open = false
+        flow += 1
+        setupOffer = nil
+        cleanupOffer = nil
+        cross = nil
         expanded = nil
         fileSeq += 1
         files = .idle
+    }
+
+    public func toggleCross() {
+        guard cross == nil, !repo.isEmpty else {
+            cross = nil
+            return
+        }
+        let next = WorktreeCrossModel(repo: repo, channels: channels, git: git)
+        next.sessions = sessions
+        next.unsaved = unsaved
+        next.mask = mask
+        next.onChanged = onChanged
+        cross = next
     }
 
     public func sessions(in row: WorktreeRow) -> [WorktreeSession] {
@@ -147,6 +184,7 @@ public final class WorktreeModel {
                 if case .success(let v) = reply { next[row.path] = WorktreeCompare.parse(v) }
             }
             compare = next
+            await loadChecklists(found, mine: mine)
         }
     }
 

@@ -22,6 +22,7 @@ public final class FilesModel {
     public private(set) var matches: [TextMatch] = []
     public private(set) var cursor = 0
     public private(set) var language: SyntaxLanguage?
+    public private(set) var textRevision = 0
     public private(set) var syntax: CodeSyntax?
     public internal(set) var edit: FileEdit?
     public internal(set) var editBlock: String?
@@ -47,6 +48,15 @@ public final class FilesModel {
     @ObservationIgnored var offerToken = 0
     @ObservationIgnored var entryToken = 0
     public internal(set) var history: HistoryState?
+    public internal(set) var navTab = NavTab.tree
+    public internal(set) var outline: [OutlineItem]?
+    public internal(set) var gotoNote: String?
+    public var preview = false
+    public let finder: FinderModel
+    @ObservationIgnored var flutter: FlutterPreviewModel?
+    @ObservationIgnored var outlineToken = 0
+    @ObservationIgnored var outlinePath: String?
+    @ObservationIgnored var jumpToken = 0
     public internal(set) var blame: BlameState?
     @ObservationIgnored var blameToken = 0
     @ObservationIgnored var historyToken = 0
@@ -59,6 +69,7 @@ public final class FilesModel {
         self.source = source
         self.desk = desk
         self.watch = desk.map { FolderWatch(hub: $0.hub) }
+        self.finder = FinderModel(root: root, channels: desk.map { HubChannels($0.hub) }, limit: Self.readLimit)
         desk?.register(self)
     }
 
@@ -124,6 +135,7 @@ public final class FilesModel {
         lines = []
         matches = []
         watchOpenFile()
+        gotoNote = nil
         access = .idle
         lookForDraft()
         await read(path, quiet: false)
@@ -156,6 +168,7 @@ public final class FilesModel {
                 base = built.1
                 lines = built.1
                 viewer = .text
+                textRevision += 1
                 search(keeping: quiet ? cursor : 0)
                 followBlame()
             case .binary(let size): viewer = .binary(size)

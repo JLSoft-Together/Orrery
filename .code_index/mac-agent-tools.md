@@ -19,3 +19,21 @@ Invariant:
 - `ext-*` trả lỗi ở `code`, `hooks-*` / `perm-*` trả ở `error`; `cancelled` thì im.
 - Tên server trong `ext-session-usage` là tên tool đã thay ký tự lạ bằng `_`.
 - `CatalogEntry.all` phải khớp `core-desk/src/extensions/catalog.json` (có test).
+
+## Gói M12b (chuỗi `m13.`)
+
+| Việc | File |
+|---|---|
+| Danh mục MCP (khớp `catalog.json`, có test) | `Extensions/McpCatalog.swift`, `AddPanel.swift` |
+| Nguồn tự nhập (marketplace / MCP URL / plugin), kiểm định dạng | `Extensions/SourceForm.swift` (`ccm:ext-source`) |
+| Handoff -> pane `claude` mới, điền câu đọc tiếp, không Enter | `Handoff/HandoffResume.swift` (`HandoffFill`), `Router/AppModel+HandoffResume.swift` |
+| Prompt trùng tiêu đề: giữ cả hai / ghi đè / bỏ qua | `Prompts/PromptImport.swift`, `HandoffPanel`, `PromptEditorView`; hàng đợi: `QueueDialog` |
+| Chip chờ limit ở header pane session | `OrreryBridge/AgentSignals.swift` (`LimitReset`), `FeatureWorkspace/Views/PaneHead.swift` |
+| Báo hai session cùng sửa file (có từ trước) | `Router/AppModel+Clash.swift` |
+
+Bất biến:
+- Core hỏi confirm cho `ext-install/remove/source`; app không hỏi lại. `ext-login` app hỏi.
+- Secret (field MCP, header) lấy khỏi model trước khi gửi, che trong lỗi, xoá khi đóng / rời tab. Header cấm `"` và `\`: core che bằng thay chuỗi thô trong JSON nên ký tự escape sẽ lọt ra hộp confirm.
+- `closing()` tăng epoch: trả lời muộn bị bỏ.
+- `HandoffFill` chỉ dán vào đúng pane (`ownerOf(pid) == paneId`) khi agent `idle`; tối đa 90 lần x 1s, quá thì đưa câu vào hàng đợi. Tên file ngoài `[A-Za-z0-9._-]` không cho mở.
+- Chip limit chỉ có ở tab gắn session (tab shell chạy `claude` chưa có header từ session).

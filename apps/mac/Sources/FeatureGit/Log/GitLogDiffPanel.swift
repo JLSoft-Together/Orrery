@@ -70,7 +70,13 @@ struct GitLogDiffPanel: View {
         case .error:
             EmptyState(.error, title: L.s("log.error.failed"), message: "")
         case .ready:
-            if model.diffLayout == .split { split } else { inline }
+            if let picture = model.logPicture {
+                PictureDiffView(picture: picture)
+            } else if model.diffLayout == .split {
+                split
+            } else {
+                inline
+            }
         }
     }
 

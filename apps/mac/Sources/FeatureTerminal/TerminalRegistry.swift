@@ -11,6 +11,7 @@ public final class TerminalRegistry {
     private var woken: Set<String> = []
     private var deferred: Set<String> = []
     private var reopen: [String: HubOpen] = [:]
+    private var startup: [String: String] = [:]
     public var hub: (any TerminalHub)?
     public var theme: ThemeStore?
     public var onPaneReady: (@MainActor (String) -> Void)?
@@ -47,7 +48,8 @@ public final class TerminalRegistry {
             return v
         }
         materialize(tabId)
-        if let hub, processId != nil || reopen[tabId] != nil || HubPlan.open(owner: nil, hasSession: false, cwd: cwd, command: command) != nil {
+        let script = startup.removeValue(forKey: tabId)
+        if let hub, script == nil, processId != nil || reopen[tabId] != nil || HubPlan.open(owner: nil, hasSession: false, cwd: cwd, command: command) != nil {
             return hubView(tabId: tabId, hub: hub, cwd: cwd, command: command, processId: processId, palette: palette)
         }
         let v = LocalProcessTerminalView(frame: NSRect(x: 0, y: 0, width: 640, height: 400))
@@ -64,7 +66,8 @@ public final class TerminalRegistry {
         for key in env.keys where key.hasPrefix("CLAUDE_CODE_") || key.hasPrefix("CODEX_") || key.hasPrefix("ORRERY_") { env[key] = nil }
         let pairs = env.map { "\($0.key)=\($0.value)" }
         let name = "-" + (shell as NSString).lastPathComponent
-        v.startProcess(executable: shell, args: Self.args(command: command, shell: shell), environment: pairs, execName: name, currentDirectory: dir)
+        let args = script.map { dir == cwd ? Self.startupArgs(script: $0, shell: shell) : [] } ?? Self.args(command: command, shell: shell)
+        v.startProcess(executable: shell, args: args, environment: pairs, execName: name, currentDirectory: dir)
         return v
     }
 
@@ -230,6 +233,7 @@ public final class TerminalRegistry {
         deferred.remove(tabId)
         woken.remove(tabId)
         reopen[tabId] = nil
+        startup[tabId] = nil
         historySeen[tabId] = nil
         freqModels[tabId] = nil
         guard let v = views.removeValue(forKey: tabId) else { return }
@@ -263,10 +267,21 @@ public final class TerminalRegistry {
         TermTheme.apply(p, to: v)
     }
 
+    public func runOnStart(_ tabId: String, script: String) {
+        guard views[tabId] == nil else { return }
+        startup[tabId] = script
+    }
+
+    func pendingStartup(_ tabId: String) -> String? { startup[tabId] }
+
+    nonisolated static func startupArgs(script: String, shell: String) -> [String] {
+        let quoted = "'" + shell.replacingOccurrences(of: "'", with: "'\\''") + "'"
+        return ["-i", "-c", "\(script); exec \(quoted) -l"]
+    }
+
     nonisolated static func args(command: String?, shell: String) -> [String] {
         guard let command, AgentCommand.isSafe(command) else { return [] }
-        let quoted = "'" + shell.replacingOccurrences(of: "'", with: "'\\''") + "'"
-        return ["-i", "-c", "\(command); exec \(quoted) -l"]
+        return startupArgs(script: command, shell: shell)
     }
 
     static func loginShell() -> String {

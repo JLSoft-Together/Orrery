@@ -39,6 +39,7 @@ mod palette;
 mod rail_shell;
 mod term;
 mod term_links;
+mod term_problems;
 mod theme;
 #[rustfmt::skip]
 mod theme_dto;

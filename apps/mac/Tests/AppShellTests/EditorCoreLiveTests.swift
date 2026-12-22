@@ -31,6 +31,8 @@ final class EditorCoreLiveTests: XCTestCase {
         let picks = Mutex<[UInt32]>([])
         let titles = Mutex<[[String]]>([])
         var hooks = MacUiHooks(show: {}, settings: {}, quit: {})
+        hooks.badge = { _, _ in }
+        hooks.attention = { _ in }
         hooks.confirm = { req in
             titles.withLock { $0.append(req.buttons) }
             return picks.withLock { $0.isEmpty ? req.cancel : $0.removeFirst() }

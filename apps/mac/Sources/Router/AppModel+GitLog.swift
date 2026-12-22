@@ -11,6 +11,8 @@ extension AppModel {
         m.unsaved = { [weak self] path in self?.editorDesk.unsaved(under: path) ?? false }
         m.push?.scanSecrets = { [weak self] in self?.settings.prefs.flag("secretGuard") ?? true }
         m.refsModel.mask = { NotificationText.mask($0) }
+        m.rangeModel.mask = { NotificationText.mask($0) }
+        m.mask = { NotificationText.mask($0) }
         wireRemote(m)
         m.openCurrent = { [weak self] path in self?.openPaletteFile(path, root: tab.cwd) }
         toolModels.logs[tab.id] = m
@@ -23,6 +25,7 @@ extension AppModel {
         m.worktrees?.mask = { NotificationText.mask($0) }
         m.worktrees?.unsaved = { [weak self] path in self?.editorDesk.unsaved(under: path) ?? false }
         m.worktrees?.sessions = { [weak self] in self?.worktreeSessions() ?? [] }
+        m.worktrees?.openTerminal = { [weak self] path, title, script in self?.openSetupTerminal(path, title: title, script: script) }
         let listener = channels.listen { [weak m] event in m?.remote?.receive(event) }
         m.onStop = { [weak channels] in channels?.unlisten(listener) }
     }

@@ -264,6 +264,9 @@ final class AgentSheetTests: XCTestCase {
         let d = UserDefaults(suiteName: "agent-sheet-\(UUID().uuidString)")!
         let store = PromptStore(defaults: d)
         await m.importFile(store)
+        XCTAssertEqual(m.note, .duplicates(1))
+        XCTAssertTrue(store.items.isEmpty)
+        await m.resolveImport(.skip, store)
         XCTAssertEqual(store.items.map(\.title), ["A"])
         XCTAssertEqual(m.note, .imported(added: 1, skipped: 2))
         await m.export(store)

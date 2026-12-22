@@ -27,8 +27,30 @@ public struct FilesView: View {
         }
         .kitSurface(.surface)
         .overlay { RestoreConfirm(model: model) }
-        .onKeyPress(phases: .down) { press in Self.editKey(press.characters, press.modifiers, model) ? .handled : .ignored }
+        .onKeyPress(phases: .down) { press in
+            Self.navKey(press.characters, press.modifiers, model) || Self.editKey(press.characters, press.modifiers, model) ? .handled : .ignored
+        }
+        .onChange(of: model.edit.map(ObjectIdentifier.init)) { bindGoto() }
+        .onAppear { bindGoto() }
+        .onChange(of: model.wantsFlutter) { _, wants in
+            if !wants { model.flutter?.close() }
+        }
+        .onDisappear { model.flutter?.close() }
         .task { await model.start() }
+    }
+
+    static func navKey(_ characters: String, _ modifiers: EventModifiers, _ model: FilesModel) -> Bool {
+        if characters == "\u{F70F}" {
+            Task { await model.goto(definition: !modifiers.contains(.shift)) }
+            return true
+        }
+        guard characters.lowercased() == "f", modifiers.contains(.command), modifiers.contains(.shift) else { return false }
+        Task { await model.show(.search) }
+        return true
+    }
+
+    private func bindGoto() {
+        model.edit?.editor.onGoto = { [weak model] definition in Task { await model?.goto(definition: definition) } }
     }
 
     static func editKey(_ characters: String, _ modifiers: EventModifiers, _ model: FilesModel) -> Bool {
@@ -58,6 +80,17 @@ public struct FilesView: View {
     }
 
     private var tree: some View {
+        VStack(spacing: 0) {
+            NavTabs(model: model)
+            switch model.navTab {
+            case .tree: folders
+            case .search, .todo: FinderPanel(model: model, finder: model.finder)
+            case .outline: OutlinePanel(model: model)
+            }
+        }
+    }
+
+    private var folders: some View {
         VStack(spacing: 0) {
             if model.canEditTree {
                 EntryToolbar(model: model)
@@ -133,6 +166,13 @@ public struct FilesView: View {
                             .help(L.s("files.edit.tip"))
                     }
                 }
+                if let path = model.openPath, model.hasText, PreviewKind.of(path) != nil || model.renderKind(path) != nil || model.isFlutterSource(path) {
+                    FilterChip(L.s("m8.preview.toggle"), icon: .split, selected: model.preview) { model.preview.toggle() }
+                }
+                if model.edit != nil {
+                    IconButton(.jump, label: L.s("m8.goto.definition") + " (F12)", id: "files-goto-def") { Task { await model.goto(definition: true) } }
+                    IconButton(.search, label: L.s("m8.goto.usages") + " (⇧F12)", id: "files-goto-use") { Task { await model.goto(definition: false) } }
+                }
                 if model.canBlame {
                     IconButton(.person, label: L.s(model.blame == nil ? "files.m2b.blame.toggle" : "files.m2b.blame.hide"), id: "files-blame") { Task { await model.toggleBlame() } }
                 }
@@ -151,8 +191,10 @@ public struct FilesView: View {
             } else if let compare = model.offer?.compare, model.viewer == .text {
                 DraftCompareView(compare: compare, wrap: wrap)
             } else if let edit = model.edit {
-                FileEditPanel(model: model, edit: edit, wrap: wrap).frame(maxWidth: .infinity, maxHeight: .infinity)
+                gotoNotice
+                previewed { FileEditPanel(model: model, edit: edit, wrap: wrap).frame(maxWidth: .infinity, maxHeight: .infinity) }
             } else {
+                gotoNotice
                 if let key = model.editBlock {
                     Banner(.info, title: L.s(key), tone: .status(.waiting), close: { model.dismissEditBlock() }) {
                         EmptyView()
@@ -164,10 +206,38 @@ public struct FilesView: View {
                     .padding(.horizontal, Space.lg)
                     .padding(.vertical, Space.xs)
                 }
-                content
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .focusable(model.canEdit)
-                    .focusEffectDisabled()
+                previewed {
+                    content
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        .focusable(model.canEdit)
+                        .focusEffectDisabled()
+                }
+            }
+        }
+    }
+
+    @ViewBuilder private var gotoNotice: some View {
+        if let key = model.gotoNote {
+            InlineNote(L.s(key), tone: .status(.waiting), icon: .info) { model.dismissGotoNote() }
+                .padding(.horizontal, Space.lg)
+                .padding(.vertical, Space.xs)
+        }
+    }
+
+    private func previewed<Main: View>(@ViewBuilder _ main: () -> Main) -> some View {
+        HStack(spacing: 0) {
+            main()
+            if model.preview, let path = model.openPath, let kind = PreviewKind.of(path), model.hasText {
+                DocPreviewPane(kind: kind, source: { model.textSnapshot }, stamp: model.outlineStamp, delayed: model.edit != nil)
+                    .id(path)
+                    .hairline(.leading)
+            } else if model.preview, let path = model.openPath, let kind = model.renderKind(path), let hub = model.desk?.hub, model.hasText {
+                RenderPreviewPane(model: RenderPreviewModel(root: model.root, path: path, kind: kind, hub: hub), source: { model.textSnapshot }, stamp: model.renderStamp, delayed: model.edit != nil)
+                    .id(path)
+                    .hairline(.leading)
+            } else if model.preview, let path = model.openPath, model.isFlutterSource(path), let hub = model.desk?.hub, model.hasText {
+                FlutterPreviewPane(model: model.flutterModel(hub), path: path)
+                    .hairline(.leading)
             }
         }
     }
@@ -194,9 +264,17 @@ public struct FilesView: View {
                     .kitSurface(.sunken)
             }
         case .binary(let size):
-            EmptyState(.binary, title: L.s("files.binary"), message: Self.bytes(size))
+            if let path = model.openPath, RenderRules.isImage(path) {
+                ImageFileView(path: path, root: model.root).id("\(path)|\(size)")
+            } else {
+                EmptyState(.binary, title: L.s("files.binary"), message: Self.bytes(size))
+            }
         case .tooLarge(let size):
-            EmptyState(.binary, title: L.s("files.tooLarge"), message: L.f("files.tooLarge.message", Self.bytes(size), Self.bytes(Int64(FilesModel.readLimit))))
+            if let path = model.openPath, RenderRules.isImage(path) {
+                ImageFileView(path: path, root: model.root).id("\(path)|\(size)")
+            } else {
+                EmptyState(.binary, title: L.s("files.tooLarge"), message: L.f("files.tooLarge.message", Self.bytes(size), Self.bytes(Int64(FilesModel.readLimit))))
+            }
         case .failed(let f):
             EmptyState(.error, title: L.s("files.failed"), message: L.s(f.messageKey))
         }

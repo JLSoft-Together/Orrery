@@ -21,6 +21,7 @@ struct StatusBarView: View {
             InboxChip(app: app)
             PhoneChip(app: app)
             CliChip(app: app)
+            CiStatusChip(app: app)
             headerChips
             connection
             SysChip(app: app)

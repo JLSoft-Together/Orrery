@@ -7,22 +7,40 @@ struct CheckpointDialog: View {
 
     var body: some View {
         if let model = changes.checkpoints {
-            DialogCard(.history, title: L.s("git.m2b.cp.title"), dismiss: { changes.closeCheckpoints() }, size: .xl, id: "checkpoints") {
-                if let note = model.note {
-                    InlineNote(note.text, tone: note.error ? .status(.error) : .secondary, icon: note.error ? .error : .done)
-                }
-                CheckpointBody(model: model).frame(height: Size.row * 11)
-            } footer: {
-                KitButton(L.s(model.on == true ? "git.m2b.cp.disable" : "git.m2b.cp.enable"), variant: .ghost, disabled: model.busy || model.on == nil, id: "cp.toggle") { model.askToggle() }
-                KitButton(L.s("git.m2b.cp.take"), icon: .history, variant: .ghost, disabled: model.busy || model.on != true, id: "cp.take") { Task { await model.takeNow() } }
-                Spacer(minLength: Space.md)
-                KitButton(L.s("action.close"), variant: .ghost, key: .cancel) { changes.closeCheckpoints() }
-            }
-            .overlay { confirm(model) }
+            CheckpointCard(model: model, title: L.s("git.m2b.cp.title"), id: "checkpoints", dismiss: { changes.closeCheckpoints() })
         }
     }
+}
 
-    @ViewBuilder private func confirm(_ model: CheckpointModel) -> some View {
+struct CheckpointCard: View {
+    let model: CheckpointModel
+    let title: String
+    let id: String
+    var openChanges: (() -> Void)?
+    let dismiss: () -> Void
+
+    var body: some View {
+        DialogCard(.history, title: title, dismiss: dismiss, size: .xl, id: id) {
+            if let note = model.note {
+                InlineNote(note.text, tone: note.error ? .status(.error) : .secondary, icon: note.error ? .error : .done)
+            }
+            if model.foreign {
+                InlineNote(L.s("m14.turn.other"), tone: .status(.waiting), icon: .info)
+            }
+            CheckpointBody(model: model).frame(height: Size.row * 11)
+        } footer: {
+            KitButton(L.s(model.on == true ? "git.m2b.cp.disable" : "git.m2b.cp.enable"), variant: .ghost, disabled: model.busy || model.on == nil, id: "cp.toggle") { model.askToggle() }
+            KitButton(L.s("git.m2b.cp.take"), icon: .history, variant: .ghost, disabled: model.busy || model.on != true, id: "cp.take") { Task { await model.takeNow() } }
+            Spacer(minLength: Space.md)
+            if let openChanges {
+                KitButton(L.s("m14.turn.changes"), icon: .diff, variant: .ghost, disabled: model.busy, id: "cp.changes", action: openChanges)
+            }
+            KitButton(L.s("action.close"), variant: .ghost, key: .cancel, action: dismiss)
+        }
+        .overlay { confirm }
+    }
+
+    @ViewBuilder private var confirm: some View {
         if model.askingToggle {
             let on = model.on == true
             ConfirmCard(
@@ -66,7 +84,7 @@ struct CheckpointBody: View {
         let label = CheckpointLabel.parse(item.label)
         let kind = ["before", "after", "manual"].contains(label.kind) ? L.s("git.m2b.cp.kind.\(label.kind)") : label.kind
         return ListRow(
-            label.title.isEmpty ? kind : kind + ": " + label.title, selected: model.picked == item.id, style: .files,
+            label.title.isEmpty ? kind : kind + ": " + model.mask(label.title), selected: model.picked == item.id, style: .files,
             onTap: { Task { await model.pick(item.id) } }
         ) {
             KitIcon(.history, size: .md, tone: .tertiary)
@@ -134,7 +152,7 @@ struct CheckpointBody: View {
         } else if diff.patch.hunks.isEmpty {
             EmptyState(.file, title: L.s("git.m2b.cp.noHunks"), message: diff.path)
         } else {
-            CodeLines(Self.lines(diff.patch), style: CodeLineStyle(wrap: true)) { line in
+            CodeLines(Self.lines(diff.patch, mask: model.mask), style: CodeLineStyle(wrap: true)) { line in
                 if line.tone == .hunk {
                     HStack {
                         Spacer(minLength: Space.sm)
@@ -150,9 +168,9 @@ struct CheckpointBody: View {
 
     static let hunkStride = 1_000_000
 
-    static func lines(_ patch: DiffPatch) -> [CodeLine] {
+    static func lines(_ patch: DiffPatch, mask: (String) -> String = { $0 }) -> [CodeLine] {
         patch.hunks.enumerated().flatMap { index, hunk in
-            hunk.enumerated().map { n, text in
+            DiffMask.lines(hunk, mask).enumerated().map { n, text in
                 let tone: CodeLineTone = n == 0 ? .hunk : text.hasPrefix("+") ? .added : text.hasPrefix("-") ? .removed : text.hasPrefix("\\") ? .meta : .plain
                 return CodeLine(id: index * hunkStride + n, gutter: "", text: n == 0 || text.isEmpty ? text : String(text.dropFirst()), tone: tone)
             }

@@ -21,6 +21,6 @@ Theo `apps/win/src/features/gitlog/{push,push_model,stash}.rs`, `vm/git_write.rs
 - Discard all chụp `stamp` từng file lúc hỏi; file đổi sau đó thì bỏ qua và báo lỗi. Conflict và repo lồng (path kết thúc `/`) không nằm trong phạm vi.
 - Reply preview / stash / history cũ bị bỏ theo `seq` / `stashSeq` / `historyToken`.
 
-Chưa có trên mac: blame, so ảnh, checkpoint / turn review, incoming / outgoing, chọn tài khoản GitHub trong dialog push.
+Checkpoint, blame, so ảnh, tài khoản GitHub khi push: `mac-git-checkpoint.md`. Chưa có trên mac: incoming / outgoing.
 
 Test: `FeatureGitTests/ChangesDangerTests`, `AppShellTests/GitCoreLiveTests` (core thật, repo + bare remote tạm, cả vòng nháp), scene `git-push`, `files-history`.

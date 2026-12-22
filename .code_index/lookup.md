@@ -70,7 +70,7 @@
 
 | Việc | Bắt đầu ở |
 |---|---|
-| App mac | `.code_index/mac.md`, `mac-kit.md`, `mac-core.md`, `mac-views.md`, `mac-tools.md`; push / stash / lịch sử file: `mac-git-write.md` |
+| App mac | `.code_index/mac.md`, `mac-kit.md`, `mac-core.md`, `mac-views.md`, `mac-tools.md`; push / stash / lịch sử file: `mac-git-write.md`; checkpoint / blame / so ảnh: `mac-git-checkpoint.md` |
 | Gate nhanh theo diff | `scripts/qa-fast.mjs` (`npm run qa`), map `E2E_MAP` trong file đó |
 | Gate điện thoại, fixture giả | `scripts/qa-remote.mjs`, `scripts/demo-fixture.mjs` |
 | Nguồn dữ liệu, ngoại lệ đã duyệt | `docs/claude-code-integration.md`, `docs/codex-integration.md`, `docs/core-principle.md` |

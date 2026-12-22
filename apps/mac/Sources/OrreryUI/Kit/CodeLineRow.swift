@@ -17,6 +17,7 @@ struct CodeLineRow: View {
         let tint = background(p)
         let gutterFill = gutterTint(p)
         HStack(alignment: .firstTextBaseline, spacing: Space.md) {
+            if let notes = style.notes { note(notes, p) }
             gutters(p)
             text(p).padding(.leading, style.actionWidth)
         }
@@ -26,7 +27,7 @@ struct CodeLineRow: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(alignment: .leading) {
             HStack(spacing: 0) {
-                Rectangle().fill(gutterFill.color).frame(width: CodeRowMetrics.gutterWidth(twoGutters: style.twoGutters, action: style.actionWidth))
+                Rectangle().fill(gutterFill.color).frame(width: CodeRowMetrics.gutterWidth(twoGutters: style.twoGutters, action: style.actionWidth) + (style.notes == nil ? 0 : Size.blame + Space.md))
                 Rectangle().fill(tint.color)
             }
         }
@@ -74,6 +75,17 @@ struct CodeLineRow: View {
         } else {
             label.accessibilityHidden(true)
         }
+    }
+
+    private func note(_ notes: [CodeNote], _ p: Palette) -> some View {
+        let note = notes.indices.contains(line.id) ? notes[line.id] : nil
+        return Text(note?.text.isEmpty == false ? note?.text ?? "" : " ")
+            .font(TypeStyle.monoSmall.font)
+            .foregroundStyle(p.ink3.color)
+            .lineLimit(1)
+            .frame(width: Size.blame, alignment: .leading)
+            .help(note?.tip ?? "")
+            .accessibilityLabel(note?.tip ?? "")
     }
 
     private func gutter(_ s: String, _ p: Palette) -> some View {

@@ -133,6 +133,9 @@ public struct FilesView: View {
                             .help(L.s("files.edit.tip"))
                     }
                 }
+                if model.canBlame {
+                    IconButton(.person, label: L.s(model.blame == nil ? "files.m2b.blame.toggle" : "files.m2b.blame.hide"), id: "files-blame") { Task { await model.toggleBlame() } }
+                }
                 if model.canShowHistory {
                     IconButton(.history, label: L.s("files.m2.history.open"), id: "files-history") { Task { await model.openHistory() } }
                 }
@@ -176,8 +179,20 @@ public struct FilesView: View {
         case .loading:
             ShimmerRows().padding(Space.xl).frame(maxHeight: .infinity, alignment: .top)
         case .text:
-            CodeView(model.lines, style: CodeLineStyle(language: model.syntax == nil ? model.language : nil, wrap: wrap, syntax: model.syntax), current: model.current?.line, currentMark: model.current?.range)
-                .kitSurface(.sunken)
+            VStack(spacing: 0) {
+                if let blame = model.blame, blame.path == model.openPath {
+                    if let error = blame.error {
+                        HStack(spacing: Space.sm) {
+                            InlineNote(L.s(error), tone: .status(.waiting), icon: .info)
+                            KitButton(L.s("action.retry"), icon: .refresh, variant: .ghost, id: "files.blame.retry") { Task { await model.loadBlame() } }
+                        }
+                        .padding(.horizontal, Space.lg)
+                        .padding(.vertical, Space.xs)
+                    }
+                }
+                CodeView(model.lines, style: textStyle, current: model.current?.line, currentMark: model.current?.range)
+                    .kitSurface(.sunken)
+            }
         case .binary(let size):
             EmptyState(.binary, title: L.s("files.binary"), message: Self.bytes(size))
         case .tooLarge(let size):
@@ -185,6 +200,12 @@ public struct FilesView: View {
         case .failed(let f):
             EmptyState(.error, title: L.s("files.failed"), message: L.s(f.messageKey))
         }
+    }
+
+    private var textStyle: CodeLineStyle {
+        var style = CodeLineStyle(language: model.syntax == nil ? model.language : nil, wrap: wrap, syntax: model.syntax)
+        if let blame = model.blame, blame.path == model.openPath, blame.error == nil { style.notes = blame.notes }
+        return style
     }
 
     static func bytes(_ n: Int64) -> String {

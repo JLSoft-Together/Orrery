@@ -38,6 +38,14 @@ struct GitPushDialog: View {
                 })
             }
         }
+        if let gh = form.accounts {
+            FieldGroup(L.s("git.m2b.push.account")) {
+                KitMenuButton(gh.title(of: gh.choice), icon: .branch, variant: .ghost, disabled: form.busy || form.savingAccount, entries: ([PushAccounts.auto] + gh.accounts.map(\.id) + [PushAccounts.system]).map { id in
+                    MenuEntry(id: id, title: gh.title(of: id), icon: .branch) { Task { await model.pickAccount(id) } }
+                })
+                if let warning = gh.warning { status(.info, warning) }
+            }
+        }
         FieldGroup(L.s("git.m2.push.branch")) {
             KitTextField(L.s("git.m2.push.branch"), text: branch, id: "push.branch") { Task { await model.submit() } }
                 .disabled(form.busy)

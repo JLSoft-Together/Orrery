@@ -12,6 +12,10 @@ extension ProcessGitSource {
         ((try? await run(["rev-parse", "--verify", "-q", "HEAD"], repo: repo, cap: 1 << 10)) ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
+    public func headMessage(repo: String) async -> String {
+        ((try? await run(["log", "-1", "--format=%B"], repo: repo, cap: 1 << 16)) ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
     public func stamp(repo: String, change: GitFileChange) async -> String {
         let top = await root(repo: repo)
         let index = (try? await run(["ls-files", "-s", "-z", "--", change.path], repo: top, cap: 1 << 12)) ?? ""

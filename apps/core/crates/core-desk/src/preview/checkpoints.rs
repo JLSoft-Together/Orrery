@@ -1,4 +1,4 @@
-use super::changes::{hunk_patch_for, MAX_DIFF_BYTES};
+use super::changes::MAX_DIFF_BYTES;
 use super::exec::{exec_git, ExecOpts, ExecResult};
 use super::paths::{root_key, safe_repo_path};
 use regex::Regex;
@@ -24,7 +24,7 @@ pub(super) fn err(e: &str) -> Value {
     json!({"ok": false, "error": e})
 }
 
-fn next_seq() -> u64 {
+pub(super) fn next_seq() -> u64 {
     static LAST: AtomicU64 = AtomicU64::new(0);
     let now = crate::util::now_ms() as u64;
     let mut cur = LAST.load(Ordering::SeqCst);
@@ -212,8 +212,9 @@ impl CheckpointStore {
         if !commit.ok() || !id_re().is_match(&id) {
             return json!({"ok": false, "error": "failed", "detail": detail(&commit.stderr)});
         }
-        let r = format!("refs/cp/{}", next_seq());
-        self.git(root, &["update-ref", &r, &id], 60_000);
+        if let Err(e) = self.create_ref(root, &id, &mut next_seq) {
+            return json!({"ok": false, "error": "failed", "detail": detail(&e)});
+        }
         self.prune(root);
         json!({"ok": true, "id": id})
     }
@@ -294,26 +295,6 @@ impl CheckpointStore {
             return json!({"ok": false, "error": "failed", "detail": detail(&res.stderr)});
         }
         json!({"ok": true, "text": res.stdout, "tooLarge": false})
-    }
-
-    pub fn revert_hunk(&self, root: &str, rel: &Value, patch: &Value, expect: &Value) -> Value {
-        let Some(safe) = safe_repo_path(root, rel) else { return err("denied") };
-        let Some(text) = hunk_patch_for(&safe.rel, patch) else { return err("denied") };
-        let Some(_busy) = self.enter(root) else { return err("busy") };
-        if let Some(refused) = super::checkpoints_wt::refuse_if_changed(&safe.abs, expect) {
-            return refused;
-        }
-        let r = Path::new(root);
-        let check = exec_git(r, &["apply", "-R", "--whitespace=nowarn", "--check", "-"], &self.opts(root, 20_000, Some(&text)));
-        if !check.ok() {
-            return json!({"ok": false, "error": "stale", "detail": detail(&check.stderr)});
-        }
-        let res = exec_git(r, &["apply", "-R", "--whitespace=nowarn", "-"], &self.opts(root, 20_000, Some(&text)));
-        if res.ok() {
-            json!({"ok": true})
-        } else {
-            json!({"ok": false, "error": "failed", "detail": detail(&res.stderr)})
-        }
     }
 
     pub fn restore(&self, root: &str, id: &Value, paths: &Value, trash: &dyn Fn(&str) -> Result<(), String>) -> Value {

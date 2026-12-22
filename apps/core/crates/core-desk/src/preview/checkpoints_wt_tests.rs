@@ -3,14 +3,14 @@ use std::fs;
 use std::path::PathBuf;
 use std::process::Command;
 
-struct Fx {
-    root: PathBuf,
-    data: PathBuf,
-    store: CheckpointStore,
+pub(crate) struct Fx {
+    pub(crate) root: PathBuf,
+    pub(crate) data: PathBuf,
+    pub(crate) store: CheckpointStore,
 }
 
 impl Fx {
-    fn new(tag: &str) -> Fx {
+    pub(crate) fn new(tag: &str) -> Fx {
         let base = std::env::temp_dir().join(format!("orrery-cpwt-{tag}-{}-{}", std::process::id(), crate::util::now_ms() as u64));
         let root = base.join("repo");
         let data = base.join("data");
@@ -25,29 +25,29 @@ impl Fx {
         Fx { root, data, store }
     }
 
-    fn r(&self) -> String {
+    pub(crate) fn r(&self) -> String {
         self.root.to_string_lossy().to_string()
     }
 
-    fn put(&self, rel: &str, bytes: &[u8]) {
+    pub(crate) fn put(&self, rel: &str, bytes: &[u8]) {
         fs::write(self.root.join(rel), bytes).unwrap();
     }
 
-    fn get(&self, rel: &str) -> Vec<u8> {
+    pub(crate) fn get(&self, rel: &str) -> Vec<u8> {
         fs::read(self.root.join(rel)).unwrap()
     }
 
-    fn cp(&self, label: &str) -> String {
+    pub(crate) fn cp(&self, label: &str) -> String {
         let v = self.store.take(&self.r(), label);
         assert_eq!(v["ok"], json!(true), "{v}");
         v["id"].as_str().expect("new checkpoint").to_string()
     }
 
-    fn diff(&self, id: &str, rel: &str) -> Value {
+    pub(crate) fn diff(&self, id: &str, rel: &str) -> Value {
         self.store.file_diff_worktree(&self.r(), &json!(id), &json!(rel))
     }
 
-    fn revert(&self, rel: &str, diff: &Value) -> Value {
+    pub(crate) fn revert(&self, rel: &str, diff: &Value) -> Value {
         let text = diff["text"].as_str().unwrap();
         let from = text.find("@@ ").expect("hunk");
         self.store.revert_hunk(&self.r(), &json!(rel), &json!(&text[from..]), &diff["hash"])

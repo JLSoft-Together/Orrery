@@ -4,6 +4,7 @@ use super::exec::exec_git;
 use super::paths::safe_repo_path;
 use serde_json::{json, Value};
 use sha1::{Digest, Sha1};
+use std::io::{BufRead, BufReader, Read};
 use std::path::Path;
 
 pub const WORKTREE: &str = "worktree";
@@ -14,20 +15,43 @@ pub fn is_worktree(to: &Value) -> bool {
     to.as_str() == Some(WORKTREE)
 }
 
+pub fn hex_sha1(bytes: &[u8]) -> String {
+    Sha1::digest(bytes).iter().map(|b| format!("{b:02x}")).collect()
+}
+
 pub fn file_hash(abs: &str) -> Result<Option<String>, &'static str> {
     let path = Path::new(abs);
-    match std::fs::symlink_metadata(path) {
+    match std::fs::metadata(path) {
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(Some(ABSENT.into())),
         Err(_) => return Err("failed"),
         Ok(m) if m.len() > MAX_HASH_BYTES => return Ok(None),
         Ok(_) => {}
     }
-    let bytes = match std::fs::read(path) {
-        Ok(b) => b,
+    let file = match std::fs::File::open(path) {
+        Ok(f) => f,
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(Some(ABSENT.into())),
         Err(_) => return Err("failed"),
     };
-    Ok(Some(Sha1::digest(&bytes).iter().map(|b| format!("{b:02x}")).collect()))
+    let mut reader = BufReader::with_capacity(64 * 1024, file.take(MAX_HASH_BYTES + 1));
+    let mut sha = Sha1::new();
+    let mut total: u64 = 0;
+    loop {
+        let chunk = match reader.fill_buf() {
+            Ok(c) => c,
+            Err(_) => return Err("failed"),
+        };
+        if chunk.is_empty() {
+            break;
+        }
+        total += chunk.len() as u64;
+        sha.update(chunk);
+        let n = chunk.len();
+        reader.consume(n);
+    }
+    if total > MAX_HASH_BYTES {
+        return Ok(None);
+    }
+    Ok(Some(sha.finalize().iter().map(|b| format!("{b:02x}")).collect()))
 }
 
 pub fn refuse_if_changed(abs: &str, expect: &Value) -> Option<Value> {
@@ -68,4 +92,4 @@ impl CheckpointStore {
 
 #[cfg(test)]
 #[path = "checkpoints_wt_tests.rs"]
-mod tests;
+pub(crate) mod tests;

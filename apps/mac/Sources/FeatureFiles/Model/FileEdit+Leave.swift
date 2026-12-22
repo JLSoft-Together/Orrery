@@ -18,6 +18,7 @@ extension FileEdit {
         let done = to == .tab ? closer : nil
         closer = nil
         leave = nil
+        clearDraft()
         detach()
         onProceed(to)
         done?()

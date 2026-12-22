@@ -34,6 +34,8 @@ public final class GitLogModel {
     public var popupBlock: Int?
     public var note: GitNote?
     public let refsModel: GitLogRefsModel
+    public let push: GitPushModel?
+    @ObservationIgnored public var unsaved: (@MainActor (String) -> Bool)?
     @ObservationIgnored public var openCurrent: ((String) -> Void)?
     @ObservationIgnored let engine: GitLogEngine
     @ObservationIgnored let defaults: UserDefaults
@@ -58,15 +60,17 @@ public final class GitLogModel {
         static let layout = "ccm.mac.log.v1.layout"
     }
 
-    public init(repo: String, defaults: UserDefaults = .standard, watcher: any RepoWatching = NoRepoWatcher(), ops: any GitBranchOperating = ProcessGitSource(timeout: 15)) {
+    public init(repo: String, defaults: UserDefaults = .standard, watcher: any RepoWatching = NoRepoWatcher(), ops: any GitBranchOperating = ProcessGitSource(timeout: 15), channels: (any Channels)? = nil) {
         self.repo = repo
         self.defaults = defaults
         self.watcher = watcher
         refsModel = GitLogRefsModel(defaults: defaults, ops: ops)
         engine = GitLogEngine(cwd: repo)
+        push = channels.map { GitPushModel(core: CoreRepo(channels: $0, cwd: repo)) }
         previewOpen = defaults.object(forKey: Keys.preview) as? Bool ?? true
         diffLayout = DiffLayoutMode(rawValue: defaults.string(forKey: Keys.layout) ?? "") ?? .inline
         refsModel.log = self
+        push?.onPushed = { [weak self] in self?.reload() }
     }
 
     public var selected: String? { snap.selected }
@@ -108,6 +112,19 @@ public final class GitLogModel {
     }
 
     public func reload() { drive(engine.reload()) }
+
+    public var pushReference: String? {
+        if let t = refsModel.target, t.refKind == "local" { return t.ref }
+        return snap.head?.branch.flatMap { $0.isEmpty ? nil : "refs/heads/\($0)" }
+    }
+
+    public func openPush() async {
+        guard let push, let root = snap.root, let reference = pushReference else {
+            push?.notice = GitNote(text: L.s("git.m2.push.noBranch"), error: true)
+            return
+        }
+        await push.open(root: root, reference: reference)
+    }
 
     public func refreshIfMoved() { drive(engine.refreshIfMoved()) }
 

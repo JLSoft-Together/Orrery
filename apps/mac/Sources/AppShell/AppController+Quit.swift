@@ -22,7 +22,10 @@ extension AppController {
     private func makeQuitFlow(app: AppModel) -> QuitFlow {
         let desk = app.editorDesk
         return QuitFlow(ports: QuitFlow.Ports(
-            flush: { await desk.flush() },
+            flush: {
+                _ = await desk.keepDrafts()
+                return await desk.flush()
+            },
             ask: { [core] done in core.confirmQuit(done) },
             marks: { desk.marks },
             fallback: { [weak app] in QuitGuard.confirmUnanswered(running: app?.runningPaneCount ?? 0, unsaved: desk.dirtyCount) },

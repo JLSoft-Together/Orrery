@@ -6,10 +6,12 @@ public struct ProcessGitSource: GitSource {
 
     let executable: String
     let timeout: TimeInterval
+    let trash: @Sendable (URL) throws -> Void
 
-    public init(executable: String = "/usr/bin/git", timeout: TimeInterval = 10) {
+    public init(executable: String = "/usr/bin/git", timeout: TimeInterval = 10, trash: @escaping @Sendable (URL) throws -> Void = { try FileManager.default.trashItem(at: $0, resultingItemURL: nil) }) {
         self.executable = executable
         self.timeout = timeout
+        self.trash = trash
     }
 
     public func status(repo: String) async throws -> [GitFileChange] {

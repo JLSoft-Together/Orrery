@@ -8,6 +8,7 @@ public struct Banner<Content: View, Actions: View>: View {
     let close: (() -> Void)?
     let content: Content
     let actions: Actions
+    var titleLines: Int? = 1
 
     public init(
         _ icon: Icon, title: String, tone: Tone = .accent, close: (() -> Void)? = nil,
@@ -21,13 +22,19 @@ public struct Banner<Content: View, Actions: View>: View {
         self.actions = actions()
     }
 
+    public func wrappingTitle() -> Banner {
+        var copy = self
+        copy.titleLines = nil
+        return copy
+    }
+
     public var body: some View {
         let p = theme.palette
         let tint = tone.rgba(p)
         HStack(alignment: .center, spacing: Space.md) {
             KitIcon(icon, size: .lg, tone: tone)
             VStack(alignment: .leading, spacing: Space.xxs) {
-                KitText(title, .smallStrong)
+                KitText(title, .smallStrong, lines: titleLines)
                 content
             }
             .frame(maxWidth: .infinity, alignment: .leading)

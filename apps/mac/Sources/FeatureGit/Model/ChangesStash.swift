@@ -43,6 +43,7 @@ extension ChangesModel {
     public func submitStash() async {
         guard let ask = stashAsk, !busy else { return }
         stashAsk = nil
+        if await blockedByUnsaved(nil) { return }
         let name = StashName.clean(ask.name)
         let untracked = ask.untracked && ask.hasUntracked
         let done: Void? = await write { try await self.git.stash(repo: self.repo, name: name, includeUntracked: untracked) }

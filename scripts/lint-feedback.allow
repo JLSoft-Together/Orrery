@@ -45,3 +45,8 @@ apps/mac/Sources/FeatureFiles/Model/EditorDesk.swift own-timer
 apps/mac/Sources/FeatureFiles/Model/FileEdit+AutoSave.swift own-timer
 # đọc lại 1 lần sau 300ms khi file vừa đổi mà chưa đọc được, như bản Windows
 apps/mac/Sources/FeatureFiles/Model/FileEdit+Disk.swift own-timer
+# nháp mac: debounce 2s / max 10s khi gõ, thử lại danh sách nháp lúc mở app, deadline so sánh, chờ IME gõ xong rồi khôi phục
+apps/mac/Sources/FeatureFiles/Model/FileDraft.swift own-timer
+apps/mac/Sources/FeatureFiles/Model/DraftCenter.swift own-timer
+apps/mac/Sources/FeatureFiles/Model/DraftOffer.swift own-timer
+apps/mac/Sources/FeatureGit/Push/GitPushModel.swift own-timer

@@ -13,6 +13,7 @@ public enum GitConfirm: Sendable, Equatable {
     case discardHunk(path: String, hunk: Int, preview: [String])
     case revertBlock(path: String, block: Int, preview: [String])
     case switchBranch(String)
+    case discardAll(DiscardAllPlan)
 }
 
 @MainActor
@@ -38,6 +39,13 @@ public final class ChangesModel {
     public var confirm: GitConfirm?
     public var stashAsk: StashAsk?
     public var commitMessage = ""
+    @ObservationIgnored public var unsaved: (@MainActor (String) -> Bool)?
+    public internal(set) var canAmend = false
+    public internal(set) var amendHead: String?
+    public internal(set) var stashes: StashPanelState?
+    @ObservationIgnored var stashSeq = 0
+    @ObservationIgnored let core: CoreRepo?
+    @ObservationIgnored var coreReady = false
     @ObservationIgnored let git: any GitSource
     @ObservationIgnored var token = 0
     @ObservationIgnored var loadGen = 0
@@ -62,8 +70,9 @@ public final class ChangesModel {
     @ObservationIgnored var rowIDs: [Int: Int] = [:]
     @ObservationIgnored var expanded: Set<String> = []
 
-    public init(repo: String, git: any GitSource, defaults: UserDefaults = .standard, watcher: any RepoWatching = NoRepoWatcher()) {
+    public init(repo: String, git: any GitSource, defaults: UserDefaults = .standard, watcher: any RepoWatching = NoRepoWatcher(), channels: (any Channels)? = nil) {
         self.repo = repo
+        self.core = channels.map { CoreRepo(channels: $0, cwd: repo) }
         self.git = git
         self.watcher = watcher
         self.comments = CommentsModel(repo: repo, defaults: defaults)
@@ -77,7 +86,7 @@ public final class ChangesModel {
 
     public var selectedChange: GitFileChange? { files.first { $0.path == selected } }
     public var stagedCount: Int { files.filter(\.staged).count }
-    public var canCommit: Bool { !busy && stagedCount > 0 && !commitMessage.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+    public var canCommit: Bool { !busy && (amending || stagedCount > 0) && !commitMessage.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
     public var currentBranch: String? { branches.first { $0.current }?.name }
 
     public func hunk(forRow id: Int) -> Int? { hunkOfRow[id] }
@@ -119,6 +128,7 @@ public final class ChangesModel {
         guard loadGen == gen else { return }
         branches = (try? await git.branches(repo: repo)) ?? branches
         onLoaded?(repo)
+        await refreshAmend(gen)
     }
 
     public func select(_ path: String, force: Bool = false) async {

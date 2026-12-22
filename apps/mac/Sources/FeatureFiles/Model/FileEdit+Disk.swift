@@ -92,6 +92,8 @@ extension FileEdit {
         editor.reload(view.text)
         mtime = view.mtimeMs
         session.markClean()
+        clearDraft()
+        draft.base = view.text
         blocked = false
         note = nil
         confirm = nil

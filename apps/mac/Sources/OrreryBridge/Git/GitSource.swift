@@ -114,6 +114,11 @@ public protocol GitSource: Sendable {
     func addWorktree(repo: String, path: String, branch: String) async throws
     func stash(repo: String, name: String, includeUntracked: Bool) async throws
     func numstat(repo: String) async throws -> [String: GitNumstat]
+    func root(repo: String) async -> String
+    func head(repo: String) async -> String
+    func stamp(repo: String, change: GitFileChange) async -> String
+    func discardGroup(repo: String, change: GitFileChange, staged: Bool, seen: String) async throws
+    func markResolved(repo: String, path: String) async throws
 }
 
 extension GitSource {
@@ -130,6 +135,11 @@ extension GitSource {
     public func addWorktree(repo: String, path: String, branch: String) async throws { throw GitError.unavailable }
     public func stash(repo: String, name: String, includeUntracked: Bool) async throws { throw GitError.unavailable }
     public func numstat(repo: String) async throws -> [String: GitNumstat] { [:] }
+    public func root(repo: String) async -> String { repo }
+    public func head(repo: String) async -> String { "" }
+    public func stamp(repo: String, change: GitFileChange) async -> String { "" }
+    public func discardGroup(repo: String, change: GitFileChange, staged: Bool, seen: String) async throws { throw GitError.unavailable }
+    public func markResolved(repo: String, path: String) async throws { throw GitError.unavailable }
 }
 
 public struct UnavailableGitSource: GitSource {

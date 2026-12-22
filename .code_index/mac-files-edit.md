@@ -1,6 +1,6 @@
 # Sửa file trên mac (gói M1a)
 
-Sửa + lưu file text trong pane Files, không mất chữ chưa lưu. Hành vi theo `win-files.md`. Chưa có: nháp / khôi phục, tạo / đổi tên / xoá, xin quyền thư mục, lịch sử, blame, LSP (M1b).
+Sửa + lưu file text trong pane Files, không mất chữ chưa lưu. Hành vi theo `win-files.md`. Nháp, tạo / đổi tên / xoá, xin quyền: `mac-files-drafts.md`. Chưa có: lịch sử, blame, LSP.
 
 | File | Việc |
 |---|---|
@@ -22,7 +22,7 @@ Sửa + lưu file text trong pane Files, không mất chữ chưa lưu. Hành vi
 - `ToolModelCache.drop` / `keepSide` không bỏ model dirty.
 - Reply đọc file cũ bị bỏ khi `writes` đổi; reload đã confirm chỉ áp khi `revision` chưa đổi.
 - `writes` cần `expectedMtime`; chỉ bản "Lưu lại" sau `ccm:create-entry` là không có.
-- `editor-draft-flush` trả `false` khi còn file dirty: mac chưa giữ nháp.
+- `editor-draft-flush` trả `false` khi còn file dirty chưa giữ được nháp (`mac-files-drafts.md`).
 - Thoát: `shouldTerminate` trả `.terminateLater`, core hỏi (chưa lưu, rồi pane đang chạy). `hooks.quit` và peer quit là đã duyệt, không hỏi lại. Core không trả lời 45 nhịp 1s -> hộp hỏi local, mặc định Huỷ. Có chữ mới sau khi hỏi (`marks`) -> hỏi lại.
 - Không gọi `NSApp.terminate` / `reply` từ trong block của main queue: queue không chạy tiếp trong run loop lồng, `MainHop` sẽ treo. Dùng `AppQuit.request` / `AppQuit.reply` (`RunLoop.main.perform`).
 

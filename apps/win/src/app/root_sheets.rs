@@ -1,7 +1,7 @@
 use super::commands::ToolCmd;
 use super::root::Root;
 use crate::features::devices::{AppDataView, CaptureSheet, FilesSheet, DevQrSheet, DeviceTool, PerfSheet, UiTestSheet};
-use crate::features::disk::{AgentDataSheet, AppsSheet, CleanSheet, DiskTool, DupesSheet, MoveSheet, OrganizeSheet, SnapSheet};
+use crate::features::disk::{AgentDataView, AppsSheet, CleanSheet, DiskTool, DupesSheet, MoveSheet, OrganizeView, SnapSheet};
 use crate::features::resources::ProcSheet;
 use crate::features::run::{ConfigSheet, EnvSheet, HistorySheet, I18nSheet, LibsSheet, ReleaseCheckSheet, ReleaseSheet, RunTool, ShotsSheet, ScriptsSheet, ToolchainSheet};
 use crate::features::preview::{FlutterPreviewSheet, LayoutSheet};
@@ -47,10 +47,12 @@ impl Root {
                 self.open_sheet("move", MoveSheet::new(), sid, window, cx);
             }
             DiskTool::Organize => {
-                self.open_sheet("organize", OrganizeSheet::new(), sid, window, cx);
+                let view = cx.new(OrganizeView::new);
+                self.open_dialog("organize", view, window, cx);
             }
             DiskTool::AgentData => {
-                self.open_sheet("agentdata", AgentDataSheet::new(), sid, window, cx);
+                let view = cx.new(AgentDataView::new);
+                self.open_dialog("agentdata", view, window, cx);
             }
             DiskTool::Snapshots => {
                 self.open_sheet("snap", SnapSheet::new(), sid, window, cx);

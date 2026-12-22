@@ -298,3 +298,7 @@ mod ws_fix12b;
 mod ws_head_titlebar;
 #[path = "../ws_orca5.rs"]
 mod ws_orca5;
+#[path = "../disk_x3_agent.rs"]
+mod disk_x3_agent;
+#[path = "../disk_x3_organize.rs"]
+mod disk_x3_organize;

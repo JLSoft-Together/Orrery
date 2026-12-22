@@ -2,14 +2,6 @@
 
 
 
-- 2026-12-21 FIX12A: guard chạy / chèn lệnh lịch sử (CommandGate, ShellPromptScan, toast i18n mới); mac-cmdhist.md
-- 2026-12-21 MAC-B14B: soát P10.5/P10.13, dialog overlay chính + Tips + density/clearTerm đã nối từ MAC-WIRE / P10.5b, chỉ đóng status; mac-app-wire.md, mac-settings-theme.md
-- 2026-12-21 MAC-B14A: Usage bảng project phân trang 15 dòng (`UsagePager`), snapshot scene usage-project-table / picker, a11y row + sort; mac-usage-history.md
-- 2026-12-21 MAC-B14D: LCH-010 chọn account ở sheet New Session (pick trước khi mở, lỗi giữ sheet); head_actions / RestorePicker / TAB-011,012 xác nhận đã có; mac-launch-tabs.md
-- 2026-12-21 MAC-B14C: footer chip điện thoại (RAIL-026) + CLI cũ (FTR-004, Update / Doctor chỉ gõ) + CPU bấm mở popover + chi phí hôm nay trong popover quota; kéo hàng session vào canvas (RAIL-021) và thả lên hàng cùng project = gộp tab (RAIL-020); mac-rail-shell.md
-- 2026-12-21 MAC-B15C: ccm:dev-hold nối listen / unlisten Devices; xác nhận DEV-015 / 029 / alias / tool / confirm; menu giả lập chờ Browser pane; mac-devices.md
-- 2026-12-21 MAC-B15B: badge dock 1 nguồn (hook core, bỏ dock.update từ tray); terminal 10M-b + Inbox P4.14 xác nhận đủ, còn chip title bar + NTF-003 chờ chủ nhân; mac-app-wire.md
-- 2026-12-21 MAC-B15D: scene snapshot thêm usage, history, terminal, files, changes, workspace-canvas, shell-empty (+ width 375 / 2560 dark), `UsageModel.clock`; 26 baseline mới 4,2 MB chờ duyệt; mac-scene-snapshots.md
 - 2026-12-21 MAC-B16E: Git Log watch (FSEvents tick -> refreshIfMoved) + refs / J K / F7 xác nhận có test; launcher ghim Recent (`ccm.mac.launch.pinned.v1`), Dev URL / Trình duyệt mở bằng NSWorkspace chỉ http / https (`LaunchWebURL`); starsPanels mặc định tắt đã đúng; mac-b16e.md
 - 2026-12-21 MAC-B16B: xoá data / ghi prefs / import / xoá file chỉ 1 NSAlert core (ghi tên thiết bị + serial + pkg, `Text::who`), bỏ ConfirmCard; menu giả lập gắn Devices, URL mở bằng NSWorkspace chỉ http / https (`BrowserLink`); mac-devices-tools.md
 - 2026-12-21 MAC-B16A: NTF-003 pref `ccm.notify.group` (mặc định bật) + RAIL-018 mức thông báo project (all / waiting / off) trong menu rail, ffi `notify_level_*`, `MenuEntry.checked`; mac-notify-level.md
@@ -39,3 +31,4 @@
 - 2026-12-22 test win gộp vào `apps/win/tests/suite/main.rs` (file mới phải khai báo, `arch.rs` kiểm; test bật core thật phải để binary riêng, chung tiến trình là chập chờn), core debug chỉ giữ số dòng; giảm cache build
 - 2026-12-22 win Devices: xem DB / prefs của app, alias, tìm và nối máy, xoá dữ liệu app; win-tools.md
 - 2026-12-22 win History: tìm prompt, timeline, chưa dùng, session đã kết thúc, CSV recap; win-history.md
+- 2026-12-22 win Disk: Organize (nguồn, rules, tự động, hoàn tác, rác) và Agent data (strip, move, undo, xoá bản gốc, bỏ, huỷ) thành view riêng `vm/disk_organize.rs`, `vm/disk_agent.rs`; win-tools.md

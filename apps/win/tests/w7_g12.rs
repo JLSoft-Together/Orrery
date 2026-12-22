@@ -1,7 +1,6 @@
 use gpui::{AppContext, TestAppContext};
 use orrery_win::boot::args::StartOpts;
 use orrery_win::features::devices::{AppDataView, DevicesView, FilesSheet, Phase, Target};
-use orrery_win::features::disk::{AgentDataSheet, OrganizeSheet};
 use orrery_win::features::history::RecapSheet;
 use orrery_win::ui::kit::SheetView;
 use orrery_win::vm::channels::{ChannelHub, FakeChannels, publish};
@@ -150,59 +149,6 @@ fn app_data_needs_a_valid_package_before_any_call(cx: &mut TestAppContext) {
     view.update(cx, |v, cx| v.import(cx));
     cx.run_until_parked();
     assert_eq!(fake.calls().into_iter().find(|(c, _)| c == "ccm:appdata-import").unwrap().1, vec![json!("emu-5554"), json!("com.ex"), json!("Pixel")]);
-}
-
-#[gpui::test]
-fn organize_never_runs_without_the_confirm_step(cx: &mut TestAppContext) {
-    let fake = Arc::new(
-        FakeChannels::default()
-            .with("ccm:organize-state", json!({ "settings": { "source": "/dl", "mode": "type", "auto": false }, "sources": [{ "path": "/dl", "label": "Downloads", "ok": true }], "runs": [] }))
-            .with("ccm:organize-plan", json!({ "id": "p1", "source": "/dl", "mode": "type", "items": [{ "id": "0", "name": "a.png", "folder": "Images", "size": 5 }], "skipped": [] }))
-            .with("ccm:organize-run", json!({ "run": "r1", "moved": 1, "bytes": 5, "failed": [] }))
-            .with("ccm:organize-settings", json!({ "settings": { "source": "/dl", "mode": "month", "auto": false }, "sources": [], "runs": [] })),
-    );
-    globals(cx, fake.clone());
-    let sheet = cx.new(|cx| SheetView::new(OrganizeSheet::new(), cx));
-    cx.run_until_parked();
-    sheet.update(cx, |s, cx| s.trigger("preview", Some("/dl"), None, cx));
-    cx.run_until_parked();
-    assert_eq!(fake.called("ccm:organize-plan"), 1);
-    assert_eq!(sheet.read_with(cx, |s, _| s.model().kept()), 1);
-    sheet.update(cx, |s, cx| s.trigger("run", None, None, cx));
-    cx.run_until_parked();
-    assert_eq!(fake.called("ccm:organize-run"), 0);
-    sheet.update(cx, |s, cx| s.trigger("auto", None, None, cx));
-    cx.run_until_parked();
-    assert_eq!(fake.called("ccm:organize-settings"), 0);
-    sheet.update(cx, |s, cx| s.trigger("mode", None, None, cx));
-    cx.run_until_parked();
-    assert_eq!(fake.calls().into_iter().find(|(c, _)| c == "ccm:organize-settings").unwrap().1, vec![json!({ "mode": "month" })]);
-}
-
-#[gpui::test]
-fn agent_data_clean_rejects_a_mixed_agent_selection(cx: &mut TestAppContext) {
-    let roots = json!([
-        { "agent": "claude", "root": "/h/.claude", "exists": true, "files": 3, "bytes": 30, "groups": [{ "id": "debugLogs", "kind": "cache", "cleanable": true, "idleOnly": false, "files": 3, "bytes": 30, "entries": [] }] },
-        { "agent": "codex", "root": "/h/.codex", "exists": true, "files": 2, "bytes": 20, "groups": [{ "id": "codexLogs", "kind": "cache", "cleanable": true, "idleOnly": false, "files": 2, "bytes": 20, "entries": [] }] }
-    ]);
-    let fake = Arc::new(FakeChannels::default().with("ccm:agentdata-scan", roots).with("ccm:agentdata-clean", json!({ "ok": true, "files": 3, "bytes": 30 })));
-    globals(cx, fake.clone());
-    let sheet = cx.new(|cx| SheetView::new(AgentDataSheet::new(), cx));
-    cx.run_until_parked();
-    sheet.update(cx, |s, cx| {
-        s.toggle("claude/debugLogs", cx);
-        s.toggle("codex/codexLogs", cx);
-        s.trigger("clean", None, None, cx);
-    });
-    cx.run_until_parked();
-    assert_eq!(fake.called("ccm:agentdata-clean"), 0);
-    sheet.update(cx, |s, cx| {
-        s.toggle("codex/codexLogs", cx);
-        s.trigger("clean", None, None, cx);
-    });
-    cx.run_until_parked();
-    let call = fake.calls().into_iter().find(|(c, _)| c == "ccm:agentdata-clean").unwrap();
-    assert_eq!(call.1, vec![json!({ "agent": "claude", "groups": ["debugLogs"], "olderDays": 30.0 })]);
 }
 
 #[gpui::test]

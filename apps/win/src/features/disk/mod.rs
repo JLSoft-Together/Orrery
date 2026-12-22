@@ -1,17 +1,22 @@
 mod agentdata;
+mod agentdata_render;
 mod clean;
+mod common;
 mod map;
 mod more;
 mod organize;
-mod organize_parse;
+mod organize_lists;
+mod organize_ops;
+mod organize_render;
 mod render;
 mod snap;
 mod sunburst;
 mod view;
 
-pub use agentdata::AgentDataSheet;
+pub use agentdata::AgentDataView;
 pub use clean::{CleanSheet, DupesSheet};
+pub use common::Note;
 pub use more::{AppsSheet, MoveSheet};
-pub use organize::OrganizeSheet;
+pub use organize::{OrganizeView, Tab as OrganizeTab};
 pub use snap::SnapSheet;
 pub use view::{DiskEvent, DiskMode, DiskTool, DiskView};

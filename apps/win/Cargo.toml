@@ -25,6 +25,10 @@ name = "core_host"
 path = "tests/core_host.rs"
 
 [[test]]
+name = "disk_x3_core"
+path = "tests/disk_x3_core.rs"
+
+[[test]]
 name = "files_view8_core"
 path = "tests/files_view8_core.rs"
 

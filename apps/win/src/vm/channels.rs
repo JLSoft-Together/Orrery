@@ -158,7 +158,7 @@ pub struct Bus(pub Entity<EventBus>);
 
 impl Global for Bus {}
 
-pub const FORWARDED: [&str; 24] = [
+pub const FORWARDED: [&str; 26] = [
     "ccm:gh-event",
     "ccm:editor-save-all",
     "ccm:editor-draft-flush",
@@ -183,6 +183,8 @@ pub const FORWARDED: [&str; 24] = [
     "ccm:prompts-changed",
     "ccm:remote-changed",
     "ccm:preview-changed",
+    "ccm:agentdata-event",
+    "ccm:organize-changed",
 ];
 
 pub fn forwarded(event: &str) -> bool {

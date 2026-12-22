@@ -1,220 +1,295 @@
+use super::common::Note;
 use crate::ui::i18n::{t, t_args};
-use crate::ui::icons::Icon;
-use crate::ui::kit::{ButtonKind, SheetAct, SheetModel, SheetRow, Step};
-use crate::vm::channels::{Reply, bool_of, list_of, num_of, str_of};
+use crate::ui::kit::Dismiss;
+use crate::vm::channels::{self, ChannelEvent, Load, Reply, bool_of, num_of, str_of};
+use crate::vm::disk_agent::{self as ad, Op, Progress, Root, State};
 use crate::vm::disk_fmt::format_size;
-use gpui::{App, SharedString};
+use gpui::{App, Context, EventEmitter, FocusHandle, Focusable, Subscription};
 use serde_json::{Value, json};
+use std::collections::BTreeSet;
 
-pub const AGES: [f64; 4] = [0.0, 7.0, 30.0, 90.0];
-
-#[derive(Clone, Debug, Default, PartialEq)]
-pub struct Group {
-    pub id: String,
-    pub kind: String,
-    pub cleanable: bool,
-    pub idle_only: bool,
-    pub files: f64,
-    pub bytes: f64,
+pub struct AgentDataView {
+    pub(super) state: Load<State>,
+    pub(super) roots: Load<Vec<Root>>,
+    pub(super) picked: BTreeSet<(String, String)>,
+    pub(super) age: u32,
+    pub(super) strip_days: u32,
+    pub(super) running: Option<Op>,
+    pub(super) stopping: bool,
+    pub(super) progress: Option<Progress>,
+    pub(super) note: Option<Note>,
+    pub(super) focus: FocusHandle,
+    state_gen: u64,
+    _subs: Vec<Subscription>,
 }
 
-#[derive(Clone, Debug, Default, PartialEq)]
-pub struct Root {
-    pub agent: String,
-    pub root: String,
-    pub exists: bool,
-    pub bytes: f64,
-    pub groups: Vec<Group>,
+impl EventEmitter<Dismiss> for AgentDataView {}
+
+impl Focusable for AgentDataView {
+    fn focus_handle(&self, _: &App) -> FocusHandle {
+        self.focus.clone()
+    }
 }
 
-pub fn parse_roots(v: &Value) -> Vec<Root> {
-    v.as_array()
-        .map(|a| {
-            a.iter()
-                .filter_map(|r| {
-                    Some(Root {
-                        agent: str_of(r, "agent")?.to_owned(),
-                        root: str_of(r, "root").unwrap_or("").to_owned(),
-                        exists: bool_of(r, "exists"),
-                        bytes: num_of(r, "bytes").unwrap_or(0.0),
-                        groups: list_of(r, "groups")
-                            .iter()
-                            .filter_map(|g| {
-                                Some(Group {
-                                    id: str_of(g, "id")?.to_owned(),
-                                    kind: str_of(g, "kind").unwrap_or("").to_owned(),
-                                    cleanable: bool_of(g, "cleanable"),
-                                    idle_only: bool_of(g, "idleOnly"),
-                                    files: num_of(g, "files").unwrap_or(0.0),
-                                    bytes: num_of(g, "bytes").unwrap_or(0.0),
-                                })
-                            })
-                            .collect(),
-                    })
-                })
-                .collect()
-        })
-        .unwrap_or_default()
-}
-
-pub fn row_id(agent: &str, group: &str) -> String {
-    format!("{agent}/{group}")
-}
-
-pub fn split_ids(ids: &[String]) -> Option<(String, Vec<String>)> {
-    let mut agent: Option<String> = None;
-    let mut groups = Vec::new();
-    for id in ids {
-        let (a, g) = id.split_once('/')?;
-        if agent.as_deref().is_some_and(|x| x != a) {
-            return None;
+impl AgentDataView {
+    pub fn new(cx: &mut Context<Self>) -> AgentDataView {
+        let mut subs = Vec::new();
+        if let Some(bus) = channels::bus(cx) {
+            subs.push(cx.subscribe(&bus, |this: &mut AgentDataView, _, ev: &ChannelEvent, cx| this.on_event(ev, cx)));
         }
-        agent = Some(a.to_owned());
-        groups.push(g.to_owned());
-    }
-    agent.map(|a| (a, groups))
-}
-
-pub fn next_age(cur: f64) -> f64 {
-    let i = AGES.iter().position(|a| (*a - cur).abs() < 0.5).unwrap_or(0);
-    AGES[(i + 1) % AGES.len()]
-}
-
-pub fn kind_key(kind: &str) -> &'static str {
-    match kind {
-        "history" => "disk.agent.kind.history",
-        "cache" => "disk.agent.kind.cache",
-        "program" => "disk.agent.kind.program",
-        "config" => "disk.agent.kind.config",
-        _ => "disk.agent.kind.unknown",
-    }
-}
-
-pub struct AgentDataSheet {
-    pub roots: Vec<Root>,
-    pub age: f64,
-}
-
-impl AgentDataSheet {
-    pub fn new() -> AgentDataSheet {
-        AgentDataSheet { roots: Vec::new(), age: 30.0 }
-    }
-
-    fn total(&self) -> f64 {
-        self.roots.iter().map(|r| r.bytes).sum()
-    }
-}
-
-impl Default for AgentDataSheet {
-    fn default() -> Self {
-        AgentDataSheet::new()
-    }
-}
-
-impl SheetModel for AgentDataSheet {
-    fn id(&self) -> &'static str {
-        "agentdata"
-    }
-    fn icon(&self) -> Icon {
-        Icon::Agent
-    }
-    fn title(&self, cx: &App) -> SharedString {
-        t(cx, "disk.agent.title")
-    }
-    fn wide(&self) -> bool {
-        true
-    }
-    fn load(&self) -> Option<(&'static str, Vec<Value>)> {
-        Some(("ccm:agentdata-scan", Vec::new()))
-    }
-    fn parse(&mut self, v: &Value) -> bool {
-        self.roots = parse_roots(v);
-        false
-    }
-    fn hint(&self, cx: &App) -> Option<SharedString> {
-        Some(t_args(cx, "disk.agent.hint", &[("size", format_size(Some(self.total()))), ("days", format!("{:.0}", self.age))]))
-    }
-    fn rows(&self, cx: &App) -> Vec<SheetRow> {
-        let mut out = Vec::new();
-        for r in &self.roots {
-            for g in &r.groups {
-                out.push(SheetRow {
-                    id: row_id(&r.agent, &g.id),
-                    title: g.id.clone(),
-                    detail: Some(format!("{} ({:.0})", t(cx, kind_key(&g.kind)), g.files)),
-                    meta: Some(format_size(Some(g.bytes))),
-                    badge: g.idle_only.then(|| t(cx, "disk.agent.idleOnly")),
-                    selectable: g.cleanable && r.exists,
-                    group: Some(format!("{} {}", r.agent, r.root)),
-                    ..Default::default()
-                });
-            }
-        }
-        out
-    }
-    fn foot(&self, sel: &[String], _: &str, cx: &App) -> Vec<SheetAct> {
-        vec![
-            SheetAct::new("scan", t(cx, "disk.agent.scan"), ButtonKind::Ghost).icon(Icon::Refresh),
-            SheetAct::new("age", t_args(cx, "disk.agent.age", &[("days", format!("{:.0}", self.age))]), ButtonKind::Secondary),
-            SheetAct::new("clean", t_args(cx, "disk.agent.clean", &[("count", sel.len().to_string())]), ButtonKind::Danger).icon(Icon::Trash).enabled(!sel.is_empty()),
-        ]
-    }
-    fn act(&mut self, act: &str, _: Option<&str>, sel: &[String], _: &str, cx: &App) -> Step {
-        match act {
-            "scan" => Step::Reload,
-            "age" => {
-                self.age = next_age(self.age);
-                Step::Nothing
-            }
-            "clean" => match split_ids(sel) {
-                Some((agent, groups)) => Step::Call { channel: "ccm:agentdata-clean", args: vec![json!({ "agent": agent, "groups": groups, "olderDays": self.age })] },
-                None => Step::Note(t(cx, "disk.agent.oneAgent")),
-            },
-            _ => Step::Nothing,
-        }
-    }
-    fn replied(&mut self, _: &str, reply: &Reply, cx: &App) -> Step {
-        let v = match reply {
-            Ok(v) => v,
-            Err(e) => return Step::Note(t_args(cx, e.key(), &[("detail", e.detail())])),
+        let mut v = AgentDataView {
+            state: Load::Idle,
+            roots: Load::Idle,
+            picked: BTreeSet::new(),
+            age: 30,
+            strip_days: 30,
+            running: None,
+            stopping: false,
+            progress: None,
+            note: None,
+            focus: cx.focus_handle(),
+            state_gen: 0,
+            _subs: subs,
         };
-        if bool_of(v, "ok") {
-            return Step::Seq(vec![
-                Step::Note(t_args(cx, "disk.agent.cleaned", &[("files", format!("{:.0}", num_of(v, "files").unwrap_or(0.0))), ("size", format_size(num_of(v, "bytes")))])),
-                Step::Reload,
-            ]);
+        v.load(cx);
+        v.scan(cx);
+        v
+    }
+
+    pub fn state(&self) -> Option<&State> {
+        self.state.ready()
+    }
+
+    pub fn roots(&self) -> Option<&Vec<Root>> {
+        self.roots.ready()
+    }
+
+    pub fn running(&self) -> Option<Op> {
+        self.running
+    }
+
+    pub fn progress(&self) -> Option<&Progress> {
+        self.progress.as_ref()
+    }
+
+    pub fn note(&self) -> Option<&Note> {
+        self.note.as_ref()
+    }
+
+    pub fn busy(&self) -> bool {
+        self.running.is_some() || self.state().is_some_and(|s| s.busy.is_some())
+    }
+
+    pub fn refresh(&mut self, cx: &mut Context<Self>) {
+        self.note = None;
+        self.load(cx);
+        self.scan(cx);
+    }
+
+    fn load(&mut self, cx: &mut Context<Self>) {
+        self.state_gen += 1;
+        let turn = self.state_gen;
+        if self.state.ready().is_none() {
+            self.state = Load::Loading;
         }
-        let procs = list_of(v, "procs").len();
-        if procs > 0 {
-            return Step::Note(t_args(cx, "disk.agent.running", &[("count", procs.to_string())]));
+        channels::request(cx, "ccm:agentdata-state", Vec::new(), move |this, r, cx| {
+            if this.state_gen != turn {
+                return;
+            }
+            match r {
+                Ok(v) => match ad::parse_state(&v) {
+                    Some(s) => this.state = Load::Ready(s),
+                    None => this.state = Load::Failed(channels::ChannelError::Failed(t(cx, "disk.agent.err.failed").to_string())),
+                },
+                Err(e) => this.state = Load::Failed(e),
+            }
+            cx.notify();
+        });
+        cx.notify();
+    }
+
+    fn scan(&mut self, cx: &mut Context<Self>) {
+        if self.running.is_some() {
+            return;
         }
-        Step::Note(t_args(cx, "disk.agent.failed", &[("error", str_of(v, "error").unwrap_or("unknown").to_owned())]))
-    }
-    fn empty(&self, cx: &App) -> (SharedString, SharedString) {
-        (t(cx, "disk.agent.emptyTitle"), t(cx, "disk.agent.emptyBody"))
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn scan_rows_only_let_cleanable_groups_be_picked() {
-        let mut s = AgentDataSheet::new();
-        s.parse(&json!([{ "agent": "claude", "root": "/h/.claude", "exists": true, "files": 5, "bytes": 100, "groups": [
-            { "id": "debugLogs", "kind": "cache", "cleanable": true, "idleOnly": false, "files": 3, "bytes": 60, "entries": [] },
-            { "id": "transcripts", "kind": "history", "cleanable": false, "idleOnly": false, "files": 2, "bytes": 40, "entries": [] }] }]));
-        assert_eq!(s.roots.len(), 1);
-        assert_eq!(s.total(), 100.0);
-        assert_eq!(s.roots[0].groups.iter().filter(|g| g.cleanable).count(), 1);
+        if self.roots.ready().is_none() {
+            self.roots = Load::Loading;
+        }
+        self.start(Op::Scan, Vec::new(), cx);
     }
 
-    #[test]
-    fn clean_request_needs_one_agent_and_a_valid_age() {
-        assert_eq!(split_ids(&["claude/a".into(), "claude/b".into()]), Some(("claude".into(), vec!["a".into(), "b".into()])));
-        assert_eq!(split_ids(&["claude/a".into(), "codex/b".into()]), None);
-        assert_eq!(split_ids(&[]), None);
-        assert_eq!([30.0, 90.0, 0.0, 7.0].map(next_age), [90.0, 0.0, 7.0, 30.0]);
+    fn start(&mut self, op: Op, args: Vec<Value>, cx: &mut Context<Self>) {
+        self.running = Some(op);
+        self.stopping = false;
+        self.progress = None;
+        channels::request(cx, op.channel(), args, move |this, r, cx| this.finished(op, r, cx));
+        cx.notify();
+    }
+
+    fn finished(&mut self, op: Op, reply: Reply, cx: &mut Context<Self>) {
+        let stopped = std::mem::take(&mut self.stopping);
+        self.running = None;
+        self.progress = None;
+        if op == Op::Scan {
+            self.scanned(reply, stopped, cx);
+        } else {
+            self.outcome(op, reply, stopped, cx);
+        }
+        cx.notify();
+    }
+
+    fn scanned(&mut self, reply: Reply, stopped: bool, cx: &mut Context<Self>) {
+        match reply {
+            Ok(v) => match ad::parse_roots(&v) {
+                Some(roots) => {
+                    self.picked.retain(|(agent, group)| roots.iter().any(|r| &r.agent == agent && r.groups.iter().any(|g| &g.id == group && g.cleanable)));
+                    self.roots = Load::Ready(roots);
+                }
+                None => {
+                    if self.roots.ready().is_none() {
+                        self.roots = Load::Idle;
+                    }
+                    self.note = Some(Note::bad(t(cx, if stopped { "disk.agent.scanStopped" } else { "disk.agent.err.busy" })));
+                    self.load(cx);
+                }
+            },
+            Err(e) => self.roots = Load::Failed(e),
+        }
+    }
+
+    fn outcome(&mut self, op: Op, reply: Reply, stopped: bool, cx: &mut Context<Self>) {
+        let mut rescan = stopped;
+        self.note = Some(match reply {
+            Err(e) => Note::bad(t_args(cx, e.key(), &[("detail", e.detail())])),
+            Ok(v) => {
+                rescan |= bool_of(&v, "ok") || str_of(&v, "error") == Some("failed");
+                Self::outcome_note(op, &v, stopped, cx)
+            }
+        });
+        if op == Op::Clean && rescan {
+            self.picked.clear();
+        }
+        self.load(cx);
+        if rescan {
+            self.scan(cx);
+        }
+    }
+
+    fn outcome_note(op: Op, v: &Value, stopped: bool, cx: &App) -> Note {
+        let files = num_of(v, "files").unwrap_or(0.0);
+        let skipped = num_of(v, "skipped").unwrap_or(0.0);
+        let args = [("files", format!("{files:.0}")), ("size", format_size(num_of(v, "bytes").or(Some(0.0)))), ("path", str_of(v, "path").unwrap_or("").to_owned()), ("procs", ad::procs_label(v))];
+        if !bool_of(v, "ok") {
+            let code = str_of(v, "error").unwrap_or("failed");
+            let key = match (code, op) {
+                ("cancelled", _) => op.stopped_key(stopped),
+                ("failed", Op::Strip) if stopped => op.stopped_key(stopped),
+                ("failed", Op::Delete) => "disk.agent.err.deleteFailed",
+                ("failed", Op::Strip) => "disk.agent.err.stripFailed",
+                _ => ad::error_key(code),
+            };
+            return Note::bad(t_args(cx, key, &args));
+        }
+        let key = match op {
+            Op::Clean => "disk.agent.done.clean",
+            Op::Strip => "disk.agent.done.strip",
+            Op::Move => "disk.agent.done.move",
+            Op::Undo => "disk.agent.done.undo",
+            Op::Delete => "disk.agent.done.delete",
+            Op::Discard | Op::Scan => "disk.agent.done.discard",
+        };
+        let mut text = t_args(cx, key, &args).to_string();
+        if skipped > 0.0 {
+            text = format!("{text} {}", t_args(cx, "disk.agent.skipped", &[("count", format!("{skipped:.0}"))]));
+        }
+        let partial = stopped && matches!(op, Op::Clean | Op::Strip | Op::Delete);
+        if partial {
+            text = format!("{text} {}", t(cx, "disk.agent.stoppedEarly"));
+        }
+        Note { text: text.into(), error: partial }
+    }
+
+    pub fn cancel(&mut self, cx: &mut Context<Self>) {
+        if !self.busy() || self.stopping {
+            return;
+        }
+        self.stopping = self.running.is_some();
+        channels::request(cx, "ccm:agentdata-cancel", Vec::new(), |this, r, cx| {
+            if this.running.is_none() {
+                this.load(cx);
+            }
+            match r {
+                Ok(v) if v.as_bool() == Some(false) => this.stopping = false,
+                Ok(_) => {}
+                Err(e) => {
+                    this.stopping = false;
+                    this.note = Some(Note::bad(t_args(cx, e.key(), &[("detail", e.detail())])));
+                }
+            }
+            cx.notify();
+        });
+        cx.notify();
+    }
+
+    fn on_event(&mut self, ev: &ChannelEvent, cx: &mut Context<Self>) {
+        if ev.name != "ccm:agentdata-event" {
+            return;
+        }
+        let Some(p) = ad::parse_progress(&ev.payload) else { return };
+        let ours = match self.running {
+            Some(op) => op.progress_op() == p.op,
+            None => self.state().is_some_and(|s| s.busy.is_some()),
+        };
+        if ours {
+            self.progress = Some(p);
+            cx.notify();
+        }
+    }
+
+    pub fn can(&self, op: Op, agent: &str) -> bool {
+        !self.busy() && self.state().and_then(|s| s.places.iter().find(|p| p.agent == agent)).is_some_and(|p| p.allows(op)) && (op != Op::Clean || !self.groups_of(agent).is_empty())
+    }
+
+    pub fn groups_of(&self, agent: &str) -> Vec<String> {
+        self.picked.iter().filter(|(a, _)| a == agent).map(|(_, g)| g.clone()).collect()
+    }
+
+    pub fn act(&mut self, op: Op, agent: &str, cx: &mut Context<Self>) {
+        if !self.can(op, agent) {
+            return;
+        }
+        let arg = match op {
+            Op::Scan => return,
+            Op::Clean => json!({ "agent": agent, "groups": self.groups_of(agent), "olderDays": self.age }),
+            Op::Strip => json!({ "minDays": self.strip_days }),
+            Op::Move | Op::Undo | Op::Delete | Op::Discard => json!({ "agent": agent }),
+        };
+        self.note = None;
+        self.start(op, vec![arg], cx);
+    }
+
+    pub fn toggle(&mut self, agent: &str, group: &str, cx: &mut Context<Self>) {
+        if self.busy() {
+            return;
+        }
+        let key = (agent.to_owned(), group.to_owned());
+        if !self.picked.remove(&key) {
+            self.picked.insert(key);
+        }
+        cx.notify();
+    }
+
+    pub fn set_age(&mut self, days: u32, cx: &mut Context<Self>) {
+        if ad::AGES.contains(&days) {
+            self.age = days;
+            cx.notify();
+        }
+    }
+
+    pub fn set_strip_days(&mut self, days: u32, cx: &mut Context<Self>) {
+        if ad::STRIP_AGES.contains(&days) {
+            self.strip_days = days;
+            cx.notify();
+        }
     }
 }

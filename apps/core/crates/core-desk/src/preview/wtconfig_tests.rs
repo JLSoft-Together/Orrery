@@ -174,6 +174,10 @@ fn cleanup_is_refused_for_main_unknown_and_dirty_worktrees() {
     assert_eq!(cleanup_target(&dir, &json!("-x")).err().map(|e| e.0), Some("unknown"));
     let t = cleanup_target(&dir, &json!("feat")).expect("clean worktree");
     assert_eq!(t.cleanup, ["echo bye"]);
+    for bad in ["{ not json", r#"{"cleanup": "echo bye"}"#] {
+        fs::write(main.join(FILE), bad).unwrap();
+        assert_eq!(cleanup_target(&dir, &json!("feat")).err().map(|e| e.0), Some("config"), "{bad}");
+    }
     fs::write(wt.join("new.txt"), "x").unwrap();
     assert_eq!(cleanup_target(&dir, &json!("feat")).err().map(|e| e.0), Some("dirty"));
     let _ = fs::remove_dir_all(&base);

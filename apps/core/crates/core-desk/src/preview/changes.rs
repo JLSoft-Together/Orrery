@@ -477,9 +477,18 @@ fn failed(detail: &str) -> Value {
 
 pub fn discard_file(root: &str, rel: &Value, trash: &dyn Fn(&str) -> Result<(), String>) -> Value {
     let Some(safe) = safe_repo_path(root, rel) else { return err("denied") };
-    let Some(entry) = entry_for(root, &safe.rel) else { return err("stale") };
+    let Some(mut entry) = entry_for(root, &safe.rel) else { return err("stale") };
     if entry.kind == "conflict" {
         return err("conflict");
+    }
+    if entry.kind == "added" {
+        let all = exec_git(Path::new(root), &["status", "--porcelain=v2", "-z", "--untracked-files=no"], &ExecOpts::timeout(20_000));
+        if !all.ok() {
+            return failed(&all.stderr);
+        }
+        if let Some(e) = parse_status_v2(&all.stdout).entries.into_iter().find(|e| e.path == safe.rel && e.kind == "renamed") {
+            entry = e;
+        }
     }
     let trash_if_there = |abs: &str| -> Value {
         if std::fs::symlink_metadata(abs).is_err() {
@@ -502,7 +511,12 @@ pub fn discard_file(root: &str, rel: &Value, trash: &dyn Fn(&str) -> Result<(), 
         let trashed = trash_if_there(&safe.abs);
         let Some(orig) = entry.orig_path.as_ref().filter(|_| trashed["ok"] == json!(true)) else { return trashed };
         let Some(orig) = safe_repo_path(root, &json!(orig)) else { return err("denied") };
-        let res = exec_git(r, &["restore", "--source=HEAD", "--staged", "--worktree", "--", &orig.rel], &ExecOpts::default());
+        let mut args = vec!["restore", "--source=HEAD", "--staged"];
+        if std::fs::symlink_metadata(&orig.abs).is_err() {
+            args.push("--worktree");
+        }
+        args.extend(["--", &orig.rel]);
+        let res = exec_git(r, &args, &ExecOpts::default());
         return if res.ok() { json!({"ok": true}) } else { failed(&res.stderr) };
     }
     let res = exec_git(r, &["restore", "--source=HEAD", "--staged", "--worktree", "--", &entry.path], &ExecOpts::default());
@@ -564,5 +578,39 @@ mod tests {
         assert!(hunk_patch_for("a", &json!("@@ -1,2 +1,2 @@\n a\n")).is_none());
         assert_eq!(new_file_diff("n", "x\ny"), "diff --git a/n b/n\nnew file mode 100644\n--- /dev/null\n+++ b/n\n@@ -0,0 +1,2 @@\n+x\n+y\n\\ No newline at end of file\n");
         assert_eq!(new_file_diff("n", ""), "diff --git a/n b/n\nnew file mode 100644\n");
+    }
+
+    fn renamed_repo(tag: &str) -> std::path::PathBuf {
+        let dir = std::env::temp_dir().join(format!("orrery-discard-{tag}-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let git = |args: &[&str]| assert!(exec_git(&dir, args, &ExecOpts::default()).ok(), "{args:?}");
+        git(&["init", "-q", "-b", "main"]);
+        for (k, v) in [("user.email", "t@example.com"), ("user.name", "t"), ("commit.gpgsign", "false"), ("core.autocrlf", "false")] {
+            git(&["config", k, v]);
+        }
+        std::fs::write(dir.join("old.txt"), "one\ntwo\nthree\n").unwrap();
+        git(&["add", "-A"]);
+        git(&["commit", "-q", "-m", "base"]);
+        git(&["mv", "old.txt", "new.txt"]);
+        dir
+    }
+
+    #[test]
+    fn discarding_a_staged_rename_brings_the_old_name_back_and_keeps_a_newer_file_there() {
+        for newer in [false, true] {
+            let dir = renamed_repo(if newer { "newer" } else { "plain" });
+            if newer {
+                std::fs::write(dir.join("old.txt"), "only copy\n").unwrap();
+            }
+            let root = dir.to_string_lossy().into_owned();
+            let res = discard_file(&root, &json!("new.txt"), &|p| std::fs::remove_file(p).map_err(|e| e.to_string()));
+            assert_eq!(res, json!({"ok": true}));
+            assert!(!dir.join("new.txt").exists());
+            assert_eq!(std::fs::read_to_string(dir.join("old.txt")).unwrap(), if newer { "only copy\n" } else { "one\ntwo\nthree\n" });
+            let left = exec_git(&dir, &["status", "--porcelain"], &ExecOpts::default()).stdout;
+            assert_eq!(left.trim_end(), if newer { " M old.txt" } else { "" });
+            let _ = std::fs::remove_dir_all(&dir);
+        }
     }
 }

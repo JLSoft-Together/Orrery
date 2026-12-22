@@ -23,7 +23,7 @@ struct GitLogSide: View {
     private var files: some View {
         VStack(spacing: 0) {
             HStack {
-                if model.detail != nil { SectionLabel(L.f("log.details.files", model.files.count)) }
+                if model.detail != nil { SectionLabel(L.n("log.details.files", model.files.count)) }
                 Spacer(minLength: 0)
             }
             .padding(.horizontal, Space.md)

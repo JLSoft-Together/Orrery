@@ -45,7 +45,7 @@ struct GroupFrameView: View {
         return VStack(spacing: Space.md) {
             IconButton(.chevronRight, label: L.s("ws.frame.unfold"), size: .sm, id: "ws-frame-unfold-\(frame.project)", action: onFold)
             Circle().fill(tone.color).frame(width: Size.dot, height: Size.dot)
-            KitText(L.f("ws.frame.count", frame.keys.count), .small, tone: .tertiary)
+            KitText(L.n("ws.frame.count", frame.keys.count), .small, tone: .tertiary)
             KitText(title, .smallStrong, truncation: .tail)
                 .fixedSize()
                 .frame(width: length, height: Size.frameRail)
@@ -74,7 +74,7 @@ struct GroupFrameView: View {
                         editing = true
                     }
             }
-            KitText(L.f("ws.frame.count", frame.keys.count), .small, tone: .tertiary)
+            KitText(L.n("ws.frame.count", frame.keys.count), .small, tone: .tertiary)
             Spacer(minLength: 0)
             IconButton(frame.folded ? .chevronDown : .chevronUp, label: L.s(frame.folded ? "ws.frame.unfold" : "ws.frame.fold"), size: .sm, id: "ws-frame-fold-\(frame.project)", action: onFold)
             MenuButton(.more, label: L.s("ws.frame.menu"), entries: menu)

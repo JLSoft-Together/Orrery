@@ -41,7 +41,7 @@ extension AppModel {
         let byKey = Dictionary(rows.map { ($0.entry.key, $0) }, uniquingKeysWith: { a, _ in a })
         let ranked: [PaletteItem] = ProjectSwitch.rank(rows.map(\.entry), mru: projectMRU.keys, query: "").compactMap { e in
             guard let row = byKey[e.key] else { return nil }
-            var parts = [row.machine.isEmpty ? nil : row.machine, row.worktree, L.f("projects.sessions", e.tabCount)].compactMap { $0 }
+            var parts = [row.machine.isEmpty ? nil : row.machine, row.worktree, L.n("projects.sessions", e.tabCount)].compactMap { $0 }
             if e.needs > 0 { parts.append(L.f("projects.needs", e.needs)) }
             if e.open { parts.append(L.s("projects.open")) }
             let ref = row.ref

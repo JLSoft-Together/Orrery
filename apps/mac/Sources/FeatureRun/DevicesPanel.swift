@@ -21,7 +21,6 @@ public struct DevicesPanel: View {
                 if model.addOpen { DeviceConnectBar(model: model) }
                 status
                 list
-                if !embedded { KitText(L.s("devices.gaps"), .caption, tone: .tertiary, lines: 2) }
             }
         }
         .task {

@@ -91,6 +91,13 @@ final class DiskLogicTests: XCTestCase {
 
     func testFixturesParse() {
         XCTAssertEqual(DiskDTO.volumes(DiskFixtures.replies["ccm:diskmap-volumes"]!).count, 2)
+        func volume(_ mount: String, _ label: String = "") -> DiskVolume {
+            DiskVolume(mount: mount, label: label, fs: "apfs", kind: "ssd", network: false, total: 1, free: 1)
+        }
+        let mounts = ["/", "/Volumes/Data", "/Volumes/Recovery", "/System/Volumes/VM", "/private/var/run/x", "/Library/Developer/CoreSimulator/Volumes/iOS", "/Users/a/Library/Developer/CoreSimulator/x"]
+        XCTAssertEqual(mounts.map { volume($0) }.filter { !$0.isSystem }.map(\.mount), ["/", "/Volumes/Data"])
+        XCTAssertEqual(volume("/", "/").title, "/")
+        XCTAssertEqual(volume("/Volumes/Data", "Data").title, "Data (/Volumes/Data)")
         XCTAssertEqual(DiskDTO.children(DiskFixtures.replies["ccm:diskmap-children"]!)?.items.count, 9)
         XCTAssertEqual(DiskDTO.search(DiskFixtures.replies["ccm:diskmap-search"]!).items.count, 2)
     }

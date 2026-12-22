@@ -69,6 +69,7 @@ public struct NewSessionSheet: View {
                         }
                     )
                 }
+                .frame(minWidth: Dim.Launch.modelMin)
             }
             accountGroup
             templatesGroup

@@ -13410,6 +13410,13 @@
         }
       }
     },
+    "status.hosts.one": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "%lld host" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "%lld máy" } }
+      }
+    },
     "status.idle": {
       "extractionState": "manual",
       "localizations": {
@@ -13580,6 +13587,13 @@
         }
       }
     },
+    "status.sessions.one": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "%lld session" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "%lld session" } }
+      }
+    },
     "status.stale": {
       "extractionState": "manual",
       "localizations": {
@@ -13612,6 +13626,13 @@
             "value": "%lld terminal"
           }
         }
+      }
+    },
+    "status.terminals.one": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "%lld terminal" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "%lld terminal" } }
       }
     },
     "status.unknown": {
@@ -14419,6 +14440,13 @@
             "value": "%d pane"
           }
         }
+      }
+    },
+    "ws.frame.count.one": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "%d pane" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "%d pane" } }
       }
     },
     "ws.frame.menu": {
@@ -21935,6 +21963,13 @@
         }
       }
     },
+    "projects.sessions.one": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "%d session" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "%d session" } }
+      }
+    },
     "projects.needs": {
       "extractionState": "manual",
       "localizations": {
@@ -23346,6 +23381,13 @@
         }
       }
     },
+    "ws.layouts.panes.one": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "%d pane" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "%d pane" } }
+      }
+    },
     "ws.layouts.open": {
       "extractionState": "manual",
       "localizations": {
@@ -24179,6 +24221,13 @@
         }
       }
     },
+    "quit.running.one": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "%d pane is still running. Quitting closes it." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "%d pane vẫn đang chạy. Thoát sẽ đóng chúng." } }
+      }
+    },
     "quit.confirm": {
       "extractionState": "manual",
       "localizations": {
@@ -25003,6 +25052,13 @@
         }
       }
     },
+    "run.lines.one": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "%lld line" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "%lld dòng" } }
+      }
+    },
     "run.hint": {
       "extractionState": "manual",
       "localizations": {
@@ -25560,23 +25616,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dừng"
-          }
-        }
-      }
-    },
-    "devices.gaps": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Screenshots, UI test and performance tools are not on this page yet."
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Chụp màn hình, UI test và đo hiệu năng chưa có ở trang này."
           }
         }
       }
@@ -34561,6 +34600,13 @@
         "vi": { "stringUnit": { "state": "translated", "value": "Khôi phục %d tab" } }
       }
     },
+    "restore.run.one": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Restore %d tab" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Khôi phục %d tab" } }
+      }
+    },
     "restore.skip": {
       "extractionState": "manual",
       "localizations": {
@@ -34572,6 +34618,13 @@
       "extractionState": "manual",
       "localizations": {
         "en": { "stringUnit": { "state": "translated", "value": "%d tabs" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "%d tab" } }
+      }
+    },
+    "restore.tabs.one": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "%d tab" } },
         "vi": { "stringUnit": { "state": "translated", "value": "%d tab" } }
       }
     },
@@ -34852,13 +34905,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Group by %@"
+            "value": "Group: %@"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nhóm theo %@"
+            "value": "Nhóm: %@"
           }
         }
       }
@@ -34869,13 +34922,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Group by %1$@, project %2$@"
+            "value": "Group: %1$@, project %2$@"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nhóm theo %1$@, project %2$@"
+            "value": "Nhóm: %1$@, project %2$@"
           }
         }
       }
@@ -35592,6 +35645,13 @@
             "value": "%d file"
           }
         }
+      }
+    },
+    "board.done.files.one": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "%d file" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "%d file" } }
       }
     },
     "rail.filter.placeholder": {
@@ -43692,6 +43752,13 @@
             "value": "%d tệp"
           }
         }
+      }
+    },
+    "log.details.files.one": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "%d file" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "%d tệp" } }
       }
     },
     "log.details.noFiles": {

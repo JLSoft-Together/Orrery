@@ -3,7 +3,7 @@ import OrreryUI
 
 enum QuitGuard {
     static func message(running: Int) -> String? {
-        running > 0 ? L.f("quit.running", running) : nil
+        running > 0 ? L.n("quit.running", running) : nil
     }
 
     static func unanswered(running: Int, unsaved: Int) -> String {

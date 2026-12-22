@@ -16,7 +16,12 @@ public struct DiskVolume: Sendable, Equatable, Identifiable {
         return min(max((total - free) / total * 100, 0), 100)
     }
 
-    public var title: String { label.isEmpty ? mount : "\(label) (\(mount))" }
+    public var title: String { label.isEmpty || label == mount ? mount : "\(label) (\(mount))" }
+
+    public var isSystem: Bool {
+        mount == "/Volumes/Recovery" || mount.contains("/Library/Developer/")
+            || ["/System/", "/private/", "/dev"].contains { mount.hasPrefix($0) }
+    }
 }
 
 public struct DiskEntry: Sendable, Equatable, Identifiable {

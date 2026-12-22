@@ -42,7 +42,7 @@ public struct RestorePickerDialog: View {
     }
 
     private func primaryTitle(_ picker: RestorePicker) -> String {
-        picker.runCount > 0 ? L.f("restore.run", picker.runCount) : L.s("restore.layoutOnly")
+        picker.runCount > 0 ? L.n("restore.run", picker.runCount) : L.s("restore.layoutOnly")
     }
 
     private func row(_ project: RestoreProject, _ picker: RestorePicker) -> some View {
@@ -56,7 +56,7 @@ public struct RestorePickerDialog: View {
             }
         } extra: {
             if gone { Tag(L.s("restore.gone"), tone: .status(.waiting)) }
-            Tag(L.f("restore.tabs", project.tabs))
+            Tag(L.n("restore.tabs", project.tabs))
         } trailing: {
         }
         .disabled(gone)

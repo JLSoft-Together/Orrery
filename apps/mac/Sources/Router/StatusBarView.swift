@@ -27,9 +27,9 @@ struct StatusBarView: View {
             SysChip(app: app)
             Hairline(vertical: true, length: Space.xxl)
             item(.ram, L.f("status.ram", ramMB))
-            item(.terminal, L.f("status.terminals", app.workspace.layout.allTabs.count))
-            item(.sessions, L.f("status.sessions", state.terminals.count))
-            item(.hosts, L.f("status.hosts", 1 + app.hub.peers.filter { $0.info.reach == .online }.count))
+            item(.terminal, L.n("status.terminals", app.workspace.layout.allTabs.count))
+            item(.sessions, L.n("status.sessions", state.terminals.count))
+            item(.hosts, L.n("status.hosts", 1 + app.hub.peers.filter { $0.info.reach == .online }.count))
         }
         .padding(.horizontal, Dim.StatusBar.padX)
         .frame(height: Dim.StatusBar.height)

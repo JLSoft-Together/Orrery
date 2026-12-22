@@ -70,7 +70,7 @@ public final class DiskModel {
         async let vols = hub.call("ccm:diskmap-volumes", [])
         async let stat = hub.call("ccm:diskmap-status", [])
         let (v, s) = await (vols, stat)
-        volumes = Load.from(v, DiskDTO.volumes)
+        volumes = Load.from(v) { DiskDTO.volumes($0).filter { !$0.isSystem } }
         status = Load.from(s, DiskDTO.status)
         if let p = path {
             await open(p)

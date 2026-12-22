@@ -56,6 +56,19 @@ public struct AppKitAXNode: E2EAXNode {
         ((get("accessibilityChildren") as? [Any]) ?? []).compactMap { ($0 as? NSObject).map { AppKitAXNode($0) } }
     }
 
+    func child(id: String) -> AppKitAXNode? {
+        if axIdentifier == id { return self }
+        for case let c as AppKitAXNode in axChildren {
+            if let hit = c.child(id: id) { return hit }
+        }
+        return nil
+    }
+
+    func press() -> Bool {
+        guard object.responds(to: NSSelectorFromString("accessibilityPerformPress")) else { return false }
+        return (object as AnyObject).accessibilityPerformPress?() ?? false
+    }
+
     public static func enableAccessibility() {
         NSApp.accessibilitySetValue(true, forAttribute: NSAccessibility.Attribute(rawValue: "AXEnhancedUserInterface"))
     }

@@ -6,6 +6,13 @@ import Router
 
 @MainActor
 enum E2EAttach {
+    static func resetPrefs() {
+        #if ORRERY_E2E
+        guard E2EEnv.parse({ ProcessInfo.processInfo.environment[$0] }) != nil, let id = Bundle.main.bundleIdentifier, id == "dev.ccm.orrery.shell" else { return }
+        UserDefaults.standard.removePersistentDomain(forName: id)
+        #endif
+    }
+
     static func install(_ controller: AppController) {
         #if ORRERY_E2E
         let env = ProcessInfo.processInfo.environment

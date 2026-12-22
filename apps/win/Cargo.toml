@@ -21,8 +21,32 @@ name = "suite"
 path = "tests/suite/main.rs"
 
 [[test]]
-name = "suite_core"
-path = "tests/suite_core/main.rs"
+name = "core_host"
+path = "tests/core_host.rs"
+
+[[test]]
+name = "files_view8_core"
+path = "tests/files_view8_core.rs"
+
+[[test]]
+name = "fix_1216_core"
+path = "tests/fix_1216_core.rs"
+
+[[test]]
+name = "host_ui"
+path = "tests/host_ui.rs"
+
+[[test]]
+name = "settings_access9_core"
+path = "tests/settings_access9_core.rs"
+
+[[test]]
+name = "toast_reply"
+path = "tests/toast_reply.rs"
+
+[[test]]
+name = "vm_frames"
+path = "tests/vm_frames.rs"
 
 [[test]]
 name = "boot"

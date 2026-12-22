@@ -1,6 +1,6 @@
 use gpui::{AppContext, TestAppContext};
 use orrery_win::boot::args::StartOpts;
-use orrery_win::features::devices::{AppDataSheet, DevicesView, FilesSheet, Phase, Target};
+use orrery_win::features::devices::{AppDataView, DevicesView, FilesSheet, Phase, Target};
 use orrery_win::features::disk::{AgentDataSheet, OrganizeSheet};
 use orrery_win::features::history::RecapSheet;
 use orrery_win::ui::kit::SheetView;
@@ -133,19 +133,21 @@ fn files_sheet_lists_enters_and_sends_core_requests(cx: &mut TestAppContext) {
 fn app_data_needs_a_valid_package_before_any_call(cx: &mut TestAppContext) {
     let fake = Arc::new(FakeChannels::default().with("ccm:appdata-list", json!({ "ok": true, "pkg": "com.ex", "databases": [{ "name": "a.db", "size": 9 }], "prefs": [], "skipped": 0 })));
     globals(cx, fake.clone());
-    let sheet = cx.new(|cx| SheetView::new(AppDataSheet::new("emu-5554".into(), "Pixel".into()), cx));
-    cx.run_until_parked();
-    sheet.update(cx, |s, cx| s.trigger("export", None, None, cx));
-    sheet.update(cx, |s, cx| s.trigger("import", None, None, cx));
+    let view = cx.new(|cx| AppDataView::new("emu-5554".into(), "Pixel".into(), cx));
+    view.update(cx, |v, cx| {
+        v.export(cx);
+        v.import(cx);
+        v.load(cx);
+    });
     cx.run_until_parked();
     assert_eq!((fake.called("ccm:appdata-list"), fake.called("ccm:appdata-export"), fake.called("ccm:appdata-import")), (0, 0, 0));
-    sheet.update(cx, |s, cx| {
-        s.set_field("com.ex", cx);
-        s.trigger("list", None, None, cx);
+    view.update(cx, |v, cx| {
+        v.set_pkg("com.ex", cx);
+        v.load(cx);
     });
     cx.run_until_parked();
     assert_eq!(fake.called("ccm:appdata-list"), 1);
-    sheet.update(cx, |s, cx| s.trigger("import", None, None, cx));
+    view.update(cx, |v, cx| v.import(cx));
     cx.run_until_parked();
     assert_eq!(fake.calls().into_iter().find(|(c, _)| c == "ccm:appdata-import").unwrap().1, vec![json!("emu-5554"), json!("com.ex"), json!("Pixel")]);
 }

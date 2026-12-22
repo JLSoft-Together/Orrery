@@ -129,7 +129,7 @@ fn every_ui_key_in_source_exists_in_both_locales() {
         "agent.turn.",
     ];
     let read = |f: &str| fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join(f)).expect("i18n");
-    let all = |l: &str| ["", "p4/", "p5/", "p8/", "p9/", "p10/", "p11/", "r10/", "g5/", "w2/", "w5/", "w6/", "w7/", "w9/", "w8/", "w11/", "w10/", "s5/", "w1p/", "dr/"].iter().map(|d| read(&format!("i18n/{d}{l}.json"))).collect::<Vec<_>>().join("\n");
+    let all = |l: &str| ["", "p4/", "p5/", "p8/", "p9/", "p10/", "p11/", "r10/", "g5/", "w2/", "w5/", "w6/", "w7/", "w9/", "w8/", "w11/", "w10/", "s5/", "w1p/", "dr/", "x1/"].iter().map(|d| read(&format!("i18n/{d}{l}.json"))).collect::<Vec<_>>().join("\n");
     let (en, vi) = (all("en"), all("vi"));
     for (p, text) in src("src").into_iter().filter(|(p, _)| !p.ends_with("vm/dto.rs") && !p.ends_with("vm/secret_guard.rs")) {
         for token in text.split('"').skip(1).step_by(2) {
@@ -146,7 +146,7 @@ fn every_ui_key_in_source_exists_in_both_locales() {
 fn every_test_file_is_listed_in_a_binary() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
     let read = |p: &str| fs::read_to_string(root.join(p)).expect(p);
-    let suites = [read("tests/suite/main.rs"), read("tests/suite_core/main.rs")].concat();
+    let suites = read("tests/suite/main.rs");
     let manifest = read("Cargo.toml");
     for entry in fs::read_dir(root.join("tests")).expect("tests").flatten() {
         let name = entry.file_name().to_string_lossy().into_owned();

@@ -57,6 +57,9 @@ impl Root {
             self.sync_usage_query(cx);
         }
         self.ensure_tool_page(page, window, cx);
+        if let Some(view) = self.tool_page(Page::Devices).cloned().and_then(|v| v.downcast::<crate::features::devices::DevicesView>().ok()) {
+            view.update(cx, |v, cx| v.set_shown(page == Page::Devices, cx));
+        }
         self.page = page;
         let nav = match page {
             Page::Inbox => RailNav::Inbox,

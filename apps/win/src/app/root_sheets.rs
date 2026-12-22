@@ -1,6 +1,6 @@
 use super::commands::ToolCmd;
 use super::root::Root;
-use crate::features::devices::{AppDataSheet, CaptureSheet, FilesSheet, DevQrSheet, DeviceTool, PerfSheet, UiTestSheet};
+use crate::features::devices::{AppDataView, CaptureSheet, FilesSheet, DevQrSheet, DeviceTool, PerfSheet, UiTestSheet};
 use crate::features::disk::{AgentDataSheet, AppsSheet, CleanSheet, DiskTool, DupesSheet, MoveSheet, OrganizeSheet, SnapSheet};
 use crate::features::resources::ProcSheet;
 use crate::features::run::{ConfigSheet, EnvSheet, HistorySheet, I18nSheet, LibsSheet, ReleaseCheckSheet, ReleaseSheet, RunTool, ShotsSheet, ScriptsSheet, ToolchainSheet};
@@ -122,7 +122,8 @@ impl Root {
         match tool {
             DeviceTool::Capture => {
                 let dir = std::env::temp_dir().join("orrery-win-captures");
-                self.open_sheet("capture", CaptureSheet::new(serial, name, dir), sid, window, cx);
+                let view = self.open_sheet("capture", CaptureSheet::new(serial, name, dir), sid, window, cx);
+                crate::features::devices::release_capture(&view, cx);
             }
             DeviceTool::UiTest => {
                 self.open_sheet("uitest", UiTestSheet::new(serial, name, String::new()), sid, window, cx);
@@ -134,7 +135,8 @@ impl Root {
                 self.open_sheet("devfiles", FilesSheet::new(serial, name), sid, window, cx);
             }
             DeviceTool::AppData => {
-                self.open_sheet("appdata", AppDataSheet::new(serial, name), sid, window, cx);
+                let view = cx.new(|cx| AppDataView::new(serial, name, cx));
+                self.open_dialog("appdata", view, window, cx);
             }
             DeviceTool::Qr => {
                 self.open_sheet("devqr", DevQrSheet::default(), sid, window, cx);

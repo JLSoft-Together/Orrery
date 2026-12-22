@@ -6,8 +6,8 @@ Chủ nhân: "Làm tiếp phần win". Soát bằng cách so `ui-api/src/channel
 
 | WP | Nội dung | Vùng file | i18n | Model | Review | Trạng thái |
 |---|---|---|---|---|---|---|
-| X1 | Devices: xem DB (`appdata-db-*`), xem / sửa / khôi phục prefs (`appdata-prefs-*`), alias, tìm máy trong mạng, nối nhiều máy, ngắt, chuyển Wi-Fi, bỏ máy, tự nối, mở app, xoá dữ liệu app, huỷ / bỏ bản quay | `features/devices/` | `x1` | sonnet | opus | GIAO |
-| X2 | History: tìm prompt toàn lịch sử, timeline, mục chưa dùng, feed session đã kết thúc, xuất CSV recap | `features/history/` | `x2` | sonnet | sonnet | CHỜ |
+| X1 | Devices: xem DB (`appdata-db-*`), xem / sửa / khôi phục prefs (`appdata-prefs-*`), alias, tìm máy trong mạng, nối nhiều máy, ngắt, chuyển Wi-Fi, bỏ máy, tự nối, mở app, xoá dữ liệu app, huỷ / bỏ bản quay | `features/devices/` | `x1` | sonnet | opus | XONG |
+| X2 | History: tìm prompt toàn lịch sử, timeline, mục chưa dùng, feed session đã kết thúc, xuất CSV recap | `features/history/` | `x2` | sonnet | sonnet | GIAO |
 | X3 | Disk: Organize thêm / bỏ nguồn, sửa rules, junk; Agent data strip / move / undo / xoá bản gốc / bỏ / huỷ | `features/disk/` | `x3` | sonnet | opus | CHỜ |
 | X4 | Lịch sử lệnh của terminal (`cmdhist-*`, có guard), chip phiên bản CLI (`cli-versions`), các phím còn NO_OP | `features/workspace/`, `term/`, `features/statusbar/`, `app/keymap_cmd.rs` | `x4` | sonnet | sonnet | CHỜ |
 | X5 | So hai đoạn chữ, so hai agent / giữ bên nào (`wt-compare`, `wt-file-diff`, `wt-take`), checkpoint hunk so với cây làm việc | `features/changes/`, `features/worktree/`, `features/agent/` | `x5` | sonnet | opus | CHỜ |
@@ -23,7 +23,7 @@ Chủ nhân: "Làm tiếp phần win". Soát bằng cách so `ui-api/src/channel
 ## Chạy nhẹ máy (chủ nhân 22/12: build nặng máy)
 
 - Mỗi lúc 1 subagent, làm thẳng trong repo chính, không tạo worktree (mỗi worktree là một bộ cache riêng). Mỗi lúc 1 lệnh build, `-j 4`.
-- Test win gộp: `tests/suite` (137 file), `tests/suite_core` (7 file cần core thật), 12 file riêng vì đổi trạng thái toàn cục, đo hiệu năng hoặc tự thoát tiến trình. `tests/arch.rs` báo lỗi khi có file test chưa khai báo.
+- Test win gộp: `tests/suite` (137 file), 19 file riêng vì bật core thật, đổi trạng thái toàn cục, đo hiệu năng hoặc tự thoát tiến trình. `tests/arch.rs` báo lỗi khi có file test chưa khai báo.
 - Core debug chỉ giữ số dòng. Cache debug: win 105 GB xuống 8,3 GB, core 76 GB xuống 11 GB.
 - Hết đợt, `target/debug` của một app vượt 40 GB thì dọn.
 

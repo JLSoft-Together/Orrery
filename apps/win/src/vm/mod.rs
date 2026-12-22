@@ -16,6 +16,8 @@ pub mod ctx_meter;
 pub mod custom_theme;
 pub mod dev_core;
 pub mod devices;
+pub mod devices_conn;
+pub mod devices_data;
 pub mod devices_merge;
 pub mod devtools;
 pub mod diff;

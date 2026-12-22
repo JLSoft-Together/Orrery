@@ -8,20 +8,9 @@ use crate::vm::channels::Load;
 use crate::vm::devices::AvdMode;
 use crate::vm::devices_merge::{DeviceRow, RowKind};
 use crate::vm::status::Status;
-use gpui::{AnyElement, Context, Div, IntoElement, PromptLevel, Render, SharedString, Window, div, prelude::*};
+use gpui::{AnyElement, Context, Div, IntoElement, Render, SharedString, Window, div, prelude::*};
 
 impl DevicesView {
-    fn wipe(&mut self, name: String, window: &mut Window, cx: &mut Context<Self>) {
-        let (title, body, ok, cancel) = (t_args(cx, "devices.wipeTitle", &[("name", name.clone())]), t(cx, "devices.wipeBody"), t(cx, "devices.wipe"), t(cx, "set.cancel"));
-        let answer = window.prompt(PromptLevel::Warning, &title, Some(&body), &[ok.as_ref(), cancel.as_ref()], cx);
-        cx.spawn(async move |this, cx| {
-            if answer.await == Ok(0) {
-                let _ = this.update(cx, |v, cx| v.start_avd(&name, AvdMode::Wipe, cx));
-            }
-        })
-        .detach();
-    }
-
     fn row(&self, i: usize, r: &DeviceRow, cx: &mut Context<Self>) -> AnyElement {
         let key = r.key.clone();
         let sel = self.selection.contains(&r.key);
@@ -32,6 +21,12 @@ impl DevicesView {
             (None, Some(v)) => v.api.map_or_else(String::new, |api| format!("API {api}")),
             _ => String::new(),
         };
+        let renaming = r.adb.as_ref().is_some_and(|a| self.renaming() == Some(a.id.as_str()));
+        let title = if renaming {
+            self.rename_box(cx)
+        } else {
+            div().flex().child(kit::truncate(SharedString::from(r.name.clone()))).into_any_element()
+        };
         let mut row = kit::table_row(("dev-row", i), sel, cx)
             .child(kit::checkbox(("dev-check", i), sel, true, cx).on_click(cx.listener(move |this, _, _, cx| this.toggle(&key, cx))))
             .child(kit::icon(if r.kind == RowKind::Emulator { Icon::Desktop } else { Icon::Device }, Tone::Secondary, cx))
@@ -41,7 +36,7 @@ impl DevicesView {
                     .min_w_0()
                     .flex()
                     .flex_col()
-                    .child(kit::truncate(SharedString::from(r.name.clone())))
+                    .child(title)
                     .child(kit::caption(SharedString::from(format!("{} {sub}", r.model)), cx)),
             )
             .child(kit::status_label(st, t(cx, if online { "devices.online" } else { "devices.offline" }), cx));
@@ -69,6 +64,9 @@ impl DevicesView {
                     .on_click(cx.listener(move |this, _, _, cx| this.start_install(vec![target.clone()], cx))),
             );
         }
+        if let Some(a) = &r.adb {
+            row = row.child(self.row_buttons(i, a, &r.name, cx));
+        }
         if let Some(avd) = &r.avd {
             let busy = self.busy.is_some();
             let (n1, n2, n3, n4) = (avd.name.clone(), avd.name.clone(), avd.name.clone(), avd.name.clone());
@@ -88,7 +86,7 @@ impl DevicesView {
                 )
                 .child(
                     kit::button(("dev-avd-wipe", i), None, t(cx, "devices.wipe"), ButtonKind::Ghost, !busy, cx)
-                        .on_click(cx.listener(move |this, _, window, cx| this.wipe(n4.clone(), window, cx))),
+                        .on_click(cx.listener(move |this, _, _, cx| this.start_avd(&n4, AvdMode::Wipe, cx))),
                 )
             };
         }
@@ -163,13 +161,15 @@ impl Render for DevicesView {
             .child(kit::button("dev-reload", Some(Icon::Refresh), t(cx, "devices.reload"), ButtonKind::Ghost, true, cx).on_click(cx.listener(|this, _, _, cx| this.reload(cx))));
         let mut body = div().flex().flex_col().gap(Space::XL).child(head);
         if self.connect_open {
-            body = body.child(self.connect_bar(cx));
+            body = body.child(self.connect_bar(cx)).child(self.connect_extras(cx));
         }
         if let Some(card) = self.install_card(cx) {
             body = body.child(card);
         }
         if let Some(b) = &self.busy {
             body = body.child(kit::banner(Icon::Working, Status::Working, cx).child(t_args(cx, "devices.busy", &[("what", b.clone())])));
+        } else if let Some(n) = self.busy_note(cx) {
+            body = body.child(kit::banner(Icon::Working, Status::Working, cx).child(n));
         } else if let Some(n) = &self.note {
             body = body.child(kit::notice(SharedString::from(n.clone()), cx));
         }

@@ -1,4 +1,11 @@
 mod appdata;
+mod appdata_db;
+mod appdata_db_render;
+mod appdata_prefs;
+mod appdata_prefs_render;
+mod appdata_render;
+mod connect;
+mod connect_render;
 mod files;
 mod install;
 mod perf;
@@ -7,10 +14,12 @@ mod render;
 mod tools;
 mod view;
 
-pub use appdata::AppDataSheet;
+pub use appdata::{AppDataView, Detail, Listing, Note, Stage};
+pub use appdata_db::DbState;
+pub use appdata_prefs::{EditState, PrefsState};
 pub use files::FilesSheet;
 pub use install::{ApkInfo, InstallFlow, Phase, Target};
 pub use perf::PerfSheet;
 pub use qr::DevQrSheet;
-pub use tools::{CaptureSheet, UiTestSheet};
+pub use tools::{CaptureSheet, UiTestSheet, release_capture};
 pub use view::{DeviceTool, DevicesEvent, DevicesView};

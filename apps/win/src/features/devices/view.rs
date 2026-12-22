@@ -59,6 +59,8 @@ pub struct DevicesView {
     pub(super) note: Option<String>,
     pub(super) busy: Option<String>,
     pub(super) install: Option<super::install::InstallFlow>,
+    pub(super) conn: super::connect::ConnectState,
+    pub(super) rename: Entity<TextInput>,
     _subs: Vec<Subscription>,
 }
 
@@ -70,11 +72,15 @@ impl DevicesView {
     pub fn new(cx: &mut Context<Self>) -> DevicesView {
         let address = cx.new(|cx| TextInput::new(t(cx, "devices.address"), None, cx));
         let code = cx.new(|cx| TextInput::new(t(cx, "devices.code"), None, cx));
+        let rename = cx.new(|cx| TextInput::new(t(cx, "devices.conn.aliasField"), None, cx));
         let mut subs = vec![cx.subscribe(&address, |_, _, _: &InputEvent, cx| cx.notify()), cx.subscribe(&code, |_, _, _: &InputEvent, cx| cx.notify())];
+        subs.push(cx.subscribe(&rename, |_, _, _: &InputEvent, cx| cx.notify()));
+        subs.push(cx.on_release(|this, cx| this.release(cx)));
         if let Some(bus) = channels::bus(cx) {
             subs.push(cx.subscribe(&bus, |this, _, ev: &ChannelEvent, cx| this.on_event(ev, cx)));
         }
-        let mut v = DevicesView { snap: Load::Idle, avds: Load::Idle, selection: Selection::default(), connect_open: false, address, code, note: None, busy: None, install: None, _subs: subs };
+        let mut v = DevicesView { snap: Load::Idle, avds: Load::Idle, selection: Selection::default(), connect_open: false, address, code, note: None, busy: None, install: None, conn: Default::default(), rename, _subs: subs };
+        v.set_shown(true, cx);
         v.reload(cx);
         v
     }

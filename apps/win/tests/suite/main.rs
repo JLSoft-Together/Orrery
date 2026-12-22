@@ -52,6 +52,10 @@ mod code_editor;
 mod compact_p46;
 #[path = "../devices_screen_on.rs"]
 mod devices_screen_on;
+#[path = "../devices_x1_conn.rs"]
+mod devices_x1_conn;
+#[path = "../devices_x1_data.rs"]
+mod devices_x1_data;
 #[path = "../diff_inline.rs"]
 mod diff_inline;
 #[path = "../diff_orca.rs"]

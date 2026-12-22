@@ -1,7 +1,7 @@
 use crate::ui::i18n::{t, t_args};
 use crate::ui::icons::Icon;
-use crate::ui::kit::{ButtonKind, SheetAct, SheetModel, SheetRow, Step};
-use crate::vm::channels::{Reply, bool_of, list_of, num_of, str_of};
+use crate::ui::kit::{ButtonKind, SheetAct, SheetModel, SheetRow, SheetView, Step};
+use crate::vm::channels::{self, Reply, bool_of, list_of, num_of, str_of};
 use crate::vm::png_file::write_png;
 use crate::vm::status::Status;
 use gpui::{App, SharedString};
@@ -27,11 +27,12 @@ pub struct CaptureSheet {
     pub tab: &'static str,
     pub recording: bool,
     pub token: Option<String>,
+    pub starting: bool,
 }
 
 impl CaptureSheet {
     pub fn new(serial: String, name: String, dir: PathBuf) -> CaptureSheet {
-        CaptureSheet { serial, name, dir, shots: Vec::new(), nodes: Vec::new(), tab: "shots", recording: false, token: None }
+        CaptureSheet { serial, name, dir, shots: Vec::new(), nodes: Vec::new(), tab: "shots", recording: false, token: None, starting: false }
     }
 
     pub fn save_png(&mut self, b64: &str) -> Option<PathBuf> {
@@ -114,11 +115,13 @@ impl SheetModel for CaptureSheet {
     fn foot(&self, _: &[String], _: &str, cx: &App) -> Vec<SheetAct> {
         let mut v = vec![SheetAct::new("dump", t(cx, "devices.capture.dump"), ButtonKind::Ghost)];
         if self.recording {
+            v.push(SheetAct::new("recCancel", t(cx, "devices.rec.cancel"), ButtonKind::Ghost));
             v.push(SheetAct::new("recStop", t(cx, "devices.capture.recStop"), ButtonKind::Danger).icon(Icon::Stop));
         } else {
             v.push(SheetAct::new("recStart", t(cx, "devices.capture.recStart"), ButtonKind::Secondary));
         }
         if self.token.is_some() {
+            v.push(SheetAct::new("recDiscard", t(cx, "devices.rec.discard"), ButtonKind::Ghost).icon(Icon::Trash));
             v.push(SheetAct::new("recSave", t(cx, "devices.capture.recSave"), ButtonKind::Secondary).icon(Icon::Download));
         }
         v.push(SheetAct::new("shot", t(cx, "devices.capture.shot"), ButtonKind::Primary).icon(Icon::Device));
@@ -129,7 +132,15 @@ impl SheetModel for CaptureSheet {
         match act {
             "shot" => Step::Call { channel: "ccm:dev-screencap", args: vec![json!(self.serial)] },
             "dump" => Step::Call { channel: "ccm:dev-uidump", args: vec![json!(self.serial)] },
-            "recStart" => Step::Call { channel: "ccm:dev-rec-start", args: vec![json!(self.serial)] },
+            "recStart" => {
+                self.starting = true;
+                match &self.token {
+                    Some(tk) => Step::Call { channel: "ccm:dev-rec-discard", args: vec![json!(tk)] },
+                    None => Step::Call { channel: "ccm:dev-rec-start", args: vec![json!(self.serial)] },
+                }
+            }
+            "recCancel" => Step::Call { channel: "ccm:dev-rec-cancel", args: vec![json!(self.serial)] },
+            "recDiscard" => self.token.clone().map_or(Step::Nothing, |tk| Step::Call { channel: "ccm:dev-rec-discard", args: vec![json!(tk)] }),
             "recStop" => Step::Call { channel: "ccm:dev-rec-stop", args: vec![json!(self.serial)] },
             "recSave" => {
                 self.token.clone().map_or(Step::Nothing, |tk| Step::Call { channel: "ccm:dev-rec-save", args: vec![json!(tk), json!(format!("{}-recording", self.name))] })
@@ -143,8 +154,21 @@ impl SheetModel for CaptureSheet {
         if act == "copy" {
             return Step::Note(t(cx, if matches!(reply, Ok(Value::Bool(true))) { "devices.capture.copied" } else { "devices.capture.copyFailed" }));
         }
+        if let Ok(Value::Bool(_)) = reply {
+            if act == "recStart" {
+                self.token = None;
+                return Step::Call { channel: "ccm:dev-rec-start", args: vec![json!(self.serial)] };
+            }
+            if act == "recDiscard" {
+                self.token = None;
+                return Step::Note(t(cx, "devices.rec.discarded"));
+            }
+        }
+        if act == "recStart" {
+            self.starting = false;
+        }
         if let Some(s) = fail_note(reply, cx) {
-            if act == "recStop" {
+            if act == "recStop" || act == "recCancel" {
                 self.recording = false;
             }
             return s;
@@ -172,6 +196,10 @@ impl SheetModel for CaptureSheet {
                 self.token = str_of(&v, "token").map(str::to_owned);
                 Step::Note(t_args(cx, "devices.capture.recDone", &[("secs", format!("{:.1}", num_of(&v, "durationMs").unwrap_or(0.0) / 1000.0))]))
             }
+            "recCancel" => {
+                self.recording = false;
+                Step::Note(t(cx, "devices.rec.cancelled"))
+            }
             "recSave" => {
                 self.token = None;
                 Step::Note(t_args(cx, "devices.capture.recSaved", &[("name", str_of(&v, "name").unwrap_or("").to_owned())]))
@@ -182,6 +210,30 @@ impl SheetModel for CaptureSheet {
     fn empty(&self, cx: &App) -> (SharedString, SharedString) {
         (t(cx, "devices.capture.emptyTitle"), t(cx, "devices.capture.emptyBody"))
     }
+}
+
+pub fn release_capture(view: &gpui::Entity<SheetView<CaptureSheet>>, cx: &mut App) {
+    view.update(cx, |_, cx| {
+        cx.on_release(|this, cx| {
+            let s = this.model();
+            let mut calls = Vec::new();
+            if s.recording || s.starting {
+                calls.push(("ccm:dev-rec-cancel", json!(s.serial)));
+            }
+            if let Some(tk) = &s.token {
+                calls.push(("ccm:dev-rec-discard", json!(tk)));
+            }
+            let hub = channels::hub(cx);
+            cx.background_executor()
+                .spawn(async move {
+                    for (ch, arg) in calls {
+                        let _ = hub.call(ch, &[arg]);
+                    }
+                })
+                .detach();
+        })
+        .detach();
+    });
 }
 
 pub const FONT_STEPS: [f64; 4] = [0.85, 1.0, 1.3, 1.5];

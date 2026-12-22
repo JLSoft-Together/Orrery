@@ -118,3 +118,4 @@ Chủ nhân chọn qua Telegram: theme next (galaxy, orrery, mist...) trên cả
 ## 2026-12-20 main (FIX-B7)
 
 - starsPanels mặc định TẮT theo rule panel solid của CLAUDE.md, chỉ bật khi key `ccm.starsPanels` = "1"; chờ chủ nhân chốt giữ tắt hay bật lại (bật thì phải ghi lại baseline galaxy kit và kiểm bằng mắt).
+- 2026-12-22 · Chủ nhân: bài chạy lâu đo RAM / CPU hạ từ 8 giờ xuống **1 giờ** (G5, G12, G14 của GAP win). Dùng `node apps/e2e-native/perf/soak.mjs --hours 1`: ngưỡng RAM và CPU giữ nguyên, độ dốc RAM theo ngưỡng bản ngắn ≤ 4 MB/giờ. Thay mọi chỗ ghi "soak 8 giờ" ở PLAN, SPEC, EXECUTION. Đánh đổi: rò RAM chậm (dưới 4 MB/giờ) sẽ không bị phát hiện.

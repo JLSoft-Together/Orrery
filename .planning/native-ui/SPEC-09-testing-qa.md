@@ -557,6 +557,8 @@ Thời gian mở app: `startup.mjs` chạy 10 lần "process mới" (cache file 
 
 ### 6.4 Kịch bản soak 8 giờ
 
+**Chủ nhân 2026-12-22: chạy 1 giờ thay 8 giờ ở mọi cổng** (`--hours 1`, ngưỡng dốc ≤ 4 MB/giờ, các ngưỡng khác giữ nguyên). Mốc "mỗi 2 giờ" bên dưới làm 1 lần ở phút 30.
+
 | Mốc | Việc |
 |---|---|
 | T-0 | sandbox mới; **G5 và G12 chạy 2 lượt (Y9, R2B-02)**: lượt **Q** dùng build QA (có bridge, tối ưu như release): chấm A1, điều kiện 4 (`latency.key`) và 6 (nội dung pane, so tổng dòng scrollback qua `terminal.text`); lượt **R** dùng **bản release đã ký**, chỉ sampler ngoài, wake bằng OS (`ShowWindow`, `NSRunningApplication.activate`): chấm số A, CPU, độ dốc, crash, gõ bằng PresentMon / Instruments. Báo cáo ghi chênh A giữa lượt Q và lượt R (chênh do allocator đếm và bridge). Các cổng khác dùng build QA 1 giờ; `seed workspace`; chạy `node scripts/demo-fixture.mjs --sessions=6 --subagents=3 --duration=29400` |

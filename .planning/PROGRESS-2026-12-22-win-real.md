@@ -192,6 +192,8 @@ Kiểm bằng đọc code + test + clippy; chưa chụp ảnh e2e (layout thuầ
 
 Kiểm: `apps/win` 1441 lib + 1108 suite + các bin khác pass, 0 fail; core-desk 833 lib + test khác pass; clippy win `-D warnings` sạch (chỉ còn cảnh báo deprecated của host-core, không phải code win); `npm run qa` 8/9, chỉ đỏ `layer-rules::ffi_swift_uses_only_facade` (máy mac).
 
+Kiểm trên bản cài (23/12, Preview build lại có W9 + W10, cài `/S`): tab pane hiện `powershell`; Devices hàng A33 USB "✓ Đang nối" xanh, đứng yên; `adb tcpip` + `adb connect` ngoài app thì hàng `wifi 192.168.0.154:5555` tự hiện không cần Tải lại, ngắt thì hàng chuyển "Không nối" (thiết bị Wi-Fi đã nhớ, có nối lại / xoá). A33 đã trả về USB. Ảnh `.jin/qa/w10-devices*.png`.
+
 ## Quyết định chủ nhân
 
 - 22/12: đồng ý build bộ cài release ở W7 (`npm run dist:native -- --win --preview`). Chủ nhân tự bấm cài.

@@ -113,6 +113,15 @@ Thêm mark e2e cho công tắc, checkbox, nút, rail, ô nhập, thẻ theme.
 - Test: core 4687 pass, win `turn_wt_w5` 10 pass. `ui-api` `contract_preview` `fwp-get` đỏ 1 lần rồi xanh (theo dõi). Chưa rõ test symlink chạy nhánh thật hay nhánh skip trên máy này.
 - Nút Hunks chỉ bật cho file `M`; revert hunk của file mới chưa hỗ trợ.
 
+## W6. Hoàn tác lấy file từ worktree khác (ĐẠT, đã review opus + W6b)
+
+- Review opus: không high; 2 medium (path `a//b`, `./a` lọt qua kiểm cờ; undo kẹt khi `index.lock` bị giữ) + 9 low, đã sửa ở W6b: token ngẫu nhiên 128 bit, kiểm lại hash + index ngay trước checkout, undo chạy ngoài mutex, reply thêm `undoDeletes`. Test win 2624 pass, core 0 fail.
+
+- `bd4c534e`: `wt-take` reply thêm token `undo`; kênh mới `ccm:wt-take-undo` (bản ghi trong RAM, mất khi thoát app, max 32 bản / 64 MB, file max 16 MB, mỗi path giữ lần lấy cuối, token dùng 1 lần). Hoàn tác trả lại byte, sự tồn tại, index entry; từ chối `changed` / `stale` / `expired`, không ghi. File `skip-worktree` / `assume-unchanged` bị từ chối trước và sau hộp hỏi.
+- Thêm ngoài đề (đổi hành vi): file chỉ có ở đích giờ lấy được dưới dạng xoá (`delete: true`, `git rm`, hộp hỏi `takedelete`), nút "Xoá ở {branch}". Bỏ cờ phía win là về như cũ.
+- Test: win 2621 pass, clippy sạch; core cả bộ 0 fail sau khi chạy lại (`contract_host::disk_channels_match_the_host` đỏ 1 lần rồi xanh, theo dõi).
+- Sửa kèm: `scripts/lint-test-ids.mjs` dùng `\` trên Windows làm test `collect on fixture tree` đỏ.
+
 ## Quyết định chủ nhân
 
 - 22/12: đồng ý build bộ cài release ở W7 (`npm run dist:native -- --win --preview`). Chủ nhân tự bấm cài.
@@ -125,4 +134,5 @@ Thêm mark e2e cho công tắc, checkbox, nút, rail, ô nhập, thẻ theme.
 - Core đổi (W4b): `core-desk/src/devices/adb_io.rs` `exec_out` gửi lệnh máy thành một chuỗi (`exec_out_words`), sửa mở DB / tải file trong App data. Cần build lại core.
 - Core đổi (W4c, chỉ thêm): `ccm:notes-write` nhận `expectedMtime` tuỳ chọn, mã lỗi mới `conflict`; `ccm:perm-allow` che secret phần hiển thị `diff` / `added`; `core_vm::history::tool_stats::mcp_tool_name` gộp `_` cho tên `claude.ai …`. Cần build lại core; mac có thể gửi `expectedMtime` khi lưu note.
 - Core đổi (W5, chỉ thêm): `ccm:cp-file-diff` nhận `to:"worktree"`, reply thêm `hash` (chỉ dạng mới); `ccm:cp-revert-hunk` nhận `expectHash`, mã lỗi mới `changed`; `cp-state.list` ổn định trong cùng giây; ref `refs/cp/<seq>` 13 chữ số, chỉ tạo mới. Revert giờ áp hunk trong bộ nhớ + rename atomic (không gọi `git apply`), `detail` của `stale` là chuỗi tĩnh. `CheckpointModel.swift` có thể dùng dạng mới. Cần build lại core.
+- Core đổi (W6, chỉ thêm): `ccm:wt-take` nhận `delete` tuỳ chọn, reply thêm `undo`, mã lỗi mới `skip-worktree` / `assume-unchanged`, hộp hỏi kind mới `takedelete` (`host-core/src/text/preview.rs`); kênh mới `ccm:wt-take-undo` (registry 450 kênh, `channels.tsv`). `replace_atomically` chuyển sang `preview/atomic_file.rs`. Cần build lại core; mac có thể thêm nút hoàn tác. Sau W6b: token `undo` là 32 ký tự hex, reply thêm `undoDeletes` tuỳ chọn, path có đoạn rỗng hoặc `.` trả `unknown`.
 - App mac nhiều khả năng cũng chưa gọi `host_core::disk::start` sau boot (chỉ shell Tauri cũ gọi), nên Disk báo "Not available". Win sửa ở `apps/win/src/vm/core_source.rs` (start sau boot, stop trước shutdown); mac cần làm tương tự ở phía `ffi-swift` / `apps/mac`.

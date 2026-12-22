@@ -24,3 +24,9 @@ Model: `core-vm-workspace-p56.md` (`on_pty_event`, `LifeEffect`, `mcp_missing`).
 - `host-core/src/workspace/service/tests_life.rs` 6 (map 12 loại event, vòng đời patch pane + 0 byte, `ArmPrefill` + replay, `PaneTap`, `mcp_missing`, `reload_mcp`).
 
 - HOST-HISTORY-WAKE: `WorkspaceService::wake(keys) -> Vec<String>` (pane_life.rs) dispatch `WsAction::Wake` chỉ cho pane đang `Parked` trong mirror (nạp từ pref `ccm.workspace.panes`), trả key đã chuyển sang `Starting`; facade `ws_wake`; ffi `ws_wake.rs::ws_wake(core, keys)`. Mac chưa ghi `ccm.workspace.panes` nên mirror rỗng thì trả `[]`. Swift: `OrreryBridge/PaneWake.swift` `FfiPaneWake`, `AppModel.wakePane` gắn `terminals.onWake` (chỉ khi owner bấm Enter).
+
+## Khởi động native (2026-12-23)
+
+- `facade::boot_with` (`desk: true`, serve vừa khởi động) gọi `native_start.rs::start`: `disk::start` (thiếu bước này mọi `ccm:diskmap-*` trả `not ported`), `boot_run` (`previous_unclean`), `episodes::start` (Telegram, phone, báo ổ đĩa, `busy` sang giữ máy thức), `power::watch`; lúc tắt `power::dispose` + `disk::stop`. `remote_hook` đưa `prompts::CHANGED` và `ccm:run-event` sang phone.
+- `toast.show` / `toast.hide` của core bị bỏ qua ở native: `Notifier` (mac) và `notify_hub` (win) tự báo từ frame, nối thêm là hiện trùng. Nên trả lời agent đang rảnh ngay trên thông báo (ngoại lệ 10) chưa chạy ở native.
+- `HostCore::migrate_bridges` chưa gọi ở native: nó ghi `settings.json` thật của Claude, và test Swift boot core trong cùng HOME.

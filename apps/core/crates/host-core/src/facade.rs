@@ -73,7 +73,7 @@ pub fn boot_with(core: &Arc<HostCore>, opts: BootOptions) -> Result<(), BootErro
             Some(core) => crate::hosts::call(&core, caller, method, params).unwrap_or_else(|| Err(format!("no host for {method}"))),
             None => Err("stopped".into()),
         });
-        crate::desk_wire::wire(core, desk, host, Arc::new(|_, _| {}));
+        crate::desk_wire::wire(core, desk, host, crate::native_start::remote_hook(core));
         let weak = Arc::downgrade(core);
         core.before_stop(move || {
             if let Some(core) = weak.upgrade() {
@@ -85,7 +85,7 @@ pub fn boot_with(core: &Arc<HostCore>, opts: BootOptions) -> Result<(), BootErro
         core.start_mcp();
     }
     match core.start_serve(None) {
-        Ok(_) => {
+        Ok(fresh) => {
             let vm = core.vm();
             if !vm.bound() {
                 vm.bind(core.monitor());
@@ -99,6 +99,9 @@ pub fn boot_with(core: &Arc<HostCore>, opts: BootOptions) -> Result<(), BootErro
                 });
             }
             crate::services::Services::start(core);
+            if opts.desk && fresh {
+                crate::native_start::start(core);
+            }
             Ok(())
         }
         Err(crate::serve::ServeError::PortInUse) => Err(BootError::PortInUse),

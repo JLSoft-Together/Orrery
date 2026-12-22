@@ -38,6 +38,7 @@ pub mod mcp;
 pub mod mem_log;
 pub mod menu_toast;
 pub mod monitor;
+mod native_start;
 pub mod notice;
 pub mod power;
 pub mod prefs_boot;

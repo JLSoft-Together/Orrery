@@ -18,6 +18,7 @@ final class DataSceneTests: XCTestCase {
         let d = SnapDefaults.make("scene-set")
         let m = SettingsModel(theme: ThemeStore(defaults: d, override: ThemeId.orreryDark.rawValue), defaults: d)
         m.hub = ChannelHub(channels: FakeChannels(SettingsFixtures.replies))
+        m.remote.now = { Date(timeIntervalSince1970: 1_765_803_600) }
         m.page = page
         await m.refreshPage()
         return m
@@ -47,6 +48,49 @@ final class DataSceneTests: XCTestCase {
         await SceneHarness.run(SceneSpec(id: "disk")) { _, _ in
             let m = DiskModel(hub: ChannelHub(channels: FakeChannels(DiskFixtures.replies)))
             await m.reload()
+            return DiskView(model: m)
+        }
+    }
+
+    func testDiskClean() async {
+        await SceneHarness.run(SceneSpec(id: "disk-clean", themes: [.orreryLight, .orreryDark])) { _, _ in
+            let decode = { (text: String) in try! JSONDecoder().decode(JSONValue.self, from: Data(text.utf8)) }
+            var replies = DiskFixtures.replies
+            replies["ccm:diskclean-categories"] = decode(#"[{"id":"node_modules","preselect":true},{"id":"xcode","preselect":true},{"id":"cache","preselect":false}]"#)
+            replies["ccm:diskclean-scan"] = decode(#"{"items":[{"path":"/Users/demo/work/app/node_modules","size":734003200,"category":"node_modules"},{"path":"/Users/demo/work/site/node_modules","size":209715200,"category":"node_modules","locked":"run"},{"path":"/Users/demo/Library/Developer/Xcode/DerivedData","size":5368709120,"category":"xcode","warn":true}]}"#)
+            let m = DiskModel(hub: ChannelHub(channels: FakeChannels(replies)))
+            await m.reload()
+            m.tools.tab = .clean
+            await m.tools.clean.load()
+            await m.tools.clean.scan(root: "/Users/demo/work")
+            if let first = m.tools.clean.items.first { m.tools.clean.toggle(first) }
+            return DiskView(model: m)
+        }
+    }
+
+    func testDiskOrganize() async {
+        await SceneHarness.run(SceneSpec(id: "disk-organize", themes: [.orreryLight, .orreryDark])) { _, _ in
+            let decode = { (text: String) in try! JSONDecoder().decode(JSONValue.self, from: Data(text.utf8)) }
+            var replies = DiskFixtures.replies
+            replies["ccm:organize-state"] = decode(#"{"settings":{"sources":["/Users/demo/Downloads"],"source":"/Users/demo/Downloads","mode":"type","kinds":["image","doc","archive"],"rules":[],"auto":false},"sources":[{"path":"/Users/demo/Downloads","label":"downloads","ok":true},{"path":"/Volumes/Old/Drop","label":"custom","ok":false,"reason":"missing"}],"runs":[]}"#)
+            let m = DiskModel(hub: ChannelHub(channels: FakeChannels(replies)))
+            await m.reload()
+            m.tools.tab = .organize
+            await m.tools.organize.open()
+            return DiskView(model: m)
+        }
+    }
+
+    func testDiskAgentData() async {
+        await SceneHarness.run(SceneSpec(id: "disk-agent", themes: [.orreryLight, .orreryDark])) { _, _ in
+            let decode = { (text: String) in try! JSONDecoder().decode(JSONValue.self, from: Data(text.utf8)) }
+            var replies = DiskFixtures.replies
+            replies["ccm:agentdata-state"] = decode(#"{"places":[{"agent":"claude","root":"/Users/demo/.claude","exists":true,"linkTarget":null,"move":null},{"agent":"codex","root":"/Users/demo/.codex","exists":true,"linkTarget":"/Volumes/Data/.codex","move":{"target":"/Volumes/Data/.codex","backup":"/Users/demo/.codex.orrery-moved-1","phase":"linked","originalDeleted":false}}],"claudeApp":null,"busy":null,"recovered":[]}"#)
+            replies["ccm:agentdata-scan"] = decode(#"[{"agent":"claude","root":"/Users/demo/.claude","exists":true,"files":4210,"bytes":2362232012,"groups":[{"id":"transcripts","kind":"history","cleanable":false,"idleOnly":false,"files":3100,"bytes":1825361100,"entries":[]},{"id":"debugLogs","kind":"cache","cleanable":true,"idleOnly":false,"files":900,"bytes":429496729,"entries":[]},{"id":"shellSnapshots","kind":"cache","cleanable":true,"idleOnly":true,"files":210,"bytes":107374182,"entries":[]}]}]"#)
+            let m = DiskModel(hub: ChannelHub(channels: FakeChannels(replies)))
+            await m.reload()
+            m.tools.tab = .agent
+            await m.tools.agent.open()
             return DiskView(model: m)
         }
     }

@@ -75,6 +75,8 @@ enum SettingsIndex {
         SettingsEntry("phone", .connect, "set.notify.phone", detail: "set2.short.phone", words: "phone dien thoai ntfy discord push"),
         SettingsEntry("remote", .connect, "set.remote.enable", detail: "set.remote.enableHint", words: "remote dien thoai phone ghep pair", gate: .remote),
         SettingsEntry("remoteDevices", .connect, "set.remote.devices", words: "thu hoi revoke phone thiet bi vai tro role", gate: .remote),
+        SettingsEntry("remoteLog", .connect, "m4.remote.log.title", words: "log nhat ky truy cap access block chan ip not me", gate: .remote),
+        SettingsEntry("remoteTrust", .connect, "m4.remote.trust.title", words: "trust tin cay chan mang network cidr ip block", gate: .remote),
         SettingsEntry("devices", .connect, "set.devices.adb", detail: "set2.short.devices", long: "set.devices.open", words: "adb android thiet bi device emulator", gate: .devices),
         SettingsEntry("deviceAgentInput", .connect, "set.devices.agentInput", detail: "set.devices.agentInputHint", words: "agent cham go nhap thiet bi android tap type input adb", gate: .devices),
         SettingsEntry("github", .connect, "set.int.github", words: "github token tai khoan", advanced: true),

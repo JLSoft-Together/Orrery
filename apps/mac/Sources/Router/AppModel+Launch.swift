@@ -31,6 +31,7 @@ extension AppModel {
     }
 
     func pickLaunchAccount(provider: String, id: String) async -> Bool {
+        noteAccountUse()
         let reply = await channels.call("ccm:accounts-pick", [.string(provider), .string(id)])
         guard !LaunchAccounts.isFailure(reply) else { return false }
         await shell.loadAccounts(channels)

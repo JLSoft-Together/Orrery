@@ -2,57 +2,6 @@ import SwiftUI
 import OrreryBridge
 import OrreryUI
 
-struct AccountsSection: View {
-    @Bindable var model: SettingsModel
-
-    var body: some View {
-        ChannelGate(load: model.channels.load("ccm:accounts-list")) { v in
-            group(v, .claude)
-            group(v, .codex)
-            KitText(L.s("settings.accounts.note"), .small, tone: .tertiary, lines: 2).padding(.vertical, Space.md)
-        }
-        .settingsFlash(model.flash == "accounts")
-    }
-
-    @ViewBuilder private func group(_ v: JSONValue?, _ p: Provider) -> some View {
-        let g = AccountEntry.group(v, provider: p.rawValue)
-        SectionLabel(L.s("settings.accounts.\(p.rawValue)"))
-        choice(id: "auto", provider: p, name: L.s("set.accounts.auto"), sub: nil, on: g.pick == "auto")
-        ForEach(g.rows) { r in
-            let name = r.id == "system" ? L.s("settings.accounts.thisMachine") : (r.email ?? r.id)
-            let sub = [r.id == "system" ? r.email : nil, r.plan, L.s(r.loggedIn ? "set.accounts.in" : "set.accounts.out")]
-                .compactMap { $0 }.joined(separator: ", ")
-            choice(id: r.id, provider: p, name: name, sub: sub, on: g.pick == r.id)
-        }
-    }
-
-    private func choice(id: String, provider: Provider, name: String, sub: String?, on: Bool) -> some View {
-        SettingsRow(name, detail: sub) {
-            KitButton(L.s(on ? "set.accounts.picked" : "set.accounts.pick"), icon: on ? .done : nil, disabled: on || model.channels.busy != nil) {
-                model.channels.start("ccm:accounts-pick", [.string(provider.rawValue), .string(id)], then: .refetch("ccm:accounts-list"))
-            }
-        }
-    }
-}
-
-struct IntegrationsSection: View {
-    @Bindable var model: SettingsModel
-
-    var body: some View {
-        SectionLabel(L.s("set.int.github"))
-        ChannelGate(load: model.channels.load("ccm:gh-accounts")) { v in
-            let list = GitHubAccount.list(v)
-            if list.isEmpty { KitText(L.s("set.int.githubEmpty"), .small, tone: .tertiary).padding(.vertical, Space.md) }
-            ForEach(list) { a in
-                SettingsRow(a.login) {
-                    if a.isDefault { Tag(L.s("set.int.default")) }
-                }
-            }
-        }
-        .settingsFlash(model.flash == "github")
-    }
-}
-
 struct DataSection: View {
     @Bindable var model: SettingsModel
 

@@ -13,6 +13,7 @@ struct LatestPaneInput: PaneInput {
 extension AppModel {
     func wireDevicesPanel() {
         let model = devices
+        wireAccounts()
         settings.devicesPanel = { AnyView(DevicesPanel(model: model, embedded: true)) }
         model.onConnectPhone = { [weak self] in self?.openSettings("remote") }
         model.onTool = { [weak self] tool, row in

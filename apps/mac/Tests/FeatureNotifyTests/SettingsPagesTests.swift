@@ -85,18 +85,18 @@ final class SettingsPagesTests: XCTestCase {
 
     func testParsers() {
         let r = SettingsFixtures.replies
-        XCTAssertEqual(TeleSteps(r["ccm:telegram-state"]).owner, "Demo")
-        XCTAssertTrue(TeleSteps(r["ccm:telegram-state"]).paired)
-        XCTAssertFalse(TeleSteps(nil).bot)
+        XCTAssertEqual(TeleState(r["ccm:telegram-state"]).owner, "Demo")
+        XCTAssertEqual(TeleState(r["ccm:telegram-state"]).step, .ready)
+        XCTAssertEqual(TeleState(nil).step, .token)
         let devs = PairedDevice.list(r["ccm:remote-status"])
         XCTAssertEqual(devs.map(\.id), ["p1", "m2"])
         XCTAssertEqual(devs.map(\.role), ["full", "view"])
         XCTAssertEqual(devs.map(\.connected), [true, false])
         XCTAssertEqual(RemoteStatus(r["ccm:remote-status"]).addressText, "192.168.1.20 : 4437")
-        let acc = AccountEntry.group(r["ccm:accounts-list"], provider: "claude")
-        XCTAssertEqual(acc.pick, "auto")
-        XCTAssertEqual(acc.rows.count, 2)
-        XCTAssertEqual(GitHubAccount.list(r["ccm:gh-accounts"]).first?.login, "demo-dev")
+        let acc = AccountBlock.list(r["ccm:accounts-list"], now: Date()).first { $0.provider == "claude" }
+        XCTAssertEqual(acc?.rows.first?.id, "system")
+        XCTAssertEqual(acc?.rows.count, 3)
+        XCTAssertEqual(GitHubRow.list(r["ccm:gh-accounts"]).first?.login, "demo-dev")
         XCTAssertEqual(DeviceSnapshot(r["ccm:dev-snapshot"]).devices.count, 2)
         XCTAssertTrue(DeviceSnapshot(r["ccm:dev-snapshot"]).agentInput)
         XCTAssertFalse(DeviceSnapshot(.object(["agentInput": .bool(false)])).agentInput)

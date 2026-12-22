@@ -21,35 +21,50 @@ final class DiskModelTests: XCTestCase {
         XCTAssertTrue(m.available)
     }
 
-    func testDeleteOnlyAfterConfirmWithExactSelection() async {
+    func testNoDeleteCommandWithoutAnExplicitDeleteAction() async {
+        let (m, fake) = make()
+        await m.reload()
+        m.toggle("/Users/demo/backup.zip")
+        m.clearSelection()
+        await m.delete(permanent: false)
+        XCTAssertEqual(fake.called("ccm:diskmap-delete"), 0)
+        XCTAssertFalse(m.canDelete)
+    }
+
+    func testDeleteSendsExactSelectionAndShowsEachFailure() async {
         let fake = FakeChannels(DiskFixtures.replies)
-        fake.set("ccm:diskmap-delete", .object(["done": .array([.object(["path": .string("/Users/demo/backup.zip"), "size": .number(5)])]), "failed": .array([]), "freed": .number(5), "permanent": .bool(true)]))
+        fake.set("ccm:diskmap-delete", .object(["done": .array([.object(["path": .string("/Users/demo/backup.zip"), "size": .number(5)])]), "failed": .array([.object(["path": .string("/Users/demo/demo.mov"), "reason": .string("EPERM")])]), "freed": .number(5), "permanent": .bool(true)]))
         let (m, _) = make(fake)
         await m.reload()
         m.toggle("/Users/demo/backup.zip")
         m.toggle("/Users/demo/demo.mov")
-        m.toggle("/Users/demo/demo.mov")
-        m.requestDelete(permanent: true)
-        XCTAssertEqual(m.pending, PendingDelete(paths: ["/Users/demo/backup.zip"], permanent: true))
-        XCTAssertEqual(fake.called("ccm:diskmap-delete"), 0)
-        m.cancelDelete()
-        await m.confirmDelete()
-        XCTAssertEqual(fake.called("ccm:diskmap-delete"), 0)
-        m.requestDelete(permanent: true)
-        await m.confirmDelete()
-        XCTAssertEqual(deleteArgs(fake), [DiskDTO.deleteArgs(paths: ["/Users/demo/backup.zip"], permanent: true)])
-        XCTAssertNil(m.pending)
-        XCTAssertEqual(m.deleted?.done.count, 1)
-        XCTAssertTrue(m.selected.isEmpty)
+        await m.delete(permanent: true)
+        XCTAssertEqual(deleteArgs(fake), [DiskDTO.deleteArgs(paths: ["/Users/demo/backup.zip", "/Users/demo/demo.mov"], permanent: true)])
+        XCTAssertEqual(m.outcome.result?.failed.map(\.path), ["/Users/demo/demo.mov"])
+        XCTAssertEqual(m.selected, ["/Users/demo/demo.mov"])
     }
 
-    func testRequestDeleteNeedsSelection() async {
+    func testDeleteAbortsWhenASelectedItemIsNoLongerShown() async {
         let (m, fake) = make()
         await m.reload()
-        m.requestDelete(permanent: false)
-        XCTAssertNil(m.pending)
-        XCTAssertFalse(m.canDelete)
+        m.toggle("/Users/demo/Library")
+        m.toggle("/gone")
+        await m.delete(permanent: false)
         XCTAssertEqual(fake.called("ccm:diskmap-delete"), 0)
+        XCTAssertEqual(m.note, .listChanged)
+        XCTAssertFalse(m.selected.contains("/gone"))
+    }
+
+    func testDeclinedCoreConfirmKeepsSelectionAndReportsCancel() async {
+        let fake = FakeChannels(DiskFixtures.replies)
+        fake.set("ccm:diskmap-delete", .object(["done": .array([]), "failed": .array([]), "freed": .number(0), "permanent": .bool(false), "cancelled": .bool(true)]))
+        let (m, _) = make(fake)
+        await m.reload()
+        m.toggle("/Users/demo/Library")
+        await m.delete(permanent: false)
+        XCTAssertEqual(m.note, .cancelled)
+        XCTAssertNil(m.outcome.result)
+        XCTAssertEqual(m.selected, ["/Users/demo/Library"])
     }
 
     func testNotPortedDisablesEverything() async {
@@ -61,8 +76,8 @@ final class DiskModelTests: XCTestCase {
         XCTAssertFalse(m.canDelete)
         XCTAssertFalse(m.volumes.isLoading)
         m.toggle("/x")
-        m.requestDelete(permanent: false)
-        XCTAssertNil(m.pending)
+        await m.delete(permanent: false)
+        XCTAssertEqual(fake.called("ccm:diskmap-delete"), 0)
         await m.reveal("/x")
         XCTAssertEqual(fake.called("ccm:diskmap-reveal"), 0)
         await m.scan()

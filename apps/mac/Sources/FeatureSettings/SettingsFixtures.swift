@@ -22,6 +22,23 @@ public enum SettingsFixtures {
                 .object(["deviceId": .string("m2"), "name": .string("Studio Mac"), "platform": .string("macos"), "state": .string("idle"), "role": .string("view")]),
             ]),
         ]),
+        "ccm:remote-guard": .object(["ok": .bool(true), "state": .object([
+            "blocked": .array([
+                .object(["key": .string("203.0.113.9"), "source": .string("relay"), "why": .string("code"), "count": .number(5), "until": .null]),
+            ]),
+            "trusted": .array([.string("192.168.1.0/24")]),
+            "log": .array([
+                .object([
+                    "at": .number(1_765_800_000), "ip": .string("192.168.1.31"), "via": .string("lan"), "device": .string("Pixel 8"),
+                    "dev": .string("p1"), "result": .string("ok"), "why": .string("session"), "n": .number(1),
+                ]),
+                .object([
+                    "at": .number(1_765_799_000), "ip": .string("203.0.113.9"), "via": .string("relay"), "country": .string("VN"),
+                    "result": .string("fail"), "why": .string("code"), "n": .number(5),
+                ]),
+            ]),
+            "rev": .number(3),
+        ])]),
         "ccm:dev-snapshot": .object([
             "adb": .string("35.0.2"), "autoConnect": .bool(true),
             "devices": .array([

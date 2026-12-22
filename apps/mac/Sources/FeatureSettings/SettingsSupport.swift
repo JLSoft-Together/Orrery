@@ -57,26 +57,3 @@ struct ValueRow: View {
     }
 }
 
-struct PendingConfirm: Identifiable {
-    let id = UUID()
-    var title: String
-    var message: String
-    var confirmTitle: String
-    var run: @MainActor () async -> Void
-}
-
-struct ConfirmHost: View {
-    @Binding var pending: PendingConfirm?
-
-    var body: some View {
-        if let p = pending {
-            ConfirmCard(.shield, title: p.title, message: p.message, confirmTitle: p.confirmTitle, destructive: false) {
-                pending = nil
-                Task { await p.run() }
-            } cancel: {
-                pending = nil
-            }
-            .padding(.vertical, Space.md)
-        }
-    }
-}

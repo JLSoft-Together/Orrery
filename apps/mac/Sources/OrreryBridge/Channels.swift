@@ -148,7 +148,7 @@ public final class ChannelHub {
     }
 
     public func emit(_ event: ChannelEvent) {
-        lastEvent = event
+        lastEvent = ChannelEventBridge.setupEvents.contains(event.name) ? ChannelEvent(name: event.name, payload: .null) : event
         eventCount += 1
         for l in listeners.values { l(event) }
     }

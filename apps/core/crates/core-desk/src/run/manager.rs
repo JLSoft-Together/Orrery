@@ -200,10 +200,16 @@ impl Inner {
         ok
     }
 
-    pub fn import_configs(self: &Arc<Self>, root: &str) -> Vec<Value> {
-        let have: HashSet<String> = self.store.list(root).iter().filter_map(|c| c["id"].as_str().map(String::from)).collect();
+    pub fn found_configs(&self, root: &str) -> Vec<Value> {
         let mut found = super::importers::import_intellij(root);
         found.extend(super::importers::import_vscode(root));
+        found
+    }
+
+    pub fn import_configs(self: &Arc<Self>, root: &str, only: Option<&HashSet<String>>) -> Vec<Value> {
+        let have: HashSet<String> = self.store.list(root).iter().filter_map(|c| c["id"].as_str().map(String::from)).collect();
+        let mut found = self.found_configs(root);
+        found.retain(|c| only.is_none_or(|ids| ids.contains(c["id"].as_str().unwrap_or(""))));
         let saved: Vec<Value> = found.into_iter().filter(|c| !have.contains(c["id"].as_str().unwrap_or(""))).filter_map(|c| self.store.save(root, &c)).collect();
         if !saved.is_empty() {
             self.broadcast(json!({"type": "configs", "root": root, "configs": self.configs(root)}));
@@ -221,7 +227,7 @@ impl Inner {
         done.push(key);
         let skip = done.len().saturating_sub(2000);
         let _ = write_json(&file, &json!(done.into_iter().skip(skip).collect::<Vec<_>>()));
-        self.import_configs(root)
+        self.import_configs(root, None)
     }
 
     fn project_at(&self, root: &str, cwd: &str) -> Option<Value> {

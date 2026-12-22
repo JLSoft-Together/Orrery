@@ -75,10 +75,14 @@ impl RunView {
             (RunTool::Libs, "run-tool-libs", Icon::Download, "run.tools.libs"),
             (RunTool::ReleaseCheck, "run-tool-release-check", Icon::Checklist, "run.tools.releaseCheck"),
             (RunTool::Shots, "run-tool-shots", Icon::Device, "run.tools.shots"),
+            (RunTool::Import, "run-tool-import", Icon::Download, "run.tools.import"),
+            (RunTool::BuildCheck, "run-tool-build-check", Icon::Checklist, "run.tools.buildCheck"),
+            (RunTool::ApkCompare, "run-tool-apk-compare", Icon::Phone, "run.tools.apkCompare"),
         ] {
             row = row.child(kit::button(id, Some(icon), t(cx, key), ButtonKind::Ghost, on, cx).on_click(cx.listener(move |this, _, _, cx| this.open_tool(tool, cx))));
         }
-        row
+        row.child(kit::button("run-emulators", Some(Icon::Desktop), t(cx, "run.tools.emulators"), ButtonKind::Ghost, true, cx).on_click(cx.listener(|_, _, _, cx| cx.emit(RunUiEvent::Emulators))))
+            .child(kit::button("run-clean-build", Some(Icon::Trash), t(cx, "run.tools.clean"), ButtonKind::Ghost, true, cx).on_click(cx.listener(|_, _, _, cx| cx.emit(RunUiEvent::Clean))))
     }
 
     fn picker(&self, cx: &mut Context<Self>) -> Div {

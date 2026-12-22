@@ -100,7 +100,15 @@ fn on_config(desk: &mut Desk, m: &RunManager) {
         }))
     });
     let mm = m.clone();
-    desk.on(MODULE, "ccm:run-config-import", move |ctx, args| Ok(json!(root(ctx, arg(args, 0)).map(|r| mm.import_configs(&r)).unwrap_or_default())));
+    desk.on(MODULE, "ccm:run-config-import", move |ctx, args| {
+        let Some(r) = root(ctx, arg(args, 0)) else { return Ok(json!([])) };
+        Ok(json!(match arg(args, 1) {
+            Value::Null => mm.import_configs(&r, None),
+            Value::String(mode) if mode == "scan" => mm.found_configs(&r),
+            Value::Array(ids) => mm.import_configs(&r, Some(&ids.iter().filter_map(|v| v.as_str().map(String::from)).collect())),
+            _ => Vec::new(),
+        }))
+    });
     let mm = m.clone();
     desk.on(MODULE, "ccm:run-preview", move |ctx, args| {
         let Some(r) = root(ctx, arg(args, 0)) else { return Ok(Value::Null) };

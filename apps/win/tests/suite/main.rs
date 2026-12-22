@@ -306,3 +306,5 @@ mod ws_orca5;
 mod disk_x3_agent;
 #[path = "../disk_x3_organize.rs"]
 mod disk_x3_organize;
+#[path = "../run_x6.rs"]
+mod run_x6;

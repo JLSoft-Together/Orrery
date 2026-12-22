@@ -3,7 +3,7 @@ use super::root::Root;
 use crate::features::devices::{AppDataView, CaptureSheet, FilesSheet, DevQrSheet, DeviceTool, PerfSheet, UiTestSheet};
 use crate::features::disk::{AgentDataView, AppsSheet, CleanSheet, DiskTool, DupesSheet, MoveSheet, OrganizeView, SnapSheet};
 use crate::features::resources::ProcSheet;
-use crate::features::run::{ConfigSheet, EnvSheet, HistorySheet, I18nSheet, LibsSheet, ReleaseCheckSheet, ReleaseSheet, RunTool, ShotsSheet, ScriptsSheet, ToolchainSheet};
+use crate::features::run::{ApkCompareSheet, BuildCheckSheet, ImportSheet, ConfigSheet, EnvSheet, HistorySheet, I18nSheet, LibsSheet, ReleaseCheckSheet, ReleaseSheet, RunTool, ShotsSheet, ScriptsSheet, ToolchainSheet};
 use crate::features::preview::{FlutterPreviewSheet, LayoutSheet};
 use crate::features::settings::PhonePairSheet;
 use gpui::{AppContext, Context, Window};
@@ -97,6 +97,15 @@ impl Root {
                 let agent = !sid.is_empty();
                 let sheet = ShotsSheet::new(crate::vm::channels::hub(cx), dir, agent).with_build(root, config);
                 self.open_sheet("runshots", sheet, sid, window, cx);
+            }
+            RunTool::Import => {
+                self.open_sheet("runimport", ImportSheet::new(root), sid, window, cx);
+            }
+            RunTool::BuildCheck => {
+                self.open_sheet("buildcheck", BuildCheckSheet::new(root, config), sid, window, cx);
+            }
+            RunTool::ApkCompare => {
+                self.open_sheet("apkcompare", ApkCompareSheet::new(config), sid, window, cx);
             }
             RunTool::Libs => {
                 self.open_sheet("libscheck", LibsSheet::new(root, config.as_deref().unwrap_or("flutter")), sid, window, cx);

@@ -11,7 +11,7 @@ Chủ nhân: "Làm tiếp phần win". Soát bằng cách so `ui-api/src/channel
 | X3 | Disk: Organize thêm / bỏ nguồn, sửa rules, junk; Agent data strip / move / undo / xoá bản gốc / bỏ / huỷ | `features/disk/` | `x3` | sonnet | opus | XONG |
 | X4 | Lịch sử lệnh của terminal (`cmdhist-*`, có guard), chip phiên bản CLI (`cli-versions`), các phím còn NO_OP | `features/workspace/`, `term/`, `features/statusbar/`, `app/keymap_cmd.rs` | `x4` | sonnet | sonnet | XONG |
 | X5 | So hai đoạn chữ, so hai agent / giữ bên nào (`wt-compare`, `wt-file-diff`, `wt-take`), checkpoint hunk so với cây làm việc | `features/changes/`, `features/worktree/`, `features/agent/` | `x5` | sonnet | opus | XONG |
-| X6 | Run: nhập config (`run-config-import`), giả lập (`run-emulators`, `run-launch-emulator`), Build check / lịch sử / so bản build (`build-*`), `apk-compare` | `features/run/` | `x6` | sonnet | sonnet | GIAO |
+| X6 | Run: nhập config (`run-config-import`), giả lập (`run-emulators`, `run-launch-emulator`), Build check / lịch sử / so bản build (`build-*`), `apk-compare` | `features/run/` | `x6` | sonnet | sonnet | XONG |
 
 ## Chốt
 

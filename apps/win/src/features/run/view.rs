@@ -12,6 +12,8 @@ pub const LOG_CAP: usize = 5000;
 pub enum RunUiEvent {
     FillAgent(String),
     Release,
+    Emulators,
+    Clean,
     Tool(RunTool, String, Option<String>),
 }
 
@@ -29,6 +31,9 @@ pub enum RunTool {
     Libs,
     ReleaseCheck,
     Shots,
+    Import,
+    BuildCheck,
+    ApkCompare,
 }
 
 pub struct RunView {
@@ -156,6 +161,7 @@ impl RunView {
         if let Some(root) = self.root.clone() {
             let arg = match tool {
                 RunTool::Toolchain | RunTool::Libs => Some(self.kind_hint().to_owned()),
+                RunTool::BuildCheck | RunTool::ApkCompare => self.apk.as_ref().map(|a| a.path.clone()),
                 _ => self.config.clone(),
             };
             cx.emit(RunUiEvent::Tool(tool, root, arg));

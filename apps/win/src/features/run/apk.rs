@@ -7,6 +7,7 @@ pub struct ApkInfo {
     pub size: f64,
     pub application_id: String,
     pub variant: String,
+    pub path: String,
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -27,6 +28,7 @@ pub fn parse_session_apk(payload: &Value) -> Option<Option<ApkInfo>> {
         size: num_of(a, "size").unwrap_or(0.0),
         application_id: str_of(a, "applicationId").unwrap_or("").to_owned(),
         variant: str_of(a, "variant").unwrap_or("").to_owned(),
+        path: str_of(a, "path").unwrap_or("").to_owned(),
     }))
 }
 

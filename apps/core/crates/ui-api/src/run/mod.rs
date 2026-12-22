@@ -45,6 +45,7 @@ pos_req!(RunConfigDeleteReq { 0 root: s, 1 id: s });
 pos_req!(RunPreviewReq { 0 root: s, 1 config: v, 2 device_id: s });
 pos_req!(RunSdkSetReq { 0 dir: s, 1 sdk: s });
 pos_req!(RunKindReq { 0 dir: s, 1 kind: s });
+pos_req!(RunImportReq { 0 root: s, 1 pick: v });
 pos_req!(RunLaunchEmulatorReq { 0 id: s, 1 source: s });
 pos_req!(RunReloadReq { 0 session_id: s, 1 full: b });
 pos_req!(RunHistoryReadReq { 0 root: s, 1 id: s, 2 offset: u, 3 limit: u });
@@ -65,7 +66,7 @@ pub fn register(desk: &mut Desk, _env: &DeskEnv) {
     bind::<StrArg, Vec<RunConfig>>(desk, MODULE, "ccm:run-configs");
     bind::<RunConfigSaveReq, Option<RunConfig>>(desk, MODULE, "ccm:run-config-save");
     bind::<RunConfigDeleteReq, bool>(desk, MODULE, "ccm:run-config-delete");
-    bind::<StrArg, Vec<RunConfig>>(desk, MODULE, "ccm:run-config-import");
+    bind::<RunImportReq, Vec<RunConfig>>(desk, MODULE, "ccm:run-config-import");
     bind::<RunPreviewReq, Option<RunCommandPreview>>(desk, MODULE, "ccm:run-preview");
     bind::<NoArgs, RunSettings>(desk, MODULE, "ccm:run-settings");
     bind::<RunValueReq, Option<RunSettings>>(desk, MODULE, "ccm:run-settings-set");

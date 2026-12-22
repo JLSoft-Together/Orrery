@@ -85,7 +85,7 @@ fn table() -> Vec<Row> {
         row!("ccm:run-configs", ui_api::wire::StrArg, Vec<RunConfig>),
         row!("ccm:run-config-save", RunConfigSaveReq, Option<RunConfig>),
         row!("ccm:run-config-delete", RunConfigDeleteReq, bool),
-        row!("ccm:run-config-import", ui_api::wire::StrArg, Vec<RunConfig>),
+        row!("ccm:run-config-import", RunImportReq, Vec<RunConfig>),
         row!("ccm:run-preview", RunPreviewReq, Option<RunCommandPreview>),
         row!("ccm:run-settings", ui_api::git::fwd::NoArgs, RunSettings),
         row!("ccm:run-settings-set", RunValueReq, Option<RunSettings>),

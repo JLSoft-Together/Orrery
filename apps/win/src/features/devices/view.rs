@@ -151,6 +151,9 @@ impl DevicesView {
     }
 
     pub fn start_avd(&mut self, name: &str, mode: AvdMode, cx: &mut Context<Self>) {
+        if self.busy.is_some() {
+            return;
+        }
         self.run("ccm:avd-start", arr(dv::avd_start_args(name, mode)), name.to_owned(), cx);
     }
 

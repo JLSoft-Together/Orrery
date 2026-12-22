@@ -33,6 +33,8 @@ impl Root {
                 let sub = cx.subscribe_in(&v, window, |this, _, ev: &crate::features::run::RunUiEvent, window, cx| match ev {
                     crate::features::run::RunUiEvent::FillAgent(text) => this.fill_active_agent(text.clone(), cx),
                     crate::features::run::RunUiEvent::Release => this.run_tool(ToolCmd::Release, window, cx),
+                    crate::features::run::RunUiEvent::Emulators => this.show_page(Page::Devices, window, cx),
+                    crate::features::run::RunUiEvent::Clean => this.run_tool(ToolCmd::DiskClean, window, cx),
                     crate::features::run::RunUiEvent::Tool(tool, root, config) => this.open_run_tool(*tool, root.clone(), config.clone(), window, cx),
                 });
                 self.keep(sub);

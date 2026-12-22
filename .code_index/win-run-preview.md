@@ -30,3 +30,5 @@ S5 (22/12):
 - `ui/kit/sheet.rs`: `Step::Delay`, `SheetModel::timeout()` (trả lời muộn bị bỏ), `SheetRow.wrap`.
 
 Chưa làm: `release-mark|verify|remember`, chọn style theme `@style/...` cho preview, tự mở preview từ Files.
+
+Nhập cấu hình, kiểm bản build, so APK: `win-run-build.md`.

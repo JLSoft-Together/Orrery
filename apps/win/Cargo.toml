@@ -49,6 +49,10 @@ name = "host_ui"
 path = "tests/host_ui.rs"
 
 [[test]]
+name = "run_x6_core"
+path = "tests/run_x6_core.rs"
+
+[[test]]
 name = "settings_access9_core"
 path = "tests/settings_access9_core.rs"
 

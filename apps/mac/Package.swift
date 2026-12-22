@@ -93,7 +93,7 @@ let package = Package(
             exclude: ["__Snapshots__"],
             swiftSettings: strict
         ),
-        .testTarget(name: "FeatureFilesTests", dependencies: ["FeatureFiles", "OrreryBridge", "OrreryUI"], swiftSettings: strict),
+        .testTarget(name: "FeatureFilesTests", dependencies: ["FeatureFiles", "OrreryBridge", "OrreryUI", .product(name: "SnapshotTesting", package: "swift-snapshot-testing")], exclude: ["__Snapshots__"], swiftSettings: strict),
         .testTarget(name: "FeatureNotifyTests", dependencies: ["FeatureNotify", "FeatureSettings", "OrreryBridge", "OrreryUI"], swiftSettings: strict),
         .testTarget(name: "FeatureOrbitTests", dependencies: ["FeatureOrbit", "FeatureRail", "OrreryBridge", "OrreryUI"], swiftSettings: strict),
         .testTarget(name: "FeatureUsageTests", dependencies: ["FeatureUsage", "OrreryBridge"], swiftSettings: strict),

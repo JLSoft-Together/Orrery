@@ -1,11 +1,30 @@
-import { randomBytes } from 'node:crypto'
+import { randomBytes, randomInt } from 'node:crypto'
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
 export const SANDBOX_MARKER = '.orrery-e2e-sandbox'
 
-export function createSandbox({ root = tmpdir(), allowOsInput = false, allowAgentInput = false } = {}) {
+function macIsolation(base) {
+  const home = join(base, 'home')
+  const webview = join(base, 'webview')
+  const electron = join(base, 'electron')
+  for (const d of [home, webview, electron]) mkdirSync(d, { recursive: true })
+  writeFileSync(join(home, '.zshrc'), '')
+  return {
+    HOME: home,
+    CFFIXED_USER_HOME: home,
+    CCM_PORT: String(randomInt(20000, 60000)),
+    CCM_E2E_DEVTOOLS: '1',
+    CCM_E2E_CDP_PORT: '1',
+    CCM_E2E_ISOLATED: '1',
+    CCM_SHELL_WEBVIEW_DIR: webview,
+    CCM_KEYRING_SERVICE: 'Orrery E2E',
+    CCM_ELECTRON_USER_DATA: electron,
+  }
+}
+
+export function createSandbox({ root = tmpdir(), allowOsInput = false, allowAgentInput = false, platform = process.platform } = {}) {
   const base = mkdtempSync(join(root, 'orrery-e2e-'))
   const dataDir = join(base, 'data')
   const claudeDir = join(base, 'claude')
@@ -26,6 +45,7 @@ export function createSandbox({ root = tmpdir(), allowOsInput = false, allowAgen
     ORRERY_CHANNEL: 'qa',
     CCM_VERIFY_PROCESSES: '0',
   }
+  if (platform === 'darwin') Object.assign(env, macIsolation(base))
   if (allowOsInput) env.ORRERY_E2E_ALLOW_OS_INPUT = '1'
   if (allowAgentInput) env.ORRERY_E2E_ALLOW_AGENT_INPUT = '1'
   return {

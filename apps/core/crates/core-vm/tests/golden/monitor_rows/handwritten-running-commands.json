@@ -4,7 +4,6 @@
   "fn": "runningCommands",
   "case": "handwritten-running-commands",
   "source": "handwritten",
-  "sourceRef": "apps/web/src/features/monitor/lib/monitorRows.ts:22",
   "sourceHash": "sha256:10d0a8bc77058bee1f570d9d908d45e9b11bb4241ed7c210ad9bc78cfe7a5945",
   "env": {
     "tz": "Asia/Ho_Chi_Minh",
@@ -15,33 +14,161 @@
     {
       "input": [
         [
-          { "id": "a", "terminalId": "t1", "role": "main", "status": "working", "currentTool": "Bash", "currentToolStartedAt": "2026-11-11T10:00:10.000Z" },
-          { "id": "b", "terminalId": "t1", "role": "main", "status": "working", "currentTool": "Read" },
-          { "id": "c", "terminalId": "t1", "role": "subagent", "status": "working", "currentTool": "Grep", "currentToolSummary": "rg foo", "currentToolStartedAt": "2026-11-11T10:00:00.000Z" },
-          { "id": "d", "terminalId": "t1", "role": "main", "status": "completed", "currentTool": "Bash" },
-          { "id": "e", "terminalId": "t1", "role": "main", "status": "working" },
-          { "id": "f", "terminalId": "t2", "role": "main", "status": "working", "currentTool": "Bash" }
+          {
+            "id": "a",
+            "terminalId": "t1",
+            "role": "main",
+            "status": "working",
+            "currentTool": "Bash",
+            "currentToolStartedAt": "2026-11-11T10:00:10.000Z"
+          },
+          {
+            "id": "b",
+            "terminalId": "t1",
+            "role": "main",
+            "status": "working",
+            "currentTool": "Read"
+          },
+          {
+            "id": "c",
+            "terminalId": "t1",
+            "role": "subagent",
+            "status": "working",
+            "currentTool": "Grep",
+            "currentToolSummary": "rg foo",
+            "currentToolStartedAt": "2026-11-11T10:00:00.000Z"
+          },
+          {
+            "id": "d",
+            "terminalId": "t1",
+            "role": "main",
+            "status": "completed",
+            "currentTool": "Bash"
+          },
+          {
+            "id": "e",
+            "terminalId": "t1",
+            "role": "main",
+            "status": "working"
+          },
+          {
+            "id": "f",
+            "terminalId": "t2",
+            "role": "main",
+            "status": "working",
+            "currentTool": "Bash"
+          }
         ],
-        { "t1": { "status": "working" }, "t2": { "status": "stale" }, "t3": { "status": "waiting", "provider": "codex" } }
+        {
+          "t1": {
+            "status": "working"
+          },
+          "t2": {
+            "status": "stale"
+          },
+          "t3": {
+            "status": "waiting",
+            "provider": "codex"
+          }
+        }
       ],
       "output": [
-        { "agentId": "c", "terminalId": "t1", "role": "subagent", "provider": "claude", "command": "rg foo", "tool": "Grep", "startedAt": "2026-11-11T10:00:00.000Z", "startedMs": 1794391200000, "waiting": false },
-        { "agentId": "a", "terminalId": "t1", "role": "main", "provider": "claude", "command": "Bash", "tool": "Bash", "startedAt": "2026-11-11T10:00:10.000Z", "startedMs": 1794391210000, "waiting": false },
-        { "agentId": "b", "terminalId": "t1", "role": "main", "provider": "claude", "command": "Read", "tool": "Read", "startedAt": null, "startedMs": null, "waiting": false }
+        {
+          "agentId": "c",
+          "terminalId": "t1",
+          "role": "subagent",
+          "provider": "claude",
+          "command": "rg foo",
+          "tool": "Grep",
+          "startedAt": "2026-11-11T10:00:00.000Z",
+          "startedMs": 1794391200000,
+          "waiting": false
+        },
+        {
+          "agentId": "a",
+          "terminalId": "t1",
+          "role": "main",
+          "provider": "claude",
+          "command": "Bash",
+          "tool": "Bash",
+          "startedAt": "2026-11-11T10:00:10.000Z",
+          "startedMs": 1794391210000,
+          "waiting": false
+        },
+        {
+          "agentId": "b",
+          "terminalId": "t1",
+          "role": "main",
+          "provider": "claude",
+          "command": "Read",
+          "tool": "Read",
+          "startedAt": null,
+          "startedMs": null,
+          "waiting": false
+        }
       ]
     },
     {
       "input": [
         [
-          { "id": "x", "terminalId": "t3", "role": "main", "status": "working", "currentTool": "Bash", "currentToolSummary": "rm -rf build" },
-          { "id": "y", "terminalId": "t9", "role": "main", "status": "working", "currentTool": "Bash" },
-          { "id": "z", "terminalId": "t1", "role": "subagent", "status": "waiting", "provider": "deepseek", "currentTool": "Edit", "currentToolSummary": "" }
+          {
+            "id": "x",
+            "terminalId": "t3",
+            "role": "main",
+            "status": "working",
+            "currentTool": "Bash",
+            "currentToolSummary": "rm -rf build"
+          },
+          {
+            "id": "y",
+            "terminalId": "t9",
+            "role": "main",
+            "status": "working",
+            "currentTool": "Bash"
+          },
+          {
+            "id": "z",
+            "terminalId": "t1",
+            "role": "subagent",
+            "status": "waiting",
+            "provider": "deepseek",
+            "currentTool": "Edit",
+            "currentToolSummary": ""
+          }
         ],
-        { "t1": { "status": "working" }, "t3": { "status": "waiting", "provider": "codex" } }
+        {
+          "t1": {
+            "status": "working"
+          },
+          "t3": {
+            "status": "waiting",
+            "provider": "codex"
+          }
+        }
       ],
       "output": [
-        { "agentId": "x", "terminalId": "t3", "role": "main", "provider": "codex", "command": "rm -rf build", "tool": "Bash", "startedAt": null, "startedMs": null, "waiting": true },
-        { "agentId": "z", "terminalId": "t1", "role": "subagent", "provider": "deepseek", "command": "Edit", "tool": "Edit", "startedAt": null, "startedMs": null, "waiting": true }
+        {
+          "agentId": "x",
+          "terminalId": "t3",
+          "role": "main",
+          "provider": "codex",
+          "command": "rm -rf build",
+          "tool": "Bash",
+          "startedAt": null,
+          "startedMs": null,
+          "waiting": true
+        },
+        {
+          "agentId": "z",
+          "terminalId": "t1",
+          "role": "subagent",
+          "provider": "unknown",
+          "command": "Edit",
+          "tool": "Edit",
+          "startedAt": null,
+          "startedMs": null,
+          "waiting": true
+        }
       ]
     }
   ],
@@ -52,5 +179,6 @@
     "float": 1e-9,
     "unordered": [],
     "known_diff": []
-  }
+  },
+  "sourceRef": "apps/web/src/features/monitor/lib/monitorRows.ts:22"
 }

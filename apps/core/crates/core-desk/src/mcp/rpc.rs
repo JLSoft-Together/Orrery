@@ -21,7 +21,7 @@ fn date_like(s: &str) -> bool {
     R.get_or_init(|| Regex::new(r"^\d{4}-\d{2}-\d{2}$").unwrap()).is_match(s)
 }
 
-fn answer(msg: &Value, host: &dyn ToolHost, version: &str, deepseek: bool) -> Option<Value> {
+fn answer(msg: &Value, host: &dyn ToolHost, version: &str) -> Option<Value> {
     let Some(m) = msg.as_object() else { return Some(invalid()) };
     if m.get("jsonrpc") != Some(&json!("2.0")) {
         return Some(invalid());
@@ -40,7 +40,7 @@ fn answer(msg: &Value, host: &dyn ToolHost, version: &str, deepseek: bool) -> Op
     let ok = |result: Value| Some(json!({ "jsonrpc": "2.0", "id": id.clone(), "result": result }));
     let empty = Args::new();
     let params = m.get("params").and_then(Value::as_object).unwrap_or(&empty);
-    let defs = tool_defs(deepseek);
+    let defs = tool_defs();
     match method {
         "initialize" => {
             let asked = params.get("protocolVersion").and_then(Value::as_str).filter(|v| date_like(v));
@@ -48,7 +48,7 @@ fn answer(msg: &Value, host: &dyn ToolHost, version: &str, deepseek: bool) -> Op
                 "protocolVersion": asked.unwrap_or(protocol_version()),
                 "capabilities": { "tools": { "listChanged": false } },
                 "serverInfo": { "name": "orrery", "version": version },
-                "instructions": instructions(has_tool(&defs, "hand_back")),
+                "instructions": instructions(),
             }))
         }
         "ping" => ok(json!({})),
@@ -67,9 +67,9 @@ fn answer(msg: &Value, host: &dyn ToolHost, version: &str, deepseek: bool) -> Op
     }
 }
 
-pub fn handle_mcp(body: &Value, host: &dyn ToolHost, version: &str, deepseek: bool) -> (u16, Option<Value>) {
+pub fn handle_mcp(body: &Value, host: &dyn ToolHost, version: &str) -> (u16, Option<Value>) {
     let Some(list) = body.as_array() else {
-        return match answer(body, host, version, deepseek) {
+        return match answer(body, host, version) {
             Some(r) => (200, Some(r)),
             None => (202, None),
         };
@@ -80,7 +80,7 @@ pub fn handle_mcp(body: &Value, host: &dyn ToolHost, version: &str, deepseek: bo
     if list.len() > BATCH_MAX {
         return (200, Some(rpc_error(Value::Null, -32600, &format!("Invalid Request: at most {BATCH_MAX} messages per batch"))));
     }
-    let out: Vec<Value> = list.iter().filter_map(|m| answer(m, host, version, deepseek)).collect();
+    let out: Vec<Value> = list.iter().filter_map(|m| answer(m, host, version)).collect();
     if out.is_empty() {
         (202, None)
     } else {

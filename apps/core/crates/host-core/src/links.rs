@@ -15,7 +15,7 @@ use crate::workspace::{Asked, Caller, WorkspaceAction};
 const CWD_MAX: usize = 1024;
 const PANE_OPEN: Duration = Duration::from_secs(5);
 const FOCUS_ASK: Duration = Duration::from_millis(1500);
-const LINK_PRESETS: [&str; 4] = ["claude", "codex", "deepseek", "shell"];
+const LINK_PRESETS: [&str; 3] = ["claude", "codex", "shell"];
 const QUEUE_MAX: usize = 10;
 
 pub struct Queue<T> {

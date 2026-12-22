@@ -41,7 +41,7 @@ fn workspace_routing_matrix() {
 
 #[test]
 fn every_mcp_workspace_tool_has_a_row_and_p4_rows_are_mcp_tools() {
-    let tools = ["notify_owner", "open_in_workspace", "who_is_editing", "hand_back", "list_sessions", "send_to_session", "close_session", "run_app", "run_status", "run_log"];
+    let tools = ["notify_owner", "open_in_workspace", "who_is_editing", "list_sessions", "send_to_session", "close_session", "run_app", "run_status", "run_log"];
     for t in tools {
         let a = WorkspaceAction::parse(tool_action(t).unwrap()).unwrap();
         assert!(row_of(a).sources.contains(&host_core::workspace::actions::Source::Mcp), "{t}");
@@ -216,7 +216,7 @@ fn boot_native(tag: &str) -> (Arc<HostCore>, u16, String, String, PathBuf) {
     (core, port, token, cwd, dir)
 }
 
-const MCP_ACTION_TOOLS: [&str; 10] = ["list_sessions", "send_to_session", "close_session", "hand_back", "open_in_workspace", "who_is_editing", "notify_owner", "run_app", "run_status", "run_log"];
+const MCP_ACTION_TOOLS: [&str; 9] = ["list_sessions", "send_to_session", "close_session", "open_in_workspace", "who_is_editing", "notify_owner", "run_app", "run_status", "run_log"];
 
 #[test]
 fn native_shell_answers_every_workspace_mcp_tool_from_the_service() {

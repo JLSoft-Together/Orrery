@@ -7,7 +7,7 @@ use core_vm::derive::cli_version::{any_outdated, cli_rows, compare_versions, doc
 use core_vm::derive::menus::{canvas_menu, card_action_of, card_menu, node_menu, peer_target, CanvasMenuState, CardMenuState, NodeMenuState};
 use core_vm::derive::orbit::{meter_state, newest_turn_after, orbit_dots, orbit_entries, orbit_tone, turn_summary, SubLike, TurnCandidate};
 use core_vm::derive::phone_chip::{phone_chip, push_muted, recent_blocks, GuardBlock, PhoneChip, PhoneStatus};
-use core_vm::derive::provider::{badge_of, codex_mode, context_pct_of, effort_label, is_codex, is_deepseek, model_label, ContextSource};
+use core_vm::derive::provider::{badge_of, codex_mode, context_pct_of, effort_label, is_codex, model_label, ContextSource};
 use core_vm::derive::quota::{account_quota_rows, has_quota_data, quota_agents, reset_relative, show_account_rows, to_limits_by_home, AccountQuotaRow, RelativeUnits};
 use core_vm::derive::quota_eta::{burn_label, eta_summary_of, forecast_full_at, push_sample, summarize_eta, window_eta, EtaInput, QuotaSample, WindowEta};
 use core_vm::menu_queue::{build_menu_toast_payload, item_for_answer, next_in_queue, parse_menu_toast_action, MenuToastRow};
@@ -290,7 +290,6 @@ fn provider(module: &str, f: &str, args: &[Value]) -> Option<R> {
             Ok(json!(effort_label(opt_arg::<String>(args, 0)?.as_deref(), &|k: &str| t(k, None))))
         })(),
         ("provider_lib", "isCodex") => prov(0).map(|p| json!(is_codex(p))),
-        ("provider_lib", "isDeepseek") => prov(0).map(|p| json!(is_deepseek(p))),
         ("provider_lib", "badgeOf") => prov(0).and_then(|p| val(badge_of(p))),
         ("provider_lib", "contextPctOf") => arg::<ContextSource>(args, 0).map(|c| json!(context_pct_of(&c))),
         ("provider_lib", "codexMode") => opt_arg::<String>(args, 0).map(|m| json!(codex_mode(m.as_deref()))),

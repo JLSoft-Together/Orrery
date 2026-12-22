@@ -269,7 +269,6 @@ impl Monitor {
             clients,
             collector_version: None,
             codex: self.codex.as_ref().map(|c| c.diagnostics()),
-            deepseek: self.deepseek.as_ref().map(|d| d.diagnostics()),
             usage,
         }
     }

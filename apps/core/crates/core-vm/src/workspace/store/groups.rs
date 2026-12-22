@@ -168,9 +168,6 @@ impl WorkspaceModel {
         }
         let dir = dir.filter(|d| !d.is_empty())?;
         let kind = self.preset.clone();
-        if !self.preset_enabled(&kind) || self.gate(&kind) {
-            return None;
-        }
         let pane = self.add_pane(&kind, Some(dir.to_string()), None, AgentOpen::default());
         self.remember(dir);
         let to = self.tab_index(&to_key)?;

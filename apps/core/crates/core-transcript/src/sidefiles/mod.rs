@@ -1,8 +1,6 @@
 mod common;
 mod dir;
 mod hook;
-pub mod outbox;
-mod outtail;
 mod status;
 
 #[cfg(test)]
@@ -38,7 +36,6 @@ impl SideFiles {
         Some(match op {
             "sidefiles.hooks" => dir_reply(m, Kind::Hooks),
             "sidefiles.statusline" => dir_reply(m, Kind::Status),
-            "sidefiles.outbox" => outtail::tail(m),
             _ => return None,
         })
     }

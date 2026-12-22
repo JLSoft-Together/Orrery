@@ -24,11 +24,11 @@ public enum SessionStatus: String, Sendable, Codable, CaseIterable {
 }
 
 public enum Provider: String, Sendable, Codable {
-    case claude, codex, deepseek, shell
+    case claude, codex, shell, unknown
 
     public init(from decoder: any Decoder) throws {
         let raw = try decoder.singleValueContainer().decode(String.self)
-        self = Provider(rawValue: raw) ?? .claude
+        self = Provider(rawValue: raw) ?? .unknown
     }
 }
 

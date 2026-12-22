@@ -39,15 +39,6 @@ struct IntegrationsSection: View {
     @Bindable var model: SettingsModel
 
     var body: some View {
-        SectionLabel(L.s("set.int.deepseek"))
-        ChannelGate(load: model.channels.load("ccm:deepseek-status")) { v in
-            SettingsRow(L.s("set.int.installed")) { YesNo(on: v?["installed"]?.bool ?? false) }
-            ValueRow(title: L.s("set.int.version"), value: v?["version"]?.string ?? "-")
-            SettingsRow(L.s("set.int.loggedIn")) {
-                if let l = v?["loggedIn"]?.bool { YesNo(on: l) } else { KitText(L.s("set.int.na"), .small, tone: .tertiary) }
-            }
-        }
-        .settingsFlash(model.flash == "deepseek")
         SectionLabel(L.s("set.int.github"))
         ChannelGate(load: model.channels.load("ccm:gh-accounts")) { v in
             let list = GitHubAccount.list(v)

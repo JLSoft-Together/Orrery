@@ -68,7 +68,6 @@ fn boot_serves_the_monitor_and_the_pty_hub_through_the_ffi() {
     std::env::set_var("CCM_PORT", port.to_string());
     std::env::set_var("CLAUDE_CONFIG_DIR", dir.join("claude"));
     std::env::set_var("CCM_CODEX", "0");
-    std::env::set_var("CCM_DEEPSEEK", "0");
     std::env::set_var("CCM_VERIFY_PROCESSES", "0");
     if let Some(bin) = core_bin() {
         std::env::set_var("CCM_CORE_BIN", bin);

@@ -4,7 +4,6 @@ use core_vm::workspace::{WsAction, WsOut};
 use serde_json::{json, Value};
 
 use super::acts::{live, Acts, AGENT_PANES, LIST_MAX};
-use super::text::{fill, text};
 use crate::workspace::{Caller, WorkspaceAction};
 
 fn err(e: &str) -> Value {
@@ -29,7 +28,6 @@ pub fn answer(a: &mut Acts, action: WorkspaceAction, args: &Value, caller: &Call
     match action {
         WorkspaceAction::SessionOpen => open(a, args, caller),
         WorkspaceAction::WorkspaceShow => show(a, args),
-        WorkspaceAction::SessionHandBack => hand_back(a, args),
         WorkspaceAction::SessionList => list(a, args),
         WorkspaceAction::SessionSendTo => send_to(a, args),
         WorkspaceAction::SessionClose => close(a, args),
@@ -44,7 +42,7 @@ fn open(a: &mut Acts, args: &Value, caller: &Caller) -> Value {
         input.id = None;
     }
     let live_elsewhere = Vec::new();
-    let out = a.m.dispatch(a.io, WsAction::OpenSession { input: Box::new(input), caller: OpenCaller { source, setup_blocked: false, live_elsewhere } }).out;
+    let out = a.m.dispatch(a.io, WsAction::OpenSession { input: Box::new(input), caller: OpenCaller { source, live_elsewhere } }).out;
     match out {
         WsOut::Open(OpenResult::Ok { pane_key, .. }) => {
             if source != Source::Mcp {
@@ -68,24 +66,6 @@ fn show(a: &mut Acts, args: &Value) -> Value {
     let from = s(args, "from").to_owned();
     match a.m.dispatch(a.io, WsAction::ShowForAgent { from, spec }).out {
         WsOut::Shown(p) => json!({ "ok": true, "tool": "open_in_workspace", "paneKey": p.pane_key, "reused": p.reused }),
-        WsOut::Text(e) => err(&e),
-        _ => err("failed"),
-    }
-}
-
-fn hand_back(a: &mut Acts, args: &Value) -> Value {
-    let raw = format!("Hand-back from the DeepSeek session: {}\nRead its report {}, review the changes it lists and continue the task.", s(args, "summary"), s(args, "report"));
-    let Some(prompt) = clean_pane_prompt(&raw) else { return err("failed") };
-    let from = s(args, "from").to_owned();
-    match a.m.dispatch(a.io, WsAction::HandBack { from, prompt }).out {
-        WsOut::Key(origin) => {
-            let Some(p) = a.pane(&origin).cloned() else { return err("caller") };
-            a.deliver(&origin);
-            let name = a.name_of(&p, false);
-            let t = text(&a.io.locale());
-            a.io.toast(&fill(t.hand_back, &[("name", &name)]), s(args, "report"));
-            json!({ "ok": true, "tool": "hand_back", "origin": name })
-        }
         WsOut::Text(e) => err(&e),
         _ => err("failed"),
     }

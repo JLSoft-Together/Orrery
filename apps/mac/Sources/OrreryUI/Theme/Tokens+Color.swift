@@ -58,7 +58,6 @@ extension TokensDto {
     public var agentClaudeInkColor: Color { RGBA(rgba8: agentClaudeInk).color }
     public var agentCodexColor: Color { RGBA(rgba8: agentCodex).color }
     public var agentShellMarkColor: Color { RGBA(rgba8: agentShellMark).color }
-    public var agentDeepseekColor: Color { RGBA(rgba8: agentDeepseek).color }
     public var agentBrowserColor: Color { RGBA(rgba8: agentBrowser).color }
     public var agentFileColor: Color { RGBA(rgba8: agentFile).color }
     public var wellColor: Color { RGBA(rgba8: well).color }
@@ -180,7 +179,6 @@ extension TokensDto {
         case "agent-claude-ink": RGBA(rgba8: agentClaudeInk)
         case "agent-codex": RGBA(rgba8: agentCodex)
         case "agent-shell-mark": RGBA(rgba8: agentShellMark)
-        case "agent-deepseek": RGBA(rgba8: agentDeepseek)
         case "agent-browser": RGBA(rgba8: agentBrowser)
         case "agent-file": RGBA(rgba8: agentFile)
         case "well": RGBA(rgba8: well)

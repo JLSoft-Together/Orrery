@@ -1160,6 +1160,23 @@
         }
       }
     },
+    "launch.agent.unknown": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unknown"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không rõ"
+          }
+        }
+      }
+    },
     "launch.block.offline": {
       "extractionState": "manual",
       "localizations": {
@@ -7454,23 +7471,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Xem thay đổi"
-          }
-        }
-      }
-    },
-    "launch.agent.deepseek": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "DeepSeek"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "DeepSeek"
           }
         }
       }
@@ -17411,74 +17411,6 @@
         }
       }
     },
-    "set.int.deepseek": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "DeepSeek CLI"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "DeepSeek CLI"
-          }
-        }
-      }
-    },
-    "set.int.installed": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Installed"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Đã cài"
-          }
-        }
-      }
-    },
-    "set.int.version": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Version"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Phiên bản"
-          }
-        }
-      }
-    },
-    "set.int.loggedIn": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Signed in"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Đã đăng nhập"
-          }
-        }
-      }
-    },
     "set.int.capture": {
       "extractionState": "manual",
       "localizations": {
@@ -17832,23 +17764,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Đang dùng"
-          }
-        }
-      }
-    },
-    "set.int.na": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "N/A"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Không có"
           }
         }
       }

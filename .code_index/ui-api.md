@@ -61,7 +61,7 @@ Xem `ui-api-tele.md`.
 
 Xem `ui-api-disk.md`.
 
-## Ext, deepseek, backup, release, build, libs, awake (WP-02.17f)
+## Ext, backup, release, build, libs, awake (WP-02.17f)
 
 Xem `ui-api-misc.md`.
 

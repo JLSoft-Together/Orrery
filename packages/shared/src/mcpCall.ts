@@ -24,8 +24,6 @@ export type McpPageCall =
   | { id: string; tool: 'notify_owner'; from: string; cwd: string; text: string; level: AgentNoteLevel; merged: number }
   | { id: string; tool: 'open_in_workspace'; from: string; cwd: string; path: string; line?: number; diff: boolean }
   | { id: string; tool: 'who_is_editing'; from: string; cwd: string; path: string }
-  /** v81: a DeepSeek pane hands its finished work back; `report` was checked by the host (inside cwd, existing .md). */
-  | { id: string; tool: 'hand_back'; from: string; cwd: string; report: string; summary: string }
   | { id: string; tool: 'list_sessions'; from: string; cwd: string }
   | { id: string; tool: 'send_to_session'; from: string; cwd: string; session: string; text: string }
   | { id: string; tool: 'close_session'; from: string; cwd: string; session: string }
@@ -89,8 +87,6 @@ export type McpPageResult =
   | { ok: true; tool: 'notify_owner'; name: string; terminalId?: string; inbox: boolean }
   | { ok: true; tool: 'open_in_workspace'; paneKey: string; reused: boolean }
   | { ok: true; tool: 'who_is_editing'; repo: boolean; editors: FileEditor[]; crossProject?: CrossEditor[] }
-  /** `origin`: shown name of the pane that will receive the prompt once it is idle. */
-  | { ok: true; tool: 'hand_back'; origin: string }
   | { ok: true; tool: 'list_sessions'; sessions: SessionRef[] }
   | { ok: true; tool: 'send_to_session'; name: string }
   /** `confirm`: the pane runs something, so the owner is asked in the close sheet and the pane stays until then. */
@@ -178,10 +174,6 @@ export function parseMcpPageResult(raw: unknown, tool: McpPageTool): McpPageResu
     const terminalId = str(raw.terminalId, 200)
     return name ? { ok: true, tool, name, ...(terminalId ? { terminalId } : {}), inbox: raw.inbox === true } : { ok: false, error: 'failed' }
   }
-  if (tool === 'hand_back') {
-    const origin = cleanNoteText(str(raw.origin, 400))?.slice(0, 80)
-    return origin ? { ok: true, tool, origin } : { ok: false, error: 'failed' }
-  }
   if (tool === 'list_sessions') {
     const list = Array.isArray(raw.sessions) ? raw.sessions.slice(0, SESSIONS_MAX).map(parseSessionRef).filter((r): r is SessionRef => !!r) : []
     return { ok: true, tool, sessions: list }
@@ -222,13 +214,4 @@ export function parseAgentNote(raw: unknown): AgentNoteMessage | null {
   const terminalId = str(raw.terminalId, 200)
   const merged = typeof raw.merged === 'number' && Number.isInteger(raw.merged) && raw.merged > 0 && raw.merged < 10_000 ? raw.merged : 0
   return { type: 'agent.note', episode, level: raw.level, text, name: name.slice(0, 80), ...(terminalId ? { terminalId } : {}), merged }
-}
-
-/**
- * v81: the prompt submitted into the origin pane (owner-approved second exception to "prompts are only prefilled",
- * docs §11am). Fixed wording: the DeepSeek session only picks the report file and a one-line summary.
- */
-export function handBackPrompt(report: string, summary: string): string {
-  return `Hand-back from the DeepSeek session: ${summary}
-Read its report ${report}, review the changes it lists and continue the task.`
 }

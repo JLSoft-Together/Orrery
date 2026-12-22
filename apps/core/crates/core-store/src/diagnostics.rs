@@ -15,13 +15,6 @@ record! {
 }
 
 record! {
-    pub struct DeepseekDiagnostics {
-        req { outbox: Option<String>, threads: u64, processes: u64 }
-        opt {}
-    }
-}
-
-record! {
     pub struct SessionCounts {
         req { live: u64, ended: u64 }
         opt {}
@@ -53,7 +46,6 @@ record! {
         opt {
             collector_version: String,
             codex: CodexDiagnostics,
-            deepseek: DeepseekDiagnostics,
             usage: UsageScan,
         }
     }

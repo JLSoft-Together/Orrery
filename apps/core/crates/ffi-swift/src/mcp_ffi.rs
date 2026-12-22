@@ -39,6 +39,6 @@ mod tests {
         assert!(!missing("codex", None));
         assert!(missing("codex", facts(false, false, 0)));
         assert!(!missing("shell", facts(false, false, 0)));
-        assert!(!missing("deepseek", facts(true, false, MCP_GRACE_MS * 2)));
+        assert!(!missing("gemini", facts(true, false, MCP_GRACE_MS * 2)));
     }
 }

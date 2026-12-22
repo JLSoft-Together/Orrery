@@ -16,7 +16,7 @@ fn temp(tag: &str) -> PathBuf {
     static SEQ: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
     let seq = SEQ.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
     let dir = std::env::temp_dir().join(format!("ccm-serve-{tag}-{}-{}-{seq}", std::process::id(), std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos()));
-    for sub in ["claude/sessions", "claude/projects", "data", "codex", "codewhale", "web"] {
+    for sub in ["claude/sessions", "claude/projects", "data", "codex", "web"] {
         std::fs::create_dir_all(dir.join(sub)).unwrap();
     }
     std::fs::write(dir.join("web/index.html"), "<!doctype html>ok").unwrap();
@@ -38,7 +38,7 @@ fn spawn(dir: &Path, env: &[(&str, &str)], args: &[&str]) -> Serve {
         cmd.env_remove(k);
     }
     let p = |s: &str| dir.join(s).to_string_lossy().into_owned();
-    cmd.env("CLAUDE_CONFIG_DIR", p("claude")).env("CCM_DATA_DIR", p("data")).env("CODEX_HOME", p("codex")).env("CODEWHALE_HOME", p("codewhale"));
+    cmd.env("CLAUDE_CONFIG_DIR", p("claude")).env("CCM_DATA_DIR", p("data")).env("CODEX_HOME", p("codex"));
     cmd.env("CCM_WEB_DIST", p("web")).env("CCM_RES_FIXTURE", p("res.json")).env("CCM_VERIFY_PROCESSES", "0").env("CCM_PORT", "0");
     for (k, v) in env {
         cmd.env(k, v);

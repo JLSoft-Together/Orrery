@@ -27,7 +27,6 @@ fn the_title_is_agent_session_project_without_spinner_glyphs_or_repeats() {
     let s = Scene { agent: "codex".into(), session: String::new(), tab: String::new(), project: String::new() };
     assert_eq!(title_of(&s, Some(&fact("done")), &mask), "Codex, api, orrery");
     assert_eq!(title_of(&Scene::default(), None, &mask), "Agent");
-    assert_eq!(agent_label("deepseek"), "DeepSeek");
     assert_eq!(agent_label("shell"), "Shell");
 }
 

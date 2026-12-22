@@ -2,10 +2,10 @@
 
 Tách từ `win-settings.md` (giữ file đó dưới 8 KB).
 
-W9 (G6, 21/12): catalog `i18n/w9` (khoá `w9.*`). Logic thuần `vm/setup_{accounts,telegram,github,deepseek,secret}.rs` dùng lại `core_vm::{accounts,telegram,deepseek}`; kiểm token / key do core làm. State chung `settings/accounts_setup.rs` (`SettingsView.setup`: 3 ô `TextInput::secret()`, `busy` 1 lệnh một lúc, `notes` theo `Section`, `Confirm` inline). Token: `take_secret` xoá ô trước khi gửi, gửi 1 lần qua channel (core seal vào keychain), lỗi -> khoá i18n, `detail` qua `clean_detail` (thay chuỗi vừa gõ + `mask_secrets`). Ô secret hiện `•`, chặn copy.
+W9 (G6, 21/12): catalog `i18n/w9` (khoá `w9.*`). Logic thuần `vm/setup_{accounts,telegram,github,secret}.rs` dùng lại `core_vm::{accounts,telegram}`; kiểm token / key do core làm. State chung `settings/accounts_setup.rs` (`SettingsView.setup`: 2 ô `TextInput::secret()`, `busy` 1 lệnh một lúc, `notes` theo `Section`, `Confirm` inline). Token: `take_secret` xoá ô trước khi gửi, gửi 1 lần qua channel (core seal vào keychain), lỗi -> khoá i18n, `detail` qua `clean_detail` (thay chuỗi vừa gõ + `mask_secrets`). Ô secret hiện `•`, chặn copy.
 - Accounts (`accounts.rs`): radio chọn / auto, Đăng nhập lại, Xoá (confirm inline, args `[provider,id,[]]`), Thêm account -> `Login` Waiting, nghe `ccm:accounts-login` / `-changed` (thêm vào `FORWARDED`), nút Huỷ.
 - Telegram (`telegram.rs`, `telegram_pair.rs`): 4 bước token, ghép đôi (mã + countdown + link `t.me`), bật / nhận, gửi thử; đổi / xoá token, bỏ ghép đôi có confirm; `ccm:telegram-event {state}` cập nhật trực tiếp.
-- GitHub (`github.rs`): thêm, mặc định, xoá (core hỏi native, `cancelled` im lặng). DeepSeek (`deepseek.rs`): cài, key, xoá key, telemetry, đồng bộ.
+- GitHub (`github.rs`): thêm, mặc định, xoá (core hỏi native, `cancelled` im lặng).
 Test `tests/w9_setup.rs`.
 
 R4 (22/12): Telegram route / topic / mẫu: `vm/setup_tele_routes.rs` (`routes` + `topic_text`, `route_args` project + link max 300, `forum_chats` từ `ccm:telegram-discover`, `topic_args` tên = `project_label`, mẫu trả lời max 8 / nhãn 24 / nội dung 200 làm sạch như core `templates.rs`, gửi cả list qua `ccm:telegram-set {templates}`), UI `settings/telegram_routes.rs` (`TeleRoutes`: chọn thư mục project qua dialog, ô link, Tìm nhóm -> nút tạo topic theo nhóm forum, nhóm thiếu quyền bị tắt), gắn cuối thẻ Telegram khi đã có token. Mã lỗi route -> `w9.tele.err.{project,link,tooMany,rights}`. Test `telegram_routes_flows.rs`, `setup_tele_routes_tests.rs`.

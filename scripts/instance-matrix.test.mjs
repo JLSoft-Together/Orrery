@@ -90,14 +90,14 @@ function tree(files) {
   return root
 }
 
-test('scanAbsExe bat file ghi exe vao config codex / codewhale, bo qua test', () => {
+test('scanAbsExe bat file ghi exe vao config codex, bo qua test', () => {
   const root = tree({
     'apps/core/crates/a/src/bad.rs': 'let e = std::env::current_exe().unwrap(); std::fs::write(home.join(".codex").join("config.toml"), e)',
     'apps/core/crates/a/src/ok1.rs': 'let e = std::env::current_exe().unwrap();',
     'apps/core/crates/a/src/ok4.rs': 'let e = current_exe(); let h = codex_home;\n#[cfg(test)] fs::write(a)',
     'apps/core/crates/a/src/ok2.rs': 'let h = codex_home;',
     'apps/core/crates/a/tests/t.rs': 'current_exe() .codex',
-    'apps/core/crates/a/src/tests.rs': 'current_exe() .codewhale',
+    'apps/core/crates/a/src/tests.rs': 'current_exe() .codex',
   })
   assert.deepEqual(scanAbsExe(root), ['apps/core/crates/a/src/bad.rs'])
   assert.equal(main(['--scan', `--root=${root}`], cap()), 1)

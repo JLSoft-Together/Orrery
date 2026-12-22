@@ -111,7 +111,6 @@ fn agent_label(provider: Option<&str>) -> String {
     match provider {
         Some("claude") => "Claude".into(),
         Some("codex") => "Codex".into(),
-        Some("deepseek") => "DeepSeek".into(),
         Some(p) => p.to_string(),
         None => String::new(),
     }

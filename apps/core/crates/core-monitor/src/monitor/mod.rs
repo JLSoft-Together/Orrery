@@ -18,7 +18,6 @@ use core_store::Store;
 use indexmap::{IndexMap, IndexSet};
 
 use crate::codex::CodexMonitor;
-use crate::deepseek::DeepseekMonitor;
 use crate::gitstat::DiffStatReader;
 use crate::hints::ContextHints;
 use crate::job_stop::JobStopResult;
@@ -50,8 +49,6 @@ pub struct MonitorConfig {
     pub safety_net_ms: Option<u64>,
     pub reread_finished: bool,
     pub codex_home: Option<PathBuf>,
-    pub codewhale_home: Option<PathBuf>,
-    pub home_dir: PathBuf,
 }
 
 impl MonitorConfig {
@@ -69,8 +66,6 @@ impl MonitorConfig {
             safety_net_ms: Some(SAFETY_NET_MS),
             reread_finished: true,
             codex_home: None,
-            codewhale_home: None,
-            home_dir: PathBuf::new(),
         }
     }
 }
@@ -116,7 +111,6 @@ pub struct Monitor {
     project_files: Vec<String>,
     wake: Option<Wake>,
     pub codex: Option<CodexMonitor>,
-    pub deepseek: Option<DeepseekMonitor>,
     pre_registry: Option<Vec<(u32, crate::registry::RegistryEntry)>>,
     pre_trackers: HashMap<String, MonTracker>,
     pre_used: HashSet<String>,
@@ -173,7 +167,6 @@ impl Monitor {
             project_files: Vec::new(),
             wake: None,
             codex: None,
-            deepseek: None,
             pre_registry: None,
             pre_trackers: HashMap::new(),
             pre_used: HashSet::new(),

@@ -116,7 +116,7 @@ fn open(a: &mut Acts, device: &str, cmd: &Value) -> Value {
         submit: cmd.get("submit").cloned(),
         ..SessionOpenInput::default()
     };
-    let out = keep_focus(a, |a| a.m.dispatch(a.io, WsAction::OpenSession { input: Box::new(input), caller: OpenCaller { source: Source::Phone, setup_blocked: false, live_elsewhere: Vec::new() } }).out);
+    let out = keep_focus(a, |a| a.m.dispatch(a.io, WsAction::OpenSession { input: Box::new(input), caller: OpenCaller { source: Source::Phone, live_elsewhere: Vec::new() } }).out);
     match out {
         WsOut::Open(OpenResult::Ok { pane_key, .. }) => {
             a.deliver(&pane_key);

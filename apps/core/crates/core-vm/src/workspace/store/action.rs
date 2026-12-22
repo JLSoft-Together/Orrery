@@ -93,7 +93,6 @@ pub enum WsAction {
     Launch { preset: String, cwd: Option<String>, resume: Option<String>, tab: bool },
     OpenSession { input: Box<SessionOpenInput>, caller: OpenCaller },
     ShowForAgent { from: String, spec: ShowSpec },
-    HandBack { from: String, prompt: String },
     SendPrompt { target: SessionTarget, prompt: String },
     TypeKeys { target: SessionTarget, keys: String },
     InsertInto { pane_key: String, text: String },
@@ -186,7 +185,6 @@ impl WorkspaceModel {
             A::Launch { preset, cwd, resume, tab } => WsOut::key(self.launch(&preset, cwd.as_deref(), resume.as_deref(), tab)),
             A::OpenSession { input, caller } => WsOut::Open(self.open_session(&input, &caller)),
             A::ShowForAgent { from, spec } => self.show_for_agent(&from, &spec),
-            A::HandBack { from, prompt } => self.hand_back(&from, &prompt),
             A::SendPrompt { target, prompt } => self.send_prompt(&target, &prompt),
             A::TypeKeys { target, keys } => self.type_keys(&target, &keys),
             A::InsertInto { pane_key, text } => {

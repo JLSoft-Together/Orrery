@@ -30,7 +30,6 @@ public enum Icon: String, Sendable, CaseIterable {
     case connecting = "arrow.circlepath"
     case claude = "asterisk"
     case codex = "hexagon"
-    case deepseek = "water.waves"
     case at = "at"
     case slash = "slash.circle"
     case send = "paperplane"
@@ -163,8 +162,8 @@ public enum Icon: String, Sendable, CaseIterable {
         switch p {
         case .claude: .claude
         case .codex: .codex
-        case .deepseek: .deepseek
         case .shell: .terminal
+        case .unknown: .unknown
         }
     }
 }
@@ -173,8 +172,8 @@ extension Provider {
     public var tone: Tone {
         switch self {
         case .codex: .agentCodex
-        case .claude, .deepseek: .agentClaude
-        case .shell: .tertiary
+        case .claude: .agentClaude
+        case .shell, .unknown: .tertiary
         }
     }
 }

@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url'
 
 export const TOOLS_JSON = fileURLToPath(new URL('../../core/crates/core-desk/src/mcp/tools.json', import.meta.url))
 
-export const WORKSPACE_TOOLS = ['open_session', 'notify_owner', 'open_in_workspace', 'who_is_editing', 'hand_back', 'list_sessions', 'send_to_session', 'close_session', 'wait_session', 'run_app', 'run_status', 'run_log']
+export const WORKSPACE_TOOLS = ['open_session', 'notify_owner', 'open_in_workspace', 'who_is_editing', 'list_sessions', 'send_to_session', 'close_session', 'wait_session', 'run_app', 'run_status', 'run_log']
 
 export const DESK_TOOLS = ['preview_layout', 'list_servers', 'free_port', 'device_screenshot', 'telegram_notify', 'telegram_send', 'telegram_receive', 'disk_search', 'disk_usage', 'disk_propose_delete', 'todo_add', 'todo_done', 'todo_list']
 
@@ -12,7 +12,6 @@ export const MATRIX = {
   notify_owner: { args: { text: 'e2e matrix ping', level: 'info' }, ok: true },
   open_in_workspace: { args: { path: 'README.md' }, ok: 'any' },
   who_is_editing: { args: { path: 'README.md' }, ok: true },
-  hand_back: { args: { report: 'e2e', summary: 'e2e' }, ok: 'any' },
   list_sessions: { args: {}, ok: true, keys: ['sessions'], arrays: ['sessions'] },
   send_to_session: { args: { session: 'missing-session', text: 'x' }, ok: 'any' },
   close_session: { args: { session: 'missing-session' }, ok: 'any' },

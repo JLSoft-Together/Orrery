@@ -42,7 +42,6 @@ public enum SettingsFixtures {
             "ok": .bool(true),
             "accounts": .array([.object(["id": .string("g1"), "login": .string("demo-dev"), "name": .string("Demo"), "isDefault": .bool(true)])]),
         ]),
-        "ccm:deepseek-status": .object(["installed": .bool(true), "version": .string("0.4.2"), "loggedIn": .bool(true)]),
         "ccm:capture-get": .object(["config": .object(["enabled": .bool(false)]), "active": .bool(false), "problem": .null]),
         "ccm:agentdata-state": .object([
             "places": .array([

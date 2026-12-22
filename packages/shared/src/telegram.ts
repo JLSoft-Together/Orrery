@@ -736,7 +736,7 @@ export interface TelegramPaneLink {
   busy?: true
 }
 
-export const TELEGRAM_PANE_PRESETS = ['claude', 'codex', 'deepseek', 'shell'] as const
+export const TELEGRAM_PANE_PRESETS = ['claude', 'codex', 'shell'] as const
 export type TelegramPanePreset = (typeof TELEGRAM_PANE_PRESETS)[number]
 export const isTelegramPanePreset = (v: unknown): v is TelegramPanePreset => typeof v === 'string' && (TELEGRAM_PANE_PRESETS as readonly string[]).includes(v)
 

@@ -121,6 +121,5 @@ class AgentTile extends StatelessWidget {
 String agentLabel(String? agent) => switch (agent) {
   'claude' => 'Claude',
   'codex' => 'Codex',
-  'deepseek' => 'DeepSeek',
   _ => 'Shell',
 };

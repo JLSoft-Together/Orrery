@@ -118,7 +118,6 @@ pub mod route_gate;
 pub mod settings_reg;
 pub mod setup_accounts;
 pub mod setup_chip;
-pub mod setup_deepseek;
 pub mod setup_github;
 pub mod setup_plugins;
 pub mod setup_secret;

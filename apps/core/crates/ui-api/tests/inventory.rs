@@ -9,8 +9,8 @@ fn lock_max() -> usize {
 }
 
 #[test]
-fn registry_has_447_channels() {
-    assert_eq!(Registry::standard().len(), 447);
+fn registry_has_438_channels() {
+    assert_eq!(Registry::standard().len(), 438);
 }
 
 #[test]
@@ -51,7 +51,6 @@ fn typed_channels_match_the_modules_that_register_them() {
     declared.extend(ui_api::disk::channels());
     declared.extend(ui_api::agent_data::channels());
     declared.extend(ui_api::extensions::channels());
-    declared.extend(ui_api::deepseek::channels());
     declared.extend(ui_api::backup::channels());
     declared.extend(ui_api::release::channels());
     declared.extend(ui_api::release_board::channels());
@@ -88,7 +87,6 @@ fn typed_channels_match_the_modules_that_register_them() {
     ui_api::disk::register(&mut desk, &env);
     ui_api::agent_data::register(&mut desk, &env);
     ui_api::extensions::register(&mut desk, &env);
-    ui_api::deepseek::register(&mut desk, &env);
     ui_api::backup::register(&mut desk, &env);
     ui_api::release::register(&mut desk, &env);
     ui_api::release_board::register(&mut desk, &env);

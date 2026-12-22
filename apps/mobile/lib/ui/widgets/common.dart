@@ -272,7 +272,6 @@ class AgentGlyph extends StatelessWidget {
     final icon = switch (agent) {
       'claude' => Icons.auto_awesome_rounded,
       'codex' => Icons.code_rounded,
-      'deepseek' => Icons.water_drop_outlined,
       _ => kind == 'term' ? Icons.terminal_rounded : Icons.description_outlined,
     };
     return Icon(icon, size: size, color: scheme.onSurfaceVariant);

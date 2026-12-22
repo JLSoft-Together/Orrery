@@ -38,7 +38,7 @@ Contracts: on connect one `snapshot`, then incremental events (`packages/shared/
 **Observe, Normalize, Broadcast, Render.** Monitoring never sends prompts to Claude Code, never calls the Claude API, never spawns another LLM agent (zero extra tokens). Owner-approved exceptions, full text in `docs/core-principle.md` (record a new one there first):
 
 1. v51 Compact: one handoff prompt into an idle pane the owner picked, then `/compact` + resume line (§11x).
-2. v81 DeepSeek `hand_back` submits one fixed prompt into the pane that opened it (§11am).
+2. v81 withdrawn 2026-12-22 (DeepSeek removed).
 3. v82 `/bot-tele-receive`: a paired Telegram message mentioning the bot is submitted into that project's pane (§11an).
 4. Tap on a `telegram_send` button an agent attached types its value into that pane (§11an).
 5. MCP `open_session` with `submit: true` submits its prompt in the new pane; links never submit (§11w).

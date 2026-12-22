@@ -67,7 +67,6 @@ pub struct SessionOpenInput {
 #[derive(Clone, Debug, PartialEq)]
 pub struct OpenCaller {
     pub source: Source,
-    pub setup_blocked: bool,
     pub live_elsewhere: Vec<String>,
 }
 
@@ -80,14 +79,6 @@ pub(crate) fn view(kind: PaneKind) -> ViewFields {
 }
 
 impl WorkspaceModel {
-    pub(crate) fn preset_enabled(&self, preset: &str) -> bool {
-        preset != "deepseek" || self.env.deepseek.enabled
-    }
-
-    pub(crate) fn gate(&self, preset: &str) -> bool {
-        preset == "deepseek" && !self.env.deepseek.ready
-    }
-
     pub fn open(&mut self, preset: &str, cwd: Option<&str>, resume: Option<&str>, own_tab: bool) -> String {
         let input = SessionOpenInput {
             preset: Value::from(preset),
@@ -96,7 +87,7 @@ impl WorkspaceModel {
             tab: own_tab.then_some(Value::Bool(true)),
             ..SessionOpenInput::default()
         };
-        match self.open_session(&input, &OpenCaller { source: Source::Restore, setup_blocked: false, live_elsewhere: Vec::new() }) {
+        match self.open_session(&input, &OpenCaller { source: Source::Restore, live_elsewhere: Vec::new() }) {
             OpenResult::Ok { pane_key, .. } => pane_key,
             OpenResult::Err { .. } => {
                 let key = self.add_pane(preset, cwd.map(str::to_string), resume, AgentOpen::default());
@@ -116,7 +107,7 @@ impl WorkspaceModel {
             tab: own_tab.then_some(Value::Bool(true)),
             ..SessionOpenInput::default()
         };
-        let OpenResult::Ok { pane_key, .. } = self.open_session(&input, &OpenCaller { source: Source::Menu, setup_blocked: false, live_elsewhere: Vec::new() }) else { return None };
+        let OpenResult::Ok { pane_key, .. } = self.open_session(&input, &OpenCaller { source: Source::Menu, live_elsewhere: Vec::new() }) else { return None };
         let fresh = resume.is_none_or(str::is_empty);
         let provider = preset == "claude" || preset == "codex";
         let pane = self.pane_mut(&pane_key)?;
@@ -142,12 +133,8 @@ impl WorkspaceModel {
     pub fn open_session(&mut self, input: &SessionOpenInput, caller: &OpenCaller) -> OpenResult {
         let pol = policy(caller.source);
         let preset = input.preset.as_str().unwrap_or("").to_string();
-        if !is_preset(&preset) || !self.preset_enabled(&preset) {
+        if !is_preset(&preset) {
             return OpenResult::fail("preset");
-        }
-        let blocked = if matches!(caller.source, Source::Menu | Source::Palette) { self.gate(&preset) } else { caller.setup_blocked };
-        if preset == "deepseek" && blocked {
-            return OpenResult::fail("setup");
         }
         let cwd_v = input.cwd.as_ref().filter(|v| !v.is_null());
         let bad_cwd = if pol.limit { cwd_v.and_then(Value::as_str).is_none_or(|c| crate::js::js_trim(c).is_empty()) } else { cwd_v.is_some_and(|v| !v.is_string()) };
@@ -304,10 +291,8 @@ impl WorkspaceModel {
         let ti = self.tab_of(target)?;
         let t = self.pane(target)?;
         let chosen = spec.cloned().unwrap_or_else(|| PaneSpec::Term { preset: if t.is_term() { t.preset.clone() } else { self.preset.clone() } });
-        if let PaneSpec::Term { preset } = &chosen {
-            if !self.preset_enabled(preset) || self.gate(preset) {
-                return None;
-            }
+        if matches!(&chosen, PaneSpec::Term { preset } if !is_preset(preset)) {
+            return None;
         }
         if let Some(id) = resume.filter(|r| !r.is_empty()) {
             if let Some(k) = self.panes.iter().find(|p| self.holds_session(p, id)).map(|p| p.key.clone()) {
@@ -354,7 +339,7 @@ impl WorkspaceModel {
     }
 
     pub fn fork_session(&mut self, preset: &str, cwd: &str, source: &str, title: Option<&str>) -> Option<String> {
-        if !can_fork(preset, Some(source)) || !self.preset_enabled(preset) {
+        if !can_fork(preset, Some(source)) {
             return None;
         }
         let key = self.add_pane(preset, Some(cwd.to_string()), Some(source), AgentOpen::default());

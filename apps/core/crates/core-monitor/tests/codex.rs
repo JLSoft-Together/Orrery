@@ -78,7 +78,7 @@ impl Rig {
         let dir = home.join("sessions").join(y.to_string()).join(format!("{m:02}")).join(format!("{d:02}"));
         std::fs::create_dir_all(&dir).unwrap();
         let deps = Arc::new(ScriptDeps { now: AtomicI64::new(now), dead: Mutex::new(Vec::new()), stop_result: Mutex::new(JobStopResult::Ok), stops: Mutex::new(Vec::new()) });
-        let procs = Arc::new(FakeProcs { codex: Mutex::new(Some(Vec::new())), deepseek: Mutex::new(Some(Vec::new())) });
+        let procs = Arc::new(FakeProcs { codex: Mutex::new(Some(Vec::new())) });
         Rig { home, dir, store: Store::new(StoreOptions { activity_limit: 100, batch_ms: 1 }), deps, procs, targets: Arc::new(Mutex::new(Vec::new())) }
     }
 

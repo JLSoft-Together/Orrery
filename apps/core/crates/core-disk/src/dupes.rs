@@ -151,6 +151,7 @@ impl std::fmt::Display for Error {
 enum Fail {
     Gone,
     Stale,
+    #[cfg_attr(not(windows), allow(dead_code))]
     Cloud,
     Locked,
     Changed,

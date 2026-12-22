@@ -144,8 +144,6 @@ export function parseMcpPageCall<T extends McpPageTool>(raw: unknown, tool: T): 
       }
       case 'who_is_editing':
         return pathArg(raw.path) ? { ...base, tool: 'who_is_editing', path: raw.path } : null
-      case 'hand_back':
-        return pathArg(raw.report) && filled(raw.summary, TEXT_MAX) ? { ...base, tool: 'hand_back', report: raw.report, summary: raw.summary } : null
       case 'list_sessions':
         return { ...base, tool: 'list_sessions' }
       case 'send_to_session': {
@@ -263,8 +261,8 @@ const fromBot = <A extends TelegramInbound['action']>(action: A) => spec('page',
 
 /**
  * Everything callers outside the page may ask of the workspace. Main's dispatcher and the page's executor both
- * check the source and parse the arguments with this one table. The host offers hand_back only in a DeepSeek pane
- * another agent opened; free_port and turning telegram_receive on still ask the owner in main's desk.
+ * check the source and parse the arguments with this one table. free_port and turning telegram_receive on still ask
+ * the owner in main's desk.
  */
 export const ORRERY_ACTIONS = {
   'remote.summary.get': spec('page', ['phone'], (a) => (a === undefined || a === null || (typeof a === 'object' && !Array.isArray(a)) ? {} : null)),
@@ -311,7 +309,6 @@ export const ORRERY_ACTIONS = {
   'session.resumeList': fromBot('resumeList'),
   'session.resume': fromBot('resume'),
   'session.answer': fromBot('answer'),
-  'session.handBack': onPage('hand_back'),
   'session.list': onPage('list_sessions'),
   'session.sendTo': onPage('send_to_session'),
   'session.close': onPage('close_session'),
@@ -352,7 +349,6 @@ export const MCP_TOOL_ACTION: Readonly<Record<McpPageTool | McpDeskTool, OrreryA
   notify_owner: 'owner.notify',
   open_in_workspace: 'workspace.show',
   who_is_editing: 'file.editors',
-  hand_back: 'session.handBack',
   list_sessions: 'session.list',
   send_to_session: 'session.sendTo',
   close_session: 'session.close',

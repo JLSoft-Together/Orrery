@@ -125,7 +125,7 @@ fn spec_of(v: &Value) -> Result<Option<PaneSpec>, String> {
 
 fn caller_of(v: &Value, source: Source) -> OpenCaller {
     let live = v.get("live").and_then(Value::as_array).map(|a| a.iter().filter_map(|x| x.as_str().map(str::to_string)).collect()).unwrap_or_default();
-    OpenCaller { source, setup_blocked: v.get("setupBlocked").and_then(Value::as_bool).unwrap_or(false), live_elsewhere: live }
+    OpenCaller { source, live_elsewhere: live }
 }
 
 fn edge(v: &Value) -> Result<Edge, String> {
@@ -180,7 +180,6 @@ fn action(op: &str, a: &Args) -> Result<WsAction, String> {
             W::OpenSession { input: Box::new(a.t(0)?), caller: caller_of(a.v(1), source) }
         }
         "showForAgent" => W::ShowForAgent { from: a.s(0), spec: a.t::<ShowSpec>(1)? },
-        "handBack" => W::HandBack { from: a.s(0), prompt: a.s(1) },
         "sendPrompt" => W::SendPrompt { target: a.t::<SessionTarget>(0)?, prompt: a.s(1) },
         "typeKeys" => W::TypeKeys { target: a.t::<SessionTarget>(0)?, keys: a.s(1) },
         "resumeSession" => W::ResumeSession { preset: a.s(0), cwd: a.s(1), id: a.s(2) },

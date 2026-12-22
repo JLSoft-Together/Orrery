@@ -210,18 +210,24 @@ pub(crate) fn load_last(text: Option<&str>) -> Option<LastWorkspace> {
         }
     }
     let known: BTreeSet<String> = panes.iter().map(|p| p.key.clone()).collect();
+    let listed: BTreeSet<&str> = panes_raw.iter().filter_map(|p| p.get("key").and_then(Value::as_str)).collect();
     let mut tabs: Vec<Tab> = Vec::new();
     for tv in tabs_raw {
         let Some(t) = tv.as_object() else { continue };
-        let Some(root) = t.get("root").filter(|r| is_layout(r)).and_then(parse_layout) else { continue };
-        if !leaves(&root).iter().all(|k| known.contains(k)) {
+        let Some(raw_root) = t.get("root").filter(|r| is_layout(r)).and_then(parse_layout) else { continue };
+        let lost: Vec<String> = leaves(&raw_root).into_iter().filter(|k| !known.contains(k)).collect();
+        if !lost.iter().all(|k| listed.contains(k.as_str())) {
             continue;
         }
+        let Some(root) = lost.iter().try_fold(clean_groups(&raw_root), |r, k| remove_leaf(&r, k)) else { continue };
         let zoom = zoom_of(t, &root);
         let (name, folded) = extras(t);
-        let focus = zoom.clone().unwrap_or_else(|| js_string(t.get("focus")));
-        tabs.push(Tab { key: js_string(t.get("key")), root: clean_groups(&root), focus, project: abs_of(t.get("project")).map(str::to_string), name, folded, zoom });
+        let wanted = zoom.clone().unwrap_or_else(|| js_string(t.get("focus")));
+        let focus = if lost.contains(&wanted) { leaves(&root)[0].clone() } else { wanted };
+        tabs.push(Tab { key: js_string(t.get("key")), root, focus, project: abs_of(t.get("project")).map(str::to_string), name, folded, zoom });
     }
+    let placed: BTreeSet<String> = tabs.iter().flat_map(|t| leaves(&t.root)).collect();
+    panes.retain(|p| placed.contains(&p.key));
     if tabs.is_empty() {
         return None;
     }
@@ -247,7 +253,7 @@ impl WorkspaceModel {
         m.active_key = active.or_else(|| m.tabs.first().map(|t| t.focus.clone()));
         m.last = if m.panes.is_empty() { load_last(storage.last.as_deref()) } else { None };
         m.recent_dirs = load_recent(storage.recent.as_deref());
-        m.preset = storage.preset.clone().filter(|p| is_preset(p) && m.preset_enabled(p)).unwrap_or_else(|| "claude".into());
+        m.preset = storage.preset.clone().filter(|p| is_preset(p)).unwrap_or_else(|| "claude".into());
         if let Some(ti) = m.active_key.clone().and_then(|k| m.tab_of(&k)) {
             if m.tabs[ti].zoom.is_some() && m.tabs[ti].zoom != m.active_key {
                 m.tabs[ti].zoom = None;

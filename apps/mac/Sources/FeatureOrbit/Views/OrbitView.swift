@@ -220,7 +220,7 @@ struct OrbitFilterBar: View {
 
     private var providerEntries: [MenuEntry] {
         [MenuEntry(id: "any", title: L.s("orbit.filter.anyAgent"), icon: .sessions) { model.filter.provider = nil }]
-            + [Provider.claude, .codex, .deepseek].map { p in
+            + [Provider.claude, .codex].map { p in
                 MenuEntry(id: p.rawValue, title: L.s("launch.agent.\(p.rawValue)"), icon: Icon.provider(p)) { model.filter.provider = p }
             }
     }

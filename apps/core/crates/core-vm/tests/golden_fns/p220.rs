@@ -146,7 +146,7 @@ fn launch(f_: &str, args: &[Value]) -> Option<Result<Value, String>> {
             let enabled = |p: &str| !has_fn || by_input(&table, &[json!(p)]).as_bool().unwrap_or(false);
             val(choose_for(dir.as_deref(), &defaults, &templates, &fallback, &enabled))
         })(),
-        "launchAgents" => Ok(json!(launch_agents(flag(args, 0)))),
+        "launchAgents" => Ok(json!(launch_agents())),
         "stepIndex" => (|| Ok(json!(step_index(f(args, 0)? as i64, f(args, 1)? as i64, f(args, 2)? as i64))))(),
         "launchResumables" => (|| {
             let open: Vec<String> = arg(args, 3)?;

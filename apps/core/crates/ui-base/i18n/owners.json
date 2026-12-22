@@ -147,10 +147,6 @@
   "wp": "WP-08.P11.8",
   "parity": "SPEC-08b P11.1"
  },
- "deepseekSetup": {
-  "wp": "WP-08.P8.11",
-  "parity": "SPEC-08b P8.1"
- },
  "devFiles": {
   "wp": "WP-08.P9.9",
   "parity": "SPEC-08b P9.1"

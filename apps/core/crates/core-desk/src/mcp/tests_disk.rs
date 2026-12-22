@@ -16,7 +16,7 @@ fn code(r: &Value) -> String {
 
 #[test]
 fn the_three_tools_are_declared_with_their_limits() {
-    let defs = tool_defs(false);
+    let defs = tool_defs();
     let find = |n: &str| defs.iter().find(|t| t["name"] == n).unwrap().clone();
     let s = find("disk_search");
     assert_eq!(s["inputSchema"]["properties"]["limit"]["maximum"], 200);

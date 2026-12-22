@@ -27,7 +27,7 @@ enum HeaderChips {
 
     static func worst(_ h: CoreHeader?) -> HeaderWorst? {
         guard let h, let name = h.worstProvider, let left = h.worstLeft else { return nil }
-        let provider = Provider(rawValue: name) ?? .claude
+        let provider = Provider(rawValue: name) ?? .unknown
         let status: SessionStatus = switch h.worstLevel {
         case "critical": .error
         case "warn": .waiting

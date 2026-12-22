@@ -5,11 +5,11 @@ use super::menus::{action, sep, MenuAction, MenuEntry, Translate};
 use super::pane_menu::canonical_menu;
 use crate::notify::level::NotifyLevel;
 
-pub const NEW_CHOICES: [&str; 5] = ["claude", "codex", "deepseek", "shell", "browser"];
+pub const NEW_CHOICES: [&str; 4] = ["claude", "codex", "shell", "browser"];
 const M: &str = "workspace.rail.menu.";
 
-pub fn new_choices(deepseek: bool) -> Vec<&'static str> {
-    NEW_CHOICES.iter().copied().filter(|c| *c != "deepseek" || deepseek).collect()
+pub fn new_choices() -> Vec<&'static str> {
+    NEW_CHOICES.to_vec()
 }
 
 #[derive(Debug, Clone, Default, Deserialize)]
@@ -51,7 +51,6 @@ pub struct ProjectMenuCtx {
     pub can_up: bool,
     pub can_down: bool,
     pub collapsed: bool,
-    pub deepseek: Option<bool>,
     pub kind: Option<String>,
     pub notify: Option<NotifyLevel>,
 }
@@ -93,7 +92,7 @@ fn choice_label(c: &str, t: Translate<'_>) -> String {
 pub fn project_menu(ctx: &ProjectMenuCtx, t: Translate<'_>) -> Vec<MenuEntry> {
     let has_dir = ctx.dir.as_deref().is_some_and(|d| !d.is_empty());
     let no_dir = !has_dir;
-    let mut new_kids: Vec<MenuEntry> = new_choices(ctx.deepseek == Some(true)).into_iter().map(|c| item(&format!("new:{c}"), choice_label(c, t))).collect();
+    let mut new_kids: Vec<MenuEntry> = new_choices().into_iter().map(|c| item(&format!("new:{c}"), choice_label(c, t))).collect();
     if ctx.viewers.file {
         new_kids.push(item("new:file", t("workspace.open.openFile", None)));
     }
@@ -204,7 +203,6 @@ pub struct MoveTarget {
 #[derive(Debug, Clone, Default, Deserialize)]
 #[serde(rename_all = "camelCase", default)]
 pub struct RowMenuCtx {
-    pub deepseek: Option<bool>,
     pub tab_row: bool,
     pub cwd: Option<String>,
     pub explorer: bool,
@@ -232,15 +230,14 @@ pub fn compact_entry(state: Option<&str>, t: Translate<'_>) -> Vec<MenuEntry> {
     }
 }
 
-fn split_kids(dir: &str, deepseek: bool, t: Translate<'_>) -> Vec<MenuEntry> {
-    let mut kids: Vec<MenuEntry> = new_choices(deepseek).into_iter().map(|c| item(&format!("split:{dir}:{c}"), choice_label(c, t))).collect();
+fn split_kids(dir: &str, t: Translate<'_>) -> Vec<MenuEntry> {
+    let mut kids: Vec<MenuEntry> = new_choices().into_iter().map(|c| item(&format!("split:{dir}:{c}"), choice_label(c, t))).collect();
     kids.push(item(&format!("split:{dir}:project"), t("splitV97.otherProject", None)));
     kids
 }
 
 pub fn row_menu(ctx: &RowMenuCtx, t: Translate<'_>) -> Vec<MenuEntry> {
     let has_cwd = ctx.cwd.as_deref().is_some_and(|c| !c.is_empty());
-    let ds = ctx.deepseek == Some(true);
     let no_targets = ctx.targets.is_empty();
     let move_to = {
         let mut a = action("move-to", t("workspace.tabActions.moveTo", None), None);
@@ -252,8 +249,8 @@ pub fn row_menu(ctx: &RowMenuCtx, t: Translate<'_>) -> Vec<MenuEntry> {
     let mut e: Vec<MenuEntry> = vec![
         item("focus", t(&format!("{M}focus"), None)),
         sep(),
-        parent("split-right", t(&format!("{M}splitRight"), None), split_kids("row", ds, t)),
-        parent("split-down", t(&format!("{M}splitDown"), None), split_kids("col", ds, t)),
+        parent("split-right", t(&format!("{M}splitRight"), None), split_kids("row", t)),
+        parent("split-down", t(&format!("{M}splitDown"), None), split_kids("col", t)),
         sep(),
         full(action("rename-tab", t("workspace.railGroup.renameTab", None), None), None, None, Some("F2")),
         move_to,

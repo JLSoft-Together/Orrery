@@ -88,10 +88,6 @@ impl ServeConfig {
         if get("CCM_CODEX").as_deref() != Some("0") {
             monitor.codex_home = Some(get("CODEX_HOME").map_or_else(|| home_dir.join(".codex"), PathBuf::from));
         }
-        if get("CCM_DEEPSEEK").as_deref() != Some("0") {
-            monitor.codewhale_home = Some(core_monitor::deepseek::config::codewhale_home(get("CODEWHALE_HOME"), |p| p.exists(), &home_dir));
-            monitor.home_dir = home_dir;
-        }
         let bridge = get("CCM_STATUSLINE_BRIDGE").unwrap_or_default();
         Ok(ServeConfig {
             port,
@@ -166,7 +162,6 @@ mod tests {
                 ("CLAUDE_CONFIG_DIR", "/c"),
                 ("CCM_DATA_DIR", "/d"),
                 ("CODEX_HOME", "/x"),
-                ("CCM_DEEPSEEK", "0"),
                 ("CCM_STALE_TTL_MIN", "5"),
                 ("CCM_PEER_TTL_MIN", "zz"),
                 ("CCM_WEB_DIST", "/w"),
@@ -181,7 +176,6 @@ mod tests {
         assert_eq!(c.monitor.claude_root, PathBuf::from("/c"));
         assert_eq!(c.monitor.data_dir, PathBuf::from("/d"));
         assert_eq!(c.monitor.codex_home, Some(PathBuf::from("/x")));
-        assert_eq!(c.monitor.codewhale_home, None);
         assert_eq!(c.monitor.stale_ttl_ms, 5 * 60_000);
         assert_eq!(c.monitor.peer_ttl_ms, 60 * 60_000);
         assert_eq!(c.web_dist, PathBuf::from("/w"));

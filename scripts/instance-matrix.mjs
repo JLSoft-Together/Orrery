@@ -76,7 +76,7 @@ export function buildMatrix(gate, os) {
   return rows
 }
 
-export const EXTERNAL_CONFIG_HINT = /\.codex\b|\.codewhale\b|codex_home|codewhale_home/
+export const EXTERNAL_CONFIG_HINT = /\.codex\b|codex_home/
 export const EXE_SOURCE = /current_exe\s*\(/
 export const WRITES = /fs::write\(|File::create|OpenOptions|\.write_all\(|atomic_write|write_text/
 

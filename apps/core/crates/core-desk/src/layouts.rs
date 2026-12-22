@@ -11,7 +11,7 @@ const MAX_PANES: usize = 32;
 const MAX_TABS: usize = 16;
 const MAX_NAME: usize = 80;
 const MAX_TEXT: usize = 4096;
-const PRESETS: [&str; 4] = ["claude", "codex", "deepseek", "shell"];
+const PRESETS: [&str; 3] = ["claude", "codex", "shell"];
 
 fn text(v: &Value, max: usize) -> Option<&str> {
     v.as_str().filter(|s| !s.is_empty() && core_transcript::jsstr::units(s) <= max)

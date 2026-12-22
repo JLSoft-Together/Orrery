@@ -26,7 +26,7 @@ use super::persist::LastWorkspace;
 pub use action::{AgentPick, OpenResult, Reopened, ShownPane, WsAction, WsChanges, WsOut};
 pub use agent::{SessionTarget, ShowSpec};
 pub use load::WsStorage;
-pub use env::{base36, DeepSeekGate, Namer, PendingAccount, PendingLaunch, SeqIds, WsEnv, WsIds, WsTerminal};
+pub use env::{base36, Namer, PendingAccount, PendingLaunch, SeqIds, WsEnv, WsIds, WsTerminal};
 pub use layout_open::{LayoutGroup, LayoutPane, LayoutTab, OpenLayout};
 pub use compact_flow::{CompactEnv, CompactNotice, CompactTick};
 pub use extras::{last_projects_of, LastProject, SearchRequest, TypedState};

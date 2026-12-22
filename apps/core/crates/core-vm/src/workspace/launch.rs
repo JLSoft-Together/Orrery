@@ -3,10 +3,10 @@ use serde::{Deserialize, Serialize};
 use super::clean::is_agent_session_id;
 use crate::entities::dir_key;
 
-pub const LAUNCH_AGENTS: [&str; 4] = ["claude", "codex", "deepseek", "shell"];
+pub const LAUNCH_AGENTS: [&str; 3] = ["claude", "codex", "shell"];
 
-pub fn launch_agents(deepseek: bool) -> Vec<&'static str> {
-    LAUNCH_AGENTS.into_iter().filter(|p| *p != "deepseek" || deepseek).collect()
+pub fn launch_agents() -> Vec<&'static str> {
+    LAUNCH_AGENTS.to_vec()
 }
 
 pub fn step_index(at: i64, step: i64, len: i64) -> i64 {
@@ -23,7 +23,6 @@ pub struct LaunchTerm {
     pub ended_at: Option<String>,
     pub claude_session_id: Option<String>,
     pub codex_session_id: Option<String>,
-    pub deepseek_session_id: Option<String>,
 }
 
 impl LaunchTerm {
@@ -33,7 +32,6 @@ impl LaunchTerm {
 
     fn session_id(&self) -> Option<&str> {
         match self.provider.as_deref() {
-            Some("deepseek") => self.deepseek_session_id.as_deref(),
             Some("codex") => self.codex_session_id.as_deref(),
             _ => self.claude_session_id.as_deref(),
         }

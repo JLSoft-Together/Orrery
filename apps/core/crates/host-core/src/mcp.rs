@@ -129,10 +129,10 @@ impl HostCore {
         }
         let file = self.data_dir.join(CONFIG_FILE);
         let config = write_config(&file).then_some(file);
-        let reg = Registry::new(Arc::new(WorkspaceBridge::new(Arc::downgrade(self))), false, home(), Arc::new(core_desk::util::now_ms));
+        let reg = Registry::new(Arc::new(WorkspaceBridge::new(Arc::downgrade(self))), home(), Arc::new(core_desk::util::now_ms));
         let callers_reg = reg.clone();
         let callers: core_desk::mcp::server::Callers = Arc::new(move |token: &str| callers_reg.caller(token));
-        match McpServer::start(callers, &self.version, false) {
+        match McpServer::start(callers, &self.version) {
             Ok(server) => {
                 let port = server.port();
                 let _ = self.mcp.link.set(McpLink { reg, port, config, _server: server });

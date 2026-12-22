@@ -25,7 +25,7 @@ fn generated_static_tokens_match_themes_json() {
         }
     }
     assert_eq!(sets, 26);
-    assert_eq!(COLOR_KEYS.len() + STRING_KEYS.len(), 132);
+    assert_eq!(COLOR_KEYS.len() + STRING_KEYS.len(), 131);
 }
 
 #[test]

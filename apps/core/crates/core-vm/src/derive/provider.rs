@@ -49,12 +49,8 @@ pub fn is_codex(p: Option<Provider>) -> bool {
     p == Some(Provider::Codex)
 }
 
-pub fn is_deepseek(p: Option<Provider>) -> bool {
-    p == Some(Provider::Deepseek)
-}
-
 pub fn badge_of(p: Option<Provider>) -> Option<Provider> {
-    matches!(p, Some(Provider::Codex | Provider::Deepseek)).then_some(p).flatten()
+    matches!(p, Some(Provider::Codex)).then_some(p).flatten()
 }
 
 #[derive(Debug, Clone, Default, Deserialize)]

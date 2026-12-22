@@ -30,10 +30,9 @@ final class McpWiringTests: XCTestCase {
         XCTAssertNil(McpWiring.reopen(tab: tab(SessionRef(id: "\(uuid)x")), provider: .claude))
     }
 
-    func testReopenRefusesShellDeepseekRemoteAndPlainTabs() {
+    func testReopenRefusesShellRemoteAndPlainTabs() {
         let id = SessionRef(id: uuid)
         XCTAssertNil(McpWiring.reopen(tab: tab(id), provider: .shell))
-        XCTAssertNil(McpWiring.reopen(tab: tab(id), provider: .deepseek))
         XCTAssertNil(McpWiring.reopen(tab: tab(id), provider: nil))
         XCTAssertNil(McpWiring.reopen(tab: tab(SessionRef(machine: "other", id: uuid)), provider: .claude))
         XCTAssertNil(McpWiring.reopen(tab: PaneTab(id: "t2", source: .shell, title: "sh", cwd: "/w"), provider: .claude))

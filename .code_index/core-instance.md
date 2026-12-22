@@ -40,7 +40,7 @@ Crate `apps/core/crates/core-instance` (WP-10.1, SPEC-10 mục 3, SPEC-05 mục 
 ## Ma trận chéo kênh (WP-09.16)
 
 - `scripts/instance-matrix.mjs`: `buildMatrix(gate, os)` (G3 / G4 4 bản, G5 +5.0, G6+ bỏ Preview) = bản đứng trước x bản mở sau x {icon, deep-link, autostart-hidden}, thêm hàng đồng thời, `crash-preview-then-open` (4.2.N / 5.0), `open-within-2s` (Windows, D8); `secondOutcome` mirror bảng chân trị `flow.rs::plan` + hai bản Tauri 4.0 / 4.1 (mutex `dev.ccm.monitor-sim`). `--dry` in ma trận, bỏ `--dry` thì thoát 3 (treo: cần VM).
-- `--scan` = `no_abs_exe_path_in_external_config` (D12): `scanAbsExe` báo file Rust (bỏ test) vừa `current_exe()` vừa nhắc `.codex` / `.codewhale` vừa ghi file; hiện 0 file.
+- `--scan` = `no_abs_exe_path_in_external_config` (D12): `scanAbsExe` báo file Rust (bỏ test) vừa `current_exe()` vừa nhắc `.codex` vừa ghi file; hiện 0 file.
 - Test: `scripts/instance-matrix.test.mjs` (11). L0 sẵn có: `core-bin/tests/pty_exit.rs` (`stdin_eof_closes_all_sessions`, `no_orphan_after_host_kill`), `core-prefs/tests/ops.rs` (`newer_merge_does_not_override_newer_native_key`, `merge_after_tombstone_gc`), `core-prefs/src/store/tests.rs` (`panic_while_prefs_locked_still_exits`), `core-prefs/tests/kill.rs`.
 
 ## Khung boot apps/win (WP-05.3)

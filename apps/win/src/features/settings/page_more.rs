@@ -29,7 +29,6 @@ impl SettingsView {
             .flex_col()
             .gap(crate::ui::tokens::parts::SettingsPage::GROUP_GAP)
             .child(self.github_card(cx))
-            .child(self.deepseek_card(cx))
             .child(self.capture_card(cx))
             .children(self.integrations_extra.clone())
             .into_any_element()

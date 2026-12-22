@@ -1,14 +1,12 @@
 use super::host::{tool_result, Args, ToolHost};
 use super::paths::{mtime_of, real_of, resolve_inside, Inside};
-use super::text::{clean_note_text, num, quote, AGENT_NOTE_MAX};
+use super::text::{num, quote};
 use crate::util::{is_inside_or_same, iso_string};
 use serde_json::{json, Value};
 use std::path::Path;
 
 pub const VIEW_RATE_MAX: usize = 20;
 pub const WHO_RATE_MAX: usize = 20;
-pub const HAND_BACK_RATE_MS: u64 = 120_000;
-pub const REPORT_MAX_BYTES: u64 = 1024 * 1024;
 const LINE_MAX: f64 = 10_000_000.0;
 
 fn page_error(code: &str) -> Option<&'static str> {
@@ -42,25 +40,6 @@ fn who_error(code: &str) -> &'static str {
         "folder" => "That is a folder; give a file.",
         "rate" => "Too many who_is_editing calls from this session in the last minute; wait a little.",
         c => page_error(c).unwrap_or("Orrery could not check the other sessions."),
-    }
-}
-
-fn back_error(code: &str) -> &'static str {
-    match code {
-        "preset" => "hand_back is only for DeepSeek sessions opened by another agent",
-        "path" => "report must be a file path (no UNC or device paths).",
-        "outside" => "The report is outside this session's project folder; write it inside the project.",
-        "missing" => "The report file does not exist; write it first.",
-        "folder" => "report is a folder; give the .md file.",
-        "markdown" => "The report must be a Markdown file ending in .md.",
-        "size" => "The report is larger than 1 MB; shorten it.",
-        "summary" => "summary must be one non-empty line of at most 200 characters.",
-        "rate" => "This session already handed back in the last 2 minutes; wait before handing back again.",
-        "unavailable" => "The Orrery window is not ready right now; try again in a moment.",
-        "caller" => "This session was not opened by another Orrery pane (or that pane is closed), so there is nobody to hand back to; tell the user instead.",
-        "limit" => "Orrery could not queue the hand-back.",
-        "target" | "busy" => "Orrery could not do that.",
-        _ => "Orrery could not hand the work back.",
     }
 }
 
@@ -145,7 +124,6 @@ fn agent(p: &str) -> &'static str {
     match p {
         "claude" => "Claude Code",
         "codex" => "Codex",
-        "deepseek" => "DeepSeek",
         _ => "shell",
     }
 }
@@ -213,36 +191,4 @@ pub fn who_is_editing(args: &Args, host: &dyn ToolHost) -> Value {
     };
     let lines: Vec<String> = editors.iter().map(editor_line).collect();
     tool_result(&format!("Other Orrery sessions with unmerged changes to {path}:\n{}{shared}{cross_note}", lines.join("\n")), out, false)
-}
-
-pub fn hand_back(args: &Args, host: &dyn ToolHost) -> Value {
-    if host.preset().as_deref() != Some("deepseek") {
-        return fail(back_error, "preset");
-    }
-    let Some(raw) = args.get("summary").and_then(Value::as_str).filter(|s| s.chars().count() <= AGENT_NOTE_MAX) else { return fail(back_error, "summary") };
-    let Some(summary) = clean_note_text(raw) else { return fail(back_error, "summary") };
-    let path = match resolve_inside(&host.root(), args.get("report"), false) {
-        Inside::Ok { path, .. } => path,
-        Inside::Err(e) => return fail(back_error, e),
-    };
-    if !path.to_lowercase().ends_with(".md") {
-        return fail(back_error, "markdown");
-    }
-    match std::fs::metadata(&path) {
-        Ok(m) if m.len() > REPORT_MAX_BYTES => return fail(back_error, "size"),
-        Ok(_) => {}
-        Err(_) => return fail(back_error, "missing"),
-    }
-    if !host.take("hand_back", 1, HAND_BACK_RATE_MS) {
-        return fail(back_error, "rate");
-    }
-    let res = host.page(json!({ "tool": "hand_back", "report": path, "summary": summary }));
-    if let Some(e) = page_fail(&res) {
-        return fail(back_error, &e);
-    }
-    if res["tool"] != "hand_back" {
-        return fail(back_error, "failed");
-    }
-    let origin = res["origin"].as_str().unwrap_or("");
-    tool_result(&format!("Handed back to {origin}. Orrery submits the prompt there as soon as it is idle; stop working on this task now."), json!({ "ok": true, "report": path, "origin": origin }), false)
 }

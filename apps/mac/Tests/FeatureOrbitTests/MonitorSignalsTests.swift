@@ -38,7 +38,7 @@ final class MonitorSignalsTests: XCTestCase {
     }
 
     func order(_ id: String) -> Int {
-        ["a:claude", "a:codex", "a:deepseek", "a:shell"].firstIndex(of: id) ?? 9
+        ["a:claude", "a:codex", "a:shell"].firstIndex(of: id) ?? 9
     }
 
     func testProjectFilterOnlyForStatusGroupingAndResetsWhenProjectGone() {

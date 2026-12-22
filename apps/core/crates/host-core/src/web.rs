@@ -31,11 +31,11 @@ pub fn platform() -> &'static str {
     }
 }
 
-pub fn shell_globals(origin: &str, bridge: &str, prefs: Value, deepseek: bool) -> Value {
+pub fn shell_globals(origin: &str, bridge: &str, prefs: Value) -> Value {
     json!({
         "platform": platform(),
         "origin": origin,
-        "sync": { "ccm:core-serve": "rust", "ccm:deepseek-enabled": deepseek },
+        "sync": { "ccm:core-serve": "rust" },
         "prefs": prefs,
         "native": {},
         "bridge": bridge,
@@ -52,8 +52,7 @@ impl HostCore {
     pub fn web_boot(&self, slot: &str) -> Option<WebBoot> {
         let query = embed_query(slot)?;
         let prefs = self.prefs().map_or(Value::Null, |p| p.boot_value());
-        let deepseek = std::env::var("CCM_DEEPSEEK_FEATURE").is_ok_and(|v| v == "1");
-        let globals = shell_globals(&self.origin, self.web_token(), prefs, deepseek);
+        let globals = shell_globals(&self.origin, self.web_token(), prefs);
         Some(WebBoot { url: format!("{}/?k={}&{query}", self.origin, self.key), init_script: init_script(&globals) })
     }
 }
@@ -87,8 +86,8 @@ mod tests {
 
     #[test]
     fn the_globals_keep_the_tauri_shape() {
-        let g = shell_globals("http://127.0.0.1:1", "t", json!({ "a": 1 }), false);
-        assert_eq!(g["sync"], json!({ "ccm:core-serve": "rust", "ccm:deepseek-enabled": false }));
+        let g = shell_globals("http://127.0.0.1:1", "t", json!({ "a": 1 }));
+        assert_eq!(g["sync"], json!({ "ccm:core-serve": "rust" }));
         assert_eq!(g["prefs"], json!({ "a": 1 }));
         assert_eq!(g["native"], json!({}));
     }

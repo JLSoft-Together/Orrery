@@ -18,7 +18,7 @@ Native gọi `ccm:*` -> `apps/core/crates/host-core/src/ipc/mod.rs::dispatch` ->
 | `disk/` | Disk host (mở file, không gian) | `core-disk.md` |
 | `backup/`, `restore.rs`, `appearance.rs` | backup / khôi phục prompt, giao diện | tại file |
 | `build_clean/`, `release_check/`, `libs/` | dọn build, kiểm phát hành, kiểm phiên bản lib | tại thư mục |
-| `claude_hooks/`, `extensions/`, `bridge/`, `agent_status/`, `agent_data/`, `deepseek/` | cài hook / MCP / plugin, statusline, dữ liệu agent | (UI cũ đã bỏ) |
+| `claude_hooks/`, `extensions/`, `bridge/`, `agent_status/`, `agent_data/` | cài hook / MCP / plugin, statusline, dữ liệu agent | (UI cũ đã bỏ) |
 | `github/` | tài khoản GitHub (token niêm phong qua `keychain.rs`); issue qua `gh` CLI `ccm:gh-issues` (`github/issues.rs`, lỗi `gh.login` / `gh.missing` / `no-remote`); PR / CI `ccm:gh-pr`, `ccm:gh-ci` (`github/ipc.rs`), API ghi `github/api.rs::send`, theo dõi CI nền `github/ci_watch.rs::CiWatch` (30s, max 60 phút, max 8) -> `ccm:gh-event` + `desk:tg-ci` + `desk:phone-episode` | (UI cũ đã bỏ) |
 | `errseen.rs` | G27 đếm lỗi đã gặp theo project + chữ ký + ngày local; kênh `ccm:error-seen` `{project, kind run|tool|pane, text, id, day}` -> `{count, prev}`; chữ ký = 20 dòng cuối chuẩn hoá (bỏ số, path, hash, ANSI) rồi sha256 16 hex, file `error-seen.json` `v:1` chỉ chứa hash (max 400 key, 60 ngày, 200 id chống đếm lặp) | tại file, `core-desk-telegram.md` |
 | `cmdhist.rs` | lịch sử lệnh shell theo project, max 200, che secret; kênh `ccm:cmdhist-*` | tại file |

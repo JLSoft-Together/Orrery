@@ -124,7 +124,7 @@ public enum InboxBuilder {
         let since = t.statusSince ?? t.lastActivityAt
         var c = InboxCard(
             id: "", session: ref, kind: .waiting, status: t.status, provider: provider, message: nil, detail: nil,
-            choices: [], questionId: nil, since: since, canAnswer: input.info.canAnswer, canOpenPane: input.info.canOpenPane, diff: nil
+            choices: [], questionId: nil, since: since, canAnswer: input.info.canAnswer && provider != .unknown, canOpenPane: input.info.canOpenPane, diff: nil
         )
         switch t.status {
         case .waiting:
@@ -132,7 +132,7 @@ public enum InboxBuilder {
                 c.kind = q.kind == .permission ? .permission : .question
                 c.message = q.prompt
                 c.detail = q.detail
-                c.choices = q.choices
+                c.choices = provider == .unknown ? [] : q.choices
                 c.questionId = q.id
                 c.id = "\(input.info.id)/\(t.id)/q/\(q.id)"
             } else {

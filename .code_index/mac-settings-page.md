@@ -4,7 +4,7 @@ Report: `.planning/native-ui/wp/MAC-ORCA-D2-report.md`. Quyết định: `.plann
 
 | File | Vai trò |
 |---|---|
-| `FeatureSettings/SettingsRegistry.swift` | `SettingsPage` 8 nhóm: general, appearance, terminal, agents, notify, connect, shortcuts, about; `aliases` map id cũ (workspace, editor, telegram, remote, devices, accounts, integrations, github, deepseek, data, disk, backup, access, help, reminders); `SettingsEntry` (labelKey, detailKey ngắn 1 dòng, longKey = hint cũ làm tooltip, advanced, gate remote / devices); `search` khớp nhãn trước rồi mô tả, cả en + vi qua `L.s(key, in:)` |
+| `FeatureSettings/SettingsRegistry.swift` | `SettingsPage` 8 nhóm: general, appearance, terminal, agents, notify, connect, shortcuts, about; `aliases` map id cũ (workspace, editor, telegram, remote, devices, accounts, integrations, github, data, disk, backup, access, help, reminders); `SettingsEntry` (labelKey, detailKey ngắn 1 dòng, longKey = hint cũ làm tooltip, advanced, gate remote / devices); `search` khớp nhãn trước rồi mô tả, cả en + vi qua `L.s(key, in:)` |
 | `FeatureSettings/SettingsIndex.swift` | Bảng mục theo nhóm (thay `PrefIndex` + `AppearanceIndex`); `.pref(id)` lấy label từ `PrefDefs`, mô tả `set2.short.<id>` |
 | `FeatureSettings/SettingsGate.swift` | Khoá theo mục (`SettingsGateKind`), không khoá cả trang; `load` map id cũ trong `ccm.settings.page` |
 | `FeatureSettings/SettingsModel.swift` | `advancedOpen` (jump tới mục Nâng cao thì tự mở), `navigate(to:)` deep link id mục hoặc id trang cũ, `trimmedQuery`, `hitCounts` (số kết quả mỗi nhóm trên nav) |

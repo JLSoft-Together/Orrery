@@ -12,7 +12,6 @@ use std::sync::Arc;
 
 const TG_TOKEN: &str = "123456789:AAFakeTokenForTestsOnly_abcdefghijklmn";
 const GH_TOKEN: &str = "ghp_faketokenfortestsonly0123456789abcd";
-const DS_KEY: &str = "sk-fake-test-key-0000";
 
 fn open(cx: &mut TestAppContext, page: SettingsPage, fake: Arc<FakeChannels>) -> (gpui::Entity<SettingsView>, &mut gpui::VisualTestContext) {
     cx.update(|cx| {
@@ -191,7 +190,6 @@ fn github_add_default_remove_and_cancel_is_silent(cx: &mut TestAppContext) {
     let fake = Arc::new(
         FakeChannels::default()
             .with("ccm:gh-accounts", json!({"ok": true, "accounts": []}))
-            .with("ccm:deepseek-status", json!({"installed": false, "sync": "never"}))
             .with("ccm:capture-get", json!({}))
             .with("ccm:gh-account-add", list.clone())
             .with("ccm:gh-account-default", list)
@@ -226,7 +224,6 @@ fn github_invalid_token_shows_a_key(cx: &mut TestAppContext) {
     let fake = Arc::new(
         FakeChannels::default()
             .with("ccm:gh-accounts", json!({"ok": true, "accounts": []}))
-            .with("ccm:deepseek-status", json!({}))
             .with("ccm:capture-get", json!({}))
             .with("ccm:gh-account-add", json!({"ok": false, "error": "invalid"})),
     );
@@ -235,40 +232,6 @@ fn github_invalid_token_shows_a_key(cx: &mut TestAppContext) {
     v.update(cx, |s, cx| s.add_github(cx));
     cx.run_until_parked();
     assert_eq!(note(&v, cx, Section::GitHub), Some(("w9.gh.err.invalid", false)));
-}
-
-#[gpui::test]
-fn deepseek_key_login_refreshes_and_failures_hide_the_key(cx: &mut TestAppContext) {
-    let fake = Arc::new(
-        FakeChannels::default()
-            .with("ccm:gh-accounts", json!({"ok": true, "accounts": []}))
-            .with("ccm:deepseek-status", json!({"installed": true, "version": "1.0.0", "loggedIn": false, "telemetry": false, "sync": "never"}))
-            .with("ccm:capture-get", json!({}))
-            .with("ccm:deepseek-login", json!({"ok": false, "code": "failed", "detail": format!("auth error for {DS_KEY}")}))
-            .with("ccm:deepseek-telemetry", json!({"ok": true})),
-    );
-    let (v, cx) = open(cx, SettingsPage::Integrations, fake.clone());
-    assert!(v.read_with(cx, |s, _| s.deepseek()).is_some_and(|d| d.installed && d.logged_in == Some(false)));
-    typed(&v, cx, Section::DeepSeek, DS_KEY);
-    v.update(cx, |s, cx| s.login_deepseek(cx));
-    assert_eq!(input_text(&v, cx, Section::DeepSeek), "");
-    cx.run_until_parked();
-    assert_eq!(fake.calls().into_iter().find(|(c, _)| c == "ccm:deepseek-login").unwrap().1, vec![json!(DS_KEY)]);
-    let n = v.read_with(cx, |s, _| s.setup_note(Section::DeepSeek).cloned()).unwrap();
-    assert_eq!(n.key, "w9.ds.err.failed");
-    assert!(!n.detail.unwrap().contains(DS_KEY));
-    fake.set("ccm:deepseek-login", json!({"ok": true}));
-    typed(&v, cx, Section::DeepSeek, DS_KEY);
-    let before = fake.called("ccm:deepseek-status");
-    v.update(cx, |s, cx| s.login_deepseek(cx));
-    cx.run_until_parked();
-    assert_eq!(note(&v, cx, Section::DeepSeek), Some(("w9.ds.loggedIn", true)));
-    let refresh = fake.calls().into_iter().rfind(|(c, _)| c == "ccm:deepseek-status").unwrap();
-    assert_eq!(fake.called("ccm:deepseek-status"), before + 1);
-    assert_eq!(refresh.1, vec![json!(true)]);
-    v.update(cx, |s, cx| s.telemetry_deepseek(true, cx));
-    cx.run_until_parked();
-    assert_eq!(fake.calls().into_iter().find(|(c, _)| c == "ccm:deepseek-telemetry").unwrap().1, vec![json!(true)]);
 }
 
 #[gpui::test]
@@ -351,7 +314,7 @@ fn remove_is_dropped_when_the_account_became_the_picked_one(cx: &mut TestAppCont
 fn leaving_the_page_clears_secrets_and_confirms(cx: &mut TestAppContext) {
     let fake = Arc::new(FakeChannels::default().with("ccm:accounts-list", accounts()));
     let (v, cx) = open(cx, SettingsPage::Accounts, fake);
-    for s in [Section::Telegram, Section::GitHub, Section::DeepSeek] {
+    for s in [Section::Telegram, Section::GitHub] {
         typed(&v, cx, s, "secret-value-1234");
     }
     v.update(cx, |s, cx| {
@@ -360,7 +323,7 @@ fn leaving_the_page_clears_secrets_and_confirms(cx: &mut TestAppContext) {
         s.set_page(SettingsPage::Data, cx);
     });
     cx.run_until_parked();
-    for s in [Section::Telegram, Section::GitHub, Section::DeepSeek] {
+    for s in [Section::Telegram, Section::GitHub] {
         assert_eq!(input_text(&v, cx, s), "");
     }
     assert!(v.read_with(cx, |s, _| s.setup_confirm().is_none()));

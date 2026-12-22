@@ -291,13 +291,12 @@ mod tests {
             "CCM_DATA_DIR" => Some("/lk/data".to_owned()),
             "HOME" | "USERPROFILE" => Some("/lk/home".to_owned()),
             "CLAUDE_CONFIG_DIR" => Some("/lk/claude".to_owned()),
-            "CCM_CODEX" | "CCM_DEEPSEEK" | "CCM_VERIFY_PROCESSES" => Some("0".to_owned()),
+            "CCM_CODEX" | "CCM_VERIFY_PROCESSES" => Some("0".to_owned()),
             _ => None,
         };
         let cfg = ShellConfig::from_lookup(&[], &get).unwrap();
         assert_eq!(cfg.serve.monitor.claude_root, PathBuf::from("/lk/claude"));
         assert_eq!(cfg.serve.monitor.codex_home, None);
-        assert_eq!(cfg.serve.monitor.codewhale_home, None);
         assert!(!cfg.serve.monitor.verify_processes);
         let home_only = |k: &str| if k == "HOME" || k == "USERPROFILE" { Some("/lk/home".to_owned()) } else { get(k) };
         let on = |k: &str| if matches!(k, "CCM_CODEX" | "CLAUDE_CONFIG_DIR") { None } else { home_only(k) };

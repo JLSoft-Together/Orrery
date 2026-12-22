@@ -10,19 +10,12 @@ pub fn protocol_version() -> &'static str {
     data()["protocolVersion"].as_str().unwrap_or("2025-06-18")
 }
 
-pub fn instructions(deepseek: bool) -> &'static str {
-    data()[if deepseek { "instructions" } else { "instructionsNoDeepseek" }].as_str().unwrap_or("")
+pub fn instructions() -> &'static str {
+    data()["instructions"].as_str().unwrap_or("")
 }
 
-pub fn tool_defs(deepseek: bool) -> Vec<Value> {
-    let all = data()["tools"].as_array().cloned().unwrap_or_default();
-    if deepseek {
-        return all;
-    }
-    all.into_iter()
-        .filter(|t| t["name"] != "hand_back")
-        .map(|t| if t["name"] == "open_session" { data()["openSessionNoDeepseek"].clone() } else { t })
-        .collect()
+pub fn tool_defs() -> Vec<Value> {
+    data()["tools"].as_array().cloned().unwrap_or_default()
 }
 
 pub fn has_tool(defs: &[Value], name: &str) -> bool {

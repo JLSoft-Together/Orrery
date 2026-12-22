@@ -15,7 +15,6 @@ pub mod files;
 pub mod devices;
 pub mod disk;
 pub mod extensions;
-pub mod deepseek;
 pub mod backup;
 pub mod release;
 pub mod release_board;

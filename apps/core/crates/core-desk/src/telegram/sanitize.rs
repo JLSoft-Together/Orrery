@@ -286,7 +286,7 @@ pub fn sanitize_session_route_input(raw: &Value) -> Option<Map<String, Value>> {
     Some(base)
 }
 
-const PANE_PRESETS: [&str; 4] = ["claude", "codex", "deepseek", "shell"];
+const PANE_PRESETS: [&str; 3] = ["claude", "codex", "shell"];
 
 pub fn sanitize_pane_links(raw: &Value) -> Option<Vec<Value>> {
     let list = raw.as_array()?;

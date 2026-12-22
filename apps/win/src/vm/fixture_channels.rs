@@ -37,7 +37,6 @@ fn settings() -> Vec<(&'static str, Value)> {
             "codex": { "pick": "auto", "list": [{ "id": "x1", "email": "dev@example.com", "plan": "plus", "loggedIn": true }] } }),
         ),
         ("ccm:gh-accounts", json!({ "ok": true, "accounts": [{ "id": "g1", "login": "demo-dev", "name": "Demo", "isDefault": true }] })),
-        ("ccm:deepseek-status", json!({ "installed": true, "version": "0.4.2", "loggedIn": true })),
         ("ccm:capture-get", json!({ "config": { "enabled": false }, "active": false, "problem": null })),
         ("ccm:agentdata-state", json!({ "places": [{ "agent": "claude", "root": "~/.claude", "exists": true }, { "agent": "codex", "root": "~/.codex", "exists": true }] })),
         ("ccm:full-access", json!(false)),

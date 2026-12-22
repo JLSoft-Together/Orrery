@@ -1,11 +1,10 @@
 {
   "protocolVersion": "2025-06-18",
-  "instructions": "This server connects you to the Orrery workspace you run in. Use open_session to open new Claude Code, Codex, DeepSeek or shell sessions as panes instead of launching terminal windows; notify_owner to leave the user a short note; open_in_workspace to show the user a file or its diff; who_is_editing before editing a file other sessions may be changing; run_app, run_status and run_log to run the project app and read its log; device_screenshot to see a connected device; preview_layout to render an Android XML layout; list_servers and free_port for ports your session left listening; list_sessions, send_to_session, close_session and wait_session to see, prefill, close and wait for the other sessions of your project; disk_search and disk_usage to read the disk index (sizes, biggest files and folders; never scans), disk_propose_delete to suggest files to delete (the user always confirms in a dialog first); hand_back, in a DeepSeek session another agent opened, to return the finished work to that agent.",
-  "instructionsNoDeepseek": "This server connects you to the Orrery workspace you run in. Use open_session to open new Claude Code, Codex or shell sessions as panes instead of launching terminal windows; notify_owner to leave the user a short note; open_in_workspace to show the user a file or its diff; who_is_editing before editing a file other sessions may be changing; run_app, run_status and run_log to run the project app and read its log; device_screenshot to see a connected device; preview_layout to render an Android XML layout; list_servers and free_port for ports your session left listening; list_sessions, send_to_session, close_session and wait_session to see, prefill, close and wait for the other sessions of your project; disk_search and disk_usage to read the disk index (sizes, biggest files and folders; never scans), disk_propose_delete to suggest files to delete (the user always confirms in a dialog first).",
+  "instructions": "This server connects you to the Orrery workspace you run in. Use open_session to open new Claude Code, Codex or shell sessions as panes instead of launching terminal windows; notify_owner to leave the user a short note; open_in_workspace to show the user a file or its diff; who_is_editing before editing a file other sessions may be changing; run_app, run_status and run_log to run the project app and read its log; device_screenshot to see a connected device; preview_layout to render an Android XML layout; list_servers and free_port for ports your session left listening; list_sessions, send_to_session, close_session and wait_session to see, prefill, close and wait for the other sessions of your project; disk_search and disk_usage to read the disk index (sizes, biggest files and folders; never scans), disk_propose_delete to suggest files to delete (the user always confirms in a dialog first).",
   "tools": [
     {
       "name": "open_session",
-      "description": "Open a new Claude Code (default), Codex, DeepSeek (Codewhale) or shell session as a pane in the Orrery workspace, next to the calling session. Use it instead of starting a terminal window (wt.exe, powershell, cmd start, Terminal.app, iTerm) whenever the user asks to open, start or spawn another session, agent or terminal. DeepSeek is for side code, generating tests and running the clone-app-re skill; when you hand it work, the prompt should state the goal, the files it may change, the test command and when it is done, and ask it to call hand_back when finished so its report comes back to you. The result carries paneId (once the pane has started, within about 10 seconds) for send_to_session, close_session and wait_session.",
+      "description": "Open a new Claude Code (default), Codex or shell session as a pane in the Orrery workspace, next to the calling session. Use it instead of starting a terminal window (wt.exe, powershell, cmd start, Terminal.app, iTerm) whenever the user asks to open, start or spawn another session, agent or terminal. The result carries paneId (once the pane has started, within about 10 seconds) for send_to_session, close_session and wait_session.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -14,7 +13,6 @@
             "enum": [
               "claude",
               "codex",
-              "deepseek",
               "shell"
             ],
             "default": "claude",
@@ -41,7 +39,7 @@
           },
           "resume": {
             "type": "string",
-            "description": "Session id (UUID) of an earlier Claude Code, Codex or DeepSeek session to continue instead of starting a new one; cwd must be the project folder of that session. If an Orrery pane already runs it, that pane is shown instead."
+            "description": "Session id (UUID) of an earlier Claude Code or Codex session to continue instead of starting a new one; cwd must be the project folder of that session. If an Orrery pane already runs it, that pane is shown instead."
           }
         },
         "additionalProperties": false
@@ -471,37 +469,6 @@
       }
     },
     {
-      "name": "hand_back",
-      "description": "DeepSeek sessions opened by another Orrery agent only: when the task you were given is finished, write a Markdown report in your project folder (what you did, files changed, tests run and their result, what is left), then call this once. Orrery submits a prompt pointing at the report into the agent that opened you as soon as it is idle. Stop working on the task after it succeeds.",
-      "inputSchema": {
-        "type": "object",
-        "properties": {
-          "report": {
-            "type": "string",
-            "maxLength": 4096,
-            "description": "Path of the .md report you wrote, inside your project folder: absolute, or relative to the project folder. At most 1 MB."
-          },
-          "summary": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 200,
-            "description": "One line saying what was done, at most 200 characters."
-          }
-        },
-        "required": [
-          "report",
-          "summary"
-        ],
-        "additionalProperties": false
-      },
-      "annotations": {
-        "title": "Hand work back in Orrery",
-        "readOnlyHint": false,
-        "destructiveHint": false,
-        "openWorldHint": false
-      }
-    },
-    {
       "name": "list_sessions",
       "description": "List the other Orrery sessions (Claude Code, Codex, shell panes) in this session's project: name, agent, status, session id, whether you opened it, since when it is idle (idleSince) and whether a Claude session is at its usage limit (limit, with resetsAt / window when known). Read-only: no terminal content. `id` is the Orrery pane id (open_session returns it as paneId): use it with send_to_session, close_session and wait_session. `agent session` is the agent's own conversation uuid: never pass it to those tools.",
       "inputSchema": {
@@ -814,54 +781,5 @@
         "idempotentHint": true
       }
     }
-  ],
-  "openSessionNoDeepseek": {
-    "name": "open_session",
-    "description": "Open a new Claude Code (default), Codex or shell session as a pane in the Orrery workspace, next to the calling session. Use it instead of starting a terminal window (wt.exe, powershell, cmd start, Terminal.app, iTerm) whenever the user asks to open, start or spawn another session, agent or terminal. The result carries paneId (once the pane has started, within about 10 seconds) for send_to_session, close_session and wait_session.",
-    "inputSchema": {
-      "type": "object",
-      "properties": {
-        "agent": {
-          "type": "string",
-          "enum": [
-            "claude",
-            "codex",
-            "shell"
-          ],
-          "default": "claude",
-          "description": "Program to run in the new pane."
-        },
-        "cwd": {
-          "type": "string",
-          "description": "Absolute path of an existing local folder. Defaults to the calling session's current folder."
-        },
-        "prompt": {
-          "type": "string",
-          "maxLength": 8000,
-          "description": "Text typed into the new agent's input box once it is ready. It is NOT submitted unless submit is true: the user reviews it and presses Enter. Ignored for shell."
-        },
-        "submit": {
-          "type": "boolean",
-          "default": false,
-          "description": "Press Enter on the prompt once the agent is ready, so it starts without the user. Only for work the user already asked to continue unattended, e.g. handing an unfinished task to Codex when Claude hit its usage limit; otherwise leave it off so the user reviews the prompt."
-        },
-        "name": {
-          "type": "string",
-          "maxLength": 40,
-          "description": "Display name of the new session, Claude only. Starts with a letter or digit; then letters, digits, spaces, dots, underscores and dashes."
-        },
-        "resume": {
-          "type": "string",
-          "description": "Session id (UUID) of an earlier Claude Code, Codex or DeepSeek session to continue instead of starting a new one; cwd must be the project folder of that session. If an Orrery pane already runs it, that pane is shown instead."
-        }
-      },
-      "additionalProperties": false
-    },
-    "annotations": {
-      "title": "Open Orrery session",
-      "readOnlyHint": false,
-      "destructiveHint": false,
-      "openWorldHint": false
-    }
-  }
+  ]
 }

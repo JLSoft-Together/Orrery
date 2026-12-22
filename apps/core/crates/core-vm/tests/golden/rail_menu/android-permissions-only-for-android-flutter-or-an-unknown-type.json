@@ -195,6 +195,8 @@
       ],
       "output": [
         {
+          "id": "new",
+          "label": "newTab",
           "children": [
             {
               "id": "new:claude",
@@ -203,10 +205,6 @@
             {
               "id": "new:codex",
               "label": "codex"
-            },
-            {
-              "id": "new:deepseek",
-              "label": "deepseek"
             },
             {
               "id": "new:shell",
@@ -228,15 +226,15 @@
               "id": "new:log",
               "label": "open"
             }
-          ],
-          "id": "new",
-          "label": "newTab"
+          ]
         },
         {
           "id": "run",
           "label": "open"
         },
         {
+          "id": "tools",
+          "label": "tools",
           "children": [
             {
               "id": "scripts",
@@ -258,52 +256,50 @@
               "id": "perms",
               "label": "open"
             }
-          ],
-          "id": "tools",
-          "label": "tools"
+          ]
         },
         {
+          "id": "layouts",
+          "label": "layouts",
           "children": [
             {
               "id": "layout-save",
               "label": "save"
             }
-          ],
-          "id": "layouts",
-          "label": "layouts"
+          ]
         },
         {
           "separator": true
         },
         {
-          "disabled": false,
           "id": "explorer",
-          "label": "showExplorer"
+          "label": "showExplorer",
+          "disabled": false
         },
         {
-          "disabled": false,
           "id": "copy-path",
-          "label": "copyPath"
+          "label": "copyPath",
+          "disabled": false
         },
         {
-          "disabled": false,
           "id": "reveal",
-          "label": "fileManager"
+          "label": "fileManager",
+          "disabled": false
         },
         {
           "separator": true
         },
         {
-          "disabled": false,
           "id": "move-up",
           "label": "moveUp",
-          "shortcut": "Alt+↑"
+          "shortcut": "Alt+↑",
+          "disabled": false
         },
         {
-          "disabled": false,
           "id": "move-down",
           "label": "moveDown",
-          "shortcut": "Alt+↓"
+          "shortcut": "Alt+↓",
+          "disabled": false
         },
         {
           "id": "toggle",
@@ -504,6 +500,8 @@
       ],
       "output": [
         {
+          "id": "new",
+          "label": "newTab",
           "children": [
             {
               "id": "new:claude",
@@ -512,10 +510,6 @@
             {
               "id": "new:codex",
               "label": "codex"
-            },
-            {
-              "id": "new:deepseek",
-              "label": "deepseek"
             },
             {
               "id": "new:shell",
@@ -537,15 +531,15 @@
               "id": "new:log",
               "label": "open"
             }
-          ],
-          "id": "new",
-          "label": "newTab"
+          ]
         },
         {
           "id": "run",
           "label": "open"
         },
         {
+          "id": "tools",
+          "label": "tools",
           "children": [
             {
               "id": "scripts",
@@ -567,52 +561,50 @@
               "id": "perms",
               "label": "open"
             }
-          ],
-          "id": "tools",
-          "label": "tools"
+          ]
         },
         {
+          "id": "layouts",
+          "label": "layouts",
           "children": [
             {
               "id": "layout-save",
               "label": "save"
             }
-          ],
-          "id": "layouts",
-          "label": "layouts"
+          ]
         },
         {
           "separator": true
         },
         {
-          "disabled": false,
           "id": "explorer",
-          "label": "showExplorer"
+          "label": "showExplorer",
+          "disabled": false
         },
         {
-          "disabled": false,
           "id": "copy-path",
-          "label": "copyPath"
+          "label": "copyPath",
+          "disabled": false
         },
         {
-          "disabled": false,
           "id": "reveal",
-          "label": "fileManager"
+          "label": "fileManager",
+          "disabled": false
         },
         {
           "separator": true
         },
         {
-          "disabled": false,
           "id": "move-up",
           "label": "moveUp",
-          "shortcut": "Alt+↑"
+          "shortcut": "Alt+↑",
+          "disabled": false
         },
         {
-          "disabled": false,
           "id": "move-down",
           "label": "moveDown",
-          "shortcut": "Alt+↓"
+          "shortcut": "Alt+↓",
+          "disabled": false
         },
         {
           "id": "toggle",
@@ -813,6 +805,8 @@
       ],
       "output": [
         {
+          "id": "new",
+          "label": "newTab",
           "children": [
             {
               "id": "new:claude",
@@ -821,10 +815,6 @@
             {
               "id": "new:codex",
               "label": "codex"
-            },
-            {
-              "id": "new:deepseek",
-              "label": "deepseek"
             },
             {
               "id": "new:shell",
@@ -846,15 +836,15 @@
               "id": "new:log",
               "label": "open"
             }
-          ],
-          "id": "new",
-          "label": "newTab"
+          ]
         },
         {
           "id": "run",
           "label": "open"
         },
         {
+          "id": "tools",
+          "label": "tools",
           "children": [
             {
               "id": "scripts",
@@ -876,52 +866,50 @@
               "id": "perms",
               "label": "open"
             }
-          ],
-          "id": "tools",
-          "label": "tools"
+          ]
         },
         {
+          "id": "layouts",
+          "label": "layouts",
           "children": [
             {
               "id": "layout-save",
               "label": "save"
             }
-          ],
-          "id": "layouts",
-          "label": "layouts"
+          ]
         },
         {
           "separator": true
         },
         {
-          "disabled": false,
           "id": "explorer",
-          "label": "showExplorer"
+          "label": "showExplorer",
+          "disabled": false
         },
         {
-          "disabled": false,
           "id": "copy-path",
-          "label": "copyPath"
+          "label": "copyPath",
+          "disabled": false
         },
         {
-          "disabled": false,
           "id": "reveal",
-          "label": "fileManager"
+          "label": "fileManager",
+          "disabled": false
         },
         {
           "separator": true
         },
         {
-          "disabled": false,
           "id": "move-up",
           "label": "moveUp",
-          "shortcut": "Alt+↑"
+          "shortcut": "Alt+↑",
+          "disabled": false
         },
         {
-          "disabled": false,
           "id": "move-down",
           "label": "moveDown",
-          "shortcut": "Alt+↓"
+          "shortcut": "Alt+↓",
+          "disabled": false
         },
         {
           "id": "toggle",
@@ -1122,6 +1110,8 @@
       ],
       "output": [
         {
+          "id": "new",
+          "label": "newTab",
           "children": [
             {
               "id": "new:claude",
@@ -1130,10 +1120,6 @@
             {
               "id": "new:codex",
               "label": "codex"
-            },
-            {
-              "id": "new:deepseek",
-              "label": "deepseek"
             },
             {
               "id": "new:shell",
@@ -1155,15 +1141,15 @@
               "id": "new:log",
               "label": "open"
             }
-          ],
-          "id": "new",
-          "label": "newTab"
+          ]
         },
         {
           "id": "run",
           "label": "open"
         },
         {
+          "id": "tools",
+          "label": "tools",
           "children": [
             {
               "id": "scripts",
@@ -1185,52 +1171,50 @@
               "id": "perms",
               "label": "open"
             }
-          ],
-          "id": "tools",
-          "label": "tools"
+          ]
         },
         {
+          "id": "layouts",
+          "label": "layouts",
           "children": [
             {
               "id": "layout-save",
               "label": "save"
             }
-          ],
-          "id": "layouts",
-          "label": "layouts"
+          ]
         },
         {
           "separator": true
         },
         {
-          "disabled": false,
           "id": "explorer",
-          "label": "showExplorer"
+          "label": "showExplorer",
+          "disabled": false
         },
         {
-          "disabled": false,
           "id": "copy-path",
-          "label": "copyPath"
+          "label": "copyPath",
+          "disabled": false
         },
         {
-          "disabled": false,
           "id": "reveal",
-          "label": "fileManager"
+          "label": "fileManager",
+          "disabled": false
         },
         {
           "separator": true
         },
         {
-          "disabled": false,
           "id": "move-up",
           "label": "moveUp",
-          "shortcut": "Alt+↑"
+          "shortcut": "Alt+↑",
+          "disabled": false
         },
         {
-          "disabled": false,
           "id": "move-down",
           "label": "moveDown",
-          "shortcut": "Alt+↓"
+          "shortcut": "Alt+↓",
+          "disabled": false
         },
         {
           "id": "toggle",
@@ -1425,6 +1409,8 @@
       ],
       "output": [
         {
+          "id": "new",
+          "label": "newTab",
           "children": [
             {
               "id": "new:claude",
@@ -1433,10 +1419,6 @@
             {
               "id": "new:codex",
               "label": "codex"
-            },
-            {
-              "id": "new:deepseek",
-              "label": "deepseek"
             },
             {
               "id": "new:shell",
@@ -1458,15 +1440,15 @@
               "id": "new:log",
               "label": "open"
             }
-          ],
-          "id": "new",
-          "label": "newTab"
+          ]
         },
         {
           "id": "run",
           "label": "open"
         },
         {
+          "id": "tools",
+          "label": "tools",
           "children": [
             {
               "id": "scripts",
@@ -1484,52 +1466,50 @@
               "id": "i18n",
               "label": "open"
             }
-          ],
-          "id": "tools",
-          "label": "tools"
+          ]
         },
         {
+          "id": "layouts",
+          "label": "layouts",
           "children": [
             {
               "id": "layout-save",
               "label": "save"
             }
-          ],
-          "id": "layouts",
-          "label": "layouts"
+          ]
         },
         {
           "separator": true
         },
         {
-          "disabled": false,
           "id": "explorer",
-          "label": "showExplorer"
+          "label": "showExplorer",
+          "disabled": false
         },
         {
-          "disabled": false,
           "id": "copy-path",
-          "label": "copyPath"
+          "label": "copyPath",
+          "disabled": false
         },
         {
-          "disabled": false,
           "id": "reveal",
-          "label": "fileManager"
+          "label": "fileManager",
+          "disabled": false
         },
         {
           "separator": true
         },
         {
-          "disabled": false,
           "id": "move-up",
           "label": "moveUp",
-          "shortcut": "Alt+↑"
+          "shortcut": "Alt+↑",
+          "disabled": false
         },
         {
-          "disabled": false,
           "id": "move-down",
           "label": "moveDown",
-          "shortcut": "Alt+↓"
+          "shortcut": "Alt+↓",
+          "disabled": false
         },
         {
           "id": "toggle",

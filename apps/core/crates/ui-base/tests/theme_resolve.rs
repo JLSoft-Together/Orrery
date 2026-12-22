@@ -25,7 +25,7 @@ fn theme_resolve_fixed_sets_have_all_keys() {
         }
         for sc in &def.schemes {
             let t = d.tokens(id, *sc).unwrap();
-            assert_eq!(t.len(), 132, "{id} {sc:?}");
+            assert_eq!(t.len(), 131, "{id} {sc:?}");
             sets += 1;
         }
     }

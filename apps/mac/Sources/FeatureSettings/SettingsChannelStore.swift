@@ -35,7 +35,7 @@ public final class SettingsChannelStore {
         switch page {
         case .general: ["ccm:login-item", "ccm:awake-state"]
         case .agents: ["ccm:accounts-list"]
-        case .connect: ["ccm:telegram-state", "ccm:phone-state", "ccm:remote-status", "ccm:dev-snapshot", "ccm:deepseek-status", "ccm:gh-accounts"]
+        case .connect: ["ccm:telegram-state", "ccm:phone-state", "ccm:remote-status", "ccm:dev-snapshot", "ccm:gh-accounts"]
         case .about: ["ccm:capture-get", "ccm:agentdata-state"]
         case .appearance, .terminal, .notify, .shortcuts: []
         }

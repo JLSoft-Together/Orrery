@@ -131,7 +131,7 @@ pub fn is_agent_session_id(v: &str) -> bool {
 }
 
 pub fn is_preset(v: &str) -> bool {
-    matches!(v, "claude" | "codex" | "deepseek" | "shell")
+    matches!(v, "claude" | "codex" | "shell")
 }
 
 #[cfg(test)]

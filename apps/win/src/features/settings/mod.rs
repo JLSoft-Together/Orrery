@@ -5,7 +5,6 @@ mod accounts_setup;
 mod bug_report;
 mod custom_theme;
 mod data;
-mod deepseek;
 mod frame;
 mod github;
 mod keys_edit;

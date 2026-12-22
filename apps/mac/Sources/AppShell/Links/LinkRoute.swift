@@ -9,7 +9,7 @@ public enum LinkRoute: Equatable, Sendable {
 
 public enum LinkRouter {
     public static let scheme = "agent-monitor"
-    static let presets: Set<String> = ["claude", "codex", "deepseek", "shell"]
+    static let presets: Set<String> = ["claude", "codex", "shell"]
     static let cwdMax = 1024
 
     public static func route(_ raw: String) -> LinkRoute? {

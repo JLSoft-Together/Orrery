@@ -21,7 +21,6 @@ export function targets({ home, dataDir, platform, env = {} }) {
     { id: 'claude-settings', file: path.join(claude, 'settings.json'), kind: 'claude-settings', rule: 'data-bin', who: 'core-desk bridge::install (statusLine, hooks)' },
     { id: 'claude-json', file: path.join(home, '.claude.json'), kind: 'mcp-json', rule: 'data-bin', who: 'claude mcp add-json orrery (url + env, no exe)' },
     { id: 'codex-config', file: path.join(env.CODEX_HOME || path.join(home, '.codex'), 'config.toml'), kind: 'codex-toml', rule: 'data-bin', who: 'Orrery passes -c flags per launch, never writes' },
-    { id: 'codewhale-mcp', file: path.join(env.CODEWHALE_HOME || path.join(home, '.codewhale'), 'mcp.json'), kind: 'mcp-json', rule: 'data-bin', who: 'core-desk deepseek::sync (merges user servers)' },
   ]
   if (platform === 'darwin') list.push({ id: 'launch-agent', file: path.join(home, 'Library', 'LaunchAgents', 'Orrery.plist'), kind: 'plist', rule: 'exists', who: 'host-core::autostart' })
   if (platform === 'win32') list.push({ id: 'run-key', file: 'HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run\\Orrery', kind: 'registry', rule: 'exists', who: 'host-core::autostart, installer hooks' })

@@ -16,7 +16,6 @@ fn agent(preset: &str) -> &'static str {
     match preset {
         "claude" => "Claude Code",
         "codex" => "Codex",
-        "deepseek" => "DeepSeek",
         _ => "shell",
     }
 }

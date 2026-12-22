@@ -141,54 +141,6 @@ fn rejects_relative_dirs_and_missing_params() {
 }
 
 #[test]
-fn outbox_pages_whole_lines_and_resumes_from_the_returned_state() {
-    let dir = temp();
-    let file = dir.join("outbox.jsonl");
-    let a = json!({"event":"turn_start","thread_id":"th-1","timestamp":1730000000}).to_string();
-    let b = json!({"event":"subagent_spawn","thread_id":"th-1","timestamp":"2026-11-10T10:00:00Z","kind":"turn.started","payload":{"workspace":"C:\\w","subagent":{"id":"s1","name":"x y","status":"Done"}}}).to_string();
-    fs::write(&file, format!("{a}\n{{\"event\":")).unwrap();
-    let r = call("sidefiles.outbox", json!({"file": file})).unwrap();
-    assert_eq!(r["records"].as_array().unwrap().len(), 1);
-    assert_eq!(r["records"][0]["at"], json!("2024-10-27T03:33:20.000Z"));
-    let offset = r["offset"].as_u64().unwrap();
-    assert_eq!(offset, a.len() as u64 + 1);
-    assert!(r.get("more").is_none());
-    fs::write(&file, format!("{a}\n{b}\n")).unwrap();
-    let r = call(
-        "sidefiles.outbox",
-        json!({"file": file, "started": true, "offset": offset, "skipping": false}),
-    )
-    .unwrap();
-    let rec = &r["records"][0];
-    assert_eq!(rec["workspace"], json!("C:\\w"));
-    assert_eq!(rec["subagent"], json!({"id":"s1","outcome":"completed"}));
-    assert_eq!(rec["at"], json!("2026-11-10T10:00:00.000Z"));
-    assert_eq!(r["offset"].as_u64().unwrap(), (a.len() + b.len() + 2) as u64);
-    fs::remove_dir_all(dir).unwrap();
-}
-
-#[test]
-fn outbox_starts_near_the_end_drops_long_lines_and_restarts_after_truncation() {
-    let dir = temp();
-    let file = dir.join("outbox.jsonl");
-    let line = |n: u32| json!({"event":"turn_end","thread_id":format!("th-{n}")}).to_string();
-    let long = format!("{{\"event\":\"turn_end\",\"thread_id\":\"{}\"}}", "a".repeat(600));
-    fs::write(&file, format!("{}\n{long}\n{}\n{}\n", line(1), line(2), line(3))).unwrap();
-    let r = call("sidefiles.outbox", json!({"file": file, "maxLine": 400})).unwrap();
-    let ids: Vec<_> = r["records"].as_array().unwrap().iter().map(|v| v["threadId"].as_str().unwrap().to_owned()).collect();
-    assert_eq!(ids, ["th-1", "th-2", "th-3"]);
-    let r = call("sidefiles.outbox", json!({"file": file, "fromEnd": line(3).len() + 5})).unwrap();
-    let ids: Vec<_> = r["records"].as_array().unwrap().iter().map(|v| v["threadId"].as_str().unwrap().to_owned()).collect();
-    assert_eq!(ids, ["th-3"]);
-    fs::write(&file, format!("{}\n", line(9))).unwrap();
-    let r = call("sidefiles.outbox", json!({"file": file, "started": true, "offset": 99999})).unwrap();
-    assert_eq!(r["records"][0]["threadId"], json!("th-9"));
-    let gone = dir.join("none.jsonl");
-    assert_eq!(call("sidefiles.outbox", json!({"file": gone})).unwrap()["missing"], json!(true));
-    fs::remove_dir_all(dir).unwrap();
-}
-
-#[test]
 fn statusline_keeps_only_a_well_formed_home_key() {
     let dir = temp();
     let file = dir.join(format!("{ID}.json"));

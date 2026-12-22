@@ -73,7 +73,6 @@ fun agentIcon(agent: String?): ImageVector = when (agent) {
 fun agentLabel(agent: String?): String = when (agent) {
     "claude" -> "Claude"
     "codex" -> "Codex"
-    "deepseek" -> "DeepSeek"
     else -> "Shell"
 }
 

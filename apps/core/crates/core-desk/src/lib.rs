@@ -11,7 +11,7 @@ pub mod capture;
 pub mod claude;
 pub mod claude_hooks;
 pub mod cmdhist;
-pub mod deepseek;
+pub mod cmd_runner;
 pub mod devices;
 pub mod disk;
 pub mod editors;
@@ -239,7 +239,6 @@ impl Desk {
         resources::register(&mut desk, env);
         update::register(&mut desk, env);
         accounts::channels::register(&mut desk, env);
-        deepseek::register(&mut desk, env);
         telegram::register(&mut desk, env);
         apk::register(&mut desk, env);
         release_check::register(&mut desk, env);

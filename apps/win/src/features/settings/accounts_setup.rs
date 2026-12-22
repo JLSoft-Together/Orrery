@@ -5,7 +5,7 @@ use crate::vm::channels::{self, ChannelEvent, Load};
 use crate::vm::setup_accounts::{self as acc, Login};
 use crate::vm::setup_secret::{clean_detail, failure, now_ms};
 use crate::vm::status::Status;
-use crate::vm::{setup_deepseek as ds, setup_github as gh, setup_telegram as tele};
+use crate::vm::{setup_github as gh, setup_telegram as tele};
 use gpui::{AppContext, Context, Div, Entity, SharedString, Task, div, prelude::*};
 use serde_json::Value;
 use std::time::Duration;
@@ -15,7 +15,6 @@ pub enum Section {
     Accounts,
     Telegram,
     GitHub,
-    DeepSeek,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -36,7 +35,6 @@ pub enum Confirm {
 pub struct Setup {
     pub(super) tele_token: Entity<TextInput>,
     pub(super) gh_token: Entity<TextInput>,
-    pub(super) ds_key: Entity<TextInput>,
     pub(super) busy: Vec<(Section, &'static str)>,
     pub(super) notes: Vec<(Section, Note)>,
     pub(super) logins: Vec<Login>,
@@ -54,7 +52,6 @@ impl Setup {
         Setup {
             tele_token: secret_input("w9.tele.tokenHint", "w9-tele-token", cx),
             gh_token: secret_input("w9.gh.tokenHint", "w9-gh-token", cx),
-            ds_key: secret_input("w9.ds.keyHint", "w9-ds-key", cx),
             busy: Vec::new(),
             notes: Vec::new(),
             logins: Vec::new(),
@@ -70,7 +67,6 @@ fn key_of(section: Section, code: &str) -> Option<&'static str> {
         Section::Accounts => Some(acc::err_key(code)),
         Section::Telegram => Some(tele::err_key(code)),
         Section::GitHub => (!gh::silent(code)).then(|| gh::err_key(code)),
-        Section::DeepSeek => (!ds::silent(code)).then(|| ds::err_key(code)),
     }
 }
 
@@ -99,7 +95,6 @@ impl SettingsView {
         match section {
             Section::Telegram => Some(self.setup.tele_token.clone()),
             Section::GitHub => Some(self.setup.gh_token.clone()),
-            Section::DeepSeek => Some(self.setup.ds_key.clone()),
             Section::Accounts => None,
         }
     }
@@ -123,7 +118,7 @@ impl SettingsView {
     }
 
     pub(super) fn setup_call(&mut self, section: Section, channel: &'static str, args: Vec<Value>, secret: Option<String>, on_ok: impl FnOnce(&mut SettingsView, &Value, &mut Context<SettingsView>) + 'static, cx: &mut Context<Self>) {
-        if !self.idle(section) && channel != acc::CANCEL && channel != ds::CANCEL {
+        if !self.idle(section) && channel != acc::CANCEL {
             return;
         }
         self.setup.busy.push((section, channel));
@@ -203,7 +198,7 @@ impl SettingsView {
     }
 
     pub(super) fn leave_setup(&mut self, cx: &mut Context<Self>) {
-        for input in [self.setup.tele_token.clone(), self.setup.gh_token.clone(), self.setup.ds_key.clone()] {
+        for input in [self.setup.tele_token.clone(), self.setup.gh_token.clone()] {
             input.update(cx, |i, cx| i.clear(cx));
         }
         self.setup.confirm = None;

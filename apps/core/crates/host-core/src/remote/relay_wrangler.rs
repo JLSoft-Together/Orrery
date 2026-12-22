@@ -4,7 +4,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, OnceLock};
 use std::time::Duration;
 
-use core_desk::deepseek::runner::{default_runner, RunOpts};
+use core_desk::cmd_runner::{default_runner, RunOpts};
 use core_desk::preview::format::Resolved;
 use regex::Regex;
 use serde_json::{json, Map, Value};

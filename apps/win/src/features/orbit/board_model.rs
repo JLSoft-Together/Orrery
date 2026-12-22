@@ -78,7 +78,7 @@ fn core_provider(p: crate::vm::tree::Provider) -> &'static str {
     match p {
         Provider::Claude => "claude",
         Provider::Codex => "codex",
-        Provider::Other => "deepseek",
+        Provider::Other => "unknown",
     }
 }
 

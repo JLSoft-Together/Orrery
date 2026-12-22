@@ -41,7 +41,6 @@ impl Home {
             ("LOCALAPPDATA", s(self.0.join("AppData").join("Local"))),
             ("CLAUDE_CONFIG_DIR", s(self.0.join("claude"))),
             ("CCM_CODEX", "0".to_owned()),
-            ("CCM_DEEPSEEK", "0".to_owned()),
             ("CCM_VERIFY_PROCESSES", "0".to_owned()),
         ])
     }

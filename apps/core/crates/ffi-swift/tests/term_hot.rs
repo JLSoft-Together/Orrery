@@ -229,7 +229,6 @@ fn open_hot_routes_pty_output_to_the_c_callback_and_the_rest_to_the_sink() {
         ("CCM_PORT".to_owned(), port.to_string()),
         ("CLAUDE_CONFIG_DIR".to_owned(), dir.join("claude").to_string_lossy().into_owned()),
         ("CCM_CODEX".to_owned(), "0".to_owned()),
-        ("CCM_DEEPSEEK".to_owned(), "0".to_owned()),
         ("CCM_VERIFY_PROCESSES".to_owned(), "0".to_owned()),
         ("CCM_CORE_BIN".to_owned(), bin.to_string_lossy().into_owned()),
     ]);

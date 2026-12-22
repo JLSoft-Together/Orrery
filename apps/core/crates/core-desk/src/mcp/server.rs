@@ -120,7 +120,7 @@ fn reply(w: &mut TcpStream, status: u16, body: Option<&Value>, extra: &str, clos
     w.write_all(head.as_bytes()).and_then(|_| w.write_all(text.as_bytes())).and_then(|_| w.flush()).is_ok()
 }
 
-fn serve(stream: TcpStream, port: u16, callers: Callers, version: Arc<String>, deepseek: bool) {
+fn serve(stream: TcpStream, port: u16, callers: Callers, version: Arc<String>) {
     let _ = stream.set_read_timeout(Some(IDLE));
     let Ok(mut w) = stream.try_clone() else { return };
     let mut r = BufReader::new(stream);
@@ -160,7 +160,7 @@ fn serve(stream: TcpStream, port: u16, callers: Callers, version: Arc<String>, d
             }
             continue;
         };
-        let (status, out) = handle_mcp(&msg, host.as_ref(), &version, deepseek);
+        let (status, out) = handle_mcp(&msg, host.as_ref(), &version);
         if !reply(&mut w, status, out.as_ref(), "", req.close) || req.close {
             break;
         }
@@ -169,7 +169,7 @@ fn serve(stream: TcpStream, port: u16, callers: Callers, version: Arc<String>, d
 }
 
 impl McpServer {
-    pub fn start(callers: Callers, version: &str, deepseek: bool) -> std::io::Result<McpServer> {
+    pub fn start(callers: Callers, version: &str) -> std::io::Result<McpServer> {
         let listener = TcpListener::bind(("127.0.0.1", 0))?;
         let port = listener.local_addr()?.port();
         let stop = Arc::new(AtomicBool::new(false));
@@ -190,7 +190,7 @@ impl McpServer {
                 let (callers, version, open_err) = (callers.clone(), version.clone(), open.clone());
                 let open = open.clone();
                 let spawned = std::thread::Builder::new().name("mcp-conn".into()).spawn(move || {
-                    serve(stream, port, callers, version, deepseek);
+                    serve(stream, port, callers, version);
                     open.fetch_sub(1, Ordering::SeqCst);
                 });
                 if spawned.is_err() {

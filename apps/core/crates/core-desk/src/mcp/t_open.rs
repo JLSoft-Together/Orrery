@@ -5,12 +5,11 @@ fn label(preset: &str) -> &'static str {
     match preset {
         "claude" => "Claude Code",
         "codex" => "Codex",
-        "deepseek" => "DeepSeek (Codewhale)",
         _ => "a shell",
     }
 }
 
-pub const PANE_ERRORS: [&str; 9] = ["limit", "cwd", "rate", "unavailable", "preset", "failed", "resume", "live", "setup"];
+pub const PANE_ERRORS: [&str; 8] = ["limit", "cwd", "rate", "unavailable", "preset", "failed", "resume", "live"];
 
 fn error_text(code: &str) -> &'static str {
     match code {
@@ -18,10 +17,9 @@ fn error_text(code: &str) -> &'static str {
         "cwd" => "That folder does not exist or is not allowed; cwd must be an absolute path to an existing local folder.",
         "rate" => "Too many sessions were opened from this pane in the last minute; wait before opening another one.",
         "unavailable" => "The Orrery window is not ready to open a pane right now.",
-        "preset" => "Unknown agent; use claude, codex or shell (deepseek only while the user has it turned on).",
-        "resume" => "resume must be the UUID of a Claude Code, Codex or DeepSeek session.",
+        "preset" => "Unknown agent; use claude, codex or shell.",
+        "resume" => "resume must be the UUID of a Claude Code or Codex session.",
         "live" => "That session is still running in another terminal; it has to be closed there first, two instances would write into the same transcript.",
-        "setup" => "DeepSeek (Codewhale) is not installed or not logged in on this machine; Orrery showed the user a notice with a button to the setup page. Do the task yourself or ask the user to finish the setup, do not open an external terminal.",
         _ => "Orrery could not open the pane.",
     }
 }

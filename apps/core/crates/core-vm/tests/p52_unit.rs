@@ -68,6 +68,28 @@ fn last_projects_count_terminal_panes_per_project() {
 }
 
 #[test]
+fn a_last_pane_of_a_removed_agent_leaves_the_rest_of_its_tab() {
+    let last = json!({
+        "panes": [
+            { "key": "p1", "preset": "claude", "cwd": "C:/a" },
+            { "key": "p2", "preset": "deepseek", "cwd": "C:/a" },
+            { "key": "p3", "preset": "deepseek", "cwd": "C:/b" },
+            { "key": "p4", "preset": "codex", "cwd": "C:/c" }
+        ],
+        "tabs": [
+            { "key": "t1", "root": { "dir": "row", "ratio": 0.5, "a": { "pane": "p1" }, "b": { "pane": "p2" } }, "focus": "p2" },
+            { "key": "t2", "root": { "pane": "p3" }, "focus": "p3" },
+            { "key": "t3", "root": { "dir": "row", "ratio": 0.5, "a": { "pane": "p4" }, "b": { "pane": "gone" } }, "focus": "p4" }
+        ]
+    });
+    let mut m = WorkspaceModel::load(&WsStorage { last: Some(last.to_string()), ..WsStorage::default() }, WsEnv { ids: Box::new(SeqIds::default()), ..WsEnv::default() });
+    let got: Vec<(String, usize)> = m.last_projects().into_iter().map(|p| (p.key, p.sessions)).collect();
+    assert_eq!(got, vec![("C:/a".to_string(), 1)]);
+    m.restore_last(None, None);
+    assert_eq!(m.panes.iter().map(|p| p.preset.as_str()).collect::<Vec<_>>(), ["claude"]);
+}
+
+#[test]
 fn typed_state_follows_the_pending_keys_and_give_up_clears_them() {
     let mut m = model();
     let key = m.launch_shell_with("C:/work/a", "ls\r").unwrap();

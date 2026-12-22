@@ -8,7 +8,6 @@ pub fn call_tool(name: &str, args: &Args, host: &dyn ToolHost) -> Value {
         "notify_owner" => t_notes::notify_owner(args, host),
         "open_in_workspace" => t_files::open_in_workspace(args, host),
         "who_is_editing" => t_files::who_is_editing(args, host),
-        "hand_back" => t_files::hand_back(args, host),
         "preview_layout" => t_desk::preview_layout(args, host),
         "list_servers" => t_desk::list_servers(args, host),
         "free_port" => t_desk::free_port(args, host),

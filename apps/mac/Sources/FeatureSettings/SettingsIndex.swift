@@ -77,7 +77,6 @@ enum SettingsIndex {
         SettingsEntry("remoteDevices", .connect, "set.remote.devices", words: "thu hoi revoke phone thiet bi vai tro role", gate: .remote),
         SettingsEntry("devices", .connect, "set.devices.adb", detail: "set2.short.devices", long: "set.devices.open", words: "adb android thiet bi device emulator", gate: .devices),
         SettingsEntry("github", .connect, "set.int.github", words: "github token tai khoan", advanced: true),
-        SettingsEntry("deepseek", .connect, "set.int.deepseek", words: "deepseek cli", advanced: true),
     ]
 
     static let shortcuts: [SettingsEntry] = [

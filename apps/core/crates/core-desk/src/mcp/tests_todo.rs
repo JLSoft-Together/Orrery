@@ -15,12 +15,10 @@ fn host(tag: &str) -> (Fake, std::path::PathBuf) {
 }
 
 #[test]
-fn the_three_tools_are_listed_without_the_deepseek_gate() {
-    for deepseek in [false, true] {
-        let names: Vec<String> = tool_defs(deepseek).iter().map(|t| t["name"].as_str().unwrap().to_string()).collect();
-        for n in ["todo_add", "todo_done", "todo_list"] {
-            assert!(names.iter().any(|x| x == n), "{n}");
-        }
+fn the_three_tools_are_listed() {
+    let names: Vec<String> = tool_defs().iter().map(|t| t["name"].as_str().unwrap().to_string()).collect();
+    for n in ["todo_add", "todo_done", "todo_list"] {
+        assert!(names.iter().any(|x| x == n), "{n}");
     }
 }
 
@@ -84,7 +82,7 @@ fn changes_are_rate_limited_through_the_host() {
 
 #[test]
 fn no_tool_lets_an_agent_remove_an_owner_item() {
-    let names: Vec<String> = tool_defs(true).iter().map(|t| t["name"].as_str().unwrap().to_string()).collect();
+    let names: Vec<String> = tool_defs().iter().map(|t| t["name"].as_str().unwrap().to_string()).collect();
     assert!(!names.iter().any(|n| n.starts_with("todo_") && (n.contains("remove") || n.contains("delete"))));
     let (h, data) = host("perm");
     let root = checklist::toplevel(&h.root);

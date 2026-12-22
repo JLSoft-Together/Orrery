@@ -27,3 +27,12 @@ date	module	old	new	changed	reason
 2026-12-21	editor_session	66025abff204	d01672e71f60	1	add 1 handwritten case: autosave scenario (edit, dueIn, shouldSave, begin)
 2026-12-21	editor_minimap	fb4c53991b53	fc62a1fbbcf5	3	add 3 handwritten cases: bands, lineAtFraction clamp, visibleRange clamp
 2026-12-21	json_tree	d09ec473854b	28bf8090c363	1	add 1 handwritten case: parseTree yaml parse and error, json parse and error, alias expand, depth limit
+2026-12-22	set_registry	b2ac20cb6794	ce5ab4d36624	1	remove DeepSeek (owner 2026-12-22)
+2026-12-22	palette_search	587ec8b65502	b7b7d278e21e	1	remove DeepSeek (owner 2026-12-22)
+2026-12-22	monitor_rows	9e7dcde1c810	d855e9c05737	1	remove DeepSeek (owner 2026-12-22)
+2026-12-22	rail_menu	062d41fedd53	567d6b7e2131	17	remove DeepSeek (owner 2026-12-22)
+2026-12-22	provider_lib	4245440c0fbe	12f72e628a7f	1	remove DeepSeek (owner 2026-12-22)
+2026-12-22	set_misc	423dad42d906	3718e09207ab	1	remove DeepSeek (owner 2026-12-22)
+2026-12-22	launcher	611666feb027	be64aee2ac88	2	remove DeepSeek (owner 2026-12-22)
+2026-12-22	ws_model	cf6f631c1edf	8ce68b01c6e9	110	remove DeepSeek (owner 2026-12-22)
+2026-12-22	deepseek_gate	059921418639		0	remove DeepSeek (owner 2026-12-22)

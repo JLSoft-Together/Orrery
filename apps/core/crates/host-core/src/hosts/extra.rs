@@ -151,7 +151,6 @@ pub fn call(core: &HostCore, _caller: Option<&str>, method: &str, p: &Value) -> 
         "github.confirmRemove" => json!(ask(core, t().gh_remove(str_of(p, "login")))),
         "resources.confirm" => json!(res_confirm(core, p)),
         "resources.avdStop" => json!(avd_stop(core, p)),
-        "deepseek.confirm" => json!(ask(core, t().deepseek(p))),
         "release.confirmBump" => json!(ask(core, t().release_bump(p))),
         "restore.saveDialog" => prompts_dialog(core, true),
         "restore.openDialog" => prompts_dialog(core, false),

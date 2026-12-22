@@ -126,6 +126,8 @@
   ],
   "output": [
     {
+      "id": "new",
+      "label": "newTab",
       "children": [
         {
           "id": "new:claude",
@@ -134,10 +136,6 @@
         {
           "id": "new:codex",
           "label": "codex"
-        },
-        {
-          "id": "new:deepseek",
-          "label": "deepseek"
         },
         {
           "id": "new:shell",
@@ -151,42 +149,40 @@
           "id": "new:file",
           "label": "openFile"
         }
-      ],
-      "id": "new",
-      "label": "newTab"
+      ]
     },
     {
       "separator": true
     },
     {
-      "disabled": true,
       "id": "explorer",
-      "label": "showExplorer"
+      "label": "showExplorer",
+      "disabled": true
     },
     {
-      "disabled": true,
       "id": "copy-path",
-      "label": "copyPath"
+      "label": "copyPath",
+      "disabled": true
     },
     {
-      "disabled": true,
       "id": "reveal",
-      "label": "fileManager"
+      "label": "fileManager",
+      "disabled": true
     },
     {
       "separator": true
     },
     {
-      "disabled": false,
       "id": "move-up",
       "label": "moveUp",
-      "shortcut": "Alt+↑"
+      "shortcut": "Alt+↑",
+      "disabled": false
     },
     {
-      "disabled": false,
       "id": "move-down",
       "label": "moveDown",
-      "shortcut": "Alt+↓"
+      "shortcut": "Alt+↓",
+      "disabled": false
     },
     {
       "id": "toggle",

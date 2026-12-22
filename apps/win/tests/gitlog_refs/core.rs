@@ -89,7 +89,7 @@ fn the_real_core_writes_git_after_a_normal_boot() {
     for k in ["USERPROFILE", "HOME", "APPDATA", "LOCALAPPDATA", "CCM_DATA_DIR"] {
         child.env(k, &data);
     }
-    for (k, v) in [("CCM_KEYRING_SERVICE", "Orrery Win Test"), ("CCM_CODEX", "0"), ("CCM_DEEPSEEK", "0"), ("CCM_VERIFY_PROCESSES", "0"), ("CCM_UPDATE_FEED", "http://127.0.0.1:9/none")] {
+    for (k, v) in [("CCM_KEYRING_SERVICE", "Orrery Win Test"), ("CCM_CODEX", "0"), ("CCM_VERIFY_PROCESSES", "0"), ("CCM_UPDATE_FEED", "http://127.0.0.1:9/none")] {
         child.env(k, v);
     }
     let out = child.env("CCM_PORT", port.to_string()).env("CLAUDE_CONFIG_DIR", data.join("claude")).output().expect("child");

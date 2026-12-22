@@ -69,7 +69,6 @@ pub struct Registry {
     pub(super) st: Mutex<St>,
     pub(super) spawn_cv: Condvar,
     pub(super) bridge: Arc<dyn Bridge>,
-    pub(super) deepseek: bool,
     pub(super) home: String,
     pub(super) now: Clock,
 }
@@ -95,8 +94,8 @@ pub fn resolve_dir(cwd: Option<&str>, home: &str) -> Option<String> {
 }
 
 impl Registry {
-    pub fn new(bridge: Arc<dyn Bridge>, deepseek: bool, home: String, now: Clock) -> Arc<Registry> {
-        Arc::new(Registry { st: Mutex::new(St::default()), spawn_cv: Condvar::new(), bridge, deepseek, home, now })
+    pub fn new(bridge: Arc<dyn Bridge>, home: String, now: Clock) -> Arc<Registry> {
+        Arc::new(Registry { st: Mutex::new(St::default()), spawn_cv: Condvar::new(), bridge, home, now })
     }
 
     pub(super) fn lock(&self) -> MutexGuard<'_, St> {
@@ -108,7 +107,7 @@ impl Registry {
     }
 
     pub fn preset_enabled(&self, preset: &str) -> bool {
-        matches!(preset, "claude" | "codex" | "shell") || (preset == "deepseek" && self.deepseek)
+        matches!(preset, "claude" | "codex" | "shell")
     }
 
     pub fn live_count(&self) -> usize {
@@ -287,7 +286,7 @@ mod tests {
 
     #[test]
     fn reset_drops_every_pane_and_token_but_keeps_the_registry_usable() {
-        let reg = Registry::new(Arc::new(Quiet), false, String::new(), Arc::new(|| 1_000.0));
+        let reg = Registry::new(Arc::new(Quiet), String::new(), Arc::new(|| 1_000.0));
         let t1 = reg.add("a", "claude", "/p", None, None);
         let t2 = reg.add("b", "shell", "/p", None, None);
         reg.spawned("a", 10);

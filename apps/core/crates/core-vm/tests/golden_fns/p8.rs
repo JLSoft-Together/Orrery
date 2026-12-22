@@ -3,7 +3,6 @@ use core_vm::prompts::legacy::legacy_rows;
 use core_vm::prompts::model::{auto_title, base_name, export_text, fits_draft, has_control_chars, looks_secret, normalize_body, parse_import, scope_matches, strip_control_chars, to_prompt_error, SavedPrompt};
 use core_vm::prompts::palette::{first_line, palette_rows};
 use core_vm::prompts::vars::{expand_vars, used_vars, VarContext};
-use core_vm::deepseek::gate::{auto_sync_after_login, deepseek_blocker, setup_steps, DeepSeekStatus};
 use core_vm::secret::{group_hits, is_empty_block, is_secret_block, kind_key, without_path, SecretBlock, SecretHit};
 use serde::Deserialize;
 use serde_json::{json, Value};
@@ -58,19 +57,9 @@ fn secret(f: &str, args: &[Value]) -> Option<Result<Value, String>> {
     })
 }
 
-fn deepseek(f: &str, args: &[Value]) -> Option<Result<Value, String>> {
-    Some(match f {
-        "deepseekBlocker" => opt_arg::<DeepSeekStatus>(args, 0).and_then(|s| val(deepseek_blocker(s.as_ref()))),
-        "setupSteps" => opt_arg::<DeepSeekStatus>(args, 0).and_then(|s| val(setup_steps(s.as_ref()))),
-        "autoSyncAfterLogin" => opt_arg::<DeepSeekStatus>(args, 0).map(|s| json!(auto_sync_after_login(s.as_ref()))),
-        _ => return None,
-    })
-}
-
 pub fn call(module: &str, f: &str, args: &[Value]) -> Outcome {
     match module {
         "secret_guard" => secret(f, args),
-        "deepseek_gate" => deepseek(f, args),
         "prompt_model" | "prompt_vars" | "legacy_prompts" | "palette_prompts" | "insert_prompt" => prompts(f, args),
         _ => None,
     }

@@ -12,8 +12,6 @@ Nguồn: `apps/core/crates/core-serve/src/config.rs::ServeConfig` (serve), `apps
 | `CCM_DATA_DIR` | `%LOCALAPPDATA%/ccm`, macOS `~/Library/Application Support/ccm`: cache usage, aliases, `timeline/`, `disk/`, `capture.json`... |
 | `CLAUDE_CONFIG_DIR` | gốc Claude Code (`~/.claude`) |
 | `CODEX_HOME` | gốc Codex (`~/.codex`); `CCM_CODEX=0` tắt Codex Monitor |
-| `CODEWHALE_HOME` | gốc DeepSeek CLI (`~/.codewhale`); `CCM_DEEPSEEK=0` tắt DeepSeek Monitor |
-| `CCM_DEEPSEEK_FEATURE=1` | bật lại tính năng DeepSeek đang tạm dừng (pane, Settings, `open_session` agent `deepseek`, `hand_back`); mặc định tắt từ 2026-11-03 |
 | `CCM_STALE_TTL_MIN` | 120: session cũ hơn bấy nhiêu phút bị dọn |
 | `CCM_PEER_TTL_MIN` | 60: link session với session hết hạn sau bấy nhiêu phút yên lặng |
 | `CCM_VERIFY_PROCESSES=0` | không kiểm process sống (dùng với `scripts/demo-fixture.mjs`) |

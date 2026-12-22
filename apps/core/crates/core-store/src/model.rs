@@ -16,7 +16,7 @@ string_enum! {
 }
 
 string_enum! {
-    pub enum Provider { Claude = "claude", Codex = "codex", Deepseek = "deepseek" }
+    pub enum Provider { Claude = "claude", Codex = "codex", #[serde(other)] Unknown = "unknown" }
 }
 
 string_enum! {
@@ -90,7 +90,6 @@ entity! {
             claude_version: String,
             codex_session_id: String,
             codex_version: String,
-            deepseek_session_id: String,
             raw_status: String,
             status_since: String,
             waiting_for: String,
@@ -110,6 +109,7 @@ entity! {
             last_activity_at: String,
             ended_at: String,
         }
+        legacy { deepseek_session_id }
     }
 }
 

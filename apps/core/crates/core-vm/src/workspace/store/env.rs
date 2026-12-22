@@ -47,12 +47,6 @@ impl WsIds for SeqIds {
     }
 }
 
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
-pub struct DeepSeekGate {
-    pub enabled: bool,
-    pub ready: bool,
-}
-
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[serde(default, rename_all = "camelCase")]
 pub struct WsTerminal {
@@ -61,12 +55,11 @@ pub struct WsTerminal {
     pub ended_at: Option<String>,
     pub claude_session_id: Option<String>,
     pub codex_session_id: Option<String>,
-    pub deepseek_session_id: Option<String>,
 }
 
 impl WsTerminal {
     pub fn holds(&self, id: &str) -> bool {
-        [&self.claude_session_id, &self.codex_session_id, &self.deepseek_session_id].iter().any(|s| s.as_deref() == Some(id))
+        [&self.claude_session_id, &self.codex_session_id].iter().any(|s| s.as_deref() == Some(id))
     }
 }
 
@@ -94,13 +87,12 @@ pub struct WsEnv {
     pub ids: Box<dyn WsIds>,
     pub now: f64,
     pub canvas: Size,
-    pub deepseek: DeepSeekGate,
     pub default_account: BTreeMap<String, String>,
 }
 
 impl Default for WsEnv {
     fn default() -> Self {
-        WsEnv { ids: Box::new(SeqIds::default()), now: 0.0, canvas: Size { w: 0.0, h: 0.0 }, deepseek: DeepSeekGate::default(), default_account: BTreeMap::new() }
+        WsEnv { ids: Box::new(SeqIds::default()), now: 0.0, canvas: Size { w: 0.0, h: 0.0 }, default_account: BTreeMap::new() }
     }
 }
 

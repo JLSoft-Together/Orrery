@@ -20,7 +20,7 @@ final class SettingsLayoutTests: XCTestCase {
         }
         XCTAssertTrue(SettingsRegistry.advancedIds(.shortcuts).isEmpty)
         XCTAssertEqual(Set(SettingsRegistry.advancedIds(.appearance)), ["motion", "clearTerm", "stars", "starsPanels", "footerSys", "fileIcons", "dust"])
-        XCTAssertEqual(SettingsRegistry.advancedIds(.connect), ["github", "deepseek"])
+        XCTAssertEqual(SettingsRegistry.advancedIds(.connect), ["github"])
     }
 
     func testNoSettingListedTwice() {
@@ -112,7 +112,7 @@ final class SettingsLayoutTests: XCTestCase {
         XCTAssertEqual(m.page, .about)
         XCTAssertTrue(m.navigate(to: "workspace"))
         XCTAssertEqual(m.page, .agents)
-        XCTAssertTrue(m.navigate(to: "deepseek"))
+        XCTAssertTrue(m.navigate(to: "github"))
         XCTAssertEqual(m.page, .connect)
         XCTAssertTrue(m.isAdvancedOpen(.connect))
         XCTAssertTrue(m.navigate(to: "help"))

@@ -26,7 +26,6 @@ const MCP_WORKSPACE: &[&str] = &[
     "owner.notify",
     "workspace.show",
     "file.editors",
-    "session.handBack",
     "session.list",
     "session.sendTo",
     "session.close",
@@ -97,9 +96,9 @@ fn direct_strs() -> BTreeSet<String> {
 }
 
 #[test]
-fn all_has_40_unique_variants_that_round_trip() {
-    assert_eq!(WorkspaceAction::ALL.len(), 40);
-    assert_eq!(all_strs().len(), 40);
+fn all_has_39_unique_variants_that_round_trip() {
+    assert_eq!(WorkspaceAction::ALL.len(), 39);
+    assert_eq!(all_strs().len(), 39);
     for a in WorkspaceAction::ALL {
         assert!(!a.as_str().is_empty());
         assert_eq!(WorkspaceAction::parse(a.as_str()), Some(*a));

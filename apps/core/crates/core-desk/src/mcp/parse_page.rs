@@ -136,10 +136,6 @@ pub fn parse_mcp_page_result(raw: &Value, tool: &str) -> Value {
             out["inbox"] = json!(r.get("inbox") == Some(&json!(true)));
             out
         }
-        "hand_back" => match name_of(r.get("origin")) {
-            Some(origin) => json!({ "ok": true, "tool": tool, "origin": origin }),
-            None => failed(),
-        },
         "list_sessions" => json!({ "ok": true, "tool": tool, "sessions": list(r, "sessions", SESSIONS_MAX, session_ref) }),
         "send_to_session" | "close_session" => {
             let Some(name) = name_of(r.get("name")) else { return failed() };

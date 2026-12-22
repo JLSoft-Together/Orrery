@@ -122,6 +122,6 @@ final class SessionLookup: Sendable {
 
     @Sendable func pid(_ ref: SessionRef) async -> Int? {
         let app = box.withLock { $0.app }
-        return await MainActor.run { app?.session(ref)?.processId }
+        return await MainActor.run { app?.inputPid(ref) }
     }
 }

@@ -5,7 +5,6 @@ use std::time::Instant;
 
 use core_monitor::agentprocs::AgentProcs;
 use core_monitor::codex::process::{list_codex_processes_in, CodexProcess};
-use core_monitor::deepseek::process::{list_deepseek_processes_in, DeepseekProcess};
 use core_monitor::job_stop::JobStopResult;
 use core_monitor::monitor::{LaunchError, LaunchMode, TerminalApp};
 use core_monitor::process::{query_processes_in, ProcessInfo};
@@ -99,10 +98,6 @@ pub struct CachedAgentProcs(pub Arc<ProcCache>);
 impl AgentProcs for CachedAgentProcs {
     fn codex(&self) -> Option<Vec<CodexProcess>> {
         list_codex_processes_in(&self.0.table()?)
-    }
-
-    fn deepseek(&self) -> Option<Vec<DeepseekProcess>> {
-        list_deepseek_processes_in(&self.0.table()?)
     }
 }
 

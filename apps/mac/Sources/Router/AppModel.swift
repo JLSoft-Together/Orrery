@@ -155,8 +155,7 @@ public final class AppModel {
         settings.onLanguage = { [weak self] in self?.languageRevision += 1; self?.pushLocale() }
         history.open = { [weak self] id in self?.openSession(id) }
         wireDevicesPanel()
-        let terms = terminals
-        paneInput = WorkspacePaneInput(paste: { text, id in terms.paste(text, tabId: id) }, fallback: LoggingPaneInput())
+        paneInput = WorkspacePaneInput(paste: tabPaste(), fallback: LoggingPaneInput())
     }
 
     public var paletteOpen: Bool {

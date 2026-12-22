@@ -1,4 +1,4 @@
-# core-monitor: quan sát Claude / Codex / DeepSeek
+# core-monitor: quan sát Claude / Codex
 
 Đường vào: `apps/core/crates/core-monitor/src/monitor/mod.rs` (`Monitor`, `tick(&mut Store)`), dựng ở `core-serve/src/runtime.rs`.
 
@@ -7,7 +7,7 @@
 | File | Vai trò |
 |---|---|
 | `apps/core/crates/core-monitor/src/monitor/reconcile.rs` | đối chiếu process + registry -> terminal / agent |
-| `apps/core/crates/core-monitor/src/monitor/agents.rs` | gắn `CodexMonitor` / DeepSeek vào `Monitor` |
+| `apps/core/crates/core-monitor/src/monitor/agents.rs` | gắn `CodexMonitor` vào `Monitor` |
 | `apps/core/crates/core-monitor/src/monitor/actions.rs` | hành động session (focus, open, launch, stop) |
 | `apps/core/crates/core-monitor/src/monitor/deps.rs` | `Deps`, `SystemDeps`, `MonitorStores` |
 | `apps/core/crates/core-monitor/src/native/mod.rs` | `NativeDeps`: focus / open / launch / pick chạy thẳng trên máy |
@@ -18,7 +18,7 @@
 | `apps/core/crates/core-monitor/src/host/protocol.rs` | `host.req` / `host.res` khi `CCM_HOST_RPC=1` |
 | `apps/core/crates/core-transcript/src/tracker/mod.rs` | tracker transcript (`view.rs`, `subs.rs`, `read.rs`) |
 | `apps/core/crates/core-transcript/src/signal.rs` | tín hiệu waiting / done / stuck từ transcript |
-| `apps/core/crates/core-transcript/src/sidefiles/mod.rs` | thư mục hook / statusline bridge + outbox DeepSeek |
+| `apps/core/crates/core-transcript/src/sidefiles/mod.rs` | thư mục hook / statusline bridge + outbox lifecycle |
 | `apps/core/crates/core-transcript/src/mask.rs` | `mask_secrets` |
 | `apps/core/crates/core-sources/src/resources/mod.rs` | process CPU / RAM / port theo session |
 | `apps/core/crates/core-sources/src/sensitive/mod.rs` | phân loại truy cập nhạy cảm |
@@ -36,5 +36,5 @@
 
 ## Liên kết
 
-- Docs: `docs/claude-code-integration.md`, `docs/codex-integration.md`, `docs/deepseek-integration.md`. Plan: `.planning/PLAN-v87-step4-core-transcript.md`.
+- Docs: `docs/claude-code-integration.md`, `docs/codex-integration.md`. Plan: `.planning/PLAN-v87-step4-core-transcript.md`.
 - Toast: `core-toast-bridge.md`.

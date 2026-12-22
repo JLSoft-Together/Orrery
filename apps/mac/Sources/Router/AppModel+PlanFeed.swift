@@ -4,7 +4,7 @@ import FeatureWorkspace
 
 extension AppModel {
     func planRequest(_ t: TerminalSession, watch: Bool, activityCount: Int = 0) -> PlanRequest? {
-        guard let cwd = t.cwd, !cwd.isEmpty, t.provider != .shell, t.provider != .deepseek else { return nil }
+        guard let cwd = t.cwd, !cwd.isEmpty, t.provider != .shell, t.provider != .unknown else { return nil }
         return PlanRequest(id: t.id, codex: t.provider == .codex, cwd: cwd, watch: watch, stamp: "\(t.status.rawValue)|\(t.lastActivityAt ?? "")|\(activityCount)")
     }
 

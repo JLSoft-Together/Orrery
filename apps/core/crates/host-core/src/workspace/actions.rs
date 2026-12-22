@@ -47,7 +47,6 @@ pub const ACTIONS: &[ActionRow] = &[
     row(A::OwnerNotify, Group::Note, MCP, "D16", P4, false),
     row(A::WorkspaceShow, Group::File, MCP, "D20", P5, true),
     row(A::FileEditors, Group::File, MCP, "D16", P4, true),
-    row(A::SessionHandBack, Group::Session, MCP, "D20", P5, true),
     row(A::SessionList, Group::Session, MCP, "D20", P5, true),
     row(A::SessionSendTo, Group::Session, MCP, "D20", P5, true),
     row(A::SessionClose, Group::Session, MCP, "D20", P5, true),

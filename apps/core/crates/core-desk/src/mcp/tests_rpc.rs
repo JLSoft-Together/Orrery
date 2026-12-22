@@ -46,32 +46,32 @@ fn fake() -> Fake {
 #[test]
 fn json_rpc_shapes_match_the_ts_handler() {
     let h = fake();
-    let (s, b) = handle_mcp(&json!({ "jsonrpc": "2.0", "id": 1, "method": "initialize", "params": { "protocolVersion": "2025-03-26" } }), &h, "1.2.3", false);
+    let (s, b) = handle_mcp(&json!({ "jsonrpc": "2.0", "id": 1, "method": "initialize", "params": { "protocolVersion": "2025-03-26" } }), &h, "1.2.3");
     let b = b.unwrap();
     assert_eq!(s, 200);
     assert_eq!(b["result"]["protocolVersion"], "2025-03-26");
     assert_eq!(b["result"]["serverInfo"], json!({ "name": "orrery", "version": "1.2.3" }));
     assert!(!b["result"]["instructions"].as_str().unwrap().contains("hand_back"));
-    let (_, list) = handle_mcp(&json!({ "jsonrpc": "2.0", "id": "x", "method": "tools/list" }), &h, "1", false);
+    let (_, list) = handle_mcp(&json!({ "jsonrpc": "2.0", "id": "x", "method": "tools/list" }), &h, "1");
     let tools = list.unwrap()["result"]["tools"].as_array().unwrap().clone();
     assert_eq!(tools[0]["name"], "open_session");
     assert_eq!(tools.len(), 24);
     assert!(!tools.iter().any(|t| t["name"] == "hand_back"));
-    assert_eq!(handle_mcp(&json!({ "jsonrpc": "2.0", "method": "notifications/initialized" }), &h, "1", false), (202, None));
-    let (_, e) = handle_mcp(&json!({ "jsonrpc": "2.0", "id": 2, "method": "tools/call", "params": { "name": "hand_back" } }), &h, "1", false);
+    assert_eq!(handle_mcp(&json!({ "jsonrpc": "2.0", "method": "notifications/initialized" }), &h, "1"), (202, None));
+    let (_, e) = handle_mcp(&json!({ "jsonrpc": "2.0", "id": 2, "method": "tools/call", "params": { "name": "hand_back" } }), &h, "1");
     assert_eq!(e.unwrap()["error"]["message"], "Unknown tool");
-    let (_, e) = handle_mcp(&json!({ "jsonrpc": "2.0", "id": 2, "method": "tools/call", "params": { "name": "list_sessions", "arguments": [1] } }), &h, "1", false);
+    let (_, e) = handle_mcp(&json!({ "jsonrpc": "2.0", "id": 2, "method": "tools/call", "params": { "name": "list_sessions", "arguments": [1] } }), &h, "1");
     assert_eq!(e.unwrap()["error"]["code"], -32602);
-    let (_, e) = handle_mcp(&json!([]), &h, "1", false);
+    let (_, e) = handle_mcp(&json!([]), &h, "1");
     assert_eq!(e.unwrap()["error"]["code"], -32600);
     let many: Vec<Value> = (0..17).map(|i| json!({ "jsonrpc": "2.0", "id": i, "method": "ping" })).collect();
-    let (_, e) = handle_mcp(&Value::Array(many), &h, "1", false);
+    let (_, e) = handle_mcp(&Value::Array(many), &h, "1");
     assert_eq!(e.unwrap()["error"]["message"], "Invalid Request: at most 16 messages per batch");
-    let (_, r) = handle_mcp(&json!({ "jsonrpc": "2.0", "id": 3, "method": "tools/call", "params": { "name": "list_sessions" } }), &h, "1", false);
+    let (_, r) = handle_mcp(&json!({ "jsonrpc": "2.0", "id": 3, "method": "tools/call", "params": { "name": "list_sessions" } }), &h, "1");
     assert_eq!(r.unwrap()["result"]["content"][0]["text"], "No session of this project is open in the workspace.");
     assert_eq!(h.pages.lock().unwrap()[0], json!({ "tool": "list_sessions" }));
-    assert_eq!(handle_mcp(&json!({ "jsonrpc": "2.0", "id": 4, "result": {} }), &h, "1", false), (202, None));
-    let (_, e) = handle_mcp(&json!({ "jsonrpc": "2.0", "id": {}, "method": "ping" }), &h, "1", false);
+    assert_eq!(handle_mcp(&json!({ "jsonrpc": "2.0", "id": 4, "result": {} }), &h, "1"), (202, None));
+    let (_, e) = handle_mcp(&json!({ "jsonrpc": "2.0", "id": {}, "method": "ping" }), &h, "1");
     assert_eq!(e.unwrap()["error"]["code"], -32600);
 }
 
@@ -132,12 +132,12 @@ fn post(port: u16, token: &str, body: &str) -> (u16, String) {
 #[test]
 fn a_pane_token_reaches_its_tools_over_http_and_open_session_waits_for_the_spawn() {
     let bridge = Arc::new(Pages { asked: Mutex::new(vec![]), reg: Mutex::new(None) });
-    let reg = Registry::new(bridge.clone(), false, std::env::temp_dir().to_string_lossy().into_owned(), Arc::new(crate::util::now_ms));
+    let reg = Registry::new(bridge.clone(), std::env::temp_dir().to_string_lossy().into_owned(), Arc::new(crate::util::now_ms));
     *bridge.reg.lock().unwrap() = Some(reg.clone());
     let cwd = super::paths::real_of(&std::env::temp_dir().to_string_lossy()).unwrap();
     let token = reg.add("p1", "claude", &cwd, None, None);
     let r2 = reg.clone();
-    let server = McpServer::start(Arc::new(move |t: &str| r2.caller(t)), "1.0.0", false).unwrap();
+    let server = McpServer::start(Arc::new(move |t: &str| r2.caller(t)), "1.0.0").unwrap();
     let ping = r#"{"jsonrpc":"2.0","id":1,"method":"ping"}"#;
     assert_eq!(post(server.port(), &token, ping).0, 401);
     reg.spawned("p1", 7);
@@ -175,7 +175,7 @@ fn a_pane_token_reaches_its_tools_over_http_and_open_session_waits_for_the_spawn
 fn opens_stop_at_sixteen_panes() {
     let bridge = Arc::new(Pages { asked: Mutex::new(vec![]), reg: Mutex::new(None) });
     let tmp = std::env::temp_dir().to_string_lossy().into_owned();
-    let reg = Registry::new(bridge, false, tmp.clone(), Arc::new(crate::util::now_ms));
+    let reg = Registry::new(bridge, tmp.clone(), Arc::new(crate::util::now_ms));
     reg.add("p1", "claude", &tmp, None, None);
     reg.spawned("p1", 1);
     for i in 0..15 {

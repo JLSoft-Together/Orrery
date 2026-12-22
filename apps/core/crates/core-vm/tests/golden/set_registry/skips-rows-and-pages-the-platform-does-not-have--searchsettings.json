@@ -1788,424 +1788,394 @@
   ],
   "output": [
     {
+      "page": "general",
       "id": "awake",
-      "label": "Keep the computer awake",
-      "page": "general"
+      "label": "Keep the computer awake"
     },
     {
+      "page": "appearance",
       "id": "footerSys",
-      "label": "Show CPU and RAM in the footer",
-      "page": "appearance"
+      "label": "Show CPU and RAM in the footer"
     },
     {
+      "page": "notify",
       "id": "toast",
-      "label": "System alerts",
-      "page": "notify"
+      "label": "System alerts"
     },
     {
+      "page": "notify",
       "id": "event-idle",
-      "label": "Forgotten sessions and servers",
-      "page": "notify"
+      "label": "Forgotten sessions and servers"
     },
     {
+      "page": "notify",
       "id": "event-disk",
-      "label": "Drive almost full",
-      "page": "notify"
+      "label": "Drive almost full"
     },
     {
+      "page": "notify",
       "id": "sound",
-      "label": "Play a sound",
-      "page": "notify"
+      "label": "Play a sound"
     },
     {
+      "page": "notify",
       "id": "idle",
-      "label": "Forgotten after",
-      "page": "notify"
+      "label": "Forgotten after"
     },
     {
+      "page": "telegram",
       "id": "tgPair",
-      "label": "Pair Telegram account",
-      "page": "telegram"
+      "label": "Pair Telegram account"
     },
     {
+      "page": "telegram",
       "id": "tgGroup",
-      "label": "Add Telegram bot to a group",
-      "page": "telegram"
+      "label": "Add Telegram bot to a group"
     },
     {
+      "page": "telegram",
       "id": "tgTopicsAll",
-      "label": "Telegram topics for all projects",
-      "page": "telegram"
+      "label": "Telegram topics for all projects"
     },
     {
+      "page": "telegram",
       "id": "tgBrief",
-      "label": "Telegram morning and hourly summary",
-      "page": "telegram"
+      "label": "Telegram morning and hourly summary"
     },
     {
+      "page": "remote",
       "id": "remoteConnect",
-      "label": "Connect a phone",
-      "page": "remote"
+      "label": "Connect a phone"
     },
     {
+      "page": "remote",
       "id": "remote",
-      "label": "Control from a phone",
-      "page": "remote"
+      "label": "Control from a phone"
     },
     {
+      "page": "remote",
       "id": "remoteAdd",
-      "label": "Add a phone",
-      "page": "remote"
+      "label": "Add a phone"
     },
     {
+      "page": "remote",
       "id": "remoteInstall",
-      "label": "Install the phone app",
-      "page": "remote"
+      "label": "Install the phone app"
     },
     {
+      "page": "general",
       "id": "remoteAwake",
-      "label": "Keep this computer awake while remote control is on",
-      "page": "general"
+      "label": "Keep this computer awake while remote control is on"
     },
     {
+      "page": "remote",
       "id": "remoteAccess",
-      "label": "Access log",
-      "page": "remote"
+      "label": "Access log"
     },
     {
+      "page": "devices",
       "id": "devicesAdb",
-      "label": "adb devices and emulators",
-      "page": "devices"
+      "label": "adb devices and emulators"
     },
     {
+      "page": "accounts",
       "id": "accountsList",
-      "label": "Accounts",
-      "page": "accounts"
+      "label": "Accounts"
     },
     {
+      "page": "notify",
       "id": "stuck",
-      "label": "Stuck after",
-      "page": "notify"
+      "label": "Stuck after"
     },
     {
+      "page": "about",
       "id": "bugReportNudge",
-      "label": "Remind me to send logs after an error",
-      "page": "about"
+      "label": "Remind me to send logs after an error"
     },
     {
+      "page": "integrations",
       "id": "capture",
-      "label": "Screenshots and recordings",
-      "page": "integrations"
+      "label": "Screenshots and recordings"
     },
     {
-      "id": "dsKey",
-      "label": "DeepSeek API key",
-      "page": "integrations"
-    },
-    {
-      "id": "dsSync",
-      "label": "Copy rules, skills and MCP from Claude",
-      "page": "integrations"
-    },
-    {
+      "page": "data",
       "id": "forgetGrants",
-      "label": "Forget allowed folders",
-      "page": "data"
+      "label": "Forget allowed folders"
     },
     {
+      "page": "data",
       "id": "agentData",
-      "label": "Agent data",
-      "page": "data"
+      "label": "Agent data"
     },
     {
+      "page": "data",
       "id": "disk",
-      "label": "Warn when a drive is low",
-      "page": "data"
+      "label": "Warn when a drive is low"
     },
     {
+      "page": "general",
       "id": "setup",
-      "label": "Remaining setup",
-      "page": "general"
+      "label": "Remaining setup"
     },
     {
+      "page": "general",
       "id": "language",
-      "label": "Language",
-      "page": "general"
+      "label": "Language"
     },
     {
+      "page": "general",
       "id": "loginItem",
-      "label": "Start with Windows",
-      "page": "general"
+      "label": "Start with Windows"
     },
     {
+      "page": "appearance",
       "id": "stars",
-      "label": "Show stars",
-      "page": "appearance"
+      "label": "Show stars"
     },
     {
+      "page": "appearance",
       "id": "starsPanels",
-      "label": "Stars in panels",
-      "page": "appearance"
+      "label": "Stars in panels"
     },
     {
+      "page": "appearance",
       "id": "starsFx",
-      "label": "Star effect",
-      "page": "appearance"
+      "label": "Star effect"
     },
     {
+      "page": "appearance",
       "id": "uiFont",
-      "label": "Interface font",
-      "page": "appearance"
+      "label": "Interface font"
     },
     {
+      "page": "appearance",
       "id": "appzoom",
-      "label": "Interface zoom",
-      "page": "appearance"
+      "label": "Interface zoom"
     },
     {
+      "page": "notify",
       "id": "notifyEnable",
-      "label": "Desktop notifications",
-      "page": "notify"
+      "label": "Desktop notifications"
     },
     {
+      "page": "notify",
       "id": "event-waiting",
-      "label": "Session waiting for you",
-      "page": "notify"
+      "label": "Session waiting for you"
     },
     {
+      "page": "notify",
       "id": "event-loop",
-      "label": "Session keeps failing",
-      "page": "notify"
+      "label": "Session keeps failing"
     },
     {
+      "page": "notify",
       "id": "event-limit",
-      "label": "Plan limit or budget low",
-      "page": "notify"
+      "label": "Plan limit or budget low"
     },
     {
+      "page": "notify",
       "id": "event-job",
-      "label": "Background job blocked",
-      "page": "notify"
+      "label": "Background job blocked"
     },
     {
+      "page": "notify",
       "id": "event-sensitive",
-      "label": "Sensitive file or risky command",
-      "page": "notify"
+      "label": "Sensitive file or risky command"
     },
     {
+      "page": "telegram",
       "id": "telegram",
-      "label": "Telegram",
-      "page": "telegram"
+      "label": "Telegram"
     },
     {
+      "page": "telegram",
       "id": "tgToken",
-      "label": "Telegram bot token",
-      "page": "telegram"
+      "label": "Telegram bot token"
     },
     {
+      "page": "telegram",
       "id": "tgReceive",
-      "label": "Receive Telegram commands",
-      "page": "telegram"
+      "label": "Receive Telegram commands"
     },
     {
+      "page": "telegram",
       "id": "tgQuiet",
-      "label": "Telegram quiet hours",
-      "page": "telegram"
+      "label": "Telegram quiet hours"
     },
     {
+      "page": "telegram",
       "id": "tgDigest",
-      "label": "Telegram digest",
-      "page": "telegram"
+      "label": "Telegram digest"
     },
     {
+      "page": "telegram",
       "id": "tgSummary",
-      "label": "Telegram daily summary",
-      "page": "telegram"
+      "label": "Telegram daily summary"
     },
     {
+      "page": "telegram",
       "id": "tgTemplates",
-      "label": "Telegram reply templates",
-      "page": "telegram"
+      "label": "Telegram reply templates"
     },
     {
+      "page": "telegram",
       "id": "tgBigFiles",
-      "label": "Telegram big files",
-      "page": "telegram"
+      "label": "Telegram big files"
     },
     {
+      "page": "telegram",
       "id": "tgMembers",
-      "label": "Telegram members",
-      "page": "telegram"
+      "label": "Telegram members"
     },
     {
+      "page": "telegram",
       "id": "tgStranger",
-      "label": "Telegram reply to strangers",
-      "page": "telegram"
+      "label": "Telegram reply to strangers"
     },
     {
+      "page": "remote",
       "id": "remoteDevices",
-      "label": "Paired phones",
-      "page": "remote"
+      "label": "Paired phones"
     },
     {
+      "page": "remote",
       "id": "remoteRelay",
-      "label": "Relay for use outside your home network",
-      "page": "remote"
+      "label": "Relay for use outside your home network"
     },
     {
+      "page": "remote",
       "id": "remotePush",
-      "label": "Push notifications",
-      "page": "remote"
+      "label": "Push notifications"
     },
     {
+      "page": "remote",
       "id": "remoteLog",
-      "label": "Commands from phones",
-      "page": "remote"
+      "label": "Commands from phones"
     },
     {
+      "page": "notify",
       "id": "break",
-      "label": "Break reminders",
-      "page": "notify"
+      "label": "Break reminders"
     },
     {
+      "page": "notify",
       "id": "contextWarn",
-      "label": "Context warning",
-      "page": "notify"
+      "label": "Context warning"
     },
     {
+      "page": "notify",
       "id": "budget",
-      "label": "Daily budget",
-      "page": "notify"
+      "label": "Daily budget"
     },
     {
+      "page": "integrations",
       "id": "statusLine",
-      "label": "Plan limits in the header",
-      "page": "integrations"
+      "label": "Plan limits in the header"
     },
     {
-      "id": "dsStatus",
-      "label": "DeepSeek CLI (Codewhale)",
-      "page": "integrations"
-    },
-    {
-      "id": "dsUpdate",
-      "label": "Check for update",
-      "page": "integrations"
-    },
-    {
-      "id": "dsTelemetry",
-      "label": "Send usage counts to Codewhale",
-      "page": "integrations"
-    },
-    {
+      "page": "data",
       "id": "sensitive",
-      "label": "Sensitive watch",
-      "page": "data"
+      "label": "Sensitive watch"
     },
     {
+      "page": "data",
       "id": "backup",
-      "label": "Backup",
-      "page": "data"
+      "label": "Backup"
     },
     {
+      "page": "about",
       "id": "update",
-      "label": "Updates",
-      "page": "about"
+      "label": "Updates"
     },
     {
+      "page": "about",
       "id": "help-whatsNew",
-      "label": "What's new",
-      "page": "about"
+      "label": "What's new"
     },
     {
+      "page": "about",
       "id": "help-diag",
-      "label": "Diagnostics",
-      "page": "about"
+      "label": "Diagnostics"
     },
     {
+      "page": "general",
       "id": "office",
-      "label": "Office view",
-      "page": "general"
+      "label": "Office view"
     },
     {
+      "page": "general",
       "id": "keyHints",
-      "label": "Show key hints on buttons",
-      "page": "general"
+      "label": "Show key hints on buttons"
     },
     {
+      "page": "appearance",
       "id": "codeFont",
-      "label": "Code font",
-      "page": "appearance"
+      "label": "Code font"
     },
     {
+      "page": "appearance",
       "id": "codesize",
-      "label": "Code text size",
-      "page": "appearance"
+      "label": "Code text size"
     },
     {
+      "page": "notify",
       "id": "event-context",
-      "label": "Context over 95%",
-      "page": "notify"
+      "label": "Context over 95%"
     },
     {
+      "page": "notify",
       "id": "quiet",
-      "label": "Quiet hours",
-      "page": "notify"
+      "label": "Quiet hours"
     },
     {
+      "page": "remote",
       "id": "remoteBlocked",
-      "label": "Blocked IPs",
-      "page": "remote"
+      "label": "Blocked IPs"
     },
     {
+      "page": "remote",
       "id": "remoteTrusted",
-      "label": "Trusted IPs",
-      "page": "remote"
+      "label": "Trusted IPs"
     },
     {
+      "page": "devices",
       "id": "devicesList",
-      "label": "Devices",
-      "page": "devices"
+      "label": "Devices"
     },
     {
+      "page": "integrations",
       "id": "xmlPreview",
-      "label": "XML Preview",
-      "page": "integrations"
+      "label": "XML Preview"
     },
     {
-      "id": "dsLogout",
-      "label": "Log out",
-      "page": "integrations"
-    },
-    {
+      "page": "data",
       "id": "fullAccess",
-      "label": "Open files in every folder",
-      "page": "data"
+      "label": "Open files in every folder"
     },
     {
+      "page": "data",
       "id": "diskMap",
-      "label": "Disk",
-      "page": "data"
+      "label": "Disk"
     },
     {
+      "page": "about",
       "id": "help-tour",
-      "label": "Show the guide",
-      "page": "about"
+      "label": "Show the guide"
     },
     {
+      "page": "about",
       "id": "bugReport",
-      "label": "Bug report",
-      "page": "about"
+      "label": "Bug report"
     },
     {
+      "page": "about",
       "id": "help-fonts",
-      "label": "Font licences",
-      "page": "about"
+      "label": "Font licences"
     },
     {
+      "page": "about",
       "id": "help-habblaud",
-      "label": "Office licence",
-      "page": "about"
+      "label": "Office licence"
     }
   ],
   "asserted": [

@@ -148,6 +148,8 @@
           "label": "open"
         },
         {
+          "id": "split-right",
+          "label": "splitRight",
           "children": [
             {
               "id": "split:row:claude",
@@ -156,10 +158,6 @@
             {
               "id": "split:row:codex",
               "label": "codex"
-            },
-            {
-              "id": "split:row:deepseek",
-              "label": "deepseek"
             },
             {
               "id": "split:row:shell",
@@ -173,11 +171,11 @@
               "id": "split:row:project",
               "label": "otherProject"
             }
-          ],
-          "id": "split-right",
-          "label": "splitRight"
+          ]
         },
         {
+          "id": "split-down",
+          "label": "splitDown",
           "children": [
             {
               "id": "split:col:claude",
@@ -186,10 +184,6 @@
             {
               "id": "split:col:codex",
               "label": "codex"
-            },
-            {
-              "id": "split:col:deepseek",
-              "label": "deepseek"
             },
             {
               "id": "split:col:shell",
@@ -203,14 +197,12 @@
               "id": "split:col:project",
               "label": "otherProject"
             }
-          ],
-          "id": "split-down",
-          "label": "splitDown"
+          ]
         },
         {
-          "disabled": false,
           "id": "move-out",
-          "label": "moveOut"
+          "label": "moveOut",
+          "disabled": false
         },
         {
           "id": "rename-tab",
@@ -218,28 +210,28 @@
           "shortcut": "F2"
         },
         {
+          "id": "move-to",
+          "label": "moveTo",
+          "disabled": false,
           "children": [
             {
               "id": "move-to:t2",
               "label": "Review"
             }
-          ],
-          "disabled": false,
-          "id": "move-to",
-          "label": "moveTo"
+          ]
         },
         {
           "separator": true
         },
         {
-          "disabled": false,
           "id": "copy-cwd",
-          "label": "copyCwd"
+          "label": "copyCwd",
+          "disabled": false
         },
         {
-          "disabled": false,
           "id": "explorer",
-          "label": "showExplorer"
+          "label": "showExplorer",
+          "disabled": false
         },
         {
           "separator": true
@@ -249,9 +241,9 @@
           "label": "close"
         },
         {
-          "disabled": false,
           "id": "close-others",
-          "label": "closeOthers"
+          "label": "closeOthers",
+          "disabled": false
         }
       ]
     },
@@ -404,6 +396,8 @@
           "label": "open"
         },
         {
+          "id": "split-right",
+          "label": "splitRight",
           "children": [
             {
               "id": "split:row:claude",
@@ -412,10 +406,6 @@
             {
               "id": "split:row:codex",
               "label": "codex"
-            },
-            {
-              "id": "split:row:deepseek",
-              "label": "deepseek"
             },
             {
               "id": "split:row:shell",
@@ -429,11 +419,11 @@
               "id": "split:row:project",
               "label": "otherProject"
             }
-          ],
-          "id": "split-right",
-          "label": "splitRight"
+          ]
         },
         {
+          "id": "split-down",
+          "label": "splitDown",
           "children": [
             {
               "id": "split:col:claude",
@@ -442,10 +432,6 @@
             {
               "id": "split:col:codex",
               "label": "codex"
-            },
-            {
-              "id": "split:col:deepseek",
-              "label": "deepseek"
             },
             {
               "id": "split:col:shell",
@@ -459,14 +445,12 @@
               "id": "split:col:project",
               "label": "otherProject"
             }
-          ],
-          "id": "split-down",
-          "label": "splitDown"
+          ]
         },
         {
-          "disabled": false,
           "id": "move-out",
-          "label": "moveOut"
+          "label": "moveOut",
+          "disabled": false
         },
         {
           "id": "rename-tab",
@@ -474,34 +458,34 @@
           "shortcut": "F2"
         },
         {
+          "id": "move-to",
+          "label": "moveTo",
+          "disabled": false,
           "children": [
             {
               "id": "move-to:t2",
               "label": "Review"
             }
-          ],
-          "disabled": false,
-          "id": "move-to",
-          "label": "moveTo"
+          ]
         },
         {
           "separator": true
         },
         {
-          "disabled": false,
           "id": "copy-cwd",
-          "label": "copyCwd"
+          "label": "copyCwd",
+          "disabled": false
         },
         {
-          "disabled": false,
           "id": "explorer",
-          "label": "showExplorer"
+          "label": "showExplorer",
+          "disabled": false
         },
         {
-          "disabled": true,
-          "hint": "notLinked",
           "id": "monitor",
-          "label": "showInMonitor"
+          "label": "showInMonitor",
+          "disabled": true,
+          "hint": "notLinked"
         },
         {
           "separator": true
@@ -511,9 +495,9 @@
           "label": "close"
         },
         {
-          "disabled": false,
           "id": "close-others",
-          "label": "closeOthers"
+          "label": "closeOthers",
+          "disabled": false
         }
       ]
     }

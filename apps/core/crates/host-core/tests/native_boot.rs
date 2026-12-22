@@ -20,7 +20,7 @@ fn prepare(tag: &str, port: u16) -> (Arc<HostCore>, PathBuf) {
         "CCM_PORT" => Some(port.to_string()),
         "HOME" => Some(home.clone()),
         "CLAUDE_CONFIG_DIR" => Some(claude.clone()),
-        "CCM_CODEX" | "CCM_DEEPSEEK" | "CCM_VERIFY_PROCESSES" => Some("0".to_owned()),
+        "CCM_CODEX" | "CCM_VERIFY_PROCESSES" => Some("0".to_owned()),
         _ => None,
     };
     let core = facade::prepare(HostConfig {

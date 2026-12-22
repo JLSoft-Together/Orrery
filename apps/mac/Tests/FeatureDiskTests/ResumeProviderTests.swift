@@ -23,7 +23,6 @@ final class ResumeProviderTests: XCTestCase {
         XCTAssertEqual(ResumeProvider.resolve(live: .codex, model: "claude-opus-4"), .codex)
         XCTAssertEqual(ResumeProvider.resolve(live: .claude, model: nil), .claude)
         XCTAssertNil(ResumeProvider.resolve(live: .shell, model: "claude-opus-4"))
-        XCTAssertNil(ResumeProvider.resolve(live: .deepseek, model: nil))
         XCTAssertEqual(ResumeProvider.resolve(live: nil, model: "gpt-5"), .codex)
         XCTAssertNil(ResumeProvider.resolve(live: nil, model: nil))
     }
@@ -44,7 +43,7 @@ final class ResumeProviderTests: XCTestCase {
     func testRecordedProviderBeatsModelGuess() throws {
         XCTAssertEqual(ResumeProvider.resolve(live: nil, recorded: .codex, model: "claude-opus-4"), .codex)
         XCTAssertEqual(ResumeProvider.resolve(live: .claude, recorded: .codex, model: nil), .claude)
-        XCTAssertNil(ResumeProvider.resolve(live: nil, recorded: .deepseek, model: "gpt-5"))
+        XCTAssertNil(ResumeProvider.resolve(live: nil, recorded: .shell, model: "gpt-5"))
         var st = MonitorState()
         let events = [
             #"{"type":"history.data","payload":{"sessions":[]}}"#,
@@ -54,6 +53,7 @@ final class ResumeProviderTests: XCTestCase {
         for e in events { st.apply(MonitorWire.parse(#"{"events":[\#(e)]}"#)!) }
         let d = HistoryData.derive(sessions: [], spans: [], feed: st.history, now: Date(), timeZone: .current)
         XCTAssertEqual(d.all.first { $0.id == "c" }?.provider, .codex)
-        XCTAssertNil(d.all.first { $0.id == "d" }?.provider)
+        XCTAssertEqual(d.all.first { $0.id == "d" }?.provider, .unknown)
+        XCTAssertNil(ResumeProvider.resolve(live: nil, recorded: d.all.first { $0.id == "d" }?.provider, model: "claude-opus-4"))
     }
 }

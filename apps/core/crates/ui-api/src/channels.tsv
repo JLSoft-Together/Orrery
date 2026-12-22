@@ -79,15 +79,6 @@ ccm:cp-state	typed
 ccm:cp-take	typed
 ccm:create-entry	typed
 ccm:ctx-sources	typed
-ccm:deepseek-cancel	typed
-ccm:deepseek-check-update	typed
-ccm:deepseek-install	typed
-ccm:deepseek-login	typed
-ccm:deepseek-logout	typed
-ccm:deepseek-status	typed
-ccm:deepseek-sync	typed
-ccm:deepseek-telemetry	typed
-ccm:deepseek-update	typed
 ccm:dev-alias	typed
 ccm:dev-auto-connect	typed
 ccm:dev-built-apk	typed

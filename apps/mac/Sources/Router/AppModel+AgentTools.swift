@@ -18,7 +18,7 @@ extension AppModel {
             guard let ref = tab.session, let t = session(ref) else { continue }
             let previous = queueStatus[tab.id]
             queueStatus[tab.id] = t.status
-            guard settings.queueAutoFill, let previous, previous != t.status else { continue }
+            guard settings.queueAutoFill, t.provider != .unknown, let previous, previous != t.status else { continue }
             let id = tab.id
             _ = queues.sessionChanged(id, previous: previous, next: t.status) { [weak self] text in self?.pasteInto(tabId: id, text) }
         }

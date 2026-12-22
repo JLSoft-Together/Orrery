@@ -54,7 +54,7 @@ pub trait RamDeps: Send + Sync {
     fn confirm(&self, lines: &[String], n: usize, first_name: &str) -> bool;
 }
 
-const AGENT: [&str; 7] = ["claude", "codex", "codewhale", "deepseek", "gemini", "aider", "cursor-agent"];
+const AGENT: [&str; 5] = ["claude", "codex", "gemini", "aider", "cursor-agent"];
 const DEV: [&str; 43] = [
     "node", "java", "javaw", "gradle", "gradlew", "kotlin-daemon", "adb", "emulator", "docker", "dockerd", "com.docker.backend", "com.docker.build", "docker desktop", "vmmemwsl", "vmmem", "dart", "dartaotruntime", "flutter", "python", "python3", "pythonw", "cargo", "rustc",
     "rust-analyzer", "go", "gopls", "deno", "bun", "code", "studio64", "studio", "idea64", "idea", "xcode", "simulator", "tsserver", "esbuild", "vite", "npm", "pnpm", "yarn", "git", "qemu-system",

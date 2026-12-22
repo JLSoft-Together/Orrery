@@ -3,7 +3,7 @@ use serde_json::Value;
 use crate::entities::dir_key;
 use crate::js::{collapse_space, cut_utf16, js_space, js_trim};
 
-pub const PRESETS: [&str; 4] = ["claude", "codex", "deepseek", "shell"];
+pub const PRESETS: [&str; 3] = ["claude", "codex", "shell"];
 pub const TAB_NAME_MAX: usize = 60;
 pub const JOB_MAX: usize = 60;
 pub const ACCOUNT_MAX: usize = 64;

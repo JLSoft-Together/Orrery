@@ -14,7 +14,7 @@ Index kiến trúc gọn cho agent. Cách dùng: đọc `lookup.md` (việc -> `
 - Terminal Rust (`apps/core/crates/term-core`): `term-core.md`, `term-core-features.md` (links, problems, search), `term-core-marks.md` (marks, bookmark, lịch sử), `term-core-menu.md` (đọc màn: menu, ô nhập, nháp).
 - View-model Rust thuần (monitor state, client, diff, commit graph, golden harness): `core-vm.md` (`apps/core/crates/core-vm`), model dẫn xuất (groups, header, inbox, inbox_answer, status, usage, recap): `core-vm-derive.md`, rail + secret_mask + fold: `core-vm-rail.md`, workspace model (layout, preset, undo, stage, persist): `core-vm-workspace.md`, `core-vm-workspace-p54.md` (switcher, sets, pane menu, drag, insert_into), Settings, phím tắt, remote, accounts, telegram, update, extensions (P10): `core-vm-p10.md`, agent tools P8 + chip tài khoản: `core-vm-agent-tools.md`, Run + Devices P9: `core-vm-run-devices.md`, notify / toasts / share mode / resources / away / remote summary (P4.0): `core-vm-p4.md`. Disk, history, dev tools lib (P11): `core-vm-p11.md`. Search (fuzzy, palette, Next palette): `core-vm-search.md`.
 - `core-vm-git.md`: Git view-models (git_view, git_refs, log_state, merge, pr, js_re, text_diff).
-- `core-vm-p8.md`: prompts, chat (model + markdown), secret, deepseek gate (P8.2).
+- `core-vm-p8.md`: prompts, chat (model + markdown), secret (P8.2).
 - `chat-plan-card.md`: thẻ các bước cuối lượt chat, phần Rust (`Body::Plan`, parse update_plan / TodoWrite, phone view).
 - `core-vm-rail-tree.md`: cây sidebar machine > project > worktree > session + status bar (P4.17, P4.20).
 - Tính năng: `features.md` (1 dòng mỗi tính năng). Thay đổi gần đây: `_meta.md`.

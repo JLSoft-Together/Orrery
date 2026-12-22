@@ -7,7 +7,7 @@ use super::action::{AgentPick, ShownPane, WsOut};
 use super::place::size_ok;
 use super::{WorkspaceModel, AGENT_VIEWERS_MAX};
 
-const HAND_BACK_TO: [&str; 2] = ["claude", "codex"];
+const SESSION_AGENTS: [&str; 2] = ["claude", "codex"];
 
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
@@ -107,31 +107,13 @@ impl WorkspaceModel {
         WsOut::Shown(ShownPane { pane_key: key, reused: false })
     }
 
-    pub fn hand_back(&mut self, from: &str, prompt: &str) -> WsOut {
-        let caller = self.caller_of(from).filter(|c| c.preset == "deepseek").and_then(|c| filled(&c.opened_by).map(str::to_string));
-        let Some(origin_key) = caller else { return WsOut::Text("caller".into()) };
-        let Some(origin) = self.pane(&origin_key) else { return WsOut::Text("caller".into()) };
-        if !origin.is_term() || origin.state != PaneState::Running || !HAND_BACK_TO.contains(&origin.preset_now()) {
-            return WsOut::Text("caller".into());
-        }
-        if filled(&origin.prefill).is_some() || origin.compact.as_ref().is_some_and(|c| !c.is_null()) {
-            return WsOut::Text("limit".into());
-        }
-        self.wakes.push(origin_key.clone());
-        if let Some(p) = self.pane_mut(&origin_key) {
-            p.prefill = Some(prompt.to_string());
-            p.prefill_submit = Some(true);
-        }
-        WsOut::Key(origin_key)
-    }
-
     pub fn session_panes(&self, project: &str, nested: &[String]) -> Vec<String> {
         self.panes
             .iter()
             .filter(|p| {
                 let dir = if p.is_term() { p.work_cwd().or(p.cwd.as_deref()) } else { None };
                 dir.filter(|d| !d.is_empty()).is_some_and(|d| {
-                    p.state == PaneState::Running && HAND_BACK_TO.contains(&p.preset_now()) && within(d, project) && !nested.iter().any(|n| within(n, project) && within(d, n))
+                    p.state == PaneState::Running && SESSION_AGENTS.contains(&p.preset_now()) && within(d, project) && !nested.iter().any(|n| within(n, project) && within(d, n))
                 })
             })
             .map(|p| p.key.clone())

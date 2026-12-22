@@ -59,12 +59,7 @@ fn texts_follow_the_locale() {
 }
 
 #[test]
-fn deepseek_plans_get_their_own_text() {
-    let t = extra_text("en");
-    assert_eq!(t.deepseek(&json!({"kind": "logout"})).2, "Log out");
-    assert_eq!(t.deepseek(&json!({"kind": "download", "commands": ["x"]})).0, "Download the Codewhale program?");
-    let sync = t.deepseek(&json!({"kind": "sync", "files": [{"file": "a", "action": "create"}], "mcpAdded": ["m"], "outboxAdded": true}));
-    assert!(sync.1.starts_with("Create a\n\nMCP servers added to ~/.codewhale/mcp.json: m\n\nconfig.toml"));
+fn clip_cuts_long_text() {
     let long = "y".repeat(400);
     assert_eq!(clip(&long).chars().count(), 301);
     assert_eq!(clip("short"), "short");
@@ -78,7 +73,6 @@ fn vietnamese_texts_avoid_banned_words() {
         vi.statusline("f", "{}", true).1,
         vi.hooks("f", "{}", true).1,
         vi.hook_test("e", "t", "c").1,
-        vi.deepseek(&json!({"kind": "sync", "outboxAdded": true})).1,
     ];
     for s in all {
         assert!(!s.contains("trần") && !s.contains("watchdog"), "{s}");

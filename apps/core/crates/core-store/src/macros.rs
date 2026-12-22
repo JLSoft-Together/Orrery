@@ -4,6 +4,7 @@ macro_rules! record {
         pub struct $name:ident {
             req { $($rf:ident : $rt:ty),* $(,)? }
             opt { $($of:ident : $ot:ty),* $(,)? }
+            $(legacy { $($lf:ident),* $(,)? })?
         }
     ) => {
         $(#[$meta])*
@@ -15,6 +16,11 @@ macro_rules! record {
                 #[serde(default, skip_serializing_if = "Option::is_none")]
                 pub $of: Option<$ot>,
             )*
+            $($(
+                #[serde(default, skip_serializing)]
+                #[doc(hidden)]
+                pub $lf: crate::legacy::Dropped,
+            )*)?
         }
 
         impl $name {
@@ -29,6 +35,7 @@ macro_rules! entity {
         pub struct $name:ident / $patch:ident {
             req { $($rf:ident : $rt:ty),* $(,)? }
             opt { $($of:ident : $ot:ty),* $(,)? }
+            $(legacy { $($lf:ident),* $(,)? })?
         }
     ) => {
         record! {
@@ -36,6 +43,7 @@ macro_rules! entity {
             pub struct $name {
                 req { id: String, $($rf: $rt),* }
                 opt { $($of: $ot),* }
+                $(legacy { $($lf),* })?
             }
         }
 
@@ -51,6 +59,11 @@ macro_rules! entity {
                 #[serde(default, skip_serializing_if = "Option::is_none", deserialize_with = "crate::num::nullable")]
                 pub $of: Option<Option<$ot>>,
             )*
+            $($(
+                #[serde(default, skip_serializing)]
+                #[doc(hidden)]
+                pub $lf: crate::legacy::Dropped,
+            )*)?
         }
 
         impl $patch {
@@ -113,12 +126,12 @@ macro_rules! entity {
 macro_rules! string_enum {
     (
         $(#[$meta:meta])*
-        pub enum $name:ident { $($variant:ident = $text:literal),* $(,)? }
+        pub enum $name:ident { $($(#[$vmeta:meta])* $variant:ident = $text:literal),* $(,)? }
     ) => {
         $(#[$meta])*
         #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, serde::Serialize, serde::Deserialize)]
         pub enum $name {
-            $(#[serde(rename = $text)] $variant,)*
+            $($(#[$vmeta])* #[serde(rename = $text)] $variant,)*
         }
 
         impl $name {

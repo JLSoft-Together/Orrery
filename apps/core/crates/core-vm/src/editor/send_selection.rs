@@ -114,7 +114,7 @@ pub fn send_targets<'a>(panes: &'a [Pane], file_path: &str, project: Option<&str
         .filter(|p| {
             let cwd = p.cwd.as_deref().filter(|c| !c.is_empty());
             p.is_term()
-                && matches!(p.preset_now(), "claude" | "codex" | "deepseek")
+                && matches!(p.preset_now(), "claude" | "codex")
                 && p.state == PaneState::Running
                 && cwd.is_some_and(|c| within(file_path, c) || project.is_some_and(|pr| !pr.is_empty() && within(c, pr)))
         })

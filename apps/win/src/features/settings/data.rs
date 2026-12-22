@@ -24,7 +24,7 @@ pub fn page_channels(page: &str) -> &'static [&'static str] {
         "remote" => &["ccm:remote-status", "ccm:remote-guard", "ccm:remote-relay-status", "ccm:remote-push-status", "ccm:remote-guest", "ccm:remote-install"],
         "devices" => &["ccm:dev-snapshot"],
         "accounts" => &["ccm:accounts-list"],
-        "integrations" => &["ccm:gh-accounts", "ccm:deepseek-status", "ccm:capture-get"],
+        "integrations" => &["ccm:gh-accounts", "ccm:capture-get"],
         "data" => &["ccm:agentdata-state", crate::vm::file_access::FULL_ACCESS],
         "about" => &["ccm:update-state"],
         _ => &[],

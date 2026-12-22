@@ -64,7 +64,7 @@ pub fn handle(ctx: &Ctx, req: &Value) -> Value {
         preset: req["preset"].as_str().map(str::to_string),
         desk: req["desk"] != json!(false),
     };
-    let (status, body) = handle_mcp(&req["body"], &host, req["version"].as_str().unwrap_or("0.0.0"), req["deepseek"] == json!(true));
+    let (status, body) = handle_mcp(&req["body"], &host, req["version"].as_str().unwrap_or("0.0.0"));
     let mut out = json!({ "status": status });
     if let Some(b) = body {
         out["json"] = b;

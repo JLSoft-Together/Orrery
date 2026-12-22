@@ -461,7 +461,6 @@
         "agent-claude-ink",
         "agent-codex",
         "agent-shell-mark",
-        "agent-deepseek",
         "agent-browser",
         "agent-file",
         "well",
@@ -764,10 +763,6 @@
           "pattern": "^#[0-9a-f]{6}([0-9a-f]{2})?$"
         },
         "agent-shell-mark": {
-          "type": "string",
-          "pattern": "^#[0-9a-f]{6}([0-9a-f]{2})?$"
-        },
-        "agent-deepseek": {
           "type": "string",
           "pattern": "^#[0-9a-f]{6}([0-9a-f]{2})?$"
         },

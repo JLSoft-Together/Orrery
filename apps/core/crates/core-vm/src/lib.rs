@@ -6,7 +6,6 @@ pub mod checks;
 pub mod client;
 pub mod collate;
 pub mod derive;
-pub mod deepseek;
 pub mod devices;
 pub mod diff_comments;
 pub mod disk;

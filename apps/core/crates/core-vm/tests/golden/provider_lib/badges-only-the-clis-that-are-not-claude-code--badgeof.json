@@ -25,7 +25,7 @@
           "provider": "deepseek"
         }
       ],
-      "output": "deepseek"
+      "output": null
     },
     {
       "input": [

@@ -39,7 +39,6 @@ fn isolate(dir: &PathBuf, port: u16) -> Lookup {
         ("CLAUDE_CONFIG_DIR", dir.join("claude").to_string_lossy().into_owned()),
         ("CCM_KEYRING_SERVICE", "Orrery Win Test".to_owned()),
         ("CCM_CODEX", "0".to_owned()),
-        ("CCM_DEEPSEEK", "0".to_owned()),
         ("CCM_VERIFY_PROCESSES", "0".to_owned()),
         ("CCM_CORE_BIN", core_bin().to_string_lossy().into_owned()),
     ]);

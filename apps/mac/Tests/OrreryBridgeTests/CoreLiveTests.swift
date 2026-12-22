@@ -22,7 +22,7 @@ final class CoreLiveTests: XCTestCase {
         let port = Int.random(in: 47100...47900)
         CoreEnv.apply([
             "CCM_DATA_DIR": dir.path, "CCM_PORT": String(port), "CLAUDE_CONFIG_DIR": dir.appendingPathComponent("claude").path,
-            "CCM_CODEX": "0", "CCM_DEEPSEEK": "0", "CCM_VERIFY_PROCESSES": "0",
+            "CCM_CODEX": "0", "CCM_VERIFY_PROCESSES": "0",
         ])
         let host = try await CoreHost.prepare(version: "9.9.9", args: [])
         defer {

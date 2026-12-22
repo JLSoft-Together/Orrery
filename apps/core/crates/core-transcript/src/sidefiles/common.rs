@@ -1,4 +1,3 @@
-use crate::jsstr::iso_of_ms;
 use crate::time::parse_iso;
 use serde_json::Value;
 
@@ -18,17 +17,6 @@ pub fn file_name(name: &str) -> bool {
 pub fn date(v: Option<&Value>) -> Option<String> {
     let s = v?.as_str()?;
     parse_iso(s).map(|_| s.to_owned())
-}
-
-pub fn iso(v: Option<&Value>) -> Option<String> {
-    match v? {
-        Value::Number(n) => {
-            let n = n.as_f64()?;
-            iso_of_ms(if n > 1e12 { n } else { n * 1000.0 })
-        }
-        Value::String(s) if s.encode_utf16().count() <= 64 => iso_of_ms(parse_iso(s)? as f64),
-        _ => None,
-    }
 }
 
 pub fn num(v: Option<&Value>) -> Option<f64> {

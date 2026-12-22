@@ -149,7 +149,7 @@ pub struct BoardLane {
     pub latest: f64,
 }
 
-const PROVIDER_ORDER: [Provider; 3] = [Provider::Claude, Provider::Codex, Provider::Deepseek];
+const PROVIDER_ORDER: [Provider; 2] = [Provider::Claude, Provider::Codex];
 
 fn provider_rank(p: Option<Provider>) -> usize {
     PROVIDER_ORDER.iter().position(|x| Some(*x) == p).unwrap_or(usize::MAX)

@@ -24,7 +24,6 @@ pub fn win_env() -> SettingsEnv {
         status_line: true,
         toast: true,
         notify_data: true,
-        deepseek: true,
         xml_preview: true,
         bug_report: true,
         desktop: true,

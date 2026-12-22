@@ -87,7 +87,7 @@ impl DeskIo for Host {
             "preview.sender" => json!(1),
             "preview.confirm" | "devices.confirm" | "layout.confirm" | "run.confirm" => json!(self.confirm),
             "agentData.confirm" | "buildClean.confirm" => json!(if self.confirm { 0 } else { 1 }),
-            "deepseek.confirm" | "extensions.confirm" => json!(false),
+            "extensions.confirm" => json!(false),
             "backup.confirmApply" => json!(self.confirm),
             "backup.readLocal" => json!({"ccm.theme": "dark"}),
             "backup.github" | "buildClean.running" | "buildClean.daemons" => json!([]),

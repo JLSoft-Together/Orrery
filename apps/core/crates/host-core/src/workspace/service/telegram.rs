@@ -226,7 +226,7 @@ fn open_new(a: &mut Acts, preset: &str, cwd: &str, prompt: Option<&str>, resume:
         prompt: prompt.filter(|p| !p.is_empty()).map(|p| json!(p)),
         ..SessionOpenInput::default()
     };
-    let caller = OpenCaller { source: Source::Telegram, setup_blocked: false, live_elsewhere: Vec::new() };
+    let caller = OpenCaller { source: Source::Telegram, live_elsewhere: Vec::new() };
     let res = a.m.dispatch(a.io, WsAction::OpenSession { input: Box::new(input), caller }).out;
     let core_vm::workspace::WsOut::Open(core_vm::workspace::store::OpenResult::Ok { pane_key, .. }) = res else {
         let live = matches!(res, core_vm::workspace::WsOut::Open(core_vm::workspace::store::OpenResult::Err { ref error, .. }) if error == "live");

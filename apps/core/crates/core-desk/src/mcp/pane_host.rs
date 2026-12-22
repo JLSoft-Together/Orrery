@@ -14,7 +14,6 @@ pub fn tool_action(tool: &str) -> Option<&'static str> {
         "notify_owner" => "owner.notify",
         "open_in_workspace" => "workspace.show",
         "who_is_editing" => "file.editors",
-        "hand_back" => "session.handBack",
         "list_sessions" => "session.list",
         "send_to_session" => "session.sendTo",
         "close_session" => "session.close",

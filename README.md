@@ -70,7 +70,7 @@ App macOS: `cd apps/mac && xcodegen generate` rồi mở Xcode. E2E native: `npm
 | `CCM_REMOTE_PORT` | `4320` | Port LAN cho điện thoại |
 | `CCM_TOAST` | `1` | `0` = tắt toast / cảnh báo hệ thống |
 
-Các biến còn lại (chọn core Rust / Node, DeepSeek, test): `CLAUDE.md`.
+Các biến còn lại (chọn core Rust / Node, test): `CLAUDE.md`.
 
 ## Nguyên tắc
 

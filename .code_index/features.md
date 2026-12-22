@@ -34,7 +34,6 @@ Rà trước khi đề xuất ý tưởng mới; cập nhật khi thêm / bỏ t
 - Run pane Android / Flutter, XML Layout / Drawable / Flutter preview, strings, release check, lib updates (v31, v32) -> `lookup-native.md`
 - Devices (adb USB / Wi-Fi / QR), emulator, capture, APK size (v61, v73) -> `lookup-native.md`
 - Extensions (MCP / plugin cho Claude Code), Hooks panel (v28, v74) -> `lookup-native.md`
-- DeepSeek CLI Codewhale, `hand_back` (v81, tạm dừng) -> `lookup-native.md`
 - PR / CI / merge PR trong Git Log, theo dõi CI nền (v111 G1) -> `core-desk.md`
 - Worktree tự setup / dọn theo `.orrery/worktree.json`, checklist trước merge + MCP `todo_*` (v111 G2 / G3) -> `core-desk-preview.md`
 - Commit trong Git Log -> session đã làm, mở chat đúng lượt (v111 G4) -> `lookup-native.md`

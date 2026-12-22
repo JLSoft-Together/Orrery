@@ -132,7 +132,7 @@ impl WorkspaceService {
         let mut m = lock(&self.model);
         let mut a = acts::Acts::new(self.io.as_ref(), &mut m);
         let out = match action {
-            W::SessionOpen | W::WorkspaceShow | W::SessionHandBack | W::SessionList | W::SessionSendTo | W::SessionClose => agent_calls::answer(&mut a, action, args, caller),
+            W::SessionOpen | W::WorkspaceShow | W::SessionList | W::SessionSendTo | W::SessionClose => agent_calls::answer(&mut a, action, args, caller),
             W::SessionStatus | W::SessionSend | W::SessionSendAll | W::SessionKeys | W::SessionTail | W::SessionCompact | W::SessionCloseOwner | W::SessionFocus | W::SessionCreate | W::SessionResumeList | W::SessionResume | W::SessionAnswer => telegram::answer(&mut a, action, args),
             W::RemoteSummaryGet => return summary::build(&a, &mut lock(&self.summary)),
             W::ChecklistRun => checklist::run(&mut a, &self.checks, self.io.clone(), args),

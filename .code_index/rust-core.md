@@ -19,7 +19,7 @@
 | `core-store` | model + `Store` + persist JSON | `core-serve.md` |
 | `core-http` | HTTP + WS + cookie + origin + static | `core-serve.md` |
 | `core-serve` | `orrery-core serve`, ráp store + monitor + toast | `core-serve.md` |
-| `core-monitor`, `core-transcript`, `core-sources`, `core-procs` | quan sát Claude / Codex / DeepSeek | `core-monitor.md` |
+| `core-monitor`, `core-transcript`, `core-sources`, `core-procs` | quan sát Claude / Codex | `core-monitor.md` |
 | `core-pty` | hub PTY, ConPTY, viewers | `core-pty.md` |
 | `core-desk` | mọi kênh `ccm:*` của trang | `core-desk.md` và `core-desk-*.md` |
 | `core-disk` | quét ổ, index, dupes, MFT | `core-disk.md` |

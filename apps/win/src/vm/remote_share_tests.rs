@@ -52,7 +52,7 @@ fn share_panes_keep_only_agent_terminals() {
     let s = json!({ "tabs": [{ "panes": [
         { "key": "pty-1", "agent": "claude", "title": "app" },
         { "key": "pty-2", "agent": "", "preset": "shell", "title": "sh" },
-        { "key": "pty-3", "agent": "deepseek" },
+        { "key": "pty-3", "agent": "other-agent" },
         { "key": "f", "kind": "file", "preset": "claude" },
         { "agent": "codex" }
     ] }] });

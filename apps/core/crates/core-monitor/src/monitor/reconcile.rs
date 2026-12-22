@@ -38,7 +38,7 @@ pub(super) fn titled(title: Option<String>) -> ActivityData {
 
 impl Monitor {
     pub fn procs_wanted(&self, now: i64) -> bool {
-        let agents = self.codex.as_ref().is_some_and(|c| c.scan_wanted(now)) || self.deepseek.as_ref().is_some_and(|d| d.scan_wanted(now));
+        let agents = self.codex.as_ref().is_some_and(|c| c.scan_wanted(now));
         if !self.config.verify_processes || self.stopped {
             return agents;
         }

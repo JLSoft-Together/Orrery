@@ -5,6 +5,7 @@ pub mod diagnostics;
 pub mod event;
 pub mod extra;
 pub mod jseq;
+pub mod legacy;
 pub mod model;
 pub mod num;
 pub mod persist;

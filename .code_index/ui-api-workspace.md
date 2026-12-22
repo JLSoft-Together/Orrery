@@ -23,4 +23,4 @@ Khung chung: `ui-api.md`. Domain P3: `ui-api-p3.md` (Req / Resp của `ccm:layou
 
 - `ui-api/tests/workspace_api.rs` 7 (layouts round-trip, draft bị từ chối, bỏ mục hỏng, restore + thư mục mất, mode / login hint, cmdhist, mọi call dùng kênh đã khai) trên `Desk::standard` thật.
 - `host-core/tests/routing.rs::native_shell_answers_every_workspace_mcp_tool_from_the_service` (headless native, 10 tool qua HTTP MCP + route P5 của 10 action tool).
-- `host-core/src/workspace/service/tests_p55.rs` 5: `hand_back` (ngoại lệ 2), `open_session` (ngoại lệ 5), menu click (ngoại lệ 6) không gõ khi chưa có thao tác.
+- `host-core/src/workspace/service/tests_p55.rs` 5: `open_session` (ngoại lệ 5), menu click (ngoại lệ 6) không gõ khi chưa có thao tác.

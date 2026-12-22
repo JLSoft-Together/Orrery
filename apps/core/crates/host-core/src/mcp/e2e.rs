@@ -33,7 +33,7 @@ impl HostCore {
         let host = link.reg.caller(&token).ok_or_else(|| "mcp caller is gone".to_owned())?;
         let id = CALLS.fetch_add(1, Ordering::SeqCst) + 1;
         let msg = json!({ "jsonrpc": "2.0", "id": id, "method": "tools/call", "params": { "name": tool, "arguments": args } });
-        let (_, reply) = handle_mcp(&msg, host.as_ref(), &self.version, false);
+        let (_, reply) = handle_mcp(&msg, host.as_ref(), &self.version);
         let reply = reply.ok_or_else(|| "mcp gave no reply".to_owned())?;
         if let Some(e) = reply.get("error") {
             return Err(e.get("message").and_then(Value::as_str).unwrap_or("mcp error").to_owned());

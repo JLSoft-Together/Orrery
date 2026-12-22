@@ -266,6 +266,8 @@ mod ui_toasts;
 mod update_ui;
 #[path = "../w11_run.rs"]
 mod w11_run;
+#[path = "../run_w4.rs"]
+mod run_w4;
 #[path = "../w11_run_r3.rs"]
 mod w11_run_r3;
 #[path = "../w6_bug_report.rs"]

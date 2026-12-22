@@ -45,7 +45,8 @@ Chủ nhân 22/12: "Làm tiếp mac". Làm trên máy mac, mỗi lúc 1 subagent
 | N1 | Run: toolchain, script, thư viện, env, i18n, lịch sử, HTTP | sonnet | XONG, 2288 test |
 | N2 | Firebase, trang APK, worktree.json, Git tự làm mới, chip CI / limit | sonnet | XONG, 2293 test |
 | N3 | Sunburst, dữ liệu agent, YAML, F12, kênh lẻ | sonnet | ĐANG LÀM |
-| N4 | Soát lại devtools, terminal, rail / Orbit / Inbox, History / Usage, Settings so với Windows; sửa phần thiếu | sonnet | ĐANG LÀM |
+| N4 | Soát lại devtools, terminal, rail / Orbit / Inbox, History / Usage, Settings so với Windows; sửa phần thiếu | sonnet | XONG, 2323 test, bảng đối chiếu `native-ui/GAP-mac-round2.md` |
+| N6 | Compact, lỗi từ terminal, hộp JWT / Base64..., menu rail, công tắc không tác dụng | sonnet | ĐANG LÀM |
 | N5 | Chạy app bản QA trong sandbox e2e, sửa lỗi, đóng lại dmg, handoff | main | |
 
 ## Luật

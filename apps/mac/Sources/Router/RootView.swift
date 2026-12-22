@@ -50,6 +50,7 @@ public struct RootView: View {
             Task { await app.followShellLimits() }
         }
         .onChange(of: app.monitor.isStale) { app.refresh() }
+        .onChange(of: app.monitor.isStale, initial: true) { app.syncNotifyPrefs() }
         .onChange(of: app.worktrees.table) { app.refresh() }
         .onChange(of: app.workspace.layout) { app.pushCoreContexts() }
         .onChange(of: app.usage.query) { app.pushCoreContexts() }

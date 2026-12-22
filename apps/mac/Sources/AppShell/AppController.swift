@@ -178,6 +178,10 @@ public final class AppController: NSObject {
     private func startCore(app: AppModel) {
         app.useHub(FfiTerminalHub(slot: core.slot))
         app.toasts.port = FfiToastPort(slot: core.slot)
+        app.inbox.textSender = { [weak app, slot = core.slot] ref, text in
+            guard let target = app?.noticeTarget(for: ref), let paneKey = target.paneKey else { return false }
+            return await FfiNoticeReply(slot: slot).send(paneKey: paneKey, itemId: target.id, stamp: target.stamp, text: text)
+        }
         app.paneWake = FfiPaneWake(slot: core.slot)
         app.settings.prefs.attachCore(FfiAppFlagsPort(slot: core.slot))
         Task { await app.settings.notifyLevels.attach(FfiNotifyLevelPort(slot: core.slot)) }
@@ -240,7 +244,7 @@ public final class AppController: NSObject {
     }
 
     private func makeWindow(app: AppModel) -> NSWindow {
-        let root = RootView(app: app) { [weak self] title in self?.window?.title = title }
+        let root = RootView(app: app) { [weak self] title in self?.window?.title = title }.modifier(WindowFileDrop(app: app))
         let controller = MainWindowController(
             content: NSHostingView(rootView: root),
             background: app.theme.palette.canvas.nsColor,

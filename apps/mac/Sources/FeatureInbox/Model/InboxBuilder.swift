@@ -46,6 +46,7 @@ public struct InboxCard: Sendable, Equatable, Identifiable {
     public var canOpenPane: Bool
     public var diff: GitDiffStat?
     public var canInspect: Bool = false
+    public var takesText: Bool = false
     public var section: InboxSection = .answer
 }
 
@@ -134,6 +135,7 @@ public enum InboxBuilder {
                 c.detail = q.detail
                 c.choices = provider == .unknown ? [] : q.choices
                 c.questionId = q.id
+                c.takesText = c.kind == .question && c.choices.isEmpty && c.canAnswer && ref.isLocal && input.core[t.id]?.paneKey != nil
                 c.id = "\(input.info.id)/\(t.id)/q/\(q.id)"
             } else {
                 c.kind = .waiting

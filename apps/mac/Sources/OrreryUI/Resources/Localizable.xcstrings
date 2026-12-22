@@ -1,6 +1,55 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "drop.noTerminal": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Open a terminal pane first, then drop the files again" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Mở một pane terminal trước rồi thả lại tệp" } }
+      }
+    },
+    "inbox.reply.placeholder": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Type your answer" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Nhập câu trả lời" } }
+      }
+    },
+    "inbox.reply.send": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Send" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Gửi" } }
+      }
+    },
+    "inbox.reply.label": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "your answer" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "câu trả lời của bạn" } }
+      }
+    },
+    "inbox.reply.note": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Sent with Enter only when you press Send. It is refused if the pane changed or shows a menu." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Chỉ gửi kèm Enter khi bạn bấm Gửi. Bị từ chối nếu pane đã đổi hoặc đang hiện menu." } }
+      }
+    },
+    "rail.menu.reveal": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Reveal in Finder" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Hiện trong Finder" } }
+      }
+    },
+    "rail.menu.beside": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Open beside" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Mở bên cạnh" } }
+      }
+    },
     "files.check.again": {
       "extractionState": "manual",
       "localizations": {

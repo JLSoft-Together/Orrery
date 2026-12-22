@@ -90,6 +90,46 @@ public enum MonitorWire {
     public static func resyncMessage() -> String { #"{"type":"resync"}"# }
 }
 
+public struct NotifyQuiet: Sendable, Equatable {
+    public var enabled: Bool
+    public var from: String
+    public var to: String
+
+    public init(enabled: Bool, from: String, to: String) {
+        self.enabled = enabled
+        self.from = from
+        self.to = to
+    }
+}
+
+public struct NotifyPatch: Sendable, Equatable {
+    public var toast: Bool?
+    public var kinds: [String: Bool]
+    public var quiet: NotifyQuiet?
+    public var stuckMinutes: Int?
+    public var idleMinutes: Int?
+
+    public init(toast: Bool? = nil, kinds: [String: Bool] = [:], quiet: NotifyQuiet? = nil, stuckMinutes: Int? = nil, idleMinutes: Int? = nil) {
+        self.toast = toast
+        self.kinds = kinds
+        self.quiet = quiet
+        self.stuckMinutes = stuckMinutes
+        self.idleMinutes = idleMinutes
+    }
+
+    public var isEmpty: Bool { self == NotifyPatch() }
+
+    var object: [String: Any] {
+        var o: [String: Any] = ["type": "notify.update"]
+        if let toast { o["toast"] = toast }
+        if !kinds.isEmpty { o["kinds"] = kinds }
+        if let quiet { o["quiet"] = ["enabled": quiet.enabled, "from": quiet.from, "to": quiet.to] }
+        if let stuckMinutes { o["stuckMinutes"] = stuckMinutes }
+        if let idleMinutes { o["idleMinutes"] = idleMinutes }
+        return o
+    }
+}
+
 public enum ClientCommand: Sendable, Equatable {
     case toolSpans(terminalId: String?)
     case alias(terminalId: String, alias: String?)
@@ -104,6 +144,7 @@ public enum ClientCommand: Sendable, Equatable {
     case sensitiveIgnore(project: String, rule: String, on: Bool)
     case promptSearchStart(searchId: String, query: String, days: Int, project: String?)
     case promptSearchCancel(searchId: String)
+    case notifyUpdate(NotifyPatch)
 
     public var json: String {
         let object: [String: Any] = {
@@ -121,6 +162,7 @@ public enum ClientCommand: Sendable, Equatable {
             case .toolStats(let d, let p): ["type": "toolstats.get", "days": d, "project": p.map { $0 as Any } ?? NSNull()]
             case .promptSearchStart(let id, let q, let d, let p): ["type": "promptSearch.start", "searchId": id, "query": q, "days": d, "project": p.map { $0 as Any } ?? NSNull()]
             case .promptSearchCancel(let id): ["type": "promptSearch.cancel", "searchId": id]
+            case .notifyUpdate(let patch): patch.object
             }
         }()
         let data = (try? JSONSerialization.data(withJSONObject: object, options: [.sortedKeys])) ?? Data()

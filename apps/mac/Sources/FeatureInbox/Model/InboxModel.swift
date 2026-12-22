@@ -1,6 +1,7 @@
 import Foundation
 import Observation
 import OrreryBridge
+import OrreryUI
 
 public enum AnswerState: Sendable, Equatable {
     case sending(String)
@@ -31,6 +32,8 @@ public final class InboxModel {
     public private(set) var answers: [String: AnswerState] = [:]
 
     public private(set) var selectedId: String?
+    public var drafts: [String: String] = [:]
+    @ObservationIgnored public var textSender: (@MainActor (SessionRef, String) async -> Bool)?
     @ObservationIgnored private var lastInputs: [InboxMachineInput] = []
     @ObservationIgnored private var dismissedSeen: [String: Date] = [:]
 
@@ -77,6 +80,11 @@ public final class InboxModel {
         if let s = selectedId, !cardIds.contains(s) { selectedId = nil }
         let live = Set(next.flatMap(\.cards).compactMap(\.questionId))
         for key in answers.keys where !live.contains(key) { answers[key] = nil }
+        if !drafts.isEmpty {
+            let cards = Set(next.flatMap(\.cards).map(\.id))
+            let kept = drafts.filter { cards.contains($0.key) }
+            if kept.count != drafts.count { drafts = kept }
+        }
     }
 
     func pruneDismissed(_ inputs: [InboxMachineInput], now: Date) {
@@ -169,6 +177,22 @@ public final class InboxModel {
         case .refused: .refused
         }
         if answers[qid] != nil { answers[qid] = state }
+        return state
+    }
+
+    public func canSendText(_ cardId: String) -> Bool {
+        guard textSender != nil, let card = card(cardId), card.takesText, canSend(card) else { return false }
+        return !(drafts[cardId] ?? "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }
+
+    @discardableResult
+    public func sendDraft(_ cardId: String) async -> AnswerState? {
+        guard canSendText(cardId), let card = card(cardId), let qid = card.questionId, let sender = textSender else { return nil }
+        let text = (drafts[cardId] ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+        answers[qid] = .sending(L.s("inbox.reply.label"))
+        let state: AnswerState = await sender(card.session, text) ? .sent(L.s("inbox.reply.label")) : .refused
+        if answers[qid] != nil { answers[qid] = state }
+        if case .sent = state { drafts[cardId] = nil }
         return state
     }
 }

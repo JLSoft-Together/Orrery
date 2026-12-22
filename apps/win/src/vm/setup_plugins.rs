@@ -54,7 +54,7 @@ pub fn needs_login(state: &str) -> bool {
 
 pub fn outcome(v: &Value) -> Result<(), ExtError> {
     match v.get("ok") {
-        Some(Value::Bool(false)) => Err(ExtError(v.get("error").and_then(Value::as_str).unwrap_or("failed").to_owned())),
+        Some(Value::Bool(false)) => Err(ExtError(v.get("code").or_else(|| v.get("error")).and_then(Value::as_str).unwrap_or("failed").to_owned())),
         _ => Ok(()),
     }
 }
@@ -99,7 +99,9 @@ mod tests {
         assert_eq!(login_args(&"a".repeat(101)), None);
         assert!(needs_login("needs-auth"));
         assert!(!needs_login("connected"));
+        assert_eq!(outcome(&json!({ "ok": false, "code": "busy" })), Err(ExtError("busy".into())));
         assert_eq!(outcome(&json!({ "ok": false, "error": "busy" })), Err(ExtError("busy".into())));
+        assert!(outcome(&json!({ "ok": false, "code": "cancelled" })).is_err_and(|e| e.silent()));
         assert_eq!(outcome(&json!({ "ok": true })), Ok(()));
     }
 }

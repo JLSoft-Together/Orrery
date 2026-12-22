@@ -46,7 +46,7 @@ fn install_leaves_the_confirm_to_core_and_reloads(cx: &mut TestAppContext) {
 
 #[gpui::test]
 fn install_cancelled_in_core_stays_silent(cx: &mut TestAppContext) {
-    let f = fake(json!({ "ok": false, "error": "cancelled" }));
+    let f = fake(json!({ "ok": false, "code": "cancelled" }));
     let (view, cx) = open(cx, f.clone());
     view.update(cx, |v, cx| v.install_plugin(CATALOG[0], cx));
     cx.run_until_parked();
@@ -56,11 +56,11 @@ fn install_cancelled_in_core_stays_silent(cx: &mut TestAppContext) {
 
 #[gpui::test]
 fn install_failure_shows_a_known_key(cx: &mut TestAppContext) {
-    let f = fake(json!({ "ok": false, "error": "noCli" }));
+    let f = fake(json!({ "ok": false, "code": "busy" }));
     let (view, cx) = open(cx, f.clone());
     view.update(cx, |v, cx| v.install_plugin(CATALOG[0], cx));
     cx.run_until_parked();
-    let want = crate::vm::extensions::ExtError("noCli".into()).key();
+    let want = crate::vm::extensions::ExtError("busy".into()).key();
     assert_eq!(view.read_with(cx, |v, _| v.failure().map(str::to_owned)), Some(want));
 }
 
@@ -82,4 +82,32 @@ fn remove_goes_straight_to_core_and_login_asks_once(cx: &mut TestAppContext) {
     view.update_in(cx, |v, window, cx| v.login_mcp("bad name".into(), window, cx));
     cx.run_until_parked();
     assert!(!cx.has_pending_prompt());
+}
+
+fn project_fake() -> Arc<FakeChannels> {
+    Arc::new(
+        FakeChannels::default()
+            .with("ccm:hooks-list", json!({ "ok": true, "rows": [], "files": [] }))
+            .with("ccm:hooks-toggle", json!({ "ok": true }))
+            .with("ccm:hooks-test", json!({ "ok": true, "stdout": "", "stderr": "" }))
+            .with("ccm:ext-status", json!({ "cli": true, "prereqs": {}, "plugins": [], "marketplaces": [], "skills": {} }))
+            .with("ccm:ext-mcp", json!({ "servers": [] })),
+    )
+}
+
+#[gpui::test]
+fn hook_calls_carry_the_project_dir_once_it_is_known(cx: &mut TestAppContext) {
+    let f = project_fake();
+    let (view, cx) = open(cx, f.clone());
+    assert_eq!(args(&f, "ccm:hooks-list"), vec![vec![Value::Null]]);
+    view.update(cx, |v, cx| v.set_project(Some("/work/app".into()), cx));
+    cx.run_until_parked();
+    assert_eq!(args(&f, "ccm:hooks-list").last(), Some(&vec![json!("/work/app")]));
+    view.update(cx, |v, cx| v.toggle_hook("p:0", false, cx));
+    cx.run_until_parked();
+    assert_eq!(args(&f, "ccm:hooks-toggle"), vec![vec![json!({ "id": "p:0", "on": false, "dir": "/work/app" })]]);
+    assert_eq!(args(&f, "ccm:hooks-list").last(), Some(&vec![json!("/work/app")]));
+    view.update(cx, |v, cx| v.test_hook("p:0", cx));
+    cx.run_until_parked();
+    assert_eq!(args(&f, "ccm:hooks-test"), vec![vec![json!({ "id": "p:0", "dir": "/work/app" })]]);
 }

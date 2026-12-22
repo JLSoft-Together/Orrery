@@ -1,5 +1,6 @@
 use super::keymap::{ShortcutRow, conflict_label, is_mac, reinstall, shortcut_rows, shortcut_rows_for, stored};
 use super::root::{Page, Root};
+use crate::features::extensions::ExtensionsView;
 use crate::features::settings::{AboutInfo, KeyHost, SettingsEvent, SettingsPage, SettingsView, ShortcutItem};
 use core_vm::shortcuts::Bindings;
 use gpui::{App, AppContext, Context, Global, Window, WindowHandle};
@@ -62,13 +63,21 @@ impl Root {
         if self.page != Page::Settings {
             self.settings_back = self.page;
         }
+        let project = self.workspace.read(cx).active_cwd(cx);
         match &self.settings {
-            Some((v, _)) => v.update(cx, |v, cx| v.set_page(page, cx)),
+            Some((v, _)) => {
+                let ext = v.read(cx).integrations_extra().cloned().and_then(|e| e.downcast::<ExtensionsView>().ok());
+                if let Some(ext) = ext {
+                    ext.update(cx, |e, cx| e.set_project(project, cx));
+                }
+                v.update(cx, |v, cx| v.set_page(page, cx))
+            }
             None => {
                 let view = cx.new(|cx| {
                     let mut v = SettingsView::new(page, shortcut_items_for(&stored(cx)), about_info(), cx);
                     v.set_key_host(key_host(), cx);
-                    let ext = cx.new(crate::features::extensions::ExtensionsView::new);
+                    let ext = cx.new(ExtensionsView::new);
+                    ext.update(cx, |e, cx| e.set_project(project, cx));
                     v.set_integrations_extra(ext.into(), cx);
                     v
                 });

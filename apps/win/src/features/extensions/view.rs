@@ -15,6 +15,7 @@ pub struct ExtensionsView {
     pub(super) mcp: Load<Vec<McpView>>,
     pub(super) busy: Option<String>,
     pub(super) ran: Option<(String, Result<Ran, ExtError>)>,
+    pub(super) project: Option<String>,
     pub(super) failure: Option<String>,
 }
 
@@ -34,7 +35,7 @@ pub(super) fn card(rows: Vec<Div>, cx: &App) -> Div {
 
 impl ExtensionsView {
     pub fn new(cx: &mut Context<Self>) -> ExtensionsView {
-        let mut v = ExtensionsView { hooks: Load::Idle, status: Load::Idle, mcp: Load::Idle, busy: None, ran: None, failure: None };
+        let mut v = ExtensionsView { hooks: Load::Idle, status: Load::Idle, mcp: Load::Idle, busy: None, ran: None, project: None, failure: None };
         v.reload(cx);
         v
     }
@@ -43,7 +44,7 @@ impl ExtensionsView {
         self.hooks = Load::Loading;
         self.status = Load::Loading;
         self.mcp = Load::Loading;
-        channels::request(cx, ex::HOOKS_LIST, vec![Value::Null], |this, r, cx| {
+        channels::request(cx, ex::HOOKS_LIST, ex::list_args(self.project.as_deref()), |this, r, cx| {
             this.hooks = Load::from_reply(r, ex::parse_hooks);
             cx.notify();
         });
@@ -58,6 +59,13 @@ impl ExtensionsView {
         cx.notify();
     }
 
+    pub fn set_project(&mut self, dir: Option<String>, cx: &mut Context<Self>) {
+        if self.project != dir {
+            self.project = dir;
+            self.reload_hooks(cx);
+        }
+    }
+
     pub fn toggle_hook(&mut self, id: &str, on: bool, cx: &mut Context<Self>) {
         if self.busy.is_some() {
             return;
@@ -65,7 +73,7 @@ impl ExtensionsView {
         self.busy = Some(id.to_owned());
         self.failure = None;
         cx.notify();
-        channels::request(cx, ex::HOOKS_TOGGLE, ex::toggle_args(id, on), |this, r, cx| {
+        channels::request(cx, ex::HOOKS_TOGGLE, ex::toggle_args(id, on, self.project.as_deref()), |this, r, cx| {
             this.busy = None;
             match r.map(|v| ex::parse_toggled(&v)) {
                 Ok(Ok(())) => this.reload_hooks(cx),
@@ -78,7 +86,7 @@ impl ExtensionsView {
     }
 
     fn reload_hooks(&mut self, cx: &mut Context<Self>) {
-        channels::request(cx, ex::HOOKS_LIST, vec![Value::Null], |this, r, cx| {
+        channels::request(cx, ex::HOOKS_LIST, ex::list_args(self.project.as_deref()), |this, r, cx| {
             this.hooks = Load::from_reply(r, ex::parse_hooks);
             cx.notify();
         });
@@ -93,7 +101,7 @@ impl ExtensionsView {
         self.ran = None;
         cx.notify();
         let owner = id.to_owned();
-        channels::request(cx, ex::HOOKS_TEST, ex::test_args(id), move |this, r, cx| {
+        channels::request(cx, ex::HOOKS_TEST, ex::test_args(id, self.project.as_deref()), move |this, r, cx| {
             this.busy = None;
             match r.map(|v| ex::parse_ran(&v)) {
                 Ok(res) => this.ran = Some((owner, res)),

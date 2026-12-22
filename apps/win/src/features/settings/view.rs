@@ -150,6 +150,10 @@ impl SettingsView {
         cx.notify();
     }
 
+    pub fn integrations_extra(&self) -> Option<&gpui::AnyView> {
+        self.integrations_extra.as_ref()
+    }
+
     pub fn set_integrations_extra(&mut self, view: gpui::AnyView, cx: &mut Context<Self>) {
         self.integrations_extra = Some(view);
         cx.notify();

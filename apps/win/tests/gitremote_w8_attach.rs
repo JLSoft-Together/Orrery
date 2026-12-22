@@ -1,5 +1,5 @@
-mod git_support;
-mod w8_support;
+use super::git_support;
+use super::w8_support;
 
 use git_support::{Repo, mount};
 use gpui::TestAppContext;

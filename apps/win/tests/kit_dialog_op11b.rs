@@ -1,4 +1,4 @@
-mod kit_orca_support;
+use super::kit_orca_support;
 
 use gpui::{px, IntoElement, TestAppContext, div, prelude::*};
 use kit_orca_support::{near, stage, wh};

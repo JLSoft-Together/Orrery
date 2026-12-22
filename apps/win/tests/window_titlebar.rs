@@ -1,6 +1,6 @@
 #![cfg(all(windows, feature = "host"))]
 
-mod rail_orca4_support;
+use super::rail_orca4_support;
 
 use core_vm::motion::Mode;
 use gpui::{Modifiers, TestAppContext, px, size};

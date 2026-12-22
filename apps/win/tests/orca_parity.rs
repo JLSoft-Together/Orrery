@@ -1,5 +1,5 @@
-mod orca_parity_support;
-mod rail_orca4_support;
+use super::orca_parity_support;
+use super::rail_orca4_support;
 
 use core_vm::motion::Mode;
 use gpui::{Entity, TestAppContext, VisualTestContext};

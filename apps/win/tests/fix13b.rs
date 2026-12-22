@@ -1,4 +1,4 @@
-mod rail_orca4_support;
+use super::rail_orca4_support;
 
 use core_vm::motion::Mode;
 use gpui::{Context, Entity, IntoElement, Modifiers, MouseButton, Render, TestAppContext, VisualTestContext, Window, div, point, prelude::*, px, size};

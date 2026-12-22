@@ -1,4 +1,4 @@
-mod files_select14_kit;
+use super::files_select14_kit;
 
 use files_select14_kit::*;
 use gpui::{Modifiers, TestAppContext, px};

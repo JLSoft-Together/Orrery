@@ -1,4 +1,4 @@
-mod w8_support;
+use super::w8_support;
 
 use gpui::{AppContext, Modifiers, TestAppContext, px, size};
 use orrery_win::vm::ci_board::{self as board, BoardCi, CiBoard};

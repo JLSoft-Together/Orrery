@@ -1,4 +1,4 @@
-mod git_support;
+use super::git_support;
 
 use core_vm::merge::Pick;
 use git_support::{Repo, mount, pick};

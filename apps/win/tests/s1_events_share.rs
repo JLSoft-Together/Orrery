@@ -1,5 +1,5 @@
-mod rail_orca4_support;
-mod w8_support;
+use super::rail_orca4_support;
+use super::w8_support;
 
 use core_vm::motion::Mode;
 use gpui::{AppContext, Modifiers, TestAppContext, px, size};

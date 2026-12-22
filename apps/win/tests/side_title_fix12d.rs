@@ -1,6 +1,6 @@
 #![cfg(windows)]
 
-mod rail_orca4_support;
+use super::rail_orca4_support;
 
 use core_vm::motion::Mode;
 use gpui::{Bounds, Entity, Pixels, Point, VisualTestContext, WindowControlArea, point, px, size};

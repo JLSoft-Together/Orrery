@@ -4,6 +4,7 @@ version = "0.1.0"
 edition = "2024"
 publish = false
 default-run = "orrery-win"
+autotests = false
 
 [workspace]
 
@@ -14,6 +15,62 @@ path = "src/main.rs"
 [lib]
 name = "orrery_win"
 path = "src/lib.rs"
+
+[[test]]
+name = "suite"
+path = "tests/suite/main.rs"
+
+[[test]]
+name = "suite_core"
+path = "tests/suite_core/main.rs"
+
+[[test]]
+name = "boot"
+path = "tests/boot.rs"
+
+[[test]]
+name = "motion_wiring"
+path = "tests/motion_wiring.rs"
+
+[[test]]
+name = "w6_theme"
+path = "tests/w6_theme.rs"
+
+[[test]]
+name = "data_release"
+path = "tests/data_release.rs"
+
+[[test]]
+name = "e2e_bridge"
+path = "tests/e2e_bridge.rs"
+
+[[test]]
+name = "e2e_socket"
+path = "tests/e2e_socket.rs"
+
+[[test]]
+name = "scene_shots"
+path = "tests/scene_shots.rs"
+
+[[test]]
+name = "term_paint_shots"
+path = "tests/term_paint_shots.rs"
+
+[[test]]
+name = "files_view8_click"
+path = "tests/files_view8_click.rs"
+
+[[test]]
+name = "gitlog_refs"
+path = "tests/gitlog_refs.rs"
+
+[[test]]
+name = "dev_core_live"
+path = "tests/dev_core_live.rs"
+
+[[test]]
+name = "perf_orbit"
+path = "tests/perf_orbit.rs"
 
 [dependencies]
 gpui-kit = "=0.13.0"

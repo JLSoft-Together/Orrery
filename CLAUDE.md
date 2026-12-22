@@ -12,7 +12,7 @@ npm workspaces (no pnpm). From repo root:
 
 - `npm install`; `npm test` (Vitest in `apps/pwa`, `packages/*`); `npm run typecheck` (`tsc` / `vue-tsc`; no linter).
 - `npm run qa`: fast check from `git diff` (`scripts/qa-fast.mjs`, native map `scripts/qa-native-map.json`). Flags `--dry`, `--no-cargo`, `--no-native`, `--base=<ref>`.
-- Rust: `cargo test --locked -j 4` in `apps/core` (`--workspace`) and `apps/win` (PowerShell: Git Bash `link` shadows `link.exe`); Windows app: `cargo run -j 4` in `apps/win`. Mac: `apps/mac` (`xcodegen generate`, `xcodebuild`).
+- Rust: `cargo test --locked -j 4` in `apps/core` (`--workspace`) and `apps/win` (PowerShell: Git Bash `link` shadows `link.exe`); Windows app: `cargo run -j 4` in `apps/win`. New win test files: list in `apps/win/tests/suite/main.rs`. Mac: `apps/mac` (`xcodegen generate`, `xcodebuild`).
 - Release: `npm run dist:native -- --win|--mac --preview|--stable` (`scripts/dist-native.mjs`); version source: `source` in `apps/core/version.json`; phone APK staged in `resources/apk/` (`scripts/phone-apk.mjs`).
 - Golden cases (`core-vm/tests/golden`) are frozen specs; after a hand edit: `node scripts/golden-check.mjs --accept <module> --reason "..."`.
 - E2E: `npm run e2e -w @ccm/e2e-native`. Phone check: `node scripts/qa-remote.mjs`. Fake sessions: `node scripts/demo-fixture.mjs`.

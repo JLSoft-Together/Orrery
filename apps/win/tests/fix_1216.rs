@@ -1,4 +1,4 @@
-mod git_support;
+use super::git_support;
 
 use git_support::Repo;
 use orrery_win::vm::watch::{FsWatcher, RepoWatcher, WatchHandle};
@@ -156,13 +156,13 @@ mod view {
         cx.run_until_parked();
         cx.simulate_input("feature/one");
         assert_eq!(input.read_with(cx, |i, _| i.text().to_owned()), "feature/one");
-        cx.simulate_keystrokes(crate::SEL_ALL);
+        cx.simulate_keystrokes(super::SEL_ALL);
         cx.simulate_input("x");
         assert_eq!(input.read_with(cx, |i, _| i.text().to_owned()), "x");
-        cx.simulate_keystrokes(&format!("{} backspace", crate::SEL_ALL));
+        cx.simulate_keystrokes(&format!("{} backspace", super::SEL_ALL));
         assert_eq!(input.read_with(cx, |i, _| i.text().to_owned()), "");
         cx.simulate_input("ab");
-        cx.simulate_keystrokes(&format!("{} left", crate::SEL_ALL));
+        cx.simulate_keystrokes(&format!("{} left", super::SEL_ALL));
         cx.simulate_input("z");
         assert_eq!(input.read_with(cx, |i, _| i.text().to_owned()), "zab");
     }

@@ -1,5 +1,5 @@
 #[allow(dead_code)]
-mod diff_splitsel_kit;
+use super::diff_splitsel_kit;
 
 use core_vm::diff::{DiffLayout, Side};
 use diff_splitsel_kit::*;

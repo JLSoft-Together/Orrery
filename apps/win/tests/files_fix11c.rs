@@ -1,4 +1,3 @@
-mod files_select14_kit;
 
 use gpui::{Entity, TestAppContext, VisualTestContext, point, px, size};
 use orrery_win::boot::args::StartOpts;

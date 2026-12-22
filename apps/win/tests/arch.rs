@@ -141,3 +141,18 @@ fn every_ui_key_in_source_exists_in_both_locales() {
         }
     }
 }
+
+#[test]
+fn every_test_file_is_listed_in_a_binary() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let read = |p: &str| fs::read_to_string(root.join(p)).expect(p);
+    let suites = [read("tests/suite/main.rs"), read("tests/suite_core/main.rs")].concat();
+    let manifest = read("Cargo.toml");
+    for entry in fs::read_dir(root.join("tests")).expect("tests").flatten() {
+        let name = entry.file_name().to_string_lossy().into_owned();
+        if name.ends_with(".rs") {
+            let listed = suites.contains(&format!("\"../{name}\"")) || manifest.contains(&format!("\"tests/{name}\""));
+            assert!(listed, "tests/{name} never runs: add it to tests/suite/main.rs");
+        }
+    }
+}

@@ -1,4 +1,4 @@
-mod files_w5_kit;
+use super::files_w5_kit;
 
 use files_w5_kit::{paint, wait};
 use gpui::{AppContext, Entity, TestAppContext, VisualTestContext};

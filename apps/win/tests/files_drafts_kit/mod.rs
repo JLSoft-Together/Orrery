@@ -1,6 +1,6 @@
 #![allow(dead_code)]
 
-use crate::files_w5_kit::*;
+use super::files_w5_kit::*;
 use gpui::{Entity, TestAppContext, VisualTestContext};
 use orrery_win::features::files::FilesView;
 use orrery_win::vm::channels::{ChannelError, ChannelHub, Channels, Reply};

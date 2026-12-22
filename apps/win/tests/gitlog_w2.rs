@@ -1,4 +1,4 @@
-mod git_support;
+use super::git_support;
 
 use git_support::Repo;
 use gpui::{Entity, Focusable, IntoElement, Modifiers, TestAppContext, VisualTestContext, point, px, size};

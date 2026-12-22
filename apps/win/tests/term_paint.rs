@@ -1,7 +1,7 @@
 use alacritty_terminal::grid::Dimensions;
 use alacritty_terminal::index::Line;
 use orrery_win::term::rows::{Colors, RowPlan, collect_row, row_hash};
-mod term_support;
+use super::term_support;
 
 use serde_json::Value;
 use std::collections::HashMap;

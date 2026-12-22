@@ -1,4 +1,4 @@
-mod git_support;
+use super::git_support;
 
 use git_support::{Repo, confirm, mount, pick};
 use gpui::TestAppContext;

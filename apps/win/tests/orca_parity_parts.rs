@@ -1,4 +1,4 @@
-mod orca_parity_support;
+use super::orca_parity_support;
 
 use gpui::{Entity, IntoElement, TestAppContext, VisualTestContext, div, point, prelude::*, px, size};
 use orca_parity_support::{Sheet, Want, find, gap, h, stage, w};

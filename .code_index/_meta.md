@@ -39,3 +39,4 @@
 - 2026-12-22 W5b + W6: `atomic_file.rs`, `checkpoints_revert.rs`, `hunk_apply.rs`; `wt_take*.rs`, kênh `ccm:wt-take-undo`, win nút Hoàn tác; win-compare.md
 - 2026-12-22 W6b: sửa review wt-take (path chuẩn, undo retry, token 128 bit, undoDeletes); chi tiết core-desk-preview.md
 - 2026-12-23 win: seed locale / theme / tour từ prefs Tauri đã nhập vào `prefs-v1.json` trước khi dựng UI (`vm/legacy_seed.rs`, `prefs_boot::seed_values`); lookup-native-win.md
+- 2026-12-23 perf ẩn: `registry_has_new` bỏ pid đã chết, hết prefetch 5 s; core-serve.md

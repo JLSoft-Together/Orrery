@@ -30,6 +30,7 @@
 - Chỉ nghe loopback; mọi request trừ `/health` cần app key (header `x-ccm-app` hoặc cookie); Origin phải là chính app (hoặc cổng Vite khi `--dev`).
 - Kết nối mới nhận 1 `snapshot` rồi chỉ event tăng dần; lệch `seq` thì client gửi `resync` (xem `protocol.md`).
 - `/health` không chờ lock store (seq nằm trong atomic).
+- Prefetch process table (~25 ms CPU / lần) chỉ khi `Monitor::procs_wanted`; `registry_has_new` bỏ qua file `sessions/<pid>.json` của pid đã chết, nếu không file cũ còn sót làm prefetch mỗi 5 s cả khi cửa sổ ẩn (đo 2026-12-23: core 0.65% -> xem `core-monitor/tests/procs_wanted.rs`).
 - Thêm field vào model: sửa cả `core-store/src/model.rs` và `packages/shared/src/types.ts`; test `core-store/tests/shared_ts.rs` so khớp.
 
 ## Liên kết

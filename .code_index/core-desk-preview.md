@@ -13,7 +13,8 @@
 | `apps/core/crates/core-desk/src/preview/log.rs` | Git Log (đồ thị, refs, filter) |
 | `apps/core/crates/core-desk/src/preview/branches.rs` | tạo / fast-forward / fetch / xoá nhánh, push range |
 | `apps/core/crates/core-desk/src/preview/worktrees.rs` | worktree; `take_file` kiểm lại sau hộp hỏi (`take_blocker`, lỗi `dirty` / `stale`), test `worktrees_take_tests.rs` |
-| `apps/core/crates/core-desk/src/preview/checkpoints.rs` | checkpoint theo turn |
+| `apps/core/crates/core-desk/src/preview/checkpoints.rs` | checkpoint theo turn; list `-creatordate` rồi `-refname`, `next_seq` cho tên ref |
+| `apps/core/crates/core-desk/src/preview/checkpoints_wt.rs` | `cp-file-diff` với `to: "worktree"` (reply `hash`), `refuse_if_changed` cho `expectHash` của `cp-revert-hunk`; test `checkpoints_wt_tests.rs` |
 | `apps/core/crates/core-desk/src/preview/history.rs` | Local History |
 | `apps/core/crates/core-desk/src/preview/explorer.rs` | cây Explorer, list-dir |
 | `apps/core/crates/core-desk/src/preview/search.rs` | tìm trong file, tìm session |

@@ -2,6 +2,7 @@ pub mod branches;
 pub mod changes;
 pub mod checklist;
 pub mod checkpoints;
+pub mod checkpoints_wt;
 pub mod checks;
 pub mod commit;
 pub mod ctx;

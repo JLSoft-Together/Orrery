@@ -208,6 +208,9 @@ pub fn register(desk: &mut Desk, env: &DeskEnv) {
     desk.on(MODULE, "ccm:cp-file-diff", move |ctx, args| {
         let req = arg(args, 0);
         let Some(repo) = cp_repo(ctx, field(req, "root")) else { return Ok(denied()) };
+        if super::checkpoints_wt::is_worktree(field(req, "to")) {
+            return Ok(c.file_diff_worktree(&repo, field(req, "from"), field(req, "path")));
+        }
         Ok(c.file_diff(&repo, field(req, "from"), field(req, "to"), field(req, "path")))
     });
     let c = cps.clone();
@@ -217,6 +220,12 @@ pub fn register(desk: &mut Desk, env: &DeskEnv) {
         if !gate::has_cap(&gate::caps(ctx), "confirmRun") {
             return Ok(denied());
         }
+        let expect = field(req, "expectHash");
+        if let Some(safe) = super::paths::safe_repo_path(&repo, field(req, "path")) {
+            if let Some(refused) = super::checkpoints_wt::refuse_if_changed(&safe.abs, expect) {
+                return Ok(refused);
+            }
+        }
         let path = js_string(field(req, "path"));
         let lines: Vec<String> = js_string(field(req, "patch")).lines().take(12).map(String::from).collect();
         if !confirm_run(ctx, "restore", &path, "", lines) {
@@ -225,7 +234,7 @@ pub fn register(desk: &mut Desk, env: &DeskEnv) {
         if c.is_on(&repo) {
             let _ = c.take(&repo, "before revert hunk");
         }
-        let res = c.revert_hunk(&repo, field(req, "path"), field(req, "patch"));
+        let res = c.revert_hunk(&repo, field(req, "path"), field(req, "patch"), expect);
         gate::invalidate(ctx, &repo);
         Ok(res)
     });

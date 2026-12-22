@@ -19,6 +19,6 @@
 - File `D` (chỉ có ở đích) và diff `tooLarge` thì nút ghi tắt.
 - Sau khi ghi: file đã stage, chưa commit, vẫn nằm trong danh sách khác nhau (so branch).
 
-## Chưa làm: checkpoint hunk so với cây làm việc
+## Checkpoint hunk so với cây làm việc (W5, xong)
 
-`ccm:cp-file-diff` bắt buộc `from` và `to` là id checkpoint (`CheckpointStore::file_diff` -> `known(to)`, DTO `CpFileDiffReq.to: String`). Chỉ `cp-diff` (danh sách file) bỏ được `to`. Muốn làm: cho `to` rỗng trong core rồi mở hunk ở `TurnReviewSheet` chế độ một checkpoint.
+`ccm:cp-file-diff` thêm dạng `{"from": <id>, "to": "worktree", "path"}` (add-only, hai id giữ nguyên kết quả): core `checkpoints_wt.rs::file_diff_worktree` đọc sha1 file trên đĩa rồi `git add -A -- <path>` vào index riêng và `git diff --cached <from>`. Reply thêm `hash` (sha1 nội dung, `"absent"` khi file không còn). `ccm:cp-revert-hunk` nhận thêm `expectHash`: lệch thì trả `{"ok": false, "error": "changed"}` trước hộp hỏi và kiểm lại sau hộp hỏi, không ghi. Win: `TurnReviewSheet` chế độ một checkpoint có nút Hunks (file `M`), `HunkView::live`; thành công hoặc `changed` đều Reload. Danh sách checkpoint sắp `-creatordate` rồi `-refname`, tên ref `refs/cp/<seq>` tăng nghiêm ngặt (`next_seq`) nên hai bản cùng giây giữ thứ tự.

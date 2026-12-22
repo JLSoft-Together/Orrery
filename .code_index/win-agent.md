@@ -28,7 +28,7 @@ Dialog dạng sheet dùng chung, thanh agent trên pane, release build, công c�
 | QUE-003 | `features/agent/queue.rs`: `start_edit`, Enter lưu, Esc huỷ |
 | PQ-003/004 | `features/agent/picker.rs` + `vm/prompt_io.rs` (`prompts-import` -> trùng tiêu đề chọn Giữ cả hai / Ghi đè / Bỏ qua, `prompts-export`) |
 | PAL-010..016 | `features/palette/view.rs` + `vm/palette_rank.rs`: All max 5 dòng / nhóm + "Hiện thêm", tab Files (`walk_files` bỏ thư mục nặng, max 20000, hiện max 50), session xếp theo status |
-| PAL-001..016 (P8.4) | `features/palette/{filter,scope,view,render}.rs`: rank / prefix / cycle / file match đi qua `core_vm::search::{palette::match_text,next::parse_next_prefix,cycle_next_scope,fuzzy::fuzzy_filter}` (không còn bản tự viết); list ảo hoá `uniform_list` phẳng (`Line::Header` / `Line::Row`, cùng cao `row_h`), Tab / Shift+Tab đổi scope, mũi tên + scroll `Nearest`; chord `Ctrl+K` (`Orrery && !Terminal`), `Ctrl+Shift+K` trong terminal; test `tests/palette_win.rs` |
+| PAL-001..016 (P8.4) | `features/palette/{filter,scope,view,render}.rs`: rank / prefix / cycle / file match đi qua `core_vm::search::{palette::match_text,next::parse_next_prefix,cycle_next_scope,fuzzy::fuzzy_filter}` (không còn bản tự viết); list ảo hoá `uniform_list` phẳng, Tab / Shift+Tab đổi scope; chord `Ctrl+K` (`Orrery && !Terminal`), `Ctrl+Shift+K` trong terminal; test `tests/palette_win.rs` |
 | FLT | `features/rail/render.rs`: lọc All / Cần xử lý / Đang chạy / Xong (`rows::filter_status`) |
 
 ## W4 G13
@@ -63,4 +63,5 @@ Test: `tests/agent_gaps_w4.rs`, unit trong `vm/share.rs`, `agent/turn.rs`, `work
 `tests/ui_round10.rs` (turn review + commit chỉ khi bấm, resume dán không Enter, release không build khi preflight đỏ, clean quét đúng nhóm + xoá đúng chọn, kill đúng target, queue sửa tại chỗ, palette max 5 + file). Unit trong từng file sheet + `vm/{resume,ctx_meter,turn,palette_rank,perm,prompt_io,qr}.rs`. Fixture: `vm/fixture_r10.rs`.
 
 WIN-GAPS-1216 palette: `vm/palette_rank.rs::session_bucket` map `Status` -> `BucketInput` -> `core_vm bucket_of` (needs / running / doneUnseen / recent = 0..3; Idle / Stale = recent). Row và header cao `Size::PALETTE_ROW` 52 (uniform_list). Ô tìm có nút xoá `kit.button.palette-clear` (hiện khi query không rỗng, key `palette.clear`).
-- R2 G13: `cp-revert-hunk` chỉ ở sheet Turn review chế độ cặp before / after (`cp-file-diff` cần 2 id checkpoint): nút Hunks -> `turn_hunks.rs::HunkView` (patch Discard, 1 confirm, bỏ hunk sau khi xong). `cp-set`: nút Bật / Tắt ở chân sheet (`on` từ `cp-state`, 1 confirm, reply bool trần). i18n `r10`. Console / Job popover: core không có kênh.
+- W5: Hunks cả chế độ một checkpoint (`HunkView::live`, win-compare.md); tắt checkpoint hỏi `cpDisableDeletes`.
+- G13: `cp-revert-hunk` ở Turn review: nút Hunks -> `turn_hunks.rs::HunkView` (patch Discard, 1 confirm, bỏ hunk sau khi xong). `cp-set`: nút Bật / Tắt ở chân sheet (`on` từ `cp-state`, 1 confirm, reply bool trần). i18n `r10`. Console / Job popover: core không có kênh.

@@ -53,6 +53,13 @@ fn steps() -> Vec<Step> {
         call("ccm:cp-diff", |p| json!([{"root": p.r(), "id": p.id(0)}])),
         call("ccm:cp-diff", |p| json!([{"root": p.r(), "id": "0000000000000000000000000000000000000000"}])),
         call("ccm:cp-file-diff", |p| json!([{"root": p.r(), "from": p.id(0), "to": p.id(1), "path": "a.txt"}])),
+        call("ccm:cp-file-diff", |p| json!([{"root": p.r(), "from": p.id(0), "to": "worktree", "path": "a.txt"}])),
+        act(|p| p.write("a.txt", "one\ntwo\nchanged for cp\nand on disk\n")),
+        call("ccm:cp-file-diff", |p| json!([{"root": p.r(), "from": p.id(0), "to": "worktree", "path": "a.txt"}])),
+        call("ccm:cp-file-diff", |p| json!([{"root": p.r(), "from": "0000000000000000000000000000000000000000", "to": "worktree", "path": "a.txt"}])),
+        call("ccm:cp-file-diff", |p| json!([{"root": p.r(), "from": p.id(0), "to": "worktree", "path": "../a.txt"}])),
+        call("ccm:cp-revert-hunk", |p| json!([{"root": p.r(), "path": "a.txt", "patch": "@@ -1 +1 @@\n-x\n+y\n", "expectHash": "deadbeef"}])),
+        call("ccm:cp-revert-hunk", |p| json!([{"root": p.r(), "path": "a.txt", "patch": "@@ -1 +1 @@\n-x\n+y\n", "expectHash": 5}])),
         call("ccm:cp-revert-hunk", |p| json!([{"root": p.r(), "path": "a.txt", "patch": "@@ -1 +1 @@\n-x\n+y\n"}])),
         call("ccm:cp-restore", |p| json!([{"root": p.r(), "id": p.id(0), "paths": ["a.txt", "u.txt"]}])),
         call("ccm:cp-set", |p| json!([{"root": p.r(), "on": false}])),
@@ -198,4 +205,23 @@ fn every_worktree_channel_has_a_typed_row() {
     let rows: std::collections::BTreeSet<&str> = table().iter().map(|r| r.channel).collect();
     assert_eq!(declared, rows);
     assert_eq!(declared.len(), 20);
+}
+
+#[test]
+fn worktree_form_roundtrips_and_the_checkpoint_pair_form_is_unchanged() {
+    let pair_req = json!([{"root": "/r", "from": "a", "to": "b", "path": "x.txt"}]);
+    assert!(req_rt::<CpFileDiffReq>(&pair_req).is_empty());
+    let wt_req = json!([{"root": "/r", "from": "a", "to": CP_WORKTREE, "path": "x.txt"}]);
+    assert!(req_rt::<CpFileDiffReq>(&wt_req).is_empty());
+    let pair_out = json!({"ok": true, "text": "t", "tooLarge": false});
+    assert!(resp_rt::<CpFileDiffResp>(&pair_out).is_empty());
+    let wt_out = json!({"ok": true, "text": "t", "tooLarge": false, "hash": "abc"});
+    assert!(resp_rt::<CpFileDiffResp>(&wt_out).is_empty());
+    let absent = json!({"ok": true, "text": "", "tooLarge": false, "hash": CP_ABSENT_HASH});
+    assert!(resp_rt::<CpFileDiffResp>(&absent).is_empty());
+    let old_revert = json!([{"root": "/r", "path": "x.txt", "patch": "@@ -1 +1 @@\n-x\n+y\n"}]);
+    assert!(req_rt::<CpRevertHunkReq>(&old_revert).is_empty());
+    let new_revert = json!([{"root": "/r", "path": "x.txt", "patch": "@@ -1 +1 @@\n-x\n+y\n", "expectHash": "abc"}]);
+    assert!(req_rt::<CpRevertHunkReq>(&new_revert).is_empty());
+    assert!(resp_rt::<CpOkResp>(&json!({"ok": false, "error": "changed"})).is_empty());
 }

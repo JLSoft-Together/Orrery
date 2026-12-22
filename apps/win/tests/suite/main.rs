@@ -244,6 +244,8 @@ mod theme_shape;
 mod tray;
 #[path = "../ui_flows.rs"]
 mod ui_flows;
+#[path = "../turn_wt_w5.rs"]
+mod turn_wt_w5;
 #[path = "../ui_round10.rs"]
 mod ui_round10;
 #[path = "../ui_round3.rs"]

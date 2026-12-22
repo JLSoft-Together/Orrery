@@ -6,6 +6,7 @@ use serde_json::{json, Value};
 use sha1::{Digest, Sha1};
 use std::collections::HashSet;
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Mutex, OnceLock};
 
 const KEEP: usize = 30;
@@ -15,12 +16,25 @@ fn id_re() -> &'static Regex {
     R.get_or_init(|| Regex::new(r"^[0-9a-f]{40,64}$").expect("regex"))
 }
 
-fn detail(s: &str) -> String {
+pub(super) fn detail(s: &str) -> String {
     crate::js::slice(s.trim(), 300)
 }
 
-fn err(e: &str) -> Value {
+pub(super) fn err(e: &str) -> Value {
     json!({"ok": false, "error": e})
+}
+
+fn next_seq() -> u64 {
+    static LAST: AtomicU64 = AtomicU64::new(0);
+    let now = crate::util::now_ms() as u64;
+    let mut cur = LAST.load(Ordering::SeqCst);
+    loop {
+        let next = now.max(cur + 1);
+        match LAST.compare_exchange(cur, next, Ordering::SeqCst, Ordering::SeqCst) {
+            Ok(_) => return next,
+            Err(seen) => cur = seen,
+        }
+    }
 }
 
 pub struct CheckpointStore {
@@ -29,7 +43,7 @@ pub struct CheckpointStore {
     enabled: Mutex<Option<Vec<String>>>,
 }
 
-struct BusyKey<'a> {
+pub(super) struct BusyKey<'a> {
     store: &'a CheckpointStore,
     key: String,
 }
@@ -49,13 +63,13 @@ impl CheckpointStore {
         self.data_dir.join("checkpoints")
     }
 
-    fn dir(&self, root: &str) -> PathBuf {
+    pub(super) fn dir(&self, root: &str) -> PathBuf {
         let hash = Sha1::digest(root_key(root).as_bytes());
         let hex: String = hash.iter().map(|b| format!("{b:02x}")).collect();
         self.base().join(format!("{}.git", &hex[..16]))
     }
 
-    fn opts(&self, root: &str, timeout: u64, input: Option<&str>) -> ExecOpts {
+    pub(super) fn opts(&self, root: &str, timeout: u64, input: Option<&str>) -> ExecOpts {
         let dir = self.dir(root);
         let mut o = ExecOpts::timeout(timeout).with_max(16 * 1024 * 1024);
         o.env = vec![
@@ -71,7 +85,7 @@ impl CheckpointStore {
         o
     }
 
-    fn git(&self, root: &str, args: &[&str], timeout: u64) -> ExecResult {
+    pub(super) fn git(&self, root: &str, args: &[&str], timeout: u64) -> ExecResult {
         exec_git(Path::new(root), args, &self.opts(root, timeout, None))
     }
 
@@ -115,7 +129,7 @@ impl CheckpointStore {
         }
     }
 
-    fn enter(&self, root: &str) -> Option<BusyKey<'_>> {
+    pub(super) fn enter(&self, root: &str) -> Option<BusyKey<'_>> {
         let key = root_key(root);
         if !self.busy.lock().unwrap().insert(key.clone()) {
             return None;
@@ -139,7 +153,7 @@ impl CheckpointStore {
         true
     }
 
-    fn tree(&self, root: &str) -> Option<String> {
+    pub(super) fn tree(&self, root: &str) -> Option<String> {
         if !self.git(root, &["add", "-A", "--", "."], 120_000).ok() {
             return None;
         }
@@ -156,7 +170,7 @@ impl CheckpointStore {
             return Vec::new();
         }
         let count = format!("--count={KEEP}");
-        let res = self.git(root, &["for-each-ref", "--sort=-creatordate", &count, "--format=%(objectname)%00%(creatordate:unix)%00%(subject)", "refs/cp/"], 15_000);
+        let res = self.git(root, &["for-each-ref", "--sort=-refname", "--sort=-creatordate", &count, "--format=%(objectname)%00%(creatordate:unix)%00%(subject)", "refs/cp/"], 15_000);
         if !res.ok() {
             return Vec::new();
         }
@@ -198,14 +212,14 @@ impl CheckpointStore {
         if !commit.ok() || !id_re().is_match(&id) {
             return json!({"ok": false, "error": "failed", "detail": detail(&commit.stderr)});
         }
-        let r = format!("refs/cp/{}", crate::util::now_ms() as u64);
+        let r = format!("refs/cp/{}", next_seq());
         self.git(root, &["update-ref", &r, &id], 60_000);
         self.prune(root);
         json!({"ok": true, "id": id})
     }
 
     fn prune(&self, root: &str) {
-        let res = self.git(root, &["for-each-ref", "--sort=-creatordate", "--format=%(refname)", "refs/cp/"], 15_000);
+        let res = self.git(root, &["for-each-ref", "--sort=-refname", "--sort=-creatordate", "--format=%(refname)", "refs/cp/"], 15_000);
         let old: Vec<String> = res.stdout.split('\n').filter(|l| !l.is_empty()).skip(KEEP).map(String::from).collect();
         if old.is_empty() {
             return;
@@ -216,7 +230,7 @@ impl CheckpointStore {
         self.git(root, &["gc", "-q", "--prune=now"], 120_000);
     }
 
-    fn known(&self, root: &str, id: &Value) -> Option<String> {
+    pub(super) fn known(&self, root: &str, id: &Value) -> Option<String> {
         let s = id.as_str().filter(|s| id_re().is_match(s))?;
         if self.list(root).iter().any(|c| c["id"] == json!(s)) {
             Some(s.to_string())
@@ -282,10 +296,13 @@ impl CheckpointStore {
         json!({"ok": true, "text": res.stdout, "tooLarge": false})
     }
 
-    pub fn revert_hunk(&self, root: &str, rel: &Value, patch: &Value) -> Value {
+    pub fn revert_hunk(&self, root: &str, rel: &Value, patch: &Value, expect: &Value) -> Value {
         let Some(safe) = safe_repo_path(root, rel) else { return err("denied") };
         let Some(text) = hunk_patch_for(&safe.rel, patch) else { return err("denied") };
         let Some(_busy) = self.enter(root) else { return err("busy") };
+        if let Some(refused) = super::checkpoints_wt::refuse_if_changed(&safe.abs, expect) {
+            return refused;
+        }
         let r = Path::new(root);
         let check = exec_git(r, &["apply", "-R", "--whitespace=nowarn", "--check", "-"], &self.opts(root, 20_000, Some(&text)));
         if !check.ok() {

@@ -1,4 +1,5 @@
 pub mod cache;
+pub mod cmd_gate;
 pub mod element;
 mod find;
 pub mod font;
@@ -19,6 +20,7 @@ mod select;
 pub mod session;
 mod view;
 
+pub use cmd_gate::{Block, Facts, PromptScan};
 pub use find::{FindHit, FindState};
 pub use remote::{LocalFallback, PaneHost, PaneHosts, PaneOpen, pane_host};
 pub use session::{RemotePty, TermError, TermFeed, TermSession};

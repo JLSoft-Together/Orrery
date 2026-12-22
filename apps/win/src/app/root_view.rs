@@ -1,5 +1,5 @@
 use super::commands::{Command, PaletteKind};
-use super::keymap::{CycleRailMode, CycleTheme, FocusRail, Inbox, Jump, NewSession, OpenChanges, OpenOrbit, OpenUsage, Quit, ROOT_CONTEXT, ToggleCompact, ToggleSideRight, ToggleView};
+use super::keymap::{CommandHistory, CycleRailMode, CycleTheme, FocusRail, Inbox, Jump, NewSession, OpenChanges, OpenOrbit, OpenUsage, Quit, ROOT_CONTEXT, ToggleCompact, ToggleSideRight, ToggleView};
 use super::root::{Overlay, Page, Root, cycle_theme};
 use super::shell_card::{Inset, card_edge, shell_card};
 use crate::features::rail::DraggedProject;
@@ -71,7 +71,9 @@ impl Render for Root {
         let shells = self.workspace.read(cx).shell_count();
         let on_usage = cx.listener(|this, _, window, cx| this.run(Command::Usage, window, cx));
         let on_share = cx.listener(|this, _, _, cx| this.toggle_share(cx));
-        let sbar = statusbar(self.vm.read(cx), shells, self.full_at, theme_id, cx.listener(|_, _, _, cx| cycle_theme(cx)), on_usage, crate::vm::share::is_on(cx), on_share, cx);
+        let on_cli = cx.listener(|this, _, window, cx| this.open_cli(window, cx));
+        let outdated = self.cli.read(cx).outdated();
+        let sbar = statusbar(self.vm.read(cx), shells, self.full_at, theme_id, cx.listener(|_, _, _, cx| cycle_theme(cx)), on_usage, crate::vm::share::is_on(cx), on_share, outdated, on_cli, cx);
         let page: Option<AnyElement> = match self.page {
             Page::Inbox => self.inbox.as_ref().map(|(v, _)| v.clone().into_any_element()),
             Page::Orbit => self.orbit.as_ref().map(|(v, _)| v.clone().into_any_element()),
@@ -114,6 +116,7 @@ impl Render for Root {
             .on_action(cx.listener(|this, _: &ToggleCompact, window, cx| this.run(Command::Compact, window, cx)))
             .on_action(cx.listener(|this, _: &CycleRailMode, window, cx| this.run(Command::RailMode, window, cx)))
             .on_action(cx.listener(|this, _: &ToggleSideRight, window, cx| this.run(Command::SideRight, window, cx)))
+            .on_action(cx.listener(|this, _: &CommandHistory, window, cx| this.open_cmdhist(window, cx)))
             .on_action(cx.listener(|this, _: &FocusRail, window, cx| {
                 let rail = this.rail.clone();
                 rail.update(cx, |r, cx| r.focus_rail(window, cx));

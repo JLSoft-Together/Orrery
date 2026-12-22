@@ -48,6 +48,8 @@ mod changes_w2;
 mod chrome;
 #[path = "../code_editor.rs"]
 mod code_editor;
+#[path = "../cmdhist_x4.rs"]
+mod cmdhist_x4;
 #[path = "../compact_p46.rs"]
 mod compact_p46;
 #[path = "../devices_screen_on.rs"]

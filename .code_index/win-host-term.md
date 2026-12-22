@@ -18,3 +18,19 @@ Phần terminal của `win-host.md`. Lõi hub (TermBoard, TermHub): `host-core-v
 - **HostUi**: `withdraw` -> `Notifier::withdraw`; `badge` / `attention` / `tray_refresh` -> `UiCall::{Badge, Flash, TrayRefresh}` -> `OsHub`; clipboard ảnh PNG (kiểm magic); `login_item` -> `os::login_item` (HKCU `Run`); `read_page_storage` -> `host/extras.rs::page_storage` (khoá `ccm.native.win.prefs`); `resource` -> file cạnh exe (chặn `..`). Chưa có: `capture`, `font_installed`, `window_background`.
 - **OS (`os/`)**: thuần `attention.rs` (`Flash`, `overlay_count`), `autostart.rs` (trước là `login.rs`), `deeplink.rs`, `power.rs`; Windows `os/win/{taskbar,autostart,power}.rs` (overlay badge, `FlashWindowEx`, HKCU `Run`); tray: `win-tray.md`. `OsShell` thêm `set_badge`, `flash`, `set_tray` (mặc định no-op); `OsHub::sync_waiting` cập nhật tray + overlay (bỏ session snooze).
 
+
+## X4: lịch sử lệnh, chip CLI, phím outline / usages
+
+| Việc | File |
+|---|---|
+| Guard chèn / chạy (thuần: `Facts`, `gate_insert`, `gate_run`, `insertion`, `runnable`), `PromptScan` (ShellMarks trên byte PTY), `TerminalView::{command_facts, insert_command, run_command}` | `apps/win/src/term/cmd_gate.rs` |
+| Parse / mask / lọc, `Recorder` (chống ghi trùng theo `at`, tombstone prefs `ccm.cmdhist.removed`), `agent_inside` | `apps/win/src/vm/cmd_history.rs` |
+| Overlay Ctrl+Shift+H (mac build: Cmd+Shift+H), xoá 2 bước, tải / rỗng / lỗi + thử lại | `apps/win/src/features/cmdhist/view.rs`, `apps/win/src/app/root_cmd.rs::open_cmdhist` |
+| Pane đích: shell = tab `Local` shell không command; cwd = tab hoặc cwd hub báo | `apps/win/src/features/workspace/cmd_target.rs` |
+| Ghi: hub `MarksDelta.history` -> `PaneMarks.history` -> `TermEvent::Commands` -> `cmd_history::record` (chỉ tab shell) | `apps/win/src/term/hub.rs`, `apps/win/src/term/remote.rs::pump`, `apps/win/src/features/workspace/view.rs::term_for` |
+| Chip CLI cũ, popup Update / Doctor (chỉ gõ, không Enter), kiểm max 10 phút / lần | `apps/win/src/features/statusbar/cli.rs`, `apps/win/src/app/root_cmd.rs::type_cli_command` |
+| `wsOutline` = bật panel outline của file đang mở, `wsUsages` = tìm nơi dùng từ con trỏ | `apps/win/src/app/root_cmd.rs` |
+
+- Pane agent: tab session / agent, hoặc shell có agent monitor mang pid shell (`processId` / `parentProcessId`): không chèn, không chạy.
+- Phím còn `NO_OP`: `wsSplitDown` (layout chỉ có cột), `wsBookmark` (chưa có bookmark terminal), `wsAccountNext` (chưa có tiếp tục pane bằng account khác), `wsDropTerm` (chưa có terminal thả xuống).
+- Test `apps/win/tests/cmdhist_x4.rs`; catalog `apps/win/i18n/x4`.

@@ -250,8 +250,18 @@ impl WorkspaceView {
         };
         let cwd = self.tab_cwd(kind, cx);
         crate::term::problem_scan::watch(&view, cwd.clone(), cx);
-        let sub = cx.subscribe_in(&view, window, move |this: &mut Self, _, ev: &TermEvent, window, cx| match ev {
+        let history = match kind {
+            TabKind::Local(l) if super::cmd_target::is_shell(l) => Some(l.cwd.clone()),
+            _ => None,
+        };
+        let sub = cx.subscribe_in(&view, window, move |this: &mut Self, term, ev: &TermEvent, window, cx| match ev {
             TermEvent::OpenFile { path, line } => this.open_file_link(path, *line, cwd.as_deref(), window, cx),
+            TermEvent::Commands(done) => {
+                if let Some(tab_cwd) = &history {
+                    let at = tab_cwd.clone().or_else(|| term.read(cx).session().and_then(|s| s.marks().lock().cwd.clone()));
+                    crate::vm::cmd_history::record(at.as_deref(), done.clone(), cx);
+                }
+            }
         });
         self.terms.insert(id, (view.clone(), sub));
         Some(view)

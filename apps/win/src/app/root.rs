@@ -48,6 +48,7 @@ pub struct Root {
     pub(super) inbox: Option<(Entity<InboxView>, Subscription)>,
     pub(super) orbit: Option<(Entity<OrbitView>, Subscription)>,
     pub(super) usage: Option<Entity<UsageView>>,
+    pub(super) cli: Entity<crate::features::statusbar::cli::CliFeed>,
     pub(super) tool_pages: Vec<(Page, gpui::AnyView)>,
     pub(super) settings: Option<(Entity<SettingsView>, Subscription)>,
     pub(super) settings_back: Page,
@@ -97,7 +98,9 @@ impl Root {
             m.set_local_notes(notes, cx);
             m.set_project_order(order, cx);
         });
+        let cli = cx.new(|_| crate::features::statusbar::cli::CliFeed::default());
         let subs = vec![
+            cx.observe(&cli, |_, _, cx| cx.notify()),
             cx.subscribe_in(&rail, window, |this, _, ev: &RailEvent, window, cx| match ev {
                 RailEvent::OpenSession(id) => this.open_session(id, window, cx),
                 RailEvent::OpenPalette => this.open_palette(PaletteKind::Commands, window, cx),
@@ -168,6 +171,7 @@ impl Root {
             inbox: None,
             orbit: None,
             usage: None,
+            cli,
             tool_pages: Vec::new(),
             settings: None,
             settings_back: Page::Workspace,
@@ -234,6 +238,10 @@ impl Root {
 
     pub fn settings(&self) -> Option<&Entity<SettingsView>> {
         self.settings.as_ref().map(|(v, _)| v)
+    }
+
+    pub fn cli_feed(&self) -> &Entity<crate::features::statusbar::cli::CliFeed> {
+        &self.cli
     }
 
     pub fn rail(&self) -> &Entity<RailView> {

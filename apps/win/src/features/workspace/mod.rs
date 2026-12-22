@@ -1,3 +1,4 @@
+mod cmd_target;
 mod agent_bar;
 pub mod chat;
 mod clash;
@@ -23,6 +24,7 @@ mod trail;
 mod view;
 
 pub use agent_bar::{AgentTool, reset_text};
+pub use cmd_target::CmdTarget;
 pub use side_right::SideTab;
 pub use side_view::{SideDrag, SideRightView};
 pub use tools::ToolPanes;

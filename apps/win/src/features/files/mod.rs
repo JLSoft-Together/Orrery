@@ -14,7 +14,7 @@ mod entry_render;
 pub mod filehist;
 mod explore;
 mod explore_render;
-mod goto;
+pub mod goto;
 mod http;
 mod http_env;
 mod http_model;

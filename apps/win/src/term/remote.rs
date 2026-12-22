@@ -67,6 +67,10 @@ pub(super) async fn pump(rx: async_channel::Receiver<()>, this: WeakEntity<Termi
                 s.answer_queries();
             }
             super::problem_scan::output(cx.entity_id(), &v.session, cx);
+            let done = v.session.as_ref().map(|s| s.marks().lock().take_history()).unwrap_or_default();
+            if !done.is_empty() {
+                cx.emit(super::view::TermEvent::Commands(done));
+            }
             cx.notify();
         });
         if alive.is_err() {

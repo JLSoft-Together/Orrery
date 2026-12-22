@@ -9,8 +9,8 @@ Chủ nhân: "Làm tiếp phần win". Soát bằng cách so `ui-api/src/channel
 | X1 | Devices: xem DB (`appdata-db-*`), xem / sửa / khôi phục prefs (`appdata-prefs-*`), alias, tìm máy trong mạng, nối nhiều máy, ngắt, chuyển Wi-Fi, bỏ máy, tự nối, mở app, xoá dữ liệu app, huỷ / bỏ bản quay | `features/devices/` | `x1` | sonnet | opus | XONG |
 | X2 | History: tìm prompt toàn lịch sử, timeline, mục chưa dùng, feed session đã kết thúc, xuất CSV recap | `features/history/` | `x2` | sonnet | sonnet | XONG |
 | X3 | Disk: Organize thêm / bỏ nguồn, sửa rules, junk; Agent data strip / move / undo / xoá bản gốc / bỏ / huỷ | `features/disk/` | `x3` | sonnet | opus | XONG |
-| X4 | Lịch sử lệnh của terminal (`cmdhist-*`, có guard), chip phiên bản CLI (`cli-versions`), các phím còn NO_OP | `features/workspace/`, `term/`, `features/statusbar/`, `app/keymap_cmd.rs` | `x4` | sonnet | sonnet | GIAO |
-| X5 | So hai đoạn chữ, so hai agent / giữ bên nào (`wt-compare`, `wt-file-diff`, `wt-take`), checkpoint hunk so với cây làm việc | `features/changes/`, `features/worktree/`, `features/agent/` | `x5` | sonnet | opus | CHỜ |
+| X4 | Lịch sử lệnh của terminal (`cmdhist-*`, có guard), chip phiên bản CLI (`cli-versions`), các phím còn NO_OP | `features/workspace/`, `term/`, `features/statusbar/`, `app/keymap_cmd.rs` | `x4` | sonnet | sonnet | XONG |
+| X5 | So hai đoạn chữ, so hai agent / giữ bên nào (`wt-compare`, `wt-file-diff`, `wt-take`), checkpoint hunk so với cây làm việc | `features/changes/`, `features/worktree/`, `features/agent/` | `x5` | sonnet | opus | GIAO |
 | X6 | Run: nhập config (`run-config-import`), giả lập (`run-emulators`, `run-launch-emulator`), Build check / lịch sử / so bản build (`build-*`), `apk-compare` | `features/run/` | `x6` | sonnet | sonnet | CHỜ |
 
 ## Chốt
@@ -30,3 +30,5 @@ Chủ nhân: "Làm tiếp phần win". Soát bằng cách so `ui-api/src/channel
 ## Không làm được trên mac
 
 G2, G3, G14 (cần máy Windows).
+
+X4 còn NO_OP: `wsSplitDown` (layout win chỉ có cột), `wsBookmark` (chưa có bookmark terminal), `wsAccountNext` (chưa có luồng tiếp tục pane bằng account khác), `wsDropTerm` (chưa có terminal thả xuống).

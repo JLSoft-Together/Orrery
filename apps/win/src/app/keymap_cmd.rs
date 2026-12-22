@@ -18,10 +18,12 @@ pub enum Handler {
     ShowDiff,
     GroupAdd,
     Nav(i32),
+    Outline,
+    Usages,
     Noop,
 }
 
-pub const NO_OP: &[&str] = &["wsSplitDown", "wsOutline", "wsUsages", "wsBookmark", "wsAccountNext", "wsDropTerm"];
+pub const NO_OP: &[&str] = &["wsSplitDown", "wsBookmark", "wsAccountNext", "wsDropTerm"];
 
 pub fn handler(id: &str) -> Handler {
     match id {
@@ -49,6 +51,8 @@ pub fn handler(id: &str) -> Handler {
         "wsGroupAdd" => Handler::GroupAdd,
         "wsNavBack" => Handler::Nav(-1),
         "wsNavForward" => Handler::Nav(1),
+        "wsOutline" => Handler::Outline,
+        "wsUsages" => Handler::Usages,
         _ => Handler::Noop,
     }
 }
@@ -66,6 +70,8 @@ impl Root {
             Handler::ShowDiff => self.show_diff_here(window, cx),
             Handler::GroupAdd => self.group_add(window, cx),
             Handler::Nav(step) => self.nav_trail(step, window, cx),
+            Handler::Outline => self.outline_here(cx),
+            Handler::Usages => self.usages_here(cx),
             Handler::Noop => self.not_yet(id, cx),
         }
     }

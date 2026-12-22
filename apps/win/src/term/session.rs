@@ -1,3 +1,4 @@
+use super::cmd_gate::PromptScan;
 use super::marks::SharedMarks;
 use crate::vm::launch::launch_argv;
 use alacritty_terminal::term::Config;
@@ -47,21 +48,32 @@ pub struct LocalPty(pub bool);
 
 impl gpui::Global for LocalPty {}
 
+pub type SharedPrompt = Arc<Mutex<PromptScan>>;
+
+fn feed_model(model: &Mutex<TermModel>, prompt: &Mutex<PromptScan>, bytes: &[u8]) {
+    let mut m = model.lock();
+    let at = m.feed(bytes);
+    if !at.is_empty() {
+        prompt.lock().feed(&m, &at);
+    }
+}
+
 #[derive(Clone)]
 pub struct TermFeed {
     model: Arc<Mutex<TermModel>>,
     exited: Arc<AtomicBool>,
     marks: SharedMarks,
+    prompt: SharedPrompt,
     wake: async_channel::Sender<()>,
 }
 
 impl TermFeed {
     pub fn new(cols: u16, rows: u16, wake: async_channel::Sender<()>) -> TermFeed {
-        TermFeed { model: Arc::new(Mutex::new(new_model(cols, rows))), exited: Arc::new(AtomicBool::new(false)), marks: SharedMarks::default(), wake }
+        TermFeed { model: Arc::new(Mutex::new(new_model(cols, rows))), exited: Arc::new(AtomicBool::new(false)), marks: SharedMarks::default(), prompt: SharedPrompt::default(), wake }
     }
 
     pub fn data(&self, bytes: &[u8]) {
-        self.model.lock().feed(bytes);
+        feed_model(&self.model, &self.prompt, bytes);
         let _ = self.wake.try_send(());
     }
 
@@ -85,6 +97,7 @@ pub struct TermSession {
     remote: Option<Box<dyn RemotePty>>,
     exited: Arc<AtomicBool>,
     marks: SharedMarks,
+    prompt: SharedPrompt,
     submitted: Mutex<(u64, i64)>,
 }
 
@@ -98,13 +111,13 @@ impl TermSession {
     }
 
     pub fn bytes(data: &[u8], cols: u16, rows: u16) -> TermSession {
-        let mut model = new_model(cols, rows);
-        model.feed(data);
-        TermSession::from_model(model)
+        let session = TermSession::from_model(new_model(cols, rows));
+        feed_model(&session.model, &session.prompt, data);
+        session
     }
 
     pub fn from_model(model: TermModel) -> TermSession {
-        TermSession { model: Arc::new(Mutex::new(model)), pty: None, remote: None, exited: Arc::new(AtomicBool::new(false)), marks: SharedMarks::default(), submitted: Mutex::default() }
+        TermSession { model: Arc::new(Mutex::new(model)), pty: None, remote: None, exited: Arc::new(AtomicBool::new(false)), marks: SharedMarks::default(), prompt: SharedPrompt::default(), submitted: Mutex::default() }
     }
 
     pub fn shares_model(&self) -> bool {
@@ -112,7 +125,7 @@ impl TermSession {
     }
 
     pub fn remote(feed: &TermFeed, remote: Box<dyn RemotePty>) -> TermSession {
-        TermSession { model: feed.model.clone(), pty: None, remote: Some(remote), exited: feed.exited.clone(), marks: feed.marks.clone(), submitted: Mutex::default() }
+        TermSession { model: feed.model.clone(), pty: None, remote: Some(remote), exited: feed.exited.clone(), marks: feed.marks.clone(), prompt: feed.prompt.clone(), submitted: Mutex::default() }
     }
 
     pub fn shell(cols: u16, rows: u16, cwd: Option<PathBuf>, wake: async_channel::Sender<()>) -> Result<TermSession, TermError> {
@@ -137,14 +150,20 @@ impl TermSession {
         let writer = pair.master.take_writer().map_err(|e| err(&e))?;
         let model = Arc::new(Mutex::new(new_model(cols, rows)));
         let exited = Arc::new(AtomicBool::new(false));
+        let (marks, prompt) = (SharedMarks::default(), SharedPrompt::default());
+        marks.lock().pid = child.process_id();
         let pty = Pty { writer: Mutex::new(writer), master: Mutex::new(pair.master), child: Mutex::new(child) };
-        let session = TermSession { model: model.clone(), pty: Some(pty), remote: None, exited: exited.clone(), marks: SharedMarks::default(), submitted: Mutex::default() };
-        std::thread::Builder::new().name("orrery-pty-read".into()).spawn(move || read_loop(reader, model, exited, wake)).map_err(|e| TermError::Pty(e.to_string()))?;
+        let session = TermSession { model: model.clone(), pty: Some(pty), remote: None, exited: exited.clone(), marks, prompt: prompt.clone(), submitted: Mutex::default() };
+        std::thread::Builder::new().name("orrery-pty-read".into()).spawn(move || read_loop(reader, model, prompt, exited, wake)).map_err(|e| TermError::Pty(e.to_string()))?;
         Ok(session)
     }
 
     pub fn marks(&self) -> SharedMarks {
         self.marks.clone()
+    }
+
+    pub fn prompt(&self) -> SharedPrompt {
+        self.prompt.clone()
     }
 
     pub fn model(&self) -> MutexGuard<'_, TermModel> {
@@ -229,13 +248,13 @@ impl Drop for TermSession {
     }
 }
 
-fn read_loop(mut reader: Box<dyn Read + Send>, model: Arc<Mutex<TermModel>>, exited: Arc<AtomicBool>, wake: async_channel::Sender<()>) {
+fn read_loop(mut reader: Box<dyn Read + Send>, model: Arc<Mutex<TermModel>>, prompt: SharedPrompt, exited: Arc<AtomicBool>, wake: async_channel::Sender<()>) {
     let mut buf = vec![0u8; READ_CHUNK];
     loop {
         match reader.read(&mut buf) {
             Ok(0) | Err(_) => break,
             Ok(n) => {
-                model.lock().feed(&buf[..n]);
+                feed_model(&model, &prompt, &buf[..n]);
                 if wake.try_send(()).is_err() && wake.is_closed() {
                     return;
                 }

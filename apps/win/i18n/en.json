@@ -485,6 +485,7 @@
   "side.hide": "Hide the right sidebar",
   "side.empty.title": "No project in focus",
   "side.empty.body": "Focus a pane to see its changes, files and git log",
+  "keys.CommandHistory": "Command history",
   "keys.FocusRail": "Focus the sidebar (arrows move, i peeks, Alt+arrow moves a project)",
   "keys.PaneOverview": "Pane overview",
   "keys.ReopenClosed": "Reopen closed pane",

@@ -48,7 +48,14 @@ pub fn sink(feed: TermFeed) -> TermSink {
         TermEvent::Data(bytes) => feed.data(&bytes),
         TermEvent::Exit { .. } | TermEvent::Gone | TermEvent::Closed => feed.end(),
         TermEvent::Error(e) => eprintln!("orrery-win: term hub: {e}"),
-        TermEvent::Ready { cols, rows, .. } | TermEvent::Resized { cols, rows } => feed.marks().lock().resized(cols, rows),
+        TermEvent::Ready { pid, cwd, cols, rows, .. } => {
+            let marks = feed.marks();
+            let mut m = marks.lock();
+            m.resized(cols, rows);
+            m.pid = Some(pid).filter(|p| *p > 0);
+            m.cwd = Some(cwd).filter(|c| !c.is_empty());
+        }
+        TermEvent::Resized { cols, rows } => feed.marks().lock().resized(cols, rows),
         TermEvent::Marks(delta) => {
             let marks = feed.marks();
             let mut m = marks.lock();
@@ -56,7 +63,8 @@ pub fn sink(feed: TermFeed) -> TermSink {
             if delta.running_changed {
                 m.running(delta.running);
             }
-            let changed = delta.running_changed || !delta.finished.is_empty();
+            let changed = delta.running_changed || !delta.finished.is_empty() || !delta.history.is_empty();
+            m.queue_history(delta.history);
             drop(m);
             if changed {
                 feed.wake();

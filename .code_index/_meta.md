@@ -32,3 +32,4 @@
 - 2026-12-22 win Devices: xem DB / prefs của app, alias, tìm và nối máy, xoá dữ liệu app; win-tools.md
 - 2026-12-22 win History: tìm prompt, timeline, chưa dùng, session đã kết thúc, CSV recap; win-history.md
 - 2026-12-22 win Disk: Organize (nguồn, rules, tự động, hoàn tác, rác) và Agent data (strip, move, undo, xoá bản gốc, bỏ, huỷ) thành view riêng `vm/disk_organize.rs`, `vm/disk_agent.rs`; win-tools.md
+- 2026-12-22 win: lịch sử lệnh terminal Ctrl+Shift+H (`features/cmdhist`, guard `term/cmd_gate.rs`), chip CLI cũ (`statusbar/cli.rs`), phím outline / usages; win-host-term.md

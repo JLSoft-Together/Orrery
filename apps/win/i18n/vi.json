@@ -485,6 +485,7 @@
   "side.hide": "Ẩn sidebar phải",
   "side.empty.title": "Chưa có project đang focus",
   "side.empty.body": "Chọn một pane để xem thay đổi, files và Git log của project",
+  "keys.CommandHistory": "Lịch sử lệnh",
   "keys.FocusRail": "Chuyển sang cột trái (mũi tên để đi, i để xem nhanh, Alt+mũi tên đổi thứ tự project)",
   "keys.PaneOverview": "Tổng quan pane",
   "keys.ReopenClosed": "Mở lại pane vừa đóng",

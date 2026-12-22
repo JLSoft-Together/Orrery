@@ -105,7 +105,7 @@ fn nav_without_history_and_unbuilt_commands_toast_instead_of_staying_silent(cx: 
     press(&root, cx, "wsNavBack");
     let first = toasts(&root, cx);
     assert_eq!(first.len(), 1);
-    root.update_in(cx, |r, window, cx| r.run_cmd("wsOutline", window, cx));
+    root.update_in(cx, |r, window, cx| r.run_cmd("wsBookmark", window, cx));
     cx.run_until_parked();
     assert_eq!(toasts(&root, cx).len(), 1);
     assert_ne!(toasts(&root, cx), first);

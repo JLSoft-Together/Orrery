@@ -1,5 +1,8 @@
 use parking_lot::Mutex;
 use std::sync::Arc;
+use term_core::history::CmdEntry;
+
+pub const HISTORY_QUEUE_MAX: usize = 200;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct CmdMark {
@@ -14,6 +17,9 @@ pub struct PaneMarks {
     pub last: Option<CmdMark>,
     pub running: Option<u64>,
     pub finished: u64,
+    pub pid: Option<u32>,
+    pub cwd: Option<String>,
+    pub history: Vec<CmdEntry>,
 }
 
 impl PaneMarks {
@@ -32,6 +38,16 @@ impl PaneMarks {
 
     pub fn running(&mut self, now: Option<u64>) {
         self.running = now;
+    }
+
+    pub fn queue_history(&mut self, list: impl IntoIterator<Item = CmdEntry>) {
+        self.history.extend(list);
+        let extra = self.history.len().saturating_sub(HISTORY_QUEUE_MAX);
+        self.history.drain(..extra);
+    }
+
+    pub fn take_history(&mut self) -> Vec<CmdEntry> {
+        std::mem::take(&mut self.history)
     }
 
     pub fn failed_last(&self) -> bool {

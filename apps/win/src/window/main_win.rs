@@ -322,6 +322,7 @@ pub fn run(opts: StartOpts) {
             #[cfg(not(feature = "host"))]
             crate::boot::single::publish();
             attach_wiring(&root, wiring, window, cx);
+            root.update(cx, |r, cx| r.start_cli_poll(cx));
             apply_start_layout(&root, &opts2, window, cx);
             if matches!(opts2.source, SourceKind::Core) && !cfg!(feature = "e2e") {
                 root.update(cx, |r, cx| r.sweep_variants(cx));

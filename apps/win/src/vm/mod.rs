@@ -4,6 +4,7 @@ pub mod bug_report;
 pub mod cache;
 pub mod channels;
 pub mod clash;
+pub mod cmd_history;
 pub mod agent_jobs;
 pub mod commands;
 pub mod comments;

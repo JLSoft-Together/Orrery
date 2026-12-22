@@ -65,6 +65,8 @@ pub fn statusbar(
     on_usage: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static,
     share_on: bool,
     on_share: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static,
+    cli_outdated: bool,
+    on_cli: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static,
     cx: &App,
 ) -> Stateful<Div> {
     let (st, key) = conn_status(&vm.conn);
@@ -95,6 +97,7 @@ pub fn statusbar(
         })
         .child(kit::status_label(st, conn_text, cx))
         .when_some(crate::vm::setup_chip::shown(cx).zip(crate::vm::setup_chip::opener(cx)), |b, (n, open)| b.child(item(cx).id("sbar-setup").debug_selector(|| "status-bar.setup".into()).cursor_pointer().on_click(move |_, w, cx| open(w, cx)).child(kit::status_label(Status::Waiting, t_args(cx, "w6.setup.chip", &[("n", n.to_string())]), cx))))
+        .when(cli_outdated, |b| b.child(item(cx).id("sbar-cli").debug_selector(|| "status-bar.cli".into()).cursor_pointer().on_click(on_cli).tooltip(kit::tip(t(cx, "x4.cli.chipHelp"))).child(kit::status_label(Status::Waiting, t(cx, "x4.cli.chip"), cx))))
         .child(share_chip(share_on, on_share, cx))
         .child(
             item(cx)

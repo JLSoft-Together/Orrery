@@ -25,6 +25,10 @@ public enum SettingsFixtures {
                 .object(["deviceId": .string("m2"), "name": .string("Studio Mac"), "platform": .string("macos"), "state": .string("idle"), "role": .string("view")]),
             ]),
         ]),
+        "ccm:remote-install": .object([
+            "ok": .bool(true), "apk": .object(["name": .string("orrery-remote.apk"), "size": .number(18_874_368)]),
+            "source": .string("bundled"), "version": .string("1.2.0"), "missing": .bool(false), "running": .bool(true),
+        ]),
         "ccm:remote-guard": .object(["ok": .bool(true), "state": .object([
             "blocked": .array([
                 .object(["key": .string("203.0.113.9"), "source": .string("relay"), "why": .string("code"), "count": .number(5), "until": .null]),

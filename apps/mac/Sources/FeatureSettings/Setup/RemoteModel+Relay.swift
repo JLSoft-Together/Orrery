@@ -89,6 +89,23 @@ extension RemoteModel {
         }
     }
 
+    func clipboardRelay() async {
+        guard desk.idle else { return }
+        let mine = desk.epoch
+        let reply = await desk.run("ccm:remote-relay-clipboard", [], keep: ["pick_account"]) { code in
+            code == "none" ? SetupNote("m4b.relay.clipNone") : Self.failure(code)
+        }
+        guard mine == desk.epoch else { return }
+        guard let reply else { return await reloadRelay() }
+        relayQuickPick = false
+        relayAccounts = RelayAccount.list(reply)
+        if relayAccounts.count == 1 {
+            await deployRelay(relayAccounts[0].id)
+        } else {
+            await reloadRelay()
+        }
+    }
+
     func quickRelay() async {
         guard desk.idle else { return }
         let mine = desk.epoch

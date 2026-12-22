@@ -9,7 +9,7 @@ struct RemoteExtraGroups: View {
         let remote = model.remote
         SetGroup(L.s("m4b.push.title")) {
             SetupGate(store: model.channels, channel: "ccm:remote-push-status", rows: 3) {
-                PushBlock(remote: remote)
+                PushBlock(remote: remote, pick: { model.pickPushFiles() })
             }
             .settingsFlash(model.flash == "remotePush")
         }
@@ -25,6 +25,12 @@ struct RemoteExtraGroups: View {
             }
             .settingsFlash(model.flash == "remoteRelay")
         }
+        SetGroup(L.s("m4b.install.title")) {
+            SetupGate(store: model.channels, channel: "ccm:remote-install", rows: 3) {
+                InstallBlock(remote: remote)
+            }
+            .settingsFlash(model.flash == "remoteApk")
+        }
         SetGroup(L.s("m4b.apk.title")) {
             SetupGate(store: model.channels, channel: "ccm:run-sessions", rows: 2) {
                 ApkBlock(remote: remote)
@@ -36,12 +42,20 @@ struct RemoteExtraGroups: View {
 
 struct PushBlock: View {
     let remote: RemoteModel
+    var pick: () -> Void = {}
 
     var body: some View {
         let push = remote.pushState
         SetupNoteLine(desk: remote.desk)
         SettingsRow(L.s("m4b.push.configured"), detail: push.project ?? L.s("m4b.push.setupHint")) { YesNo(on: push.configured) }
         if let e = push.error { InlineNote(L.f("m4.remote.failed", e), tone: .status(.error), icon: .error) }
+        FlowRow {
+            KitButton(L.s(push.configured ? "m4b.push.replace" : "m4b.push.setup"), icon: .secret, disabled: !remote.desk.idle, id: "remote-push-setup") { pick() }
+            if push.configured {
+                KitButton(L.s("m4b.push.remove"), icon: .trash, variant: .danger, disabled: !remote.desk.idle, id: "remote-push-remove") { remote.ask(.removePush) }
+            }
+        }
+        .padding(.vertical, Space.sm)
         if remote.phones.isEmpty { SetupHint(L.s("m4b.push.noPhones")) }
         ForEach(remote.phones) { phone($0, push) }
     }
@@ -167,8 +181,11 @@ struct RelayBlock: View {
             }
             .padding(.vertical, Space.sm)
         } else {
-            KitButton(L.s("m4b.relay.on"), icon: .globe, variant: .primary, disabled: !idle, id: "remote-relay-on") { remote.ask(.relayQuick) }
-                .padding(.vertical, Space.sm)
+            FlowRow {
+                KitButton(L.s("m4b.relay.on"), icon: .globe, variant: .primary, disabled: !idle, id: "remote-relay-on") { remote.ask(.relayQuick) }
+                KitButton(L.s("m4b.relay.clip"), icon: .copy, disabled: !idle, id: "remote-relay-clip") { remote.ask(.relayClipboard) }
+            }
+            .padding(.vertical, Space.sm)
             SetupHint(L.s("m4b.relay.tokenHelp"))
             HStack(spacing: Space.md) {
                 KitSecretField(L.s("m4b.relay.tokenHint"), text: $remote.relayToken, id: "remote-relay-token") { remote.askRelayToken() }
@@ -194,5 +211,56 @@ struct ApkBlock: View {
         }
         KitButton(L.s("m4b.apk.refresh"), icon: .refresh, variant: .ghost, id: "remote-apk-refresh") { Task { await remote.reloadApks() } }
             .padding(.vertical, Space.sm)
+    }
+}
+
+struct InstallBlock: View {
+    let remote: RemoteModel
+
+    var body: some View {
+        let apk = remote.installState
+        SetupNoteLine(desk: remote.desk)
+        ValueRow(title: L.s("m4b.install.file"), value: apk.file ?? L.s("m4b.install.none"))
+        if !apk.version.isEmpty { ValueRow(title: L.s("m4b.install.version"), value: apk.version) }
+        if let source = apk.source { ValueRow(title: L.s("m4b.install.source"), value: L.s("m4b.install.src.\(source)")) }
+        if apk.missing { InlineNote(L.s("m4b.install.missing"), tone: .status(.waiting), icon: .waiting).padding(.vertical, Space.sm) }
+        if !apk.running { SetupHint(L.s("m4b.install.needOn")) }
+        if let live = remote.installLive {
+            ClockReader { now in
+                if live.exp > now.timeIntervalSince1970 { page(live, left: Int(live.exp - now.timeIntervalSince1970)) }
+            }
+        }
+        buttons(apk)
+    }
+
+    private func page(_ live: InstallLive, left: Int) -> some View {
+        VStack(spacing: Space.md) {
+            KitQR(live.links[0], name: "phone-apk", fixedContrast: true)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(L.s("m4b.install.alt"))
+            KitText(L.s("m4b.install.scan"), .small, tone: .secondary, lines: 3)
+            ForEach(live.links, id: \.self) { link in
+                Text(verbatim: link).font(TypeStyle.monoSmall.font).textSelection(.enabled)
+            }
+            Chip(L.f("m4b.install.left", SetupText.clock(left)), icon: .waiting, tone: .status(.waiting))
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, Space.lg)
+    }
+
+    private func buttons(_ apk: InstallState) -> some View {
+        let idle = remote.desk.idle
+        return FlowRow {
+            if remote.installLive != nil {
+                KitButton(L.s("m4b.install.stop"), icon: .stop, variant: .danger, id: "remote-install-stop") { Task { await remote.stopInstall() } }
+            } else {
+                KitButton(L.s("m4b.install.start"), icon: .phone, variant: .primary, disabled: !idle || apk.name == nil || !apk.running, id: "remote-install-start") { Task { await remote.startInstall() } }
+            }
+            KitButton(L.s("m4b.install.pick"), icon: .folder, disabled: !idle, id: "remote-install-pick") { Task { await remote.pickInstallApk() } }
+            if apk.source == "custom" || apk.missing {
+                KitButton(L.s("m4b.install.clear"), variant: .ghost, disabled: !idle, id: "remote-install-clear") { Task { await remote.clearInstallApk() } }
+            }
+        }
+        .padding(.vertical, Space.sm)
     }
 }

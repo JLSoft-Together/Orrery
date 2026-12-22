@@ -52123,6 +52123,412 @@
         "en": { "stringUnit": { "state": "translated", "value": "has unsaved files" } },
         "vi": { "stringUnit": { "state": "translated", "value": "có file chưa lưu" } }
       }
+    },
+    "m4b.push.setup": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Set up push" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Cài push" } }
+      }
+    },
+    "m4b.push.replace": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Replace Firebase files" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Thay file Firebase" } }
+      }
+    },
+    "m4b.push.pickGs": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Choose google-services.json" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Chọn google-services.json" } }
+      }
+    },
+    "m4b.push.pickSa": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Choose the Firebase service account JSON" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Chọn file JSON service account Firebase" } }
+      }
+    },
+    "m4b.push.setupDone": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Push is set up." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đã cài push." } }
+      }
+    },
+    "m4b.push.remove": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Remove push" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Gỡ push" } }
+      }
+    },
+    "m4b.push.removeTitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Remove push setup?" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Gỡ cài đặt push?" } }
+      }
+    },
+    "m4b.push.removeBody": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "The Firebase key is deleted from the keychain and phones stop getting notifications until you set it up again." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Khoá Firebase bị xoá khỏi keychain, điện thoại không nhận thông báo nữa cho tới khi cài lại." } }
+      }
+    },
+    "m4b.err.file_missing": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Could not read the chosen file." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Không đọc được file đã chọn." } }
+      }
+    },
+    "m4b.err.file_too_big": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "The chosen file is larger than 100 KB." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "File đã chọn lớn hơn 100 KB." } }
+      }
+    },
+    "m4b.err.bad_json": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "The chosen file is not a valid Firebase JSON file." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "File đã chọn không phải file JSON Firebase hợp lệ." } }
+      }
+    },
+    "m4b.err.bad_service_account": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "The service account file is not valid." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "File service account không hợp lệ." } }
+      }
+    },
+    "m4b.err.no_android_client": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "google-services.json has no client for the Orrery Remote Android app." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "google-services.json không có client cho app Android Orrery Remote." } }
+      }
+    },
+    "m4b.err.mismatch_project": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "The two files belong to different Firebase projects." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Hai file thuộc hai project Firebase khác nhau." } }
+      }
+    },
+    "m4b.install.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Phone app APK" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "APK app điện thoại" } }
+      }
+    },
+    "m4b.install.file": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "APK file" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "File APK" } }
+      }
+    },
+    "m4b.install.none": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "No APK found" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Không tìm thấy APK" } }
+      }
+    },
+    "m4b.install.version": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Version" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Phiên bản" } }
+      }
+    },
+    "m4b.install.source": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Source" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Nguồn" } }
+      }
+    },
+    "m4b.install.src.custom": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Picked file" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "File đã chọn" } }
+      }
+    },
+    "m4b.install.src.bundled": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Bundled" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đi kèm app" } }
+      }
+    },
+    "m4b.install.src.release": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Release download" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Tải bản release" } }
+      }
+    },
+    "m4b.install.src.dev": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Dev build" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Bản dev" } }
+      }
+    },
+    "m4b.install.missing": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "The picked APK file is gone. Pick it again or use the default one." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "File APK đã chọn không còn. Chọn lại hoặc dùng bản mặc định." } }
+      }
+    },
+    "m4b.install.needOn": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Turn on Remote to send the APK to a phone." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Bật Remote để gửi APK cho điện thoại." } }
+      }
+    },
+    "m4b.install.pick": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Pick APK" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Chọn APK" } }
+      }
+    },
+    "m4b.install.clear": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Use default" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Dùng mặc định" } }
+      }
+    },
+    "m4b.install.start": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Show download link" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Hiện link tải" } }
+      }
+    },
+    "m4b.install.stop": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Stop" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Dừng" } }
+      }
+    },
+    "m4b.install.alt": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "QR code of the APK download link" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Mã QR link tải APK" } }
+      }
+    },
+    "m4b.install.scan": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Scan or open a link on a phone on the same network. One-time link; leaving this page turns it off." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Quét hoặc mở link trên điện thoại cùng mạng. Link dùng 1 lần; rời trang này thì link tắt." } }
+      }
+    },
+    "m4b.install.left": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "%@ left" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Còn %@" } }
+      }
+    },
+    "m4b.install.err.apk": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "The APK file cannot be used." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Không dùng được file APK này." } }
+      }
+    },
+    "m4b.install.err.noAddress": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "No network address for the phone to reach. Check the network and try again." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Không có địa chỉ mạng để điện thoại truy cập. Kiểm tra mạng rồi thử lại." } }
+      }
+    },
+    "m4b.relay.clip": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Use token from clipboard" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Dùng token từ clipboard" } }
+      }
+    },
+    "m4b.relay.clipNone": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "No Cloudflare API token on the clipboard." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Clipboard không có API token Cloudflare." } }
+      }
+    },
+    "n2.wt.cfg.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Worktree settings file" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "File cấu hình worktree" } }
+      }
+    },
+    "n2.wt.cfg.open": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "worktree.json" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "worktree.json" } }
+      }
+    },
+    "n2.wt.cfg.none": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "This project has no .orrery/worktree.json. Create one from the suggestion, then edit it." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Project chưa có .orrery/worktree.json. Tạo file từ gợi ý rồi sửa sau." } }
+      }
+    },
+    "n2.wt.cfg.create": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Create file" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Tạo file" } }
+      }
+    },
+    "n2.wt.cfg.created": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Wrote %@" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đã ghi %@" } }
+      }
+    },
+    "n2.wt.cfg.setup": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Setup commands" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Lệnh setup" } }
+      }
+    },
+    "n2.wt.cfg.cleanup": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Cleanup commands" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Lệnh dọn" } }
+      }
+    },
+    "n2.wt.cfg.pending": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Not approved" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Chưa duyệt" } }
+      }
+    },
+    "n2.wt.cfg.approved": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Approved" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đã duyệt" } }
+      }
+    },
+    "n2.wt.cfg.approve": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Approve" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Duyệt" } }
+      }
+    },
+    "n2.wt.cfg.done": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Commands approved." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đã duyệt lệnh." } }
+      }
+    },
+    "n2.wt.cfg.changed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "The file changed. Read the commands again before approving." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "File đã đổi. Đọc lại lệnh trước khi duyệt." } }
+      }
+    },
+    "n2.wt.cfg.noCommands": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "The file has no commands." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "File không có lệnh nào." } }
+      }
+    },
+    "n2.wt.check.addScript": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Add check script" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Thêm lệnh kiểm" } }
+      }
+    },
+    "n2.wt.check.scriptHint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Command that checks this worktree" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Lệnh kiểm worktree này" } }
+      }
+    },
+    "n2.wt.check.save": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Save" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Lưu" } }
+      }
+    },
+    "n2.wt.check.edit": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Edit" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Sửa" } }
+      }
+    },
+    "n2.wt.check.run": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Run check" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Chạy kiểm" } }
+      }
+    },
+    "n2.wt.check.running": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Check running" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đang kiểm" } }
+      }
+    },
+    "n2.wt.check.passed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Check passed" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Kiểm đạt" } }
+      }
+    },
+    "n2.wt.check.changed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "The check script or commit changed. Read it again before running." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Lệnh kiểm hoặc commit đã đổi. Đọc lại trước khi chạy." } }
+      }
+    },
+    "n2.wt.check.tab": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Check %@" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Kiểm %@" } }
+      }
     }
   },
   "version": "1.0"

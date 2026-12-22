@@ -35,8 +35,18 @@ Chủ nhân 22/12: "Làm tiếp mac". Làm trên máy mac, mỗi lúc 1 subagent
 | M7 | Disk: Organize, dữ liệu agent | M6 | XONG |
 | M8 | So sánh hai đoạn chữ, hai worktree; outline / usages | M1, M3 | XONG. Còn hở: cây YAML, F12 chỉ chạy khi đang sửa file, "Dừng" tìm kiếm chỉ bỏ kết quả |
 | M9 | Agent tools: extensions, quyền, ghi chú, memory doctor | M0 | XONG. Còn hở: `unity`, `godot-editor`, `godot-funplay` chưa có trong danh mục; tab shell tự gõ `claude` không có chip chờ limit |
-| M11 | Ngoài các gói trên: khôi phục backup, bug report, onboarding statusline / hooks, preview Layout / Flutter | M1b | XONG MỘT PHẦN: khôi phục backup, báo lỗi, quyền thư mục, hộp bật statusline / hooks. Xem trước Layout / drawable / Flutter trong pane Files đã có (9-patch chỉ xem ảnh thô, không huỷ được khi đang tải). Còn: sao lưu / khôi phục phần Giao diện và Cài đặt trên mac |
+| M11 | Ngoài các gói trên: khôi phục backup, bug report, onboarding statusline / hooks, preview Layout / Flutter | M1b | XONG: khôi phục backup, báo lỗi, quyền thư mục, hộp bật statusline / hooks. Xem trước Layout / drawable / Flutter trong pane Files đã có (9-patch chỉ xem ảnh thô, không huỷ được khi đang tải). Sao lưu / khôi phục Giao diện và Cài đặt đã có |
 | M10 | Test cả bộ, đóng gói dmg Preview, chủ nhân thử | tất cả | Test 2269, 0 lỗi; dmg Preview arm64 đóng gói được (Xcode 27.3 cần `ARCHS=` và `-skipPackagePluginValidation`, chủ nhân cho phép 23/12). Còn: chủ nhân thử app thật, dmg x64 chưa chạy |
+
+## Đợt cuối (23/12, chủ nhân: "làm liên tục đến sáng cho xong phần mac, em toàn quyền quyết định")
+
+| Gói | Nội dung | Model | Trạng thái |
+|---|---|---|---|
+| N1 | Run: toolchain, script, thư viện, env, i18n, lịch sử, HTTP | sonnet | ĐANG LÀM |
+| N2 | Firebase, trang APK, worktree.json, Git tự làm mới, chip CI / limit | sonnet | ĐANG LÀM |
+| N3 | Sunburst, dữ liệu agent, YAML, F12, kênh lẻ | sonnet | |
+| N4 | Soát lại devtools, terminal, rail / Orbit / Inbox, History / Usage, Settings so với Windows; sửa phần thiếu | sonnet | |
+| N5 | Chạy app bản QA trong sandbox e2e, sửa lỗi, đóng lại dmg, handoff | main | |
 
 ## Luật
 

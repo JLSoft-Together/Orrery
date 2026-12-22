@@ -36,7 +36,9 @@ struct StatusBarView: View {
         .kitSurface(.chrome)
         .onChange(of: app.clock.now, initial: true) { old, now in
             if ramMB == 0 || now.timeIntervalSince(old) >= 30 || app.clock.ticks % 3 == 0 { ramMB = Self.footprintMB() }
+            if NSApp?.occlusionState.contains(.visible) == true { app.followStatus() }
         }
+        .onChange(of: app.focusedLocalCwd) { app.followStatus() }
         .task { await app.shell.loadAccounts(app.channels) }
         .task {
             while !Task.isCancelled {

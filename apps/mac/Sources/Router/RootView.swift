@@ -45,7 +45,10 @@ public struct RootView: View {
         .themed(app.theme)
         .environment(app.clock)
         .preferredColorScheme(app.theme.palette.isDark ? .dark : .light)
-        .onChange(of: app.monitor.state, initial: true) { app.refresh() }
+        .onChange(of: app.monitor.state, initial: true) {
+            app.refresh()
+            Task { await app.followShellLimits() }
+        }
         .onChange(of: app.monitor.isStale) { app.refresh() }
         .onChange(of: app.worktrees.table) { app.refresh() }
         .onChange(of: app.workspace.layout) { app.pushCoreContexts() }

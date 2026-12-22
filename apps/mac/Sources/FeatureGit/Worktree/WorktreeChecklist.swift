@@ -13,6 +13,7 @@ public struct WorktreeChecklist: Sendable, Equatable {
     public var script: String
     public var state: String
     public var stale: Bool
+    public var head: String = ""
 
     public var open: Int { items.filter { !$0.done }.count }
     public var checkBad: Bool { !script.isEmpty && (state == "fail" || (state == "pass" && stale)) }
@@ -25,13 +26,13 @@ public struct WorktreeChecklist: Sendable, Equatable {
                 i["id"]?.string.map { ChecklistItem(id: $0, text: i["text"]?.string ?? "", done: i["done"]?.bool ?? false) }
             } ?? [],
             script: v["check"]?["script"]?.string ?? "", state: v["check"]?["state"]?.string ?? "idle",
-            stale: !checked.isEmpty && checked != head
+            stale: !checked.isEmpty && checked != head, head: head
         )
     }
 }
 
 extension WorktreeModel {
-    private func checklist(_ row: WorktreeRow, _ extra: [String: JSONValue]) async -> Result<JSONValue, CoreOpError> {
+    func checklist(_ row: WorktreeRow, _ extra: [String: JSONValue]) async -> Result<JSONValue, CoreOpError> {
         var req: [String: JSONValue] = ["dir": .string(row.root), "wt": .string(row.path)]
         req.merge(extra) { _, new in new }
         return await request("ccm:checklist", req, ask: false)
@@ -53,7 +54,7 @@ extension WorktreeModel {
         checklistOpen = checklistOpen == row.path ? nil : row.path
     }
 
-    private func edit(_ row: WorktreeRow, _ extra: [String: JSONValue]) async -> Bool {
+    func edit(_ row: WorktreeRow, _ extra: [String: JSONValue]) async -> Bool {
         let mine = seq
         let reply = await checklist(row, extra)
         guard mine == seq else { return false }
@@ -134,10 +135,39 @@ struct WorktreeChecklistView: View {
             }
             if model.checklistOpen == row.path {
                 ForEach(list?.items ?? []) { item in line(item) }
+                script(list)
                 HStack(spacing: Space.sm) {
                     KitTextField(L.s("m12.wt.check.hint"), text: $model.checklistDraft, icon: .plus, id: "m12.wt.check.add") { Task { await model.addItem(row) } }
                     KitButton(L.s("m12.wt.check.add")) { Task { await model.addItem(row) } }
                 }
+            }
+        }
+    }
+
+    @ViewBuilder private func script(_ list: WorktreeChecklist?) -> some View {
+        let text = list?.script ?? ""
+        let running = model.checking.contains(row.path)
+        if model.scriptEditing == row.path {
+            HStack(spacing: Space.sm) {
+                KitTextField(L.s("n2.wt.check.scriptHint"), text: $model.scriptDraft, icon: .run, id: "n2.wt.check.script") { Task { await model.saveScript(row) } }
+                KitButton(L.s("action.cancel"), variant: .ghost) { model.cancelScript() }
+                KitButton(L.s("n2.wt.check.save"), id: "n2.wt.check.save.\(row.name)") { Task { await model.saveScript(row) } }
+            }
+        } else if text.isEmpty {
+            KitButton(L.s("n2.wt.check.addScript"), icon: .plus, variant: .ghost, id: "n2.wt.check.addScript.\(row.name)") { model.editScript(row) }
+        } else {
+            let runnable = WorktreeScript.runnable([text])
+            WorktreeCommands(commands: [text])
+            if !runnable { InlineNote(L.s("m12.wt.cmd.hidden"), tone: .status(.error), icon: .error) }
+            HStack(spacing: Space.sm) {
+                if running {
+                    RemoteStatusLabel(status: .working, text: L.s("n2.wt.check.running"))
+                } else if list?.state == "pass", list?.stale == false {
+                    RemoteStatusLabel(status: .done, text: L.s("n2.wt.check.passed"))
+                }
+                Spacer(minLength: 0)
+                KitButton(L.s("n2.wt.check.edit"), variant: .ghost, disabled: running) { model.editScript(row) }
+                KitButton(L.s("n2.wt.check.run"), icon: .run, disabled: running || !runnable || model.runCheck == nil, id: "n2.wt.check.run.\(row.name)") { Task { await model.runScript(row) } }
             }
         }
     }

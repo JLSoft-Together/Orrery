@@ -32,7 +32,9 @@ extension AppModel {
 
     public func header(for tab: PaneTab) -> PaneHeaderInfo {
         guard let ref = tab.session, let t = session(ref) else {
-            return PaneHeaderInfo(machine: machineName, project: Format.lastPathComponent(tab.cwd), branch: nil, status: nil)
+            var info = PaneHeaderInfo(machine: machineName, project: Format.lastPathComponent(tab.cwd), branch: nil, status: nil)
+            if tab.session == nil, tab.source == .shell { info.limitResetsAt = toolModels.limits.byTab[tab.id] }
+            return info
         }
         let name = machine(ref.machine)?.name ?? ref.machine
         let changes = ref.isLocal && t.status != .working ? t.diff?.files : nil

@@ -7,12 +7,22 @@ public struct WorktreeConfig: Sendable, Equatable {
     public var cleanup: [String]
     public var errors: [String]
     public var setupApproved: Bool
+    public var cleanupApproved: Bool
+    public var path: String
+    public var suggest: [String]
+
+    public func commands(_ kind: WorktreeKind) -> [String] { kind == .setup ? setup : cleanup }
+
+    public func pending(_ kind: WorktreeKind) -> Bool {
+        !commands(kind).isEmpty && !(kind == .setup ? setupApproved : cleanupApproved)
+    }
 
     static func parse(_ v: JSONValue) -> WorktreeConfig {
         WorktreeConfig(
             exists: v["exists"]?.bool ?? false, setup: v["setup"]?.array?.compactMap(\.string) ?? [],
             cleanup: v["cleanup"]?.array?.compactMap(\.string) ?? [], errors: v["errors"]?.array?.compactMap(\.string) ?? [],
-            setupApproved: v["setupApproved"]?.bool ?? false
+            setupApproved: v["setupApproved"]?.bool ?? false, cleanupApproved: v["cleanupApproved"]?.bool ?? false,
+            path: v["path"]?.string ?? "", suggest: v["suggest"]?.array?.compactMap(\.string) ?? []
         )
     }
 }

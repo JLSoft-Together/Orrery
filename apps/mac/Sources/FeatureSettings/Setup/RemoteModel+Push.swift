@@ -14,6 +14,23 @@ public struct PushState: Sendable, Equatable {
 }
 
 extension RemoteModel {
+    public func setupPush(_ files: PushFiles) async {
+        guard desk.idle else { return }
+        let mine = desk.epoch
+        let done = await act(PushFiles.channel, files.args)
+        guard mine == desk.epoch else { return }
+        await store.fetch(Self.push)
+        if done { desk.say(SetupNote("m4b.push.setupDone", ok: true)) }
+    }
+
+    func removePush() async {
+        guard desk.idle else { return }
+        let mine = desk.epoch
+        await act("ccm:remote-push-remove", [])
+        guard mine == desk.epoch else { return }
+        await store.fetch(Self.push)
+    }
+
     static let push = "ccm:remote-push-status"
 
     public var pushState: PushState { PushState(store.value(Self.push)) }

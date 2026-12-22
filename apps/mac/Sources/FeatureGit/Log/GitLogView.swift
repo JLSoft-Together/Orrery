@@ -30,6 +30,7 @@ public struct GitLogView: View {
         .kitSurface(.surface)
         .background { LogKeyMonitor { event, scope in model.handleKey(event, in: scope) } }
         .overlay { GitLogRefsDialogs(refs: model.refsModel) }
+        .overlay { GitRangeDialog(model: model.rangeModel) { hash in model.pickRange(hash) } }
         .overlay { if let push = model.push { GitPushDialog(model: push) } }
         .overlay { if let remote = model.remote { RemoteDialog(model: remote) } }
         .overlay { if let worktrees = model.worktrees { WorktreeDialog(model: worktrees) } }
@@ -46,6 +47,7 @@ public struct GitLogView: View {
             KitText(L.s("log.title"), .smallStrong)
             KitText(model.snap.root ?? model.repo, .small, tone: .tertiary, truncation: .middle)
             Spacer(minLength: Space.md)
+            KitButton(L.s("m12.range.button"), icon: .branch, variant: .ghost, disabled: model.snap.root == nil, id: "git.log.range") { Task { await model.openRange() } }
             if let remote = model.remote { RemoteToolbar(remote: remote) }
             if let worktrees = model.worktrees {
                 KitButton(L.s("m3.wt.title"), icon: .worktree, variant: .ghost, disabled: model.snap.root == nil, id: "git.log.worktrees") { Task { await worktrees.show() } }

@@ -90,7 +90,16 @@ extension GitLogModel {
         diffPhase = .loading
         currentBlock = 0
         diffExpanded = []
+        logPicture = nil
         let root = snap.root ?? repo
+        if PictureRules.applies(file.path) {
+            diffText = ""
+            diffInline = .empty
+            diffSplit = .empty
+            diffItems = []
+            loadPicture(root: root, hash: hash, file: file, token: diffToken)
+            return
+        }
         Task { [weak self] in
             let res = await Task.detached(priority: .userInitiated) { GitLogEngine.diff(root: root, hash: hash, file: file) }.value
             guard let self, mine == self.diffToken else { return }

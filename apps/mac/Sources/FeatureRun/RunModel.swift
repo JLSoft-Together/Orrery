@@ -35,6 +35,7 @@ public final class RunModel {
     public private(set) var busy = false
     public var sheet: RunSheet?
     public private(set) var problems = RunProblems()
+    public private(set) var logRefs: [LogRef] = []
     @ObservationIgnored public internal(set) var sheetTask: Task<Void, Never>?
     @ObservationIgnored var releaseModel: ReleaseBuildModel?
     @ObservationIgnored public private(set) var loading: Task<Void, Never>?
@@ -80,6 +81,7 @@ public final class RunModel {
         configs = .idle
         devices = .idle
         history = .idle
+        logRefs = []
         sheet = nil
         configId = nil
         deviceId = nil
@@ -115,6 +117,7 @@ public final class RunModel {
         error = nil
         busy = true
         logBuffer.clear()
+        logRefs = []
         refreshLog()
         let r = await hub.call("ccm:run-start", RunDTO.startArgs(root: root, configId: cfg, deviceId: deviceId))
         busy = false
@@ -138,6 +141,7 @@ public final class RunModel {
 
     public func clearLog() {
         logBuffer.clear()
+        logRefs = []
         refreshLog()
     }
 
@@ -151,6 +155,9 @@ public final class RunModel {
 
     public func push(_ lines: [RunLogLine]) {
         logBuffer.append(lines)
+        if let s = tracker.current, !["flutter", "android"].contains(s.type), !s.cwd.isEmpty, s.cwd == cwd {
+            LogRef.add(lines.map(\.text), root: s.cwd, into: &logRefs)
+        }
         refreshLog()
     }
 
@@ -185,6 +192,10 @@ public final class RunModel {
 extension RunModel {
     public func clearProblems() {
         guard let root = cwd else { return }
+        clearProblems(under: root)
+    }
+
+    public func clearProblems(under root: String) {
         problems.clear(under: root)
     }
 }

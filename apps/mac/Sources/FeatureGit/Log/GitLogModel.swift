@@ -34,6 +34,8 @@ public final class GitLogModel {
     public var popupBlock: Int?
     public var note: GitNote?
     public let refsModel: GitLogRefsModel
+    public let rangeModel: GitRangeModel
+    public internal(set) var logPicture: ChangePicture?
     public let push: GitPushModel?
     public let remote: RemoteModel?
     public let worktrees: WorktreeModel?
@@ -63,12 +65,13 @@ public final class GitLogModel {
         static let layout = "ccm.mac.log.v1.layout"
     }
 
-    public init(repo: String, defaults: UserDefaults = .standard, watcher: any RepoWatching = NoRepoWatcher(), ops: any GitBranchOperating = ProcessGitSource(timeout: 15), channels: (any Channels)? = nil, git: any GitSource = ProcessGitSource()) {
+    public init(repo: String, defaults: UserDefaults = .standard, watcher: any RepoWatching = NoRepoWatcher(), ops: any GitBranchOperating = ProcessGitSource(timeout: 15), channels: (any Channels)? = nil, git: any GitSource = ProcessGitSource(), ranges: any GitRangeReading = ProcessGitSource(timeout: 15)) {
         self.repo = repo
         self.defaults = defaults
         self.watcher = watcher
         refsModel = GitLogRefsModel(defaults: defaults, ops: ops)
         engine = GitLogEngine(cwd: repo)
+        rangeModel = GitRangeModel(source: ranges)
         push = channels.map { GitPushModel(core: CoreRepo(channels: $0, cwd: repo)) }
         remote = channels.map { RemoteModel(channels: $0) }
         worktrees = channels.map { WorktreeModel(channels: $0, git: git) }
@@ -220,6 +223,7 @@ public final class GitLogModel {
         if let root = s.root, let head = s.head {
             remote?.setRepo(root: root, branch: head.branch)
             worktrees?.setRepo(root)
+            rangeModel.setRoot(root)
         }
         if s.selected == nil {
             shown = nil

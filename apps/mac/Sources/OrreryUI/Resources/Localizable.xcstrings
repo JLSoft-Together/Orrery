@@ -49428,6 +49428,335 @@
         "vi": { "stringUnit": { "state": "translated", "value": "Hãy chuyển sang một nhánh trước." } }
       }
     },
+    "m12.wt.setup.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Set up the new worktree %@?" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Chạy setup cho worktree mới %@?" } }
+      }
+    },
+    "m12.wt.setup.body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "The worktree is created at %@. The repo file .orrery/worktree.json asks to run these commands there, in a terminal you can stop. Only run them if you trust the repo." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Worktree đã tạo ở %@. File .orrery/worktree.json của repo muốn chạy các lệnh sau tại đó, trong terminal bạn dừng được. Chỉ chạy khi bạn tin repo này." } }
+      }
+    },
+    "m12.wt.setup.run": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Run setup" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Chạy setup" } }
+      }
+    },
+    "m12.wt.setup.skip": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Skip" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Bỏ qua" } }
+      }
+    },
+    "m12.wt.setup.skipped": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Setup skipped, nothing ran. The worktree is at %@." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đã bỏ qua setup, chưa chạy gì. Worktree vẫn ở %@." } }
+      }
+    },
+    "m12.wt.setup.cancelled": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Cancelled, nothing ran. The worktree is still at %@." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đã huỷ, chưa chạy gì. Worktree vẫn còn ở %@." } }
+      }
+    },
+    "m12.wt.setup.failed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Setup did not run, the worktree is still at %1$@. %2$@" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Setup chưa chạy, worktree vẫn còn ở %1$@. %2$@" } }
+      }
+    },
+    "m12.wt.setup.unread": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Could not read the setup file, nothing ran. The worktree is at %1$@. %2$@" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Không đọc được file setup, chưa chạy gì. Worktree vẫn ở %1$@. %2$@" } }
+      }
+    },
+    "m12.wt.setup.changed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "The setup commands changed, nothing ran. Check them again. The worktree is at %@." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Lệnh setup đã đổi, chưa chạy gì. Hãy xem lại. Worktree vẫn ở %@." } }
+      }
+    },
+    "m12.wt.setup.tab": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Setup %@" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Setup %@" } }
+      }
+    },
+    "m12.wt.cfg.invalid": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": ".orrery/worktree.json is invalid (%@), nothing from it runs." } },
+        "vi": { "stringUnit": { "state": "translated", "value": ".orrery/worktree.json sai định dạng (%@), không chạy lệnh nào trong file." } }
+      }
+    },
+    "m12.wt.cmd.hidden": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "A command contains hidden characters or line breaks, so it cannot be run from here." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Có lệnh chứa ký tự ẩn hoặc xuống dòng nên không chạy được từ đây." } }
+      }
+    },
+    "m12.wt.cleanup.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Run cleanup, then remove?" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Chạy lệnh dọn rồi xoá?" } }
+      }
+    },
+    "m12.wt.cleanup.body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "The repo file .orrery/worktree.json asks to run these commands in the worktree before it is removed. Removal is confirmed next. If a command fails, the worktree is kept." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "File .orrery/worktree.json của repo muốn chạy các lệnh sau trong worktree trước khi xoá. Sau đó app hỏi xác nhận xoá. Lệnh lỗi thì worktree được giữ lại." } }
+      }
+    },
+    "m12.wt.cleanup.run": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Run and remove" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Chạy và xoá" } }
+      }
+    },
+    "m12.wt.cleanup.cancelled": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Cancelled, no cleanup ran there. Still on disk: %@." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đã huỷ, không chạy lệnh dọn ở đó. Vẫn còn: %@." } }
+      }
+    },
+    "m12.wt.cleanup.failed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Cleanup failed, the worktree is kept at %1$@. %2$@" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Lệnh dọn lỗi, giữ nguyên worktree %1$@. %2$@" } }
+      }
+    },
+    "m12.wt.cleanup.checkFailed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Could not check %1$@ before cleanup, it is kept. %2$@" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Không kiểm được %1$@ trước khi dọn, giữ nguyên. %2$@" } }
+      }
+    },
+    "m12.wt.cleanup.changed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "The cleanup commands changed, nothing was removed. Check them again: %@." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Lệnh dọn đã đổi, chưa xoá gì. Hãy xem lại: %@." } }
+      }
+    },
+    "m12.wt.cleanup.kept": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Cleanup commands already ran, but the worktree is still at %@." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Lệnh dọn đã chạy, nhưng worktree vẫn còn ở %@." } }
+      }
+    },
+    "m12.wt.cleanup.nothing": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Nothing was removed, the worktrees are no longer removable." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Chưa xoá gì, các worktree không còn đủ điều kiện xoá." } }
+      }
+    },
+    "m12.wt.check.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Before merge: %1$d of %2$d done" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Trước khi merge: xong %1$d/%2$d" } }
+      }
+    },
+    "m12.wt.check.open": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "%d item(s) still open" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Còn %d việc chưa xong" } }
+      }
+    },
+    "m12.wt.check.failed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Check failed" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Kiểm tra lỗi" } }
+      }
+    },
+    "m12.wt.check.stale": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Check is older than the last commit" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Kiểm tra cũ hơn commit cuối" } }
+      }
+    },
+    "m12.wt.check.hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "New item" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Việc cần làm" } }
+      }
+    },
+    "m12.wt.check.add": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Add" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Thêm" } }
+      }
+    },
+    "m12.wt.check.done": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Mark done: %@" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đánh dấu xong: %@" } }
+      }
+    },
+    "m12.wt.check.undo": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Mark not done: %@" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đánh dấu chưa xong: %@" } }
+      }
+    },
+    "m12.wt.check.remove": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Remove item: %@" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Xoá việc: %@" } }
+      }
+    },
+    "m12.reinstall.go": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Uninstall and reinstall" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Gỡ rồi cài lại" } }
+      }
+    },
+    "m12.reinstall.cancelled": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Reinstall cancelled, nothing was uninstalled." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đã huỷ cài lại, không gỡ gì." } }
+      }
+    },
+    "m12.reinstall.kept": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "%@ could not be uninstalled and is still on the device." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Chưa gỡ được %@, app vẫn còn trên thiết bị." } }
+      }
+    },
+    "m12.reinstall.removed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "%1$@ WAS UNINSTALLED from %2$@ but installing failed. %3$@" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "%1$@ ĐÃ BỊ GỠ khỏi %2$@ nhưng cài lại thất bại. %3$@" } }
+      }
+    },
+    "m12.reinstall.unknown": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Not known whether %1$@ was uninstalled from %2$@, check the device. %3$@" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Không rõ %1$@ đã bị gỡ khỏi %2$@ chưa, hãy kiểm tra thiết bị. %3$@" } }
+      }
+    },
+    "m12.run.refs": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Files named in the log: %d" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "File được nhắc trong log: %d" } }
+      }
+    },
+    "m12.problems.outside": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "This file is outside the project." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "File này nằm ngoài project." } }
+      }
+    },
+    "m12.range.button": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "In / out" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Vào / ra" } }
+      }
+    },
+    "m12.range.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Incoming and outgoing commits" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Commit vào và ra" } }
+      }
+    },
+    "m12.range.against": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Compared with %@ as of the last fetch." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "So với %@ theo lần fetch gần nhất." } }
+      }
+    },
+    "m12.range.incoming": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Incoming (%d)" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Vào (%d)" } }
+      }
+    },
+    "m12.range.outgoing": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Outgoing (%d)" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Ra (%d)" } }
+      }
+    },
+    "m12.range.none": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "None" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Không có" } }
+      }
+    },
+    "m12.range.noUpstream": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "No upstream branch" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Nhánh chưa có upstream" } }
+      }
+    },
+    "m12.range.noUpstreamHint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Push the branch or set its upstream to compare." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Push nhánh hoặc đặt upstream để so sánh." } }
+      }
+    },
+    "m12.ci.chip": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "CI: %@" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "CI: %@" } }
+      }
+    },
+    "m12.ci.tip": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "CI of %@ as last loaded by Git Log" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "CI của %@ theo lần Git Log tải gần nhất" } }
+      }
+    },
     "m3.wt.cannotRemove": {
       "extractionState": "manual",
       "localizations": {

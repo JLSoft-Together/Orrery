@@ -50,6 +50,9 @@ public struct RunView: View {
                     if let root = model.cwd, !model.problemItems.isEmpty {
                         ProblemBar(items: model.problemItems, root: root, open: actions.openFile) { model.clearProblems() }
                     }
+                    if let root = model.cwd, !model.logRefs.isEmpty {
+                        LogRefBar(refs: model.logRefs, root: root, open: actions.openFile)
+                    }
                     RunTabs(model: model, paste: actions.paste)
                     KitText(L.s(model.liveId == nil ? "run.hint" : "run.liveHint"), .caption, tone: .tertiary, lines: 2)
                 }

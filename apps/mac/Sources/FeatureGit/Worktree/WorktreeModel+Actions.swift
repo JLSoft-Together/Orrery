@@ -3,7 +3,7 @@ import OrreryBridge
 import OrreryUI
 
 extension WorktreeModel {
-    private func blockedByUnsaved(_ paths: [String]) -> Bool {
+    func blockedByUnsaved(_ paths: [String]) -> Bool {
         guard let unsaved, paths.contains(where: unsaved) else { return false }
         note = GitNote(text: L.s("git.m2.unsaved"), error: true)
         return true
@@ -32,16 +32,16 @@ extension WorktreeModel {
     }
 
     public func remove(_ row: WorktreeRow) async {
-        guard busy == nil, canRemove(row) else { return }
-        await removePaths([row.path], as: .remove(row.path))
+        guard busy == nil, cleanupOffer == nil, canRemove(row), !blockedByUnsaved([row.path]) else { return }
+        await prepareRemoval([row], sweep: false, kind: .remove(row.path))
     }
 
     public func sweep() async {
-        guard busy == nil, !removable.isEmpty else { return }
-        await removePaths(removable.map(\.path), as: .sweep)
+        guard busy == nil, cleanupOffer == nil, !removable.isEmpty, !blockedByUnsaved(removable.map(\.path)) else { return }
+        await prepareRemoval(removable, sweep: true, kind: .sweep)
     }
 
-    private func removePaths(_ paths: [String], as kind: WorktreeBusy) async {
+    func removePaths(_ paths: [String], as kind: WorktreeBusy, cleaned: Bool = false, before: GitNote? = nil) async {
         guard !blockedByUnsaved(paths) else { return }
         let mine = seq
         busy = kind
@@ -52,10 +52,16 @@ extension WorktreeModel {
         let reply = await request("ccm:wt-sweep", req)
         switch reply {
         case .success(let v):
-            await settle(Self.removalNote(v), mine)
+            await settle(Self.joined([before, Self.removalNote(v)]), mine)
         case .failure(let e):
-            await settle(e.cancelled ? nil : GitNote(text: errorText(e), error: true), mine)
+            let kept = cleaned ? GitNote(text: L.f("m12.wt.cleanup.kept", paths.joined(separator: ", ")), error: true) : nil
+            await settle(Self.joined([before, kept, e.cancelled ? nil : GitNote(text: errorText(e), error: true)]), mine)
         }
+    }
+
+    static func joined(_ notes: [GitNote?]) -> GitNote? {
+        let all = notes.compactMap { $0 }
+        return all.isEmpty ? nil : GitNote(text: all.map(\.text).joined(separator: " "), error: all.contains(where: \.error))
     }
 
     static func removalNote(_ v: JSONValue) -> GitNote? {
@@ -82,7 +88,8 @@ extension WorktreeModel {
             try await git.addWorktree(repo: repo, path: path, branch: branch)
             guard mine == seq else { return }
             branchName = ""
-            await settle(GitNote(text: L.f("m3.wt.new.done", branch), error: false), mine)
+            let setup = await offerSetup(branch: branch, path: path, mine: mine)
+            await settle(Self.joined([GitNote(text: L.f("m3.wt.new.done", branch), error: false), setup]), mine)
         } catch {
             let detail = (error as? GitError)?.detail?.split(separator: "\n").first.map(String.init)
             await settle(GitNote(text: errorText(CoreOpError((error as? GitError) == .invalidName ? "invalid-name" : "git", detail)), error: true), mine)

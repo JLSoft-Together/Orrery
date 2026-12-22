@@ -220,7 +220,7 @@ struct PaneContent: View {
         case .changes:
             ChangesView(model: app.changesModel(for: tab), context: app.changesContext(for: tab))
         case .files:
-            FilesView(model: app.filesModel(for: tab))
+            FilesPane(app: app, tab: tab)
         case .log:
             GitLogView(model: app.logModel(for: tab))
         case .session, .shell:

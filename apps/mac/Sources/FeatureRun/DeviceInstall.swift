@@ -13,6 +13,8 @@ public struct InstallFlow: Equatable, Sendable {
     public struct Result: Equatable, Sendable, Identifiable {
         public var target: InstallTarget
         public var error: String?
+        public var code: String? = nil
+        public var note: String? = nil
         public var id: String { target.serial }
     }
 
@@ -110,17 +112,19 @@ extension DevicesModel {
             let r = await hub.call("ccm:dev-install", [.string(target.serial), .string(flow.path)])
             guard flowIs(flow.token) else { return }
             var error: String?
+            var code: String?
             switch r {
             case .success(let v) where v.flag("ok"):
                 for name in v.strings("skipped") where install?.skipped.contains(name) == false { install?.skipped.append(name) }
             case .success(let v):
-                var text = L.s(InstallFlow.errorKey(v.opt("error") ?? "other"))
+                code = v.opt("error")
+                var text = L.s(InstallFlow.errorKey(code ?? "other"))
                 if let d = v.opt("detail"), !d.isEmpty { text += " " + String(d.prefix(200)) }
                 error = text
             case .failure(let e):
                 error = e.shown
             }
-            install?.results.append(.init(target: target, error: error))
+            install?.results.append(.init(target: target, error: error, code: code))
         }
         install?.phase = .done
         await reload()

@@ -12,7 +12,7 @@ public final class SettingsPrefStore {
 
     public static let coreFlagIDs = ["notifyEnable", "break", "clickMenu", "menuToast", "bugReportNudge", "secretGuard", "shell", "compactAuto"]
 
-    public static let legacyKeys: [String: String] = [
+    public nonisolated static let legacyKeys: [String: String] = [
         "notifyEnable": Prefs.notifications,
         "clash": SettingsPrefs.clashToast,
     ]

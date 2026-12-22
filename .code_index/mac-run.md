@@ -27,7 +27,10 @@ Module `apps/mac/Sources/FeatureRun`. Log / device / Devices cũ: `mac-tools.md`
 - `Router/FilesPane.swift`: `ProblemBar` trên pane Files; `AppModel+Problems.swift` chỉ mở file trong project.
 - Test: `FeatureRunTests/RunM12Tests.swift`.
 
+## Problem bar cho config custom (M13a)
+
+FFI `terminalProblems` (`ffi-swift/src/term_problems.rs`) qua `OrreryBridge/TerminalProblems.swift`. `RunProblems` gom log của config không phải flutter / android (max 5000 dòng, 2000 ký tự), `RunModel+Scan.swift` quét sau 500ms ngoài main, bỏ kết quả cũ theo `generation`, chỉ nhận file trong thư mục chạy, message đã che secret.
+
 ## Chưa có
 
-- Lỗi build của config `custom` trong problem bar (Windows quét log bằng `term_core::problems`, mac chưa có FFI).
 - Toolchain, scripts, libs, env check, i18n scan, ghim / xoá lịch sử Run, gửi / offer APK, verify chữ ký release.

@@ -21,6 +21,7 @@ extension WorktreeModel {
         guard busy == nil, canMerge(row), let branch = row.branch, !blockedByUnsaved([row.root]) else { return }
         let mine = seq
         busy = .merge(row.path)
+        await flushRemovals()
         note = nil
         let reply = await request("ccm:wt-merge", ["dir": .string(row.root), "branch": .string(branch), "mode": .string(mode.rawValue), "keep": .bool(false)])
         switch reply {

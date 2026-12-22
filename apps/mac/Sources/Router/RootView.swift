@@ -164,6 +164,8 @@ public struct RootView: View {
             }
         case .planBoard, .prompts, .queue, .secretGuard, .cmdHistory, .agentTools:
             ToolOverlays(app: app)
+        case .turnReview(let model, let name, let cwd):
+            TurnReviewDialog(model: model, name: name, openChanges: { app.closeTurnReview(); app.openTool(.changes, cwd: cwd) }, dismiss: { app.closeTurnReview() })
         case .textCompare(let model):
             TextCompareDialog(model: model) { app.overlay = nil }
         case .deviceTool(let session):

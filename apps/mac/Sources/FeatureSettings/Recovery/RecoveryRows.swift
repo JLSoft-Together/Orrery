@@ -17,8 +17,8 @@ struct RestoreRows: View {
             InlineNote(L.s(key), tone: .status(.error), icon: .toolFailed)
                 .padding(.vertical, Space.sm)
         }
-        if restore.done != nil {
-            SettingsRow(L.s("m11.restore.done"), detail: L.s("m11.restore.doneHint")) {
+        if let done = restore.done {
+            SettingsRow(L.s("m11.restore.done"), detail: done.settings > 0 ? L.f("m14.restore.doneSettings", String(done.settings)) : L.s("m11.restore.doneHint")) {
                 HStack(spacing: Space.md) {
                     if let dir = model.backupsFolder {
                         KitButton(L.s("m11.restore.showCopies"), icon: .folder, id: "settings-backup-copies") {

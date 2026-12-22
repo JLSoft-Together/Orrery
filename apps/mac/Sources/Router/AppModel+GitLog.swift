@@ -12,6 +12,7 @@ extension AppModel {
         m.push?.scanSecrets = { [weak self] in self?.settings.prefs.flag("secretGuard") ?? true }
         m.refsModel.mask = { NotificationText.mask($0) }
         m.rangeModel.mask = { NotificationText.mask($0) }
+        m.mask = { NotificationText.mask($0) }
         wireRemote(m)
         m.openCurrent = { [weak self] path in self?.openPaletteFile(path, root: tab.cwd) }
         toolModels.logs[tab.id] = m

@@ -20,6 +20,17 @@ Theo `apps/win/src/features/agent/{turn,turn_hunks}.rs`, `files/filehist/blame*.
 - Ảnh: chỉ Changes. Git Log chưa làm (core có `ccm:log-image`, Windows cũng chưa dùng).
 - Amend: ô message rỗng thì điền message của HEAD, tắt amend mà chưa sửa thì xoá lại.
 
-Chưa có: commit trong dialog checkpoint (dùng CommitBox), mục Turn review theo session, blame khi đang sửa, incoming / outgoing.
+Chưa có: commit trong dialog checkpoint (dùng CommitBox, hoặc nút Mở Thay đổi), blame khi đang sửa.
 
 Test: `FeatureGitTests/GitM2bTests`, `FeatureFilesTests/BlameTests`, `AppShellTests/GitM2bCoreLiveTests` (core thật, repo tạm), scene `git-checkpoints`.
+
+## Turn review theo session, che secret (M13a, chuỗi `m14.turn.`)
+
+- `FeatureGit/Checkpoints/TurnReviewDialog.swift` + `CheckpointCard` (dùng chung với dialog checkpoint); mở từ menu session ở Orbit (`Router/AppModel+TurnReview.swift`), chỉ session local có file đổi.
+- `CheckpointModel.prefer` = id session: chọn checkpoint mới nhất của session đó, phạm vi turn; không có thì ghi chú `foreign`.
+- `DiffMask.swift`: che theo từng dòng (kể cả khối PEM) cho turn review và diff Git Log. Revert hunk vẫn gửi patch gốc. Pane Changes không che vì stage / revert cần patch gốc.
+- Test: `FeatureGitTests/{TurnReview,GitLogPicture}Tests.swift`, `AppShellTests/MacGapWiringTests.swift`, `SceneSnapshotTests/TurnReviewSceneTests.swift`.
+
+## Checklist trước merge: xoá có hoàn tác (chuỗi `m14.wt.`)
+
+`WorktreeModel.removeItem` giữ mục ở `removals` 6 giây rồi mới gửi `ccm:checklist remove`; đóng dialog, đổi repo, gập checklist, merge thì gửi ngay. Gửi lỗi thì mục hiện lại kèm ghi chú lỗi. App tắt trong 6 giây thì mục còn nguyên.

@@ -33,7 +33,7 @@ struct HitsKey: Equatable {
 @MainActor
 @Observable
 public final class SettingsModel {
-    public static let fontRange = 10...22
+    public nonisolated static let fontRange = 10...22
     public static let defaultFontSize = Prefs.terminalFontSizeDefault
     public static let flashSeconds = SettingsGate.flashSeconds
 
@@ -147,6 +147,11 @@ public final class SettingsModel {
         notifications = defaults.object(forKey: Prefs.notifications) as? Bool ?? true
         clashToast = defaults.object(forKey: SettingsPrefs.clashToast) as? Bool ?? true
         queueAutoFill = defaults.object(forKey: SettingsPrefs.queueAutoFill) as? Bool ?? true
+        restore.applyLocal = { [weak self] local in
+            let count = PagePrefs.apply(local, to: defaults)
+            self?.prefs.touch()
+            return count
+        }
         wireSetup()
     }
 

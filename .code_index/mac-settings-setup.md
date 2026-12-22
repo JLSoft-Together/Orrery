@@ -53,7 +53,7 @@ Test: `FeatureNotifyTests/Setup{Accounts,Telegram,Remote}Tests.swift` (`SetupSup
 Bất biến:
 - App không hỏi lại việc core đã hỏi: nhập backup, toàn quyền, ghi `settings.json`. App chỉ hỏi "quên thư mục".
 - Không gọi `ccm:backup-relaunch` (xem gói M12b cuối file). File đã chuẩn bị áp dụng ở lần mở sau (`desk:backup-apply-pending`).
-- Mac không ghi `local` (khoá `ccm.*`) từ backup, và export trên mac cũng không chứa pref (`readPageStorage` trả nil). `appearance`, `settings`, `github` bị khoá tick.
+- Pref trên mac xuất / nhập qua `Recovery/PagePrefs.swift` (allowlist, kiểm kiểu + miền, nhận cả khoá `ccm.native.win.prefs`); `MacUiHooks.pageStorage` nối ở `AppController`. Core ghi bản an toàn trước khi app áp `local`. `github` vẫn khoá tick. `ccm.secretGuard` bị bộ lọc secret của core bỏ nên không sao lưu được. Test: `FeatureNotifyTests/PagePrefsTests.swift`, `AppShellTests/BackupCoreLiveTests.swift`.
 - Bản an toàn `backups/pre-import-*.json` đã lọc secret và `env`, không phải bản nguyên.
 - Nhập đang chạy (`applying`) không bị reset khi rời trang, để kết quả muộn vẫn báo.
 

@@ -108,7 +108,7 @@ extension GitLogModel {
             case .binary: self.diffPhase = .binary
             case .tooLarge: self.diffPhase = .tooLarge
             case .text(let text):
-                self.diffText = text
+                self.diffText = DiffMask.patch(text, self.mask)
                 await self.recomputeDiff(token: mine)
             }
         }

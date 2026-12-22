@@ -53,3 +53,5 @@ apps/mac/Sources/FeatureGit/Push/GitPushModel.swift own-timer
 # debounce 400ms outline / xem trước khi đang gõ, task(id:) huỷ khi chữ đổi
 apps/mac/Sources/FeatureFiles/Model/EditSettle.swift own-timer
 apps/mac/Sources/FeatureAgentTools/Handoff/HandoffResume.swift own-timer
+apps/mac/Sources/FeatureGit/Worktree/WorktreeChecklist.swift own-timer
+apps/mac/Sources/FeatureRun/RunModel+Scan.swift own-timer

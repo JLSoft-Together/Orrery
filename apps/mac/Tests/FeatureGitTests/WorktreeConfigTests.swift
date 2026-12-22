@@ -203,6 +203,61 @@ final class WorktreeConfigTests: XCTestCase {
         XCTAssertEqual(fake.requests("ccm:checklist", op: "toggle").first?["done"]?.bool, true)
         XCTAssertEqual(fake.requests("ccm:checklist", op: "toggle").first?["wt"]?.string, "/r-wt/one")
     }
+
+    private func checklistFake(failRemove: Bool = false) -> RemoteFake {
+        let list: JSONValue = .object([
+            "ok": .bool(true), "head": .string("bbbb"), "items": .array([.object(["id": .string("t1"), "text": .string("Update docs"), "done": .bool(false)])]),
+            "check": .object(["script": .string(""), "state": .string("idle"), "head": .string("")]),
+        ])
+        return RemoteFake { c, r in
+            switch c {
+            case "ccm:checklist": failRemove && r["op"]?.string == "remove" ? .object(["ok": .bool(false), "error": .string("failed")]) : list
+            case "ccm:wt-compare": .object(["ok": .bool(true), "base": .string("main"), "ahead": .number(1), "merged": .bool(false)])
+            case "ccm:wt-sweep": .object(["ok": .bool(true), "repos": .array([.object(["worktrees": .array([.object(["root": .string("/r"), "path": .string("/r-wt/one"), "branch": .string("one"), "clean": .bool(true)])])])])])
+            default: Self.reply(c, r)
+            }
+        }
+    }
+
+    func testRemovedChecklistItemCanBeRestoredBeforeItIsSent() async {
+        let fake = checklistFake()
+        let (m, _) = await model(fake)
+        let row = m.list[0]
+        let item = m.checklists[row.path]!.items[0]
+        m.removeItem(row, item)
+        XCTAssertEqual(m.removals.count, 1)
+        m.undoRemove(row, item)
+        await m.flushRemovals()
+        XCTAssertTrue(m.removals.isEmpty)
+        XCTAssertTrue(fake.requests("ccm:checklist", op: "remove").isEmpty)
+    }
+
+    func testRemovalIsSentAfterTheDelayOnce() async {
+        let fake = checklistFake()
+        let (m, _) = await model(fake)
+        m.undoDelay = .zero
+        let row = m.list[0]
+        let item = m.checklists[row.path]!.items[0]
+        m.removeItem(row, item)
+        m.removeItem(row, item)
+        for _ in 0..<2000 where !m.removals.isEmpty { try? await Task.sleep(for: .milliseconds(5)) }
+        m.undoRemove(row, item)
+        await m.flushRemovals()
+        XCTAssertEqual(fake.requests("ccm:checklist", op: "remove").count, 1)
+    }
+
+    func testClosingSendsAndAFailedRemovalBringsTheItemBack() async {
+        let fake = checklistFake(failRemove: true)
+        let (m, _) = await model(fake)
+        let row = m.list[0]
+        let item = m.checklists[row.path]!.items[0]
+        m.removeItem(row, item)
+        m.close()
+        for _ in 0..<2000 where !m.removals.isEmpty || m.note == nil { try? await Task.sleep(for: .milliseconds(5)) }
+        XCTAssertEqual(fake.requests("ccm:checklist", op: "remove").count, 1)
+        XCTAssertEqual(m.note?.error, true)
+        XCTAssertEqual(m.checklists[row.path]?.items.map(\.id), ["t1"])
+    }
 }
 
 extension WorktreeModel {

@@ -27,10 +27,10 @@ Chủ nhân 22/12: "Làm tiếp mac". Làm trên máy mac, mỗi lúc 1 subagent
 | M0 | Build core mac + `swift test` cả bộ, lấy mốc | - | XONG |
 | M1a | Sửa file: gắn CodeEditor, đọc / lưu qua core, đĩa đổi, conflict, tự lưu, giữ model đang sửa, hỏi khi đóng tab, thoát app qua luồng hỏi của core (opus) | M0 | XONG, 1878 test đạt |
 | M1b | Nháp khôi phục, tạo / đổi tên / xoá, xin quyền thư mục (sonnet) | M1a | XONG, 1906 test đạt |
-| M2 | Git: push có xem trước, amend, stash pop / drop, discard all, đánh dấu hết conflict, checkpoint; lịch sử file, blame, so ảnh | M1a | XONG. Còn hở: turn review theo session |
+| M2 | Git: push có xem trước, amend, stash pop / drop, discard all, đánh dấu hết conflict, checkpoint; lịch sử file, blame, so ảnh | M1a | XONG |
 | M3 | PR / CI / worktree | M2 | XONG. Còn hở: tạo / duyệt riêng `worktree.json`, chạy script checklist; chip CI chỉ có khi Git Log của project đang mở |
 | M4 | Accounts, Telegram, ghép điện thoại + relay + push + share link | M0 | XONG. Còn hở: cài / gỡ file Firebase, trang tải APK app điện thoại, chia sẻ pane shell |
-| M5 | Run: sửa / nhập config, problem bar, build check, so APK, release-check, cài APK vào máy | M1a | XONG. Còn hở: problem bar cho config custom (cần FFI cho `term_core::problems`), hiện chỉ có danh sách file nhắc trong log |
+| M5 | Run: sửa / nhập config, problem bar, build check, so APK, release-check, cài APK vào máy | M1a | XONG |
 | M6 | Disk: dọn rác, app, trùng lặp, snapshot, chuyển ổ, RAM | M0 | XONG trừ sunburst |
 | M7 | Disk: Organize, dữ liệu agent | M6 | XONG |
 | M8 | So sánh hai đoạn chữ, hai worktree; outline / usages | M1, M3 | XONG. Còn hở: cây YAML, F12 chỉ chạy khi đang sửa file, "Dừng" tìm kiếm chỉ bỏ kết quả |

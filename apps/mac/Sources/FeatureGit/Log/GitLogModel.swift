@@ -49,6 +49,7 @@ public final class GitLogModel {
     @ObservationIgnored var wantPath: String?
     @ObservationIgnored var diffToken = 0
     @ObservationIgnored var diffText = ""
+    @ObservationIgnored public var mask: @Sendable (String) -> String = { $0 }
     @ObservationIgnored var diffExpanded: Set<String> = []
     @ObservationIgnored var branchToken = 0
     @ObservationIgnored var started = false

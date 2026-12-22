@@ -64,20 +64,19 @@ final class RecoveryRestoreTests: XCTestCase {
         await r.model.restore.pick()
         let p = r.model.restore.preview
         XCTAssertEqual(p?.sections.map(\.id), ["appearance", "names", "run", "github"])
-        XCTAssertEqual(r.model.restore.selected, ["names", "run"])
+        XCTAssertEqual(r.model.restore.selected, ["appearance", "names", "run"])
         XCTAssertEqual(p?.when, "2026-12-20 08:30")
-        r.model.restore.toggle("appearance")
         r.model.restore.toggle("github")
-        XCTAssertEqual(r.model.restore.selected, ["names", "run"])
+        XCTAssertEqual(r.model.restore.selected, ["appearance", "names", "run"])
         r.model.restore.toggle("names")
-        XCTAssertEqual(r.model.restore.selected, ["run"])
+        XCTAssertEqual(r.model.restore.selected, ["appearance", "run"])
     }
 
     func testDecliningTheConfirmChangesNothing() async {
         let r = await rig(["ccm:backup-apply": RecoveryFixtures.failed("cancelled")])
         await r.model.restore.pick()
         await r.model.restore.apply()
-        XCTAssertEqual(r.ch.args("ccm:backup-apply"), [[.string("t1"), .array([.string("names"), .string("run")]), .string("orrery-backup-demo.json")]])
+        XCTAssertEqual(r.ch.args("ccm:backup-apply"), [[.string("t1"), .array([.string("appearance"), .string("names"), .string("run")]), .string("orrery-backup-demo.json")]])
         XCTAssertEqual(r.model.restore.phase, .preview)
         XCTAssertNil(r.model.restore.failure)
         XCTAssertNil(r.model.restore.done)
@@ -87,7 +86,7 @@ final class RecoveryRestoreTests: XCTestCase {
         let r = await rig(["ccm:backup-apply": .object(["ok": .bool(true), "local": .object(["ccm.theme": .string("galaxy")]), "github": .array([])])])
         await r.model.restore.pick()
         await r.model.restore.apply()
-        XCTAssertEqual(r.model.restore.done, RestoreDone(sections: ["names", "run"]))
+        XCTAssertEqual(r.model.restore.done, RestoreDone(sections: ["appearance", "names", "run"], settings: 1))
         XCTAssertNil(r.model.restore.preview)
         XCTAssertTrue(r.ch.args("ccm:backup-relaunch").isEmpty)
         XCTAssertEqual(r.model.backupsFolder, "/home/demo/data/backups")

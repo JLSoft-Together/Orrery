@@ -22,6 +22,7 @@ host-core = { path = "../host-core" }
 core-vm = { path = "../core-vm" }
 core-desk = { path = "../core-desk" }
 core-syntax = { path = "../core-syntax" }
+term-core = { path = "../term-core" }
 core-store = { path = "../core-store" }
 ui-base = { path = "../ui-base" }
 uniffi = "0.33"

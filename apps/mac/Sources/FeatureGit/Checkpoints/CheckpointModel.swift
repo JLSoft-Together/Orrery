@@ -32,6 +32,8 @@ public final class CheckpointModel {
     public private(set) var busy = false
     public var note: GitNote?
     public var askingToggle = false
+    @ObservationIgnored public var prefer: String?
+    @ObservationIgnored public var mask: @Sendable (String) -> String = { $0 }
     @ObservationIgnored let core: CoreRepo
     @ObservationIgnored public var unsaved: (@MainActor (String) -> Bool)?
     @ObservationIgnored public var onChanged: (@MainActor () async -> Void)?
@@ -46,7 +48,10 @@ public final class CheckpointModel {
 
     public var pair: CheckpointPair? { picked.flatMap { CheckpointPair.turn(list, id: $0) } }
 
-    func close() {
+    var own: Checkpoint? { prefer.flatMap { id in list.first { CheckpointLabel.parse($0.label).terminalId == id } } }
+    var foreign: Bool { prefer != nil && !loading && !list.isEmpty && own == nil }
+
+    public func close() {
         closed = true
         listToken += 1
         filesToken += 1
@@ -79,7 +84,7 @@ public final class CheckpointModel {
             list = []
             error = Self.errorText(e)
         }
-        if let id = list.first(where: { $0.id == picked })?.id ?? list.first?.id {
+        if let id = list.first(where: { $0.id == picked })?.id ?? own?.id ?? list.first?.id {
             await pick(id)
         } else {
             picked = nil
@@ -102,7 +107,7 @@ public final class CheckpointModel {
         if picked != id {
             picked = id
             note = nil
-            scope = .since
+            scope = prefer != nil && pair != nil ? .turn : .since
         }
         if pair == nil { scope = .since }
         await loadFiles()

@@ -1,8 +1,8 @@
 import Foundation
 
 extension ThemeStore {
-    public static let clearTermKey = "ccm.next.clearTerm"
-    public static let starsPanelsKey = "ccm.starsPanels"
+    public nonisolated static let clearTermKey = "ccm.next.clearTerm"
+    public nonisolated static let starsPanelsKey = "ccm.starsPanels"
 
     public var panelsClear: Bool { starsPanels && starsOn }
 

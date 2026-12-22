@@ -16,7 +16,7 @@ public struct RestoreSection: Sendable, Equatable, Identifiable {
 
     public static func support(_ id: String) -> RestoreSupport {
         switch id {
-        case "names", "devices", "updates": .full
+        case "appearance", "settings", "names", "devices", "updates": .full
         case "workspace", "notes", "run": .partial
         default: .none
         }
@@ -57,6 +57,7 @@ public struct RestorePreview: Sendable, Equatable {
 
 public struct RestoreDone: Sendable, Equatable {
     public var sections: [String]
+    public var settings = 0
 }
 
 public enum RestoreFailure {

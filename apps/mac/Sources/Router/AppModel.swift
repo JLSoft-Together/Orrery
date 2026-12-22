@@ -33,6 +33,7 @@ public enum AppOverlay {
     case secretGuard
     case deviceTool(DeviceToolSession)
     case textCompare(TextCompareModel)
+    case turnReview(CheckpointModel, name: String, cwd: String)
 }
 
 public struct TitleChrome: Sendable, Equatable {
@@ -147,6 +148,7 @@ public final class AppModel {
         self.channels = channels
         self.disk = DiskModel(hub: channels)
         self.run = RunModel(hub: channels)
+        self.run.mask = { NotificationText.mask($0) }
         self.devices = DevicesModel(hub: channels)
         settings.hub = channels
         self.prompts = PromptStore(defaults: defaults, hub: channels)

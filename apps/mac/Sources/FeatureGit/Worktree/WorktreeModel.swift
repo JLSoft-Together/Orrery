@@ -30,6 +30,9 @@ public final class WorktreeModel {
     public internal(set) var checklists: [String: WorktreeChecklist] = [:]
     public internal(set) var checklistOpen: String?
     public var checklistDraft = ""
+    public internal(set) var removals: [String: ChecklistRemoval] = [:]
+    @ObservationIgnored var removalTimers: [String: Task<Void, Never>] = [:]
+    @ObservationIgnored var undoDelay = Duration.seconds(6)
     @ObservationIgnored public var openTerminal: (@MainActor (String, String, String) -> Void)?
     @ObservationIgnored var flow = 0
     @ObservationIgnored public var sessions: @MainActor () -> [WorktreeSession] = { [] }
@@ -62,6 +65,7 @@ public final class WorktreeModel {
     public func setRepo(_ root: String?) {
         let next = root ?? ""
         guard next != repo else { return }
+        Task { await flushRemovals() }
         repo = next
         mainRoot = nil
         seq += 1
@@ -91,6 +95,7 @@ public final class WorktreeModel {
     }
 
     public func close() {
+        Task { await flushRemovals() }
         open = false
         flow += 1
         setupOffer = nil

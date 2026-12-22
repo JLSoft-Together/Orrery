@@ -7,6 +7,7 @@ import OrreryUI
 import Router
 import FeatureNotify
 import FeatureOrbit
+import FeatureSettings
 
 @MainActor
 public final class AppController: NSObject {
@@ -226,6 +227,7 @@ public final class AppController: NSObject {
             quit: { [weak self] in self?.quitNow() }
         )
         hooks.restart = { [weak self] in self?.restartNow() }
+        hooks.pageStorage = { PagePrefs.export(.standard) }
         hooks.notice = { [weak self] n in
             guard let poster = self?.poster, self?.app?.settings.notifications ?? false else { return }
             Task { await poster.post(notice: NoticeMapping.notice(n)) }

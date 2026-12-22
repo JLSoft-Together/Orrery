@@ -48,6 +48,7 @@ extension WorktreeModel {
     }
 
     public func toggleChecklist(_ row: WorktreeRow) {
+        Task { await flushRemovals() }
         checklistDraft = ""
         checklistOpen = checklistOpen == row.path ? nil : row.path
     }
@@ -76,9 +77,44 @@ extension WorktreeModel {
         if await edit(row, ["op": .string("add"), "text": .string(text)]), checklistOpen == row.path { checklistDraft = "" }
     }
 
-    public func removeItem(_ row: WorktreeRow, _ item: ChecklistItem) async {
-        _ = await edit(row, ["op": .string("remove"), "id": .string(item.id)])
+    public func removeItem(_ row: WorktreeRow, _ item: ChecklistItem) {
+        let key = ChecklistRemoval.key(row, item)
+        guard removals[key] == nil else { return }
+        removals[key] = ChecklistRemoval(row: row, item: item)
+        let delay = undoDelay
+        removalTimers[key] = Task { [weak self] in
+            try? await Task.sleep(for: delay)
+            guard !Task.isCancelled else { return }
+            await self?.commitRemoval(key)
+        }
     }
+
+    public func undoRemove(_ row: WorktreeRow, _ item: ChecklistItem) {
+        let key = ChecklistRemoval.key(row, item)
+        guard removals[key]?.sent == false else { return }
+        removalTimers.removeValue(forKey: key)?.cancel()
+        removals[key] = nil
+    }
+
+    func commitRemoval(_ key: String) async {
+        guard let pending = removals[key], !pending.sent else { return }
+        removalTimers.removeValue(forKey: key)?.cancel()
+        removals[key]?.sent = true
+        _ = await edit(pending.row, ["op": .string("remove"), "id": .string(pending.item.id)])
+        removals[key] = nil
+    }
+
+    public func flushRemovals() async {
+        for key in removals.keys.sorted() { await commitRemoval(key) }
+    }
+}
+
+public struct ChecklistRemoval: Sendable, Equatable {
+    public var row: WorktreeRow
+    public var item: ChecklistItem
+    public var sent = false
+
+    static func key(_ row: WorktreeRow, _ item: ChecklistItem) -> String { row.path + "\u{1}" + item.id }
 }
 
 struct WorktreeChecklistView: View {
@@ -87,26 +123,41 @@ struct WorktreeChecklistView: View {
 
     var body: some View {
         let list = model.checklists[row.path]
+        let items = (list?.items ?? []).filter { model.removals[ChecklistRemoval.key(row, $0)] == nil }
+        let open = items.filter { !$0.done }.count
         VStack(alignment: .leading, spacing: Space.xs) {
             HStack(spacing: Space.sm) {
-                KitButton(L.f("m12.wt.check.title", list.map { $0.items.count - $0.open } ?? 0, list?.items.count ?? 0), icon: .tasks, variant: .ghost, id: "m12.wt.check.\(row.name)") { model.toggleChecklist(row) }
-                if let list, list.open > 0 { RemoteStatusLabel(status: .waiting, text: L.f("m12.wt.check.open", list.open)) }
+                KitButton(L.f("m12.wt.check.title", items.count - open, items.count), icon: .tasks, variant: .ghost, id: "m12.wt.check.\(row.name)") { model.toggleChecklist(row) }
+                if open > 0 { RemoteStatusLabel(status: .waiting, text: L.f("m12.wt.check.open", open)) }
                 if let list, list.checkBad { RemoteStatusLabel(status: .error, text: L.s(list.stale ? "m12.wt.check.stale" : "m12.wt.check.failed")) }
                 Spacer(minLength: 0)
             }
             if model.checklistOpen == row.path {
-                ForEach(list?.items ?? []) { item in
-                    HStack(spacing: Space.sm) {
-                        IconButton(item.done ? .done : .idle, label: L.f(item.done ? "m12.wt.check.undo" : "m12.wt.check.done", item.text), size: .xs) { Task { await model.setDone(row, item) } }
-                        KitText(item.text, .small, tone: item.done ? .tertiary : .secondary, lines: 3)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                        IconButton(.close, label: L.f("m12.wt.check.remove", item.text), size: .xs) { Task { await model.removeItem(row, item) } }
-                    }
-                }
+                ForEach(list?.items ?? []) { item in line(item) }
                 HStack(spacing: Space.sm) {
                     KitTextField(L.s("m12.wt.check.hint"), text: $model.checklistDraft, icon: .plus, id: "m12.wt.check.add") { Task { await model.addItem(row) } }
                     KitButton(L.s("m12.wt.check.add")) { Task { await model.addItem(row) } }
                 }
+            }
+        }
+    }
+
+    @ViewBuilder private func line(_ item: ChecklistItem) -> some View {
+        if let pending = model.removals[ChecklistRemoval.key(row, item)] {
+            if !pending.sent {
+                HStack(spacing: Space.sm) {
+                    KitIcon(.trash, size: .sm, tone: .tertiary)
+                    KitText(L.f("m14.wt.check.removed", item.text), .small, tone: .tertiary, lines: 2)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    KitButton(L.s("m14.wt.check.restore"), variant: .ghost, id: "m14.wt.check.restore.\(item.id)") { model.undoRemove(row, item) }
+                }
+            }
+        } else {
+            HStack(spacing: Space.sm) {
+                IconButton(item.done ? .done : .idle, label: L.f(item.done ? "m12.wt.check.undo" : "m12.wt.check.done", item.text), size: .xs) { Task { await model.setDone(row, item) } }
+                KitText(item.text, .small, tone: item.done ? .tertiary : .secondary, lines: 3)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                IconButton(.close, label: L.f("m12.wt.check.remove", item.text), size: .xs) { model.removeItem(row, item) }
             }
         }
     }

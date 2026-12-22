@@ -10,6 +10,7 @@ public final class RestoreModel {
     }
 
     @ObservationIgnored public var hub: ChannelHub?
+    @ObservationIgnored public var applyLocal: (([String: String]) -> Int)?
     public private(set) var phase = Phase.idle
     public private(set) var preview: RestorePreview?
     public private(set) var selected: Set<String> = []
@@ -78,7 +79,8 @@ public final class RestoreModel {
             return
         }
         if v["ok"]?.bool == true {
-            done = RestoreDone(sections: picked)
+            let local = v["stored"]?.bool == true ? nil : v["local"]?.object?.compactMapValues(\.string)
+            done = RestoreDone(sections: picked, settings: local.flatMap { applyLocal?($0) } ?? 0)
             close()
             return
         }

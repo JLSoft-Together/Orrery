@@ -70,6 +70,7 @@ extension AppModel {
         out += signalEntries(ref, t)
         if local, (t.diff?.files ?? 0) > 0 {
             out.append(MenuEntry(id: "changes", title: L.f("orbit.viewChanges", t.diff?.files ?? 0), icon: .diff) { [weak self] in self?.viewDiff(ref) })
+            out.append(MenuEntry(id: "turnReview", title: L.s("m14.turn.menu"), icon: .history) { [weak self] in self?.openTurnReview(ref) })
         }
         if let cwd = t.cwd {
             out.append(MenuEntry(id: "copyCwd", title: L.s("orbit.action.copyCwd"), icon: .copy, separatorBefore: true) { [weak self] in self?.copyNotice(cwd) })

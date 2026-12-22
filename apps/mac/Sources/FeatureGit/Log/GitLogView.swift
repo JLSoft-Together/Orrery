@@ -17,6 +17,10 @@ public struct GitLogView: View {
     public var body: some View {
         VStack(spacing: 0) {
             toolbar
+            if let n = model.remote?.note, model.remote?.tab == nil {
+                InlineNote(n.text, tone: n.error ? .status(.error) : .secondary, icon: n.error ? .error : .done) { model.remote?.note = nil }
+                    .hairline(.bottom)
+            }
             if let n = model.push?.notice {
                 InlineNote(n.text, tone: n.error ? .status(.error) : .secondary, icon: n.error ? .error : .done) { model.push?.notice = nil }
                     .hairline(.bottom)
@@ -27,6 +31,8 @@ public struct GitLogView: View {
         .background { LogKeyMonitor { event, scope in model.handleKey(event, in: scope) } }
         .overlay { GitLogRefsDialogs(refs: model.refsModel) }
         .overlay { if let push = model.push { GitPushDialog(model: push) } }
+        .overlay { if let remote = model.remote { RemoteDialog(model: remote) } }
+        .overlay { if let worktrees = model.worktrees { WorktreeDialog(model: worktrees) } }
         .task { model.start() }
         .onAppear { model.setVisible(true) }
         .onDisappear { model.setVisible(false) }
@@ -40,6 +46,10 @@ public struct GitLogView: View {
             KitText(L.s("log.title"), .smallStrong)
             KitText(model.snap.root ?? model.repo, .small, tone: .tertiary, truncation: .middle)
             Spacer(minLength: Space.md)
+            if let remote = model.remote { RemoteToolbar(remote: remote) }
+            if let worktrees = model.worktrees {
+                KitButton(L.s("m3.wt.title"), icon: .worktree, variant: .ghost, disabled: model.snap.root == nil, id: "git.log.worktrees") { Task { await worktrees.show() } }
+            }
             if model.push != nil {
                 KitButton(L.s("git.m2.push.open"), icon: .send, variant: .ghost, disabled: model.snap.root == nil, id: "git.log.push") { Task { await model.openPush() } }
             }

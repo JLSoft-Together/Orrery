@@ -35,8 +35,11 @@ public final class GitLogModel {
     public var note: GitNote?
     public let refsModel: GitLogRefsModel
     public let push: GitPushModel?
+    public let remote: RemoteModel?
+    public let worktrees: WorktreeModel?
     @ObservationIgnored public var unsaved: (@MainActor (String) -> Bool)?
     @ObservationIgnored public var openCurrent: ((String) -> Void)?
+    @ObservationIgnored public var onStop: (() -> Void)?
     @ObservationIgnored let engine: GitLogEngine
     @ObservationIgnored let defaults: UserDefaults
     @ObservationIgnored var debounce: Task<Void, Never>?
@@ -60,17 +63,23 @@ public final class GitLogModel {
         static let layout = "ccm.mac.log.v1.layout"
     }
 
-    public init(repo: String, defaults: UserDefaults = .standard, watcher: any RepoWatching = NoRepoWatcher(), ops: any GitBranchOperating = ProcessGitSource(timeout: 15), channels: (any Channels)? = nil) {
+    public init(repo: String, defaults: UserDefaults = .standard, watcher: any RepoWatching = NoRepoWatcher(), ops: any GitBranchOperating = ProcessGitSource(timeout: 15), channels: (any Channels)? = nil, git: any GitSource = ProcessGitSource()) {
         self.repo = repo
         self.defaults = defaults
         self.watcher = watcher
         refsModel = GitLogRefsModel(defaults: defaults, ops: ops)
         engine = GitLogEngine(cwd: repo)
         push = channels.map { GitPushModel(core: CoreRepo(channels: $0, cwd: repo)) }
+        remote = channels.map { RemoteModel(channels: $0) }
+        worktrees = channels.map { WorktreeModel(channels: $0, git: git) }
         previewOpen = defaults.object(forKey: Keys.preview) as? Bool ?? true
         diffLayout = DiffLayoutMode(rawValue: defaults.string(forKey: Keys.layout) ?? "") ?? .inline
         refsModel.log = self
-        push?.onPushed = { [weak self] in self?.reload() }
+        push?.onPushed = { [weak self] in
+            self?.reload()
+            Task { await self?.remote?.load(ask: false) }
+        }
+        worktrees?.onChanged = { [weak self] in self?.reload() }
     }
 
     public var selected: String? { snap.selected }
@@ -105,6 +114,9 @@ public final class GitLogModel {
         drive(engine.dispose())
         started = false
         stopWatch()
+        remote?.setRepo(root: nil, branch: nil)
+        onStop?()
+        onStop = nil
     }
 
     deinit {
@@ -126,7 +138,10 @@ public final class GitLogModel {
         await push.open(root: root, reference: reference)
     }
 
-    public func refreshIfMoved() { drive(engine.refreshIfMoved()) }
+    public func refreshIfMoved() {
+        remote?.refreshIfDue()
+        drive(engine.refreshIfMoved())
+    }
 
     public func setFilters(_ patch: [String: Any]) { drive(engine.setFilters(patch)) }
 
@@ -202,6 +217,10 @@ public final class GitLogModel {
         }
         snap = s
         refsModel.snapshotChanged(s)
+        if let root = s.root, let head = s.head {
+            remote?.setRepo(root: root, branch: head.branch)
+            worktrees?.setRepo(root)
+        }
         if s.selected == nil {
             shown = nil
             diffFull = false

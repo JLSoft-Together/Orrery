@@ -46385,6 +46385,916 @@
         "en": { "stringUnit": { "state": "translated", "value": "The account could not be saved. The previous choice is still used." } },
         "vi": { "stringUnit": { "state": "translated", "value": "Không lưu được tài khoản. Vẫn dùng lựa chọn cũ." } }
       }
+    },
+    "m3.loading": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Loading..." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đang tải..." } }
+      }
+    },
+    "m3.open": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Open on GitHub" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Mở trên GitHub" } }
+      }
+    },
+    "m3.reload": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Reload" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Tải lại" } }
+      }
+    },
+    "m3.tab.pr": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Pull request" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Pull request" } }
+      }
+    },
+    "m3.tab.issues": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Issues" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Issue" } }
+      }
+    },
+    "m3.ci.tip": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "CI status of the pull request head commit" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Trạng thái CI của commit đầu PR" } }
+      }
+    },
+    "m3.ci.head": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "CI checks: %@" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Các check CI: %@" } }
+      }
+    },
+    "m3.ci.success": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "CI passed" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "CI đạt" } }
+      }
+    },
+    "m3.ci.failure": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "CI failed" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "CI lỗi" } }
+      }
+    },
+    "m3.ci.pending": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "CI running" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "CI đang chạy" } }
+      }
+    },
+    "m3.ci.neutral": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "CI neutral" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "CI trung tính" } }
+      }
+    },
+    "m3.ci.none": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "No CI" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Chưa có CI" } }
+      }
+    },
+    "m3.pr.chip": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "PR" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "PR" } }
+      }
+    },
+    "m3.pr.chipN": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "PR #%d" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "PR #%d" } }
+      }
+    },
+    "m3.pr.none": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "No pull request for %@." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Nhánh %@ chưa có pull request." } }
+      }
+    },
+    "m3.pr.branches": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "%@ into %@" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "%@ vào %@" } }
+      }
+    },
+    "m3.pr.gate.ready": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Ready to merge" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Sẵn sàng merge" } }
+      }
+    },
+    "m3.pr.gate.draft": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Draft, cannot merge" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Bản nháp, chưa merge được" } }
+      }
+    },
+    "m3.pr.gate.closed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Closed or merged" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đã đóng hoặc đã merge" } }
+      }
+    },
+    "m3.pr.gate.conflicts": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Has conflicts" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Có xung đột" } }
+      }
+    },
+    "m3.pr.gate.blocked": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Blocked by required checks or reviews" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Bị chặn bởi check hoặc review bắt buộc" } }
+      }
+    },
+    "m3.pr.gate.checking": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "GitHub is still checking mergeability" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "GitHub đang kiểm tra khả năng merge" } }
+      }
+    },
+    "m3.pr.mergeHead": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Merge" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Merge" } }
+      }
+    },
+    "m3.pr.method.squash": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Squash" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Squash" } }
+      }
+    },
+    "m3.pr.method.merge": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Merge commit" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Merge commit" } }
+      }
+    },
+    "m3.pr.method.rebase": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Rebase" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Rebase" } }
+      }
+    },
+    "m3.pr.deleteBranch": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Delete the branch after merge" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Xoá nhánh sau khi merge" } }
+      }
+    },
+    "m3.pr.merge": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Merge pull request" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Merge pull request" } }
+      }
+    },
+    "m3.pr.merged": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Merged %@." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đã merge %@." } }
+      }
+    },
+    "m3.pr.branchKept": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "The branch was kept." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Nhánh được giữ lại." } }
+      }
+    },
+    "m3.issues.empty": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "No open issues." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Không có issue đang mở." } }
+      }
+    },
+    "m3.issues.noBody": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "No description." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Không có mô tả." } }
+      }
+    },
+    "m3.issues.cut": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "The description is cut here." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Mô tả bị cắt ở đây." } }
+      }
+    },
+    "m3.err.notGithub": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "This repository is not on GitHub." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Repo này không nằm trên GitHub." } }
+      }
+    },
+    "m3.err.noAccount": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "No GitHub account is set for this repository. Add one in Settings." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Repo này chưa có tài khoản GitHub. Thêm trong Cài đặt." } }
+      }
+    },
+    "m3.err.noAccess": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "The GitHub account has no access to this repository." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Tài khoản GitHub không có quyền vào repo này." } }
+      }
+    },
+    "m3.err.auth": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "GitHub rejected the sign-in. Sign in again in Settings." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "GitHub từ chối đăng nhập. Đăng nhập lại trong Cài đặt." } }
+      }
+    },
+    "m3.err.scope": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "The GitHub token lacks the permission for this action." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Token GitHub thiếu quyền cho thao tác này." } }
+      }
+    },
+    "m3.err.rateLimit": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "GitHub rate limit reached. Try again later." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Chạm giới hạn request của GitHub. Thử lại sau." } }
+      }
+    },
+    "m3.err.notFound": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "GitHub could not find it." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "GitHub không tìm thấy mục này." } }
+      }
+    },
+    "m3.err.notMergeable": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "The pull request cannot be merged now." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Pull request chưa merge được." } }
+      }
+    },
+    "m3.err.conflict": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "The pull request changed or has conflicts." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Pull request đã đổi hoặc có xung đột." } }
+      }
+    },
+    "m3.err.invalid": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "The request was not valid." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Yêu cầu không hợp lệ." } }
+      }
+    },
+    "m3.err.network": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Could not reach GitHub." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Không nối được tới GitHub." } }
+      }
+    },
+    "m3.err.login": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "The gh command is not signed in. Run gh auth login." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Lệnh gh chưa đăng nhập. Chạy gh auth login." } }
+      }
+    },
+    "m3.err.missing": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "The gh command is not installed." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Chưa cài lệnh gh." } }
+      }
+    },
+    "m3.err.issuesOff": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Issues are turned off for this repository." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Repo này đã tắt issue." } }
+      }
+    },
+    "m3.err.forkHead": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "The branch lives in a fork and was not deleted." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Nhánh nằm ở fork nên không xoá." } }
+      }
+    },
+    "m3.err.noRemote": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "This repository has no remote." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Repo này chưa có remote." } }
+      }
+    },
+    "m3.err.timeout": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "GitHub did not answer in time." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "GitHub không trả lời kịp." } }
+      }
+    },
+    "m3.err.denied": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Orrery has no access to this folder yet." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Orrery chưa được cấp quyền vào thư mục này." } }
+      }
+    },
+    "m3.err.failed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "The action failed." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Thao tác thất bại." } }
+      }
+    },
+    "m3.wt.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Worktrees" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Worktree" } }
+      }
+    },
+    "m3.wt.empty": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "This repository has no linked worktrees." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Repo này chưa có worktree liên kết." } }
+      }
+    },
+    "m3.wt.clean": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Clean" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Sạch" } }
+      }
+    },
+    "m3.wt.dirty": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Uncommitted changes" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Có thay đổi chưa commit" } }
+      }
+    },
+    "m3.wt.unknownState": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "State unknown" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Chưa rõ trạng thái" } }
+      }
+    },
+    "m3.wt.compare": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "%d ahead, %d behind, %d files changed" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Hơn %d, kém %d, %d file đổi" } }
+      }
+    },
+    "m3.wt.mergedInto": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Already merged into %@" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đã merge vào %@" } }
+      }
+    },
+    "m3.wt.merge": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Merge" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Merge" } }
+      }
+    },
+    "m3.wt.squash": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Squash" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Squash" } }
+      }
+    },
+    "m3.wt.remove": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Remove" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Xoá" } }
+      }
+    },
+    "m3.wt.sweep": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Remove all removable (%d)" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Xoá hết cái xoá được (%d)" } }
+      }
+    },
+    "m3.wt.merged": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Merged %@ at %@." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đã merge %@ tại %@." } }
+      }
+    },
+    "m3.wt.removed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Removed %d worktree(s)." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đã xoá %d worktree." } }
+      }
+    },
+    "m3.wt.skipped": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Not removed: %@." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Không xoá: %@." } }
+      }
+    },
+    "m3.wt.why.dirty": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "has uncommitted changes" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "có thay đổi chưa commit" } }
+      }
+    },
+    "m3.wt.why.notMerged": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "branch not merged" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "nhánh chưa merge" } }
+      }
+    },
+    "m3.wt.why.recent": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "used recently" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "mới dùng gần đây" } }
+      }
+    },
+    "m3.wt.why.open": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "open in a session" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "đang mở trong session" } }
+      }
+    },
+    "m3.wt.why.locked": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "locked" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "đang khoá" } }
+      }
+    },
+    "m3.wt.why.missing": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "folder missing" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "thư mục không còn" } }
+      }
+    },
+    "m3.wt.why.base": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "base branch" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "là nhánh gốc" } }
+      }
+    },
+    "m3.wt.why.link": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "contains links" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "chứa link" } }
+      }
+    },
+    "m3.wt.why.tooBig": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "too large to check" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "quá lớn để kiểm" } }
+      }
+    },
+    "m3.wt.why.changed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "changed while removing" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "đổi trong lúc xoá" } }
+      }
+    },
+    "m3.wt.why.unknown": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "state unknown" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "chưa rõ trạng thái" } }
+      }
+    },
+    "m3.wt.err.dirty": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "The worktree has uncommitted changes, nothing was removed." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Worktree có thay đổi chưa commit, chưa xoá gì." } }
+      }
+    },
+    "m3.wt.err.dirtyBase": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "The main checkout has uncommitted changes. Commit or stash them first." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Checkout chính có thay đổi chưa commit. Commit hoặc stash trước." } }
+      }
+    },
+    "m3.wt.err.notFf": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Cannot fast-forward. Use Squash or update the branch first." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Không fast-forward được. Dùng Squash hoặc cập nhật nhánh trước." } }
+      }
+    },
+    "m3.wt.err.conflict": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "The merge has conflicts and was undone." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Merge có xung đột và đã được hoàn tác." } }
+      }
+    },
+    "m3.wt.err.empty": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Nothing to merge." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Không có gì để merge." } }
+      }
+    },
+    "m3.wt.err.main": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "This is the main checkout." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đây là checkout chính." } }
+      }
+    },
+    "m3.wt.err.unknown": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "The worktree or branch was not found." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Không tìm thấy worktree hoặc nhánh." } }
+      }
+    },
+    "m3.wt.err.busy": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Another worktree action is running." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đang có thao tác worktree khác chạy." } }
+      }
+    },
+    "m3.wt.err.nothing": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Nothing could be removed right now." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Lúc này chưa xoá được gì." } }
+      }
+    },
+    "m3.wt.err.timeout": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "The action timed out." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Thao tác quá thời gian." } }
+      }
+    },
+    "m3.wt.err.invalidName": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "That is not a valid branch name." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Tên nhánh không hợp lệ." } }
+      }
+    },
+    "m3.wt.err.git": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Git refused:" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Git từ chối:" } }
+      }
+    },
+    "m3.create.open": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Create pull request" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Tạo pull request" } }
+      }
+    },
+    "m3.create.head": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "New pull request" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Pull request mới" } }
+      }
+    },
+    "m3.create.titleLabel": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Title" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Tiêu đề" } }
+      }
+    },
+    "m3.create.bodyLabel": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Description" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Mô tả" } }
+      }
+    },
+    "m3.create.baseLabel": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Merge into" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Merge vào" } }
+      }
+    },
+    "m3.create.titleHint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Pull request title" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Tiêu đề pull request" } }
+      }
+    },
+    "m3.create.bodyHint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "What does this change do? (optional)" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Thay đổi này làm gì? (không bắt buộc)" } }
+      }
+    },
+    "m3.create.confirm": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "This opens a pull request on GitHub from %@ into %@." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Thao tác này mở pull request trên GitHub từ %@ vào %@." } }
+      }
+    },
+    "m3.create.submit": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Create pull request" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Tạo pull request" } }
+      }
+    },
+    "m3.create.creating": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Creating..." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đang tạo..." } }
+      }
+    },
+    "m3.log.open": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Show job log" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Xem log job" } }
+      }
+    },
+    "m3.log.empty": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "The job log is empty." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Log của job đang trống." } }
+      }
+    },
+    "m3.log.cut": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Showing the last lines only." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Chỉ hiện các dòng cuối." } }
+      }
+    },
+    "m3.err.logGone": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "GitHub no longer keeps this log." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "GitHub không còn giữ log này." } }
+      }
+    },
+    "m3.pr.delBranch": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Delete branch" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Xoá nhánh" } }
+      }
+    },
+    "m3.pr.branchDeleted": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Deleted branch %@." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đã xoá nhánh %@." } }
+      }
+    },
+    "m3.wt.new.hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Branch name, for example feat/login" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Tên nhánh, ví dụ feat/login" } }
+      }
+    },
+    "m3.wt.new.at": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Created at %@" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Tạo tại %@" } }
+      }
+    },
+    "m3.wt.new.rule": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Enter a valid branch name." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Nhập tên nhánh hợp lệ." } }
+      }
+    },
+    "m3.wt.new.submit": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Create worktree" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Tạo worktree" } }
+      }
+    },
+    "m3.wt.new.creating": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Creating..." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đang tạo..." } }
+      }
+    },
+    "m3.wt.new.done": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Created a worktree for %@." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đã tạo worktree cho %@." } }
+      }
+    },
+    "m3.wt.files.show": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Files" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "File" } }
+      }
+    },
+    "m3.wt.files.hide": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Hide files" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Ẩn file" } }
+      }
+    },
+    "m3.wt.files.none": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "No file differs from the base." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Không có file nào khác với base." } }
+      }
+    },
+    "m3.wt.files.binary": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "binary" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "nhị phân" } }
+      }
+    },
+    "m3.wt.files.more": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "More files are not shown." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Còn file khác chưa hiện." } }
+      }
+    },
+    "m3.wt.file.added": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Added" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Thêm" } }
+      }
+    },
+    "m3.wt.file.deleted": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Deleted" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Xoá" } }
+      }
+    },
+    "m3.wt.file.renamed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Renamed" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đổi tên" } }
+      }
+    },
+    "m3.wt.file.modified": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Changed" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Sửa" } }
+      }
+    },
+    "m3.pr.lastClosed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Last pull request #%d is closed: %@" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Pull request #%d gần nhất đã đóng: %@" } }
+      }
+    },
+    "m3.err.unavailable": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "This action is not available right now." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Lúc này chưa dùng được." } }
+      }
+    },
+    "m3.back": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Back" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Quay lại" } }
+      }
+    },
+    "m3.tab.label": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Pull request and issues" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Pull request và issue" } }
+      }
+    },
+    "m3.issues.view": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "View" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Xem" } }
+      }
+    },
+    "m3.open.web": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Open on the web" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Mở trên web" } }
+      }
+    },
+    "m3.pr.noBranch": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Switch to a branch first." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Hãy chuyển sang một nhánh trước." } }
+      }
+    },
+    "m3.wt.cannotRemove": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Cannot remove: %@." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Chưa xoá được: %@." } }
+      }
+    },
+    "m3.wt.branchKept": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Kept %d branch(es) that are not fully merged." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Giữ lại %d nhánh chưa merge hết." } }
+      }
+    },
+    "m3.wt.why.unsaved": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "has unsaved files" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "có file chưa lưu" } }
+      }
     }
   },
   "version": "1.0"

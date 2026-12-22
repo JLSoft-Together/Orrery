@@ -9,13 +9,14 @@ public final class ChannelEventBridge: ChannelEventCallback {
     public static let previewChangedEvent = "ccm:preview-changed"
     public static let editorSaveAllEvent = "ccm:editor-save-all"
     public static let editorDraftFlushEvent = "ccm:editor-draft-flush"
+    public static let githubEvent = "ccm:gh-event"
     public static let setupEvents = ["ccm:accounts-login", "ccm:accounts-changed", "ccm:telegram-event", "ccm:remote-changed"]
     public static let diskToolEvents = [
         "ccm:diskclean-progress", "ccm:diskmap-dupes-progress", "ccm:diskmap-dupes-done", "ccm:diskmove-progress", "ccm:diskmap-snap-new", "ccm:diskmap-schedule",
         "ccm:agentdata-event", "ccm:organize-changed",
     ]
     public static let forwarded = [
-        updateEvent, runEvent, diskProgressEvent, diskDoneEvent, previewChangedEvent, editorSaveAllEvent, editorDraftFlushEvent,
+        updateEvent, runEvent, diskProgressEvent, diskDoneEvent, previewChangedEvent, editorSaveAllEvent, editorDraftFlushEvent, githubEvent,
     ] + setupEvents + diskToolEvents
 
     private let deliver: @MainActor @Sendable (ChannelEvent) -> Void

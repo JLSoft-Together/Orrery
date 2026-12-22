@@ -122,7 +122,7 @@ Thêm mark e2e cho công tắc, checkbox, nút, rail, ô nhập, thẻ theme.
 - Test: win 2621 pass, clippy sạch; core cả bộ 0 fail sau khi chạy lại (`contract_host::disk_channels_match_the_host` đỏ 1 lần rồi xanh, theo dõi).
 - Sửa kèm: `scripts/lint-test-ids.mjs` dùng `\` trên Windows làm test `collect on fixture tree` đỏ.
 
-## W7. Bộ cài Preview (đang làm)
+## W7. Bộ cài Preview (ĐẠT sau khi sửa)
 
 - Build: `apps/win/release/Orrery_Preview_Setup_5.0.0-preview.1.exe` 37,5 MB. Cần `ANDROID_HOME` (`%LOCALAPPDATA%\Android\Sdk`) cho bước ký APK, và `cargo install cargo-packager --version 0.11.8 --locked` (máy chưa có). Gói update chưa ký (thiếu khoá preview), `latest.json` không ghi. Bước version ghi đè 3 file version, đã trả lại.
 - Sao lưu `%LOCALAPPDATA%\ccm` vào `K:\backup\ccm-2026-12-22`: 57.844 file, 9 GB, 0 file lỗi, 1 thư mục không đọc được.
@@ -140,6 +140,16 @@ Thêm mark e2e cho công tắc, checkbox, nút, rail, ô nhập, thẻ theme.
 - 6 pane pwsh mở bằng Ctrl+Shift+T, ĐẠT.
 - CHƯA KIỂM (cần chủ nhân): toast + trả lời từ toast, đăng xuất / đăng nhập Windows (autostart), điện thoại đã ghép.
 
+## W8. Chạy lâu 1 giờ (ĐẠT sau khi sửa)
+
+- Lần 1 (23/12 01:20-02:20): Preview đã sửa W7a/W7c, ẩn xuống tray, 6 pane pwsh, 7 session Claude Code (1 đang chạy, 1 chờ). `docs/perf/native/soak-native-run1-win.*`.
+- RAM max 216,5 MB (≤ 350, ĐẠT); RAM tăng -1,42 MB/giờ (≤ 4, ĐẠT); handle -0,11 (ĐẠT); CPU max theo giờ 1,13% (< 1,5, ĐẠT); CPU trung bình khi ẩn 1,1% một nhân (< 1, KHÔNG ĐẠT). CPU đều quanh 1%, không có đỉnh: việc định kỳ chạy liên tục khi ẩn. Giao W8a (opus) tìm và chặn khi ẩn.
+- Phụ (commit 591e5311): `HostCore::migrate_bridges` không còn ai gọi từ khi bỏ shell Tauri, nên bản native không chép bridge mới vào `ccm\bin` và không chuyển lệnh hook cũ. Win gọi sau boot, chỉ bản release thật (Identity::Real), không chạy trong test / e2e.
+- W8a (commit 45b86faa): `registry_has_new` bỏ record của pid đã chết. Đo riêng core: CPU 0,65% xuống 0,10%, chụp bảng process 15 xuống 1 lần / 60 s.
+- Lần 2 (23/12, Preview build lại có W8a + bridge, 6 pane pwsh, ẩn tray): RAM max 167,1 MB, RAM tăng -1,47 MB/giờ, handle -0,1, CPU trung bình khi ẩn 0,62%, CPU max theo giờ 0,69%. Tất cả ĐẠT. `docs/perf/native/soak-native-win.*`.
+- Sau khi cài lại, `ccm\bin\orrery-bridge.exe` được thay bằng bản của Preview (trùng hash): `migrate_bridges` chạy đúng trên máy thật.
+- Phần CPU còn lại (~0,5%): thread vsync GPUI 60 Hz (không sửa được nếu không vá gpui), services-tick, tick VmModel. Dưới ngưỡng, để nguyên.
+
 ## Quyết định chủ nhân
 
 - 22/12: đồng ý build bộ cài release ở W7 (`npm run dist:native -- --win --preview`). Chủ nhân tự bấm cài.
@@ -154,4 +164,7 @@ Thêm mark e2e cho công tắc, checkbox, nút, rail, ô nhập, thẻ theme.
 - Core đổi (W5, chỉ thêm): `ccm:cp-file-diff` nhận `to:"worktree"`, reply thêm `hash` (chỉ dạng mới); `ccm:cp-revert-hunk` nhận `expectHash`, mã lỗi mới `changed`; `cp-state.list` ổn định trong cùng giây; ref `refs/cp/<seq>` 13 chữ số, chỉ tạo mới. Revert giờ áp hunk trong bộ nhớ + rename atomic (không gọi `git apply`), `detail` của `stale` là chuỗi tĩnh. `CheckpointModel.swift` có thể dùng dạng mới. Cần build lại core.
 - Core đổi (W6, chỉ thêm): `ccm:wt-take` nhận `delete` tuỳ chọn, reply thêm `undo`, mã lỗi mới `skip-worktree` / `assume-unchanged`, hộp hỏi kind mới `takedelete` (`host-core/src/text/preview.rs`); kênh mới `ccm:wt-take-undo` (registry 450 kênh, `channels.tsv`). `replace_atomically` chuyển sang `preview/atomic_file.rs`. Cần build lại core; mac có thể thêm nút hoàn tác. Sau W6b: token `undo` là 32 ký tự hex, reply thêm `undoDeletes` tuỳ chọn, path có đoạn rỗng hoặc `.` trả `unknown`.
 - Core đổi (W7a, chỉ thêm): `host-core/src/prefs_boot_import.rs` thêm `seed_values` (chỉ đọc `ccm\prefs.json` đã nhập hoặc kho Tauri, trả `Values` / `Nothing` / `Later`). Mac nên kiểm cùng lỗi: prefs nhập từ 4.1 (locale, theme, tourDone) có tới UI SwiftUI không.
+- Test đỏ do commit mac `3126c02e2`: `layer-rules::ffi_swift_uses_only_facade` bắt `apps/core/crates/ffi-swift/src/handle.rs:52` (ffi-swift chỉ được dùng `host_core::facade`). Win không sửa ffi-swift, máy mac sửa giúp.
+- Core đổi (W8a): `core-monitor/src/monitor/reconcile.rs` `registry_has_new` bỏ qua record của pid đã chết, hết chụp bảng process mỗi 5 s khi `~/.claude/sessions` còn file cũ. Mac được hưởng luôn sau khi build lại core.
+- Mac nên kiểm: có gọi `HostCore::migrate_bridges` sau boot không (win thiếu, đã thêm ở `apps/win/src/vm/core_source.rs`).
 - App mac nhiều khả năng cũng chưa gọi `host_core::disk::start` sau boot (chỉ shell Tauri cũ gọi), nên Disk báo "Not available". Win sửa ở `apps/win/src/vm/core_source.rs` (start sau boot, stop trước shutdown); mac cần làm tương tự ở phía `ffi-swift` / `apps/mac`.

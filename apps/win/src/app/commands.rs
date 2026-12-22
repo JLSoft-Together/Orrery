@@ -64,10 +64,12 @@ pub enum ToolCmd {
     DiskMove,
     DiskSnap,
     Processes,
+    CompareText,
+    CompareTrees,
 }
 
 impl ToolCmd {
-    pub const ALL: [ToolCmd; 17] = [
+    pub const ALL: [ToolCmd; 19] = [
         ToolCmd::Run,
         ToolCmd::Devices,
         ToolCmd::Disk,
@@ -85,6 +87,8 @@ impl ToolCmd {
         ToolCmd::DiskMove,
         ToolCmd::DiskSnap,
         ToolCmd::Processes,
+        ToolCmd::CompareText,
+        ToolCmd::CompareTrees,
     ];
 
     pub fn parse(s: &str) -> Option<ToolCmd> {
@@ -110,6 +114,8 @@ impl ToolCmd {
             ToolCmd::DiskMove => "disk-move",
             ToolCmd::DiskSnap => "disk-snap",
             ToolCmd::Processes => "processes",
+            ToolCmd::CompareText => "compare-text",
+            ToolCmd::CompareTrees => "compare-trees",
         }
     }
 
@@ -132,6 +138,8 @@ impl ToolCmd {
             ToolCmd::DiskMove => "cmd.tool.diskMove",
             ToolCmd::DiskSnap => "cmd.tool.diskSnap",
             ToolCmd::Processes => "cmd.tool.processes",
+            ToolCmd::CompareText => "cmd.tool.compareText",
+            ToolCmd::CompareTrees => "cmd.tool.compareTrees",
         }
     }
 
@@ -154,6 +162,8 @@ impl ToolCmd {
             ToolCmd::DiskMove => Icon::Disk,
             ToolCmd::DiskSnap => Icon::History,
             ToolCmd::Processes => Icon::Mem,
+            ToolCmd::CompareText => Icon::Diff,
+            ToolCmd::CompareTrees => Icon::Branch,
         }
     }
 }

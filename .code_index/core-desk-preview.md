@@ -12,7 +12,7 @@
 | `apps/core/crates/core-desk/src/preview/stash.rs` | `ccm:git-stash` (list/push/apply/pop/drop, tìm theo hash, `GIT_LITERAL_PATHSPECS=0` vì stash -u hỏng khi bật) + `ccm:git-undo-commit` (`reset --soft HEAD~1`, chặn root / merge / đã push / HEAD lệch) |
 | `apps/core/crates/core-desk/src/preview/log.rs` | Git Log (đồ thị, refs, filter) |
 | `apps/core/crates/core-desk/src/preview/branches.rs` | tạo / fast-forward / fetch / xoá nhánh, push range |
-| `apps/core/crates/core-desk/src/preview/worktrees.rs` | worktree |
+| `apps/core/crates/core-desk/src/preview/worktrees.rs` | worktree; `take_file` kiểm lại sau hộp hỏi (`take_blocker`, lỗi `dirty` / `stale`), test `worktrees_take_tests.rs` |
 | `apps/core/crates/core-desk/src/preview/checkpoints.rs` | checkpoint theo turn |
 | `apps/core/crates/core-desk/src/preview/history.rs` | Local History |
 | `apps/core/crates/core-desk/src/preview/explorer.rs` | cây Explorer, list-dir |

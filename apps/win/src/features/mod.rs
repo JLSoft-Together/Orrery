@@ -1,6 +1,7 @@
 pub mod agent;
 pub mod changes;
 pub mod cmdhist;
+pub mod compare;
 pub mod devices;
 pub mod devtools;
 pub mod disk;

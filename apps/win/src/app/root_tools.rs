@@ -155,6 +155,16 @@ impl Root {
                 let view = cx.new(|cx| crate::features::agent::PlanBoardView::new(cwd, cx));
                 self.open_dialog("plan", view, window, cx);
             }
+            ToolCmd::CompareText => {
+                let view = cx.new(crate::features::compare::TextCompareView::new);
+                self.open_dialog("compare-text", view, window, cx);
+            }
+            ToolCmd::CompareTrees => {
+                let repo = self.workspace.read(cx).active_cwd(cx).unwrap_or_default();
+                let agents = self.agents_at(cx);
+                let view = cx.new(|cx| crate::features::compare::WtCompareView::new(repo, agents, cx));
+                self.open_dialog("compare-trees", view, window, cx);
+            }
             ToolCmd::Prompts => {
                 let vars = self.active_vars(cx);
                 let view = cx.new(|cx| crate::features::agent::PromptPickerView::new(vars, cx));
@@ -179,6 +189,21 @@ impl Root {
                 }
             }
         }
+    }
+
+    fn agents_at(&self, cx: &gpui::App) -> Vec<crate::vm::wt_compare::AgentAt> {
+        self.vm
+            .read(cx)
+            .state
+            .terminals
+            .iter()
+            .filter(|t| t.ended_at.is_none())
+            .filter_map(|t| {
+                let provider = t.provider.clone()?;
+                let name = t.alias.clone().unwrap_or_else(|| t.title.clone());
+                Some(crate::vm::wt_compare::AgentAt { cwd: t.cwd.clone()?, label: core_vm::text::mask_text(&format!("{provider}: {name}")) })
+            })
+            .collect()
     }
 
     fn active_vars(&self, cx: &gpui::App) -> crate::vm::prompts::VarContext {

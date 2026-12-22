@@ -12,6 +12,7 @@ Path tính từ gốc repo. Phần cũ của app Windows ở `lookup-native.md`.
 | Khung trang (Inbox, Quỹ đạo, Usage, Run, Devices, Disk, History), cây rail không lặp app rail (OP9) | `apps/win/src/features/inbox/view.rs`, `apps/win/src/features/rail/head.rs` (`win-shell.md`) |
 | History win: tìm prompt, timeline, chưa dùng, session đã kết thúc, CSV recap (X2) | `apps/win/src/features/history/view.rs`, `apps/win/src/vm/history_feed.rs` (`win-history.md`) |
 
+| So hai đoạn chữ, so hai worktree rồi giữ bên nào (X5) | `apps/win/src/features/compare/worktrees.rs`, `apps/win/src/vm/wt_compare.rs` (`win-compare.md`) |
 | Settings là trang trong cửa sổ chính (OP11A) | `apps/win/src/app/settings_win.rs::open_settings`, `Root::close_settings` (`win-shell.md`) |
 | Cỡ dialog, hàng cài đặt, code viewer 14/19, token dọn (OP11B) | `apps/win/src/ui/kit/dialog.rs::dialog_sized`, `apps/win/src/ui/kit/form.rs::setting_row`, `apps/win/src/ui/tokens/parts.rs` (`win-kit.md`) |
 | Dữ liệu bản release vs debug, thư mục pref / cache native (DATA17) | `apps/win/src/vm/core_env.rs::identity_for`, `apps/win/src/vm/prefs.rs::folder_for` (`win.md`, `host-core-identity.md`) |

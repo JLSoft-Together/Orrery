@@ -215,6 +215,18 @@ pub fn file_between(dir: &str, root: &str, a: &Value, b: &Value, rel: &Value) ->
     json!({"ok": true, "text": res.stdout, "tooLarge": false})
 }
 
+fn take_blocker(root: &str, rel: &str, abs: &str) -> Option<Value> {
+    let dirty = git(root, &["status", "--porcelain", "--untracked-files=all", "--", rel], &ExecOpts::timeout(20_000));
+    if !dirty.ok() {
+        return Some(err_d("failed", &dirty.stderr));
+    }
+    let abs = Path::new(abs);
+    let tracked = git(root, &["ls-files", "--error-unmatch", "--", rel], &ExecOpts::max(4096)).ok();
+    let unseen = !tracked && abs.symlink_metadata().is_ok();
+    let shadowed = Path::new(rel).ancestors().skip(1).filter(|p| !p.as_os_str().is_empty()).any(|p| std::fs::symlink_metadata(Path::new(root).join(p)).is_ok_and(|m| !m.is_dir()));
+    (!dirty.stdout.trim().is_empty() || unseen || shadowed || abs.symlink_metadata().is_ok_and(|m| m.is_dir())).then(|| err("dirty"))
+}
+
 pub fn take_file(root: &str, from: &Value, rel: &Value, confirm: &dyn Fn(&[String], &str, &str) -> bool) -> Value {
     let from = known_branch(root, from);
     let safe = safe_repo_path(root, rel);
@@ -223,16 +235,24 @@ pub fn take_file(root: &str, from: &Value, rel: &Value, confirm: &dyn Fn(&[Strin
     if !git(root, &["cat-file", "-e", &spec], &ExecOpts::max(1024)).ok() {
         return err("missing");
     }
-    let dirty = git(root, &["status", "--porcelain", "--", &safe.rel], &ExecOpts::timeout(20_000));
-    if !dirty.ok() {
-        return err_d("failed", &dirty.stderr);
-    }
-    if !dirty.stdout.trim().is_empty() {
-        return err("dirty");
+    let rev = |s: &str| git(root, &["rev-parse", "--verify", "-q", s], &ExecOpts::max(4096)).stdout;
+    let pin = || {
+        let head = git(root, &["symbolic-ref", "-q", "HEAD"], &ExecOpts::max(4096)).stdout;
+        [head, rev(&format!("HEAD:{}", safe.rel)), rev(&spec)]
+    };
+    let before = pin();
+    if let Some(e) = take_blocker(root, &safe.rel, &safe.abs) {
+        return e;
     }
     let cmds = vec![format!("cd {root}"), format!("git checkout {from} -- {}", safe.rel)];
     if !confirm(&cmds, &from, &safe.rel) {
         return err("cancelled");
+    }
+    if let Some(e) = take_blocker(root, &safe.rel, &safe.abs) {
+        return e;
+    }
+    if pin() != before {
+        return err("stale");
     }
     let r = format!("refs/heads/{from}");
     let res = git(root, &["checkout", &r, "--", &safe.rel], &ExecOpts::timeout(30_000));
@@ -308,3 +328,7 @@ pub fn dry_merge(dir: &str, a: &Value, b: &Value, signal: Arc<AtomicBool>) -> Va
     let lines: Vec<&str> = res.stderr.trim().split('\n').map(|l| l.trim_end_matches('\r')).take(3).collect();
     json!({"ok": false, "error": "failed", "detail": crate::js::slice(&lines.join("\n"), 300)})
 }
+
+#[cfg(test)]
+#[path = "worktrees_take_tests.rs"]
+mod take_tests;

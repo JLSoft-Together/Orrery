@@ -29,11 +29,11 @@ Chủ nhân 22/12: "Làm tiếp mac". Làm trên máy mac, mỗi lúc 1 subagent
 | M1b | Nháp khôi phục, tạo / đổi tên / xoá, xin quyền thư mục (sonnet) | M1a | XONG, 1906 test đạt |
 | M2 | Git: push có xem trước, amend, stash pop / drop, discard all, đánh dấu hết conflict, checkpoint; lịch sử file, blame, so ảnh | M1a | XONG. Còn hở: incoming / outgoing, so ảnh trong Git Log, turn review theo session |
 | M3 | PR / CI / worktree | M2 | XONG. Còn hở: lệnh setup / cleanup của worktree (`.orrery/worktree.json`), checklist trước merge, chip CI ở header / rail |
-| M4 | Accounts, Telegram, ghép điện thoại + relay + push + share link | M0 | XONG MỘT PHẦN: account, GitHub, Telegram, ghép điện thoại. Còn M4b: relay, push, link chia sẻ, gửi APK; giờ yên lặng, tóm tắt, mẫu trả lời Telegram |
+| M4 | Accounts, Telegram, ghép điện thoại + relay + push + share link | M0 | XONG MỘT PHẦN: account, GitHub, Telegram, ghép điện thoại. M4b ĐANG LÀM trên máy mac: relay, push, link chia sẻ, gửi APK; giờ yên lặng, tóm tắt, mẫu trả lời Telegram |
 | M5 | Run: sửa / nhập config, problem bar, build check, so APK, release-check, cài APK vào máy | M1a | XONG MỘT PHẦN. Còn: gỡ rồi cài lại (core có `ccm:dev-reinstall`), mở file:dòng cho config custom, banner lỗi trong pane Files |
 | M6 | Disk: dọn rác, app, trùng lặp, snapshot, chuyển ổ, RAM | M0 | XONG trừ sunburst |
 | M7 | Disk: Organize, dữ liệu agent | M6 | XONG |
-| M8 | So sánh hai đoạn chữ, hai worktree; outline / usages | M1, M3 | |
+| M8 | So sánh hai đoạn chữ, hai worktree; outline / usages | M1, M3 | ĐANG LÀM trên máy mac |
 | M9 | Agent tools: extensions, quyền, ghi chú, memory doctor | M0 | XONG MỘT PHẦN. Còn: cài MCP từ catalog và nguồn tự nhập, chip chờ limit, resume từ handoff, báo session bị chồng file, chọn cách xử lý prompt trùng |
 | M11 | Ngoài các gói trên: khôi phục backup, bug report, onboarding statusline / hooks, preview Layout / Flutter | M1b | |
 | M10 | Test cả bộ, đóng gói dmg Preview, chủ nhân thử | tất cả | |

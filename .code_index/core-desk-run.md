@@ -69,3 +69,4 @@ Host: `apps/core/crates/host-core/src/hosts/run.rs` (owner, confirm, `run.adbUse
 
 Bảng Release G13 gói các panel này: `release-board.md`.
 - `buildOnly` (W3, `run/build_only.rs`, `manager.start_build`): không đụng thiết bị, key phiên thêm `#build`, hash trust như config thường (hộp hỏi hiện lệnh build). Android dừng sau `find_apk`. Flutter qua release runner: `beforeLaunch`, biến thay như Run (log che env), bỏ cờ chỉ của `flutter run`, mode / flavor trong `args` quyết định variant; APK cũ đổi tên `.previous` rồi trả lại nếu build không tạo APK mới.
+- W9 adb watch trên Windows: `adb track-devices -l` ra stdout kiểu text, mỗi \n thành \r\n nên độ dài frame (đếm \n) lệch, frame thứ 2 trở đi hỏng và list thiết bị đứng yên (kết nối Wi-Fi không hiện). `run/parse.rs::drop_cr_before_lf` bỏ \r đứng trước \n (giữ \r cuối chunk), `android/adb_watch.rs::track_once` gọi trước khi ghép frame; test `parse::tests::adb_track_frames_survive_crlf_translation`.

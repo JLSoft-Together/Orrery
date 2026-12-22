@@ -1,5 +1,5 @@
 use crate::run::collect::{collect, CollectOpts};
-use crate::run::parse::read_adb_frames;
+use crate::run::parse::{drop_cr_before_lf, read_adb_frames};
 use crate::run::proc::{kill_pid, spawn, SpawnSpec};
 use crate::run::types::Env;
 use std::io::Read;
@@ -204,13 +204,16 @@ fn track_once<T: Clone + PartialEq + Send + 'static>(inner: &Arc<Inner<T>>, adb:
     }
     if let Some(mut out) = child.stdout.take() {
         let mut buf = String::new();
+        let mut raw: Vec<u8> = Vec::new();
         let mut pending: Vec<u8> = Vec::new();
         let mut chunk = [0u8; 16 * 1024];
         while let Ok(n) = out.read(&mut chunk) {
             if n == 0 {
                 break;
             }
-            pending.extend_from_slice(&chunk[..n]);
+            raw.extend_from_slice(&chunk[..n]);
+            let unix = drop_cr_before_lf(&mut raw);
+            pending.extend_from_slice(&unix);
             let valid = match std::str::from_utf8(&pending) {
                 Ok(_) => pending.len(),
                 Err(e) if e.error_len().is_none() => e.valid_up_to(),

@@ -33,8 +33,8 @@ Theo `.planning/HANDOFF-2026-12-22-1745-win.md`. Repo máy này: `F:\work\web\Or
 | Màn | Kết quả |
 |---|---|
 | Disk, Organize | ĐẠT sau sửa: kế hoạch (11 chuyển, 3 bỏ qua), chạy, hoàn tác, rule, thư mục rỗng vào Recycle Bin. Organize từ chối thư mục trong `AppData` (đúng thiết kế) |
-| Disk, Agent data | ĐẠT xem + quét (dữ liệu giả `CLAUDE_CONFIG_DIR` tạm). Move từ chối đúng khi Claude đang chạy. Clean / strip CHƯA KIỂM: dữ liệu giả không có nhóm dọn được, không có ảnh |
-| Terminal `Ctrl+Shift+H` | ĐẠT trên PowerShell. cmd / Git Bash riêng CHƯA KIỂM: bản debug chỉ mở pane PowerShell |
+| Disk, Agent data | ĐẠT xem + quét (dữ liệu giả `CLAUDE_CONFIG_DIR` tạm). Move từ chối đúng khi Claude đang chạy. Clean / strip ĐẠT ở W9 (dữ liệu giả có nhóm dọn được và ảnh) |
+| Terminal `Ctrl+Shift+H` | ĐẠT trên PowerShell. cmd / Git Bash ĐẠT ở W9 theo thiết kế: pane shell Windows luôn là PowerShell, cmd / bash chỉ chạy lồng trong pane đó và `Ctrl+Shift+H` từ chối đúng (đang chạy lệnh) |
 | Thanh trạng thái, chip CLI cũ | ĐẠT: Update / Doctor gõ lệnh, không Enter |
 
 Sáng + tối, không cuộn ngang. 6 lỗi đã sửa:
@@ -55,8 +55,8 @@ Test win 2576 pass, 0 fail; clippy sạch.
 
 | Màn | Kết quả |
 |---|---|
-| So sánh, 2 đoạn chữ | ĐẠT (sáng); tối CHƯA KIỂM riêng |
-| So sánh, 2 worktree | ĐẠT (tối), lấy file đúng chiều; sáng CHƯA KIỂM |
+| So sánh, 2 đoạn chữ | ĐẠT (sáng); tối ĐẠT ở W9 |
+| So sánh, 2 worktree | ĐẠT (tối), lấy file đúng chiều; sáng ĐẠT ở W9 |
 | Run, sửa config | ĐẠT sáng + tối |
 | Run, so 2 APK | ĐẠT (tối) |
 | Run, release build | ĐẠT mở sheet; build thật CHƯA KIỂM (cần project có keystore, preflight xanh) |
@@ -74,15 +74,15 @@ LOW chưa sửa: hàng sheet kit cao cố định, detail dài nằm sát nhau. 
 
 | Màn | Kết quả |
 |---|---|
-| History: tìm prompt, timeline, tool chưa dùng, recap, export CSV | ĐẠT (tối); sáng CHƯA KIỂM |
+| History: tìm prompt, timeline, tool chưa dùng, recap, export CSV | ĐẠT (tối); sáng ĐẠT ở W9 |
 | Settings: công tắc thông báo | LỖI (đã sửa, bug 1); tối |
 | Settings: nhắc nghỉ, click menu, secret guard | ĐẠT (tối): core nhận cờ, file prefs của core ghi 0 sau khi thoát; nhắc nghỉ chỉ kiểm bằng cờ + code (chu kỳ 45 phút) |
 | Settings: tiếng (ccm.sound) | LOW chưa sửa: không có chỗ nào đọc cờ này |
 | Devices: danh sách, App data (đọc), đổi tên + trả lại | ĐẠT (tối) |
 | Devices: mở DB trong App data | LỖI (đã sửa, bug 2 ở core) |
-| Devices: Wi-Fi connect, đường lỗi | LỖI (đã sửa, bug 3); đường thành công CHƯA KIỂM (cần adb tcpip trên máy) |
+| Devices: Wi-Fi connect, đường lỗi | LỖI (đã sửa, bug 3); đường thành công LỖI ở W9 (đã sửa, xem W9 bug 1), ĐẠT sau sửa |
 | Devices: chú thích hàng AVD | LỖI nhỏ (đã sửa, bug 4) |
-| Sáng cho 3 màn | CHƯA KIỂM: phải build lại app e2e sau khi thêm mark |
+| Sáng cho 3 màn | ĐẠT ở W9 (History, Settings 11 trang, Devices) |
 
 1. Công tắc thông báo theo loại (Waiting/Done/Context) không có chỗ đọc ở win: `vm/notify.rs` `NotifyKind::allowed`, `app/notify_hub.rs` `observe`, `app/root_agent.rs` `check_context`. Test `settings_w4b::*`.
 2. `adb exec-out` nhận nhiều tham số nên adb nối lại làm mất dấu nháy: mở DB báo "no app with this package". Sửa ở core, thêm hàm, không đổi kênh: `core-desk/devices/adb_io.rs` `exec_out_words` + `files.rs`. Test `adb_io::tests::exec_out_*`.
@@ -150,6 +150,35 @@ Thêm mark e2e cho công tắc, checkbox, nút, rail, ô nhập, thẻ theme.
 - Sau khi cài lại, `ccm\bin\orrery-bridge.exe` được thay bằng bản của Preview (trùng hash): `migrate_bridges` chạy đúng trên máy thật.
 - Phần CPU còn lại (~0,5%): thread vsync GPUI 60 Hz (không sửa được nếu không vá gpui), services-tick, tick VmModel. Dưới ngưỡng, để nguyên.
 
+## W9. Các mục CHƯA KIỂM không cần chủ nhân (ĐẠT sau khi sửa)
+
+Bản e2e build lại (`cargo build --features e2e -j 4`), danh tính debug riêng (dữ liệu, prefs, cache, keyring `Orrery W9` đều trong thư mục TEMP, cổng ngẫu nhiên), không đụng Orrery Preview đang chạy. Ảnh: `.jin/qa/w9-*.png`.
+
+| Màn | Kết quả |
+|---|---|
+| History, sáng | ĐẠT: số liệu, heatmap, bảng tool, danh sách 24 phiên, tên dài bị cắt `...`, không cuộn ngang |
+| Settings, sáng | ĐẠT cả 11 trang: không node nào ra ngoài cửa sổ, chữ không bị cắt |
+| Devices, sáng | ĐẠT: hàng điện thoại + 5 AVD, nút đủ tương phản |
+| So sánh 2 đoạn chữ, tối | ĐẠT: Inline + Hai cột, dòng dài tự xuống dòng, không cuộn ngang |
+| So sánh 2 worktree, sáng | ĐẠT: chọn nguồn / đích, file M / A / D, diff có màu, nút Overwrite / Delete |
+| Terminal `Ctrl+Shift+H` cmd / Git Bash | ĐẠT theo thiết kế: pane shell Windows luôn là powershell.exe (`host-core/src/agent_env/presets.rs`), không tạo được pane cmd / bash riêng. Chạy `cmd` và `bash --login -i` lồng trong pane: Enter báo "A command or full screen program is running in this pane", hộp không kẹt, lệnh trong cmd không ghi vào lịch sử (cmd không có shell integration). Lọc / chèn / chạy / xoá 2 bước đã ĐẠT ở W3 trên PowerShell |
+| Devices, Wi-Fi connect đường thành công (A33 thật) | LỖI (bug 1), ĐẠT sau sửa: `tcpip 5555`, nối bằng nút Connect, hàng `wifi 192.168.0.154:5555` hiện và tự biến mất / quay lại khi `adb disconnect` / `connect` ngoài app, nút ngắt trong app chạy. Xong đã `adb usb` + `adb disconnect`, máy về chế độ USB (`service.adb.tcp.port` = 0). Không cài / gỡ / xoá gì trên máy |
+| Disk, Agent data: Clean | ĐẠT: `CLAUDE_CONFIG_DIR` giả trong TEMP, chọn 3 nhóm (debug logs, shell snapshots, app caches), hộp xác nhận native, xoá đúng 7 file (29,3 KB), file `settings.json` và transcripts còn nguyên |
+| Disk, Agent data: Strip images | ĐẠT: 2 transcript 39,5 KB xuống 536 B, bản gốc nằm trong thư mục sao lưu đã chọn (`orrery-transcripts-<ngày>`), banner "Removed images from 2 transcripts (78.1 KB)" |
+
+Bug đã sửa:
+1. **Windows: danh sách thiết bị không cập nhật sau lần đầu.** `adb track-devices -l` ghi stdout kiểu text, mỗi `\n` thành `\r\n`, nhưng độ dài frame (4 số hex) đếm `\n`. Frame đầu đúng, từ frame thứ 2 `read_adb_frames` gặp độ dài sai rồi kẹt vĩnh viễn: kết nối Wi-Fi, cắm / rút USB không hiện cho tới khi mở lại app. Sửa `apps/core/crates/core-desk/src/run/parse.rs` (`drop_cr_before_lf`, giữ `\r` cuối chunk) + `run/android/adb_watch.rs` `track_once`. Test `run::parse::tests::adb_track_frames_survive_crlf_translation` (core-desk). Ảnh hưởng cả Run (cùng `AdbWatch`).
+2. **Nhãn tab shell sai.** `features/workspace/pane.rs::shell_name` đọc `SHELL` rồi tách theo `/`: khi `SHELL` là đường dẫn Windows (Claude Code, Git Bash đặt) tab hiện cả `C:\Program Files\Git\bin\b...` dù pane chạy PowerShell; mặc định hiện `pwsh` thay vì `powershell`. Sửa: `vm/launch.rs::shell_label` (Windows luôn `powershell`). Test `tests/shell_w9.rs` (đăng ký trong `tests/suite/main.rs`).
+
+Thêm: mark e2e `kit.row.x5-file.<n>` cho hàng file so sánh worktree (`features/compare/worktrees_render.rs`).
+
+LOW chưa sửa:
+- Agent data: dialog cuộn trong thân; sau khi bấm Strip / Clean ở cuối trang, banner kết quả nằm trên cùng, ngoài tầm nhìn (phải cuộn lên). Nên cuộn về đầu khi có kết quả.
+- Devices: biểu tượng "Online" của hàng điện thoại là vòng xoay màu cam (giống trạng thái đang làm việc), dễ hiểu nhầm là đang kết nối.
+- `Ctrl+K` không mở palette khi focus đang ở pane terminal (gõ `^K` vào shell); chỉ ở workspace / tool tab. Đúng thiết kế (`Ctrl+Shift+K` cho terminal, chưa thử) nhưng cần biết khi viết kịch bản e2e.
+
+Kiểm: `cargo test --locked -j 4` ở `apps/win` 2633 pass, 0 fail, 2 ignored; core-desk `adb_track_frames` 1 pass; clippy win sạch; clippy core-desk `-D warnings` đỏ 2 chỗ có từ trước, không phải của W9 (`devices/bundle_stage.rs:38` `mut` thừa, `preview/hunk_apply.rs:33` `sliced_string_as_bytes`); `npm run qa` 8/9, chỉ đỏ `layer-rules::ffi_swift_uses_only_facade` (của máy mac).
+
 ## Quyết định chủ nhân
 
 - 22/12: đồng ý build bộ cài release ở W7 (`npm run dist:native -- --win --preview`). Chủ nhân tự bấm cài.
@@ -166,5 +195,6 @@ Thêm mark e2e cho công tắc, checkbox, nút, rail, ô nhập, thẻ theme.
 - Core đổi (W7a, chỉ thêm): `host-core/src/prefs_boot_import.rs` thêm `seed_values` (chỉ đọc `ccm\prefs.json` đã nhập hoặc kho Tauri, trả `Values` / `Nothing` / `Later`). Mac nên kiểm cùng lỗi: prefs nhập từ 4.1 (locale, theme, tourDone) có tới UI SwiftUI không.
 - Test đỏ do commit mac `3126c02e2`: `layer-rules::ffi_swift_uses_only_facade` bắt `apps/core/crates/ffi-swift/src/handle.rs:52` (ffi-swift chỉ được dùng `host_core::facade`). Win không sửa ffi-swift, máy mac sửa giúp.
 - Core đổi (W8a): `core-monitor/src/monitor/reconcile.rs` `registry_has_new` bỏ qua record của pid đã chết, hết chụp bảng process mỗi 5 s khi `~/.claude/sessions` còn file cũ. Mac được hưởng luôn sau khi build lại core.
+- Core đổi (W9, chỉ thêm): `core-desk/src/run/parse.rs::drop_cr_before_lf` + `run/android/adb_watch.rs` bỏ `\r` trước `\n` của `adb track-devices` (chỉ Windows bị CRLF), sửa list thiết bị đứng yên. Mac không đổi hành vi. Cần build lại core cho bản Windows.
 - Mac nên kiểm: có gọi `HostCore::migrate_bridges` sau boot không (win thiếu, đã thêm ở `apps/win/src/vm/core_source.rs`).
 - App mac nhiều khả năng cũng chưa gọi `host_core::disk::start` sau boot (chỉ shell Tauri cũ gọi), nên Disk báo "Not available". Win sửa ở `apps/win/src/vm/core_source.rs` (start sau boot, stop trước shutdown); mac cần làm tương tự ở phía `ffi-swift` / `apps/mac`.

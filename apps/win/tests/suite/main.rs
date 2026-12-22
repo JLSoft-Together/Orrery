@@ -324,3 +324,5 @@ mod disk_w3;
 mod settings_w4b;
 #[path = "../devices_w4b.rs"]
 mod devices_w4b;
+#[path = "../shell_w9.rs"]
+mod shell_w9;

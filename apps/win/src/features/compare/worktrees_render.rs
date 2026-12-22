@@ -100,6 +100,7 @@ impl WtCompareView {
         let hover = th.hover;
         div()
             .id(("x5-file", ix))
+            .relative()
             .debug_selector(move || format!("x5-file-{ix}"))
             .flex()
             .flex_col()
@@ -110,6 +111,7 @@ impl WtCompareView {
             .when(on, |d| d.bg(th.fill))
             .hover(move |s| s.bg(hover))
             .on_click(cx.listener(move |this, _, _, cx| this.select(&path, cx)))
+            .children(kit::mark(kit::e2e_part("row", "x5-file", &ix.to_string()), "option").label(f.path.clone()))
             .child(div().flex().items_center().gap(Space::XS).child(kit::tag(f.status.clone(), cx)).child(kit::body(SharedString::from(f.path.clone()), cx).min_w_0().truncate()))
             .child(div().flex().items_center().min_w_0().overflow_hidden().child(note))
             .into_any_element()

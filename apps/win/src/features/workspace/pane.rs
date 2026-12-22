@@ -21,11 +21,7 @@ pub struct TabInfo {
 }
 
 pub fn shell_name() -> String {
-    std::env::var("SHELL")
-        .ok()
-        .and_then(|s| s.rsplit('/').next().map(str::to_owned))
-        .filter(|s| !s.is_empty())
-        .unwrap_or_else(|| if cfg!(windows) { "pwsh".into() } else { "sh".into() })
+    crate::vm::launch::shell_label(std::env::var("SHELL").ok().as_deref(), cfg!(windows))
 }
 
 pub fn tab_info(tab: &Tab, vm: &VmModel, cx: &App) -> TabInfo {

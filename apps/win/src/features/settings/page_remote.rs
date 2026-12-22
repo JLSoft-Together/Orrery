@@ -107,6 +107,9 @@ impl SettingsView {
             rows.push(kit::caption(t(cx, "set.devices.none"), cx));
         }
         col = col.child(card_of(rows, cx));
+        let on = snap.agent_input != Some(false);
+        let toggle = kit::switch("settings-device-agent-input", on, self.busy.is_none(), cx).debug_selector(|| "settings-device-agent-input".into()).on_click(cx.listener(move |this, _, _, cx| this.act("ccm:dev-agent-input", vec![json!(!on)], Then::Refetch("ccm:dev-snapshot"), cx)));
+        col = col.child(card_of(vec![kit::setting_row(t(cx, "set.devices.agentInput"), Some(t(cx, "set.devices.agentInputHint")), toggle, cx)], cx));
         col.into_any_element()
     }
 }

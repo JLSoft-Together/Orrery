@@ -68,3 +68,4 @@ Host: `apps/core/crates/host-core/src/hosts/run.rs` (owner, confirm, `run.adbUse
 - `apps/core/crates/core-desk/src/qa_checklist/` (module `qaChecklist`): `.jin/qa/checklist.json` (hoặc `.md`: `## Màn`, `- [ads] bước => kỳ vọng`), thiếu file => mẫu ads / IAP; `ccm:qa-fail` chụp `ccm:dev-screencap` vào `.jin/qa/runs/<stamp>/<id>.png` + todo qua `preview::checklist::add`; `ccm:qa-export` ghi `.jin/qa/runs/<stamp>/QA.md`.
 
 Bảng Release G13 gói các panel này: `release-board.md`.
+- `buildOnly` (W3, `run/build_only.rs`, `manager.start_build`): không đụng thiết bị, key phiên thêm `#build`, hash trust như config thường (hộp hỏi hiện lệnh build). Android dừng sau `find_apk`. Flutter qua release runner: `beforeLaunch`, biến thay như Run (log che env), bỏ cờ chỉ của `flutter run`, mode / flavor trong `args` quyết định variant; APK cũ đổi tên `.previous` rồi trả lại nếu build không tạo APK mới.

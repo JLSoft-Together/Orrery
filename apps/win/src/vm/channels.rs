@@ -158,9 +158,10 @@ pub struct Bus(pub Entity<EventBus>);
 
 impl Global for Bus {}
 
-pub const FORWARDED: [&str; 23] = [
+pub const FORWARDED: [&str; 24] = [
     "ccm:gh-event",
     "ccm:editor-save-all",
+    "ccm:editor-draft-flush",
     "ccm:accounts-login",
     "ccm:accounts-changed",
     "ccm:run-event",

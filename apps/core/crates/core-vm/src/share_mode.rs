@@ -1,4 +1,4 @@
-use crate::text::{mask_text, MASK};
+use crate::text::{mask_shared, MASK};
 
 pub const SHARE_KEY: &str = "ccm.shareMode";
 pub const SHARE_KEY_WIN: &str = "Ctrl+Alt+H";
@@ -38,7 +38,7 @@ impl ShareMode {
 
     pub fn shown(&self, text: &str) -> String {
         if self.on {
-            mask_text(text)
+            mask_shared(text)
         } else {
             text.to_string()
         }

@@ -9,6 +9,9 @@
 | `apps/core/crates/core-desk/src/devices/adb.rs` | gọi adb (timeout, parse) |
 | `apps/core/crates/core-desk/src/devices/manager.rs` | danh sách thiết bị, connect USB / Wi-Fi / QR / mDNS, nhớ thiết bị |
 | `apps/core/crates/core-desk/src/devices/qr.rs` | QR pair Wi-Fi |
+| `apps/core/crates/core-desk/src/devices/install.rs` | `ccm:dev-install` (`.apk` hoặc bundle), reverse, pkg-version; `clean_apk` chỉ `.apk` (reinstall), `clean_package` thêm bundle |
+| `apps/core/crates/core-desk/src/devices/bundle.rs`, `bundle_plan.rs`, `bundle_select.rs`, `bundle_toc.rs` | XAPK / APKS / APKM: kiểm zip (đường dẫn, link, mã hoá, trùng, max 4096 entry, max 4 GiB), chọn split theo ABI / mật độ / SDK, asset pack install-time (còn lại nêu tên ở `skipped`) |
+| `apps/core/crates/core-desk/src/devices/bundle_stage.rs`, `bundle_session.rs`, `bundle_install.rs` | thư mục tạm (quota, chỗ trống đĩa, dọn khi Drop, dọn sót lúc khởi động), session `pm install-*` có abandon, timeout theo dung lượng, OBB chỉ `Android/obb/<package>`; `ccm:dev-bundle-info` đọc base APK trước khi hỏi; test `bundle_tests.rs`, `bundle_install_tests.rs` (adb giả). So với jin-tools: `.planning/COMPARE-adb-jin-tools.md` |
 | `apps/core/crates/core-desk/src/devices/emulators.rs`, `avd.rs` | AVD |
 | `apps/core/crates/core-desk/src/devices/recorder.rs` | quay màn hình |
 | `apps/core/crates/core-desk/src/devices/devfs.rs`, `files.rs` | file trên máy (pull / push / xoá) |
@@ -21,6 +24,8 @@
 | `apps/core/crates/core-desk/src/phone/send.rs` | gửi push tới điện thoại (episode) |
 
 Host: `apps/core/crates/host-core/src/hosts/devices.rs` (`devices.confirm`, `devices.owner`, `device_used`, `devfs.progress`, `capture.*`), `capture.rs`, `shot.rs`, `native.rs` (chụp WebView).
+
+Chụp, dump và điều khiển qua agent: `core-desk-device-agent.md`.
 
 ## Bất biến
 

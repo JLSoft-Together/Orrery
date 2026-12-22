@@ -68,9 +68,12 @@ fn subdirs(dir: &str) -> Vec<String> {
 }
 
 pub fn find_apk(mod_dir: &str, variant: &str) -> Option<Apk> {
-    let build_dir = pathx::join(win(), &[mod_dir, "build"]);
-    let apk_root = pathx::join(win(), &[&build_dir, "outputs", "apk"]);
-    let fits = |meta: &Apk, name: &Option<String>| name.as_deref().is_none_or(|n| n == variant) && is_within(&build_dir, &meta.apk);
+    find_apk_in(&pathx::join(win(), &[mod_dir, "build"]), variant)
+}
+
+pub fn find_apk_in(build_dir: &str, variant: &str) -> Option<Apk> {
+    let apk_root = pathx::join(win(), &[build_dir, "outputs", "apk"]);
+    let fits = |meta: &Apk, name: &Option<String>| name.as_deref().is_none_or(|n| n == variant) && is_within(build_dir, &meta.apk);
     for rel in apk_dirs(variant) {
         let mut parts = vec![apk_root.as_str()];
         parts.extend(rel.split('/'));

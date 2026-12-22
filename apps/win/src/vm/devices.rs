@@ -16,6 +16,7 @@ pub struct AdbDevice {
     pub name: String,
     pub online: bool,
     pub last_seen: Option<f64>,
+    pub screen_off: bool,
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
@@ -48,6 +49,7 @@ pub struct DevSnapshot {
     pub adb: Option<String>,
     pub devices: Vec<AdbDevice>,
     pub auto_connect: bool,
+    pub agent_input: Option<bool>,
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
@@ -82,7 +84,7 @@ fn parse<T: Default + for<'de> Deserialize<'de>>(v: &Value) -> T {
 
 pub fn parse_snapshot(v: &Value) -> DevSnapshot {
     let devices = v.get("devices").and_then(Value::as_array).map(|a| a.iter().filter(|d| d.is_object()).map(parse).collect()).unwrap_or_default();
-    DevSnapshot { adb: v.get("adb").and_then(Value::as_str).map(str::to_owned), devices, auto_connect: v.get("autoConnect") == Some(&Value::Bool(true)) }
+    DevSnapshot { adb: v.get("adb").and_then(Value::as_str).map(str::to_owned), devices, auto_connect: v.get("autoConnect") == Some(&Value::Bool(true)), agent_input: v.get("agentInput").and_then(Value::as_bool) }
 }
 
 pub fn parse_dev_event(v: &Value) -> Option<Vec<AdbDevice>> {

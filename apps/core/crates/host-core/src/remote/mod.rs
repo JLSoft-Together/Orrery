@@ -134,6 +134,8 @@ mod webpush_tests;
 #[cfg(test)]
 mod push_web_tests;
 #[cfg(test)]
+mod push_desk_tests;
+#[cfg(test)]
 mod push_content_tests;
 #[cfg(test)]
 mod push_seal_tests;

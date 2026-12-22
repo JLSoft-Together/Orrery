@@ -9,6 +9,8 @@ mod release_check;
 mod render;
 mod scripts;
 mod shots;
+mod shots_batch;
+mod shots_build;
 mod toolchain;
 mod view;
 
@@ -21,6 +23,8 @@ pub use libs::LibsSheet;
 pub use release::ReleaseSheet;
 pub use release_check::{CHECK_TIMEOUT, ReleaseCheckSheet, parse_checked};
 pub use scripts::ScriptsSheet;
-pub use shots::{SETTLE, SHOTS_MAX, Shot, ShotVariant, ShotsSheet};
+pub use shots::{SHOTS_MAX, Shot, ShotsSheet};
+pub use shots_batch::{SETTLE, ShotVariant};
+pub use shots_build::BUILD_SETTLE;
 pub use toolchain::ToolchainSheet;
 pub use view::{LOG_CAP, RunTool, RunUiEvent, RunView, crash_prompt};

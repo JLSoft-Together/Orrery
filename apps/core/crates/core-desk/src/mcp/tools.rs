@@ -1,5 +1,5 @@
 use super::host::{Args, ToolHost};
-use super::{t_desk, t_disk, t_files, t_notes, t_open, t_run, t_sessions, t_todo};
+use super::{t_desk, t_device, t_disk, t_files, t_notes, t_open, t_run, t_sessions, t_todo};
 use serde_json::Value;
 
 pub fn call_tool(name: &str, args: &Args, host: &dyn ToolHost) -> Value {
@@ -18,6 +18,12 @@ pub fn call_tool(name: &str, args: &Args, host: &dyn ToolHost) -> Value {
         "run_status" => t_run::run_status(args, host),
         "run_log" => t_run::run_log(args, host),
         "device_screenshot" => t_run::device_screenshot(args, host),
+        "device_ui_tree" => t_device::ui_tree(args, host),
+        "device_ui_tap" => t_device::ui_tap(args, host),
+        "device_input" => t_device::input(args, host),
+        "device_clipboard" => t_device::clipboard(args, host),
+        "device_screen" => t_device::screen(args, host),
+        "device_batch" => t_device::batch(args, host),
         "list_sessions" => t_sessions::list_sessions(args, host),
         "send_to_session" => t_sessions::send_to_session(args, host),
         "close_session" => t_sessions::close_session(args, host),

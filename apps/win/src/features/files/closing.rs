@@ -1,8 +1,10 @@
 use super::autosave;
+use super::drafts;
 use super::edit_model::{EditNote, Leave, save_args};
 use super::entry_model::name_of;
 use super::registry;
 use super::view::FilesView;
+use crate::ui::kit::delayed;
 use crate::vm::channels::{self, ChannelEvent};
 use crate::vm::prefs_store::{self, PrefsStore};
 use gpui::{App, AppContext, Context, Entity, Global};
@@ -13,6 +15,8 @@ use std::sync::mpsc;
 use std::time::Duration;
 
 const SAVE_ALL_EVENT: &str = "ccm:editor-save-all";
+const DRAFT_FLUSH_EVENT: &str = "ccm:editor-draft-flush";
+const REPORT_RETRY: Duration = Duration::from_secs(1);
 
 pub(super) type Closer = Box<dyn FnOnce(&mut App)>;
 pub(super) type Waiter = Box<dyn FnOnce(bool, &mut App)>;
@@ -24,6 +28,8 @@ struct Report {
     approved: bool,
     sent: Option<(Vec<Value>, bool)>,
     busy: bool,
+    failed: bool,
+    retrying: bool,
 }
 
 impl Global for Report {}
@@ -35,6 +41,8 @@ pub(super) fn watch(view: &Entity<FilesView>, cx: &mut App) {
         cx.subscribe(&bus, |_, ev: &ChannelEvent, cx| {
             if ev.name == SAVE_ALL_EVENT {
                 save_all(ev.payload.clone(), cx);
+            } else if ev.name == DRAFT_FLUSH_EVENT {
+                flush_drafts(ev.payload.clone(), cx);
             }
         })
         .detach();
@@ -53,24 +61,53 @@ fn report(cx: &mut App) {
     let files: Vec<Value> = registry::views(cx).iter().filter_map(|v| v.read(cx).dirty_file()).collect();
     let auto = prefs_store::try_get(cx).is_some_and(|p| autosave::is_on(p.choice("autoSave")));
     let next = (files, auto);
-    let last = cx.global::<Report>().sent.as_ref();
-    if last == Some(&next) || (last.is_none() && next.0.is_empty()) {
+    let state = cx.global::<Report>();
+    let last = state.sent.as_ref();
+    if last == Some(&next) || (last.is_none() && !state.failed && next.0.is_empty()) {
         return;
     }
     let args = vec![Value::Array(next.0.clone()), Value::Bool(auto)];
     let state = cx.global_mut::<Report>();
     state.sent = Some(next);
     state.busy = true;
+    state.failed = false;
     let hub = channels::hub(cx);
     let task = cx.background_spawn(async move { hub.call("ccm:editor-dirty", &args) });
     cx.spawn(async move |cx| {
-        let _ = task.await;
+        let lost = task.await.is_err();
         cx.update(|cx| {
-            cx.global_mut::<Report>().busy = false;
-            report(cx);
+            let state = cx.global_mut::<Report>();
+            state.busy = false;
+            if !lost {
+                report(cx);
+                return;
+            }
+            let newer = registry::views(cx).iter().filter_map(|v| v.read(cx).dirty_file()).collect::<Vec<Value>>();
+            let state = cx.global_mut::<Report>();
+            let changed = state.sent.as_ref().is_some_and(|s| s.0 != newer);
+            state.sent = None;
+            state.failed = true;
+            if changed {
+                report(cx);
+            } else {
+                retry_report(cx);
+            }
         });
     })
     .detach();
+}
+
+fn retry_report(cx: &mut App) {
+    let state = cx.global_mut::<Report>();
+    if std::mem::replace(&mut state.retrying, true) {
+        return;
+    }
+    channels::install_bus(cx).update(cx, |_, cx| {
+        delayed(cx, REPORT_RETRY, |_, cx| {
+            cx.global_mut::<Report>().retrying = false;
+            cx.defer(report);
+        });
+    });
 }
 
 pub(super) fn approve_exit(cx: &mut App) {
@@ -80,18 +117,21 @@ pub(super) fn approve_exit(cx: &mut App) {
 }
 
 pub(super) fn write_on_exit(cx: &mut App) {
+    let approved = cx.try_global::<Report>().is_some_and(|r| r.approved);
+    let drafts = drafts::exit_jobs(cx);
     let auto = prefs_store::try_get(cx).is_some_and(|p| autosave::is_on(p.choice("autoSave")));
-    if !auto || cx.try_global::<Report>().is_none_or(|r| r.approved) {
-        return;
+    let mut saves: Vec<Vec<Value>> = Vec::new();
+    if auto && !approved && cx.has_global::<Report>() {
+        saves.extend(registry::views(cx).iter().filter_map(|v| v.read(cx).exit_write(cx)));
     }
-    let jobs: Vec<Vec<Value>> = registry::views(cx).iter().filter_map(|v| v.read(cx).exit_write(cx)).collect();
-    if jobs.is_empty() {
+    if drafts.is_empty() && saves.is_empty() {
         return;
     }
     let hub = channels::hub(cx);
     let (done, wait) = mpsc::channel();
     let writer = std::thread::Builder::new().name("files-exit-save".into()).spawn(move || {
-        for args in jobs {
+        drafts::run_jobs(&hub, &drafts);
+        for args in saves {
             let _ = hub.call("ccm:file-write", &args);
         }
         let _ = done.send(());
@@ -99,6 +139,16 @@ pub(super) fn write_on_exit(cx: &mut App) {
     if writer.is_ok() {
         let _ = wait.recv_timeout(EXIT_WAIT);
     }
+}
+
+fn flush_drafts(id: Value, cx: &mut App) {
+    let jobs = drafts::exit_jobs(cx);
+    let hub = channels::hub(cx);
+    cx.background_spawn(async move {
+        drafts::run_jobs(&hub, &jobs);
+        let _ = hub.call("ccm:editor-save-reply", &[id, json!(true)]);
+    })
+    .detach();
 }
 
 fn reply(id: Value, ok: bool, cx: &mut App) {
@@ -153,7 +203,8 @@ impl FilesView {
     }
 
     pub(super) fn proceed(&mut self, to: Leave, cx: &mut Context<Self>) {
-        let Some(e) = self.edit.take() else { return };
+        let Some(mut e) = self.edit.take() else { return };
+        e.draft.clear(cx);
         if let Some(done) = e.waiting {
             done(true, cx);
         }

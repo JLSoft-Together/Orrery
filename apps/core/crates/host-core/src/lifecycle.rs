@@ -11,13 +11,14 @@ use crate::core::HostCore;
 use crate::hosts::confirm::E2E_CONFIRM;
 use crate::sync::lock;
 use crate::ui::{Confirm, DialogKind};
-use crate::workspace::page::ask_to_save;
+use crate::workspace::page::{ask_editors, ask_to_save, DRAFT_FLUSH_EVENT};
 
 pub use crate::workspace::page::save_reply_key;
 
 const CENSUS_WAIT: Duration = Duration::from_secs(3);
 pub const SAVE_WAIT: Duration = Duration::from_secs(15);
 static SAVE_SEQ: AtomicU64 = AtomicU64::new(0);
+const DRAFT_FLUSH_WAIT: Duration = Duration::from_secs(1);
 
 pub struct QuitText {
     en: bool,
@@ -268,6 +269,16 @@ impl HostCore {
             Some(page) => page.save_editors(labels, wait),
             None if self.is_native() => ask_to_save(self, &SAVE_SEQ, labels, wait),
             None => self.workspace().save_all_editors(wait),
+        }
+    }
+
+    pub(crate) fn flush_drafts(&self) {
+        if !self.is_native() || self.ui().is_ui_thread() {
+            return;
+        }
+        let (files, _, pages) = self.editor_state();
+        if !files.is_empty() {
+            ask_editors(self, DRAFT_FLUSH_EVENT, &SAVE_SEQ, &pages, DRAFT_FLUSH_WAIT);
         }
     }
 

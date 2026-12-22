@@ -46,6 +46,14 @@ impl DevicesView {
             )
             .child(kit::status_label(st, t(cx, if online { "devices.online" } else { "devices.offline" }), cx));
         if let (true, Some(a)) = (online, &r.adb) {
+            if a.screen_off {
+                let serial = a.id.clone();
+                row = row.child(
+                    kit::button(("dev-screen-on", i), Some(Icon::Device), t(cx, "devices.screenOn"), ButtonKind::Secondary, self.busy.is_none(), cx)
+                        .debug_selector(|| "devices.screenOn".into())
+                        .on_click(cx.listener(move |this, _, _, cx| this.screen_on(&serial, cx))),
+                );
+            }
             for (j, tool) in DeviceTool::ROW.into_iter().enumerate() {
                 let (serial, name) = (a.id.clone(), r.name.clone());
                 row = row.child(

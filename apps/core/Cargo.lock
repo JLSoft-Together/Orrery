@@ -540,6 +540,18 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "3d52eff69cd5e647efe296129160853a42795992097e8af39800e1060caeea9b"
 
 [[package]]
+name = "core-adb"
+version = "0.1.0"
+dependencies = [
+ "regex",
+ "serde",
+ "serde_json",
+ "sha2",
+ "thiserror 2.0.21",
+ "tokio",
+]
+
+[[package]]
 name = "core-bin"
 version = "0.1.0"
 dependencies = [
@@ -566,9 +578,11 @@ name = "core-desk"
 version = "0.1.0"
 dependencies = [
  "base64 0.23.1",
+ "core-adb",
  "core-bridge",
  "core-procs",
  "core-sources",
+ "core-store",
  "core-transcript",
  "flate2",
  "getrandom 0.4.3",
@@ -579,6 +593,7 @@ dependencies = [
  "grammers-tl-types",
  "libc",
  "notify",
+ "png",
  "regex",
  "regress",
  "rusqlite",

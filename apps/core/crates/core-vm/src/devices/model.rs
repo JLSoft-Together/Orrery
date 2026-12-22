@@ -36,6 +36,21 @@ pub enum DevInstallError {
     Offline,
     Unauthorized,
     Timeout,
+    #[serde(rename = "bad-bundle")]
+    BadBundle,
+    #[serde(rename = "unsafe-bundle")]
+    UnsafeBundle,
+    Encrypted,
+    #[serde(rename = "too-large")]
+    TooLarge,
+    #[serde(rename = "no-split")]
+    NoSplit,
+    #[serde(rename = "obb-failed")]
+    ObbFailed,
+    #[serde(rename = "asset-pack")]
+    AssetPack,
+    #[serde(rename = "disk-full")]
+    DiskFull,
     Other,
 }
 

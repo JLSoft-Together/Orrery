@@ -122,6 +122,7 @@ pub struct AgentChips {
     pub limit: Option<SharedString>,
     pub denied: Option<SharedString>,
     pub queue: SharedString,
+    pub jobs: Option<SharedString>,
 }
 
 impl WorkspaceView {
@@ -159,7 +160,9 @@ impl WorkspaceView {
         let denied = term.denied_count.filter(|n| *n > 0).map(|n| t_args(cx, "agent.perm.chip", &[("count", n.to_string())]));
         let queued = prefs_store::try_get(cx).and_then(|p| p.queues.get(sid).map(|q| q.len())).unwrap_or(0);
         let queue = if queued > 0 { t_args(cx, "queue.buttonCount", &[("count", queued.to_string())]) } else { t(cx, AgentTool::Queue.key()) };
-        Some(AgentChips { meter, limit, denied, queue })
+        let background = self.pane_jobs(sid, cx);
+        let jobs = background.show_chip().then(|| t_args(cx, "jobs.chip", &[("count", background.active().to_string())]));
+        Some(AgentChips { meter, limit, denied, queue, jobs })
     }
 
     pub(super) fn agent_items(&self, id: TabId, sid: &str, chips: &AgentChips, level: u8, cx: &mut Context<Self>) -> Vec<AnyElement> {
@@ -192,6 +195,9 @@ impl WorkspaceView {
             }
             let queue = fold_pill((AgentTool::Queue.id(), id.0), Icon::Queue, chips.queue.clone(), th.ink_muted, bare, cx);
             out.push(queue.cursor_pointer().on_click(cx.listener(Self::emit_tool(AgentTool::Queue, sid.to_owned()))).into_any_element());
+            if let Some(label) = &chips.jobs {
+                out.push(self.jobs_pill(id, sid, label.clone(), bare, cx));
+            }
         }
         if !tools_in_menu(level) {
             for tool in AgentTool::BAR {

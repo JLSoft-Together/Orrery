@@ -2,11 +2,11 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { checkCoverage, checkShape, DESK_TOOLS, MATRIX, toolNames, WORKSPACE_TOOLS } from './mcp-matrix.mjs'
 
-test('matrix covers exactly the 24 tools of tools.json, 11 workspace + 13 desk', () => {
+test('matrix covers exactly the 30 tools of tools.json, 11 workspace + 19 desk', () => {
   const names = toolNames()
-  assert.equal(names.length, 24)
+  assert.equal(names.length, 30)
   assert.equal(WORKSPACE_TOOLS.length, 11)
-  assert.equal(DESK_TOOLS.length, 13)
+  assert.equal(DESK_TOOLS.length, 19)
   assert.deepEqual(checkCoverage(names), { missing: [], extra: [], split: true })
 })
 
@@ -29,5 +29,5 @@ test('shape: any tool may return an error reply but it needs text, tool must mat
   assert.ok(checkShape('close_session', { ok: false }).some((e) => /error text/.test(e)))
   assert.ok(checkShape('close_session', { ok: true, tool: 'other' }).some((e) => /tool=other/.test(e)))
   assert.ok(checkShape('close_session', null)[0].includes('not an object'))
-  assert.equal(Object.keys(MATRIX).length, 24)
+  assert.equal(Object.keys(MATRIX).length, 30)
 })

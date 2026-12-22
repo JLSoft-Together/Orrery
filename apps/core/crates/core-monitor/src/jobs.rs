@@ -5,6 +5,7 @@ use std::time::UNIX_EPOCH;
 
 use core_store::extra::{BackgroundJob, JobState};
 use core_store::time::iso_of_ms;
+use core_transcript::mask::mask_log;
 use core_transcript::time::parse_iso;
 use serde_json::{Map, Value};
 
@@ -31,6 +32,13 @@ fn short(v: Option<&Value>, max: usize) -> Option<String> {
     Some(core_transcript::jsstr::js_slice(s, max).to_owned())
 }
 
+fn job_name(v: Option<&Value>) -> Option<String> {
+    let raw = v?.as_str().filter(|s| !s.is_empty())?;
+    let home = std::env::var(if cfg!(windows) { "USERPROFILE" } else { "HOME" }).unwrap_or_default();
+    let platform = if cfg!(windows) { "win32" } else if cfg!(target_os = "macos") { "darwin" } else { "linux" };
+    Some(core_transcript::jsstr::js_slice(&mask_log(raw, &home, platform), 80).to_owned())
+}
+
 fn count(v: Option<&Value>) -> Option<u64> {
     v?.as_f64().filter(|n| n.is_finite() && *n >= 0.0).map(|n| n as u64)
 }
@@ -50,7 +58,7 @@ pub fn parse_job_state(id: &str, text: &str) -> Option<BackgroundJob> {
     let in_flight = raw.get("inFlight").and_then(Value::as_object).unwrap_or(&empty);
     Some(BackgroundJob {
         id: id.to_owned(),
-        name: short(raw.get("name"), 80),
+        name: job_name(raw.get("name")),
         state: job_state(raw.get("state")),
         tempo: short(raw.get("tempo"), 20),
         tasks: count(in_flight.get("tasks")),
@@ -174,6 +182,16 @@ mod tests {
         assert_eq!(v, serde_json::json!({"id":"job-1","name":"Nightly","state":"working","tempo":"steady","tasks":2,"queued":1,"tokens":1234,"sessionId":"11111111-2222-3333-4444-555555555555"}));
         assert_eq!(parse_job_state("j", r#"{"state":"odd","sessionId":"x"}"#).unwrap().state, JobState::Unknown);
         assert!(parse_job_state("j", "[]").is_none());
+    }
+
+    #[test]
+    fn a_job_name_never_carries_a_secret() {
+        let name = |n: &str| parse_job_state("job-1", &serde_json::json!({ "name": n }).to_string()).unwrap().name.unwrap();
+        let token = "sk-ant-api03-AbCdEfGhIjKlMnOpQrStUvWxYz0123456789";
+        assert!(!name(&format!("deploy with {token}")).contains("AbCdEfGh"));
+        assert!(!name("ship API_KEY=hunter2hunter2 now").contains("hunter2"));
+        assert!(!name(&format!("{} {token}", "x".repeat(60))).contains("sk-ant-api03-Ab"));
+        assert_eq!(name("Nightly"), "Nightly");
     }
 
     #[test]

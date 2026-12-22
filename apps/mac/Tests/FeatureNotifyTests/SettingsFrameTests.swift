@@ -43,7 +43,7 @@ final class SettingsFrameTests: XCTestCase {
         XCTAssertEqual(SettingsGate.hits(all, .mac).count, all.count)
         let kept = SettingsGate.hits(all, off)
         XCTAssertTrue(kept.allSatisfy { $0.gate == nil })
-        XCTAssertEqual(all.count - kept.count, 3)
+        XCTAssertEqual(all.count - kept.count, 4)
     }
 
     func testModelHitsAndFirstHitJump() async {

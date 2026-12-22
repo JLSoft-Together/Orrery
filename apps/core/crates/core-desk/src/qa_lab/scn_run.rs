@@ -140,6 +140,7 @@ impl Scenarios {
             }
             self.emit(&c.root, json!({"type": "flow-start", "flow": flow, "stamp": c.stamp}));
             let run_dir = run_root.join(flow);
+            self.m.agent.release(&c.device);
             let args = vec!["--input-type=module".into(), "-e".into(), DRIVER.into(), "--".into(), c.node.clone(), crate::util::path_str(&c.script), c.root.clone(), flow.clone(), c.device.clone(), crate::util::path_str(&run_dir), c.threshold.to_string()];
             let out = run_node(&c.node, &args, &c.root, &env, &c.pid, &c.stop);
             let parsed = parse_driver(&out);

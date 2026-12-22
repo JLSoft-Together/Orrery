@@ -97,7 +97,9 @@ pub struct FilesView {
     pub(super) http: HttpState,
     pub(super) problems: super::problems::ProblemState,
     pub(super) split: super::split_md::SplitState,
+    pub(super) check: super::check::CheckUi,
     pub(super) entry: EntryUi,
+    pub(super) drafts: super::drafts::Offers,
     pub(crate) hist: crate::features::files::filehist::Hooks,
     search_token: u64,
     _subs: Vec<Subscription>,
@@ -168,19 +170,24 @@ impl FilesView {
             http: HttpState::default(),
             problems: super::problems::ProblemState::default(),
             split: super::split_md::SplitState::default(),
+            check: Default::default(),
             entry: EntryUi::new(cx),
+            drafts: Default::default(),
             hist: Default::default(),
             search_token: 0,
             _subs: subs,
         };
         if let Some(store) = crate::vm::problem_store::store(cx) {
             v._subs.push(cx.observe(&store, |v: &mut FilesView, store, cx| {
-                let runs = store.read(cx).runs();
+                let runs = store.read(cx).runs(cx);
                 v.set_problem_runs(runs, cx);
             }));
-            let runs = store.read(cx).runs();
+            let runs = store.read(cx).runs(cx);
             v.set_problem_runs(runs, cx);
         }
+        let owner = cx.entity_id();
+        crate::term::problem_scan::root_opened(owner, &v.tree.root, cx);
+        v._subs.push(cx.on_release(move |_, cx| crate::term::problem_scan::root_closed(owner, cx)));
         v.load_root(cx);
         v
     }

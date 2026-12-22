@@ -1,4 +1,5 @@
 use super::config_store::config_hash;
+use super::build_only::{flutter_build_config, is_flutter_build, preview_text, run_key};
 use super::configs::{drop_blocked_env, needs_trust};
 use super::manager::{Inner, Live};
 use super::types::{BuildError, EnvIssue, Hooks, RunContext, RunDevice, RunResult, RunnerFactory, SessionPatch};
@@ -124,25 +125,39 @@ impl Inner {
     }
 
     pub fn start(self: &Arc<Self>, root: &str, config_id: &str, device_id: Option<&str>) -> RunResult {
-        let reserved = pair_key(config_id, device_id);
+        self.start_mode(root, config_id, device_id, false)
+    }
+
+    pub fn start_build(self: &Arc<Self>, root: &str, config_id: &str, device_id: Option<&str>) -> RunResult {
+        self.start_mode(root, config_id, device_id, true)
+    }
+
+    fn start_mode(self: &Arc<Self>, root: &str, config_id: &str, device_id: Option<&str>, build_only: bool) -> RunResult {
+        let reserved = run_key(pair_key(config_id, device_id), build_only);
         {
             let mut g = self.state.lock().unwrap();
             if !g.starting.insert(reserved.clone()) {
                 return RunResult::err("run-pending");
             }
         }
-        let r = self.start_reserved(root, config_id, device_id, &reserved);
+        let r = self.start_reserved(root, config_id, device_id, &reserved, build_only);
         self.state.lock().unwrap().starting.remove(&reserved);
         r
     }
 
-    fn start_reserved(self: &Arc<Self>, root: &str, config_id: &str, device_pick: Option<&str>, reserved: &str) -> RunResult {
+    fn start_reserved(self: &Arc<Self>, root: &str, config_id: &str, device_pick: Option<&str>, reserved: &str, build_only: bool) -> RunResult {
         let Some(found) = self.configs(root).into_iter().find(|c| c["id"] == config_id) else { return RunResult::err("config-missing") };
         let mut cfg = found.clone();
         if needs_trust(&found) {
             cfg["env"] = drop_blocked_env(&found["env"]);
         }
         let is_custom = cfg["type"] == "custom";
+        if build_only {
+            if is_custom {
+                return RunResult::err("config-type");
+            }
+            cfg["buildOnly"] = json!(true);
+        }
         let device_id: Option<String> = if is_custom {
             None
         } else if cfg["device"] != "selected" {
@@ -163,7 +178,7 @@ impl Inner {
             }
             None => None,
         };
-        let key = pair_key(cfg["id"].as_str().unwrap_or(""), device_id.as_deref());
+        let key = run_key(pair_key(cfg["id"].as_str().unwrap_or(""), device_id.as_deref()), build_only);
         if key != reserved && !self.state.lock().unwrap().starting.insert(key.clone()) {
             return RunResult::err("run-pending");
         }
@@ -195,14 +210,22 @@ impl Inner {
     }
 
     fn approve(self: &Arc<Self>, root: &str, cfg: &Value, device_id: Option<&str>) -> bool {
-        let hash = config_hash(cfg);
+        let mut plain = cfg.clone();
+        if let Some(o) = plain.as_object_mut() {
+            o.remove("buildOnly");
+        }
+        let hash = config_hash(&plain);
         if self.trust.has(&hash) {
             return true;
         }
-        let preview = self.preview(root, cfg, device_id);
+        let command = if is_flutter_build(cfg) {
+            preview_text(cfg, root, &self.env)
+        } else {
+            self.preview(root, cfg, device_id).and_then(|p| p["command"].as_str().map(String::from)).unwrap_or_default()
+        };
         let env_keys: Vec<&String> = cfg["env"].as_object().map(|o| o.keys().collect()).unwrap_or_default();
         let detail = crate::js::stringify(&json!({
-            "name": cfg["name"], "cwd": cfg["cwd"], "command": preview.as_ref().and_then(|p| p["command"].as_str()).unwrap_or(""),
+            "name": cfg["name"], "cwd": cfg["cwd"], "command": command,
             "beforeLaunch": cfg["beforeLaunch"], "envKeys": env_keys,
         }));
         if !self.confirm("trust-config", Some(&detail)) {
@@ -246,7 +269,7 @@ impl Inner {
 
     fn launch(self: &Arc<Self>, root: &str, cfg: &Value, device: Option<RunDevice>, key: &str) -> RunResult {
         let id = crate::util::uuid();
-        let kind = cfg["type"].as_str().unwrap_or("custom").to_string();
+        let mut kind = cfg["type"].as_str().unwrap_or("custom").to_string();
         let shown = if kind == "release" { cfg["projectKind"].as_str().unwrap_or("custom").to_string() } else { kind.clone() };
         let session = json!({
             "id": id, "configId": cfg["id"], "configName": cfg["name"], "type": shown, "cwd": cfg["cwd"],
@@ -255,7 +278,12 @@ impl Inner {
             "state": "starting", "startedAt": now(), "endedAt": null, "appId": null, "vmServiceUri": null, "devtoolsUri": null, "failure": null, "progress": null,
         });
         let mut session = session;
-        if kind == "release" {
+        let mut flutter_build = None;
+        if is_flutter_build(cfg) {
+            flutter_build = Some(flutter_build_config(cfg, root, &self.env));
+            kind = "release".to_string();
+        }
+        if kind == "release" && flutter_build.is_none() {
             session["release"] = json!(true);
         }
         let device_value = device.as_ref().map(RunDevice::to_value).unwrap_or(Value::Null);
@@ -264,7 +292,7 @@ impl Inner {
         let host = self.host.clone();
         let ctx = RunContext {
             root: root.to_string(),
-            config: cfg.clone(),
+            config: flutter_build.unwrap_or_else(|| cfg.clone()),
             device,
             settings: self.get_settings(),
             env: self.env.clone(),
@@ -421,3 +449,7 @@ impl Inner {
         self.watchers.close_all();
     }
 }
+
+#[cfg(test)]
+#[path = "trust_tests.rs"]
+mod trust_tests;

@@ -117,6 +117,7 @@ pub struct DeskEnv {
     pub user_data: Option<PathBuf>,
     pub libs_registry: Option<String>,
     pub osv_url: Option<String>,
+    pub adb_server: Option<String>,
 }
 
 impl DeskEnv {
@@ -131,6 +132,7 @@ impl DeskEnv {
             user_data: var("CCM_USER_DATA").map(PathBuf::from),
             libs_registry: var("CCM_LIBS_REGISTRY").filter(|v| libs::registry::is_allowed_override(v)),
             osv_url: var("CCM_OSV_URL").filter(|v| libs::registry::is_allowed_override(v)),
+            adb_server: Some(core_adb::AdbServer::default().addr().to_string()),
         }
     }
 }

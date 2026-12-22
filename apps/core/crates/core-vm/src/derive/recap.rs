@@ -1,6 +1,6 @@
 use std::collections::{HashMap, HashSet};
 
-pub use core_store::extra::UsageBucket;
+pub use core_store::extra::{BackgroundJob, JobState, UsageBucket};
 use core_store::extra::{DayTimeline, LaneStatus, ResponseStats, SessionRecord};
 use serde::{Deserialize, Serialize};
 

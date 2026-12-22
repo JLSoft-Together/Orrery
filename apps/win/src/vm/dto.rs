@@ -274,6 +274,7 @@ pub enum Event {
     UsageUpdated(Vec<UsageBucket>),
     UsageScan(UsageScan),
     Snoozes(BTreeMap<String, SnoozeEntry>),
+    Jobs(Vec<core_vm::derive::recap::BackgroundJob>),
 }
 
 #[derive(Deserialize)]
@@ -318,6 +319,7 @@ pub fn parse_event(v: Value) -> Option<Event> {
         "resources" => Event::Resources(serde_json::from_value(p).ok()?),
         "tool.span" => Event::ToolSpan(serde_json::from_value(p).ok()?),
         "toolSpans.data" => Event::ToolSpans(serde_json::from_value::<ToolSpansData>(p).ok()?.spans),
+        "jobs.updated" => Event::Jobs(serde_json::from_value(p.get("jobs")?.clone()).ok()?),
         "usage.reset" => Event::UsageReset(serde_json::from_value(p).ok()?),
         "usage.updated" => Event::UsageUpdated(serde_json::from_value::<UsageBuckets>(p).ok()?.buckets),
         "usage.scan" => Event::UsageScan(serde_json::from_value(p).ok()?),

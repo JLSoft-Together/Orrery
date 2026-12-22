@@ -20,6 +20,7 @@ fn accounts_and_push_parse() {
     let p = Push::parse(&json!({ "configured": true, "tokens": 2, "projectId": "demo" }));
     assert_eq!((p.configured, p.tokens, p.project.as_deref(), p.error), (true, 2, Some("demo"), None));
     assert_eq!(push_device_args("p1", false), vec![json!({ "deviceId": "p1", "on": false })]);
+    assert_eq!(push_content_args("p1", true), vec![json!({ "deviceId": "p1", "content": true })]);
     assert_eq!(push_test_args("p1"), vec![json!({ "deviceId": "p1" })]);
 }
 

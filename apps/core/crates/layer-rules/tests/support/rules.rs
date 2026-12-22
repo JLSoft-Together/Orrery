@@ -23,7 +23,7 @@ const fn today(name: &'static str, internal: &'static [&'static str]) -> Rule {
 pub const RULES: &[Rule] = &[
     today("core-bin", &["core-desk", "core-disk", "core-procs", "core-pty", "core-serve", "core-transcript"]),
     today("core-bridge", &[]),
-    today("core-desk", &["core-bridge", "core-procs", "core-sources", "core-transcript"]),
+    today("core-desk", &["core-adb", "core-bridge", "core-procs", "core-sources", "core-store", "core-transcript"]),
     today("core-disk", &[]),
     today("core-http", &["core-store"]),
     today("core-monitor", &["core-bridge", "core-procs", "core-store", "core-transcript", "core-http"]),
@@ -36,6 +36,7 @@ pub const RULES: &[Rule] = &[
     today("core-store", &[]),
     today("core-toast", &["core-store"]),
     today("core-transcript", &["core-procs"]),
+    rule("core-adb", &[], Ext::Only(&["serde", "serde_json", "tokio", "thiserror", "getrandom"])),
     rule("ui-base", &[], Ext::Only(&["serde", "serde_json", "unicode-normalization"])),
     rule("core-prefs", &[], Ext::Only(SER)),
     rule("core-instance", &[], Ext::Only(&["serde", "serde_json", "windows-sys", "libc"])),

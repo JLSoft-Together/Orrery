@@ -30,5 +30,19 @@
   "run.shots.err.apply-failed": "Thiết bị không nhận cài đặt này.",
   "run.shots.err.restore-failed": "Không trả lại được cài đặt cũ.",
   "run.shots.err.corrupt": "Bản lưu cài đặt bị hỏng và đã được bỏ.",
-  "run.shots.err.unknown": "Thiết bị không hoàn tất yêu cầu."
+  "run.shots.err.unknown": "Thiết bị không hoàn tất yêu cầu.",
+  "run.shots.build.button": "Build, cài rồi chụp",
+  "run.shots.build.title": "Build và cài vào {count} thiết bị?",
+  "run.shots.build.body": "Build {config}, cài vào {devices}, mở app rồi chụp. Không gỡ app, dữ liệu giữ nguyên.",
+  "run.shots.build.ok": "Build và cài",
+  "run.shots.build.building": "Đang build",
+  "run.shots.build.installing": "Đang cài vào {name}",
+  "run.shots.build.busy": "Đang cài",
+  "run.shots.build.opening": "Chờ app mở",
+  "run.shots.build.failed": "Build chưa xong: {code}. Log ở tab Run.",
+  "run.shots.build.signature": "App đã cài được ký bằng khóa khác. Orrery không gỡ app. Gỡ tay rồi thử lại.",
+  "run.shots.build.storage": "Thiết bị không đủ bộ nhớ.",
+  "run.shots.build.abi": "APK không có mã cho CPU của thiết bị này.",
+  "run.shots.build.downgrade": "Thiết bị đang có bản mới hơn. Orrery không gỡ app.",
+  "run.shots.build.restricted": "Thiết bị chặn cài qua USB. Cho phép trên thiết bị."
 }

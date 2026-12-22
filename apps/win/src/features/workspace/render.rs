@@ -220,6 +220,7 @@ impl Render for WorkspaceView {
         }
         let overlay = self.overview_layer(cx);
         let clash = self.clash_layer(cx);
-        root.relative().child(shell).children(clash).children(overlay)
+        let jobs = self.jobs_layer(cx);
+        root.relative().child(shell).children(clash).children(jobs).children(overlay)
     }
 }

@@ -52,6 +52,8 @@
   "devices.emptyBody": "Plug in a phone with USB debugging, add one over Wi-Fi, or create an emulator in Android Studio.",
   "devices.count": "{count} devices, {selected} selected",
   "devices.add": "Add device",
+  "devices.screenOn": "Turn screen on",
+  "devices.screenOnFailed": "Could not turn the screen on. Press the power button on the device.",
   "devices.reload": "Reload",
   "devices.busy": "Working on {what}",
   "devices.avdError": "Emulators: {error}",

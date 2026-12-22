@@ -36,7 +36,7 @@ pub fn problem_mark(id: impl Into<ElementId>, line: usize, mark: &LineProblem, r
         .items_center()
         .justify_center()
         .child(icon(glyph, Tone::Status(status), cx).size(Files::ROW_ICON))
-        .tooltip(tip(mark.text.clone()))
+        .tooltip(tip(SharedString::from(crate::vm::share::shown(cx, &mark.text))))
         .into_any_element()
 }
 
@@ -52,6 +52,12 @@ impl CodeEditor {
             self.marks = marks;
             cx.notify();
         }
+    }
+
+    pub fn replace_all(&mut self, text: &str, cx: &mut Context<Self>) {
+        let all = 0..self.st.buf().utf16_len();
+        self.st.commit(Some(all), &text.replace('\r', ""));
+        self.after(true, cx);
     }
 
     pub fn is_composing(&self) -> bool {

@@ -30,5 +30,19 @@
   "run.shots.err.apply-failed": "The device did not accept the setting.",
   "run.shots.err.restore-failed": "The old setting could not be put back.",
   "run.shots.err.corrupt": "The saved setting was unreadable and was discarded.",
-  "run.shots.err.unknown": "The device did not complete the request."
+  "run.shots.err.unknown": "The device did not complete the request.",
+  "run.shots.build.button": "Build, install, capture",
+  "run.shots.build.title": "Build and install on {count} devices?",
+  "run.shots.build.body": "Builds {config}, installs it on {devices}, opens the app, then captures. The app is never uninstalled and its data is kept.",
+  "run.shots.build.ok": "Build and install",
+  "run.shots.build.building": "Building",
+  "run.shots.build.installing": "Installing on {name}",
+  "run.shots.build.busy": "Installing",
+  "run.shots.build.opening": "Waiting for the app to open",
+  "run.shots.build.failed": "Build did not finish: {code}. The log is in the Run tab.",
+  "run.shots.build.signature": "The installed app is signed with another key. Orrery does not uninstall it. Remove it yourself, then try again.",
+  "run.shots.build.storage": "Not enough storage on the device.",
+  "run.shots.build.abi": "The APK has no code for this device's processor.",
+  "run.shots.build.downgrade": "The device has a newer version. Orrery does not uninstall it.",
+  "run.shots.build.restricted": "The device blocks installs over USB. Allow it on the device."
 }

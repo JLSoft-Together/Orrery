@@ -155,6 +155,19 @@ struct DevicesSection: View {
         } else {
             readOnly
         }
+        if let v = model.channels.value("ccm:dev-snapshot") {
+            agentInput(DeviceSnapshot(v).agentInput)
+        }
+    }
+
+    private func agentInput(_ on: Bool) -> some View {
+        SettingsRow(L.s("set.devices.agentInput"), detail: L.s("set.devices.agentInputHint")) {
+            KitSwitch(L.s("set.devices.agentInput"), id: "settings-device-agent-input", isOn: Binding(get: { on }, set: { next in
+                model.channels.start("ccm:dev-agent-input", [.bool(next)], then: .refetch("ccm:dev-snapshot"))
+            }))
+            .disabled(model.channels.busy != nil)
+        }
+        .settingsFlash(model.flash == "deviceAgentInput")
     }
 
     private var readOnly: some View {

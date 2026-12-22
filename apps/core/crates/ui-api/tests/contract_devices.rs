@@ -30,6 +30,14 @@ fn missing_adb() -> Vec<Step> {
         s("ccm:dev-remove", json!([["abc"]])),
         s("ccm:dev-alias", json!(["abc", "x"])),
         s("ccm:dev-auto-connect", json!([false])),
+        s("ccm:dev-agent-input", json!([false])),
+        s("ccm:dev-agent-input", json!(["x"])),
+        s("ccm:dev-input", json!(["abc", {"type": "tap", "x": 1, "y": 2}])),
+        s("ccm:dev-input", json!(["abc", {"type": "shell"}])),
+        s("ccm:dev-tap-node", json!(["abc", {"text": "OK"}, false])),
+        s("ccm:dev-screen", json!(["abc", true])),
+        s("ccm:dev-clipboard-get", json!(["abc"])),
+        s("ccm:dev-clipboard-set", json!(["abc", "x", false])),
         s("ccm:dev-discover", json!([])),
         s("ccm:dev-qr-start", json!([])),
         s("ccm:dev-qr-cancel", json!(["orrery-none"])),
@@ -46,6 +54,8 @@ fn missing_adb() -> Vec<Step> {
         s("ccm:avd-stop", json!(["Pixel_7"])),
         s("ccm:dev-install", json!(["abc", "<BASE>/x.apk"])),
         s("ccm:dev-install", json!(["abc", "/x.apk"])),
+        s("ccm:dev-bundle-info", json!(["/x.xapk"])),
+        s("ccm:dev-bundle-info", json!(["<BASE>/x.apk"])),
         s("ccm:dev-open-pair", json!(["abc", "WIFI:T:ADB;S:x;P:1;;"])),
         s("ccm:dev-reverse", json!(["abc", 8080, true])),
         s("ccm:dev-pkg-version", json!(["abc", "com.ex"])),
@@ -147,10 +157,16 @@ fn table() -> Vec<Row> {
         row!("ccm:dev-remove", DevIdsReq, DevResult),
         row!("ccm:dev-alias", DevAliasReq, DevResult),
         row!("ccm:dev-auto-connect", DevAutoConnectReq, DevResult),
+        row!("ccm:dev-agent-input", DevAgentInputReq, DevResult),
+        row!("ccm:dev-input", DevInputReq, DevInputResult),
+        row!("ccm:dev-tap-node", DevTapNodeReq, DevInputResult),
+        row!("ccm:dev-screen", DevScreenReq, DevInputResult),
+        row!("ccm:dev-clipboard-get", StrArg, DevClipResult),
+        row!("ccm:dev-clipboard-set", DevClipSetReq, DevInputResult),
         row!("ccm:dev-discover", NoArgs, DevBatchResult),
         row!("ccm:dev-qr-start", NoArgs, QrStartResult),
         row!("ccm:dev-qr-cancel", StrArg, DevResult),
-        row!("ccm:dev-screencap", StrArg, DevCapture),
+        row!("ccm:dev-screencap", DevShotReq, DevCapture),
         row!("ccm:dev-uidump", StrArg, DevUiDump),
         row!("ccm:dev-ui-read", DevUiReadReq, DevUiResult),
         row!("ccm:dev-ui-set", DevUiSetReq, DevUiResult),
@@ -188,6 +204,7 @@ fn table() -> Vec<Row> {
         row!("ccm:appdata-export", AppDataListReq, AppDataExport),
         row!("ccm:appdata-import", AppDataImportReq, AppDataImport),
         row!("ccm:dev-install", DevInstallReq, DevResult),
+        row!("ccm:dev-bundle-info", StrArg, BundleInfo),
         row!("ccm:dev-open-pair", DevOpenPairReq, DevResult),
         row!("ccm:dev-reverse", DevReverseReq, DevResult),
         row!("ccm:dev-pkg-version", DevPkgVersionReq, PkgVersion),
@@ -242,6 +259,10 @@ fn inline() -> Vec<(&'static str, Value, Value)> {
     let phone = json!({"enabled": true, "channel": "discord", "idleMinutes": 5, "configured": true, "host": "ntfy.sh", "keychain": true, "lastError": "network"});
     vec![
         ("ccm:dev-snapshot", json!([]), json!({"adb": "/sdk/adb", "devices": [dev, old], "autoConnect": true})),
+        ("ccm:dev-snapshot", json!([]), json!({"adb": null, "devices": [], "autoConnect": true, "agentInput": false})),
+        ("ccm:dev-tap-node", json!(["a", {"text": "OK"}, true]), json!({"ok": true, "via": "agent", "x": 4, "y": 5})),
+        ("ccm:dev-clipboard-get", json!(["a"]), json!({"ok": true, "text": null, "truncated": false})),
+        ("ccm:dev-clipboard-set", json!(["a", "x", true]), json!({"ok": false, "error": "needs-agent"})),
         ("ccm:dev-connect", json!(["a:1"]), json!({"ok": true, "detail": "paired"})),
         ("ccm:dev-disconnect", json!([["a"]]), json!([{"id": "a", "result": {"ok": true}}, {"id": "b", "result": {"ok": false, "error": "not-connected"}}])),
         ("ccm:dev-discover", json!([]), json!([{"id": "a", "result": {"ok": true}}])),
@@ -268,6 +289,9 @@ fn inline() -> Vec<(&'static str, Value, Value)> {
         ("ccm:appdata-import", json!(["a", "com.ex", "Pixel"]), json!({"ok": true, "pkg": "com.ex", "files": 3, "bytes": 1024})),
         ("ccm:appdata-prefs-read", json!(["a", "com.ex", "p.xml"]), json!({"ok": true, "name": "p.xml", "entries": [{"key": "k", "type": "string", "value": "v"}, {"key": "s", "type": "set", "value": ["a", "b"]}], "hasOriginal": true})),
         ("ccm:dev-pkg-version", json!(["a", "com.ex"]), json!({"ok": true, "installed": false})),
+        ("ccm:dev-install", json!(["a", "/a.xapk"]), json!({"ok": true, "skipped": ["maps"]})),
+        ("ccm:dev-bundle-info", json!(["/a.xapk"]), json!({"ok": true, "pkg": "com.ex", "versionName": "1", "fileSize": 10.0, "obb": true, "skipped": ["maps"]})),
+        ("ccm:dev-bundle-info", json!(["/a.xapk"]), json!({"ok": false, "error": "asset-pack"})),
         ("ccm:dev-built-apk", json!(["/p", ":app", "debug"]), json!({"ok": true, "apk": "/p/app.apk", "appId": null})),
         ("ccm:apk-analyze", json!([{"path": "/p/app.apk", "root": null}]), json!({"ok": true, "report": report(), "previous": null, "diff": null})),
         ("ccm:apk-analyze", json!([{"path": "/p/app.apk", "root": "/p"}]), json!({"ok": true, "report": report(), "previous": diff()["before"], "diff": diff()})),
@@ -302,5 +326,5 @@ fn fixtures_roundtrip_through_the_typed_structs() {
 
 #[test]
 fn every_devices_channel_has_a_typed_row() {
-    assert_rows(ui_api::devices::channels(), &table(), 67);
+    assert_rows(ui_api::devices::channels(), &table(), 74);
 }

@@ -6,7 +6,7 @@ use parking_lot::{Mutex, MutexGuard};
 use portable_pty::{Child, CommandBuilder, MasterPty, PtySize, native_pty_system};
 use std::io::{Read, Write};
 use std::path::PathBuf;
-use std::sync::Arc;
+use std::sync::{Arc, Weak};
 use std::sync::atomic::{AtomicBool, Ordering};
 use term_core::{DEFAULT_SCROLLBACK, ModelConfig, ModelEvent, SLACK_LINES, TermModel};
 use thiserror::Error;
@@ -85,6 +85,7 @@ pub struct TermSession {
     remote: Option<Box<dyn RemotePty>>,
     exited: Arc<AtomicBool>,
     marks: SharedMarks,
+    submitted: Mutex<(u64, i64)>,
 }
 
 fn size(cols: u16, rows: u16) -> PtySize {
@@ -103,7 +104,7 @@ impl TermSession {
     }
 
     pub fn from_model(model: TermModel) -> TermSession {
-        TermSession { model: Arc::new(Mutex::new(model)), pty: None, remote: None, exited: Arc::new(AtomicBool::new(false)), marks: SharedMarks::default() }
+        TermSession { model: Arc::new(Mutex::new(model)), pty: None, remote: None, exited: Arc::new(AtomicBool::new(false)), marks: SharedMarks::default(), submitted: Mutex::default() }
     }
 
     pub fn shares_model(&self) -> bool {
@@ -111,7 +112,7 @@ impl TermSession {
     }
 
     pub fn remote(feed: &TermFeed, remote: Box<dyn RemotePty>) -> TermSession {
-        TermSession { model: feed.model.clone(), pty: None, remote: Some(remote), exited: feed.exited.clone(), marks: feed.marks.clone() }
+        TermSession { model: feed.model.clone(), pty: None, remote: Some(remote), exited: feed.exited.clone(), marks: feed.marks.clone(), submitted: Mutex::default() }
     }
 
     pub fn shell(cols: u16, rows: u16, cwd: Option<PathBuf>, wake: async_channel::Sender<()>) -> Result<TermSession, TermError> {
@@ -137,7 +138,7 @@ impl TermSession {
         let model = Arc::new(Mutex::new(new_model(cols, rows)));
         let exited = Arc::new(AtomicBool::new(false));
         let pty = Pty { writer: Mutex::new(writer), master: Mutex::new(pair.master), child: Mutex::new(child) };
-        let session = TermSession { model: model.clone(), pty: Some(pty), remote: None, exited: exited.clone(), marks: SharedMarks::default() };
+        let session = TermSession { model: model.clone(), pty: Some(pty), remote: None, exited: exited.clone(), marks: SharedMarks::default(), submitted: Mutex::default() };
         std::thread::Builder::new().name("orrery-pty-read".into()).spawn(move || read_loop(reader, model, exited, wake)).map_err(|e| TermError::Pty(e.to_string()))?;
         Ok(session)
     }
@@ -150,6 +151,23 @@ impl TermSession {
         self.model.lock()
     }
 
+    pub fn model_handle(&self) -> Weak<Mutex<TermModel>> {
+        Arc::downgrade(&self.model)
+    }
+
+    pub fn submitted(&self) -> (u64, i64) {
+        *self.submitted.lock()
+    }
+
+    fn note_submit(&self, bytes: &[u8]) {
+        if !bytes.contains(&b'\r') || bytes.starts_with(b"\x1b[200~") {
+            return;
+        }
+        let at = super::problem_cursor::cursor_abs(&self.model.lock());
+        let mut s = self.submitted.lock();
+        *s = (s.0 + 1, at);
+    }
+
     pub fn is_live(&self) -> bool {
         self.has_pty() && !self.exited.load(Ordering::Acquire)
     }
@@ -159,6 +177,7 @@ impl TermSession {
     }
 
     pub fn write(&self, bytes: &[u8]) {
+        self.note_submit(bytes);
         if let Some(r) = &self.remote {
             if !r.input(bytes) {
                 self.exited.store(true, Ordering::Release);

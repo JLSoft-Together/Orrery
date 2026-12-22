@@ -12,6 +12,7 @@
 | `apps/core/crates/core-desk/src/mcp/t_open.rs` | `open_session` |
 | `apps/core/crates/core-desk/src/mcp/t_files.rs` | `open_in_workspace`, `who_is_editing` (trang trả lời, đọc lại ở `parse_page.rs`) |
 | `apps/core/crates/core-desk/src/mcp/t_run.rs` | `run_app`, `run_status`, `run_log`, `device_screenshot` (đọc lại ở `parse_run.rs`) |
+| `apps/core/crates/core-desk/src/mcp/t_device.rs` | `device_ui_tree`, `device_ui_tap`, `device_input`, `device_clipboard`, `device_screen`, `device_batch` (đọc lại ở `parse_device.rs`, `core-desk-device-agent.md`) |
 | `apps/core/crates/core-desk/src/mcp/t_disk.rs` | `disk_search`, `disk_usage`, `disk_propose_delete` |
 | `apps/core/crates/core-desk/src/mcp/t_telegram.rs` | `telegram_notify`, `telegram_send`, `telegram_receive` |
 | `apps/core/crates/core-desk/src/mcp/t_desk.rs` | `preview_layout`, `list_servers`, `free_port` |

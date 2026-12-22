@@ -128,7 +128,7 @@ fn table() -> Vec<Row> {
 fn device() -> Value {
     json!({
         "deviceId": "d1", "name": "Pixel", "originalName": "Pixel 8", "alias": "Pixel", "platform": "android", "pairedAt": 1700000000, "lastSeen": 1700000100,
-        "state": "connected", "push": "fcm", "pushOn": true, "pushContent": true, "role": "full", "appVersion": "1.2.3", "appBuild": "45", "model": "Pixel 8", "os": "Android 15",
+        "state": "connected", "push": "fcm", "pushOn": true, "pushContent": true, "pushContentPhone": true, "pushContentBlocked": false, "pushContentReady": false, "role": "full", "appVersion": "1.2.3", "appBuild": "45", "model": "Pixel 8", "os": "Android 15",
         "pairedVia": "usb", "adbSerialHash": "abcd", "via": "lan", "revoking": true
     })
 }
@@ -264,6 +264,7 @@ fn inline() -> Vec<(&'static str, Value, Value)> {
         ("ccm:remote-push-test", json!([{"deviceId": "d1"}]), json!({"ok": true, "sent": 1})),
         ("ccm:remote-push-remove", json!([]), json!({"ok": true})),
         ("ccm:remote-push-device", json!([{"deviceId": "d1", "on": false}]), json!({"ok": true, "on": false})),
+        ("ccm:remote-push-device", json!([{"deviceId": "d1", "content": true}]), json!({"ok": true, "content": true})),
         ("ccm:remote-push-clash", json!([{"file": "a.rs", "projects": ["p1", "p2"], "terminalId": "t1"}]), json!({"ok": true, "sent": 1})),
         ("ccm:remote-guard", json!([{"op": "block", "cidr": "1.2.3.0/24", "ttl": 3600}]), json!({"ok": true, "state": guard_state()})),
         ("ccm:remote-guard", json!([{"op": "bogus"}]), json!({"ok": false, "error": "invalid", "state": guard_state()})),

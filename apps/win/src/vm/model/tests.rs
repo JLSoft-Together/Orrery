@@ -83,3 +83,17 @@ fn machines_join_tree_and_idle_tick_is_silent(cx: &mut TestAppContext) {
         assert!(m.questions_of("mac-mini").is_some_and(|q| q.contains_key("t-crop")));
     });
 }
+
+#[gpui::test]
+fn stop_job_only_sends_for_a_known_unfinished_job(cx: &mut TestAppContext) {
+    let vm = cx.new(|_| VmModel::empty());
+    let rec = Arc::new(crate::vm::commands::RecordingCommands::default());
+    vm.update(cx, |m, _| {
+        m.set_commands(rec.clone());
+        m.state.jobs = serde_json::from_value(serde_json::json!([{ "id": "aaaa", "state": "blocked" }, { "id": "bbbb", "state": "done" }])).unwrap();
+        assert!(m.stop_job("aaaa"));
+        assert!(!m.stop_job("bbbb"));
+        assert!(!m.stop_job("zzzz"));
+    });
+    assert_eq!(rec.sent(), [crate::vm::commands::CoreCommand::JobStop { id: "aaaa".into() }]);
+}

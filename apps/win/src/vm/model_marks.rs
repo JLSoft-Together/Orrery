@@ -201,6 +201,13 @@ impl VmModel {
         self.snoozed_until(id).is_some()
     }
 
+    pub fn stop_job(&self, id: &str) -> bool {
+        if !self.state.jobs.iter().any(|j| j.id == id && j.state != core_vm::derive::recap::JobState::Done) {
+            return false;
+        }
+        self.commands.as_ref().is_some_and(|c| c.send(CoreCommand::JobStop { id: id.to_owned() }))
+    }
+
     pub fn snooze(&mut self, id: &str, minutes: Option<i64>, cx: &mut Context<Self>) -> bool {
         let Some(t) = self.state.terminal(id).cloned() else { return false };
         self.snoozes.set(&t, minutes, now_ms());

@@ -48,6 +48,13 @@ impl Devices {
         }
     }
 
+    pub fn set_content_block(&mut self, id: &str, blocked: bool) {
+        if let Some(d) = self.list.iter_mut().find(|d| d.device_id == id && d.push_content_block != blocked) {
+            d.push_content_block = blocked;
+            self.save();
+        }
+    }
+
     pub fn set_push_seal(&mut self, id: &str, seal: bool, ok: bool, now: u64) {
         let ok = seal && ok;
         let at = if ok { now } else { 0 };

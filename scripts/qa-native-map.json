@@ -40,7 +40,7 @@
     "toolMatch": "^apps/android/tool/",
     "toolTest": "apps/android/tool/tool.test.mjs"
   },
-  "archCheck": "^apps/(win/src|mac/Sources|mac/Tests)/|^apps/core/crates/(core-vm|host-core|ui-api|ui-base|term-core|term-proto|ffi-swift|core-prefs|core-instance|layer-rules)/(src|tests)/|^scripts/native-arch-check\\.m?js$",
+  "archCheck": "^apps/(win/src|mac/Sources|mac/Tests)/|^apps/core/crates/(core-vm|host-core|ui-api|ui-base|term-core|term-proto|ffi-swift|core-prefs|core-instance|core-adb|layer-rules)/(src|tests)/|^scripts/native-arch-check\\.m?js$",
   "scriptTests": {
     "^scripts/qa-native-map\\.(m?js|json)$": "scripts/qa-native-map.test.mjs",
     "^scripts/gate\\.m?js$|^docs/qa/native/gates\\.json$": "scripts/gate.test.mjs",

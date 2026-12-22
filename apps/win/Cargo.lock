@@ -1274,6 +1274,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "core-adb"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+ "thiserror 2.0.21",
+ "tokio",
+]
+
+[[package]]
 name = "core-bridge"
 version = "0.1.0"
 dependencies = [
@@ -1286,9 +1296,11 @@ name = "core-desk"
 version = "0.1.0"
 dependencies = [
  "base64 0.23.1",
+ "core-adb",
  "core-bridge",
  "core-procs",
  "core-sources",
+ "core-store",
  "core-transcript",
  "flate2",
  "getrandom 0.4.4",
@@ -1299,6 +1311,7 @@ dependencies = [
  "grammers-tl-types",
  "libc",
  "notify 8.2.2",
+ "png",
  "regex",
  "regress",
  "rusqlite",

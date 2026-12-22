@@ -74,13 +74,11 @@ pub struct Phone {
     pub push: String,
     pub push_on: bool,
     pub push_content: bool,
+    pub push_content_ready: bool,
+    pub push_content_phone: bool,
+    pub push_content_blocked: bool,
+    pub model: Option<String>,
     pub revoking: bool,
-}
-
-impl Phone {
-    pub fn has_push(&self) -> bool {
-        self.push != "none" && !self.push.is_empty()
-    }
 }
 
 pub fn phones(status: &Value) -> Vec<Phone> {
@@ -97,6 +95,10 @@ pub fn phones(status: &Value) -> Vec<Phone> {
                 push: str_of(d, "push").unwrap_or("none").to_owned(),
                 push_on: d.get("pushOn").and_then(Value::as_bool).unwrap_or(true),
                 push_content: d.get("pushContent").and_then(Value::as_bool).unwrap_or(true),
+                push_content_ready: d.get("pushContentReady").and_then(Value::as_bool).unwrap_or(true),
+                push_content_phone: d.get("pushContentPhone").or_else(|| d.get("pushContent")).and_then(Value::as_bool).unwrap_or(true),
+                push_content_blocked: d.get("pushContentBlocked").and_then(Value::as_bool).unwrap_or(false),
+                model: str_of(d, "model").filter(|m| !m.is_empty()).map(str::to_owned),
                 revoking: bool_of(d, "revoking"),
                 id,
             })

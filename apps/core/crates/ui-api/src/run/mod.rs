@@ -50,7 +50,7 @@ pos_req!(RunReloadReq { 0 session_id: s, 1 full: b });
 pos_req!(RunHistoryReadReq { 0 root: s, 1 id: s, 2 offset: u, 3 limit: u });
 pos_req!(RunHistoryPinReq { 0 root: s, 1 id: s, 2 pinned: b });
 pos_req!(RunValueReq { 0 value: v });
-obj_req!(RunStartReq { root => "root": s, config_id => "configId": v, device_id => "deviceId": v });
+obj_req!(RunStartReq { root => "root": s, config_id => "configId": v, device_id => "deviceId": v, build_only => "buildOnly": v });
 
 pub fn channels() -> Vec<&'static str> {
     CHANNELS.to_vec()

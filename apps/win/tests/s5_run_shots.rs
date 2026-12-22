@@ -1,8 +1,8 @@
 use gpui::{AppContext, TestAppContext};
 use orrery_win::boot::args::StartOpts;
-use orrery_win::features::run::{SETTLE, ShotVariant, ShotsSheet};
+use orrery_win::features::run::{BUILD_SETTLE, SETTLE, ShotVariant, ShotsSheet};
 use orrery_win::ui::kit::{SheetModel, SheetView, Step};
-use orrery_win::vm::channels::{ChannelHub, Channels, FakeChannels, Reply};
+use orrery_win::vm::channels::{ChannelEvent, ChannelHub, Channels, FakeChannels, Reply};
 use orrery_win::vm::status::Status;
 use orrery_win::window::main_win::install_globals;
 use serde_json::{Value, json};
@@ -213,4 +213,111 @@ fn shots_closed_while_apply_is_in_flight_restores_after_it() {
     assert_eq!(ops, [json!("apply"), json!("restore")]);
     again.call("ccm:dev-variant", &[json!({ "op": "apply", "id": "a1", "night": true })]).expect("cancelled");
     assert_eq!(fake.called("ccm:dev-variant"), 2);
+}
+
+fn build_fake(install: Value) -> Arc<FakeChannels> {
+    Arc::new(
+        FakeChannels::default()
+            .with("ccm:run-devices", devices())
+            .with("ccm:run-configs", json!([{ "id": "c1", "name": "App debug", "type": "android" }]))
+            .with("ccm:run-start", json!({ "ok": true, "sessionId": "s1" }))
+            .with("ccm:run-stop", json!({ "ok": true }))
+            .with("ccm:dev-install", install)
+            .with("ccm:dev-open-app", json!({ "ok": true }))
+            .with("ccm:dev-screencap", json!({ "ok": true, "png": "data:image/png;base64,aGVsbG8=", "width": 1, "height": 1 })),
+    )
+}
+
+fn built(session: &str, state: &str) -> ChannelEvent {
+    ChannelEvent {
+        name: "ccm:run-event".into(),
+        payload: json!({ "type": "session", "session": { "id": session, "state": state, "apk": { "path": "/b/app.apk", "applicationId": "com.ex" } } }),
+    }
+}
+
+fn start_build(cx: &mut TestAppContext, fake: &Arc<FakeChannels>, tag: &str) -> gpui::WindowHandle<SheetView<ShotsSheet>> {
+    let hub = fake.clone();
+    let dir = temp_dir(tag);
+    let window = cx.add_window(|_, cx| SheetView::new(ShotsSheet::new(hub, dir, true).with_build("/p".into(), Some("c1".into())), cx));
+    cx.run_until_parked();
+    window.update(cx, |s, window, cx| s.trigger("build", None, Some(window), cx)).expect("window");
+    cx.run_until_parked();
+    assert_eq!(fake.called("ccm:run-start"), 0);
+    assert!(cx.has_pending_prompt());
+    cx.simulate_prompt_answer("Build and install");
+    cx.run_until_parked();
+    assert_eq!(calls(fake, "ccm:run-start"), vec![vec![json!({ "root": "/p", "configId": "c1", "deviceId": "a1", "buildOnly": true })]]);
+    assert_eq!(fake.called("ccm:dev-install"), 0);
+    window
+}
+
+fn publish(cx: &mut TestAppContext, event: ChannelEvent) {
+    cx.update(|cx| orrery_win::vm::channels::publish(&event.name.clone(), event.payload, cx));
+    cx.run_until_parked();
+}
+
+fn no_destructive_calls(fake: &FakeChannels) {
+    for channel in ["ccm:dev-reinstall", "ccm:dev-clear-data", "ccm:dev-uninstall"] {
+        assert_eq!(fake.called(channel), 0, "{channel}");
+    }
+}
+
+#[gpui::test]
+fn build_shots_install_and_open_every_device_then_capture(cx: &mut TestAppContext) {
+    let fake = build_fake(json!({ "ok": true }));
+    globals(cx, fake.clone());
+    let window = start_build(cx, &fake, "build");
+    publish(cx, built("other", "stopped"));
+    publish(cx, built("s1", "building"));
+    assert_eq!(fake.called("ccm:dev-install"), 0);
+    publish(cx, built("s1", "stopped"));
+    assert_eq!(calls(&fake, "ccm:dev-install"), vec![vec![json!("a1"), json!("/b/app.apk")], vec![json!("a2"), json!("/b/app.apk")]]);
+    assert_eq!(calls(&fake, "ccm:dev-open-app"), vec![vec![json!("a1"), json!("com.ex")], vec![json!("a2"), json!("com.ex")]]);
+    assert_eq!(fake.called("ccm:dev-screencap"), 0);
+    cx.executor().advance_clock(BUILD_SETTLE);
+    cx.run_until_parked();
+    assert_eq!(fake.called("ccm:dev-screencap"), 2);
+    window.update(cx, |s, _, cx| {
+        assert!(!s.model().running() && !s.busy());
+        assert!(s.model().rows(cx).iter().all(|r| r.status.as_ref().is_some_and(|st| st.0 == Status::Done)));
+    })
+    .expect("window");
+    no_destructive_calls(&fake);
+}
+
+#[gpui::test]
+fn build_shots_report_a_signature_mismatch_and_never_remove_the_app(cx: &mut TestAppContext) {
+    let fake = build_fake(json!({ "ok": false, "error": "signature" }));
+    globals(cx, fake.clone());
+    let window = start_build(cx, &fake, "sig");
+    publish(cx, built("s1", "stopped"));
+    cx.executor().advance_clock(BUILD_SETTLE);
+    cx.run_until_parked();
+    assert_eq!(fake.called("ccm:dev-install"), 2);
+    assert_eq!((fake.called("ccm:dev-open-app"), fake.called("ccm:dev-screencap")), (0, 0));
+    window.update(cx, |s, _, cx| {
+        assert!(!s.model().running() && !s.busy());
+        let rows = s.model().rows(cx);
+        assert!(rows.iter().all(|r| r.detail.as_deref().is_some_and(|d| d.contains("signed with another key"))), "{rows:?}");
+    })
+    .expect("window");
+    no_destructive_calls(&fake);
+}
+
+#[gpui::test]
+fn build_shots_closed_while_building_stop_the_build_and_install_nothing(cx: &mut TestAppContext) {
+    let fake = build_fake(json!({ "ok": true }));
+    globals(cx, fake.clone());
+    let window = start_build(cx, &fake, "stop");
+    window.update(cx, |_, window, _| window.remove_window()).expect("window");
+    cx.run_until_parked();
+    for _ in 0..200 {
+        if fake.called("ccm:run-stop") > 0 {
+            break;
+        }
+        std::thread::sleep(Duration::from_millis(5));
+    }
+    assert_eq!(calls(&fake, "ccm:run-stop"), vec![vec![json!("s1")]]);
+    publish(cx, built("s1", "stopped"));
+    assert_eq!(fake.called("ccm:dev-install"), 0);
 }

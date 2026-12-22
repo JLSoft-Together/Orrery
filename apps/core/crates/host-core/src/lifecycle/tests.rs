@@ -381,3 +381,30 @@ fn a_save_answered_no_is_reported_and_cancels() {
     assert_eq!(asked[1].kind, DialogKind::Error);
     let _ = std::fs::remove_dir_all(dir);
 }
+
+#[test]
+fn dirty_editors_are_asked_for_drafts_before_a_relaunch_stops_the_core() {
+    if std::env::var(E2E_CONFIRM).is_ok() {
+        return;
+    }
+    let ui = cancelling(1);
+    let (core, dir) = native("relaunch-drafts", ui.clone(), false);
+    let (replier_core, replier_ui) = (core.clone(), ui.clone());
+    let replier = std::thread::spawn(move || {
+        let start = std::time::Instant::now();
+        while start.elapsed() < Duration::from_secs(10) {
+            let asked = replier_ui.emitted().into_iter().find(|(_, e, _)| e == crate::workspace::page::DRAFT_FLUSH_EVENT);
+            if let Some(id) = asked.and_then(|(_, _, p)| p.as_u64()) {
+                let alive = replier_core.call_inside("desk:editor-state", json!([])).is_ok();
+                replier_core.asks().reply(&crate::workspace::page::save_reply_key(MAIN, id), json!(true));
+                return alive;
+            }
+            std::thread::yield_now();
+        }
+        false
+    });
+    core.relaunch();
+    assert!(replier.join().unwrap(), "asked while the core was still up");
+    assert!(core.quitting.load(Ordering::SeqCst));
+    let _ = std::fs::remove_dir_all(dir);
+}

@@ -1,5 +1,6 @@
 import XCTest
 import OrreryBridge
+import OrreryUI
 @testable import FeatureRun
 
 @MainActor
@@ -113,6 +114,23 @@ final class DevicesConnectTests: XCTestCase {
         XCTAssertEqual(fake.calls.last { $0.0 == "ccm:dev-disconnect" }?.1, [.array([.string("192.168.1.31:5555")])])
         await m.run(.forget, "x")
         XCTAssertEqual(fake.called("ccm:dev-remove"), 1)
+    }
+
+    func testScreenOnIsOfferedWhileThePanelIsOff() async {
+        let off = json(#"{"adb":"35","devices":[{"id":"R58M","state":"ready","transport":"usb","name":"Live","online":true,"screenOff":true}]}"#)
+        let (m, hub, fake) = make(["ccm:dev-snapshot": off, "ccm:dev-screen": json(#"{"ok":false,"error":"needs-agent"}"#)])
+        await m.reload()
+        XCTAssertEqual(m.rows.first?.adb?.screenOff, true)
+        await m.screenOn("R58M")
+        XCTAssertEqual(fake.calls.last { $0.0 == "ccm:dev-screen" }?.1, [.string("R58M"), .bool(true)])
+        XCTAssertEqual(m.note, L.s("devices.screenOnFailed"))
+        XCTAssertNotEqual(m.note, "devices.screenOnFailed")
+        XCTAssertTrue(m.rowBusy.isEmpty)
+        fake.set("ccm:dev-screen", json(#"{"ok":true,"via":"agent"}"#))
+        await m.screenOn("R58M")
+        XCTAssertNil(m.note)
+        hub.emit(ChannelEvent(name: "ccm:dev-event", payload: json(#"{"type":"devices","devices":[{"id":"R58M","state":"ready","transport":"usb","name":"Live","online":true}]}"#)))
+        XCTAssertEqual(m.rows.first?.adb?.screenOff, false)
     }
 
     func testPairedHintKeepsAddress() async {

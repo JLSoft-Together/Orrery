@@ -109,13 +109,32 @@ impl Remote {
     }
 
     pub fn push_device(&self, arg: &Value) -> Value {
-        let (Some(id), Some(on)) = (arg.get("deviceId").and_then(Value::as_str), arg.get("on").and_then(Value::as_bool)) else { return fail("invalid") };
+        let flag = |key: &str| arg.get(key).map(|v| v.as_bool().ok_or(())).transpose();
+        let (Some(id), Ok(on), Ok(content)) = (arg.get("deviceId").and_then(Value::as_str), flag("on"), flag("content")) else { return fail("invalid") };
+        if on.is_none() && content.is_none() {
+            return fail("invalid");
+        }
         let Ok(ctx) = self.ctx() else { return fail("keyring") };
-        if !lock(&ctx.devices).set_push_off(id, !on) {
-            return fail("no_device");
+        {
+            let mut devices = lock(&ctx.devices);
+            if devices.find(id).is_none() {
+                return fail("no_device");
+            }
+            if let Some(on) = on {
+                devices.set_push_off(id, !on);
+            }
+            if let Some(content) = content {
+                devices.set_content_block(id, !content);
+            }
         }
         ctx.changed();
-        json!({ "ok": true, "on": on })
+        let mut reply = json!({ "ok": true });
+        for (key, value) in [("on", on), ("content", content)] {
+            if let Some(value) = value {
+                reply[key] = Value::from(value);
+            }
+        }
+        reply
     }
 
     pub fn push_remove(&self) -> Value {

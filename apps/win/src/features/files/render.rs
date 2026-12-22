@@ -198,6 +198,7 @@ impl Render for FilesView {
             .children(self.can_start_edit().then(|| kit::icon_button("files-edit", Icon::Edit, cx).debug_selector(|| "files-edit".into()).flex_none().tooltip(kit::tip(t(cx, "files.edit.tip"))).on_click(cx.listener(|this, _, _, cx| this.begin_edit(cx)))))
             .children((self.can_start_edit() && self.outline_supported()).then(|| kit::toggle_button("files-outline", Icon::List, self.outline.open, cx).debug_selector(|| "files-outline".into()).flex_none().tooltip(kit::tip(t(cx, "files.outline.tip"))).on_click(cx.listener(|this, _, _, cx| this.toggle_outline(cx)))))
             .children((self.can_start_edit() && self.http_supported()).then(|| kit::toggle_button("files-http", Icon::Globe, self.http.open, cx).debug_selector(|| "files-http".into()).flex_none().tooltip(kit::tip(t(cx, "files.http.tip"))).on_click(cx.listener(|this, _, _, cx| this.toggle_http(cx)))))
+            .child(self.check_button(cx))
             .children(self.hist_buttons(cx))
             .child(kit::toggle_button("files-wrap", Icon::Wrap, wrap, cx).debug_selector(|| "files-wrap".into()).flex_none().tooltip(kit::tip(t(cx, "code.wrap"))).on_click(cx.listener(|this, _, _, cx| this.toggle_wrap(cx))));
         let spec = SplitSpec { id: "files-split", width: side.width, collapsed: side.collapsed };
@@ -223,6 +224,7 @@ impl Render for FilesView {
             .flex()
             .flex_col()
             .child(head)
+            .children(self.check_strip(cx))
             .child(div().flex_1().min_h_0().flex().child(body))
             .children(self.entry_menu_layer(cx))
     }

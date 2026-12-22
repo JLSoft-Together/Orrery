@@ -7,6 +7,8 @@ use crate::ui::tokens::Space;
 use crate::vm::status::Status;
 use core_vm::editor::problems::{FileProblems, Problem, ProblemRun, problems_for, step_problem};
 use core_vm::git_view::changes::path_key;
+use crate::vm::problem_merge::root_prefix;
+use crate::vm::{problem_store, share};
 use gpui::{AnyElement, Context, IntoElement, SharedString, div, prelude::*};
 use std::collections::BTreeMap;
 use std::rc::Rc;
@@ -34,14 +36,15 @@ fn by_line(items: &[Problem]) -> LineProblems {
 
 pub fn runs_under(mut runs: Vec<ProblemRun>, root: &str) -> Vec<ProblemRun> {
     let mac = cfg!(target_os = "macos");
-    let mut prefix = path_key(root, mac);
-    if !prefix.ends_with('/') {
-        prefix.push('/');
-    }
+    let prefix = root_prefix(root, mac);
     for run in &mut runs {
         run.errors.retain(|e| path_key(&e.file, mac).starts_with(&prefix));
     }
     runs
+}
+
+pub(super) fn bar_line(cx: &gpui::App, item: &Problem) -> SharedString {
+    SharedString::from(format!("{}: {}", item.line as usize, share::shown(cx, &item.message)))
 }
 
 impl ProblemState {
@@ -113,7 +116,7 @@ impl FilesView {
         let item = f.items.get(self.problems.at)?.clone();
         let (icon, status) = if f.errors > 0 { (Icon::Error, Status::Error) } else { (Icon::Waiting, Status::Waiting) };
         let summary = t_args(cx, "files.problems.summary", &[("errors", f.errors.to_string()), ("warnings", f.warnings.to_string()), ("label", f.label.clone())]);
-        let line = SharedString::from(format!("{}: {}", item.line as usize, item.message));
+        let line = bar_line(cx, &item);
         Some(
             kit::banner(icon, status, cx)
                 .id("files-problems")
@@ -124,8 +127,17 @@ impl FilesView {
                 .child(kit::truncate(line))
                 .child(kit::icon_button("files-problem-prev", Icon::ChevronUp, cx).tooltip(kit::tip(t(cx, "files.problems.prev"))).on_click(cx.listener(|this, _, _, cx| this.step_problem(-1, cx))))
                 .child(kit::icon_button("files-problem-next", Icon::ChevronDown, cx).tooltip(kit::tip(t(cx, "files.problems.next"))).on_click(cx.listener(|this, _, _, cx| this.step_problem(1, cx))))
+                .child(kit::icon_button("files-problem-clear", Icon::Close, cx).debug_selector(|| "files-problem-clear".into()).tooltip(kit::tip(t(cx, "files.problems.clear"))).on_click(cx.listener(|this, _, _, cx| this.clear_problems(cx))))
                 .into_any_element(),
         )
+    }
+
+    pub fn clear_problems(&mut self, cx: &mut Context<Self>) {
+        let root = self.tree.root.clone();
+        crate::term::problem_scan::dismiss(&root, cx);
+        if let Some(store) = problem_store::store(cx) {
+            store.update(cx, |s, cx| s.clear_under(&root, cx));
+        }
     }
 }
 
@@ -155,6 +167,18 @@ mod tests {
         assert!(s.lines.is_empty());
         assert!(s.file.is_none());
         assert_eq!(s.step(0.0, 1), None);
+    }
+
+    #[gpui::test]
+    fn share_mode_masks_the_message_in_the_bar(cx: &mut gpui::TestAppContext) {
+        let item = Problem { file: "/r/a.rs".into(), line: 4.0, col: 1.0, message: format!("token {}_{}", "ghp", "abcdefghij".repeat(3)), severity: "error".into() };
+        cx.update(|cx| {
+            assert!(bar_line(cx, &item).contains("abcdefghij"));
+            share::install(std::sync::Arc::new(share::MemoryShare::default()), cx);
+            share::toggle(cx);
+            let shown = bar_line(cx, &item);
+            assert!(shown.starts_with("4: ") && !shown.contains("abcdefghij"), "{shown}");
+        });
     }
 
     #[test]

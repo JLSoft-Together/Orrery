@@ -1,5 +1,5 @@
 use super::closing::After;
-use super::layout::{LocalLaunch, TabId, TabKind, ToolTab};
+use super::layout::{LocalLaunch, TabId, TabKind, ToolTab, ViewMode};
 use super::layout_ops::CLOSED_MAX;
 use super::view::WorkspaceView;
 use crate::vm::layouts::SavedLayout;
@@ -109,6 +109,27 @@ impl WorkspaceView {
 
     pub fn drop_session_edge(&mut self, id: &str, right: bool, window: &mut Window, cx: &mut Context<Self>) {
         self.layout.drop_session_edge(id, right);
+        self.after_change(window, cx);
+    }
+}
+
+impl WorkspaceView {
+    pub fn move_tab(&mut self, id: TabId, group: usize, index: usize, window: &mut Window, cx: &mut Context<Self>) {
+        if self.layout.move_tab(id, group, index) {
+            self.after_change(window, cx);
+        }
+    }
+
+    pub fn drop_to_edge(&mut self, id: TabId, right: bool, window: &mut Window, cx: &mut Context<Self>) {
+        let at = if right { self.layout.groups.len() } else { 0 };
+        if self.layout.drop_to_new_group(id, at) {
+            self.after_change(window, cx);
+        }
+    }
+
+    pub(super) fn set_mode(&mut self, id: TabId, mode: ViewMode, window: &mut Window, cx: &mut Context<Self>) {
+        self.layout.activate(id);
+        self.layout.set_mode(id, mode);
         self.after_change(window, cx);
     }
 }

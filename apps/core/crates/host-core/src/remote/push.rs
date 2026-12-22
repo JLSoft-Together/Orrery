@@ -220,7 +220,7 @@ impl Ctx {
                 if sub.is_none() && (d.push_token.is_empty() || !fcm) {
                     return None;
                 }
-                Some(Job { device: d.device_id.clone(), token: d.push_token.clone(), machine: machine.clone(), locale: locale_of(Some(&d.push_locale)), web: sub, content: d.push_content, seal_key: d.push_seal.then(|| device_key(&d.pubkey)).flatten(), seal_ok: seal_fresh(d, now), ..Job::default() })
+                Some(Job { device: d.device_id.clone(), token: d.push_token.clone(), machine: machine.clone(), locale: locale_of(Some(&d.push_locale)), web: sub, content: d.content_on(), seal_key: d.push_seal.then(|| device_key(&d.pubkey)).flatten(), seal_ok: seal_fresh(d, now), ..Job::default() })
             })
             .collect()
     }
@@ -259,6 +259,7 @@ impl Ctx {
     pub fn still_wanted(&self, job: &Job) -> bool {
         lock(&self.devices).find(&job.device).is_some_and(|d| {
             !d.push_off
+                && (!job.content || d.content_on())
                 && !self.hold.is_held(&job.device)
                 && match &job.web {
                     Some(sub) => d.web_push.as_ref() == Some(sub),
@@ -268,15 +269,28 @@ impl Ctx {
     }
 
     pub fn deliver(&self, job: &Job) -> Outcome {
-        let job = &match self.enrich(&self.settled(job)) {
-            Ok(job) => job,
-            Err(why) => return Outcome::Fail(why),
-        };
-        let outcome = self.deliver_enriched(job);
-        if outcome == Outcome::Sent {
-            self.note_delivered(job);
+        let mut job = self.settled(job);
+        loop {
+            job.content = job.content && self.content_allowed(&job.device);
+            if !job.content && job.kind == "apk" {
+                return Outcome::Fail("no_content");
+            }
+            let ready = match self.enrich(&job) {
+                Ok(ready) => ready,
+                Err(why) => return Outcome::Fail(why),
+            };
+            let outcome = self.deliver_enriched(&ready);
+            if outcome == Outcome::Sent {
+                self.note_delivered(&ready);
+            } else if ready.content && !self.content_allowed(&ready.device) {
+                continue;
+            }
+            return outcome;
         }
-        outcome
+    }
+
+    fn content_allowed(&self, device: &str) -> bool {
+        lock(&self.devices).find(device).is_some_and(Device::content_on)
     }
 
     fn deliver_enriched(&self, job: &Job) -> Outcome {

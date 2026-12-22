@@ -5,6 +5,7 @@ use orrery_win::vm::channels::ChannelHub;
 use orrery_win::vm::fixture_channels::sample;
 use orrery_win::vm::prefs_store;
 use orrery_win::window::main_win::install_globals;
+use serde_json::json;
 use std::sync::Arc;
 use std::time::Duration;
 
@@ -59,4 +60,23 @@ fn last_page_is_remembered_and_alias_loads(cx: &mut TestAppContext) {
         prefs_store::update(cx, |p| p.settings_page = Some("zzz".into()));
         assert_eq!(SettingsView::remembered_page(cx), SettingsPage::General);
     });
+}
+
+#[gpui::test]
+fn the_device_input_switch_is_stored_by_the_core_and_read_back(cx: &mut TestAppContext) {
+    let (set, cx) = open(cx, SettingsPage::General);
+    let fake = Arc::new(sample().with("ccm:dev-agent-input", json!({ "ok": true })));
+    cx.update(|_, cx| cx.set_global(ChannelHub(fake.clone())));
+    set.update(cx, |s, cx| s.set_page(SettingsPage::Devices, cx));
+    cx.run_until_parked();
+    fake.set("ccm:dev-snapshot", json!({ "adb": "/a", "autoConnect": true, "agentInput": false, "devices": [] }));
+    let b = cx.debug_bounds("settings-device-agent-input").expect("switch");
+    cx.simulate_click(b.center(), gpui::Modifiers::default());
+    cx.run_until_parked();
+    let sent = |on: bool| fake.calls().into_iter().filter(|(c, a)| c == "ccm:dev-agent-input" && *a == vec![json!(on)]).count();
+    assert_eq!((sent(false), sent(true)), (1, 0));
+    let b = cx.debug_bounds("settings-device-agent-input").expect("switch");
+    cx.simulate_click(b.center(), gpui::Modifiers::default());
+    cx.run_until_parked();
+    assert_eq!((sent(false), sent(true)), (1, 1));
 }

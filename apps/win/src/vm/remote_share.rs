@@ -90,6 +90,10 @@ pub fn push_device_args(id: &str, on: bool) -> Vec<Value> {
     vec![json!({ "deviceId": id, "on": on })]
 }
 
+pub fn push_content_args(id: &str, content: bool) -> Vec<Value> {
+    vec![json!({ "deviceId": id, "content": content })]
+}
+
 pub fn push_test_args(id: &str) -> Vec<Value> {
     vec![json!({ "deviceId": id })]
 }

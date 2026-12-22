@@ -100,7 +100,10 @@ struct DeviceRowView: View {
     @ViewBuilder private var actions: some View {
         HStack(spacing: Space.xs) {
             if let a = row.adb {
-                if a.online && a.state == "ready" { tools(a) }
+                if a.online && a.state == "ready" {
+                    if a.screenOff { KitButton(L.s("devices.screenOn"), icon: .device, disabled: busy, id: "devices-screen-on") { Task { await model.screenOn(a.id) } } }
+                    tools(a)
+                }
                 IconButton(.rename, label: L.f("devices.rename.label", row.name), id: "devices-action-rename") { model.beginRename(a.id) }
                     .disabled(busy || model.renaming != nil)
                 ForEach(RowAction.actions(for: a), id: \.self) { act in

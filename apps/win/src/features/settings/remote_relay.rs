@@ -6,7 +6,7 @@ use crate::ui::icons::Icon;
 use crate::ui::kit::{self, ButtonKind};
 use crate::ui::tokens::Space;
 use crate::vm::remote_model::{STATUS, phones};
-use crate::vm::remote_share::{Account, PUSH, Push, RELAY, Relay, accounts, push_device_args, push_test_args};
+use crate::vm::remote_share::{Account, PUSH, Push, RELAY, Relay, accounts, push_content_args, push_device_args, push_test_args};
 use gpui::{Context, Div, SharedString, Window, div, prelude::*};
 use serde_json::{Value, json};
 
@@ -116,6 +116,18 @@ impl SettingsView {
         self.flash_row("remoteRelay", col.child(card_of(rows, cx)), cx)
     }
 
+    fn push_content_set(&mut self, id: String, name: String, content: bool, window: &mut Window, cx: &mut Context<Self>) {
+        let args = push_content_args(&id, content);
+        if !content {
+            self.remote_do(PUSH_DEVICE, args, &[STATUS], cx, |_, _, _| {});
+            return;
+        }
+        let title = t_args(cx, "remote.push.includeTitle", &[("name", name.clone())]);
+        let body = t_args(cx, "remote.push.includeBody", &[("name", name)]);
+        let ok = t(cx, "remote.push.includeOk");
+        self.confirm(window, cx, title, body, ok, move |this, cx| this.remote_do(PUSH_DEVICE, args.clone(), &[STATUS], cx, |_, _, _| {}));
+    }
+
     pub(super) fn remote_push(&self, status: &Value, cx: &mut Context<Self>) -> Div {
         let col = super::look::group(t(cx, "remote.push.title"), cx);
         let load = self.data(PUSH).clone();
@@ -142,6 +154,12 @@ impl SettingsView {
             let test = kit::button(("w10-push-test", i), Some(Icon::Bell), t(cx, "remote.push.test"), ButtonKind::Ghost, idle && on && push.configured, cx)
                 .on_click(cx.listener(move |this, _, _, cx| this.remote_do(PUSH_TEST, push_test_args(&id2), &[], cx, |_, _, _| {})));
             rows.push(kit::setting_row(SharedString::from(p.name.clone()), Some(hint), div().flex().items_center().gap(Space::SM).child(test).child(switch), cx));
+            let (id, name, shown) = (p.id.clone(), p.confirm_name(), p.content_shown());
+            let note = t(cx, p.content_note());
+            let include = kit::switch(("w10-push-content", i), shown, idle && on && p.content_switchable(), cx)
+                .on_click(cx.listener(move |this, _, window, cx| this.push_content_set(id.clone(), name.clone(), !shown, window, cx)));
+            let label = t_args(cx, "remote.push.include", &[("name", p.name.clone())]);
+            rows.push(kit::setting_row(label, Some(note), include, cx));
         }
         self.flash_row("remotePush", col.child(card_of(rows, cx)), cx)
     }

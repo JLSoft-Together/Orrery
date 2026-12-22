@@ -236,6 +236,7 @@ impl FilesView {
                 e.path.clone_from(&moved);
             }
             self.open = Some(moved);
+            self.draft_arm(cx);
             self.refresh_problems(cx);
             return;
         }

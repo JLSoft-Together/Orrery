@@ -94,3 +94,15 @@ fn reply_seq_keeps_only_the_latest_request() {
     assert!(!s.fresh(STATUS, b));
     assert!(!s.fresh(GUARD, 1));
 }
+
+#[test]
+fn the_desktop_switch_follows_the_phone_and_two_phones_with_one_name_stay_apart() {
+    let list = phones(&json!({ "devices": [
+        { "deviceId": "dev-aaaa1111", "name": "Pixel", "model": "Pixel 8", "pushContent": false, "pushContentPhone": false, "pushContentBlocked": false, "pushContentReady": true },
+        { "deviceId": "dev-bbbb2222", "name": "Pixel", "model": "Pixel 8", "pushContent": false, "pushContentPhone": true, "pushContentBlocked": true, "pushContentReady": true },
+        { "deviceId": "dev-cccc3333", "name": "Pixel", "pushContent": true, "pushContentPhone": true, "pushContentBlocked": false, "pushContentReady": false }
+    ] }));
+    let seen: Vec<_> = list.iter().map(|p| (p.content_shown(), p.content_switchable(), p.content_note())).collect();
+    assert_eq!(seen, [(false, false, "remote.push.includePhoneOff"), (false, true, "remote.push.includeHint"), (true, false, "remote.push.includeOld")]);
+    assert_eq!(list.iter().map(Phone::confirm_name).collect::<Vec<_>>(), ["Pixel (Pixel 8, 1111)", "Pixel (Pixel 8, 2222)", "Pixel (3333)"]);
+}

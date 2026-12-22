@@ -1,4 +1,7 @@
 use super::adb::{fail, Adb, TIMING};
+use super::bundle::is_bundle_name;
+use super::bundle_install;
+use super::bundle_stage;
 use super::ipc::{denied, invalid, is_id, MODULE};
 use super::manager::DeviceManager;
 use super::parse::{err, err_detail, is_ok, ok};
@@ -11,6 +14,7 @@ use std::path::Path;
 use std::sync::Arc;
 
 pub const INSTALL_MS: u64 = 120_000;
+pub const BUNDLE_INSTALL_MS: u64 = 600_000;
 pub const PAIR_APP: &str = "dev.ccm.orrery.remote/.MainActivity";
 pub const PAIR_QR_MAX: usize = 640;
 const PATH_MAX: usize = 4096;
@@ -48,6 +52,15 @@ pub fn clean_apk(v: &Value) -> Option<&str> {
     (path.is_absolute() && is_apk && path.is_file()).then_some(p)
 }
 
+pub fn clean_package(v: &Value) -> Option<&str> {
+    if let Some(apk) = clean_apk(v) {
+        return Some(apk);
+    }
+    let p = v.as_str().filter(|s| js::len(s) <= PATH_MAX && !s.contains('\0'))?;
+    let path = Path::new(p);
+    (path.is_absolute() && is_bundle_name(p) && path.is_file()).then_some(p)
+}
+
 pub fn clean_qr(v: &Value) -> Option<&str> {
     v.as_str().filter(|s| !s.is_empty() && s.len() <= PAIR_QR_MAX && !s.chars().any(char::is_control))
 }
@@ -65,6 +78,9 @@ pub fn parse_version(out: &str) -> Option<(String, Option<i64>)> {
 }
 
 pub fn install(adb: &Adb, id: &str, apk: &str) -> Value {
+    if is_bundle_name(apk) {
+        return bundle_install::install(adb, id, apk);
+    }
     let Some(r) = adb.run(&["-s", id, "install", "-r", "-t", apk], INSTALL_MS) else { return err("adb-missing") };
     if r.timed_out {
         return err("timeout");
@@ -136,10 +152,17 @@ pub(super) fn guarded(m: &DeviceManager, id: &Value, run: impl FnOnce(&Adb, &str
 pub fn register(desk: &mut Desk, m: &Arc<DeviceManager>) {
     let mm = m.clone();
     desk.on(MODULE, "ccm:dev-install", move |_, args| {
-        Ok::<Value, DeskError>(match clean_apk(arg(args, 1)) {
+        Ok::<Value, DeskError>(match clean_package(arg(args, 1)) {
             Some(apk) => guarded(&mm, arg(args, 0), |adb, id| install(adb, id, apk)),
             None if is_id(arg(args, 0)) => invalid(),
             None => denied(),
+        })
+    });
+    std::thread::spawn(|| bundle_stage::sweep(&std::env::temp_dir(), std::time::SystemTime::now()));
+    desk.on(MODULE, "ccm:dev-bundle-info", |_, args| {
+        Ok::<Value, DeskError>(match clean_package(arg(args, 0)).filter(|p| is_bundle_name(p)) {
+            Some(path) => bundle_install::info(path),
+            None => invalid(),
         })
     });
     let mm = m.clone();

@@ -3,6 +3,7 @@ pub mod axml;
 pub mod history;
 pub mod zip;
 
+use crate::devices::bundle::is_bundle_name;
 use crate::js;
 use crate::preview::paths::{dirname, is_absolute, is_within, real_or_null, root_key};
 use crate::util::{mtime_ms, now_ms};
@@ -77,8 +78,8 @@ pub fn register(desk: &mut Desk, env: &DeskEnv) {
     desk.on(MODULE, "ccm:apk-pick", move |ctx, args| {
         let near = arg(args, 0);
         let dir = near.as_str().filter(|n| is_absolute(n)).and_then(|_| host_path(ctx, "gate.dir", "dir", near));
-        let picked = ctx.host("apk.pick", json!({"defaultPath": dir}))?;
-        let Some(file) = picked.as_str().filter(|f| is_apk_name(f)) else { return Ok(Value::Null) };
+        let picked = ctx.host("apk.pick", json!({"defaultPath": dir, "kind": "install"}))?;
+        let Some(file) = picked.as_str().filter(|f| is_apk_name(f) || is_bundle_name(f)) else { return Ok(Value::Null) };
         let Some(real) = real_or_null(file) else { return Ok(Value::Null) };
         let mut list = s.picked.lock().unwrap();
         if list.len() >= PICKED_MAX {

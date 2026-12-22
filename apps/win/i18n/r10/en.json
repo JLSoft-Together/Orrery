@@ -447,5 +447,19 @@
   "agent.turn.cpEnableBody": "A checkpoint is taken when each turn starts.",
   "agent.turn.cpDisableBody": "No new checkpoint is taken, existing ones stay. Turn review has less to compare.",
   "agent.turn.cpSaved": "Checkpoint setting saved",
-  "agent.turn.cpFailed": "Could not change the checkpoint setting"
+  "agent.turn.cpFailed": "Could not change the checkpoint setting",
+  "jobs.chip": "Background jobs {count}",
+  "jobs.here": "This session",
+  "jobs.other": "Other sessions",
+  "jobs.state.working": "Working",
+  "jobs.state.blocked": "Needs input",
+  "jobs.state.done": "Done",
+  "jobs.state.unknown": "Unknown",
+  "jobs.tasks": "{count} running",
+  "jobs.queued": "{count} queued",
+  "jobs.more": "{count} more",
+  "jobs.note": "Claude Code does not share job output with Orrery.",
+  "jobs.stop": "Stop",
+  "jobs.stopTitle": "Stop background job {name}?",
+  "jobs.stopBody": "Runs claude stop for this job. Its conversation is kept."
 }

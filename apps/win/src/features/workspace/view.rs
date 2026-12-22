@@ -47,6 +47,7 @@ pub struct WorkspaceView {
     pub(super) mru: Vec<TabId>,
     pub(super) overview: Option<super::overview::Overview>,
     pub(super) clash_pop: Option<(String, gpui::Point<gpui::Pixels>)>,
+    pub(super) jobs_pop: Option<(String, gpui::Point<gpui::Pixels>)>,
     pub(super) focus_tab: Option<TabId>,
     pub(super) was_focus_mode: bool,
     pub(super) head_fit: HashMap<TabId, super::head_fit::FitSlot>,
@@ -82,6 +83,7 @@ impl WorkspaceView {
             mru: Vec::new(),
             overview: None,
             clash_pop: None,
+            jobs_pop: None,
             focus_tab: None,
             was_focus_mode: false,
             head_fit: HashMap::new(),
@@ -247,6 +249,7 @@ impl WorkspaceView {
             TabKind::Tool(_) => return None,
         };
         let cwd = self.tab_cwd(kind, cx);
+        crate::term::problem_scan::watch(&view, cwd.clone(), cx);
         let sub = cx.subscribe_in(&view, window, move |this: &mut Self, _, ev: &TermEvent, window, cx| match ev {
             TermEvent::OpenFile { path, line } => this.open_file_link(path, *line, cwd.as_deref(), window, cx),
         });
@@ -375,24 +378,5 @@ impl WorkspaceView {
         if let Some(term) = self.active_terminal() {
             term.update(cx, |t, cx| t.open_find(window, cx));
         }
-    }
-
-    pub fn move_tab(&mut self, id: TabId, group: usize, index: usize, window: &mut Window, cx: &mut Context<Self>) {
-        if self.layout.move_tab(id, group, index) {
-            self.after_change(window, cx);
-        }
-    }
-
-    pub fn drop_to_edge(&mut self, id: TabId, right: bool, window: &mut Window, cx: &mut Context<Self>) {
-        let at = if right { self.layout.groups.len() } else { 0 };
-        if self.layout.drop_to_new_group(id, at) {
-            self.after_change(window, cx);
-        }
-    }
-
-    pub(super) fn set_mode(&mut self, id: TabId, mode: ViewMode, window: &mut Window, cx: &mut Context<Self>) {
-        self.layout.activate(id);
-        self.layout.set_mode(id, mode);
-        self.after_change(window, cx);
     }
 }

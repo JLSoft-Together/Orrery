@@ -20,6 +20,7 @@ pub fn desk_reply_ms(tool: &str) -> u64 {
     match tool {
         "free_port" | "telegram_receive" | "disk_propose_delete" => 600_000,
         "telegram_send" => 200_000,
+        t if t.starts_with("device_") => 90_000,
         _ => 40_000,
     }
 }

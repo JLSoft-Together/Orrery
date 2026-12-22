@@ -119,7 +119,7 @@ impl Root {
     }
 
     pub(super) fn banners(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
-        let list: Vec<AnyElement> = [self.share_banner(cx), self.away_banner(cx), self.port_banner(cx)].into_iter().flatten().collect();
+        let list: Vec<AnyElement> = [self.share_banner(cx), self.draft_banner(cx), self.away_banner(cx), self.port_banner(cx)].into_iter().flatten().collect();
         if list.is_empty() {
             return None;
         }

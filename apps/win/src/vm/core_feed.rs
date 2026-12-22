@@ -44,6 +44,7 @@ pub fn parts(vf: &Frame, snap: &VmSnapshot) -> Parts {
     if has(SliceMask::EXTRAS) {
         p.limits = st.extras.limits.as_ref().and_then(val);
         p.codex_limits = st.extras.codex_limits.as_ref().and_then(val);
+        p.jobs = val(&st.extras.jobs);
     }
     if has(SliceMask::SETTINGS) {
         p.resources = st.resources.clone();

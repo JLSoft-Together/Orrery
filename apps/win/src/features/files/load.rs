@@ -45,6 +45,7 @@ impl FilesView {
         self.http_new_file();
         self.open = Some(path.to_owned());
         self.hist_file_changed();
+        self.draft_forget();
         self.viewer = Viewer::Loading;
         self.lines = Arc::new(Vec::new());
         self.items = Arc::new(Vec::new());
@@ -82,6 +83,7 @@ impl FilesView {
         self.run_find(&q, scroll, cx);
         self.scroll_to_target();
         self.hist_landed(cx);
+        self.draft_look(cx);
         if self.stale {
             self.refresh(cx);
         }

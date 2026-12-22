@@ -30,6 +30,8 @@ pub struct Entry {
     pub compressed: u64,
     pub size: u64,
     pub local_offset: u64,
+    pub flags: u16,
+    pub mode: u32,
 }
 
 fn u16_at(b: &[u8], at: usize) -> u16 {
@@ -90,7 +92,7 @@ fn central_directory(buf: &[u8], file_size: u64) -> Result<Vec<Entry>, ApkError>
             return Err(ApkError::Zip64);
         }
         let name_end = (at + 46 + name_len).min(buf.len());
-        out.push(Entry { name: String::from_utf8_lossy(&buf[at + 46..name_end]).to_string(), method: u16_at(buf, at + 10), compressed: compressed as u64, size: size as u64, local_offset: local_offset as u64 });
+        out.push(Entry { name: String::from_utf8_lossy(&buf[at + 46..name_end]).to_string(), method: u16_at(buf, at + 10), compressed: compressed as u64, size: size as u64, local_offset: local_offset as u64, flags: u16_at(buf, at + 8), mode: u32_at(buf, at + 38) >> 16 });
         at += 46 + name_len + extra + comment;
     }
     Ok(out)

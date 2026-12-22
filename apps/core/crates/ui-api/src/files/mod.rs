@@ -25,6 +25,10 @@ pub const CHANNELS: &[&str] = &[
     "ccm:commands-list",
     "ccm:notes-read",
     "ccm:notes-write",
+    "ccm:draft-write",
+    "ccm:draft-list",
+    "ccm:draft-read",
+    "ccm:draft-delete",
 ];
 
 obj_req!(LogReadReq { path => "path": s, from => "from": f, end => "end": f, bytes => "bytes": f });
@@ -36,6 +40,10 @@ obj_req!(RenameEntryReq { root => "root": s, path => "path": s, name => "name": 
 obj_req!(TrashEntryReq { root => "root": s, path => "path": s });
 obj_req!(SearchReq { query => "query": v, dir => "dir": s });
 obj_req!(NotesWriteReq { root => "root": s, text => "text": v });
+obj_req!(DraftWriteReq { path => "path": s, root => "root": s, owner => "owner": s, text => "text": s, base_mtime => "baseMtime": f, seq => "seq": f, live => "live": v, exit => "exit": v });
+obj_req!(DraftListReq { path => "path": s, live => "live": v, seen => "seen": v });
+obj_req!(DraftRef { path => "path": s, owner => "owner": s });
+obj_req!(DraftDropReq { path => "path": s, owner => "owner": s, seq => "seq": f });
 
 pub fn register(desk: &mut Desk, env: &DeskEnv) {
     let history = Arc::new(LocalHistory::new(env.data_dir.clone()));
@@ -56,4 +64,8 @@ pub fn register(desk: &mut Desk, env: &DeskEnv) {
     bind::<StrArg, CommandsResp>(&mut l, &inner, "ccm:commands-list");
     bind::<StrArg, NotesResp>(&mut l, &inner, "ccm:notes-read");
     bind::<NotesWriteReq, NotesResp>(&mut l, &inner, "ccm:notes-write");
+    bind::<DraftWriteReq, DraftDoneResp>(&mut l, &inner, "ccm:draft-write");
+    bind::<DraftListReq, DraftListResp>(&mut l, &inner, "ccm:draft-list");
+    bind::<DraftRef, DraftTextResp>(&mut l, &inner, "ccm:draft-read");
+    bind::<DraftDropReq, DraftDoneResp>(&mut l, &inner, "ccm:draft-delete");
 }

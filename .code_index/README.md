@@ -7,8 +7,8 @@ Index kiến trúc gọn cho agent. Cách dùng: đọc `lookup.md` (việc -> `
 - Kit Windows nhóm 2 (list ảo hoá, tree, command, tabstrip, chart, QR, markdown): `native-win-lists.md`; hình học thuần QR / markdown / chart: `core-vm-geom.md`.
 - Bridge E2E adapter GPUI (feature `e2e`, `apps/win/src/e2e`): `win-e2e.md`. Parity Orca + cảnh ảnh Orca (`apps/win/tests/orca_parity*`): `win-e2e-orca.md`. Adapter SwiftUI mac (`apps/mac/Sources/E2EBridge`, FFI `ffi-swift/src/e2e.rs`): `mac-e2e.md`.
 - Motion + sao tĩnh galaxy + Spinner (phần chung `core-vm::motion` / `sky`): `motion.md`.
-- Tô cú pháp tree-sitter native (`core-syntax`, WP-04.13): `core-syntax.md`.
 - Phản hồi O6 (`feedback.rs` + lint): `core-vm-feedback.md`.
+- Agent Android + adb (`core-adb`): `core-adb.md`, phía desk `core-desk-device-agent.md`.
 - Tô cú pháp tree-sitter native (`core-syntax`): `core-syntax.md`.
 - Font native 19 họ (script tải + subset, `assets/fonts`, `core-vm::fonts`, win / mac nạp, R-font-1): `fonts.md`.
 - Terminal Rust (`apps/core/crates/term-core`): `term-core.md`, `term-core-features.md` (links, problems, search), `term-core-marks.md` (marks, bookmark, lịch sử), `term-core-menu.md` (đọc màn: menu, ô nhập, nháp).

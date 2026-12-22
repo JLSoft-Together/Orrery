@@ -40,6 +40,8 @@ pub struct Device {
     pub web_push: Option<WebSub>,
     #[serde(default = "yes", skip_serializing_if = "is_yes")]
     pub push_content: bool,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub push_content_block: bool,
     #[serde(default, skip_serializing_if = "is_no")]
     pub push_off: bool,
     #[serde(default, skip_serializing_if = "is_no")]
@@ -104,6 +106,7 @@ impl Device {
             countries: Vec::new(),
             web_push: None,
             push_content: true,
+            push_content_block: false,
             push_off: false,
             push_seal: false,
             push_seal_ok: false,
@@ -116,6 +119,10 @@ impl Device {
             adb_serial_hash: String::new(),
             role: Role::Full,
         }
+    }
+
+    pub fn content_on(&self) -> bool {
+        self.push_content && !self.push_content_block
     }
 
     pub fn push_channel(&self) -> &'static str {
@@ -221,10 +228,11 @@ impl Devices {
         self.find(id).is_none() && self.list.len() >= MAX_DEVICES
     }
 
-    pub fn add(&mut self, device: Device) -> bool {
+    pub fn add(&mut self, mut device: Device) -> bool {
         if self.is_full(&device.device_id) {
             return false;
         }
+        device.push_content_block |= self.find(&device.device_id).is_some_and(|d| d.push_content_block);
         self.list.retain(|d| d.device_id != device.device_id);
         self.list.push(device);
         self.save()

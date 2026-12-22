@@ -1,6 +1,7 @@
 use super::autosave::Trigger;
 use super::closing::{Closer, Waiter};
 use super::doc::ViewMode;
+use super::drafts::DraftState;
 use super::edit_model::{Confirm, DiskView, EditNote, Leave, SaveOutcome, block_key, block_of, minimap_of, save_args, save_outcome};
 use super::load::hub_of;
 use super::view::{FilesView, Viewer};
@@ -38,6 +39,7 @@ pub(super) struct EditState {
     pub closer: Option<Closer>,
     pub waiting: Option<Waiter>,
     pub writes: u64,
+    pub draft: DraftState,
     pub retried_busy: bool,
     pub focus_subs: Vec<Subscription>,
     _sub: Subscription,
@@ -108,6 +110,7 @@ impl FilesView {
         let view = reply.ok().and_then(|v| super::edit_model::parse_view(&v));
         if let Some(b) = block_of(view.as_ref()) {
             self.edit_block = Some(block_key(b));
+            self.draft_drop_restore();
             cx.notify();
             return;
         }
@@ -125,7 +128,9 @@ impl FilesView {
         let mini = Rc::new(editor.read(cx).minimap_rows());
         self.doc.set_mode(ViewMode::Source);
         self.fsel.reset();
+        let draft = DraftState::new(&view.text, cx);
         self.edit = Some(EditState {
+            draft,
             id: self.edit_gen,
             editor,
             path,
@@ -155,6 +160,7 @@ impl FilesView {
         self.sync_problem_marks(cx);
         self.schedule_outline(cx);
         self.refresh_split(cx);
+        self.draft_apply(cx);
         cx.notify();
     }
 
@@ -168,6 +174,7 @@ impl FilesView {
         self.schedule_outline(cx);
         self.schedule_split(cx);
         self.arm_autosave(cx);
+        self.draft_arm(cx);
         cx.notify();
     }
 
@@ -205,6 +212,7 @@ impl FilesView {
         e.pending_trigger = None;
         let Some(rev) = e.session.begin_save() else { return };
         let (id, path, mtime, text) = (e.id, e.path.clone(), e.mtime_ms, e.editor.read(cx).text());
+        e.draft.sent = Some(text.clone());
         request(cx, "ccm:file-write", save_args(&path, &text, mtime, auto), move |v: &mut FilesView, reply, cx| v.saved(id, rev, reply, cx));
         cx.notify();
     }
@@ -220,6 +228,10 @@ impl FilesView {
                 e.blocked = false;
                 e.retried_busy = false;
                 let dirty = e.session.is_dirty();
+                e.draft.base = e.draft.sent.take();
+                if !dirty {
+                    e.draft.clear(cx);
+                }
                 if dirty && (e.waiting.is_some() || (e.leave_after_save && e.leave.is_some())) {
                     self.save(cx);
                     return;
@@ -238,6 +250,9 @@ impl FilesView {
                     }
                 }
                 self.arm_autosave(cx);
+                if dirty {
+                    self.draft_arm(cx);
+                }
             }
             SaveOutcome::Conflict => {
                 e.session.finish_save(rev, false);
@@ -275,13 +290,20 @@ impl FilesView {
         e.blocked = false;
         e.note = None;
         e.confirm = None;
+        e.draft.clear(cx);
+        e.draft.base = Some(view.text.clone());
         self.refresh_mini(cx);
         self.schedule_outline(cx);
     }
 
     pub(super) fn drop_edit(&mut self, cx: &mut Context<Self>) {
-        if let Some(done) = self.edit.take().and_then(|e| e.waiting) {
-            done(false, cx);
+        if let Some(mut e) = self.edit.take() {
+            if !e.session.is_dirty() {
+                e.draft.clear(cx);
+            }
+            if let Some(done) = e.waiting {
+                done(false, cx);
+            }
         }
         self.edit_block = None;
         self.edit_busy = false;

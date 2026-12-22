@@ -298,7 +298,7 @@ impl Recorder {
 
     fn frames_loop(&self, id: &str, s: &Session) {
         while !s.gate.is_halted() {
-            let shot = self.0.m.adb.screencap(id);
+            let shot = self.0.m.capture(id);
             if s.gate.is_halted() {
                 return;
             }

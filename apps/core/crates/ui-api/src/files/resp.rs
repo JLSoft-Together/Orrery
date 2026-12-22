@@ -151,6 +151,51 @@ pub struct FilesNotes {
     pub mtime_ms: Option<f64>,
 }
 
+#[cfg_attr(test, derive(ts_rs::TS), ts(export))]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct FilesDraftDone {
+    pub ok: bool,
+}
+
+#[cfg_attr(test, derive(ts_rs::TS), ts(export))]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct FilesDraftRow {
+    pub path: String,
+    pub root: String,
+    pub owner: String,
+    #[cfg_attr(test, ts(type = "number"))]
+    pub time: i64,
+    #[cfg_attr(test, ts(type = "number"))]
+    pub seq: u64,
+    #[cfg_attr(test, ts(type = "number"))]
+    pub base_mtime: f64,
+    #[cfg_attr(test, ts(type = "number"))]
+    pub size: u64,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(test, ts(optional))]
+    pub changed: Option<bool>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[cfg_attr(test, ts(optional))]
+    pub missing: Option<bool>,
+}
+
+#[cfg_attr(test, derive(ts_rs::TS), ts(export))]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct FilesDrafts {
+    pub ok: bool,
+    pub drafts: Vec<FilesDraftRow>,
+}
+
+#[cfg_attr(test, derive(ts_rs::TS), ts(export))]
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct FilesDraftText {
+    pub ok: bool,
+    pub text: String,
+    #[cfg_attr(test, ts(type = "number"))]
+    pub time: i64,
+}
+
 pub type LogReadResp = PreviewOutcome<FilesLogChunk>;
 pub type FileWriteResp = PreviewOutcome<FilesWritten>;
 pub type VersionsResp = PreviewOutcome<FilesVersions>;
@@ -159,3 +204,6 @@ pub type EntryResp = PreviewOutcome<FilesEntryDone>;
 pub type SearchResp = PreviewOutcome<FilesSearchDone>;
 pub type CommandsResp = PreviewOutcome<FilesCommands>;
 pub type NotesResp = PreviewOutcome<FilesNotes>;
+pub type DraftDoneResp = PreviewOutcome<FilesDraftDone>;
+pub type DraftListResp = PreviewOutcome<FilesDrafts>;
+pub type DraftTextResp = PreviewOutcome<FilesDraftText>;

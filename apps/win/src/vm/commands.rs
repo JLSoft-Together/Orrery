@@ -10,6 +10,7 @@ pub enum CoreCommand {
     ToolSpans { since: String },
     Note { id: String, note: Option<String> },
     Snooze { id: String, minutes: Option<i64> },
+    JobStop { id: String },
     Notify(serde_json::Value),
 }
 
@@ -21,6 +22,7 @@ impl CoreCommand {
             CoreCommand::ToolSpans { since } => json!({"type": "toolSpans.get", "since": since}),
             CoreCommand::Note { id, note } => json!({"type": "terminal.note", "terminalId": id, "note": note}),
             CoreCommand::Snooze { id, minutes } => json!({"type": "terminal.snooze", "terminalId": id, "minutes": minutes}),
+            CoreCommand::JobStop { id } => json!({"type": "job.stop", "jobId": id}),
             CoreCommand::Notify(patch) => {
                 let mut v = patch.clone();
                 v["type"] = json!(super::dto::NOTIFY_UPDATE);
@@ -92,6 +94,8 @@ mod tests {
         assert_eq!(n, json!({"type": "terminal.note", "terminalId": "t", "note": null}));
         let z: serde_json::Value = serde_json::from_str(&CoreCommand::Snooze { id: "t".into(), minutes: Some(15) }.to_json()).unwrap_or_default();
         assert_eq!(z, json!({"type": "terminal.snooze", "terminalId": "t", "minutes": 15}));
+        let j: serde_json::Value = serde_json::from_str(&CoreCommand::JobStop { id: "job-1".into() }.to_json()).unwrap_or_default();
+        assert_eq!(j, json!({"type": "job.stop", "jobId": "job-1"}));
         assert_eq!(clean_alias(&"x".repeat(200)).map(|s| s.len()), Some(ALIAS_MAX));
         let (c, rx) = ChannelCommands::pair();
         assert!(c.send(CoreCommand::ToolSpans { since: "s".into() }));

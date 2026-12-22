@@ -6,6 +6,7 @@ pub mod checks;
 pub mod commit;
 pub mod ctx;
 pub mod deny;
+pub mod drafts;
 pub mod envcheck;
 pub mod exec;
 pub mod explorer;

@@ -86,6 +86,16 @@ extension DevicesModel {
         }
     }
 
+    public func screenOn(_ id: String) async {
+        guard available, !rowBusy.contains(id) else { return }
+        rowBusy.insert(id)
+        note = nil
+        let r = await hub.call("ccm:dev-screen", [.string(id), .bool(true)])
+        rowBusy.remove(id)
+        if case .success(let v) = r, DevicesDTO.result(v).ok { note = nil } else { note = L.s("devices.screenOnFailed") }
+        await reload()
+    }
+
     public func tool(_ t: DeviceTool, _ row: DeviceRow) {
         onTool?(t, row)
     }

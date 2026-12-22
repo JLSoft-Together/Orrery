@@ -39,12 +39,21 @@ fn clamp(b: &[u8], from: usize, to: usize) -> &[u8] {
     &b[from..to]
 }
 
-fn read_pool(buf: &[u8], at: usize) -> Option<Vec<String>> {
+struct Budget(usize);
+
+impl Budget {
+    fn take(&mut self, n: usize) -> Option<()> {
+        self.0 = self.0.checked_sub(n)?;
+        Some(())
+    }
+}
+
+fn read_pool(buf: &[u8], at: usize, budget: &mut Budget) -> Option<Vec<String>> {
     let header = u16_at(buf, at + 2)? as usize;
     let count = u32_at(buf, at + 8)? as usize;
     let utf8 = u32_at(buf, at + 16)? & 0x100 != 0;
     let start = at + u32_at(buf, at + 20)? as usize;
-    if count > 500_000 {
+    if count > 500_000 || count.checked_mul(4)? > buf.len().saturating_sub(at + header) {
         return None;
     }
     let mut out = Vec::new();
@@ -59,7 +68,9 @@ fn read_pool(buf: &[u8], at: usize) -> Option<Vec<String>> {
             } else {
                 p += 1;
             }
-            out.push(String::from_utf8_lossy(clamp(buf, p, p + len)).to_string());
+            let raw = clamp(buf, p, p + len);
+            budget.take(raw.len())?;
+            out.push(String::from_utf8_lossy(raw).to_string());
         } else {
             let mut len = u16_at(buf, p)? as usize;
             p += 2;
@@ -67,7 +78,9 @@ fn read_pool(buf: &[u8], at: usize) -> Option<Vec<String>> {
                 len = ((len & 0x7fff) << 16) | u16_at(buf, p)? as usize;
                 p += 2;
             }
-            let units: Vec<u16> = clamp(buf, p, p + len * 2).as_chunks::<2>().0.iter().map(|c| u16::from_le_bytes(*c)).collect();
+            let raw = clamp(buf, p, p + len * 2);
+            budget.take(raw.len())?;
+            let units: Vec<u16> = raw.as_chunks::<2>().0.iter().map(|c| u16::from_le_bytes(*c)).collect();
             out.push(String::from_utf16_lossy(&units));
         }
     }
@@ -93,6 +106,8 @@ fn parse_inner(buf: &[u8]) -> Option<Option<XmlNode>> {
     let mut res_ids: Vec<u32> = Vec::new();
     let mut stack: Vec<XmlNode> = vec![XmlNode { name: "#document".into(), attrs: HashMap::new(), children: Vec::new() }];
     let mut nodes = 0usize;
+    let mut pool_budget = Budget(buf.len().saturating_mul(2));
+    let mut value_budget = Budget(buf.len().saturating_mul(4));
     let mut at = u16_at(buf, 2)? as usize;
     let end = buf.len().min(u32_at(buf, 4)? as usize);
     while at + 8 <= end {
@@ -102,7 +117,7 @@ fn parse_inner(buf: &[u8]) -> Option<Option<XmlNode>> {
             return Some(None);
         }
         match kind {
-            0x0001 => strings = read_pool(buf, at)?,
+            0x0001 => strings = read_pool(buf, at, &mut pool_budget)?,
             0x0180 => {
                 let hs = u16_at(buf, at + 2)? as usize;
                 res_ids.clear();
@@ -122,6 +137,9 @@ fn parse_inner(buf: &[u8]) -> Option<Option<XmlNode>> {
                 let attr_start = u16_at(buf, ext + 8)? as usize;
                 let attr_size = u16_at(buf, ext + 10)? as usize;
                 let attr_count = u16_at(buf, ext + 12)? as usize;
+                if attr_count > 0 && (attr_size < 20 || attr_count.saturating_mul(attr_size) > size) {
+                    return Some(None);
+                }
                 let mut attrs = HashMap::new();
                 for i in 0..attr_count {
                     let a = ext + attr_start + i * attr_size;
@@ -134,6 +152,7 @@ fn parse_inner(buf: &[u8]) -> Option<Option<XmlNode>> {
                     }
                     let raw = u32_at(buf, a + 8)?;
                     let value = if raw != NO_INDEX { strings.get(raw as usize).cloned().unwrap_or_default() } else { typed_value(*buf.get(a + 15)?, u32_at(buf, a + 16)?, &strings) };
+                    value_budget.take(attr_name.len() + value.len())?;
                     attrs.insert(attr_name, value);
                 }
                 stack.push(XmlNode { name, attrs, children: Vec::new() });

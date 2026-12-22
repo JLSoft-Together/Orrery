@@ -154,7 +154,12 @@ fn on_process(desk: &mut Desk, m: &RunManager) {
             return Ok(denied());
         }
         let device = field("deviceId");
-        Ok(mm.start(&r, field("configId").as_str().unwrap_or(""), if is_id(&device) { device.as_str() } else { None }).to_value())
+        let (config, device) = (field("configId"), if is_id(&device) { device.as_str() } else { None });
+        let config = config.as_str().unwrap_or("");
+        if field("buildOnly") == json!(true) {
+            return Ok(mm.start_build(&r, config, device).to_value());
+        }
+        Ok(mm.start(&r, config, device).to_value())
     });
     let mm = m.clone();
     desk.on(MODULE, "ccm:run-stop", move |_, args| Ok(if is_id(arg(args, 0)) { mm.stop(arg(args, 0).as_str().unwrap_or("")).to_value() } else { denied() }));

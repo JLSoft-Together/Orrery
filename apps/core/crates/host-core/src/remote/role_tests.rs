@@ -226,3 +226,32 @@ fn a_chat_device_cannot_reach_the_agent_shell_with_a_bang_prompt() {
     assert_eq!(asked(&rig, "ws.reply"), 0);
     rig.remote.enable(false);
 }
+
+fn sources(dir: &std::path::Path, out: &mut Vec<(String, String)>) {
+    for e in std::fs::read_dir(dir).unwrap().flatten() {
+        let p = e.path();
+        if p.is_dir() {
+            sources(&p, out);
+        } else if p.extension().is_some_and(|x| x == "rs") {
+            out.push((p.display().to_string(), std::fs::read_to_string(&p).unwrap()));
+        }
+    }
+}
+
+#[test]
+fn device_control_channels_are_out_of_reach_for_phones_and_share_guests() {
+    let channels = core_desk::devices::ipc_agent::CHANNELS;
+    let mut files = Vec::new();
+    sources(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src/remote"), &mut files);
+    assert!(files.len() > 50);
+    assert!(files.iter().any(|(_, s)| s.contains("\"ccm:dev-snapshot\"")));
+    for c in channels {
+        assert!(!SPECS.iter().any(|s| s.channel == c || s.t == c), "{c}");
+        assert!(need_of(c).is_none(), "{c}");
+        for role in [Role::View, Role::Chat, Role::Full] {
+            assert!(!role.allows(c), "{c}");
+        }
+        let hits: Vec<&String> = files.iter().filter(|(_, s)| s.contains(&format!("\"{c}\""))).map(|(p, _)| p).collect();
+        assert!(hits.is_empty(), "{c} is named in {hits:?}");
+    }
+}

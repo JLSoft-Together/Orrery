@@ -11,6 +11,12 @@ const PREFIXES: &[&str] = &["ws.", "remote.", "checklist.", "session.", "run.", 
 
 const DESK_TOOL_ACTIONS: &[&str] = &[
     "device.screenshot",
+    "device.uiTree",
+    "device.uiTap",
+    "device.input",
+    "device.clipboard",
+    "device.screen",
+    "device.batch",
     "layout.preview",
     "port.list",
     "port.free",

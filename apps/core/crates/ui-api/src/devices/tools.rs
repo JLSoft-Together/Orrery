@@ -9,6 +9,7 @@ use core_desk::Desk;
 pub const MODULE: &str = "devices";
 pub const CHANNELS: &[&str] = &[
     "ccm:dev-install",
+    "ccm:dev-bundle-info",
     "ccm:dev-open-pair",
     "ccm:dev-reverse",
     "ccm:dev-pkg-version",
@@ -41,6 +42,7 @@ obj_req!(CaptureShotReq { png => "png": v, device => "device": v, frame => "fram
 
 pub fn register(desk: &mut Desk) {
     bind::<DevInstallReq, DevResult>(desk, MODULE, "ccm:dev-install");
+    bind::<StrArg, BundleInfo>(desk, MODULE, "ccm:dev-bundle-info");
     bind::<DevOpenPairReq, DevResult>(desk, MODULE, "ccm:dev-open-pair");
     bind::<DevReverseReq, DevResult>(desk, MODULE, "ccm:dev-reverse");
     bind::<DevPkgVersionReq, PkgVersion>(desk, MODULE, "ccm:dev-pkg-version");

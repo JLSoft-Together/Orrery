@@ -1,4 +1,5 @@
 use super::adb::{Adb, TIMING};
+use super::agent::{AgentService, WAKE_ON_STOP};
 use super::emulators::{AvdDeps, AvdManager};
 use super::history::{num, History};
 use super::parse::*;
@@ -80,6 +81,7 @@ struct State {
 pub struct DeviceManager {
     me: Weak<DeviceManager>,
     pub adb: Adb,
+    pub agent: AgentService,
     emulator: Mutex<Option<String>>,
     settings: Arc<SettingsStore>,
     history: Mutex<History>,
@@ -93,7 +95,8 @@ pub struct DeviceManager {
 }
 
 impl DeviceManager {
-    pub fn new(data_dir: &std::path::Path, env: Env, win: bool, home: String, settings: Arc<SettingsStore>, emitter: Emitter, host: HostLink) -> Arc<Self> {
+    pub fn new(data_dir: &std::path::Path, env: Env, home: String, settings: Arc<SettingsStore>, emitter: Emitter, host: HostLink, agent: AgentService) -> Arc<Self> {
+        let win = cfg!(windows);
         Arc::new_cyclic(|me: &Weak<DeviceManager>| {
             let adb = Adb { path: Arc::new(Mutex::new(None)), home: home.clone(), env: env.clone(), host: host.clone(), t: TIMING };
             let (a, b, c, d) = (me.clone(), me.clone(), me.clone(), me.clone());
@@ -115,6 +118,7 @@ impl DeviceManager {
                 ui: UiTester::new(adb.clone(), data_dir.join(UI_ORIGINALS_FILE)),
                 variants: super::variants::Variants::new(Arc::new(adb.clone()), data_dir.join("run").join("variants")),
                 adb,
+                agent,
                 emulator: Mutex::new(None),
                 settings,
                 history: Mutex::new(History::load(data_dir.join(super::history::DEVICES_FILE))),
@@ -159,9 +163,9 @@ impl DeviceManager {
         alias.or(model).unwrap_or_else(|| id.to_owned())
     }
 
-    fn emit(&self) {
+    pub(super) fn emit(&self) {
         let rows = self.state.lock().unwrap().rows.clone();
-        let devices = merge_devices(&rows, &self.history.lock().unwrap());
+        let devices = self.listed(&rows, &self.history.lock().unwrap());
         self.emitter.emit("ccm:dev-event", json!({"type": "devices", "devices": devices}));
     }
 
@@ -184,6 +188,7 @@ impl DeviceManager {
             None => self.adb.list(),
         };
         if let Some(r) = &rows {
+            self.agent.sync(r);
             self.state.lock().unwrap().rows = r.clone();
         }
         rows
@@ -192,14 +197,15 @@ impl DeviceManager {
     pub fn snapshot(&self) -> Value {
         let Some(adb) = self.resolve_adb() else {
             self.state.lock().unwrap().rows = Vec::new();
-            let h = self.history.lock().unwrap();
-            return json!({"adb": null, "devices": merge_devices(&[], &h), "autoConnect": h.auto_connect()});
+            let mut h = self.history.lock().unwrap();
+            h.refresh();
+            return json!({"adb": null, "devices": merge_devices(&[], &h), "autoConnect": h.auto_connect(), "agentInput": h.agent_input()});
         };
         let rows = self.live_rows(&adb).unwrap_or_default();
         let mut h = self.history.lock().unwrap();
         h.seen(&rows, now_ms());
         self.variants.restore_pending(&rows);
-        json!({"adb": adb, "devices": merge_devices(&rows, &h), "autoConnect": h.auto_connect()})
+        json!({"adb": adb, "devices": self.listed(&rows, &h), "autoConnect": h.auto_connect(), "agentInput": h.agent_input()})
     }
 
     pub fn hold(&self, owner: &str, on: bool) {
@@ -236,6 +242,7 @@ impl DeviceManager {
         watch.on_change(Arc::new(move |rows| {
             let Some(m) = me.upgrade() else { return };
             m.state.lock().unwrap().rows = rows.clone();
+            m.agent.sync(&rows);
             m.history.lock().unwrap().seen(&rows, now_ms());
             m.variants.restore_pending(&rows);
             m.emit();
@@ -391,17 +398,11 @@ impl DeviceManager {
     pub fn ready_check(&self, id: &str) -> Value {
         let Some(adb) = self.resolve_adb() else { return missing() };
         match self.live_rows(&adb) {
-            Some(rows) if rows.iter().any(|r| r.id == id && r.state == "ready") => ok(),
+            Some(rows) if rows.iter().any(|r| r.id == id && r.state == "ready") => {
+                self.agent.track(id, &rows);
+                ok()
+            }
             _ => err("not-connected"),
-        }
-    }
-
-    pub fn screencap(&self, id: &str) -> Value {
-        let r = self.ready_check(id);
-        if is_ok(&r) {
-            self.adb.screencap(id)
-        } else {
-            r
         }
     }
 
@@ -410,7 +411,7 @@ impl DeviceManager {
         if !is_ok(&r) {
             return r;
         }
-        let mut dump = self.adb.ui_dump(id);
+        let mut dump = self.dump(id);
         if !is_ok(&dump) {
             return dump;
         }
@@ -426,6 +427,7 @@ impl DeviceManager {
     pub fn ui_read(&self, id: &str, pkg: Option<&str>) -> Value {
         let r = self.ready_check(id);
         if is_ok(&r) {
+            self.agent.release(id);
             self.ui.read(id, pkg)
         } else {
             r
@@ -435,6 +437,7 @@ impl DeviceManager {
     pub fn ui_apply(&self, id: &str, change: &Value, pkg: Option<&str>) -> Value {
         let r = self.ready_check(id);
         if is_ok(&r) {
+            self.agent.release(id);
             self.ui.apply(id, change, pkg)
         } else {
             r
@@ -444,6 +447,7 @@ impl DeviceManager {
     pub fn ui_restore(&self, id: &str, pkg: Option<&str>) -> Value {
         let r = self.ready_check(id);
         if is_ok(&r) {
+            self.agent.release(id);
             self.ui.restore(id, pkg)
         } else {
             r
@@ -491,6 +495,17 @@ impl DeviceManager {
         if changed {
             self.emit();
         }
+        ok()
+    }
+
+    pub fn agent_input(&self) -> bool {
+        let mut h = self.history.lock().unwrap();
+        h.refresh();
+        h.agent_input()
+    }
+
+    pub fn set_agent_input(&self, on: bool) -> Value {
+        self.history.lock().unwrap().set_agent_input(on);
         ok()
     }
 
@@ -545,5 +560,7 @@ impl DeviceManager {
             a.store(true, Ordering::SeqCst);
         }
         self.drop_watch();
+        let rows = self.state.lock().unwrap().rows.clone();
+        self.agent.restore_panels(&rows, WAKE_ON_STOP);
     }
 }

@@ -13,9 +13,13 @@ fn parse_bounds(s: Option<&String>) -> Option<[i64; 4]> {
     Some([n(1)?, n(2)?, n(3)?, n(4)?])
 }
 
-fn clip(s: Option<&String>) -> String {
-    let cleaned: String = s.map(String::as_str).unwrap_or("").chars().map(|c| if matches!(c as u32, 0..=8 | 0x0b..=0x1f | 0x7f) { ' ' } else { c }).collect();
+pub fn clip_text(s: &str) -> String {
+    let cleaned: String = s.chars().map(|c| if matches!(c as u32, 0..=8 | 0x0b..=0x1f | 0x7f) { ' ' } else { c }).collect();
     crate::js::slice(&cleaned, TEXT_MAX)
+}
+
+fn clip(s: Option<&String>) -> String {
+    clip_text(s.map(String::as_str).unwrap_or(""))
 }
 
 pub fn parse_ui_dump(xml: &str) -> Option<(Vec<Value>, Value)> {

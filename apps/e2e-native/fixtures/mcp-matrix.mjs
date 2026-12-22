@@ -5,7 +5,7 @@ export const TOOLS_JSON = fileURLToPath(new URL('../../core/crates/core-desk/src
 
 export const WORKSPACE_TOOLS = ['open_session', 'notify_owner', 'open_in_workspace', 'who_is_editing', 'list_sessions', 'send_to_session', 'close_session', 'wait_session', 'run_app', 'run_status', 'run_log']
 
-export const DESK_TOOLS = ['preview_layout', 'list_servers', 'free_port', 'device_screenshot', 'telegram_notify', 'telegram_send', 'telegram_receive', 'disk_search', 'disk_usage', 'disk_propose_delete', 'todo_add', 'todo_done', 'todo_list']
+export const DESK_TOOLS = ['preview_layout', 'list_servers', 'free_port', 'device_screenshot', 'device_ui_tree', 'device_ui_tap', 'device_input', 'device_clipboard', 'device_screen', 'device_batch', 'telegram_notify', 'telegram_send', 'telegram_receive', 'disk_search', 'disk_usage', 'disk_propose_delete', 'todo_add', 'todo_done', 'todo_list']
 
 export const MATRIX = {
   open_session: { args: { agent: 'shell', name: 'e2e-matrix' }, ok: true, keys: ['paneKey'], cleanup: 'close' },
@@ -23,6 +23,12 @@ export const MATRIX = {
   list_servers: { args: {}, ok: true, arrays: ['servers'] },
   free_port: { args: { port: 1 }, ok: 'any', dialog: 'cancel' },
   device_screenshot: { args: {}, ok: 'any' },
+  device_ui_tree: { args: { serial: 'e2e-missing' }, ok: 'any' },
+  device_ui_tap: { args: { serial: 'e2e-missing', text: 'x' }, ok: 'any' },
+  device_input: { args: { serial: 'e2e-missing', type: 'key', key: 'back' }, ok: 'any' },
+  device_clipboard: { args: { serial: 'e2e-missing', action: 'get' }, ok: 'any' },
+  device_screen: { args: { serial: 'e2e-missing', state: 'on' }, ok: 'any' },
+  device_batch: { args: { serial: 'e2e-missing', steps: [{ type: 'wait', ms: 0 }] }, ok: 'any' },
   telegram_notify: { args: { state: 'status' }, ok: true },
   telegram_send: { args: { text: 'e2e matrix' }, ok: 'any', needsFakeApi: true },
   telegram_receive: { args: { state: 'status' }, ok: true },

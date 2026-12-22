@@ -33,7 +33,7 @@ fn every_channel_is_registered_and_typed() {
     let mut want: Vec<String> = CHANNELS.iter().map(|c| c.to_string()).collect();
     want.sort();
     assert_eq!(got, want);
-    assert_eq!(want.len(), 13);
+    assert_eq!(want.len(), 17);
 }
 
 #[test]
@@ -69,6 +69,10 @@ fn hand_written_shapes_roundtrip() {
         ("view text", roundtrip::<Option<FilesView>>, json!({"kind": "text", "path": "/p/a", "size": 4, "mtimeMs": 1.5, "text": "abcd", "bom": false, "eol": "lf", "invalidUtf8": true})),
         ("view null", roundtrip::<Option<FilesView>>, Value::Null),
         ("notes null mtime", roundtrip::<NotesResp>, json!({"ok": true, "text": "", "mtimeMs": null})),
+        ("draft done", roundtrip::<DraftDoneResp>, json!({"ok": true})),
+        ("draft refused", roundtrip::<DraftDoneResp>, json!({"ok": false, "error": "secret"})),
+        ("draft rows", roundtrip::<DraftListResp>, json!({"ok": true, "drafts": [{"path": "/p/a", "root": "/p", "owner": "00000000000000aa", "time": 1700, "seq": 4, "baseMtime": 1.5, "size": 3, "changed": false}]})),
+        ("draft text", roundtrip::<DraftTextResp>, json!({"ok": true, "text": "x", "time": 1700})),
         ("versions", roundtrip::<VersionsResp>, json!({"ok": true, "versions": [{"id": "1-ab", "time": 1700, "size": 3}]})),
     ];
     for (name, f, v) in shapes {
@@ -117,6 +121,13 @@ fn history_and_notes_answer_like_the_old_ones() {
     case(&old, &new, "ccm:notes-write", json!([{"root": p(""), "text": "remember"}]), true, true);
     case(&old, &new, "ccm:notes-write", json!([{"root": p(""), "text": 5}]), true, false);
     case(&old, &new, "ccm:notes-write", json!([{"text": "x"}]), true, false);
+    let owner = "00000000000000aa";
+    case(&old, &new, "ccm:draft-list", json!([{}]), true, false);
+    case(&old, &new, "ccm:draft-write", json!([{"path": p("a.txt"), "root": p(""), "owner": owner, "text": "typed", "baseMtime": 1.5, "seq": 1}]), true, false);
+    case(&old, &new, "ccm:draft-write", json!([{"path": "/etc/hosts", "root": "/etc", "owner": owner, "text": "x", "baseMtime": 1, "seq": 1}]), true, false);
+    case(&old, &new, "ccm:draft-read", json!([{"path": p("nope.txt"), "owner": owner}]), true, false);
+    case(&old, &new, "ccm:draft-delete", json!([{"path": p("a.txt"), "owner": owner, "seq": 2}]), true, false);
+    case(&old, &new, "ccm:draft-delete", json!([{"path": p("a.txt"), "owner": "../x"}]), true, false);
 }
 
 #[test]

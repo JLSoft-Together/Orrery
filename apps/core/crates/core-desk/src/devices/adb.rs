@@ -188,13 +188,13 @@ impl Adb {
         Some(Bytes { out, err: tail[tail.len().saturating_sub(4096)..].iter().collect(), timed_out })
     }
 
-    pub fn screencap(&self, id: &str) -> Value {
+    pub fn screencap(&self, id: &str, limit_ms: u64) -> Value {
         static SECURE: Js = Js::new(r"secure", "i");
         if self.current().is_none() {
             return fail("adb-missing", "");
         }
         self.used(id);
-        let Some(r) = self.collect_bytes(&["-s", id, "exec-out", "screencap", "-p"], self.t.capture_ms, CAPTURE_MAX) else { return fail("adb-missing", "") };
+        let Some(r) = self.collect_bytes(&["-s", id, "exec-out", "screencap", "-p"], limit_ms.min(self.t.capture_ms), CAPTURE_MAX) else { return fail("adb-missing", "") };
         if r.timed_out {
             return fail("timeout", "");
         }

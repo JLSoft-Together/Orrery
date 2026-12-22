@@ -93,7 +93,8 @@ impl Root {
                 let dir = std::env::temp_dir().join("orrery-win-captures");
                 self.sweep_variants(cx);
                 let agent = !sid.is_empty();
-                self.open_sheet("runshots", ShotsSheet::new(crate::vm::channels::hub(cx), dir, agent), sid, window, cx);
+                let sheet = ShotsSheet::new(crate::vm::channels::hub(cx), dir, agent).with_build(root, config);
+                self.open_sheet("runshots", sheet, sid, window, cx);
             }
             RunTool::Libs => {
                 self.open_sheet("libscheck", LibsSheet::new(root, config.as_deref().unwrap_or("flutter")), sid, window, cx);

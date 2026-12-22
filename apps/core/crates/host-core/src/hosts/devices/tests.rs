@@ -171,6 +171,8 @@ mod wired {
         assert!(picks[1].multiple && !picks[1].folder);
         assert_eq!(picks[2].filters, vec![("Android".to_owned(), vec!["apk".to_owned(), "aab".to_owned()])]);
         assert_eq!(picks[2].start, Some(PathBuf::from("/builds")));
+        ok(&core, "apk.pick", json!({ "kind": "install" }));
+        assert_eq!(lock(&ui.picks)[3].filters, vec![("Android".to_owned(), ["apk", "aab", "xapk", "apks", "apkm"].map(str::to_owned).to_vec())]);
         let _ = std::fs::remove_dir_all(dir);
     }
 

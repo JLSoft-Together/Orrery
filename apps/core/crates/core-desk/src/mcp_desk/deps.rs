@@ -17,10 +17,13 @@ pub trait Deps {
     fn tg_route_for(&self, cwd: &str) -> Value;
     fn tg_report(&self, body: Value) -> Value;
     fn snapshot(&self) -> Option<Value>;
-    fn screencap(&self, serial: &str) -> Value;
+    fn screencap(&self, serial: &str, limit_ms: u64) -> Value;
     fn runs(&self) -> Vec<Value>;
     fn capture_active(&self) -> bool;
     fn disk(&self, _call: &Value) -> Value {
+        json!({"ok": false, "error": "unavailable"})
+    }
+    fn device(&self, _op: &Value) -> Value {
         json!({"ok": false, "error": "unavailable"})
     }
 }
@@ -104,8 +107,8 @@ impl Deps for HostDeps<'_> {
         self.h("snapshot", Value::Null).filter(Value::is_object)
     }
 
-    fn screencap(&self, serial: &str) -> Value {
-        object_or(self.h("screencap", json!({"serial": serial})), json!({"ok": false, "error": "capture-failed"}))
+    fn screencap(&self, serial: &str, limit_ms: u64) -> Value {
+        object_or(self.h("screencap", json!({"serial": serial, "limitMs": limit_ms})), json!({"ok": false, "error": "capture-failed"}))
     }
 
     fn runs(&self) -> Vec<Value> {
@@ -118,6 +121,10 @@ impl Deps for HostDeps<'_> {
 
     fn disk(&self, call: &Value) -> Value {
         object_or(self.h("disk", call.clone()), json!({"ok": false, "error": "unavailable"}))
+    }
+
+    fn device(&self, op: &Value) -> Value {
+        object_or(self.h("device", op.clone()), json!({"ok": false, "error": "unavailable"}))
     }
 }
 
@@ -187,8 +194,8 @@ impl Deps for NativeDeps<'_> {
         Some(self.ch("ccm:dev-snapshot", Value::Null)).filter(Value::is_object)
     }
 
-    fn screencap(&self, serial: &str) -> Value {
-        self.ch("ccm:dev-screencap", json!([serial]))
+    fn screencap(&self, serial: &str, limit_ms: u64) -> Value {
+        self.ch("ccm:dev-screencap", json!([serial, limit_ms]))
     }
 
     fn runs(&self) -> Vec<Value> {
@@ -201,5 +208,9 @@ impl Deps for NativeDeps<'_> {
 
     fn disk(&self, call: &Value) -> Value {
         object_or(self.ctx.host("mcpDesk.disk", call.clone()).ok(), json!({"ok": false, "error": "unavailable"}))
+    }
+
+    fn device(&self, op: &Value) -> Value {
+        object_or(Some(self.ch(crate::devices::agent::CHANNEL, json!([op]))), json!({"ok": false, "error": "unavailable"}))
     }
 }

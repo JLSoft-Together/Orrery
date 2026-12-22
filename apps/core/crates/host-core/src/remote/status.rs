@@ -34,7 +34,10 @@ pub fn device_json(d: &Device, via: Option<&str>) -> Value {
         "state": if via.is_some() { "connected" } else { "idle" },
         "push": d.push_channel(),
         "pushOn": !d.push_off,
-        "pushContent": d.push_content,
+        "pushContent": d.content_on(),
+        "pushContentPhone": d.push_content,
+        "pushContentBlocked": d.push_content_block,
+        "pushContentReady": d.web_push.is_some() || (!d.push_token.is_empty() && d.push_seal),
         "role": d.role.as_str(),
     });
     for (key, value) in [("appVersion", &d.app_version), ("appBuild", &d.app_build), ("model", &d.model), ("os", &d.os)] {

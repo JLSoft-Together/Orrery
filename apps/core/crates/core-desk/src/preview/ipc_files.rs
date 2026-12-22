@@ -1,6 +1,6 @@
 use super::gate::{self, denied, Latest};
 use super::history::{LocalHistory, NotesStore};
-use super::{changes, explorer, files, search};
+use super::{changes, drafts, explorer, files, search};
 use crate::{arg, Ctx, Desk, DeskEnv};
 use serde_json::{json, Value};
 use std::path::PathBuf;
@@ -20,7 +20,7 @@ fn roots(ctx: &Ctx) -> Vec<String> {
     strings(ctx.host("preview.roots", json!({})).unwrap_or(Value::Null))
 }
 
-fn write_roots(ctx: &Ctx) -> Vec<String> {
+pub(super) fn write_roots(ctx: &Ctx) -> Vec<String> {
     strings(ctx.host("preview.writeRoots", json!({})).unwrap_or(Value::Null))
 }
 
@@ -36,7 +36,7 @@ fn is_dir(p: &str) -> bool {
     std::fs::metadata(p).map(|m| m.is_dir()).unwrap_or(false)
 }
 
-fn history_on(ctx: &Ctx) -> bool {
+pub(super) fn history_on(ctx: &Ctx) -> bool {
     gate::has_cap(&gate::caps(ctx), "history")
 }
 
@@ -55,6 +55,7 @@ pub fn register(desk: &mut Desk, env: &DeskEnv, history: Arc<LocalHistory>) {
         }
         Ok(files::read_log_chunk(req, &roots(ctx)))
     });
+    drafts::register(desk, env);
     let h = history.clone();
     desk.on(MODULE, "ccm:file-write", move |ctx, args| {
         let on = history_on(ctx);

@@ -48,7 +48,7 @@ pub fn is_on(cx: &App) -> bool {
 }
 
 pub fn shown(cx: &App, text: &str) -> String {
-    if is_on(cx) { core_vm::text::mask_text(text) } else { text.to_owned() }
+    if is_on(cx) { core_vm::text::mask_shared(text) } else { text.to_owned() }
 }
 
 pub const HIDDEN: &str = "\u{2022}\u{2022}\u{2022}";

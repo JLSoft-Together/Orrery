@@ -51,12 +51,13 @@ struct Opts<'a> {
     java: &'a str,
     confirm: bool,
     before: Vec<&'a str>,
+    build_only: bool,
     timing: RunnerTiming,
 }
 
 impl Default for Opts<'_> {
     fn default() -> Self {
-        Opts { adb: "", gradle: GRADLE_OK, with_apk: true, java: "17.0.9", confirm: true, before: Vec::new(), timing: RunnerTiming { pid_search_ms: 5, pid_watch_ms: 5, gone_ms: 40, adb_ms: 1_000, force_stop_ms: 1_000, no_pid_notice_ms: 60_000 } }
+        Opts { adb: "", gradle: GRADLE_OK, with_apk: true, java: "17.0.9", confirm: true, before: Vec::new(), build_only: false, timing: RunnerTiming { pid_search_ms: 5, pid_watch_ms: 5, gone_ms: 40, adb_ms: 1_000, force_stop_ms: 1_000, no_pid_notice_ms: 60_000 } }
     }
 }
 
@@ -90,7 +91,7 @@ fn setup(o: Opts) -> T {
     let rec = Arc::new(Rec { answer: o.confirm, ..Default::default() });
     let adb_uses = Arc::new(AtomicUsize::new(0));
     let uses = adb_uses.clone();
-    let config = json!({"id": "c1", "name": "app", "type": "android", "cwd": cwd, "shared": false, "env": {"FOO": "bar"}, "beforeLaunch": o.before, "module": ":app", "variant": "freeDebug", "device": "selected", "args": ""});
+    let config = json!({"id": "c1", "name": "app", "type": "android", "cwd": cwd, "shared": false, "env": {"FOO": "bar"}, "beforeLaunch": o.before, "module": ":app", "variant": "freeDebug", "device": "selected", "args": "", "buildOnly": o.build_only});
     let device = RunDevice { id: "emulator-5554".into(), name: "Pixel 7".into(), platform: "android".into(), emulator: true, state: "ready".into(), source: "adb".into() };
     let settings = RunSettings { android_sdk: Some(format!("{dir}/sdk")), jdk: Some(format!("{dir}/jdk")), ..RunSettings::new() };
     let env: Env = [("PATH".to_string(), "/usr/bin:/bin".to_string())].into_iter().collect();
@@ -314,4 +315,15 @@ fn gradle_args_and_config_checks() {
     assert_eq!(android_gradle_args(":app", "freeDebug", "-Px=${env:K}", &vars), vec![":app:assembleFreeDebug", "--console=plain", "-Px=v"]);
     let masked = SubstituteVars { mask_env: true, ..vars };
     assert_eq!(android_gradle_args(":app", "debug", "-Px=${env:K}", &masked)[2], "-Px=***");
+}
+
+#[test]
+fn build_only_stops_after_the_apk_without_touching_the_device() {
+    let t = setup(Opts { build_only: true, ..Default::default() });
+    t.runner.start();
+    assert_eq!(t.names(), vec!["building", "stopped"]);
+    let apk = t.rec.states.lock().unwrap().last().unwrap().1.apk.clone().unwrap();
+    assert_eq!(apk.application_id, "com.ex");
+    assert!(t.keys().iter().all(|k| k.starts_with("gradlew ")), "{:?}", t.keys());
+    assert!(t.fails().is_empty());
 }

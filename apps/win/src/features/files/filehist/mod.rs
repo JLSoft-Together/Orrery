@@ -3,6 +3,7 @@ pub mod blame_model;
 mod history;
 pub mod history_model;
 mod history_render;
+pub(crate) use history_render::tone_of;
 mod host;
 mod version_diff;
 

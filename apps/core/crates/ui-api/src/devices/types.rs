@@ -8,8 +8,28 @@ dto! {
         #[serde(default, skip_serializing_if = "Option::is_none")]
         #[cfg_attr(test, ts(optional))]
         pub detail: Option<String>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        #[cfg_attr(test, ts(optional))]
+        pub skipped: Option<Vec<String>>,
     }
 }
+
+dto! {
+    #[serde(rename_all = "camelCase")]
+    pub struct BundleInfoOk {
+        pub ok: bool,
+        pub pkg: String,
+        pub version_name: Option<String>,
+        #[cfg_attr(test, ts(type = "number"))]
+        pub file_size: f64,
+        pub obb: bool,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        #[cfg_attr(test, ts(optional))]
+        pub skipped: Option<Vec<String>>,
+    }
+}
+
+pub type BundleInfo = PreviewOutcome<BundleInfoOk>;
 
 pub type DevResult = PreviewOutcome<DevOk>;
 
@@ -38,6 +58,9 @@ dto! {
         pub online: bool,
         #[cfg_attr(test, ts(type = "number | null"))]
         pub last_seen: Option<f64>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        #[cfg_attr(test, ts(optional))]
+        pub screen_off: Option<bool>,
     }
 }
 
@@ -47,8 +70,40 @@ dto! {
         pub adb: Option<String>,
         pub devices: Vec<AdbDevice>,
         pub auto_connect: bool,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        #[cfg_attr(test, ts(optional))]
+        pub agent_input: Option<bool>,
     }
 }
+
+dto! {
+    #[serde(rename_all = "camelCase")]
+    pub struct DevInputOk {
+        pub ok: bool,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        #[cfg_attr(test, ts(optional))]
+        pub via: Option<String>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        #[cfg_attr(test, ts(optional))]
+        pub x: Option<i32>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        #[cfg_attr(test, ts(optional))]
+        pub y: Option<i32>,
+    }
+}
+
+pub type DevInputResult = PreviewOutcome<DevInputOk>;
+
+dto! {
+    #[serde(rename_all = "camelCase")]
+    pub struct DevClip {
+        pub ok: bool,
+        pub text: Option<String>,
+        pub truncated: bool,
+    }
+}
+
+pub type DevClipResult = PreviewOutcome<DevClip>;
 
 dto! {
     #[serde(rename_all = "camelCase")]

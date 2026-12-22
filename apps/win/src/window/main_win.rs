@@ -59,7 +59,10 @@ fn attach_wiring(_root: &Entity<Root>, _wiring: Wiring, _window: &mut Window, _c
     match _wiring {
         Some(w) => {
             crate::boot::single::publish(&w.slot);
-            _root.update(_cx, |r, cx| r.attach_host(w.rx, w.flags, _window, cx));
+            _root.update(_cx, |r, cx| {
+                r.attach_host(w.rx, w.flags, _window, cx);
+                r.check_drafts(cx);
+            });
         }
         None => crate::boot::single::publish_headless(),
     }

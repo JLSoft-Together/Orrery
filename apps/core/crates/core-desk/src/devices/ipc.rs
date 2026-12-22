@@ -54,7 +54,7 @@ where
 
 pub fn register(desk: &mut Desk, env: &DeskEnv, settings: Arc<crate::run::settings::SettingsStore>) {
     let home = std::env::var("USERPROFILE").or_else(|_| std::env::var("HOME")).unwrap_or_default();
-    let m = DeviceManager::new(&env.data_dir, crate::run::proc::process_env(), cfg!(windows), home, settings, desk.emitter(), desk.host_link());
+    let m = DeviceManager::new(&env.data_dir, crate::run::proc::process_env(), home, settings, desk.emitter(), desk.host_link(), super::agent::AgentService::from_env(env.adb_server.as_deref()));
     let closing = m.clone();
     desk.on_close(Arc::new(move || closing.stop()));
 
@@ -93,7 +93,7 @@ pub fn register(desk: &mut Desk, env: &DeskEnv, settings: Arc<crate::run::settin
     on(desk, &m, "ccm:dev-discover", |m, _, _| m.discover());
     on(desk, &m, "ccm:dev-qr-start", |m, ctx, _| m.qr_start(&owner(ctx, "qr")));
     on(desk, &m, "ccm:dev-qr-cancel", |m, _, args| if is_id(arg(args, 0)) { m.qr_cancel(arg(args, 0).as_str().unwrap_or("")) } else { denied() });
-    on(desk, &m, "ccm:dev-screencap", |m, _, args| if is_id(arg(args, 0)) { m.screencap(arg(args, 0).as_str().unwrap_or("")) } else { denied() });
+    on(desk, &m, "ccm:dev-screencap", |m, _, args| if is_id(arg(args, 0)) { m.screencap(arg(args, 0).as_str().unwrap_or(""), arg(args, 1).as_u64()) } else { denied() });
     on(desk, &m, "ccm:dev-uidump", |m, _, args| if is_id(arg(args, 0)) { m.ui_dump(arg(args, 0).as_str().unwrap_or("")) } else { denied() });
     on(desk, &m, "ccm:dev-ui-read", |m, _, args| match (is_id(arg(args, 0)), pkg_of(arg(args, 1))) {
         (true, Some(p)) => m.ui_read(arg(args, 0).as_str().unwrap_or(""), p),
@@ -142,6 +142,7 @@ pub fn register(desk: &mut Desk, env: &DeskEnv, settings: Arc<crate::run::settin
         m.auto_connect_once();
         json!(true)
     });
+    super::ipc_agent::register(desk, &m);
     super::ipc_ext::register(desk, &m, &env.data_dir);
     super::install::register(desk, &m);
     crate::qa_lab::register(desk, &m, env);

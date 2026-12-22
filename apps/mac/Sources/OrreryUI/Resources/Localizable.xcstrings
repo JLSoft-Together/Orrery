@@ -17241,6 +17241,40 @@
         }
       }
     },
+    "set.devices.agentInput": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Let agents tap and type on devices"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cho agent chạm và gõ trên thiết bị"
+          }
+        }
+      }
+    },
+    "set.devices.agentInputHint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "When on, agents in Orrery panes can tap, type, read and set the clipboard, and turn the display off on connected Android devices. When off, they can still take screenshots, read the interface and turn the display back on."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Khi bật, agent trong các pane của Orrery được chạm, gõ, đọc và đổi clipboard, tắt màn hình thiết bị Android đang kết nối. Khi tắt, agent vẫn chụp màn hình, đọc giao diện và bật lại màn hình được."
+          }
+        }
+      }
+    },
     "set.devices.adb": {
       "extractionState": "manual",
       "localizations": {
@@ -30425,6 +30459,20 @@
       "localizations": {
         "en": { "stringUnit": { "state": "translated", "value": "Rename %@" } },
         "vi": { "stringUnit": { "state": "translated", "value": "Đổi tên %@" } }
+      }
+    },
+    "devices.screenOn": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Turn screen on" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Bật màn hình" } }
+      }
+    },
+    "devices.screenOnFailed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Could not turn the screen on. Press the power button on the device." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Không bật được màn hình. Bấm nút nguồn trên máy." } }
       }
     },
     "devices.action.toWifi": {

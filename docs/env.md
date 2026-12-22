@@ -12,6 +12,7 @@ Nguồn: `apps/core/crates/core-serve/src/config.rs::ServeConfig` (serve), `apps
 | `CCM_DATA_DIR` | `%LOCALAPPDATA%/ccm`, macOS `~/Library/Application Support/ccm`: cache usage, aliases, `timeline/`, `disk/`, `capture.json`... |
 | `CLAUDE_CONFIG_DIR` | gốc Claude Code (`~/.claude`) |
 | `CODEX_HOME` | gốc Codex (`~/.codex`); `CCM_CODEX=0` tắt Codex Monitor |
+| `ANDROID_ADB_SERVER_PORT` | cổng adb server mà `core-adb` nối tới (mặc định `5037`) |
 | `CCM_STALE_TTL_MIN` | 120: session cũ hơn bấy nhiêu phút bị dọn |
 | `CCM_PEER_TTL_MIN` | 60: link session với session hết hạn sau bấy nhiêu phút yên lặng |
 | `CCM_VERIFY_PROCESSES=0` | không kiểm process sống (dùng với `scripts/demo-fixture.mjs`) |

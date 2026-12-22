@@ -1,7 +1,9 @@
 mod autosave;
 mod closing;
 mod browse;
+mod check;
 mod doc;
+mod drafts;
 mod edit;
 mod edit_guard;
 mod edit_model;
@@ -44,6 +46,8 @@ mod yaml;
 
 pub use doc::{Ask, Gate, ViewMode};
 pub use load::gate_of;
+pub(crate) use drafts::{startup_args, startup_count};
+pub use drafts::{Compare, DraftList, DraftRow, OpenDraft, Refusal};
 pub use look::heading_scale;
 
 pub use edit_model::{Confirm, EditNote, Leave};

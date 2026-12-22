@@ -76,6 +76,7 @@ enum SettingsIndex {
         SettingsEntry("remote", .connect, "set.remote.enable", detail: "set.remote.enableHint", words: "remote dien thoai phone ghep pair", gate: .remote),
         SettingsEntry("remoteDevices", .connect, "set.remote.devices", words: "thu hoi revoke phone thiet bi vai tro role", gate: .remote),
         SettingsEntry("devices", .connect, "set.devices.adb", detail: "set2.short.devices", long: "set.devices.open", words: "adb android thiet bi device emulator", gate: .devices),
+        SettingsEntry("deviceAgentInput", .connect, "set.devices.agentInput", detail: "set.devices.agentInputHint", words: "agent cham go nhap thiet bi android tap type input adb", gate: .devices),
         SettingsEntry("github", .connect, "set.int.github", words: "github token tai khoan", advanced: true),
     ]
 

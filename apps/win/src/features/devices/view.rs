@@ -132,6 +132,18 @@ impl DevicesView {
         cx.notify();
     }
 
+    pub fn screen_on(&mut self, serial: &str, cx: &mut Context<Self>) {
+        self.busy = Some(serial.to_owned());
+        self.note = None;
+        channels::request(cx, "ccm:dev-screen", vec![Value::from(serial), Value::from(true)], |this, r, cx| {
+            this.busy = None;
+            let ok = r.is_ok_and(|v| dv::parse_dev_result(&v).ok);
+            this.note = (!ok).then(|| t(cx, "devices.screenOnFailed").to_string());
+            this.reload(cx);
+        });
+        cx.notify();
+    }
+
     pub fn start_avd(&mut self, name: &str, mode: AvdMode, cx: &mut Context<Self>) {
         self.run("ccm:avd-start", arr(dv::avd_start_args(name, mode)), name.to_owned(), cx);
     }

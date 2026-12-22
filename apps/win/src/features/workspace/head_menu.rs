@@ -37,6 +37,9 @@ pub fn menu_entries(chips: &AgentChips, changes: Option<u32>, level: u8, cx: &Ap
             out.push(MenuEntry::item("denied", d.clone()));
         }
         out.push(MenuEntry::item("queue", chips.queue.clone()));
+        if let Some(j) = &chips.jobs {
+            out.push(MenuEntry::item("jobs", j.clone()));
+        }
     }
     if tools_in_menu(level) {
         if !out.is_empty() {
@@ -76,7 +79,9 @@ impl WorkspaceView {
         let sub = cx.subscribe_in(&menu, window, move |this: &mut WorkspaceView, _, ev: &MenuEvent, window, cx| {
             this.head_menu = None;
             window.focus(&this.focus, cx);
-            if let MenuEvent::Activated(id) = ev
+            if matches!(ev, MenuEvent::Activated(id) if id.as_ref() == "jobs") {
+                this.toggle_jobs(&sid, window.mouse_position(), cx);
+            } else if let MenuEvent::Activated(id) = ev
                 && let Some(e) = menu_pick(id, &sid)
             {
                 cx.emit(e);

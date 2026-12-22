@@ -16,6 +16,7 @@ use crate::workspace::page::MAIN_LABEL;
 pub const USE_GAP: Duration = Duration::from_secs(15);
 const TEMP_REC_DIR: &str = "orrery-rec";
 const ANDROID_EXT: [&str; 2] = ["apk", "aab"];
+const INSTALL_EXT: [&str; 5] = ["apk", "aab", "xapk", "apks", "apkm"];
 pub const PROGRESS_EVENT: &str = "ccm:devfs-progress";
 
 pub fn valid_serial(s: &str) -> bool {
@@ -78,6 +79,11 @@ fn exts(list: &[&str]) -> Vec<String> {
 
 fn pick_android(core: &HostCore, title: Option<&str>, near: Option<&str>) -> Value {
     let req = Pick { start: near.map(PathBuf::from), filters: vec![("Android".to_owned(), exts(&ANDROID_EXT))], ..pick(title.map(str::to_owned), false) };
+    pick_one(core, &req)
+}
+
+fn pick_install(core: &HostCore, near: Option<&str>) -> Value {
+    let req = Pick { start: near.map(PathBuf::from), filters: vec![("Android".to_owned(), exts(&INSTALL_EXT))], ..pick(None, false) };
     pick_one(core, &req)
 }
 
@@ -173,7 +179,10 @@ pub fn call(core: &HostCore, caller: Option<&str>, method: &str, p: &Value) -> O
             json!(true)
         }
         "devfs.open" => json!(open_local(core, p)),
-        "apk.pick" => pick_android(core, None, str_param(p, "defaultPath")),
+        "apk.pick" => match str_param(p, "kind") {
+            Some("install") => pick_install(core, str_param(p, "defaultPath")),
+            _ => pick_android(core, None, str_param(p, "defaultPath")),
+        },
         "release.pick" => match e2e("CCM_E2E_RELEASE_ARTIFACT") {
             Some(f) => json!(f),
             None => pick_android(core, Some(devices_text(&core.locale()).release_pick_title), str_param(p, "near")),

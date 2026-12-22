@@ -283,6 +283,7 @@ fn restart(core: &HostCore, p: &Value) -> bool {
     std::thread::spawn(move || {
         std::thread::sleep(RESTART_DELAY);
         me.quitting.store(true, Ordering::SeqCst);
+        me.flush_drafts();
         me.shutdown();
         let launched = launch(&prep);
         me.ui().quit(!launched);

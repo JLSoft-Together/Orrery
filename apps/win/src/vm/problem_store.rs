@@ -1,8 +1,13 @@
-use crate::vm::channels::{self, ChannelEvent};
+use crate::ui::i18n::{t, t_args};
+use crate::vm::channels::{self, ChannelEvent, request};
+use crate::vm::check_problems::{CheckPick, CheckState, Checks};
+use crate::vm::problem_merge::{dedupe, within_root};
 use crate::vm::run_dto::parse_run_event;
 use crate::vm::run_problems::{Change, RunProblems, scan_lines};
-use core_vm::editor::problems::ProblemRun;
+use crate::vm::share;
+use core_vm::editor::problems::{Problem, ProblemRun};
 use gpui::{App, AppContext, Context, Entity, Global, Subscription, Task};
+use serde_json::{Value, json};
 use std::collections::BTreeSet;
 use std::time::Duration;
 
@@ -12,6 +17,8 @@ pub const NOTIFY_DELAY: Duration = Duration::from_millis(100);
 #[derive(Default)]
 pub struct ProblemStore {
     model: RunProblems,
+    checks: Checks,
+    terminal: Vec<Problem>,
     stale: BTreeSet<String>,
     timer: Option<Task<()>>,
     busy: bool,
@@ -39,9 +46,97 @@ pub fn store(cx: &App) -> Option<Entity<ProblemStore>> {
     cx.try_global::<Shared>().map(|s| s.0.clone())
 }
 
+fn rebase(reply: &mut Value, root: &str) {
+    let Ok(real) = std::fs::canonicalize(root) else { return };
+    let real = real.to_string_lossy().into_owned();
+    if real == root {
+        return;
+    }
+    let Some(errors) = reply.get_mut("errors").and_then(Value::as_array_mut) else { return };
+    for e in errors {
+        let Some(file) = e.get("file").and_then(Value::as_str) else { continue };
+        if let Some(rest) = file.strip_prefix(&real).filter(|r| r.starts_with(['/', '\\'])) {
+            e["file"] = json!(format!("{root}{rest}"));
+        }
+    }
+}
+
 impl ProblemStore {
-    pub fn runs(&self) -> Vec<ProblemRun> {
-        self.model.runs()
+    pub fn runs(&self, cx: &App) -> Vec<ProblemRun> {
+        let mut out: Vec<ProblemRun> = self
+            .model
+            .runs()
+            .into_iter()
+            .map(|r| ProblemRun { label: t_args(cx, "files.problems.src.run", &[("name", share::shown(cx, &r.label))]).to_string(), ..r })
+            .collect();
+        out.extend(self.checks.with_errors().map(|c| ProblemRun {
+            label: t_args(cx, "files.problems.src.check", &[("name", share::shown(cx, &c.pick.name))]).to_string(),
+            at: c.at,
+            errors: c.errors.clone(),
+        }));
+        if !self.terminal.is_empty() {
+            out.push(ProblemRun { label: t(cx, "files.problems.src.terminal").to_string(), at: 0.0, errors: self.terminal.clone() });
+        }
+        dedupe(out)
+    }
+
+    pub fn check(&self, root: &str) -> Option<&CheckState> {
+        self.checks.get(root)
+    }
+
+    pub fn run_check(&mut self, root: &str, pick: CheckPick, cx: &mut Context<Self>) {
+        let at = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0.0, |d| d.as_millis() as f64);
+        let args = vec![json!({"dir": root, "check": {"source": pick.source, "name": pick.name}})];
+        let Some(token) = self.checks.start(root, pick, at) else { return };
+        let (hub, dir) = (channels::hub(cx), root.to_owned());
+        let task = cx.background_spawn(async move {
+            let mut reply = hub.call("ccm:check-run", &args).ok();
+            if let Some(v) = reply.as_mut() {
+                rebase(v, &dir);
+            }
+            reply
+        });
+        let root = root.to_owned();
+        cx.spawn(async move |this, cx| {
+            let reply = task.await;
+            let _ = this.update(cx, |v, cx| {
+                if v.checks.finish(&root, token, reply.as_ref()) {
+                    cx.notify();
+                }
+            });
+        })
+        .detach();
+        cx.notify();
+    }
+
+    pub fn cancel_check(&mut self, root: &str, cx: &mut Context<Self>) {
+        if !self.checks.cancel(root) {
+            return;
+        }
+        request(cx, "ccm:check-cancel", vec![json!(root)], |_: &mut ProblemStore, _, _| {});
+        cx.notify();
+    }
+
+    pub fn dismiss_check(&mut self, root: &str, cx: &mut Context<Self>) {
+        if self.checks.dismiss(root) {
+            cx.notify();
+        }
+    }
+
+    pub fn set_terminal(&mut self, found: Vec<Problem>, cx: &mut Context<Self>) {
+        if self.terminal != found {
+            self.terminal = found;
+            self.tell(cx);
+        }
+    }
+
+    pub fn clear_under(&mut self, root: &str, cx: &mut Context<Self>) {
+        let keep = |file: &str| !within_root(file, root);
+        let runs = self.model.clear_problems(keep);
+        let checks = self.checks.clear_errors(keep);
+        if runs || checks {
+            cx.notify();
+        }
     }
 
     fn on_event(&mut self, ev: &ChannelEvent, cx: &mut Context<Self>) {

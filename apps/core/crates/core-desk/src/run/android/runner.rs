@@ -336,6 +336,9 @@ impl Core {
         let pkg = out.application_id.clone();
         self.lock().pkg = Some(pkg.clone());
         let apk = ApkMeta { size: std::fs::metadata(&out.apk).map_or(0, |m| m.len()), path: out.apk.clone(), application_id: pkg.clone(), variant: variant.clone() };
+        if ctx.config["buildOnly"] == true {
+            return self.state("stopped", SessionPatch { apk: Some(apk), ..Default::default() });
+        }
         self.state("installing", SessionPatch { apk: Some(apk), ..Default::default() });
         let mut failure = self.install(&out.apk);
         if self.halted() {

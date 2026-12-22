@@ -53,6 +53,8 @@
 | Run Android / Flutter, lịch sử Run, kiểm APK/AAB build | `core-desk/src/run/manager.rs`, `run/history.rs::RunHistory`, `features/run/components/RunHistoryDialog.vue`, `build_check/` |
 | XML Layout preview | `core-desk/src/layout/daemon.rs`, `apps/layout-daemon/README.md` |
 | adb / thiết bị | `core-desk/src/devices/manager.rs::DeviceManager` |
+| Agent trên máy Android (tap, UI tree, frame, clipboard), build dex | `apps/core/crates/core-adb/src/blocking.rs::AgentPool`, `core-adb.md` |
+| Tool MCP `device_*`, channel `ccm:dev-input`, công tắc cho agent chạm / gõ | `apps/core/crates/core-desk/src/devices/agent/mod.rs::AgentService`, `core-desk-device-agent.md` |
 | Telegram nhận lệnh | `core-desk/src/telegram/inbound.rs` |
 | Quét ổ, index, xoá an toàn (Disk) | `core-disk/src/walk/mod.rs`, `host-core/src/disk/guard.rs` |
 

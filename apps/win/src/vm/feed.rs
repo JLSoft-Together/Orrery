@@ -54,6 +54,7 @@ pub struct Parts {
     pub codex_limits: Option<Value>,
     pub resources: Option<Value>,
     pub snoozes: Option<Value>,
+    pub jobs: Option<Value>,
     pub spans: Option<Vec<Value>>,
     pub usage: Option<UsageParts>,
 }
@@ -112,6 +113,7 @@ fn full_events(p: Parts, memo: &mut Memo) -> Vec<Event> {
         snoozes: snoozes.and_then(parse).filter(|m: &std::collections::BTreeMap<_, _>| !m.is_empty()),
     };
     let mut out = vec![Event::Snapshot(Box::new(snap))];
+    out.extend(once(memo, "jobs", p.jobs).map(Event::Jobs));
     let spans: Vec<ToolSpan> = parse_all(spans);
     if !spans.is_empty() {
         out.push(Event::ToolSpans(spans));
@@ -133,6 +135,7 @@ pub fn events(p: Parts, memo: &mut Memo) -> Vec<Event> {
     out.extend(once::<PlanLimits>(memo, "codex", p.codex_limits).map(Event::CodexLimits));
     out.extend(once::<Resources>(memo, "resources", p.resources).map(Event::Resources));
     out.extend(once(memo, "snoozes", p.snoozes).map(Event::Snoozes));
+    out.extend(once(memo, "jobs", p.jobs).map(Event::Jobs));
     if let Some(spans) = p.spans {
         let spans: Vec<ToolSpan> = parse_all(fresh(memo, "s:", "id", spans));
         if !spans.is_empty() {
@@ -199,6 +202,22 @@ mod tests {
         assert_eq!(evs[1], Event::TerminalRemoved("z".into()));
         assert_eq!(evs[2], Event::AgentRemoved("g9".into()));
         assert!(matches!(&evs[3], Event::Activity(a) if a.id == "x2"));
+    }
+
+    #[test]
+    fn jobs_reach_the_state_from_full_and_delta_frames() {
+        let mut memo = Memo::default();
+        let mut state = crate::vm::state::MonitorState::default();
+        let one = json!([{"id": "aaaa", "state": "blocked"}]);
+        for ev in events(Parts { full: true, jobs: Some(one.clone()), ..Parts::default() }, &mut memo) {
+            state.apply(ev);
+        }
+        assert_eq!(state.jobs.len(), 1);
+        assert!(events(Parts { jobs: Some(one), ..Parts::default() }, &mut memo).is_empty());
+        for ev in events(Parts { jobs: Some(json!([])), ..Parts::default() }, &mut memo) {
+            state.apply(ev);
+        }
+        assert!(state.jobs.is_empty());
     }
 
     #[test]

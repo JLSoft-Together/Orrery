@@ -98,10 +98,23 @@ final class SettingsPagesTests: XCTestCase {
         XCTAssertEqual(acc.rows.count, 2)
         XCTAssertEqual(GitHubAccount.list(r["ccm:gh-accounts"]).first?.login, "demo-dev")
         XCTAssertEqual(DeviceSnapshot(r["ccm:dev-snapshot"]).devices.count, 2)
+        XCTAssertTrue(DeviceSnapshot(r["ccm:dev-snapshot"]).agentInput)
+        XCTAssertFalse(DeviceSnapshot(.object(["agentInput": .bool(false)])).agentInput)
         XCTAssertEqual(AgentPlace.list(r["ccm:agentdata-state"]).count, 2)
         XCTAssertEqual(UpdateInfo(r["ccm:update-state"]).current, "0.120.0")
         XCTAssertTrue(UpdateInfo(r["ccm:update-state"]).checked)
         XCTAssertEqual(CaptureInfo(r["ccm:capture-get"]).dir, "-")
+    }
+
+    func testDeviceInputSwitchIsStoredByTheCore() async {
+        let (hub, fake) = fixtureHub()
+        let m = model(hub)
+        fake.set("ccm:dev-agent-input", .object(["ok": .bool(true)]))
+        fake.set("ccm:dev-snapshot", .object(["devices": .array([]), "agentInput": .bool(false)]))
+        await m.channels.act("ccm:dev-agent-input", [.bool(false)], then: .refetch("ccm:dev-snapshot"))
+        XCTAssertEqual(fake.calls.filter { $0.0 == "ccm:dev-agent-input" }.map(\.1), [[.bool(false)]])
+        XCTAssertFalse(DeviceSnapshot(m.channels.value("ccm:dev-snapshot")).agentInput)
+        XCTAssertNil(m.channels.noteKey)
     }
 
     func testStoreRefreshLoadsPageChannels() async {

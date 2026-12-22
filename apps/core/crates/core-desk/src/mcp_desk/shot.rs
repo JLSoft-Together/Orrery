@@ -10,6 +10,7 @@ use std::time::{Duration, Instant};
 
 pub const TEMP_SHOT_DIR: &str = "orrery-shots";
 const TEMP_KEEP: usize = 30;
+const SAVE_MS: u64 = 400;
 
 fn refuse(code: &str, devices: Option<Vec<Value>>) -> Value {
     let mut m = Map::new();
@@ -82,10 +83,24 @@ pub fn screenshot(d: &dyn Deps, tmp_root: &Path, deadline_ms: u64, call: &Value)
     r
 }
 
-fn shoot(d: &dyn Deps, tmp_root: &Path, deadline: Instant, call: &Value) -> Value {
-    let Some(snap) = d.snapshot() else { return json!({"ok": false, "error": "unavailable"}) };
+pub struct Picked {
+    pub serial: String,
+    pub name: String,
+}
+
+pub struct Refused {
+    pub code: &'static str,
+    pub devices: Option<Vec<Value>>,
+}
+
+fn no(code: &'static str, devices: Option<Vec<Value>>) -> Refused {
+    Refused { code, devices }
+}
+
+pub fn pick_device(d: &dyn Deps, call: &Value, strict: bool) -> Result<Picked, Refused> {
+    let Some(snap) = d.snapshot() else { return Err(no("unavailable", None)) };
     if snap["adb"].is_null() || snap["adb"] == json!(false) || snap["adb"] == json!("") {
-        return refuse("adb-missing", None);
+        return Err(no("adb-missing", None));
     }
     let ready: Vec<&Value> = snap["devices"].as_array().map(|a| a.iter().filter(|x| x["online"] == json!(true) && x["state"] == "ready").collect()).unwrap_or_default();
     let listed: Vec<Value> = ready.iter().map(|x| json!({"serial": x["id"], "name": x["name"]})).collect();
@@ -93,7 +108,7 @@ fn shoot(d: &dyn Deps, tmp_root: &Path, deadline: Instant, call: &Value) -> Valu
     let wanted = call.get("serial").and_then(Value::as_str).filter(|s| !s.is_empty());
     let serial: String = if let Some(s) = wanted {
         if !ready.iter().any(|x| id_of(x).as_deref() == Some(s)) {
-            return refuse("not-connected", Some(listed));
+            return Err(no("not-connected", Some(listed)));
         }
         s.to_string()
     } else {
@@ -102,16 +117,27 @@ fn shoot(d: &dyn Deps, tmp_root: &Path, deadline: Instant, call: &Value) -> Valu
         let mut runs: Vec<Value> = d
             .runs()
             .into_iter()
-            .filter(|s| s["state"].as_str().is_some_and(is_live) && s["deviceId"].as_str().is_some_and(|id| !id.is_empty() && ids.iter().any(|i| i == id)) && s["cwd"].as_str().is_some_and(|c| is_within(cwd, c)))
+            .filter(|s| s["state"].as_str().is_some_and(is_live) && s["deviceId"].as_str().is_some_and(|id| !id.is_empty() && (strict || ids.iter().any(|i| i == id))) && s["cwd"].as_str().is_some_and(|c| is_within(cwd, c)))
             .collect();
         runs.sort_by(|a, b| b["startedAt"].as_f64().unwrap_or(0.0).total_cmp(&a["startedAt"].as_f64().unwrap_or(0.0)));
         match runs.first().and_then(|r| r["deviceId"].as_str().map(str::to_string)).or_else(|| (ids.len() == 1).then(|| ids[0].clone())) {
+            Some(s) if !ids.contains(&s) => return Err(no("not-connected", Some(listed))),
             Some(s) => s,
-            None => return if ids.is_empty() { refuse("no-device", None) } else { refuse("several", Some(listed)) },
+            None => return Err(if ids.is_empty() { no("no-device", None) } else { no("several", Some(listed)) }),
         }
     };
-    let device = ready.iter().find(|x| id_of(x).as_deref() == Some(serial.as_str()));
-    let cap = d.screencap(&serial);
+    let name = ready.iter().find(|x| id_of(x).as_deref() == Some(serial.as_str())).and_then(|x| x["name"].as_str()).filter(|n| !n.is_empty()).unwrap_or(&serial).to_string();
+    Ok(Picked { serial, name })
+}
+
+fn shoot(d: &dyn Deps, tmp_root: &Path, deadline: Instant, call: &Value) -> Value {
+    let Picked { serial, name: label } = match pick_device(d, call, false) {
+        Ok(p) => p,
+        Err(r) if r.code == "unavailable" => return json!({"ok": false, "error": "unavailable"}),
+        Err(r) => return refuse(r.code, r.devices),
+    };
+    let left = deadline.saturating_duration_since(Instant::now()).as_millis() as u64;
+    let cap = d.screencap(&serial, left.saturating_sub(SAVE_MS));
     if cap["ok"] != json!(true) {
         let e = cap["error"].as_str().unwrap_or("");
         return refuse(if ["secure", "timeout", "adb-missing", "not-connected"].contains(&e) { e } else { "capture-failed" }, None);
@@ -123,7 +149,6 @@ fn shoot(d: &dyn Deps, tmp_root: &Path, deadline: Instant, call: &Value) -> Valu
     if Instant::now() >= deadline {
         return refuse("timeout", None);
     }
-    let label = device.and_then(|x| x["name"].as_str()).filter(|n| !n.is_empty()).unwrap_or(&serial).to_string();
     let active = d.capture_active();
     let file = if active { d.write_shot(&png, &label) } else { write_temp_shot(tmp_root, &png, &label) };
     let Some(file) = file else { return refuse("write-failed", None) };

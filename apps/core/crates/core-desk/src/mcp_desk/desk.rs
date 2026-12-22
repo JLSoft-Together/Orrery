@@ -302,6 +302,7 @@ fn telegram_notify(d: &dyn Deps, call: &Value, cwd: &str) -> Value {
 
 pub fn run(d: &dyn Deps, o: &Opts, call: &Value) -> Value {
     match text(call, "tool") {
+        tool if super::device::TOOLS.contains(&tool) => super::device::run(d, tool, call),
         "preview_layout" => preview_layout(d, o, call),
         "free_port" => free_port(d, o, call),
         "telegram_notify" | "telegram_send" | "telegram_receive" => telegram(d, call),

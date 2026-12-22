@@ -20,7 +20,7 @@ impl CoreHandle {
 
 #[uniffi::export]
 pub fn share_mask_text(text: String) -> String {
-    core_vm::text::mask_text(&text)
+    core_vm::text::mask_shared(&text)
 }
 
 #[uniffi::export]

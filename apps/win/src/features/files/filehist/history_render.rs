@@ -22,7 +22,7 @@ fn size_text(n: u64) -> String {
     if n >= 1 << 20 { format!("{:.1} MB", n as f64 / f64::from(1u32 << 20)) } else { format!("{} KB", n.div_ceil(1024)) }
 }
 
-fn tone_of(kind: DiffRowKind) -> LineTone {
+pub(crate) fn tone_of(kind: DiffRowKind) -> LineTone {
     match kind {
         DiffRowKind::Added => LineTone::Added,
         DiffRowKind::Removed => LineTone::Removed,

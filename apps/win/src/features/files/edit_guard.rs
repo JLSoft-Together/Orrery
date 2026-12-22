@@ -146,6 +146,7 @@ impl FilesView {
         let Some(e) = self.edit.as_mut() else { return };
         e.mtime_ms = m;
         e.note = None;
+        e.draft.base = None;
         e.session.failed = false;
         self.save(cx);
     }
@@ -189,6 +190,7 @@ impl FilesView {
             return;
         }
         let (path, text) = (e.path.clone(), e.editor.read(cx).text());
+        e.draft.sent = Some(text.clone());
         request(cx, "ccm:file-write", recreate_args(&path, &text), move |v: &mut FilesView, reply, cx| v.saved(id, rev, reply, cx));
     }
 }

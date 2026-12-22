@@ -11,6 +11,7 @@ pub mod num;
 pub mod persist;
 pub mod replay;
 pub mod resources;
+pub mod secret;
 pub mod store;
 pub mod time;
 

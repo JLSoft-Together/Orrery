@@ -14,7 +14,7 @@ fn failed() -> Value {
     json!({ "ok": false, "error": "failed" })
 }
 
-fn int(v: Option<&Value>, lo: i64, hi: i64) -> Option<i64> {
+pub(super) fn int(v: Option<&Value>, lo: i64, hi: i64) -> Option<i64> {
     let f = v?.as_f64()?;
     if !f.is_finite() || f.fract() != 0.0 {
         return None;
@@ -27,7 +27,7 @@ fn strv(v: Option<&Value>, max: usize) -> Option<String> {
     v.and_then(Value::as_str).filter(|s| u16_len(s) <= max).map(str::to_string)
 }
 
-fn line(v: Option<&Value>, max: usize) -> Option<String> {
+pub(super) fn line(v: Option<&Value>, max: usize) -> Option<String> {
     static R: OnceLock<Regex> = OnceLock::new();
     let s = v?.as_str()?;
     let re = R.get_or_init(|| Regex::new(r"[\x00-\x1f\x7f-\x{9f}\x{2028}\x{2029}\x{202a}-\x{202e}\x{2066}-\x{2069}]+").unwrap());
@@ -150,6 +150,9 @@ fn parse_disk_delete(o: &serde_json::Map<String, Value>, tool: &str) -> Value {
 }
 
 pub fn parse_mcp_desk_result(raw: &Value, tool: &str) -> Value {
+    if tool.starts_with("device_") {
+        return super::parse_device::parse_device(raw, tool);
+    }
     let Some(o) = raw.as_object() else { return failed() };
     if o.get("ok") != Some(&json!(true)) {
         let error = o.get("error").and_then(Value::as_str).filter(|e| DESK_ERRORS.contains(e)).unwrap_or("failed");

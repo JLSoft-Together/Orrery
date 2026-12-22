@@ -71,6 +71,7 @@ impl HostCore {
             return;
         }
         self.quitting.store(true, Ordering::SeqCst);
+        self.flush_drafts();
         self.shutdown();
         self.ui().quit(true);
     }

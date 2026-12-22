@@ -106,9 +106,11 @@ public struct DeviceSnapshot: Sendable, Equatable {
 
     public var adb: String?
     public var devices: [Item]
+    public var agentInput: Bool
 
     public init(_ v: JSONValue?) {
         adb = v?["adb"]?.string
+        agentInput = v?["agentInput"]?.bool ?? true
         devices = (v?["devices"]?.array ?? []).compactMap { d in
             guard let id = d["id"]?.string else { return nil }
             let name = d["alias"]?.string ?? d["name"]?.string ?? id

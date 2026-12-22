@@ -447,5 +447,19 @@
   "agent.turn.cpEnableBody": "Mỗi turn bắt đầu sẽ lưu 1 checkpoint.",
   "agent.turn.cpDisableBody": "Không lưu checkpoint mới, checkpoint cũ giữ nguyên. Turn review có ít dữ liệu để so hơn.",
   "agent.turn.cpSaved": "Đã lưu cài đặt checkpoint",
-  "agent.turn.cpFailed": "Không đổi được cài đặt checkpoint"
+  "agent.turn.cpFailed": "Không đổi được cài đặt checkpoint",
+  "jobs.chip": "Job nền {count}",
+  "jobs.here": "Phiên này",
+  "jobs.other": "Phiên khác",
+  "jobs.state.working": "Đang chạy",
+  "jobs.state.blocked": "Cần nhập",
+  "jobs.state.done": "Xong",
+  "jobs.state.unknown": "Chưa rõ",
+  "jobs.tasks": "{count} đang chạy",
+  "jobs.queued": "{count} đang chờ",
+  "jobs.more": "còn {count}",
+  "jobs.note": "Claude Code không chia sẻ output của job cho Orrery.",
+  "jobs.stop": "Dừng",
+  "jobs.stopTitle": "Dừng job nền {name}?",
+  "jobs.stopBody": "Chạy claude stop cho job này. Hội thoại của job được giữ lại."
 }

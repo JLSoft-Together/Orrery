@@ -21,7 +21,11 @@ impl FilesView {
         let body = div().flex_1().min_h_0().flex().child(div().flex_1().min_w_0().h_full().child(editor)).child(map).children(split).children(self.right_panels(cx));
         let strip = self.edit_strip(cx);
         let banners = self.edit_banners(cx);
-        div().size_full().flex().flex_col().child(strip).children(banners).child(body).into_any_element()
+        let body = match self.draft_diff(cx) {
+            Some(diff) => diff,
+            None => body.into_any_element(),
+        };
+        div().size_full().flex().flex_col().child(strip).children(self.draft_banner(cx)).children(banners).child(body).into_any_element()
     }
 
     fn edit_strip(&self, cx: &mut Context<Self>) -> AnyElement {

@@ -15,6 +15,7 @@ pub const ORRERY_EVENT: &str = "ccm:orrery";
 pub const FOCUS_EVENT: &str = "ccm:focus";
 pub const FOCUS_ID: &str = "focus";
 pub const SAVE_ALL_EVENT: &str = "ccm:editor-save-all";
+pub const DRAFT_FLUSH_EVENT: &str = "ccm:editor-draft-flush";
 pub const MAIN_LABEL: &str = "main";
 
 pub trait PageKeep: Send + Sync + 'static {
@@ -105,13 +106,17 @@ impl PageWorkspace {
 }
 
 pub(crate) fn ask_to_save(core: &HostCore, seq: &AtomicU64, labels: &[String], wait: Duration) -> bool {
+    ask_editors(core, SAVE_ALL_EVENT, seq, labels, wait)
+}
+
+pub(crate) fn ask_editors(core: &HostCore, event: &str, seq: &AtomicU64, labels: &[String], wait: Duration) -> bool {
     let ui = core.ui();
     let mut waits = Vec::new();
     for label in labels {
         let id = seq.fetch_add(1, Ordering::SeqCst) + 1;
         let key = save_reply_key(label, id);
         let rx = core.asks().open(&key);
-        ui.emit(Target::Owner(label.clone()), SAVE_ALL_EVENT, json!(id));
+        ui.emit(Target::Owner(label.clone()), event, json!(id));
         waits.push((key, rx));
     }
     let deadline = Instant::now() + wait;

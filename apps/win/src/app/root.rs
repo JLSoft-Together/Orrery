@@ -71,6 +71,7 @@ pub struct Root {
     pub(super) note_timer: crate::ui::kit::Timer,
     pub(super) confirm_focus: gpui::FocusHandle,
     pub(super) title: String,
+    pub(super) drafts_found: usize,
     _subs: Vec<Subscription>,
 }
 
@@ -184,6 +185,7 @@ impl Root {
             away: Default::default(),
             away_summary: None,
             dismissed_conflicts: Default::default(),
+            drafts_found: 0,
             agent: Default::default(),
             host_sent: Default::default(),
             toasts: Vec::new(),

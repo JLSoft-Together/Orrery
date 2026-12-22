@@ -245,6 +245,7 @@ impl Perf {
     fn with_device(&self, id: &str, f: impl FnOnce() -> Value) -> Value {
         let ready = self.m.ready_check(id);
         if is_ok(&ready) {
+            self.m.agent.release(id);
             f()
         } else {
             ready

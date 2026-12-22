@@ -197,3 +197,57 @@ pub fn mask_text(text: &str) -> String {
     }
     mask_token(&mask_email(&mask_user_path(text)))
 }
+
+fn key_end(t: &[char], i: usize) -> Option<usize> {
+    if i > 0 && is_word(t[i - 1]) {
+        return None;
+    }
+    let run = |from: usize, ok: fn(char) -> bool| t[from..].iter().take_while(|c| ok(**c)).count();
+    let dashed = |c: char| is_word(c) || c == '-';
+    let (head, body, min): (usize, fn(char) -> bool, usize) = if word_cs(t, i, "sk-") {
+        (3, dashed, 20)
+    } else if word_cs(t, i, "AIza") {
+        (4, dashed, 35)
+    } else if word_cs(t, i, "AKIA") {
+        (4, |c| c.is_ascii_uppercase() || c.is_ascii_digit(), 16)
+    } else if word_cs(t, i, "xox") && t.get(i + 3).is_some_and(|c| "abprs".contains(*c)) && t.get(i + 4) == Some(&'-') {
+        (5, dashed, 10)
+    } else {
+        return None;
+    };
+    let n = run(i + head, body);
+    (n >= min).then_some(i + head + n)
+}
+
+pub fn mask_shared(text: &str) -> String {
+    let t: Vec<char> = mask_text(text).chars().collect();
+    let mut out = String::with_capacity(t.len());
+    let mut i = 0;
+    while i < t.len() {
+        if let Some(end) = key_end(&t, i) {
+            out.push_str(MASK);
+            i = end;
+        } else {
+            out.push(t[i]);
+            i += 1;
+        }
+    }
+    out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn sharing_hides_api_keys_and_keeps_plain_words() {
+        let long = "a1B2".repeat(10);
+        for key in [format!("sk-ant-api03-{long}"), format!("sk-proj_{long}"), format!("AIza{}", &long[..35]), "AKIAABCDEFGH12345678".to_string(), format!("xoxb-{long}")] {
+            assert_eq!(mask_shared(&format!("key={key} end")), format!("key={MASK} end"));
+        }
+        for plain in ["task-notification-is-a-long-word-here", "sk-short", "AKIA", "risk-management-is-not-a-secret-key"] {
+            assert_eq!(mask_shared(plain), plain);
+        }
+        assert_eq!(mask_shared("/Users/jane/x"), format!("/Users/{MASK}/x"));
+    }
+}

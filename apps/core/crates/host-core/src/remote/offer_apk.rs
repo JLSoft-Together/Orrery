@@ -9,6 +9,7 @@ use serde_json::{json, Value};
 
 use super::super::config::now_secs;
 use super::super::ctx::Ctx;
+use super::super::devices::Device;
 use super::super::install::{is_apk, url_path, TicketKind};
 use super::super::lan::is_private_v4;
 use super::super::push_content::{clean, mask_text};
@@ -128,7 +129,7 @@ pub fn vet_file(root: &str, raw: &str) -> Result<Built, &'static str> {
 
 impl Ctx {
     pub fn offer_targets(&self) -> Vec<Job> {
-        self.push_targets(|d| d.push_content).into_iter().filter(|j| j.web.is_some() || j.seal_key.is_some()).collect()
+        self.push_targets(Device::content_on).into_iter().filter(|j| j.web.is_some() || j.seal_key.is_some()).collect()
     }
 
     fn session_list(&self) -> Option<Value> {
@@ -141,11 +142,11 @@ impl Ctx {
         let mut queued = 0;
         {
             let mut st = lock(&self.push);
-            for job in targets {
+            for job in targets.into_iter().filter(|j| j.content) {
                 if !st.admit_kind(&job.device, "", "apk", now, at) {
                     continue;
                 }
-                st.push(Job { kind: "apk", content: true, extra: Extra { apk: Some(apk.clone()), ..Extra::default() }, ..job });
+                st.push(Job { kind: "apk", extra: Extra { apk: Some(apk.clone()), ..Extra::default() }, ..job });
                 queued += 1;
             }
         }

@@ -10,8 +10,9 @@ public struct AdbDevice: Sendable, Equatable {
     public var name: String
     public var online: Bool
     public var alias: String?
+    public var screenOff: Bool
 
-    public init(id: String, state: String = "ready", transport: String = "usb", model: String? = nil, product: String? = nil, name: String = "", online: Bool = true, alias: String? = nil) {
+    public init(id: String, state: String = "ready", transport: String = "usb", model: String? = nil, product: String? = nil, name: String = "", online: Bool = true, alias: String? = nil, screenOff: Bool = false) {
         self.id = id
         self.state = state
         self.transport = transport
@@ -20,10 +21,11 @@ public struct AdbDevice: Sendable, Equatable {
         self.name = name.isEmpty ? id : name
         self.online = online
         self.alias = alias
+        self.screenOff = screenOff
     }
 
     init(_ v: JSONValue) {
-        self.init(id: v.text("id"), state: v.text("state"), transport: v.text("transport"), model: v.opt("model"), product: v.opt("product"), name: v.text("name"), online: v.flag("online"), alias: v.opt("alias"))
+        self.init(id: v.text("id"), state: v.text("state"), transport: v.text("transport"), model: v.opt("model"), product: v.opt("product"), name: v.text("name"), online: v.flag("online"), alias: v.opt("alias"), screenOff: v.flag("screenOff"))
     }
 
     public var isEmulator: Bool { transport == "emulator" || id.hasPrefix("emulator-") }

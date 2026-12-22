@@ -102,14 +102,17 @@ impl FilesView {
         let block = self.edit_block.map(|k| kit::notice(t(cx, k), cx).mx(Space::LG).mb(Space::XS));
         let strip = self.mode_strip(cx);
         let problems = self.problem_bar(cx);
-        let body = if self.doc.md_on() {
+        let draft = self.draft_banner(cx);
+        let body = if let Some(diff) = self.draft_diff(cx) {
+            diff
+        } else if self.doc.md_on() {
             self.md_panel(cx)
         } else if self.doc.tree_on() {
             self.json_panel(cx)
         } else {
             self.code_panel(cx)
         };
-        div().size_full().flex().flex_col().children(strip).children(problems).children(block).children(self.blame_strip(cx)).child(body).into_any_element()
+        div().size_full().flex().flex_col().children(strip).children(draft).children(problems).children(block).children(self.blame_strip(cx)).child(body).into_any_element()
     }
 
     pub(super) fn tree_state(&self, text: SharedString, retry: bool, cx: &mut Context<Self>) -> AnyElement {

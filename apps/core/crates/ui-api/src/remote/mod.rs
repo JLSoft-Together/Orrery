@@ -61,7 +61,7 @@ obj_req!(RemoteRoleReq { device_id => "deviceId": s, role => "role": s });
 obj_req!(RemoteRelayRemoveReq { delete_worker => "deleteWorker": v });
 obj_req!(RemotePushSetupReq { google_services => "googleServices": s, service_account => "serviceAccount": s });
 obj_req!(RemotePushTestReq { device_id => "deviceId": s });
-obj_req!(RemotePushDeviceReq { device_id => "deviceId": s, on => "on": v });
+obj_req!(RemotePushDeviceReq { device_id => "deviceId": s, on => "on": v, content => "content": v });
 obj_req!(RemotePushClashReq { file => "file": v, projects => "projects": v, terminal_id => "terminalId": s });
 obj_req!(RemoteGuardReq { op => "op": s, key => "key": s, cidr => "cidr": s, ttl => "ttl": v, list => "list": v, device => "device": s, ip => "ip": s });
 obj_req!(RemoteGuestReq { op => "op": s, id => "id": s, panes => "panes": v, ttl => "ttl": v });

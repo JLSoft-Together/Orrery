@@ -10,6 +10,8 @@ mod keys;
 pub mod marks;
 mod marks_strip;
 pub mod paint;
+pub mod problem_cursor;
+pub mod problem_scan;
 pub mod pane_input;
 pub mod remote;
 pub mod rows;

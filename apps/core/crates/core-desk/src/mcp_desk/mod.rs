@@ -1,5 +1,6 @@
 pub mod deps;
 pub mod desk;
+pub mod device;
 pub mod scope;
 pub mod shot;
 

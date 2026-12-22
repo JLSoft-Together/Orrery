@@ -43,6 +43,7 @@ pub struct MonitorState {
     pub usage: UsageState,
     pub conflicts: Vec<PortConflict>,
     pub snoozes: BTreeMap<String, SnoozeEntry>,
+    pub jobs: Vec<core_vm::derive::recap::BackgroundJob>,
     pub rev: u64,
 }
 
@@ -152,6 +153,7 @@ impl MonitorState {
                 self.conflicts = r.conflicts;
             }
             Event::Snoozes(m) => self.snoozes = m,
+            Event::Jobs(j) => self.jobs = j,
             Event::ToolSpan(s) => self.upsert_span(s),
             Event::ToolSpans(list) => {
                 for s in list {

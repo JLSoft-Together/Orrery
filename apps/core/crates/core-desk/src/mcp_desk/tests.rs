@@ -71,7 +71,7 @@ impl Deps for Fake {
     fn snapshot(&self) -> Option<Value> {
         self.snapshot.clone()
     }
-    fn screencap(&self, _s: &str) -> Value {
+    fn screencap(&self, _s: &str, _limit_ms: u64) -> Value {
         self.cap.clone().unwrap_or(json!({"ok": false, "error": "x"}))
     }
     fn runs(&self) -> Vec<Value> {
@@ -204,4 +204,96 @@ fn disk_tools_are_forwarded_to_the_host_untouched() {
     let sent = f.disk_calls.borrow()[0].clone();
     assert_eq!(sent["query"], "zip");
     assert_eq!(sent["name"], "appx");
+}
+
+struct DeviceDeps {
+    snap: Value,
+    live: Option<&'static str>,
+    ops: RefCell<Vec<Value>>,
+}
+
+impl Deps for DeviceDeps {
+    fn render(&self, _f: &str, _d: &Value, _n: bool, _s: &str) -> Value {
+        Value::Null
+    }
+    fn write_shot(&self, _png: &[u8], _name: &str) -> Option<String> {
+        None
+    }
+    fn report(&self) -> Option<Value> {
+        None
+    }
+    fn proc_rows(&self) -> Option<Vec<ProcRow>> {
+        None
+    }
+    fn kill(&self, _t: &[Target], _pane: &str, _port: i64) -> Value {
+        Value::Null
+    }
+    fn confirm_receive(&self, _p: &str, _o: &str) -> i64 {
+        -1
+    }
+    fn tg_available(&self) -> bool {
+        false
+    }
+    fn tg_state(&self) -> Value {
+        Value::Null
+    }
+    fn tg_set(&self, _patch: Value) -> Value {
+        Value::Null
+    }
+    fn tg_route_for(&self, _cwd: &str) -> Value {
+        Value::Null
+    }
+    fn tg_report(&self, _body: Value) -> Value {
+        Value::Null
+    }
+    fn snapshot(&self) -> Option<Value> {
+        Some(self.snap.clone())
+    }
+    fn screencap(&self, _s: &str, _limit_ms: u64) -> Value {
+        Value::Null
+    }
+    fn runs(&self) -> Vec<Value> {
+        self.live.iter().map(|id| json!({"state": "running", "deviceId": id, "cwd": "/Users/a/app", "startedAt": 5})).collect()
+    }
+    fn capture_active(&self) -> bool {
+        false
+    }
+    fn device(&self, op: &Value) -> Value {
+        self.ops.borrow_mut().push(op.clone());
+        json!({"ok": true, "via": "agent"})
+    }
+}
+
+#[test]
+fn device_tools_pick_the_device_like_the_screenshot() {
+    let dev = |id: &str| json!({"id": id, "name": format!("Phone {id}"), "online": true, "state": "ready"});
+    let d = DeviceDeps { snap: json!({"adb": "/a", "devices": [dev("A"), dev("B")]}), live: Some("B"), ops: RefCell::default() };
+    let req = json!({"request": {"op": "act", "serial": "EVIL", "from": "other-pane", "action": {"type": "tap", "x": 1, "y": 1}}});
+    let r = run(&d, &opts(), &call("device_input", req.clone()));
+    assert_eq!(r, json!({"ok": true, "via": "agent", "tool": "device_input", "serial": "B", "name": "Phone B"}));
+    assert_eq!((&d.ops.borrow()[0]["serial"], &d.ops.borrow()[0]["from"]), (&json!("B"), &json!("pane1")));
+    let mut far = call("device_input", req.clone());
+    far["cwd"] = json!("/elsewhere");
+    let r = run(&d, &opts(), &far);
+    assert_eq!((&r["error"], r["devices"].as_array().unwrap().len()), (&json!("several"), 2));
+    far["serial"] = json!("C");
+    assert_eq!(run(&d, &opts(), &far)["error"], "not-connected");
+    let none = DeviceDeps { snap: json!({"adb": null}), live: None, ops: RefCell::default() };
+    assert_eq!(run(&none, &opts(), &call("device_screen", json!({})))["error"], "adb-missing");
+    assert_eq!(d.ops.borrow().len(), 1);
+}
+
+#[test]
+fn device_tools_do_not_move_to_another_device() {
+    let one = json!({"adb": "/a", "devices": [{"id": "A", "name": "Phone A", "online": true, "state": "ready"}]});
+    let req = json!({"request": {"op": "act", "action": {"type": "tap", "x": 1, "y": 1}}});
+    let gone = DeviceDeps { snap: one.clone(), live: Some("B"), ops: RefCell::default() };
+    for tool in ["device_input", "device_ui_tap", "device_clipboard", "device_screen", "device_batch", "device_ui_tree"] {
+        let r = run(&gone, &opts(), &call(tool, req.clone()));
+        assert_eq!(r, json!({"ok": false, "error": "not-connected", "devices": [{"serial": "A", "name": "Phone A"}]}), "{tool}");
+    }
+    assert!(gone.ops.borrow().is_empty());
+    let idle = DeviceDeps { snap: one, live: None, ops: RefCell::default() };
+    let r = run(&idle, &opts(), &call("device_input", req));
+    assert_eq!((&r["ok"], &r["serial"], &r["name"]), (&json!(true), &json!("A"), &json!("Phone A")));
 }

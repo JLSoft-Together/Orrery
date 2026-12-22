@@ -164,6 +164,20 @@ impl RunProblems {
         true
     }
 
+    pub fn clear_problems(&mut self, keep: impl Fn(&str) -> bool) -> bool {
+        let mut changed = false;
+        for s in &mut self.slots {
+            let before = s.parsed.len() + s.scanned.len();
+            s.parsed.retain(|p| keep(&p.file));
+            s.scanned.retain(|p| keep(&p.file));
+            if before != s.parsed.len() + s.scanned.len() {
+                s.lines.clear();
+                changed = true;
+            }
+        }
+        changed
+    }
+
     pub fn buffered(&self, session: &str) -> usize {
         self.slots.iter().find(|s| s.session == session).map_or(0, |s| s.lines.len())
     }

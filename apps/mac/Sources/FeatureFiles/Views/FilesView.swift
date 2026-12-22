@@ -176,7 +176,7 @@ public struct FilesView: View {
         case .loading:
             ShimmerRows().padding(Space.xl).frame(maxHeight: .infinity, alignment: .top)
         case .text:
-            CodeView(model.lines, style: CodeLineStyle(language: model.syntax == nil ? model.language : nil, wrap: wrap, syntax: model.syntax), current: model.current?.line, currentMark: model.current?.range)
+            CodeView(model.lines, style: CodeLineStyle(language: model.syntax == nil ? model.language : nil, wrap: wrap, syntax: model.syntax), current: model.current?.line ?? model.focusLine, currentMark: model.current?.range ?? model.focusMark)
                 .kitSurface(.sunken)
         case .binary(let size):
             EmptyState(.binary, title: L.s("files.binary"), message: Self.bytes(size))

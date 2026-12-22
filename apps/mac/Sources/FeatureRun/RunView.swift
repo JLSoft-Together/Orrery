@@ -4,8 +4,10 @@ import OrreryUI
 
 public struct RunActions {
     public var paste: (String) -> Void
+    public var openFile: (String, Int) -> Void
 
-    public init(paste: @escaping (String) -> Void = { _ in }) {
+    public init(paste: @escaping (String) -> Void = { _ in }, openFile: @escaping (String, Int) -> Void = { _, _ in }) {
+        self.openFile = openFile
         self.paste = paste
     }
 }
@@ -29,6 +31,7 @@ public struct RunView: View {
             content
         }
         .elevation(.raised, surface: .surface)
+        .overlay { RunSheetHost(model: model) }
         .task { model.listen() }
     }
 
@@ -43,6 +46,10 @@ public struct RunView: View {
                     RunHeader(model: model)
                     RunPickers(model: model)
                     RunBar(model: model)
+                    RunToolbar(model: model)
+                    if let root = model.cwd, !model.problemItems.isEmpty {
+                        ProblemBar(items: model.problemItems, root: root, open: actions.openFile) { model.clearProblems() }
+                    }
                     RunTabs(model: model, paste: actions.paste)
                     KitText(L.s(model.liveId == nil ? "run.hint" : "run.liveHint"), .caption, tone: .tertiary, lines: 2)
                 }

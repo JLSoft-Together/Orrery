@@ -11,7 +11,7 @@ struct ToolPages: View {
 
     var body: some View {
         switch app.page {
-        case .run: RunView(model: app.run, actions: RunActions(paste: { app.pasteFocused($0) }))
+        case .run: RunView(model: app.run, actions: RunActions(paste: { app.pasteFocused($0) }, openFile: { app.openProblem($0, line: $1) }))
         case .devices: DevicesView(model: app.devices)
         case .disk: DiskView(model: app.disk)
         case .history: HistoryView(model: app.history, usage: { app.monitor.state.usage }).onAppear { app.refreshHistory() }

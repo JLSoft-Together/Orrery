@@ -19,8 +19,8 @@ public final class RunModel {
     }
 
     public private(set) var detect: Load<RunDetectResult?> = .idle
-    public private(set) var configs: Load<[RunConfig]> = .idle
-    public private(set) var devices: Load<[RunDevice]> = .idle
+    public internal(set) var configs: Load<[RunConfig]> = .idle
+    public internal(set) var devices: Load<[RunDevice]> = .idle
     public private(set) var history: Load<[RunHistoryEntry]> = .idle
     public var configId: String?
     public var deviceId: String?
@@ -33,8 +33,12 @@ public final class RunModel {
     public private(set) var crashes: [CrashGroup] = []
     public private(set) var error: String?
     public private(set) var busy = false
+    public var sheet: RunSheet?
+    public private(set) var problems = RunProblems()
+    @ObservationIgnored public internal(set) var sheetTask: Task<Void, Never>?
+    @ObservationIgnored var releaseModel: ReleaseBuildModel?
     @ObservationIgnored public private(set) var loading: Task<Void, Never>?
-    @ObservationIgnored private let hub: ChannelHub
+    @ObservationIgnored let hub: ChannelHub
     @ObservationIgnored private var listener: UUID?
 
     public init(hub: ChannelHub) {
@@ -76,6 +80,7 @@ public final class RunModel {
         configs = .idle
         devices = .idle
         history = .idle
+        sheet = nil
         configId = nil
         deviceId = nil
         error = nil
@@ -160,8 +165,10 @@ public final class RunModel {
         switch e {
         case .log(let sid, let lines):
             if tracker.current == nil || tracker.current?.id == sid { push(lines) }
-        case .error(_, let err):
+        case .error(_, let err) where err.file.isEmpty:
             error = err.message
+        case .error:
+            break
         case .devices(let d):
             devices = .ready(d)
         case .configs(let root, let cs):
@@ -170,5 +177,14 @@ public final class RunModel {
             break
         }
         tracker.apply(e)
+        problems.apply(e)
+        releaseModel?.apply(e)
+    }
+}
+
+extension RunModel {
+    public func clearProblems() {
+        guard let root = cwd else { return }
+        problems.clear(under: root)
     }
 }

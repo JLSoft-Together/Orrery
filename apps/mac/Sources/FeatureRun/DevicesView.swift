@@ -29,6 +29,7 @@ public struct DevicesView: View {
             }
         }
         .elevation(.raised, surface: .surface)
+        .overlay { if let flow = model.install { DeviceInstallDialog(model: model, flow: flow) } }
         .task {
             model.listen()
             await model.reload()

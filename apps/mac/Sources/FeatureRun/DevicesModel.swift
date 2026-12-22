@@ -29,6 +29,8 @@ public final class DevicesModel {
     public internal(set) var discovering = false
     public internal(set) var pairedHint = false
     public internal(set) var rowBusy: Set<String> = []
+    public internal(set) var install: InstallFlow?
+    @ObservationIgnored var installToken = 0
     @ObservationIgnored public var onTool: ((DeviceTool, DeviceRow) -> Void)?
     @ObservationIgnored public var paste: DeviceAgentPaste?
     @ObservationIgnored public var onConnectPhone: (() -> Void)?

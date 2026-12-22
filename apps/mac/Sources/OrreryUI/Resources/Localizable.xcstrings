@@ -1,6 +1,958 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "m5.apk.empty": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Pick an older and a newer APK to compare them." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Chọn APK cũ và APK mới để so." } }
+      }
+    },
+    "m5.apk.files": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Files" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Tệp" } }
+      }
+    },
+    "m5.apk.none": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "not chosen" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "chưa chọn" } }
+      }
+    },
+    "m5.apk.pickNew": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Pick newer" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Chọn bản mới" } }
+      }
+    },
+    "m5.apk.pickOld": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Pick older" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Chọn bản cũ" } }
+      }
+    },
+    "m5.apk.swap": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Swap" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đổi chỗ" } }
+      }
+    },
+    "m5.apk.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Compare two APKs" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "So hai APK" } }
+      }
+    },
+    "m5.build.empty": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Choose an APK or AAB to check it." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Chọn APK hoặc AAB để kiểm." } }
+      }
+    },
+    "m5.build.history": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "History" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Lịch sử" } }
+      }
+    },
+    "m5.build.pickRow": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Compare" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "So sánh" } }
+      }
+    },
+    "m5.build.skipBody": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Allow sending %@ and remember its signing certificate." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Cho phép gửi %@ và nhớ chứng chỉ ký." } }
+      }
+    },
+    "m5.cfg.add.flutter": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "New Flutter" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Thêm Flutter" } }
+      }
+    },
+    "m5.cfg.add.android": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "New Android" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Thêm Android" } }
+      }
+    },
+    "m5.cfg.add.custom": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "New command" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Thêm lệnh" } }
+      }
+    },
+    "m5.cfg.addEnv": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Add variable" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Thêm biến" } }
+      }
+    },
+    "m5.cfg.conflictBody": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "This config changed or was removed outside the app. Nothing was written. Reload to see the current one." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Cấu hình này đã đổi hoặc bị xoá ngoài app. Chưa ghi gì. Nạp lại để xem bản hiện tại." } }
+      }
+    },
+    "m5.cfg.conflictTitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Changed outside the app" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đã đổi ngoài app" } }
+      }
+    },
+    "m5.cfg.delete": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Delete" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Xoá" } }
+      }
+    },
+    "m5.cfg.deleteBody": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "The config is removed from disk." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Cấu hình bị xoá khỏi đĩa." } }
+      }
+    },
+    "m5.cfg.deleteFailed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Could not delete the config." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Không xoá được cấu hình." } }
+      }
+    },
+    "m5.cfg.deleteTitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Delete %@?" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Xoá %@?" } }
+      }
+    },
+    "m5.cfg.dirty": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Unsaved changes." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Chưa lưu thay đổi." } }
+      }
+    },
+    "m5.cfg.discard": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Discard" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Bỏ thay đổi" } }
+      }
+    },
+    "m5.cfg.discardBody": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Your unsaved changes are lost." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Thay đổi chưa lưu sẽ mất." } }
+      }
+    },
+    "m5.cfg.discardTitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Discard changes?" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Bỏ thay đổi?" } }
+      }
+    },
+    "m5.cfg.editEnv": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Change value of %@" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Sửa giá trị %@" } }
+      }
+    },
+    "m5.cfg.empty": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "No run config yet. Add one on the left." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Chưa có cấu hình chạy. Thêm ở cột trái." } }
+      }
+    },
+    "m5.cfg.env": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Environment variables" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Biến môi trường" } }
+      }
+    },
+    "m5.cfg.envBad": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Variable names use letters, digits and _, and do not start with a digit." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Tên biến gồm chữ, số và _, không bắt đầu bằng số." } }
+      }
+    },
+    "m5.cfg.envKeep": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "New value, empty keeps the old one" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Giá trị mới, bỏ trống để giữ giá trị cũ" } }
+      }
+    },
+    "m5.cfg.envKey": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Name" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Tên" } }
+      }
+    },
+    "m5.cfg.envValue": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Value" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Giá trị" } }
+      }
+    },
+    "m5.cfg.f.name": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Name" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Tên" } }
+      }
+    },
+    "m5.cfg.f.entrypoint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Entrypoint" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "File chạy" } }
+      }
+    },
+    "m5.cfg.f.device": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Device" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Thiết bị" } }
+      }
+    },
+    "m5.cfg.f.mode": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Mode" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Chế độ" } }
+      }
+    },
+    "m5.cfg.f.flavor": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Flavor" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Flavor" } }
+      }
+    },
+    "m5.cfg.f.args": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Arguments" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Tham số" } }
+      }
+    },
+    "m5.cfg.f.attachArgs": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Attach arguments" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Tham số attach" } }
+      }
+    },
+    "m5.cfg.f.module": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Module" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Module" } }
+      }
+    },
+    "m5.cfg.f.variant": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Variant" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Variant" } }
+      }
+    },
+    "m5.cfg.f.command": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Command" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Lệnh" } }
+      }
+    },
+    "m5.cfg.hide": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Hide" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Ẩn" } }
+      }
+    },
+    "m5.cfg.invalid": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Check the field: %@" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Kiểm lại ô: %@" } }
+      }
+    },
+    "m5.cfg.kind.flutter": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Flutter" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Flutter" } }
+      }
+    },
+    "m5.cfg.kind.android": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Android" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Android" } }
+      }
+    },
+    "m5.cfg.kind.custom": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Command" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Lệnh" } }
+      }
+    },
+    "m5.cfg.meta": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "%@, %@" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "%@, %@" } }
+      }
+    },
+    "m5.cfg.newName": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "New config" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Cấu hình mới" } }
+      }
+    },
+    "m5.cfg.personal": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "personal" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "riêng máy này" } }
+      }
+    },
+    "m5.cfg.reload": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Reload" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Nạp lại" } }
+      }
+    },
+    "m5.cfg.removeEnv": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Remove %@" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Gỡ %@" } }
+      }
+    },
+    "m5.cfg.reveal": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Show" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Hiện" } }
+      }
+    },
+    "m5.cfg.save": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Save" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Lưu" } }
+      }
+    },
+    "m5.cfg.saveFailed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "The core refused this config. Check the values." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Core từ chối cấu hình này. Kiểm lại giá trị." } }
+      }
+    },
+    "m5.cfg.saved": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Saved." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đã lưu." } }
+      }
+    },
+    "m5.cfg.setEnv": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Set value" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đặt giá trị" } }
+      }
+    },
+    "m5.cfg.shared": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "shared in the project" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "dùng chung trong project" } }
+      }
+    },
+    "m5.cfg.sharedEnv": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Shared configs, including variable values, are written into the project and can be committed. Do not put secrets here." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Cấu hình dùng chung được ghi vào project, gồm cả giá trị biến, và có thể bị commit. Đừng để secret ở đây." } }
+      }
+    },
+    "m5.cfg.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Run configs" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Cấu hình chạy" } }
+      }
+    },
+    "m5.emu.empty": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "No emulator found." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Không có giả lập nào." } }
+      }
+    },
+    "m5.emu.start": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Start" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Mở" } }
+      }
+    },
+    "m5.emu.started": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Starting %@." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đang mở %@." } }
+      }
+    },
+    "m5.emu.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Emulators" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Giả lập" } }
+      }
+    },
+    "m5.imp.clash": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Same name" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Trùng tên" } }
+      }
+    },
+    "m5.imp.done": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Imported %lld configs." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đã nhập %lld cấu hình." } }
+      }
+    },
+    "m5.imp.empty": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "No IntelliJ or VS Code run config found in this project." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Không thấy cấu hình chạy IntelliJ hay VS Code trong project." } }
+      }
+    },
+    "m5.imp.import": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Import %lld" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Nhập %lld" } }
+      }
+    },
+    "m5.imp.imported": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Imported" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đã nhập" } }
+      }
+    },
+    "m5.imp.new": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "New" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Mới" } }
+      }
+    },
+    "m5.imp.none": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Nothing was imported." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Không nhập được cấu hình nào." } }
+      }
+    },
+    "m5.imp.pick": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Pick" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Chọn" } }
+      }
+    },
+    "m5.imp.rescan": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Scan again" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Quét lại" } }
+      }
+    },
+    "m5.imp.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Import from project" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Nhập từ project" } }
+      }
+    },
+    "m5.install.button": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Install APK" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Cài APK" } }
+      }
+    },
+    "m5.install.err.unauthorized": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "USB debugging is not authorized on the device." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Máy chưa cho phép gỡ lỗi USB." } }
+      }
+    },
+    "m5.install.err.offline": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "The device is offline." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Thiết bị đang offline." } }
+      }
+    },
+    "m5.install.err.restricted": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "The device blocks installs over USB." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Máy chặn cài app qua USB." } }
+      }
+    },
+    "m5.install.err.signature": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "The installed app has another signature. Reinstalling means removing it on the device first, which erases its data. Orrery does not remove it." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "App đang cài có chữ ký khác. Muốn cài lại phải gỡ app trên máy, sẽ mất dữ liệu app. Orrery không tự gỡ." } }
+      }
+    },
+    "m5.install.err.storage": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Not enough space on the device." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Máy không đủ dung lượng." } }
+      }
+    },
+    "m5.install.err.abi": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "The APK does not support this CPU." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "APK không hỗ trợ CPU của máy." } }
+      }
+    },
+    "m5.install.err.downgrade": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "A newer version is installed. Installing this one means removing the app on the device first, which erases its data. Orrery does not remove it." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Máy đang có bản mới hơn. Muốn cài bản này phải gỡ app trên máy, sẽ mất dữ liệu app. Orrery không tự gỡ." } }
+      }
+    },
+    "m5.install.err.timeout": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "The install timed out." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Cài quá thời gian chờ." } }
+      }
+    },
+    "m5.install.err.bad-bundle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "The bundle is damaged." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Gói cài bị hỏng." } }
+      }
+    },
+    "m5.install.err.unsafe-bundle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "The bundle has unsafe file paths." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Gói cài có đường dẫn không an toàn." } }
+      }
+    },
+    "m5.install.err.encrypted": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "The bundle is encrypted." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Gói cài bị mã hoá." } }
+      }
+    },
+    "m5.install.err.too-large": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "The file is too large." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "File quá lớn." } }
+      }
+    },
+    "m5.install.err.no-split": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "No split matches this device." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Không có split hợp với máy." } }
+      }
+    },
+    "m5.install.err.obb-failed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "The app was installed but copying OBB failed." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đã cài app nhưng chép OBB lỗi." } }
+      }
+    },
+    "m5.install.err.asset-pack": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "The bundle needs asset packs that cannot be installed." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Gói cần asset pack không cài được." } }
+      }
+    },
+    "m5.install.err.disk-full": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "The computer ran out of space while unpacking." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Máy tính hết chỗ khi giải nén." } }
+      }
+    },
+    "m5.install.err.adb-missing": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "adb was not found." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Không tìm thấy adb." } }
+      }
+    },
+    "m5.install.err.other": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Install failed." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Cài thất bại." } }
+      }
+    },
+    "m5.install.failed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Failed" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Lỗi" } }
+      }
+    },
+    "m5.install.go": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Install" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Cài" } }
+      }
+    },
+    "m5.install.hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "An existing app with the same signature is updated and keeps its data." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "App cùng chữ ký đang có sẽ được cập nhật và giữ dữ liệu." } }
+      }
+    },
+    "m5.install.noPackage": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "The package name could not be read from this file." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Không đọc được tên package từ file này." } }
+      }
+    },
+    "m5.install.obb": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "This bundle also copies OBB files." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Gói này còn chép file OBB." } }
+      }
+    },
+    "m5.install.ok": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Installed" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đã cài" } }
+      }
+    },
+    "m5.install.running": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Installing..." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đang cài..." } }
+      }
+    },
+    "m5.install.skipped": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Skipped: %@" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Bỏ qua: %@" } }
+      }
+    },
+    "m5.install.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Install on device" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Cài vào thiết bị" } }
+      }
+    },
+    "m5.problems.all": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Show all" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Hiện hết" } }
+      }
+    },
+    "m5.problems.clear": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Clear build problems" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Xoá danh sách lỗi build" } }
+      }
+    },
+    "m5.problems.error": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Error" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Lỗi" } }
+      }
+    },
+    "m5.problems.less": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Show less" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Thu gọn" } }
+      }
+    },
+    "m5.problems.summary": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Build: %lld errors, %lld warnings" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Build: %lld lỗi, %lld cảnh báo" } }
+      }
+    },
+    "m5.problems.warning": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Warning" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Cảnh báo" } }
+      }
+    },
+    "m5.rel.aab": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Build AAB" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Build AAB" } }
+      }
+    },
+    "m5.rel.apk": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Build APK" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Build APK" } }
+      }
+    },
+    "m5.rel.blocked": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Preflight failed" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Preflight không đạt" } }
+      }
+    },
+    "m5.rel.build": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Build" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Build" } }
+      }
+    },
+    "m5.rel.confirmBody": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Variant %@, version %@. The build runs on this machine." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Variant %@, version %@. Build chạy trên máy này." } }
+      }
+    },
+    "m5.rel.confirmTitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Build %@ of %@?" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Build %@ của %@?" } }
+      }
+    },
+    "m5.rel.empty": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "No Android app or Flutter app found." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Không thấy app Android hay Flutter." } }
+      }
+    },
+    "m5.rel.fail": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Fail" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Không đạt" } }
+      }
+    },
+    "m5.rel.failed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Release build failed: %@" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Build release lỗi: %@" } }
+      }
+    },
+    "m5.rel.green": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Preflight passed" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Preflight đạt" } }
+      }
+    },
+    "m5.rel.info": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "File info" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Thông tin file" } }
+      }
+    },
+    "m5.rel.lastBuild": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Last build" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Bản build gần nhất" } }
+      }
+    },
+    "m5.rel.noAds": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "NO ADS" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "NO ADS" } }
+      }
+    },
+    "m5.rel.notGreen": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Preflight is not green, so the build is off." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Preflight chưa đạt nên không build được." } }
+      }
+    },
+    "m5.rel.ok": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Pass" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đạt" } }
+      }
+    },
+    "m5.rel.recheck": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Check again" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Kiểm lại" } }
+      }
+    },
+    "m5.rel.release": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Release" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Release" } }
+      }
+    },
+    "m5.rel.state": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Build: %@" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Build: %@" } }
+      }
+    },
+    "m5.rel.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Release build" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Build release" } }
+      }
+    },
+    "m5.rel.warn": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Warning" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Cảnh báo" } }
+      }
+    },
+    "m5.retry": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Try again" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Thử lại" } }
+      }
+    },
+    "m5.tool.apk": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Compare APKs" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "So APK" } }
+      }
+    },
+    "m5.tool.build": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Check build" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Kiểm bản build" } }
+      }
+    },
+    "m5.tool.check": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Release check" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Release check" } }
+      }
+    },
+    "m5.tool.config": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Edit configs" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Sửa cấu hình" } }
+      }
+    },
+    "m5.tool.emulators": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Emulators" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Giả lập" } }
+      }
+    },
+    "m5.tool.import": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Import" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Nhập" } }
+      }
+    },
+    "m5.tool.release": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Release build" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Build release" } }
+      }
+    },
     "m6.clean.noRoot": {
       "extractionState": "manual",
       "localizations": {

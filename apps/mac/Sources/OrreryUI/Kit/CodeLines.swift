@@ -90,6 +90,7 @@ public struct CodeLines<Below: View>: View {
                     .frame(width: CodeRowMetrics.rowWidth(viewport: geo.size.width, content: contentWidth, wrap: style.wrap), alignment: .leading)
                 }
                 .scrollPosition(id: top ?? .constant(nil), anchor: .top)
+                .onAppear { if let current { proxy.scrollTo(current, anchor: .center) } }
                 .onChange(of: current) { _, id in
                     if let id { proxy.scrollTo(id, anchor: .center) }
                 }

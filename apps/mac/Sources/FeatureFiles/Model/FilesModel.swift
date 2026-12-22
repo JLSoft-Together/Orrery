@@ -17,6 +17,7 @@ public final class FilesModel {
     public internal(set) var rootPhase: LoadPhase = .loading
     public internal(set) var openPath: String?
     public private(set) var viewer: ViewerState = .none
+    public internal(set) var focusLine: Int?
     public private(set) var lines: [CodeLine] = []
     public private(set) var matches: [TextMatch] = []
     public private(set) var cursor = 0
@@ -113,6 +114,7 @@ public final class FilesModel {
         editBlock = nil
         openPath = path
         viewer = .loading
+        focusLine = nil
         language = nil
         syntax = nil
         raw = []

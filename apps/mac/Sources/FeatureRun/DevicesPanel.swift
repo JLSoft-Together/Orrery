@@ -106,6 +106,7 @@ public struct DevicesPanel: View {
                     HStack(spacing: Space.md) {
                         KitToggle(L.f("devices.count", shown.count, model.selectedCount), isOn: Binding(get: { model.allSelected }, set: { _ in model.toggleAll() }))
                         Spacer(minLength: 0)
+                        if !embedded { KitButton(L.s("m5.install.button"), icon: .importFile, disabled: model.installTargets.isEmpty, id: "devices-install") { Task { await model.startInstall() } } }
                     }
                     .frame(height: Size.row)
                     .padding(.horizontal, Space.md)

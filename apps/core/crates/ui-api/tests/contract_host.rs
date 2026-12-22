@@ -479,7 +479,7 @@ fn disk_channels_match_the_host() {
         ("ccm:diskmap-children", json!([{}])),
         ("ccm:diskmap-search", json!([{}])),
         ("ccm:diskmap-history", json!([{"limit": 5}])),
-        ("ccm:diskmap-fastscan", json!([{"drive": "C"}])),
+        ("ccm:diskmap-fastscan", json!([{"drive": if cfg!(windows) { "1" } else { "C" }}])),
         ("ccm:diskmap-sizes", json!([{"paths": ["/definitely/not/here"]}])),
         ("ccm:diskmap-dupes", json!([{"under": "bad"}])),
         ("ccm:diskmap-dupes-cancel", json!([])),

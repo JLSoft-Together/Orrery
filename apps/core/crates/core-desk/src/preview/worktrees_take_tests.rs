@@ -22,6 +22,7 @@ fn repo(tag: &str) -> PathBuf {
     let dir = std::env::temp_dir().join(format!("orrery-take-{tag}-{}-{}", std::process::id(), crate::util::now_ms() as u64));
     fs::create_dir_all(&dir).unwrap();
     sh(&dir, &["init", "-q", "-b", "main"]);
+    sh(&dir, &["config", "core.autocrlf", "false"]);
     fs::write(dir.join("f.txt"), "main\n").unwrap();
     sh(&dir, &["add", "-A"]);
     sh(&dir, &["commit", "-q", "-m", "base"]);

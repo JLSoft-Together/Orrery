@@ -106,6 +106,13 @@ Thêm mark e2e cho công tắc, checkbox, nút, rail, ô nhập, thẻ theme.
 - Còn thiếu: `ext-status`, `ext-mcp` vẫn gọi `dir` null, mục project-level của 2 màn này chưa có.
 - Test: win 2604 pass, core 4666 pass, 0 fail; clippy sạch.
 
+## W5. Checkpoint so với cây làm việc (ĐẠT)
+
+- `c7e6e301`: `cp-file-diff` nhận `to:"worktree"`, reply thêm `hash`; `cp-revert-hunk` nhận `expectHash`, lệch thì `changed`; câu tắt checkpoint nói đúng là xoá; thứ tự checkpoint cùng giây ổn định. Win: Turn review có Hunks cho file `M`.
+- Review opus: không high; 2 medium + 4 low, đã sửa ở W5b: revert áp hunk trong bộ nhớ (`hunk_apply.rs`), hash lại sát lúc thay, ghi file tạm + rename atomic, giữ line ending, hash dạng stream theo `fs::metadata`, ref `refs/cp/<13 số>` chỉ tạo mới + thử seq kế.
+- Test: core 4687 pass, win `turn_wt_w5` 10 pass. `ui-api` `contract_preview` `fwp-get` đỏ 1 lần rồi xanh (theo dõi). Chưa rõ test symlink chạy nhánh thật hay nhánh skip trên máy này.
+- Nút Hunks chỉ bật cho file `M`; revert hunk của file mới chưa hỗ trợ.
+
 ## Quyết định chủ nhân
 
 - 22/12: đồng ý build bộ cài release ở W7 (`npm run dist:native -- --win --preview`). Chủ nhân tự bấm cài.
@@ -117,4 +124,5 @@ Thêm mark e2e cho công tắc, checkbox, nút, rail, ô nhập, thẻ theme.
 - Core đổi (W3): `core-desk/src/agent_data/service.rs` tổng files / bytes dùng `fold(0.0)`, hết "-0 files". Cần build lại core.
 - Core đổi (W4b): `core-desk/src/devices/adb_io.rs` `exec_out` gửi lệnh máy thành một chuỗi (`exec_out_words`), sửa mở DB / tải file trong App data. Cần build lại core.
 - Core đổi (W4c, chỉ thêm): `ccm:notes-write` nhận `expectedMtime` tuỳ chọn, mã lỗi mới `conflict`; `ccm:perm-allow` che secret phần hiển thị `diff` / `added`; `core_vm::history::tool_stats::mcp_tool_name` gộp `_` cho tên `claude.ai …`. Cần build lại core; mac có thể gửi `expectedMtime` khi lưu note.
+- Core đổi (W5, chỉ thêm): `ccm:cp-file-diff` nhận `to:"worktree"`, reply thêm `hash` (chỉ dạng mới); `ccm:cp-revert-hunk` nhận `expectHash`, mã lỗi mới `changed`; `cp-state.list` ổn định trong cùng giây; ref `refs/cp/<seq>` 13 chữ số, chỉ tạo mới. Revert giờ áp hunk trong bộ nhớ + rename atomic (không gọi `git apply`), `detail` của `stale` là chuỗi tĩnh. `CheckpointModel.swift` có thể dùng dạng mới. Cần build lại core.
 - App mac nhiều khả năng cũng chưa gọi `host_core::disk::start` sau boot (chỉ shell Tauri cũ gọi), nên Disk báo "Not available". Win sửa ở `apps/win/src/vm/core_source.rs` (start sau boot, stop trước shutdown); mac cần làm tương tự ở phía `ffi-swift` / `apps/mac`.

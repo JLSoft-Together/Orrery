@@ -52,6 +52,32 @@ final class DataSceneTests: XCTestCase {
         }
     }
 
+    func testDiskSun() async {
+        await SceneHarness.run(SceneSpec(id: "disk-sun", themes: [.orreryLight, .orreryDark])) { _, _ in
+            let m = DiskModel(hub: ChannelHub(channels: FakeChannels(DiskFixtures.replies)))
+            await m.reload()
+            m.mode = .sun
+            await m.loadSunKids()
+            return DiskView(model: m)
+        }
+    }
+
+    func testRunShots() async {
+        await SceneHarness.run(SceneSpec(id: "run-shots", themes: [.orreryLight, .orreryDark])) { _, _ in
+            let replies: [String: JSONValue] = [
+                "ccm:dev-variant": .object(["ok": .bool(true)]),
+                "ccm:run-devices": .array([
+                    .object(["id": .string("R5CT41"), "name": .string("Pixel 9"), "platform": .string("android"), "state": .string("ready")]),
+                    .object(["id": .string("emulator-5554"), "name": .string("Tablet API 36"), "platform": .string("android"), "state": .string("ready")]),
+                ]),
+            ]
+            let config = RunConfig(id: "c1", name: "app", type: "android")
+            let m = ShotsModel(hub: ChannelHub(channels: FakeChannels(replies)), root: "/Users/demo/work/app", config: config)
+            await m.load()
+            return ShotsDialog(model: m, actions: RunActions()) {}
+        }
+    }
+
     func testDiskClean() async {
         await SceneHarness.run(SceneSpec(id: "disk-clean", themes: [.orreryLight, .orreryDark])) { _, _ in
             let decode = { (text: String) in try! JSONDecoder().decode(JSONValue.self, from: Data(text.utf8)) }

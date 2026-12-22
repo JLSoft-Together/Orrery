@@ -26,4 +26,6 @@ Invariant:
 
 Test: `Tests/FeatureDiskTests/{DiskTools,DiskRace,Organize,AgentData}Tests.swift` (kênh giả), snapshot `disk-clean`, `disk-organize`, `disk-agent` trong `DataSceneTests`.
 
-Chưa làm: sunburst; dung lượng theo project / session (core `agentdata-scan` chỉ trả nhóm + mục cấp 1).
+Chưa làm: dung lượng theo project / session (core `agentdata-scan` chỉ trả nhóm + mục cấp 1).
+
+Sunburst (chế độ thứ 3 của bản đồ đĩa, MAC-N3): `Sunburst.swift` (bản Swift của `apps/win/src/vm/sunburst.rs`, core-vm chưa có), `SunburstView.swift` (Canvas + legend, VoiceOver dùng bảng thay thế), `DiskModel+Sun.swift` (nạp con của max 6 thư mục lớn, reply cũ bỏ theo `sunEpoch`). Click thư mục thì mở, file hoặc Cmd-click thì chọn.

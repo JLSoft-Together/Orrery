@@ -55,3 +55,5 @@ apps/mac/Sources/FeatureFiles/Model/EditSettle.swift own-timer
 apps/mac/Sources/FeatureAgentTools/Handoff/HandoffResume.swift own-timer
 apps/mac/Sources/FeatureGit/Worktree/WorktreeChecklist.swift own-timer
 apps/mac/Sources/FeatureRun/RunModel+Scan.swift own-timer
+# chờ thiết bị ổn định 2s / app mở 3s trước khi chụp, 1 lần mỗi bước, đóng hộp thoại thì bỏ chụp và trả cài đặt
+apps/mac/Sources/FeatureRun/ShotsModel.swift own-timer

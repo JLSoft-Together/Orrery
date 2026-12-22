@@ -50,3 +50,5 @@ FFI `terminalProblems` (`ffi-swift/src/term_problems.rs`) qua `OrreryBridge/Term
 - `ccm:libs-check` / `libs-vulns` chỉ gọi khi bấm Kiểm tra phiên bản.
 - HTTP: core hỏi confirm, app không hỏi. Header nhạy cảm và cookie che; body và URL không log, không lưu.
 - App confirm: đặt SDK, xoá lịch sử, gửi APK.
+
+Chụp màn hình nhiều thiết bị (MAC-N3): `ShotsModel` / `ShotsDialog` / `ShotsTypes`, menu build của `RunToolbar`. Theo `apps/win/src/features/run/shots*.rs`: max 3 máy Android ready; biến thể khác "Giữ nguyên" hỏi 1 lần rồi `dev-variant` apply -> chụp -> restore; đóng hộp thì vẫn restore và dừng build; "Build, cài rồi chụp" đi qua `run-start buildOnly` -> `dev-install` -> `dev-open-app`. `load` luôn `dev-variant sweep`.

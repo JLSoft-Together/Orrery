@@ -47,6 +47,7 @@ public struct AgentToolsDialog: View {
         case .extensions: ExtensionsPanel(model: model.extensions)
         case .session: SessionPanel(model: model.tools, others: model.others)
         case .handoff: HandoffPanel(model: model.handoff, prompts: prompts) { model.resumeHandoff?(model.root, $0) }
+        case .attach: AttachPanel(model: model.attach, dismiss: close)
         }
     }
 

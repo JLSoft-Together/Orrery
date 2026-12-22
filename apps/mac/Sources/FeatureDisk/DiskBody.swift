@@ -38,7 +38,9 @@ struct DiskBody: View {
             case .ready(let c) where c.items.isEmpty:
                 EmptyState(.folder, title: L.s("disk.emptyTitle"), message: L.s("disk.emptyBody"))
             case .ready(let c):
-                if model.mode == .map {
+                if model.mode == .sun {
+                    SunburstView(model: model)
+                } else if model.mode == .map {
                     TreemapCanvas(
                         cells: { DiskPresentation.cells(c.items, selected: model.selected, size: $0) },
                         onTap: { model.toggle($0) },

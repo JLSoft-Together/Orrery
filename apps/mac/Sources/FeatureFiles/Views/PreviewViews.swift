@@ -39,7 +39,7 @@ struct DocPreviewPane: View {
         case nil:
             ShimmerRows().padding(Space.xl)
         case .invalid:
-            EmptyState(.error, title: L.s("m8.preview.title"), message: L.s("m8.preview.invalidJson"))
+            EmptyState(.error, title: L.s("m8.preview.title"), message: L.s(kind == .yaml ? "m8.preview.invalidYaml" : "m8.preview.invalidJson"))
         case .tooLarge:
             EmptyState(.binary, title: L.s("m8.preview.title"), message: L.s("m8.preview.tooLarge"))
         case .markdown(let blocks, let cut):

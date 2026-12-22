@@ -14,10 +14,11 @@ public enum RunSheet {
     case libs(LibsModel)
     case env(EnvModel)
     case i18n(I18nModel)
+    case shots(ShotsModel)
 }
 
 public enum RunSheetKind: Sendable, CaseIterable {
-    case config, imports, build, apk, check, release, emulators, toolchain, scripts, libs, env, i18n
+    case config, imports, build, apk, check, release, emulators, toolchain, scripts, libs, env, i18n, shots
 }
 
 extension RunModel {
@@ -71,6 +72,10 @@ extension RunModel {
             let m = EnvModel(hub: hub, root: root)
             sheet = .env(m)
             sheetTask = Task { await m.load() }
+        case .shots:
+            let m = ShotsModel(hub: hub, root: root, config: (configs.value ?? []).first { $0.id == configId })
+            sheet = .shots(m)
+            sheetTask = Task { await m.load() }
         case .i18n:
             let m = I18nModel(hub: hub, root: root)
             sheet = .i18n(m)
@@ -83,6 +88,7 @@ extension RunModel {
     }
 
     public func closeSheet() {
+        if case .shots(let m) = sheet { m.close() }
         sheet = nil
     }
 

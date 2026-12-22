@@ -6,6 +6,7 @@ public struct FilesView: View {
     @Bindable var model: FilesModel
     @AppStorage(Prefs.codeWrap) private var wrap = true
     @FocusState private var treeFocus: Bool
+    private let headExtra: AnyView?
 
     public static let splitId = "files"
     public static let splitKey = Shortcut("b", [.command, .option])
@@ -15,7 +16,8 @@ public struct FilesView: View {
         dragPrefix + path + (directory && !path.hasSuffix("/") ? "/" : "")
     }
 
-    public init(model: FilesModel) {
+    public init(model: FilesModel, headExtra: AnyView? = nil) {
+        self.headExtra = headExtra
         self.model = model
     }
 
@@ -179,6 +181,7 @@ public struct FilesView: View {
                 if model.canShowHistory {
                     IconButton(.history, label: L.s("files.m2.history.open"), id: "files-history") { Task { await model.openHistory() } }
                 }
+                headExtra
             }
             .padding(.horizontal, Space.lg)
             .paneHeadHeight()
@@ -212,6 +215,7 @@ public struct FilesView: View {
                         .focusable(model.canEdit)
                         .focusEffectDisabled()
                 }
+                .background { if model.viewer == .text { ReadGotoKeys(model: model) } }
             }
         }
     }
@@ -267,13 +271,19 @@ public struct FilesView: View {
             if let path = model.openPath, RenderRules.isImage(path) {
                 ImageFileView(path: path, root: model.root).id("\(path)|\(size)")
             } else {
-                EmptyState(.binary, title: L.s("files.binary"), message: Self.bytes(size))
+                VStack(spacing: 0) {
+                    EmptyState(.binary, title: L.s("files.binary"), message: Self.bytes(size))
+                    ExternalOpen(model: model)
+                }
             }
         case .tooLarge(let size):
             if let path = model.openPath, RenderRules.isImage(path) {
                 ImageFileView(path: path, root: model.root).id("\(path)|\(size)")
             } else {
-                EmptyState(.binary, title: L.s("files.tooLarge"), message: L.f("files.tooLarge.message", Self.bytes(size), Self.bytes(Int64(FilesModel.readLimit))))
+                VStack(spacing: 0) {
+                    EmptyState(.binary, title: L.s("files.tooLarge"), message: L.f("files.tooLarge.message", Self.bytes(size), Self.bytes(Int64(FilesModel.readLimit))))
+                    ExternalOpen(model: model)
+                }
             }
         case .failed(let f):
             EmptyState(.error, title: L.s("files.failed"), message: L.s(f.messageKey))
@@ -288,5 +298,38 @@ public struct FilesView: View {
 
     static func bytes(_ n: Int64) -> String {
         ByteCountFormatter.string(fromByteCount: n, countStyle: .file)
+    }
+}
+
+struct ReadGotoKeys: View {
+    let model: FilesModel
+
+    var body: some View {
+        ZStack {
+            key(definition: true, modifiers: [])
+            key(definition: false, modifiers: .shift)
+        }
+        .frame(width: 0, height: 0)
+        .opacity(0)
+        .accessibilityHidden(true)
+    }
+
+    private func key(definition: Bool, modifiers: EventModifiers) -> some View {
+        Button(L.s(definition ? "m8.goto.definition" : "m8.goto.usages")) { Task { await model.goto(definition: definition) } }
+            .keyboardShortcut(KeyEquivalent("\u{F70F}"), modifiers: modifiers)
+    }
+}
+
+struct ExternalOpen: View {
+    let model: FilesModel
+
+    var body: some View {
+        if model.canOpenExternal {
+            VStack(spacing: Space.sm) {
+                KitButton(L.s("files.external"), icon: .jump, id: "files-external") { Task { await model.openExternal() } }
+                if let key = model.externalNote { InlineNote(L.s(key), tone: .status(.error), icon: .error) }
+            }
+            .padding(Space.xl)
+        }
     }
 }

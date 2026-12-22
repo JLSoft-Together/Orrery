@@ -38,3 +38,4 @@ Tách từ `lookup-native.md`. Path tính từ gốc repo.
 | Backup pref mac, turn review theo session, che secret diff, problem bar config custom, hoàn tác xoá checklist (M13a) | `apps/mac/Sources/FeatureSettings/Recovery/PagePrefs.swift`, `FeatureGit/Checkpoints/{TurnReviewDialog,DiffMask}.swift`, `FeatureRun/RunModel+Scan.swift`; `mac-git-checkpoint.md`, `mac-run.md`, `mac-settings-setup.md` |
 | Xem trước layout / drawable Android, ảnh, Flutter trong pane Files mac (M13b) | `apps/mac/Sources/FeatureFiles/Model/{RenderRules,RenderPreviewModel,PreviewImage,FlutterPreviewModel}.swift`, `FeatureFiles/Views/{RenderPreviewPane,RenderResultViews,FlutterPreviewPane}.swift` (`mac-preview.md`) |
 | Run: công cụ dự án, panel HTTP (MAC-N1) | `FeatureRun/ToolDialogs.swift` (`mac-run.md`) |
+| MAC-N3: sunburst, F12, YAML, chụp máy, đính kèm | `mac-{disk,code-nav,run,agent-tools}.md` |

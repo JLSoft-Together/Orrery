@@ -257,5 +257,8 @@
   "run.apk.err.offline": "Core chưa sẵn sàng.",
   "run.apk.err.notFound": "Phiên chạy không còn.",
   "run.apk.err.limit": "Đề nghị quá nhiều, thử lại sau.",
-  "run.apk.err.other": "APK chưa được gửi."
+  "run.apk.err.other": "APK chưa được gửi.",
+  "run.cfg.sharedWarnTitle": "Đừng để secret trong config chia sẻ",
+  "run.cfg.sharedWarn": "Giá trị env được lưu dạng chữ thường trong thư mục project.",
+  "run.cfg.changedOutside": "Config đã đổi bên ngoài app. Chưa lưu. Bấm Nạp lại."
 }

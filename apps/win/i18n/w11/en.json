@@ -257,5 +257,8 @@
   "run.apk.err.offline": "Core is not ready.",
   "run.apk.err.notFound": "The run session is gone.",
   "run.apk.err.limit": "Too many offers, try again soon.",
-  "run.apk.err.other": "The APK was not sent."
+  "run.apk.err.other": "The APK was not sent.",
+  "run.cfg.sharedWarnTitle": "Do not put secrets in a shared config",
+  "run.cfg.sharedWarn": "Env values are saved as plain text in the project folder.",
+  "run.cfg.changedOutside": "Config changed outside the app. Nothing saved. Press Reload."
 }

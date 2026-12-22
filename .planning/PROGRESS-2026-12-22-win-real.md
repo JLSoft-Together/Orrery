@@ -28,9 +28,21 @@ Core có thêm, cần build lại:
 - `ccm:cp-file-diff` không có `to`: so với cây làm việc, trả thêm `seen`. `ccm:cp-revert-hunk` nhận thêm `from` + `seen`; lỗi thêm `stale`, `whole`, `unknown`. Lời gọi cũ giữ nguyên.
 - `mask_hook_text` che thêm giá trị JSON có tên khoá nhạy cảm (`"API_TOKEN": "..."`). Dùng chung cho hộp hỏi hook, `perm-allow`, `perm-deny`, handoff, thông báo đẩy, báo lỗi.
 
+## Đợt 2 (2026-12-23)
+
+- Dọn worktree (`features/worktree/cleanup.rs`): project có lệnh cleanup thì hiện lệnh trước, bấm "Chạy rồi xoá" mới chạy. Lệnh lỗi, hết giờ, hoặc đã đổi so với lúc xem thì dừng và không xoá worktree nào. Lệnh cleanup đã chạy trước chỗ dừng thì không hoàn tác được. Thay quyết định 2026-12-21 trong `DECISIONS.md`.
+- Hook trong Settings lấy project của tab đang mở ở Workspace (`ExtensionsView::set_project`), có dòng ghi rõ lấy từ thư mục nào.
+- Ghi chú: gửi `expectedMtime`, file đã đổi ở nơi khác thì không ghi, tải lại và giữ dòng vừa gõ.
+- Test: `apps/win` lib 1440, suite 1029 đạt, clippy sạch. `core-desk` + `ui-api`: 1703 đạt, 5 lỗi nằm trong 19 lỗi có sẵn ở trên. Chưa xem giao diện mới bằng mắt.
+
+Báo máy mac, core đổi thêm:
+
+- `ccm:notes-write` nhận `expectedMtime` (số, hoặc `null` khi chưa có file); lệch thì `stale`. Không gửi thì như cũ.
+- `ccm:wt-cleanup`: `.orrery/worktree.json` hỏng hoặc `cleanup` sai kiểu thì trả `config`, trước đây coi như không có lệnh.
+- Bỏ thay đổi một rename đã stage (`changes::discard_file`) giờ trả lại tên cũ; tên cũ đang có file mới thì giữ file đó.
+- `extensions/commands.rs::show_command` che cả secret bị escape trong JSON.
+
 ## Còn lại
 
-- Dọn worktree không chạy lệnh cleanup của project: cần chủ nhân chọn chạy lúc nào, lỗi thì có xoá tiếp không.
-- Hook không kèm `dir`: cửa sổ Settings không có project hiện tại, cần chọn cách chỉ project.
-- `notes-write` chưa có `expectedMtime`.
-- Core `discard_file` với rename đã stage: tên cũ vẫn ở trạng thái đã xoá trong index.
+- W0 tới W4, W7, W8 trên máy Windows.
+- Các mục core trong handoff chưa làm: `write_with_backup`, `apply_pending`, `scrub_json`, câu hỏi cấp thư mục, cờ "đã gỡ" của `dev-reinstall`, huỷ tải bộ dựng Layout, câu hỏi tắt relay.

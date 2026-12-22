@@ -20,6 +20,7 @@ public struct CodeView: View {
     let currentMark: Range<Int>?
     let minimap: Bool
     var preset: [MinimapModel.Band]?
+    @Environment(\.codeMinimap) private var allowsMinimap
     var hideWhenShort = true
 
     @State private var top: Int?
@@ -44,7 +45,7 @@ public struct CodeView: View {
             HStack(spacing: 0) {
                 CodeLines(lines, style: style, current: current, currentMark: currentMark, top: $top) { _ in EmptyView() }
                     .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height = $0 }
-                if minimap, !shownBands.isEmpty, !(hideWhenShort && MinimapModel.fits(count: lines.count, rowHeight: Dim.CodeView.row, viewportHeight: height)) {
+                if minimap, allowsMinimap, !shownBands.isEmpty, !(hideWhenShort && MinimapModel.fits(count: lines.count, rowHeight: Dim.CodeView.row, viewportHeight: height)) {
                     Minimap(bands: shownBands, count: lines.count, visible: MinimapModel.visible(top: top ?? 0, viewportHeight: height, rowHeight: Dim.CodeView.row, count: lines.count)) { top = $0 }
                         .hairline(.leading)
                 }
@@ -56,4 +57,8 @@ public struct CodeView: View {
             bands = await Task.detached(priority: .utility) { MinimapModel.bands(rows) }.value
         }
     }
+}
+
+extension EnvironmentValues {
+    @Entry public var codeMinimap: Bool = true
 }

@@ -80,8 +80,6 @@ struct AppearancePage: View {
             KitSwitch(L.s("set.footerSys"), id: "settings-footer-sys", isOn: Bindable(model.appearance).footerSys)
         }
         .settingsFlash(model.flash == "footerSys")
-        PrefChoiceRow(model: model, id: "fileIcons") { L.s($0 == "atom" ? "settings.fileIconsAtom" : "settings.fileIconsSimple") }
-        PrefFlagRow(model: model, id: "dust")
     }
 
     private func fontField(_ kind: FontKind, selection: Binding<String>) -> some View {

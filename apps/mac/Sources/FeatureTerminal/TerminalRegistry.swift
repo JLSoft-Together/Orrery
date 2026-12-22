@@ -15,6 +15,7 @@ public final class TerminalRegistry {
     var checks: [String: CheckRun] = [:]
     public var hub: (any TerminalHub)?
     public var theme: ThemeStore?
+    public let problemScan = TermProblemScanner()
     public var onPaneReady: (@MainActor (String) -> Void)?
     public var onMarks: (@MainActor (String) -> Void)?
     public var onWake: (@MainActor (String) -> Void)?
@@ -80,6 +81,11 @@ public final class TerminalRegistry {
         TermTheme.applyFont(size: fontSize, to: v)
         v.optionAsMetaKey = false
         apply(palette, to: v, id: tabId)
+        v.requestedCwd = cwd
+        v.onOutput = { [weak self, weak v] in
+            guard let self, let v, self.views[tabId] === v else { return }
+            self.problemScan.output(tabId, view: v)
+        }
         v.onReady = { [weak self] in self?.onPaneReady?(tabId) }
         v.onMarks = { [weak self] in self?.onMarks?(tabId) }
         v.onWake = { [weak self] in self?.wake(tabId) }
@@ -241,6 +247,7 @@ public final class TerminalRegistry {
         checks.removeValue(forKey: tabId)?.finish(nil)
         historySeen[tabId] = nil
         freqModels[tabId] = nil
+        problemScan.close(tabId)
         guard let v = views.removeValue(forKey: tabId) else { return }
         applied[tabId] = nil
         if let local = v as? LocalProcessTerminalView { local.terminate() }

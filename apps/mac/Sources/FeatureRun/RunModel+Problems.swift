@@ -1,3 +1,4 @@
+import OrreryBridge
 import Foundation
 
 extension RunModel {
@@ -10,5 +11,11 @@ extension RunModel {
 
     private static func problemKey(_ p: BuildProblem) -> String {
         "\(p.file.lowercased()):\(p.line):\(p.message.trimmingCharacters(in: .whitespaces))"
+    }
+
+    public func setTerminalProblems(_ found: [TerminalProblem]) {
+        problems.setTerminal(found.map {
+            BuildProblem(file: $0.file, line: $0.line, col: $0.col, message: mask($0.message), severity: $0.severity)
+        })
     }
 }

@@ -113,6 +113,7 @@ public struct WorkspaceHooks {
     public var closeTabs: (([String]) -> Void)?
     public var reloadMcp: (PaneTab) -> Void = { _ in }
     public var ownsPane: (PaneTab) -> Bool = { _ in true }
+    public var compact: (PaneTab) -> (() -> Void)? = { _ in nil }
 
     public init(
         header: @escaping (PaneTab) -> PaneHeaderInfo, tabStatus: @escaping (PaneTab) -> SessionStatus?,

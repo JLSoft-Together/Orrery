@@ -1,6 +1,468 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "agentChoice.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Choose the receiving agent" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Chọn agent nhận" } }
+      }
+    },
+    "agentChoice.body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Several agents are open. The content goes into the input line of the one you pick. Nothing is submitted." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đang mở nhiều agent. Nội dung điền vào dòng nhập của agent bạn chọn. Không tự gửi." } }
+      }
+    },
+    "agentChoice.none": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "No agent pane is open." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Không có pane agent nào đang mở." } }
+      }
+    },
+    "agentChoice.fill": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Fill" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Điền" } }
+      }
+    },
+    "cmd.devTools": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Dev tools" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Công cụ dev" } }
+      }
+    },
+    "devtools.input": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Paste text here" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Dán chữ vào đây" } }
+      }
+    },
+    "devtools.local": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Runs on this machine only, nothing is sent" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Chạy trên máy này, không gửi đi đâu" } }
+      }
+    },
+    "devtools.mode": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Mode" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Chế độ" } }
+      }
+    },
+    "devtools.tool.jwt": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "JWT" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "JWT" } }
+      }
+    },
+    "devtools.tool.base64": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Base64" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Base64" } }
+      }
+    },
+    "devtools.tool.url": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "URL" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "URL" } }
+      }
+    },
+    "devtools.tool.time": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Time" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Giờ" } }
+      }
+    },
+    "devtools.tool.count": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Count" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đếm" } }
+      }
+    },
+    "devtools.tool.uuid": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "UUID" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "UUID" } }
+      }
+    },
+    "devtools.encode": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Encode" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Mã hoá" } }
+      }
+    },
+    "devtools.decode": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Decode" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Giải mã" } }
+      }
+    },
+    "devtools.uuid.v4": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "v4" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "v4" } }
+      }
+    },
+    "devtools.uuid.v7": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "v7" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "v7" } }
+      }
+    },
+    "devtools.uuid.again": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "New set" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Tạo lại" } }
+      }
+    },
+    "devtools.uuid.list": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "UUIDs" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "UUID" } }
+      }
+    },
+    "devtools.copyOf": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Copy %@" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Sao chép %@" } }
+      }
+    },
+    "devtools.hint.jwt": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Paste a JWT to decode its header and payload" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Dán JWT để giải mã header và payload" } }
+      }
+    },
+    "devtools.hint.base64": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Type text to encode or paste base64 to decode" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Gõ chữ để mã hoá hoặc dán base64 để giải mã" } }
+      }
+    },
+    "devtools.hint.url": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Type text to percent-encode or decode" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Gõ chữ để mã hoá hoặc giải mã URL" } }
+      }
+    },
+    "devtools.hint.count": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Paste text to count characters, words, lines and bytes" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Dán chữ để đếm ký tự, từ, dòng và byte" } }
+      }
+    },
+    "devtools.hint.time": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Epoch seconds, millis or a date" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Epoch giây, mili giây hoặc ngày" } }
+      }
+    },
+    "devtools.hint.uuid": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "How many (1 to 100)" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Bao nhiêu cái (1 tới 100)" } }
+      }
+    },
+    "devtools.jwt.header": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Header" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Header" } }
+      }
+    },
+    "devtools.jwt.payload": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Payload" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Payload" } }
+      }
+    },
+    "devtools.jwt.state": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Expiry" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Hạn" } }
+      }
+    },
+    "devtools.jwt.valid": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Not expired" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Chưa hết hạn" } }
+      }
+    },
+    "devtools.jwt.expired": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Expired" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đã hết hạn" } }
+      }
+    },
+    "devtools.jwt.notYet": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Not valid yet" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Chưa tới hạn dùng" } }
+      }
+    },
+    "devtools.jwt.noExp": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "No exp claim" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Không có exp" } }
+      }
+    },
+    "devtools.jwt.invalid": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Not a valid JWT" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "JWT không hợp lệ" } }
+      }
+    },
+    "devtools.b64.std": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Standard" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Chuẩn" } }
+      }
+    },
+    "devtools.b64.url": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "URL safe" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "An toàn cho URL" } }
+      }
+    },
+    "devtools.b64.invalid": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Not valid base64 text" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Base64 không hợp lệ" } }
+      }
+    },
+    "devtools.url.invalid": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Not valid percent encoding" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Mã URL không hợp lệ" } }
+      }
+    },
+    "devtools.out.text": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Text" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Chữ" } }
+      }
+    },
+    "devtools.out.encoded": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Encoded" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đã mã hoá" } }
+      }
+    },
+    "devtools.time.seconds": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Epoch seconds" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Epoch giây" } }
+      }
+    },
+    "devtools.time.millis": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Epoch millis" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Epoch mili giây" } }
+      }
+    },
+    "devtools.time.iso": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "ISO 8601" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "ISO 8601" } }
+      }
+    },
+    "devtools.time.utc": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "UTC" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "UTC" } }
+      }
+    },
+    "devtools.time.local": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Local" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Giờ máy" } }
+      }
+    },
+    "devtools.time.invalid": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Cannot read this time" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Không đọc được thời gian này" } }
+      }
+    },
+    "devtools.count.chars": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Characters" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Ký tự" } }
+      }
+    },
+    "devtools.count.words": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Words" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Từ" } }
+      }
+    },
+    "devtools.count.lines": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Lines" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Dòng" } }
+      }
+    },
+    "devtools.count.bytes": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Bytes (UTF-8)" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Byte (UTF-8)" } }
+      }
+    },
+    "bulk.group": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Merge into one tab" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Gộp thành 1 tab" } }
+      }
+    },
+    "bulk.ungroup": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Split tabs apart" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Tách tab" } }
+      }
+    },
+    "bulk.clear": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Clear selection" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Bỏ chọn" } }
+      }
+    },
+    "rail.menu.moveTo": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Move to tab %d: %@" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Chuyển sang tab %d: %@" } }
+      }
+    },
+    "rail.menu.moveOut": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Move out to its own tab" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Tách ra thành tab riêng" } }
+      }
+    },
+    "compact.busy": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "The agent is working. Wait until the turn ends before you compact." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Agent đang chạy. Chờ hết lượt rồi mới compact." } }
+      }
+    },
+    "compact.hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Each button only fills the pane input. You press Enter yourself." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Mỗi nút chỉ điền vào ô nhập của pane. Bạn tự bấm Enter." } }
+      }
+    },
+    "compact.handoff": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Fill handoff prompt" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Điền prompt handoff" } }
+      }
+    },
+    "compact.slash": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Fill /compact" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Điền /compact" } }
+      }
+    },
+    "compact.prompt": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Write a handoff to %@: current state, what is done, next steps with exact commands, open questions. Then stop." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Viết handoff vào %@: trạng thái hiện tại, việc đã làm, bước tiếp theo có lệnh cụ thể, câu hỏi còn treo. Xong thì dừng." } }
+      }
+    },
+    "compact.resume": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Fill resume line" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Điền dòng resume" } }
+      }
+    },
+    "compact.empty": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "HANDOFF files in the project .planning folder show up here." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "File HANDOFF trong thư mục .planning của project hiện ở đây." } }
+      }
+    },
+    "compact.failed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "This pane did not take the text. Open the pane in Orrery and try again." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Pane này không nhận chữ. Mở pane trong Orrery rồi thử lại." } }
+      }
+    },
+    "compact.menu": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Compact and handoff" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Compact và handoff" } }
+      }
+    },
+    "compact.sources": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Context sources" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Nguồn context" } }
+      }
+    },
     "drop.noTerminal": {
       "extractionState": "manual",
       "localizations": {

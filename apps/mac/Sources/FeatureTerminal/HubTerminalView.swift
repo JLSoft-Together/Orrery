@@ -16,6 +16,10 @@ public final class HubTerminalView: TerminalView, TerminalViewDelegate, KeyReser
     let prompt = PromptTracker()
     private(set) var grid: (cols: Int, rows: Int)?
     private(set) var cwd: String?
+    var requestedCwd: String?
+    private(set) var submits = 0
+    private(set) var submitRow = 0
+    var onOutput: (@MainActor () -> Void)?
     var isShell = true
     var parked = false
     var onReady: (@MainActor () -> Void)?
@@ -71,7 +75,7 @@ public final class HubTerminalView: TerminalView, TerminalViewDelegate, KeyReser
             self.spawned = what.spawned
             if case .shell = what { self.isShell = true } else { self.isShell = false }
             let size = self.terminalDimensions
-            let feeder = PaneFeed(view: self, prompt: self.prompt)
+            let feeder = PaneFeed(view: self, prompt: self.prompt) { [weak self] in self?.onOutput?() }
             self.feeder = feeder
             guard let session = await hub.openHot(what, cols: size.cols, rows: size.rows, paneId: feeder.open()) else {
                 feeder.close()
@@ -108,6 +112,7 @@ public final class HubTerminalView: TerminalView, TerminalViewDelegate, KeyReser
         case .data(let bytes):
             prompt.feed(bytes[...])
             feed(byteArray: bytes[...])
+            onOutput?()
         case .exit:
             end(nil)
         case .gone, .closed:
@@ -157,6 +162,10 @@ public final class HubTerminalView: TerminalView, TerminalViewDelegate, KeyReser
 
     public func send(source: TerminalView, data: ArraySlice<UInt8>) {
         guard phase != .ended else { return }
+        if data.contains(13), let row = scanCursorRow {
+            submits += 1
+            submitRow = row
+        }
         guard let pane, phase == .live else {
             pending.append(contentsOf: data)
             return

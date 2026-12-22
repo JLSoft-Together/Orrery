@@ -9,7 +9,7 @@ struct PaletteHintChip: View {
         Button { app.perform(.palette) } label: {
             HStack(spacing: Space.sm) {
                 KitText(L.s("cmd.palette"), .small, tone: .secondary)
-                KeyHint(CommandId.palette.shortcut!)
+                if app.settings.prefs.flag("keyHints") { KeyHint(CommandId.palette.shortcut!) }
             }
             .contentShape(Rectangle())
         }

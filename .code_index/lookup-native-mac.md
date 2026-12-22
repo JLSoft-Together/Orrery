@@ -40,3 +40,4 @@ Tách từ `lookup-native.md`. Path tính từ gốc repo.
 | Xem trước layout / drawable Android, ảnh, Flutter trong pane Files mac (M13b) | `apps/mac/Sources/FeatureFiles/Model/{RenderRules,RenderPreviewModel,PreviewImage,FlutterPreviewModel}.swift`, `FeatureFiles/Views/{RenderPreviewPane,RenderResultViews,FlutterPreviewPane}.swift` (`mac-preview.md`) |
 | Run: công cụ dự án, panel HTTP (MAC-N1) | `FeatureRun/ToolDialogs.swift` (`mac-run.md`) |
 | MAC-N4: trả lời chữ Inbox, kéo tệp Finder vào terminal, công tắc thông báo -> core, menu Mở bên cạnh / Finder | `Router/AppModel+{NotifySync,FileDrop,Beside}.swift`, `FeatureInbox/Model/InboxModel.swift` (`mac-rail-shell.md`) |
+| MAC-N6: Compact, quét lỗi terminal, công cụ dev, menu rail nhóm, notify mirror, công tắc chết, chọn agent khi thả tệp | `mac-n6.md` |

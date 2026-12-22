@@ -13,6 +13,9 @@ extension AppModel {
         for id in ThemeId.allCases {
             items.append(PaletteItem(id: "theme.\(id.rawValue)", title: L.s("cmd.theme"), subtitle: id.label, icon: .theme) { [weak self] in self?.theme.id = id })
         }
+        if let tab = focusedAgentPane {
+            items.append(PaletteItem(id: "agent.compact", title: L.s("compact.menu"), icon: .run) { [weak self] in self?.openCompact(tab: tab) })
+        }
         return items
     }
 

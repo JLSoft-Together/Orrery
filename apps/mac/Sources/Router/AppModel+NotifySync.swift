@@ -1,6 +1,11 @@
 import OrreryBridge
 
 extension AppModel {
+    func mirrorNotifyPrefs() {
+        guard let value = monitor.state.notify else { return }
+        settings.prefs.mirrorNotify(value)
+    }
+
     func syncNotifyPrefs() {
         let prefs = settings.prefs
         prefs.onNotifyChange = { [weak self] in self?.syncNotifyPrefs() }

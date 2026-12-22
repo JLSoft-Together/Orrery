@@ -101,6 +101,7 @@ public final class CodeEditorModel {
 }
 
 public struct CodeEditor: View {
+    @Environment(\.codeMinimap) private var allowsMinimap
     @Environment(ThemeStore.self) private var theme
     let model: CodeEditorModel
     let wrap: Bool

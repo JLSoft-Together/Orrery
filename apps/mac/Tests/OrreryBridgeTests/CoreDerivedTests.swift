@@ -10,7 +10,7 @@ final class CoreDerivedTests: XCTestCase {
         FrameDto(
             rev: rev, baseRev: rev - 1, full: full, stale: stale, urgent: false, slices: 0, terminals: terminals, terminalsRemoved: removed,
             terminalOrder: order, agents: [], agentsRemoved: [], links: [], linksRemoved: [], activityAppended: 0, header: header,
-            rail: rail, tree: tree, statusBar: statusBar, inbox: inbox, usage: nil, entities: entities
+            rail: rail, tree: tree, statusBar: statusBar, inbox: inbox, usage: nil, entities: entities, notify: nil
         )
     }
 

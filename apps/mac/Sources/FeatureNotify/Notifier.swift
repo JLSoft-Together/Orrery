@@ -77,6 +77,7 @@ public final class Notifier {
     public var appActive: () -> Bool
     public var groupEnabled: () -> Bool
     public var levelAllows: (NotifyEvent) -> Bool
+    public var chime: () -> Void = {}
 
     public init(poster: any NotificationPoster, policy: NotifyPolicy = NotifyPolicy(), enabled: @escaping () -> Bool = { true }, appActive: @escaping () -> Bool = { false }, groupEnabled: @escaping () -> Bool = { true }, levelAllows: @escaping (NotifyEvent) -> Bool = { _ in true }, postTimeout: Duration = .seconds(5)) {
         self.poster = poster
@@ -92,7 +93,9 @@ public final class Notifier {
     public func observe(_ inputs: [NotifyInput], now: Date = Date()) -> [OutgoingNotification] {
         let events = tracker.events(inputs)
         expireGroup(now: now)
-        guard enabled(), !appActive() else { return [] }
+        let banner = enabled() && !appActive()
+        if events.contains(where: { $0.kind == .waiting || ($0.kind == .security && !banner) }) { chime() }
+        guard banner else { return [] }
         var out: [OutgoingNotification] = []
         let useGroup = groupEnabled()
         for e in events {

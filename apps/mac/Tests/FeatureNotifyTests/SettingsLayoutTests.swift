@@ -19,7 +19,7 @@ final class SettingsLayoutTests: XCTestCase {
             XCTAssertFalse(SettingsRegistry.index.filter { $0.page == p }.isEmpty, p.id)
         }
         XCTAssertTrue(SettingsRegistry.advancedIds(.shortcuts).isEmpty)
-        XCTAssertEqual(Set(SettingsRegistry.advancedIds(.appearance)), ["motion", "clearTerm", "stars", "starsPanels", "footerSys", "fileIcons", "dust"])
+        XCTAssertEqual(Set(SettingsRegistry.advancedIds(.appearance)), ["motion", "clearTerm", "stars", "starsPanels", "footerSys"])
         XCTAssertEqual(SettingsRegistry.advancedIds(.connect), ["github"])
     }
 
@@ -91,14 +91,14 @@ final class SettingsLayoutTests: XCTestCase {
 
     func testJumpToAdvancedEntryOpensAdvanced() {
         let m = model()
-        XCTAssertFalse(m.isAdvancedOpen(.notify))
-        m.jump(SettingsRegistry.entry("budget")!)
-        XCTAssertEqual(m.page, .notify)
-        XCTAssertTrue(m.isAdvancedOpen(.notify))
-        m.jump(SettingsRegistry.entry("sound")!)
-        XCTAssertTrue(m.isAdvancedOpen(.notify))
-        m.toggleAdvanced(.notify)
-        XCTAssertFalse(m.isAdvancedOpen(.notify))
+        XCTAssertFalse(m.isAdvancedOpen(.agents))
+        m.jump(SettingsRegistry.entry("dim")!)
+        XCTAssertEqual(m.page, .agents)
+        XCTAssertTrue(m.isAdvancedOpen(.agents))
+        m.jump(SettingsRegistry.entry("clickMenu")!)
+        XCTAssertTrue(m.isAdvancedOpen(.agents))
+        m.toggleAdvanced(.agents)
+        XCTAssertFalse(m.isAdvancedOpen(.agents))
     }
 
     func testNavigateDeepLinkOldIds() {

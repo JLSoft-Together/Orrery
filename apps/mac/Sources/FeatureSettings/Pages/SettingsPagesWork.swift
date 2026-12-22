@@ -15,10 +15,6 @@ struct TerminalPage: View {
             }
             .settingsFlash(model.flash == "termFont")
             PrefFlagRow(model: model, id: "shell")
-            PrefFlagRow(model: model, id: "shellDone", enabled: prefs.flag("shell"))
-            if prefs.flag("shell") && prefs.flag("shellDone") {
-                PrefCountRow(model: model, id: "shellDoneSeconds", label: PrefLabels.seconds)
-            }
         }
         SetGroup(L.s("set.workspace.editor")) {
             PrefChoiceRow(model: model, id: "autoSave") { L.s("settings.autoSaveMode.\($0)") }
@@ -28,9 +24,7 @@ struct TerminalPage: View {
             PrefFlagRow(model: model, id: "minimap")
         }
         SetAdvanced(model: model, page: .terminal) {
-            PrefFlagRow(model: model, id: "agentShim")
             PrefFlagRow(model: model, id: "freqCommands")
-            PrefFlagRow(model: model, id: "devPreviewAutoOpen")
         }
     }
 }
@@ -64,7 +58,6 @@ struct AgentsPage: View {
         StatusLine(store: model.channels)
         SetAdvanced(model: model, page: .agents) {
             PrefFlagRow(model: model, id: "dim")
-            PrefFlagRow(model: model, id: "foldMerged")
         }
     }
 }

@@ -26,19 +26,14 @@ enum SettingsIndex {
         SettingsEntry("stars", .appearance, "mist.settings.stars", detail: "set2.short.stars", long: "themeV95.starsHint", words: "stars sao galaxy", advanced: true),
         SettingsEntry("starsPanels", .appearance, "themeV95.starsPanels", detail: "set2.short.starsPanels", long: "themeV95.starsPanelsHint", words: "stars panels sao trong panel", advanced: true),
         SettingsEntry("footerSys", .appearance, "set.footerSys", detail: "set.footerSysHint", words: "footer cpu ram he thong chan", advanced: true),
-        .pref("fileIcons", .appearance, advanced: true, words: "icon explorer atom"),
-        .pref("dust", .appearance, advanced: true, words: "bui tan bien hieu ung"),
     ]
 
     static let terminal: [SettingsEntry] = [
         SettingsEntry("termFont", .terminal, "settings.fontSize", detail: "settings.fontSize.detail", words: "font chu terminal size co chu"),
         .pref("shell", .terminal, words: "shell marks danh dau lenh"),
-        .pref("shellDone", .terminal, words: "lenh xong command done"),
         .pref("autoSave", .terminal, words: "auto save tu luu editor"),
         .pref("minimap", .terminal, words: "minimap ban thu nho"),
-        .pref("agentShim", .terminal, advanced: true, words: "claude codex resume shim"),
         .pref("freqCommands", .terminal, advanced: true, words: "lenh hay dung frequent"),
-        .pref("devPreviewAutoOpen", .terminal, advanced: true, words: "dev server browser preview"),
     ]
 
     static let agents: [SettingsEntry] = [
@@ -52,7 +47,6 @@ enum SettingsIndex {
         .pref("compactAuto", .agents, words: "compact handoff"),
         .pref("secretGuard", .agents, words: "secret bi mat commit push"),
         .pref("dim", .agents, advanced: true, words: "lam mo pane"),
-        .pref("foldMerged", .agents, advanced: true, words: "merge rail gom"),
     ]
 
     static let notify: [SettingsEntry] = [
@@ -67,9 +61,6 @@ enum SettingsIndex {
         .pref("break", .notify, words: "nghi giai lao break nhac"),
         .pref("idle", .notify, words: "idle bo quen ranh"),
         .pref("stuck", .notify, words: "stuck ket treo"),
-        .pref("contextWarn", .notify, advanced: true, words: "context token canh bao"),
-        .pref("costWarn", .notify, advanced: true, words: "cost chi phi mau"),
-        .pref("budget", .notify, advanced: true, words: "budget ngan sach chi phi"),
     ]
 
     static let connect: [SettingsEntry] = [

@@ -51,6 +51,7 @@ public struct RunProblems: Equatable, Sendable {
     }
 
     private(set) var slots: [Slot] = []
+    private(set) var terminal: [BuildProblem] = []
 
     public init() {}
 
@@ -127,10 +128,16 @@ public struct RunProblems: Equatable, Sendable {
             for p in s.parsed where !out.contains(p) { out.append(p) }
             for p in s.scanned where !out.contains(where: p.samePlace) { out.append(p) }
         }
+        for p in terminal where Self.under(p.file, root) && !out.contains(where: p.samePlace) { out.append(p) }
         return out.sorted { ($0.isError ? 0 : 1) < ($1.isError ? 0 : 1) }
     }
 
+    public mutating func setTerminal(_ found: [BuildProblem]) {
+        if found != terminal { terminal = found }
+    }
+
     public mutating func clear(under root: String) {
+        terminal.removeAll { Self.under($0.file, root) }
         for i in slots.indices where Self.under(slots[i].cwd, root) { slots[i].reset() }
     }
 }

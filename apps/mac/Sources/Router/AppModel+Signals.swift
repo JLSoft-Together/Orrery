@@ -67,9 +67,11 @@ extension AppModel {
                 for r in snoozable { self?.snooze(r, minutes: 15) }
             })
         }
+        out += regroupBulkEntries(refs)
         out.append(MenuEntry(id: "closeAll", title: L.f("bulk.close", tabs.count), icon: .close, disabled: tabs.isEmpty, destructive: true, separatorBefore: true) { [weak self] in
             self?.requestCloseTabs(tabs.map(\.id), sessions: refs.count)
         })
+        out.append(MenuEntry(id: "clearSelection", title: L.s("bulk.clear"), icon: .close) { [weak self] in self?.rail.clearSelection() })
         return out
     }
 

@@ -196,6 +196,8 @@ mod pages_op9;
 mod palette_orca8;
 #[path = "../palette_win.rs"]
 mod palette_win;
+#[path = "../prefs_seed.rs"]
+mod prefs_seed;
 #[path = "../problem_sources.rs"]
 mod problem_sources;
 #[path = "../rail_orca4.rs"]

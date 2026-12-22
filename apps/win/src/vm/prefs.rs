@@ -76,6 +76,7 @@ pub struct Prefs {
     pub tips_state: Option<String>,
     #[serde(rename = "ccm.cmdhist.removed", deserialize_with = "or_default")]
     pub cmd_removed: BTreeMap<String, Vec<u64>>,
+    pub legacy_seeded: bool,
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
@@ -190,6 +191,7 @@ impl Default for Prefs {
             shortcuts: None,
             tips_state: None,
             cmd_removed: BTreeMap::new(),
+            legacy_seeded: false,
         }
     }
 }

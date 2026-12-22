@@ -19,6 +19,18 @@ impl PrefsStore {
     pub fn memory(prefs: Prefs) -> PrefsStore {
         PrefsStore { prefs, dir: None, save_pending: false }
     }
+
+    pub fn seed_with(&mut self, f: impl FnOnce(&mut Prefs) -> bool) -> bool {
+        let Some(dir) = self.dir.clone() else { return false };
+        if !f(&mut self.prefs) {
+            return false;
+        }
+        self.prefs = std::mem::take(&mut self.prefs).sanitized();
+        if let Err(e) = prefs::save_to(&dir, &self.prefs) {
+            eprintln!("orrery-win: prefs not saved: {e}");
+        }
+        true
+    }
 }
 
 pub fn get(cx: &App) -> &Prefs {

@@ -9,7 +9,7 @@ const LEVELDB_SUB: [&str; 4] = ["EBWebView", "Default", "Local Storage", "leveld
 
 #[path = "prefs_boot_import.rs"]
 mod import;
-pub use import::{import_into, ImportStep};
+pub use import::{import_into, seed_values, ImportStep, Seed};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Platform {

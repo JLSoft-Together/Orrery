@@ -2,7 +2,6 @@
 
 
 
-- 2026-12-21 MAC-B16E: Git Log watch (FSEvents tick -> refreshIfMoved) + refs / J K / F7 xác nhận có test; launcher ghim Recent (`ccm.mac.launch.pinned.v1`), Dev URL / Trình duyệt mở bằng NSWorkspace chỉ http / https (`LaunchWebURL`); starsPanels mặc định tắt đã đúng; mac-b16e.md
 - 2026-12-21 MAC-B16B: xoá data / ghi prefs / import / xoá file chỉ 1 NSAlert core (ghi tên thiết bị + serial + pkg, `Text::who`), bỏ ConfirmCard; menu giả lập gắn Devices, URL mở bằng NSWorkspace chỉ http / https (`BrowserLink`); mac-devices-tools.md
 - 2026-12-21 MAC-B16A: NTF-003 pref `ccm.notify.group` (mặc định bật) + RAIL-018 mức thông báo project (all / waiting / off) trong menu rail, ffi `notify_level_*`, `MenuEntry.checked`; mac-notify-level.md
 - 2026-12-21 WP-02.21 B16D: core-vm editor::{encoding, session, minimap}, json_tree::parse_tree (YAML), golden phần 2; core-vm-files.md
@@ -39,3 +38,4 @@
 - 2026-12-22 win W5: `cp-file-diff` nhận `to: "worktree"` (reply `hash`), `cp-revert-hunk` nhận `expectHash` (lỗi `changed`), list checkpoint thứ tự ổn định cùng giây (core add-only); win Hunks cho chế độ một checkpoint, câu tắt checkpoint nói đúng là xóa; win-compare.md
 - 2026-12-22 W5b + W6: `atomic_file.rs`, `checkpoints_revert.rs`, `hunk_apply.rs`; `wt_take*.rs`, kênh `ccm:wt-take-undo`, win nút Hoàn tác; win-compare.md
 - 2026-12-22 W6b: sửa review wt-take (path chuẩn, undo retry, token 128 bit, undoDeletes); chi tiết core-desk-preview.md
+- 2026-12-23 win: seed locale / theme / tour từ prefs Tauri đã nhập vào `prefs-v1.json` trước khi dựng UI (`vm/legacy_seed.rs`, `prefs_boot::seed_values`); lookup-native-win.md

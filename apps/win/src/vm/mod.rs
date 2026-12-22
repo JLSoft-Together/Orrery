@@ -80,6 +80,7 @@ pub mod image_load;
 pub mod launch;
 pub mod launch_prefs;
 pub mod layouts;
+pub mod legacy_seed;
 pub mod local_fetch;
 pub mod machines;
 pub mod marks;

@@ -16,4 +16,4 @@ Path tính từ gốc repo. Phần cũ của app Windows ở `lookup-native.md`.
 | Settings là trang trong cửa sổ chính (OP11A) | `apps/win/src/app/settings_win.rs::open_settings`, `Root::close_settings` (`win-shell.md`) |
 | Cỡ dialog, hàng cài đặt, code viewer 14/19, token dọn (OP11B) | `apps/win/src/ui/kit/dialog.rs::dialog_sized`, `apps/win/src/ui/kit/form.rs::setting_row`, `apps/win/src/ui/tokens/parts.rs` (`win-kit.md`) |
 | Dữ liệu bản release vs debug, thư mục pref / cache native (DATA17) | `apps/win/src/vm/core_env.rs::identity_for`, `apps/win/src/vm/prefs.rs::folder_for` (`win.md`, `host-core-identity.md`) |
-| Backup + nhập prefs lần mở đầu (FIRSTRUN19) | `apps/win/src/boot/first_backup.rs::run`, `apps/win/src/boot/first_run.rs::import_prefs`, `apps/core/crates/host-core/src/prefs_boot.rs::imported` (`win.md`) |
+| Backup + nhập prefs lần mở đầu (FIRSTRUN19) | `apps/win/src/boot/first_backup.rs::run`, `apps/win/src/boot/first_run.rs::import_prefs`, `apps/core/crates/host-core/src/prefs_boot.rs::imported` (`win.md`); seed locale / theme / tour vào `prefs-v1.json` trước UI: `first_run::seed_prefs_on_start`, `apps/win/src/vm/legacy_seed.rs::apply` |

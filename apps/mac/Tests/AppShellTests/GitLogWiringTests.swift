@@ -1,6 +1,6 @@
 import XCTest
 import FeatureWorkspace
-import OrreryBridge
+@testable import OrreryBridge
 import OrreryUI
 @testable import Router
 
@@ -35,12 +35,15 @@ final class GitLogWiringTests: XCTestCase {
         app.workspace.layout.openShell(title: "sh", cwd: "/work/proj")
         app.perform(.gitLog)
         let tab = try XCTUnwrap(app.workspace.layout.allTabs.first { $0.source == .log })
+        let before = app.channels.listenerCount
         let a = app.logModel(for: tab)
         XCTAssertTrue(a === app.logModel(for: tab))
+        XCTAssertEqual(app.channels.listenerCount, before + 1)
         XCTAssertEqual(a.repo, "/work/proj")
         XCTAssertNotNil(app.logModel(tabId: tab.id))
         app.closeTab(tab.id)
         XCTAssertNil(app.logModel(tabId: tab.id))
+        XCTAssertEqual(app.channels.listenerCount, before)
     }
 
     func testChangesModelReportsLoadsToTheLogWiring() throws {

@@ -139,6 +139,8 @@ public final class ChannelHub {
     public private(set) var eventCount = 0
     @ObservationIgnored private var listeners: [UUID: (ChannelEvent) -> Void] = [:]
 
+    var listenerCount: Int { listeners.count }
+
     public init(channels: any Channels = OfflineChannels()) {
         self.channels = channels
     }

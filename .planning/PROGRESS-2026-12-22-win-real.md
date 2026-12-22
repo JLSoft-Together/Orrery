@@ -91,6 +91,21 @@ LOW chưa sửa: hàng sheet kit cao cố định, detail dài nằm sát nhau. 
 
 Thêm mark e2e cho công tắc, checkbox, nút, rail, ô nhập, thẻ theme.
 
+## W4d. Lệch màu sidebar / tab strip / terminal (ĐẠT)
+
+- Chủ nhân chụp Neutral Dark: rail + sidebar `chrome` 2a2a2a, canvas 0a0a0a, terminal `term.bg` 282c34. Theme sáng còn lệch nặng hơn (terminal tối trên nền sáng).
+- `ui/theme_seam.rs` `Theme::seamless()`: tab strip, breadcrumb, terminal well = canvas; sidebar, rail, titlebar lệch max `SIDE_STEP` 0.05 độ sáng. Theme sáng dùng bảng màu terminal tối thì chuyển sang bảng sáng (đổi hành vi). Galaxy vẫn đen tuyền.
+- 4 test mới duyệt 30 theme. Light của History, Settings, Devices ĐẠT; sửa thêm mã thô "emulator-missing".
+- Theo dõi: `changes_git8_secret::h7_names_with_spaces_and_accents_*` đỏ 2/3 lần chạy cả bộ lúc máy tải, chạy riêng xanh. Cùng kiểu `changes_git8_write::m1_*`. Chưa rõ nguyên nhân.
+
+## W4c. 8 nghi vấn worktree, extension, core (ĐẠT)
+
+- Lỗi thật, đã sửa + test đỏ trước: (1) tạo worktree từ worktree phụ bị lồng đường dẫn; (2) xoá worktree không chạy cleanup của project, giờ `wt-cleanup check/run` trước, lỗi hay huỷ thì không xoá; (3) session đã kết thúc vẫn chặn xoá worktree; (4) huỷ confirm plugin vẫn báo lỗi (core trả `code`); (5) hook gọi không kèm `dir`; (7) `perm-allow` không che secret trong diff.
+- (6) một phần: chỉ tên `claude.ai …` nhiều ký tự đặc biệt liền nhau bị lệch; chuẩn hoá theo Claude Code (gộp `_`, cắt đầu cuối).
+- (8) guard: `notes-write` nhận `expectedMtime`, lệch thì `conflict`; note chưa tồn tại vẫn chưa được bảo vệ ở lần ghi đầu.
+- Còn thiếu: `ext-status`, `ext-mcp` vẫn gọi `dir` null, mục project-level của 2 màn này chưa có.
+- Test: win 2604 pass, core 4666 pass, 0 fail; clippy sạch.
+
 ## Quyết định chủ nhân
 
 - 22/12: đồng ý build bộ cài release ở W7 (`npm run dist:native -- --win --preview`). Chủ nhân tự bấm cài.
@@ -100,4 +115,6 @@ Thêm mark e2e cho công tắc, checkbox, nút, rail, ô nhập, thẻ theme.
 ## Báo máy mac
 
 - Core đổi (W3): `core-desk/src/agent_data/service.rs` tổng files / bytes dùng `fold(0.0)`, hết "-0 files". Cần build lại core.
+- Core đổi (W4b): `core-desk/src/devices/adb_io.rs` `exec_out` gửi lệnh máy thành một chuỗi (`exec_out_words`), sửa mở DB / tải file trong App data. Cần build lại core.
+- Core đổi (W4c, chỉ thêm): `ccm:notes-write` nhận `expectedMtime` tuỳ chọn, mã lỗi mới `conflict`; `ccm:perm-allow` che secret phần hiển thị `diff` / `added`; `core_vm::history::tool_stats::mcp_tool_name` gộp `_` cho tên `claude.ai …`. Cần build lại core; mac có thể gửi `expectedMtime` khi lưu note.
 - App mac nhiều khả năng cũng chưa gọi `host_core::disk::start` sau boot (chỉ shell Tauri cũ gọi), nên Disk báo "Not available". Win sửa ở `apps/win/src/vm/core_source.rs` (start sau boot, stop trước shutdown); mac cần làm tương tự ở phía `ffi-swift` / `apps/mac`.

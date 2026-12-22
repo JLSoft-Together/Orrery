@@ -28,6 +28,8 @@ mod board_p45;
 mod board_p45_r1;
 #[path = "../board_turn_mon16.rs"]
 mod board_turn_mon16;
+#[path = "../compare_w6_undo.rs"]
+mod compare_w6_undo;
 #[path = "../compare_x5.rs"]
 mod compare_x5;
 #[path = "../changes_fix13a.rs"]

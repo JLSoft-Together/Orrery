@@ -34,7 +34,7 @@
   "x5.wt.count": "{count} file khác nhau",
   "x5.wt.countCut": "{count} file khác nhau đầu tiên, danh sách bị cắt",
   "x5.wt.legend": "Dòng - đang có ở đích. Dòng + sẽ được ghi vào đích.",
-  "x5.wt.onlyTarget": "File này chỉ có ở đích. Không lấy được từ nguồn.",
+  "x5.wt.onlyTarget": "File này chỉ có ở đích. Lấy từ nguồn nghĩa là xoá nó ở đích, đã stage, chưa commit.",
   "x5.wt.take": "Ghi đè ở {branch}",
   "x5.wt.taken": "Đã ghi vào đích, đã stage, chưa commit",
   "x5.wt.tooLarge": "Diff quá lớn, không xem trước được nên không ghi ở đây.",
@@ -46,5 +46,15 @@
   "x5.wt.err.unknown": "Không nhận ra branch hoặc repo.",
   "x5.wt.err.denied": "Orrery chưa được phép truy cập thư mục này.",
   "x5.wt.err.unavailable": "Chưa kết nối được core.",
-  "x5.wt.err.failed": "Git báo lỗi."
+  "x5.wt.err.failed": "Git báo lỗi.",
+  "x5.wt.takeDelete": "Xoá ở {branch}",
+  "x5.wt.deleted": "Đã xoá ở đích, đã stage, chưa commit",
+  "x5.wt.undo": "Hoàn tác",
+  "x5.wt.undoHint": "Trả file ở đích về đúng như trước. Dùng được tới khi thoát Orrery, và chỉ khi file vẫn như lúc lấy.",
+  "x5.wt.undone": "Đã hoàn tác, file ở đích trở lại như trước",
+  "x5.wt.undo.err.changed": "Không hoàn tác: file đã đổi sau khi lấy. Không ghi gì, phần bạn sửa vẫn còn.",
+  "x5.wt.undo.err.expired": "Không hoàn tác: không còn bản để hoàn tác (Orrery đã mở lại hoặc file đã được lấy lần nữa).",
+  "x5.wt.undo.err.stale": "Không hoàn tác: đã có commit hoặc đổi branch sau khi lấy. Không ghi gì.",
+  "x5.wt.err.skipWorktree": "Không ghi: file ở đích đang bật cờ skip-worktree nên git giấu thay đổi local của nó. Hãy tắt cờ trước.",
+  "x5.wt.err.assumeUnchanged": "Không ghi: file ở đích đang bật cờ assume-unchanged nên git giấu thay đổi local của nó. Hãy tắt cờ trước."
 }

@@ -1,3 +1,4 @@
+pub mod atomic_file;
 pub mod branches;
 pub mod changes;
 pub mod checklist;
@@ -26,6 +27,7 @@ pub mod ipc_git;
 pub mod ipc_guard;
 pub mod ipc_tools;
 pub mod ipc_wt;
+pub mod ipc_wt_take;
 pub mod log;
 pub mod memdoctor;
 pub mod memlint;
@@ -39,6 +41,8 @@ pub mod spawn;
 pub mod stash;
 pub mod worktrees;
 pub mod wt_sweep;
+pub mod wt_take;
+pub mod wt_take_undo;
 pub mod wtconfig;
 
 use crate::{Desk, DeskEnv};

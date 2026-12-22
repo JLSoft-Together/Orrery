@@ -4,7 +4,7 @@ use crate::ui::kit::Dismiss;
 use crate::vm::channels::hub;
 use crate::vm::fetch::Fetch;
 use crate::vm::git_remote::OpError;
-use crate::vm::wt_compare::{self as wt, AgentAt, DiffEntry, DiffList as Files, FilePatch, Outcome, Pair, Side, Ticket};
+use crate::vm::wt_compare::{self as wt, AgentAt, DiffEntry, DiffList as Files, FilePatch, Outcome, Pair, Side, Ticket, UndoTicket};
 use core_vm::diff::parse_unified_diff;
 use gpui::{App, AppContext, Context, EventEmitter, FocusHandle, Focusable, SharedString, UniformListScrollHandle};
 use std::collections::BTreeMap;
@@ -28,6 +28,7 @@ pub struct WtCompareView {
     pub(super) patch: Fetch<FilePatch>,
     pub(super) diff: DiffList,
     pub(super) results: BTreeMap<String, Outcome>,
+    undos: BTreeMap<String, UndoTicket>,
     busy: Option<String>,
     pub(super) scroll: UniformListScrollHandle,
     side_seq: u64,
@@ -57,6 +58,7 @@ impl WtCompareView {
             patch: Fetch::Idle,
             diff: DiffList::default(),
             results: BTreeMap::new(),
+            undos: BTreeMap::new(),
             busy: None,
             scroll: UniformListScrollHandle::new(),
             side_seq: 0,
@@ -240,9 +242,47 @@ impl WtCompareView {
 
     fn ticket(&self) -> Option<Ticket> {
         let path = self.selected.clone()?;
-        self.files().iter().find(|f| f.path == path && !f.only_in_target())?;
+        let delete = self.files().iter().find(|f| f.path == path)?.only_in_target();
         let shown = self.patch.ready().filter(|p| !p.too_large)?.clone();
-        Some(Ticket { repo: self.repo.clone(), pair: self.pair()?, path, shown })
+        Some(Ticket { repo: self.repo.clone(), pair: self.pair()?, path, shown, delete })
+    }
+
+    pub fn undo_for(&self, path: &str) -> Option<&UndoTicket> {
+        let into = self.pair()?.into.path;
+        self.undos.get(path).filter(|u| u.dir == into)
+    }
+
+    pub fn can_undo(&self) -> bool {
+        self.busy.is_none() && self.selected.as_deref().is_some_and(|p| self.undo_for(p).is_some())
+    }
+
+    pub fn undo(&mut self, cx: &mut Context<Self>) {
+        let Some(path) = self.selected.clone().filter(|_| self.can_undo()) else { return };
+        let Some(ticket) = self.undo_for(&path).cloned() else { return };
+        self.busy = Some(path.clone());
+        let hub = hub(cx);
+        let task = cx.background_spawn(async move { wt::undo(hub.as_ref(), &ticket) });
+        cx.spawn(async move |this, cx| {
+            let outcome = task.await;
+            let _ = this.update(cx, |v, cx| v.undone(path, outcome, cx));
+        })
+        .detach();
+        cx.notify();
+    }
+
+    fn undone(&mut self, path: String, outcome: Outcome, cx: &mut Context<Self>) {
+        self.busy = None;
+        let spent = match &outcome {
+            Outcome::Undone => true,
+            Outcome::UndoFailed(e) => e.code == "expired",
+            _ => false,
+        };
+        if spent {
+            self.undos.remove(&path);
+        }
+        self.results.insert(path, outcome);
+        self.load_sides(cx);
+        cx.notify();
     }
 
     pub fn can_take(&self) -> bool {
@@ -254,10 +294,15 @@ impl WtCompareView {
         self.busy = Some(ticket.path.clone());
         self.results.remove(&ticket.path);
         let (hub, path) = (hub(cx), ticket.path.clone());
-        let task = cx.background_spawn(async move { wt::take(hub.as_ref(), &ticket) });
+        let task = cx.background_spawn(async move { wt::take_undoable(hub.as_ref(), &ticket) });
         cx.spawn(async move |this, cx| {
-            let outcome = task.await;
-            let _ = this.update(cx, |v, cx| v.taken(path, outcome, cx));
+            let (outcome, undo) = task.await;
+            let _ = this.update(cx, |v, cx| {
+                if let Some(u) = undo {
+                    v.undos.insert(path.clone(), u);
+                }
+                v.taken(path, outcome, cx)
+            });
         })
         .detach();
         cx.notify();

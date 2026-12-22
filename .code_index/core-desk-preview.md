@@ -12,7 +12,12 @@
 | `apps/core/crates/core-desk/src/preview/stash.rs` | `ccm:git-stash` (list/push/apply/pop/drop, tìm theo hash, `GIT_LITERAL_PATHSPECS=0` vì stash -u hỏng khi bật) + `ccm:git-undo-commit` (`reset --soft HEAD~1`, chặn root / merge / đã push / HEAD lệch) |
 | `apps/core/crates/core-desk/src/preview/log.rs` | Git Log (đồ thị, refs, filter) |
 | `apps/core/crates/core-desk/src/preview/branches.rs` | tạo / fast-forward / fetch / xoá nhánh, push range |
-| `apps/core/crates/core-desk/src/preview/worktrees.rs` | worktree; `take_file` kiểm lại sau hộp hỏi (`take_blocker`, lỗi `dirty` / `stale`), test `worktrees_take_tests.rs` |
+| `apps/core/crates/core-desk/src/preview/worktrees.rs` | worktree: compare, diff giữa branch, dry merge, merge |
+| `apps/core/crates/core-desk/src/preview/wt_take.rs` | `take` (`ccm:wt-take`): `take_blocker` kiểm cờ `skip-worktree` / `assume-unchanged` trước rồi `dirty`, kiểm lại sau hộp hỏi (`stale`); `delete: true` cho phép lấy việc xoá (`git rm`, hỏi kind `takedelete`); chụp `Taken` (byte + quyền file cũ, index entry trước / sau, thư mục mới, hash sau, pin HEAD); test `worktrees_take_tests.rs` |
+| `apps/core/crates/core-desk/src/preview/wt_take_undo.rs` | `TakeUndo` trong RAM (max 32 bản, 64 MB, file max 16 MB, mỗi path chỉ bản cuối, token `take-<n>`, mất khi thoát app); `undo` từ chối `changed` / `stale` / `expired`, ghi bằng `replace_atomically`, file mới vào trash rồi trả index; test `wt_take_undo_tests.rs` |
+| `apps/core/crates/core-desk/src/preview/ipc_wt_take.rs` | đăng ký `ccm:wt-take` (reply thêm `undo`) + `ccm:wt-take-undo {dir, token}` |
+| `apps/core/crates/core-desk/src/preview/atomic_file.rs` | `replace_atomically`: file tạm cùng thư mục + rename, dùng cho revert hunk và undo take |
+| `apps/core/crates/core-desk/src/preview/checkpoints_revert.rs`, `hunk_apply.rs` | `cp-revert-hunk` áp hunk ngược trong RAM (giữ CRLF từng dòng), kiểm hash ngay trước khi thay file; ref `refs/cp/<seq>` create-only có thử lại; test `checkpoints_revert_tests.rs` |
 | `apps/core/crates/core-desk/src/preview/checkpoints.rs` | checkpoint theo turn; list `-creatordate` rồi `-refname`, `next_seq` cho tên ref |
 | `apps/core/crates/core-desk/src/preview/checkpoints_wt.rs` | `cp-file-diff` với `to: "worktree"` (reply `hash`), `refuse_if_changed` cho `expectHash` của `cp-revert-hunk`; test `checkpoints_wt_tests.rs` |
 | `apps/core/crates/core-desk/src/preview/history.rs` | Local History |

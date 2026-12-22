@@ -8,6 +8,7 @@ pub const CHANNELS: &[&str] = &[
     "ccm:wt-diff",
     "ccm:wt-file-diff",
     "ccm:wt-take",
+    "ccm:wt-take-undo",
     "ccm:wt-merge",
     "ccm:wt-config",
     "ccm:wt-approve",
@@ -42,12 +43,28 @@ dto! {
     }
 }
 
+pub const WT_TAKE_SKIP_WORKTREE: &str = "skip-worktree";
+pub const WT_TAKE_ASSUME_UNCHANGED: &str = "assume-unchanged";
+pub const WT_UNDO_CHANGED: &str = "changed";
+pub const WT_UNDO_EXPIRED: &str = "expired";
+
 dto! {
     #[derive(Default)]
+    #[cfg_attr(test, ts(optional_fields))]
     pub struct WtTakeReq {
         pub dir: String,
         pub from: String,
         pub path: String,
+        #[serde(skip_serializing_if = "Option::is_none")]
+        pub delete: Option<bool>,
+    }
+}
+
+dto! {
+    #[derive(Default)]
+    pub struct WtTakeUndoReq {
+        pub dir: String,
+        pub token: String,
     }
 }
 
@@ -87,7 +104,7 @@ dto! {
     }
 }
 
-json_req!(WtCompareReq, WtDiffReq, WtFileDiffReq, WtTakeReq, WtMergeReq, WtDirReq, WtApproveReq, WtCleanupReq);
+json_req!(WtCompareReq, WtDiffReq, WtFileDiffReq, WtTakeReq, WtTakeUndoReq, WtMergeReq, WtDirReq, WtApproveReq, WtCleanupReq);
 
 dto! {
     pub struct WtCompare {
@@ -136,6 +153,15 @@ dto! {
         pub ok: bool,
         pub text: String,
         pub too_large: bool,
+    }
+}
+
+dto! {
+    #[cfg_attr(test, ts(optional_fields))]
+    pub struct WtTaken {
+        pub ok: bool,
+        #[serde(skip_serializing_if = "Option::is_none")]
+        pub undo: Option<String>,
     }
 }
 
@@ -195,7 +221,8 @@ reply!(
     WtCompareResp(WtCompare),
     WtDiffResp(WtBetween),
     WtFileDiffResp(WtFileDiff),
-    WtTakeResp(GitOk),
+    WtTakeResp(WtTaken),
+    WtTakeUndoResp(GitOk),
     WtMergeResp(WtMergeDone),
     WtConfigResp(WtConfig),
     WtApproveResp(WtApproved),
@@ -208,6 +235,7 @@ pub fn register(desk: &mut Desk) {
     bind::<WtDiffReq, WtDiffResp>(desk, MODULE, "ccm:wt-diff");
     bind::<WtFileDiffReq, WtFileDiffResp>(desk, MODULE, "ccm:wt-file-diff");
     bind::<WtTakeReq, WtTakeResp>(desk, MODULE, "ccm:wt-take");
+    bind::<WtTakeUndoReq, WtTakeUndoResp>(desk, MODULE, "ccm:wt-take-undo");
     bind::<WtMergeReq, WtMergeResp>(desk, MODULE, "ccm:wt-merge");
     bind::<WtDirReq, WtConfigResp>(desk, MODULE, "ccm:wt-config");
     bind::<WtApproveReq, WtApproveResp>(desk, MODULE, "ccm:wt-approve");

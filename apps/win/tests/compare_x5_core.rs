@@ -102,7 +102,7 @@ fn compare_and_take_between_two_real_worktrees() {
     assert_eq!(list.files.iter().map(|f| (f.path.as_str(), f.status.as_str())).collect::<Vec<_>>(), [("f.txt", "M"), ("g.txt", "M")]);
     let patch = wt::load_patch(&core, &pair, "f.txt").expect("patch");
     assert!(patch.text.contains("-base") && patch.text.contains("+from feature"), "{}", patch.text);
-    let ticket = |path: &str| Ticket { repo: repo.clone(), pair: pair.clone(), path: path.into(), shown: wt::load_patch(&core, &pair, path).expect("patch") };
+    let ticket = |path: &str| Ticket { repo: repo.clone(), pair: pair.clone(), path: path.into(), shown: wt::load_patch(&core, &pair, path).expect("patch"), delete: false };
     let log = || std::fs::read_to_string(dir.join("data").join("e2e-confirms.log")).unwrap_or_default();
 
     assert_eq!(wt::take(&core, &ticket("f.txt")), Outcome::Cancelled);
@@ -123,9 +123,23 @@ fn compare_and_take_between_two_real_worktrees() {
     assert!(log().contains("f.txt") && log().contains("feature"), "{}", log());
 
     let flipped = Pair { from: side("main"), into: pair.from.clone() };
-    let back = Ticket { repo: repo.clone(), shown: wt::load_patch(&core, &flipped, "f.txt").expect("patch"), pair: flipped, path: "f.txt".into() };
-    assert_eq!(wt::take(&core, &back), Outcome::Taken);
+    let flipped_into = flipped.into.path.clone();
+    let back = Ticket { repo: repo.clone(), shown: wt::load_patch(&core, &flipped, "f.txt").expect("patch"), pair: flipped, path: "f.txt".into(), delete: false };
+    let (taken, undo) = wt::take_undoable(&core, &back);
+    assert_eq!(taken, Outcome::Taken);
     assert_eq!(read(&other, "f.txt"), "base\n");
+    let undo = undo.expect("undo token");
+    assert_eq!(undo.dir, flipped_into);
+    assert_eq!(wt::undo(&core, &undo), Outcome::Undone);
+    assert_eq!(read(&other, "f.txt"), "from feature\n");
+    assert!(matches!(wt::undo(&core, &undo), Outcome::UndoFailed(e) if e.code == "expired"));
+
+    git(&other, &["update-index", "--skip-worktree", "g.txt"]);
+    let g_pair = Pair { from: side("main"), into: pair.from.clone() };
+    let g = Ticket { repo: repo.clone(), shown: wt::load_patch(&core, &g_pair, "g.txt").expect("patch"), pair: g_pair, path: "g.txt".into(), delete: false };
+    let flagged = wt::take(&core, &g);
+    assert!(matches!(&flagged, Outcome::Failed(e) if e.code == "skip-worktree"), "{flagged:?}");
+    assert_eq!(read(&other, "g.txt"), "g feature\n");
     slot.shutdown();
     let _ = std::fs::remove_dir_all(&dir);
 }

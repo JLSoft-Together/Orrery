@@ -1,0 +1,12 @@
+{
+  "args": [
+    {
+      "dir": "<B>/main",
+      "token": "take-2"
+    }
+  ],
+  "output": {
+    "ok": false,
+    "error": "expired"
+  }
+}

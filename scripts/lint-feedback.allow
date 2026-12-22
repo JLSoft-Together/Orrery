@@ -39,3 +39,9 @@ apps/mac/Sources/FeatureDisk/PromptSearchModel.swift own-timer
 apps/mac/Sources/FeatureTerminal/PaneFeed.swift own-timer
 # countdown mã ghép đôi Telegram, chỉ chạy khi đang chờ ghép đôi, tự dừng khi xong hoặc hết hạn
 apps/win/src/features/settings/accounts_setup.rs own-timer
+# gửi lại danh sách file chưa lưu sau 1s khi lần gọi trước hỏng, và deadline chờ core lúc thoát, 1 task mỗi loại
+apps/mac/Sources/FeatureFiles/Model/EditorDesk.swift own-timer
+# trễ tự lưu theo pref ccm.autoSaveDelay và debounce tìm trong file, huỷ khi gõ tiếp hoặc rời file
+apps/mac/Sources/FeatureFiles/Model/FileEdit+AutoSave.swift own-timer
+# đọc lại 1 lần sau 300ms khi file vừa đổi mà chưa đọc được, như bản Windows
+apps/mac/Sources/FeatureFiles/Model/FileEdit+Disk.swift own-timer

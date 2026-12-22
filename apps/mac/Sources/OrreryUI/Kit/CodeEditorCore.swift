@@ -13,8 +13,8 @@ final class EditorCore: NSObject, NSTextViewDelegate, NSTextStorageDelegate {
     let scroll = NSScrollView()
     let textView: EditorTextView
     private let storage = NSTextStorage()
-    private let layout = NSLayoutManager()
-    private let container = NSTextContainer(size: NSSize(width: 1e7, height: 1e7))
+    let layout = NSLayoutManager()
+    let container = NSTextContainer(size: NSSize(width: 1e7, height: 1e7))
 
     private(set) var index = LineIndex("")
     private(set) var limited = false
@@ -23,6 +23,9 @@ final class EditorCore: NSObject, NSTextViewDelegate, NSTextStorageDelegate {
     private var covered = NSRange(location: 0, length: 0)
     private var suppress = false
     private var colored = false
+    private(set) var wraps = false
+    private(set) var path: String?
+    lazy var gutter = EditorGutterView(core: self)
 
     var onState: (EditorSnapshot) -> Void = { _ in }
     var onChanged: () -> Void = {}
@@ -74,10 +77,14 @@ final class EditorCore: NSObject, NSTextViewDelegate, NSTextStorageDelegate {
         textView.insertionPointColor = p.accent.nsColor
         textView.selectedTextAttributes = [.backgroundColor: p.accent.with(alpha: 0.28).nsColor]
         covered = NSRange(location: 0, length: 0)
+        gutter.palette = p
         refresh()
     }
 
+    func markWrap(_ on: Bool) { wraps = on }
+
     func setText(_ text: String, path: String?) {
+        self.path = path
         suppress = true
         textView.string = text
         suppress = false
@@ -99,7 +106,7 @@ final class EditorCore: NSObject, NSTextViewDelegate, NSTextStorageDelegate {
         afterEdit()
     }
 
-    private var nsText: NSString { storage.mutableString }
+    var nsText: NSString { storage.mutableString }
 
     nonisolated func textStorage(_ ts: NSTextStorage, didProcessEditing mask: NSTextStorageEditActions, range: NSRange, changeInLength delta: Int) {
         MainActor.assumeIsolated {
@@ -165,13 +172,16 @@ final class EditorCore: NSObject, NSTextViewDelegate, NSTextStorageDelegate {
     func snapshot() -> EditorSnapshot {
         EditorSnapshot(
             lineCount: index.count,
-            visible: index.lines(in: visibleChars()),
+            visible: visibleLines(),
             caretLine: index.line(at: textView.selectedRange().location),
             limited: limited
         )
     }
 
-    private func publish() { onState(snapshot()) }
+    private func publish() {
+        gutter.needsDisplay = true
+        onState(snapshot())
+    }
 
     func seek(line: Int) {
         let target = index.offset(ofLine: line)

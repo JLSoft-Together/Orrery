@@ -56,7 +56,7 @@ extension AppModel {
 
     func filesModel(for tab: PaneTab) -> FilesModel {
         if let m = toolModels.files[tab.id] { return m }
-        let m = FilesModel(root: tab.cwd ?? "", source: files)
+        let m = FilesModel(root: tab.cwd ?? "", source: files, desk: editorDesk)
         toolModels.files[tab.id] = m
         return m
     }

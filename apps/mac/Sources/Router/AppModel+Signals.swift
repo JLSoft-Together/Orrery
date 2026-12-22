@@ -91,7 +91,7 @@ extension AppModel {
             confirmTitle: L.s("orbit.close.confirm"), destructive: true
         ) { [weak self] in
             self?.overlay = nil
-            for id in ids { self?.closeTab(id) }
+            self?.gate(.close(ids))
         })
     }
 

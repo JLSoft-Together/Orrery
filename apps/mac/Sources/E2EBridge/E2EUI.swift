@@ -195,7 +195,9 @@ public final class AppKitUI: E2EUI {
     public func hasAgentFocus() -> Bool { agentFocusProbe() }
 
     public func quit(after ms: Int) {
-        DispatchQueue.main.asyncAfter(deadline: .now() + .milliseconds(ms)) { MainActor.assumeIsolated { NSApp.terminate(nil) } }
+        DispatchQueue.main.asyncAfter(deadline: .now() + .milliseconds(ms)) {
+            RunLoop.main.perform(inModes: [.common]) { MainActor.assumeIsolated { NSApp.terminate(nil) } }
+        }
     }
 
     public func crash(after ms: Int) {

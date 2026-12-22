@@ -62,6 +62,12 @@ public final class CoreLifecycle {
 
     var dataDir: String? { host?.dataDir }
 
+    var isUp: Bool { host != nil }
+
+    func confirmQuit(_ done: @escaping @MainActor @Sendable (Bool) -> Void) -> Bool {
+        host?.confirmQuit(done) ?? false
+    }
+
     func window(visible: Bool, focused: Bool) {
         ui?.setWindow(visible: visible, focused: focused)
     }

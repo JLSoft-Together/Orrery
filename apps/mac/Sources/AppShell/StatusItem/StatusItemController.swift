@@ -134,7 +134,7 @@ final class StatusItemController: NSObject, NSMenuDelegate {
         case 2: actions.compact()
         case 3: _ = LoginItem.set(sender.state != .on)
         case 4: actions.logs()
-        case 5: NSApp.terminate(nil)
+        case 5: AppQuit.request()
         default: break
         }
     }

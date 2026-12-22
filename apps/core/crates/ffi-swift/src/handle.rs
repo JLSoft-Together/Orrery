@@ -14,6 +14,11 @@ use crate::term::TermHubFfi;
 use crate::ui::{HostUiCallback, MacUiBridge};
 use crate::vm::VmHandleFfi;
 
+#[uniffi::export(with_foreign)]
+pub trait QuitAnswerCallback: Send + Sync {
+    fn on_answer(&self, ok: bool);
+}
+
 #[derive(uniffi::Object)]
 pub struct CoreHandle {
     core: Arc<HostCore>,
@@ -102,6 +107,10 @@ impl CoreHandle {
 
     pub fn term_hub(&self) -> Arc<TermHubFfi> {
         self.hub.get_or_init(|| Arc::new(TermHubFfi::new(host_core::facade::term_hub(&self.core)))).clone()
+    }
+
+    pub fn confirm_quit(&self, cb: Arc<dyn QuitAnswerCallback>) -> bool {
+        self.core.confirm_quit(move |ok| cb.on_answer(ok))
     }
 
     pub fn shutdown(&self) {

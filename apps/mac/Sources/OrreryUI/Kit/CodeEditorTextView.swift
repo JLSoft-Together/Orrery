@@ -7,6 +7,11 @@ final class EditorTextView: NSTextView {
     private var applyingHistory = false
     private var settingMarked = false
     var onHistory: () -> Void = {}
+    var onSave: () -> Bool = { false }
+    var onBlur: () -> Void = {}
+    var onWindowResign: () -> Void = {}
+    private weak var lastWindow: NSWindow?
+    private var wantsFocus = false
 
     override var undoManager: UndoManager? { history }
 
@@ -90,5 +95,51 @@ final class EditorTextView: NSTextView {
         let target = EditorIndent.smartHome(string as NSString, caret: sel.location)
         setSelectedRange(NSRange(location: target, length: 0))
         scrollRangeToVisible(NSRange(location: target, length: 0))
+    }
+
+    func requestFocus() {
+        guard let window else {
+            wantsFocus = true
+            return
+        }
+        wantsFocus = false
+        window.makeFirstResponder(self)
+    }
+
+    override func viewDidMoveToWindow() {
+        super.viewDidMoveToWindow()
+        guard let window else { return }
+        if lastWindow !== window {
+            let center = NotificationCenter.default
+            if let lastWindow { center.removeObserver(self, name: NSWindow.didResignKeyNotification, object: lastWindow) }
+            center.addObserver(self, selector: #selector(windowResigned), name: NSWindow.didResignKeyNotification, object: window)
+            lastWindow = window
+        }
+        guard wantsFocus else { return }
+        RunLoop.main.perform(inModes: [.common]) { [weak self] in
+            MainActor.assumeIsolated {
+                guard let self, self.wantsFocus else { return }
+                self.requestFocus()
+            }
+        }
+    }
+
+    override func viewWillMove(toWindow newWindow: NSWindow?) {
+        if newWindow == nil, let window, window.firstResponder === self { onBlur() }
+        super.viewWillMove(toWindow: newWindow)
+    }
+
+    @objc private func windowResigned() { onWindowResign() }
+
+    override func resignFirstResponder() -> Bool {
+        let ok = super.resignFirstResponder()
+        if ok { onBlur() }
+        return ok
+    }
+
+    override func performKeyEquivalent(with event: NSEvent) -> Bool {
+        let mods = event.modifierFlags.intersection([.command, .control, .option, .shift])
+        if mods == .command, event.charactersIgnoringModifiers?.lowercased() == "s", window?.firstResponder === self { return onSave() }
+        return super.performKeyEquivalent(with: event)
     }
 }

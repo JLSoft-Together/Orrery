@@ -22,18 +22,31 @@ public final class FilesModel {
     public private(set) var cursor = 0
     public private(set) var language: SyntaxLanguage?
     public private(set) var syntax: CodeSyntax?
+    public internal(set) var edit: FileEdit?
+    public internal(set) var editBlock: String?
+    public internal(set) var startingEdit = false
     public var query = "" {
-        didSet { if query != oldValue { search() } }
+        didSet {
+            guard query != oldValue else { return }
+            if let edit { edit.find(query) } else { search() }
+        }
     }
     @ObservationIgnored private var raw: [String] = []
     @ObservationIgnored private var base: [CodeLine] = []
     @ObservationIgnored private let source: any FileSource
     @ObservationIgnored private var openToken = 0
     @ObservationIgnored private var searchToken = 0
+    @ObservationIgnored let desk: EditorDesk?
+    @ObservationIgnored let watch: FolderWatch?
+    @ObservationIgnored var editToken = 0
+    @ObservationIgnored var closed = false
 
-    public init(root: String, source: any FileSource) {
+    public init(root: String, source: any FileSource, desk: EditorDesk? = nil) {
         self.tree = FileTreeState(root: root)
         self.source = source
+        self.desk = desk
+        self.watch = desk.map { FolderWatch(hub: $0.hub) }
+        desk?.register(self)
     }
 
     public var root: String { tree.root }
@@ -71,9 +84,23 @@ public final class FilesModel {
     }
 
     public func open(_ path: String) async {
+        if let edit {
+            if edit.path == path { return }
+            if edit.isDirty {
+                edit.guardLeave(.open(path))
+                return
+            }
+            edit.detach()
+            dropEdit()
+        }
+        await load(path)
+    }
+
+    func load(_ path: String) async {
+        editToken += 1
+        startingEdit = false
+        editBlock = nil
         openPath = path
-        openToken += 1
-        let mine = openToken
         viewer = .loading
         language = nil
         syntax = nil
@@ -81,6 +108,18 @@ public final class FilesModel {
         base = []
         lines = []
         matches = []
+        watchOpenFile()
+        await read(path, quiet: false)
+    }
+
+    func refresh() async {
+        guard let path = openPath, edit == nil, viewer != .loading else { return }
+        await read(path, quiet: true)
+    }
+
+    private func read(_ path: String, quiet: Bool) async {
+        openToken += 1
+        let mine = openToken
         do {
             let result = try await source.read(path, limit: Self.readLimit)
             guard mine == openToken else { return }
@@ -100,21 +139,29 @@ public final class FilesModel {
                 base = built.1
                 lines = built.1
                 viewer = .text
-                search()
+                search(keeping: quiet ? cursor : 0)
             case .binary(let size): viewer = .binary(size)
             case .tooLarge(let size): viewer = .tooLarge(size)
             }
         } catch {
-            if mine == openToken { viewer = .failed(LoadFailure(error)) }
+            if mine == openToken, !quiet { viewer = .failed(LoadFailure(error)) }
         }
     }
 
     public func next() {
+        if let edit {
+            edit.step(1)
+            return
+        }
         guard !matches.isEmpty else { return }
         cursor = (cursor + 1) % matches.count
     }
 
     public func previous() {
+        if let edit {
+            edit.step(-1)
+            return
+        }
         guard !matches.isEmpty else { return }
         cursor = (cursor - 1 + matches.count) % matches.count
     }
@@ -129,7 +176,7 @@ public final class FilesModel {
         return true
     }
 
-    private func search() {
+    private func search(keeping at: Int = 0) {
         searchToken += 1
         let mine = searchToken
         let q = query
@@ -137,22 +184,23 @@ public final class FilesModel {
         Task {
             let found = await Task.detached(priority: .userInitiated) { TextSearch.find(q, in: lines) }.value
             guard mine == searchToken else { return }
-            apply(found)
+            apply(found, at: at)
         }
     }
 
-    private func apply(_ found: [TextMatch]) {
+    private func apply(_ found: [TextMatch], at: Int) {
         var next = base
         for m in found where next.indices.contains(m.line) { next[m.line].marks.append(m.range) }
         matches = found
-        cursor = 0
+        cursor = found.indices.contains(at) ? at : 0
         lines = next
     }
 
     public var status: String? {
         guard !query.isEmpty else { return nil }
-        if matches.isEmpty { return L.s("find.none") }
-        let capped = matches.count >= TextSearch.maxMatches ? "+" : ""
-        return L.f("find.count", cursor + 1, matches.count) + capped
+        let count = edit?.hits.count ?? matches.count
+        if count == 0 { return L.s("find.none") }
+        let capped = count >= TextSearch.maxMatches ? "+" : ""
+        return L.f("find.count", (edit?.hitCursor ?? cursor) + 1, count) + capped
     }
 }

@@ -229,14 +229,6 @@ public final class AppModel {
         workspace.layout.splitRight(title: L.s("ws.shellTitle"), cwd: focusedLocalCwd)
     }
 
-    public func closeTab(_ id: String) {
-        let title = workspace.layout.allTabs.first { $0.id == id }?.title
-        workspace.layout.close(id)
-        if let title { toastClosed(title) }
-        terminals.close(id)
-        toolModels.drop(id)
-    }
-
     public func closeFocusedTab() {
         if let id = workspace.focusedTab?.id { requestClose([id]) }
     }

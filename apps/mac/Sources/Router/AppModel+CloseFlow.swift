@@ -25,7 +25,7 @@ extension AppModel {
         switch CloseFlow.plan(ids: ids, tabs: tabs, status: { [weak self] in self?.status(for: $0) }) {
         case .nothing: break
         case .remove(let live):
-            for id in live { closeTab(id) }
+            gate(.close(live))
         case .ask(let live, let busy):
             let titles = busy.compactMap { id in tabs.first { $0.id == id }?.title }
             presentConfirm(ConfirmRequest(
@@ -33,7 +33,7 @@ extension AppModel {
                 confirmTitle: L.f(live.count == 1 ? "ws.close.busy.confirm.one" : "ws.close.busy.confirm", live.count), destructive: true
             ) { [weak self] in
                 self?.overlay = nil
-                for id in live { self?.closeTab(id) }
+                self?.gate(.close(live))
             })
         }
     }

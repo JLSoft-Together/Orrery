@@ -25,7 +25,14 @@ public struct FilesView: View {
             viewer
         }
         .kitSurface(.surface)
+        .onKeyPress(phases: .down) { press in Self.editKey(press.characters, press.modifiers, model) ? .handled : .ignored }
         .task { await model.start() }
+    }
+
+    static func editKey(_ characters: String, _ modifiers: EventModifiers, _ model: FilesModel) -> Bool {
+        guard characters.lowercased() == "e", modifiers.isDisjoint(with: [.command, .control, .option, .shift]), model.canEdit else { return false }
+        Task { await model.startEdit() }
+        return true
     }
 
     @ViewBuilder private var tree: some View {
@@ -69,12 +76,28 @@ public struct FilesView: View {
                         L.s("find.placeholder"), query: $model.query, status: model.status,
                         onKey: { model.handle($0) }, previous: { model.previous() }, next: { model.next() }
                     )
+                    if model.desk != nil, model.edit == nil {
+                        KitButton(L.s("files.edit.start"), icon: .edit, disabled: !model.canEdit, id: "files-edit") { Task { await model.startEdit() } }
+                            .help(L.s("files.edit.tip"))
+                    }
                 }
             }
             .padding(.horizontal, Space.lg)
             .paneHeadHeight()
             .hairline(.bottom)
-            content.frame(maxWidth: .infinity, maxHeight: .infinity)
+            if let edit = model.edit {
+                FileEditPanel(model: model, edit: edit, wrap: wrap).frame(maxWidth: .infinity, maxHeight: .infinity)
+            } else {
+                if let key = model.editBlock {
+                    Banner(.info, title: L.s(key), tone: .status(.waiting), close: { model.dismissEditBlock() }) { EmptyView() }
+                        .padding(.horizontal, Space.lg)
+                        .padding(.vertical, Space.xs)
+                }
+                content
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .focusable(model.canEdit)
+                    .focusEffectDisabled()
+            }
         }
     }
 

@@ -6,7 +6,12 @@ public final class ChannelEventBridge: ChannelEventCallback {
     public static let runEvent = "ccm:run-event"
     public static let diskProgressEvent = "ccm:diskmap-progress"
     public static let diskDoneEvent = "ccm:diskmap-done"
-    public static let forwarded = [updateEvent, runEvent, diskProgressEvent, diskDoneEvent]
+    public static let previewChangedEvent = "ccm:preview-changed"
+    public static let editorSaveAllEvent = "ccm:editor-save-all"
+    public static let editorDraftFlushEvent = "ccm:editor-draft-flush"
+    public static let forwarded = [
+        updateEvent, runEvent, diskProgressEvent, diskDoneEvent, previewChangedEvent, editorSaveAllEvent, editorDraftFlushEvent,
+    ]
 
     private let deliver: @MainActor @Sendable (ChannelEvent) -> Void
 

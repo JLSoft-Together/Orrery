@@ -28,7 +28,7 @@ enum DebugSnapshot {
                 }
                 await show("workspace", app: app, env: env)
             }
-            if env["ORRERY_SNAPSHOT_QUIT"] == "1" { NSApp.terminate(nil) }
+            if env["ORRERY_SNAPSHOT_QUIT"] == "1" { AppQuit.request() }
         }
     }
 

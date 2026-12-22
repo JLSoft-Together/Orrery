@@ -73,7 +73,7 @@ let package = Package(
         ),
         .target(name: "E2EBridge", dependencies: ["OrreryBridge", "OrreryFFI"], swiftSettings: strict),
         .target(name: "AppShell", dependencies: ["Router", "OrreryUI", "OrreryBridge", "OrreryFFI", "FeatureSettings", "FeatureNotify", "FeatureOrbit", "E2EBridge"], swiftSettings: strict + e2eFlag),
-        .testTarget(name: "AppShellTests", dependencies: ["AppShell", "OrreryUI", "Router", "FeatureWorkspace", "FeatureInbox", "FeatureUsage", "FeatureDisk", "FeatureTerminal", "OrreryBridge", "OrreryFFI"], swiftSettings: strict + e2eFlag),
+        .testTarget(name: "AppShellTests", dependencies: ["AppShell", "OrreryUI", "Router", "FeatureWorkspace", "FeatureFiles", "FeatureInbox", "FeatureUsage", "FeatureDisk", "FeatureTerminal", "OrreryBridge", "OrreryFFI"], swiftSettings: strict + e2eFlag),
         .testTarget(
             name: "OrreryBridgeTests",
             dependencies: ["OrreryBridge", "OrreryFFI"],
@@ -93,7 +93,7 @@ let package = Package(
             exclude: ["__Snapshots__"],
             swiftSettings: strict
         ),
-        .testTarget(name: "FeatureFilesTests", dependencies: ["FeatureFiles", "OrreryBridge"], swiftSettings: strict),
+        .testTarget(name: "FeatureFilesTests", dependencies: ["FeatureFiles", "OrreryBridge", "OrreryUI"], swiftSettings: strict),
         .testTarget(name: "FeatureNotifyTests", dependencies: ["FeatureNotify", "FeatureSettings", "OrreryBridge", "OrreryUI"], swiftSettings: strict),
         .testTarget(name: "FeatureOrbitTests", dependencies: ["FeatureOrbit", "FeatureRail", "OrreryBridge", "OrreryUI"], swiftSettings: strict),
         .testTarget(name: "FeatureUsageTests", dependencies: ["FeatureUsage", "OrreryBridge"], swiftSettings: strict),

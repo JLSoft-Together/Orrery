@@ -24,7 +24,8 @@ public final class AppController: NSObject {
     private var dock: DockController?
     private var replyInput: HubPaneInput?
     private var instance: InstanceHold?
-    private var peerQuit = false
+    var quitApproved = false
+    var quitFlow: QuitFlow?
     let links = LinkIntake()
 
     public override init() {
@@ -48,8 +49,7 @@ public final class AppController: NSObject {
             reopen()
             NSApp.activate()
         case .quit:
-            peerQuit = true
-            NSApp.terminate(nil)
+            quitNow()
         }
     }
 
@@ -140,12 +140,6 @@ public final class AppController: NSObject {
         instance?.release()
     }
 
-    public func shouldTerminate() -> NSApplication.TerminateReply {
-        if let app, ProcessInfo.processInfo.environment["ORRERY_SNAPSHOT_DIR"] == nil, !peerQuit, !QuitGuard.confirm(running: app.runningPaneCount) { return .terminateCancel }
-        statusMenu?.remove()
-        return core.requestQuit { [weak self] in self?.app?.stop() }
-    }
-
     private func installStatusMenu(app: AppModel) {
         let dock = DockController()
         self.dock = dock
@@ -226,7 +220,7 @@ public final class AppController: NSObject {
                 NSApp.activate()
                 self?.app?.openSettings()
             },
-            quit: { NSApp.terminate(nil) }
+            quit: { [weak self] in self?.quitNow() }
         )
         hooks.notice = { [weak self] n in
             guard let poster = self?.poster, self?.app?.settings.notifications ?? false else { return }

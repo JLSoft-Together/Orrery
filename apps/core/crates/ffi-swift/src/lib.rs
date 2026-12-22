@@ -5,6 +5,7 @@ mod appearance_ffi;
 mod cancel;
 mod devices_ffi;
 mod dto;
+mod editor_ffi;
 mod e2e;
 #[cfg(feature = "e2e")]
 mod e2e_ops;
@@ -65,13 +66,14 @@ pub use update_ffi::{
     update_changelog, update_compare_semver, update_is_fresh_install, update_seen_key, update_should_show_whats_new, ChangeItemDto, ReleaseDto, TipKeysDto, TipsFfi,
 };
 pub use dto::*;
+pub use editor_ffi::{editor_disk_change, editor_edit_block, DiskChangeDto, EditBlockDto, EditorSessionFfi, EditorStateDto, EditorViewDto};
 pub use e2e::{e2e_compiled, e2e_start, E2eAdapterCallback, E2eConfigDto, E2eInfoDto, E2eServerFfi};
 pub use effects::{MacEffectsBridge, UiEffectsCallback};
 pub use error::OrreryError;
 pub use event_tap::{ChannelEventCallback, EventTap};
 pub use mcp_ffi::mcp_pane_missing;
 pub use head_actions_ffi::{head_actions_plan, HeadActionCtxDto, HeadActionKeyDto, HeadActionsDto};
-pub use handle::{core_prepare, core_prepare_env, CoreHandle};
+pub use handle::{core_prepare, core_prepare_env, CoreHandle, QuitAnswerCallback};
 pub use hot::{orrery_term_clear_byte_cb, orrery_term_pause_read, orrery_term_resume_read, orrery_term_set_byte_cb, ByteCb};
 pub use git_diff::{git_diff_block_patch, git_diff_inline, DiffBlockDto, DiffBlockKindDto, DiffInlineDto, DiffItemDto, DiffItemKindDto, DiffMarkDto};
 pub use git_diff_notes::{git_diff_notes_limits, git_diff_notes_prompt, DiffNoteDto, NotesLimitsDto, NotesPromptDto};

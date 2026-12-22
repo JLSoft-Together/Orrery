@@ -15,11 +15,15 @@ final class ToolModelCache {
     var changes: [String: ChangesModel] = [:]
     var files: [String: FilesModel] = [:]
     var logs: [String: GitLogModel] = [:]
+    var desk: EditorDesk?
     private(set) var side: [String] = []
 
     func drop(_ tabId: String) {
         changes.removeValue(forKey: tabId)?.setVisible(false)
-        files[tabId] = nil
+        if let model = files[tabId], !model.isDirty {
+            files[tabId] = nil
+            model.close()
+        }
         logs.removeValue(forKey: tabId)?.stop()
     }
 
@@ -27,6 +31,9 @@ final class ToolModelCache {
         if side.first == tabId { return }
         side.removeAll { $0 == tabId }
         side.insert(tabId, at: 0)
-        while side.count > Self.sideKeep { drop(side.removeLast()) }
+        while side.count > Self.sideKeep {
+            guard let at = side.lastIndex(where: { files[$0]?.isDirty != true }), at > 0 else { return }
+            drop(side.remove(at: at))
+        }
     }
 }

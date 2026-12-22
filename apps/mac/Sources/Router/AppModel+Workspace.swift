@@ -43,17 +43,6 @@ extension AppModel {
         )
     }
 
-    func openLayout(_ saved: SavedLayout) {
-        overlay = nil
-        page = .workspace
-        let removed = workspace.layout.restore(saved) { [weak self] ref in self?.session(ref) != nil }
-        for id in removed {
-            terminals.close(id)
-            toolModels.drop(id)
-        }
-        terminals.deferSpawn(TerminalWiring.deferredTabIds(groups: workspace.layout.groups))
-    }
-
     public func showOverview() {
         if case .overview = overlay {
             overview?.next()

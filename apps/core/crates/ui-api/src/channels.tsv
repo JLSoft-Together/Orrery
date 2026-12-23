@@ -410,6 +410,7 @@ ccm:session-adopt	typed
 ccm:statusline-enable	typed
 ccm:statusline-state	typed
 ccm:sys-sample	typed
+ccm:telegram-check-token	typed
 ccm:telegram-command	typed
 ccm:telegram-create-topic	typed
 ccm:telegram-discover	typed

@@ -64,6 +64,7 @@ impl Adopter {
             stop_at: None,
             stage: first_stage(plan),
             origin,
+            fresh: facts.fresh,
         };
         w.emit(flow.event());
         if plan == Plan::Idle {

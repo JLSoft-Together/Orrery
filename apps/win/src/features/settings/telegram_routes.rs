@@ -173,7 +173,6 @@ impl SettingsView {
         let picked = self.tele_routes.project.clone();
         let label = picked.clone().map_or_else(|| t(cx, "w9.tele.route.noProject"), SharedString::from);
         let pick = kit::button("w9-tele-route-pick", Some(Icon::FolderOpen), t(cx, "w9.tele.route.pick"), ButtonKind::Secondary, idle, cx).on_click(cx.listener(|this, _, _, cx| this.pick_route_project(cx)));
-        let add = kit::button("w9-tele-route-add", Some(Icon::Link), t(cx, "w9.tele.route.add"), ButtonKind::Primary, idle && picked.is_some(), cx).on_click(cx.listener(|this, _, _, cx| this.add_route(cx)));
         let find = kit::button("w9-tele-route-find", Some(Icon::Search), t(cx, "w9.tele.route.find"), ButtonKind::Ghost, idle, cx).on_click(cx.listener(|this, _, _, cx| this.find_groups(cx)));
         let mut col = div()
             .flex()
@@ -181,7 +180,6 @@ impl SettingsView {
             .gap(Space::SM)
             .py(Space::SM)
             .child(div().flex().items_center().gap(Space::MD).child(div().flex_1().min_w_0().child(kit::mono(label, Tone::Secondary, cx))).child(pick))
-            .child(div().flex().items_center().gap(Space::MD).child(div().flex_1().min_w_0().child(self.tele_routes.link.clone())).child(add))
             .child(div().flex().items_center().gap(Space::MD).child(div().flex_1().child(kit::caption(t(cx, "w9.tele.route.topicHint"), cx))).child(find));
         if let Some(chats) = &self.tele_routes.chats {
             if chats.is_empty() {

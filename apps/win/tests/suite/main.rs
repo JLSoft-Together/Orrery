@@ -156,6 +156,8 @@ mod i18n_keys;
 mod inbox_p49;
 #[path = "../inbox_p49b.rs"]
 mod inbox_p49b;
+#[path = "../k1_connect.rs"]
+mod k1_connect;
 #[path = "../keys_g5.rs"]
 mod keys_g5;
 #[path = "../kit_atoms.rs"]

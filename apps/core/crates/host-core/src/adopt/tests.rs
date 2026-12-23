@@ -30,6 +30,7 @@ fn facts(status: &str) -> Facts {
         title: "Fix login crash".into(),
         ended: false,
         in_pane: false,
+        fresh: false,
     }
 }
 
@@ -327,4 +328,34 @@ fn claude_terminal_without_provider_is_an_external_candidate() {
     assert_eq!(cands, vec![("t1".to_owned(), 4100), ("t2".to_owned(), 4200)]);
     let f = super::real::facts_of(&claude, false);
     assert_eq!((f.preset, f.session_id.as_deref()), (Some("claude"), Some("s1")));
+}
+#[test]
+fn a_session_without_a_log_is_fresh_and_says_so_in_the_plan_and_flow() {
+    let root = std::env::temp_dir().join(format!("ccm-adopt-fresh-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&root);
+    let (projects, sessions) = (root.join("projects"), root.join("sessions"));
+    let sid = "0f8c2a8e-1111-4222-8333-944455556666";
+    assert!(!super::real::has_log(&projects, &sessions, "claude", sid, Some("F:/w/app")));
+    assert!(!super::real::has_log(&projects, &sessions, "codex", sid, Some("F:/w/app")));
+    let dir = projects.join(core_transcript::tracker::cwd_slug("F:/w/app"));
+    std::fs::create_dir_all(&dir).unwrap();
+    std::fs::write(dir.join(format!("{sid}.jsonl")), "{}\n").unwrap();
+    assert!(super::real::has_log(&projects, &sessions, "claude", sid, Some("F:/w/app")));
+    let day = sessions.join("2026").join("12").join("23");
+    std::fs::create_dir_all(&day).unwrap();
+    std::fs::write(day.join(format!("rollout-2026-12-23T10-00-00-{sid}.jsonl")), "{}\n").unwrap();
+    assert!(super::real::has_log(&projects, &sessions, "codex", sid, None));
+    let fresh = Facts { fresh: true, ..facts("idle") };
+    assert_eq!(plan_reply(Plan::Idle, &fresh)["fresh"], json!(true));
+    assert_eq!(plan_reply(Plan::Idle, &facts("idle"))["fresh"], json!(false));
+    let w = Fake::new("idle");
+    *w.facts.lock().unwrap() = Some(fresh.clone());
+    let ad = Adopter::default();
+    let flow = confirm(&ad, &w);
+    assert!(flow.fresh);
+    *w.alive.lock().unwrap() = false;
+    ad.tick_all(&w);
+    let open = w.events.lock().unwrap().last().cloned().unwrap();
+    assert_eq!((open["stage"].as_str(), open["fresh"].as_bool()), (Some("open"), Some(true)));
+    let _ = std::fs::remove_dir_all(root);
 }

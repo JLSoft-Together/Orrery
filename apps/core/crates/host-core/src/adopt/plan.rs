@@ -15,6 +15,7 @@ pub struct Facts {
     pub title: String,
     pub ended: bool,
     pub in_pane: bool,
+    pub fresh: bool,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -149,6 +150,7 @@ pub struct Flow {
     pub stop_at: Option<i64>,
     pub stage: Stage,
     pub origin: Origin,
+    pub fresh: bool,
 }
 
 impl Flow {
@@ -163,6 +165,7 @@ impl Flow {
             "title": self.title,
             "stage": self.stage.as_str(),
             "origin": self.origin.as_str(),
+            "fresh": self.fresh,
         });
         if let Some(r) = self.stage.reason() {
             v["reason"] = json!(r);
@@ -240,6 +243,7 @@ pub fn plan_reply(plan: Plan, f: &Facts) -> Value {
         "cwd": f.cwd,
         "title": f.title,
         "stamp": f.since,
+        "fresh": f.fresh,
     })
 }
 

@@ -10,6 +10,7 @@
   "adopt.asking.body": "Session ngoài đang hỏi chủ nhân. Trả lời ở terminal ngoài trước, sau đó Orrery chuyển tiếp.",
   "adopt.gone.title": "Mở \"{name}\" trong Orrery?",
   "adopt.gone.body": "Agent ở terminal ngoài đã thoát. Orrery mở lại session này trong pane mới.",
+  "adopt.fresh": "Session này chưa có tin nhắn nào nên không mở lại được. Orrery mở agent mới trong cùng thư mục.",
   "adopt.waitOpen": "Chờ rồi mở",
   "adopt.cancel": "Huỷ",
   "adopt.banner.waiting": "Chờ \"{name}\" ở ngoài rảnh để chuyển vào Orrery",

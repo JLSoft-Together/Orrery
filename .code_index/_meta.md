@@ -1,10 +1,6 @@
 # _meta: thay đổi gần đây
 
 
-
-- 2026-12-21 W4 G13: share mode (`vm/share.rs`, chip statusbar, banner, `Command::ShareMode`), Review with Codex ở header pane (`WorkspaceEvent::Review`), nút Tạo checkpoint `cp-take` trong turn review; win-agent.md
-- 2026-12-21 W2: G5 cuộn tới hàng ghi phím, keys_g5 theo nền tảng; Log Incoming / Outgoing chọn được, Discard all Staged; win-git-range.md
-- 2026-12-21 W7 G12: devices cài APK (`InstallFlow`, 1 xác nhận tên + serial + package), File trên máy, App data; disk Organize, Agent data, Sunburst (`vm/sunburst.rs`, `kit/sunburst.rs`); usage chọn project + bảng; history Recap (`core_vm` `build_recap`) + tìm session; `devfs-progress` vào `FORWARDED`; catalog `i18n/w7`; win-tools.md
 - 2026-12-21 W6 G8: backup restore (1 dialog có tên file), onboarding tour + checklist, What's new, bug report che secret, Extensions + hooks (trang Tích hợp), theme tuỳ chỉnh qua `ThemeInputs`; catalog `i18n/w6`; win-settings.md
 - 2026-12-21 W5 G10: Files sửa / lưu (dirty, Ctrl/Cmd+S, mtime guard, conflict, chặn non-UTF-8), tạo / đổi tên / xoá vào thùng rác (1 confirm), outline, minimap trong editor, HTTP panel; catalog `i18n/w5`; win-files.md
 - 2026-12-21 W5 fix review b7798ec3: Gone retry 300 ms + "Lưu lại", confirm cho conflict reload / keep, minimap debounce nền, chặn xoá file dirty; edit_guard.rs, files_w5_guard.rs
@@ -39,3 +35,5 @@
 - 2026-12-23 G2b: exe release GUI subsystem (`main.rs`), VERSIONINFO theo `core/version.json` (`build_version.rs`), test `console_spawn.rs` chặn spawn thiếu `CREATE_NO_WINDOW`; win-window.md
 - 2026-12-23 Open in Orrery (ngoại lệ 18): `host-core/src/adopt` (kênh `ccm:session-adopt`, 451 kênh), `core-procs/src/stop.rs`, Telegram `oa/oy/on`, phone `session.adopt` (chat+), win rail / header / Inbox / toast / banner (`vm/adopt.rs`, `app/root_adopt.rs`); host-core.md, win-rail.md
 - 2026-12-23 Open in Orrery phone Flutter (P1): `apps/mobile/lib/ui/adopt/` (tag "Ngoài Orrery" + nút "Mở trong Orrery" role chat / full, sheet xác nhận theo plan, tiến độ + Huỷ); mobile.md
+- 2026-12-23 K2 Compose: adopt + dán link ghép + hỏi thông báo; android-features.md
+- 2026-12-23 K1 Kết nối tối giản (win + core): trang Kết nối 4 thẻ, sheet ghép điện thoại (role, ngoài mạng nhà, tab Chưa có app), Telegram 3 bước + `ccm:telegram-check-token`, ghép lại tự gỡ bản cũ, adopt `fresh`; win-remote.md, win-setup.md, win-rail.md, ui-api-tele.md

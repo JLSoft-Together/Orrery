@@ -118,6 +118,11 @@ fn settings(cx: &mut TestAppContext, state: Value) -> (Arc<FakeChannels>, &mut g
     let (_view, vcx) = cx.add_window_view(move |_, cx| SettingsView::new(SettingsPage::Notify, Vec::new(), AboutInfo::default(), cx));
     vcx.simulate_resize(size(px(1400.0), px(6000.0)));
     vcx.run_until_parked();
+    for id in ["k1-notify-tele", "k1-tele-more"] {
+        let at = vcx.debug_bounds(id).unwrap_or_else(|| panic!("{id} is not drawn")).center();
+        vcx.simulate_click(at, Modifiers::none());
+        vcx.run_until_parked();
+    }
     (fake, vcx)
 }
 

@@ -85,7 +85,10 @@ impl Root {
                     SettingsEvent::Back => this.close_settings(window, cx),
                     SettingsEvent::ShowTour => this.show_tour(window, cx),
                     SettingsEvent::ShowWhatsNew => this.show_whats_new(window, cx),
+                    SettingsEvent::PairPhone => this.run_sheet_tool(super::commands::ToolCmd::PairPhone, window, cx),
+                    SettingsEvent::PairDevice => this.open_device_tool(crate::features::devices::DeviceTool::Qr, String::new(), String::new(), window, cx),
                 });
+                view.update(cx, |v, cx| v.watch_focus(window, cx));
                 self.settings = Some((view, sub));
             }
         }

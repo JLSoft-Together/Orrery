@@ -10,6 +10,7 @@
   "adopt.asking.body": "The outside session is asking you a question. Answer it in the outside terminal first, then Orrery moves it.",
   "adopt.gone.title": "Open \"{name}\" in Orrery?",
   "adopt.gone.body": "The agent already exited in the outside terminal. Orrery opens the session again in a new pane.",
+  "adopt.fresh": "This session has no messages yet, so it cannot be resumed. Orrery starts a new agent in the same folder instead.",
   "adopt.waitOpen": "Wait, then open",
   "adopt.cancel": "Cancel",
   "adopt.banner.waiting": "Waiting for \"{name}\" outside to be idle before moving it into Orrery",

@@ -81,7 +81,11 @@ impl SettingsView {
 
     pub(super) fn remote_page(&mut self, cx: &mut Context<Self>) -> AnyElement {
         let load = self.data("ccm:remote-status").clone();
-        let mut col = div().flex().flex_col().gap(crate::ui::tokens::parts::SettingsPage::GROUP_GAP).child(kit::notice(t(cx, "set.remote.note"), cx));
+        let mut col = div().flex().flex_col().gap(crate::ui::tokens::parts::SettingsPage::GROUP_GAP).child(self.connect_cards(cx)).child(self.manage_head(cx));
+        if !self.manage_open() {
+            return col.into_any_element();
+        }
+        col = col.child(kit::notice(t(cx, "set.remote.note"), cx));
         if let Some(s) = state_line(&load, cx) {
             return col.child(s).into_any_element();
         }

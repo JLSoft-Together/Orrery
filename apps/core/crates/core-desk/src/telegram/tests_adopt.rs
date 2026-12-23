@@ -98,6 +98,7 @@ fn result_texts_cover_waiting_and_failures() {
     assert!(result_html(true, "a", &json!({"ok": true, "stage": "open"})).contains("Đã mở <b>a</b> trong Orrery"));
     assert!(result_html(false, "a", &json!({"ok": true, "stage": "failed", "reason": "timeout"})).contains("waited too long"));
     assert!(result_html(true, "a", &json!({"ok": false, "error": "newTurn"})).contains("turn mới"));
+    assert!(super::adopt::fresh_note(false).contains("new agent") && super::adopt::fresh_note(true).contains("agent mới"));
     assert!(!is_final(&json!({"ok": true, "stage": "waiting"})));
     assert!(is_final(&json!({"ok": true, "stage": "canceled"})));
     assert!(is_final(&json!({"ok": false})));

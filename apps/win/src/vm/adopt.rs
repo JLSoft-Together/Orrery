@@ -7,6 +7,7 @@ use std::collections::HashSet;
 pub const CHANNEL: &str = "ccm:session-adopt";
 pub const EVENT: &str = "ccm:session-adopt-event";
 pub const ASK_EVENT: &str = "win:session-adopt-ask";
+pub const FRESH_KEY: &str = "adopt.fresh";
 
 #[derive(Default)]
 pub struct ExternalSet(pub HashSet<String>);
@@ -52,6 +53,11 @@ pub struct Started {
     pub terminal_id: String,
     pub title: String,
     pub stamp: Option<String>,
+    pub fresh: bool,
+}
+
+fn flag(v: &Value, key: &str) -> bool {
+    v.get(key) == Some(&Value::Bool(true))
 }
 
 fn text(v: &Value, key: &str) -> String {
@@ -67,7 +73,7 @@ pub fn parse_started(v: &Value) -> Result<Started, String> {
         return Err(e);
     }
     let plan = Plan::parse(v.get("plan").and_then(Value::as_str).unwrap_or("")).ok_or_else(|| "other".to_owned())?;
-    Ok(Started { plan, terminal_id: text(v, "terminalId"), title: text(v, "title"), stamp: v.get("stamp").and_then(Value::as_str).map(str::to_owned) })
+    Ok(Started { plan, terminal_id: text(v, "terminalId"), title: text(v, "title"), stamp: v.get("stamp").and_then(Value::as_str).map(str::to_owned), fresh: flag(v, "fresh") })
 }
 
 pub fn start_args(terminal_id: &str) -> Vec<Value> {
@@ -118,6 +124,7 @@ pub struct Flow {
     pub title: String,
     pub stage: String,
     pub reason: Option<String>,
+    pub fresh: bool,
 }
 
 impl Flow {
@@ -133,6 +140,7 @@ impl Flow {
             title: text(v, "title"),
             stage,
             reason: v.get("reason").and_then(Value::as_str).map(str::to_owned),
+            fresh: flag(v, "fresh"),
         })
     }
 
@@ -167,7 +175,7 @@ impl Flow {
             prefill: None,
             account: None,
             project: Some(self.cwd.clone()),
-            resume: Some(self.session_id.clone()),
+            resume: (!self.fresh).then(|| self.session_id.clone()),
         })
     }
 }
@@ -287,6 +295,8 @@ mod tests {
     fn start_replies_pick_the_confirm_texts() {
         let ok = json!({ "ok": true, "plan": "busy", "terminalId": "t1", "title": "Fix", "stamp": "s1" });
         let s = parse_started(&ok).unwrap();
+        assert!(!s.fresh);
+        assert!(parse_started(&json!({ "ok": true, "plan": "idle", "terminalId": "t1", "fresh": true })).unwrap().fresh);
         assert_eq!(s.plan.keys(), ("adopt.busy.title", "adopt.busy.body", "adopt.waitOpen"));
         assert_eq!(Plan::Idle.keys().2, "adopt.open");
         assert_eq!(Plan::Asking.keys().0, "adopt.asking.title");
@@ -302,6 +312,10 @@ mod tests {
         let mut v = flow("open");
         v["preset"] = json!("codex");
         assert_eq!(Flow::parse(&v).unwrap().launch().unwrap().agent, LaunchAgent::Codex);
+        v["fresh"] = json!(true);
+        let fresh = Flow::parse(&v).unwrap().launch().unwrap();
+        assert_eq!((fresh.agent, fresh.resume, fresh.cwd.as_deref()), (LaunchAgent::Codex, None, Some("F:/w/app")));
+        v["fresh"] = json!(false);
         v["preset"] = json!("shell");
         assert!(Flow::parse(&v).unwrap().launch().is_none());
         v["preset"] = json!("claude");
@@ -321,6 +335,7 @@ mod tests {
             let (a, b, c) = p.keys();
             assert!(en.contains_key(a) && en.contains_key(b) && en.contains_key(c));
         }
+        assert!(en.contains_key(FRESH_KEY));
         for v in en.values().chain(vi.values()) {
             let s = v.as_str().unwrap();
             assert!(!s.contains('\u{2014}') && !s.contains('\u{00b7}'));

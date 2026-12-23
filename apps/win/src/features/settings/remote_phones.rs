@@ -85,7 +85,8 @@ impl SettingsView {
         let list = phones(v);
         let col = super::look::group(t_args(cx, "set.remote.devicesCount", &[("count", list.len().to_string())]), cx);
         if list.is_empty() {
-            return col.child(kit::empty_state(Icon::Phone, t(cx, "set.remote.emptyTitle"), t(cx, "set.remote.emptyBody"), cx).h(Size::OVERVIEW_H));
+            let pair = kit::button("k1-empty-pair", Some(Icon::Phone), t(cx, "k1.card.phone.pair"), ButtonKind::Primary, true, cx).on_click(cx.listener(|_, _, _, cx| cx.emit(super::view::SettingsEvent::PairPhone)));
+            return col.child(kit::empty_state(Icon::Phone, t(cx, "set.remote.emptyTitle"), t(cx, "set.remote.emptyBody"), cx).h(Size::OVERVIEW_H)).child(div().flex().justify_center().child(pair));
         }
         let mut card = super::look::card(cx);
         for (i, p) in list.iter().enumerate() {

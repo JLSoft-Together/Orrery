@@ -229,6 +229,13 @@ Kiểm: `cargo test --locked -j 4` trong `apps/win` pass hết (lib 1441, suite 
 - Win: rail (nhãn "Ngoài Orrery", nút khi hover hoặc khi đang chờ chủ nhân, menu chuột phải), header pane session, Inbox, toast OS (action thứ 2 `orrery://adopt/<machine>/<id>`), hộp xác nhận theo plan (rảnh / bận / đang hỏi / đã thoát), banner chờ có Huỷ, i18n `i18n/x7`.
 - Phone Flutter (`apps/mobile`, P1): tag "Ngoài Orrery" + nút "Mở trong Orrery" trên thẻ Monitor và trang chi tiết session (chỉ role chat / full); sheet xác nhận theo plan idle / busy / asking / gone; `start` rồi `confirm` kèm `stamp`; tiến độ bằng `wait` 8 s; Huỷ gửi `cancel`. `flutter analyze` sạch, `flutter test` 1032 pass (14 test mới `test/adopt_test.dart`). Contract thiếu: điện thoại không nhận event `external` / `flow`, nên app gọi `list` khi status terminal đổi.
 
+## Điện thoại Compose (K2)
+
+- "Mở trong Orrery" y hệt bản Flutter: `feature/monitor/domain/AdoptModel.kt` + `AdoptController.kt` (payload `list/start/confirm/cancel/wait`, `wait` 8 s, timeout request 15 s, max 2 lần timeout), `ui/AdoptHost.kt`, `ui/AdoptSheet.kt`; tag "Ngoài Orrery" trên thẻ + hàng Monitor, nút trên thẻ và trang chi tiết (role chat / full), sheet theo plan idle / busy / asking / gone, chờ + Huỷ + Ẩn, kết quả; lúc `start` là shimmer đúng chỗ. `list` gọi lại khi id:status terminal đổi (điện thoại không nhận event).
+- Ghép: màn trống Home "Quét mã" + "Không quét được? Dán link ghép"; `PairPaste` nhận `orrery-remote://pair?q=` (định dạng `install_page.rs` `PAIR_SCHEME`) hoặc chuỗi QR thô, có ở bản release (bỏ tab "Nhập mã" chỉ debug); camera bị chặn: "Mở cài đặt camera"; hint "Trên máy tính bấm Ghép điện thoại"; LAN không mở được + QR không có relay = `NoRoute` "Máy tính chưa bật dùng ngoài mạng nhà..."; ghép xong hỏi bật thông báo 1 lần (Android 13+, bỏ qua khi đã cấp).
+- Từ ngữ en + vi: LAN / Relay / Noise / Settings > Remote / role full, chat thay theo bảng mục 4 wireframe.
+- Chưa làm: nút "gửi yêu cầu bật lên máy tính" khi khác mạng (chưa ghép thì không có kênh tới máy tính).
+
 ## Quyết định chủ nhân
 
 - 22/12: đồng ý build bộ cài release ở W7 (`npm run dist:native -- --win --preview`). Chủ nhân tự bấm cài.
@@ -250,3 +257,16 @@ Kiểm: `cargo test --locked -j 4` trong `apps/win` pass hết (lib 1441, suite 
 - App mac nhiều khả năng cũng chưa gọi `host_core::disk::start` sau boot (chỉ shell Tauri cũ gọi), nên Disk báo "Not available". Win sửa ở `apps/win/src/vm/core_source.rs` (start sau boot, stop trước shutdown); mac cần làm tương tự ở phía `ffi-swift` / `apps/mac`.
 - Core đổi (W11, chỉ thêm): updater native nhận gói chỉ bằng sha256 khi kênh không có khoá (`host-core/src/update.rs`, `update/verify.rs`, `update/feed.rs`, `core-desk/src/update/{core,mod,native}.rs`); `update.env` thêm `signed`. Mảnh feed mac (`dist-native.mjs`) giờ chỉ có `signature` khi đã ký, `latest.json` ghi cả khi chưa ký; build mac không có private key thì không compile khoá công khai. Cần build lại core; mac chạy `cargo test -p host-core update::` để kiểm `sha_only_tests` trên dmg (tên asset theo arch máy).
 - Core đổi (Open in Orrery, chỉ thêm): kênh `ccm:session-adopt` + event `ccm:session-adopt-event` (contract `docs/claude-code-integration.md` §11ay), registry 451 kênh. Mac cần làm phần SwiftUI: nút "Mở trong Orrery" trên hàng session ngoài + header session + Inbox (gọi `{op:"start", terminalId}`, hộp xác nhận theo `plan` idle / busy / asking / gone, rồi `{op:"confirm", terminalId, stamp}`); nghe event `kind:"external"` để gắn nhãn "Ngoài Orrery"; `kind:"flow"` stage `open` thì mở pane resume `sessionId` trong `cwd` (flow từ Telegram / điện thoại cũng dựa vào bước này); banner chờ có Huỷ (`{op:"cancel", flow}`). `confirm` trả `unavailable` khi `ui().has_main()` sai. `core_procs::stop` phần unix dùng `SIGTERM` + bảng process, mac chạy `cargo test -p core-procs stop` để kiểm. Cần build lại core.
+
+## Kết nối tối giản (K1)
+
+2026-12-23, plan `.planning/PLAN-connect-simple.md`, wireframe `.planning/wireframes/connect-simple.html`. Win + core xong mục 0 đến 5.
+
+- Mục 0: adopt `fresh` (session chưa có transcript mở agent mới cùng thư mục, không resume; hộp xác nhận + Telegram báo rõ). Rail: hover / đang gọi thì nút thay tag, giữ tên.
+- Mục 1: Settings > Kết nối = 4 thẻ (Điện thoại, Telegram, Thiết bị Android, GitHub), phần Remote cũ gập dưới "Quản lý".
+- Mục 2: sheet Ghép điện thoại: tự bật Remote bằng 1 nút trong sheet, role chọn ngay (mặc định Toàn quyền), Dùng ngoài mạng nhà, Copy link ghép, tab Chưa có app (QR tải APK).
+- Mục 3: ghép lại cùng máy tự gỡ bản cũ (installId hoặc tên + model, chỉ hello đầu).
+- Mục 4: Telegram 3 bước, đọc clipboard khi lấy lại focus, `ccm:telegram-check-token`, tự ghép, tự bật nhận lệnh + gửi tin thử; tuỳ chọn thêm gập lại; nhóm theo project chỉ chọn từ danh sách.
+- Mục 5: i18n vi + en `apps/win/i18n/k1/`, bỏ từ Relay / LAN / view-chat-full ở chuỗi cũ.
+- Core đổi (K1, chỉ thêm): `ccm:telegram-check-token` (registry 452), `remote-pair-start` nhận `role`, hello nhận `installId`, `devices.json` thêm `install_id`, adopt reply / event thêm `fresh`.
+- Báo máy mac: cần làm phía SwiftUI: adopt `fresh` (launch không `--resume` khi `fresh`), trang Kết nối 4 thẻ, sheet ghép (role trong `pair-start`, bật Remote trong sheet, Dùng ngoài mạng nhà, tab Chưa có app), Telegram 3 bước dùng `ccm:telegram-check-token` (clipboard chỉ khi lấy lại focus, che token). Phone (Flutter / Compose) nên gửi `installId` trong `hello` để ghép lại tự gỡ bản cũ chính xác hơn.

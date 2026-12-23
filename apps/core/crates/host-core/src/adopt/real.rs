@@ -29,7 +29,31 @@ pub fn facts_of(t: &TerminalSession, in_pane: bool) -> Facts {
         title: t.alias.clone().filter(|a| !a.is_empty()).unwrap_or_else(|| t.title.clone()),
         ended: t.ended_at.as_deref().is_some_and(|e| !e.is_empty()),
         in_pane,
+        fresh: false,
     }
+}
+
+pub fn has_log(claude_projects: &Path, codex_sessions: &Path, preset: &str, session_id: &str, cwd: Option<&str>) -> bool {
+    if session_id.is_empty() {
+        return true;
+    }
+    match preset {
+        "claude" => core_transcript::tracker::find_transcript(claude_projects, session_id, cwd).is_some(),
+        "codex" => crate::remote::chat_src::find_rollout(codex_sessions, session_id).is_some(),
+        _ => true,
+    }
+}
+
+fn log_roots(core: &HostCore) -> (PathBuf, PathBuf) {
+    let projects = core.serve_cfg.monitor.claude_root.join("projects");
+    let sessions = core.serve_cfg.monitor.codex_home.clone().map_or_else(|| crate::remote::chat_src::Roots::from_env().sessions, |h| h.join("sessions"));
+    (projects, sessions)
+}
+
+pub fn fresh_of(core: &HostCore, preset: Option<&str>, session_id: Option<&str>, cwd: Option<&str>) -> bool {
+    let (Some(preset), Some(sid)) = (preset, session_id) else { return false };
+    let (projects, sessions) = log_roots(core);
+    !has_log(&projects, &sessions, preset, sid, cwd)
 }
 
 pub fn pane_pids(core: &HostCore) -> Vec<u32> {
@@ -41,7 +65,9 @@ pub fn read_facts(core: &HostCore, terminal_id: &str, parents: &[(u32, u32)]) ->
     let t = snap.state.terminals.get(terminal_id)?.clone();
     let panes = pane_pids(core);
     let linked = t.process_id.and_then(|p| u32::try_from(p).ok()).is_some_and(|p| in_pane(p, parents, &panes));
-    Some(facts_of(&t, linked))
+    let mut facts = facts_of(&t, linked);
+    facts.fresh = fresh_of(core, facts.preset, facts.session_id.as_deref(), facts.cwd.as_deref());
+    Some(facts)
 }
 
 pub fn find_terminal(core: &HostCore, session_id: &str) -> Option<String> {
@@ -128,5 +154,9 @@ impl World for RealWorld {
         if let Some(core) = self.core.upgrade() {
             core.emit(EVENT, event);
         }
+    }
+
+    fn fresh(&self, flow: &Flow) -> bool {
+        self.core.upgrade().is_some_and(|core| fresh_of(&core, Some(flow.preset), Some(&flow.session_id), Some(&flow.cwd)))
     }
 }

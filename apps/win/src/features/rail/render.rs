@@ -2,7 +2,7 @@ use super::dnd::{Target, project_above, ref_at};
 use super::geom::{GUTTER, META_H, session_avail};
 use super::list::own_radius;
 use super::mark::{MIN_CONTRAST, status_mark};
-use super::rows::{RailRow, RowKind, SessionFit, show_model};
+use super::rows::{RailRow, RowKind, SessionFit, external_parts, show_model};
 use super::view::{RailEvent, RailView};
 use crate::ui::i18n::{os_name, t, t_args};
 use crate::ui::icons::{Icon, sized};
@@ -128,9 +128,10 @@ impl RailView {
             .when(*note, |r| r.child(badge(Icon::Comment, Tone::Secondary, cx)))
             .when(*snoozed, |r| r.child(badge(Icon::Snooze, Tone::Secondary, cx)))
             .when(*pinned, |r| r.child(badge(Icon::Pin, Tone::Accent, cx)))
-            .when_some(model.cloned(), |r, m| r.child(kit::tag(m, cx)))
-            .when(external, |r| r.child(kit::tag(t(cx, "adopt.tag"), cx).debug_selector(|| "adopt.rail".into())));
-        let r = if external && (calls || self.hover.as_deref() == Some(id.as_str())) {
+            .when_some(model.cloned(), |r, m| r.child(kit::tag(m, cx)));
+        let parts = external_parts(external, calls, self.hover.as_deref() == Some(id.as_str()));
+        let r = r.when(parts.tag, |r| r.child(kit::tag(t(cx, "adopt.tag"), cx).debug_selector(|| "adopt.rail".into())));
+        let r = if parts.button {
             let adopt = id.clone();
             r.child(
                 kit::button_sized(("rail-adopt", ix), Some(Icon::Jump), t(cx, "adopt.open"), ButtonKind::Secondary, ButtonSize::Xs, true, cx)
@@ -147,6 +148,8 @@ impl RailView {
         };
         let r = if full && calls {
             r.child(self.state_text(*status, state, cx))
+        } else if !parts.age {
+            r
         } else {
             r.child(div().w(Size::AGE).flex_none().text_right().text_color(if sel { theme(cx).ink.opacity(LEAD_INK) } else { self.inks.quiet }).child(age.clone().unwrap_or_default()))
         };

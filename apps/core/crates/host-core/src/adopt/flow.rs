@@ -10,10 +10,16 @@ pub trait World: Send + Sync {
     fn verify(&self, flow: &Flow) -> Result<(), &'static str>;
     fn stop(&self, pid: u32, start_ms: Option<i64>) -> Stop;
     fn emit(&self, event: Value);
+    fn fresh(&self, flow: &Flow) -> bool {
+        flow.fresh
+    }
 }
 
 fn set(flow: &mut Flow, stage: Stage, w: &dyn World) {
     if flow.stage != stage {
+        if stage == Stage::Open && flow.fresh {
+            flow.fresh = w.fresh(flow);
+        }
         flow.stage = stage;
         w.emit(flow.event());
     }

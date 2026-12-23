@@ -254,7 +254,15 @@ impl Phone {
         if let Some(p) = v.get("platform").and_then(Value::as_str) {
             lock(&self.ctx.devices).set_platform(&self.device, p);
         }
-        lock(&self.ctx.devices).set_info(&self.device, v);
+        let replaced = {
+            let mut devices = lock(&self.ctx.devices);
+            let first = devices.first_info(&self.device);
+            devices.set_info(&self.device, v);
+            if first { devices.replaced_by(&self.device) } else { Vec::new() }
+        };
+        if !replaced.is_empty() {
+            self.ctx.revoke(&replaced);
+        }
         self.caps = parse_caps(v);
         self.hello = true;
         self.set_chat_cap();

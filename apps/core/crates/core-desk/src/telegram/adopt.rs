@@ -34,6 +34,14 @@ pub fn ask_html(vi: bool, plan: &str, title: &str) -> String {
     }
 }
 
+pub fn fresh_note(vi: bool) -> &'static str {
+    if vi {
+        "Session này chưa có tin nhắn nào nên không mở lại được; Orrery mở agent mới trong cùng thư mục."
+    } else {
+        "This session has no messages yet, so it cannot be resumed; Orrery starts a new agent in the same folder."
+    }
+}
+
 pub fn reason_text(vi: bool, code: &str) -> &'static str {
     match (code, vi) {
         ("notFound", true) => "không thấy session này nữa",
@@ -123,7 +131,11 @@ impl Tg {
                 let base = Entry { terminal_id: entry.terminal_id.clone(), chat_id: entry.chat_id.clone(), thread_id: entry.thread_id, name: title.clone(), by: cb["from"]["id"].as_f64().map(|f| f as i64), extra: res["stamp"].as_str().map(str::to_owned), ..Entry::default() };
                 let yes = self.add_action(Entry { kind: "oy".into(), ..base.clone() });
                 let no = self.add_action(Entry { kind: "on".into(), ..base });
-                self.say(&to, &ask_html(vi, res["plan"].as_str().unwrap_or(""), &title), Some(markup(vi, &[vec![cell("oy", &yes), cell("on", &no)]])));
+                let mut html = ask_html(vi, res["plan"].as_str().unwrap_or(""), &title);
+                if res["fresh"] == true {
+                    html = format!("{html}\n{}", fresh_note(vi));
+                }
+                self.say(&to, &html, Some(markup(vi, &[vec![cell("oy", &yes), cell("on", &no)]])));
             }
             "on" => {
                 super::jsx::js_remove(&mut self.lock().actions, key);

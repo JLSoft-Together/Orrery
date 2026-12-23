@@ -80,6 +80,8 @@ fn steps() -> Vec<Step> {
         s("ccm:telegram-pair", json!([false])),
         s("ccm:telegram-pair", json!([true])),
         s("ccm:telegram-unpair", json!([])),
+        s("ccm:telegram-check-token", json!(["bad"])),
+        s("ccm:telegram-check-token", json!(["123456:FAKEFAKEFAKEFAKEFAKEFAKEFAKEFAKE0"])),
         s("ccm:telegram-route-remove", json!(["<BASE>/droid"])),
         s("ccm:telegram-route-remove", json!([""])),
         s("ccm:telegram-session-route-remove", json!([OTHER])),
@@ -109,6 +111,7 @@ fn table() -> Vec<Row> {
         row!("ccm:telegram-session-route-set", TelegramSessionRouteSetReq, TelegramOutcome<TelegramStateOk>),
         row!("ccm:telegram-session-route-remove", StrArg, TelegramOutcome<TelegramStateOk>),
         row!("ccm:telegram-panes", TelegramPanesReq, bool),
+        row!("ccm:telegram-check-token", StrArg, TelegramOutcome<TelegramTestOk>),
     ]
 }
 
@@ -162,6 +165,7 @@ fn inline() -> Vec<(&'static str, Value, Value)> {
         ("ccm:telegram-user", json!([{"action": "signin", "code": "12345"}]), json!({"ok": true, "state": st.clone()})),
         ("ccm:telegram-create-topic", json!([{"chatId": "-1001234567", "project": "/p", "name": "Build"}]), json!({"ok": true, "state": st.clone(), "topic": {"threadId": 7, "name": "Build"}})),
         ("ccm:telegram-pair", json!([true]), json!({"ok": true, "state": st})),
+        ("ccm:telegram-check-token", json!(["123456:FAKEFAKEFAKEFAKEFAKEFAKEFAKEFAKE0"]), json!({"ok": true, "bot": "demo_bot"})),
     ]
 }
 
@@ -185,7 +189,7 @@ fn fixtures_roundtrip_through_the_typed_structs() {
 
 #[test]
 fn every_telegram_channel_has_a_typed_row() {
-    assert_rows(ui_api::telegram::channels(), &table(), 15);
+    assert_rows(ui_api::telegram::channels(), &table(), 16);
 }
 
 #[test]

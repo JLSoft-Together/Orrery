@@ -81,7 +81,8 @@ impl Root {
         let name = self.adopt_name(&s.terminal_id, &s.title, cx);
         let (title_key, body_key, ok_key) = s.plan.keys();
         let title = t_args(cx, title_key, &[("name", name)]);
-        let (body, ok, cancel) = (t(cx, body_key), t(cx, ok_key), t(cx, "adopt.cancel"));
+        let body = if s.fresh { format!("{}\n\n{}", t(cx, body_key), t(cx, adopt::FRESH_KEY)) } else { t(cx, body_key).to_string() };
+        let (ok, cancel) = (t(cx, ok_key), t(cx, "adopt.cancel"));
         let answer = window.prompt(PromptLevel::Warning, &title, Some(&body), &[ok.as_ref(), cancel.as_ref()], cx);
         cx.spawn(async move |this, cx| {
             if answer.await == Ok(0) {
@@ -130,7 +131,12 @@ impl Root {
                         self.workspace.update(cx, |w, cx| {
                             w.close_session(&old, window, cx);
                         });
-                        self.resume_session(&req, window, cx);
+                        if f.fresh {
+                            self.show_page(super::root::Page::Workspace, window, cx);
+                            self.workspace.update(cx, |w, cx| w.launch(&req, window, cx));
+                        } else {
+                            self.resume_session(&req, window, cx);
+                        }
                         self.note_toast(t_args(cx, "adopt.done", &[("name", name)]).to_string(), cx);
                     }
                     None => self.adopt_failed(&f.terminal_id, &f.title, "provider", cx),

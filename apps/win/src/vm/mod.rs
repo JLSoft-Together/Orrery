@@ -6,6 +6,7 @@ pub mod cache;
 pub mod channels;
 pub mod clash;
 pub mod cmd_history;
+pub mod connect;
 pub mod agent_jobs;
 pub mod commands;
 pub mod comments;

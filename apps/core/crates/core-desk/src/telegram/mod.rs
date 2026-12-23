@@ -144,6 +144,13 @@ pub fn handle(tg: &Arc<Tg>, channel: &str, args: &[Value]) -> Value {
         },
         "ccm:telegram-pair" => tg.pair(a0 != &Value::Bool(false)),
         "ccm:telegram-unpair" => tg.unpair(),
+        "ccm:telegram-check-token" => match a0.as_str().filter(|t| sanitize::token_ok(t)) {
+            Some(token) => match tg.check_token(token) {
+                Ok((_, bot)) => json!({"ok": true, "bot": bot}),
+                Err(e) => json!({"ok": false, "error": e}),
+            },
+            None => json!({"ok": false, "error": "token"}),
+        },
         "ccm:telegram-command" => install(tg, "send", SEND_COMMAND),
         "ccm:telegram-receive-command" => install(tg, "receive", RECEIVE_COMMAND),
         "desk:tg-set" => match a0.get("patch").and_then(sanitize::sanitize_patch) {
@@ -195,7 +202,7 @@ pub fn handle(tg: &Arc<Tg>, channel: &str, args: &[Value]) -> Value {
     }
 }
 
-pub const CHANNELS: [&str; 28] = [
+pub const CHANNELS: [&str; 29] = [
     "ccm:telegram-state",
     "ccm:telegram-set",
     "ccm:telegram-route-set",
@@ -211,6 +218,7 @@ pub const CHANNELS: [&str; 28] = [
     "ccm:telegram-session-route-set",
     "ccm:telegram-session-route-remove",
     "ccm:telegram-panes",
+    "ccm:telegram-check-token",
     "desk:tg-state",
     "desk:tg-set",
     "desk:tg-route-for",

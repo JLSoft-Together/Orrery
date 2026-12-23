@@ -47,6 +47,8 @@ pub struct SettingsView {
     pub(super) remote: crate::vm::remote_share::RemoteUi,
     pub(super) remote_tools: super::remote_tools::RemoteTools,
     pub(super) tele_routes: super::telegram_routes::TeleRoutes,
+    pub(super) tele_sheet: super::telegram_sheet::TeleSheet,
+    pub(super) focus_sub: Option<Subscription>,
     _subs: Vec<Subscription>,
 }
 
@@ -127,6 +129,8 @@ impl SettingsView {
             remote: Default::default(),
             remote_tools: super::remote_tools::RemoteTools::new(cx),
             tele_routes: super::telegram_routes::TeleRoutes::new(cx),
+            tele_sheet: Default::default(),
+            focus_sub: None,
             _subs: subs,
         };
         v.load_page(cx);
@@ -234,7 +238,7 @@ impl Render for SettingsView {
         let head = self.nav_head(cx);
         let nav = self.nav(cx);
         let status = self.status_line(cx);
-        let dialog = self.update_dialog(cx).or_else(|| self.restore_dialog(cx)).or_else(|| self.bug_dialog(cx));
+        let dialog = self.update_dialog(cx).or_else(|| self.restore_dialog(cx)).or_else(|| self.bug_dialog(cx)).or_else(|| self.tele_dialog(cx));
         let searching = !self.query.trim().is_empty();
         let fill = !searching && self.page == SettingsPage::Shortcuts;
         let title = (!searching).then(|| super::look::page_title(t(cx, self.page.key()), cx));
@@ -268,6 +272,8 @@ impl Render for SettingsView {
                         this.dismiss_install(cx);
                     } else if this.restore_open() {
                         this.cancel_restore(cx);
+                    } else if this.tele_sheet_open() {
+                        this.close_tele_sheet(cx);
                     } else if this.bug_open() {
                         this.close_bug(cx);
                     } else if this.dismiss_key_edit(window, cx) {
@@ -298,6 +304,8 @@ pub enum SettingsEvent {
     Back,
     ShowTour,
     ShowWhatsNew,
+    PairPhone,
+    PairDevice,
 }
 
 impl EventEmitter<SettingsEvent> for SettingsView {}

@@ -9,8 +9,8 @@ fn lock_max() -> usize {
 }
 
 #[test]
-fn registry_has_451_channels() {
-    assert_eq!(Registry::standard().len(), 451);
+fn registry_has_452_channels() {
+    assert_eq!(Registry::standard().len(), 452);
 }
 
 #[test]

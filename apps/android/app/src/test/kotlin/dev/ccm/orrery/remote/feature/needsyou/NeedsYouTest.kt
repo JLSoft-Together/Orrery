@@ -2,6 +2,7 @@ package dev.ccm.orrery.remote.feature.needsyou
 
 import android.app.NotificationManager
 import android.content.Context
+import android.os.Looper
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
@@ -217,6 +218,10 @@ abstract class NeedsShots(private val suffix: String) {
         rule.mainClock.autoAdvance = false
         rule.setContent {
             OrreryTheme(darkTheme = dark) { NeedsYouScreen(model, { 1_000_000L }, noActions, Modifier.fillMaxSize().background(Orrery.colors.canvas)) }
+        }
+        rule.waitUntil(10_000) {
+            shadowOf(Looper.getMainLooper()).idle()
+            !model.ui.value.loading && model.ui.value.rows.size == items.size + pushed.size
         }
         rule.mainClock.advanceTimeBy(600)
         rule.onRoot().captureRoboImage("src/test/screenshots/needs_${name}_${if (dark) "dark" else "light"}_$suffix.png")

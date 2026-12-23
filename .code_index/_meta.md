@@ -1,13 +1,6 @@
 # _meta: thay đổi gần đây
 
 
-- 2026-12-22 Gỡ hẳn DeepSeek: phone, scripts, docs, code index (tài liệu tích hợp đã xoá; ngoại lệ 2 rút lại).
-- 2026-12-22 S1 đến S5 win: CI nghe `ccm:gh-event`, Telegram giờ yên lặng / tổng kết, share mode che mọi bề mặt; diff 2 cột wrap + Review with Codex; lịch sử file, blame, so ảnh; problem bar có nguồn, autosave, chặn đóng / thoát khi chưa lưu; release-check, Shots, Tips; core khoá `dev-variant` theo serial; win-files-edit.md, win-diff.md
-- 2026-12-22 Agent Android `core-adb` + 6 channel + 6 tool MCP, cài XAPK / APKS / APKM + OBB; win: problem bar check + terminal, bản nháp khôi phục, Include content desktop, Job popover, Shots build + cài; core-adb.md, core-desk-device-agent.md, win-files-drafts.md
-- 2026-12-22 8 công tắc Settings (thông báo, nhắc nghỉ, click menu, chống lộ secret...) nối tới prefs của core; host-core-services.md, win-settings.md, mac-settings-prefs.md
-- 2026-12-22 test win gộp vào `apps/win/tests/suite/main.rs` (file mới phải khai báo, `arch.rs` kiểm; test bật core thật phải để binary riêng, chung tiến trình là chập chờn), core debug chỉ giữ số dòng; giảm cache build
-- 2026-12-22 win Devices: xem DB / prefs của app, alias, tìm và nối máy, xoá dữ liệu app; win-tools.md
-- 2026-12-22 win History: tìm prompt, timeline, chưa dùng, session đã kết thúc, CSV recap; win-history.md
 - 2026-12-22 win Disk: Organize (nguồn, rules, tự động, hoàn tác, rác) và Agent data (strip, move, undo, xoá bản gốc, bỏ, huỷ) thành view riêng `vm/disk_organize.rs`, `vm/disk_agent.rs`; win-tools.md
 - 2026-12-22 win: lịch sử lệnh terminal Ctrl+Shift+H (`features/cmdhist`, guard `term/cmd_gate.rs`), chip CLI cũ (`statusbar/cli.rs`), phím outline / usages; win-host-term.md
 - 2026-12-22 win: so hai đoạn chữ, so hai worktree / lấy file từ nhánh kia (`features/compare`); core `take_file` từ chối file bị ignore và file đổi khi hộp hỏi đang mở (`stale`); win-compare.md
@@ -40,3 +33,4 @@
 - 2026-12-23 mac N1 tới N7: `native_start.rs` khởi động disk / episode / power; hàng đợi yêu cầu pane từ MCP / phone / Telegram / link (`ws-requests.md`); Compact, quét lỗi terminal, công cụ dev (`mac-n6.md`)
 - 2026-12-23 mac A1 tới A4: Mở trong Orrery (`mac-adopt.md`), trang Kết nối + sheet ghép + Telegram 3 bước (`mac-settings-connect.md`), danh tính Real / sao lưu lần đầu / nhập cài đặt 4.1 / migrate bridge (`mac-first-run.md`), hoàn tác wt-take + hunk so file đang sửa + ghi chú không đè (`mac-code-nav.md`, `mac-git-checkpoint.md`, `mac-agent-tools.md`)
 - 2026-12-23 mac B1 tới B3: cầu e2e có `prefs`, seed; pane nghỉ nhận tin từ xa, tab Files theo file (`ws-requests.md`); Tab trong dialog (`mac-focus.md`)
+- 2026-12-23 mac C1 tới C5: Tab trong dialog + tab Files nhớ file, thông báo agent / shell / ngân sách, e2e có agent giả; mac-focus.md, mac-alerts.md, mac-e2e-agent.md

@@ -39,3 +39,18 @@ Thêm ở gói A6:
 4. `prefs_boot.rs::read_windows` ưu tiên `webstorage-export.json` dù đã có `webstorage-imported`: máy từng dùng Electron 3.5+ sẽ nhập cài đặt cũ, bỏ qua thay đổi trong 4.x. Mac đã sửa ở `prefs_boot_import.rs::legacy_values`; Windows chưa.
 5. `apps/win/src/host/keychain.rs::WinBridge` trùng `host_core::keychain::VaultBridge` (mới). Nên dùng bản core.
 6. `core-desk/src/bridge/install.rs::migrate` giờ sao lưu riêng rồi mới ghi, ghi theo symlink (chỉ unix). Cần chạy lại `cargo test -p core-desk` trên Windows.
+
+## Đợt mac tối 23/12 (đã rebase lên `8496cdd39`)
+
+Lint đang đỏ vì `apps/win/src/features/workspace/pane_sync.rs` (vào từ `8496cdd39`), máy mac không sửa được:
+- `lint-ui-strings`: dòng 32 tới 34, chuỗi `"model"`, `"permission"`, `"effort"` (tên field, cần khai vào danh sách bỏ qua hoặc đưa ra ngoài thư mục feature).
+- `lint-feedback`: dòng 53, `cx.background_executor().timer(RETRY)` là timer riêng.
+
+Core dùng chung đổi, chưa build trên Windows:
+- `workspace/service/waking.rs`: tin từ điện thoại, MCP, Telegram đánh thức pane đang nghỉ. Chỉ bật khi app gọi `ws_take_requests`; Windows chưa gọi nên giữ như cũ (từ chối).
+- `ws.wake` đi qua `WorkspaceService::wake_asked`: app có đọc hàng đợi thì đẩy `PaneRequest::Wake`, không thì gọi `wake` như `8496cdd39`.
+- `links.rs`, `instance.rs`: chuyển mọi link đang chờ (max 10) theo thứ tự; `open` và `focus` chạy lần lượt.
+- `ccm:search` nhận `query.run` và `query.cancel`: Windows có thể nối nút Dừng tìm (việc 7 ở trên đã có đường huỷ).
+- `ModelMirror` giữ cả `ui` (Windows) và `tracked`, `waking` (mac).
+
+E2E dùng chung đổi: `runner.mjs`, `scenarios.mjs`, `shots.mjs` (theme cũ chỉ chụp 5 scene trong `legacyScenes`), `telegram-unpaired-ignored`. `seed telegram` trên Windows vẫn `unsupported`. SPEC-09 ghi `CCM_TELEGRAM_API`, tên đúng là `CCM_TELEGRAM_URL_OVERRIDE`. Việc 6 ở trên (2 test `shots.test.mjs`) đã sửa.

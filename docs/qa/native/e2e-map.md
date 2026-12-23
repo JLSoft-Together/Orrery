@@ -150,6 +150,7 @@ Một file kịch bản phủ nhiều tên `E:` của parity khi các tên đó 
 | `settings-pages` | `settings-page`, `settings-locked` | 10 trang `settings-page-<id>`, trang khoá `settings-locked-open` |
 | `settings-search` | `settings-search` | ô tìm, `set-hit-<i>`, Enter nhảy trang |
 | `agent-palette` | `palette-open`, `palette-input`, `palette-empty` | `kit.input.palette`, `kit.row.palette.<pos>`, `kit.list.palette`, `kit.empty.palette` |
+| `mcp-open-pane` | `mcp-open-session` | mở 2 pane shell bằng `open_session`, mỗi pane một id và một tab có nhãn; chưa phủ `submit: true` và dedupe |
 
 ## 3. Kịch bản khung (không ánh xạ parity)
 

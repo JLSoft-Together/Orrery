@@ -30,6 +30,8 @@ final class FakeMoveEnv: MoveEnv, @unchecked Sendable {
     func writeMarker() { log.append("marker"); markerExists = true }
     func confirm(_ texts: MoveTexts) -> Bool { log.append("confirm"); return answer }
     func exists(_ url: URL) -> Bool { present.contains(url.path) }
+    var broken: Set<String> = []
+    func runnable(_ url: URL) -> Bool { present.contains(url.path) && !broken.contains(url.path) }
     var stuck: String?
     func rename(_ from: URL, _ to: URL) -> Bool { log.append("rename \(from.path) -> \(to.path)"); return from.path != stuck }
     func copy(_ from: URL, _ to: URL) -> Bool { log.append("copy \(from.path) -> \(to.path)"); return copyOK }

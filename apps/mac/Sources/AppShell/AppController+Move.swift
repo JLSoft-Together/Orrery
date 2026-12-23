@@ -47,7 +47,7 @@ extension AppController {
 
     func armMove(to target: URL, env: any MoveEnv, pid: Int32, vars: [String: String]) -> Bool {
         guard let command = Relaunch.command(bundle: target, pid: pid, env: vars) else { return false }
-        relaunch.arm(command) { MoveToApplications.trashOriginal(env: env, now: UInt64(Date().timeIntervalSince1970) + 1) }
+        relaunch.arm(command, ready: { env.runnable(target) }) { MoveToApplications.trashOriginal(env: env, now: UInt64(Date().timeIntervalSince1970) + 1) }
         return true
     }
 

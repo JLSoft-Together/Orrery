@@ -68,6 +68,7 @@ final class RelaunchTests: XCTestCase {
         controller.relaunch = intent(log)
         controller.moveDoors.later = { _ in }
         let target = URL(fileURLWithPath: "/Applications/Orrery.app")
+        env.present = [target.path]
         XCTAssertFalse(controller.armMove(to: URL(fileURLWithPath: "/tmp/x"), env: env, pid: 42, vars: [:]))
         XCTAssertTrue(controller.armMove(to: target, env: env, pid: 42, vars: [:]))
         controller.settleQuit(false)

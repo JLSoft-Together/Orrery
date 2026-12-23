@@ -22,6 +22,7 @@ public protocol MoveEnv: Sendable {
     func writeMarker()
     func confirm(_ texts: MoveTexts) -> Bool
     func exists(_ url: URL) -> Bool
+    func runnable(_ url: URL) -> Bool
     func rename(_ from: URL, _ to: URL) -> Bool
     func copy(_ from: URL, _ to: URL) -> Bool
     func remove(_ url: URL)
@@ -40,6 +41,17 @@ public enum MoveToApplications {
     public static func shouldOffer(packaged: Bool, bundle: URL?, home: URL?, asked: Bool) -> Bool {
         guard packaged, !asked, let bundle else { return false }
         return !inApplications(bundle, home: home)
+    }
+
+    public static func runnableBundle(_ url: URL) -> Bool {
+        let contents = url.appendingPathComponent("Contents")
+        guard let data = try? Data(contentsOf: contents.appendingPathComponent("Info.plist")),
+              let plist = try? PropertyListSerialization.propertyList(from: data, format: nil) as? [String: Any],
+              let name = plist["CFBundleExecutable"] as? String, !name.isEmpty else { return false }
+        let executable = contents.appendingPathComponent("MacOS").appendingPathComponent(name).path
+        var isDirectory: ObjCBool = false
+        guard FileManager.default.fileExists(atPath: executable, isDirectory: &isDirectory), !isDirectory.boolValue else { return false }
+        return FileManager.default.isExecutableFile(atPath: executable)
     }
 
     public static func target(of bundle: URL) -> URL {

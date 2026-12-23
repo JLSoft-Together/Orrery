@@ -38,3 +38,10 @@ Index kế: `mac-notify-level.md` (gom + mức project), `native-toasts.md`, `ma
 - `costWarn` vẫn ẩn: chi phí session chỉ có từ statusline Claude, mac chưa có chip pane để tô màu.
 - `agentShim`: `term_hub.rs::with_shim` đọc `ccm.agentShim` lúc mở pane; Windows luôn bật.
 - Test: `AppShellTests/AlertsTests`, `NoticeLinkRouteTests`, `NoticePayloadTests`; Rust `core-toast/tests/native.rs`, `core-bin/tests/serve.rs`, `agent_alert/tests.rs`, `desk_wire/tests.rs`, `shell_notice.rs`, `term_hub/tests.rs`.
+
+## Bất biến thêm (MAC-C5)
+
+- `CoreNotice` post / withdraw đi qua `FeatureNotify/NoticeQueue.swift` theo đúng thứ tự gọi, gọi đồng bộ, không max thời gian chờ: hộp xin quyền còn mở thì xếp hàng, không bỏ. Đừng bọc `post` trong `Task` ở nơi gọi.
+- `waiting` bị `NotifyPolicy` giữ lại (3 / 60s mỗi project) nằm ở `Notifier.deferred`, timer báo bù khi cửa sổ mở, vẫn tính vào giới hạn; bỏ khi session hết chờ, app ở trước, tắt thông báo hoặc mức project chặn. Lý do: core đã bỏ `job` của session đang chờ. `done` / `error` bị giữ vẫn chỉ cộng vào "+N".
+- `shell_notice::hide_logins` che mật khẩu `curl -u / --user / -U` và `mysql -p<pass>` trước `mask_text`; cờ chỉ tính sau tên lệnh trong cùng đoạn lệnh.
+- Test: `NoticeQueueTests`, `HeldWaitingTests`.

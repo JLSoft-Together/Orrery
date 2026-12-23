@@ -20,7 +20,7 @@ extension AppController {
             return Task {
                 if let target, let paneKey = target.paneKey {
                     let refused = await notice.refusal(paneKey: paneKey, itemId: target.id, stamp: target.stamp, text: text)
-                    if refused != nil { await poster?.post(notice: NoticeMapping.replyRefused()) }
+                    if refused != nil { poster?.post(notice: NoticeMapping.replyRefused()) }
                     return refused
                 }
                 return await input.reply(text, session: ref) == .sent ? nil : "unavailable"
@@ -44,7 +44,7 @@ extension AppController {
             let notice = FfiNoticeReply(slot: self.core.slot)
             return Task {
                 let refused = await notice.refusal(paneKey: request.paneKey, itemId: request.itemId, stamp: request.stamp, text: request.text)
-                if refused != nil { await poster?.post(notice: NoticeMapping.replyRefused()) }
+                if refused != nil { poster?.post(notice: NoticeMapping.replyRefused()) }
                 return refused
             }
         }
@@ -53,7 +53,7 @@ extension AppController {
             if !allowed { _ = NSApp.requestUserAttention(.informationalRequest) }
         }
         self.poster = poster
-        app.alerts.post = { [poster] notice in Task { await poster.post(notice: notice) } }
+        app.alerts.post = { [poster] notice in poster.post(notice: notice) }
         let settings = app.settings
         app.notifier = Notifier(
             poster: poster, enabled: { settings.notifications }, appActive: { NSApp.isActive },

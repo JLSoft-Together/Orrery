@@ -34,3 +34,4 @@ Bất biến:
 - Keychain bị từ chối: `available` false, seal / unseal trả lỗi, không xoá mục nào; `secret_store` thử lại sau 60 s.
 
 Chuyển vào Applications rồi huỷ thoát (MAC-C1): `RelaunchIntent.cancel` giữ lệnh mở bản ở Applications, `AppController.quitCancelled` hỏi mở lại (`MoveDoors`, chuỗi `move.done.*`); mở lại / restart sau đó không copy lần hai, bản gốc chỉ vào Trash khi relaunch chạy thật.
+Bản ở Applications chỉ được dùng khi `MoveEnv.runnable` đúng lúc chạy (`Info.plist` + file chạy có quyền thực thi, MAC-C5): mất hoặc hỏng thì không hỏi mở lại, restart bản đang chạy, không đưa gì vào Trash.

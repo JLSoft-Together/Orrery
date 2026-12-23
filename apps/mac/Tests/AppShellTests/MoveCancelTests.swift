@@ -76,6 +76,54 @@ final class MoveCancelTests: XCTestCase {
         XCTAssertEqual(log.spawned.map(\.arguments.last), [target.path])
     }
 
+    func testACopyDeletedAfterLaterRestartsTheRunningAppAndTrashesNothing() {
+        let log = Log()
+        let (controller, env) = make(log)
+        moveThenCancel(controller, env)
+        env.present = []
+        controller.relaunch.arm()
+        controller.relaunch.quitApproved()
+        XCTAssertEqual(log.spawned.map(\.arguments.last), [old.path])
+        XCTAssertTrue(env.log.isEmpty)
+    }
+
+    func testACopyGoneBeforeTheQuitIsCancelledIsNotOffered() {
+        let log = Log()
+        let (controller, env) = make(log)
+        XCTAssertTrue(controller.armMove(to: target, env: env, pid: 42, vars: [:]))
+        env.present = []
+        controller.settleQuit(false)
+        XCTAssertTrue(log.asked.isEmpty)
+    }
+
+    func testACopyThatCannotRunIsNotUsed() {
+        let log = Log()
+        let (controller, env) = make(log)
+        moveThenCancel(controller, env)
+        env.broken = [target.path]
+        controller.relaunch.arm()
+        controller.relaunch.quitApproved()
+        XCTAssertEqual(log.spawned.map(\.arguments.last), [old.path])
+        XCTAssertTrue(env.log.isEmpty)
+    }
+
+    func testOnlyABundleWithAnExecutableBinaryCanRun() throws {
+        let files = FileManager.default
+        let app = files.temporaryDirectory.appendingPathComponent("runnable-\(UUID().uuidString).app")
+        defer { try? files.removeItem(at: app) }
+        let contents = app.appendingPathComponent("Contents")
+        let binary = contents.appendingPathComponent("MacOS/Orrery")
+        XCTAssertFalse(MoveToApplications.runnableBundle(app))
+        try files.createDirectory(at: binary.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try PropertyListSerialization.data(fromPropertyList: ["CFBundleExecutable": "Orrery"], format: .xml, options: 0)
+            .write(to: contents.appendingPathComponent("Info.plist"))
+        XCTAssertFalse(MoveToApplications.runnableBundle(app))
+        try Data("x".utf8).write(to: binary)
+        XCTAssertFalse(MoveToApplications.runnableBundle(app))
+        try files.setAttributes([.posixPermissions: 0o755], ofItemAtPath: binary.path)
+        XCTAssertTrue(MoveToApplications.runnableBundle(app))
+    }
+
     func testACancelledQuitWithoutAMoveSaysNothing() {
         let log = Log()
         let (controller, _) = make(log)

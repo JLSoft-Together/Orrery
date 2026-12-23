@@ -72,6 +72,8 @@ public final class Notifier {
     private var policy: NotifyPolicy
     private var group: NotifyGroup?
     private var groupRefs: [String: SessionRef] = [:]
+    private var deferred: [NotifyEvent] = []
+    private var release: Task<Void, Never>?
     private let poster: any NotificationPoster
     private var tail: Task<Void, Never>?
     private let postTimeout: Duration
@@ -96,6 +98,7 @@ public final class Notifier {
     @discardableResult
     public func observe(_ inputs: [NotifyInput], now: Date = Date()) -> [OutgoingNotification] {
         let events = tracker.events(inputs)
+        deferred.removeAll { tracker.status(of: $0.session) != .waiting }
         expireGroup(now: now)
         let banner = enabled() && !appActive()
         if events.contains(where: { $0.kind == .waiting || ($0.kind == .security && !banner) }) { chime() }
@@ -103,7 +106,11 @@ public final class Notifier {
         var out: [OutgoingNotification] = []
         let useGroup = groupEnabled()
         for e in events {
-            guard case .deliver(let ev, let n) = policy.decide(e, now: now), levelAllows(ev) else { continue }
+            guard case .deliver(let ev, let n) = policy.decide(e, now: now) else {
+                if e.kind == .waiting { deferred.append(e) }
+                continue
+            }
+            guard levelAllows(ev) else { continue }
             if useGroup, let g = grouped(ev, now: now) {
                 if ev.kind == .waiting, ev.session.isLocal { out.append(.make(ev, coalesced: n, now: now)) }
                 out.append(g)
@@ -112,7 +119,40 @@ public final class Notifier {
             }
         }
         enqueue(out)
+        scheduleRelease(now: now)
         return out
+    }
+
+    @discardableResult
+    func releaseHeld(now: Date) -> [OutgoingNotification] {
+        guard enabled(), !appActive() else {
+            deferred = []
+            return []
+        }
+        var out: [OutgoingNotification] = []
+        var still: [NotifyEvent] = []
+        for e in deferred where levelAllows(e) {
+            if policy.release(e, now: now) {
+                out.append(.make(e, coalesced: 0, now: now))
+            } else {
+                still.append(e)
+            }
+        }
+        deferred = still
+        enqueue(out)
+        scheduleRelease(now: now)
+        return out
+    }
+
+    private func scheduleRelease(now: Date) {
+        release?.cancel()
+        release = nil
+        guard let wait = deferred.map({ policy.wait($0.project, now: now) }).min() else { return }
+        release = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(wait + 0.05))
+            guard !Task.isCancelled else { return }
+            self?.releaseHeld(now: Date())
+        }
     }
 
     var hasGroup: Bool { group != nil || !groupRefs.isEmpty }
@@ -176,10 +216,15 @@ public final class UserNotificationPoster: NSObject, NotificationPoster, UNUserN
     private var baseCategories: [UNNotificationCategory] = []
     private var dynamic: [String: UNNotificationCategory] = [:]
     private var registry = CategoryRegistry()
+    var notices: NoticeQueue?
 
     public init(onOpen: @escaping @MainActor @Sendable (SessionRef, Bool) -> Void) {
         self.onOpen = onOpen
         super.init()
+        notices = NoticeQueue(
+            deliver: { [weak self] in await self?.deliver(notice: $0) },
+            remove: { [weak self] in self?.remove(tag: $0) }
+        )
         let center = UNUserNotificationCenter.current()
         center.delegate = self
         let open = UNNotificationAction(identifier: Self.openAction, title: L.s("notify.open"), options: [.foreground])

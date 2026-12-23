@@ -77,6 +77,8 @@ public struct NotifyTracker: Sendable {
         return out
     }
 
+    func status(of session: SessionRef) -> SessionStatus? { last[session] }
+
     static func kind(_ before: SessionStatus?, _ now: SessionStatus, _ t: TerminalSession) -> NotifyKind? {
         switch now {
         case .waiting: .waiting
@@ -114,6 +116,20 @@ public struct NotifyPolicy: Sendable {
         sent[e.project] = recent + [now]
         let coalesced = held.removeValue(forKey: e.project) ?? 0
         return .deliver(e, coalesced: coalesced)
+    }
+
+    mutating func release(_ e: NotifyEvent, now: Date) -> Bool {
+        let recent = (sent[e.project] ?? []).filter { now.timeIntervalSince($0) < window }
+        guard recent.count < perProject else { return false }
+        sent[e.project] = recent + [now]
+        if let count = held[e.project] { held[e.project] = count > 1 ? count - 1 : nil }
+        return true
+    }
+
+    func wait(_ project: String, now: Date) -> TimeInterval {
+        let recent = (sent[project] ?? []).filter { now.timeIntervalSince($0) < window }
+        guard recent.count >= perProject else { return 0 }
+        return recent.min().map { window - now.timeIntervalSince($0) } ?? window
     }
 
     public func heldCount(_ project: String) -> Int { held[project] ?? 0 }

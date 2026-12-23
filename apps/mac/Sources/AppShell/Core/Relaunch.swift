@@ -52,18 +52,22 @@ struct RelaunchIntent {
         )
     }
 
-    var possible: Bool { moved != nil || command() != nil }
+    var possible: Bool { usable != nil || command() != nil }
 
-    private var moved: (command: RelaunchCommand, opened: () -> Void)?
+    private var moved: (command: RelaunchCommand, ready: () -> Bool, opened: () -> Void)?
 
-    var movedTo: URL? { moved?.command.arguments.last.map { URL(fileURLWithPath: $0) } }
+    private var usable: (command: RelaunchCommand, ready: () -> Bool, opened: () -> Void)? {
+        moved.flatMap { $0.ready() ? $0 : nil }
+    }
+
+    var movedTo: URL? { usable?.command.arguments.last.map { URL(fileURLWithPath: $0) } }
 
     mutating func arm() {
         armed = true
     }
 
-    mutating func arm(_ command: RelaunchCommand, opened: @escaping () -> Void) {
-        moved = (command, opened)
+    mutating func arm(_ command: RelaunchCommand, ready: @escaping () -> Bool, opened: @escaping () -> Void) {
+        moved = (command, ready, opened)
         armed = true
     }
 
@@ -73,7 +77,7 @@ struct RelaunchIntent {
 
     mutating func quitApproved() {
         guard armed else { return }
-        let moved = moved
+        let moved = usable
         armed = false
         self.moved = nil
         guard let command = moved?.command ?? command(), spawn(command) else { return }

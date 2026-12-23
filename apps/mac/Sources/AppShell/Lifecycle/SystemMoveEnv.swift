@@ -35,6 +35,8 @@ public struct SystemMoveEnv: MoveEnv {
 
     public func exists(_ url: URL) -> Bool { FileManager.default.fileExists(atPath: url.path) }
 
+    public func runnable(_ url: URL) -> Bool { MoveToApplications.runnableBundle(url) }
+
     public func rename(_ from: URL, _ to: URL) -> Bool {
         (try? FileManager.default.moveItem(at: from, to: to)) != nil
     }

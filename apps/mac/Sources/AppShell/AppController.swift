@@ -235,7 +235,7 @@ public final class AppController: NSObject {
         hooks.pageStorage = { PagePrefs.export(.standard) }
         hooks.notice = { [weak self] n in
             guard let poster = self?.poster, self?.app?.settings.notifications ?? false else { return }
-            Task { await poster.post(notice: NoticeMapping.notice(n)) }
+            poster.post(notice: NoticeMapping.notice(n))
         }
         hooks.withdraw = { [weak self] tag in self?.poster?.withdraw(tag: tag) }
         hooks.tray = { [weak self] in self?.statusMenu?.refresh() }

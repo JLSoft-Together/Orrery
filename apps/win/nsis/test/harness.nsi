@@ -49,6 +49,7 @@ Section
     !insertmacro WriteLine "uninst=$OrreryLegacyUninst"
     !insertmacro WriteLine "version=$OrreryLegacyVersion"
   ${ElseIf} $Case == "remove"
+    ${GetOptions} $Args "--instdir=" $INSTDIR
     Call OrreryDetectLegacy
     Call OrreryRemoveLegacy
     !insertmacro WriteLine "dir=$OrreryLegacyDir"

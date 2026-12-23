@@ -205,6 +205,10 @@ Theo quyết định 23/12 (`native-ui/DECISIONS.md`): updater native chạy đ�
 
 Kiểm: host-core 1289 lib + test khác pass (thêm 9 test `update::sha_only_tests`); core-desk 836 lib pass (thêm 3 test); clippy host-core + core-desk `--all-targets` sạch; `node --test` dist-native + release-assets-check 41/42, đỏ `hooks: autostart …` có sẵn (hooks.nsh checkout CRLF do `core.autocrlf=true`, file không đổi); `npm run qa` chỉ đỏ `layer-rules::ffi_swift_uses_only_facade` (máy mac).
 
+## G2. Cài đè stable lên 4.1.1
+
+Uninstaller Tauri 4.1.1 CÓ chạy và thành công (`/S /UPDATE _?=`): xoá đủ 2972 file `web\` ngày 14/12 (resource của 4.1.1) + `index.html`. Còn lại 1085 file `web\assets\*` ngày 11/11 - 8/12 là chunk hash của các bản Tauri cũ: mỗi lần update Tauri chỉ ghi đè, uninstaller chỉ xoá resource có trong danh sách của bản đang cài, nên chunk cũ không ai xoá. Ngoài `web\` không có file Tauri-only (apk, layout-daemon, 3 exe native đều ship). Sửa `hooks.nsh`: `OrreryRemoveTauriLeftovers` sau khi uninstall Tauri trả 0, chỉ khi `$INSTDIR` == `$OrreryLegacyDir` và `web` là thư mục thật (không junction) thì `RMDir /r "$INSTDIR\web"`. Thêm 2 test harness + test tĩnh, `node --test` 32/33 (đỏ `hooks: autostart …` có sẵn). Máy chủ nhân đã lên 5.0.0 nên bộ cài mới không xoá nữa: xoá tay `%LOCALAPPDATA%\Orrery\web` an toàn (native chỉ dùng `web\index.html`, đã mất).
+
 ## Quyết định chủ nhân
 
 - 22/12: đồng ý build bộ cài release ở W7 (`npm run dist:native -- --win --preview`). Chủ nhân tự bấm cài.

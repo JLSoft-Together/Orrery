@@ -324,7 +324,7 @@ export function macSteps(c) {
     const dmg = path.join(d.release, name)
     steps.push(
       cmdStep('core', `[${arch.label}] mac-core --release (xcframework + sidecar)`, 'node', [path.join(ROOT, 'scripts', 'mac-core.mjs'), '--release'], { spec: 2, env: { NATIVE_ARCH_ACTUAL: arch.xcode, ORRERY_CHANNEL: c.o.channel, ...updaterKeyEnv(c.o.channel, process.env) } }),
-      cmdStep('xcodegen', `[${arch.label}] xcodegen generate`, 'xcodegen', ['generate'], { spec: 3, cwd: MAC }),
+      cmdStep('xcodegen', `[${arch.label}] xcodegen generate`, 'xcodegen', ['generate'], { spec: 3, cwd: MAC, env: { ORRERY_CORE_PREBUILT: '1' } }),
       cmdStep('archive', `[${arch.label}] xcodebuild archive ${c.info.scheme}`, 'xcodebuild', ['-project', 'Orrery.xcodeproj', '-scheme', c.info.scheme, '-configuration', 'Release', '-destination', 'generic/platform=macOS', `ARCHS=${arch.xcode}`, 'ONLY_ACTIVE_ARCH=NO', 'CODE_SIGN_IDENTITY=-', '-skipPackagePluginValidation', '-archivePath', d.archive, 'archive'], { spec: 3, cwd: MAC }),
       jsStep('embed', `[${arch.label}] Chép app từ archive, nhúng apk + layout-daemon vào Resources`, () => embedMac(d), { spec: 4 }),
     )

@@ -25,7 +25,8 @@ export function parseArgs(argv, env = process.env) {
   const universal = argv.includes('--universal')
   const e2e = !argv.includes('--no-e2e') && (argv.includes('--e2e') || !release || env.CONFIGURATION === 'QA')
   const native = ARCHS[env.NATIVE_ARCH_ACTUAL] ? env.NATIVE_ARCH_ACTUAL : process.arch === 'arm64' ? 'arm64' : 'x86_64'
-  const archs = universal ? Object.keys(ARCHS) : [native]
+  const wanted = env.CONFIGURATION ? Object.keys(ARCHS).filter((a) => (env.ARCHS || '').split(/\s+/).includes(a)) : []
+  const archs = universal ? Object.keys(ARCHS) : wanted.length ? wanted : [native]
   const frameworks = path.resolve(value('--frameworks') || path.join(MAC, 'Frameworks'))
   const swiftOut = path.resolve(value('--swift-out') || path.join(MAC, 'Sources', 'OrreryFFI'))
   return { release, e2e, archs, frameworks, swiftOut, copyBins: value('--copy-bins'), force: argv.includes('--force'), xcode: argv.includes('--xcode') }
@@ -141,6 +142,7 @@ function buildBins(dir, opts, env) {
     const dest = path.join(dir, name)
     if (list.length > 1) run('lipo', ['-create', ...list, '-output', dest])
     else if (!sameFile(list[0], dest)) copyFileSync(list[0], dest)
+    if (opts.archs.includes('x86_64')) run('codesign', ['--force', '--sign', '-', dest])
   }
 }
 

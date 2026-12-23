@@ -5,6 +5,14 @@ import os from 'node:os'
 import path from 'node:path'
 import { parseArgs, sameFile } from './mac-core.mjs'
 
+test('parseArgs builds the arch Xcode is building, not the arch of this machine', () => {
+  const env = { CONFIGURATION: 'Release', NATIVE_ARCH_ACTUAL: 'arm64' }
+  assert.deepEqual(parseArgs(['--xcode'], { ...env, ARCHS: 'x86_64' }).archs, ['x86_64'])
+  assert.deepEqual(parseArgs(['--xcode'], { ...env, ARCHS: 'arm64 x86_64' }).archs, ['arm64', 'x86_64'])
+  assert.deepEqual(parseArgs(['--xcode'], env).archs, ['arm64'])
+  assert.deepEqual(parseArgs([], { ARCHS: 'x86_64', NATIVE_ARCH_ACTUAL: 'arm64' }).archs, ['arm64'])
+})
+
 test('parseArgs ignores the undefined arch Xcode gives scheme pre-actions', () => {
   const host = process.arch === 'arm64' ? 'arm64' : 'x86_64'
   assert.deepEqual(parseArgs(['--xcode'], { NATIVE_ARCH_ACTUAL: 'undefined_arch' }).archs, [host])

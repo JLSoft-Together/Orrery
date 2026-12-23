@@ -12,6 +12,7 @@ extension AppModel {
             for await next in feed.frames() {
                 guard let self else { return }
                 self.retryLocaleIfFailed()
+                self.syncAdoptIfNeeded()
                 guard self.core != next else { continue }
                 let usageChanged = self.core.usage != next.usage
                 self.core = next

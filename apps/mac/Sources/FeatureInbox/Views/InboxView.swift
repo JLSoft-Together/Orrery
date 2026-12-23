@@ -11,15 +11,18 @@ public struct InboxActions {
     public var close: () -> Void
     public var dismissed: (String) -> Void
     public var openPlan: (SessionRef) -> Void
+    public var adopt: (SessionRef) -> Void
 
     public init(
         answer: @escaping (String, AnswerChoice) -> Void, openPane: @escaping (SessionRef) -> Void,
         viewDiff: @escaping (SessionRef) -> Void = { _ in }, review: @escaping (SessionRef) -> Void = { _ in },
         snooze: @escaping (SessionRef) -> Void = { _ in }, close: @escaping () -> Void = {},
-        dismissed: @escaping (String) -> Void = { _ in }, openPlan: @escaping (SessionRef) -> Void = { _ in }
+        dismissed: @escaping (String) -> Void = { _ in }, openPlan: @escaping (SessionRef) -> Void = { _ in },
+        adopt: @escaping (SessionRef) -> Void = { _ in }
     ) {
         self.dismissed = dismissed
         self.openPlan = openPlan
+        self.adopt = adopt
         self.snooze = snooze
         self.close = close
         self.answer = answer
@@ -162,6 +165,11 @@ struct InboxCardView: View {
                     KitButton(L.s("inbox.openPane"), icon: .jump, variant: card.choices.isEmpty ? .primary : .secondary) {
                         actions.openPane(card.session)
                     }
+                }
+                if card.session.isLocal && model.external.contains(card.session.id) {
+                    KitButton(L.s("adopt.open"), icon: .jump) { actions.adopt(card.session) }
+                        .help(L.s("adopt.tip"))
+                        .kitID("inbox", card.id, part: "adopt")
                 }
                 if card.session.isLocal {
                     KitButton(L.s("inbox.snooze"), icon: .waiting, variant: .ghost) { actions.snooze(card.session) }

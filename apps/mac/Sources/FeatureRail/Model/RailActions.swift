@@ -16,6 +16,7 @@ public struct RailActions {
     public var movePin: (SessionRef, SessionRef) -> Void
     public var mergeSession: (SessionRef, SessionRef) -> Void
     public var dropRejected: () -> Void
+    public var adopt: (SessionRef) -> Void
 
     public init(
         openSession: @escaping (SessionRef) -> Void, search: @escaping () -> Void, inbox: @escaping () -> Void,
@@ -25,7 +26,8 @@ public struct RailActions {
         bulkMenu: @escaping ([SessionRef]) -> [MenuEntry] = { _ in [] },
         movePin: @escaping (SessionRef, SessionRef) -> Void = { _, _ in },
         mergeSession: @escaping (SessionRef, SessionRef) -> Void = { _, _ in },
-        dropRejected: @escaping () -> Void = {}
+        dropRejected: @escaping () -> Void = {},
+        adopt: @escaping (SessionRef) -> Void = { _ in }
     ) {
         self.openSession = openSession
         self.search = search
@@ -40,5 +42,6 @@ public struct RailActions {
         self.movePin = movePin
         self.mergeSession = mergeSession
         self.dropRejected = dropRejected
+        self.adopt = adopt
     }
 }

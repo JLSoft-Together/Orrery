@@ -26,7 +26,7 @@ public struct ConfirmCard: View {
 
     public var body: some View {
         DialogCard(icon, title: title, dismiss: cancel, size: preview.isEmpty ? .sm : .md) {
-            KitText(message, .body, tone: .secondary, lines: 4)
+            KitText(message, .body, tone: .secondary, lines: 12)
             if !preview.isEmpty { CodeBlock(preview.joined(separator: "\n")) }
         } footer: {
             Spacer(minLength: 0)

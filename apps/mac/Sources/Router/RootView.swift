@@ -99,7 +99,8 @@ public struct RootView: View {
                         bulkMenu: { app.bulkMenu($0) },
                         movePin: { app.movePin($0, to: $1) },
                         mergeSession: { app.mergeSession($0, into: $1) },
-                        dropRejected: { app.rejectDrop() }
+                        dropRejected: { app.rejectDrop() },
+                        adopt: { app.startAdopt($0) }
                     ),
                     mask: { app.shell.share.shown($0) },
                     showsPages: false
@@ -224,6 +225,7 @@ public struct RootView: View {
             .with(closeTabs: { app.requestClose($0) })
             .with(reloadMcp: { app.reloadMcp($0) }, ownsPane: { app.terminals.isSpawned($0.id) })
             .with(compact: { app.compactAction($0) })
+            .with(adopt: { tab in if let ref = tab.session { app.startAdopt(ref) } })
     }
 }
 

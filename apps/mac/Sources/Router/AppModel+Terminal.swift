@@ -57,6 +57,7 @@ extension AppModel {
         wireHistoryResume()
         wireCmdHistory()
         wireTermProblems()
+        wireAdopt()
     }
 
     func wakePane(_ tabId: String) {

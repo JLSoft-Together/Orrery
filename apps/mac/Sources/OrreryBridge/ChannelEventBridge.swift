@@ -19,7 +19,7 @@ public final class ChannelEventBridge: ChannelEventCallback {
         "ccm:agentdata-event", "ccm:organize-changed",
     ]
     public static let forwarded = [
-        updateEvent, runEvent, diskProgressEvent, diskDoneEvent, previewChangedEvent, editorSaveAllEvent, editorDraftFlushEvent, githubEvent, layoutEvent, flutterEvent, phoneEvent,
+        updateEvent, runEvent, diskProgressEvent, diskDoneEvent, previewChangedEvent, editorSaveAllEvent, editorDraftFlushEvent, githubEvent, layoutEvent, flutterEvent, phoneEvent, AdoptChannel.event,
     ] + setupEvents + diskToolEvents
 
     private let deliver: @MainActor @Sendable (ChannelEvent) -> Void

@@ -13,12 +13,14 @@ public struct OutgoingNotification: Sendable, Equatable {
     public var urgent: Bool
     public var viewChanges: Bool = false
     public var reply: Bool = false
+    public var adopt: Bool = false
     public var replaces: [String] = []
 
     public static func make(_ e: NotifyEvent, coalesced: Int, now: Date = Date()) -> OutgoingNotification {
         var n = base(e, coalesced: coalesced, now: now)
         n.viewChanges = e.kind == .done && e.session.isLocal
-        n.reply = e.kind == .waiting && e.session.isLocal
+        n.adopt = e.external && e.kind == .waiting && e.session.isLocal
+        n.reply = e.kind == .waiting && e.session.isLocal && !n.adopt
         return n
     }
 
@@ -78,6 +80,7 @@ public final class Notifier {
     public var groupEnabled: () -> Bool
     public var levelAllows: (NotifyEvent) -> Bool
     public var chime: () -> Void = {}
+    public var onAdopt: (@MainActor (SessionRef) -> Void)?
 
     public init(poster: any NotificationPoster, policy: NotifyPolicy = NotifyPolicy(), enabled: @escaping () -> Bool = { true }, appActive: @escaping () -> Bool = { false }, groupEnabled: @escaping () -> Bool = { true }, levelAllows: @escaping (NotifyEvent) -> Bool = { _ in true }, postTimeout: Duration = .seconds(5)) {
         self.poster = poster
@@ -87,6 +90,7 @@ public final class Notifier {
         self.appActive = appActive
         self.groupEnabled = groupEnabled
         self.levelAllows = levelAllows
+        (poster as? UserNotificationPoster)?.onAdopt = { [weak self] ref in self?.onAdopt?(ref) }
     }
 
     @discardableResult
@@ -155,9 +159,12 @@ public final class UserNotificationPoster: NSObject, NotificationPoster, UNUserN
     public static let waitingCategory = "orrery.waiting"
     public static let replyAction = "orrery.reply"
     public static let noticeCategory = "orrery.notice"
+    public static let externalCategory = "orrery.external"
+    public static let adoptAction = "orrery.adopt"
 
     private let onOpen: @MainActor @Sendable (SessionRef, Bool) -> Void
     public var onReply: (@MainActor @Sendable (SessionRef, String) -> Void)?
+    public var onAdopt: (@MainActor @Sendable (SessionRef) -> Void)?
     public var onNoticeAction: (@MainActor @Sendable (String) -> Void)?
     public var onNoticeReply: (@MainActor @Sendable (NoticeReplyRequest) -> Void)?
     public var onAuthorization: (@MainActor @Sendable (Bool) -> Void)?
@@ -176,7 +183,9 @@ public final class UserNotificationPoster: NSObject, NotificationPoster, UNUserN
         let reply = UNTextInputNotificationAction(
             identifier: Self.replyAction, title: L.s("notify.reply"), options: [], textInputButtonTitle: L.s("notify.reply.send"), textInputPlaceholder: L.s("notify.reply.placeholder")
         )
+        let adopt = UNNotificationAction(identifier: Self.adoptAction, title: L.s("adopt.open"), options: [.foreground])
         baseCategories = [
+            UNNotificationCategory(identifier: Self.externalCategory, actions: [adopt, open], intentIdentifiers: []),
             UNNotificationCategory(identifier: Self.category, actions: [open], intentIdentifiers: []),
             UNNotificationCategory(identifier: Self.doneCategory, actions: [open, changes], intentIdentifiers: []),
             UNNotificationCategory(identifier: Self.waitingCategory, actions: [reply, open], intentIdentifiers: []),
@@ -216,7 +225,7 @@ public final class UserNotificationPoster: NSObject, NotificationPoster, UNUserN
         content.title = n.title
         content.body = n.body
         content.threadIdentifier = n.thread
-        content.categoryIdentifier = n.reply ? Self.waitingCategory : n.viewChanges ? Self.doneCategory : Self.category
+        content.categoryIdentifier = n.adopt ? Self.externalCategory : n.reply ? Self.waitingCategory : n.viewChanges ? Self.doneCategory : Self.category
         if n.urgent {
             content.interruptionLevel = .timeSensitive
             content.sound = .default
@@ -249,6 +258,10 @@ public final class UserNotificationPoster: NSObject, NotificationPoster, UNUserN
             let ref = SessionRef(machine: machine, id: session)
             let clean = NoticeReplyText.clean(text)
             if !clean.isEmpty, ref.isLocal { await onReply?(ref, clean) }
+            return
+        }
+        if action == Self.adoptAction, let machine = info["machine"] as? String, let session = info["session"] as? String {
+            await onAdopt?(SessionRef(machine: machine, id: session))
             return
         }
         guard action == UNNotificationDefaultActionIdentifier || action == Self.openAction || action == Self.changesAction,

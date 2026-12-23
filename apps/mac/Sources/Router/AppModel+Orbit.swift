@@ -68,6 +68,9 @@ extension AppModel {
             MenuEntry(id: "pin", title: L.s(pinned ? "orbit.action.unpin" : "orbit.action.pin"), icon: .pin) { [weak self] in self?.togglePin(ref) },
             MenuEntry(id: "star", title: L.s("orbit.action.star"), icon: .star, disabled: !local) { [weak self] in self?.toggleFavorite(ref) },
         ]
+        if isExternal(ref) {
+            out.insert(MenuEntry(id: "adopt", title: L.s("adopt.open"), icon: .jump, help: L.s("adopt.tip")) { [weak self] in self?.startAdopt(ref) }, at: 1)
+        }
         out += signalEntries(ref, t)
         out += regroupEntries(ref)
         out += agentEntries(ref, t)

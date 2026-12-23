@@ -3,7 +3,7 @@ import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, statSyn
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { kitEmbed, readKitPin } from './lib/daemon-kit.mjs'
-import { readSource } from './version.mjs'
+import { NATIVE_BASE } from './version.mjs'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const MOBILE = path.join(ROOT, 'apps', 'mobile')
@@ -108,9 +108,18 @@ export function certMatches(output, expected) {
   return want.length === 64 && got.length > 0 && got.every((c) => c === want)
 }
 
-function findApksigner(env = process.env) {
+export function badgingVersionName(output) {
+  const m = /^package:.*\bversionName='([^']+)'/m.exec(String(output))
+  return m ? m[1] : null
+}
+
+export function stagedApkProblem(version, desktop) {
+  if (!version) return 'cannot read versionName from the APK'
+  return version === desktop ? null : `the APK is Orrery Remote ${version}, desktop is ${desktop}`
+}
+
+function findBuildTool(name, env = process.env) {
   const roots = [env.ANDROID_HOME, env.ANDROID_SDK_ROOT].filter(Boolean)
-  const name = process.platform === 'win32' ? 'apksigner.bat' : 'apksigner'
   const hits = []
   for (const root of roots) {
     const tools = path.join(root, 'build-tools')
@@ -130,7 +139,7 @@ function fail(message) {
 }
 
 export function desktopVersion() {
-  return readSource(ROOT)
+  return NATIVE_BASE
 }
 
 export function buildRemoteApk(j, version, backend = 'flutter') {
@@ -162,7 +171,7 @@ export function buildRemoteApk(j, version, backend = 'flutter') {
 
 export function verifyApk(source, backend = 'flutter') {
   if (!existsSync(source) || statSync(source).size === 0) fail(`APK not found: ${source}`)
-  const signer = findApksigner()
+  const signer = findBuildTool(process.platform === 'win32' ? 'apksigner.bat' : 'apksigner')
   if (!signer) fail('apksigner not found: set ANDROID_HOME or ANDROID_SDK_ROOT with build-tools installed')
   const certFile = phoneLayout(backend).certFile
   if (!existsSync(certFile)) fail(`missing ${path.relative(ROOT, certFile)}`)
@@ -171,16 +180,21 @@ export function verifyApk(source, backend = 'flutter') {
   if (!certMatches(r.stdout, readFileSync(certFile, 'utf8'))) fail(`APK signing certificate does not match ${path.relative(ROOT, certFile).split(path.sep).join('/')}`)
 }
 
+function apkVersionName(source) {
+  const aapt = findBuildTool(process.platform === 'win32' ? 'aapt2.exe' : 'aapt2')
+  if (!aapt) fail('aapt2 not found: set ANDROID_HOME or ANDROID_SDK_ROOT with build-tools installed')
+  const r = spawnSync(aapt, ['dump', 'badging', source], { encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 })
+  return badgingVersionName(r.stdout)
+}
+
 export function stageApk(j, desktopVersion, backend = 'flutter') {
-  const layout = phoneLayout(backend)
   const fromEnv = process.env.ORRERY_APK
   const source = fromEnv ? path.resolve(fromEnv) : buildRemoteApk(j, desktopVersion, backend)
   if (fromEnv) verifyApk(source, backend)
-  const text = readFileSync(layout.versionFile, 'utf8')
-  const version = backend === 'compose' ? propertiesVersionName(text) : pubspecVersionName(text)
-  if (!version) fail(`cannot read versionName from ${path.relative(ROOT, layout.versionFile).split(path.sep).join('/')}`)
-  if (!fromEnv && version !== desktopVersion) fail(`Orrery Remote ${version} does not match desktop ${desktopVersion}`)
-  if (fromEnv && version !== desktopVersion) console.warn(`phone-apk: ORRERY_APK is used as is; ${path.basename(layout.versionFile)} says ${version}, desktop is ${desktopVersion}`)
+  const version = apkVersionName(source)
+  const problem = stagedApkProblem(version, desktopVersion)
+  if (problem && (!version || !fromEnv || process.env.CI)) fail(problem)
+  if (problem) console.warn(`phone-apk: ORRERY_APK is used as is; ${problem}`)
   mkdirSync(APK_DIR, { recursive: true })
   copyFileSync(source, path.join(APK_DIR, 'orrery-remote.apk'))
   writeFileSync(path.join(APK_DIR, 'version.txt'), `${version}

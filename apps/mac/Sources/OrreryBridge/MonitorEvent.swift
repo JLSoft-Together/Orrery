@@ -145,6 +145,7 @@ public enum ClientCommand: Sendable, Equatable {
     case promptSearchStart(searchId: String, query: String, days: Int, project: String?)
     case promptSearchCancel(searchId: String)
     case notifyUpdate(NotifyPatch)
+    case notifyTest
     case presence(attentive: Bool, locale: String)
 
     public var json: String {
@@ -164,6 +165,7 @@ public enum ClientCommand: Sendable, Equatable {
             case .promptSearchStart(let id, let q, let d, let p): ["type": "promptSearch.start", "searchId": id, "query": q, "days": d, "project": p.map { $0 as Any } ?? NSNull()]
             case .promptSearchCancel(let id): ["type": "promptSearch.cancel", "searchId": id]
             case .notifyUpdate(let patch): patch.object
+            case .notifyTest: ["type": "notify.test"]
             case .presence(let on, let locale): ["type": "client.presence", "attentive": on, "locale": locale]
             }
         }()

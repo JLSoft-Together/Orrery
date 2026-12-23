@@ -107,9 +107,20 @@ public final class SettingsChannelStore {
         }
     }
 
+    func report(sent: Bool) {
+        error = sent ? nil : .offline
+        noteKey = sent ? "set.done" : nil
+    }
+
     public func clearStatus() {
         error = nil
         noteKey = nil
+    }
+}
+
+public extension SettingsModel {
+    func sendNotifyTest() {
+        channels.report(sent: onNotifyTest?() ?? false)
     }
 }
 

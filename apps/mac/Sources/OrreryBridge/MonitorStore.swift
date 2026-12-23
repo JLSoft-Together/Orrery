@@ -115,7 +115,7 @@ public final class MonitorStore {
                 map[id] = nil
             }
             return .snoozes(map)
-        case .toolSpans, .favoriteToggle, .history, .heatmap, .timeline, .toolStats, .sensitiveIgnore, .promptSearchStart, .promptSearchCancel, .notifyUpdate, .presence:
+        case .toolSpans, .favoriteToggle, .history, .heatmap, .timeline, .toolStats, .sensitiveIgnore, .promptSearchStart, .promptSearchCancel, .notifyUpdate, .notifyTest, .presence:
             return nil
         }
     }

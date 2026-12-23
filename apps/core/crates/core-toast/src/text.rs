@@ -161,6 +161,10 @@ impl Text {
         self.pick("Windows notifications from Orrery work.", "Thông báo Windows của Orrery đang chạy.")
     }
 
+    pub fn test_body_native(self) -> String {
+        self.pick("Notifications from Orrery work.", "Thông báo của Orrery đang chạy.")
+    }
+
     pub fn group_title(self, done: usize, waiting: usize) -> String {
         let mut parts = Vec::new();
         if done > 0 {

@@ -124,6 +124,7 @@ public final class SettingsModel {
         }
     }
     @ObservationIgnored public var loginItem: (get: () -> Bool?, set: (Bool) -> Bool?)?
+    @ObservationIgnored public var onNotifyTest: (() -> Bool)?
     @ObservationIgnored public var onLanguage: (() -> Void)?
     @ObservationIgnored public var devicesPanel: (() -> AnyView)?
     @ObservationIgnored public var onFontSize: ((Int) -> Void)?

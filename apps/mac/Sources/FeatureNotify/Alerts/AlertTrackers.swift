@@ -70,6 +70,7 @@ public enum AlertLink: Equatable, Sendable {
     case tab(String)
     case session(String)
     case usage
+    case disk
 
     private static let scheme = "orrery-alert:"
 
@@ -78,6 +79,7 @@ public enum AlertLink: Equatable, Sendable {
         case .tab(let id): "\(Self.scheme)tab:\(id)"
         case .session(let id): "\(Self.scheme)session:\(id)"
         case .usage: "\(Self.scheme)usage"
+        case .disk: "\(Self.scheme)disk"
         }
     }
 
@@ -86,6 +88,8 @@ public enum AlertLink: Equatable, Sendable {
         let rest = text.dropFirst(Self.scheme.count)
         if rest == "usage" {
             self = .usage
+        } else if rest == "disk" {
+            self = .disk
         } else if rest.hasPrefix("tab:"), rest.count > 4 {
             self = .tab(String(rest.dropFirst(4)))
         } else if rest.hasPrefix("session:"), rest.count > 8 {

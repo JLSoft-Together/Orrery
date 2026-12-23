@@ -13,7 +13,7 @@ public final class SettingsPrefStore {
     @ObservationIgnored public var onNotifyChange: (() -> Void)?
     @ObservationIgnored private var notifySent: NotifyPatch?
 
-    public static let coreFlagIDs = ["notifyEnable", "break", "clickMenu", "menuToast", "bugReportNudge", "secretGuard", "shell", "compactAuto", "notifyStuck", "notifyLoop", "notifyContext", "notifyLimit", "agentShim"]
+    public static let coreFlagIDs = ["notifyEnable", "break", "clickMenu", "menuToast", "bugReportNudge", "secretGuard", "shell", "compactAuto", "notifyStuck", "notifyLoop", "notifyContext", "notifyLimit", "notifyWaiting", "notifyDone", "agentShim"]
 
     public nonisolated static let legacyKeys: [String: String] = [
         "notifyEnable": Prefs.notifications,

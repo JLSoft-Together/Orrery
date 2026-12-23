@@ -15,8 +15,14 @@ final class NoticeLinkRouteTests: XCTestCase {
         XCTAssertEqual(NoticeLinkRoute.decide("agent-monitor://focus?t=s1"), .reveal)
     }
 
+    func testADiskAlertOpensTheDiskPageAndATestOnlyOpensTheApp() {
+        XCTAssertEqual(NoticeLinkRoute.decide("agent-monitor://focus?k=a&page=disk"), .alert(.disk))
+        XCTAssertEqual(NoticeLinkRoute.decide("agent-monitor://focus?k=a&page=other"), .core)
+        XCTAssertEqual(NoticeLinkRoute.decide("agent-monitor://focus?k=a&test=1"), .core)
+    }
+
     func testAlertLinksKeepTheirTarget() {
-        for link in [AlertLink.tab("tab:1"), .session("s/1"), .usage] {
+        for link in [AlertLink.tab("tab:1"), .session("s/1"), .usage, .disk] {
             XCTAssertEqual(AlertLink(link.text), link)
             XCTAssertEqual(NoticeLinkRoute.decide(link.text), .alert(link))
         }

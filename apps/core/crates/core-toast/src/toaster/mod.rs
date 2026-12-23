@@ -91,6 +91,7 @@ pub struct Toaster {
     last_at: HashMap<String, f64>,
     reminded: HashMap<String, f64>,
     job_prev: IndexMap<String, JobState>,
+    job_sent: HashSet<String>,
     loop_sent: HashSet<String>,
     limit_sent: HashSet<String>,
     limits_primed: bool,
@@ -128,6 +129,7 @@ impl Toaster {
             last_at: HashMap::new(),
             reminded: HashMap::new(),
             job_prev: IndexMap::new(),
+            job_sent: HashSet::new(),
             loop_sent: HashSet::new(),
             limit_sent: HashSet::new(),
             limits_primed: false,
@@ -185,7 +187,8 @@ impl Toaster {
             return TestOutcome { result: ToastTestResult::Unsupported, health: None };
         }
         let text = self.text();
-        let content = ToastContent { tag: toast_tag("test"), title: text.test_title(), body: text.test_body(), url: self.link_for(None), open: text.open_dashboard(), dismiss: text.dismiss(), persistent: false, snooze_url: None, snooze_label: None, idle: None, key: "test".into() };
+        let body = if self.native { text.test_body_native() } else { text.test_body() };
+        let content = ToastContent { tag: toast_tag("test"), title: text.test_title(), body, url: self.page_link("test=1"), open: text.open_dashboard(), dismiss: text.dismiss(), persistent: false, snooze_url: None, snooze_label: None, idle: None, key: "test".into(), terminal: None, event: None };
         self.outbox.push(HostMessage::Show(content));
         let health = self.refresh_health();
         TestOutcome { result: ToastTestResult::Ok, health }
@@ -294,6 +297,11 @@ impl Toaster {
         }
     }
 
+    pub(crate) fn page_link(&self, query: &str) -> String {
+        let base = self.link_for(None);
+        if self.native { format!("{base}&{query}") } else { base }
+    }
+
     fn link_base(&self) -> String {
         self.options.link.clone().unwrap_or_else(|| format!("http://127.0.0.1:{}/", self.options.port))
     }
@@ -345,7 +353,11 @@ impl Toaster {
         Some(IdleTurn { terminal_id: t.id.clone(), since: t.status_since.clone().filter(|s| !s.is_empty())? })
     }
 
-    pub(crate) fn show(&mut self, key: &str, mut d: Draft) {
+    pub(crate) fn show(&mut self, key: &str, d: Draft) {
+        self.show_about(key, d, None, None);
+    }
+
+    pub(crate) fn show_about(&mut self, key: &str, mut d: Draft, terminal: Option<String>, event: Option<&'static str>) {
         let text = self.text();
         if self.sharing() {
             d.title = text.shared_title();
@@ -358,7 +370,7 @@ impl Toaster {
             }
             false => (None, None),
         };
-        let content = ToastContent { tag: toast_tag(key), title: d.title, body: d.body, url: d.url, open: d.open, dismiss: text.dismiss(), persistent: d.persistent, snooze_url, snooze_label, idle: self.idle_turn(key), key: key.to_string() };
+        let content = ToastContent { tag: toast_tag(key), title: d.title, body: d.body, url: d.url, open: d.open, dismiss: text.dismiss(), persistent: d.persistent, snooze_url, snooze_label, idle: self.idle_turn(key), key: key.to_string(), terminal, event };
         self.shown.insert(key.to_string(), content.tag.clone());
         self.outbox.push(HostMessage::Show(content));
     }

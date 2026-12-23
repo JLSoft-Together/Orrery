@@ -235,6 +235,26 @@ final class AlertsTests: XCTestCase {
         XCTAssertEqual(got, [101, 105])
     }
 
+    func testTheTestButtonAsksTheCoreForANoticeAndSaysWhenItCannot() async {
+        let feed = LiveFeed()
+        let (a, _, _) = make("c4.test", feed: feed)
+        a.settings.sendNotifyTest()
+        XCTAssertEqual(a.settings.channels.error, .offline)
+        a.monitor.start()
+        await settle { !a.monitor.isStale }
+        a.settings.sendNotifyTest()
+        await settle { feed.sent.contains { $0.contains("notify.test") } }
+        XCTAssertEqual(feed.sent.filter { $0.contains("notify.test") }, [#"{"type":"notify.test"}"#])
+        XCTAssertNil(a.settings.channels.error)
+        XCTAssertEqual(a.settings.channels.noteKey, "set.done")
+    }
+
+    func testADiskAlertOpensTheDiskPage() {
+        let (a, _, _) = make("c4.disk")
+        XCTAssertTrue(a.openAlert(.disk))
+        XCTAssertEqual(a.page, .disk)
+    }
+
     func testPresenceTellsTheCoreWhenTheAppIsInFrontAndItsLanguage() async {
         let feed = LiveFeed()
         let (a, box, _) = make("c3.presence", feed: feed)

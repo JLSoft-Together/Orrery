@@ -10,8 +10,8 @@ struct NotifyChannelsSection: View {
         let toast = prefs.flag("toast")
         PrefFlagRow(model: model, id: "toast")
         SettingsRow(L.s("settings.toastTest.action")) {
-            KitButton(L.s("settings.toastTest.action"), icon: .send, disabled: !toast || model.channels.busy != nil, id: "settings.field.testToast") {
-                model.channels.start("ccm:notify-test", [], then: .note)
+            KitButton(L.s("settings.toastTest.action"), icon: .send, disabled: !toast || !model.notifications || model.channels.busy != nil, id: "settings.field.testToast") {
+                model.sendNotifyTest()
             }
         }
         .settingsFlash(model.flash == "testToast")

@@ -1,16 +1,30 @@
-# mac-alerts: cảnh báo agent, lệnh shell xong, context, ngân sách (MAC-C3, 23/12)
+# mac-alerts: cảnh báo agent, job, ổ đĩa, lệnh shell, context, ngân sách (MAC-C3 + C4, 23/12)
 
 Index kế: `mac-notify-level.md` (gom + mức project), `native-toasts.md`, `mac-settings-prefs.md`.
 
-## Bốn loại do core báo: stuck, loop, context, limit
+## Loại do core báo
 
-- Luồng: `core-toast Toaster` -> `core-serve alerts.rs::pump` (`HostMessage::to_native_message`, có `kind` + `terminalId`) -> `host-core services/notify.rs::deliver` -> `services/agent_alert.rs::allowed` -> `HostUi.notify` -> `UserNotificationPoster.post(notice:)`.
-- `host-core/src/config.rs` trên macOS đặt `CCM_TOAST_BACKEND=native`, `CCM_TOAST_LINK=agent-monitor://`. Trước đó là `electron`: JSON rút gọn, `parse_full` hỏng nên không hiện gì.
-- Toast có `kind` mà không thuộc 4 loại thì `deliver` bỏ (waiting, done do `Notifier.swift` báo). `dismiss: None` để đóng thông báo không mở lại cửa sổ.
-- `Toaster.native`: loop gom theo session trong 5 phút; stuck, loop, context có sẵn lúc mở app thì im. limit nhớ `resetsAt` ở `ccm.notify.limitSeen`.
-- Hai cột Settings là AND: `ccm.toast.kind.*` (core lọc, kèm quiet) và `ccm.notify.*` (`app_flags`, `agent_alert`).
-- `ClientCommand.presence` (`AppModel+NotifySync.swift::syncPresence`): báo core app đang ở trước + ngôn ngữ, lúc nối lại, active, resign, đổi ngôn ngữ. Đang ở trước thì core im và gỡ toast cũ.
-- Bấm: `NoticeLinkRoute.decide` đổi link `focus?...&t=<id>` thành `.alert(.session(id))`.
+- Luồng: `core-toast Toaster` -> `core-serve alerts.rs::pump` (`HostMessage::to_native_message`: `kind`, `terminalId`, `event`) -> `host-core services/notify.rs::deliver` -> `services/agent_alert.rs::allowed` -> `HostUi.notify` -> `UserNotificationPoster.post(notice:)`.
+- `host-core/src/config.rs` trên macOS đặt `CCM_TOAST_BACKEND=native`, `CCM_TOAST_LINK=agent-monitor://`. `dismiss: None` để đóng thông báo không mở lại cửa sổ.
+
+| `kind` | Công tắc cột toast (core lọc, kèm quiet + app ở trước) | Khoá cột app (`Alert::rule`) | Mức project | Có từ trước lúc mở app |
+|---|---|---|---|---|
+| stuck, loop, context | cùng tên | `ccm.notify.<kind>` | error | `Toaster.started`, `context_known` |
+| limit | limit | `ccm.notify.limit` | không | nhớ `ccm.notify.limitSeen` |
+| job (job nền bị chặn, cần trả lời) | job | không có | job | `stateSince` <= `started`; `job_sent` giữ 1 lần mỗi đợt |
+| sensitive | sensitive | không có | error | `at` <= `started` |
+| idle (bị bỏ quên, gộp nhiều mục, không gắn session) | idle | không có | không | session quá ngưỡng trước `started`, báo cáo đầu tiên |
+| disk | disk | không có | không | `first: true` ở lần đo đầu của ổ (`core-desk disk::mark_first`) |
+| note (`notify_owner`) | waiting hoặc done theo `event` | `ccm.notify.waiting` / `.done` | reminder / done | theo lúc agent gọi |
+| test | bỏ qua | bỏ qua | không | không |
+
+- `waiting`, `done`, `group` bị `deliver` bỏ: `Notifier.swift` tự báo.
+- Ổ đĩa: `HostCore::emit` chuyển `desk:disk-alert` cho core-serve (`desk_wire::goes_to_serve`), chỉ khi backend là native. Mức danger khi đó cũng đi tới điện thoại và báo cáo Telegram như thiết kế cũ.
+- Chống trùng (`told_by_shell`, `Recent`, `withdraw_told`): session đang chờ quyền thì `security` của Swift giữ, `sensitive` bị bỏ; session đang chờ bất kỳ thì `waiting` của Swift giữ, `job` của session đó bị bỏ. Thông báo đã hiện trong 10 giây trước đó thì bị gỡ. Chỉ khi `ccm.notify.waiting` bật; tắt thì `sensitive` / `job` hiện bình thường.
+- `idle` không trùng `done`: `done` là lượt vừa xong có file đổi, `idle` là bị bỏ quên quá số phút đã đặt.
+- `ClientCommand.presence` (`AppModel+NotifySync.swift::syncPresence`): app ở trước thì core im và gỡ toast cũ, trừ `test`.
+- Bấm (`NoticeLinkRoute.decide`): `focus?...&t=<id>` mở session, `&page=disk` mở trang Disk, còn lại mở app.
+- Gửi thử: `SettingsModel.sendNotifyTest` -> `ClientCommand.notifyTest`; link có `&test=1` thì `willPresent` cho hiện banner cả khi app ở trước (`NoticePlanner.showsInFront`). Kênh `ccm:notify-test` không có trong core.
 
 ## Loại do Swift báo (`FeatureNotify/Alerts/AlertTrackers.swift`, `Router/AppModel+Alerts.swift`)
 
@@ -23,4 +37,4 @@ Index kế: `mac-notify-level.md` (gom + mức project), `native-toasts.md`, `ma
 - `deliver` chung: master, quiet, mức project; app ở nền -> thông báo hệ thống, app ở trước -> toast trong app có nút Mở. Đợt bị chặn coi như đã qua, không báo bù.
 - `costWarn` vẫn ẩn: chi phí session chỉ có từ statusline Claude, mac chưa có chip pane để tô màu.
 - `agentShim`: `term_hub.rs::with_shim` đọc `ccm.agentShim` lúc mở pane; Windows luôn bật.
-- Test: `AppShellTests/AlertsTests`, `NoticeLinkRouteTests`; Rust `core-toast/tests/native.rs`, `agent_alert/tests.rs`, `shell_notice.rs`, `term_hub/tests.rs`.
+- Test: `AppShellTests/AlertsTests`, `NoticeLinkRouteTests`, `NoticePayloadTests`; Rust `core-toast/tests/native.rs`, `core-bin/tests/serve.rs`, `agent_alert/tests.rs`, `desk_wire/tests.rs`, `shell_notice.rs`, `term_hub/tests.rs`.

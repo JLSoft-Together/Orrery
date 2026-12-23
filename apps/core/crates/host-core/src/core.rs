@@ -9,7 +9,7 @@ use serde_json::Value;
 
 use crate::appearance;
 use crate::ask::AskTable;
-use crate::desk_wire::{goes_to_remote, EmitHook, HostCall, RUN_EVENT};
+use crate::desk_wire::{goes_to_remote, goes_to_serve, EmitHook, HostCall, RUN_EVENT};
 use crate::effects::{NullEffects, UiEffects};
 use crate::episodes::EpisodeQueue;
 use crate::hosts::{HostBridge, HostsState, NullBridge};
@@ -288,6 +288,9 @@ impl HostCore {
                 crate::hosts::telegram::on_run_event(self, &payload);
                 self.run_event_to_service(&payload);
             }
+        }
+        if goes_to_serve(event, &payload, self.serve_cfg.toast_native()) {
+            self.post_to_serve(&payload);
         }
         if event == core_desk::agent_status::watch::EVENT {
             self.status_event_to_service(&payload);

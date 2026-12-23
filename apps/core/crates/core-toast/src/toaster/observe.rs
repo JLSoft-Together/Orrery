@@ -256,11 +256,15 @@ impl Toaster {
                 self.hide_key(&format!("job:{}", job.id));
                 continue;
             }
-            if before.is_none() || before == Some(JobState::Blocked) {
+            let since = date_ms(job.state_since.as_deref(), self.zone);
+            let started_here = self.native && since > self.started;
+            if (before.is_none() && !started_here) || before == Some(JobState::Blocked) {
+                continue;
+            }
+            if started_here && !self.job_sent.insert(format!("{}|{since}", job.id)) {
                 continue;
             }
             let owner = job.session_id.as_ref().filter(|s| !s.is_empty()).and_then(|sid| self.terms.values().find(|t| t.claude_session_id.as_ref() == Some(sid))).cloned();
-            let since = date_ms(job.state_since.as_deref(), self.zone);
             let m = PhoneEpisode {
                 episode: format!("j:{}|{}", job.id, job.state_since.as_deref().unwrap_or("")),
                 reason: "job",
@@ -276,7 +280,7 @@ impl Toaster {
             let name = slice_units(job.name.as_deref().unwrap_or(&job.id), 80);
             let open = if owner.is_some() { text.open() } else { text.open_dashboard() };
             let d = Draft { title: text.job_title(&name), body: text.job_body(), url: self.link_for(owner.as_ref().map(|o| o.id.as_str())), open, persistent: true, snooze: false };
-            self.show(&format!("job:{}", job.id), d);
+            self.show_about(&format!("job:{}", job.id), d, owner.map(|o| o.id), None);
         }
         let gone: Vec<String> = self.job_prev.keys().filter(|id| !alive.contains(*id)).cloned().collect();
         for id in gone {

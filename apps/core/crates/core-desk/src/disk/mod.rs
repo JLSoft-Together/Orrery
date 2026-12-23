@@ -36,6 +36,13 @@ pub fn rearmed(free: f64, total: f64, warn: i64) -> bool {
     free >= (warn as f64 * GB).max(total * 5.0 / 100.0) + GB
 }
 
+fn mark_first(alerts: &mut [Value], last: &Value) {
+    let seen = |label: &Value| last["drives"].as_array().is_some_and(|d| d.iter().any(|x| x["label"] == *label));
+    for a in alerts.iter_mut().filter(|a| !seen(&a["label"])) {
+        a["first"] = json!(true);
+    }
+}
+
 fn warn_choice(v: &Value) -> Option<i64> {
     let f = v.as_f64()?;
     WARN_CHOICES.iter().copied().find(|c| *c as f64 == f)
@@ -173,7 +180,8 @@ impl DiskWatch {
         drives.sort_by(|a, b| a.0.partial_cmp(&b.0).unwrap_or(std::cmp::Ordering::Equal));
         let mut g = self.inner.lock().unwrap();
         let warn = g.warn;
-        let alerts = Self::step(&mut g.alerted, &drives, warn);
+        let mut alerts = Self::step(&mut g.alerted, &drives, warn);
+        mark_first(&mut alerts, &g.last);
         let state = json!({"warnGb": g.warn, "at": util::now_ms() as i64, "drives": drives.into_iter().map(|(_, d)| d).collect::<Vec<_>>()});
         g.last = state.clone();
         drop(g);
@@ -380,5 +388,8 @@ mod tests {
         assert_eq!(DiskWatch::step(&mut alerted, &[d(1.0 * GB, "danger")], 10).len(), 1);
         assert_eq!(DiskWatch::step(&mut alerted, &[d(10.5 * GB, "ok")], 10).len(), 0);
         assert_eq!(DiskWatch::step(&mut alerted, &[d(5.0 * GB, "warn")], 10).len(), 0);
+        let mut alerts = vec![json!({"label": "/"}), json!({"label": "/Volumes/x"})];
+        mark_first(&mut alerts, &json!({"drives": [{"label": "/"}]}));
+        assert_eq!(alerts, [json!({"label": "/"}), json!({"label": "/Volumes/x", "first": true})]);
     }
 }

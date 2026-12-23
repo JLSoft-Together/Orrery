@@ -43,6 +43,7 @@ pub struct Services {
     breaks: Mutex<breaks::BreakState>,
     push: Mutex<push::PushFeed>,
     gate: Mutex<notify::Gate>,
+    pub(crate) recent: Mutex<agent_alert::Recent>,
     pub ci: ci::CiLinks,
     pub(crate) away: Mutex<away::AwayState>,
     cp: Mutex<checkpoints::CpState>,
@@ -74,6 +75,7 @@ impl Services {
             breaks: Mutex::new(breaks::BreakState::default()),
             push: Mutex::new(push::PushFeed::default()),
             gate: Mutex::new(notify::Gate::default()),
+            recent: Mutex::new(agent_alert::Recent::default()),
             ci: ci::CiLinks::default(),
             away: Mutex::new(away::AwayState::default()),
             cp: Mutex::new(checkpoints::CpState::default()),
@@ -212,6 +214,7 @@ impl Services {
         let now = now_ms();
         self.apply(core, &facts, now);
         if core.is_native() {
+            agent_alert::withdraw_told(core, &self.recent, &frame.snapshot.state, now);
             away::sync(core, &frame.snapshot, now);
             checkpoints::on_snapshot(core, &frame.snapshot, now);
         }

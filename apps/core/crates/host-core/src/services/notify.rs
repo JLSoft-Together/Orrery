@@ -5,10 +5,12 @@ use core_vm::derive::inbox_answer::InboxAnswerPlan;
 use core_vm::notify::level::{level_allows, level_for};
 use serde_json::Value;
 
+use super::agent_alert::{self, Alert};
 use super::facts::{flag, Facts, KEY_NOTIFY};
 use super::text::{text, Text};
 use crate::core::HostCore;
 use crate::monitor::idle_item;
+use crate::sync::lock;
 use crate::term_hub::{wall_ms, BoardPane, ScreenAsk};
 use crate::toast::{notice_of, parse_full, tag_of, IdleTurn, Toast};
 use crate::ui::{Notice, NoticeReply};
@@ -89,8 +91,10 @@ pub fn deliver(core: &HostCore, msg: &Value) {
         }
         Some("toast.show") => {
             let Some(t) = parse_full(msg) else { return };
-            if let Some(kind) = msg.get("kind").and_then(Value::as_str) {
-                if super::agent_alert::allowed(core, kind, msg.get("terminalId").and_then(Value::as_str), wall_ms() as i64) {
+            if let Some(alert) = Alert::read(msg) {
+                let now = wall_ms() as i64;
+                if agent_alert::allowed(core, &alert, now) {
+                    lock(&core.services().recent).add(&alert, &t.tag, now);
                     core.ui().notify(&Notice { dismiss: None, silent: true, ..notice_for(core, &t) });
                 }
                 return;

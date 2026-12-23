@@ -33,6 +33,10 @@ pub struct ToastContent {
     pub idle: Option<IdleTurn>,
     #[serde(skip)]
     pub key: String,
+    #[serde(skip)]
+    pub terminal: Option<String>,
+    #[serde(skip)]
+    pub event: Option<&'static str>,
 }
 
 #[derive(Debug, Clone, PartialEq, Default, Serialize)]
@@ -112,8 +116,13 @@ impl HostMessage {
         if let HostMessage::Show(c) = self {
             let (kind, id) = c.key.split_once(':').unwrap_or((&c.key, ""));
             v["kind"] = json!(kind);
-            if matches!(kind, "stuck" | "loop" | "context") {
+            if matches!(kind, "stuck" | "loop" | "context" | "sensitive") {
                 v["terminalId"] = json!(id);
+            } else if let Some(id) = &c.terminal {
+                v["terminalId"] = json!(id);
+            }
+            if let Some(event) = c.event {
+                v["event"] = json!(event);
             }
         }
         v
@@ -157,6 +166,8 @@ pub fn toast_content(terminal: &TerminalSession, locale: ToastLocale, url: &str,
         snooze_label: None,
         idle: None,
         key: format!("waiting:{}", terminal.id),
+        terminal: None,
+        event: None,
     }
 }
 
@@ -165,7 +176,7 @@ mod tests {
     use super::*;
 
     fn content() -> ToastContent {
-        ToastContent { tag: "t".into(), title: "Title".into(), body: "secret".into(), url: "http://x".into(), open: "o".into(), dismiss: "d".into(), persistent: true, snooze_url: None, snooze_label: None, idle: None, key: "stuck:t1".into() }
+        ToastContent { tag: "t".into(), title: "Title".into(), body: "secret".into(), url: "http://x".into(), open: "o".into(), dismiss: "d".into(), persistent: true, snooze_url: None, snooze_label: None, idle: None, key: "stuck:t1".into(), terminal: None, event: None }
     }
 
     #[test]

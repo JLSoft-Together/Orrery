@@ -244,6 +244,10 @@ public final class UserNotificationPoster: NSObject, NotificationPoster, UNUserN
         try? await center.add(UNNotificationRequest(identifier: n.id, content: content, trigger: nil))
     }
 
+    public func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification) async -> UNNotificationPresentationOptions {
+        NoticePlanner.showsInFront(notification.request.content.userInfo["notice"] as? String) ? [.banner, .list] : []
+    }
+
     public func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse) async {
         _ = await route(
             action: response.actionIdentifier, info: response.notification.request.content.userInfo as? [String: String] ?? [:],

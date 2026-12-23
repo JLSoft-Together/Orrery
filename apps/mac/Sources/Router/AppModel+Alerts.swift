@@ -7,6 +7,11 @@ import FeatureWorkspace
 extension AppModel {
     func wireAlerts() {
         alerts.budget = BudgetTracker(mark: defaults.string(forKey: BudgetTracker.key))
+        settings.onNotifyTest = { [weak self] in
+            guard let self, !self.monitor.isStale else { return false }
+            self.monitor.send(.notifyTest)
+            return true
+        }
         terminals.onFinished = { [weak self] tabId, commands in self?.shellFinished(tabId: tabId, commands) }
     }
 
@@ -94,6 +99,8 @@ extension AppModel {
             openSession(SessionRef(id: id))
         case .usage:
             page = .usage
+        case .disk:
+            page = .disk
         }
         return true
     }

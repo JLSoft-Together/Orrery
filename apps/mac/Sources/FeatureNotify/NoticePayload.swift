@@ -87,6 +87,11 @@ public enum NoticePlanner {
         !(id.hasPrefix("agent-monitor://menu") || id.hasPrefix("agent-monitor://snooze"))
     }
 
+    public static func showsInFront(_ link: String?) -> Bool {
+        guard let link, link.hasPrefix("agent-monitor://focus?") else { return false }
+        return URLComponents(string: link)?.queryItems?.contains { $0.name == "test" && $0.value == "1" } ?? false
+    }
+
     public static func plan(_ n: CoreNotice) -> NoticePlan {
         let limit = n.reply == nil ? maxActions : maxActions - 1
         var actions: [UNNotificationAction] = n.actions.prefix(limit).map {

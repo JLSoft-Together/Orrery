@@ -32,6 +32,10 @@ pub fn goes_to_remote(event: &str) -> bool {
     event == core_desk::prompts::CHANGED || event == RUN_EVENT
 }
 
+pub fn goes_to_serve(event: &str, payload: &Value, toast_native: bool) -> bool {
+    toast_native && event == core_desk::disk::ALERT_EVENT && payload.get("first") != Some(&Value::Bool(true))
+}
+
 pub fn allow_answer(allow: Option<&str>, method: &str, params: &Value) -> Option<Value> {
     let project = allow.filter(|p| Path::new(p).is_absolute())?;
     if method != "preview.allowed" || params.get("path").and_then(Value::as_str) != Some(project) {

@@ -27,6 +27,13 @@ final class NoticePayloadTests: XCTestCase {
         XCTAssertEqual(p.content.categoryIdentifier, UserNotificationPoster.noticeCategory)
     }
 
+    func testOnlyTheTestNoticeShowsWhileTheAppIsInFront() {
+        XCTAssertTrue(NoticePlanner.showsInFront("agent-monitor://focus?k=a&test=1"))
+        for link in [nil, "", "agent-monitor://focus?k=a", "agent-monitor://focus?k=a&t=s1", "agent-monitor://focus?k=a&page=disk", "https://example.com/?test=1"] {
+            XCTAssertFalse(NoticePlanner.showsInFront(link), link ?? "nil")
+        }
+    }
+
     func testMenuActionsMapToLinksWithoutForeground() {
         let a = (id: "agent-monitor://menu?k=1&p=2&s=3&i=1", label: "Yes")
         let b = (id: "agent-monitor://snooze?k=1", label: "Snooze")

@@ -113,7 +113,8 @@ impl Toaster {
         let (Some(id), Some(data)) = (e.terminal_id.as_ref().filter(|i| !i.is_empty()), e.data.as_ref()) else { return };
         let Some(rule) = data.rule.as_ref().filter(|r| !r.is_empty()) else { return };
         let Some(t) = self.terms.get(id).cloned() else { return };
-        if !self.can("sensitive") {
+        let old = self.native && date_ms(Some(&e.at), self.zone) <= self.started;
+        if old || !self.can("sensitive") {
             return;
         }
         let text = self.text();
@@ -131,7 +132,7 @@ impl Toaster {
             return;
         }
         let text = self.text();
-        let d = Draft { title: text.disk_title(&m.label, &format_gb(m.free_bytes)), body: text.disk_body(danger), url: self.link_for(None), open: text.open_dashboard(), persistent: false, snooze: false };
+        let d = Draft { title: text.disk_title(&m.label, &format_gb(m.free_bytes)), body: text.disk_body(danger), url: self.page_link("page=disk"), open: text.open_dashboard(), persistent: false, snooze: false };
         self.show(&format!("disk:{}", m.label), d);
     }
 
@@ -154,12 +155,18 @@ impl Toaster {
         let title = text.note_title(&t.as_ref().map_or_else(|| m.name.clone(), name_of), done);
         let open = if t.is_some() { text.open() } else { text.open_dashboard() };
         let d = Draft { title, body, url: self.link_for(t.as_ref().map(|t| t.id.as_str())), open, persistent: false, snooze: false };
-        self.show(&key, d);
+        self.show_about(&key, d, t.map(|t| t.id), Some(kind));
     }
 
     pub fn observe_idle(&mut self, report: &Value) {
         let list = |k: &str| report.get(k).and_then(Value::as_array).cloned().unwrap_or_default();
         let forgotten = |v: &Value| v.get("forgotten").is_some_and(|f| !matches!(f, Value::Null | Value::Bool(false)));
+        let idle_minutes = report.get("idleMinutes").and_then(Value::as_f64).unwrap_or(f64::NAN);
+        if self.native {
+            let before = self.started - idle_minutes * 60_000.0;
+            let old = |s: &&Value| forgotten(s) && s.get("idleSinceMs").and_then(Value::as_f64).is_some_and(|at| at <= before);
+            self.idle_sent.extend(list("sessions").iter().filter(old).map(|s| format!("s:{}|{}", js_value_str(s.get("sessionId"), "undefined"), js_value_str(s.get("idleSinceMs"), ""))));
+        }
         let mut items: Vec<(String, String)> = Vec::new();
         for s in list("sessions").iter().filter(|s| forgotten(s)) {
             let id = js_value_str(s.get("sessionId"), "undefined");
@@ -179,7 +186,6 @@ impl Toaster {
         if items.is_empty() {
             return self.hide_key("idle:all");
         }
-        let idle_minutes = report.get("idleMinutes").and_then(Value::as_f64).unwrap_or(f64::NAN);
         if !primed || fresh == 0 || idle_minutes <= 0.0 || !self.can("idle") {
             return;
         }

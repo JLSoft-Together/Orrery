@@ -248,7 +248,9 @@ final class SettingsPrefsTests: XCTestCase {
         let port = Port()
         store.attachCore(port)
         XCTAssertEqual(port.got.count, 1)
-        XCTAssertEqual(port.got[0].count, 13)
+        XCTAssertEqual(port.got[0].count, 15)
+        XCTAssertNotNil(port.got[0]["ccm.notify.waiting"])
+        XCTAssertNotNil(port.got[0]["ccm.notify.done"])
         for key in ["ccm.notify.stuck", "ccm.notify.loop", "ccm.notify.context", "ccm.notify.limit", "ccm.agentShim"] {
             XCTAssertEqual(port.got[0][key], true, key)
         }

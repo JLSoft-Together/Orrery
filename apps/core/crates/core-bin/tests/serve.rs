@@ -200,6 +200,30 @@ fn an_open_folder_dialog_does_not_block_other_requests() {
 }
 
 #[test]
+fn a_native_host_gets_disk_alerts_agent_notes_and_the_test_with_their_kind() {
+    if cfg!(windows) {
+        return;
+    }
+    let dir = temp("native-toast");
+    let mut s = spawn(&dir, &[("CCM_APP_KEY", KEY), ("CCM_HOST_RPC", "1"), ("CCM_TOAST_BACKEND", "native"), ("CCM_TOAST_LINK", "agent-monitor://")], &[]);
+    let port = s.port();
+    let mut socket = ws(port);
+    assert!(read_event(&mut socket, "snapshot", 10_000).is_some());
+    s.send(json!({"type": "disk.alert", "label": "/", "level": "warn", "freeBytes": 5, "totalBytes": 9}));
+    let disk = s.next(|v| v["type"] == "toast.show", 5_000).expect("disk toast");
+    assert_eq!((disk["kind"].as_str(), disk.get("terminalId")), (Some("disk"), None));
+    assert!(disk["url"].as_str().unwrap().ends_with("&page=disk"));
+    s.send(json!({"type": "agent.note", "episode": "e1", "level": "attention", "text": "look", "name": "api", "merged": 0}));
+    let note = s.next(|v| v["type"] == "toast.show" && v["kind"] == "note", 5_000).expect("note toast");
+    assert_eq!(note["event"], "waiting");
+    send_ws(&mut socket, json!({"type": "notify.test"}));
+    let test = s.next(|v| v["type"] == "toast.show" && v["kind"] == "test", 5_000).expect("test toast");
+    assert!(test["url"].as_str().unwrap().ends_with("&test=1"));
+    s.stdin.take();
+    assert_eq!(s.wait_exit(15_000), Some(0));
+}
+
+#[test]
 fn toasts_and_main_messages_go_over_stdio() {
     let dir = temp("toast");
     let mut s = spawn(&dir, &[("CCM_APP_KEY", KEY), ("CCM_HOST_RPC", "1"), ("CCM_TOAST_BACKEND", "electron"), ("CCM_TOAST_LINK", "agent-monitor://")], &[]);

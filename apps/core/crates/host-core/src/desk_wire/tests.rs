@@ -33,7 +33,16 @@ fn core_in(dir: &Path) -> Arc<HostCore> {
     .unwrap()
 }
 
-type Seen = Arc<Mutex<Vec<(String, Value)>>>;
+#[test]
+fn only_a_native_host_hands_a_new_disk_alert_to_the_collector() {
+    let alert = json!({ "type": "disk.alert", "label": "/" });
+    assert!(goes_to_serve("desk:disk-alert", &alert, true));
+    assert!(!goes_to_serve("desk:disk-alert", &alert, false));
+    assert!(!goes_to_serve("desk:disk", &alert, true));
+    assert!(!goes_to_serve("desk:disk-alert", &json!({ "type": "disk.alert", "label": "/", "first": true }), true));
+}
+
+type Seen =Arc<Mutex<Vec<(String, Value)>>>;
 type Calls = Arc<Mutex<Vec<(Option<String>, String, Value)>>>;
 
 fn wired(tag: &str) -> (PathBuf, Arc<HostCore>, Arc<FakeUi>, Seen, Calls) {

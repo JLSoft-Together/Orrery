@@ -27,6 +27,12 @@ data class TerminalPaneInfo(
     val isAsked: Boolean
         get() = rail == "asked"
 
+    val isParked: Boolean
+        get() = isTerm && rail == "parked"
+
+    val isOpening: Boolean
+        get() = isParked || (isTerm && rail == "starting")
+
     val canAttach: Boolean
         get() = isTerm && sessionId != null
 

@@ -73,7 +73,7 @@ fun adoptWaitFields(flow: String, ms: Int = ADOPT_WAIT_MS): JsonObject =
 fun parseExternalIds(reply: JsonObject): Set<String> =
     (reply["external"] as? JsonArray)?.mapNotNull { str(it) }?.toSet().orEmpty()
 
-data class AdoptOffer(val plan: AdoptPlan, val terminalId: String, val title: String, val stamp: JsonElement? = null) {
+data class AdoptOffer(val plan: AdoptPlan, val terminalId: String, val title: String, val stamp: JsonElement? = null, val fresh: Boolean = false) {
     companion object {
         fun parse(reply: JsonObject, fallbackId: String): AdoptOffer? {
             val plan = parseAdoptPlan(reply["plan"]) ?: return null
@@ -82,6 +82,7 @@ data class AdoptOffer(val plan: AdoptPlan, val terminalId: String, val title: St
                 terminalId = str(reply["terminalId"]) ?: fallbackId,
                 title = str(reply["title"]) ?: fallbackId,
                 stamp = reply["stamp"]?.takeIf { it !is JsonNull },
+                fresh = reply["fresh"] == JsonPrimitive(true),
             )
         }
     }

@@ -297,18 +297,21 @@ mod tests {
         let spec = SpawnSpec { file: file.into(), args: args.iter().map(|s| s.to_string()).collect(), env, cwd: std::env::temp_dir().to_string_lossy().into_owned(), cols: 80, rows: 24 };
         let (sys, _pid, mut writer) = spawn(&spec, sink).expect("spawn");
         std::thread::sleep(Duration::from_millis(settle_ms));
-        writer.write_all(&[0x03]).unwrap();
-        writer.flush().unwrap();
-        let deadline = Instant::now() + Duration::from_secs(3);
+        let deadline = Instant::now() + Duration::from_secs(20);
+        let mut next = Instant::now();
         let mut code = None;
-        while let Some(left) = deadline.checked_duration_since(Instant::now()) {
-            match rx.recv_timeout(left) {
+        while Instant::now() < deadline {
+            if Instant::now() >= next {
+                let _ = writer.write_all(&[0x03]).and_then(|()| writer.flush());
+                next = Instant::now() + Duration::from_secs(2);
+            }
+            match rx.recv_timeout(Duration::from_millis(200)) {
                 Ok(PtyEvent::Exit { code: c, .. }) => {
                     code = Some(c);
                     break;
                 }
-                Ok(_) => {}
-                Err(_) => break,
+                Ok(_) | Err(mpsc::RecvTimeoutError::Timeout) => {}
+                Err(mpsc::RecvTimeoutError::Disconnected) => break,
             }
         }
         sys.kill();

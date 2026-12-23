@@ -137,6 +137,8 @@
     <string name="answer_no">Không</string>
     <string name="answer_esc">Esc</string>
     <string name="pane_not_terminal">Pane này không phải terminal. Mở trên máy tính.</string>
+    <string name="pane_opening">Đang mở trên máy tính</string>
+    <string name="pane_parked">Pane đang tạm gác. Mở trên máy tính.</string>
     <string name="attach_limit">Chỉ xem được 4 terminal cùng lúc. Đóng bớt một cái.</string>
     <string name="session_ended">Phiên đã kết thúc (code %1$d)</string>
     <string name="session_lost">Mất terminal trên máy tính</string>

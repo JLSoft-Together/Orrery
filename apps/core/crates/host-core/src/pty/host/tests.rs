@@ -240,3 +240,19 @@ fn prepare_starts_no_core_and_each_core_tries_its_own_fresh_spawn() {
     let _ = std::fs::remove_dir_all(dir_a);
     let _ = std::fs::remove_dir_all(dir_b);
 }
+
+#[test]
+fn the_ui_may_name_a_new_pane_but_never_one_that_exists() {
+    let home = std::env::temp_dir();
+    let want = "0f8fad5b-d9cb-469f-a165-70867728950e";
+    let named = |p: &str| resolve("r", &json!({ "preset": "shell", "pane": p }), 0, &home, None).0["id"].as_str().unwrap().to_owned();
+    assert_eq!(named(want), want);
+    assert_ne!(named("../x"), "../x");
+    let mut panes = Panes::default();
+    let ask = json!({ "t": "resolve", "rid": "r", "msg": { "preset": "shell", "pane": want } });
+    let first = answer(&ask, &mut panes, &home, None).unwrap();
+    let second = answer(&ask, &mut panes, &home, None).unwrap();
+    assert_eq!(first["id"], want);
+    assert_ne!(second["id"], want);
+    assert_eq!(second["ok"], true);
+}

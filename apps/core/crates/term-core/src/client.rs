@@ -59,6 +59,7 @@ pub struct SpawnSpec {
     pub shim: Option<bool>,
     pub fork: bool,
     pub launch: Option<LaunchOpts>,
+    pub pane: Option<String>,
 }
 
 impl SpawnSpec {
@@ -79,6 +80,7 @@ impl SpawnSpec {
             ("session", &self.session),
             ("account", &self.account),
             ("name", &self.name),
+            ("pane", &self.pane),
         ];
         for (key, v) in strings {
             if let Some(v) = v {

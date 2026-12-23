@@ -5,6 +5,7 @@ use serde_json::Value;
 
 use core_vm::remote::menu::{MenuLike, TermMenu as RemoteTermMenu, TermMenuItem};
 use core_vm::workspace::pane_state::McpFacts;
+use core_vm::workspace::store::{SeqIds, WsIds};
 
 use crate::core::HostCore;
 
@@ -127,6 +128,9 @@ pub trait ServiceIo: Send + Sync + 'static {
     fn watch_status(&self, _pane_key: &str, _dir: Option<&str>) {}
     fn mcp_facts(&self, _session_id: &str) -> McpFacts {
         McpFacts::default()
+    }
+    fn ids(&self) -> Box<dyn WsIds> {
+        Box::new(SeqIds::default())
     }
 }
 
@@ -296,6 +300,10 @@ impl ServiceIo for HostIo {
         if let Some(core) = self.core.upgrade() {
             let _ = core.call_inside("ccm:agent-status-watch", serde_json::json!([pane_key, dir]));
         }
+    }
+
+    fn ids(&self) -> Box<dyn WsIds> {
+        Box::new(super::ui_sync::HostIds)
     }
 
     fn offset_min(&self, utc_ms: u64) -> i32 {

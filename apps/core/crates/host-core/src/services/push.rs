@@ -23,7 +23,7 @@ pub fn summary(rev: u64, facts: &Facts, panes: &[BoardPane], terminal_of: &dyn F
         let term = facts.term(&id);
         let cwd = term.and_then(|t| t.cwd.as_deref());
         let agent = term.and_then(|t| t.provider.clone()).unwrap_or_default();
-        let mut e = json!({ "key": p.id, "terminalId": id, "agent": agent, "title": folder_of(cwd), "cwd": cwd, "snoozed": false });
+        let mut e = json!({ "key": p.id, "kind": "term", "sessionId": p.id, "state": "running", "terminalId": id, "agent": agent, "title": folder_of(cwd), "cwd": cwd, "snoozed": false });
         if let Some(q) = facts.items.iter().find(|i| i.terminal_id.as_deref() == Some(id.as_str()) && i.question.is_some()).and_then(|i| question_of(i.question.as_deref())) {
             e["question"] = json!(q);
         }
@@ -35,7 +35,7 @@ pub fn summary(rev: u64, facts: &Facts, panes: &[BoardPane], terminal_of: &dyn F
         }
         out.push(e);
     }
-    json!({ "rev": rev, "tabs": [{ "id": TAB_ID, "name": "", "panes": out }] })
+    json!({ "rev": rev, "tabs": [{ "id": TAB_ID, "key": TAB_ID, "name": "", "panes": out }] })
 }
 
 impl PushFeed {
@@ -64,7 +64,7 @@ pub fn publish(core: &HostCore, facts: &Facts) {
     }
     let service = core.workspace_service();
     service.tick();
-    if service.pane_count() > 0 {
+    if service.pane_count() > 0 || service.ui_attached() {
         return;
     }
     let Some(remote) = core.remote() else { return };

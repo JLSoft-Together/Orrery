@@ -1,17 +1,6 @@
 # _meta: thay đổi gần đây
 
 
-- 2026-12-21 W6 G8: backup restore (1 dialog có tên file), onboarding tour + checklist, What's new, bug report che secret, Extensions + hooks (trang Tích hợp), theme tuỳ chỉnh qua `ThemeInputs`; catalog `i18n/w6`; win-settings.md
-- 2026-12-21 W5 G10: Files sửa / lưu (dirty, Ctrl/Cmd+S, mtime guard, conflict, chặn non-UTF-8), tạo / đổi tên / xoá vào thùng rác (1 confirm), outline, minimap trong editor, HTTP panel; catalog `i18n/w5`; win-files.md
-- 2026-12-21 W5 fix review b7798ec3: Gone retry 300 ms + "Lưu lại", confirm cho conflict reload / keep, minimap debounce nền, chặn xoá file dirty; edit_guard.rs, files_w5_guard.rs
-- 2026-12-21 W11 G11: Run sheet config edit + env (mask) + .env check + i18n scan + release (preflight xanh mới build), `features/preview/` Layout / Drawable / Flutter; catalog `i18n/w11`; win-run-preview.md
-- 2026-12-21 W9 G6: Settings accounts (thêm / đăng nhập lại / xoá / chọn), Telegram wizard (token keychain, ghép đôi, bật, gửi thử), GitHub accounts, DeepSeek; `TextInput::secret()`; `accounts-login` / `-changed` vào `FORWARDED`; catalog `i18n/w9`; win-settings.md
-- 2026-12-21 W10 G7: Settings Remote: role (nâng 1 confirm), thu hồi, access log, relay, push, share link, APK; i18n/w10; win-remote.md
-- 2026-12-21 W8 G9: PR panel + chip CI + Issue, worktree merge / xoá / sweep, gắn header ChangesView; confirm do core; win-gitremote.md
-- 2026-12-22 W11 R3 G11: Run history (ghim / xoá 1 confirm), toolchain + SDK dự án, scripts, libs (core_vm lib_versions), APK offer chỉ khi bấm; Preview vẽ PNG trong sheet (`Step::Fetch` + `ui/kit/sheet_fetch.rs`, giải mã ngoài UI thread), chọn device / sáng-tối / locale; win-run-preview.md
-- 2026-12-22 W8 R1 G9: tạo PR, log job + watch CI, xoá nhánh PR, Esc, tạo worktree, wt-diff / config / suggest, chip CI rail (`gitremote/board.rs`); win-gitremote.md
-- 2026-12-22 R2 G10/G13: F12, split md, env HTTP theo thư mục, problem bar (thiếu nguồn), cp-revert-hunk + cp-set; win-files.md, win-agent.md
-- 2026-12-22 R4 G7/G6/G8: Remote tin cậy + chặn tay CIDR, đổi tên phone, remote-check, keep awake, cài / gỡ push, xoá Worker; Telegram route / topic / mẫu trả lời; plugin catalog cài / gỡ, MCP login, palette ngẫu nhiên, chip Setup (chờ nối app); DeepSeek bỏ theo chủ nhân; win-remote.md, win-settings.md
 - 2026-12-22 Gỡ hẳn DeepSeek: phone, scripts, docs, code index (tài liệu tích hợp đã xoá; ngoại lệ 2 rút lại).
 - 2026-12-22 S1 đến S5 win: CI nghe `ccm:gh-event`, Telegram giờ yên lặng / tổng kết, share mode che mọi bề mặt; diff 2 cột wrap + Review with Codex; lịch sử file, blame, so ảnh; problem bar có nguồn, autosave, chặn đóng / thoát khi chưa lưu; release-check, Shots, Tips; core khoá `dev-variant` theo serial; win-files-edit.md, win-diff.md
 - 2026-12-22 Agent Android `core-adb` + 6 channel + 6 tool MCP, cài XAPK / APKS / APKM + OBB; win: problem bar check + terminal, bản nháp khôi phục, Include content desktop, Job popover, Shots build + cài; core-adb.md, core-desk-device-agent.md, win-files-drafts.md
@@ -41,3 +30,5 @@
 - 2026-12-23 fix adopt phone: reply `session.adopt` nằm trong `data` của gói `{re, ok, data}`; Compose `AdoptModel.kt::adoptReplyOf` (dùng ở `RemoteMonitorSource.adoptCall`, `data.ok=false` -> `AdoptReply.Err`), Flutter `adopt_model.dart::adoptBody` (provider list + sheet invoke); android-features.md, mobile.md
 - 2026-12-23 Compose `hello.installId` (`HelloInfo.installId`, `installIdOk` / `newInstallId`, prefs `orrery_install` trong `AndroidHelloInfo.kt`) để ghép lại tự gỡ bản cũ; `adopt/external.rs::external_ids` bỏ pid đã chết (bảng process rỗng thì giữ); test Robolectric `WaitingStoreTest` chạy `Application` trống (app thật chạy `PushPause.load` ghi đè pause, CI chập chờn); win-remote.md
 - 2026-12-23 CI: `core-disk/tests/mft_pipe.rs` chạy elevated (runner Windows của GitHub) thì kiểm helper từ chối bằng exit 5 rồi bỏ 4 test cần helper thường; 19 ảnh chuẩn Roborazzi lấy từ artifact `android-test-report` của CI (mac) sau khi soát từng ảnh, đổi do chữ mới phần kết nối
+- 2026-12-23 fix điện thoại thấy 0 pane của Windows: `host-core service/ui_sync.rs` + win `workspace/pane_sync.rs` (pane key == pty id); `pairEnded:"paired"` khi ghép xong (sheet Windows tự báo); câu xác nhận adopt cho session trống (win, Telegram, Compose); test Ctrl+C PowerShell gửi lại mỗi 2 s, max 20 s; win-workspace.md, host-core-pane-life.md
+- 2026-12-23 `ws.wake {paneKey}` (role chat): điện thoại mở pane `parked` thì máy khởi động nó; nút toast nghỉ có chữ (`breaks.rs`, `text.rs`); win-workspace.md, docs/remote-integration.md

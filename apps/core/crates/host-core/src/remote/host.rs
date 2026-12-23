@@ -100,6 +100,10 @@ impl Host for CoreHost {
         }
     }
 
+    fn wake(&self, pane: &str) -> bool {
+        self.core().is_some_and(|c| !c.workspace_service().wake(&[pane.to_owned()]).is_empty())
+    }
+
     fn pty(&self) -> Option<PtyEndpoint> {
         let ep = self.core()?.pty.endpoint().ok()?;
         Some(PtyEndpoint { url: ep.url, protocol: ep.protocol })

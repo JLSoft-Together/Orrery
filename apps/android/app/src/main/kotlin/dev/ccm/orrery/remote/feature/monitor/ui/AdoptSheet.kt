@@ -52,11 +52,11 @@ fun adoptPlanTitle(plan: AdoptPlan): Int = when (plan) {
 }
 
 @StringRes
-fun adoptPlanBody(plan: AdoptPlan): Int = when (plan) {
-    AdoptPlan.Idle -> R.string.adopt_body_idle
+fun adoptPlanBody(plan: AdoptPlan, fresh: Boolean = false): Int = when (plan) {
+    AdoptPlan.Idle -> if (fresh) R.string.adopt_body_idle_fresh else R.string.adopt_body_idle
     AdoptPlan.Busy -> R.string.adopt_body_busy
     AdoptPlan.Asking -> R.string.adopt_body_asking
-    AdoptPlan.Gone -> R.string.adopt_body_gone
+    AdoptPlan.Gone -> if (fresh) R.string.adopt_body_gone_fresh else R.string.adopt_body_gone
 }
 
 @StringRes
@@ -135,7 +135,7 @@ private fun lookOf(state: AdoptState): AdoptLook {
         AdoptPhase.Ask, AdoptPhase.Confirming -> if (plan == AdoptPlan.Asking) {
             AdoptLook(Icons.AutoMirrored.Rounded.HelpOutline, c.waiting, adoptPlanTitle(plan), adoptPlanBody(plan))
         } else {
-            AdoptLook(Icons.AutoMirrored.Rounded.Login, c.accentInk, adoptPlanTitle(plan), adoptPlanBody(plan))
+            AdoptLook(Icons.AutoMirrored.Rounded.Login, c.accentInk, adoptPlanTitle(plan), adoptPlanBody(plan, state.offer?.fresh == true))
         }
         AdoptPhase.Waiting -> if (stage == AdoptStage.Asking) {
             AdoptLook(Icons.AutoMirrored.Rounded.HelpOutline, c.waiting, adoptStageText(stage), R.string.adopt_body_asking)

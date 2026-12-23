@@ -8,6 +8,8 @@ pub const CHANNEL: &str = "ccm:session-adopt";
 pub const EVENT: &str = "ccm:session-adopt-event";
 pub const ASK_EVENT: &str = "win:session-adopt-ask";
 pub const FRESH_KEY: &str = "adopt.fresh";
+pub const FRESH_IDLE_KEY: &str = "adopt.fresh.idle";
+pub const FRESH_GONE_KEY: &str = "adopt.fresh.gone";
 
 #[derive(Default)]
 pub struct ExternalSet(pub HashSet<String>);
@@ -43,6 +45,15 @@ impl Plan {
             Plan::Busy => ("adopt.busy.title", "adopt.busy.body", "adopt.waitOpen"),
             Plan::Asking => ("adopt.asking.title", "adopt.asking.body", "adopt.waitOpen"),
             Plan::Gone => ("adopt.gone.title", "adopt.gone.body", "adopt.open"),
+        }
+    }
+
+    pub fn body_keys(self, fresh: bool) -> Vec<&'static str> {
+        match (self, fresh) {
+            (Plan::Idle, true) => vec![FRESH_IDLE_KEY],
+            (Plan::Gone, true) => vec![FRESH_GONE_KEY],
+            (_, true) => vec![self.keys().1, FRESH_KEY],
+            (_, false) => vec![self.keys().1],
         }
     }
 }
@@ -335,7 +346,13 @@ mod tests {
             let (a, b, c) = p.keys();
             assert!(en.contains_key(a) && en.contains_key(b) && en.contains_key(c));
         }
-        assert!(en.contains_key(FRESH_KEY));
+        for p in [Plan::Idle, Plan::Busy, Plan::Asking, Plan::Gone] {
+            assert_eq!(p.body_keys(false), [p.keys().1]);
+            assert!(p.body_keys(true).iter().all(|k| en.contains_key(*k)));
+        }
+        for p in [Plan::Idle, Plan::Gone] {
+            assert!(!p.body_keys(true).contains(&p.keys().1), "a session without messages has no history to keep");
+        }
         for v in en.values().chain(vi.values()) {
             let s = v.as_str().unwrap();
             assert!(!s.contains('\u{2014}') && !s.contains('\u{00b7}'));

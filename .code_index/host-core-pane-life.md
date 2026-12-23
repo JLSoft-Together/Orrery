@@ -24,3 +24,6 @@ Model: `core-vm-workspace-p56.md` (`on_pty_event`, `LifeEffect`, `mcp_missing`).
 - `host-core/src/workspace/service/tests_life.rs` 6 (map 12 loại event, vòng đời patch pane + 0 byte, `ArmPrefill` + replay, `PaneTap`, `mcp_missing`, `reload_mcp`).
 
 - HOST-HISTORY-WAKE: `WorkspaceService::wake(keys) -> Vec<String>` (pane_life.rs) dispatch `WsAction::Wake` chỉ cho pane đang `Parked` trong mirror (nạp từ pref `ccm.workspace.panes`), trả key đã chuyển sang `Starting`; facade `ws_wake`; ffi `ws_wake.rs::ws_wake(core, keys)`. Mac chưa ghi `ccm.workspace.panes` nên mirror rỗng thì trả `[]`. Swift: `OrreryBridge/PaneWake.swift` `FfiPaneWake`, `AppModel.wakePane` gắn `terminals.onWake` (chỉ khi owner bấm Enter).
+- `service/ui_sync.rs` (23/12): `WorkspaceService::sync_ui(UiLayout) -> Vec<WsPane>` (facade `ws_sync`, `ws_panes`). Lần đầu thay hết pane nạp từ pref; pane UI đã báo mà nay thiếu -> gỡ; pane service mở mà UI chưa báo -> giữ; pane service đã đóng -> không thêm lại. Không gọi `workspace_changed`. `HostIds` cấp uuid thật cho pane và session (thay `SeqIds`, chỉ còn cho test / golden).
+- Message `spawn` nhận `pane` (uuid): `res.rs` dùng làm pty id nếu chưa có pane nào giữ id đó. `TermHub::open_keyed` gắn sẵn `pane_tap`.
+- `model.rs::link` cập nhật `agent` / `session` theo terminal (gõ `claude` trong shell cũng nhận prompt) và chuyển `Exited` khi pty thoát.

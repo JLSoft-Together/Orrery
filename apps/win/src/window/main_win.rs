@@ -61,6 +61,8 @@ fn attach_wiring(_root: &Entity<Root>, _wiring: Wiring, _window: &mut Window, _c
             crate::boot::single::publish(&w.slot);
             _root.update(_cx, |r, cx| {
                 r.attach_host(w.rx, w.flags, _window, cx);
+                let link = Arc::new(crate::vm::pane_link_core::CorePaneLink(w.slot.clone()));
+                r.workspace().clone().update(cx, |ws, cx| ws.link_panes(link, _window, cx));
                 r.check_drafts(cx);
             });
         }

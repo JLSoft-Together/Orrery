@@ -154,9 +154,9 @@ fn remote_actions_are_workspace_or_direct() {
 }
 
 #[test]
-fn direct_inventory_has_35_strings_outside_workspace_host() {
+fn direct_inventory_has_36_strings_outside_workspace_host() {
     let direct = direct_strs();
-    assert_eq!(direct.len(), 35);
+    assert_eq!(direct.len(), 36);
     assert!(direct.iter().all(|s| WorkspaceAction::parse(s).is_none()));
     let remote = first(REMOTE_DIRS);
     for d in DIRECT {

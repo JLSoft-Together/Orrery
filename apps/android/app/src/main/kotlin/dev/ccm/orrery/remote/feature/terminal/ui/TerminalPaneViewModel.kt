@@ -102,6 +102,7 @@ class TerminalPaneViewModel(
     private var openJob: Job? = null
     private var typingJob: Job? = null
     private var openedFor: String? = null
+    private var woken = false
 
     init {
         viewModelScope.launch {
@@ -109,12 +110,26 @@ class TerminalPaneViewModel(
                 mutable.update { it.copy(context = ctx) }
                 val sid = ctx.pane.sessionId
                 if (ctx.pane.canAttach && sid != openedFor) attach(sid!!)
+                wakeIfParked(ctx)
             }
         }
         viewModelScope.launch { fonts.observe(paneKey).collect { f -> mutable.update { it.copy(savedFont = f) } } }
         viewModelScope.launch {
             mutable.map { it.keyKind }.distinctUntilChanged().flatMapLatest { kind -> keyStore.observe(kind).map { kind to it } }.collect { (kind, saved) ->
                 mutable.update { it.copy(keys = ExtraKeysConfig.resolve(kind, saved)) }
+            }
+        }
+    }
+
+    private fun wakeIfParked(ctx: PaneContext) {
+        if (!ctx.pane.isParked) woken = false
+        if (!ctx.pane.isParked || woken || !ctx.online || !ctx.role.canChat) return
+        woken = true
+        viewModelScope.launch {
+            try {
+                actions.wake(machineId, paneKey)
+            } catch (e: RemoteCommandException) {
+                if (e.code != "notFound") mutable.update { it.copy(attachError = e.code) }
             }
         }
     }

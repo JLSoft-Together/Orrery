@@ -1,13 +1,38 @@
 use super::closing::After;
 use super::layout::{LocalLaunch, TabId, TabKind, ToolTab, ViewMode};
 use super::layout_ops::CLOSED_MAX;
-use super::view::WorkspaceView;
+use super::view::{WorkspaceEvent, WorkspaceView};
 use crate::vm::layouts::SavedLayout;
 use gpui::{App, Context, Window};
 
 pub const MRU_MAX: usize = 64;
 
 impl WorkspaceView {
+    pub(super) fn settle_quietly(&mut self, cx: &mut Context<Self>) {
+        self.drop_closed();
+        self.announce(cx);
+    }
+
+    pub(super) fn drop_closed(&mut self) {
+        let live: Vec<TabId> = self.layout.tab_ids().collect();
+        self.terms.retain(|id, _| live.contains(id));
+        self.tools.retain(|id, _| live.contains(id));
+        self.layout.apply_weights(&self.saved_weights);
+        self.touch_mru();
+        self.hover.tab = None;
+    }
+
+    pub(super) fn announce(&mut self, cx: &mut Context<Self>) {
+        cx.emit(WorkspaceEvent::Focused(self.active_session()));
+        let fm = self.in_focus_mode();
+        if fm != self.was_focus_mode {
+            self.was_focus_mode = fm;
+            cx.emit(WorkspaceEvent::FocusMode(fm));
+        }
+        self.poke_panes();
+        cx.notify();
+    }
+
     pub(super) fn touch_mru(&mut self) {
         let live: Vec<TabId> = self.layout.tab_ids().collect();
         self.mru.retain(|id| live.contains(id));

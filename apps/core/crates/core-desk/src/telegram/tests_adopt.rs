@@ -93,6 +93,18 @@ fn only_the_owner_may_open_in_orrery_and_refusals_carry_the_reason() {
 }
 
 #[test]
+fn a_session_without_messages_is_never_told_its_history_stays() {
+    use super::adopt::ask_text;
+    for plan in ["idle", "gone"] {
+        for vi in [true, false] {
+            let text = ask_text(vi, plan, "a<b", true);
+            assert!(text.contains("<b>a&lt;b</b>") && !text.contains("Lịch sử") && !text.contains("History"), "{text}");
+        }
+    }
+    assert!(ask_text(true, "idle", "a", false).contains("Lịch sử giữ nguyên"));
+}
+
+#[test]
 fn result_texts_cover_waiting_and_failures() {
     use super::adopt::{is_final, result_html};
     assert!(result_html(true, "a", &json!({"ok": true, "stage": "open"})).contains("Đã mở <b>a</b> trong Orrery"));

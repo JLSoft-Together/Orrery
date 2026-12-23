@@ -138,6 +138,8 @@
     <string name="answer_no">No</string>
     <string name="answer_esc">Esc</string>
     <string name="pane_not_terminal">This pane is not a terminal. Open it on the computer.</string>
+    <string name="pane_opening">Opening on the computer</string>
+    <string name="pane_parked">Parked. Open it on the computer.</string>
     <string name="attach_limit">Only 4 terminals can be watched at once. Close one first.</string>
     <string name="session_ended">Session ended (code %1$d)</string>
     <string name="session_lost">Lost the terminal on the computer</string>

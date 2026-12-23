@@ -25,3 +25,6 @@ suspend fun MachineCommands.sendKeys(paneKey: String, keys: String, sinceMillis:
 
 suspend fun MachineCommands.sendMenuChoice(paneKey: String, sig: String, index: Int): CommandResult =
     run("ws.menu", menuChoiceFields(paneKey, sig, index))
+
+suspend fun MachineCommands.wakePane(paneKey: String): CommandResult =
+    run("ws.wake", buildJsonObject { put("paneKey", JsonPrimitive(paneKey)) })

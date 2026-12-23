@@ -15,7 +15,7 @@ pub use crate::ui::{
     Attention, Capture, Confirm, DialogKind, HostUi, Notice, NoticeReply, NoticeReplyEvent, Pick, SaveAs, Target, ToastAction, UserDir,
 };
 pub use crate::term_hub::{
-    LifeTap, BoardPane, Bookmark, BookmarkKind, CmdEntry, FinishedCommand, KeysError, MarksDelta, MenuChoices, ScreenAsk, TermEvent, TermHub, TermMenuItem, TermMenuKind, TermOpen, TermPane, TermSink, Toggle,
+    LifeTap, BoardPane, Bookmark, BookmarkKind, CmdEntry, FinishedCommand, KeysError, MarksDelta, MenuChoices, PaneIdent, ScreenAsk, TermEvent, TermHub, TermMenuItem, TermMenuKind, TermOpen, TermPane, TermSink, Toggle,
 };
 pub use term_core::anchor::{relocate_row, row_hash};
 pub use crate::instance::{CtlEvent, CtlSink, Instance, InstanceOptions, InstanceStart, QuitAsk};
@@ -111,6 +111,7 @@ pub fn monitor_send(core: &HostCore, msg: &str, reply: impl Fn(Arc<str>) + Send 
     monitor.send(value, reply).map_err(|e| e.to_string())
 }
 
+pub use crate::workspace::service::ui_sync::{UiLayout, UiPane, WsPane};
 pub use crate::workspace::service::pane_life::{LifeCtx, LifeCtxFn, LifeEffect, LifeFx, PaneTap, PtyEvent};
 
 pub fn pane_tap(core: &Arc<HostCore>, key: &str, ctx: LifeCtxFn, fx: LifeFx) -> Arc<PaneTap> {
@@ -234,6 +235,14 @@ pub fn app_flags_set(core: &HostCore, flags: &[(String, bool)]) -> bool {
 
 pub fn ws_save_panes(core: &HostCore, json: &str) -> bool {
     core.workspace_service().save_panes(json)
+}
+
+pub fn ws_sync(core: &HostCore, layout: &UiLayout) -> Vec<WsPane> {
+    core.workspace_service().sync_ui(layout)
+}
+
+pub fn ws_panes(core: &HostCore) -> Vec<WsPane> {
+    core.workspace_service().ui_panes()
 }
 
 pub fn vm(core: &HostCore) -> Arc<VmHandle> {

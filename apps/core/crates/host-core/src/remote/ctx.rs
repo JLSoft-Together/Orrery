@@ -76,6 +76,9 @@ pub trait Host: Send + Sync + 'static {
     fn changed(&self, status: Value);
     fn event(&self, _name: &str, _payload: Value) {}
     fn awake(&self, on: bool);
+    fn wake(&self, _pane: &str) -> bool {
+        false
+    }
     fn ask(&self, action: &str, args: Value) -> Asked;
     fn pty(&self) -> Option<PtyEndpoint>;
     fn viewer(&self, owner: &str, channel: &str, args: Value, accept: &[String]) -> Value;

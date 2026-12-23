@@ -15,6 +15,7 @@ mod closing;
 mod ops;
 mod overview;
 mod pane;
+pub mod pane_sync;
 mod regroup;
 mod render;
 pub mod side_right;

@@ -62,6 +62,8 @@ class AdoptModelTest {
         assertEquals(AdoptPlan.Busy, offer?.plan)
         assertEquals(JsonPrimitive("S"), offer?.stamp)
         assertEquals("Fix", offer?.title)
+        assertEquals(false, offer?.fresh)
+        assertEquals(true, AdoptOffer.parse(json("""{"plan":"idle","fresh":true}"""), "t")?.fresh)
         assertNull(AdoptOffer.parse(json("""{"plan":"nope"}"""), "t"))
         assertEquals("t", AdoptOffer.parse(json("""{"plan":"gone"}"""), "t")?.title)
         val flow = AdoptFlowInfo.parse(json("""{"flow":"f1","stage":"failed","reason":"newTurn"}"""))

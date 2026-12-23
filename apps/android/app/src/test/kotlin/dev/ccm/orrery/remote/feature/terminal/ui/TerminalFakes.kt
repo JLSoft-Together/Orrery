@@ -86,6 +86,12 @@ class FakeActions : TerminalActions {
         this.keys += Triple(paneKey, keys, since)
     }
 
+    val woken = ArrayList<String>()
+
+    override suspend fun wake(machineId: String, paneKey: String) {
+        woken += paneKey
+    }
+
     override suspend fun sendMenuChoice(machineId: String, paneKey: String, sig: String, index: Int) {
         menus += Triple(paneKey, sig, index)
     }

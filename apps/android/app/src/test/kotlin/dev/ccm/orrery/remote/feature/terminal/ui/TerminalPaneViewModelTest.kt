@@ -223,4 +223,25 @@ class TerminalPaneViewModelTest {
         method.invoke(b.vm)
         assertTrue(s.closed)
     }
+
+    @Test
+    fun aParkedPaneIsWokenOnceThenAttachesWhenItsTerminalAppears() = runTest(dispatcher) {
+        val b = bed(ctx(pane(rail = "parked", sessionId = null)))
+        assertEquals(listOf("a"), b.actions.woken)
+        b.contexts.value = ctx(pane(rail = "parked", sessionId = null, title = "later"))
+        assertEquals(1, b.actions.woken.size)
+        assertTrue(b.sessions.opened.isEmpty())
+        b.contexts.value = ctx(pane(rail = "idle"))
+        assertEquals(1, b.sessions.opened.size)
+    }
+
+    @Test
+    fun aViewOnlyPhoneOrAnOfflineOneDoesNotWakeAPane() = runTest(dispatcher) {
+        val parked = pane(rail = "parked", sessionId = null)
+        assertTrue(bed(ctx(parked).copy(role = DeviceRole.View)).actions.woken.isEmpty())
+        val b = bed(ctx(parked, link = LinkState()))
+        assertTrue(b.actions.woken.isEmpty())
+        b.contexts.value = ctx(parked)
+        assertEquals(listOf("a"), b.actions.woken)
+    }
 }

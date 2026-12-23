@@ -10,6 +10,8 @@
     <string name="adopt_body_busy">Agent đang chạy. Orrery chờ tới khi agent rảnh, rồi mới đóng ở terminal ngoài và mở lại session trong pane. Lịch sử giữ nguyên.</string>
     <string name="adopt_body_asking">Agent đang chờ câu trả lời. Hãy trả lời ở terminal ngoài trước. Orrery không đóng khi còn câu hỏi.</string>
     <string name="adopt_body_gone">Agent đã thoát ở terminal ngoài. Orrery mở thẳng session trong pane. Lịch sử giữ nguyên.</string>
+    <string name="adopt_body_idle_fresh">Orrery sẽ đóng agent ở terminal ngoài rồi mở agent mới trong cùng thư mục. Session này chưa có tin nhắn nào nên không có lịch sử để mở lại.</string>
+    <string name="adopt_body_gone_fresh">Agent đã thoát ở terminal ngoài. Session này chưa có tin nhắn nào nên Orrery mở agent mới trong cùng thư mục.</string>
     <string name="adopt_confirm_idle">Đóng và mở</string>
     <string name="adopt_confirm_busy">Chờ rồi mở</string>
     <string name="adopt_confirm_asking">Chờ rồi mở</string>

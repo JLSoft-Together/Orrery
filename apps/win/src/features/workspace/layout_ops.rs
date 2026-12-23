@@ -72,6 +72,25 @@ impl Layout {
         id
     }
 
+    pub fn launch_behind(&mut self, l: LocalLaunch) -> TabId {
+        let kind = TabKind::Local(l);
+        if self.groups.is_empty() {
+            return self.push_tab(kind);
+        }
+        let id = self.new_id();
+        let at = self.focused.min(self.groups.len() - 1);
+        self.groups[at].tabs.push(Tab { id, kind, mode: ViewMode::Terminal });
+        id
+    }
+
+    pub fn set_name(&mut self, id: TabId, name: Option<String>) -> bool {
+        let tab = self.groups.iter_mut().flat_map(|g| &mut g.tabs).find(|t| t.id == id);
+        let Some(Tab { kind: TabKind::Local(l), .. }) = tab else { return false };
+        let changed = l.name != name;
+        l.name = name;
+        changed
+    }
+
     pub fn position(&self, id: TabId) -> Option<(usize, usize)> {
         self.groups.iter().enumerate().find_map(|(g, grp)| grp.tabs.iter().position(|t| t.id == id).map(|i| (g, i)))
     }

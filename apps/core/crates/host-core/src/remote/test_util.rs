@@ -44,6 +44,7 @@ pub struct TestHost {
     pub bundled: Mutex<Option<(PathBuf, String)>>,
     pub save_to: Mutex<Option<PathBuf>>,
     pub events: Mutex<Vec<(String, Value)>>,
+    pub parked: Mutex<Vec<String>>,
 }
 
 pub type Answer = Box<dyn Fn(&str, &Value) -> Option<Value> + Send + Sync>;
@@ -69,6 +70,12 @@ impl Host for TestHost {
     }
     fn secret_guard(&self) -> bool {
         !self.unguarded.load(Ordering::SeqCst)
+    }
+    fn wake(&self, pane: &str) -> bool {
+        let mut parked = lock(&self.parked);
+        let before = parked.len();
+        parked.retain(|p| p != pane);
+        parked.len() < before
     }
     fn changed(&self, _status: Value) {
         self.changes.fetch_add(1, Ordering::SeqCst);

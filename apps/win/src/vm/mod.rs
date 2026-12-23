@@ -15,6 +15,8 @@ pub mod core_env;
 pub mod core_feed;
 #[cfg(feature = "host")]
 pub mod core_source;
+#[cfg(feature = "host")]
+pub mod pane_link_core;
 pub mod ctx_meter;
 pub mod custom_theme;
 pub mod dev_core;

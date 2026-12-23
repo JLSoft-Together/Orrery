@@ -138,6 +138,16 @@ impl Root {
         self.workspace.update(cx, |w, cx| w.open_session(id, window, cx));
     }
 
+    pub fn open_pane_or_session(&mut self, id: &str, window: &mut Window, cx: &mut Context<Self>) {
+        let known = self.vm.read(cx).state_of(id).is_some();
+        if known || !self.workspace.read(cx).may_hold_pane(id) {
+            self.open_session(id, window, cx);
+            return;
+        }
+        self.show_page(Page::Workspace, window, cx);
+        self.workspace.update(cx, |w, cx| w.focus_pane(id, window, cx));
+    }
+
     pub(super) fn rail_shape(&self, cx: &App) -> RailShape {
         RailShape::new(self.workspace.read(cx).shape(), MAX_GROUPS)
     }

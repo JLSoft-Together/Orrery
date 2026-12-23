@@ -187,10 +187,9 @@ impl SheetModel for PhonePairSheet {
     fn events(&self) -> &'static [&'static str] {
         &["ccm:remote-changed"]
     }
-    fn event(&mut self, ev: &ChannelEvent, cx: &App) -> Step {
-        if bool_of(&ev.payload, "paired") || str_of(&ev.payload, "event") == Some("paired") {
+    fn event(&mut self, ev: &ChannelEvent, _: &App) -> Step {
+        if self.qr.is_some() && !self.paired && str_of(&ev.payload, "pairEnded") == Some("paired") {
             self.paired = true;
-            return Step::Note(t(cx, "remote.qr.paired"));
         }
         Step::Nothing
     }
@@ -204,11 +203,14 @@ impl SheetModel for PhonePairSheet {
         if self.failed {
             return Some(t(cx, "remote.qr.failed"));
         }
+        if self.paired {
+            return None;
+        }
         let mins = self.minutes_left(jiff::Timestamp::now().as_second()).unwrap_or(10);
         Some(t_args(cx, "k1.pair.hint", &[("min", mins.to_string())]))
     }
     fn rows(&self, cx: &App) -> Vec<SheetRow> {
-        if self.tab == "noapp" || self.needs_enable() || self.enabled.is_none() {
+        if self.tab == "noapp" || self.needs_enable() || self.enabled.is_none() || self.paired {
             return Vec::new();
         }
         let mut rows = self.role_rows(cx);
@@ -298,6 +300,9 @@ impl SheetModel for PhonePairSheet {
         if self.needs_enable() {
             return (t(cx, "k1.pair.enableTitle"), t(cx, "k1.pair.enableBody"));
         }
+        if self.paired && self.tab == "have" {
+            return (t(cx, "remote.qr.paired"), t(cx, "k1.pair.pairedHint"));
+        }
         let body = if self.tab == "noapp" { "k1.pair.apkHint" } else if self.qr().is_some() { "remote.qr.waiting" } else { "remote.qr.emptyBody" };
         (t(cx, "k1.pair.title"), t(cx, body))
     }
@@ -325,6 +330,24 @@ mod tests {
         let mut bad = PhonePairSheet { enabled: Some(true), ..PhonePairSheet::default() };
         bad.parse(&json!({}));
         assert!(bad.failed && bad.qr().is_none());
+    }
+
+    #[gpui::test]
+    fn the_core_status_after_pairing_ends_the_wait(cx: &mut gpui::TestAppContext) {
+        cx.update(|cx| {
+            crate::ui::i18n::set_locale(ui_base::i18n::Locale::En, cx);
+            let ev = |ended: Value| ChannelEvent { name: "ccm:remote-changed".into(), payload: json!({ "enabled": true, "pairing": null, "pairEnded": ended, "devices": [] }) };
+            let mut s = PhonePairSheet { enabled: Some(true), ..PhonePairSheet::default() };
+            assert!(matches!(s.event(&ev(json!("paired")), cx), Step::Nothing), "the result of an older code");
+            s.parse(&json!({ "qr": "ORRERY1:abc", "exp": 1000 }));
+            assert!(matches!(s.event(&ev(Value::Null), cx), Step::Nothing));
+            s.event(&ev(json!("paired")), cx);
+            assert!(s.hint(cx).is_none(), "the empty state already says it");
+            assert!(s.paired && s.qr().is_none() && s.rows(cx).is_empty());
+            assert_eq!(s.empty(cx).0.as_ref(), "Phone paired");
+            s.act("retry", None, &[], "", cx);
+            assert!(!s.paired);
+        });
     }
 
     #[gpui::test]

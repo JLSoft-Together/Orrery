@@ -44,8 +44,9 @@ fn handle(root: &mut Root, call: UiCall, window: &mut Window, cx: &mut Context<R
     match call {
         UiCall::Select(id) => {
             crate::window::visibility::reveal(window);
-            root.open_session(&id, window, cx);
+            root.open_pane_or_session(&id, window, cx);
         }
+        UiCall::WorkspaceChanged => root.workspace.read(cx).poke_panes(),
         UiCall::ShowMain => {
             crate::window::visibility::reveal(window);
             crate::ui::motion::refresh_os(cx);

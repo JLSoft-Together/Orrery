@@ -1,5 +1,5 @@
 use super::marks::CmdMark;
-use super::remote::{PaneHost, PaneOpen};
+use super::remote::{PaneHost, PaneIdent, PaneOpen};
 use super::session::{RemotePty, TermFeed};
 use crate::vm::core_source::CoreSlot;
 use crate::vm::pane_input::{AnswerOutcome, ItemKey, MenuAnswerOutcome, MenuItem, MenuSeen};
@@ -156,6 +156,13 @@ impl PaneHost for HubHost {
     fn open(&self, what: &PaneOpen, cols: u16, rows: u16, feed: TermFeed) -> Result<Box<dyn RemotePty>, String> {
         let hub = self.slot.wait_hub(READY_WAIT).ok_or_else(|| "core not ready".to_owned())?;
         let pane = hub.open(&term_open(what), cols, rows, sink(feed))?;
+        Ok(Box::new(HubPane { pane, kill: what.kills_on_close() }))
+    }
+
+    fn open_as(&self, ident: &PaneIdent, what: &PaneOpen, cols: u16, rows: u16, feed: TermFeed) -> Result<Box<dyn RemotePty>, String> {
+        let hub = self.slot.wait_hub(READY_WAIT).ok_or_else(|| "core not ready".to_owned())?;
+        let id = host_core::facade::PaneIdent { key: ident.key.clone(), session: ident.session.clone(), fork: ident.fork, name: ident.name.clone(), account: ident.account.clone() };
+        let pane = hub.open_keyed(&term_open(what), &id, cols, rows, sink(feed))?;
         Ok(Box::new(HubPane { pane, kill: what.kills_on_close() }))
     }
 

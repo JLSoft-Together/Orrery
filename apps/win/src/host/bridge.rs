@@ -16,6 +16,7 @@ pub const DIALOG_WAIT: Duration = Duration::from_secs(300);
 
 pub enum UiCall {
     Select(String),
+    WorkspaceChanged,
     ShowMain,
     Clipboard(mpsc::Sender<Option<String>>),
     SetClipboard(String),
@@ -243,7 +244,9 @@ impl UiEffects for WinEffects {
         };
         let _ = self.tx.try_send(UiCall::Settings(page));
     }
-    fn workspace_changed(&self, _rev: u64) {}
+    fn workspace_changed(&self, _rev: u64) {
+        let _ = self.tx.try_send(UiCall::WorkspaceChanged);
+    }
 }
 
 #[cfg(test)]

@@ -128,6 +128,9 @@ class AdoptUiTest {
             assertEquals(4, bodies.size)
             for (text in bodies) assertTrue(text, !text.contains('\u2014') && !text.contains('\u00b7'))
         }
+        for (plan in listOf(AdoptPlan.Idle, AdoptPlan.Gone)) {
+            assertTrue(!res("vi").getString(adoptPlanBody(plan, fresh = true)).contains("Lịch sử giữ nguyên"))
+        }
         assertTrue(res("vi").getString(adoptPlanBody(AdoptPlan.Idle)).contains("đóng agent"))
         assertEquals(R.string.adopt_err_in_pane, adoptReasonText("inPane"))
         assertEquals(R.string.adopt_err_new_turn, adoptReasonText("newTurn"))

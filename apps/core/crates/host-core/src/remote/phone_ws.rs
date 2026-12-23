@@ -170,6 +170,7 @@ impl Phone {
             "access.mine" => self.access_mine(id).await,
             "apk.chunk" => self.apk_chunk(id, v).await,
             "chat.page" | "chat.watch" | "chat.unwatch" => self.chat_command(id, t, v).await,
+            "ws.wake" => self.ws_wake(id, v).await,
             "ws.get" | "ws.open" | "ws.close" | "ws.rename" | "ws.move" | "ws.reopen" | "ws.compact" | "ws.handoff" | "ws.merge" | "ws.send" | "ws.keys" | "ws.menu" | "ws.snooze" | "ws.reply" => {
                 if !self.ctx.board.take_rate(&self.device, Instant::now()) {
                     return self.sec.json(&error(Value::from(id), "rate")).await;
@@ -206,6 +207,20 @@ impl Phone {
                 None => self.sec.json(&error(Value::from(id), "denied")).await,
             },
         }
+    }
+
+    async fn ws_wake(&mut self, id: &str, v: &Value) -> bool {
+        if !self.ctx.board.take_rate(&self.device, Instant::now()) {
+            return self.sec.json(&error(Value::from(id), "rate")).await;
+        }
+        if !self.ctx.host.control() {
+            return self.sec.json(&error(Value::from(id), "denied")).await;
+        }
+        let Some(key) = v.get("paneKey").and_then(Value::as_str).filter(|k| !k.is_empty() && k.len() <= super::phone_pty::MAX_SESSION_ID) else {
+            return self.sec.json(&error(Value::from(id), "invalid")).await;
+        };
+        let reply = if self.ctx.host.wake(key) { json!({ "re": id, "ok": true }) } else { error(Value::from(id), "notFound") };
+        self.sec.json(&reply).await
     }
 
     async fn ws_get(&mut self, id: &str) -> bool {

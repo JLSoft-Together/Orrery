@@ -110,7 +110,7 @@ fn a_failed_scan_keeps_the_same_qr_usable_and_pairing_needs_no_confirm() {
     assert!(!rig.remote.status()["pairing"].is_null());
     assert_eq!(rt.block_on(pair(rig.addr(), &good, &Phone::new("d"))).unwrap()["t"], "pair.ok");
     assert_eq!(Devices::load(&rig.dir).list().len(), 1);
-    assert!(rig.remote.status()["pairEnded"].is_null());
+    assert_eq!(rig.remote.status()["pairEnded"], "paired");
     assert!(rig.remote.status()["pairing"].is_null());
     rig.remote.enable(false);
 }
@@ -185,6 +185,12 @@ fn per_source_failures_bar_one_source_and_the_total_cancels_the_code_and_disarms
     let t = p.ticket(1_002).unwrap();
     assert!(p.consume(&t));
     assert_eq!(*armed.borrow(), None);
+    assert_eq!(p.ended(), None);
+    p.succeed();
+    assert_eq!(p.ended(), Some("paired"));
+    p.start(1_003, None).unwrap();
+    p.succeed();
+    assert_eq!(p.ended(), None, "a new code on screen is not paired yet");
 }
 
 #[test]

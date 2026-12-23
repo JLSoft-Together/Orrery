@@ -155,3 +155,4 @@ Plan: `.planning/PLAN-v110-modules.md`. Pipeline `v110-modules`.
 - [x] 2026-12-22 09:30 gỡ hẳn DeepSeek, win R1-R4 commit 3a393d64; handoff mới: .planning/HANDOFF-2026-12-22-0930-mac-win.md
 - [x] 2026-12-22 18:56 Handoff mac mới: `.planning/HANDOFF-2026-12-22-1856-mac.md`. Dừng theo lệnh chủ nhân, 2 agent M8 + M4b đã tắt, chưa có code dở.
 - [x] 2026-12-23 14:00 Handoff mac mới (viết trên máy Windows): `.planning/HANDOFF-2026-12-23-1400-mac.md`.
+- [x] 2026-12-23 16:10 Sửa 3 lỗi A33 + `ws.wake` + chữ nút toast nghỉ. Test core, win, Compose xanh (trừ `ffi_swift_uses_only_facade` của mac). Bản 5.0.0 cài trên Windows và A33, đã thử thật. Chưa commit.

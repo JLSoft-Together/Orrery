@@ -33,11 +33,12 @@ pub struct LocalLaunch {
     pub effort: Option<String>,
     pub review: bool,
     pub resume: Option<String>,
+    pub name: Option<String>,
 }
 
 impl LocalLaunch {
     pub fn shell() -> LocalLaunch {
-        LocalLaunch { agent: LaunchAgent::Shell, cwd: None, command: None, model: None, permission: None, effort: None, review: false, resume: None }
+        LocalLaunch { agent: LaunchAgent::Shell, cwd: None, command: None, model: None, permission: None, effort: None, review: false, resume: None, name: None }
     }
 
     pub fn shell_in(cwd: Option<String>) -> LocalLaunch {
@@ -45,11 +46,11 @@ impl LocalLaunch {
     }
 
     pub fn from_request(r: &LaunchRequest) -> LocalLaunch {
-        LocalLaunch { agent: r.agent, cwd: r.cwd(), command: r.command(), model: r.model_value(), permission: r.options.permission.clone(), effort: r.options.effort.clone().filter(|_| r.agent == LaunchAgent::Claude), review: false, resume: r.resume.clone() }
+        LocalLaunch { agent: r.agent, cwd: r.cwd(), command: r.command(), model: r.model_value(), permission: r.options.permission.clone(), effort: r.options.effort.clone().filter(|_| r.agent == LaunchAgent::Claude), review: false, resume: r.resume.clone(), name: None }
     }
 
     pub fn review(cwd: String) -> LocalLaunch {
-        LocalLaunch { agent: LaunchAgent::Codex, cwd: Some(cwd), command: Some(REVIEW_COMMAND.to_owned()), model: None, permission: None, effort: None, review: true, resume: None }
+        LocalLaunch { agent: LaunchAgent::Codex, cwd: Some(cwd), command: Some(REVIEW_COMMAND.to_owned()), model: None, permission: None, effort: None, review: true, resume: None, name: None }
     }
 }
 

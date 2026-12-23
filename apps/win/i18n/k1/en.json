@@ -52,6 +52,7 @@
   "k1.pair.awayAskTitle": "Use away from home?",
   "k1.pair.awayAskBody": "Orrery sets up a small relay on your Cloudflare account. A browser may open to sign in. Messages stay end-to-end encrypted.",
   "k1.pair.awayDone": "Away from home is on. New code made.",
+  "k1.pair.pairedHint": "The phone is connected. Press Done to close, or make a new code to pair another phone.",
   "k1.pair.enableTitle": "Phone access is off",
   "k1.pair.enableBody": "Turning it on lets paired phones see your agents. Nothing is shared until a phone scans the code.",
   "k1.pair.enableHint": "Turn on phone access to show the code.",

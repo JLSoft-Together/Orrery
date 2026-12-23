@@ -52,6 +52,7 @@
   "k1.pair.awayAskTitle": "Dùng ngoài mạng nhà?",
   "k1.pair.awayAskBody": "Orrery dựng một trạm chuyển tiếp nhỏ trên tài khoản Cloudflare của chủ nhân. Có thể mở trình duyệt để đăng nhập. Tin nhắn vẫn mã hoá đầu cuối.",
   "k1.pair.awayDone": "Đã bật dùng ngoài mạng nhà. Đã tạo mã mới.",
+  "k1.pair.pairedHint": "Điện thoại đã kết nối. Bấm Xong để đóng, hoặc tạo mã mới để ghép thêm máy.",
   "k1.pair.enableTitle": "Truy cập từ điện thoại đang tắt",
   "k1.pair.enableBody": "Bật lên thì điện thoại đã ghép xem được agent. Chưa chia sẻ gì cho tới khi điện thoại quét mã.",
   "k1.pair.enableHint": "Bật truy cập từ điện thoại để hiện mã.",

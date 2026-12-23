@@ -11,6 +11,8 @@
   "adopt.gone.title": "Mở \"{name}\" trong Orrery?",
   "adopt.gone.body": "Agent ở terminal ngoài đã thoát. Orrery mở lại session này trong pane mới.",
   "adopt.fresh": "Session này chưa có tin nhắn nào nên không mở lại được. Orrery mở agent mới trong cùng thư mục.",
+  "adopt.fresh.idle": "Orrery sẽ đóng agent đang chạy ở terminal ngoài rồi mở agent mới trong cùng thư mục. Session này chưa có tin nhắn nào nên không có lịch sử để mở lại. Cửa sổ terminal ngoài vẫn còn, chỉ agent thoát.",
+  "adopt.fresh.gone": "Agent ở terminal ngoài đã thoát. Session này chưa có tin nhắn nào nên Orrery mở agent mới trong cùng thư mục.",
   "adopt.waitOpen": "Chờ rồi mở",
   "adopt.cancel": "Huỷ",
   "adopt.banner.waiting": "Chờ \"{name}\" ở ngoài rảnh để chuyển vào Orrery",

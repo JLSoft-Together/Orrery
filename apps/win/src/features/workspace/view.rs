@@ -1,5 +1,6 @@
 use super::layout::{Layout, LocalLaunch, TabId, TabKind, ToolTab, ViewMode};
 use super::tools::{NoToolPanes, ToolPanes, resolve_link};
+use super::pane_sync::PaneBook;
 use crate::term::{LocalFallback, PaneOpen, TermEvent, TerminalView, pane_host};
 use crate::vm::launch::LaunchRequest;
 use crate::vm::model::VmModel;
@@ -56,6 +57,7 @@ pub struct WorkspaceView {
     pub(super) title_host: bool,
     pub(super) hover: super::hover::Hover,
     pub(super) trail: core_vm::nav::Trail,
+    pub(super) book: Option<PaneBook>,
     _obs: Subscription,
 }
 
@@ -92,6 +94,7 @@ impl WorkspaceView {
             title_host: false,
             hover: Default::default(),
             trail: super::trail::empty_trail(),
+            book: None,
             _obs: obs,
         }
     }
@@ -139,20 +142,9 @@ impl WorkspaceView {
     }
 
     pub(super) fn after_change(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        let live: Vec<TabId> = self.layout.tab_ids().collect();
-        self.terms.retain(|id, _| live.contains(id));
-        self.tools.retain(|id, _| live.contains(id));
-        self.layout.apply_weights(&self.saved_weights);
-        self.touch_mru();
-        self.hover.tab = None;
+        self.drop_closed();
         self.focus_active(window, cx);
-        cx.emit(WorkspaceEvent::Focused(self.active_session()));
-        let fm = self.in_focus_mode();
-        if fm != self.was_focus_mode {
-            self.was_focus_mode = fm;
-            cx.emit(WorkspaceEvent::FocusMode(fm));
-        }
-        cx.notify();
+        self.announce(cx);
     }
 
     pub(super) fn weights_changed(&mut self, cx: &mut Context<Self>) {
@@ -205,7 +197,7 @@ impl WorkspaceView {
         }
     }
 
-    fn tab_cwd(&self, kind: &TabKind, cx: &App) -> Option<String> {
+    pub(super) fn tab_cwd(&self, kind: &TabKind, cx: &App) -> Option<String> {
         match kind {
             TabKind::Local(l) => l.cwd.clone().or_else(|| dirs::home_dir().map(|h| h.to_string_lossy().into_owned())),
             TabKind::Session(sid) => self.vm.read(cx).state_of(sid).and_then(|(_, s)| s.terminal(sid)).and_then(|t| t.cwd.clone()),
@@ -217,17 +209,19 @@ impl WorkspaceView {
         if let Some((e, _)) = self.terms.get(&id) {
             return Some(e.clone());
         }
+        let ident = self.pane_ident(id);
         let view = match kind {
             TabKind::Local(l) => {
                 let command = l.command.clone();
                 match (pane_host(cx), hub_agent(l)) {
                     (Some(host), Some(open)) => {
                         let fallback = l.resume.is_none().then(|| LocalFallback { cwd: l.cwd.clone(), command });
-                        cx.new(|cx| TerminalView::hub_agent(open, fallback, host, cx))
+                        cx.new(|cx| TerminalView::hub_pane(open, fallback, ident, host, cx))
                     }
                     (Some(host), None) if command.is_none() => {
                         let cwd = l.cwd.clone();
-                        cx.new(|cx| TerminalView::hub_shell(cwd, host, cx))
+                        let fallback = LocalFallback { cwd: cwd.clone(), command: None };
+                        cx.new(|cx| TerminalView::hub_pane(PaneOpen::Shell(cwd), Some(fallback), ident, host, cx))
                     }
                     _ => {
                         let cwd = l.cwd.as_ref().map(PathBuf::from);

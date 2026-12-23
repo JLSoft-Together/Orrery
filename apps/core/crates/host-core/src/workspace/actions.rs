@@ -129,6 +129,7 @@ pub const DIRECT: &[DirectRow] = &[
     direct("device.revoked", G::PhoneSession, "dashboard.rs"),
     direct("device.role", G::PhoneRole, "role_gate.rs"),
     direct("ws.get", G::Board, "phone_ws.rs"),
+    direct("ws.wake", G::Board, "phone_ws.rs"),
     direct("ws.snapshot", G::Board, "workspace.rs"),
     direct("ws.patch", G::Board, "workspace.rs"),
     direct("telegram.locale", G::Telegram, "telegram"),

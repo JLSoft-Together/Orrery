@@ -42,6 +42,21 @@ pub fn fresh_note(vi: bool) -> &'static str {
     }
 }
 
+pub fn ask_text(vi: bool, plan: &str, title: &str, fresh: bool) -> String {
+    if !fresh {
+        return ask_html(vi, plan, title);
+    }
+    let t = esc(title);
+    let ask = match (plan, vi) {
+        ("idle", true) => format!("Đóng agent <b>{t}</b> ở terminal ngoài và mở agent mới trong Orrery?"),
+        ("idle", false) => format!("Close the agent <b>{t}</b> in the outside terminal and start a new one in Orrery?"),
+        ("gone", true) => format!("<b>{t}</b> đã thoát ở terminal ngoài. Mở agent mới trong Orrery?"),
+        ("gone", false) => format!("<b>{t}</b> already exited in the outside terminal. Start a new agent in Orrery?"),
+        _ => ask_html(vi, plan, title),
+    };
+    format!("{ask}\n{}", fresh_note(vi))
+}
+
 pub fn reason_text(vi: bool, code: &str) -> &'static str {
     match (code, vi) {
         ("notFound", true) => "không thấy session này nữa",
@@ -131,10 +146,7 @@ impl Tg {
                 let base = Entry { terminal_id: entry.terminal_id.clone(), chat_id: entry.chat_id.clone(), thread_id: entry.thread_id, name: title.clone(), by: cb["from"]["id"].as_f64().map(|f| f as i64), extra: res["stamp"].as_str().map(str::to_owned), ..Entry::default() };
                 let yes = self.add_action(Entry { kind: "oy".into(), ..base.clone() });
                 let no = self.add_action(Entry { kind: "on".into(), ..base });
-                let mut html = ask_html(vi, res["plan"].as_str().unwrap_or(""), &title);
-                if res["fresh"] == true {
-                    html = format!("{html}\n{}", fresh_note(vi));
-                }
+                let html = ask_text(vi, res["plan"].as_str().unwrap_or(""), &title, res["fresh"] == true);
                 self.say(&to, &html, Some(markup(vi, &[vec![cell("oy", &yes), cell("on", &no)]])));
             }
             "on" => {

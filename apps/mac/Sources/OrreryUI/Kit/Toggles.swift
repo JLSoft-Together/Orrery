@@ -20,13 +20,15 @@ public struct KitCheckbox: View {
         self.init(label, id: id, showsLabel: showsLabel, state:Binding(get: { isOn.wrappedValue ? .on : .off }, set: { isOn.wrappedValue = $0 == .on }))
     }
 
+    private func toggle() {
+        var m = ToggleModel(.checkbox, state, disabled: !enabled)
+        if m.toggle() { state = m.state }
+    }
+
     public var body: some View {
         let p = theme.palette
         let filled = state != .off
-        Button {
-            var m = ToggleModel(.checkbox, state, disabled: !enabled)
-            if m.toggle() { state = m.state }
-        } label: {
+        Button(action: toggle) {
             HStack(spacing: Space.md) {
                 ZStack {
                     CheckBoxShape.shape.fill(filled ? p.accent.color : (hovering ? p.hover.color : Color.clear))
@@ -42,6 +44,7 @@ public struct KitCheckbox: View {
         }
         .buttonStyle(.plain)
         .focusEffectDisabled()
+        .dialogStop(enabled, outline: KitShape.tag, press: toggle)
         .onHover { hovering = $0 }
         .kitID("checkbox", id)
         .accessibilityLabel(label)
@@ -73,15 +76,17 @@ public struct KitRadioGroup<Value: Hashable>: View {
         self._selection = selection
     }
 
+    private func choose(_ value: Value) {
+        var m = ToggleModel(.radio, .off, disabled: !enabled)
+        if m.toggle() { selection = value }
+    }
+
     public var body: some View {
         let p = theme.palette
         VStack(alignment: .leading, spacing: Space.sm) {
             ForEach(options, id: \.0) { value, title in
                 let on = selection == value
-                Button {
-                    var m = ToggleModel(.radio, .off, disabled: !enabled)
-                    if m.toggle() { selection = value }
-                } label: {
+                Button { choose(value) } label: {
                     HStack(spacing: Space.md) {
                         RadioMark(on: on, ring: on ? p.accent : p.line2, dot: p.accent)
                         KitText(title, .body, tone: enabled ? .primary : .tertiary)
@@ -90,6 +95,7 @@ public struct KitRadioGroup<Value: Hashable>: View {
                 }
                 .buttonStyle(.plain)
                 .focusEffectDisabled()
+                .dialogStop(enabled, outline: KitShape.tag) { choose(value) }
                 .kitID("radio", id, part: String(describing: value))
                 .accessibilityLabel(title)
                 .accessibilityAddTraits(on ? [.isButton, .isSelected] : .isButton)
@@ -160,6 +166,7 @@ public struct KitSlider: View {
         .focusable(enabled)
         .focused($focused)
         .focusEffectDisabled()
+        .dialogRegister($focused, on: enabled)
         .onKeyPress(.leftArrow, phases: [.down, .repeat]) { apply(.left, shift: $0.modifiers.contains(.shift)) }
         .onKeyPress(.rightArrow, phases: [.down, .repeat]) { apply(.right, shift: $0.modifiers.contains(.shift)) }
         .onKeyPress(.downArrow, phases: [.down, .repeat]) { apply(.down, shift: $0.modifiers.contains(.shift)) }

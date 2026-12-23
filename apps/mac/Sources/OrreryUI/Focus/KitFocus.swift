@@ -1,8 +1,12 @@
 import SwiftUI
 
 public extension View {
-    func kitFocusable(_ on: Bool = true) -> some View {
-        focusable(on, interactions: .activate)
+    func kitFocusable(_ on: Bool = true, press: (() -> Void)? = nil) -> some View {
+        modifier(DialogFocusable(on: on, outline: nil as RoundedRectangle?, press: press))
+    }
+
+    func kitFocusable<S: Shape>(_ on: Bool = true, outline: S, press: @escaping () -> Void) -> some View {
+        modifier(DialogFocusable(on: on, outline: outline, press: press))
     }
 }
 

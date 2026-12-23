@@ -244,6 +244,7 @@ public struct Segmented<Value: Hashable>: View {
         .focusable()
         .focused($focused)
         .focusEffectDisabled()
+        .dialogRegister($focused)
         .onKeyPress(.leftArrow) { nav(.left) }
         .onKeyPress(.rightArrow) { nav(.right) }
         .onKeyPress(.home) { nav(.home) }

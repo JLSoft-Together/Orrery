@@ -2,6 +2,7 @@ import SwiftUI
 
 public struct KitSecretField: View {
     @Environment(ThemeStore.self) private var theme
+    @FocusState private var focused: Bool
     let placeholder: String
     @Binding var text: String
     let id: String
@@ -23,6 +24,8 @@ public struct KitSecretField: View {
             .foregroundStyle(p.ink.color)
             .autocorrectionDisabled()
             .onSubmit(onSubmit)
+            .focused($focused)
+            .dialogRegister($focused)
             .padding(.horizontal, Dim.Field.padX - Space.xs)
             .frame(height: KitFieldSize.small.height)
             .frame(maxWidth: .infinity)

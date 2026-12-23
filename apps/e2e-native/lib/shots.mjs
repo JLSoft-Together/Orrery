@@ -38,6 +38,7 @@ export function expandMatrix(cfg, { set = 'sample', scenes, themes, locales, wid
     const locs = (locales?.length ? locales : def.locales || cfg.locales).filter((l) => l === 'vi' || sc.longText)
     const ws = (widths?.length ? widths : def.widths || sc.widths).filter((w) => sc.widths.includes(w))
     for (const theme of themeList) {
+      if (!scenes?.length && cfg.themes.legacySample.includes(theme) && !cfg.legacyScenes.includes(sc.id)) continue
       for (const locale of locs) {
         for (const width of ws) {
           out.push({ scene: sc.id, theme, locale, width, height: cfg.widths[String(width)], seed: sc.seed, steps: sc.steps })

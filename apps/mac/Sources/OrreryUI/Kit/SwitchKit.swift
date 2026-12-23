@@ -36,13 +36,15 @@ public struct KitSwitch: View {
         self._isOn = isOn
     }
 
+    private func flip() {
+        var model = ToggleModel(.sw, isOn ? .on : .off, disabled: !enabled)
+        if model.toggle() { isOn = model.isOn }
+    }
+
     public var body: some View {
         let p = theme.palette
         let m = metrics
-        Button {
-            var model = ToggleModel(.sw, isOn ? .on : .off, disabled: !enabled)
-            if model.toggle() { isOn = model.isOn }
-        } label: {
+        Button(action: flip) {
             ZStack(alignment: .leading) {
                 Capsule().fill(isOn ? p.ink.color : p.ink2.with(alpha: Dim.Toggle.off).color)
                 Circle()
@@ -58,7 +60,7 @@ public struct KitSwitch: View {
         }
         .buttonStyle(.plain)
         .focusEffectDisabled()
-        .kitFocusable(enabled)
+        .kitFocusable(enabled, outline: Capsule(), press: flip)
         .onHover { hovering = $0 }
         .kitID("switch", id)
         .accessibilityLabel(label)

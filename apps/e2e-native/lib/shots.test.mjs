@@ -63,7 +63,10 @@ test('name round trip and matrix rules', () => {
   assert.ok(legacy.every((x) => x.locale === 'vi' && x.width === 1280))
   assert.throws(() => expandMatrix(cfg, { set: 'nope' }), /unknown set/)
   assert.throws(() => expandMatrix(cfg, { set: 'sample', themes: ['zzz'] }), /unknown theme/)
-  assert.ok(full.length <= 800)
+  for (const platform of ['win', 'mac']) assert.ok(expandMatrix(cfg, { set: 'full', platform }).length <= 400)
+  const legacyFull = full.filter((x) => cfg.themes.legacySample.includes(x.theme))
+  assert.equal(cfg.legacyScenes.length, 5)
+  assert.ok(legacyFull.length > 0 && legacyFull.every((x) => cfg.legacyScenes.includes(x.scene)))
 })
 
 test('judge thresholds', () => {
@@ -196,6 +199,10 @@ test('mac: scene filter by platform, native env, capture reports missing scenes'
   assert.ok(win.every((e) => { const p = cfg.scenes.find((x) => x.id === e.scene).platforms; return !p || p.includes('win') }))
   assert.ok(win.some((e) => e.scene === 'git-log') && win.some((e) => e.scene.startsWith('win-')))
   assert.ok(!mac.some((e) => e.scene.startsWith('win-')))
+  const probe = { id: 'mac-only-probe', mac: true, platforms: ['mac'], longText: false, widths: [1280] }
+  const withProbe = { ...cfg, scenes: [...cfg.scenes, probe] }
+  assert.ok(!expandMatrix(withProbe, { set: 'full', platform: 'win' }).some((e) => e.scene === probe.id))
+  assert.ok(expandMatrix(withProbe, { set: 'full', platform: 'mac' }).some((e) => e.scene === probe.id))
   const env = macCaptureEnv(mac.slice(0, 2), '/x/cap', {})
   assert.equal(env.ORRERY_SCENES_OUT, '/x/cap')
   assert.equal(env.ORRERY_SCENES_ONLY.split(',').length, 2)

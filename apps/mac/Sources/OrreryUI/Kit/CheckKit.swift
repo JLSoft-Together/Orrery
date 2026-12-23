@@ -81,6 +81,7 @@ public struct CheckRow: View {
         }
         .buttonStyle(.plain)
         .focusEffectDisabled()
+        .dialogStop(!busy, outline: KitShape.control, press: action)
         .disabled(busy)
         .onHover { hovering = $0 }
         .accessibilityLabel(title)

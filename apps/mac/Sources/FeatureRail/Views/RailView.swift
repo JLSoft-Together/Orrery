@@ -219,5 +219,6 @@ public struct RailView: View {
         } trailing: {
             trailing()
         }
+        .kitID("row", "rail-\(String(describing: icon))")
     }
 }

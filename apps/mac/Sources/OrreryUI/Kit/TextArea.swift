@@ -66,6 +66,7 @@ public struct KitTextArea: View {
 }
 
 struct AreaRepresentable: NSViewRepresentable {
+    @Environment(\.dialogRing) private var ring
     @Binding var text: String
     let palette: Palette
     let label: String
@@ -118,6 +119,7 @@ struct AreaRepresentable: NSViewRepresentable {
         tv.setAccessibilityLabel(label)
         tv.setAccessibilityIdentifier(id)
         if tv.string != text, !tv.hasMarkedText() { tv.string = text }
+        ring?.add(tv)
         c.report()
     }
 }
@@ -142,7 +144,15 @@ final class AreaCoordinator: NSObject, NSTextViewDelegate {
     }
 }
 
-final class SubmitTextView: NSTextView {
+final class SubmitTextView: NSTextView, DialogStopping {
+    var stopEnabled: Bool { isEditable }
+    var holdsFocus: Bool { window?.firstResponder === self }
+    var press: (() -> Void)? { nil }
+
+    func takeFocus() {
+        window?.makeFirstResponder(self)
+    }
+
     var submit: () -> Void = {}
     var onPasteImage: ((NSImage) -> Void)?
     var onHistory: ((TextAreaHistory) -> Bool)?

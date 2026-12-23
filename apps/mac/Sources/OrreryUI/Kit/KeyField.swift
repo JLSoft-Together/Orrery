@@ -37,6 +37,7 @@ struct KeyField: NSViewRepresentable {
     let onKey: (FieldKey) -> Bool
     var style: TypeStyle = .body
     var fieldID: String?
+    var ring: DialogRing?
 
     func makeCoordinator() -> KeyFieldCoordinator {
         KeyFieldCoordinator(text: $text, onKey: onKey)
@@ -63,6 +64,7 @@ struct KeyField: NSViewRepresentable {
         context.coordinator.text = $text
         context.coordinator.onKey = onKey
         if f.stringValue != text { f.stringValue = text }
+        ring?.add(f)
         f.textColor = palette.ink.nsColor
         f.placeholderAttributedString = NSAttributedString(string: placeholder, attributes: [
             .foregroundColor: palette.ink3.nsColor,
@@ -94,8 +96,15 @@ final class KeyFieldCoordinator: NSObject, NSTextFieldDelegate {
     }
 }
 
-final class FocusingTextField: NSTextField {
+final class FocusingTextField: NSTextField, DialogStopping {
     var autoFocus = false
+    var stopEnabled: Bool { isEnabled && isEditable }
+    var holdsFocus: Bool { currentEditor() != nil }
+    var press: (() -> Void)? { nil }
+
+    func takeFocus() {
+        window?.makeFirstResponder(self)
+    }
 
     override func viewDidMoveToWindow() {
         super.viewDidMoveToWindow()

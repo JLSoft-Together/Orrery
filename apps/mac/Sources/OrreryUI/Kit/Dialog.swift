@@ -11,6 +11,7 @@ public struct DialogCard<Content: View, Footer: View>: View {
     let id: String
     let content: Content
     let footer: Footer
+    @State private var ring = DialogRing()
 
     public init(_ icon: Icon, title: String, dismiss: @escaping () -> Void, feedback: FeedbackPhase = .none, step: String? = nil, size: KitDialogSize = .xl, id: String = "dialog", @ViewBuilder content: () -> Content, @ViewBuilder footer: () -> Footer) {
         self.id = id
@@ -42,6 +43,8 @@ public struct DialogCard<Content: View, Footer: View>: View {
             }
             .padding(Dim.Dialog.pad)
             .frame(width: size.width)
+            .environment(\.dialogRing, ring)
+            .background { DialogKeyAnchor(ring: ring, dismiss: guardedDismiss) }
             .elevation(.floating, surface: .raised, radius: Dim.Dialog.radius)
             .accessibilityElement(children: .contain)
             .accessibilityLabel(title)
@@ -124,6 +127,7 @@ public struct OptionCard<Leading: View, Trailing: View>: View {
             .opacity(disabled ? 0.55 : 1)
         }
         .buttonStyle(.plain)
+        .dialogStop(!disabled, outline: shape, press: action)
         .disabled(disabled)
         .onHover { hovering = $0 }
         .accessibilityAddTraits(selected ? [.isButton, .isSelected] : .isButton)
@@ -174,6 +178,7 @@ public struct MenuField: View {
         }
         .buttonStyle(.plain)
         .focusEffectDisabled()
+        .dialogStop(!entries.isEmpty, outline: KitShape.card) { open.toggle() }
         .onHover { hovering = $0 }
         .disabled(entries.isEmpty)
         .kitMenuPopover(isPresented: $open, entries: entries)

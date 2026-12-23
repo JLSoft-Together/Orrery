@@ -6,6 +6,7 @@ public enum KitFieldAppearance: Sendable {
 
 public struct KitTextField: View {
     @Environment(ThemeStore.self) private var theme
+    @Environment(\.dialogRing) private var ring
     let placeholder: String
     @Binding var text: String
     let icon: Icon?
@@ -38,7 +39,7 @@ public struct KitTextField: View {
         let p = theme.palette
         let row = HStack(spacing: Space.md) {
             if let icon { KitIcon(icon, size: .md, tone: .tertiary) }
-            KeyField(placeholder: placeholder, text: $text, palette: p, autoFocus: autoFocus, onKey: onKey, style: size.style, fieldID: id)
+            KeyField(placeholder: placeholder, text: $text, palette: p, autoFocus: autoFocus, onKey: onKey, style: size.style, fieldID: id, ring: ring)
                 .frame(maxWidth: .infinity)
             if !text.isEmpty {
                 IconButton(.close, label: L.s("field.clear"), size: .xs) { text = "" }

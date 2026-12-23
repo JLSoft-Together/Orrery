@@ -45,7 +45,7 @@ public struct KitButton: View {
         }
         .buttonStyle(KitButtonStyle(variant: variant, size: size))
         .focusEffectDisabled()
-        .kitFocusable(!(disabled || feedback.disablesInput))
+        .kitFocusable(!(disabled || feedback.disablesInput), press: action)
         .disabled(disabled || feedback.disablesInput)
         .typeTracked()
         .modifier(ButtonKeyModifier(key: key))
@@ -159,7 +159,7 @@ public struct IconButton: View {
         }
         .buttonStyle(.plain)
         .focusEffectDisabled()
-        .kitFocusable()
+        .kitFocusable(outline: KitShape.tag, press: action)
         .onHover { hovering = $0 }
         .help(label)
         .accessibilityLabel(label)

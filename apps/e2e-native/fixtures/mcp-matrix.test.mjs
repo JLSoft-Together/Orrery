@@ -20,7 +20,9 @@ test('coverage flags a missing and an extra tool', () => {
 test('shape: ok tool must reply ok:true with keys and arrays', () => {
   assert.deepEqual(checkShape('list_sessions', { ok: true, tool: 'list_sessions', sessions: [] }), [])
   assert.ok(checkShape('list_sessions', { ok: true, sessions: {} }).some((e) => /not array/.test(e)))
-  assert.ok(checkShape('open_session', { ok: true }).some((e) => /missing key paneKey/.test(e)))
+  assert.ok(checkShape('open_session', { ok: true }).some((e) => /missing key preset/.test(e)))
+  assert.ok(checkShape('open_session', { ok: true }).some((e) => /missing key cwd/.test(e)))
+  assert.deepEqual(checkShape('open_session', { ok: true, preset: 'shell', cwd: '/p' }), [])
   assert.ok(checkShape('notify_owner', { ok: false, error: 'x' }).some((e) => /expected ok:true/.test(e)))
 })
 

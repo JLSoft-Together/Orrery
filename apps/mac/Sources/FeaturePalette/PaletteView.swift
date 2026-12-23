@@ -38,6 +38,7 @@ public struct PaletteView: View {
             .padding(.top, Dim.PaletteBox.field * 2)
         }
         .onExitCommand { model.dismiss() }
+        .kitFocusReturn()
     }
 
     private var scopeBar: some View {

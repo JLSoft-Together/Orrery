@@ -171,6 +171,7 @@ public struct CommandPalette: View {
             if list.indices.contains(cursor.index) { run(list[cursor.index]) }
         }
         .onExitCommand(perform: dismiss)
+        .kitFocusReturn()
     }
 
     private var scopeBar: some View {

@@ -48,7 +48,7 @@ public struct LayoutsDialog: View {
                         }
                         return true
                     }
-                    KitButton(L.s("ws.layouts.save"), icon: .layouts, variant: .primary, disabled: trimmed.isEmpty || !canSave, action: save)
+                    KitButton(L.s("ws.layouts.save"), icon: .layouts, variant: .primary, disabled: trimmed.isEmpty || !canSave, id: "layouts-save", action: save)
                 }
             }
             FieldGroup(L.s("ws.layouts.saved")) {
@@ -65,7 +65,7 @@ public struct LayoutsDialog: View {
             }
         } footer: {
             Spacer()
-            KitButton(L.s("ws.layouts.close"), variant: .secondary, key: .cancel, action: actions.dismiss)
+            KitButton(L.s("ws.layouts.close"), variant: .secondary, key: .cancel, id: "layouts-close", action: actions.dismiss)
         }
     }
 

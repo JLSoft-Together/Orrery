@@ -55312,6 +55312,97 @@
         "en": { "stringUnit": { "state": "translated", "value": "Could not open the file." } },
         "vi": { "stringUnit": { "state": "translated", "value": "Không mở được file." } }
       }
+    },
+    "m8.wt.takeDelete": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Delete in %@" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Xoá ở %@" } }
+      }
+    },
+    "m8.wt.deleted": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Deleted %1$@ in %2$@, staged, not committed." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đã xoá %1$@ ở %2$@, đã stage, chưa commit." } }
+      }
+    },
+    "m8.wt.deleteHint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "This file exists only in the target. Taking it deletes it there, staged, not committed." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "File này chỉ có ở đích. Lấy từ nguồn nghĩa là xoá nó ở đích, đã stage, chưa commit." } }
+      }
+    },
+    "m8.wt.undo": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Undo" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Hoàn tác" } }
+      }
+    },
+    "m8.wt.undoHint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Puts the target file back exactly as it was. Available until this comparison closes, and only while the file stays as taken." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Trả file ở đích về đúng như trước. Dùng được tới khi đóng phần so sánh, và chỉ khi file vẫn như lúc lấy." } }
+      }
+    },
+    "m8.wt.undoHintDeletes": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Undo deletes this file. It is removed for good, not sent to the Trash, but the branch you took it from still has it." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Hoàn tác sẽ xoá file này. File bị xoá hẳn, không vào Thùng rác, nhưng nhánh đã lấy vẫn còn file." } }
+      }
+    },
+    "m8.wt.undone": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Undone, %@ in the target is back as before." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đã hoàn tác, %@ ở đích trở lại như trước." } }
+      }
+    },
+    "m8.wt.undo.err.changed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Not undone: the file changed after the take. Nothing was written, your edits are kept." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Không hoàn tác: file đã đổi sau khi lấy. Không ghi gì, phần bạn sửa vẫn còn." } }
+      }
+    },
+    "m8.wt.undo.err.expired": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Not undone: this undo is gone (Orrery restarted or the file was taken again)." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Không hoàn tác: không còn bản để hoàn tác (Orrery đã mở lại hoặc file đã được lấy lần nữa)." } }
+      }
+    },
+    "m8.wt.undo.err.stale": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Not undone: a commit or branch switch happened after the take. Nothing was written." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Không hoàn tác: đã có commit hoặc đổi branch sau khi lấy. Không ghi gì." } }
+      }
+    },
+    "m8.wt.err.skipWorktree": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Not written: the target file is marked skip-worktree, so git hides its local changes. Clear the flag first." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Không ghi: file ở đích đang bật cờ skip-worktree nên git giấu thay đổi local của nó. Hãy tắt cờ trước." } }
+      }
+    },
+    "m8.wt.err.assumeUnchanged": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Not written: the target file is marked assume-unchanged, so git hides its local changes. Clear the flag first." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Không ghi: file ở đích đang bật cờ assume-unchanged nên git giấu thay đổi local của nó. Hãy tắt cờ trước." } }
+      }
+    },
+    "git.m2b.cp.hunkChanged": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "The file changed on disk after you opened these hunks, nothing was written. The list was reloaded." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "File trên đĩa đã đổi sau khi mở danh sách hunk, chưa ghi gì. Đã tải lại danh sách." } }
+      }
     }
   },
   "version": "1.0"

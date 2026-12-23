@@ -17,7 +17,9 @@ struct WorktreeCrossView: View {
             }
             content.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         }
-        .task { await model.start() }
+        .task {
+            if case .idle = model.sides { await model.start() }
+        }
     }
 
     private var picker: some View {
@@ -28,6 +30,7 @@ struct WorktreeCrossView: View {
             KitText(L.s("m8.wt.into"), .small, tone: .secondary).fixedSize()
             KitSelect(L.s("m8.wt.into"), id: "m8.wt.into", placeholder: L.s("m8.wt.pick"), options: options, selection: Binding(get: { model.into }, set: { choose(into: $0) }))
         }
+        .disabled(model.taking)
     }
 
     private func choose(from path: String?) {
@@ -98,16 +101,40 @@ struct WorktreeCrossView: View {
         case .ready(let p):
             VStack(alignment: .leading, spacing: Space.xs) {
                 HStack(spacing: Space.sm) {
-                    KitText(L.s("m8.wt.legend"), .caption, tone: .tertiary, lines: 2)
+                    KitText(L.s(p.file.status == "D" ? "m8.wt.deleteHint" : "m8.wt.legend"), .caption, tone: .tertiary, lines: 2)
                     Spacer(minLength: Space.sm)
                     if model.taking { Spinner("wt-take", size: .sm, tone: .secondary) }
-                    KitButton(L.s("m8.wt.take"), icon: .jump, disabled: !model.canTake, id: "m8.wt.take") { Task { await model.take() } }
+                    takeButton(p)
                 }
+                undoRow
                 if p.tooLarge {
                     InlineNote(L.s("m8.wt.tooLarge"), tone: .status(.waiting), icon: .info)
                 } else {
                     if p.cut { KitText(L.s("m8.preview.cut"), .caption, tone: .tertiary) }
                     CodeView(p.lines, style: CodeLineStyle(wrap: true), minimap: false).kitSurface(.sunken)
+                }
+            }
+        }
+    }
+}
+
+extension WorktreeCrossView {
+    @ViewBuilder fileprivate func takeButton(_ p: CrossPatch) -> some View {
+        if p.file.status == "D" {
+            KitButton(L.f("m8.wt.takeDelete", model.intoSide?.branch ?? ""), icon: .discard, variant: .danger, disabled: !model.canTake, id: "m8.wt.take") { Task { await model.take() } }
+        } else {
+            KitButton(L.s("m8.wt.take"), icon: .jump, disabled: !model.canTake, id: "m8.wt.take") { Task { await model.take() } }
+        }
+    }
+
+    @ViewBuilder fileprivate var undoRow: some View {
+        if let undo = model.undo {
+            HStack(spacing: Space.sm) {
+                KitButton(L.s("m8.wt.undo"), icon: .discard, variant: undo.deletes ? .danger : .ghost, disabled: model.taking, id: "m8.wt.undo") { Task { await model.undoTake() } }
+                if undo.deletes {
+                    InlineNote(L.s("m8.wt.undoHintDeletes"), tone: .status(.waiting), icon: .info)
+                } else {
+                    KitText(L.s("m8.wt.undoHint"), .caption, tone: .tertiary, lines: 2)
                 }
             }
         }

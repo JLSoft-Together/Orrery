@@ -58,13 +58,107 @@ final class WorktreeCrossTests: XCTestCase {
         XCTAssertEqual(m.note?.error, true)
     }
 
-    func testFileOnlyInTargetCannotBeTaken() async {
+    func testFileOnlyInTargetIsDeletedOnceWithoutAnAppConfirm() async {
         let fake = RemoteFake(Self.reply)
         let m = await ready(fake)
         await m.select(m.files.value!.files[1])
-        XCTAssertFalse(m.canTake)
+        XCTAssertTrue(m.canTake)
         await m.take()
-        XCTAssertTrue(fake.requests("ccm:wt-take").isEmpty)
+        let takes = fake.requests("ccm:wt-take")
+        XCTAssertEqual(takes.count, 1)
+        XCTAssertEqual(takes.first?["delete"]?.bool, true)
+        XCTAssertEqual(m.note?.text, L.f("m8.wt.deleted", "gone.txt", m.pair!.into.branch))
+    }
+
+    private nonisolated static func taken(_ undo: @escaping @Sendable () -> JSONValue) -> RemoteFake.Reply {
+        { channel, req in
+            switch channel {
+            case "ccm:wt-take": .object(["ok": .bool(true), "undo": .string("t1"), "undoDeletes": .bool(true)])
+            case "ccm:wt-take-undo": undo()
+            default: reply(channel, req)
+            }
+        }
+    }
+
+    private func refused(_ code: String) -> RemoteFake {
+        RemoteFake(Self.taken { .object(["ok": .bool(false), "error": .string(code)]) })
+    }
+
+    func testTakeOffersUndoAndUndoSendsTheToken() async {
+        let fake = RemoteFake(Self.taken { .object(["ok": .bool(true)]) })
+        let m = await ready(fake)
+        var changed = 0
+        m.onChanged = { changed += 1 }
+        await m.select(first(m))
+        XCTAssertNil(m.undo)
+        await m.take()
+        XCTAssertEqual(m.selected, "tài liệu/a b.txt")
+        XCTAssertNotNil(m.patch.value)
+        XCTAssertEqual(m.undo, CrossUndo(token: "t1", deletes: true))
+        await m.undoTake()
+        let sent = fake.requests("ccm:wt-take-undo")
+        XCTAssertEqual(sent.count, 1)
+        XCTAssertEqual(sent.first?["token"]?.string, "t1")
+        XCTAssertEqual(sent.first?["dir"]?.string, m.pair!.into.path)
+        XCTAssertNil(m.undo)
+        XCTAssertEqual(changed, 2)
+        XCTAssertEqual(m.note?.text, L.f("m8.wt.undone", "tài liệu/a b.txt"))
+    }
+
+    func testUndoErrorsKeepOrDropTheButton() async {
+        for (code, key, kept) in [("changed", "m8.wt.undo.err.changed", true), ("failed", "m3.err.failed", true), ("expired", "m8.wt.undo.err.expired", false), ("stale", "m8.wt.undo.err.stale", false), ("skip-worktree", "m8.wt.err.skipWorktree", true)] {
+            let m = await ready(refused(code))
+            await m.select(first(m))
+            await m.take()
+            await m.undoTake()
+            XCTAssertEqual(m.note?.text, L.s(key), code)
+            XCTAssertEqual(m.undo != nil, kept, code)
+            XCTAssertFalse(m.taking)
+        }
+    }
+
+    func testUnsavedTextBlocksUndo() async {
+        let fake = RemoteFake(Self.taken { .object(["ok": .bool(true)]) })
+        let m = await ready(fake)
+        await m.select(first(m))
+        await m.take()
+        m.unsaved = { _ in true }
+        await m.undoTake()
+        XCTAssertTrue(fake.requests("ccm:wt-take-undo").isEmpty)
+        XCTAssertNotNil(m.undo)
+    }
+
+    func testIndexFlagRefusalsHaveTheirOwnText() async {
+        for (code, key) in [("skip-worktree", "m8.wt.err.skipWorktree"), ("assume-unchanged", "m8.wt.err.assumeUnchanged")] {
+            let fake = RemoteFake { channel, req in
+                channel == "ccm:wt-take" ? .object(["ok": .bool(false), "error": .string(code)]) : Self.reply(channel, req)
+            }
+            let m = await ready(fake)
+            await m.select(first(m))
+            await m.take()
+            XCTAssertEqual(m.note?.text, L.s(key))
+            XCTAssertNotEqual(L.s(key), key)
+            XCTAssertNil(m.undo)
+        }
+    }
+
+    func testPickersAreLockedAndALateTakeReplyKeepsOnlyTheUndo() async {
+        let fake = RemoteFake(Self.taken { .object(["ok": .bool(true)]) })
+        let m = await ready(fake)
+        await m.select(first(m))
+        fake.hold { channel, _ in channel == "ccm:wt-take" }
+        let slow = Task { await m.take() }
+        await waitFor { fake.held == 1 }
+        let from = m.from
+        await m.choose(from: m.into)
+        XCTAssertEqual(m.from, from)
+        await m.compare()
+        fake.release(.object(["ok": .bool(true), "undo": .string("late")]))
+        await slow.value
+        XCTAssertNil(m.note)
+        XCTAssertNil(m.selected)
+        await m.select(first(m))
+        XCTAssertEqual(m.undo?.token, "late")
     }
 
     func testChangedDifferenceIsStale() async {

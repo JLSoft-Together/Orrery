@@ -22,6 +22,16 @@ public struct CrossPatch: Sendable, Equatable {
     }
 }
 
+public struct CrossUndoKey: Sendable, Hashable {
+    public var dir: String
+    public var path: String
+}
+
+public struct CrossUndo: Sendable, Equatable {
+    public var token: String
+    public var deletes: Bool
+}
+
 public enum CrossText {
     public static let maxLines = 3000
 
@@ -29,11 +39,22 @@ public enum CrossText {
         switch code {
         case "dirty": "m8.wt.err.dirty"
         case "stale": "m8.wt.err.stale"
+        case "skip-worktree": "m8.wt.err.skipWorktree"
+        case "assume-unchanged": "m8.wt.err.assumeUnchanged"
         case "missing": "m8.wt.err.missing"
         case "unknown", "not-repo": "m8.wt.err.unknown"
         case "denied": "m3.err.denied"
         case "unavailable": "m3.err.unavailable"
         default: "m3.err.failed"
+        }
+    }
+
+    public static func undoErrorKey(_ code: String) -> String {
+        switch code {
+        case "changed": "m8.wt.undo.err.changed"
+        case "expired": "m8.wt.undo.err.expired"
+        case "stale": "m8.wt.undo.err.stale"
+        default: errorKey(code)
         }
     }
 
@@ -62,6 +83,7 @@ public final class WorktreeCrossModel {
     public private(set) var selected: String?
     public private(set) var patch: RemoteLoad<CrossPatch> = .idle
     public private(set) var taking = false
+    public private(set) var undos: [CrossUndoKey: CrossUndo] = [:]
     public var note: GitNote?
     @ObservationIgnored public var sessions: @MainActor () -> [WorktreeSession] = { [] }
     @ObservationIgnored public var unsaved: (@MainActor (String) -> Bool)?
@@ -96,7 +118,12 @@ public final class WorktreeCrossModel {
 
     public var canTake: Bool {
         guard !taking, pair != nil, let shown = patch.value else { return false }
-        return !shown.tooLarge && shown.file.status != "D"
+        return !shown.tooLarge
+    }
+
+    public var undo: CrossUndo? {
+        guard let dir = intoSide?.path, let selected else { return nil }
+        return undos[CrossUndoKey(dir: dir, path: selected)]
     }
 
     public func start() async {
@@ -112,14 +139,14 @@ public final class WorktreeCrossModel {
     }
 
     public func choose(from path: String?) async {
-        guard path != from else { return }
+        guard !taking, path != from else { return }
         from = path
         note = nil
         await compare()
     }
 
     public func choose(into path: String?) async {
-        guard path != into else { return }
+        guard !taking, path != into else { return }
         into = path
         note = nil
         await compare()
@@ -149,6 +176,11 @@ public final class WorktreeCrossModel {
     }
 
     public func select(_ file: WorktreeFile) async {
+        guard !taking else { return }
+        await load(file)
+    }
+
+    private func load(_ file: WorktreeFile) async {
         patchToken += 1
         let mine = patchToken
         selected = file.path
@@ -164,12 +196,10 @@ public final class WorktreeCrossModel {
 
     public func take() async {
         guard canTake, let pair, let shown = patch.value else { return }
-        let target = (pair.into.path as NSString).appendingPathComponent(shown.file.path)
+        let path = shown.file.path
+        let target = (pair.into.path as NSString).appendingPathComponent(path)
         note = nil
-        if unsaved?(target) == true {
-            note = GitNote(text: L.f("m8.wt.unsaved", shown.file.path), error: true)
-            return
-        }
+        if blockedByUnsaved(target, path) { return }
         taking = true
         defer { taking = false }
         let mine = patchToken
@@ -181,21 +211,64 @@ public final class WorktreeCrossModel {
             await compare()
             return
         }
-        if unsaved?(target) == true {
-            note = GitNote(text: L.f("m8.wt.unsaved", shown.file.path), error: true)
-            return
+        if blockedByUnsaved(target, path) { return }
+        let removing = shown.file.status == "D"
+        var req: [String: JSONValue] = ["dir": .string(pair.into.path), "from": .string(pair.from.branch), "path": .string(path)]
+        if removing { req["delete"] = .bool(true) }
+        let view = listToken
+        let reply = await request(pair.into.path, "ccm:wt-take", req)
+        switch reply {
+        case .success(let v):
+            let key = CrossUndoKey(dir: pair.into.path, path: path)
+            undos[key] = v["undo"]?.string.map { CrossUndo(token: $0, deletes: v["undoDeletes"]?.bool == true) }
+            onChanged()
+            guard view == listToken else { return }
+            await refresh(keeping: path)
+            note = GitNote(text: L.f(removing ? "m8.wt.deleted" : "m8.wt.taken", path, pair.into.branch), error: false)
+        case .failure(let e):
+            guard view == listToken, e.code != "cancelled" else { return }
+            note = failureNote(CrossText.errorKey(e.code), e)
+            if e.code == "stale" { await refresh(keeping: path) }
         }
-        let reply = await request(pair.into.path, "ccm:wt-take", ["dir": .string(pair.into.path), "from": .string(pair.from.branch), "path": .string(shown.file.path)])
+    }
+
+    public func undoTake() async {
+        guard !taking, let record = undo, let dir = intoSide?.path, let path = selected else { return }
+        note = nil
+        if blockedByUnsaved((dir as NSString).appendingPathComponent(path), path) { return }
+        taking = true
+        defer { taking = false }
+        let view = listToken
+        let reply = await request(dir, "ccm:wt-take-undo", ["dir": .string(dir), "token": .string(record.token)])
+        let key = CrossUndoKey(dir: dir, path: path)
         switch reply {
         case .success:
+            undos[key] = nil
             onChanged()
-            await compare()
-            note = GitNote(text: L.f("m8.wt.taken", shown.file.path, pair.into.branch), error: false)
+            guard view == listToken else { return }
+            await refresh(keeping: path)
+            note = GitNote(text: L.f("m8.wt.undone", path), error: false)
         case .failure(let e):
-            if e.code != "cancelled" {
-                note = GitNote(text: [L.s(CrossText.errorKey(e.code)), e.detail.map { String(mask($0).prefix(300)) } ?? ""].filter { !$0.isEmpty }.joined(separator: " "), error: true)
-            }
+            if e.code == "expired" || e.code == "stale" { undos[key] = nil }
+            guard view == listToken, e.code != "cancelled" else { return }
+            note = failureNote(CrossText.undoErrorKey(e.code), e)
         }
+    }
+
+    private func blockedByUnsaved(_ target: String, _ path: String) -> Bool {
+        guard unsaved?(target) == true else { return false }
+        note = GitNote(text: L.f("m8.wt.unsaved", path), error: true)
+        return true
+    }
+
+    private func failureNote(_ key: String, _ e: CoreOpError) -> GitNote {
+        GitNote(text: [L.s(key), e.detail.map { String(mask($0).prefix(300)) } ?? ""].filter { !$0.isEmpty }.joined(separator: " "), error: true)
+    }
+
+    private func refresh(keeping path: String) async {
+        await compare()
+        guard let file = files.value?.files.first(where: { $0.path == path }) else { return }
+        await load(file)
     }
 
     private func loadSides() async -> Result<[CrossSide], CoreOpError> {

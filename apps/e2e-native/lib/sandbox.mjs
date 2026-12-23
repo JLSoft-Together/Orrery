@@ -72,7 +72,7 @@ export function createSandbox({ root = tmpdir(), allowOsInput = false, allowAgen
     token,
     env,
     dispose() {
-      rmSync(base, { recursive: true, force: true })
+      rmSync(base, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 })
     },
   }
 }

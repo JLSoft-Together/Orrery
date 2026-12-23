@@ -1,6 +1,6 @@
 use core_store::model::TerminalSession;
 
-use super::plan::{in_pane, preset_of};
+use super::plan::{in_pane, terminal_preset};
 
 #[derive(Default)]
 pub struct ExtCache {
@@ -12,7 +12,7 @@ pub struct ExtCache {
 
 pub fn candidates<'a>(terms: impl Iterator<Item = &'a TerminalSession>) -> Vec<(String, u32)> {
     let mut out: Vec<(String, u32)> = terms
-        .filter(|t| preset_of(t.provider.map(|p| p.as_str())).is_some())
+        .filter(|t| terminal_preset(t).is_some())
         .filter(|t| t.ended_at.as_deref().is_none_or(str::is_empty) && t.status.as_str() != "stale")
         .filter_map(|t| Some((t.id.clone(), t.process_id.and_then(|p| u32::try_from(p).ok()).filter(|p| *p > 0)?)))
         .collect();

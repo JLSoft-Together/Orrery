@@ -6,14 +6,14 @@ use core_store::model::TerminalSession;
 use serde_json::Value;
 
 use super::flow::World;
-use super::plan::{agent_name_ok, in_pane, is_ancestor, preset_of, Facts, Flow};
+use super::plan::{agent_name_ok, in_pane, is_ancestor, terminal_preset, Facts, Flow};
 use crate::core::HostCore;
 
 pub const EVENT: &str = "ccm:session-adopt-event";
 const RECORD_MAX: u64 = 262_144;
 
 pub fn facts_of(t: &TerminalSession, in_pane: bool) -> Facts {
-    let preset = preset_of(t.provider.map(|p| p.as_str()));
+    let preset = terminal_preset(t);
     let session_id = match preset {
         Some("codex") => t.codex_session_id.clone(),
         _ => t.claude_session_id.clone(),

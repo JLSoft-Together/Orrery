@@ -313,3 +313,18 @@ fn wait_returns_on_a_stage_change_or_the_deadline() {
     assert_eq!(ad.wait(&flow.id, std::time::Duration::from_secs(5), std::time::Duration::from_millis(5)).unwrap().stage, Stage::Canceled);
     assert!(ad.wait("nope", std::time::Duration::from_millis(1), std::time::Duration::from_millis(1)).is_none());
 }
+
+#[test]
+fn claude_terminal_without_provider_is_an_external_candidate() {
+    let term = |v: Value| serde_json::from_value::<core_store::model::TerminalSession>(v).unwrap();
+    let claude = term(json!({ "id": "t1", "title": "a", "status": "idle", "processId": 4100, "claudeSessionId": "s1" }));
+    let codex = term(json!({ "id": "t2", "title": "b", "status": "idle", "processId": 4200, "codexSessionId": "c1" }));
+    let shell = term(json!({ "id": "t3", "title": "c", "status": "idle", "processId": 4300 }));
+    assert_eq!(terminal_preset(&claude), Some("claude"));
+    assert_eq!(terminal_preset(&codex), Some("codex"));
+    assert_eq!(terminal_preset(&shell), None);
+    let cands = super::external::candidates([&claude, &codex, &shell].into_iter());
+    assert_eq!(cands, vec![("t1".to_owned(), 4100), ("t2".to_owned(), 4200)]);
+    let f = super::real::facts_of(&claude, false);
+    assert_eq!((f.preset, f.session_id.as_deref()), (Some("claude"), Some("s1")));
+}

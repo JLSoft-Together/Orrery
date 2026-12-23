@@ -44,6 +44,19 @@ pub fn preset_of(provider: Option<&str>) -> Option<&'static str> {
     }
 }
 
+pub fn terminal_preset(t: &core_store::model::TerminalSession) -> Option<&'static str> {
+    let has = |s: &Option<String>| s.as_deref().is_some_and(|v| !v.is_empty());
+    preset_of(t.provider.map(|p| p.as_str())).or_else(|| {
+        if has(&t.codex_session_id) {
+            Some("codex")
+        } else if has(&t.claude_session_id) {
+            Some("claude")
+        } else {
+            None
+        }
+    })
+}
+
 pub fn plan_of(f: Option<&Facts>) -> Result<Plan, &'static str> {
     let Some(f) = f else { return Err("notFound") };
     if f.in_pane {

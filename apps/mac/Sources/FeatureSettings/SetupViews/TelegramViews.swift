@@ -29,7 +29,6 @@ struct TelegramRoutes: View {
     var body: some View {
         let tele = model.telegram
         let idle = tele.desk.idle
-        SetupHead(L.s("m4.tele.route.title"))
         SetupHint(L.s("m4.tele.route.hint"))
         if st.routes.isEmpty { SetupHint(L.s("m4.tele.route.empty")) }
         ForEach(st.routes) { route($0, idle: idle) }
@@ -75,12 +74,13 @@ struct TelegramRoutes: View {
 struct TelegramAccountRows: View {
     let tele: TelegramModel
     let st: TeleState
+    let change: () -> Void
 
     var body: some View {
         let idle = tele.desk.idle
-        SettingsRow(L.s("m4.tele.bot"), detail: st.botLabel ?? L.s("m4.tele.noBot")) {
+        SettingsRow(L.s("m4.tele.bot"), detail: st.botLabel ?? L.s("m4.tele.noBot"), stacks: true) {
             HStack(spacing: Space.sm) {
-                KitButton(L.s("m4.tele.change"), icon: .secret, disabled: !idle, id: "telegram-token-change") { tele.edit(true) }
+                KitButton(L.s("m4.tele.change"), icon: .secret, disabled: !idle, id: "telegram-token-change") { change() }
                 KitButton(L.s("m4.tele.clear"), icon: .trash, disabled: !idle, id: "telegram-token-clear") { tele.ask(.clearToken) }
             }
         }
@@ -92,7 +92,7 @@ struct TelegramAccountRows: View {
             }
         }
         if let owner = st.owner {
-            SettingsRow(L.s("set.tele.owner"), detail: owner) {
+            SettingsRow(L.s("set.tele.owner"), detail: owner, stacks: true) {
                 KitButton(L.s("m4.tele.unpair"), icon: .trash, disabled: !idle, id: "telegram-unpair") { tele.ask(.unpair) }
             }
             if tele.asking == .unpair {

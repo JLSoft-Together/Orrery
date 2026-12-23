@@ -11,8 +11,9 @@ struct RemoteSection: View {
         SetupGate(store: model.channels, channel: "ccm:remote-status", rows: 5) {
             SetupNoteLine(desk: remote.desk)
             status(RemoteStatus(remote.statusJSON))
+            KitButton(L.s("k1.card.phone.pair"), icon: .plus, variant: .primary, id: "remote-pair") { model.open(.pairPhone) }
+                .padding(.vertical, Space.sm)
             PhoneList(remote: remote, flash: model.flash == "remoteDevices")
-            RemoteAccess(remote: remote, store: model.channels, flash: model.flash)
         }
     }
 
@@ -24,13 +25,24 @@ struct RemoteSection: View {
         }
         .settingsFlash(model.flash == "remote")
         SettingsRow(L.s("set.remote.listening")) { YesNo(on: s.listening) }
-        SettingsRow(L.s("m4.remote.awake.title"), detail: L.s("m4.remote.awake.hint")) {
-            KitSwitch(L.s("m4.remote.awake.title"), id: "settings-remote-awake", isOn: Binding(get: { remote.keepAwake }, set: { v in Task { await remote.setKeepAwake(v) } }))
-                .disabled(!remote.desk.idle)
-        }
-        ValueRow(title: L.s("set.remote.relay"), value: L.s("set.remote.relay.\(s.relay)"))
         ValueRow(title: L.s("set.remote.address"), value: s.addressText)
         if let e = s.error { InlineNote(e, tone: .status(.error), icon: .toolFailed).padding(.vertical, Space.sm) }
+    }
+}
+
+struct RemoteAwaySection: View {
+    let model: SettingsModel
+
+    var body: some View {
+        let remote = model.remote
+        SetupGate(store: model.channels, channel: "ccm:remote-status", rows: 2) {
+            SetupNoteLine(desk: remote.desk)
+            ValueRow(title: L.s("set.remote.relay"), value: L.s("set.remote.relay.\(RemoteStatus(remote.statusJSON).relay)"))
+            SettingsRow(L.s("m4.remote.awake.title"), detail: L.s("m4.remote.awake.hint")) {
+                KitSwitch(L.s("m4.remote.awake.title"), id: "settings-remote-awake", isOn: Binding(get: { remote.keepAwake }, set: { v in Task { await remote.setKeepAwake(v) } }))
+                    .disabled(!remote.desk.idle)
+            }
+        }
     }
 }
 

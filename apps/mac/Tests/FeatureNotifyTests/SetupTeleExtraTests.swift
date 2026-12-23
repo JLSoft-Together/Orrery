@@ -33,7 +33,7 @@ final class SetupTeleExtraTests: XCTestCase {
     }
 
     func testTimesAreSentAsPatches() async {
-        let r = await SetupRig(["ccm:telegram-state": state([]), set: okReply], page: .connect)
+        let r = await SetupRig(["ccm:telegram-state": state([]), set: okReply], page: .telegram)
         let tele = r.model.telegram
         guard var q = tele.current.quiet, var b = tele.current.brief else { return XCTFail("state") }
         q.from = "23:00"
@@ -47,7 +47,7 @@ final class SetupTeleExtraTests: XCTestCase {
     }
 
     func testTemplatesAreBoundedAndOnlyClearedOnSuccess() async {
-        let r = await SetupRig(["ccm:telegram-state": state([tpl("t1")]), set: failReply("failed")], page: .connect)
+        let r = await SetupRig(["ccm:telegram-state": state([tpl("t1")]), set: failReply("failed")], page: .telegram)
         let tele = r.model.telegram
         tele.templateLabel = String(repeating: "a", count: 25)
         tele.templateText = "x"
@@ -66,12 +66,12 @@ final class SetupTeleExtraTests: XCTestCase {
         XCTAssertEqual(tele.templateText, "")
         XCTAssertEqual(r.ch.args(set).last?.first?["templates"]?.array?.map { $0["id"]?.string }, ["t1", "t2"])
         tele.templateLabel = "a"
-        r.model.leaveSetup(.connect)
+        r.model.leaveSetup(.telegram)
         XCTAssertEqual(tele.templateLabel, "")
     }
 
     func testNinthTemplateIsRefused() async {
-        let r = await SetupRig(["ccm:telegram-state": state((1...8).map { tpl("t\($0)") })], page: .connect)
+        let r = await SetupRig(["ccm:telegram-state": state((1...8).map { tpl("t\($0)") })], page: .telegram)
         let tele = r.model.telegram
         tele.templateLabel = "a"
         tele.templateText = "b"

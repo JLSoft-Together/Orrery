@@ -38,4 +38,4 @@
 
 Máy thật (main chạy tay, máy đã mở khoá): `ORRERY_TEST_SERIAL=... cargo test -p core-desk --test device_real -- --ignored --nocapture`.
 
-Công tắc: win `apps/win/src/features/settings/page_remote.rs`, mac `apps/mac/Sources/FeatureSettings/SettingsPagesConnect.swift`. Nút Bật màn hình: win `apps/win/src/features/devices/render.rs`, mac `apps/mac/Sources/FeatureRun/DeviceRowView.swift`.
+Công tắc: win `apps/win/src/features/settings/page_remote.rs`, mac `apps/mac/Sources/FeatureSettings/SettingsPagesRemote.swift`. Nút Bật màn hình: win `apps/win/src/features/devices/render.rs`, mac `apps/mac/Sources/FeatureRun/DeviceRowView.swift`.

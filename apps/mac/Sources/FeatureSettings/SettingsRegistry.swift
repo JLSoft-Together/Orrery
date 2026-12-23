@@ -3,7 +3,7 @@ import OrreryBridge
 import OrreryUI
 
 public enum SettingsPage: String, Sendable, CaseIterable, Identifiable {
-    case general, appearance, terminal, agents, notify, connect, shortcuts, about
+    case general, appearance, terminal, notify, shortcuts, remote, telegram, devices, agents, about
 
     public static let help = SettingsPage.about
 
@@ -16,7 +16,9 @@ public enum SettingsPage: String, Sendable, CaseIterable, Identifiable {
         case .terminal: .terminal
         case .agents: .sessions
         case .notify: .notifications
-        case .connect: .integrations
+        case .remote: .phone
+        case .telegram: .send
+        case .devices: .device
         case .shortcuts: .keyboard
         case .about: .info
         }
@@ -29,7 +31,9 @@ public enum SettingsPage: String, Sendable, CaseIterable, Identifiable {
         case .terminal: "set2.page.terminal"
         case .agents: "set2.page.agents"
         case .notify: "set.page.notify"
-        case .connect: "set2.page.connect"
+        case .remote: "set2.page.remote"
+        case .telegram: "set2.page.telegram"
+        case .devices: "set2.page.devices"
         case .shortcuts: "settings.page.shortcuts"
         case .about: "set2.page.about"
         }
@@ -39,15 +43,28 @@ public enum SettingsPage: String, Sendable, CaseIterable, Identifiable {
 
     public static let aliases: [String: SettingsPage] = [
         "help": .about, "data": .about, "access": .about, "disk": .about, "backup": .about,
-        "workspace": .agents, "accounts": .agents, "editor": .terminal,
-        "telegram": .connect, "phone": .connect, "remote": .connect, "devices": .connect,
-        "integrations": .connect, "github": .connect, "deepseek": .connect,
+        "workspace": .agents, "accounts": .agents, "integrations": .agents, "github": .agents, "deepseek": .agents,
+        "editor": .terminal, "connect": .remote, "phone": .remote,
         "reminders": .notify,
     ]
 
     public static func parse(_ raw: String) -> SettingsPage? {
         SettingsPage(rawValue: raw) ?? aliases[raw]
     }
+}
+
+public struct SettingsNavGroup: Sendable, Equatable, Identifiable {
+    public let titleKey: String
+    public let pages: [SettingsPage]
+
+    public var id: String { titleKey }
+
+    public static let all: [SettingsNavGroup] = [
+        SettingsNavGroup(titleKey: "k1.nav.app", pages: [.general, .appearance, .terminal, .notify, .shortcuts]),
+        SettingsNavGroup(titleKey: "k1.nav.connect", pages: [.remote, .telegram, .devices]),
+        SettingsNavGroup(titleKey: "k1.nav.agent", pages: [.agents]),
+        SettingsNavGroup(titleKey: "k1.nav.machine", pages: [.about]),
+    ]
 }
 
 public enum SettingsGateKind: String, Sendable, Equatable {
@@ -83,8 +100,6 @@ public struct SettingsEntry: Sendable, Equatable, Identifiable {
 
 public enum SettingsRegistry {
     public static var index: [SettingsEntry] { SettingsIndex.entries }
-
-    public static let manageIds: Set<String> = ["phone", "remote", "remoteDevices", "remoteLog", "remoteTrust"]
 
     public static func entry(_ id: String) -> SettingsEntry? {
         index.first { $0.id == id }

@@ -2,28 +2,36 @@ import SwiftUI
 import OrreryBridge
 import OrreryUI
 
-struct RemoteExtraGroups: View {
+struct RemoteAwayGroups: View {
     let model: SettingsModel
 
     var body: some View {
         let remote = model.remote
+        SetGroup(L.s("m4b.relay.title")) {
+            SetupGate(store: model.channels, channel: "ccm:remote-relay-status", rows: 3) {
+                RelayBlock(remote: remote)
+            }
+            .settingsFlash(model.flash == "remoteRelay")
+        }
         SetGroup(L.s("m4b.push.title")) {
             SetupGate(store: model.channels, channel: "ccm:remote-push-status", rows: 3) {
                 PushBlock(remote: remote, pick: { model.pickPushFiles() })
             }
             .settingsFlash(model.flash == "remotePush")
         }
+    }
+}
+
+struct RemoteShareGroups: View {
+    let model: SettingsModel
+
+    var body: some View {
+        let remote = model.remote
         SetGroup(L.s("m4b.share.title")) {
             SetupGate(store: model.channels, channel: "ccm:remote-guest", rows: 3) {
                 ShareBlock(remote: remote)
             }
             .settingsFlash(model.flash == "remoteShare")
-        }
-        SetGroup(L.s("m4b.relay.title")) {
-            SetupGate(store: model.channels, channel: "ccm:remote-relay-status", rows: 3) {
-                RelayBlock(remote: remote)
-            }
-            .settingsFlash(model.flash == "remoteRelay")
         }
         SetGroup(L.s("m4b.install.title")) {
             SetupGate(store: model.channels, channel: "ccm:remote-install", rows: 3) {

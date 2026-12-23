@@ -17,12 +17,12 @@ final class SettingsPagesTests: XCTestCase {
         return (ChannelHub(channels: fake), fake)
     }
 
-    func testEightPagesAndAliases() {
-        XCTAssertEqual(SettingsPage.allCases.count, 8)
+    func testTenPagesAndAliases() {
+        XCTAssertEqual(SettingsPage.allCases.count, 10)
         XCTAssertEqual(SettingsPage.parse("help"), .about)
-        XCTAssertEqual(SettingsPage.parse("telegram"), .connect)
+        XCTAssertEqual(SettingsPage.parse("telegram"), .telegram)
         XCTAssertEqual(SettingsPage.parse("disk"), .about)
-        XCTAssertEqual(SettingsPage.parse("github"), .connect)
+        XCTAssertEqual(SettingsPage.parse("github"), .agents)
         XCTAssertEqual(SettingsPage.parse("workspace"), .agents)
         XCTAssertEqual(SettingsPage.parse("editor"), .terminal)
         XCTAssertEqual(SettingsPage.parse("general"), .general)
@@ -61,7 +61,7 @@ final class SettingsPagesTests: XCTestCase {
         let entry = SettingsRegistry.index.first { $0.id == "telegram" }!
         m.query = "tele"
         m.jump(entry)
-        XCTAssertEqual(m.page, .connect)
+        XCTAssertEqual(m.page, .telegram)
         XCTAssertEqual(m.flash, "telegram")
         XCTAssertEqual(m.query, "")
         let deadline = Date().addingTimeInterval(4)
@@ -130,11 +130,11 @@ final class SettingsPagesTests: XCTestCase {
 
     func testNotPortedAndOfflineBecomeFailedLoad() async {
         let m = model(ChannelHub(channels: MissingChannels()))
-        m.page = .connect
+        m.page = .remote
         await m.refreshPage()
         XCTAssertEqual(m.channels.load("ccm:remote-status").error, .notPorted("ccm:remote-status"))
         let off = model()
-        off.page = .connect
+        off.page = .telegram
         await off.refreshPage()
         XCTAssertEqual(off.channels.load("ccm:telegram-state").error, .offline)
     }

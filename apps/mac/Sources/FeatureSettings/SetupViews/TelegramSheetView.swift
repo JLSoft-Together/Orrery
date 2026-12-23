@@ -9,7 +9,6 @@ struct TelegramSheet: View {
     let dismiss: () -> Void
 
     private static let bodyMin: CGFloat = 168
-    private static let moreHeight: CGFloat = 260
 
     var body: some View {
         DialogCard(.send, title: L.s("k1.tele.title"), dismiss: dismiss, size: .xl, id: "telegram") {
@@ -48,7 +47,6 @@ struct TelegramSheet: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         if let e = st.lastError { InlineNote(e, tone: .status(.error), icon: .toolFailed) }
         SetupNoteLine(desk: sheet.telegram.desk)
-        if st.configured { moreBlock(st) }
     }
 
     private func chip(_ s: TeleSheetStep, _ current: TeleSheetStep) -> some View {
@@ -110,37 +108,6 @@ struct TelegramSheet: View {
         } else {
             InlineNote(L.s("k1.tele.recvOff"), tone: .tertiary, icon: .idle)
             KitButton(L.s("k1.tele.recvTurnOn"), disabled: !tele.desk.idle, id: "telegram-recv-on") { Task { await tele.setFlag("receiving", true) } }
-        }
-    }
-
-    @ViewBuilder private func moreBlock(_ st: TeleState) -> some View {
-        Button { sheet.more.toggle() } label: {
-            HStack(spacing: Space.sm) {
-                KitIcon(sheet.more ? .chevronDown : .chevronRight, size: .sm, tone: .secondary)
-                KitText(L.s("k1.tele.more"), .bodyStrong)
-                Spacer(minLength: 0)
-            }
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
-        .focusEffectDisabled()
-        .kitFocusable(outline: KitShape.control) { sheet.more.toggle() }
-        .accessibilityLabel(L.s("k1.tele.more"))
-        .accessibilityValue(L.s(sheet.more ? "set2.expanded" : "set2.collapsed"))
-        .kitID("button", "telegram-more")
-        if sheet.more {
-            ScrollView(.vertical) {
-                VStack(alignment: .leading, spacing: 0) {
-                    TelegramAccountRows(tele: sheet.telegram, st: st)
-                    TelegramSwitches(tele: sheet.telegram, st: st)
-                    TelegramExtras(model: model)
-                    TelegramRoutes(model: model, st: st)
-                }
-                .padding(.trailing, Space.md)
-            }
-            .frame(height: Self.moreHeight)
-        } else {
-            KitText(L.s("k1.tele.moreHint"), .small, tone: .tertiary, lines: 2)
         }
     }
 }

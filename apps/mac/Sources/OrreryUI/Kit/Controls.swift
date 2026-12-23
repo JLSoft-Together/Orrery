@@ -111,27 +111,49 @@ public struct SettingsRow<Control: View>: View {
     let title: String
     let detail: String?
     let control: Control
+    let stacks: Bool
     @Environment(\.density) private var density
 
-    public init(_ title: String, detail: String? = nil, @ViewBuilder control: () -> Control) {
+    public init(_ title: String, detail: String? = nil, stacks: Bool = false, @ViewBuilder control: () -> Control) {
         self.title = title
         self.detail = detail
+        self.stacks = stacks
         self.control = control()
     }
 
     public var body: some View {
-        HStack(alignment: .center, spacing: Space.xl) {
-            VStack(alignment: .leading, spacing: Space.xxs) {
-                KitText(title, .body)
-                if let detail { KitText(detail, .small, tone: .tertiary, lines: 2) }
+        Group {
+            if stacks {
+                ViewThatFits(in: .horizontal) {
+                    inline
+                    VStack(alignment: .leading, spacing: Space.sm) {
+                        label
+                        control
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                }
+            } else {
+                inline
             }
-            .frame(minWidth: Size.settingsLabel, maxWidth: .infinity, alignment: .leading)
-            control
         }
         .padding(.vertical, density.settingsPadY)
         .frame(minHeight: density.settingsRowMin)
         .hairline(.bottom)
         .accessibilityElement(children: .contain)
+    }
+
+    private var inline: some View {
+        HStack(alignment: .center, spacing: Space.xl) {
+            label.frame(minWidth: Size.settingsLabel, idealWidth: Size.settingsLabel, maxWidth: .infinity, alignment: .leading)
+            control
+        }
+    }
+
+    private var label: some View {
+        VStack(alignment: .leading, spacing: Space.xxs) {
+            KitText(title, .body)
+            if let detail { KitText(detail, .small, tone: .tertiary, lines: 2) }
+        }
     }
 }
 

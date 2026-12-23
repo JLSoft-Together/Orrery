@@ -23,7 +23,7 @@ final class SetupPhoneExtraTests: XCTestCase {
 
     private func rig(_ extra: [String: JSONValue] = [:]) async -> SetupRig {
         let base: [String: JSONValue] = [setup: okReply, remove: okReply, install: apk()]
-        return await SetupRig(base.merging(extra) { _, b in b }, page: .connect)
+        return await SetupRig(base.merging(extra) { _, b in b }, page: .remote)
     }
 
     private func ops(_ r: SetupRig) -> [String] { r.ch.args(install).compactMap { $0.first?["op"]?.string } }

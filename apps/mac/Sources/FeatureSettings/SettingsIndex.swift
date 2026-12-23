@@ -1,7 +1,7 @@
 import Foundation
 
 enum SettingsIndex {
-    static let entries: [SettingsEntry] = general + appearance + terminal + agents + notify + connect + shortcuts + about
+    static let entries: [SettingsEntry] = general + appearance + terminal + notify + shortcuts + remote + telegram + devices + agents + about
 
     static let general: [SettingsEntry] = [
         SettingsEntry("language", .general, "settings.language", detail: "settings.language.detail", words: "language ngon ngu locale tieng viet english"),
@@ -21,11 +21,11 @@ enum SettingsIndex {
         SettingsEntry("density", .appearance, "themeV96.density.label", detail: "set2.short.density", long: "themeV96.density.hint", words: "density mat do compact comfy"),
         SettingsEntry("uiFont", .appearance, "settings.uiFont", detail: "set2.short.uiFont", long: "settings.uiFont.detail", words: "font giao dien interface chu ui"),
         SettingsEntry("codeFont", .appearance, "settings.codeFont", detail: "set2.short.codeFont", long: "settings.codeFont.detail", words: "font code mono terminal"),
-        SettingsEntry("motion", .appearance, "settings.motion", detail: "set2.short.motion", long: "settings.motion.detail", words: "motion chuyen dong animation reduced off full", advanced: true),
-        SettingsEntry("clearTerm", .appearance, "mist.settings.clearTerm", detail: "mist.settings.clearTermHint", words: "terminal trong suot clear xoa nen", advanced: true),
-        SettingsEntry("stars", .appearance, "mist.settings.stars", detail: "set2.short.stars", long: "themeV95.starsHint", words: "stars sao galaxy", advanced: true),
-        SettingsEntry("starsPanels", .appearance, "themeV95.starsPanels", detail: "set2.short.starsPanels", long: "themeV95.starsPanelsHint", words: "stars panels sao trong panel", advanced: true),
-        SettingsEntry("footerSys", .appearance, "set.footerSys", detail: "set.footerSysHint", words: "footer cpu ram he thong chan", advanced: true),
+        SettingsEntry("motion", .appearance, "settings.motion", detail: "set2.short.motion", long: "settings.motion.detail", words: "motion chuyen dong animation reduced off full"),
+        SettingsEntry("clearTerm", .appearance, "mist.settings.clearTerm", detail: "mist.settings.clearTermHint", words: "terminal trong suot clear xoa nen"),
+        SettingsEntry("stars", .appearance, "mist.settings.stars", detail: "set2.short.stars", long: "themeV95.starsHint", words: "stars sao galaxy"),
+        SettingsEntry("starsPanels", .appearance, "themeV95.starsPanels", detail: "set2.short.starsPanels", long: "themeV95.starsPanelsHint", words: "stars panels sao trong panel"),
+        SettingsEntry("footerSys", .appearance, "set.footerSys", detail: "set.footerSysHint", words: "footer cpu ram he thong chan"),
     ]
 
     static let terminal: [SettingsEntry] = [
@@ -42,6 +42,7 @@ enum SettingsIndex {
         SettingsEntry("hooks", .agents, "m11.setup.hooks", words: "hooks bridge thiet lap"),
         SettingsEntry("defaultAgent", .agents, "settings.agent", detail: "settings.agent.detail", words: "agent claude codex shell mac dinh default"),
         SettingsEntry("accounts", .agents, "settings.page.accounts", detail: "set2.short.accounts", long: "settings.accounts.note", words: "account tai khoan dang nhap login claude codex"),
+        SettingsEntry("github", .agents, "set.int.github", words: "github token tai khoan"),
         .pref("clickMenu", .agents, words: "menu chon click"),
         .pref("menuToast", .agents, words: "menu toast thong bao"),
         SettingsEntry("queueAutoFill", .agents, "set.workspace.queueAuto", detail: "set.workspace.queueAutoHint", words: "queue hang doi auto fill prompt"),
@@ -49,7 +50,7 @@ enum SettingsIndex {
         .pref("secretGuard", .agents, words: "secret bi mat commit push"),
         .pref("agentShim", .agents, words: "shim claude codex shell cong cu resume"),
         .pref("maxPanes", .agents, words: "so pane toi da man hinh chia split limit"),
-        .pref("dim", .agents, advanced: true, words: "lam mo pane"),
+        .pref("dim", .agents, words: "lam mo pane"),
     ]
 
     static let notify: [SettingsEntry] = [
@@ -58,6 +59,7 @@ enum SettingsIndex {
         .pref("toast", .notify, words: "toast thong bao"),
         SettingsEntry("testToast", .notify, "settings.toastTest.action", words: "test thu toast gui"),
         SettingsEntry("clashToast", .notify, "set.notify.clash", detail: "set.notify.clashHint", words: "clash trung file toast"),
+        SettingsEntry("phone", .notify, "set.notify.phone", detail: "set2.short.phone", words: "phone dien thoai ntfy discord push"),
         SettingsEntry("events", .notify, "settingsV79.eventsTitle", words: "event su kien waiting done stuck loop context limit"),
         .pref("sound", .notify, words: "am thanh sound chime"),
         .pref("quiet", .notify, words: "gio yen lang quiet hours"),
@@ -68,16 +70,20 @@ enum SettingsIndex {
         .pref("budget", .notify, words: "budget ngan sach chi phi ngay cost"),
     ]
 
-    static let connect: [SettingsEntry] = [
-        SettingsEntry("telegram", .connect, "set.tele.title", detail: "set2.short.telegram", words: "telegram bot tin nhan"),
-        SettingsEntry("phone", .connect, "set.notify.phone", detail: "set2.short.phone", words: "phone dien thoai ntfy discord push"),
-        SettingsEntry("remote", .connect, "set.remote.enable", detail: "set.remote.enableHint", words: "remote dien thoai phone ghep pair", gate: .remote),
-        SettingsEntry("remoteDevices", .connect, "set.remote.devices", words: "thu hoi revoke phone thiet bi vai tro role", gate: .remote),
-        SettingsEntry("remoteLog", .connect, "m4.remote.log.title", words: "log nhat ky truy cap access block chan ip not me", gate: .remote),
-        SettingsEntry("remoteTrust", .connect, "m4.remote.trust.title", words: "trust tin cay chan mang network cidr ip block", gate: .remote),
-        SettingsEntry("devices", .connect, "set.devices.adb", detail: "set2.short.devices", long: "set.devices.open", words: "adb android thiet bi device emulator wifi", advanced: true, gate: .devices),
-        SettingsEntry("deviceAgentInput", .connect, "set.devices.agentInput", detail: "set.devices.agentInputHint", words: "agent cham go nhap thiet bi android tap type input adb", advanced: true, gate: .devices),
-        SettingsEntry("github", .connect, "set.int.github", words: "github token tai khoan", advanced: true),
+    static let remote: [SettingsEntry] = [
+        SettingsEntry("remote", .remote, "set.remote.enable", detail: "set.remote.enableHint", words: "remote dien thoai phone ghep pair", gate: .remote),
+        SettingsEntry("remoteDevices", .remote, "set.remote.devices", words: "thu hoi revoke phone thiet bi vai tro role", gate: .remote),
+        SettingsEntry("remoteLog", .remote, "m4.remote.log.title", words: "log nhat ky truy cap access block chan ip not me", gate: .remote),
+        SettingsEntry("remoteTrust", .remote, "m4.remote.trust.title", words: "trust tin cay chan mang network cidr ip block", gate: .remote),
+    ]
+
+    static let telegram: [SettingsEntry] = [
+        SettingsEntry("telegram", .telegram, "set.tele.title", detail: "set2.short.telegram", words: "telegram bot tin nhan"),
+    ]
+
+    static let devices: [SettingsEntry] = [
+        SettingsEntry("devices", .devices, "set.devices.adb", detail: "set2.short.devices", long: "set.devices.open", words: "adb android thiet bi device emulator wifi", gate: .devices),
+        SettingsEntry("deviceAgentInput", .devices, "set.devices.agentInput", detail: "set.devices.agentInputHint", words: "agent cham go nhap thiet bi android tap type input adb", gate: .devices),
     ]
 
     static let shortcuts: [SettingsEntry] = [

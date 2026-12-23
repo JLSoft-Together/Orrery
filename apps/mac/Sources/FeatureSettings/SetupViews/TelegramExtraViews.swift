@@ -13,7 +13,6 @@ struct TelegramExtras: View {
                 if let q = st.quiet { quiet(tele, q) }
                 if let s = st.summary { summary(tele, s) }
                 if let b = st.brief { brief(tele, b) }
-                if let list = st.templates { TelegramTemplates(tele: tele, list: list) }
             }
         }
     }
@@ -109,7 +108,6 @@ struct TelegramTemplates: View {
 
     var body: some View {
         let idle = tele.desk.idle
-        SetupHead(L.s("m4b.tele.tpl.title"))
         SetupHint(L.s("m4b.tele.tpl.hint"))
         ForEach(list) { t in
             SettingsRow(t.label, detail: t.text.replacingOccurrences(of: "\n", with: " ")) {

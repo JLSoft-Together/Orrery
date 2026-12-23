@@ -55,3 +55,7 @@ Cấm: `apps/win`, `apps/core`, `FeatureWorkspace`.
 `cd apps/mac && swift build --build-tests -j 4`, rồi `swift test --skip-build --filter "FeatureNotifyTests|SettingsRouteTests|SettingsFixB3Tests|FixB4Tests|SetupSceneTests"` và test ảnh có trang Settings. Ghi ảnh: `ORRERY_SNAP_RECORD=1 swift test --skip-build --filter <SceneTest>`, sau đó chạy lại không cờ. Không chạy bộ đủ, main chạy.
 
 Báo cáo: `.planning/wp/MAC-D1-report.md`.
+
+## Nhật ký
+- 2026-12-23 code nav nhóm, tab, 3 trang mới, bỏ trang Kết nối; build xanh
+- 2026-12-24 ghi và xem baseline, sửa 2 chỗ tràn (Nhắc nhở, Telegram hẹp), test lọc 267 + 26 + 46 ca 0 lỗi, e2e + code_index + report

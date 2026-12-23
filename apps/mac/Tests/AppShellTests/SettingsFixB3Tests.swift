@@ -63,12 +63,11 @@ final class SettingsFixB3Tests: XCTestCase {
 final class ConnectGateChannelTests: XCTestCase {
     func testClosedGatesSkipRemoteAndDeviceChannels() {
         let off = SettingsEnv(remote: false, devices: false)
-        let list = SettingsChannelStore.channels(for: .connect, env: off)
-        XCTAssertFalse(list.contains("ccm:remote-status"))
-        XCTAssertFalse(list.contains("ccm:dev-snapshot"))
-        XCTAssertTrue(list.contains("ccm:telegram-state"))
-        XCTAssertTrue(SettingsChannelStore.channels(for: .connect, env: .mac).contains("ccm:remote-status"))
+        XCTAssertTrue(SettingsChannelStore.channels(for: .remote, env: off).isEmpty)
+        XCTAssertTrue(SettingsChannelStore.channels(for: .devices, env: off).isEmpty)
+        XCTAssertEqual(SettingsChannelStore.channels(for: .telegram, env: off), ["ccm:telegram-state"])
+        XCTAssertTrue(SettingsChannelStore.channels(for: .remote, env: .mac).contains("ccm:remote-status"))
         let onlyDevices = SettingsEnv(remote: false, devices: true)
-        XCTAssertTrue(SettingsChannelStore.channels(for: .connect, env: onlyDevices).contains("ccm:dev-snapshot"))
+        XCTAssertEqual(SettingsChannelStore.channels(for: .devices, env: onlyDevices), ["ccm:dev-snapshot"])
     }
 }

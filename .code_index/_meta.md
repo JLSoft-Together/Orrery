@@ -32,3 +32,4 @@
 - 2026-12-23 mac A1 tới A4: Mở trong Orrery (`mac-adopt.md`), trang Kết nối + sheet ghép + Telegram 3 bước (`mac-settings-connect.md`), danh tính Real / sao lưu lần đầu / nhập cài đặt 4.1 / migrate bridge (`mac-first-run.md`), hoàn tác wt-take + hunk so file đang sửa + ghi chú không đè (`mac-code-nav.md`, `mac-git-checkpoint.md`, `mac-agent-tools.md`)
 - 2026-12-23 mac B1 tới B3: cầu e2e có `prefs`, seed; pane nghỉ nhận tin từ xa, tab Files theo file (`ws-requests.md`); Tab trong dialog (`mac-focus.md`)
 - 2026-12-23 mac C1 tới C5: Tab trong dialog + tab Files nhớ file, thông báo agent / shell / ngân sách, e2e có agent giả; mac-focus.md, mac-alerts.md, mac-e2e-agent.md
+- 2026-12-24 mac D1: Settings gom nhóm nav + tab, bỏ trang Kết nối, thêm trang Điện thoại / Telegram / Android; mac-settings-page.md, mac-settings-connect.md

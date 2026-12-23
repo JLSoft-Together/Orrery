@@ -19,8 +19,10 @@ final class SettingsLayoutTests: XCTestCase {
             XCTAssertFalse(SettingsRegistry.index.filter { $0.page == p }.isEmpty, p.id)
         }
         XCTAssertTrue(SettingsRegistry.advancedIds(.shortcuts).isEmpty)
-        XCTAssertEqual(Set(SettingsRegistry.advancedIds(.appearance)), ["motion", "clearTerm", "stars", "starsPanels", "footerSys"])
-        XCTAssertEqual(SettingsRegistry.advancedIds(.connect), ["devices", "deviceAgentInput", "github"])
+        for p in SettingsPage.allCases where !p.tabs.isEmpty || p == .devices {
+            XCTAssertTrue(SettingsRegistry.advancedIds(p).isEmpty, p.id)
+        }
+        XCTAssertEqual(SettingsRegistry.advancedIds(.general), ["tips", "bugReportNudge"])
     }
 
     func testNoSettingListedTwice() {
@@ -34,7 +36,9 @@ final class SettingsLayoutTests: XCTestCase {
         var keys: [String] = SettingsPage.allCases.flatMap { [$0.titleKey, $0.detailKey] }
         keys += SettingsRegistry.index.flatMap { [$0.labelKey, $0.detailKey, $0.longKey].compactMap { $0 } }
         keys += ["settings.back", "set2.advanced", "set2.advancedCount", "set2.expanded", "set2.collapsed", "set2.search.emptyTitle", "set2.search.emptyBody", "set2.search.clear",
-                 "set2.group.sessions", "set2.group.remote", "set2.group.android", "set2.group.size", "set2.group.reminders", "set2.group.rebind"]
+                 "set2.group.sessions", "set2.group.remote", "set2.group.android", "set2.group.size", "set2.group.reminders", "set2.group.rebind", "k1.tele.needBot"]
+        keys += SettingsNavGroup.all.map(\.titleKey)
+        keys += SettingsPage.allCases.flatMap { $0.tabs.map(\.titleKey) }
         for k in keys {
             XCTAssertNotEqual(L.s(k, in: .en), k, "en \(k)")
             XCTAssertNotEqual(L.s(k, in: .vi), k, "vi \(k)")
@@ -85,38 +89,35 @@ final class SettingsLayoutTests: XCTestCase {
         XCTAssertTrue(m.hits.isEmpty)
         XCTAssertTrue(m.hitCounts.isEmpty)
         m.query = "telegram"
-        XCTAssertEqual(m.hitCounts[.connect] ?? 0, m.hits.filter { $0.page == .connect }.count)
-        XCTAssertGreaterThan(m.hitCounts[.connect] ?? 0, 0)
+        XCTAssertEqual(m.hitCounts[.telegram] ?? 0, m.hits.filter { $0.page == .telegram }.count)
+        XCTAssertGreaterThan(m.hitCounts[.telegram] ?? 0, 0)
     }
 
     func testJumpToAdvancedEntryOpensAdvanced() {
         let m = model()
-        XCTAssertFalse(m.isAdvancedOpen(.agents))
-        m.jump(SettingsRegistry.entry("dim")!)
-        XCTAssertEqual(m.page, .agents)
-        XCTAssertTrue(m.isAdvancedOpen(.agents))
-        m.jump(SettingsRegistry.entry("clickMenu")!)
-        XCTAssertTrue(m.isAdvancedOpen(.agents))
-        m.toggleAdvanced(.agents)
-        XCTAssertFalse(m.isAdvancedOpen(.agents))
+        XCTAssertFalse(m.isAdvancedOpen(.general))
+        m.jump(SettingsRegistry.entry("tips")!)
+        XCTAssertEqual(m.page, .general)
+        XCTAssertTrue(m.isAdvancedOpen(.general))
+        m.jump(SettingsRegistry.entry("language")!)
+        XCTAssertTrue(m.isAdvancedOpen(.general))
+        m.toggleAdvanced(.general)
+        XCTAssertFalse(m.isAdvancedOpen(.general))
     }
 
     func testNavigateDeepLinkOldIds() {
         let m = model()
-        XCTAssertTrue(m.navigate(to: "telegram"))
-        XCTAssertEqual(m.page, .connect)
-        XCTAssertEqual(m.flash, "telegram")
-        XCTAssertTrue(m.navigate(to: "integrations"))
-        XCTAssertEqual(m.page, .connect)
-        XCTAssertTrue(m.navigate(to: "data"))
-        XCTAssertEqual(m.page, .about)
-        XCTAssertTrue(m.navigate(to: "workspace"))
-        XCTAssertEqual(m.page, .agents)
-        XCTAssertTrue(m.navigate(to: "github"))
-        XCTAssertEqual(m.page, .connect)
-        XCTAssertTrue(m.isAdvancedOpen(.connect))
-        XCTAssertTrue(m.navigate(to: "help"))
-        XCTAssertEqual(m.page, .about)
+        let cases: [(String, SettingsPage, String)] = [
+            ("telegram", .telegram, "bot"), ("integrations", .agents, "session"), ("data", .about, ""),
+            ("workspace", .agents, "session"), ("github", .agents, "accounts"), ("accounts", .agents, "accounts"),
+            ("remoteLog", .remote, "security"), ("budget", .notify, "remind"), ("connect", .remote, "phones"),
+            ("phone", .notify, "push"), ("hooks", .agents, "hooks"), ("help", .about, ""),
+        ]
+        for (raw, page, tab) in cases {
+            XCTAssertTrue(m.navigate(to: raw), raw)
+            XCTAssertEqual(m.page, page, raw)
+            XCTAssertEqual(m.tab, tab, raw)
+        }
         XCTAssertFalse(m.navigate(to: "nope"))
         XCTAssertEqual(m.page, .about)
     }
@@ -125,15 +126,17 @@ final class SettingsLayoutTests: XCTestCase {
         let d = UserDefaults(suiteName: "sl-\(UUID().uuidString)")!
         let m = SettingsModel(theme: ThemeStore(defaults: d), env: SettingsEnv(remote: false, devices: false), defaults: d)
         XCTAssertTrue(m.navigate(to: "remote"))
-        XCTAssertEqual(m.page, .connect)
+        XCTAssertEqual(m.page, .remote)
         XCTAssertNil(m.flash)
     }
 
     func testChannelsPerNewPage() {
-        XCTAssertEqual(SettingsChannelStore.channels(for: .agents), ["ccm:accounts-list", "ccm:statusline-state", "ccm:hooks-state"])
-        XCTAssertTrue(SettingsChannelStore.channels(for: .connect).contains("ccm:remote-status"))
-        XCTAssertTrue(SettingsChannelStore.channels(for: .connect).contains("ccm:telegram-state"))
+        XCTAssertEqual(SettingsChannelStore.channels(for: .agents), ["ccm:accounts-list", "ccm:gh-accounts", "ccm:statusline-state", "ccm:hooks-state"])
+        XCTAssertTrue(SettingsChannelStore.channels(for: .remote).contains("ccm:remote-status"))
+        XCTAssertFalse(SettingsChannelStore.channels(for: .remote).contains("ccm:telegram-state"))
+        XCTAssertEqual(SettingsChannelStore.channels(for: .telegram), ["ccm:telegram-state"])
+        XCTAssertEqual(SettingsChannelStore.channels(for: .devices), ["ccm:dev-snapshot"])
+        XCTAssertEqual(SettingsChannelStore.channels(for: .notify), ["ccm:phone-state"])
         XCTAssertEqual(SettingsChannelStore.channels(for: .about), ["ccm:capture-get", "ccm:agentdata-state", "ccm:full-access"])
-        XCTAssertTrue(SettingsChannelStore.channels(for: .notify).isEmpty)
     }
 }

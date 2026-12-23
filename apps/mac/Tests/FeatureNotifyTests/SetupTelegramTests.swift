@@ -18,7 +18,7 @@ final class SetupTelegramTests: XCTestCase {
     private func wrap(_ s: JSONValue) -> JSONValue { .object(["ok": .bool(true), "state": s]) }
 
     private func rig(_ extra: [String: JSONValue] = [:]) async -> SetupRig {
-        let r = await SetupRig(["ccm:telegram-state": state()].merging(extra) { _, b in b }, page: .connect)
+        let r = await SetupRig(["ccm:telegram-state": state()].merging(extra) { _, b in b }, page: .telegram)
         r.model.telegram.now = { [t0] in Date(timeIntervalSince1970: t0) }
         return r
     }

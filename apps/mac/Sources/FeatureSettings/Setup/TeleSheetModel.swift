@@ -51,7 +51,6 @@ public final class TeleSheetModel {
     public private(set) var isOpen = false
     public private(set) var found: FoundToken?
     public var manual = false
-    public var more = false
     public private(set) var testSent = false
     public let telegram: TelegramModel
     @ObservationIgnored private let store: SettingsChannelStore
@@ -86,7 +85,6 @@ public final class TeleSheetModel {
     private func reset() {
         found = nil
         manual = false
-        more = false
         testSent = false
         armed = false
     }

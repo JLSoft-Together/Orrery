@@ -81,7 +81,7 @@ final class SettingsRouteTests: XCTestCase {
         let a = app()
         a.openSettings("telegram")
         XCTAssertEqual(a.page, .settings)
-        XCTAssertEqual(a.settings.page, .connect)
+        XCTAssertEqual(a.settings.page, .telegram)
         XCTAssertEqual(a.settings.flash, "telegram")
         a.openSettings("disk")
         XCTAssertEqual(a.settings.page, .about)

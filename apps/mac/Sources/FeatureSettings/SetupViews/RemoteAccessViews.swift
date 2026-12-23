@@ -9,6 +9,7 @@ struct RemoteAccess: View {
 
     var body: some View {
         SetupGate(store: store, channel: "ccm:remote-guard", rows: 4) {
+            SetupNoteLine(desk: remote.desk)
             let g = remote.guardState
             AccessLog(remote: remote, state: g).settingsFlash(flash == "remoteLog")
             AccessRules(remote: remote, state: g).settingsFlash(flash == "remoteTrust")

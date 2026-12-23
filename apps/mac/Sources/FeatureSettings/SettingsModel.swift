@@ -46,11 +46,13 @@ public final class SettingsModel {
     public var page: SettingsPage {
         didSet {
             guard page != oldValue else { return }
+            tab = page.firstTab
             leaveSetup(oldValue)
             enterSetup(page)
             defaults.set(page.rawValue, forKey: SettingsPrefs.page)
         }
     }
+    public private(set) var tab = ""
     public var env: SettingsEnv
     public private(set) var forceWeb: [String]
     public var query = ""
@@ -63,8 +65,6 @@ public final class SettingsModel {
     public let remote: RemoteModel
     public let pairSheet: PairSheetModel
     public let teleSheet: TeleSheetModel
-    public var manageOpen = false
-    @ObservationIgnored public var onPairDevice: (() -> Void)?
     public let restore = RestoreModel()
     public let bug = BugReportModel()
     public let access: FileAccessModel
@@ -155,7 +155,9 @@ public final class SettingsModel {
         appearance.onLook = { [weak theme] d, c, s in theme?.applyLook(density: d, clearTerm: c, starsPanels: s) }
         tips = TipsModel(defaults: defaults)
         whatsNew = WhatsNewModel(version: AboutInfo.current().version, defaults: defaults)
-        page = SettingsGate.load(defaults.string(forKey: SettingsPrefs.page), env)
+        let saved = SettingsGate.load(defaults.string(forKey: SettingsPrefs.page), env)
+        page = saved
+        tab = saved.firstTab
         forceWeb = NativeRoutes.sanitize(defaults.stringArray(forKey: SettingsPrefs.forceWeb) ?? [])
         language = Self.savedLanguage(defaults)
         terminalFontSize = Self.savedFontSize(defaults)
@@ -211,6 +213,26 @@ public final class SettingsModel {
         return true
     }
 
+    public func setTab(_ id: String) {
+        guard page.tabs.contains(where: { $0.id == id }) else { return }
+        tab = id
+    }
+
+    public var pageLock: SettingsPageLock? {
+        page.gate.flatMap { lock($0) }
+    }
+
+    public func tabCount(_ id: String) -> Int? {
+        let n: Int
+        switch (page, id) {
+        case (.remote, "phones"): n = remote.phones.count
+        case (.telegram, "routes"): n = telegram.current.routes.count
+        case (.telegram, "templates"): n = telegram.current.templates?.count ?? 0
+        default: return nil
+        }
+        return n > 0 ? n : nil
+    }
+
     public func jumpFirst() {
         guard let first = hits.first else { return }
         jump(first)
@@ -229,8 +251,8 @@ public final class SettingsModel {
     public func jump(_ e: SettingsEntry) {
         query = ""
         page = e.page
+        tab = e.page.tab(of: e.id)
         if e.advanced { advancedOpen.insert(e.page) }
-        if SettingsRegistry.manageIds.contains(e.id) { manageOpen = true }
         flash = e.id
         flashTask?.cancel()
         flashTask = KitTimer.delayed(.seconds(Self.flashSeconds)) { [weak self] in

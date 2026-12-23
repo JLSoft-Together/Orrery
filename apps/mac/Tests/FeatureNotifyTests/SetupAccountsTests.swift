@@ -140,7 +140,7 @@ final class SetupAccountsTests: XCTestCase {
 
     func testGitHubTokenLeavesTheModelOnSubmit() async {
         let secret = "fake-token-value-123"
-        let r = await SetupRig(page: .connect)
+        let r = await SetupRig(page: .agents)
         let gh = r.model.github
         r.ch.hold("ccm:gh-account-add")
         gh.token = "  \(secret) "
@@ -160,7 +160,7 @@ final class SetupAccountsTests: XCTestCase {
         let two: JSONValue = .object(["ok": .bool(true), "accounts": .array([
             .object(["id": .string("g2"), "login": .string("two"), "isDefault": .bool(true)]),
         ])])
-        let r = await SetupRig(["ccm:gh-account-default": two, "ccm:gh-account-remove": failReply("cancelled")], page: .connect)
+        let r = await SetupRig(["ccm:gh-account-default": two, "ccm:gh-account-remove": failReply("cancelled")], page: .agents)
         let gh = r.model.github
         await gh.add()
         XCTAssertEqual(gh.desk.note?.key, "m4.err.empty")
@@ -176,7 +176,7 @@ final class SetupAccountsTests: XCTestCase {
     }
 
     func testLeavingClearsTokenAndDropsTheLateReply() async {
-        let r = await SetupRig(page: .connect)
+        let r = await SetupRig(page: .agents)
         let gh = r.model.github
         r.ch.hold("ccm:gh-account-add")
         gh.token = "fake-token-1"

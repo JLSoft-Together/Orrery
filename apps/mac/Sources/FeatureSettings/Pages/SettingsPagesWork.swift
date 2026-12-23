@@ -37,20 +37,27 @@ struct AgentsPage: View {
     @Bindable var model: SettingsModel
 
     var body: some View {
+        VStack(alignment: .leading, spacing: Dim.SettingsPage.sectionGap) {
+            switch model.tab {
+            case "accounts": accounts
+            case "hooks": hooks
+            default: session
+            }
+            StatusLine(store: model.channels)
+        }
+        .onDisappear { model.leaveSetup(.agents) }
+    }
+
+    @ViewBuilder private var session: some View {
         SetGroup(L.s("settings.agents")) {
             SettingsRow(L.s("settings.agent"), detail: L.s("settings.agent.detail")) {
                 Segmented(LaunchAgent.allCases.map { ($0, L.s("launch.agent.\($0.rawValue)")) }, selection: $model.defaultAgent, id: "settings-default-agent")
             }
             .settingsFlash(model.flash == "defaultAgent")
         }
-        SetGroup(L.s("settings.page.accounts")) {
-            AccountsSection(model: model)
-        }
-        SetGroup(L.s("m11.setup.group")) {
-            BridgeSetupRows(model: model)
-        }
         SetGroup(L.s("set2.group.sessions")) {
             PrefCountRow(model: model, id: "maxPanes") { String($0) }
+            PrefFlagRow(model: model, id: "dim")
             PrefFlagRow(model: model, id: "clickMenu")
             PrefFlagRow(model: model, id: "menuToast")
             SettingsRow(L.s("set.workspace.queueAuto"), detail: L.s("set.workspace.queueAutoHint")) {
@@ -61,9 +68,20 @@ struct AgentsPage: View {
             PrefFlagRow(model: model, id: "secretGuard")
             PrefFlagRow(model: model, id: "agentShim")
         }
-        StatusLine(store: model.channels)
-        SetAdvanced(model: model, page: .agents) {
-            PrefFlagRow(model: model, id: "dim")
+    }
+
+    @ViewBuilder private var accounts: some View {
+        SetGroup(L.s("settings.page.accounts")) {
+            AccountsSection(model: model)
+        }
+        SetGroup(L.s("set.int.github")) {
+            IntegrationsSection(model: model)
+        }
+    }
+
+    private var hooks: some View {
+        SetGroup(L.s("m11.setup.group")) {
+            BridgeSetupRows(model: model)
         }
     }
 }

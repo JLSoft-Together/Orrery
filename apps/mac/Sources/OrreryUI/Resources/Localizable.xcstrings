@@ -28902,41 +28902,6 @@
         }
       }
     },
-    "k1.card.phone.title": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Phone" } },
-        "vi": { "stringUnit": { "state": "translated", "value": "Điện thoại" } }
-      }
-    },
-    "k1.card.phone.sub": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Orrery Remote app: watch and reply to agents from your phone" } },
-        "vi": { "stringUnit": { "state": "translated", "value": "App Orrery Remote: xem và trả lời agent từ điện thoại" } }
-      }
-    },
-    "k1.card.phone.none": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "No phone yet" } },
-        "vi": { "stringUnit": { "state": "translated", "value": "Chưa có điện thoại" } }
-      }
-    },
-    "k1.card.phone.live": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "%@ paired, connected now" } },
-        "vi": { "stringUnit": { "state": "translated", "value": "%@ máy đã ghép, đang kết nối" } }
-      }
-    },
-    "k1.card.phone.paired": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "%@ paired" } },
-        "vi": { "stringUnit": { "state": "translated", "value": "%@ máy đã ghép" } }
-      }
-    },
     "k1.card.phone.pair": {
       "extractionState": "manual",
       "localizations": {
@@ -28944,151 +28909,11 @@
         "vi": { "stringUnit": { "state": "translated", "value": "Ghép điện thoại" } }
       }
     },
-    "k1.card.phone.more": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Pair another" } },
-        "vi": { "stringUnit": { "state": "translated", "value": "Ghép thêm" } }
-      }
-    },
-    "k1.card.telegram.title": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Telegram" } },
-        "vi": { "stringUnit": { "state": "translated", "value": "Telegram" } }
-      }
-    },
-    "k1.card.telegram.sub": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Get reports and send commands through your own bot" } },
-        "vi": { "stringUnit": { "state": "translated", "value": "Nhận báo cáo và gửi lệnh qua bot của chủ nhân" } }
-      }
-    },
-    "k1.card.telegram.none": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Not connected" } },
-        "vi": { "stringUnit": { "state": "translated", "value": "Chưa kết nối" } }
-      }
-    },
-    "k1.card.telegram.half": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Bot saved, not linked to your account yet" } },
-        "vi": { "stringUnit": { "state": "translated", "value": "Đã lưu bot, chưa nối với tài khoản" } }
-      }
-    },
-    "k1.card.telegram.on": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Connected, %@" } },
-        "vi": { "stringUnit": { "state": "translated", "value": "Đã kết nối, %@" } }
-      }
-    },
-    "k1.card.telegram.error": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Connected, %@, last send failed" } },
-        "vi": { "stringUnit": { "state": "translated", "value": "Đã kết nối, %@, lần gửi gần nhất bị lỗi" } }
-      }
-    },
     "k1.card.telegram.connect": {
       "extractionState": "manual",
       "localizations": {
         "en": { "stringUnit": { "state": "translated", "value": "Connect Telegram" } },
         "vi": { "stringUnit": { "state": "translated", "value": "Kết nối Telegram" } }
-      }
-    },
-    "k1.card.devices.title": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Android devices" } },
-        "vi": { "stringUnit": { "state": "translated", "value": "Thiết bị Android" } }
-      }
-    },
-    "k1.card.devices.sub": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Phones and emulators for running and testing apps" } },
-        "vi": { "stringUnit": { "state": "translated", "value": "Máy thật và máy ảo để chạy, test app" } }
-      }
-    },
-    "k1.card.devices.none": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "No device connected" } },
-        "vi": { "stringUnit": { "state": "translated", "value": "Chưa có máy nào kết nối" } }
-      }
-    },
-    "k1.card.devices.some": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "%@ connected" } },
-        "vi": { "stringUnit": { "state": "translated", "value": "%@ máy đang kết nối" } }
-      }
-    },
-    "k1.card.devices.pair": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Pair over Wi-Fi" } },
-        "vi": { "stringUnit": { "state": "translated", "value": "Ghép qua Wi-Fi" } }
-      }
-    },
-    "k1.card.github.title": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "GitHub" } },
-        "vi": { "stringUnit": { "state": "translated", "value": "GitHub" } }
-      }
-    },
-    "k1.card.github.sub": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Account for pull requests and CI" } },
-        "vi": { "stringUnit": { "state": "translated", "value": "Tài khoản cho pull request và CI" } }
-      }
-    },
-    "k1.card.github.none": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "No account" } },
-        "vi": { "stringUnit": { "state": "translated", "value": "Chưa có tài khoản" } }
-      }
-    },
-    "k1.card.github.on": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Signed in, %@" } },
-        "vi": { "stringUnit": { "state": "translated", "value": "Đã đăng nhập, %@" } }
-      }
-    },
-    "k1.card.github.add": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Add account" } },
-        "vi": { "stringUnit": { "state": "translated", "value": "Thêm tài khoản" } }
-      }
-    },
-    "k1.card.manage": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Manage" } },
-        "vi": { "stringUnit": { "state": "translated", "value": "Quản lý" } }
-      }
-    },
-    "k1.manage.title": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Manage phones and access" } },
-        "vi": { "stringUnit": { "state": "translated", "value": "Quản lý điện thoại và quyền" } }
-      }
-    },
-    "k1.manage.hint": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Phone list, access, use away from home, shared links, guard, install link" } },
-        "vi": { "stringUnit": { "state": "translated", "value": "Danh sách điện thoại, quyền, dùng ngoài mạng nhà, link chia sẻ, bảo vệ, link cài app" } }
       }
     },
     "k1.done": {
@@ -29418,20 +29243,6 @@
       "localizations": {
         "en": { "stringUnit": { "state": "translated", "value": "Turn on receiving" } },
         "vi": { "stringUnit": { "state": "translated", "value": "Bật nhận lệnh" } }
-      }
-    },
-    "k1.tele.more": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "More options" } },
-        "vi": { "stringUnit": { "state": "translated", "value": "Tuỳ chọn thêm" } }
-      }
-    },
-    "k1.tele.moreHint": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Quiet hours, summary, groups per project, reply templates, change bot" } },
-        "vi": { "stringUnit": { "state": "translated", "value": "Giờ yên lặng, tóm tắt, nhóm theo project, mẫu trả lời, đổi bot" } }
       }
     },
     "k1.tele.newTopic": {
@@ -45788,13 +45599,6 @@
         "vi": { "stringUnit": { "state": "translated", "value": "Agent và session" } }
       }
     },
-    "set2.page.connect": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Connections" } },
-        "vi": { "stringUnit": { "state": "translated", "value": "Kết nối" } }
-      }
-    },
     "set2.page.about": {
       "extractionState": "manual",
       "localizations": {
@@ -45835,13 +45639,6 @@
       "localizations": {
         "en": { "stringUnit": { "state": "translated", "value": "What notifies you, when to stay quiet and reminders" } },
         "vi": { "stringUnit": { "state": "translated", "value": "Báo gì, lúc nào im lặng và nhắc nhở" } }
-      }
-    },
-    "set2.page.connect.detail": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Phone, Telegram, Android devices and GitHub" } },
-        "vi": { "stringUnit": { "state": "translated", "value": "Điện thoại, Telegram, thiết bị Android và GitHub" } }
       }
     },
     "set2.page.shortcuts.detail": {
@@ -55853,6 +55650,202 @@
       "localizations": {
         "en": { "stringUnit": { "state": "translated", "value": "could not do it" } },
         "vi": { "stringUnit": { "state": "translated", "value": "không làm được" } }
+      }
+    },
+    "k1.nav.app": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "App" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Ứng dụng" } }
+      }
+    },
+    "k1.nav.connect": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Connections" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Kết nối" } }
+      }
+    },
+    "k1.nav.agent": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Agents" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Agent" } }
+      }
+    },
+    "k1.nav.machine": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "This computer" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Máy này" } }
+      }
+    },
+    "k1.tab.theme": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Theme" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Theme" } }
+      }
+    },
+    "k1.tab.layout": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Text and layout" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Chữ và bố cục" } }
+      }
+    },
+    "k1.tab.session": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Sessions" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Session" } }
+      }
+    },
+    "k1.tab.accounts": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Accounts" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Account" } }
+      }
+    },
+    "k1.tab.hooks": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Hooks" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Hook" } }
+      }
+    },
+    "k1.tab.events": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Events" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Sự kiện" } }
+      }
+    },
+    "k1.tab.quiet": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Quiet hours" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Giờ yên lặng" } }
+      }
+    },
+    "k1.tab.remind": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Reminders" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Nhắc nhở" } }
+      }
+    },
+    "k1.tab.push": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Phone push" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Push điện thoại" } }
+      }
+    },
+    "k1.tab.phones": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Paired phones" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Máy đã ghép" } }
+      }
+    },
+    "k1.tab.away": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Away from home" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Ngoài nhà" } }
+      }
+    },
+    "k1.tab.share": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Sharing" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Chia sẻ" } }
+      }
+    },
+    "k1.tab.security": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Security" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Bảo mật" } }
+      }
+    },
+    "k1.tab.bot": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Bot" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Bot" } }
+      }
+    },
+    "k1.tab.times": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Schedule" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Lịch gửi" } }
+      }
+    },
+    "k1.tab.routes": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Project groups" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Nhóm theo project" } }
+      }
+    },
+    "k1.tab.templates": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Reply templates" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Mẫu trả lời" } }
+      }
+    },
+    "set2.page.remote": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Phone" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Điện thoại" } }
+      }
+    },
+    "set2.page.telegram": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Telegram" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Telegram" } }
+      }
+    },
+    "set2.page.devices": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Android" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Android" } }
+      }
+    },
+    "set2.page.remote.detail": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Pair phones, use them away from home, share and secure access" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Ghép điện thoại, dùng ngoài nhà, chia sẻ và bảo mật" } }
+      }
+    },
+    "set2.page.telegram.detail": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Bot, schedule, project groups and reply templates" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Bot, lịch gửi, nhóm theo project và mẫu trả lời" } }
+      }
+    },
+    "set2.page.devices.detail": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "adb, test devices and agent input" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "adb, thiết bị test và quyền nhập của agent" } }
+      }
+    },
+    "k1.tele.needBot": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Connect a Telegram bot first" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Kết nối bot Telegram trước" } }
       }
     }
   },

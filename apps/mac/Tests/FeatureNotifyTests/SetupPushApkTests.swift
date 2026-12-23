@@ -25,7 +25,7 @@ final class SetupPushApkTests: XCTestCase {
     }
 
     private func rig() async -> SetupRig {
-        await SetupRig(["ccm:remote-status": status, "ccm:run-sessions": sessions, device: okReply], page: .connect)
+        await SetupRig(["ccm:remote-status": status, "ccm:run-sessions": sessions, device: okReply], page: .remote)
     }
 
     func testContentOnAsksAndOffDoesNot() async {

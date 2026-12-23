@@ -32,7 +32,7 @@ final class DataSceneTests: XCTestCase {
 
     func testSettingsRemote() async {
         await SceneHarness.run(SceneSpec(id: "settings-remote")) { _, _ in
-            SettingsView(model: await settings(.connect))
+            SettingsView(model: await settings(.remote))
         }
     }
 

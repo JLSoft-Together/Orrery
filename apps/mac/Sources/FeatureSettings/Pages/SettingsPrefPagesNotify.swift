@@ -72,12 +72,11 @@ struct NotifyEventsSection: View {
     }
 }
 
-struct NotifySoundSection: View {
+struct NotifyQuietSection: View {
     let model: SettingsModel
 
     var body: some View {
         let quiet = model.prefs.flag("quiet")
-        PrefFlagRow(model: model, id: "sound")
         PrefFlagRow(model: model, id: "quiet")
         PrefTimeRow(model: model, id: "quietFrom", enabled: quiet)
         PrefTimeRow(model: model, id: "quietTo", enabled: quiet)

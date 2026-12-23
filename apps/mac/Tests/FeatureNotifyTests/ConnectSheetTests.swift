@@ -4,66 +4,6 @@ import OrreryUI
 @testable import FeatureSettings
 
 @MainActor
-final class ConnectCardTests: XCTestCase {
-    private func card(_ c: ConnectCard, _ v: JSONValue?) -> ConnectCardState { ConnectCardState.of(c, v) }
-
-    func testEveryCardHasOneStatusAndOneButton() {
-        let none = card(.phone, .object(["devices": .array([])]))
-        XCTAssertEqual([none.key, none.action], ["k1.card.phone.none", "k1.card.phone.pair"])
-        XCTAssertTrue(none.primary)
-        let live = card(.phone, .object(["devices": .array([.object(["deviceId": .string("a"), "state": .string("connected")]), .object(["deviceId": .string("b")])])]))
-        XCTAssertEqual(live, ConnectCardState(.phone, .done, "live", arg: "2", action: "k1.card.manage"))
-        let on = card(.telegram, .object(["configured": .bool(true), "bot": .string("jin_bot"), "owner": .object(["name": .string("Jin")])]))
-        XCTAssertEqual(on, ConnectCardState(.telegram, .done, "on", arg: "@jin_bot", action: "k1.card.manage"))
-        let failed = card(.telegram, .object(["configured": .bool(true), "owner": .object(["name": .string("Jin")]), "lastError": .string("x")]))
-        XCTAssertEqual(failed.status, .error)
-        XCTAssertEqual(card(.telegram, .object(["configured": .bool(true)])).key, "k1.card.telegram.half")
-        XCTAssertEqual(card(.telegram, nil).action, "k1.card.telegram.connect")
-        XCTAssertEqual(card(.devices, .object(["devices": .array([.object([:])])])).arg, "1")
-        XCTAssertEqual(card(.github, .object(["accounts": .array([.object(["id": .string("1"), "login": .string("jin"), "isDefault": .bool(true)])])])).arg, "jin")
-        XCTAssertEqual(card(.github, nil).key, "k1.card.github.none")
-        for c in ConnectCard.allCases {
-            let s = card(c, nil)
-            for k in [c.titleKey, c.subKey, s.key, s.action] {
-                XCTAssertNotEqual(L.s(k, in: .en), k)
-                XCTAssertNotEqual(L.s(k, in: .vi), k)
-            }
-        }
-    }
-
-    func testCardButtonsOpenTheSheetsOrTheFolds() async {
-        let r = await SetupRig(["ccm:remote-status": .object(["enabled": .bool(true), "devices": .array([])])], page: .connect)
-        r.model.cardAction(.phone)
-        XCTAssertEqual(r.model.dialog, .pairPhone)
-        r.model.closeDialog()
-        r.model.cardAction(.telegram)
-        XCTAssertEqual(r.model.dialog, .telegram)
-        r.model.closeDialog()
-        r.model.cardAction(.github)
-        XCTAssertTrue(r.model.isAdvancedOpen(.connect))
-        var paired = 0
-        r.model.onPairDevice = { paired += 1 }
-        r.model.cardAction(.devices)
-        XCTAssertEqual(paired, 1)
-        r.model.channels.put("ccm:remote-status", .object(["devices": .array([.object(["deviceId": .string("a")])])]))
-        r.model.cardAction(.phone)
-        XCTAssertNil(r.model.dialog)
-        XCTAssertTrue(r.model.manageOpen)
-    }
-
-    func testSearchJumpOpensTheFoldThatHoldsTheEntry() async {
-        let r = await SetupRig(page: .connect)
-        for id in ["phone", "remote", "remoteDevices", "remoteLog", "remoteTrust"] {
-            r.model.manageOpen = false
-            XCTAssertTrue(r.model.navigate(to: id), id)
-            XCTAssertTrue(r.model.manageOpen, id)
-        }
-        XCTAssertTrue(r.model.navigate(to: "devices"))
-        XCTAssertTrue(r.model.isAdvancedOpen(.connect))
-    }
-}
-
-@MainActor
 final class PairSheetTests: XCTestCase {
     private let t0 = 1_765_800_000.0
     private let start = "ccm:remote-pair-start"
@@ -230,7 +170,7 @@ final class PairSheetTests: XCTestCase {
         r.model.open(.pairPhone)
         let sheet = r.model.pairSheet
         await r.until { sheet.pairing.phase == .showing(qr: "FAKE-QR") }
-        r.model.leaveSetup(.connect)
+        r.model.leaveSetup(.remote)
         await sheet.pairing.settle()
         XCTAssertEqual(sheet.pairing.phase, .showing(qr: "FAKE-QR"))
         r.model.closeDialog()
@@ -405,7 +345,7 @@ final class TeleSheetTests: XCTestCase {
         await r.until { sheet.isOpen }
         await sheet.windowFocused()
         await sheet.useFound()
-        r.model.leaveSetup(.connect)
+        r.model.leaveSetup(.telegram)
         XCTAssertNotNil(r.model.telegram.pairing)
         r.model.closeDialog()
         XCTAssertNil(r.model.telegram.pairing)

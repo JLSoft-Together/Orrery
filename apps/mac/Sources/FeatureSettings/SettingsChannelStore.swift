@@ -36,10 +36,13 @@ public final class SettingsChannelStore {
     public nonisolated static func channels(for page: SettingsPage) -> [String] {
         switch page {
         case .general: ["ccm:login-item", "ccm:awake-state"]
-        case .agents: ["ccm:accounts-list", "ccm:statusline-state", "ccm:hooks-state"]
-        case .connect: ["ccm:telegram-state", "ccm:phone-state", "ccm:remote-status", "ccm:remote-guard", "ccm:remote-relay-status", "ccm:remote-push-status", "ccm:remote-guest", "ccm:remote-install", "ccm:run-sessions", "ccm:dev-snapshot", "ccm:gh-accounts"]
+        case .agents: ["ccm:accounts-list", "ccm:gh-accounts", "ccm:statusline-state", "ccm:hooks-state"]
+        case .notify: ["ccm:phone-state"]
+        case .remote: ["ccm:remote-status", "ccm:remote-guard", "ccm:remote-relay-status", "ccm:remote-push-status", "ccm:remote-guest", "ccm:remote-install", "ccm:run-sessions"]
+        case .telegram: ["ccm:telegram-state"]
+        case .devices: ["ccm:dev-snapshot"]
         case .about: ["ccm:capture-get", "ccm:agentdata-state", "ccm:full-access"]
-        case .appearance, .terminal, .notify, .shortcuts: []
+        case .appearance, .terminal, .shortcuts: []
         }
     }
 

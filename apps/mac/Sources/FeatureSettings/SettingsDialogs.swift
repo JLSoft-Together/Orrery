@@ -25,7 +25,10 @@ extension SettingsModel {
             if remoteLeaveDeferred { remote.leave() }
             remoteLeaveDeferred = false
         }
-        if dialog == .telegram { teleSheet.close() }
+        if dialog == .telegram {
+            teleSheet.close()
+            if page == .telegram { enterSetup(page) }
+        }
         dialog = nil
     }
 }

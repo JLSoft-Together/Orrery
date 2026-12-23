@@ -38,7 +38,7 @@ final class SetupRelayShareTests: XCTestCase {
             guest: guestReply([]),
             remove: okReply,
         ]
-        let r = await SetupRig(base.merging(extra) { _, b in b }, page: .connect)
+        let r = await SetupRig(base.merging(extra) { _, b in b }, page: .remote)
         r.model.remote.now = { [t0] in Date(timeIntervalSince1970: t0) }
         r.model.remote.sharePanes = { [SharePane(key: "k1", agent: "claude", title: "demo"), SharePane(key: "k2", agent: "codex", title: "")] }
         return r
@@ -98,7 +98,7 @@ final class SetupRelayShareTests: XCTestCase {
         await makeLink(r)
         r.model.remote.copyCreated()
         XCTAssertEqual(copied, [url])
-        r.model.leaveSetup(.connect)
+        r.model.leaveSetup(.remote)
         XCTAssertNil(r.model.remote.created)
         XCTAssertEqual(r.model.remote.shareKeys, [])
     }
@@ -112,7 +112,7 @@ final class SetupRelayShareTests: XCTestCase {
         r.ch.hold(guest)
         let run = Task { await remote.confirm() }
         await r.until("held") { r.ch.pending(guest) == 1 }
-        r.model.leaveSetup(.connect)
+        r.model.leaveSetup(.remote)
         r.ch.release(guest, .success(guestReply([link("g1")], created: "g1")))
         await run.value
         await r.until("list reloaded") { remote.guestLinks.map(\.id) == ["g1"] }

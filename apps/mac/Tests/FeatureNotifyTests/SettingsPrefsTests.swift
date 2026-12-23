@@ -177,9 +177,10 @@ final class SettingsPrefsTests: XCTestCase {
         XCTAssertFalse(ids.contains("uiGeneration"))
     }
 
-    private func axIDs(_ page: SettingsPage, _ m: SettingsModel) throws -> Set<String> {
+    private func axIDs(_ page: SettingsPage, _ m: SettingsModel, tab: String = "") throws -> Set<String> {
         NSApplication.shared.accessibilitySetValue(true, forAttribute: NSAccessibility.Attribute(rawValue: "AXEnhancedUserInterface"))
         m.page = page
+        m.setTab(tab)
         let theme = ThemeStore(defaults: defaults())
         let host = NSHostingView(rootView: SettingsView(model: m).environment(theme).frame(width: 900, height: 5000))
         let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 900, height: 5000), styleMask: [.titled], backing: .buffered, defer: false)
@@ -207,7 +208,6 @@ final class SettingsPrefsTests: XCTestCase {
     func testPagesExposeFieldIds() throws {
         let m = model(defaults())
         m.toggleAdvanced(.general)
-        m.toggleAdvanced(.notify)
         let general = try axIDs(.general, m)
         try XCTSkipIf(general.isEmpty, "no accessibility tree in this session")
         XCTAssertTrue(general.contains("kit.switch.settings.field.ccm.bugReport.nudge"), "\(general.sorted())")
@@ -217,19 +217,21 @@ final class SettingsPrefsTests: XCTestCase {
         XCTAssertTrue(terminal.contains("kit.segmented.settings.field.ccm.autoSave.afterDelay"))
         XCTAssertTrue(terminal.contains("kit.switch.settings.field.ccm.shellDone"))
         XCTAssertTrue(terminal.contains("kit.segmented.settings.field.ccm.shellDoneSeconds.10"))
-        let agents = try axIDs(.agents, m)
+        let agents = try axIDs(.agents, m, tab: "session")
         XCTAssertTrue(agents.contains("kit.switch.settings.field.ccm.agentShim"))
         XCTAssertTrue(agents.contains("kit.switch.settings.field.ccm.secretGuard"), "\(agents.sorted())")
-        let notify = try axIDs(.notify, m)
+        let notify = try axIDs(.notify, m, tab: "events")
+        let quietTab = try axIDs(.notify, m, tab: "quiet")
+        let remind = try axIDs(.notify, m, tab: "remind")
         XCTAssertTrue(notify.contains("kit.switch.settings.field.ccm.sound"), "\(notify.sorted())")
-        XCTAssertTrue(notify.contains("kit.button.settings.field.ccm.quiet.from.down"))
+        XCTAssertTrue(quietTab.contains("kit.button.settings.field.ccm.quiet.from.down"))
         XCTAssertTrue(notify.contains("kit.checkbox.settings.field.ccm.toast.kind.waiting"))
         XCTAssertTrue(notify.contains("kit.checkbox.settings.field.ccm.notify.waiting"))
         for kind in ["stuck", "loop", "context", "limit"] {
             XCTAssertTrue(notify.contains("kit.checkbox.settings.field.ccm.notify.\(kind)"), kind)
         }
-        XCTAssertTrue(notify.contains("kit.segmented.settings.field.ccm.contextWarn.500000"))
-        XCTAssertTrue(notify.contains("kit.segmented.settings.field.ccm.budget.10"))
+        XCTAssertTrue(remind.contains("kit.segmented.settings.field.ccm.contextWarn.500000"))
+        XCTAssertTrue(remind.contains("kit.segmented.settings.field.ccm.budget.10"))
         let shortcuts = try axIDs(.shortcuts, m)
         XCTAssertTrue(shortcuts.contains("kit.switch.settings.field.ccm.keyHints"), "\(shortcuts.sorted())")
     }

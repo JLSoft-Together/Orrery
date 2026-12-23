@@ -16,13 +16,13 @@ final class SettingsFrameTests: XCTestCase {
     func testOldPageIdsMapToNewGroups() {
         let map: [String: SettingsPage] = [
             "general": .general, "appearance": .appearance, "workspace": .agents, "editor": .terminal,
-            "notify": .notify, "reminders": .notify, "telegram": .connect, "phone": .connect,
-            "remote": .connect, "devices": .connect, "accounts": .agents, "integrations": .connect,
-            "github": .connect, "deepseek": .connect, "data": .about, "access": .about, "disk": .about,
+            "notify": .notify, "reminders": .notify, "telegram": .telegram, "phone": .remote, "connect": .remote,
+            "remote": .remote, "devices": .devices, "accounts": .agents, "integrations": .agents,
+            "github": .agents, "deepseek": .agents, "data": .about, "access": .about, "disk": .about,
             "backup": .about, "about": .about, "help": .about, "shortcuts": .shortcuts,
         ]
         for (old, new) in map { XCTAssertEqual(SettingsPage.parse(old), new, old) }
-        XCTAssertEqual(SettingsRegistry.entry("github")?.page, .connect)
+        XCTAssertEqual(SettingsRegistry.entry("github")?.page, .agents)
     }
 
     func testGateLockRuleMatchesCoreVm() {
@@ -56,7 +56,7 @@ final class SettingsFrameTests: XCTestCase {
         open.query = "adb"
         XCTAssertEqual(open.hits.first?.id, "devices")
         open.jumpFirst()
-        XCTAssertEqual(open.page, .connect)
+        XCTAssertEqual(open.page, .devices)
         XCTAssertEqual(open.flash, "devices")
         XCTAssertEqual(open.query, "")
         XCTAssertEqual(SettingsGate.flashSeconds, 1.4)
@@ -71,22 +71,29 @@ final class SettingsFrameTests: XCTestCase {
         XCTAssertEqual(d.string(forKey: "ccm.settings.page"), "about")
         XCTAssertEqual(model(d).page, .about)
         d.set("github", forKey: "ccm.settings.page")
-        XCTAssertEqual(model(d).page, .connect)
+        XCTAssertEqual(model(d).page, .agents)
+        d.set("connect", forKey: "ccm.settings.page")
+        XCTAssertEqual(model(d).page, .remote)
         d.set("data", forKey: "ccm.settings.page")
         XCTAssertEqual(model(d).page, .about)
         d.set("zzz", forKey: "ccm.settings.page")
         XCTAssertEqual(model(d).page, .general)
         d.set("remote", forKey: "ccm.settings.page")
-        XCTAssertEqual(model(d, env: off).page, .connect)
+        XCTAssertEqual(model(d, env: off).page, .remote)
         XCTAssertEqual(SettingsGate.load(nil, .mac), .general)
     }
 
-    func testLockedSectionsOnConnectPage() {
+    func testLockedPagesHaveALock() {
         let m = model(defaults(), env: off)
-        m.select(.connect)
-        XCTAssertEqual(m.lock(.remote)?.target, .general)
-        XCTAssertNotNil(m.lock(.devices))
-        XCTAssertNil(model(defaults()).lock(.remote))
+        m.select(.remote)
+        XCTAssertEqual(m.pageLock?.target, .general)
+        m.select(.devices)
+        XCTAssertNotNil(m.pageLock)
+        m.select(.telegram)
+        XCTAssertNil(m.pageLock)
+        let open = model(defaults())
+        open.select(.remote)
+        XCTAssertNil(open.pageLock)
     }
 
     func testForceWebSanitizeAndToggle() {

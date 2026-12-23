@@ -13,7 +13,6 @@ struct AccountsSection: View {
             SetupHint(L.s("m4.acc.loginHint"))
         }
         .settingsFlash(model.flash == "accounts")
-        .onDisappear { model.leaveSetup(.agents) }
     }
 }
 
@@ -116,7 +115,6 @@ struct IntegrationsSection: View {
 
     var body: some View {
         @Bindable var gh = model.github
-        SectionLabel(L.s("set.int.github"))
         SetupGate(store: model.channels, channel: "ccm:gh-accounts") {
             if gh.rows.isEmpty { SetupHint(L.s("set.int.githubEmpty")) }
             ForEach(gh.rows) { row(gh, $0) }
@@ -131,7 +129,6 @@ struct IntegrationsSection: View {
             SetupNoteLine(desk: gh.desk)
         }
         .settingsFlash(model.flash == "github")
-        .onDisappear { gh.leave() }
     }
 
     private func row(_ gh: GitHubModel, _ a: GitHubRow) -> some View {

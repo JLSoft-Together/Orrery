@@ -8,6 +8,10 @@ struct AppearancePage: View {
     private var starsAvailable: Bool { ThemePicker.cards.filter { $0.keys.contains(model.theme.id.rawValue) }.contains(where: \.stars) }
 
     var body: some View {
+        if model.tab == "layout" { layout } else { themeTab }
+    }
+
+    @ViewBuilder private var themeTab: some View {
         SetGroup(L.s("mist.settings.palette")) {
             PaletteGrid(theme: model.theme, prefs: model.appearance)
                 .padding(.vertical, Space.md)
@@ -22,7 +26,11 @@ struct AppearancePage: View {
             }
             .help(L.s("mist.settings.modeHint"))
             .settingsFlash(model.flash == "mode")
+            background
         }
+    }
+
+    private var layout: some View {
         SetGroup(L.s("set2.group.size")) {
             SettingsRow(L.s("settings.zoom"), detail: L.s("settings.zoom.detail")) {
                 HStack(spacing: Space.md) {
@@ -48,11 +56,11 @@ struct AppearancePage: View {
             }
             .help(L.s("settings.codeFont.detail"))
             .settingsFlash(model.flash == "codeFont")
+            motionAndFooter
         }
-        SetAdvanced(model: model, page: .appearance) { advanced }
     }
 
-    @ViewBuilder private var advanced: some View {
+    @ViewBuilder private var motionAndFooter: some View {
         SettingsRow(L.s("settings.motion"), detail: L.s("set2.short.motion")) {
             Segmented(MotionMode.allCases.map { ($0, L.s("motion.\($0.rawValue)")) }, selection: Binding(
                 get: { model.theme.motion },
@@ -61,6 +69,13 @@ struct AppearancePage: View {
         }
         .help(L.s("settings.motion.detail"))
         .settingsFlash(model.flash == "motion")
+        SettingsRow(L.s("set.footerSys"), detail: L.s("set.footerSysHint")) {
+            KitSwitch(L.s("set.footerSys"), id: "settings-footer-sys", isOn: Bindable(model.appearance).footerSys)
+        }
+        .settingsFlash(model.flash == "footerSys")
+    }
+
+    @ViewBuilder private var background: some View {
         SettingsRow(L.s("mist.settings.clearTerm"), detail: L.s("mist.settings.clearTermHint")) {
             KitSwitch(L.s("mist.settings.clearTerm"), id: "settings-clear-term", isOn: Bindable(model.appearance).clearTerm)
         }
@@ -76,10 +91,6 @@ struct AppearancePage: View {
         }
         .help(L.s("themeV95.starsPanelsHint"))
         .settingsFlash(model.flash == "starsPanels")
-        SettingsRow(L.s("set.footerSys"), detail: L.s("set.footerSysHint")) {
-            KitSwitch(L.s("set.footerSys"), id: "settings-footer-sys", isOn: Bindable(model.appearance).footerSys)
-        }
-        .settingsFlash(model.flash == "footerSys")
     }
 
     private func fontField(_ kind: FontKind, selection: Binding<String>) -> some View {

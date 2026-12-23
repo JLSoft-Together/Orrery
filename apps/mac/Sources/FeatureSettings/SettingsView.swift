@@ -28,26 +28,40 @@ public struct SettingsNav: View {
             }
             SettingsSearchField(L.s("set.search"), query: $model.query, id: KeyFocus.settingsSearchID, onSubmit: { model.jumpFirst() })
                 .padding(.bottom, Space.sm)
-            ForEach(SettingsPage.allCases) { p in
-                let n = counts[p] ?? 0
-                ListRow(L.s(p.titleKey), selected: model.page == p && !searching, onTap: { model.select(p) }) {
-                    KitIcon(p.icon, size: .md, tone: model.page == p && !searching ? .primary : .tertiary)
-                } trailing: {
-                    if searching {
-                        KitText("\(n)", .small, tone: n > 0 ? .secondary : .tertiary)
-                            .monospacedDigit()
-                            .frame(minWidth: D.countMin, alignment: .trailing)
+            ScrollView(.vertical) {
+                VStack(alignment: .leading, spacing: Space.md) {
+                    ForEach(SettingsNavGroup.all) { group in
+                        VStack(alignment: .leading, spacing: Space.xxs) {
+                            KitText(L.s(group.titleKey), .caption, tone: .tertiary)
+                                .accessibilityAddTraits(.isHeader)
+                                .padding(.horizontal, Space.md)
+                                .kitID("text", "settings-group-\(group.titleKey)")
+                            ForEach(group.pages) { row($0, searching: searching, n: counts[$0] ?? 0) }
+                        }
                     }
                 }
-                .opacity(searching && n == 0 ? Dim.Button.disabled : 1)
-                .kitID("row", "settings-page-\(p.id)")
             }
-            Spacer(minLength: 0)
+            .scrollIndicators(.never)
         }
         .padding(.horizontal, Space.md)
         .padding(.vertical, back == nil ? Space.md : 0)
         .frame(width: D.navWidth)
         .frame(maxHeight: .infinity, alignment: .top)
+    }
+
+    private func row(_ p: SettingsPage, searching: Bool, n: Int) -> some View {
+        let on = model.page == p && !searching
+        return ListRow(L.s(p.titleKey), selected: on, onTap: { model.select(p) }) {
+            KitIcon(p.icon, size: .md, tone: on ? .primary : .tertiary)
+        } trailing: {
+            if searching {
+                KitText("\(n)", .small, tone: n > 0 ? .secondary : .tertiary)
+                    .monospacedDigit()
+                    .frame(minWidth: D.countMin, alignment: .trailing)
+            }
+        }
+        .opacity(searching && n == 0 ? Dim.Button.disabled : 1)
+        .kitID("row", "settings-page-\(p.id)")
     }
 }
 
@@ -59,20 +73,26 @@ public struct SettingsContent: View {
     }
 
     public var body: some View {
-        ScrollView(.vertical) {
-            VStack(alignment: .leading, spacing: D.sectionGap) {
-                if model.trimmedQuery.isEmpty {
-                    SetPageHeader(page: model.page)
-                    pageBody
-                } else {
-                    SettingsSearchResults(model: model)
+        VStack(spacing: 0) {
+            if model.trimmedQuery.isEmpty { head }
+            ScrollViewReader { proxy in
+                ScrollView(.vertical) {
+                    VStack(alignment: .leading, spacing: D.sectionGap) {
+                        if model.trimmedQuery.isEmpty {
+                            pageBody
+                        } else {
+                            SettingsSearchResults(model: model)
+                        }
+                    }
+                    .frame(maxWidth: D.column, alignment: .leading)
+                    .padding(.horizontal, D.columnMargin)
+                    .padding(.top, bodyTop)
+                    .padding(.bottom, Space.x3)
+                    .frame(maxWidth: .infinity)
+                    .id(Self.top)
                 }
+                .onChange(of: [model.page.id, model.tab]) { proxy.scrollTo(Self.top, anchor: .top) }
             }
-            .frame(maxWidth: D.column, alignment: .leading)
-            .padding(.horizontal, D.columnMargin)
-            .padding(.top, D.pagePadTop)
-            .padding(.bottom, Space.x3)
-            .frame(maxWidth: .infinity)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .overlay { if model.dialog != .pairPhone { RemoteAskCard(remote: model.remote) } }
@@ -82,6 +102,28 @@ public struct SettingsContent: View {
         .task(id: model.page) { await model.refreshPage() }
     }
 
+    private static let top = "settings-top"
+
+    private var showsTabs: Bool { !model.page.tabs.isEmpty && model.pageLock == nil }
+
+    private var bodyTop: CGFloat {
+        if !model.trimmedQuery.isEmpty { return D.pagePadTop }
+        return showsTabs ? Space.xl : D.sectionGap
+    }
+
+    private var head: some View {
+        VStack(alignment: .leading, spacing: Space.lg) {
+            SetPageHeader(page: model.page)
+            if showsTabs {
+                SettingsTabBar(model: model)
+            }
+        }
+        .frame(maxWidth: D.column, alignment: .leading)
+        .padding(.horizontal, D.columnMargin)
+        .padding(.top, D.pagePadTop)
+        .frame(maxWidth: .infinity)
+    }
+
     @ViewBuilder private var pageBody: some View {
         switch model.page {
         case .general: GeneralPage(model: model)
@@ -89,7 +131,9 @@ public struct SettingsContent: View {
         case .terminal: TerminalPage(model: model)
         case .agents: AgentsPage(model: model)
         case .notify: NotifyPage(model: model)
-        case .connect: ConnectPage(model: model)
+        case .remote: RemotePage(model: model)
+        case .telegram: TelegramPage(model: model)
+        case .devices: AndroidPage(model: model)
         case .shortcuts: ShortcutsPage(model: model)
         case .about: AboutPage(model: model)
         }

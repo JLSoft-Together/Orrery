@@ -26,7 +26,7 @@ final class SetupRemoteTests: XCTestCase {
             start: .object(["qr": .string("FAKE-QR-PAYLOAD"), "exp": .number(t0 + 600), "relay": .bool(false)]),
             cancel: .bool(true),
         ]
-        let r = await SetupRig(base.merging(extra) { _, b in b }, page: .connect)
+        let r = await SetupRig(base.merging(extra) { _, b in b }, page: .remote)
         r.model.remote.now = { [t0] in Date(timeIntervalSince1970: t0) }
         return r
     }

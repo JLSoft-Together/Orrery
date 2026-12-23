@@ -1,6 +1,6 @@
 export const meta = { id: 'settings-pages', group: 'settings', gate: 'G10', platforms: ['mac'], budgetMs: 30000 }
 
-const PAGES = ['general', 'appearance', 'terminal', 'agents', 'notify', 'connect', 'shortcuts', 'about']
+const PAGES = ['general', 'appearance', 'terminal', 'notify', 'shortcuts', 'remote', 'telegram', 'devices', 'agents', 'about']
 
 export async function run({ app, expect }) {
   await app.key('Cmd+,')
@@ -11,10 +11,10 @@ export async function run({ app, expect }) {
     await app.waitFor({ id: 'kit.text.settings-title', visible: true })
   }
   await app.click('kit.row.settings-page-appearance')
-  await app.waitFor({ id: 'kit.button.settings-advanced-appearance', count: 1 })
-  await app.scroll('kit.text.settings-title', { to: 'kit.button.settings-advanced-appearance' })
-  await app.waitFor({ id: 'kit.button.settings-advanced-appearance', visible: true })
-  await app.click('kit.button.settings-advanced-appearance')
+  await app.waitFor({ id: 'kit.tab.settings-layout', visible: true })
+  await app.click('kit.tab.settings-layout')
+  await app.waitFor({ id: 'kit.switch.settings-stars', hidden: true })
+  await app.click('kit.tab.settings-theme')
   await app.waitFor({ id: 'kit.switch.settings-stars', count: 1 })
   await app.key('Escape')
   await app.waitFor({ id: 'kit.row.settings-page-general', hidden: true })

@@ -38,7 +38,7 @@ struct PrefFlagRow: View {
 
     var body: some View {
         if let d = PrefDefs.def(id) {
-            SettingsRow(L.s(d.label), detail: PrefText.short(d)) {
+            SettingsRow(L.s(d.label), detail: PrefText.short(d), stacks: true) {
                 KitSwitch(L.s(d.label), id: d.fieldID, isOn: Binding(
                     get: { model.prefs.flag(id) },
                     set: { model.prefs.setFlag(id, $0) }
@@ -58,7 +58,7 @@ struct PrefChoiceRow: View {
 
     var body: some View {
         if let d = PrefDefs.def(id), case .choice(let list, _) = d.kind {
-            SettingsRow(L.s(d.label), detail: PrefText.short(d)) {
+            SettingsRow(L.s(d.label), detail: PrefText.short(d), stacks: true) {
                 Segmented(list.map { ($0, label($0)) }, selection: Binding(
                     get: { model.prefs.choice(id) },
                     set: { model.prefs.setChoice(id, $0) }
@@ -77,7 +77,7 @@ struct PrefCountRow: View {
 
     var body: some View {
         if let d = PrefDefs.def(id), case .count(let list, _) = d.kind {
-            SettingsRow(L.s(d.label), detail: PrefText.short(d)) {
+            SettingsRow(L.s(d.label), detail: PrefText.short(d), stacks: true) {
                 Segmented(list.map { ($0, label($0)) }, selection: Binding(
                     get: { model.prefs.count(id) },
                     set: { model.prefs.setCount(id, $0) }

@@ -38,8 +38,8 @@ final class SetupSceneTests: XCTestCase {
 
     func testGitHub() async {
         await SceneHarness.run(spec("setup-github", 260)) { _, _ in
-            let m = await model(.connect)
-            return SetGroup(L.s("set2.advanced")) { IntegrationsSection(model: m) }.padding(Space.xl)
+            let m = await model(.agents)
+            return SetGroup(L.s("set.int.github")) { IntegrationsSection(model: m) }.padding(Space.xl)
         }
     }
 
@@ -47,22 +47,75 @@ final class SetupSceneTests: XCTestCase {
         SceneSpec(id: id, longText: true, width: 800, height: height, themes: [.orreryLight, .orreryDark])
     }
 
-    func testConnectPage() async {
-        await SceneHarness.run(sheetSpec("connect-page", 720)) { _, _ in
-            let m = await model(.connect)
+    func testRemotePage() async {
+        await SceneHarness.run(sheetSpec("remote-page", 720)) { _, _ in
+            let m = await model(.remote)
             return SettingsContent(model: m)
         }
     }
 
-    func testConnectPageNothingPaired() async {
-        let extra: [String: JSONValue] = [
-            "ccm:remote-status": .object(["enabled": .bool(false), "devices": .array([])]),
-            "ccm:telegram-state": .object(["configured": .bool(false)]),
-            "ccm:dev-snapshot": .object(["devices": .array([])]),
-            "ccm:gh-accounts": .object(["accounts": .array([])]),
-        ]
-        await SceneHarness.run(spec("connect-page-empty", 720)) { _, _ in
-            let m = await model(.connect, extra)
+    func testRemoteAwayAndShare() async {
+        for tab in ["away", "share", "security"] {
+            await SceneHarness.run(spec("remote-\(tab)", 720)) { _, _ in
+                let m = await model(.remote)
+                m.setTab(tab)
+                return SettingsContent(model: m)
+            }
+        }
+    }
+
+    func testTelegramPage() async {
+        for tab in ["bot", "times", "routes", "templates"] {
+            await SceneHarness.run(sheetSpec("telegram-\(tab)", 720)) { _, _ in
+                let m = await model(.telegram, ["ccm:telegram-state": pageState()])
+                m.setTab(tab)
+                return SettingsContent(model: m)
+            }
+        }
+    }
+
+    func testTelegramPageNoBot() async {
+        await SceneHarness.run(spec("telegram-nobot", 420)) { _, _ in
+            let m = await model(.telegram, ["ccm:telegram-state": .object(["configured": .bool(false)])])
+            return SettingsContent(model: m)
+        }
+    }
+
+    func testAgentsNotifyAppearanceTabs() async {
+        let pages: [(SettingsPage, [String])] = [(.agents, ["session", "accounts", "hooks"]), (.notify, ["events", "quiet", "remind", "push"]), (.appearance, ["theme", "layout"])]
+        for (page, tabs) in pages {
+            for tab in tabs {
+                await SceneHarness.run(sheetSpec("tab-\(page.id)-\(tab)", 720)) { _, _ in
+                    let m = await model(page)
+                    m.setTab(tab)
+                    return SettingsContent(model: m)
+                }
+            }
+        }
+    }
+
+    func testNarrowTabBar() async {
+        await SceneHarness.run(SceneSpec(id: "tab-narrow", longText: true, width: 420, height: 320, themes: [.orreryDark])) { _, _ in
+            let m = await model(.telegram, ["ccm:telegram-state": pageState()])
+            return SettingsContent(model: m)
+        }
+    }
+
+    private func pageState() -> JSONValue {
+        .object([
+            "configured": .bool(true), "bot": .string("DemoBot"), "enabled": .bool(true), "receiving": .bool(true), "owner": .object(["name": .string("Demo")]),
+            "routes": .array([.object(["project": .string("/work/demo"), "chatId": .string("-100"), "threadId": .number(7), "broken": .bool(false)])]),
+            "quiet": .object(["enabled": .bool(true), "from": .string("22:00"), "to": .string("07:00")]),
+            "summary": .object(["enabled": .bool(true), "at": .string("21:00")]),
+            "brief": .object(["morning": .bool(true), "hours": .number(2)]),
+            "templates": .array([.object(["id": .string("t1"), "label": .string("Go"), "text": .string("Continue")])]),
+        ])
+    }
+
+    func testRemotePageNothingPaired() async {
+        let extra: [String: JSONValue] = ["ccm:remote-status": .object(["enabled": .bool(false), "devices": .array([])])]
+        await SceneHarness.run(spec("remote-page-empty", 720)) { _, _ in
+            let m = await model(.remote, extra)
             return SettingsContent(model: m)
         }
     }
@@ -154,13 +207,9 @@ final class SetupSceneTests: XCTestCase {
         await teleScene("tele-done", teleState(configured: true, owner: true, receiving: true))
     }
 
-    func testTelegramMore() async {
-        await teleScene("tele-more", teleState(configured: true, owner: true), height: 720) { $0.teleSheet.more = true }
-    }
-
     func testPhones() async {
         await SceneHarness.run(spec("setup-phones", 900)) { _, _ in
-            let m = await model(.connect)
+            let m = await model(.remote)
             return SetGroup(L.s("set2.group.remote")) { RemoteSection(model: m) }.padding(Space.xl)
         }
     }
@@ -186,9 +235,12 @@ final class SetupSceneTests: XCTestCase {
             ])]),
         ]
         await SceneHarness.run(spec("setup-remote-extras", 1150)) { _, _ in
-            let m = await model(.connect, extra)
+            let m = await model(.remote, extra)
             m.remote.sharePanes = { [SharePane(key: "k1", agent: "claude", title: "demo")] }
-            return VStack(alignment: .leading, spacing: Space.lg) { RemoteExtraGroups(model: m) }.padding(Space.xl)
+            return VStack(alignment: .leading, spacing: Space.lg) {
+                RemoteAwayGroups(model: m)
+                RemoteShareGroups(model: m)
+            }.padding(Space.xl)
         }
     }
 
@@ -201,14 +253,14 @@ final class SetupSceneTests: XCTestCase {
             "templates": .array([.object(["id": .string("t1"), "label": .string("Go"), "text": .string("Continue")])]),
         ])
         await SceneHarness.run(spec("setup-telegram-extras", 620)) { _, _ in
-            let m = await model(.connect, ["ccm:telegram-state": state])
+            let m = await model(.telegram, ["ccm:telegram-state": state])
             return SetGroup(L.s("set.tele.title")) { TelegramExtras(model: m) }.padding(Space.xl)
         }
     }
 
     func testRaiseConfirm() async {
         await SceneHarness.run(spec("setup-phone-raise", 700)) { _, _ in
-            let m = await model(.connect)
+            let m = await model(.remote)
             await m.remote.setRole(m.remote.phones[1], .full)
             return SettingsContent(model: m)
         }

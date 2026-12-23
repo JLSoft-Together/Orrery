@@ -68,3 +68,17 @@ Thấy khi làm, Windows nên kiểm (con chỉ đọc code, chưa chạy):
 3. `loop`: đường cũ báo lại nhiều lần trong một đợt (test mac đo được 15 và 26 lần). Bản sửa: `check_loop_episodes`.
 4. `shellDone` có trong Settings nhưng không thấy chỗ gọi; `agentShim` chưa đọc pref.
 5. Hai lint đỏ ở `pane_sync.rs` vẫn còn (nay là dòng 33 tới 35 và 54).
+
+## Đợt mac 24/12 (gói D1, nằm trên `d6136442d`)
+
+- Mac đã có Cài đặt chia tab, trang Điện thoại / Telegram / Android riêng, `ccm.workspace.maxPanes`. `apps/core` không đổi ở gói này.
+- E2E dùng chung: `lib/sandbox.mjs` thử xoá thư mục tạm lại tối đa 10 lần, vì app còn ghi file lúc đang đóng.
+- `npm run qa` còn đúng 2 lint đỏ, đều ở `pane_sync.rs`.
+
+## Phát hành (làm ở máy Windows)
+
+Kiểm bằng `gh` ngày 24/12:
+1. `desktop.yml` tải `orrery-remote.apk` từ release `remote-apk-v<version>`. Release `remote-apk-v5.0.0` chưa có, thiếu thì job build dừng. Phải tạo release này trước.
+2. Repo chỉ có secret `MAC_SIGN_P12_BASE64`, `MAC_SIGN_P12_PASSWORD`. Chưa có `ANDROID_KEYSTORE_B64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD` nên CI không tự ký APK: build và ký trên máy, rồi tải lên tay.
+3. CI hay thiếu máy macOS: job bị huỷ sau 15 phút với "The job was not acquired by Runner", không phải lỗi code. Bước đóng dmg gặp vậy thì chạy lại job.
+4. Trước khi phát hành: chạy test Windows cho core đã đổi (các mục "chưa build trên Windows" ở trên) và sửa 2 lint ở `pane_sync.rs`.

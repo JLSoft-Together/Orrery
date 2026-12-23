@@ -34,7 +34,7 @@ public final class CoreLifecycle {
                 CoreLog.adoptLoginShellPath()
                 let host: CoreHost
                 do throws(CoreBootError) {
-                    host = try await CoreHost.prepare(version: version, args: args, env: env)
+                    host = try await CoreHost.prepare(version: version, args: args, env: env, keychain: CoreEnv.keychain(CoreEnv.identity, env: ProcessInfo.processInfo.environment))
                 } catch {
                     return .failure(error)
                 }

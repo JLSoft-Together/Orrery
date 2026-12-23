@@ -6,10 +6,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private let controller = AppController()
 
     func applicationWillFinishLaunching(_ notification: Notification) {
-        controller.acquireInstance()
+        controller.prepareLaunch()
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        controller.acquireInstance()
         controller.launch()
     }
 

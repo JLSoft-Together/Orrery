@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { mkdtempSync, writeFileSync, utimesSync, rmSync } from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
-import { parseArgs, sameFile } from './mac-core.mjs'
+import { cacheKey, parseArgs, sameFile } from './mac-core.mjs'
 
 test('parseArgs builds the arch Xcode is building, not the arch of this machine', () => {
   const env = { CONFIGURATION: 'Release', NATIVE_ARCH_ACTUAL: 'arm64' }
@@ -37,5 +37,26 @@ test('sameFile skips a copy only when the target is as new and as big', () => {
   assert.equal(sameFile(a, b), true)
   writeFileSync(b, 'xy')
   assert.equal(sameFile(a, b), false)
+  rmSync(dir, { recursive: true, force: true })
+})
+
+test('cacheKey changes with the channel, the updater keys and the version file', () => {
+  const dir = mkdtempSync(path.join(os.tmpdir(), 'mac-key-'))
+  const version = path.join(dir, 'version.json')
+  writeFileSync(version, '{"version":"5.0.0"}')
+  const key = (env = {}) => cacheKey({ files: [], lock: 'l', rustc: 'r', release: true, archs: ['arm64'], env, version })
+  const plain = key()
+  assert.equal(key({ ORRERY_CHANNEL: '', ORRERY_UPDATER_PUBKEY_STABLE: '' }), plain)
+  const seen = [
+    plain,
+    key({ ORRERY_CHANNEL: 'preview' }),
+    key({ ORRERY_CHANNEL: 'stable' }),
+    key({ ORRERY_UPDATER_PUBKEY_PREVIEW: 'k' }),
+    key({ ORRERY_UPDATER_PUBKEY_STABLE: 'k' }),
+    key({ ORRERY_UPDATER_PUBKEY_STABLE: 'k2' }),
+  ]
+  writeFileSync(version, '{"version":"5.0.1"}')
+  seen.push(key())
+  assert.equal(new Set(seen).size, seen.length)
   rmSync(dir, { recursive: true, force: true })
 })

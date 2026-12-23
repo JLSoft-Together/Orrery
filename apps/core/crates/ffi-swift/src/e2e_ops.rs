@@ -216,7 +216,7 @@ mod tests {
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         let env = HashMap::from([("CCM_DATA_DIR".to_owned(), dir.to_string_lossy().into_owned())]);
-        let h = rt().block_on(crate::handle::core_prepare_env(HostConfigDto { version: "9.9.9".into(), args: vec![] }, env, false)).unwrap();
+        let h = rt().block_on(crate::handle::core_prepare_env(HostConfigDto { version: "9.9.9".into(), args: vec![] }, env, false, crate::handle::KeychainDto::Memory)).unwrap();
         (h, dir)
     }
 

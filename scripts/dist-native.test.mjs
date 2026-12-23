@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
-import { MAC_ARCHS, PACKAGER_VERSION, assetNameOk, buildKeyEnv, channelInfo, codesignPlan, dmgLayoutScript, dmgName, feedFragment, feedUrl, installerName, isAdhoc, jobs, legacyMatches, localFeed, packagerVersionOk, parseArgs, plan, platformEntry, renderInstaller, renderPackager, signingPlan, updaterKeyEnv, winPackagerVars } from './dist-native.mjs'
+import { MAC_ARCHS, PACKAGER_VERSION, assetNameOk, buildKeyEnv, channelInfo, codesignPlan, dmgLayoutScript, dmgName, feedFragment, feedUrl, installerName, isAdhoc, jobs, legacyMatches, localFeed, packagerVersionOk, parseArgs, plan, platformEntry, renderInstaller, renderPackager, signingPlan, toolEnv, updaterKeyEnv, winPackagerVars } from './dist-native.mjs'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 
@@ -290,4 +290,31 @@ test('hooks: autostart survives the Tauri uninstall and points at the native exe
   assert.match(post, /\$OrreryLegacyDir != ""\n\s+StrCpy \$R0 '"\$INSTDIR\\\$\{MAINBINARYNAME\}\.exe" --hidden'/)
   const un = hooks.slice(hooks.indexOf('!macro NSIS_HOOK_POSTUNINSTALL'))
   assert.match(un, /'\$INSTDIR\\\$\{MAINBINARYNAME\}\.exe --hidden'/)
+})
+
+test('the archive step gives Xcode the same channel and keys as the core step', () => {
+  const saved = { ...process.env }
+  Object.assign(process.env, { ORRERY_UPDATER_PUBKEY_PREVIEW: 'pub', ORRERY_UPDATER_KEY: 'secret' })
+  try {
+    const { steps } = plan({ os: 'mac', channel: 'preview', previewN: 1, archs: MAC_ARCHS, dry: true }, '4.1.1')
+    const core = steps.find((s) => s.id === 'core')
+    for (const s of steps.filter((x) => x.id === 'archive')) {
+      assert.equal(s.env.ORRERY_CHANNEL, core.env.ORRERY_CHANNEL)
+      assert.equal(s.env.ORRERY_UPDATER_PUBKEY_PREVIEW, 'pub')
+      assert.ok(s.args.includes('ORRERY_CHANNEL=preview') && s.args.includes('ORRERY_UPDATER_PUBKEY_PREVIEW=pub'))
+      assert.ok(!s.args.some((a) => a.includes('secret')))
+    }
+  } finally {
+    for (const k of ['ORRERY_UPDATER_PUBKEY_PREVIEW', 'ORRERY_UPDATER_KEY']) {
+      if (saved[k] === undefined) delete process.env[k]
+      else process.env[k] = saved[k]
+    }
+  }
+})
+
+test('release tools never see the e2e switch', () => {
+  const env = toolEnv({ ORRERY_CHANNEL: 'stable' }, { ORRERY_E2E: '1', PATH: '/bin', HOME: '/h' })
+  assert.equal('ORRERY_E2E' in env, false)
+  assert.equal(env.ORRERY_CHANNEL, 'stable')
+  assert.equal(env.HOME, '/h')
 })

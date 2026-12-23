@@ -60,6 +60,27 @@ final class RelaunchTests: XCTestCase {
         XCTAssertEqual(log.spawned.count, 1)
     }
 
+    func testAMovedAppReopensFromApplicationsAndTrashesTheOriginalOnlyWhenTheQuitGoesOn() {
+        _ = NSApplication.shared
+        let log = Log()
+        let env = FakeMoveEnv()
+        let controller = AppController()
+        controller.relaunch = intent(log)
+        let target = URL(fileURLWithPath: "/Applications/Orrery.app")
+        XCTAssertFalse(controller.armMove(to: URL(fileURLWithPath: "/tmp/x"), env: env, pid: 42, vars: [:]))
+        XCTAssertTrue(controller.armMove(to: target, env: env, pid: 42, vars: [:]))
+        controller.settleQuit(false)
+        controller.relaunch.quitApproved()
+        XCTAssertTrue(log.spawned.isEmpty)
+        XCTAssertTrue(env.log.isEmpty)
+        XCTAssertTrue(controller.armMove(to: target, env: env, pid: 42, vars: [:]))
+        XCTAssertTrue(env.log.isEmpty)
+        controller.relaunch.quitApproved()
+        XCTAssertEqual(log.spawned.map(\.arguments), [["-c", Relaunch.script, "orrery-relaunch", "42", "/Applications/Orrery.app"]])
+        XCTAssertEqual(env.log.count, 1)
+        XCTAssertTrue(env.log[0].hasPrefix("rename /Users/me/Downloads/Orrery.app -> /Users/me/.Trash/"))
+    }
+
     func testHostRestartRequestTakesTheRestartHook() async {
         final class Calls: @unchecked Sendable {
             var all: [String] = []

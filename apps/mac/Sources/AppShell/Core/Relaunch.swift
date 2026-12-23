@@ -54,17 +54,27 @@ struct RelaunchIntent {
 
     var possible: Bool { command() != nil }
 
+    private var moved: (command: RelaunchCommand, opened: () -> Void)?
+
     mutating func arm() {
+        armed = true
+    }
+
+    mutating func arm(_ command: RelaunchCommand, opened: @escaping () -> Void) {
+        moved = (command, opened)
         armed = true
     }
 
     mutating func cancel() {
         armed = false
+        moved = nil
     }
 
     mutating func quitApproved() {
         guard armed else { return }
-        armed = false
-        if let command = command() { _ = spawn(command) }
+        let moved = moved
+        cancel()
+        guard let command = moved?.command ?? command(), spawn(command) else { return }
+        moved?.opened()
     }
 }

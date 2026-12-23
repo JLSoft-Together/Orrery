@@ -104,6 +104,17 @@ fn migrate_hooks(settings: &mut Obj, data_dir: &Path, next: &str) -> usize {
     n
 }
 
+fn backup_of(file: &Path) -> PathBuf {
+    let mut name = file.as_os_str().to_owned();
+    name.push(claude::BACKUP_SUFFIX);
+    PathBuf::from(name)
+}
+
+fn link_target(file: &Path) -> PathBuf {
+    let linked = cfg!(unix) && std::fs::symlink_metadata(file).is_ok_and(|m| m.file_type().is_symlink());
+    linked.then(|| std::fs::canonicalize(file).ok()).flatten().unwrap_or_else(|| file.to_path_buf())
+}
+
 pub fn migrate(file: &Path, data_dir: &Path, statusline: Option<&str>, hook: Option<&str>) -> Value {
     let text = match std::fs::read(file) {
         Ok(b) => String::from_utf8_lossy(&b).into_owned(),
@@ -128,7 +139,8 @@ pub fn migrate(file: &Path, data_dir: &Path, statusline: Option<&str>, hook: Opt
         return json!({"result": "none", "statusLine": false, "hooks": 0});
     }
     let out = diff::format_settings(&Value::Object(settings), &text);
-    let result = if claude::write_atomic(file, &out, true) { "ok" } else { "failed" };
+    let kept = std::fs::copy(file, backup_of(file)).is_ok();
+    let result = if kept && claude::write_atomic(&link_target(file), &out, false) { "ok" } else { "failed" };
     json!({"result": result, "statusLine": line, "hooks": hooks})
 }
 
@@ -145,5 +157,26 @@ mod tests {
         assert_eq!(migrated(&format!("\"{bin}/hook-bridge.cmd\""), data, "hook-bridge", "\"N\" hook-bridge").unwrap(), "\"N\" hook-bridge");
         assert!(migrated(&format!("\"{bin}/hook-bridge.cmdx\""), data, "hook-bridge", "N").is_none());
         assert!(migrated("node \"/other/hook-bridge.mjs\"", data, "hook-bridge", "N").is_none());
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_linked_settings_file_stays_a_link_and_its_target_gets_the_new_command() {
+        let root = std::env::temp_dir().join(format!("orrery-bridge-link-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&root);
+        let (home, dots, data) = (root.join("claude"), root.join("dotfiles"), root.join("ccm"));
+        for d in [&home, &dots] {
+            std::fs::create_dir_all(d).unwrap();
+        }
+        let (link, target) = (home.join("settings.json"), dots.join("settings.json"));
+        let old = format!("node \"{}/statusline-bridge.mjs\"", slashes(&crate::util::path_str(&data.join("bin"))));
+        std::fs::write(&target, json!({"statusLine": {"type": "command", "command": old}}).to_string()).unwrap();
+        std::os::unix::fs::symlink("../dotfiles/settings.json", &link).unwrap();
+        let out = migrate(&link, &data, Some("\"N\" statusline-bridge"), None);
+        assert_eq!(out["result"], "ok");
+        assert!(std::fs::symlink_metadata(&link).unwrap().file_type().is_symlink());
+        assert!(std::fs::read_to_string(&target).unwrap().contains("\\\"N\\\" statusline-bridge"));
+        assert_eq!(std::fs::read_dir(&dots).unwrap().count(), 1);
+        let _ = std::fs::remove_dir_all(root);
     }
 }

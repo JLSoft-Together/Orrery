@@ -8,9 +8,9 @@ public final class CoreHost: Sendable {
         self.handle = handle
     }
 
-    public static func prepare(version: String, args: [String], env: [String: String] = [:]) async throws(CoreBootError) -> CoreHost {
+    public static func prepare(version: String, args: [String], env: [String: String] = [:], keychain: KeychainDto = .memory) async throws(CoreBootError) -> CoreHost {
         do {
-            return CoreHost(handle: try await corePrepareEnv(cfg: HostConfigDto(version: version, args: args), env: env, inherit: true))
+            return CoreHost(handle: try await corePrepareEnv(cfg: HostConfigDto(version: version, args: args), env: env, inherit: true, keychain: keychain))
         } catch {
             throw CoreBootError(error)
         }

@@ -1,4 +1,5 @@
 import Foundation
+@preconcurrency import OrreryFFI
 import Synchronization
 
 public enum CoreIdentity: Sendable, Equatable {
@@ -24,6 +25,11 @@ public enum CoreEnv {
     public static func identity(releaseBuild: Bool, bundleId: String?, env: [String: String]) -> CoreIdentity {
         guard releaseBuild, let bundleId, releaseBundles.contains(bundleId), SourceFactory.kind(env) == .core else { return .dev }
         return testMarks.contains { filled(env, $0) != nil } ? .dev : .real
+    }
+
+    public static func keychain(_ identity: CoreIdentity, env: [String: String] = [:]) -> KeychainDto {
+        if identity == .real { return .real }
+        return testMarks.contains { filled(env, $0) != nil } ? .memory : .isolated
     }
 
     public static func claim(_ id: CoreIdentity) {

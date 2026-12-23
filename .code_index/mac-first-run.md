@@ -16,5 +16,19 @@ Bất biến:
 - Dev: `claim` ghi env của tiến trình lúc mở app, trước khi có core, vì keyring và `core-desk/accounts` đọc thẳng env. Env trỏ vào `ccm`, 4317 hoặc keyring `Orrery` bị thay bằng giá trị Dev. Real không ghi env để pane con không thừa hưởng danh tính thật.
 - Thứ tự ở Real: khoá instance (4.1 đang chạy thì báo và thoát), cổng (deadline 3 s), sao lưu, đọc cài đặt cũ, rồi mới dựng `ThemeStore` (zoom ghi vào data dir) và core. Lỗi thì hộp thoại rồi thoát.
 - Bản mới dùng cùng bundle id với 4.1: `InstancePolicy.legacyRunning` bỏ qua chính mình và app có `OrreryFullVersion`. App bị thay tại chỗ khi 4.1 còn chạy thì socket Tauri bắt được. Chỉ Real giữ socket đó (`hold_legacy_socket`).
-- `migrate_bridges` ghi đường dẫn app vào `settings.json` của Claude, nên chỉ chạy khi app nằm ở Applications, hoặc user đã được hỏi chuyển mà app không nằm trong dmg / AppTranslocation. Có `CCM_DATA_DIR` thì không migrate, không nhập.
+- `migrate_bridges` đổi lệnh hook cũ trong `settings.json` của Claude sang bản chép `ccm/bin/orrery-bridge` trong data dir (không phải đường dẫn app). `settings.json` là symlink thì ghi vào file đích, giữ symlink (`core-desk/src/bridge/install.rs::link_target`, chỉ unix). Chỉ chạy khi app nằm ở Applications, hoặc user đã được hỏi chuyển mà app không nằm trong dmg / AppTranslocation. Có `CCM_DATA_DIR` thì không migrate, không nhập.
 - File `origin` của WebKit: scheme, host, port, lặp 2 lần (top + client), chuỗi = u32 LE độ dài + 1 byte latin1. Ưu tiên cổng đang dùng, sau đó origin 127.0.0.1 có nhiều key nhất. Store hỏng thì lần mở sau thử lại.
+- `legacy_values(data_dir, web)` trả `LegacyPick`: đã nhập thì lấy `prefs.json`; có marker `webstorage-imported` thì chỉ tin store WebKit (không có thì `Unreadable`, giữ cờ seed để lần sau thử lại); chưa có marker thì export rồi mới tới store.
+- `acquireInstance` chạy ở đầu `applicationDidFinishLaunching` (sau sự kiện GetURL lúc mở app), kèm link đang chờ vào `args` để Rust chuyển cho bản đang chạy. `prepareLaunch` ở `applicationWillFinishLaunching` chỉ `claimIdentity` + `links.install`.
+
+## Keychain
+
+| File | Vai trò |
+|---|---|
+| `host-core/src/keychain.rs` | `VaultBridge` (HostBridge chỉ có keychain), `KeychainScope {Memory, Isolated, Real}`, `claim`, `install`, `install_os`, `isolated_service` |
+| `host-core/src/facade.rs` | `prepare_secured(cfg, scope, service)`: `claim` rồi `prepare` rồi gắn bridge, trước `attach` / `boot` |
+| `ffi-swift/src/handle.rs` | `KeychainDto`; `core_prepare` luôn `Memory`, `core_prepare_env` nhận tham số |
+| `OrreryBridge/CoreEnv.swift` | `keychain(identity)`: Real thành `.real`, còn lại `.isolated`. `CoreHost.prepare` mặc định `.memory` (test) |
+
+- `Real`: service `Orrery`, giải mã được token 4.1 qua `legacy::source()`. `Isolated`: `isolate_keyring` trước mọi lệnh keyring, service không bao giờ là `Orrery`, không đọc profile Electron. `Memory`: không chạm keychain hệ thống.
+- Keychain bị từ chối: `available` false, seal / unseal trả lỗi, không xoá mục nào; `secret_store` thử lại sau 60 s.

@@ -48,12 +48,28 @@ pub fn import_entries(prefs: &Prefs, data_dir: &Path, entries: Entries) -> Impor
     }
 }
 
-pub fn legacy_values(data_dir: &Path, web: Entries) -> Option<Entries> {
+#[derive(Debug, PartialEq, Eq)]
+pub enum LegacyPick {
+    Values(Entries),
+    Nothing,
+    Unreadable,
+}
+
+pub fn legacy_values(data_dir: &Path, web: Option<Entries>) -> LegacyPick {
     if imported(data_dir) {
-        return Some(core_prefs::load(data_dir).doc.values);
+        return LegacyPick::Values(core_prefs::load(data_dir).doc.values);
     }
-    let export = std::fs::read_to_string(data_dir.join(webstorage::EXPORT_FILE)).ok().and_then(|t| webstorage::read_export(&t));
-    [export, Some(webstorage::keep_ccm(web))].into_iter().flatten().find(|m| !m.is_empty())
+    let readable = web.is_some();
+    let web = web.map(webstorage::keep_ccm).filter(|m| !m.is_empty());
+    if data_dir.join(webstorage::MARKER_FILE).exists() {
+        return web.map_or(LegacyPick::Unreadable, LegacyPick::Values);
+    }
+    let export = std::fs::read_to_string(data_dir.join(webstorage::EXPORT_FILE)).ok().and_then(|t| webstorage::read_export(&t)).filter(|m| !m.is_empty());
+    match export.or(web) {
+        Some(values) => LegacyPick::Values(values),
+        None if readable => LegacyPick::Nothing,
+        None => LegacyPick::Unreadable,
+    }
 }
 
 #[derive(Debug, PartialEq, Eq)]
@@ -263,17 +279,38 @@ mod tests {
     #[test]
     fn legacy_values_come_from_prefs_then_the_export_then_the_web_store() {
         let data = tmp("values");
-        assert!(legacy_values(&data, Entries::new()).is_none());
-        assert!(legacy_values(&data, map(&[("token", "x")])).is_none());
+        assert_eq!(legacy_values(&data, Some(Entries::new())), LegacyPick::Nothing);
+        assert_eq!(legacy_values(&data, Some(map(&[("token", "x")]))), LegacyPick::Nothing);
+        assert_eq!(legacy_values(&data, None), LegacyPick::Unreadable);
         let web = map(&[("ccm.locale", "vi"), ("token", "x")]);
-        assert_eq!(legacy_values(&data, web.clone()), Some(map(&[("ccm.locale", "vi")])));
+        assert_eq!(legacy_values(&data, Some(web.clone())), picked("vi"));
         std::fs::write(data.join(webstorage::EXPORT_FILE), r#"{"local":{"ccm.locale":"en"}}"#).unwrap();
-        assert_eq!(legacy_values(&data, web.clone()), Some(map(&[("ccm.locale", "en")])));
+        assert_eq!(legacy_values(&data, Some(web.clone())), picked("en"));
         assert!(!data.join("prefs.json").exists());
         let prefs = Prefs::open(&data).unwrap();
         assert_eq!(import_entries(&prefs, &data, map(&[("ccm.locale", "fr")])), ImportStep::Done { added: 1, rejected: 0 });
         prefs.flush().unwrap();
-        assert_eq!(legacy_values(&data, web), Some(map(&[("ccm.locale", "fr")])));
+        assert_eq!(legacy_values(&data, Some(web)), picked("fr"));
+        assert_eq!(legacy_values(&data, None), picked("fr"));
+        let _ = std::fs::remove_dir_all(data);
+    }
+
+    fn picked(locale: &str) -> LegacyPick {
+        LegacyPick::Values(map(&[("ccm.locale", locale)]))
+    }
+
+    #[test]
+    fn an_export_counts_only_until_it_was_imported_whatever_the_store_says() {
+        let data = tmp("marker");
+        std::fs::write(data.join(webstorage::EXPORT_FILE), r#"{"local":{"ccm.locale":"en"}}"#).unwrap();
+        let web = || Some(map(&[("ccm.locale", "vi")]));
+        assert_eq!(legacy_values(&data, web()), picked("en"));
+        assert_eq!(legacy_values(&data, None), picked("en"));
+        webstorage::mark_done(&data);
+        assert_eq!(legacy_values(&data, web()), picked("vi"));
+        assert_eq!(legacy_values(&data, None), LegacyPick::Unreadable);
+        assert_eq!(legacy_values(&data, Some(Entries::new())), LegacyPick::Unreadable);
+        assert!(!data.join("prefs.json").exists());
         let _ = std::fs::remove_dir_all(data);
     }
 }

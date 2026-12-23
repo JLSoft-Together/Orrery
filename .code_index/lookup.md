@@ -11,7 +11,7 @@
 | Thêm tool MCP `orrery` | `apps/core/crates/core-desk/src/mcp/tools.json`, handler `mcp/t_*.rs` (vd `t_todo.rs`), `apps/core/crates/host-core/src/mcp.rs::WorkspaceBridge` |
 | Deep link, cửa sổ chính, thu nhỏ | `apps/core/crates/host-core/src/links.rs::handle`, `apps/win/src/window/bounds.rs` |
 | Env / cổng / app key | `apps/core/crates/core-serve/src/config.rs::ServeConfig`, `apps/core/crates/host-core/src/config.rs::ShellConfig`, `docs/env.md` |
-| Keychain, vault | `apps/core/crates/host-core/src/vault.rs`, `apps/core/crates/core-desk/src/keychain.rs` |
+| Keychain, vault | `apps/core/crates/host-core/src/vault.rs`, `keychain.rs` (mac), `apps/core/crates/core-desk/src/keychain.rs` |
 | Cập nhật app, updater native, đóng gói | `host-core/src/update.rs` + `update/*` (`host-core-update.md`), `scripts/dist-native.mjs` |
 
 ## Terminal, quan sát, toast, tray

@@ -34,3 +34,8 @@ Lỗi thấy khi review mac, Windows có cùng cách làm, cần kiểm:
 1. Telegram: mất mạng khi `ccm:telegram-check-token` thì báo nhầm là token sai. Chỉ mã `token` mới là token sai.
 2. Telegram: chưa chọn nhóm nhận thì `ccm:telegram-test` trả `ok` mà không gửi gì (`core-desk/src/telegram/discover.rs:53`). Đừng báo "đã gửi tin thử".
 3. `apps/win/src/vm/core_source.rs:242` gọi `host_core::disk::start`, trong khi `native_start.rs` đã gọi khi boot. Lần hai chỉ in "[disk] map already managed", nhưng `organize::start` chạy hai lần. Nên bỏ dòng ở win.
+
+Thêm ở gói A6:
+4. `prefs_boot.rs::read_windows` ưu tiên `webstorage-export.json` dù đã có `webstorage-imported`: máy từng dùng Electron 3.5+ sẽ nhập cài đặt cũ, bỏ qua thay đổi trong 4.x. Mac đã sửa ở `prefs_boot_import.rs::legacy_values`; Windows chưa.
+5. `apps/win/src/host/keychain.rs::WinBridge` trùng `host_core::keychain::VaultBridge` (mới). Nên dùng bản core.
+6. `core-desk/src/bridge/install.rs::migrate` giờ sao lưu riêng rồi mới ghi, ghi theo symlink (chỉ unix). Cần chạy lại `cargo test -p core-desk` trên Windows.

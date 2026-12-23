@@ -89,6 +89,7 @@ pub const INSTANCE_FILES: &[&str] = &["\"instance.lock\"", "\"ctl.sock\"", "\"in
 
 pub const FACADE: &[&str] = &[
     "prepare",
+    "prepare_secured",
     "attach",
     "install_preview_ipc",
     "use_layout_kit",

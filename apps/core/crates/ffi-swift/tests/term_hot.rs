@@ -232,7 +232,7 @@ fn open_hot_routes_pty_output_to_the_c_callback_and_the_rest_to_the_sink() {
         ("CCM_VERIFY_PROCESSES".to_owned(), "0".to_owned()),
         ("CCM_CORE_BIN".to_owned(), bin.to_string_lossy().into_owned()),
     ]);
-    let core = block_on(core_prepare_env(HostConfigDto { version: "9.9.9".into(), args: vec![] }, env, false)).unwrap();
+    let core = block_on(core_prepare_env(HostConfigDto { version: "9.9.9".into(), args: vec![] }, env, false, KeychainDto::Memory)).unwrap();
     core.boot().unwrap();
     let hub = core.term_hub();
     let got = Arc::new(Got::default());

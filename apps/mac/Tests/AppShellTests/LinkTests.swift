@@ -54,6 +54,19 @@ final class LinkTests: XCTestCase {
     }
 
     @MainActor
+    func testALinkThatOpenedTheAppIsPassedToTheRunningBuildAndStillKept() {
+        let intake = LinkIntake()
+        XCTAssertEqual(intake.launchArgs(["--hidden"]), ["--hidden"])
+        intake.receive("agent-monitor://focus?k=k1")
+        intake.receive("bad://x")
+        XCTAssertEqual(intake.launchArgs(["--hidden"]), ["--hidden", "agent-monitor://focus?k=k1"])
+        var got: [String] = []
+        intake.attach { got.append($0); return true }
+        XCTAssertEqual(got, ["agent-monitor://focus?k=k1"])
+        XCTAssertEqual(intake.launchArgs([]), [])
+    }
+
+    @MainActor
     func testRunningLinkGoesStraightToCore() {
         let intake = LinkIntake()
         var got: [String] = []

@@ -86,8 +86,13 @@ function sourceFiles(dir) {
   return out.sort()
 }
 
-export function cacheKey({ files, lock, rustc, release, archs, e2e = false }) {
+const BUILD_ENV = ['ORRERY_CHANNEL', 'ORRERY_UPDATER_PUBKEY_PREVIEW', 'ORRERY_UPDATER_PUBKEY_STABLE', 'ORRERY_UPDATER_PUBKEY']
+const VERSION_FILE = path.join(CORE, 'version.json')
+
+export function cacheKey({ files, lock, rustc, release, archs, e2e = false, env = process.env, version = VERSION_FILE }) {
   const h = createHash('sha256')
+  for (const name of BUILD_ENV) h.update(`${name}=${env[name] || ''}\n`)
+  h.update(readFileSync(version))
   h.update(`${process.env.MACOSX_DEPLOYMENT_TARGET || '15.0'}\n${rustc}\n${release ? 'release' : 'debug'}\n${archs.join(',')}\n${e2e ? 'e2e' : 'plain'}\n`)
   h.update(lock)
   for (const f of files) {
@@ -163,7 +168,7 @@ export function build(opts, env = withToolPath(process.env)) {
   const swiftFile = path.join(opts.swiftOut, SWIFT_NAME)
   if (!opts.force && old?.dirs && existsSync(xcf) && existsSync(swiftFile)) {
     const files = old.dirs.flatMap(sourceFiles)
-    if (old.key === cacheKey({ files, lock, rustc, release: opts.release, archs: opts.archs, e2e: opts.e2e })) {
+    if (old.key === cacheKey({ files, lock, rustc, release: opts.release, archs: opts.archs, e2e: opts.e2e, env })) {
       console.log(`mac-core: up to date (${Date.now() - t0} ms)`)
       return { cached: true }
     }
@@ -199,8 +204,8 @@ export function build(opts, env = withToolPath(process.env)) {
   run('xcodebuild', ['-create-xcframework', '-library', lib, '-headers', headers, '-output', xcf], { stdio: ['ignore', 'ignore', 'inherit'] })
   mkdirSync(opts.swiftOut, { recursive: true })
   copyFileSync(gen, swiftFile)
-  writeFileSync(path.join(opts.frameworks, 'rust-inputs.xcfilelist'), `${files.join('\n')}\n`)
-  const key = cacheKey({ files, lock, rustc, release: opts.release, archs: opts.archs, e2e: opts.e2e })
+  writeFileSync(path.join(opts.frameworks, 'rust-inputs.xcfilelist'), `${[...files, VERSION_FILE].join('\n')}\n`)
+  const key = cacheKey({ files, lock, rustc, release: opts.release, archs: opts.archs, e2e: opts.e2e, env })
   const tmp = `${stampFile}.tmp`
   writeFileSync(tmp, JSON.stringify({ key, dirs, archs: opts.archs, release: opts.release }))
   renameSync(tmp, stampFile)

@@ -30,9 +30,10 @@ final class FakeMoveEnv: MoveEnv, @unchecked Sendable {
     func writeMarker() { log.append("marker"); markerExists = true }
     func confirm(_ texts: MoveTexts) -> Bool { log.append("confirm"); return answer }
     func exists(_ url: URL) -> Bool { present.contains(url.path) }
-    func rename(_ from: URL, _ to: URL) -> Bool { log.append("rename \(from.path) -> \(to.path)"); return true }
+    var stuck: String?
+    func rename(_ from: URL, _ to: URL) -> Bool { log.append("rename \(from.path) -> \(to.path)"); return from.path != stuck }
     func copy(_ from: URL, _ to: URL) -> Bool { log.append("copy \(from.path) -> \(to.path)"); return copyOK }
-    func relaunch(_ app: URL) { log.append("relaunch \(app.path)") }
+    func remove(_ url: URL) { log.append("remove \(url.path)") }
 }
 
 final class MoveToApplicationsTests: XCTestCase {
@@ -57,37 +58,53 @@ final class MoveToApplicationsTests: XCTestCase {
         XCTAssertEqual(MoveToApplications.target(of: URL(fileURLWithPath: "/Users/me/Downloads/Orrery Preview.app")).path, "/Applications/Orrery Preview.app")
     }
 
-    func testFullFlowTrashesOldCopyAndRemovesOriginal() {
+    private let copied = "copy /Users/me/Downloads/Orrery.app -> /Applications/.Orrery 10.app"
+    private let trashedOld = "rename /Applications/Orrery.app -> /Users/me/.Trash/Orrery 10.app"
+    private let placed = "rename /Applications/.Orrery 10.app -> /Applications/Orrery.app"
+    private let cleaned = "remove /Applications/.Orrery 10.app"
+
+    func testFullFlowReplacesTheOldCopyAndLeavesTheRunningOne() {
         let env = FakeMoveEnv()
         env.present = ["/Applications/Orrery.app"]
-        XCTAssertTrue(MoveToApplications.offer(env: env, texts: texts, now: 10))
-        XCTAssertEqual(env.log, [
-            "marker", "confirm",
-            "rename /Applications/Orrery.app -> /Users/me/.Trash/Orrery 10.app",
-            "copy /Users/me/Downloads/Orrery.app -> /Applications/Orrery.app",
-            "rename /Users/me/Downloads/Orrery.app -> /Users/me/.Trash/Orrery 11.app",
-            "relaunch /Applications/Orrery.app",
-        ])
+        XCTAssertEqual(MoveToApplications.offer(env: env, texts: texts, now: 10)?.path, "/Applications/Orrery.app")
+        XCTAssertEqual(env.log, ["marker", "confirm", copied, trashedOld, placed])
     }
 
-    func testDmgOriginalIsKept() {
+    func testAFailedReplacementPutsTheOldCopyBack() {
         let env = FakeMoveEnv()
-        env.bundle = URL(fileURLWithPath: "/Volumes/Orrery/Orrery.app")
-        XCTAssertTrue(MoveToApplications.offer(env: env, texts: texts, now: 1))
-        XCTAssertFalse(env.log.contains { $0.hasPrefix("rename") })
+        env.present = ["/Applications/Orrery.app"]
+        env.stuck = "/Applications/.Orrery 10.app"
+        XCTAssertNil(MoveToApplications.offer(env: env, texts: texts, now: 10))
+        XCTAssertEqual(env.log.suffix(4), [trashedOld, placed, "rename /Users/me/.Trash/Orrery 10.app -> /Applications/Orrery.app", cleaned])
+        let locked = FakeMoveEnv()
+        locked.present = ["/Applications/Orrery.app"]
+        locked.stuck = "/Applications/Orrery.app"
+        XCTAssertNil(MoveToApplications.offer(env: locked, texts: texts, now: 10))
+        XCTAssertEqual(locked.log.suffix(3), [copied, trashedOld, cleaned])
+    }
+
+    func testTheOriginalIsTrashedUnlessItIsOnADmg() {
+        let env = FakeMoveEnv()
+        MoveToApplications.trashOriginal(env: env, now: 11)
+        XCTAssertEqual(env.log, ["rename /Users/me/Downloads/Orrery.app -> /Users/me/.Trash/Orrery 11.app"])
+        let dmg = FakeMoveEnv()
+        dmg.bundle = URL(fileURLWithPath: "/Volumes/Orrery/Orrery.app")
+        MoveToApplications.trashOriginal(env: dmg, now: 11)
+        XCTAssertTrue(dmg.log.isEmpty)
     }
 
     func testDeclineAndCopyFailureAndAskedOnce() {
         let no = FakeMoveEnv()
         no.answer = false
-        XCTAssertFalse(MoveToApplications.offer(env: no, texts: texts, now: 1))
+        XCTAssertNil(MoveToApplications.offer(env: no, texts: texts, now: 1))
         XCTAssertEqual(no.log, ["marker", "confirm"])
-        XCTAssertFalse(MoveToApplications.offer(env: no, texts: texts, now: 2))
+        XCTAssertNil(MoveToApplications.offer(env: no, texts: texts, now: 2))
         XCTAssertEqual(no.log.count, 2)
         let bad = FakeMoveEnv()
         bad.copyOK = false
-        XCTAssertFalse(MoveToApplications.offer(env: bad, texts: texts, now: 1))
-        XCTAssertFalse(bad.log.contains { $0.hasPrefix("relaunch") })
+        bad.present = ["/Applications/Orrery.app"]
+        XCTAssertNil(MoveToApplications.offer(env: bad, texts: texts, now: 10))
+        XCTAssertEqual(bad.log, ["marker", "confirm", copied, cleaned])
     }
 }
 

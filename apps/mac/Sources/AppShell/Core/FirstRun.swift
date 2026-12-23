@@ -51,10 +51,16 @@ struct FirstRun: Sendable {
 
     static func legacy(dataDir: String, port: UInt16, store: LegacyWebStore) -> Legacy {
         let found: LegacyWebStore.Found = OrreryFFI.legacyImported(dataDir: dataDir) ? .nothing : store.read(port: port)
-        var web: [String: String] = [:]
-        if case .values(let v) = found { web = v }
-        let values = OrreryFFI.legacyValues(dataDir: dataDir, web: web)
-        return Legacy(values: values, readable: values != nil || found != .unreadable)
+        let web: [String: String]? = switch found {
+        case .values(let v): v
+        case .nothing: [:]
+        case .unreadable: nil
+        }
+        return switch OrreryFFI.legacyValues(dataDir: dataDir, web: web) {
+        case .values(let values): Legacy(values: values, readable: true)
+        case .nothing: Legacy(values: nil, readable: true)
+        case .unreadable: Legacy(values: nil, readable: false)
+        }
     }
 
     static func seed(_ legacy: Legacy, defaults: UserDefaults) {

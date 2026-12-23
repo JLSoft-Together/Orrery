@@ -109,6 +109,37 @@ final class FirstRunTests: XCTestCase {
         XCTAssertTrue(FirstRun.needsLegacy(dataDir: dir, defaults: defaults))
     }
 
+    private func brokenStore() throws -> LegacyWebStore {
+        let web = root.appendingPathComponent("web")
+        let inner = web.appendingPathComponent("a/a")
+        try FileManager.default.createDirectory(at: inner.appendingPathComponent("LocalStorage"), withIntermediateDirectories: true)
+        var one = Data()
+        for text in ["http", "127.0.0.1"] {
+            one.append(contentsOf: withUnsafeBytes(of: UInt32(text.utf8.count).littleEndian, Array.init))
+            one.append(1)
+            one.append(contentsOf: Array(text.utf8))
+        }
+        one.append(1)
+        one.append(contentsOf: withUnsafeBytes(of: UInt16(4317).littleEndian, Array.init))
+        try (one + one).write(to: inner.appendingPathComponent("origin"))
+        try Data("not a database".utf8).write(to: inner.appendingPathComponent("LocalStorage/localstorage.sqlite3"))
+        return LegacyWebStore(root: web, scratch: root)
+    }
+
+    func testAnOldExportIsNotUsedAgainWhenTheStoreCannotBeRead() throws {
+        let store = try brokenStore()
+        XCTAssertEqual(store.read(port: 4317), .unreadable)
+        let data = URL(fileURLWithPath: dir)
+        try FileManager.default.createDirectory(at: data, withIntermediateDirectories: true)
+        try Data(#"{"local":{"ccm.locale":"en"}}"#.utf8).write(to: data.appendingPathComponent("webstorage-export.json"))
+        XCTAssertEqual(FirstRun.legacy(dataDir: dir, port: 4317, store: store).values, ["ccm.locale": "en"])
+        try Data("1".utf8).write(to: data.appendingPathComponent("webstorage-imported"))
+        let later = FirstRun.legacy(dataDir: dir, port: 4317, store: store)
+        XCTAssertEqual(later, .init(values: nil, readable: false))
+        FirstRun.seed(later, defaults: defaults)
+        XCTAssertTrue(LegacySeed.pending(defaults))
+    }
+
     func testTheCoreImportsOldValuesOnceAndTheNextStartReadsThemFromPrefs() async throws {
         let env = ["CCM_DATA_DIR": dir, "CCM_PORT": "0", "CCM_KEYRING_SERVICE": "Orrery Test"]
         let host = try await CoreHost.prepare(version: "9.9.9", args: [], env: env)

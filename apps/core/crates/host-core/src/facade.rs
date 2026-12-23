@@ -51,6 +51,15 @@ pub fn prepare(cfg: HostConfig) -> Result<Arc<HostCore>, BootError> {
     Ok(core)
 }
 
+pub use crate::keychain::KeychainScope;
+
+pub fn prepare_secured(cfg: HostConfig, scope: KeychainScope, service: Option<&str>) -> Result<Arc<HostCore>, BootError> {
+    crate::keychain::claim(scope, service);
+    let core = prepare(cfg)?;
+    crate::keychain::install_os(&core, scope);
+    Ok(core)
+}
+
 pub fn attach(core: &Arc<HostCore>, ui: Arc<dyn HostUi>, fx: Arc<dyn UiEffects>) {
     core.attach(ui, ShellKind::Native(fx));
 }
@@ -259,7 +268,7 @@ pub fn ws_panes(core: &HostCore) -> Vec<WsPane> {
 }
 
 pub use crate::prefs_boot::backup::{BackupFailure, BackupOutcome};
-pub use crate::prefs_boot::ImportStep;
+pub use crate::prefs_boot::{ImportStep, LegacyPick};
 
 pub fn first_backup(data_dir: &std::path::Path, stamp: &str) -> Result<BackupOutcome, BackupFailure> {
     crate::prefs_boot::backup::first_backup(data_dir, stamp, &crate::prefs_boot::backup::synced_copy)
@@ -269,7 +278,7 @@ pub fn legacy_imported(data_dir: &std::path::Path) -> bool {
     crate::prefs_boot::imported(data_dir)
 }
 
-pub fn legacy_values(data_dir: &std::path::Path, web: crate::webstorage::Entries) -> Option<crate::webstorage::Entries> {
+pub fn legacy_values(data_dir: &std::path::Path, web: Option<crate::webstorage::Entries>) -> LegacyPick {
     crate::prefs_boot::legacy_values(data_dir, web)
 }
 

@@ -81,7 +81,7 @@ pub use error::OrreryError;
 pub use event_tap::{ChannelEventCallback, EventTap};
 pub use mcp_ffi::mcp_pane_missing;
 pub use head_actions_ffi::{head_actions_plan, HeadActionCtxDto, HeadActionKeyDto, HeadActionsDto};
-pub use handle::{core_prepare, core_prepare_env, CoreHandle, QuitAnswerCallback};
+pub use handle::{core_prepare, core_prepare_env, CoreHandle, KeychainDto, QuitAnswerCallback};
 pub use hot::{orrery_term_clear_byte_cb, orrery_term_pause_read, orrery_term_resume_read, orrery_term_set_byte_cb, ByteCb};
 pub use git_diff::{git_diff_block_patch, git_diff_inline, DiffBlockDto, DiffBlockKindDto, DiffInlineDto, DiffItemDto, DiffItemKindDto, DiffMarkDto};
 pub use git_diff_notes::{git_diff_notes_limits, git_diff_notes_prompt, DiffNoteDto, NotesLimitsDto, NotesPromptDto};
@@ -92,7 +92,7 @@ pub use git_log_ffi::{git_log_contains, git_log_diff, git_log_run, GitLogFfi};
 pub use i18n::i18n_t;
 pub use http_ffi::{http_build, http_env_list, http_env_valid, http_header_secret, http_is_file, http_items, http_pretty, http_status_tone, HttpBuiltDto, HttpItemDto, HttpPairDto};
 pub use run_tools_ffi::{libs_report, libs_scan};
-pub use first_run_ffi::{first_backup, legacy_imported, legacy_values, port_frees, FirstBackupDto, LegacyImportDto};
+pub use first_run_ffi::{first_backup, legacy_imported, legacy_values, port_frees, FirstBackupDto, LegacyImportDto, LegacyValuesDto};
 pub use instance::{instance_acquire, CtlEventDto, InstanceAskCallback, InstanceEventCallback, InstanceFfi, InstanceKindDto, InstanceRequestDto, InstanceStartDto, PeerHelloDto};
 pub use kit_geom::{
     kit_chart_alt_rows, kit_chart_hit_index, kit_chart_layout, kit_gauge, kit_heatmap, kit_heatmap_size, kit_qr_matrix, kit_qr_quiet_size, kit_sparkline, kit_markdown_layout, AltRowDto,

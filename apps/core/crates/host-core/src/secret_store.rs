@@ -202,7 +202,35 @@ impl Secrets for Arc<SecretStore> {
     }
 }
 
+#[derive(Default)]
+pub struct MemStore(Mutex<Map>);
+
+impl KeyStore for MemStore {
+    fn read(&self, name: &str) -> Read {
+        lock(&self.0).get(name).map_or(Read::Missing, |v| Read::Found(v.clone()))
+    }
+
+    fn write(&self, name: &str, value: &str) -> bool {
+        lock(&self.0).insert(name.to_owned(), Zeroizing::new(value.to_owned()));
+        true
+    }
+
+    fn delete(&self, name: &str) -> bool {
+        lock(&self.0).remove(name);
+        true
+    }
+}
+
+static MEMORY: AtomicBool = AtomicBool::new(false);
+
+pub fn keep_in_memory() {
+    MEMORY.store(true, Ordering::SeqCst);
+}
+
 fn backend() -> Box<dyn KeyStore> {
+    if MEMORY.load(Ordering::SeqCst) {
+        return Box::new(MemStore::default());
+    }
     match vault::e2e_file_store() {
         Some(path) => Box::new(FileSecrets::new(path)),
         None => Box::new(OsKeyring { service: crate::legacy::keyring_service() }),

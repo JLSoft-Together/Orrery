@@ -9,6 +9,14 @@ final class CoreIdentityTests: XCTestCase {
         XCTAssertFalse(CoreEnv.ownsRealData(CoreEnv.identity, env: [:]))
     }
 
+    func testOnlyTheRealAppUsesTheRealKeychain() {
+        XCTAssertEqual(CoreEnv.keychain(.real), .real)
+        XCTAssertEqual(CoreEnv.keychain(.dev), .isolated)
+        for key in ["CCM_E2E_ISOLATED", "ORRERY_E2E_TOKEN", "ORRERY_SNAPSHOT_DIR"] {
+            XCTAssertEqual(CoreEnv.keychain(CoreEnv.identity(releaseBuild: true, bundleId: "dev.ccm.monitor", env: [key: "1"]), env: [key: "1"]), .memory, key)
+        }
+    }
+
     func testOnlyAReleaseBuildOfAReleaseBundleIsReal() {
         XCTAssertEqual(CoreEnv.identity(releaseBuild: true, bundleId: "dev.ccm.monitor", env: [:]), .real)
         XCTAssertEqual(CoreEnv.identity(releaseBuild: true, bundleId: "dev.ccm.monitor.preview", env: [:]), .real)

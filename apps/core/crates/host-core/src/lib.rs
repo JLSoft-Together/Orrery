@@ -5,6 +5,7 @@ pub mod adopt;
 pub mod agent_env;
 pub mod bug_report;
 pub mod ipc;
+pub mod keychain;
 pub mod legacy;
 pub mod preview;
 pub mod remote;

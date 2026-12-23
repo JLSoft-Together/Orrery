@@ -163,9 +163,11 @@ export function dmgLayoutScript(volume, appName) {
   ].join('\n')
 }
 
-function toolEnv(extra = {}) {
+export function toolEnv(extra = {}, base = process.env) {
   const cargo = path.join(os.homedir(), '.cargo', 'bin')
-  return { ...process.env, ...extra, PATH: [cargo, process.env.PATH ?? ''].join(path.delimiter) }
+  const env = { ...base, ...extra, PATH: [cargo, base.PATH ?? ''].join(path.delimiter) }
+  delete env.ORRERY_E2E
+  return env
 }
 
 function run(cmd, args, opts = {}) {
@@ -330,14 +332,16 @@ export function macSteps(c) {
     { ...versionStep(c), spec: 1 },
     { ...stageResourcesStep(c), spec: 1, title: 'daemonKit + stageApk (không build web: app không còn webview)' },
   ]
+  const channelEnv = { ORRERY_CHANNEL: c.o.channel, ...buildKeyEnv(c.o.channel, process.env) }
+  const channelSettings = Object.entries(channelEnv).filter(([, v]) => v).map(([k, v]) => `${k}=${v}`)
   for (const arch of c.o.archs) {
     const d = macDirs(c, arch)
     const name = dmgName(c.o.channel, c.v.version, arch.label)
     const dmg = path.join(d.release, name)
     steps.push(
-      cmdStep('core', `[${arch.label}] mac-core --release (xcframework + sidecar)`, 'node', [path.join(ROOT, 'scripts', 'mac-core.mjs'), '--release'], { spec: 2, env: { NATIVE_ARCH_ACTUAL: arch.xcode, ORRERY_CHANNEL: c.o.channel, ...buildKeyEnv(c.o.channel, process.env) } }),
+      cmdStep('core', `[${arch.label}] mac-core --release (xcframework + sidecar)`, 'node', [path.join(ROOT, 'scripts', 'mac-core.mjs'), '--release'], { spec: 2, env: { NATIVE_ARCH_ACTUAL: arch.xcode, ...channelEnv } }),
       cmdStep('xcodegen', `[${arch.label}] xcodegen generate`, 'xcodegen', ['generate'], { spec: 3, cwd: MAC, env: { ORRERY_CORE_PREBUILT: '1' } }),
-      cmdStep('archive', `[${arch.label}] xcodebuild archive ${c.info.scheme}`, 'xcodebuild', ['-project', 'Orrery.xcodeproj', '-scheme', c.info.scheme, '-configuration', 'Release', '-destination', 'generic/platform=macOS', `ARCHS=${arch.xcode}`, 'ONLY_ACTIVE_ARCH=NO', 'CODE_SIGN_IDENTITY=-', '-skipPackagePluginValidation', '-archivePath', d.archive, 'archive'], { spec: 3, cwd: MAC }),
+      cmdStep('archive', `[${arch.label}] xcodebuild archive ${c.info.scheme}`, 'xcodebuild', ['-project', 'Orrery.xcodeproj', '-scheme', c.info.scheme, '-configuration', 'Release', '-destination', 'generic/platform=macOS', `ARCHS=${arch.xcode}`, 'ONLY_ACTIVE_ARCH=NO', 'CODE_SIGN_IDENTITY=-', '-skipPackagePluginValidation', ...channelSettings, '-archivePath', d.archive, 'archive'], { spec: 3, cwd: MAC, env: channelEnv }),
       jsStep('embed', `[${arch.label}] Chép app từ archive, nhúng apk + layout-daemon vào Resources`, () => embedMac(d), { spec: 4 }),
     )
     for (const [cmd, args] of codesignPlan(d.stagedApp, d.entitlements)) steps.push(cmdStep('codesign', `[${arch.label}] ${cmd} ${path.basename(args[args.length - 1])} (ad-hoc, không --deep, không hardened runtime)`, cmd, args, { spec: 4 }))

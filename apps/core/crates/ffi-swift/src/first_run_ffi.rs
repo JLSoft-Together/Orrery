@@ -2,7 +2,7 @@ use std::collections::HashMap;
 use std::path::Path;
 use std::time::{Duration, Instant};
 
-use host_core::facade::ImportStep;
+use host_core::facade::{ImportStep, LegacyPick};
 
 use crate::handle::CoreHandle;
 
@@ -23,6 +23,13 @@ pub enum LegacyImportDto {
     ReadOnly,
     Done { added: u32, rejected: u32 },
     Failed,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, uniffi::Enum)]
+pub enum LegacyValuesDto {
+    Values { values: HashMap<String, String> },
+    Nothing,
+    Unreadable,
 }
 
 #[uniffi::export]
@@ -47,8 +54,12 @@ pub fn legacy_imported(data_dir: String) -> bool {
 }
 
 #[uniffi::export]
-pub fn legacy_values(data_dir: String, web: HashMap<String, String>) -> Option<HashMap<String, String>> {
-    host_core::facade::legacy_values(Path::new(&data_dir), web.into_iter().collect()).map(|m| m.into_iter().collect())
+pub fn legacy_values(data_dir: String, web: Option<HashMap<String, String>>) -> LegacyValuesDto {
+    match host_core::facade::legacy_values(Path::new(&data_dir), web.map(|m| m.into_iter().collect())) {
+        LegacyPick::Values(m) => LegacyValuesDto::Values { values: m.into_iter().collect() },
+        LegacyPick::Nothing => LegacyValuesDto::Nothing,
+        LegacyPick::Unreadable => LegacyValuesDto::Unreadable,
+    }
 }
 
 #[uniffi::export]

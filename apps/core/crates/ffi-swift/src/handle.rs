@@ -1,7 +1,7 @@
 use std::collections::HashMap;
 use std::sync::{Arc, OnceLock};
 
-use host_core::facade::{HostConfig, HostCore, ShellConfig};
+use host_core::facade::{HostConfig, HostCore, KeychainScope, ShellConfig};
 
 use crate::cancel::CancelToken;
 use crate::dto::{HostConfigDto, WebBootDto};
@@ -17,6 +17,23 @@ use crate::vm::VmHandleFfi;
 #[uniffi::export(with_foreign)]
 pub trait QuitAnswerCallback: Send + Sync {
     fn on_answer(&self, ok: bool);
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, uniffi::Enum)]
+pub enum KeychainDto {
+    Memory,
+    Isolated,
+    Real,
+}
+
+impl From<KeychainDto> for KeychainScope {
+    fn from(k: KeychainDto) -> Self {
+        match k {
+            KeychainDto::Memory => KeychainScope::Memory,
+            KeychainDto::Isolated => KeychainScope::Isolated,
+            KeychainDto::Real => KeychainScope::Real,
+        }
+    }
 }
 
 #[derive(uniffi::Object)]
@@ -39,19 +56,19 @@ pub fn host_config(cfg: &HostConfigDto) -> Result<HostConfig, OrreryError> {
 
 #[uniffi::export]
 pub async fn core_prepare(cfg: HostConfigDto) -> Result<Arc<CoreHandle>, OrreryError> {
-    let core = host_core::facade::prepare(host_config(&cfg)?)?;
+    let core = host_core::facade::prepare_secured(host_config(&cfg)?, KeychainScope::Memory, None)?;
     Ok(Arc::new(CoreHandle { core, hub: OnceLock::new(), tap: Arc::new(EventTap::default()) }))
 }
 
 #[uniffi::export]
-pub async fn core_prepare_env(cfg: HostConfigDto, env: HashMap<String, String>, inherit: bool) -> Result<Arc<CoreHandle>, OrreryError> {
+pub async fn core_prepare_env(cfg: HostConfigDto, env: HashMap<String, String>, inherit: bool, keychain: KeychainDto) -> Result<Arc<CoreHandle>, OrreryError> {
     let get = |k: &str| env.get(k).cloned().or_else(|| if inherit { std::env::var(k).ok() } else { None });
     let hc = host_core::facade::config_from(&cfg.version, &cfg.args, &get).map_err(|reason| OrreryError::Config { reason })?;
     if inherit {
         let exe = std::env::current_exe().ok().and_then(|p| p.parent().map(std::path::Path::to_path_buf));
         host_core::facade::apply_layout_env(&hc, exe.as_deref());
     }
-    let core = host_core::facade::prepare(hc)?;
+    let core = host_core::facade::prepare_secured(hc, keychain.into(), get("CCM_KEYRING_SERVICE").as_deref())?;
     Ok(Arc::new(CoreHandle { core, hub: OnceLock::new(), tap: Arc::new(EventTap::default()) }))
 }
 

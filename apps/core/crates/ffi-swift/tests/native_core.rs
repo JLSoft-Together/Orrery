@@ -160,10 +160,10 @@ fn prepare_env_takes_only_the_given_map() {
     let dir = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join(format!("ffi-env-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     let env = std::collections::HashMap::from([("CCM_DATA_DIR".to_owned(), dir.to_string_lossy().into_owned()), ("CCM_PORT".to_owned(), "4563".to_owned())]);
-    let core = block_on(core_prepare_env(HostConfigDto { version: "9.9.9".into(), args: vec![] }, env, false)).unwrap();
+    let core = block_on(core_prepare_env(HostConfigDto { version: "9.9.9".into(), args: vec![] }, env, false, KeychainDto::Memory)).unwrap();
     assert_eq!(PathBuf::from(core.data_dir()), dir);
     let bad = std::collections::HashMap::from([("CCM_PORT".to_owned(), "nope".to_owned())]);
-    assert!(matches!(block_on(core_prepare_env(HostConfigDto { version: "9.9.9".into(), args: vec![] }, bad, false)), Err(OrreryError::Config { .. })));
+    assert!(matches!(block_on(core_prepare_env(HostConfigDto { version: "9.9.9".into(), args: vec![] }, bad, false, KeychainDto::Memory)), Err(OrreryError::Config { .. })));
     core.shutdown();
     let _ = std::fs::remove_dir_all(dir);
 }
@@ -215,7 +215,7 @@ fn instance_acquire_publish_and_ctl_events_through_the_ffi() {
     let early = instance_acquire(instance_req(&dir, "stable", &[]), no.clone()).unwrap();
     assert_eq!((early.kind, early.instance.is_none()), (InstanceKindDto::NotResponding, true));
     let env = std::collections::HashMap::from([("CCM_DATA_DIR".to_owned(), base.join("core").to_string_lossy().into_owned()), ("CCM_PORT".to_owned(), "0".to_owned())]);
-    let core = block_on(core_prepare_env(HostConfigDto { version: "9.9.9".into(), args: vec![] }, env, false)).unwrap();
+    let core = block_on(core_prepare_env(HostConfigDto { version: "9.9.9".into(), args: vec![] }, env, false, KeychainDto::Memory)).unwrap();
     let (tx, rx) = std::sync::mpsc::channel();
     owner.publish(core.clone(), Arc::new(Events(Mutex::new(tx)))).unwrap();
     assert!(owner.is_published());

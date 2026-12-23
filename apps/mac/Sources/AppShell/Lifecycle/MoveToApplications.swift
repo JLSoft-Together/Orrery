@@ -24,7 +24,7 @@ public protocol MoveEnv: Sendable {
     func exists(_ url: URL) -> Bool
     func rename(_ from: URL, _ to: URL) -> Bool
     func copy(_ from: URL, _ to: URL) -> Bool
-    func relaunch(_ app: URL)
+    func remove(_ url: URL)
 }
 
 public enum MoveToApplications {
@@ -56,20 +56,37 @@ public enum MoveToApplications {
         return home.appendingPathComponent(".Trash").appendingPathComponent("\(stem) \(stamp).app")
     }
 
-    @discardableResult
-    public static func offer(env: any MoveEnv, texts: MoveTexts, now: UInt64) -> Bool {
-        guard shouldOffer(packaged: env.packaged, bundle: env.bundle, home: env.home, asked: env.markerExists), let bundle = env.bundle else { return false }
-        let target = target(of: bundle)
+    public static func stagedPath(_ target: URL, stamp: UInt64) -> URL {
+        let stem = target.deletingPathExtension().lastPathComponent
+        return target.deletingLastPathComponent().appendingPathComponent(".\(stem) \(stamp).app")
+    }
+
+    public static func offer(env: any MoveEnv, texts: MoveTexts, now: UInt64) -> URL? {
+        guard shouldOffer(packaged: env.packaged, bundle: env.bundle, home: env.home, asked: env.markerExists), let bundle = env.bundle else { return nil }
         env.writeMarker()
-        guard env.confirm(texts) else { return false }
-        if env.exists(target) {
-            guard env.rename(target, trashPath(home: env.home, bundle: target, stamp: now)) else { return false }
+        guard env.confirm(texts) else { return nil }
+        let target = target(of: bundle)
+        let staged = stagedPath(target, stamp: now)
+        let trashed = trashPath(home: env.home, bundle: target, stamp: now)
+        guard env.copy(bundle, staged) else {
+            env.remove(staged)
+            return nil
         }
-        guard env.copy(bundle, target) else { return false }
-        if removableOriginal(bundle) {
-            _ = env.rename(bundle, trashPath(home: env.home, bundle: bundle, stamp: now + 1))
+        let replaces = env.exists(target)
+        if replaces, !env.rename(target, trashed) {
+            env.remove(staged)
+            return nil
         }
-        env.relaunch(target)
-        return true
+        guard env.rename(staged, target) else {
+            if replaces { _ = env.rename(trashed, target) }
+            env.remove(staged)
+            return nil
+        }
+        return target
+    }
+
+    public static func trashOriginal(env: any MoveEnv, now: UInt64) {
+        guard let bundle = env.bundle, removableOriginal(bundle) else { return }
+        _ = env.rename(bundle, trashPath(home: env.home, bundle: bundle, stamp: now))
     }
 }

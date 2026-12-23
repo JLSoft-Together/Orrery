@@ -23,7 +23,7 @@ fn prepared(tag: &str) -> (Arc<CoreHandle>, PathBuf) {
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
     let env = HashMap::from([("CCM_DATA_DIR".to_owned(), dir.to_string_lossy().into_owned())]);
-    let core = block_on(core_prepare_env(HostConfigDto { version: "9.9.9".into(), args: vec![] }, env, false)).unwrap();
+    let core = block_on(core_prepare_env(HostConfigDto { version: "9.9.9".into(), args: vec![] }, env, false, KeychainDto::Memory)).unwrap();
     (core, dir)
 }
 

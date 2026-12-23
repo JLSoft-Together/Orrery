@@ -51,11 +51,8 @@ public struct SystemMoveEnv: MoveEnv {
         return p.terminationStatus == 0
     }
 
-    public func relaunch(_ app: URL) {
-        let p = Process()
-        p.executableURL = URL(fileURLWithPath: "/bin/sh")
-        p.arguments = ["-c", "sleep 1; /usr/bin/open -n \"$0\"", app.path]
-        try? p.run()
+    public func remove(_ url: URL) {
+        try? FileManager.default.removeItem(at: url)
     }
 
     public static let alert: @Sendable (MoveTexts) -> Bool = { texts in

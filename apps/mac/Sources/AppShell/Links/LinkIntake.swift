@@ -32,6 +32,10 @@ public final class LinkIntake: NSObject {
         send(ready)
     }
 
+    func launchArgs(_ args: [String]) -> [String] {
+        args + queue.waiting.reversed()
+    }
+
     public func attach(_ deliver: @escaping @MainActor (String) -> Bool) {
         self.deliver = deliver
         queue.markReady().forEach(send)

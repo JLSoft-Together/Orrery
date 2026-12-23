@@ -35,12 +35,15 @@ public final class AppController: NSObject {
         super.init()
     }
 
-    public func acquireInstance() {
+    public func prepareLaunch() {
         claimIdentity()
         links.install()
+    }
+
+    public func acquireInstance() {
         let env = ProcessInfo.processInfo.environment
         guard InstancePolicy.shouldAcquire(env: env, core: SourceFactory.kind(env) == .core) else { return }
-        instance = InstanceGate.acquire(version: appVersion, args: Array(CommandLine.arguments.dropFirst()))
+        instance = InstanceGate.acquire(version: appVersion, args: links.launchArgs(Array(CommandLine.arguments.dropFirst())))
         plan = firstRun()
     }
 
@@ -208,17 +211,6 @@ public final class AppController: NSObject {
             app?.shell.share.attach(host.shareBackend)
             host.forwardChannelEvents(ChannelEventBridge.forwarded) { [weak app] in app?.channels.emit($0) }
         }
-    }
-
-    private func offerMove() {
-        guard let dir = InstancePolicy.dataDir(env: ProcessInfo.processInfo.environment, defaults: CoreEnv.processDefaults()) else { return }
-        let env = SystemMoveEnv(dataDir: URL(fileURLWithPath: dir))
-        guard MoveToApplications.shouldOffer(packaged: env.packaged, bundle: env.bundle, home: env.home, asked: env.markerExists) else { return }
-        let texts = MoveTexts(
-            title: HostL10n.t("host.move.title"), detail: HostL10n.t("host.move.detail"),
-            confirm: HostL10n.t("host.move.confirm"), later: HostL10n.t("host.move.later")
-        )
-        DispatchQueue.main.asyncAfter(deadline: .now() + 1) { MoveToApplications.offer(env: env, texts: texts, now: UInt64(Date().timeIntervalSince1970)) }
     }
 
     private func makeHooks(app: AppModel) -> MacUiHooks {

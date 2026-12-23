@@ -35,11 +35,12 @@ public struct FoundToken: Equatable, CustomStringConvertible, CustomDebugStringC
     let token: String
     public var bot: String?
     public var bad = false
+    public var failure: SetupNote?
 
     public var masked: String { BotToken.masked(token) }
     public var description: String { masked }
     public var debugDescription: String { masked }
-    public var customMirror: Mirror { Mirror(self, children: ["token": masked, "bot": bot ?? "", "bad": bad]) }
+    public var customMirror: Mirror { Mirror(self, children: ["token": masked, "bot": bot ?? "", "bad": bad, "failure": failure?.key ?? ""]) }
 }
 
 @MainActor
@@ -100,17 +101,31 @@ public final class TeleSheetModel {
 
     public func windowFocused() async {
         guard isOpen, step == .token, store.value(TelegramModel.state) != nil else { return }
-        guard let token = BotToken.shaped(readClipboard()), found?.token != token else { return }
+        guard let token = BotToken.shaped(readClipboard()), found?.token != token || found?.failure != nil else { return }
+        await verify(token)
+    }
+
+    public func recheck() async {
+        guard isOpen, let f = found, f.failure != nil else { return }
+        await verify(f.token)
+    }
+
+    private func verify(_ token: String) async {
         found = FoundToken(token: token)
         let mine = ticket
         let reply = await telegram.desk.hub?.call(Self.check, [.string(token)]) ?? .failure(.offline)
         guard alive(mine), found?.token == token else { return }
-        guard case .success(let v) = reply else {
-            found = nil
-            return
+        switch reply {
+        case .failure(let e):
+            found = FoundToken(token: token, failure: SetupNote(e.key))
+        case .success(let v):
+            if v["ok"]?.bool == true, let bot = v["bot"]?.string {
+                found = FoundToken(token: token, bot: "@\(bot)")
+                return
+            }
+            let code = SetupText.failure(v) ?? "failed"
+            found = code == "token" ? FoundToken(token: token, bad: true) : FoundToken(token: token, failure: SetupNote(TelegramModel.errorKey(code)))
         }
-        let bot = v["ok"]?.bool == true ? v["bot"]?.string.map { "@\($0)" } : nil
-        found = FoundToken(token: token, bot: bot, bad: bot == nil)
     }
 
     public func useFound() async {
@@ -152,7 +167,7 @@ public final class TeleSheetModel {
     private func finish(_ mine: Int) async {
         guard alive(mine) else { return }
         let on = await telegram.change(TelegramModel.set, [.object(["enabled": .bool(true), "receiving": .bool(true)])], force: true)
-        guard on, alive(mine) else { return }
+        guard on, alive(mine), !state.routes.isEmpty else { return }
         let sent = await telegram.sendTest(force: true)
         if alive(mine) { testSent = sent }
     }

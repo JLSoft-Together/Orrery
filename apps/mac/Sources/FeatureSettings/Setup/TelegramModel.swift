@@ -43,7 +43,7 @@ public final class TelegramModel {
         case "keychain": "m4.tele.err.keychain"
         case "invalid-token": "m4.tele.err.token"
         case "not-paired": "m4.tele.err.notPaired"
-        case "offline", "network": "m4.tele.err.network"
+        case "offline", "network", "timeout": "m4.tele.err.network"
         case "invalid-project": "m4.tele.err.project"
         case "invalid-link": "m4.tele.err.link"
         case "too-many": "m4.tele.err.tooMany"
@@ -152,6 +152,10 @@ public final class TelegramModel {
 
     @discardableResult
     public func sendTest(force: Bool = false) async -> Bool {
+        guard !current.routes.isEmpty else {
+            desk.say(SetupNote("m4.tele.noRoute"))
+            return false
+        }
         guard await desk.run("ccm:telegram-test", [], force: force) != nil else { return false }
         desk.say(SetupNote("m4.tele.sent", ok: true))
         return true

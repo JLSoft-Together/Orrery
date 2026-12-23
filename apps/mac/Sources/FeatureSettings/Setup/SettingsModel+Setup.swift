@@ -67,7 +67,9 @@ extension SettingsModel {
     }
 
     func enterSetup(_ page: SettingsPage) {
-        if page == .connect { telegram.enter() }
+        guard page == .connect else { return }
+        remoteLeaveDeferred = false
+        telegram.enter()
     }
 
     func leaveSetup(_ page: SettingsPage) {
@@ -81,8 +83,12 @@ extension SettingsModel {
             access.leave()
         case .connect:
             github.leave()
-            telegram.leave()
-            remote.leave()
+            if dialog != .telegram { telegram.leave() }
+            if dialog == .pairPhone {
+                remoteLeaveDeferred = true
+            } else {
+                remote.leave()
+            }
         default: break
         }
     }

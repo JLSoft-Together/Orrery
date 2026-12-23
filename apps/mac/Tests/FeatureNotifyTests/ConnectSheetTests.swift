@@ -194,6 +194,50 @@ final class PairSheetTests: XCTestCase {
         XCTAssertEqual(r.model.remote.desk.note?.key, "k1.pair.awayDone")
     }
 
+
+    func testBusyDeskKeepsTheShimmerAndLoadsTheApkWhenFree() async {
+        let r = await rig(["ccm:remote-install": .object(["ok": .bool(true), "page": .string("/apk"), "port": .number(4321), "addresses": .array([.string("192.168.1.5")]), "exp": .number(t0 + 600)])])
+        let sheet = await opened(r)
+        r.ch.hold("ccm:remote-keep-awake")
+        let busy = Task { await r.model.remote.setKeepAwake(true) }
+        await r.until { r.ch.pending("ccm:remote-keep-awake") == 1 }
+        let load = Task { await sheet.select(.noApp) }
+        for _ in 0..<20 { await Task.yield() }
+        XCTAssertFalse(sheet.apkFailed)
+        XCTAssertNil(sheet.apkLink)
+        r.ch.release("ccm:remote-keep-awake", .success(.bool(true)))
+        await busy.value
+        await load.value
+        XCTAssertFalse(sheet.apkFailed)
+        XCTAssertEqual(sheet.apkLink, "http://192.168.1.5:4321/apk")
+    }
+
+    func testGoingBackFromNoAppAfterPairingOpensNoNewCode() async {
+        let r = await rig(["ccm:remote-install": failReply("apk")])
+        let sheet = await opened(r)
+        sheet.pairing.seen(.object(["devices": .array([.object(["deviceId": .string("n"), "name": .string("Pixel"), "pairedAt": .number((t0 + 5) * 1000)])])]))
+        let done = sheet.pairing.phase
+        XCTAssertEqual(done, .paired("Pixel"))
+        await sheet.select(.noApp)
+        await sheet.select(.have)
+        await sheet.pairing.settle()
+        XCTAssertEqual(sheet.pairing.phase, done)
+        XCTAssertEqual(r.ch.fake.called(start), 1)
+    }
+
+    func testClosingTheSheetAfterThePageLeftUnderItStillStopsTheCode() async {
+        let r = await rig()
+        r.model.open(.pairPhone)
+        let sheet = r.model.pairSheet
+        await r.until { sheet.pairing.phase == .showing(qr: "FAKE-QR") }
+        r.model.leaveSetup(.connect)
+        await sheet.pairing.settle()
+        XCTAssertEqual(sheet.pairing.phase, .showing(qr: "FAKE-QR"))
+        r.model.closeDialog()
+        await sheet.pairing.settle()
+        XCTAssertEqual(sheet.pairing.phase, .idle)
+    }
+
     func testSheetAndPaletteKeysExist() {
         let keys = PairTab.allCases.map(\.key) + PhoneRole.allCases.flatMap { [$0.key, "set.remote.role.\($0.rawValue).hint"] } + TeleSheetStep.allCases.map(\.key)
         for k in keys {
@@ -209,11 +253,12 @@ final class TeleSheetTests: XCTestCase {
     private let token = "1234567890:AAEhBP0av28kz0f8TJZr3W7qK2abcdEFGHij"
     private let check = "ccm:telegram-check-token"
 
-    private func state(configured: Bool, owner: Bool = false, code: Bool = false, receiving: Bool = false) -> JSONValue {
+    private func state(configured: Bool, owner: Bool = false, code: Bool = false, receiving: Bool = false, routes: Bool = true) -> JSONValue {
         .object([
             "configured": .bool(configured), "bot": .string("DemoBot"), "enabled": .bool(false), "receiving": .bool(receiving),
             "owner": owner ? .object(["name": .string("Demo")]) : .null,
             "pairCode": code ? .string("123456") : .null, "pairUntil": code ? .number((t0 + 600) * 1000) : .null,
+            "routes": .array(routes ? [.object(["project": .string("/w/app"), "chatId": .string("-1")])] : []),
         ])
     }
 
@@ -321,6 +366,50 @@ final class TeleSheetTests: XCTestCase {
         XCTAssertEqual(r.ch.fake.called("ccm:telegram-test"), 1)
         XCTAssertEqual(sheet.step, .done)
         XCTAssertFalse(r.dump().contains("AAEh"))
+    }
+
+
+    func testWithNoReportGroupNothingIsSentAndItIsNotClaimed() async {
+        let (r, _) = await rig()
+        let sheet = r.model.teleSheet
+        await sheet.open()
+        await sheet.windowFocused()
+        await sheet.useFound()
+        r.ch.fake.set("ccm:telegram-set", wrap(state(configured: true, owner: true, receiving: true, routes: false)))
+        r.emit("ccm:telegram-event", .object(["state": state(configured: true, owner: true, routes: false)]))
+        await r.until { r.ch.args("ccm:telegram-set").last == [.object(["enabled": .bool(true), "receiving": .bool(true)])] && r.model.telegram.desk.idle }
+        for _ in 0..<20 { await Task.yield() }
+        XCTAssertFalse(sheet.testSent)
+        XCTAssertEqual(r.ch.fake.called("ccm:telegram-test"), 0)
+        await r.model.telegram.sendTest()
+        XCTAssertEqual(r.model.telegram.desk.note?.key, "m4.tele.noRoute")
+        XCTAssertNotEqual(r.model.telegram.desk.note?.ok, true)
+    }
+
+    func testNetworkFailureIsNotABadTokenAndIsCheckedAgain() async {
+        let (r, _) = await rig([check: .object(["ok": .bool(false), "error": .string("network")])])
+        let sheet = r.model.teleSheet
+        await sheet.open()
+        await sheet.windowFocused()
+        XCTAssertEqual(sheet.found?.bad, false)
+        r.ch.fake.set(check, .object(["ok": .bool(true), "bot": .string("demo_bot")]))
+        await sheet.windowFocused()
+        XCTAssertEqual(r.ch.fake.called(check), 2)
+        XCTAssertEqual(sheet.found?.bot, "@demo_bot")
+    }
+
+    func testClosingTheSheetAfterThePageLeftUnderItStillStopsThePair() async {
+        let (r, _) = await rig()
+        r.model.open(.telegram)
+        let sheet = r.model.teleSheet
+        await r.until { sheet.isOpen }
+        await sheet.windowFocused()
+        await sheet.useFound()
+        r.model.leaveSetup(.connect)
+        XCTAssertNotNil(r.model.telegram.pairing)
+        r.model.closeDialog()
+        XCTAssertNil(r.model.telegram.pairing)
+        await r.until { r.ch.args("ccm:telegram-pair").last == [.bool(false)] }
     }
 
     func testClosingStopsTheWaitingPair() async {

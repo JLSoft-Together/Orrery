@@ -78,6 +78,7 @@ public final class SettingsModel {
     public let tips: TipsModel
     public var dialog: SettingsDialog?
     @ObservationIgnored private let clipboardDoor: ClipboardDoor
+    @ObservationIgnored var remoteLeaveDeferred = false
     public let whatsNew: WhatsNewModel
     public let about = AboutInfo.current()
     public private(set) var loginState: Bool?

@@ -52,6 +52,7 @@ public final class SetupDesk {
     public private(set) var busy: [String] = []
     public private(set) var note: SetupNote?
     private(set) var epoch = 0
+    @ObservationIgnored private var waiting: [CheckedContinuation<Void, Never>] = []
 
     init(describe: @escaping (String) -> SetupNote?) {
         self.describe = describe
@@ -67,6 +68,19 @@ public final class SetupDesk {
         epoch += 1
         busy = []
         note = nil
+        wake()
+    }
+
+    func whenIdle() async {
+        guard !idle else { return }
+        await withCheckedContinuation { waiting.append($0) }
+    }
+
+    private func wake() {
+        guard idle else { return }
+        let next = waiting
+        waiting = []
+        for one in next { one.resume() }
     }
 
     func run(_ channel: String, _ args: [JSONValue], secret: String? = nil, force: Bool = false, falseFails: Bool = false, keep: Set<String> = [], explain: ((String) -> SetupNote?)? = nil) async -> JSONValue? {
@@ -80,6 +94,7 @@ public final class SetupDesk {
             return nil
         }
         if let i = busy.firstIndex(of: channel) { busy.remove(at: i) }
+        wake()
         switch reply {
         case .failure(let e):
             note = SetupNote(e.key, detail: SetupText.clean(e.detail, secret: secret))

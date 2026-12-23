@@ -6927,11 +6927,18 @@
         "vi": { "stringUnit": { "state": "translated", "value": "General" } }
       }
     },
+    "m4.tele.noRoute": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "No group chosen for reports yet, so no test message was sent. Choose one under More options." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Chưa chọn nhóm nhận báo cáo nên chưa gửi tin thử. Chọn nhóm trong Tuỳ chọn thêm." } }
+      }
+    },
     "m4.tele.route.hint": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Send each project's reports to its own group topic. Projects without one go to the private chat." } },
-        "vi": { "stringUnit": { "state": "translated", "value": "Gửi báo cáo của từng project vào topic riêng trong nhóm. Project chưa chọn thì gửi vào chat riêng." } }
+        "en": { "stringUnit": { "state": "translated", "value": "Send each project's reports to its own group topic. Projects without one send no reports." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Gửi báo cáo của từng project vào topic riêng trong nhóm. Project chưa chọn thì không gửi báo cáo." } }
       }
     },
     "m4.tele.route.needRights": {
@@ -55344,8 +55351,8 @@
     "m8.wt.undoHint": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Puts the target file back exactly as it was. Available until this comparison closes, and only while the file stays as taken." } },
-        "vi": { "stringUnit": { "state": "translated", "value": "Trả file ở đích về đúng như trước. Dùng được tới khi đóng phần so sánh, và chỉ khi file vẫn như lúc lấy." } }
+        "en": { "stringUnit": { "state": "translated", "value": "Puts the target file back exactly as it was. Available until Orrery quits, and only while the file stays as taken." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Trả file ở đích về đúng như trước. Dùng được tới khi thoát Orrery, và chỉ khi file vẫn như lúc lấy." } }
       }
     },
     "m8.wt.undoHintDeletes": {

@@ -18,7 +18,7 @@ Theo `apps/win/src/features/{files,compare}`. Cột cây của pane Files có 4 
 - `wt-take`: core hỏi confirm (tên tệp, nhánh nguồn, checkout đích), app không hỏi thêm. Core từ chối khi tệp đích chưa commit (`dirty`) nên bản cũ còn trong HEAD.
 - Trước `wt-take`: chặn chữ chưa lưu ở pane Files, tải lại worktree + diff, khác thì `stale`.
 - File `D`: nút "Xoá ở {branch}" gửi `delete: true`; core hỏi (`take` / `takedelete`), app không hỏi thêm.
-- Hoàn tác: `undos[(dir đích, path)]` giữ token trong model (mất khi đóng phần so sánh); `changed` giữ nút, `expired` / `stale` / thành công bỏ. Đang lấy thì khoá chọn worktree / file; reply của cặp cũ chỉ lưu undo, không đổi màn.
+- Hoàn tác: `undos[(dir đích, path)]` giữ token trong `CrossUndoStore.shared` (còn tới khi thoát app, đóng rồi mở lại phần so sánh vẫn còn); `changed` giữ nút, `expired` / `stale` / thành công bỏ. Đang lấy thì khoá chọn worktree / file; reply của cặp cũ chỉ lưu undo, không đổi màn.
 - Regex định nghĩa phải là ERE (`git grep -E`): `(?:` và `\b` kiểu `declaration_query` của core lỗi với git trên mac.
 - `ccm:search` không có channel huỷ: Dừng chỉ bỏ kết quả, lệnh sau mới huỷ lệnh trước trong core.
 - Reply cũ bị bỏ theo `token` / `outlineToken` / `jumpToken` / `listToken` / `patchToken`.

@@ -22,16 +22,6 @@ public struct CrossPatch: Sendable, Equatable {
     }
 }
 
-public struct CrossUndoKey: Sendable, Hashable {
-    public var dir: String
-    public var path: String
-}
-
-public struct CrossUndo: Sendable, Equatable {
-    public var token: String
-    public var deletes: Bool
-}
-
 public enum CrossText {
     public static let maxLines = 3000
 
@@ -83,7 +73,11 @@ public final class WorktreeCrossModel {
     public private(set) var selected: String?
     public private(set) var patch: RemoteLoad<CrossPatch> = .idle
     public private(set) var taking = false
-    public private(set) var undos: [CrossUndoKey: CrossUndo] = [:]
+    public private(set) var undos: [CrossUndoKey: CrossUndo] {
+        get { undoStore.undos }
+        set { undoStore.undos = newValue }
+    }
+    @ObservationIgnored let undoStore: CrossUndoStore
     public var note: GitNote?
     @ObservationIgnored public var sessions: @MainActor () -> [WorktreeSession] = { [] }
     @ObservationIgnored public var unsaved: (@MainActor (String) -> Bool)?
@@ -94,7 +88,8 @@ public final class WorktreeCrossModel {
     @ObservationIgnored private var listToken = 0
     @ObservationIgnored private var patchToken = 0
 
-    public init(repo: String, channels: any Channels, git: any GitSource) {
+    public init(repo: String, channels: any Channels, git: any GitSource, undoStore: CrossUndoStore = CrossUndoStore()) {
+        self.undoStore = undoStore
         self.repo = repo
         self.channels = channels
         self.git = git

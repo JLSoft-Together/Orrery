@@ -80,6 +80,33 @@ final class WorktreeCrossTests: XCTestCase {
         }
     }
 
+
+    func testUndoSurvivesClosingTheComparisonAndTheDialog() async {
+        let fake = RemoteFake(Self.taken { .object(["ok": .bool(true)]) })
+        let owner = WorktreeModel(channels: fake, git: SampleGitSource())
+        owner.setRepo("/r-undo-kept")
+        owner.toggleCross()
+        await owner.cross!.start()
+        let into = owner.cross!.into
+        await owner.cross!.select(first(owner.cross!))
+        await owner.cross!.take()
+        XCTAssertNotNil(owner.cross!.undo)
+        owner.toggleCross()
+        owner.close()
+        let reopened = WorktreeModel(channels: fake, git: SampleGitSource())
+        reopened.setRepo("/r-undo-kept")
+        reopened.toggleCross()
+        await reopened.cross!.start()
+        XCTAssertEqual(reopened.cross!.into, into)
+        XCTAssertNil(reopened.cross!.undo)
+        await reopened.cross!.select(reopened.cross!.files.value!.files[1])
+        XCTAssertNil(reopened.cross!.undo)
+        await reopened.cross!.select(first(reopened.cross!))
+        XCTAssertEqual(reopened.cross!.undo, CrossUndo(token: "t1", deletes: true))
+        await reopened.cross!.undoTake()
+        XCTAssertNil(reopened.cross!.undo)
+    }
+
     private func refused(_ code: String) -> RemoteFake {
         RemoteFake(Self.taken { .object(["ok": .bool(false), "error": .string(code)]) })
     }

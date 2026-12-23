@@ -64,7 +64,10 @@ struct TelegramSheet: View {
         KitButton(L.s("k1.tele.father"), icon: .globe, id: "telegram-botfather") { model.openLink(TelegramModel.botFather) }
         if !st.keychain { InlineNote(L.s("m4.tele.err.keychain"), tone: .status(.error), icon: .error) }
         if let f = sheet.found {
-            if f.bad {
+            if let failure = f.failure {
+                InlineNote(L.s(failure.key), tone: .status(.error), icon: .error)
+                KitButton(L.s("action.retry"), icon: .refresh, id: "telegram-recheck") { Task { await sheet.recheck() } }
+            } else if f.bad {
                 InlineNote(L.f("k1.tele.clipBad", f.masked), tone: .status(.error), icon: .error)
             } else {
                 InlineNote(L.s("k1.tele.clipFound"), tone: .status(.done), icon: .done)
@@ -102,7 +105,8 @@ struct TelegramSheet: View {
         let tele = sheet.telegram
         InlineNote(L.f("k1.tele.done", st.botLabel ?? L.s("m4.tele.noBot"), st.owner ?? ""), tone: .status(.done), icon: .done)
         if st.receiving {
-            InlineNote(L.s(sheet.testSent ? "k1.tele.recvTested" : "k1.tele.recvOn"), tone: .status(.done), icon: .done)
+            InlineNote(L.s(sheet.testSent && !st.routes.isEmpty ? "k1.tele.recvTested" : "k1.tele.recvOn"), tone: .status(.done), icon: .done)
+            if st.routes.isEmpty { InlineNote(L.s("m4.tele.noRoute"), tone: .status(.waiting), icon: .info) }
         } else {
             InlineNote(L.s("k1.tele.recvOff"), tone: .tertiary, icon: .idle)
             KitButton(L.s("k1.tele.recvTurnOn"), disabled: !tele.desk.idle, id: "telegram-recv-on") { Task { await tele.setFlag("receiving", true) } }

@@ -20,7 +20,11 @@ extension SettingsModel {
 
     public func closeDialog() {
         if dialog == .whatsNew { whatsNew.markSeen() }
-        if dialog == .pairPhone { pairSheet.close() }
+        if dialog == .pairPhone {
+            pairSheet.close()
+            if remoteLeaveDeferred { remote.leave() }
+            remoteLeaveDeferred = false
+        }
         if dialog == .telegram { teleSheet.close() }
         dialog = nil
     }

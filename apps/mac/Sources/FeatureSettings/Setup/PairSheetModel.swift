@@ -121,7 +121,7 @@ public final class PairSheetModel {
         guard next != tab else { return }
         tab = next
         if next == .noApp, apkLink == nil { await loadApk() }
-        if next == .have, !pairing.running { startCode() }
+        if next == .have, pairing.phase == .idle { startCode() }
     }
 
     public func loadApk() async {
@@ -129,6 +129,10 @@ public final class PairSheetModel {
         let mine = ticket
         apkLoading = true
         apkFailed = false
+        while !remote.desk.idle {
+            await remote.desk.whenIdle()
+            guard alive(mine) else { return }
+        }
         let had = remote.installLive != nil
         await remote.startInstall()
         guard alive(mine) else {

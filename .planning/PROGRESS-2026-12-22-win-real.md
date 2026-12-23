@@ -209,6 +209,17 @@ Kiểm: host-core 1289 lib + test khác pass (thêm 9 test `update::sha_only_tes
 
 Uninstaller Tauri 4.1.1 CÓ chạy và thành công (`/S /UPDATE _?=`): xoá đủ 2972 file `web\` ngày 14/12 (resource của 4.1.1) + `index.html`. Còn lại 1085 file `web\assets\*` ngày 11/11 - 8/12 là chunk hash của các bản Tauri cũ: mỗi lần update Tauri chỉ ghi đè, uninstaller chỉ xoá resource có trong danh sách của bản đang cài, nên chunk cũ không ai xoá. Ngoài `web\` không có file Tauri-only (apk, layout-daemon, 3 exe native đều ship). Sửa `hooks.nsh`: `OrreryRemoveTauriLeftovers` sau khi uninstall Tauri trả 0, chỉ khi `$INSTDIR` == `$OrreryLegacyDir` và `web` là thư mục thật (không junction) thì `RMDir /r "$INSTDIR\web"`. Thêm 2 test harness + test tĩnh, `node --test` 32/33 (đỏ `hooks: autostart …` có sẵn). Máy chủ nhân đã lên 5.0.0 nên bộ cài mới không xoá nữa: xoá tay `%LOCALAPPDATA%\Orrery\web` an toàn (native chỉ dùng `web\index.html`, đã mất).
 
+## G2b. Exe console + version
+
+Lỗi: `Orrery.exe` / `Orrery Preview.exe` release build là PE subsystem 3 (CONSOLE), mở từ Start Menu / autostart hiện thêm cửa sổ Windows Terminal (`conhost.exe` con của Orrery); Tauri 4.1.1 là subsystem 2 (GUI). VERSIONINFO ghi 0.1.0 (version crate).
+
+- `apps/win/src/main.rs`: `#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]`, debug vẫn console. Không có cờ CLI nào in ra stdout; `eprintln!` không panic khi thiếu handle (std bỏ qua); e2e native mở exe với `stdio: 'ignore'`; core chạy in-process, không có sidecar console.
+- Soát spawn: mọi `Command::new` chạy được trên Windows trong `apps/win/src` + `apps/core/crates/*/src` đã có `CREATE_NO_WINDOW` (hoặc `DETACHED_PROCESS`) từ thời Tauri, không phải sửa code spawn. Cố ý hiện: `core-monitor/src/native/launch.rs` (mở terminal ngoài, `CREATE_NEW_CONSOLE`); `native/open.rs` (explorer / editor) và `apps_reg/uninstall.rs` (uninstaller) dùng `DETACHED_PROCESS`, cửa sổ GUI của chúng vẫn hiện bình thường. ConPTY (`core-pty`) không liên quan.
+- VERSIONINFO: `apps/win/build.rs` lấy `version` (chuỗi) + `winFile` (4 số) từ `apps/core/version.json` mà `dist-native` ghi trước bước build, qua `apps/win/build_version.rs`; thiếu / hỏng thì về `CARGO_PKG_VERSION`. Manifest `assemblyIdentity` cũng theo `winFile`.
+- Test mới `apps/win/tests/console_spawn.rs` (5 test, đăng ký trong `tests/suite/main.rs`): quét spawn thiếu `CREATE_NO_WINDOW` (allowlist có lý do, chặn entry cũ), helper `hide` / `hidden` phải đặt cờ, `main.rs` giữ `windows_subsystem`, parse version.
+
+Kiểm: `cargo test --locked -j 4` trong `apps/win` pass hết (lib 1441, suite 1113, các test khác pass); clippy `apps/win --all-targets` sạch (còn 1 cảnh báo deprecated có sẵn ở host-core); `npm run qa` 6/6 pass. Chưa build bộ cài; cần build lại bản release để kiểm subsystem 2 trên máy thật.
+
 ## Quyết định chủ nhân
 
 - 22/12: đồng ý build bộ cài release ở W7 (`npm run dist:native -- --win --preview`). Chủ nhân tự bấm cài.

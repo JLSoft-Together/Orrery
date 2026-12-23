@@ -182,7 +182,7 @@ public final class AppKitUI: E2EUI {
         let c = n.bounds.center
         let p = map.screenPoint(x: c.x, y: c.y)
         guard let w = windowAt(p) else { throw E2EFailure(.offscreen, "no window at point") }
-        if !NSApp.isActive, let area = Self.scrollView(in: w, at: p) {
+        if to != nil || !NSApp.isActive, let area = Self.scrollView(in: w, at: p) {
             Self.move(area, dx: ddx, dy: ddy)
             return ddy
         }

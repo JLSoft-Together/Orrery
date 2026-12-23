@@ -32,7 +32,7 @@ fn entry(name: &str) -> SwitchEntry {
 }
 
 fn layout(name: &str) -> SavedLayout {
-    SavedLayout { name: name.into(), groups: vec![SavedGroup { tabs: vec![SavedTab::Shell { cwd: None }], active: 0, weight: 1.0 }], focused: 0 }
+    SavedLayout { name: name.into(), groups: vec![SavedGroup { tabs: vec![SavedTab::Shell { cwd: None, name: None }], active: 0, weight: 1.0 }], focused: 0 }
 }
 
 fn switcher(root: &gpui::Entity<Root>, cx: &mut VisualTestContext) -> gpui::Entity<ProjectSwitcherView> {

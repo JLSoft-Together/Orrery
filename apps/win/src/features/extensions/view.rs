@@ -1,5 +1,5 @@
 use crate::ui::chrome::hairline;
-use crate::ui::i18n::t_args;
+use crate::ui::i18n::{t, t_args};
 use crate::ui::kit;
 use crate::ui::theme::theme;
 use crate::ui::tokens::parts::SettingsPage as S;
@@ -16,6 +16,8 @@ pub struct ExtensionsView {
     pub(super) busy: Option<String>,
     pub(super) ran: Option<(String, Result<Ran, ExtError>)>,
     pub(super) project: Option<String>,
+    pub(super) user_only: bool,
+    round: u64,
     pub(super) failure: Option<String>,
 }
 
@@ -35,35 +37,66 @@ pub(super) fn card(rows: Vec<Div>, cx: &App) -> Div {
 
 impl ExtensionsView {
     pub fn new(cx: &mut Context<Self>) -> ExtensionsView {
-        let mut v = ExtensionsView { hooks: Load::Idle, status: Load::Idle, mcp: Load::Idle, busy: None, ran: None, project: None, failure: None };
+        ExtensionsView::for_project(None, cx)
+    }
+
+    pub fn for_project(dir: Option<String>, cx: &mut Context<Self>) -> ExtensionsView {
+        let mut v = ExtensionsView { hooks: Load::Idle, status: Load::Idle, mcp: Load::Idle, busy: None, ran: None, project: ex::project_dir(dir), user_only: false, round: 0, failure: None };
         v.reload(cx);
         v
     }
 
+    pub fn dir(&self) -> Option<&str> {
+        self.project.as_deref().filter(|_| !self.user_only)
+    }
+
+    pub fn project(&self) -> Option<&str> {
+        self.project.as_deref()
+    }
+
     pub fn reload(&mut self, cx: &mut Context<Self>) {
+        self.round += 1;
+        let round = self.round;
+        let args = ex::list_args(self.dir());
         self.hooks = Load::Loading;
         self.status = Load::Loading;
         self.mcp = Load::Loading;
-        channels::request(cx, ex::HOOKS_LIST, ex::list_args(self.project.as_deref()), |this, r, cx| {
-            this.hooks = Load::from_reply(r, ex::parse_hooks);
-            cx.notify();
+        self.reload_hooks(cx);
+        channels::request(cx, ex::EXT_STATUS, args.clone(), move |this, r, cx| {
+            if this.round == round {
+                this.status = Load::from_reply(r, ex::parse_status);
+                cx.notify();
+            }
         });
-        channels::request(cx, ex::EXT_STATUS, vec![Value::Null], |this, r, cx| {
-            this.status = Load::from_reply(r, ex::parse_status);
-            cx.notify();
-        });
-        channels::request(cx, ex::EXT_MCP, vec![Value::Null, Value::Bool(false)], |this, r, cx| {
-            this.mcp = Load::from_reply(r, ex::parse_mcp);
-            cx.notify();
+        channels::request(cx, ex::EXT_MCP, [args, vec![Value::Bool(false)]].concat(), move |this, r, cx| {
+            if this.round == round {
+                this.mcp = Load::from_reply(r, ex::parse_mcp);
+                cx.notify();
+            }
         });
         cx.notify();
     }
 
     pub fn set_project(&mut self, dir: Option<String>, cx: &mut Context<Self>) {
+        let dir = ex::project_dir(dir);
         if self.project != dir {
             self.project = dir;
-            self.reload_hooks(cx);
+            self.user_only = false;
+            self.switched(cx);
         }
+    }
+
+    pub fn show_user_only(&mut self, on: bool, cx: &mut Context<Self>) {
+        if self.user_only != on && self.busy.is_none() {
+            self.user_only = on;
+            self.switched(cx);
+        }
+    }
+
+    fn switched(&mut self, cx: &mut Context<Self>) {
+        self.ran = None;
+        self.failure = None;
+        self.reload(cx);
     }
 
     pub fn toggle_hook(&mut self, id: &str, on: bool, cx: &mut Context<Self>) {
@@ -73,7 +106,7 @@ impl ExtensionsView {
         self.busy = Some(id.to_owned());
         self.failure = None;
         cx.notify();
-        channels::request(cx, ex::HOOKS_TOGGLE, ex::toggle_args(id, on, self.project.as_deref()), |this, r, cx| {
+        channels::request(cx, ex::HOOKS_TOGGLE, ex::toggle_args(id, on, self.dir()), |this, r, cx| {
             this.busy = None;
             match r.map(|v| ex::parse_toggled(&v)) {
                 Ok(Ok(())) => this.reload_hooks(cx),
@@ -86,9 +119,12 @@ impl ExtensionsView {
     }
 
     fn reload_hooks(&mut self, cx: &mut Context<Self>) {
-        channels::request(cx, ex::HOOKS_LIST, ex::list_args(self.project.as_deref()), |this, r, cx| {
-            this.hooks = Load::from_reply(r, ex::parse_hooks);
-            cx.notify();
+        let round = self.round;
+        channels::request(cx, ex::HOOKS_LIST, ex::list_args(self.dir()), move |this, r, cx| {
+            if this.round == round {
+                this.hooks = Load::from_reply(r, ex::parse_hooks);
+                cx.notify();
+            }
         });
     }
 
@@ -101,7 +137,7 @@ impl ExtensionsView {
         self.ran = None;
         cx.notify();
         let owner = id.to_owned();
-        channels::request(cx, ex::HOOKS_TEST, ex::test_args(id, self.project.as_deref()), move |this, r, cx| {
+        channels::request(cx, ex::HOOKS_TEST, ex::test_args(id, self.dir()), move |this, r, cx| {
             this.busy = None;
             match r.map(|v| ex::parse_ran(&v)) {
                 Ok(res) => this.ran = Some((owner, res)),
@@ -149,10 +185,19 @@ impl ExtensionsView {
     }
 }
 
+impl ExtensionsView {
+    fn scope_chips(&self, cx: &mut Context<Self>) -> Option<Div> {
+        let name = SharedString::from(core_vm::workspace::model::folder_name(self.project()?));
+        let user = kit::filter_chip("ext-scope-user", None, t(cx, "w6.ext.source.user"), None, self.user_only, cx).on_click(cx.listener(|this, _, _, cx| this.show_user_only(true, cx)));
+        let project = kit::filter_chip("ext-scope-project", None, name, None, !self.user_only, cx).on_click(cx.listener(|this, _, _, cx| this.show_user_only(false, cx)));
+        Some(div().debug_selector(|| "ext-scope".into()).flex().flex_wrap().gap(Space::SM).child(project).child(user))
+    }
+}
+
 impl Render for ExtensionsView {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let mut col = div().debug_selector(|| "ext-root".into()).flex().flex_col().gap(S::GROUP_GAP);
-        col = col.child(self.hooks_group(cx)).child(self.extensions_group(cx));
+        col = col.children(self.scope_chips(cx)).child(self.hooks_group(cx)).child(self.extensions_group(cx));
         if let Some(key) = self.failure.clone() {
             col = col.child(kit::notice(t_args(cx, &key, &[("detail", String::new())]), cx));
         }

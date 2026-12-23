@@ -212,7 +212,7 @@ fn tabs(v: Vec<SavedTab>) -> SavedLayout {
 }
 
 fn shell(c: &str) -> SavedTab {
-    SavedTab::Shell { cwd: Some(c.into()) }
+    SavedTab::Shell { cwd: Some(c.into()), name: None }
 }
 
 #[test]

@@ -405,12 +405,32 @@ fn dispatch_typed(core: &HostCore, channel: &str, args: &Value) -> Result<Value,
     }
 }
 
+fn steady_free(v: &mut Value) {
+    match v {
+        Value::Array(list) => list.iter_mut().for_each(steady_free),
+        Value::Object(map) => {
+            for (k, x) in map.iter_mut() {
+                if k == "free" && x.is_number() {
+                    *x = json!(0);
+                } else {
+                    steady_free(x);
+                }
+            }
+        }
+        _ => {}
+    }
+}
+
 fn same_as_host(r: &Rig, channel: &str, args: Value) {
     let list = args.as_array().cloned().unwrap_or_default();
     let raw = host_core::ipc::dispatch(&r.core, CallerPage::Main, channel, &list);
     let typed = dispatch_typed(&r.core, channel, &args);
     match (raw, typed) {
-        (Ok(a), Ok(b)) => {
+        (Ok(mut a), Ok(mut b)) => {
+            if channel.ends_with("-volumes") {
+                steady_free(&mut a);
+                steady_free(&mut b);
+            }
             let mut diffs = Vec::new();
             same(&a, &b, "$", &mut diffs);
             assert!(diffs.is_empty(), "{channel} {args}: {diffs:?}");

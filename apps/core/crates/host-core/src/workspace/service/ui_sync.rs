@@ -55,7 +55,7 @@ fn add(m: &mut ModelMirror, p: &UiPane) {
     let pane = new_pane(p);
     let project = pane.cwd.clone();
     model.panes.push(pane);
-    model.tabs.push(Tab { key, root: leaf(&p.key), focus: p.key.clone(), project, name: None, folded: None, zoom: None });
+    model.tabs.push(Tab { key, root: leaf(&p.key), focus: p.key.clone(), project, name: full(&p.name), folded: None, zoom: None });
 }
 
 fn own_tab(m: &mut ModelMirror, key: &str) {
@@ -78,7 +78,7 @@ fn listed(m: &ModelMirror) -> Vec<WsPane> {
     let model = m.model();
     let mut out = Vec::new();
     for tab in &model.tabs {
-        for p in leaves(&tab.root).iter().filter_map(|k| model.pane(k)).filter(|p| p.is_term()) {
+        for (i, p) in leaves(&tab.root).iter().filter_map(|k| model.pane(k)).filter(|p| p.is_term()).enumerate() {
             out.push(WsPane {
                 key: p.key.clone(),
                 preset: p.preset.clone(),
@@ -91,7 +91,7 @@ fn listed(m: &ModelMirror) -> Vec<WsPane> {
                 launch: p.launch.clone(),
                 parked: p.state == PaneState::Parked,
                 tab: tab.key.clone(),
-                tab_name: full(&tab.name),
+                tab_name: full(&tab.name).filter(|_| i == 0),
             });
         }
     }

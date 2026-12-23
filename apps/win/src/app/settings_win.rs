@@ -76,8 +76,7 @@ impl Root {
                 let view = cx.new(|cx| {
                     let mut v = SettingsView::new(page, shortcut_items_for(&stored(cx)), about_info(), cx);
                     v.set_key_host(key_host(), cx);
-                    let ext = cx.new(ExtensionsView::new);
-                    ext.update(cx, |e, cx| e.set_project(project, cx));
+                    let ext = cx.new(|cx| ExtensionsView::for_project(project, cx));
                     v.set_integrations_extra(ext.into(), cx);
                     v
                 });

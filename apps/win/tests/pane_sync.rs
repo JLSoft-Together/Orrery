@@ -166,3 +166,37 @@ fn a_core_pane_keeps_its_launch_options_and_resume_id() {
     p.resume = None;
     assert_eq!(launch_of(&p).agent, LaunchAgent::Shell);
 }
+
+#[gpui::test]
+fn a_pane_moved_on_the_phone_goes_next_to_the_pane_it_joined(cx: &mut TestAppContext) {
+    let (core, _, ws, cx) = world(cx);
+    for dir in ["/a", "/b", "/c"] {
+        ws.update_in(cx, |w, window, cx| w.new_shell_in(dir, window, cx));
+        cx.run_until_parked();
+    }
+    let keys = |ws: &Entity<WorkspaceView>, cx: &mut VisualTestContext| ws.read_with(cx, |w, _| w.layout().tab_ids().filter_map(|id| w.pane_key(id).map(str::to_owned)).collect::<Vec<_>>());
+    let pane = |key: &str, tab: &str| WsPane { key: key.into(), preset: "shell".into(), tab: tab.into(), ..WsPane::default() };
+    *core.extra.lock() = vec![pane("k1", "t1"), pane("k2", "t2"), pane("k3", "t3")];
+    poke(&ws, cx);
+    assert_eq!(keys(&ws, cx), ["k1", "k2", "k3"]);
+    ws.update_in(cx, |w, window, cx| w.focus_pane("k2", window, cx));
+    *core.extra.lock() = vec![pane("k1", "t1"), pane("k3", "t1"), pane("k2", "t2")];
+    poke(&ws, cx);
+    assert_eq!(keys(&ws, cx), ["k1", "k3", "k2"]);
+    assert_eq!(ws.read_with(cx, |w, _| w.layout().active_tab().and_then(|t| w.pane_key(t.id).map(str::to_owned))).as_deref(), Some("k2"));
+}
+
+#[gpui::test]
+fn a_name_from_the_phone_is_saved_with_the_layout(cx: &mut TestAppContext) {
+    let (core, _, ws, cx) = world(cx);
+    ws.update_in(cx, |w, window, cx| w.new_shell_in("/r", window, cx));
+    *core.named.lock() = Some("Main".into());
+    poke(&ws, cx);
+    let saved = ws.read_with(cx, |w, _| w.save_layout("last"));
+    let json = serde_json::to_value(&saved).expect("json");
+    assert_eq!(json["groups"][0]["tabs"][0], json!({ "kind": "shell", "cwd": "/r", "name": "Main" }));
+    let (other, _, next, cx) = world(cx);
+    next.update_in(cx, |w, window, cx| w.restore_layout(&saved, window, cx));
+    cx.run_until_parked();
+    assert!(other.seen.lock().iter().any(|l| l.panes.iter().any(|p| p.name.as_deref() == Some("Main"))));
+}

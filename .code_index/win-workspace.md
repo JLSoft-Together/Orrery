@@ -25,6 +25,8 @@ Selector header: `ws.head.{g}`, con `ws.head.{g}.{crumb,lead,inner,status,mode,m
 
 ## Pane list chung với core (23/12, điện thoại / Telegram / MCP điều khiển pane Windows)
 - `features/workspace/pane_sync.rs`: `PaneBook` giữ `TabId -> PaneIdent` (uuid cho mỗi tab `Local` trừ review); `link_panes` chạy 1 vòng lặp nền: `poke_panes` (sau mỗi `after_change`, `UiCall::WorkspaceChanged`) -> `ui_layout` -> `PaneLink::sync` -> `apply_panes` (mở pane mới phía sau, không cướp focus, chạy terminal ngay; đóng tab đã đóng từ xa; đổi tên tab). Có poke mới hơn thì bỏ kết quả cũ.
+- Tên tab: `SavedTab::Shell.name` lưu trong bố cục, `UiPane.name` gửi sang core khi `add` nên mở lại Orrery vẫn giữ; sau lần sync đầu tên ở core thắng. Tab core có nhiều pane: chỉ pane đầu mang `tab_name`.
+- Chuyển pane từ điện thoại (`ws.move`): `PaneBook.tabs` nhớ tab core của từng pane, đổi thì `join_moved` -> `Layout::join` (`layout_join.rs`) đưa tab tới cạnh pane cùng tab core, giữ tab đang dùng. Kéo tab trên Windows không gửi ngược về core.
 - Pane key == pty id: `PaneHost::open_as(ident)` -> `TermHub::open_keyed`. `vm/pane_link_core.rs::CorePaneLink` gọi `facade::ws_sync`.
 - `UiCall::Select(id)`: `Root::open_pane_or_session` (id là pane key thì focus pane, chưa tới thì chờ lần sync sau).
 - Chưa làm: chuyển pane giữa các tab từ điện thoại chỉ đổi nhóm trên điện thoại, Windows không đổi vị trí tab.

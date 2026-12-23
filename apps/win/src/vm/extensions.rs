@@ -99,6 +99,11 @@ pub fn parse_hooks(v: &Value) -> Result<HooksModel, ExtError> {
     Ok(HooksModel { rows, disable_all: b(v, "disableAll"), unreadable })
 }
 
+pub fn project_dir(dir: Option<String>) -> Option<String> {
+    let home = dirs::home_dir();
+    dir.filter(|d| home.as_deref() != Some(std::path::Path::new(d)))
+}
+
 pub fn list_args(dir: Option<&str>) -> Vec<Value> {
     vec![dir.map_or(Value::Null, |d| json!(d))]
 }

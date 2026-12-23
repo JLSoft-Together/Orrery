@@ -14,7 +14,7 @@ pub struct ClosedTab {
 
 pub fn reopen_kind(kind: &TabKind) -> TabKind {
     match kind {
-        TabKind::Local(l) => TabKind::Local(LocalLaunch::shell_in(l.cwd.clone())),
+        TabKind::Local(l) => TabKind::Local(LocalLaunch { name: l.name.clone(), ..LocalLaunch::shell_in(l.cwd.clone()) }),
         k => k.clone(),
     }
 }
@@ -23,7 +23,7 @@ fn saved_tab(kind: &TabKind) -> Option<SavedTab> {
     Some(match kind {
         TabKind::Session(id) => SavedTab::Session { id: id.clone() },
         TabKind::Local(l) if l.review => return None,
-        TabKind::Local(l) => SavedTab::Shell { cwd: l.cwd.clone() },
+        TabKind::Local(l) => SavedTab::Shell { cwd: l.cwd.clone(), name: l.name.clone() },
         TabKind::Tool(ToolTab::Changes { repo }) => SavedTab::Changes { repo: repo.clone() },
         TabKind::Tool(ToolTab::Files { root }) => SavedTab::Files { root: root.clone() },
         TabKind::Tool(ToolTab::Log { repo }) => SavedTab::Log { repo: repo.clone() },
@@ -33,7 +33,7 @@ fn saved_tab(kind: &TabKind) -> Option<SavedTab> {
 fn kind_of(t: &SavedTab) -> Option<TabKind> {
     Some(match t {
         SavedTab::Session { id } => TabKind::Session(id.clone()),
-        SavedTab::Shell { cwd } => TabKind::Local(LocalLaunch::shell_in(cwd.clone())),
+        SavedTab::Shell { cwd, name } => TabKind::Local(LocalLaunch { name: name.clone(), ..LocalLaunch::shell_in(cwd.clone()) }),
         SavedTab::Changes { repo } => TabKind::Tool(ToolTab::Changes { repo: repo.clone() }),
         SavedTab::Files { root } => TabKind::Tool(ToolTab::Files { root: root.clone() }),
         SavedTab::Log { repo } => TabKind::Tool(ToolTab::Log { repo: repo.clone() }),
@@ -323,7 +323,7 @@ mod tests {
             other => panic!("{other:?}"),
         }
         match saved_tab(&kind) {
-            Some(SavedTab::Shell { cwd }) => assert_eq!(cwd.as_deref(), Some("/r")),
+            Some(SavedTab::Shell { cwd, .. }) => assert_eq!(cwd.as_deref(), Some("/r")),
             other => panic!("{other:?}"),
         }
     }

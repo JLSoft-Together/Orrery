@@ -7,6 +7,7 @@ pub struct UiPane {
     pub cwd: Option<String>,
     pub resume: Option<String>,
     pub session: Option<String>,
+    pub name: Option<String>,
     pub started: bool,
 }
 

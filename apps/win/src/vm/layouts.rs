@@ -9,7 +9,11 @@ pub const TABS_MAX: usize = 24;
 #[serde(tag = "kind", rename_all = "camelCase")]
 pub enum SavedTab {
     Session { id: String },
-    Shell { cwd: Option<String> },
+    Shell {
+        cwd: Option<String>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        name: Option<String>,
+    },
     Changes { repo: String },
     Files { root: String },
     Log { repo: String },
@@ -99,7 +103,7 @@ mod tests {
     use super::*;
 
     fn layout(name: &str) -> SavedLayout {
-        SavedLayout { name: name.into(), groups: vec![SavedGroup { tabs: vec![SavedTab::Shell { cwd: None }], active: 5, weight: f32::NAN }], focused: 3 }
+        SavedLayout { name: name.into(), groups: vec![SavedGroup { tabs: vec![SavedTab::Shell { cwd: None, name: None }], active: 5, weight: f32::NAN }], focused: 3 }
     }
 
     #[test]
@@ -116,7 +120,7 @@ mod tests {
 
     #[test]
     fn dropped_tabs_and_groups_keep_the_same_tab_active() {
-        let sh = |c: &str| SavedTab::Shell { cwd: Some(c.into()) };
+        let sh = |c: &str| SavedTab::Shell { cwd: Some(c.into()), name: None };
         let group = |tabs, active| SavedGroup { tabs, active, weight: 1.0 };
         let l = SavedLayout { name: "a".into(), groups: vec![group(vec![SavedTab::Unknown], 0), group(vec![SavedTab::Unknown, sh("a"), sh("b")], 1)], focused: 1 }.sanitized();
         assert_eq!((l.groups.len(), l.focused), (1, 0));

@@ -148,3 +148,25 @@ fn a_pane_the_phone_opened_gets_its_own_tab_so_a_rename_touches_one_pane() {
     let out = s.sync_ui(&layout(vec![ui("a", "shell", true), ui(&key, "shell", true)], "a"));
     assert_eq!((out[0].tab_name.as_deref(), out[1].tab_name.as_deref()), (None, Some("Logs")));
 }
+
+#[test]
+fn a_name_the_ui_kept_from_the_last_run_comes_back_with_the_tab() {
+    let (_, s) = svc(fresh());
+    let one = layout(vec![UiPane { name: Some("Main".into()), ..ui("a", "shell", false) }], "a");
+    let out = s.sync_ui(&one);
+    assert_eq!(out[0].tab_name.as_deref(), Some("Main"));
+    assert_eq!(phone(&s, WorkspaceAction::WsRename, json!({ "tabKey": out[0].tab, "name": "" })), json!({ "ok": true }));
+    assert_eq!(s.sync_ui(&one)[0].tab_name, None, "the name on the phone wins after the first sync");
+}
+
+#[test]
+fn a_pane_moved_on_the_phone_tells_the_ui_its_new_tab() {
+    let (io, s) = svc(fresh());
+    let two = layout(vec![UiPane { name: Some("Main".into()), ..ui("a", "shell", true) }, ui("b", "shell", true)], "a");
+    let tab = s.sync_ui(&two)[0].tab.clone();
+    assert!(lock(&io.changes).is_empty());
+    assert_eq!(phone(&s, WorkspaceAction::WsMove, json!({ "paneKey": "b", "tabKey": tab })), json!({ "ok": true }));
+    assert!(!lock(&io.changes).is_empty());
+    let out = s.sync_ui(&two);
+    assert_eq!(out.iter().map(|p| (p.key.as_str(), p.tab == tab, p.tab_name.as_deref())).collect::<Vec<_>>(), [("a", true, Some("Main")), ("b", true, None)]);
+}

@@ -18,6 +18,7 @@ pub struct PaneBook {
     poke: Sender<()>,
     idents: HashMap<TabId, PaneIdent>,
     reveal: Option<String>,
+    tabs: HashMap<String, String>,
 }
 
 pub fn shared(kind: &TabKind) -> bool {
@@ -42,7 +43,7 @@ fn ident_of(p: &WsPane) -> PaneIdent {
 impl WorkspaceView {
     pub fn link_panes(&mut self, link: Arc<dyn PaneLink>, window: &mut Window, cx: &mut Context<Self>) {
         let (poke, pokes) = async_channel::bounded(1);
-        self.book = Some(PaneBook { link: link.clone(), poke, idents: HashMap::new(), reveal: None });
+        self.book = Some(PaneBook { link: link.clone(), poke, idents: HashMap::new(), reveal: None, tabs: HashMap::new() });
         self.poke_panes();
         let door = Door::of(window, cx);
         cx.spawn_in(window, async move |this, cx| {
@@ -118,9 +119,23 @@ impl WorkspaceView {
                 out.active = Some(ident.key.clone());
             }
             let cwd = self.tab_cwd(&TabKind::Local(l.clone()), cx);
-            out.panes.push(UiPane { key: ident.key, preset: l.agent.id().to_owned(), cwd, resume: l.resume, session: ident.session, started: self.terms.contains_key(&id) });
+            out.panes.push(UiPane { key: ident.key, preset: l.agent.id().to_owned(), cwd, resume: l.resume, session: ident.session, name: l.name, started: self.terms.contains_key(&id) });
         }
         out
+    }
+
+    fn join_moved(&mut self, panes: &[WsPane]) -> bool {
+        let Some(book) = &mut self.book else { return false };
+        let now: HashMap<String, String> = panes.iter().map(|p| (p.key.clone(), p.tab.clone())).collect();
+        let was = std::mem::replace(&mut book.tabs, now);
+        let mut any = false;
+        for p in panes.iter().filter(|p| was.get(&p.key).is_some_and(|t| *t != p.tab)) {
+            let peers: Vec<TabId> = panes.iter().filter(|x| x.tab == p.tab && x.key != p.key).filter_map(|x| self.tab_of_key(&x.key)).collect();
+            if let Some(id) = self.tab_of_key(&p.key) {
+                any |= self.layout.join(id, &peers);
+            }
+        }
+        any
     }
 
     pub fn apply_panes(&mut self, sent: &UiLayout, panes: &[WsPane], window: &mut Window, cx: &mut Context<Self>) {
@@ -156,6 +171,7 @@ impl WorkspaceView {
                 changed = true;
             }
         }
+        changed |= self.join_moved(panes);
         let reveal = self.book.as_mut().and_then(|b| b.reveal.take()).and_then(|k| self.tab_of_key(&k));
         if let Some(id) = reveal {
             self.layout.activate(id);

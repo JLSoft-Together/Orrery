@@ -82,6 +82,7 @@ public struct KitMenuButton: View {
         .buttonStyle(KitButtonStyle(variant: variant, size: size))
         .focusEffectDisabled()
         .fixedSize()
+        .dialogStop(!(disabled || entries.isEmpty), outline: KitShape.control, opensMenu: true) { open.toggle() }
         .disabled(disabled || entries.isEmpty)
         .kitMenuPopover(isPresented: $open, entries: entries)
         .accessibilityLabel(title)

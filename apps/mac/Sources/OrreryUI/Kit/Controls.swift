@@ -71,6 +71,8 @@ public struct KitToggle: View {
             .labelsHidden()
             .controlSize(.small)
             .tint(theme.palette.accent.color)
+            .focusEffectDisabled()
+            .dialogStop(outline: Capsule()) { isOn.toggle() }
             .accessibilityLabel(label)
             .kitID("switch", id)
     }

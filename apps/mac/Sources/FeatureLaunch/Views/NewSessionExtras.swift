@@ -57,6 +57,8 @@ extension NewSessionSheet {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
+            .focusEffectDisabled()
+            .kitFocusable(outline: KitShape.control) { model.projectPath = p.path }
             .accessibilityLabel(p.name)
             .accessibilityAddTraits(model.projectPath == p.path ? [.isButton, .isSelected] : .isButton)
             .kitID("launch", "recent-\(p.id)")

@@ -7,7 +7,7 @@ extension AppController {
         if ProcessInfo.processInfo.environment["ORRERY_SNAPSHOT_DIR"] != nil || quitApproved { return finishQuit() }
         guard let app, core.isUp else {
             guard QuitGuard.confirm(running: app?.runningPaneCount ?? 0) else {
-                relaunch.cancel()
+                quitCancelled()
                 return .terminateCancel
             }
             return finishQuit()
@@ -49,8 +49,8 @@ extension AppController {
 
     func settleQuit(_ ok: Bool) {
         guard ok else {
-            relaunch.cancel()
             AppQuit.reply(false)
+            quitCancelled()
             return
         }
         quitApproved = true

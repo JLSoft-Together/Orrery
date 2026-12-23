@@ -81,6 +81,7 @@ struct ChordButton: View {
             }
             .buttonStyle(.plain)
             .focusEffectDisabled()
+            .kitFocusable(outline: KitShape.control, press: start)
             .accessibilityLabel(L.f("shortcutsV109.change", name))
             .accessibilityValue(display.joined(separator: " "))
             .kitID("keycapture", "shortcut-\(id)")

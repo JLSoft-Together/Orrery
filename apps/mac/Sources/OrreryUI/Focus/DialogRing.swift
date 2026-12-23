@@ -6,7 +6,12 @@ protocol DialogStopping: NSView {
     var stopEnabled: Bool { get }
     var holdsFocus: Bool { get }
     var press: (() -> Void)? { get }
+    var opensMenu: Bool { get }
     func takeFocus()
+}
+
+extension DialogStopping {
+    var opensMenu: Bool { false }
 }
 
 public enum DialogOrder {
@@ -76,6 +81,11 @@ public final class DialogRing {
         press()
         return true
     }
+
+    func openMenu() -> Bool {
+        guard stops().contains(where: { $0.holdsFocus && $0.opensMenu }) else { return false }
+        return press()
+    }
 }
 
 private struct DialogRingKey: EnvironmentKey {
@@ -93,6 +103,7 @@ final class DialogStopView: NSView, DialogStopping {
     var stopEnabled = true
     var holdsFocus = false
     var press: (() -> Void)?
+    var opensMenu = false
     var focus: () -> Void = {}
     weak var ring: DialogRing?
 
@@ -110,6 +121,7 @@ private struct DialogStopAnchor: NSViewRepresentable {
     let enabled: Bool
     let focused: Bool
     let press: (() -> Void)?
+    let opensMenu: Bool
     let focus: () -> Void
 
     func makeNSView(context: Context) -> DialogStopView {
@@ -121,6 +133,7 @@ private struct DialogStopAnchor: NSViewRepresentable {
         v.stopEnabled = enabled
         v.holdsFocus = focused
         v.press = press
+        v.opensMenu = opensMenu
         v.focus = focus
         ring.add(v)
     }
@@ -136,11 +149,12 @@ private struct DialogRegister: ViewModifier {
     let focused: FocusState<Bool>.Binding
     let on: Bool
     let press: (() -> Void)?
+    var opensMenu = false
 
     func body(content: Content) -> some View {
         if let ring {
             content.background {
-                DialogStopAnchor(ring: ring, enabled: on && enabled, focused: focused.wrappedValue, press: press) { focused.wrappedValue = true }
+                DialogStopAnchor(ring: ring, enabled: on && enabled, focused: focused.wrappedValue, press: press, opensMenu: opensMenu) { focused.wrappedValue = true }
             }
         } else {
             content
@@ -155,6 +169,7 @@ private struct DialogStop<S: Shape>: ViewModifier {
     let on: Bool
     let outline: S?
     let press: (() -> Void)?
+    var opensMenu = false
 
     func body(content: Content) -> some View {
         if ring != nil {
@@ -162,7 +177,7 @@ private struct DialogStop<S: Shape>: ViewModifier {
                 .focusable(on)
                 .focused($focused)
                 .focusEffectDisabled()
-                .modifier(DialogRegister(focused: $focused, on: on, press: press))
+                .modifier(DialogRegister(focused: $focused, on: on, press: press, opensMenu: opensMenu))
                 .overlay {
                     if focused, let outline {
                         outline.stroke(theme.palette.accent.color, lineWidth: Size.focusRing).allowsHitTesting(false)
@@ -189,12 +204,12 @@ struct DialogFocusable<S: Shape>: ViewModifier {
     }
 }
 
-extension View {
+public extension View {
     func dialogRegister(_ focused: FocusState<Bool>.Binding, on: Bool = true) -> some View {
         modifier(DialogRegister(focused: focused, on: on, press: nil))
     }
 
-    func dialogStop<S: Shape>(_ on: Bool = true, outline: S, press: @escaping () -> Void) -> some View {
-        modifier(DialogStop(on: on, outline: outline, press: press))
+    internal func dialogStop<S: Shape>(_ on: Bool = true, outline: S, opensMenu: Bool = false, press: @escaping () -> Void) -> some View {
+        modifier(DialogStop(on: on, outline: outline, press: press, opensMenu: opensMenu))
     }
 }

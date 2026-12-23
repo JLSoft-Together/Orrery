@@ -32,3 +32,5 @@ Bất biến:
 
 - `Real`: service `Orrery`, giải mã được token 4.1 qua `legacy::source()`. `Isolated`: `isolate_keyring` trước mọi lệnh keyring, service không bao giờ là `Orrery`, không đọc profile Electron. `Memory`: không chạm keychain hệ thống.
 - Keychain bị từ chối: `available` false, seal / unseal trả lỗi, không xoá mục nào; `secret_store` thử lại sau 60 s.
+
+Chuyển vào Applications rồi huỷ thoát (MAC-C1): `RelaunchIntent.cancel` giữ lệnh mở bản ở Applications, `AppController.quitCancelled` hỏi mở lại (`MoveDoors`, chuỗi `move.done.*`); mở lại / restart sau đó không copy lần hai, bản gốc chỉ vào Trash khi relaunch chạy thật.

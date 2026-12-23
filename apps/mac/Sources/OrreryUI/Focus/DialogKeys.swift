@@ -16,9 +16,10 @@ struct DialogKeyAnchor: NSViewRepresentable {
 
 final class DialogKeyView: FocusReturnView {
     static let settle: TimeInterval = 0.1
+    static let menuKeys: Set<UInt16> = [36, 76, 125]
 
     var dismiss: () -> Void = {}
-    private let ring: DialogRing
+    let ring: DialogRing
     private var token: Any?
 
     init(ring: DialogRing) {
@@ -69,11 +70,12 @@ final class DialogKeyView: FocusReturnView {
             return true
         }
         if code == 49, mods.isEmpty, !KeyFocus.editingText(responder) { return ring.press() }
+        if Self.menuKeys.contains(code), mods.isEmpty, !KeyFocus.editingText(responder) { return ring.openMenu() }
         return false
     }
 
     private func claim() {
-        guard let window, !holdsDialogFocus(window) else { return }
+        guard let window, ring.isTop(in: window), !holdsDialogFocus(window) else { return }
         window.makeFirstResponder(self)
     }
 
@@ -88,5 +90,39 @@ final class DialogKeyView: FocusReturnView {
         if let token { NSEvent.removeMonitor(token) }
         token = nil
         ring.deactivate()
+    }
+}
+
+final class DialogLayerView: NSView {
+    private let ring = DialogRing()
+
+    override func hitTest(_ point: NSPoint) -> NSView? {
+        nil
+    }
+
+    override func viewDidMoveToWindow() {
+        super.viewDidMoveToWindow()
+        guard let window else { return }
+        ring.window = window
+        ring.activate()
+    }
+
+    override func viewWillMove(toWindow newWindow: NSWindow?) {
+        super.viewWillMove(toWindow: newWindow)
+        if newWindow == nil { ring.deactivate() }
+    }
+}
+
+private struct DialogLayer: NSViewRepresentable {
+    func makeNSView(context: Context) -> DialogLayerView {
+        DialogLayerView()
+    }
+
+    func updateNSView(_ v: DialogLayerView, context: Context) {}
+}
+
+public extension View {
+    func kitKeyLayer() -> some View {
+        background { DialogLayer() }
     }
 }

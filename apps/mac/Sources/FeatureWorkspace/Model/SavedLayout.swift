@@ -14,6 +14,7 @@ public struct SavedTab: Codable, Sendable, Equatable {
     public var mode: PaneMode
     public var renamed: Bool? = nil
     public var autoTitle: String? = nil
+    public var file: String? = nil
 }
 
 public struct SavedGroup: Codable, Sendable, Equatable {
@@ -41,7 +42,7 @@ extension PaneTab {
         case .files: kind = .files
         case .log: kind = .log
         }
-        return SavedTab(kind: kind, machine: session?.machine, sessionId: sessionId, title: title, cwd: cwd, mode: mode, renamed: renamed ? true : nil, autoTitle: renamed ? autoTitle : nil)
+        return SavedTab(kind: kind, machine: session?.machine, sessionId: sessionId, title: title, cwd: cwd, mode: mode, renamed: renamed ? true : nil, autoTitle: renamed ? autoTitle : nil, file: source == .files ? file : nil)
     }
 }
 
@@ -126,7 +127,9 @@ extension WorkspaceLayout {
         case .changes:
             return PaneTab(id: nextId("t"), source: .changes, title: st.title, cwd: st.cwd)
         case .files:
-            return PaneTab(id: nextId("t"), source: .files, title: st.title, cwd: st.cwd)
+            var tab = PaneTab(id: nextId("t"), source: .files, title: st.title, cwd: st.cwd)
+            tab.file = st.file
+            return tab
         case .log:
             return PaneTab(id: nextId("t"), source: .log, title: st.title, cwd: st.cwd)
         }

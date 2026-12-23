@@ -25,6 +25,7 @@ extension AppModel {
         guard workspace.layout.canReopen else { return }
         page = .workspace
         workspace.layout.reopenClosed()
+        reopenSavedFiles()
     }
 
     public func showLayouts() {

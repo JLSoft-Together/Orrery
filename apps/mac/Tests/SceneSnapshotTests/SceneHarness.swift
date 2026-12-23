@@ -100,6 +100,10 @@ enum SceneHarness {
                     XCTFail("render failed \(name)", file: file, line: line)
                     continue
                 }
+                for r in DialogAudit.inspect(view) {
+                    if env["ORRERY_TAB_AUDIT"] == "1" { print("AUDIT \(spec.id) stops=\(r.stops) missing=\(r.missing)") }
+                    XCTAssertEqual(r.missing, [], "\(name): controls skipped by Tab", file: file, line: line)
+                }
                 if let out {
                     try? fm.createDirectory(at: out, withIntermediateDirectories: true)
                     try? data.write(to: out.appendingPathComponent("\(name).png"))

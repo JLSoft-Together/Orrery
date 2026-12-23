@@ -160,6 +160,8 @@ struct PairPhoneSheet: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
+            .focusEffectDisabled()
+            .kitFocusable(outline: KitShape.control) { sheet.aboutOpen.toggle() }
             .accessibilityLabel(L.s("k1.pair.about"))
             .accessibilityValue(L.s(sheet.aboutOpen ? "set2.expanded" : "set2.collapsed"))
             .kitID("button", "pair-about")

@@ -84,6 +84,7 @@ public struct FilterChip: View {
         }
         .buttonStyle(.plain)
         .focusEffectDisabled()
+        .dialogStop(outline: Capsule(), press: action)
         .onHover { hovering = $0 }
         .fixedSize()
         .accessibilityAddTraits(selected ? .isSelected : [])

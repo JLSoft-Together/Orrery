@@ -68,6 +68,8 @@ struct UsageProjectPicker: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
+            .focusEffectDisabled()
+            .kitFocusable(outline: KitShape.control) { model.project = on ? nil : item.id }
             .accessibilityElement(children: .combine)
             .accessibilityAddTraits(on ? .isSelected : [])
             .kitID("row", "usage-picker-\(item.name)")

@@ -16081,6 +16081,91 @@
         }
       }
     },
+    "files.failed.named": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cannot read %@"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không đọc được %@"
+          }
+        }
+      }
+    },
+    "move.done.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Orrery is now in Applications"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bản mới đã nằm trong Applications"
+          }
+        }
+      }
+    },
+    "move.done.detail": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The copy is at %@, and this window is still running from the old place. Reopen it from Applications to finish."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bản mới ở %@, còn cửa sổ này vẫn đang chạy từ chỗ cũ. Mở lại từ Applications để hoàn tất."
+          }
+        }
+      }
+    },
+    "move.done.reopen": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reopen from Applications"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mở lại từ Applications"
+          }
+        }
+      }
+    },
+    "move.done.later": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Later"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Để sau"
+          }
+        }
+      }
+    },
     "files.noneOpen": {
       "extractionState": "manual",
       "localizations": {

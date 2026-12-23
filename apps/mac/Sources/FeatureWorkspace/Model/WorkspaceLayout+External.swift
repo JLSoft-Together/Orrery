@@ -29,6 +29,12 @@ extension WorkspaceLayout {
         }
     }
 
+    public mutating func setFile(_ tabId: String, _ path: String?) {
+        for gi in groups.indices {
+            if let ti = groups[gi].tabs.firstIndex(where: { $0.id == tabId && $0.file != path }) { groups[gi].tabs[ti].file = path }
+        }
+    }
+
     public mutating func setTitle(_ tabId: String, _ title: String) {
         for gi in groups.indices {
             if let ti = groups[gi].tabs.firstIndex(where: { $0.id == tabId && !$0.renamed }) { groups[gi].tabs[ti].title = title }

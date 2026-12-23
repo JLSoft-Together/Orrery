@@ -29,6 +29,7 @@ public struct KitAccordion<Content: View>: View {
             }
             .buttonStyle(.plain)
             .focusEffectDisabled()
+            .dialogStop(outline: KitShape.control) { isExpanded.toggle() }
             .onHover { hovering = $0 }
             .kitID("accordion", id, part: "head")
             .accessibilityLabel(title)

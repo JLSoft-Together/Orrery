@@ -52,9 +52,11 @@ struct RelaunchIntent {
         )
     }
 
-    var possible: Bool { command() != nil }
+    var possible: Bool { moved != nil || command() != nil }
 
     private var moved: (command: RelaunchCommand, opened: () -> Void)?
+
+    var movedTo: URL? { moved?.command.arguments.last.map { URL(fileURLWithPath: $0) } }
 
     mutating func arm() {
         armed = true
@@ -67,13 +69,13 @@ struct RelaunchIntent {
 
     mutating func cancel() {
         armed = false
-        moved = nil
     }
 
     mutating func quitApproved() {
         guard armed else { return }
         let moved = moved
-        cancel()
+        armed = false
+        self.moved = nil
         guard let command = moved?.command ?? command(), spawn(command) else { return }
         moved?.opened()
     }

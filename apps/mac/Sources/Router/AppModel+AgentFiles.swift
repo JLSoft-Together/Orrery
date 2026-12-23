@@ -45,7 +45,7 @@ extension AppModel {
         let id: String
         if let old = same.first(where: { shownFile($0) == path }) ?? same.first(where: { shownFile($0) == nil }) {
             id = old.id
-        } else if same.count >= AgentFileTabs.max, let old = files.opened.first(where: { id in same.contains { $0.id == id } && canReplace(id) }) {
+        } else if same.count >= AgentFileTabs.max, let old = replaceable(same).first(where: { canReplace($0) }) {
             id = old
             workspace.layout.setTitle(id, name)
             files.remember(id)
@@ -74,8 +74,30 @@ extension AppModel {
         return inside ?? ((path as NSString).deletingLastPathComponent, path)
     }
 
+    func reopenSavedFiles() {
+        for tab in workspace.layout.allTabs where tab.source == .files && filesModel(tabId: tab.id) == nil {
+            guard let path = tab.file else { continue }
+            let model = filesModel(for: tab)
+            Task {
+                await model.start()
+                if model.openPath == nil, paneRequests.files.aimed[tab.id] == nil { await model.open(path) }
+            }
+        }
+    }
+
+    func followFile(_ tabId: String, _ path: String?) {
+        guard workspace.layout.allTabs.contains(where: { $0.id == tabId && $0.file != nil }) else { return }
+        workspace.layout.setFile(tabId, path)
+    }
+
+    private func replaceable(_ same: [PaneTab]) -> [String] {
+        let opened = paneRequests.files.opened
+        let restored = same.filter { $0.file != nil && !opened.contains($0.id) }.map(\.id)
+        return restored + opened.filter { id in same.contains { $0.id == id } }
+    }
+
     private func shownFile(_ tab: PaneTab) -> String? {
-        paneRequests.files.aimed[tab.id]?.path ?? filesModel(tabId: tab.id)?.openPath
+        paneRequests.files.aimed[tab.id]?.path ?? filesModel(tabId: tab.id)?.openPath ?? tab.file
     }
 
     private func canReplace(_ id: String) -> Bool {
@@ -86,6 +108,7 @@ extension AppModel {
         let model = filesModel(for: tab)
         let files = paneRequests.files
         let turn = files.aim(tab.id, at: path)
+        workspace.layout.setFile(tab.id, path)
         let before = model.openPath
         Task {
             await model.start()

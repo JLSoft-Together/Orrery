@@ -22,7 +22,13 @@ struct SelectFace: View {
 }
 
 public struct KitSelect: View {
+    @MainActor static var present: (NSMenu, NSMenuItem?, NSView) -> Void = { menu, item, view in
+        menu.popUp(positioning: item, at: NSPoint(x: 0, y: view.isFlipped ? view.bounds.height : 0), in: view)
+    }
+
+    @Environment(\.isEnabled) private var enabled
     @State private var hovering = false
+    @State private var spot = MenuSpot()
     let label: String
     let id: String
     let placeholder: String
@@ -43,6 +49,10 @@ public struct KitSelect: View {
         }
         .buttonStyle(.plain)
         .focusEffectDisabled()
+        .background { MenuSpotReader(spot: spot) }
+        .dialogStop(enabled && !options.isEmpty, outline: KitShape.control, opensMenu: true) {
+            DispatchQueue.main.async { popAnchored() }
+        }
         .onHover { hovering = $0 }
         .kitID("select", id)
         .accessibilityLabel(label)
@@ -51,7 +61,20 @@ public struct KitSelect: View {
     }
 
     private func pop() {
-        guard let event = NSApp.currentEvent, let view = event.window?.contentView else { return }
+        if let event = NSApp.currentEvent, [.leftMouseDown, .leftMouseUp].contains(event.type), let view = event.window?.contentView {
+            NSMenu.popUpContextMenu(menu(), with: event, for: view)
+        } else {
+            popAnchored()
+        }
+    }
+
+    private func popAnchored() {
+        guard let view = spot.view, view.window != nil else { return }
+        let built = menu()
+        Self.present(built, built.items.first { $0.state == .on }, view)
+    }
+
+    private func menu() -> NSMenu {
         let menu = NSMenu()
         menu.autoenablesItems = false
         for o in options {
@@ -63,7 +86,7 @@ public struct KitSelect: View {
             item.state = o.value == selection ? .on : .off
             menu.addItem(item)
         }
-        NSMenu.popUpContextMenu(menu, with: event, for: view)
+        return menu
     }
 }
 
@@ -111,6 +134,10 @@ public struct KitCombobox: View {
         }
         .buttonStyle(.plain)
         .focusEffectDisabled()
+        .dialogStop(outline: KitShape.control, opensMenu: true) {
+            model.open()
+            query = ""
+        }
         .onHover { hovering = $0 }
         .popover(isPresented: Binding(get: { model.isOpen }, set: { if !$0 { model.close() } }), arrowEdge: .bottom) { list }
         .kitID("combobox", id)

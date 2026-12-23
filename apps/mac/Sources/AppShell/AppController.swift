@@ -28,6 +28,7 @@ public final class AppController: NSObject {
     private var plan = CoreLaunchPlan()
     var quitApproved = false
     var relaunch = RelaunchIntent.system()
+    var moveDoors = MoveDoors()
     var quitFlow: QuitFlow?
     let links = LinkIntake()
 

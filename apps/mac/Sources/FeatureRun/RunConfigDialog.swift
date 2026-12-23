@@ -74,6 +74,8 @@ struct RunConfigDialog: View {
                             .contentShape(Rectangle())
                         }
                         .buttonStyle(.plain)
+                        .focusEffectDisabled()
+                        .kitFocusable(outline: KitShape.control) { model.select(c.id ?? "") }
                         .accessibilityAddTraits(c.id == model.draft?.id ? .isSelected : [])
                     }
                 }

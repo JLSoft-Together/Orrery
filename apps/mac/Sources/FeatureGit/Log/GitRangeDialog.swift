@@ -62,6 +62,8 @@ struct GitRangeDialog: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
+            .focusEffectDisabled()
+            .kitFocusable(outline: KitShape.control) { pick(c.hash) }
             .accessibilityLabel([String(c.hash.prefix(8)), model.mask(c.subject), c.author].joined(separator: ", "))
         }
     }

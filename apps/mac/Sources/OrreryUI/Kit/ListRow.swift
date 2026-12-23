@@ -42,6 +42,7 @@ public struct ListRow<Leading: View, Extra: View, Trailing: View>: View {
     let extra: Extra
     let trailing: Trailing
     var subtitleText: String?
+    var stopsTab = true
 
     public init(
         _ title: String, depth: Int = 0, fold: Bool? = nil, selected: Bool = false, strong: Bool = false, style: ListRowStyle = .standard,
@@ -77,6 +78,8 @@ public struct ListRow<Leading: View, Extra: View, Trailing: View>: View {
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
+                .focusEffectDisabled()
+                .dialogStop(outline: KitShape.tag, press: onFold)
                 .accessibilityLabel(L.s(fold ? "rail.collapse" : "rail.expand"))
             } else if depth > 0 {
                 Color.clear.frame(width: Size.foldSlot)
@@ -92,6 +95,7 @@ public struct ListRow<Leading: View, Extra: View, Trailing: View>: View {
         .frame(height: rowHeight)
         .background(rowShape.fill(fillColor(p).color))
         .overlay(alignment: .leading) { guides(p) }
+        .overlay { Color.clear.dialogStop(stopsTab, outline: rowShape, press: onTap).allowsHitTesting(false) }
         .contentShape(Rectangle())
         .onTapGesture(perform: onTap)
         .onHover { hovering = $0 }
@@ -117,6 +121,12 @@ public struct ListRow<Leading: View, Extra: View, Trailing: View>: View {
     public func subtitle(_ text: String?) -> ListRow {
         var copy = self
         copy.subtitleText = text
+        return copy
+    }
+
+    public func tabStop(_ on: Bool) -> ListRow {
+        var copy = self
+        copy.stopsTab = on
         return copy
     }
 

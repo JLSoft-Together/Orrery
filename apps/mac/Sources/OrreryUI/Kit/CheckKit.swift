@@ -8,6 +8,7 @@ public struct SizedDialog<Content: View, Footer: View>: View {
     let dismiss: () -> Void
     let content: Content
     let footer: Footer
+    @State private var ring = DialogRing()
 
     public init(_ icon: Icon, title: String, size: CGSize, dismiss: @escaping () -> Void, @ViewBuilder content: () -> Content, @ViewBuilder footer: () -> Footer) {
         self.icon = icon
@@ -37,6 +38,8 @@ public struct SizedDialog<Content: View, Footer: View>: View {
                     .hairline(.top)
             }
             .frame(width: size.width, height: size.height)
+            .environment(\.dialogRing, ring)
+            .background { DialogKeyAnchor(ring: ring, dismiss: dismiss) }
             .elevation(.floating, surface: .raised, radius: Radius.dialog)
             .accessibilityElement(children: .contain)
             .accessibilityAddTraits(.isModal)

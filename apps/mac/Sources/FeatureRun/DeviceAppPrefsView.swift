@@ -7,6 +7,7 @@ struct DeviceAppPrefsView: View {
     let entries: [PrefEntry]
     let hasOriginal: Bool
     @State private var revealed: Set<String> = []
+    @FocusState private var setFocused: Bool
 
     var body: some View {
         if entries.isEmpty {
@@ -60,6 +61,8 @@ struct DeviceAppPrefsView: View {
                 TextEditor(text: $model.edit.text)
                     .kitFont(.small)
                     .frame(height: DeviceToolLayout.setEditor)
+                    .focused($setFocused)
+                    .dialogRegister($setFocused)
                     .accessibilityLabel(L.f("devtools.data.prefs.editLabel", e.key))
                     .kitID("field", "device-app-data-edit-set")
                 KitText(L.s("devtools.data.prefs.setHint"), .caption, tone: .tertiary)

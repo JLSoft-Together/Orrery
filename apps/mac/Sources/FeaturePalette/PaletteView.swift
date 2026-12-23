@@ -39,6 +39,7 @@ public struct PaletteView: View {
         }
         .onExitCommand { model.dismiss() }
         .kitFocusReturn()
+        .kitKeyLayer()
     }
 
     private var scopeBar: some View {

@@ -82,6 +82,7 @@ extension AppModel {
                 toolModels.drop(id)
             }
             terminals.deferSpawn(TerminalWiring.deferredTabIds(groups: workspace.layout.groups))
+            reopenSavedFiles()
         }
     }
 

@@ -106,6 +106,8 @@ struct DeviceUiTreeBody: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .focusEffectDisabled()
+        .kitFocusable(outline: KitShape.control) { model.selected = n.id }
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(model.selected == n.id ? .isSelected : [])
     }

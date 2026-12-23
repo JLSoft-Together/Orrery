@@ -59,6 +59,7 @@ public struct QueueDialog: View {
                                 IconButton(.down, label: L.s("tools.queue.down")) { store.move(paneKey, id: item.id, by: 1) }.disabled(i == q.items.count - 1)
                                 IconButton(.trash, label: L.s("tools.queue.remove")) { store.remove(paneKey, id: item.id) }
                             }
+                            .tabStop(false)
                         }
                     }
                 }

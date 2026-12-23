@@ -52,6 +52,10 @@ extension NewSessionSheet {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .focusEffectDisabled()
+        .kitFocusable(model.block == nil, outline: KitShape.control) {
+            if let request = model.resumeRequest(item) { create(request) }
+        }
         .disabled(model.block != nil)
         .accessibilityLabel(L.f("launch.resume.open", item.title))
         .kitID("launch", "resume-\(item.id)")
@@ -101,6 +105,10 @@ extension NewSessionSheet {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .focusEffectDisabled()
+        .kitFocusable(row.enabled, outline: KitShape.control) {
+            if let action = model.quickAction(row.kind) { quick(action) }
+        }
         .disabled(!row.enabled)
         .accessibilityLabel(L.s(row.kind.titleKey))
         .kitID("launch", "quick-\(row.id)")

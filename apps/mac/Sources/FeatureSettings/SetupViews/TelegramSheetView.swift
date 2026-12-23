@@ -123,6 +123,8 @@ struct TelegramSheet: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .focusEffectDisabled()
+        .kitFocusable(outline: KitShape.control) { sheet.more.toggle() }
         .accessibilityLabel(L.s("k1.tele.more"))
         .accessibilityValue(L.s(sheet.more ? "set2.expanded" : "set2.collapsed"))
         .kitID("button", "telegram-more")

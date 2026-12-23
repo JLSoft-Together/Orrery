@@ -286,8 +286,19 @@ public struct FilesView: View {
                 }
             }
         case .failed(let f):
-            EmptyState(.error, title: L.s("files.failed"), message: L.s(f.messageKey))
+            VStack(spacing: 0) {
+                EmptyState(.error, title: Self.failedTitle(model.openPath), message: L.s(f.messageKey))
+                if let path = model.openPath {
+                    KitButton(L.s("action.retry"), icon: .refresh, id: "files.read.retry") { Task { await model.load(path) } }
+                        .padding(.bottom, Space.x3)
+                }
+            }
         }
+    }
+
+    static func failedTitle(_ path: String?) -> String {
+        guard let path else { return L.s("files.failed") }
+        return L.f("files.failed.named", (path as NSString).lastPathComponent)
     }
 
     private var textStyle: CodeLineStyle {

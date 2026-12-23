@@ -178,7 +178,7 @@ public struct MenuField: View {
         }
         .buttonStyle(.plain)
         .focusEffectDisabled()
-        .dialogStop(!entries.isEmpty, outline: KitShape.card) { open.toggle() }
+        .dialogStop(!entries.isEmpty, outline: KitShape.card, opensMenu: true) { open.toggle() }
         .onHover { hovering = $0 }
         .disabled(entries.isEmpty)
         .kitMenuPopover(isPresented: $open, entries: entries)

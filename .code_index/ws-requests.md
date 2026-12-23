@@ -28,7 +28,7 @@ Thêm `seq` (batch cuối vỏ đã làm), mỗi pane có `sessionId` (id pty đ
 
 ## Mac
 - `FeatureFiles/Model/FinderModel.swift`: mỗi lượt tìm có `run` riêng; `cancel` / `clear` / đóng tab gửi lệnh dừng cho core.
-- `Router/AppModel+AgentFiles.swift`: mỗi file agent mở có tab Files riêng; file đã mở thì dùng tab đó, tab trống thì dùng luôn. Từ 8 tab Files cùng thư mục thì thay tab agent mở cũ nhất, trừ tab đang hiện hoặc đang sửa. `claimCoreKey` chuyển key core sang tab vừa dùng.
+- `Router/AppModel+AgentFiles.swift`: mỗi file agent mở có tab Files riêng; file đã mở thì dùng tab đó, tab trống thì dùng luôn. Từ 8 tab Files cùng thư mục thì thay tab agent mở cũ nhất, trừ tab đang hiện hoặc đang sửa. `claimCoreKey` chuyển key core sang tab vừa dùng. Path của tab agent lưu ở `PaneTab.file` / `SavedTab.file` (đổi theo file đang đọc qua `followFile`); `reopenSavedFiles` nạp lại sau khi khôi phục layout hoặc mở lại tab đã đóng. File mất thì tab giữ nguyên, báo lỗi kèm tên + nút thử lại. Tab người dùng tự mở không lưu path.
 - `apps/mac/Sources/OrreryBridge/WorkspaceRequests.swift`: kiểu Swift, `FfiPaneRequests.take`, `HubOpen.requested` / `isShell`.
 - `apps/mac/Sources/Router/AppModel+WorkspaceRequests.swift`: `drainPaneRequests` (gọi khi `workspaceChanged` và lúc core sẵn sàng), `revealCorePane`, `tab(core:)`, hỏi trước khi đóng pane bận (xếp hàng nếu đang có overlay).
 - `apps/mac/Sources/Router/PaneRequestDesk.swift`: `seq`, `savedWorkspace` (mirror có sessionId, origin, preset agent, tên tab).

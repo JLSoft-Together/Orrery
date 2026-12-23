@@ -27,6 +27,8 @@ struct AttachPanel: View {
                 KitIcon(on ? .checkOn : .checkOff, size: .lg, tone: on ? .accent : .tertiary)
             }
             .buttonStyle(.plain)
+            .focusEffectDisabled()
+            .kitFocusable(outline: KitShape.tag) { model.toggle(path) }
             .accessibilityLabel(name)
             .accessibilityAddTraits(on ? .isSelected : [])
             VStack(alignment: .leading, spacing: Space.xxs) {

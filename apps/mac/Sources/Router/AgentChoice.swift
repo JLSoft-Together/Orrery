@@ -101,6 +101,8 @@ struct AgentChoiceDialog: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .focusEffectDisabled()
+        .kitFocusable(outline: KitShape.control) { model.choose(index) }
         .accessibilityAddTraits(model.selected == index ? .isSelected : [])
     }
 }

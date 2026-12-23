@@ -44,20 +44,9 @@ struct DeviceCaptureView: View {
     @ViewBuilder private var insertControl: some View {
         let targets = model.targets
         if targets.count > 1 {
-            Menu {
-                ForEach(targets) { t in
-                    Button(t.title) { Task { await model.insertPath(into: t, device: name) } }
-                }
-            } label: {
-                HStack(spacing: Space.xs) {
-                    KitIcon(.send, size: .sm)
-                    KitText(L.s("devtools.capture.insert"), .small)
-                }
-            }
-            .menuStyle(.borderlessButton)
-            .fixedSize()
-            .disabled(model.state.value == nil)
-            .accessibilityLabel(L.s("devtools.capture.insert"))
+            KitMenuButton(L.s("devtools.capture.insert"), icon: .send, variant: .ghost, disabled: model.state.value == nil, entries: targets.map { t in
+                MenuEntry(id: t.id, title: t.title, icon: .send) { Task { await model.insertPath(into: t, device: name) } }
+            })
             .kitID("button", "device-capture-insert")
         } else {
             KitButton(L.s("devtools.capture.insert"), icon: .send, disabled: targets.isEmpty || model.state.value == nil, id: "device-capture-insert") {

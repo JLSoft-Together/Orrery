@@ -32,5 +32,8 @@ Nguyên nhân cũ: macOS mặc định tắt Keyboard navigation, control `.acti
 | `OrreryUI/Focus/FocusReturn.swift` | `FocusMemory` + `.kitFocusReturn()`: nhớ first responder khi lớp phủ hiện, trả lại khi đóng nếu focus rơi về window / view cha; gắn ở `DialogKeyAnchor`, `CommandPalette`, `PaletteView`. Không giữ weak ref tới NSWindow (crash khi window đang dealloc) |
 | `OrreryUI/Focus/DialogKeys.swift` | `DialogKeyAnchor`: local monitor Tab / Shift+Tab / Space cho dialog trên cùng của cửa sổ; sau 0.1s nếu focus chưa ở trong card thì card nhận first responder (không vẽ ring); Esc từ anchor đóng dialog; đóng thì trả first responder cũ (field editor thì trả field) |
 
-Bất biến: control mới trong dialog phải qua `kitFocusable` / `dialogStop` / `dialogRegister`, nếu không Tab bỏ qua. Tab trong textarea sửa được vẫn chèn tab, Shift+Tab mới ra. Đang ghi phím tắt (`KeyFocus.capturing`) thì monitor không can thiệp. `Select` (NSMenu theo sự kiện chuột) chưa là stop.
-Test: `OrreryUITests/DialogFocusTests` (cửa sổ thật, `NSApp.sendEvent`).
+Bất biến: control mới trong dialog phải qua `kitFocusable` / `dialogStop` / `dialogRegister`, nếu không Tab bỏ qua. Tab trong textarea sửa được vẫn chèn tab, Shift+Tab mới ra. Đang ghi phím tắt (`KeyFocus.capturing`) thì monitor không can thiệp.
+
+MAC-C1: stop mở menu (`opensMenu`: `KitSelect`, `KitCombobox`, `MenuField`, `KitMenuButton`) nhận thêm Return / Enter / mũi tên xuống; NSMenu lo mũi tên, Enter, Esc (`KitSelect.present` thay được trong test, `MenuSpot` giữ view neo). `ListRow` là stop qua overlay, tắt bằng `.tabStop(false)`. `SizedDialog` có ring riêng. `CommandPalette` / `PaletteView` gắn `.kitKeyLayer()` (ring rỗng) để Tab không lọt xuống dialog dưới.
+Bất biến: `SceneHarness` chạy `DialogAudit` trên mọi scene, control bấm được trong dialog mà không nằm trong stop nào thì đỏ.
+Test: `OrreryUITests/DialogFocusTests`, `DialogLayerTests`, `SceneSnapshotTests/DialogStopSceneTests` (`ORRERY_TAB_AUDIT=1` in số stop).

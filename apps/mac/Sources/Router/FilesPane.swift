@@ -26,6 +26,7 @@ struct FilesPane: View {
                     if !root.isEmpty { CheckButton(store: app.run.checks, root: root) }
                 }))
             }
+            .onChange(of: files.openPath) { _, path in app.followFile(tab.id, path) }
         }
     }
 }

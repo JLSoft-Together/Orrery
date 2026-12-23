@@ -172,6 +172,7 @@ public struct CommandPalette: View {
         }
         .onExitCommand(perform: dismiss)
         .kitFocusReturn()
+        .kitKeyLayer()
     }
 
     private var scopeBar: some View {
@@ -240,7 +241,7 @@ public struct CommandPalette: View {
             forget()
             return true
         case .tab, .backTab:
-            guard !scopes.isEmpty else { return false }
+            guard !scopes.isEmpty else { return true }
             scope = PaletteScope.cycle(activeScope, in: scopes, by: key == .tab ? 1 : -1)
             if parsed.scope != nil { query = parsed.rest }
             cursor.reset()

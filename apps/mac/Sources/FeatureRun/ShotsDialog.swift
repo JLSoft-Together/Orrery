@@ -81,6 +81,8 @@ struct ShotsDialog: View {
                 KitIcon(on ? .checkOn : .checkOff, size: .lg, tone: on ? .accent : .tertiary)
             }
             .buttonStyle(.plain)
+            .focusEffectDisabled()
+            .kitFocusable(!model.running, outline: KitShape.tag) { model.toggle(d.id) }
             .disabled(model.running)
             .accessibilityLabel(d.name)
             .accessibilityAddTraits(on ? .isSelected : [])

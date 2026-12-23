@@ -2,6 +2,23 @@ use super::changelog::{ChangeItem, Release};
 
 pub const RECENT: &[Release] = &[
     Release {
+        version: "5.0.0",
+        date: "2026-12-24",
+        items: &[
+            ChangeItem { en: "Orrery is now a native app on Windows and macOS, with no webview", vi: "Orrery giờ là app native trên Windows và macOS, không còn webview" },
+            ChangeItem { en: "New layout: projects on the left, Git and Files on the right, Settings in the main window", vi: "Giao diện mới: project bên trái, Git và Files bên phải, Cài đặt trong cửa sổ chính" },
+            ChangeItem { en: "Drag to any edge of a pane to split it, up to 12 panes, adjustable in Settings", vi: "Kéo vào mép pane để chia 4 phía, tối đa 12 pane, chỉnh trong Cài đặt" },
+            ChangeItem { en: "Open in Orrery brings an idle outside Claude or Codex session into a pane", vi: "Mở trong Orrery đưa session Claude, Codex đang rảnh ở ngoài vào pane" },
+            ChangeItem { en: "Answer an agent right from the notification", vi: "Trả lời agent ngay trong thông báo" },
+            ChangeItem { en: "A role for each phone: View only, View and reply, Full access", vi: "Quyền riêng từng điện thoại: Chỉ xem, Xem + trả lời, Toàn quyền" },
+            ChangeItem { en: "View-only links for chosen panes, 30 minutes to 24 hours", vi: "Link chỉ xem cho pane đã chọn, 30 phút đến 24 giờ" },
+            ChangeItem { en: "Pair a phone in one sheet, connect Telegram in 3 steps", vi: "Ghép điện thoại trong một bảng, kết nối Telegram 3 bước" },
+            ChangeItem { en: "Run: release preflight, release APK / AAB builds, sent to a paired phone", vi: "Run: kiểm trước khi phát hành, build APK / AAB release, gửi sang điện thoại đã ghép" },
+            ChangeItem { en: "New Orrery Remote phone app: app lock, quick commands, custom key row", vi: "App điện thoại Orrery Remote mới: khoá app, lệnh nhanh, hàng phím tự chọn" },
+            ChangeItem { en: "Removed: the classic UI, the 3D Office and DeepSeek", vi: "Đã bỏ: giao diện cũ, Office 3D và DeepSeek" },
+        ],
+    },
+    Release {
         version: "4.1.1",
         date: "2026-12-14",
         items: &[

@@ -191,6 +191,14 @@ pub trait Notifier: Send + Sync {
     fn withdraw(&self, _id: &str, _thread: &str) {}
 }
 
+pub struct NotifySink(pub std::sync::Arc<dyn Notifier>);
+
+impl gpui::Global for NotifySink {}
+
+pub fn test_note(title: String, body: String, open_label: String) -> Notification {
+    Notification { id: "test".into(), thread: "test".into(), title, body, session: SessionRef::new("", ""), security: false, open_label, actions: Vec::new(), reply: None }
+}
+
 #[derive(Default)]
 pub struct RecordingNotifier {
     posted: Mutex<Vec<Notification>>,

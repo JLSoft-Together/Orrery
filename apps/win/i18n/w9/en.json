@@ -72,6 +72,7 @@
   "w9.tele.brief.h2": "2 h",
   "w9.tele.brief.h4": "4 h",
   "w9.tele.sent": "Test message sent",
+  "w9.tele.noRoute": "No group chosen for reports yet, so no test message was sent",
   "w9.tele.err.keychain": "The system keychain is not available, the token cannot be stored",
   "w9.tele.err.token": "Telegram did not accept this token",
   "w9.tele.err.notPaired": "Pair a Telegram account first",

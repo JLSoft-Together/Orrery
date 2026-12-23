@@ -1,10 +1,11 @@
-use super::super::data::{Then, card_of};
+use super::super::data::card_of;
 use super::super::view::SettingsView;
 use super::rows::{field_id, minutes_label, named_id};
 use crate::ui::i18n::t;
 use crate::ui::icons::Icon;
 use crate::ui::kit::{self, ButtonKind, e2e_id, mark};
 use crate::ui::tokens::{Size, Space};
+use crate::vm::notify::{NotifySink, test_note};
 use crate::vm::prefs_store;
 use crate::vm::status::Status;
 use gpui::{Context, Div, SharedString, div, prelude::*};
@@ -23,6 +24,15 @@ pub const KINDS: [(&str, &str, Option<&str>); 10] = [
 ];
 
 impl SettingsView {
+    pub fn send_test_toast(&mut self, cx: &mut Context<Self>) {
+        let Some(sink) = cx.try_global::<NotifySink>().map(|s| s.0.clone()) else { return };
+        let (title, body, open) = (t(cx, "settings.toastTest.title"), t(cx, "settings.toastTest.body"), t(cx, "settings.toastTest.open"));
+        sink.post(&test_note(title.to_string(), body.to_string(), open.to_string()));
+        self.error = None;
+        self.note = Some("settings.toastTest.ok");
+        cx.notify();
+    }
+
     fn kind_cell(&self, id: &'static str, enabled: bool, cx: &mut Context<Self>) -> Div {
         let on = prefs_store::get(cx).flag(id);
         let cb = kit::checkbox(field_id(id), on, enabled, cx).on_click(move |_, _, cx| {
@@ -69,7 +79,7 @@ impl SettingsView {
         if self.env.toast {
             channels.push(self.flag_row("toast", true, cx));
             let test = kit::button(named_id("testToast"), Some(Icon::Send), t(cx, "settings.toastTest.action"), ButtonKind::Secondary, p.flag("toast") && self.busy.is_none(), cx)
-                .on_click(cx.listener(|this, _, _, cx| this.act("ccm:notify-test", Vec::new(), Then::Note, cx)));
+                .on_click(cx.listener(|this, _, _, cx| this.send_test_toast(cx)));
             channels.push(self.labeled("testToast", test, cx));
             if p.flag("toast") && !p.flag("notifyEnable") {
                 channels.push(

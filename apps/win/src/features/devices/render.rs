@@ -174,7 +174,7 @@ impl Render for DevicesView {
         if self.avds.ready().is_some_and(|r| r.as_ref().is_ok_and(Vec::is_empty)) {
             body = body.child(kit::caption(t(cx, "devices.noAvd"), cx));
         }
-        body = body.child(kit::card(None, cx).p(Space::XS).child(self.list(cx))).child(kit::caption(t(cx, "devices.gaps"), cx));
+        body = body.child(kit::card(None, cx).p(Space::XS).child(self.list(cx)));
         kit::canvas_fill(cx)
             .debug_selector(|| "page.devices".into())
             .flex()

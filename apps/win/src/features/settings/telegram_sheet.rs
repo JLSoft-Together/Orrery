@@ -58,6 +58,10 @@ impl SettingsView {
             let ok = reply.as_ref().and_then(|v| v.get("ok")).and_then(Value::as_bool) == Some(true);
             f.bot = reply.as_ref().filter(|_| ok).and_then(|v| v.get("bot")).and_then(Value::as_str).map(str::to_owned);
             f.bad = !ok;
+            if !ok && reply.as_ref().and_then(|v| v.get("error")).and_then(Value::as_str) != Some("token") {
+                this.tele_sheet.found = None;
+                this.set_note(Section::Telegram, Some(Note { key: "w9.tele.err.network", ok: false, detail: None }));
+            }
             cx.notify();
         });
     }

@@ -72,6 +72,7 @@
   "w9.tele.brief.h2": "2 giờ",
   "w9.tele.brief.h4": "4 giờ",
   "w9.tele.sent": "Đã gửi tin thử",
+  "w9.tele.noRoute": "Chưa chọn nhóm nhận báo cáo nên chưa gửi tin thử",
   "w9.tele.err.keychain": "Keychain của hệ thống không dùng được, không lưu được token",
   "w9.tele.err.token": "Telegram không nhận token này",
   "w9.tele.err.notPaired": "Hãy ghép đôi account Telegram trước",

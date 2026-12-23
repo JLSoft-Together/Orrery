@@ -63,6 +63,12 @@ impl SettingsView {
     }
 
     pub fn send_tele_test(&mut self, cx: &mut Context<Self>) {
+        let routes = self.value(tele::STATE).and_then(|v| v.get("routes")).and_then(serde_json::Value::as_array);
+        if routes.is_some_and(Vec::is_empty) {
+            self.set_note(Section::Telegram, Some(Note { key: "w9.tele.noRoute", ok: false, detail: None }));
+            cx.notify();
+            return;
+        }
         self.setup_call(Section::Telegram, tele::TEST, Vec::new(), None, |this, _, _| this.ok_note(Section::Telegram, "w9.tele.sent"), cx);
     }
 

@@ -56,6 +56,5 @@
   "devices.screenOnFailed": "Không bật được màn hình. Bấm nút nguồn trên máy.",
   "devices.reload": "Tải lại",
   "devices.busy": "Đang xử lý {what}",
-  "devices.avdError": "Emulator: {error}",
-  "devices.gaps": "Logcat chưa có ở bản native."
+  "devices.avdError": "Emulator: {error}"
 }

@@ -56,6 +56,5 @@
   "devices.screenOnFailed": "Could not turn the screen on. Press the power button on the device.",
   "devices.reload": "Reload",
   "devices.busy": "Working on {what}",
-  "devices.avdError": "Emulators: {error}",
-  "devices.gaps": "Logcat is not in the native app yet."
+  "devices.avdError": "Emulators: {error}"
 }

@@ -277,6 +277,7 @@ pub fn run(opts: StartOpts) {
         let notifier: Arc<dyn crate::vm::notify::Notifier> = if fixture { Arc::new(crate::vm::notify::LogNotifier) } else { crate::os::notifier(crate::app::os_hub::aumid()) };
         #[cfg(feature = "e2e")]
         let notifier = crate::e2e::probe::wrap_notifier(notifier);
+        cx.set_global(crate::vm::notify::NotifySink(notifier.clone()));
         let (src, commands, wiring) = pick_source(&opts.source, notifier.clone(), cx);
         cx.on_app_quit(|_| {
             crate::boot::single::release();

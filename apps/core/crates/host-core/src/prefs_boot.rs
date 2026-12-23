@@ -106,9 +106,11 @@ fn scratch(data_dir: &Path) -> PathBuf {
 }
 
 fn read_windows(p: &Probe) -> Option<Entries> {
-    let from_export = std::fs::read_to_string(p.data_dir.join(webstorage::EXPORT_FILE)).ok().and_then(|t| webstorage::read_export(&t)).filter(|m| !m.is_empty());
-    if from_export.is_some() {
-        return from_export;
+    if !p.data_dir.join(webstorage::MARKER_FILE).exists() {
+        let from_export = std::fs::read_to_string(p.data_dir.join(webstorage::EXPORT_FILE)).ok().and_then(|t| webstorage::read_export(&t)).filter(|m| !m.is_empty());
+        if from_export.is_some() {
+            return from_export;
+        }
     }
     let dir = leveldb_dir(p.webview_dir);
     let scratch = scratch(p.data_dir);
@@ -252,6 +254,18 @@ mod tests {
         let web = data.join("shell-webview");
         std::fs::write(data.join(webstorage::EXPORT_FILE), r#"{"local":{"ccm.a":"1"}}"#).unwrap();
         assert!(matches!(plan(&probe(&data, &web, Platform::Windows, "x64", &bridge())), BootPlan::Import(m) if m.len() == 1));
+        let _ = std::fs::remove_dir_all(data);
+    }
+
+    #[test]
+    fn windows_skips_an_export_that_was_already_imported() {
+        let data = tmp("win-export-done");
+        let web = data.join("shell-webview");
+        std::fs::write(data.join(webstorage::EXPORT_FILE), r#"{"local":{"ccm.a":"old"}}"#).unwrap();
+        webstorage::mark_done(&data);
+        seed_leveldb(&web, "http://127.0.0.1:4317", &[("ccm.a", "new")]);
+        let BootPlan::Import(got) = plan(&probe(&data, &web, Platform::Windows, "x64", &bridge())) else { panic!("expected import") };
+        assert_eq!(got["ccm.a"], "new");
         let _ = std::fs::remove_dir_all(data);
     }
 

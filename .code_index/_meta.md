@@ -33,3 +33,4 @@
 - 2026-12-23 mac B1 tới B3: cầu e2e có `prefs`, seed; pane nghỉ nhận tin từ xa, tab Files theo file (`ws-requests.md`); Tab trong dialog (`mac-focus.md`)
 - 2026-12-23 mac C1 tới C5: Tab trong dialog + tab Files nhớ file, thông báo agent / shell / ngân sách, e2e có agent giả; mac-focus.md, mac-alerts.md, mac-e2e-agent.md
 - 2026-12-24 mac D1: Settings gom nhóm nav + tab, bỏ trang Kết nối, thêm trang Điện thoại / Telegram / Android; mac-settings-page.md, mac-settings-connect.md
+- 2026-12-24 5.0.0: `prefs_boot::read_windows` bỏ export cũ khi đã có `webstorage-imported`; win nút gửi thử thông báo dùng `vm/notify.rs::NotifySink`, Telegram phân biệt mất mạng với token sai và báo khi chưa có nhóm; README + ảnh mới; win-window.md

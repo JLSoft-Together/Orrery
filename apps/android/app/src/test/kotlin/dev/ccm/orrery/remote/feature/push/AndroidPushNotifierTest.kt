@@ -1,5 +1,6 @@
 package dev.ccm.orrery.remote.feature.push
 
+import android.app.Application
 import android.app.NotificationManager
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
@@ -39,6 +40,12 @@ class AndroidPushNotifierTest {
         assertTrue(left.none { it.startsWith("m1:") || it == "orrery:m1:summary" })
         assertTrue("m2:p2" in left)
     }
+}
+
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [35], application = Application::class)
+class WaitingStoreTest {
+    private val context: Context = ApplicationProvider.getApplicationContext()
 
     @Test
     fun waitingStoreKeepsNewestAndPause() {

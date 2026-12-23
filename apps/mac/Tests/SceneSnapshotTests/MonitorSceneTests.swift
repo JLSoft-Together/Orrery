@@ -47,15 +47,16 @@ final class MonitorSceneTests: XCTestCase {
         }
     }
 
-    private func orbit(_ layout: OrbitLayout) -> OrbitView {
+    private func orbit(_ layout: OrbitLayout) -> some View {
         let m = OrbitModel(defaults: defaults())
         m.layout = layout
-        let now = Date()
+        let now = Calendar.current.startOfDay(for: Date()).addingTimeInterval(12 * 3_600)
+        m.today = { now }
         var inputs = [OrbitMachineInput(info: Self.local, state: MonitorState(snapshot: SampleData.snapshot(now: now)))]
         for p in SampleData.peers(now: now) { inputs.append(OrbitMachineInput(info: p.info, state: p.state)) }
         m.update(inputs, pins: [], now: now)
         let actions = OrbitActions(open: { _ in }, viewChanges: { _ in }, menu: { _ in [] }, rename: { _, _ in }, togglePin: { _ in }, stop: { _ in }, dismiss: { _ in })
-        return OrbitView(model: m, actions: actions, loading: false)
+        return OrbitView(model: m, actions: actions, loading: false).environment(AgeClock(now: now))
     }
 
     func testOrbitGrid() async {

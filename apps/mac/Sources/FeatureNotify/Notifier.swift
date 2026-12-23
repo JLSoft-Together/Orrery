@@ -148,9 +148,7 @@ public final class Notifier {
         release?.cancel()
         release = nil
         guard let wait = deferred.map({ policy.wait($0.project, now: now) }).min() else { return }
-        release = Task { [weak self] in
-            try? await Task.sleep(for: .seconds(wait + 0.05))
-            guard !Task.isCancelled else { return }
+        release = KitTimer.delayed(.seconds(wait + 0.05)) { [weak self] in
             self?.releaseHeld(now: Date())
         }
     }

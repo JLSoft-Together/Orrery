@@ -51,6 +51,7 @@ public final class OrbitModel {
     public var rename = AliasEdit()
     public var doneExpanded = false
     public static let commandsKey = "ccm.mac.orbit.commands.v1"
+    @ObservationIgnored public var today: () -> Date = { Date() }
     @ObservationIgnored private var inputs: [OrbitMachineInput] = []
     @ObservationIgnored private var order: [String: Int] = [:]
     @ObservationIgnored private let defaults: UserDefaults

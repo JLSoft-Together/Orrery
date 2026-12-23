@@ -47,7 +47,7 @@ struct BoardColumnView: View {
         let needs = column.kind == .needs && !column.cards.isEmpty
         let timeline = column.kind == .done
         let live = timeline ? column.cards.filter { $0.bucket != .ended } : column.cards
-        let done = timeline ? DoneTimeline.rows(column.cards, now: Date()) : []
+        let done = timeline ? DoneTimeline.rows(column.cards, now: model.today()) : []
         VStack(alignment: .leading, spacing: Space.md) {
             HStack(spacing: Space.sm) {
                 StatusIcon(column.kind.status, size: .sm)

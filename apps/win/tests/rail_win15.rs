@@ -3,7 +3,7 @@ use orrery_win::app::root::Root;
 use orrery_win::boot::args::StartOpts;
 use orrery_win::features::rail::rows::RowKind;
 use orrery_win::features::rail::{BulkItem, MenuItem, Target};
-use orrery_win::features::workspace::layout::{TabId, TabKind};
+use orrery_win::features::workspace::layout::{MAX_GROUPS, TabId, TabKind};
 use orrery_win::vm::dto::{Event, Terminal};
 use orrery_win::vm::fixture::FixtureSource;
 use orrery_win::vm::model::VmModel;
@@ -149,9 +149,11 @@ fn row_menu_moves_between_tabs_and_splits_a_shell_beside(cx: &mut TestAppContext
     cx.run_until_parked();
     assert_eq!(groups(&root, cx).len(), 4);
     assert_eq!(root.read_with(cx, |r, cx| r.workspace().read(cx).shell_count()), before + 1);
-    rail.update_in(cx, |r, window, cx| r.pick("t-log", MenuItem::SplitRight, window, cx));
-    cx.run_until_parked();
-    assert_eq!(groups(&root, cx).len(), 4);
+    for _ in 0..=MAX_GROUPS {
+        rail.update_in(cx, |r, window, cx| r.pick("t-log", MenuItem::SplitRight, window, cx));
+        cx.run_until_parked();
+    }
+    assert_eq!(groups(&root, cx).len(), MAX_GROUPS);
 }
 
 #[gpui::test]

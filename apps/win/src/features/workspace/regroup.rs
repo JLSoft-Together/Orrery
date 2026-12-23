@@ -1,4 +1,4 @@
-use super::layout::{Layout, LocalLaunch, MAX_GROUPS, TabId, TabKind};
+use super::layout::{Layout, LocalLaunch, TabId, TabKind};
 use super::view::WorkspaceView;
 use gpui::{Context, Window};
 
@@ -41,7 +41,7 @@ impl Layout {
 
     pub fn detach_session(&mut self, session: &str) -> bool {
         let Some((g, i)) = self.find_session(session) else { return false };
-        if self.groups[g].tabs.len() < 2 || self.groups.len() >= MAX_GROUPS {
+        if self.groups[g].tabs.len() < 2 || self.groups.len() >= self.max {
             return false;
         }
         let id = self.groups[g].tabs[i].id;
@@ -54,7 +54,7 @@ impl Layout {
     }
 
     pub fn split_beside(&mut self, session: &str, kind: TabKind) -> Option<TabId> {
-        if self.groups.len() >= MAX_GROUPS {
+        if self.groups.len() >= self.max {
             return None;
         }
         if let Some((g, i)) = self.find_session(session) {
@@ -160,6 +160,7 @@ impl WorkspaceView {
 
 #[cfg(test)]
 mod tests {
+    use super::super::layout::MAX_GROUPS;
     use super::*;
 
     fn ids(l: &Layout) -> Vec<TabId> {
@@ -248,12 +249,13 @@ mod tests {
         assert_eq!(n, 1);
         assert_eq!(l.groups.len(), 3);
         let mut full = Layout::default();
-        for s in ["a", "b", "c", "d"] {
+        let all: Vec<String> = (0..=MAX_GROUPS).map(|i| format!("s{i}")).collect();
+        for s in &all {
             full.drop_session(s, 0);
         }
-        assert_eq!(full.split_sessions(&["a".into(), "b".into(), "c".into(), "d".into()]), 3);
+        assert_eq!(full.split_sessions(&all), MAX_GROUPS - 1);
         assert_eq!(full.groups.len(), MAX_GROUPS);
-        assert_eq!(full.split_sessions(&["a".into()]), 0);
+        assert_eq!(full.split_sessions(&all), 0);
     }
 
     #[test]
@@ -284,7 +286,7 @@ mod tests {
         assert_eq!(shape[0], vec![Some("a".to_owned())]);
         assert_eq!(shape[1], vec![None]);
         assert_eq!(shape[2], vec![Some("b".to_owned())]);
-        l.split_right(TabKind::Session("d".into()), 1.0);
+        while l.split_right(TabKind::Local(LocalLaunch::shell()), 1.0).is_some() {}
         assert_eq!(l.groups.len(), MAX_GROUPS);
         l.focused = 3;
         l.groups[0].active = 0;

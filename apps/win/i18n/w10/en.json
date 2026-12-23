@@ -13,6 +13,8 @@
   "remote.log.title": "Access log",
   "remote.log.empty": "No connections recorded yet.",
   "remote.log.hint": "Kept on this computer only, max 500 rows. Codes, tickets and keys are never recorded.",
+  "remote.log.all": "Show all ({n})",
+  "remote.log.less": "Show less",
   "remote.log.repeat": "{who} ({n} times)",
   "remote.log.notMe": "Not me",
   "remote.log.notMeTitle": "Block {who}?",

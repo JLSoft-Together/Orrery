@@ -63,35 +63,42 @@ impl SettingsView {
                 this.confirm(window, cx, title, detail, ok, |this, cx| this.act("ccm:remote-enable", vec![json!(true)], Then::Store("ccm:remote-status"), cx));
             }
         }));
-        let relay = str_of(v, "relay").unwrap_or("off").to_owned();
-        let addrs = list_of(v, "addresses").iter().filter_map(Value::as_str).collect::<Vec<_>>().join(", ");
-        let port = num_of(v, "port").map_or_else(|| "-".to_owned(), |p| format!("{p:.0}"));
-        let mut rows = vec![
-            self.flash_row("remote", kit::setting_row(t(cx, "set.remote.enable"), Some(t(cx, "set.remote.enableHint")), toggle, cx), cx),
-            kit::setting_row(t(cx, "set.remote.listening"), None, yes_no(bool_of(v, "listening"), cx), cx),
-            self.keep_awake_row(v, cx),
-            label_value(t(cx, "set.remote.relay"), t(cx, &format!("set.remote.relay.{relay}")).to_string(), cx),
-            label_value(t(cx, "set.remote.address"), if addrs.is_empty() { "-".to_owned() } else { format!("{addrs} : {port}") }, cx),
-        ];
+        let mut rows = vec![self.flash_row("remote", kit::setting_row(t(cx, "set.remote.enable"), Some(t(cx, "set.remote.enableHint")), toggle, cx), cx)];
         if let Some(e) = str_of(v, "error") {
             rows.push(kit::banner(Icon::Error, crate::vm::status::Status::Error, cx).child(SharedString::from(e.to_owned())));
         }
-        card_of(rows, cx)
+        let note = (!enabled).then(|| kit::notice(t(cx, "set.remote.note"), cx));
+        super::look::stack().child(card_of(rows, cx)).children(note)
+    }
+
+    fn remote_network(&self, v: &Value, cx: &mut Context<Self>) -> Div {
+        let relay = str_of(v, "relay").unwrap_or("off").to_owned();
+        let addrs = list_of(v, "addresses").iter().filter_map(Value::as_str).collect::<Vec<_>>().join(", ");
+        let port = num_of(v, "port").map_or_else(|| "-".to_owned(), |p| format!("{p:.0}"));
+        let awake = self.flash_row("remoteAwake", self.keep_awake_row(v, cx), cx);
+        let rows = vec![
+            awake,
+            kit::setting_row(t(cx, "set.remote.listening"), None, yes_no(bool_of(v, "listening"), cx), cx),
+            label_value(t(cx, "set.remote.relay"), t(cx, &format!("set.remote.relay.{relay}")).to_string(), cx),
+            label_value(t(cx, "set.remote.address"), if addrs.is_empty() { "-".to_owned() } else { format!("{addrs} : {port}") }, cx),
+        ];
+        super::look::field(t(cx, "k1.remote.network"), card_of(rows, cx), cx)
     }
 
     pub(super) fn remote_page(&mut self, cx: &mut Context<Self>) -> AnyElement {
         let load = self.data("ccm:remote-status").clone();
-        let mut col = div().flex().flex_col().gap(crate::ui::tokens::parts::SettingsPage::GROUP_GAP).child(self.connect_cards(cx)).child(self.manage_head(cx));
-        if !self.manage_open() {
-            return col.into_any_element();
-        }
-        col = col.child(kit::notice(t(cx, "set.remote.note"), cx));
         if let Some(s) = state_line(&load, cx) {
-            return col.child(s).into_any_element();
+            return s.into_any_element();
         }
         let v = load.ready().cloned().unwrap_or(Value::Null);
-        col = col.children(super::remote_act::failed_banner(self.remote.failed.as_deref(), cx)).child(self.remote_status(&v, cx)).child(self.remote_phones(&v, cx));
-        col = col.child(self.remote_access(cx)).child(self.remote_guard_rules(cx)).child(self.remote_relay(cx)).child(self.remote_push(&v, cx)).child(self.remote_share(cx)).child(self.remote_apk(cx));
+        let failed = super::remote_act::failed_banner(self.remote.failed.as_deref(), cx);
+        let col = div().flex().flex_col().gap(crate::ui::tokens::parts::SettingsPage::GROUP_GAP).children(failed);
+        let col = match self.tab {
+            "away" => col.child(self.remote_relay(cx)).child(self.remote_push(&v, cx)).child(self.remote_network(&v, cx)),
+            "share" => col.child(self.remote_share(cx)).child(self.remote_apk(cx)),
+            "security" => col.child(self.remote_guard_rules(cx)).child(self.remote_access(cx)),
+            _ => col.child(super::look::stack().child(self.remote_status(&v, cx)).child(self.remote_phones(&v, cx))),
+        };
         col.into_any_element()
     }
 
@@ -110,6 +117,10 @@ impl SettingsView {
         if snap.devices.is_empty() {
             rows.push(kit::caption(t(cx, "set.devices.none"), cx));
         }
+        let pair = kit::button("k1-device-pair", Some(Icon::Plus), t(cx, "k1.dev.pair"), kit::ButtonKind::Secondary, true, cx)
+            .debug_selector(|| "k1-device-pair".into())
+            .on_click(cx.listener(|_, _, _, cx| cx.emit(super::view::SettingsEvent::PairDevice)));
+        rows.push(kit::setting_row(t(cx, "k1.dev.wifi"), Some(t(cx, "k1.dev.wifiHint")), pair, cx));
         col = col.child(card_of(rows, cx));
         let on = snap.agent_input != Some(false);
         let toggle = kit::switch("settings-device-agent-input", on, self.busy.is_none(), cx).debug_selector(|| "settings-device-agent-input".into()).on_click(cx.listener(move |this, _, _, cx| this.act("ccm:dev-agent-input", vec![json!(!on)], Then::Refetch("ccm:dev-snapshot"), cx)));

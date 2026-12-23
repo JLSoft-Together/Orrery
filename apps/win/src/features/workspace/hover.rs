@@ -6,6 +6,7 @@ use gpui::{Context, Task};
 pub struct Hover {
     pub seam_hot: Option<usize>,
     pub tab: Option<(usize, usize)>,
+    pub drop: Option<super::dock::DropSpot>,
     seam_timer: Option<Task<()>>,
 }
 

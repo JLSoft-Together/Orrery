@@ -2,7 +2,6 @@ use super::root::{Page, Root};
 use crate::features::agent::NotesSheet;
 use crate::features::changes::ChangesView;
 use crate::features::files::FilesView;
-use crate::features::workspace::layout::MAX_GROUPS;
 use crate::ui::i18n::{t, t_args};
 use gpui::{Context, Window};
 use std::path::Path;
@@ -69,7 +68,8 @@ impl Root {
     pub(super) fn group_add(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         self.show_page(Page::Workspace, window, cx);
         if !self.workspace.update(cx, |w, cx| w.add_group(window, cx)) {
-            let text = t_args(cx, "keys.groupMax", &[("max", MAX_GROUPS.to_string())]).to_string();
+            let max = self.workspace.read(cx).layout().max;
+            let text = t_args(cx, "keys.groupMax", &[("max", max.to_string())]).to_string();
             self.note_toast(text, cx);
         }
     }

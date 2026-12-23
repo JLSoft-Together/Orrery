@@ -10,6 +10,7 @@ use std::collections::HashMap;
 use std::sync::OnceLock;
 
 const EXTRA: &[(&str, &str, &str)] = &[
+    ("maxPanes", "set.workspace.maxPanes", "set.workspace.maxPanesHint"),
     ("autoSaveDelay", "settings.autoSaveDelay", ""),
     ("shellDoneSeconds", "shellDone.seconds", ""),
     ("foldMerged", "railV92.foldSetting", "railV92.foldSettingHint"),

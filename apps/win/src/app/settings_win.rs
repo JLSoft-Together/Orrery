@@ -1,9 +1,9 @@
 use super::keymap::{ShortcutRow, conflict_label, is_mac, reinstall, shortcut_rows, shortcut_rows_for, stored};
 use super::root::{Page, Root};
-use crate::features::extensions::ExtensionsView;
-use crate::features::settings::{AboutInfo, KeyHost, SettingsEvent, SettingsPage, SettingsView, ShortcutItem};
+use crate::features::extensions::{ExtensionsView, Section};
+use crate::features::settings::{AboutInfo, ExtHost, KeyHost, SettingsEvent, SettingsPage, SettingsView, ShortcutItem};
 use core_vm::shortcuts::Bindings;
-use gpui::{App, AppContext, Context, Global, Window, WindowHandle};
+use gpui::{App, AppContext, Context, Entity, Global, Window, WindowHandle};
 use std::rc::Rc;
 
 struct SettingsRoute(WindowHandle<Root>);
@@ -38,6 +38,15 @@ pub fn key_host() -> KeyHost {
         items: Rc::new(|cx: &App| shortcut_items_for(&stored(cx))),
         conflict: Rc::new(|id: &str, keys: &[String], cx: &App| conflict_label(&stored(cx), id, keys, is_mac())),
         apply: Rc::new(reinstall),
+    }
+}
+
+fn ext_host(ext: &Entity<ExtensionsView>) -> ExtHost {
+    let (picked, counted) = (ext.clone(), ext.clone());
+    ExtHost {
+        view: ext.clone().into(),
+        select: Rc::new(move |id, cx| picked.update(cx, |e, cx| e.set_section(Section::parse(id), cx))),
+        count: Rc::new(move |id, cx| counted.read(cx).count(id)),
     }
 }
 
@@ -77,7 +86,8 @@ impl Root {
                     let mut v = SettingsView::new(page, shortcut_items_for(&stored(cx)), about_info(), cx);
                     v.set_key_host(key_host(), cx);
                     let ext = cx.new(|cx| ExtensionsView::for_project(project, cx));
-                    v.set_integrations_extra(ext.into(), cx);
+                    cx.observe(&ext, |_, _, cx| cx.notify()).detach();
+                    v.set_integrations_extra(ext_host(&ext), cx);
                     v
                 });
                 let sub = cx.subscribe_in(&view, window, |this, _, ev: &SettingsEvent, window, cx| match ev {

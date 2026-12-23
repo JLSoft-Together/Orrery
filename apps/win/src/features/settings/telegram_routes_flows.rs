@@ -34,7 +34,7 @@ fn open(cx: &mut TestAppContext, fake: Arc<FakeChannels>) -> (Entity<SettingsVie
         crate::window::main_win::install_globals(&StartOpts { prefs: false, ..Default::default() }, false, cx);
         cx.set_global(ChannelHub(fake));
     });
-    let (view, vcx) = cx.add_window_view(|_, cx| SettingsView::new(SettingsPage::Notify, Vec::new(), AboutInfo::default(), cx));
+    let (view, vcx) = cx.add_window_view(|_, cx| SettingsView::new(SettingsPage::Telegram, Vec::new(), AboutInfo::default(), cx));
     vcx.run_until_parked();
     (view, vcx)
 }

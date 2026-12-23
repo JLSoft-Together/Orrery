@@ -74,16 +74,13 @@ impl SettingsView {
             .py(Page::ROW_PAD_Y)
             .when(i > 0, |d| d.border_t_1().border_color(theme(cx).line))
             .child(kit::icon(Icon::Phone, Tone::Secondary, cx))
-            .child(self.phone_name_cell(phone, cx))
-            .child(self.role_picker(i, phone, cx))
-            .child(kit::status_label(st, t(cx, label), cx))
-            .child(self.phone_tools(i, phone, cx))
-            .child(revoke)
+            .child(self.phone_name_cell(i, phone, kit::status_label(st, t(cx, label), cx), cx))
+            .when(!self.renaming(phone), |d| d.child(self.role_picker(i, phone, cx)).child(self.phone_tools(i, phone, cx)).child(revoke))
     }
 
     pub(super) fn remote_phones(&self, v: &Value, cx: &mut Context<Self>) -> Div {
         let list = phones(v);
-        let col = super::look::group(t_args(cx, "set.remote.devicesCount", &[("count", list.len().to_string())]), cx);
+        let col = super::look::stack();
         if list.is_empty() {
             let pair = kit::button("k1-empty-pair", Some(Icon::Phone), t(cx, "k1.card.phone.pair"), ButtonKind::Primary, true, cx).on_click(cx.listener(|_, _, _, cx| cx.emit(super::view::SettingsEvent::PairPhone)));
             return col.child(kit::empty_state(Icon::Phone, t(cx, "set.remote.emptyTitle"), t(cx, "set.remote.emptyBody"), cx).h(Size::OVERVIEW_H)).child(div().flex().justify_center().child(pair));
@@ -92,6 +89,10 @@ impl SettingsView {
         for (i, p) in list.iter().enumerate() {
             card = card.child(self.phone_row(i, p, cx)).children(self.phone_check(p, cx));
         }
+        let pair = kit::button("k1-phone-new", Some(Icon::Plus), t(cx, "k1.phone.qr"), ButtonKind::Primary, true, cx)
+            .debug_selector(|| "k1-phone-new".into())
+            .on_click(cx.listener(|_, _, _, cx| cx.emit(super::view::SettingsEvent::PairPhone)));
+        card = card.child(super::look::cell(list.len(), cx).child(kit::setting_row(t(cx, "k1.phone.new"), None, pair, cx).w_full().min_w_0()));
         let all = kit::button("w10-revoke-all", Some(Icon::Trash), t(cx, "remote.revokeAll.button"), ButtonKind::Ghost, !self.remote_busy(), cx)
             .on_click(cx.listener(|this, _, window, cx| this.revoke_all(window, cx)));
         let foot = div().flex().flex_wrap().items_center().gap(Space::MD).child(div().flex_1().child(kit::caption(t(cx, "remote.role.hint"), cx))).child(all);

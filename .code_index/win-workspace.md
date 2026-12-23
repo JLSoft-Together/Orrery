@@ -33,3 +33,7 @@ Selector header: `ws.head.{g}`, con `ws.head.{g}.{crumb,lead,inner,status,mode,m
 - Test: `tests/pane_sync.rs`, `tests/core_host.rs` (điện thoại gõ / đóng pane thật).
 - Tab chưa bấm tới sau khi mở lại app = `parked`. Điện thoại mở pane đó gửi `ws.wake` -> `Host::wake` -> `WorkspaceService::wake` -> `workspace_changed` -> `apply_panes` dựng terminal phía sau.
 - Pane điện thoại mở luôn có tab riêng trong core (`ui_sync.rs::own_tab`), nếu không đổi tên một tab sẽ đổi cả tab kia.
+
+## Chia trên / dưới (23/12)
+- `Layout.groups` vẫn là danh sách phẳng; `Group.below` = nằm dưới group trước trong cùng cột, `height` = tỉ lệ cao, `weight` chỉ đọc ở group đầu cột. `features/workspace/layout_rows.rs`: `columns`, `column_of`, `dock`, `aim`, `split_down`, `resize_row`. Xoá group qua `remove_group`, thêm cột qua `insert_column`, không gọi thẳng `groups.remove` / `insert` (mất group đầu cột thì group dưới phải lên thay). Số pane tối đa = cài đặt `maxPanes` (`vm/pref_defs.rs`, 4 đến 16, mặc định 12) -> `Layout.max` qua `dock.rs::sync_max`; giảm xuống không đóng pane đang mở; `vm/layouts.rs::GROUPS_MAX` 16 chỉ chặn bố cục lưu.
+- Kéo thả `features/workspace/dock.rs`: `drop_zone` trên thân pane, gần mép < 30% thì chia về mép đó, giữa thì gộp tab (`side_at`); vùng sáng `ws-drop`; vạch ngang `ws.seam.row.{g}`. `SavedGroup.below` / `height` có default nên bố cục cũ đọc được. Chưa có: một hàng chạy dài dưới nhiều cột. Test `layout_rows_tests.rs`, `tests/ws_rows.rs`.

@@ -84,18 +84,15 @@ impl SettingsView {
         if self.env.terminals {
             events.push(self.flag_row("clash", true, cx));
         }
-        let mut sound = Vec::new();
-        if self.env.notify_data {
-            sound.push(self.flag_row("quiet", true, cx));
-            sound.push(self.time_row("quietFrom", p.flag("quiet"), cx));
-            sound.push(self.time_row("quietTo", p.flag("quiet"), cx));
-            sound.push(self.count_row("idle", &minutes_label, cx));
+        vec![(t(cx, "settingsV79.channels"), channels), (t(cx, "settingsV79.eventsTitle"), events)]
+    }
+
+    pub(in crate::features::settings) fn notify_quiet_rows(&self, cx: &mut Context<Self>) -> Vec<Div> {
+        if !self.env.notify_data {
+            return Vec::new();
         }
-        let mut groups = vec![(t(cx, "settingsV79.channels"), channels), (t(cx, "settingsV79.eventsTitle"), events)];
-        if !sound.is_empty() {
-            groups.push((t(cx, "settingsW10.quietGroup"), sound));
-        }
-        groups
+        let on = prefs_store::get(cx).flag("quiet");
+        vec![self.flag_row("quiet", true, cx), self.time_row("quietFrom", on, cx), self.time_row("quietTo", on, cx), self.count_row("idle", &minutes_label, cx)]
     }
 
     pub(in crate::features::settings) fn group_card(&self, title: SharedString, rows: Vec<Div>, cx: &mut Context<Self>) -> Div {

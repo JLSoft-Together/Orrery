@@ -1,3 +1,4 @@
+use super::page_tabs::{page_of, row_of, tab_of};
 use super::pages::SettingsPage;
 use super::view::SettingsView;
 use crate::ui::i18n::{t, t_args};
@@ -8,6 +9,15 @@ use crate::vm::settings_reg::search;
 use core_vm::settings::SettingsHit;
 use gpui::{AnyElement, App, Context, Div, SharedString, IntoElement, div, prelude::*};
 use std::time::Duration;
+
+fn place(p: SettingsPage, entry: &str, cx: &App) -> SharedString {
+    let page = t(cx, p.key());
+    let id = tab_of(p, entry);
+    match p.tabs().iter().find(|tb| tb.id == id) {
+        Some(tb) => SharedString::from(format!("{page}, {}", t(cx, tb.key))),
+        None => page,
+    }
+}
 
 impl SettingsView {
     pub(super) fn search_box(&self, _cx: &App) -> Div {
@@ -29,16 +39,28 @@ impl SettingsView {
         }
     }
 
+    pub(super) fn scroll_top(&self) {
+        self.scroll.set_offset(Default::default());
+    }
+
+    pub(super) fn change_query(&mut self, q: &str) {
+        if self.query != q {
+            self.scroll_top();
+            self.query = q.to_owned();
+        }
+    }
+
     pub fn set_query(&mut self, q: &str, cx: &mut Context<Self>) {
         self.search.update(cx, |s, cx| s.set_text(q, cx));
-        self.query = q.to_owned();
+        self.change_query(q);
         cx.notify();
     }
 
     pub fn jump(&mut self, h: &SettingsHit, cx: &mut Context<Self>) {
-        if let Some(p) = SettingsPage::parse(&h.page) {
+        if let Some(p) = page_of(h) {
             self.set_query("", cx);
             self.set_page(p, cx);
+            self.set_tab(tab_of(p, &h.id), cx);
             self.flash = Some(h.id.clone());
             kit::delayed(cx, Duration::from_millis(u64::from(super::registry::FLASH_MS)), |v, cx| {
                 v.flash = None;
@@ -55,7 +77,7 @@ impl SettingsView {
         let hits = self.search_hits(cx);
         let mut col = div().flex().flex_col().gap(Space::XXS).child(kit::caption(t_args(cx, "set.searchCount", &[("count", hits.len().to_string())]), cx));
         for (i, h) in hits.into_iter().enumerate() {
-            let page = SettingsPage::parse(&h.page).map(|p| t(cx, p.key())).unwrap_or_default();
+            let page = page_of(&h).map(|p| place(p, &h.id, cx)).unwrap_or_default();
             let name = format!("set-hit-{i}");
             col = col.child(
                 kit::row(&name, h.label.clone(), false, cx)
@@ -79,6 +101,6 @@ impl SettingsView {
     }
 
     pub(super) fn flash_row(&self, id: &'static str, row: Div, cx: &App) -> Div {
-        if self.flash.as_deref() == Some(id) { row.bg(crate::ui::theme::theme(cx).fill_strong).rounded(crate::ui::tokens::Radius::CONTROL).px(Space::SM) } else { row }
+        if self.flash.as_deref().is_some_and(|f| f == id || row_of(f) == id) { row.bg(crate::ui::theme::theme(cx).fill_strong).rounded(crate::ui::tokens::Radius::CONTROL).px(Space::SM) } else { row }
     }
 }

@@ -314,6 +314,8 @@ mod worktree_w4c;
 mod worktree_w8;
 #[path = "../ws_fix12b.rs"]
 mod ws_fix12b;
+#[path = "../ws_rows.rs"]
+mod ws_rows;
 #[path = "../ws_head_titlebar.rs"]
 mod ws_head_titlebar;
 #[path = "../ws_orca5.rs"]

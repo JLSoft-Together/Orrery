@@ -41,11 +41,19 @@ fn settings_prefs_roundtrip(cx: &mut TestAppContext) {
     for page in [SettingsPage::General, SettingsPage::Workspace, SettingsPage::Notify, SettingsPage::About] {
         set.update(cx, |s, cx| s.set_page(page, cx));
         cx.run_until_parked();
+        for tab in page.tabs() {
+            set.update(cx, |s, cx| s.set_tab(tab.id, cx));
+            cx.run_until_parked();
+        }
     }
     cx.update(|_, cx| prefs_store::update(cx, flip));
     for page in [SettingsPage::General, SettingsPage::Workspace, SettingsPage::Notify, SettingsPage::About] {
         set.update(cx, |s, cx| s.set_page(page, cx));
         cx.run_until_parked();
+        for tab in page.tabs() {
+            set.update(cx, |s, cx| s.set_tab(tab.id, cx));
+            cx.run_until_parked();
+        }
     }
     cx.executor().advance_clock(Duration::from_secs(1));
     cx.run_until_parked();
@@ -81,6 +89,10 @@ fn pages_render_with_every_dependent_row_open(cx: &mut TestAppContext) {
     for page in [SettingsPage::Workspace, SettingsPage::Notify, SettingsPage::General, SettingsPage::About] {
         set.update(cx, |s, cx| s.set_page(page, cx));
         cx.run_until_parked();
+        for tab in page.tabs() {
+            set.update(cx, |s, cx| s.set_tab(tab.id, cx));
+            cx.run_until_parked();
+        }
     }
     let p = cx.update(|_, cx| prefs_store::get(cx).clone());
     assert_eq!(p.choice("autoSave"), "afterDelay");

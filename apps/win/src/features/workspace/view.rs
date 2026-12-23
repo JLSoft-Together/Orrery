@@ -4,6 +4,7 @@ use super::pane_sync::PaneBook;
 use crate::term::{LocalFallback, PaneOpen, TermEvent, TerminalView, pane_host};
 use crate::vm::launch::LaunchRequest;
 use crate::vm::model::VmModel;
+use crate::vm::prefs_store::PrefsStore;
 use gpui::{AnyView, App, AppContext, Context, Entity, EventEmitter, FocusHandle, Focusable, Subscription, Window};
 use std::collections::HashMap;
 use std::path::PathBuf;
@@ -34,6 +35,9 @@ pub struct DraggedTab {
 
 #[derive(Clone, Copy, Debug)]
 pub struct SeamDrag(pub usize);
+
+#[derive(Clone, Copy, Debug)]
+pub struct RowDrag(pub usize);
 
 pub struct WorkspaceView {
     pub(super) vm: Entity<VmModel>,
@@ -72,9 +76,10 @@ impl Focusable for WorkspaceView {
 impl WorkspaceView {
     pub fn new(vm: Entity<VmModel>, cx: &mut Context<Self>) -> WorkspaceView {
         let obs = cx.observe(&vm, |_, _, cx| cx.notify());
+        cx.observe_global::<PrefsStore>(Self::sync_max).detach();
         WorkspaceView {
             vm,
-            layout: Layout::default(),
+            layout: super::dock::empty_layout(cx),
             terms: HashMap::new(),
             tools: HashMap::new(),
             panes: Rc::new(NoToolPanes),
@@ -361,16 +366,6 @@ impl WorkspaceView {
     pub fn launch_local(&mut self, l: LocalLaunch, window: &mut Window, cx: &mut Context<Self>) {
         self.layout.launch(l);
         self.after_change(window, cx);
-    }
-
-    pub fn split_right(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        let kind = match self.layout.active_tab().map(|t| t.kind.clone()) {
-            Some(TabKind::Local(l)) => TabKind::Local(LocalLaunch::shell_in(l.cwd)),
-            _ => TabKind::Local(LocalLaunch::shell()),
-        };
-        if self.layout.split_right(kind, 1.0).is_some() {
-            self.after_change(window, cx);
-        }
     }
 
     pub fn close_active(&mut self, window: &mut Window, cx: &mut Context<Self>) {

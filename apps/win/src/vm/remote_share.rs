@@ -284,7 +284,7 @@ pub struct RemoteUi {
     pub install: Option<(Vec<String>, u64)>,
     pub guard_rev: Option<u64>,
     pub guest_rev: Option<u64>,
-    pub manage: bool,
+    pub log_all: bool,
 }
 
 impl RemoteUi {

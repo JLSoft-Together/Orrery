@@ -147,9 +147,11 @@ fn settings_pages_load_their_channels_and_offline_shows_the_error(cx: &mut TestA
     let set = cx.update(|_, cx| cx.new(|cx| SettingsView::new(SettingsPage::Notify, Vec::new(), AboutInfo::default(), cx)));
     cx.run_until_parked();
     set.read_with(cx, |s, _| {
-        assert!(s.data("ccm:telegram-state").ready().is_some());
         assert!(s.data("ccm:phone-state").ready().is_some());
     });
+    set.update(cx, |s, cx| s.set_page(SettingsPage::Telegram, cx));
+    cx.run_until_parked();
+    set.read_with(cx, |s, _| assert!(s.data("ccm:telegram-state").ready().is_some()));
     set.update(cx, |s, cx| s.set_page(SettingsPage::Remote, cx));
     cx.run_until_parked();
     set.read_with(cx, |s, _| assert!(matches!(s.data("ccm:remote-status"), orrery_win::vm::channels::Load::Failed(ChannelError::NotPorted(_)))));

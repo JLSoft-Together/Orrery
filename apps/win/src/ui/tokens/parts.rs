@@ -129,6 +129,9 @@ impl SettingsPage {
     pub const TITLE: Pixels = px(24.0);
     pub const COLUMN: Pixels = px(720.0);
     pub const COLUMN_MARGIN: Pixels = px(32.0);
+    pub const TAB_H: Pixels = px(36.0);
+    pub const TAB_GAP: Pixels = px(20.0);
+    pub const PHONE_NAME_MIN: Pixels = px(180.0);
     pub const GROUP_GAP: Pixels = px(40.0);
     pub const GROUP_TITLE: Pixels = px(15.0);
     pub const GROUP_NOTE: Pixels = px(12.0);

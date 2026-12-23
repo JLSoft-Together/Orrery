@@ -1,4 +1,4 @@
-use super::shape::{Gate, RailShape, WHY_ENDED, WHY_MAX, WHY_NO_CHANGES, WHY_NO_ROWS, WHY_NO_TARGET, WHY_NOT_OPEN, WHY_NOT_YET, WHY_REMOTE};
+use super::shape::{Gate, RailShape, WHY_ENDED, WHY_MAX, WHY_NO_CHANGES, WHY_NO_TARGET, WHY_NOT_OPEN, WHY_NOT_YET, WHY_REMOTE};
 use crate::ui::icons::Icon;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -185,8 +185,9 @@ pub fn menu_items(f: &MenuFacts, shape: &RailShape, id: &str) -> Vec<MenuEntry> 
             v.push(on(MenuItem::Reveal));
         }
     }
-    v.push(gated(MenuItem::SplitRight, ws(Gate::when(shape.is_open(id), WHY_NOT_OPEN).or(Gate::when(shape.can_split_more(), WHY_MAX)))));
-    v.push(gated(MenuItem::SplitDown, Gate::Off(WHY_NO_ROWS)));
+    let split = ws(Gate::when(shape.is_open(id), WHY_NOT_OPEN).or(Gate::when(shape.can_split_more(), WHY_MAX)));
+    v.push(gated(MenuItem::SplitRight, split));
+    v.push(gated(MenuItem::SplitDown, split));
     let targets = shape.move_targets(id);
     if targets.is_empty() {
         v.push(gated(MenuItem::MoveToNone, Gate::Off(WHY_NO_TARGET)));
@@ -273,7 +274,7 @@ mod tests {
         let f = facts(true, false, false, true, 0);
         let one = shape(&[&[Some("a")]]);
         assert_eq!(gate_of(&f, &one, MenuItem::SplitRight), Gate::On);
-        assert_eq!(gate_of(&f, &one, MenuItem::SplitDown), Gate::Off(WHY_NO_ROWS));
+        assert_eq!(gate_of(&f, &one, MenuItem::SplitDown), Gate::On);
         assert_eq!(gate_of(&f, &one, MenuItem::MoveToNone), Gate::Off(WHY_NO_TARGET));
         assert_eq!(gate_of(&f, &one, MenuItem::MoveOut), Gate::Off(WHY_ALONE));
         assert_eq!(gate_of(&f, &one, MenuItem::CloseOthers), Gate::Off(WHY_NO_OTHERS));

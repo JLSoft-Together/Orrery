@@ -14,10 +14,6 @@ use core_vm::accounts::expiry::ExpiryUnit;
 use gpui::{AnyElement, Context, Div, SharedString, div, prelude::*};
 use serde_json::{Value, json};
 
-fn title_key(provider: &str) -> &'static str {
-    if provider == "codex" { "settings.accounts.codex" } else { "settings.accounts.claude" }
-}
-
 fn phase_status(p: Phase) -> Status {
     match p {
         Phase::Waiting => Status::Waiting,
@@ -216,7 +212,7 @@ impl SettingsView {
         let add = kit::button(SharedString::from(format!("w9-acc-add-{provider}")), Some(Icon::Plus), t(cx, "w9.acc.add"), ButtonKind::Secondary, !waiting && self.idle(Section::Accounts), cx)
             .on_click(cx.listener(move |this, _, _, cx| this.add_account(provider, cx)));
         let foot = div().flex().flex_col().gap(Space::SM).border_t_1().border_color(theme(cx).line).py(Space::MD).children(self.login_banner(provider, cx)).child(div().flex().justify_end().child(add));
-        super::look::field(t(cx, title_key(provider)), card.child(foot), cx)
+        card.child(foot)
     }
 
     pub(super) fn accounts_page(&mut self, cx: &mut Context<Self>) -> AnyElement {
@@ -226,7 +222,7 @@ impl SettingsView {
             return col.child(s).into_any_element();
         }
         col = col.children(self.note_line(Section::Accounts, cx));
-        for g in self.account_groups() {
+        for g in self.account_groups().into_iter().filter(|g| g.provider == self.tab) {
             col = col.child(self.provider_card(&g, cx));
         }
         col.child(kit::caption(t(cx, "w9.acc.loginHint"), cx)).into_any_element()

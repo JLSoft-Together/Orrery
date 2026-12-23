@@ -145,13 +145,6 @@ impl WorkspaceView {
         }
     }
 
-    pub fn drop_to_edge(&mut self, id: TabId, right: bool, window: &mut Window, cx: &mut Context<Self>) {
-        let at = if right { self.layout.groups.len() } else { 0 };
-        if self.layout.drop_to_new_group(id, at) {
-            self.after_change(window, cx);
-        }
-    }
-
     pub(super) fn set_mode(&mut self, id: TabId, mode: ViewMode, window: &mut Window, cx: &mut Context<Self>) {
         self.layout.activate(id);
         self.layout.set_mode(id, mode);

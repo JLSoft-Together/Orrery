@@ -93,6 +93,6 @@ impl SettingsView {
         if ct::adjusted(&cfg, dark) {
             rows.insert(1, div().flex().items_center().gap(Space::SM).child(kit::icon(Icon::Info, Tone::Status(Status::Waiting), cx)).child(kit::caption(t(cx, "w6.theme.adjusted"), cx)));
         }
-        super::look::field(t(cx, "w6.theme.title"), super::look::card_of(rows, cx), cx)
+        super::look::card_of(rows, cx)
     }
 }

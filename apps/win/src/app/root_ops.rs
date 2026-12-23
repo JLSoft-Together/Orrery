@@ -9,7 +9,7 @@ use crate::features::rail::{DraggedProject, RailAgent, RailNav, RailShape, Regro
 use crate::features::settings::apply_theme;
 use crate::features::usage::UsageView;
 use crate::features::workspace::AgentTool;
-use crate::features::workspace::layout::{LocalLaunch, MAX_GROUPS, ToolTab};
+use crate::features::workspace::layout::{LocalLaunch, ToolTab};
 use crate::ui::i18n::t;
 use crate::vm::launch::LaunchAgent;
 use crate::vm::machines::{LOCAL_ID, SessionRef};
@@ -149,7 +149,8 @@ impl Root {
     }
 
     pub(super) fn rail_shape(&self, cx: &App) -> RailShape {
-        RailShape::new(self.workspace.read(cx).shape(), MAX_GROUPS)
+        let ws = self.workspace.read(cx);
+        RailShape::new(ws.shape(), ws.layout().max)
     }
 
     pub(super) fn regroup(&mut self, op: &RegroupOp, window: &mut Window, cx: &mut Context<Self>) {
@@ -171,6 +172,9 @@ impl Root {
             RegroupOp::Isolate(id) => w.drop_session_edge(id, true, window, cx),
             RegroupOp::SplitBeside(id) => {
                 w.split_beside(id, window, cx);
+            }
+            RegroupOp::SplitBelow(id) => {
+                w.split_below(id, window, cx);
             }
         });
     }
@@ -364,6 +368,7 @@ impl Root {
                 self.workspace.update(cx, |w, cx| w.new_shell(window, cx));
             }
             Command::SplitRight => self.workspace.update(cx, |w, cx| w.split_right(window, cx)),
+            Command::SplitDown => self.workspace.update(cx, |w, cx| w.split_down(window, cx)),
             Command::ToggleView => self.workspace.update(cx, |w, cx| w.toggle_view(window, cx)),
             Command::CloseTab => self.workspace.update(cx, |w, cx| w.close_active(window, cx)),
             Command::Theme(id) => apply_theme(id, cx),

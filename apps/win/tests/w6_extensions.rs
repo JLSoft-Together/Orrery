@@ -109,3 +109,18 @@ fn failed_list_shows_its_error_and_offline_does_not_panic(cx: &mut TestAppContex
     cx.run_until_parked();
     assert!(v.read_with(cx, |s, _| s.hooks_model().is_none()));
 }
+
+#[gpui::test]
+fn a_very_long_matcher_stays_inside_its_row(cx: &mut TestAppContext) {
+    let f = fake();
+    let long = vec!["mcp__plugin_asset-studio_asset-studio__start_run"; 12].join("|");
+    f.set("ccm:hooks-list", json!({"ok": true, "dir": null, "disableAll": false, "files": [], "rows": [
+        {"id": "u:0", "event": "PreToolUse", "matcher": long, "type": "command", "text": "node hub.js", "timeout": null, "async": false, "source": "user", "orrery": false, "enabled": true, "toggleable": true, "testable": true}
+    ]}));
+    let (_v, cx) = open(cx, f);
+    cx.simulate_resize(gpui::size(gpui::px(720.0), gpui::px(3000.0)));
+    cx.run_until_parked();
+    let tag = cx.debug_bounds("hook-matcher").expect("matcher");
+    let controls = cx.debug_bounds("hook-controls").expect("controls");
+    assert!(tag.right() <= controls.left(), "{tag:?} {controls:?}");
+}

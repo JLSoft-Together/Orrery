@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="vi" data-mode="tab">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cài đặt ít cuộn</title>
+<style>
+:root{--page:#17181a;--bg:#26272a;--nav:#1f2022;--card:#212225;--line:#36383c;--ink:#eceded;--soft:#a9abb0;--faint:#85888e;--fill:#3a3b3f;--ok:#7fc79a;--warn:#e0b265;--bad:#a5575a;--focus:#8fb4ff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font:13px/20px Geist,"Segoe UI",system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;gap:14px;padding:16px}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:14px;width:min(1180px,100%)}
+.bar p{margin:0;color:var(--soft);flex:1;min-width:260px}
+.seg{display:flex;gap:2px;background:var(--fill);border-radius:9px;padding:3px}
+.seg button{padding:5px 12px;border-radius:7px;color:var(--soft)}
+.seg button[aria-pressed=true]{background:var(--page);color:var(--ink)}
+.win{width:min(1180px,100%);height:720px;display:flex;background:var(--bg);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+nav{width:216px;flex:none;background:var(--nav);border-right:1px solid var(--line);padding:10px;display:flex;flex-direction:column;gap:1px;overflow:auto}
+nav input{height:32px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);padding:0 10px;font:inherit;margin-bottom:6px}
+nav h2{font-size:12px;line-height:18px;font-weight:500;color:var(--faint);margin:9px 12px 2px}
+nav button{height:31px;flex:none;border-radius:8px;text-align:left;padding:0 12px;display:flex;align-items:center;justify-content:space-between}
+nav button:hover{background:#2b2c2f}
+nav button[aria-current=page]{background:var(--fill);font-weight:500}
+main{flex:1;min-width:0;display:flex;flex-direction:column}
+.head{padding:24px 32px 0;width:100%;max-width:784px;margin:0 auto}
+h1{font-size:24px;line-height:32px;font-weight:600;margin:0}
+.tabs{display:flex;flex-wrap:wrap;gap:4px;margin-top:14px;border-bottom:1px solid var(--line)}
+.tabs button{padding:7px 12px 9px;color:var(--soft);border-bottom:2px solid transparent;margin-bottom:-1px}
+.tabs button:hover{color:var(--ink)}
+.tabs button[aria-selected=true]{color:var(--ink);border-color:var(--ink);font-weight:500}
+.n{color:var(--faint);margin-left:6px;font-variant-numeric:tabular-nums}
+.body{flex:1;overflow:auto}
+.col{max-width:784px;margin:0 auto;padding:20px 32px 28px;display:flex;flex-direction:column;gap:32px}
+h3{font-size:15px;line-height:22px;font-weight:600;margin:0 0 12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:2px 20px}
+.row{min-height:44px;padding:8px 0;display:flex;align-items:center;gap:14px;border-top:1px solid var(--line)}
+.row:first-child{border-top:0}
+.row>div:first-child{flex:1;min-width:0}
+.row small{display:block;font-size:12px;line-height:17px;color:var(--faint)}
+.val{color:var(--soft);text-align:right}
+.sw{width:32px;height:19px;border-radius:10px;background:var(--fill);position:relative;flex:none}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:13px;height:13px;border-radius:50%;background:var(--soft)}
+.sw.on{background:#d3d5da}.sw.on::after{left:16px;background:#26272a}
+.btn{border:1px solid var(--line);border-radius:8px;padding:4px 11px;background:#1b1c1e}
+.btn.main{background:var(--ink);color:#1b1c1e;border-color:var(--ink)}
+.btn.bad{background:var(--bad);border-color:var(--bad)}
+.ic{width:28px;height:28px;border-radius:7px;color:var(--soft);display:grid;place-items:center}
+.ic:hover{background:var(--fill)}
+.pick{display:flex;gap:2px;background:var(--fill);border-radius:8px;padding:2px;font-size:12px}
+.pick span{padding:3px 8px;color:var(--soft);border-radius:6px}.pick span.on{color:var(--ink);background:#55575c}
+.ok{color:var(--ok)}.warn{color:var(--warn)}
+.go{width:100%;text-align:left}
+.go::after{content:"";width:7px;height:7px;border-right:1.5px solid var(--faint);border-top:1.5px solid var(--faint);transform:rotate(45deg);flex:none}
+.back{color:var(--soft);padding:0;margin-bottom:6px}
+.back::before{content:"";display:inline-block;width:7px;height:7px;border-left:1.5px solid;border-bottom:1.5px solid;transform:rotate(45deg);margin-right:8px;vertical-align:1px}
+.meter{color:var(--soft);font-variant-numeric:tabular-nums}
+.meter b{font-weight:600;color:var(--ink)}
+@media(max-width:760px){.win{flex-direction:column;height:auto;min-height:720px}nav{width:100%;max-height:220px;border-right:0;border-bottom:1px solid var(--line)}.head,.col{padding-left:16px;padding-right:16px}.row{flex-wrap:wrap}}
+</style>
+</head>
+<body>
+<div class="bar">
+  <div class="seg" id="modes" aria-label="Bố cục">
+    <button data-m="now">Hiện tại</button><button data-m="tab">A. Tab (đề xuất)</button><button data-m="list">B. Danh sách</button>
+  </div>
+  <p id="note"></p>
+  <span class="meter" id="meter"></span>
+</div>
+<div class="win">
+  <nav id="nav"></nav>
+  <main><div class="head" id="head"></div><div class="body" id="body"><div class="col" id="col"></div></div></main>
+</div>
+<script>
+const sw=(l,on=1,h='')=>({l,h,r:`<span class="sw ${on?'on':''}"></span>`})
+const v=(l,x,h='')=>({l,h,r:`<span class="val">${x}</span>`})
+const b=(l,x,h='',k='')=>({l,h,r:`<button class="btn ${k}">${x}</button>`})
+const seg=(l,a,i=0,h='')=>({l,h,r:`<span class="pick">${a.map((x,j)=>`<span class="${i===j?'on':''}">${x}</span>`).join('')}</span>`})
+const phone=(l,s)=>({l,h:s,r:`<span class="pick"><span>Chỉ xem</span><span>Xem + trả lời</span><span class="on">Toàn quyền</span></span><button class="ic" title="Đổi tên" aria-label="Đổi tên">✎</button><button class="ic" title="Kiểm tra" aria-label="Kiểm tra">↻</button><button class="btn bad">Thu hồi</button>`})
+const hook=(e,c,on)=>({l:c,h:e,r:`<button class="btn">Chạy thử</button><span class="sw ${on?'on':''}"></span>`})
+const P=[
+{g:'Ứng dụng'},
+{t:'Chung',s:[['Ứng dụng',[v('Ngôn ngữ','Tiếng Việt'),sw('Gợi ý phím tắt'),sw('Mẹo dùng')]],['Session và máy',[seg('Agent mặc định',['Claude','Codex']),v('Khi mở lại app','Hỏi trước'),sw('Mở cùng hệ điều hành'),seg('Giữ máy không ngủ',['Tắt','Khi agent chạy','Khi cắm sạc'],1)]]],one:1},
+{t:'Giao diện',s:[['Theme',[v('Galaxy','Đang dùng'),v('Orrery tối',''),v('Orrery sáng',''),b('Theme cũ','Xem tất cả')]],['Màu tuỳ chỉnh',[sw('Dùng theme tuỳ chỉnh',0),v('Màu accent','#8FB4FF'),sw('Glow tự động'),seg('Độ trong của panel',['Thấp','Vừa','Cao'],1),b('Bảng màu ngẫu nhiên','Đổi màu')]],['Chữ và bố cục',[v('Cỡ chữ terminal','13'),seg('Bề rộng cột trái',['Hẹp','Vừa','Rộng'],1)]]]},
+{t:'Workspace',s:[['Pane',[sw('Làm mờ pane không dùng'),sw('Tự thu gọn'),sw('Gộp tab đã merge'),sw('Tự mở xem trước web'),sw('Lệnh hay dùng'),sw('Hiệu ứng tan biến khi đóng'),v('Icon tệp','Đơn giản')]],['Agent',[sw('Menu bấm chọn'),sw('Trả lời menu từ thông báo'),sw('Điền prompt kế trong hàng đợi',0,'Chỉ điền vào ô nhập, không bấm Enter'),sw('Chặn secret trước khi commit')]],['Soạn thảo',[v('Tự động lưu','Sau 1 giây'),sw('Minimap code'),sw('Nối với shell'),sw('Báo khi lệnh dài xong'),v('Lệnh dài từ','30 giây')]],['Prompt đã lưu',[b('Review diff','Sửa'),b('Viết test','Sửa'),b('Thêm prompt','Thêm')]]]},
+{t:'Thông báo',s:[['Sự kiện',[sw('Báo hiệu hệ thống'),sw('Thông báo trên máy'),...['Session đang chờ chủ nhân','Session đã xong','Session có vẻ bị kẹt','Session lỗi liên tục','Context quá 95%','Sắp hết giới hạn gói'].map(x=>sw(x)),b('4 sự kiện khác','Mở')]],['Giờ yên lặng',[sw('Bật giờ yên lặng'),v('Từ','23:00'),v('Đến','07:00')]],['Nhắc nhở',[sw('Nhắc nghỉ giải lao'),v('Báo kẹt sau','10 phút'),v('Cảnh báo context','150k'),v('Ngân sách ngày','$20 / ngày')]],['Push điện thoại',[sw('Bật'),v('Kênh','ntfy'),v('Gửi khi rời máy','5 phút')]]]},
+{t:'Phím tắt',s:[['Phím tắt',[v('Mở bảng lệnh','Ctrl K'),v('Tab mới','Ctrl T'),v('Chia pane','Ctrl D'),v('Hộp thư','Ctrl I')]]],one:1},
+{g:'Kết nối'},
+{t:'Điện thoại',s:[['Máy đã ghép',[sw('Cho phép điện thoại đã ghép'),phone('iPhone 16 Pro Max','web, <span class="ok">đang nối</span>'),phone('Vivo V30','android, rảnh'),phone('Samsung Galaxy A33','android, rảnh'),b('Ghép điện thoại mới','Hiện mã QR','','main')],3],['Ngoài nhà',[b('Dùng ngoài mạng nhà','Cài đặt lại','<span class="ok">Đang chạy</span>'),b('Thông báo push','Thay khoá','<span class="ok">Đã cài</span>'),sw('Giữ máy thức')]],['Chia sẻ',[b('Link xem cho khách','Tạo link','Chưa có link nào'),b('APK app điện thoại','Hiện mã QR','Bản 5.0.0')]],['Bảo mật',[b('Mạng tin cậy','Thêm','Chưa có'),b('Chặn địa chỉ','Thêm','Chưa chặn địa chỉ nào'),...['iPhone 16 Pro Max','Samsung Galaxy A33','Vivo V30'].map((x,i)=>v(x,`${i*7+2} phút trước`,'<span class="ok">Đã nối</span>, qua relay')),b('Nhật ký truy cập','Xem tất cả (128)')]]]},
+{t:'Telegram',s:[['Bot',[v('Bot','<span class="ok">@OrreryBot</span>'),v('Tài khoản nhận','Jin'),sw('Gửi báo cáo'),sw('Nhận lệnh'),b('Tin thử','Gửi thử'),b('Đổi bot','Đổi')]],['Lịch gửi',[sw('Giờ yên lặng'),v('Từ','23:00'),v('Đến','07:00'),sw('Tổng kết ngày'),v('Giờ gửi','21:00'),v('Bản tin','Mỗi 2 giờ')]],['Nhóm theo project',[b('Orrery','Bỏ','<span class="ok">Đã nối</span>'),b('Nối project khác','Tìm nhóm')],1],['Mẫu trả lời',[b('Làm tiếp đi','Sửa'),b('Thêm mẫu','Thêm')],1]]},
+{t:'Thiết bị',s:[['Android',[v('adb','platform-tools 36'),v('Galaxy A33','<span class="ok">device</span>'),b('Nối qua Wi-Fi','Ghép'),sw('Cho agent điều khiển thiết bị')]]],one:1},
+{g:'Agent'},
+{t:'Account',s:[['Claude',[v('jin@example.com','<span class="ok">Đang dùng</span>'),b('Thêm account','Đăng nhập')],1],['Codex',[v('jin@example.com','<span class="ok">Đang dùng</span>'),b('Thêm account','Đăng nhập')],1]]},
+{t:'Tích hợp',s:[['GitHub',[v('jinvu','Mặc định'),b('Thêm tài khoản','Đăng nhập')],1],['Hook',[hook('PreToolUse, Bash, User','rtk hook claude',1),hook('PreToolUse, <span title="Read|Agent|Bash|PowerShell|Grep|mcp__plugin...">9 công cụ</span>, User','node hub.js PreToolUse',1),hook('PreToolUse, Bash, Plugin','npx block-no-verify',0),hook('Stop, User','node notify.js',1),hook('SessionStart, User','node hub.js SessionStart',1),hook('UserPromptSubmit, Plugin','node jin-route.js',0),hook('PostToolUse, Bash, User','node bug-lookup.js',1),hook('Stop, User','orrery-hook',1),hook('SessionEnd, User','node snapshot.js',1),hook('Notification, User','orrery-hook',1)],46],['MCP',[v('github','<span class="ok">Đã nối</span>'),v('dart','<span class="ok">Đã nối</span>'),v('gitlab','<span class="warn">Cần đăng nhập</span>')],3],['Plugin',[sw('everything-claude-code'),sw('caveman'),b('Từ danh mục','Xem')],2],['Ảnh chụp',[b('Thư mục ảnh chụp','Chọn','Đang dùng thư mục mặc định')]]]},
+{g:'Máy này'},
+{t:'Dữ liệu',s:[['Sao lưu',[b('Sao lưu','Xuất','Xuất cài đặt ra file'),b('Khôi phục','Chọn file')]],['Quyền truy cập',[sw('Đọc mọi thư mục',0),b('Quyền đã cấp','Quên hết')]],['Dữ liệu agent',[v('Claude','~/.claude'),v('Codex','~/.codex')]]],one:1},
+{t:'Giới thiệu',s:[['Ứng dụng',[v('Phiên bản','5.0.0'),b('Cập nhật','Kiểm tra','Đang dùng bản mới nhất'),v('Bản build','stable')]],['Trợ giúp',[b('Xem hướng dẫn','Mở'),b('Có gì mới','Mở'),b('Báo lỗi','Tạo báo cáo')]]],one:1}
+]
+const NOTE={now:'Mọi phần xếp chồng, phải cuộn mới biết có gì.',tab:'Tên mọi phần luôn hiện ở trên, mỗi lần xem một phần.',list:'Trang đầu là danh sách phần kèm trạng thái, bấm vào để mở.'}
+let mode='tab',page='Điện thoại',sec=0,open=false
+const $=i=>document.getElementById(i)
+const card=r=>`<div class="card">${r.map(x=>`<div class="row"><div>${x.l}${x.h?`<small>${x.h}</small>`:''}</div>${x.r}</div>`).join('')}</div>`
+const block=([t,r])=>`<section><h3>${t}</h3>${card(r)}</section>`
+const count=c=>c?`<span class="n">${c}</span>`:''
+function draw(){
+  const p=P.find(x=>x.t===page)
+  $('nav').innerHTML='<input placeholder="Tìm cài đặt" aria-label="Tìm cài đặt">'+P.map(x=>x.g?(mode==='now'?'':`<h2>${x.g}</h2>`):`<button data-p="${x.t}" ${x.t===page?'aria-current="page"':''}>${x.t}</button>`).join('')
+  const all=mode==='now'||p.one
+  let head=`<h1>${p.t}</h1>`,body
+  if(all)body=p.s.map(block).join('')
+  else if(mode==='tab'){head+=`<div class="tabs" role="tablist">${p.s.map((s,i)=>`<button role="tab" data-s="${i}" aria-selected="${i===sec}">${s[0]}${count(s[2])}</button>`).join('')}</div>`;body=card(p.s[sec][1])}
+  else if(open){head=`<button class="back" data-back>${p.t}</button><h1>${p.s[sec][0]}</h1>`;body=card(p.s[sec][1])}
+  else body=`<div class="card">${p.s.map((s,i)=>`<button class="row go" data-s="${i}"><div>${s[0]}${count(s[2])}<small>${s[1].slice(0,3).map(x=>x.l).join(', ')}</small></div></button>`).join('')}</div>`
+  $('head').innerHTML=head;$('col').innerHTML=body;$('body').scrollTop=0
+  $('note').textContent=NOTE[mode]
+  document.querySelectorAll('#modes button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===mode))
+  const n=$('body').scrollHeight/$('body').clientHeight
+  $('meter').innerHTML=`Trang này dài <b>${n<=1.01?1:n.toFixed(1).replace('.',',')}</b> màn hình`
+}
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-m],[data-p],[data-s],[data-back]');if(!t)return
+  if(t.dataset.m){mode=t.dataset.m;open=false;sec=0}
+  else if(t.dataset.p){page=t.dataset.p;sec=0;open=false}
+  else if(t.dataset.s){sec=+t.dataset.s;open=true}
+  else open=false
+  draw()
+})
+draw()
+</script>
+</body>
+</html>

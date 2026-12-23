@@ -108,7 +108,7 @@ fn accounts_add_failure_and_remove_needs_a_confirm(cx: &mut TestAppContext) {
 fn telegram_token_goes_to_core_once_and_the_input_is_cleared(cx: &mut TestAppContext) {
     let saved = json!({"ok": true, "state": tele_state(json!({"configured": true, "bot": "OrreryBot"}))});
     let fake = Arc::new(FakeChannels::default().with("ccm:telegram-state", tele_state(json!({}))).with("ccm:phone-state", json!({})).with("ccm:telegram-set", saved));
-    let (v, cx) = open(cx, SettingsPage::Notify, fake.clone());
+    let (v, cx) = open(cx, SettingsPage::Telegram, fake.clone());
     v.update(cx, |s, cx| s.save_tele_token(cx));
     cx.run_until_parked();
     assert_eq!(fake.called("ccm:telegram-set"), 0);
@@ -135,7 +135,7 @@ fn telegram_bad_token_maps_to_a_key_and_never_shows_the_token(cx: &mut TestAppCo
             .with("ccm:phone-state", json!({}))
             .with("ccm:telegram-set", json!({"ok": false, "error": "invalid-token", "detail": format!("rejected {TG_TOKEN}")})),
     );
-    let (v, cx) = open(cx, SettingsPage::Notify, fake);
+    let (v, cx) = open(cx, SettingsPage::Telegram, fake);
     typed(&v, cx, Section::Telegram, TG_TOKEN);
     v.update(cx, |s, cx| s.save_tele_token(cx));
     cx.run_until_parked();
@@ -158,7 +158,7 @@ fn telegram_pairing_unpair_toggle_and_test(cx: &mut TestAppContext) {
             .with("ccm:telegram-set", json!({"ok": true, "state": tele_state(json!({"configured": true, "enabled": true, "owner": {"id": 1, "name": "Jin"}}))}))
             .with("ccm:telegram-test", json!({"ok": true, "bot": "OrreryBot"})),
     );
-    let (v, cx) = open(cx, SettingsPage::Notify, fake.clone());
+    let (v, cx) = open(cx, SettingsPage::Telegram, fake.clone());
     v.update(cx, |s, cx| s.start_pairing(true, cx));
     cx.run_until_parked();
     let tv = v.read_with(cx, |s, _| s.tele());

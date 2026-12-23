@@ -9,7 +9,28 @@ use crate::vm::extensions::{self as ex, ExtError, HooksModel, McpView, Ran, Stat
 use gpui::{App, Context, Div, FontWeight, IntoElement, Render, SharedString, Window, div, prelude::*};
 use serde_json::Value;
 
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Section {
+    #[default]
+    All,
+    Hooks,
+    Mcp,
+    Plugins,
+}
+
+impl Section {
+    pub fn parse(id: &str) -> Section {
+        match id {
+            "hooks" => Section::Hooks,
+            "mcp" => Section::Mcp,
+            "plugins" => Section::Plugins,
+            _ => Section::All,
+        }
+    }
+}
+
 pub struct ExtensionsView {
+    section: Section,
     pub(super) hooks: Load<Result<HooksModel, ExtError>>,
     pub(super) status: Load<Option<StatusView>>,
     pub(super) mcp: Load<Vec<McpView>>,
@@ -41,9 +62,28 @@ impl ExtensionsView {
     }
 
     pub fn for_project(dir: Option<String>, cx: &mut Context<Self>) -> ExtensionsView {
-        let mut v = ExtensionsView { hooks: Load::Idle, status: Load::Idle, mcp: Load::Idle, busy: None, ran: None, project: ex::project_dir(dir), user_only: false, round: 0, failure: None };
+        let mut v = ExtensionsView { section: Section::All, hooks: Load::Idle, status: Load::Idle, mcp: Load::Idle, busy: None, ran: None, project: ex::project_dir(dir), user_only: false, round: 0, failure: None };
         v.reload(cx);
         v
+    }
+
+    pub fn set_section(&mut self, section: Section, cx: &mut Context<Self>) {
+        if self.section != section {
+            self.section = section;
+            cx.notify();
+        }
+    }
+
+    pub fn count(&self, id: &str) -> Option<usize> {
+        match Section::parse(id) {
+            Section::Hooks => self.hooks_model().map(|m| m.rows.len()),
+            Section::Mcp => Some(self.mcp().len()),
+            _ => None,
+        }
+    }
+
+    pub(super) fn head(&self, key: &str, cx: &App) -> Div {
+        if self.section == Section::All { group(t(cx, key), cx) } else { div().flex().flex_col().gap(Space::XL).min_w_0() }
     }
 
     pub fn dir(&self) -> Option<&str> {
@@ -197,7 +237,18 @@ impl ExtensionsView {
 impl Render for ExtensionsView {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let mut col = div().debug_selector(|| "ext-root".into()).flex().flex_col().gap(S::GROUP_GAP);
-        col = col.children(self.scope_chips(cx)).child(self.hooks_group(cx)).child(self.extensions_group(cx));
+        col = col.children(self.scope_chips(cx));
+        let on = |s: Section| self.section == Section::All || self.section == s;
+        let (hooks, plugins, mcp) = (on(Section::Hooks), on(Section::Plugins), on(Section::Mcp));
+        if hooks {
+            col = col.child(self.hooks_group(cx));
+        }
+        if plugins {
+            col = col.child(self.plugins_group(cx));
+        }
+        if mcp {
+            col = col.child(self.mcp_group(cx));
+        }
         if let Some(key) = self.failure.clone() {
             col = col.child(kit::notice(t_args(cx, &key, &[("detail", String::new())]), cx));
         }

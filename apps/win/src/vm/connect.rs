@@ -1,77 +1,24 @@
 use crate::vm::status::Status;
 use serde_json::Value;
 
-pub const CHANNELS: [&str; 4] = ["ccm:remote-status", "ccm:telegram-state", "ccm:dev-snapshot", "ccm:gh-accounts"];
 pub const CHECK_TOKEN: &str = "ccm:telegram-check-token";
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Card {
-    Phone,
-    Telegram,
-    Devices,
-    GitHub,
-}
-
-impl Card {
-    pub const ALL: [Card; 4] = [Card::Phone, Card::Telegram, Card::Devices, Card::GitHub];
-
-    pub fn id(self) -> &'static str {
-        match self {
-            Card::Phone => "phone",
-            Card::Telegram => "telegram",
-            Card::Devices => "devices",
-            Card::GitHub => "github",
-        }
-    }
-}
-
 #[derive(Clone, Debug, PartialEq, Eq)]
-pub struct CardState {
-    pub card: Card,
+pub struct TeleLine {
     pub status: Status,
     pub key: &'static str,
     pub arg: String,
-    pub action: &'static str,
     pub primary: bool,
 }
 
-fn list_len(v: Option<&Value>, key: &str) -> usize {
-    v.and_then(|v| v.get(key)).and_then(Value::as_array).map_or(0, Vec::len)
-}
-
-pub fn phone(v: Option<&Value>) -> CardState {
-    let devices = v.and_then(|v| v.get("devices")).and_then(Value::as_array).cloned().unwrap_or_default();
-    let live = devices.iter().filter(|d| d.get("state").and_then(Value::as_str) == Some("connected")).count();
-    if devices.is_empty() {
-        return CardState { card: Card::Phone, status: Status::Idle, key: "k1.card.phone.none", arg: String::new(), action: "k1.card.phone.pair", primary: true };
-    }
-    let (status, key) = if live > 0 { (Status::Done, "k1.card.phone.live") } else { (Status::Idle, "k1.card.phone.paired") };
-    CardState { card: Card::Phone, status, key, arg: devices.len().to_string(), action: "k1.card.manage", primary: false }
-}
-
-pub fn telegram(v: Option<&Value>) -> CardState {
+pub fn telegram(v: Option<&Value>) -> TeleLine {
     let t = v.map(super::setup_telegram::parse).unwrap_or_default();
     if t.configured && t.owner.is_some() {
-        let bot = t.bot_label().unwrap_or_default();
         let (status, key) = if t.last_error.is_some() { (Status::Error, "k1.card.tele.error") } else { (Status::Done, "k1.card.tele.on") };
-        return CardState { card: Card::Telegram, status, key, arg: bot, action: "k1.card.manage", primary: false };
+        return TeleLine { status, key, arg: t.bot_label().unwrap_or_default(), primary: false };
     }
-    let key = if t.configured { "k1.card.tele.half" } else { "k1.card.tele.none" };
-    CardState { card: Card::Telegram, status: if t.configured { Status::Waiting } else { Status::Idle }, key, arg: String::new(), action: "k1.card.tele.connect", primary: true }
-}
-
-pub fn devices(v: Option<&Value>) -> CardState {
-    let n = list_len(v, "devices");
-    let (status, key) = if n > 0 { (Status::Done, "k1.card.dev.some") } else { (Status::Idle, "k1.card.dev.none") };
-    CardState { card: Card::Devices, status, key, arg: n.to_string(), action: "k1.card.dev.pair", primary: false }
-}
-
-pub fn github(v: Option<&Value>) -> CardState {
-    let rows = v.map(super::setup_github::rows).unwrap_or_default();
-    match rows.iter().find(|r| r.default).or(rows.first()) {
-        Some(r) => CardState { card: Card::GitHub, status: Status::Done, key: "k1.card.gh.on", arg: r.login.clone(), action: "k1.card.manage", primary: false },
-        None => CardState { card: Card::GitHub, status: Status::Idle, key: "k1.card.gh.none", arg: String::new(), action: "k1.card.gh.add", primary: false },
-    }
+    let (status, key) = if t.configured { (Status::Waiting, "k1.card.tele.half") } else { (Status::Idle, "k1.card.tele.none") };
+    TeleLine { status, key, arg: String::new(), primary: true }
 }
 
 pub fn token_shape(raw: &str) -> Option<&str> {
@@ -160,19 +107,13 @@ mod tests {
     use serde_json::json;
 
     #[test]
-    fn cards_have_one_status_line_and_one_button() {
-        let p = phone(Some(&json!({ "devices": [] })));
-        assert_eq!((p.key, p.action, p.primary, p.status), ("k1.card.phone.none", "k1.card.phone.pair", true, Status::Idle));
-        let p = phone(Some(&json!({ "devices": [{ "deviceId": "a", "state": "connected" }, { "deviceId": "b" }] })));
-        assert_eq!((p.key, p.arg.as_str(), p.action, p.status), ("k1.card.phone.live", "2", "k1.card.manage", Status::Done));
-        let t = telegram(Some(&json!({ "configured": true, "bot": "jin_bot", "owner": { "name": "Jin" } })));
-        assert_eq!((t.key, t.status, t.action), ("k1.card.tele.on", Status::Done, "k1.card.manage"));
-        assert!(t.arg.contains("jin_bot"));
-        assert_eq!(telegram(Some(&json!({ "configured": true }))).key, "k1.card.tele.half");
-        assert_eq!(telegram(None).action, "k1.card.tele.connect");
-        assert_eq!(devices(Some(&json!({ "devices": [{ "id": "x" }] }))).arg, "1");
-        assert_eq!(github(Some(&json!({ "accounts": [{ "id": "1", "login": "jin", "isDefault": true }] }))).arg, "jin");
-        assert_eq!(github(None).key, "k1.card.gh.none");
+    fn telegram_has_one_status_line_and_asks_only_until_it_is_paired() {
+        let on = telegram(Some(&json!({ "configured": true, "bot": "jin_bot", "owner": { "name": "Jin" } })));
+        assert_eq!((on.key, on.status, on.primary), ("k1.card.tele.on", Status::Done, false));
+        assert!(on.arg.contains("jin_bot"));
+        let half = telegram(Some(&json!({ "configured": true })));
+        assert_eq!((half.key, half.primary), ("k1.card.tele.half", true));
+        assert_eq!((telegram(None).key, telegram(None).primary), ("k1.card.tele.none", true));
     }
 
     #[test]

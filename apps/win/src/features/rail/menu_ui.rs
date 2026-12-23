@@ -105,6 +105,7 @@ impl RailView {
                 }
             }
             MenuItem::SplitRight => cx.emit(RailEvent::Regroup(RegroupOp::SplitBeside(id))),
+            MenuItem::SplitDown => cx.emit(RailEvent::Regroup(RegroupOp::SplitBelow(id))),
             MenuItem::MoveTo(g) => cx.emit(RailEvent::Regroup(RegroupOp::MoveTo { id, group: usize::from(g) })),
             MenuItem::MoveOut => cx.emit(RailEvent::Regroup(RegroupOp::Detach(id))),
             MenuItem::CloseOthers => {
@@ -115,7 +116,7 @@ impl RailView {
             }
             MenuItem::ShowInOrbit => cx.emit(RailEvent::ShowInOrbit(id)),
             MenuItem::ClosePane | MenuItem::Remove => cx.emit(RailEvent::CloseSession(id)),
-            MenuItem::SplitDown | MenuItem::MoveToNone | MenuItem::Fork | MenuItem::Telegram => {}
+            MenuItem::MoveToNone | MenuItem::Fork | MenuItem::Telegram => {}
         }
         cx.notify();
     }

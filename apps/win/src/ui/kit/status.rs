@@ -4,7 +4,7 @@ use crate::ui::theme::theme;
 use crate::ui::tokens::shell::PaneHead;
 use crate::ui::tokens::{Size, Space, Type};
 use crate::vm::status::Status;
-use gpui::{App, Div, FontWeight, SharedString, Svg, div, prelude::*};
+use gpui::{App, Div, ElementId, FontWeight, SharedString, Stateful, Svg, div, prelude::*};
 
 pub fn status_icon(status: Status, cx: &App) -> Svg {
     icon(status.icon(), Tone::Status(status), cx)
@@ -40,6 +40,15 @@ pub fn attention_badge(n: usize, cx: &App) -> Div {
 }
 
 pub fn tag(content: impl Into<SharedString>, cx: &App) -> Div {
+    tag_frame(cx).child(content.into())
+}
+
+pub fn tag_clip(id: impl Into<ElementId>, content: impl Into<SharedString>, cx: &App) -> Stateful<Div> {
+    let content = content.into();
+    tag_frame(cx).id(id).max_w_full().child(div().min_w_0().overflow_hidden().text_ellipsis().child(content.clone())).tooltip(super::tip(content))
+}
+
+fn tag_frame(cx: &App) -> Div {
     let th = theme(cx);
     div()
         .flex_none()
@@ -55,7 +64,6 @@ pub fn tag(content: impl Into<SharedString>, cx: &App) -> Div {
         .line_height(Type::X3S_LINE)
         .font_weight(FontWeight::MEDIUM)
         .whitespace_nowrap()
-        .child(content.into())
 }
 
 pub fn dot(tone: Tone, cx: &App) -> Div {

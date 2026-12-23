@@ -45,7 +45,7 @@ impl SettingsView {
         &self.tele_routes
     }
 
-    fn tele_state(&self) -> Value {
+    pub(super) fn tele_state(&self) -> Value {
         self.value(tele::STATE).cloned().unwrap_or_default()
     }
 
@@ -202,7 +202,7 @@ impl SettingsView {
     fn template_rows(&self, cx: &mut Context<Self>) -> Div {
         let idle = self.idle(Section::Telegram);
         let list = tr::templates(&self.tele_state());
-        let mut col = div().flex().flex_col().child(div().pt(Space::MD).child(kit::body(t(cx, "w9.tele.tpl.title"), cx))).child(kit::caption(t(cx, "w9.tele.tpl.hint"), cx));
+        let mut col = div().flex().flex_col().child(kit::caption(t(cx, "w9.tele.tpl.hint"), cx));
         for (i, tp) in list.iter().enumerate() {
             let id = tp.id.clone();
             col = col.child(
@@ -216,21 +216,13 @@ impl SettingsView {
             .child(div().flex().items_center().gap(Space::MD).child(div().flex_1().min_w_0().child(self.tele_routes.tpl_text.clone())).child(add))
     }
 
-    pub(super) fn telegram_routes(&self, cx: &mut Context<Self>) -> Option<Div> {
-        let tv = self.tele();
-        if !tv.configured {
-            return None;
-        }
-        let col = div()
-            .flex()
-            .flex_col()
-            .py(Space::SM)
-            .child(kit::body(t(cx, "w9.tele.route.title"), cx))
-            .child(kit::caption(t(cx, "w9.tele.route.hint"), cx))
-            .child(self.route_rows(cx))
-            .child(self.route_form(cx))
-            .child(self.template_rows(cx));
-        Some(col)
+    pub(super) fn route_section(&self, cx: &mut Context<Self>) -> Div {
+        let col = div().flex().flex_col().child(kit::caption(t(cx, "w9.tele.route.hint"), cx)).child(self.route_rows(cx)).child(self.route_form(cx));
+        self.flash_row("tgGroup", col, cx)
+    }
+
+    pub(super) fn template_section(&self, cx: &mut Context<Self>) -> Div {
+        self.flash_row("tgTemplates", self.template_rows(cx), cx)
     }
 }
 

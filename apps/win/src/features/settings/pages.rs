@@ -11,7 +11,7 @@ use crate::ui::icons::Icon;
 use crate::ui::kit::{self, Tone};
 use crate::ui::tokens::parts::SettingsPage as S;
 use crate::ui::tokens::{Size, Space};
-use gpui::{AnyElement, Context, prelude::*};
+use gpui::{AnyElement, Context, div, prelude::*};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum SettingsPage {
@@ -19,6 +19,7 @@ pub enum SettingsPage {
     Appearance,
     Workspace,
     Notify,
+    Telegram,
     Remote,
     Devices,
     Accounts,
@@ -29,11 +30,12 @@ pub enum SettingsPage {
 }
 
 impl SettingsPage {
-    pub const ALL: [SettingsPage; 11] = [
+    pub const ALL: [SettingsPage; 12] = [
         SettingsPage::General,
         SettingsPage::Appearance,
         SettingsPage::Workspace,
         SettingsPage::Notify,
+        SettingsPage::Telegram,
         SettingsPage::Remote,
         SettingsPage::Devices,
         SettingsPage::Accounts,
@@ -58,6 +60,7 @@ impl SettingsPage {
             SettingsPage::Appearance => "set.page.appearance",
             SettingsPage::Workspace => "set.page.workspace",
             SettingsPage::Notify => "set.page.notify",
+            SettingsPage::Telegram => "k1.card.tele.title",
             SettingsPage::Remote => "set.page.remote",
             SettingsPage::Devices => "set.page.devices",
             SettingsPage::Accounts => "settings.page.accounts",
@@ -74,6 +77,7 @@ impl SettingsPage {
             SettingsPage::Appearance => Icon::Theme,
             SettingsPage::Workspace => Icon::Layout,
             SettingsPage::Notify => Icon::Bell,
+            SettingsPage::Telegram => Icon::Telegram,
             SettingsPage::Remote => Icon::Phone,
             SettingsPage::Devices => Icon::Device,
             SettingsPage::Accounts => Icon::Account,
@@ -106,24 +110,28 @@ pub struct AboutInfo {
 impl SettingsView {
     pub(super) fn nav(&self, cx: &mut Context<Self>) -> AnyElement {
         let mut col = kit::sidebar(cx).w(Size::SETTINGS_NAV).flex_none().h_full().flex().flex_col().gap(Space::XXS).p(Space::MD).child(self.search_box(cx));
-        for p in SettingsPage::ALL {
-            let locked = self.nav_locked(p);
-            col = col.child(
-                kit::row(&format!("settings-page-{}", p.id()), t(cx, p.key()), p == self.page, cx)
-                    .min_h(S::NAV_MIN_H)
-                    .rounded(S::NAV_RADIUS)
-                    .px(S::NAV_PAD_X)
-                    .py(S::NAV_PAD_Y)
-                    .text_size(S::NAV_TEXT)
-                    .line_height(S::NAV_LINE)
-                    .when(p == self.page, |d| d.font_weight(gpui::FontWeight::MEDIUM).debug_selector(|| "set-nav-active".into()))
-                    .when(locked, |d| d.opacity(0.5))
-                    .child(kit::icon(p.icon(), Tone::Tertiary, cx).size(S::NAV_ICON))
-                    .child(kit::truncate(t(cx, p.key())))
-                    .on_click(cx.listener(move |this, _, _, cx| this.set_page(p, cx))),
-            );
+        for (heading, pages) in super::page_tabs::NAV {
+            let ink = crate::ui::theme::theme(cx).ink_muted;
+            col = col.child(div().pt(Space::LG).pb(Space::XS).px(S::NAV_PAD_X).text_size(S::NAV_GROUP_TEXT).text_color(ink).child(t(cx, heading)));
+            for p in pages.iter().copied() {
+                let locked = self.nav_locked(p);
+                col = col.child(
+                    kit::row(&format!("settings-page-{}", p.id()), t(cx, p.key()), p == self.page, cx)
+                        .min_h(S::NAV_MIN_H)
+                        .rounded(S::NAV_RADIUS)
+                        .px(S::NAV_PAD_X)
+                        .py(S::NAV_PAD_Y)
+                        .text_size(S::NAV_TEXT)
+                        .line_height(S::NAV_LINE)
+                        .when(p == self.page, |d| d.font_weight(gpui::FontWeight::MEDIUM).debug_selector(|| "set-nav-active".into()))
+                        .when(locked, |d| d.opacity(0.5))
+                        .child(kit::icon(p.icon(), Tone::Tertiary, cx).size(S::NAV_ICON))
+                        .child(kit::truncate(t(cx, p.key())))
+                        .on_click(cx.listener(move |this, _, _, cx| this.set_page(p, cx))),
+                );
+            }
         }
-        col.into_any_element()
+        col.id("settings-nav").overflow_y_scroll().into_any_element()
     }
 
     pub(super) fn shortcut_flat(&self) -> Vec<Flat> {
@@ -157,7 +165,7 @@ mod tests {
             assert_eq!(SettingsPage::parse(p.id()), Some(p));
         }
         assert_eq!(SettingsPage::parse("x"), None);
-        assert_eq!(SettingsPage::parse("telegram"), Some(SettingsPage::Notify));
+        assert_eq!(SettingsPage::parse("telegram"), Some(SettingsPage::Telegram));
         assert_eq!(SettingsPage::parse("github"), Some(SettingsPage::Integrations));
     }
 }

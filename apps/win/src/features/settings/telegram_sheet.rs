@@ -17,7 +17,6 @@ pub struct TeleSheet {
     pub open: bool,
     pub found: Option<Found>,
     pub armed: bool,
-    pub more: bool,
     pub manual: bool,
 }
 
@@ -208,22 +207,6 @@ impl SettingsView {
         col
     }
 
-    fn more_body(&self, tv: &tele::Tele, cx: &mut Context<Self>) -> Div {
-        let open = self.tele_sheet.more;
-        let head = kit::button("k1-tele-more", Some(if open { Icon::ChevronDown } else { Icon::ChevronRight }), t(cx, "k1.tele.more"), ButtonKind::Ghost, true, cx)
-            .debug_selector(|| "k1-tele-more".into())
-            .on_click(cx.listener(|this, _, _, cx| {
-                this.tele_sheet.more = !this.tele_sheet.more;
-                cx.notify();
-            }));
-        let mut col = div().flex().flex_col().gap(Space::XS).child(div().flex().child(head));
-        if !open {
-            return col.child(kit::caption(t(cx, "k1.tele.moreHint"), cx));
-        }
-        col = col.children(self.tele_more_rows(tv, cx));
-        col
-    }
-
     pub(super) fn tele_dialog(&mut self, cx: &mut Context<Self>) -> Option<AnyElement> {
         if !self.tele_sheet.open {
             return None;
@@ -240,9 +223,6 @@ impl SettingsView {
             body = body.child(kit::status_label(Status::Error, SharedString::from(e), cx));
         }
         body = body.children(self.note_line(Section::Telegram, cx));
-        if tv.configured {
-            body = body.child(self.more_body(&tv, cx));
-        }
         let (close_a, close_b) = (cx.entity(), cx.entity());
         let done = Button::new("k1-tele-close", t(cx, if step == TeleStep::Done { "k1.done" } else { "w9.cancel" }))
             .kind(if step == TeleStep::Done { ButtonKind::Primary } else { ButtonKind::Secondary })

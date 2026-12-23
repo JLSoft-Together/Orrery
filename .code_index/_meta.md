@@ -33,3 +33,6 @@
 - 2026-12-23 fix điện thoại thấy 0 pane của Windows: `host-core service/ui_sync.rs` + win `workspace/pane_sync.rs` (pane key == pty id); `pairEnded:"paired"` khi ghép xong (sheet Windows tự báo); câu xác nhận adopt cho session trống (win, Telegram, Compose); test Ctrl+C PowerShell gửi lại mỗi 2 s, max 20 s; win-workspace.md, host-core-pane-life.md
 - 2026-12-23 `ws.wake {paneKey}` (role chat): điện thoại mở pane `parked` thì máy khởi động nó; nút toast nghỉ có chữ (`breaks.rs`, `text.rs`); win-workspace.md, docs/remote-integration.md
 - 2026-12-23 win: tên tab sống qua lần mở lại (`UiPane.name`), `Layout::join` theo `ws.move`, Extensions theo project; test `contract_host` bỏ qua `free` của `*-volumes`; win-workspace.md, win-settings.md
+- 2026-12-23 win Settings: Telegram thành trang riêng, đổi trang thì cuộn về đầu, dòng điện thoại hiện đủ tên, nhật ký truy cập rút 5 dòng + xuống cuối; win-settings.md, win-remote.md
+- 2026-12-23 win Settings chia tab + nhóm menu trái, trang "Kết nối" thành "Điện thoại", bỏ 4 thẻ kết nối; win-settings.md, win-remote.md, win-setup.md
+- 2026-12-23 win workspace: chia pane trên / dưới (kéo thả 4 mép, `wsSplitDown`, menu rail), kéo vạch ngang đổi chiều cao; win-workspace.md

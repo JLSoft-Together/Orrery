@@ -13,6 +13,8 @@
   "remote.log.title": "Nhật ký truy cập",
   "remote.log.empty": "Chưa có kết nối nào.",
   "remote.log.hint": "Chỉ lưu trên máy này, max 500 dòng. Không bao giờ ghi mã, vé hay khoá.",
+  "remote.log.all": "Xem tất cả ({n})",
+  "remote.log.less": "Thu gọn",
   "remote.log.repeat": "{who} ({n} lần)",
   "remote.log.notMe": "Không phải tôi",
   "remote.log.notMeTitle": "Chặn {who}?",

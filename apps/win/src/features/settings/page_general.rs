@@ -97,18 +97,17 @@ impl SettingsView {
     }
 
     pub(super) fn appearance_page(&mut self, cx: &mut Context<Self>) -> AnyElement {
-        let theme = self.flash_row("theme", crate::features::settings::look::group(t(cx, "settings.theme"), cx).child(self.theme_cards(cx)), cx);
-        let font = self.flash_row("termFont", self.font_row(cx), cx);
-        let rail = self.rail_row(cx);
-        div()
-            .flex()
-            .flex_col()
-            .gap(crate::ui::tokens::parts::SettingsPage::GROUP_GAP)
-            .child(theme)
-            .child(self.custom_theme_group(cx))
-            .child(Self::group(t(cx, "settings.terminal"), vec![font], cx))
-            .child(Self::group(t(cx, "set.appearance.layout"), vec![rail], cx))
-            .child(kit::caption(t(cx, "set.appearance.more"), cx))
-            .into_any_element()
+        match self.tab {
+            "custom" => self.custom_theme_group(cx).into_any_element(),
+            "layout" => {
+                let font = self.flash_row("termFont", self.font_row(cx), cx);
+                let rail = self.rail_row(cx);
+                card_of(vec![font, rail], cx).into_any_element()
+            }
+            _ => {
+                let cards = super::look::stack().child(self.theme_cards(cx)).child(kit::caption(t(cx, "set.appearance.more"), cx));
+                self.flash_row("theme", cards, cx).into_any_element()
+            }
+        }
     }
 }

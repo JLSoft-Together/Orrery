@@ -1,6 +1,6 @@
-use super::layout::{Group, Layout, LocalLaunch, MAX_GROUPS, Tab, TabId, TabKind, ToolTab, ViewMode};
+use super::layout::{Group, Layout, LocalLaunch, Tab, TabId, TabKind, ToolTab, ViewMode};
 use crate::vm::launch::LaunchAgent;
-use crate::vm::layouts::{SavedGroup, SavedLayout, SavedTab, shifted};
+use crate::vm::layouts::{GROUPS_MAX, SavedGroup, SavedLayout, SavedTab, shifted};
 
 pub const CLOSED_MAX: usize = 10;
 
@@ -121,8 +121,8 @@ impl Layout {
             grp.tabs.insert(at, tab);
             grp.active = at;
             self.focused = c.group;
-        } else if self.groups.len() < MAX_GROUPS {
-            self.groups.push(Group { tabs: vec![tab], active: 0, weight: 1.0 });
+        } else if self.groups.len() < self.max {
+            self.groups.push(Group::column(vec![tab], 1.0));
             self.focused = self.groups.len() - 1;
         } else {
             let g = self.focused.min(self.groups.len() - 1);
@@ -140,7 +140,7 @@ impl Layout {
             .map(|g| {
                 let all: Vec<Option<SavedTab>> = g.tabs.iter().map(|t| saved_tab(&t.kind)).collect();
                 let kept: Vec<bool> = all.iter().map(Option::is_some).collect();
-                SavedGroup { active: shifted(g.active, &kept), tabs: all.into_iter().flatten().collect(), weight: g.weight }
+                SavedGroup { active: shifted(g.active, &kept), tabs: all.into_iter().flatten().collect(), weight: g.weight, below: g.below, height: g.height }
             })
             .collect();
         SavedLayout { name: name.to_owned(), groups, focused: self.focused }.sanitized()
@@ -148,9 +148,9 @@ impl Layout {
 
     pub fn restored(&self, saved: &SavedLayout, exists: &dyn Fn(&str) -> bool) -> Layout {
         let mut pool: Vec<Option<Tab>> = self.groups.iter().flat_map(|g| g.tabs.iter().cloned().map(Some)).collect();
-        let mut out = Layout { groups: Vec::new(), focused: 0, next: self.next };
+        let mut out = Layout { groups: Vec::new(), focused: 0, max: self.max, next: self.next };
         let mut filled = Vec::new();
-        for sg in saved.groups.iter().take(MAX_GROUPS) {
+        for sg in saved.groups.iter().take(GROUPS_MAX) {
             let mut tabs = Vec::new();
             let mut kept = Vec::with_capacity(sg.tabs.len());
             for st in &sg.tabs {
@@ -173,16 +173,19 @@ impl Layout {
                 tabs.push(tab);
             }
             filled.push(!tabs.is_empty());
-            if !tabs.is_empty() {
-                let active = shifted(sg.active, &kept);
-                out.groups.push(Group { tabs, active, weight: sg.weight });
+            let active = shifted(sg.active, &kept);
+            out.groups.push(Group { tabs, active, weight: sg.weight, below: sg.below && !out.groups.is_empty(), height: sg.height });
+        }
+        for g in (0..out.groups.len()).rev() {
+            if out.groups[g].tabs.is_empty() {
+                out.remove_group(g);
             }
         }
         let keep: Vec<Tab> = pool.into_iter().flatten().filter(|t| matches!(t.kind, TabKind::Local(_))).collect();
         if !keep.is_empty() {
             match out.groups.last_mut() {
                 Some(g) => g.tabs.extend(keep),
-                None => out.groups.push(Group { tabs: keep, active: 0, weight: 1.0 }),
+                None => out.groups.push(Group::column(keep, 1.0)),
             }
         }
         out.focused = shifted(saved.focused, &filled);
@@ -197,9 +200,10 @@ impl Layout {
             return self.push_tab(kind);
         }
         let len = self.groups.len();
-        let target = if self.focused + 1 < len {
-            self.focused + 1
-        } else if len < MAX_GROUPS {
+        let next = self.column_of(self.focused).end;
+        let target = if next < len {
+            next
+        } else if len < self.max {
             len
         } else {
             len - 1
@@ -331,6 +335,7 @@ mod tests {
 
 #[cfg(test)]
 mod right_tests {
+    use super::super::layout::MAX_GROUPS;
     use super::*;
 
     fn files(root: &str) -> ToolTab {

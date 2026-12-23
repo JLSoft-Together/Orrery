@@ -8,14 +8,13 @@ pub const WHY_ALONE: &str = "rail.why.alone";
 pub const WHY_MAX: &str = "rail.why.maxGroups";
 pub const WHY_NO_TARGET: &str = "rail.why.noTarget";
 pub const WHY_NO_OTHERS: &str = "rail.why.noOthers";
-pub const WHY_NO_ROWS: &str = "rail.why.noRows";
 pub const WHY_NOT_YET: &str = "rail.why.notYet";
 pub const WHY_NOT_OPEN: &str = "rail.why.notOpen";
 pub const WHY_ENDED: &str = "rail.why.ended";
 pub const WHY_NO_CHANGES: &str = "rail.why.noChanges";
 pub const WHY_PROJECT: &str = "rail.why.project";
 
-pub const DEFAULT_MAX_GROUPS: usize = 4;
+pub const DEFAULT_MAX_GROUPS: usize = crate::vm::pref_defs::PANE_LIMIT as usize;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Gate {
@@ -46,6 +45,7 @@ pub enum RegroupOp {
     Detach(String),
     Isolate(String),
     SplitBeside(String),
+    SplitBelow(String),
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

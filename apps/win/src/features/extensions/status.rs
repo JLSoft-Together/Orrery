@@ -52,22 +52,24 @@ impl ExtensionsView {
             .collect()
     }
 
-    pub(super) fn extensions_group(&self, cx: &mut Context<Self>) -> Div {
-        let head = group(t(cx, "w6.ext.title"), cx);
-        let mut out = head;
+    pub(super) fn plugins_group(&self, cx: &mut Context<Self>) -> Div {
+        let mut out = group(t(cx, "w6.ext.title"), cx);
         match &self.status {
             Load::Idle | Load::Loading => out = out.child(kit::shimmer(2, cx)),
             Load::Failed(e) => out = out.child(kit::notice(t_args(cx, e.key(), &[("detail", e.detail())]), cx)),
             Load::Ready(None) => out = out.child(kit::notice(t(cx, "w6.ext.noCli"), cx)),
             Load::Ready(Some(st)) => out = out.child(card(self.status_rows(st, cx), cx)).child(self.catalog_group(&st.plugins, cx)),
         }
-        let mcp = group(t(cx, "w6.ext.mcp"), cx);
-        let mcp = match &self.mcp {
+        out
+    }
+
+    pub(super) fn mcp_group(&self, cx: &mut Context<Self>) -> Div {
+        let mcp = self.head("w6.ext.mcp", cx);
+        match &self.mcp {
             Load::Idle | Load::Loading => mcp.child(kit::shimmer(1, cx)),
             Load::Failed(e) => mcp.child(kit::notice(t_args(cx, e.key(), &[("detail", e.detail())]), cx)),
             Load::Ready(list) if list.is_empty() => mcp.child(kit::caption(t(cx, "w6.ext.mcpEmpty"), cx)),
             Load::Ready(list) => mcp.child(card(self.mcp_rows(list, cx), cx)),
-        };
-        div().flex().flex_col().gap(crate::ui::tokens::parts::SettingsPage::GROUP_GAP).child(out).child(mcp)
+        }
     }
 }

@@ -208,7 +208,7 @@ fn commands_open_the_launch_dialogs(cx: &mut TestAppContext) {
 }
 
 fn tabs(v: Vec<SavedTab>) -> SavedLayout {
-    SavedLayout { name: "last".into(), groups: vec![SavedGroup { tabs: v, active: 0, weight: 1.0 }], focused: 0 }
+    SavedLayout { name: "last".into(), groups: vec![SavedGroup { tabs: v, active: 0, ..Default::default() }], focused: 0 }
 }
 
 fn shell(c: &str) -> SavedTab {

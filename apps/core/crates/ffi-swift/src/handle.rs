@@ -49,7 +49,7 @@ pub async fn core_prepare_env(cfg: HostConfigDto, env: HashMap<String, String>, 
     let hc = host_core::facade::config_from(&cfg.version, &cfg.args, &get).map_err(|reason| OrreryError::Config { reason })?;
     if inherit {
         let exe = std::env::current_exe().ok().and_then(|p| p.parent().map(std::path::Path::to_path_buf));
-        host_core::resources::apply_layout_env(&hc.data_dir, exe.as_deref(), &host_core::config::repo_root());
+        host_core::facade::apply_layout_env(&hc, exe.as_deref());
     }
     let core = host_core::facade::prepare(hc)?;
     Ok(Arc::new(CoreHandle { core, hub: OnceLock::new(), tap: Arc::new(EventTap::default()) }))

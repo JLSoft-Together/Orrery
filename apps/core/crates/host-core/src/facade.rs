@@ -257,6 +257,10 @@ pub fn instance_acquire(opts: &InstanceOptions, ask_quit: &dyn Fn(&HelloReply) -
     crate::instance::acquire(opts, ask_quit)
 }
 
+pub fn apply_layout_env(cfg: &HostConfig, exe_dir: Option<&std::path::Path>) {
+    crate::resources::apply_layout_env(&cfg.data_dir, exe_dir, &crate::config::repo_root());
+}
+
 pub fn mac_adopt_login_shell_path() {
     #[cfg(target_os = "macos")]
     crate::mac_env::adopt_login_shell_path();

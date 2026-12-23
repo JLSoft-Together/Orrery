@@ -78,6 +78,11 @@ abstract class InboxShots(private val suffix: String) {
 
     private fun inboxVm(ws: JsonObject?) = InboxViewModel("a", FakeInbox(mapOf("a" to ws)))
 
+    private fun waitFor(tag: String) = rule.waitUntil(10_000) {
+        rule.mainClock.advanceTimeByFrame()
+        rule.onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty()
+    }
+
     protected fun shootInbox(dark: Boolean, ws: JsonObject?, name: String) {
         rule.mainClock.autoAdvance = false
         rule.setContent {
@@ -85,6 +90,7 @@ abstract class InboxShots(private val suffix: String) {
                 InboxScreen("a", inboxVm(ws), { 0L }, {}, {}, Modifier.fillMaxSize().background(Orrery.colors.canvas))
             }
         }
+        waitFor("inbox-$name")
         rule.mainClock.advanceTimeBy(400)
         rule.onRoot().captureRoboImage("src/test/screenshots/inbox_${name}_${if (dark) "dark" else "light"}_$suffix.png")
     }
@@ -97,6 +103,7 @@ abstract class InboxShots(private val suffix: String) {
                 AllInboxScreen(AllInboxViewModel(source, CoroutineScope(Dispatchers.Unconfined)), { 0L }, {}, {}, Modifier.fillMaxSize().background(Orrery.colors.canvas))
             }
         }
+        waitFor("all-$name")
         rule.mainClock.advanceTimeBy(400)
         rule.onRoot().captureRoboImage("src/test/screenshots/all_inbox_${name}_${if (dark) "dark" else "light"}_$suffix.png")
     }

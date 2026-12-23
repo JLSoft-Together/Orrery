@@ -98,6 +98,7 @@ pub const FACADE: &[&str] = &[
     "monitor_send",
     "shutdown",
     "confirm_quit",
+    "apply_layout_env",
     "mac_adopt_login_shell_path",
     "appearance_bounds",
     "set_appearance_bounds",

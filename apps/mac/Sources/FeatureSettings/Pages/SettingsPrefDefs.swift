@@ -31,6 +31,7 @@ public enum PrefDefs {
     public static let autoSaveDelays = [500, 1000, 2000, 5000]
     public static let shellDoneSeconds = [5, 10, 30, 60, 300]
     public static let fileIconStyles = ["atom", "simple"]
+    public static let paneLimits = [4, 6, 8, 10, 12, 16]
     public static let idleMinutes = [0, 15, 30, 60, 120, 240]
     public static let stuckMinutes = [0, 5, 10, 15, 30]
     public static let contextWarn = [0, 100_000, 200_000, 500_000, 1_000_000, 2_000_000]
@@ -59,6 +60,7 @@ public enum PrefDefs {
         PrefDef("autoSave", "ccm.autoSave", .choice(autoSaveModes, "off"), "settings.autoSave", "settings.autoSaveHint"),
         PrefDef("autoSaveDelay", "ccm.autoSaveDelay", .count(autoSaveDelays, 1000), "settings.autoSaveDelay"),
         PrefDef("minimap", "ccm.minimap", .flag(true), "settings.minimap", "settings.minimapHint"),
+        PrefDef("maxPanes", "ccm.workspace.maxPanes", .count(paneLimits, 12), "set.workspace.maxPanes", "set.workspace.maxPanesHint"),
         PrefDef("dim", "ccm.workspace.dim", .flag(false), "workspace.dim.setting", "workspace.dim.settingHint"),
         PrefDef("shell", "ccm.shellIntegration", .flag(true), "shellMarks.setting", "shellMarks.settingHint"),
         PrefDef("shellDone", "ccm.shellDone", .flag(true), "shellDone.setting", "c3.set.shellDoneHint"),

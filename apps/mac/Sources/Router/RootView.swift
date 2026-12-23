@@ -56,6 +56,7 @@ public struct RootView: View {
             app.syncPresence()
         }
         .environment(\.codeMinimap, app.settings.prefs.flag("minimap"))
+        .onChange(of: app.settings.prefs.count("maxPanes"), initial: true) { _, n in app.workspace.layout.maxGroups = n }
         .onChange(of: app.monitor.state.notify, initial: true) { app.mirrorNotifyPrefs() }
         .onChange(of: app.worktrees.table) { app.refresh() }
         .onChange(of: app.workspace.layout) { app.pushCoreContexts() }

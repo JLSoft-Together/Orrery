@@ -65,7 +65,7 @@ final class CanvasSessionPlaceTests: XCTestCase {
         var layout = WorkspaceLayout()
         let ref = SessionRef(machine: "local", id: "s1")
         layout.openSession(ref, title: "S", cwd: "/p")
-        for _ in 0..<WorkspaceLayout.maxGroups { _ = layout.splitRight(title: "x", cwd: "/p") }
+        for _ in 0..<WorkspaceLayout.defaultMax { _ = layout.splitRight(title: "x", cwd: "/p") }
         let count = layout.allTabs.count
         let target = layout.groups[layout.groups.count - 1].id
         let placed = layout.placeSession(ref, title: "S", cwd: "/p", onto: target, zone: "right")

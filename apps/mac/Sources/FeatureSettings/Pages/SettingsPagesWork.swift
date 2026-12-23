@@ -50,6 +50,7 @@ struct AgentsPage: View {
             BridgeSetupRows(model: model)
         }
         SetGroup(L.s("set2.group.sessions")) {
+            PrefCountRow(model: model, id: "maxPanes") { String($0) }
             PrefFlagRow(model: model, id: "clickMenu")
             PrefFlagRow(model: model, id: "menuToast")
             SettingsRow(L.s("set.workspace.queueAuto"), detail: L.s("set.workspace.queueAutoHint")) {

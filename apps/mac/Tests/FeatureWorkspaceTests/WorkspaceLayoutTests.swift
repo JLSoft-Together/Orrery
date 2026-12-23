@@ -42,11 +42,28 @@ final class WorkspaceLayoutTests: XCTestCase {
     func testSplitLimitAndCloseLastTabKeepsOneGroup() {
         var l = WorkspaceLayout()
         l.openShell(title: "a", cwd: nil)
-        for _ in 0..<8 { l.splitRight(title: "x", cwd: nil) }
-        XCTAssertEqual(l.groups.count, WorkspaceLayout.maxGroups)
+        for _ in 0..<20 { l.splitRight(title: "x", cwd: nil) }
+        XCTAssertEqual(l.groups.count, WorkspaceLayout.defaultMax)
         for tab in l.allTabs { l.close(tab.id) }
         XCTAssertEqual(l.groups.count, 1)
         XCTAssertTrue(l.isEmpty)
+    }
+
+    func testLoweringTheLimitKeepsOpenPanes() {
+        var l = WorkspaceLayout()
+        l.openShell(title: "a", cwd: nil)
+        for _ in 0..<7 { l.splitRight(title: "x", cwd: nil) }
+        l.maxGroups = 4
+        XCTAssertEqual(l.groups.count, 8)
+        XCTAssertNil(l.splitRight(title: "x", cwd: nil))
+        let saved = l.snapshot(name: "n")
+        l.restore(saved) { _ in true }
+        XCTAssertEqual(l.groups.count, 8)
+        XCTAssertEqual(l.maxGroups, 4)
+        l.maxGroups = 16
+        for _ in 0..<20 { l.splitRight(title: "x", cwd: nil) }
+        XCTAssertEqual(l.groups.count, WorkspaceLayout.hardMax)
+        XCTAssertEqual(l.tree?.geom?.panes.count, WorkspaceLayout.hardMax)
     }
 
     func testChatTimelineFromActivity() {

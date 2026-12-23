@@ -53,7 +53,10 @@ public struct PaneGroup: Sendable, Equatable, Identifiable {
 }
 
 public struct WorkspaceLayout: Sendable, Equatable {
-    public static let maxGroups = 6
+    public static let hardMax = 16
+    public static let defaultMax = 12
+
+    public var maxGroups = Self.defaultMax
 
     public internal(set) var groups: [PaneGroup] = []
     public internal(set) var tree: WsTree?
@@ -159,7 +162,7 @@ public struct WorkspaceLayout: Sendable, Equatable {
 
     @discardableResult
     public mutating func splitRight(title: String, cwd: String?, row: Bool = true) -> String? {
-        guard groups.count < Self.maxGroups else { return nil }
+        guard groups.count < maxGroups else { return nil }
         let gi = ensureGroup()
         let tab = PaneTab(id: nextId("t"), source: .shell, title: title, cwd: cwd)
         let g = PaneGroup(id: nextId("g"), tabs: [tab], activeId: tab.id)

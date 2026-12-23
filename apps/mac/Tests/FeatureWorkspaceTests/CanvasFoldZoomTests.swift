@@ -329,14 +329,14 @@ final class CanvasExternalDropTests: XCTestCase {
     }
 
     func testEdgeFallsBackToMergeAtMaxGroups() {
-        let m = model(groups: WorkspaceLayout.maxGroups)
+        let m = model(groups: WorkspaceLayout.defaultMax)
         let g0 = m.layout.groups[0].id
         m.layout.focus(group: g0)
         m.layout.openShell(title: "extra", cwd: "/p")
         let extra = m.layout.focusedTab!.id
         let other = m.layout.groups[1].id
         XCTAssertTrue(m.dropExternal(.tab(extra), onto: other, zone: "right"))
-        XCTAssertEqual(m.layout.groups.count, WorkspaceLayout.maxGroups)
+        XCTAssertEqual(m.layout.groups.count, WorkspaceLayout.defaultMax)
         XCTAssertTrue(m.layout.groups.first { $0.id == other }!.tabs.contains { $0.id == extra })
     }
 
@@ -368,7 +368,7 @@ final class CanvasExternalDropTests: XCTestCase {
         m.layout.focus(group: g)
         m.layout.openShell(title: "x", cwd: "/p")
         XCTAssertTrue(m.layout.canDetach(group: g))
-        let full = model(groups: WorkspaceLayout.maxGroups)
+        let full = model(groups: WorkspaceLayout.defaultMax)
         full.layout.openShell(title: "x", cwd: "/p")
         XCTAssertFalse(full.layout.canDetach(group: full.layout.focusedGroup!.id))
     }

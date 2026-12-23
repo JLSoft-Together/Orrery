@@ -74,7 +74,7 @@ extension WorkspaceLayout {
         var idMap: [String: String] = [:]
         var dropped: [String] = []
         var seen: Set<SessionRef> = []
-        for (index, sg) in saved.groups.prefix(Self.maxGroups).enumerated() {
+        for (index, sg) in saved.groups.prefix(Self.hardMax).enumerated() {
             var tabs: [PaneTab] = []
             var activeId: String?
             for (i, st) in sg.tabs.enumerated() {

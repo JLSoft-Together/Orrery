@@ -33,7 +33,7 @@ extension WorkspaceLayout {
             groups[gi].tabs.insert(tab, at: at)
             groups[gi].activeId = tab.id
             focusedGroupId = groups[gi].id
-        } else if groups.count < Self.maxGroups, !(groups.count == 1 && groups[0].tabs.isEmpty) {
+        } else if groups.count < maxGroups, !(groups.count == 1 && groups[0].tabs.isEmpty) {
             let g = PaneGroup(id: nextId("g"), tabs: [tab], activeId: tab.id)
             attach(g, after: groups[min(max(entry.groupIndex - 1, 0), groups.count - 1)].id)
             focusedGroupId = g.id

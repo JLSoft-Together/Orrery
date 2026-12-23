@@ -48,6 +48,7 @@ enum SettingsIndex {
         .pref("compactAuto", .agents, words: "compact handoff"),
         .pref("secretGuard", .agents, words: "secret bi mat commit push"),
         .pref("agentShim", .agents, words: "shim claude codex shell cong cu resume"),
+        .pref("maxPanes", .agents, words: "so pane toi da man hinh chia split limit"),
         .pref("dim", .agents, advanced: true, words: "lam mo pane"),
     ]
 

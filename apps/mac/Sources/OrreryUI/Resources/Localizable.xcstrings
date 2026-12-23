@@ -28715,6 +28715,40 @@
         }
       }
     },
+    "set.workspace.maxPanes": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Panes on screen at most"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Số pane tối đa trên màn hình"
+          }
+        }
+      }
+    },
+    "set.workspace.maxPanesHint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lowering it keeps the panes already open and only stops new ones."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Giảm xuống thì pane đang mở vẫn giữ nguyên, chỉ không mở thêm được."
+          }
+        }
+      }
+    },
     "set.workspace.queueAuto": {
       "extractionState": "manual",
       "localizations": {
@@ -46004,6 +46038,23 @@
       "localizations": {
         "en": { "stringUnit": { "state": "translated", "value": "Clickable bar for agent choice menus" } },
         "vi": { "stringUnit": { "state": "translated", "value": "Thanh bấm chọn khi agent hiện menu" } }
+      }
+    },
+    "set2.short.maxPanes": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Panes already open stay open"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pane đang mở vẫn giữ nguyên"
+          }
+        }
       }
     },
     "set2.short.menuToast": {

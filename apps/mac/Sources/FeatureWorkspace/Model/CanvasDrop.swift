@@ -88,7 +88,7 @@ extension WorkspaceLayout {
     mutating func insertTab(_ tab: PaneTab, onto target: String, zone: String) -> Bool {
         guard let ti = index(ofGroup: target) else { return false }
         let edge = WsEdge(rawValue: zone)
-        if edge == nil || groups.count >= Self.maxGroups {
+        if edge == nil || groups.count >= maxGroups {
             groups[ti].tabs.append(tab)
             groups[ti].activeId = tab.id
             focusedGroupId = target
@@ -144,6 +144,6 @@ extension WorkspaceLayout {
 
     public func canDetach(group id: String) -> Bool {
         guard let g = groups.first(where: { $0.id == id }) else { return false }
-        return g.tabs.count > 1 && groups.count < Self.maxGroups
+        return g.tabs.count > 1 && groups.count < maxGroups
     }
 }

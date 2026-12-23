@@ -21,3 +21,16 @@
 ## Cần chủ nhân quyết trước 5.0.0
 
 - `migrate_bridges` chưa được gọi ở bản native, vì nó ghi vào `settings.json` thật của Claude.
+
+## Đợt mac chiều 23/12 (đã merge W3 tới W11)
+
+Core dùng chung đổi, chỉ thêm, chưa build trên Windows:
+- `host-core/src/prefs_boot_backup.rs`: sao lưu lần đầu, cùng logic với `apps/win/src/boot/first_backup.rs` (thêm fsync, bỏ qua symlink). Nên chuyển Windows sang bản core rồi xoá bản riêng.
+- `prefs_boot_import.rs`: `import_entries`, `legacy_values`; `import_into` gọi `import_entries`, hành vi như cũ. `webstorage.rs::keep_ccm`. 6 hàm mới trong `facade.rs`.
+
+Mục "Cần chủ nhân quyết" về `migrate_bridges` ở trên đã hết hiệu lực: Windows gọi từ `591e5311`, mac gọi từ `217e0e15d`, chỉ ở bản phát hành.
+
+Lỗi thấy khi review mac, Windows có cùng cách làm, cần kiểm:
+1. Telegram: mất mạng khi `ccm:telegram-check-token` thì báo nhầm là token sai. Chỉ mã `token` mới là token sai.
+2. Telegram: chưa chọn nhóm nhận thì `ccm:telegram-test` trả `ok` mà không gửi gì (`core-desk/src/telegram/discover.rs:53`). Đừng báo "đã gửi tin thử".
+3. `apps/win/src/vm/core_source.rs:242` gọi `host_core::disk::start`, trong khi `native_start.rs` đã gọi khi boot. Lần hai chỉ in "[disk] map already managed", nhưng `organize::start` chạy hai lần. Nên bỏ dòng ở win.

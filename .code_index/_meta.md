@@ -37,3 +37,5 @@
 - 2026-12-23 win Settings: Telegram thành trang riêng, đổi trang thì cuộn về đầu, dòng điện thoại hiện đủ tên, nhật ký truy cập rút 5 dòng + xuống cuối; win-settings.md, win-remote.md
 - 2026-12-23 win Settings chia tab + nhóm menu trái, trang "Kết nối" thành "Điện thoại", bỏ 4 thẻ kết nối; win-settings.md, win-remote.md, win-setup.md
 - 2026-12-23 win workspace: chia pane trên / dưới (kéo thả 4 mép, `wsSplitDown`, menu rail), kéo vạch ngang đổi chiều cao; win-workspace.md
+- 2026-12-23 mac N1 tới N7: `native_start.rs` khởi động disk / episode / power; hàng đợi yêu cầu pane từ MCP / phone / Telegram / link (`ws-requests.md`); Compact, quét lỗi terminal, công cụ dev (`mac-n6.md`)
+- 2026-12-23 mac A1 tới A4: Mở trong Orrery (`mac-adopt.md`), trang Kết nối + sheet ghép + Telegram 3 bước (`mac-settings-connect.md`), danh tính Real / sao lưu lần đầu / nhập cài đặt 4.1 / migrate bridge (`mac-first-run.md`), hoàn tác wt-take + hunk so file đang sửa + ghi chú không đè (`mac-code-nav.md`, `mac-git-checkpoint.md`, `mac-agent-tools.md`)

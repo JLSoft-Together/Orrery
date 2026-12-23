@@ -2,8 +2,6 @@
 
 
 
-- 2026-12-21 WP-02.21 B16D: core-vm editor::{encoding, session, minimap}, json_tree::parse_tree (YAML), golden phần 2; core-vm-files.md
-- 2026-12-21 WP-09.7 B17A: mac scene shell-monitor (3 baseline) + test shell-workspace / shell-files (CardFrame không clip, terminal trống nếu clip); chờ build sạch để ghi baseline; mac-scene-snapshots.md
 - 2026-12-21 MC-C1: android Home phase offline (NoticeCard + Thử lại, section theo trạng thái), app lock mặc định theo isDeviceSecure (key `applock.default.v`=2), `navBarContentPadding` cho list route đứng riêng; android.md
 - 2026-12-21 W3 G1/G4: soát G1 (core_env đã đủ), G4 sửa test firstrun19 đỏ trên mac (first_run::LEGACY_PLATFORM = Windows, legacy_webview_dir), thêm test giữ giá trị native; win.md, win-host.md
 - 2026-12-21 W1: win test trên mac xanh (kill cả process group hook commit, phím theo nền tảng, ignore test chỉ Windows, slide settings chờ giờ thật); win-e2e.md
@@ -40,3 +38,4 @@
 - 2026-12-23 perf ẩn: `registry_has_new` bỏ pid đã chết, hết prefetch 5 s; core-serve.md
 - 2026-12-23 W9: adb CRLF
 - 2026-12-23 W10: Agent data cuộn về đầu khi có kết quả (`AgentDataView::show_note`), Devices Online = `Status::Done` (`vm/devices_caption::connection_status`), Ctrl+K giữ cho terminal, Ctrl+Shift+K mở palette trong terminal; bỏ công tắc `ccm.sound` ở win (không có playback); sheet kit hàng `wrap` cao tự co; clippy core-desk sạch; win-tools.md
+- 2026-12-23 W11: updater native nhận chỉ sha256 khi kênh không có khoá (có khoá vẫn cần chữ ký + sha), `update.env.signed`, mảnh feed chỉ ghi `signature` khi đã ký, `buildKeyEnv`; host-core-update.md, dist-native.md

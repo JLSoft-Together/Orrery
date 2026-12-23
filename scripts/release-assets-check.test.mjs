@@ -127,7 +127,21 @@ test('merge fragments into latest.json', () => {
   assert.equal(feed.notes, 'n')
 })
 
-test('merge rejects partial, mixed versions, wrong channel, missing signature, duplicates', () => {
+test('merge and verify-feed accept unsigned entries that carry sha256', () => {
+  const unsigned = stableFrags()
+  for (const f of unsigned) for (const e of Object.values(f.data.platforms)) delete e.signature
+  const feed = mergeFragments(unsigned, { channel: 'stable' })
+  assert.equal(Object.values(feed.platforms).some((e) => 'signature' in e), false)
+  assert.deepEqual(verifyFeed(feed, releaseWithDigests(stableAssets()), { channel: 'stable', tag: 'v5.0.0' }).errors, [])
+  const noSha = stableFrags()
+  delete noSha[0].data.platforms['windows-x86_64'].signature
+  delete noSha[0].data.platforms['windows-x86_64'].sha256
+  assert.throws(() => mergeFragments(noSha, { channel: 'stable' }), /windows-x86_64 has no sha256/)
+  const blank = { ...feed, platforms: { ...feed.platforms, 'windows-x86_64': { ...feed.platforms['windows-x86_64'], signature: '' } } }
+  assert.ok(verifyFeed(blank, releaseWithDigests(stableAssets()), { channel: 'stable', tag: 'v5.0.0' }).errors.some((e) => e.includes('empty signature')))
+})
+
+test('merge rejects partial, mixed versions, wrong channel, empty signature, duplicates', () => {
   assert.throws(() => mergeFragments(stableFrags().slice(1), { channel: 'stable' }), /missing platform windows-x86_64/)
   assert.equal(Object.keys(mergeFragments(stableFrags().slice(1), { channel: 'stable', allowPartial: true }).platforms).length, 2)
   const mixed = stableFrags()
@@ -136,7 +150,7 @@ test('merge rejects partial, mixed versions, wrong channel, missing signature, d
   assert.throws(() => mergeFragments(stableFrags(), { channel: 'preview' }), /not for channel preview/)
   const unsigned = stableFrags()
   unsigned[0].data.platforms['windows-x86_64'].signature = ''
-  assert.throws(() => mergeFragments(unsigned, { channel: 'stable' }), /no signature/)
+  assert.throws(() => mergeFragments(unsigned, { channel: 'stable' }), /empty signature/)
   const dup = [...stableFrags(), { ...stableFrags()[0], file: 'latest.stable.windows2.json' }]
   assert.throws(() => mergeFragments(dup, { channel: 'stable' }), /twice/)
 })

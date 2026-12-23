@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
-import { MAC_ARCHS, PACKAGER_VERSION, assetNameOk, channelInfo, codesignPlan, dmgLayoutScript, dmgName, feedFragment, feedUrl, installerName, isAdhoc, jobs, legacyMatches, localFeed, packagerVersionOk, parseArgs, plan, renderInstaller, renderPackager, signingPlan, updaterKeyEnv, winPackagerVars } from './dist-native.mjs'
+import { MAC_ARCHS, PACKAGER_VERSION, assetNameOk, buildKeyEnv, channelInfo, codesignPlan, dmgLayoutScript, dmgName, feedFragment, feedUrl, installerName, isAdhoc, jobs, legacyMatches, localFeed, packagerVersionOk, parseArgs, plan, platformEntry, renderInstaller, renderPackager, signingPlan, updaterKeyEnv, winPackagerVars } from './dist-native.mjs'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 
@@ -177,16 +177,37 @@ test('signing needs both the channel public key and the private key', () => {
   assert.deepEqual(signingPlan('preview', { ORRERY_UPDATER_PUBKEY: 'p', ORRERY_UPDATER_KEY: 'k' }), { sign: true, missing: [] })
 })
 
-test('local latest.json is written only from signed fragments', () => {
+test('local latest.json is written from fragments with sha256, signed or not', () => {
   const { c } = plan({ os: 'win', channel: 'stable', previewN: 1, archs: [], dry: true }, '4.1.1')
-  const entry = (signature) => ({ url: feedUrl(c.v, 'Orrery_Setup_5.0.0.exe'), signature, sha256: 'a'.repeat(64), format: 'nsis' })
-  const unsigned = localFeed('stable', [{ file: 'latest.stable.windows.json', data: feedFragment(c.v, '10.0.17763', { 'windows-x86_64': entry('') }) }])
-  assert.equal(unsigned.feed, null)
-  assert.match(unsigned.why, /windows-x86_64 has no signature/)
-  const signed = localFeed('stable', [{ file: 'latest.stable.windows.json', data: feedFragment(c.v, '10.0.17763', { 'windows-x86_64': entry('SIG') }) }])
-  assert.equal(signed.feed.version, '5.0.0')
+  const url = feedUrl(c.v, 'Orrery_Setup_5.0.0.exe')
+  const frag = (e) => [{ file: 'latest.stable.windows.json', data: feedFragment(c.v, '10.0.17763', { 'windows-x86_64': e }) }]
+  const unsigned = localFeed('stable', frag(platformEntry(url, 'a'.repeat(64), '', 'nsis')))
+  assert.equal(unsigned.why, '')
+  assert.equal(unsigned.feed.version, '5.0.0')
+  assert.equal('signature' in unsigned.feed.platforms['windows-x86_64'], false)
+  assert.equal(unsigned.feed.platforms['windows-x86_64'].sha256, 'a'.repeat(64))
+  const signed = localFeed('stable', frag(platformEntry(url, 'a'.repeat(64), 'SIG', 'nsis')))
   assert.deepEqual(Object.keys(signed.feed.platforms), ['windows-x86_64'])
+  assert.equal(signed.feed.platforms['windows-x86_64'].signature, 'SIG')
   assert.equal(signed.feed.minOs.windows, '10.0.17763')
+  const noSha = localFeed('stable', frag({ url, format: 'nsis' }))
+  assert.equal(noSha.feed, null)
+  assert.match(noSha.why, /windows-x86_64 has no sha256/)
+  const blankSig = localFeed('stable', frag({ url, sha256: 'a'.repeat(64), signature: '', format: 'nsis' }))
+  assert.equal(blankSig.feed, null)
+  assert.match(blankSig.why, /empty signature/)
+})
+
+test('the public key is compiled in only when the package will be signed', () => {
+  assert.deepEqual(buildKeyEnv('stable', { ORRERY_UPDATER_PUBKEY_STABLE: 'p', ORRERY_UPDATER_KEY: 'k' }), { ORRERY_UPDATER_PUBKEY_STABLE: 'p' })
+  assert.deepEqual(buildKeyEnv('stable', { ORRERY_UPDATER_PUBKEY_STABLE: 'p' }), { ORRERY_UPDATER_PUBKEY_STABLE: '' })
+  assert.deepEqual(buildKeyEnv('preview', { ORRERY_UPDATER_PUBKEY: 'p' }), { ORRERY_UPDATER_PUBKEY_PREVIEW: '' })
+  assert.deepEqual(buildKeyEnv('preview', {}), { ORRERY_UPDATER_PUBKEY_PREVIEW: '' })
+})
+
+test('platform entry carries sha256 always and signature only when signed', () => {
+  assert.deepEqual(platformEntry('u', 'h', '', 'dmg'), { url: 'u', sha256: 'h', format: 'dmg' })
+  assert.deepEqual(platformEntry('u', 'h', 'S', 'nsis'), { url: 'u', signature: 'S', sha256: 'h', format: 'nsis' })
 })
 
 test('cargo-packager is pinned to the version the NSIS template was copied from', () => {

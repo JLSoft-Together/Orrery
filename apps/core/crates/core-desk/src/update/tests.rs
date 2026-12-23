@@ -93,6 +93,7 @@ fn mk(port: u16, kind: &str, dir: &std::path::Path, current: &str, restart: bool
         channel: Some("stable".into()),
         feed: format!("http://127.0.0.1:{port}/feed"),
         allow_local: true,
+        signed: true,
         data_dir: dir.to_path_buf(),
     };
     (Core::new(cfg, emitter, host), calls, events)
@@ -355,9 +356,14 @@ fn native_server(body: &[u8], digest: &str, signature: Option<&str>) -> Server {
 }
 
 fn native_core(port: u16, dir: &std::path::Path) -> (Arc<Core>, Calls) {
+    native_core_signed(port, dir, true)
+}
+
+fn native_core_signed(port: u16, dir: &std::path::Path, signed: bool) -> (Arc<Core>, Calls) {
     let (core, calls, _) = mk(port, "nsis", dir, "5.0.0", true, json!({"ok": true}));
     let mut cfg = core.cfg_for_test();
     cfg.feed = format!("http://127.0.0.1:{port}/latest.json");
+    cfg.signed = signed;
     let host = HostLink::default();
     let c = calls.clone();
     host.set(Arc::new(move |method, params| {
@@ -394,6 +400,31 @@ fn native_feed_without_signature_cannot_be_installed() {
     let (core, _) = native_core(srv.port, &dir);
     let s = core.check();
     assert_eq!((s["phase"].clone(), s["error"].clone()), (json!("available"), json!("signature")));
+}
+
+#[test]
+fn unsigned_native_feed_installs_by_feed_sha_when_no_key_is_compiled() {
+    let b = bytes();
+    let srv = native_server(&b, &format!("sha256:{}", sha(&b).to_uppercase()), None);
+    let dir = tmp("native-sha-only");
+    let (core, calls) = native_core_signed(srv.port, &dir, false);
+    let s = core.check();
+    assert_eq!((s["phase"].clone(), s["error"].clone()), (json!("available"), Value::Null));
+    assert_eq!(core.download()["phase"], "ready");
+    assert_eq!(core.install()["phase"], "installing");
+    let prepare = calls.lock().unwrap()[0].1.clone();
+    assert_eq!((prepare["signature"].clone(), prepare["sha256"].clone()), (Value::Null, json!(sha(&b))));
+}
+
+#[test]
+fn unsigned_native_feed_still_needs_a_digest() {
+    let b = bytes();
+    let srv = native_server(&b, "", None);
+    let dir = tmp("native-sha-none");
+    let (core, _) = native_core_signed(srv.port, &dir, false);
+    assert_eq!(core.check()["error"], "no-digest");
+    let s = core.download();
+    assert_eq!((s["phase"].clone(), s["error"].clone()), (json!("error"), json!("no-digest")));
 }
 
 #[test]

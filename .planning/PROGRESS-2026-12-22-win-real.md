@@ -194,6 +194,17 @@ Kiểm: `apps/win` 1441 lib + 1108 suite + các bin khác pass, 0 fail; core-des
 
 Kiểm trên bản cài (23/12, Preview build lại có W9 + W10, cài `/S`): tab pane hiện `powershell`; Devices hàng A33 USB "✓ Đang nối" xanh, đứng yên; `adb tcpip` + `adb connect` ngoài app thì hàng `wifi 192.168.0.154:5555` tự hiện không cần Tải lại, ngắt thì hàng chuyển "Không nối" (thiết bị Wi-Fi đã nhớ, có nối lại / xoá). A33 đã trả về USB. Ảnh `.jin/qa/w10-devices*.png`.
 
+## W11. Updater SHA-256 (ĐẠT, chưa build bộ cài)
+
+Theo quyết định 23/12 (`native-ui/DECISIONS.md`): updater native chạy được khi không có khoá ký.
+
+1. Host (`host-core/src/update.rs`, `update/verify.rs`): `native_prepare_check(.., key)` với `key = pubkey_for(channel).ok()`; `verify_package` có khoá thì cần chữ ký + sha256 (feed thiếu chữ ký vẫn từ chối `signature`), không khoá thì chỉ sha256 (`stage_sha_only`). Thiếu / sai sha256 luôn từ chối. Tên file, kênh, version mới hơn, host tải, max 512 MiB, staging, rollback giữ nguyên.
+2. Sha kỳ vọng chỉ đến từ feed (`latest.json`) / `digest` của GitHub asset qua `update.prepare.sha256`, không tính từ file đã tải.
+3. `update.env` thêm `signed`; core-desk `Cfg.signed` (thiếu = `true`) chỉ báo `signature` lúc check khi có khoá. `native.rs` nhận `sha256:` prefix (`digest_hex`). Feed host (`feed.rs`): `signature` thành `Option`, `sha256` qua `normalize_sha`, `Query.signed`.
+4. `dist-native.mjs`: mảnh feed luôn có `sha256`, chỉ có `signature` khi đã ký (`platformEntry`); `latest.json` ghi cả khi chưa ký; khoá công khai chỉ compile vào khi có cả private key (`buildKeyEnv`), tránh app có khoá mà gói không ký. `release-assets-check.mjs` merge / verify-feed: `signature` tuỳ chọn, rỗng là lỗi. `desktop.yml` không cần đổi: thiếu secret chỉ cảnh báo.
+
+Kiểm: host-core 1289 lib + test khác pass (thêm 9 test `update::sha_only_tests`); core-desk 836 lib pass (thêm 3 test); clippy host-core + core-desk `--all-targets` sạch; `node --test` dist-native + release-assets-check 41/42, đỏ `hooks: autostart …` có sẵn (hooks.nsh checkout CRLF do `core.autocrlf=true`, file không đổi); `npm run qa` chỉ đỏ `layer-rules::ffi_swift_uses_only_facade` (máy mac).
+
 ## Quyết định chủ nhân
 
 - 22/12: đồng ý build bộ cài release ở W7 (`npm run dist:native -- --win --preview`). Chủ nhân tự bấm cài.
@@ -213,3 +224,4 @@ Kiểm trên bản cài (23/12, Preview build lại có W9 + W10, cài `/S`): ta
 - Core đổi (W9, chỉ thêm): `core-desk/src/run/parse.rs::drop_cr_before_lf` + `run/android/adb_watch.rs` bỏ `\r` trước `\n` của `adb track-devices` (chỉ Windows bị CRLF), sửa list thiết bị đứng yên. Mac không đổi hành vi. Cần build lại core cho bản Windows.
 - Mac nên kiểm: có gọi `HostCore::migrate_bridges` sau boot không (win thiếu, đã thêm ở `apps/win/src/vm/core_source.rs`).
 - App mac nhiều khả năng cũng chưa gọi `host_core::disk::start` sau boot (chỉ shell Tauri cũ gọi), nên Disk báo "Not available". Win sửa ở `apps/win/src/vm/core_source.rs` (start sau boot, stop trước shutdown); mac cần làm tương tự ở phía `ffi-swift` / `apps/mac`.
+- Core đổi (W11, chỉ thêm): updater native nhận gói chỉ bằng sha256 khi kênh không có khoá (`host-core/src/update.rs`, `update/verify.rs`, `update/feed.rs`, `core-desk/src/update/{core,mod,native}.rs`); `update.env` thêm `signed`. Mảnh feed mac (`dist-native.mjs`) giờ chỉ có `signature` khi đã ký, `latest.json` ghi cả khi chưa ký; build mac không có private key thì không compile khoá công khai. Cần build lại core; mac chạy `cargo test -p host-core update::` để kiểm `sha_only_tests` trên dmg (tên asset theo arch máy).

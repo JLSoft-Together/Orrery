@@ -44,6 +44,11 @@ fn text(v: &Value, key: &str) -> Option<String> {
     v.get(key).and_then(Value::as_str).map(str::trim).filter(|s| !s.is_empty()).map(str::to_owned)
 }
 
+fn digest_hex(raw: &str) -> Option<String> {
+    let hex = raw.get(..7).filter(|p| p.eq_ignore_ascii_case("sha256:")).and_then(|_| raw.get(7..)).unwrap_or(raw);
+    (hex.len() == 64 && hex.bytes().all(|b| b.is_ascii_hexdigit())).then(|| hex.to_ascii_lowercase())
+}
+
 fn macos_major_of(v: Option<&Value>) -> Option<u32> {
     let raw = match v? {
         Value::String(s) => s.clone(),
@@ -68,7 +73,7 @@ pub fn parse_native(json: &Value, key: &str, allow_local: bool) -> Option<FeedRe
         name,
         size: entry.get("size").and_then(Value::as_f64).filter(|n| *n > 0.0).unwrap_or(0.0),
         url,
-        sha256: text(entry, "sha256").map(|s| s.to_ascii_lowercase()).filter(|s| s.len() == 64 && s.bytes().all(|b| b.is_ascii_hexdigit())),
+        sha256: text(entry, "sha256").as_deref().and_then(digest_hex),
         signature: text(entry, "signature"),
     };
     let notes = text(json, "notes").map(|n| crate::js::slice(&n, NOTES_MAX)).unwrap_or_default();
@@ -149,6 +154,18 @@ mod tests {
     fn bad_digest_is_dropped_not_guessed() {
         let mut f = feed();
         f["platforms"]["darwin-aarch64"]["sha256"] = json!("xyz");
+        assert!(parse_native(&f, "darwin-aarch64", false).unwrap().assets[0].sha256.is_none());
+    }
+
+    #[test]
+    fn unsigned_entry_keeps_a_prefixed_digest() {
+        let mut f = feed();
+        let entry = &mut f["platforms"]["darwin-aarch64"];
+        entry["sha256"] = json!(format!("SHA256:{}", "B".repeat(64)));
+        entry.as_object_mut().unwrap().remove("signature");
+        let a = &parse_native(&f, "darwin-aarch64", false).unwrap().assets[0];
+        assert_eq!((a.sha256.as_deref(), a.signature.as_deref()), (Some("b".repeat(64).as_str()), None));
+        f["platforms"]["darwin-aarch64"]["sha256"] = json!("sha256:");
         assert!(parse_native(&f, "darwin-aarch64", false).unwrap().assets[0].sha256.is_none());
     }
 

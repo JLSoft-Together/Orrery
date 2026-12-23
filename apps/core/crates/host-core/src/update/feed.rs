@@ -26,7 +26,7 @@ impl Os {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct NativeAsset {
     pub url: String,
-    pub signature: String,
+    pub signature: Option<String>,
     pub sha256: Option<String>,
     pub size: Option<u64>,
     pub min_os: Option<String>,
@@ -102,8 +102,8 @@ fn parse_asset(v: &Value) -> Option<NativeAsset> {
     let min_os = if cfg!(windows) { w } else { m };
     Some(NativeAsset {
         url,
-        signature: text(v, "signature").unwrap_or_default(),
-        sha256: text(v, "sha256"),
+        signature: text(v, "signature"),
+        sha256: text(v, "sha256").as_deref().and_then(super::verify::normalize_sha),
         size: v.get("size").and_then(Value::as_u64).filter(|n| *n > 0),
         min_os,
     })
@@ -156,6 +156,7 @@ pub struct Query<'a> {
     pub current: &'a str,
     pub os_version: Option<&'a str>,
     pub allow_local: bool,
+    pub signed: bool,
 }
 
 pub fn select(feed: &NativeFeed, q: &Query) -> Result<Selection, UpdateError> {
@@ -177,7 +178,7 @@ pub fn select(feed: &NativeFeed, q: &Query) -> Result<Selection, UpdateError> {
     if expected_name(q.channel, q.os, q.arch, &feed.version).as_deref() != Some(name.as_str()) {
         return Err(UpdateError::BadName);
     }
-    if asset.signature.is_empty() {
+    if q.signed && asset.signature.is_none() {
         return Err(UpdateError::SignatureMissing);
     }
     if asset.sha256.is_none() {

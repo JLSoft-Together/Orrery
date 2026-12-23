@@ -10,6 +10,8 @@ extension AppModel {
             PaletteItem(id: cmd.rawValue, title: L.s(cmd.titleKey), icon: cmd.icon, shortcut: cmd.shortcut) { [weak self] in self?.perform(cmd) }
         }
         items += navigationItems()
+        items.append(PaletteItem(id: "connect.phone", title: L.s("k1.card.phone.pair"), icon: .phone) { [weak self] in self?.openConnectSheet(.pairPhone) })
+        items.append(PaletteItem(id: "connect.telegram", title: L.s("k1.card.telegram.connect"), icon: .send) { [weak self] in self?.openConnectSheet(.telegram) })
         for id in ThemeId.allCases {
             items.append(PaletteItem(id: "theme.\(id.rawValue)", title: L.s("cmd.theme"), subtitle: id.label, icon: .theme) { [weak self] in self?.theme.id = id })
         }

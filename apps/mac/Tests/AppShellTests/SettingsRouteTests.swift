@@ -50,6 +50,22 @@ final class SettingsRouteTests: XCTestCase {
         XCTAssertEqual(a.page, .workspace)
     }
 
+    func testConnectSheetOpensOutsideSettingsFromPaletteAndDevices() {
+        let a = app()
+        a.page = .inbox
+        let items = a.commandItems()
+        items.first { $0.id == "connect.phone" }?.run()
+        XCTAssertEqual(a.settings.dialog, .pairPhone)
+        XCTAssertEqual(a.page, .inbox)
+        items.first { $0.id == "connect.telegram" }?.run()
+        XCTAssertEqual(a.settings.dialog, .telegram)
+        XCTAssertFalse(a.settings.pairSheet.isOpen)
+        a.settings.closeDialog()
+        XCTAssertFalse(a.settings.teleSheet.isOpen)
+        a.devices.onConnectPhone?()
+        XCTAssertEqual(a.settings.dialog, .pairPhone)
+    }
+
     func testEscapeDropsAConfirmBeforeLeaving() {
         let a = app()
         a.openSettings("remote")

@@ -3,17 +3,25 @@ import OrreryBridge
 import OrreryUI
 
 public enum SettingsDialog: String, Sendable, Equatable {
-    case shortcuts, whatsNew, update, setup
+    case shortcuts, whatsNew, update, setup, pairPhone, telegram
 }
 
 extension SettingsModel {
     public func open(_ d: SettingsDialog) {
+        if dialog != nil, dialog != d { closeDialog() }
         if d == .whatsNew { whatsNew.present() }
         dialog = d
+        switch d {
+        case .pairPhone: Task { await pairSheet.open() }
+        case .telegram: Task { await teleSheet.open() }
+        default: break
+        }
     }
 
     public func closeDialog() {
         if dialog == .whatsNew { whatsNew.markSeen() }
+        if dialog == .pairPhone { pairSheet.close() }
+        if dialog == .telegram { teleSheet.close() }
         dialog = nil
     }
 }
@@ -31,6 +39,8 @@ public struct SettingsDialogLayer: View {
         case .whatsNew: WhatsNewDialog(model: model.whatsNew, dismiss: model.closeDialog)
         case .update: UpdateDialog(model: model.update, dismiss: model.closeDialog)
         case .setup: SetupDialog(model: model, dismiss: model.closeDialog)
+        case .pairPhone: PairPhoneSheet(sheet: model.pairSheet, dismiss: model.closeDialog)
+        case .telegram: TelegramSheet(model: model, sheet: model.teleSheet, dismiss: model.closeDialog)
         case nil: EmptyView()
         }
     }

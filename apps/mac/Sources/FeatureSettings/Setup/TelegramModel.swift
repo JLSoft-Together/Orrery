@@ -22,12 +22,12 @@ public final class TelegramModel {
     public private(set) var asking: TeleAsk?
     public private(set) var pairing: TelePairing?
     public private(set) var left = 0
-    public var link = ""
     public private(set) var project: String?
     public private(set) var chats: [TeleChat]?
     public var templateLabel = ""
     public var templateText = ""
     @ObservationIgnored var now: () -> Date = { Date() }
+    @ObservationIgnored var onOwner: (() -> Void)?
     @ObservationIgnored private var active = false
     @ObservationIgnored private var ticker: Task<Void, Never>?
     @ObservationIgnored private let store: SettingsChannelStore
@@ -91,12 +91,14 @@ public final class TelegramModel {
 
     private func keep(_ v: JSONValue) {
         guard let next = v["state"], next.object != nil else { return }
+        let had = current.owner != nil
         store.put(Self.state, next)
+        if !had, current.owner != nil { onOwner?() }
     }
 
     @discardableResult
-    func change(_ channel: String, _ args: [JSONValue], secret: String? = nil, done: String? = nil) async -> Bool {
-        guard let v = await desk.run(channel, args, secret: secret) else { return false }
+    func change(_ channel: String, _ args: [JSONValue], secret: String? = nil, done: String? = nil, force: Bool = false) async -> Bool {
+        guard let v = await desk.run(channel, args, secret: secret, force: force) else { return false }
         keep(v)
         if let done { desk.say(SetupNote(done, ok: true)) }
         return true
@@ -148,9 +150,11 @@ public final class TelegramModel {
         await change(Self.pair, [.bool(false)])
     }
 
-    public func sendTest() async {
-        guard await desk.run("ccm:telegram-test", []) != nil else { return }
+    @discardableResult
+    public func sendTest(force: Bool = false) async -> Bool {
+        guard await desk.run("ccm:telegram-test", [], force: force) != nil else { return false }
         desk.say(SetupNote("m4.tele.sent", ok: true))
+        return true
     }
 
     public func choose(project dir: String?) {
@@ -158,14 +162,10 @@ public final class TelegramModel {
         project = dir.flatMap { $0.trimmingCharacters(in: .whitespaces).isEmpty ? nil : $0 }
     }
 
-    public func addRoute() async {
+    public func linkTopic(_ chat: String, thread: Int) async {
         guard let project else { return desk.say(SetupNote("m4.tele.err.project")) }
-        let typed = link.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !typed.isEmpty else { return desk.say(SetupNote("m4.tele.err.link")) }
-        if await change("ccm:telegram-route-set", [.object(["project": .string(project), "link": .string(typed)])], done: "m4.tele.route.added") {
-            link = ""
-            self.project = nil
-        }
+        let args: JSONValue = .object(["project": .string(project), "chatId": .string(chat), "threadId": .number(Double(thread))])
+        if await change("ccm:telegram-route-set", [args], done: "m4.tele.route.added") { self.project = nil }
     }
 
     public func removeRoute(_ project: String) async {
@@ -210,7 +210,6 @@ public final class TelegramModel {
         token = ""
         editing = false
         asking = nil
-        link = ""
         project = nil
         chats = nil
         templateLabel = ""

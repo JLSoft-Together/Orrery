@@ -121,6 +121,11 @@ public final class RemoteModel {
         }
     }
 
+    func enableNow() async {
+        guard desk.idle else { return }
+        await storeStatus("ccm:remote-enable", true)
+    }
+
     public func setKeepAwake(_ on: Bool) async {
         await storeStatus("ccm:remote-keep-awake", on)
     }

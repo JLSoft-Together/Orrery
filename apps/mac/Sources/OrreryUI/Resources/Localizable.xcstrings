@@ -4298,8 +4298,8 @@
     "m4b.share.needRelay": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Share links need Remote on and the relay ready." } },
-        "vi": { "stringUnit": { "state": "translated", "value": "Link chia sẻ cần bật Remote và relay đã sẵn sàng." } }
+        "en": { "stringUnit": { "state": "translated", "value": "Share links need Remote on and Use away from home turned on." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Link chia sẻ cần bật Remote và Dùng ngoài mạng nhà." } }
       }
     },
     "m4b.share.created": {
@@ -5418,8 +5418,8 @@
     "m4b.share.err.no_relay": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "The relay is not ready" } },
-        "vi": { "stringUnit": { "state": "translated", "value": "Relay chưa sẵn sàng" } }
+        "en": { "stringUnit": { "state": "translated", "value": "Use away from home is not ready" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Dùng ngoài mạng nhà chưa sẵn sàng" } }
       }
     },
     "m4b.share.err.invalid": {
@@ -5467,22 +5467,22 @@
     "m4b.relay.title": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Relay" } },
-        "vi": { "stringUnit": { "state": "translated", "value": "Relay" } }
+        "en": { "stringUnit": { "state": "translated", "value": "Use away from home" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Dùng ngoài mạng nhà" } }
       }
     },
     "m4b.relay.state": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Relay" } },
-        "vi": { "stringUnit": { "state": "translated", "value": "Relay" } }
+        "en": { "stringUnit": { "state": "translated", "value": "Status" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Trạng thái" } }
       }
     },
     "m4b.relay.hint": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Reaches this computer from outside your LAN through your own Cloudflare relay. Off by default." } },
-        "vi": { "stringUnit": { "state": "translated", "value": "Nối tới máy này khi không cùng mạng LAN, qua relay Cloudflare của chính chủ nhân. Mặc định tắt." } }
+        "en": { "stringUnit": { "state": "translated", "value": "Phones can reach this computer outside your Wi-Fi, through your own Cloudflare account. Off by default." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Điện thoại tới được máy này khi không cùng Wi-Fi, qua tài khoản Cloudflare của chủ nhân. Mặc định tắt." } }
       }
     },
     "m4b.relay.state.ready": {
@@ -5572,22 +5572,22 @@
     "m4b.relay.pick": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Pick the Cloudflare account for the relay." } },
-        "vi": { "stringUnit": { "state": "translated", "value": "Chọn tài khoản Cloudflare cho relay." } }
+        "en": { "stringUnit": { "state": "translated", "value": "Pick the Cloudflare account to use away from home." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Chọn tài khoản Cloudflare để dùng ngoài mạng nhà." } }
       }
     },
     "m4b.relay.update": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Update relay" } },
-        "vi": { "stringUnit": { "state": "translated", "value": "Cập nhật relay" } }
+        "en": { "stringUnit": { "state": "translated", "value": "Update" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Cập nhật" } }
       }
     },
     "m4b.relay.off": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Turn relay off" } },
-        "vi": { "stringUnit": { "state": "translated", "value": "Tắt relay" } }
+        "en": { "stringUnit": { "state": "translated", "value": "Turn off away from home" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Tắt dùng ngoài mạng nhà" } }
       }
     },
     "m4b.relay.deleteWorker": {
@@ -5600,8 +5600,8 @@
     "m4b.relay.onTitle": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Turn the relay on?" } },
-        "vi": { "stringUnit": { "state": "translated", "value": "Bật relay?" } }
+        "en": { "stringUnit": { "state": "translated", "value": "Use away from home?" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Dùng ngoài mạng nhà?" } }
       }
     },
     "m4b.relay.onBody": {
@@ -5621,15 +5621,15 @@
     "m4b.relay.offTitle": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Turn the relay off?" } },
-        "vi": { "stringUnit": { "state": "translated", "value": "Tắt relay?" } }
+        "en": { "stringUnit": { "state": "translated", "value": "Turn off use away from home?" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Tắt dùng ngoài mạng nhà?" } }
       }
     },
     "m4b.relay.offBody": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Phones outside your LAN and share links stop working, and the saved Cloudflare token is removed. The Worker stays on Cloudflare." } },
-        "vi": { "stringUnit": { "state": "translated", "value": "Điện thoại ngoài mạng LAN và link chia sẻ ngừng chạy, token Cloudflare đã lưu bị xoá. Worker trên Cloudflare vẫn giữ." } }
+        "en": { "stringUnit": { "state": "translated", "value": "Phones outside your Wi-Fi and share links stop working, and the saved Cloudflare token is removed. What was set up on Cloudflare stays." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Điện thoại ngoài Wi-Fi nhà và link chia sẻ ngừng chạy, token Cloudflare đã lưu bị xoá. Phần đã dựng trên Cloudflare vẫn giữ." } }
       }
     },
     "m4b.relay.offOk": {
@@ -5768,8 +5768,8 @@
     "m4b.apk.err.lan": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "No LAN address or relay to send through" } },
-        "vi": { "stringUnit": { "state": "translated", "value": "Không có địa chỉ LAN hay relay để gửi" } }
+        "en": { "stringUnit": { "state": "translated", "value": "No way to reach the phone, neither same Wi-Fi nor away from home" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Không có đường gửi, cả cùng Wi-Fi lẫn ngoài mạng nhà" } }
       }
     },
     "m4b.tele.quiet": {
@@ -6041,8 +6041,8 @@
     "m4.remote.check.lan": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "LAN" } },
-        "vi": { "stringUnit": { "state": "translated", "value": "LAN" } }
+        "en": { "stringUnit": { "state": "translated", "value": "Same Wi-Fi" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Cùng Wi-Fi" } }
       }
     },
     "m4.remote.check.ms": {
@@ -6104,8 +6104,8 @@
     "m4.remote.check.relay": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Relay" } },
-        "vi": { "stringUnit": { "state": "translated", "value": "Relay" } }
+        "en": { "stringUnit": { "state": "translated", "value": "Away from home" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Ngoài mạng nhà" } }
       }
     },
     "m4.remote.check.sent": {
@@ -6251,8 +6251,8 @@
     "m4.remote.manual.body": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Phones and share links from this address cannot connect over LAN or relay. Duration: %@." } },
-        "vi": { "stringUnit": { "state": "translated", "value": "Điện thoại và link chia sẻ từ địa chỉ này không nối được qua LAN hay relay. Thời hạn: %@." } }
+        "en": { "stringUnit": { "state": "translated", "value": "Phones and share links from this address cannot connect, at home or away. Duration: %@." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Điện thoại và link chia sẻ từ địa chỉ này không nối được, ở nhà hay bên ngoài. Thời hạn: %@." } }
       }
     },
     "m4.remote.manual.button": {
@@ -6454,15 +6454,15 @@
     "m4.remote.role.hint": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Lowering a role or revoking a phone applies right away. Raising a role asks first." } },
+        "en": { "stringUnit": { "state": "translated", "value": "Lowering access or revoking a phone applies right away. Raising access asks first." } },
         "vi": { "stringUnit": { "state": "translated", "value": "Hạ quyền hoặc thu hồi điện thoại có hiệu lực ngay. Nâng quyền sẽ hỏi lại trước." } }
       }
     },
     "m4.remote.role.raiseChat": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Chat lets this phone send messages to agents and answer their menus." } },
-        "vi": { "stringUnit": { "state": "translated", "value": "Chat cho phép điện thoại này gửi tin cho agent và trả lời menu." } }
+        "en": { "stringUnit": { "state": "translated", "value": "View and reply lets this phone send messages to agents and answer their menus." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Xem + trả lời cho phép điện thoại này gửi tin cho agent và trả lời menu." } }
       }
     },
     "m4.remote.role.raiseFull": {
@@ -6475,14 +6475,14 @@
     "m4.remote.role.raiseOk": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Raise role" } },
+        "en": { "stringUnit": { "state": "translated", "value": "Raise access" } },
         "vi": { "stringUnit": { "state": "translated", "value": "Nâng quyền" } }
       }
     },
     "m4.remote.role.raiseTitle": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Give %1$@ the %2$@ role?" } },
+        "en": { "stringUnit": { "state": "translated", "value": "Give %1$@ %2$@?" } },
         "vi": { "stringUnit": { "state": "translated", "value": "Cấp quyền %2$@ cho %1$@?" } }
       }
     },
@@ -6524,8 +6524,8 @@
     "m4.remote.trust.note": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Failed attempts from trusted networks never get blocked automatically. Pairing codes and role checks still apply." } },
-        "vi": { "stringUnit": { "state": "translated", "value": "Lần thử lỗi từ mạng tin cậy không bao giờ bị tự chặn. Mã ghép đôi và kiểm role vẫn áp dụng." } }
+        "en": { "stringUnit": { "state": "translated", "value": "Failed attempts from trusted networks never get blocked automatically. Pairing codes and access checks still apply." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Lần thử lỗi từ mạng tin cậy không bao giờ bị tự chặn. Mã ghép đôi và kiểm quyền vẫn áp dụng." } }
       }
     },
     "m4.remote.trust.remove": {
@@ -6545,8 +6545,8 @@
     "m4.remote.via.lan": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "LAN" } },
-        "vi": { "stringUnit": { "state": "translated", "value": "LAN" } }
+        "en": { "stringUnit": { "state": "translated", "value": "Same Wi-Fi" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Cùng Wi-Fi" } }
       }
     },
     "m4.remote.via.manual": {
@@ -6566,8 +6566,8 @@
     "m4.remote.via.relay": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Relay" } },
-        "vi": { "stringUnit": { "state": "translated", "value": "Relay" } }
+        "en": { "stringUnit": { "state": "translated", "value": "Away from home" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Ngoài mạng nhà" } }
       }
     },
     "m4.remote.why.code": {
@@ -6685,7 +6685,7 @@
     "m4.remote.why.role": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Role does not allow it" } },
+        "en": { "stringUnit": { "state": "translated", "value": "Access does not allow it" } },
         "vi": { "stringUnit": { "state": "translated", "value": "Quyền không cho phép" } }
       }
     },
@@ -6811,8 +6811,8 @@
     "m4.tele.err.tooMany": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Too many routes" } },
-        "vi": { "stringUnit": { "state": "translated", "value": "Quá nhiều route" } }
+        "en": { "stringUnit": { "state": "translated", "value": "Too many groups" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Quá nhiều nhóm" } }
       }
     },
     "m4.tele.noBot": {
@@ -6846,8 +6846,8 @@
     "m4.tele.pairHow": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Send /start %1$@ to %2$@, or open the link below." } },
-        "vi": { "stringUnit": { "state": "translated", "value": "Gửi /start %1$@ cho %2$@, hoặc mở link bên dưới." } }
+        "en": { "stringUnit": { "state": "translated", "value": "Or send /start %1$@ to %2$@." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Hoặc gửi /start %1$@ cho %2$@." } }
       }
     },
     "m4.tele.pairNeedsToken": {
@@ -6892,18 +6892,11 @@
         "vi": { "stringUnit": { "state": "translated", "value": "Đang chờ mã, còn %@" } }
       }
     },
-    "m4.tele.route.add": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Link" } },
-        "vi": { "stringUnit": { "state": "translated", "value": "Nối" } }
-      }
-    },
     "m4.tele.route.added": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Route saved" } },
-        "vi": { "stringUnit": { "state": "translated", "value": "Đã lưu route" } }
+        "en": { "stringUnit": { "state": "translated", "value": "Group saved" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đã lưu nhóm" } }
       }
     },
     "m4.tele.route.broken": {
@@ -6916,8 +6909,8 @@
     "m4.tele.route.empty": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "No routes yet." } },
-        "vi": { "stringUnit": { "state": "translated", "value": "Chưa có route." } }
+        "en": { "stringUnit": { "state": "translated", "value": "No project has its own group yet." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Chưa có project nào gửi về nhóm." } }
       }
     },
     "m4.tele.route.find": {
@@ -6937,15 +6930,8 @@
     "m4.tele.route.hint": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Send each project's reports to its own group topic. Projects without a route go to the private chat." } },
-        "vi": { "stringUnit": { "state": "translated", "value": "Gửi báo cáo của từng project vào topic riêng trong nhóm. Project chưa có route thì gửi vào chat riêng." } }
-      }
-    },
-    "m4.tele.route.linkHint": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Topic link, https://t.me/c/..." } },
-        "vi": { "stringUnit": { "state": "translated", "value": "Link topic, https://t.me/c/..." } }
+        "en": { "stringUnit": { "state": "translated", "value": "Send each project's reports to its own group topic. Projects without one go to the private chat." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Gửi báo cáo của từng project vào topic riêng trong nhóm. Project chưa chọn thì gửi vào chat riêng." } }
       }
     },
     "m4.tele.route.needRights": {
@@ -6993,15 +6979,15 @@
     "m4.tele.route.title": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Project routes" } },
-        "vi": { "stringUnit": { "state": "translated", "value": "Route theo project" } }
+        "en": { "stringUnit": { "state": "translated", "value": "Groups per project" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Gửi về nhóm theo project" } }
       }
     },
     "m4.tele.route.topicHint": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Or create a new topic named after the project in a forum group." } },
-        "vi": { "stringUnit": { "state": "translated", "value": "Hoặc tạo topic mới đặt theo tên project trong nhóm có topic." } }
+        "en": { "stringUnit": { "state": "translated", "value": "Choose a project folder, then pick a topic from the list or make a new one." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Chọn thư mục project, rồi chọn topic trong danh sách hoặc tạo topic mới." } }
       }
     },
     "m4.tele.route.topicMade": {
@@ -7077,8 +7063,8 @@
     "m4.tele.testTitle": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "3. Test" } },
-        "vi": { "stringUnit": { "state": "translated", "value": "3. Thử" } }
+        "en": { "stringUnit": { "state": "translated", "value": "Test message" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Tin thử" } }
       }
     },
     "m4.tele.tokenHelp": {
@@ -11059,13 +11045,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "This machine's role does not allow answering from here."
+            "value": "This machine's access does not allow answering from here."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Role của máy này không cho trả lời từ đây."
+            "value": "Quyền trên máy này không cho trả lời từ đây."
           }
         }
       }
@@ -11331,13 +11317,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Opening a pane needs role full on this machine."
+            "value": "Opening a pane needs full access on this machine."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mở pane cần role full trên máy này."
+            "value": "Mở pane cần toàn quyền trên máy này."
           }
         }
       }
@@ -13009,13 +12995,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "LAN"
+            "value": "Same Wi-Fi"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "LAN"
+            "value": "Cùng Wi-Fi"
           }
         }
       }
@@ -13043,13 +13029,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Relay"
+            "value": "Away from home"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Relay"
+            "value": "Ngoài mạng nhà"
           }
         }
       }
@@ -13706,13 +13692,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Role %@"
+            "value": "Access %@"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Role %@"
+            "value": "Quyền %@"
           }
         }
       }
@@ -13723,13 +13709,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "chat"
+            "value": "view and reply"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "chat"
+            "value": "xem + trả lời"
           }
         }
       }
@@ -13740,13 +13726,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "full"
+            "value": "full access"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "full"
+            "value": "toàn quyền"
           }
         }
       }
@@ -13757,13 +13743,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Paired role chat: can also answer menus and send prompts"
+            "value": "View and reply: can also answer menus and send prompts"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Role chat: thêm trả lời menu và gửi prompt"
+            "value": "Xem + trả lời: thêm trả lời menu và gửi prompt"
           }
         }
       }
@@ -13774,13 +13760,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Paired role full: can also open panes, type, run git and commands"
+            "value": "Full access: can also open panes, type, run git and commands"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Role full: thêm mở pane, gõ, chạy git và lệnh"
+            "value": "Toàn quyền: thêm mở pane, gõ, chạy git và lệnh"
           }
         }
       }
@@ -13791,13 +13777,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Paired role view: sees the tree, status and masked chat"
+            "value": "View only: sees the tree, status and masked chat"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Role view: chỉ xem cây, trạng thái và chat đã mask"
+            "value": "Chỉ xem: cây, trạng thái và chat đã che"
           }
         }
       }
@@ -13808,13 +13794,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "view"
+            "value": "view only"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "view"
+            "value": "chỉ xem"
           }
         }
       }
@@ -28727,6 +28713,545 @@
         }
       }
     },
+    "k1.card.phone.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Phone" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Điện thoại" } }
+      }
+    },
+    "k1.card.phone.sub": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Orrery Remote app: watch and reply to agents from your phone" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "App Orrery Remote: xem và trả lời agent từ điện thoại" } }
+      }
+    },
+    "k1.card.phone.none": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "No phone yet" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Chưa có điện thoại" } }
+      }
+    },
+    "k1.card.phone.live": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "%@ paired, connected now" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "%@ máy đã ghép, đang kết nối" } }
+      }
+    },
+    "k1.card.phone.paired": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "%@ paired" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "%@ máy đã ghép" } }
+      }
+    },
+    "k1.card.phone.pair": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Pair phone" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Ghép điện thoại" } }
+      }
+    },
+    "k1.card.phone.more": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Pair another" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Ghép thêm" } }
+      }
+    },
+    "k1.card.telegram.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Telegram" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Telegram" } }
+      }
+    },
+    "k1.card.telegram.sub": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Get reports and send commands through your own bot" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Nhận báo cáo và gửi lệnh qua bot của chủ nhân" } }
+      }
+    },
+    "k1.card.telegram.none": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Not connected" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Chưa kết nối" } }
+      }
+    },
+    "k1.card.telegram.half": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Bot saved, not linked to your account yet" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đã lưu bot, chưa nối với tài khoản" } }
+      }
+    },
+    "k1.card.telegram.on": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Connected, %@" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đã kết nối, %@" } }
+      }
+    },
+    "k1.card.telegram.error": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Connected, %@, last send failed" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đã kết nối, %@, lần gửi gần nhất bị lỗi" } }
+      }
+    },
+    "k1.card.telegram.connect": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Connect Telegram" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Kết nối Telegram" } }
+      }
+    },
+    "k1.card.devices.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Android devices" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Thiết bị Android" } }
+      }
+    },
+    "k1.card.devices.sub": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Phones and emulators for running and testing apps" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Máy thật và máy ảo để chạy, test app" } }
+      }
+    },
+    "k1.card.devices.none": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "No device connected" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Chưa có máy nào kết nối" } }
+      }
+    },
+    "k1.card.devices.some": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "%@ connected" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "%@ máy đang kết nối" } }
+      }
+    },
+    "k1.card.devices.pair": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Pair over Wi-Fi" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Ghép qua Wi-Fi" } }
+      }
+    },
+    "k1.card.github.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "GitHub" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "GitHub" } }
+      }
+    },
+    "k1.card.github.sub": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Account for pull requests and CI" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Tài khoản cho pull request và CI" } }
+      }
+    },
+    "k1.card.github.none": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "No account" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Chưa có tài khoản" } }
+      }
+    },
+    "k1.card.github.on": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Signed in, %@" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đã đăng nhập, %@" } }
+      }
+    },
+    "k1.card.github.add": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Add account" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Thêm tài khoản" } }
+      }
+    },
+    "k1.card.manage": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Manage" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Quản lý" } }
+      }
+    },
+    "k1.manage.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Manage phones and access" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Quản lý điện thoại và quyền" } }
+      }
+    },
+    "k1.manage.hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Phone list, access, use away from home, shared links, guard, install link" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Danh sách điện thoại, quyền, dùng ngoài mạng nhà, link chia sẻ, bảo vệ, link cài app" } }
+      }
+    },
+    "k1.done": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Done" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Xong" } }
+      }
+    },
+    "set.remote.role.view.hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Sees agents and chat, cannot type" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Xem agent và chat, không gõ được" } }
+      }
+    },
+    "set.remote.role.chat.hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Can answer agents, cannot open panes or run commands" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Trả lời agent, không mở pane, không chạy lệnh" } }
+      }
+    },
+    "set.remote.role.full.hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Can open panes, type, edit files and run commands" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Mở pane, gõ, sửa file, chạy lệnh" } }
+      }
+    },
+    "k1.pair.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Pair phone" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Ghép điện thoại" } }
+      }
+    },
+    "k1.pair.tabHave": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "I have the app" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đã có app" } }
+      }
+    },
+    "k1.pair.tabNoApp": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "No app yet" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Chưa có app" } }
+      }
+    },
+    "k1.pair.hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Open Orrery Remote on the phone and scan. Do not share this code." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Mở Orrery Remote trên điện thoại rồi quét. Không gửi mã này cho ai." } }
+      }
+    },
+    "k1.pair.copy": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Copy pairing link" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Copy link ghép" } }
+      }
+    },
+    "k1.pair.copied": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Pairing link copied" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đã copy link ghép" } }
+      }
+    },
+    "k1.pair.newCode": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "New code" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Tạo mã mới" } }
+      }
+    },
+    "k1.pair.roleGroup": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "What this phone may do" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Điện thoại này được làm gì" } }
+      }
+    },
+    "k1.pair.awayGroup": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Outside your Wi-Fi" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Ngoài Wi-Fi nhà" } }
+      }
+    },
+    "k1.pair.awayOn": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "On" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đang bật" } }
+      }
+    },
+    "k1.pair.awayOff": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Off, same Wi-Fi only" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Tắt, chỉ cùng Wi-Fi" } }
+      }
+    },
+    "k1.pair.awayBusy": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Turning on" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đang bật lên" } }
+      }
+    },
+    "k1.pair.awayTurnOn": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Turn on" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Bật" } }
+      }
+    },
+    "k1.pair.awayAskTitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Use away from home?" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Dùng ngoài mạng nhà?" } }
+      }
+    },
+    "k1.pair.awayAskBody": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Orrery sets up a small forwarding service on your Cloudflare account. A browser may open to sign in. Messages stay end-to-end encrypted." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Orrery dựng một trạm chuyển tiếp nhỏ trên tài khoản Cloudflare của chủ nhân. Có thể mở trình duyệt để đăng nhập. Tin nhắn vẫn mã hoá đầu cuối." } }
+      }
+    },
+    "k1.pair.awayDone": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Away from home is on. New code made." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đã bật dùng ngoài mạng nhà. Đã tạo mã mới." } }
+      }
+    },
+    "k1.pair.about": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "What turning on phone access means" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Bật truy cập từ điện thoại nghĩa là gì" } }
+      }
+    },
+    "k1.pair.aboutBody": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Paired phones can open and close panes and type into agents, within the access chosen above. Data is end-to-end encrypted and secret keys never leave this computer." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Điện thoại đã ghép được mở, đóng pane và gõ vào agent theo quyền chọn ở trên. Dữ liệu mã hoá đầu cuối, khoá bí mật không rời máy." } }
+      }
+    },
+    "k1.pair.enableTitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Phone access is off" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Truy cập từ điện thoại đang tắt" } }
+      }
+    },
+    "k1.pair.enableBody": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Turning it on lets paired phones see your agents. Nothing is shared until a phone scans the code." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Bật lên thì điện thoại đã ghép xem được agent. Chưa chia sẻ gì cho tới khi điện thoại quét mã." } }
+      }
+    },
+    "k1.pair.enable": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Turn on and show code" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Bật và hiện mã" } }
+      }
+    },
+    "k1.pair.apkHint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Scan with the phone camera on the same Wi-Fi to download the Orrery Remote app." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Quét bằng camera điện thoại cùng Wi-Fi để tải app Orrery Remote." } }
+      }
+    },
+    "k1.pair.apkNone": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "No app file ready on this computer. Download Orrery Remote from the release page instead." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Máy này chưa có file app. Tải Orrery Remote ở trang release." } }
+      }
+    },
+    "k1.pair.apkAlt": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "App download QR code" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Mã QR tải app" } }
+      }
+    },
+    "k1.tele.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Connect Telegram" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Kết nối Telegram" } }
+      }
+    },
+    "k1.tele.step.token": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Create bot" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Tạo bot" } }
+      }
+    },
+    "k1.tele.step.start": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Press Start" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Bấm Start" } }
+      }
+    },
+    "k1.tele.step.done": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Done" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Xong" } }
+      }
+    },
+    "k1.tele.tokenHow": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Open BotFather, send /newbot and follow the steps. Copy the token it gives you, then come back here." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Mở BotFather, gửi /newbot rồi làm theo. Copy token nó gửi lại rồi quay về đây." } }
+      }
+    },
+    "k1.tele.father": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Open BotFather" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Mở BotFather" } }
+      }
+    },
+    "k1.tele.clipWait": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Waiting for a copied token" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đang chờ token đã copy" } }
+      }
+    },
+    "k1.tele.clipFound": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Found a bot token you copied" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Thấy token bot chủ nhân vừa copy" } }
+      }
+    },
+    "k1.tele.clipBad": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "The copied token %@ was refused by Telegram" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Telegram từ chối token %@ vừa copy" } }
+      }
+    },
+    "k1.tele.useBot": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Use token of %@" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Dùng token của %@" } }
+      }
+    },
+    "k1.tele.useToken": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Checking token %@" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đang kiểm token %@" } }
+      }
+    },
+    "k1.tele.manual": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Paste token by hand" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Dán token bằng tay" } }
+      }
+    },
+    "k1.tele.startHow": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Open %@ in Telegram and press Start. Orrery links your account by itself." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Mở %@ trong Telegram rồi bấm Start. Orrery tự nối tài khoản." } }
+      }
+    },
+    "k1.tele.again": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Make a new link" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Tạo link mới" } }
+      }
+    },
+    "k1.tele.done": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Connected, %1$@ for %2$@" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đã kết nối, %1$@ cho %2$@" } }
+      }
+    },
+    "k1.tele.recvOn": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Receiving commands is on" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đã bật nhận lệnh" } }
+      }
+    },
+    "k1.tele.recvTested": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Receiving commands is on. A test message was sent." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đã bật nhận lệnh. Đã gửi tin nhắn thử." } }
+      }
+    },
+    "k1.tele.recvOff": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Receiving commands is off" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Nhận lệnh đang tắt" } }
+      }
+    },
+    "k1.tele.recvTurnOn": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Turn on receiving" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Bật nhận lệnh" } }
+      }
+    },
+    "k1.tele.more": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "More options" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Tuỳ chọn thêm" } }
+      }
+    },
+    "k1.tele.moreHint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Quiet hours, summary, groups per project, reply templates, change bot" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Giờ yên lặng, tóm tắt, nhóm theo project, mẫu trả lời, đổi bot" } }
+      }
+    },
+    "k1.tele.newTopic": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "New topic" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Tạo topic mới" } }
+      }
+    },
     "set.tele.title": {
       "extractionState": "manual",
       "localizations": {
@@ -29124,13 +29649,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Relay"
+            "value": "Away from home"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Relay"
+            "value": "Ngoài mạng nhà"
           }
         }
       }
@@ -29277,13 +29802,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pair from the phone app with a QR code. The pairing wizard is not ported to the native app yet."
+            "value": "Use Pair phone to show a QR code, then scan it with the phone app."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ghép từ app điện thoại bằng mã QR. Wizard ghép chưa có ở bản native."
+            "value": "Bấm Ghép điện thoại để hiện mã QR, rồi quét bằng app trên điện thoại."
           }
         }
       }
@@ -29294,13 +29819,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "View"
+            "value": "View only"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Xem"
+            "value": "Chỉ xem"
           }
         }
       }
@@ -29311,13 +29836,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chat"
+            "value": "View and reply"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Chat"
+            "value": "Xem + trả lời"
           }
         }
       }
@@ -29328,7 +29853,7 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Full"
+            "value": "Full access"
           }
         },
         "vi": {
@@ -45112,8 +45637,8 @@
     "set2.page.connect.detail": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "Telegram, phone, Orrery Remote and Android devices" } },
-        "vi": { "stringUnit": { "state": "translated", "value": "Telegram, điện thoại, Orrery Remote và thiết bị Android" } }
+        "en": { "stringUnit": { "state": "translated", "value": "Phone, Telegram, Android devices and GitHub" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Điện thoại, Telegram, thiết bị Android và GitHub" } }
       }
     },
     "set2.page.shortcuts.detail": {

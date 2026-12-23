@@ -24,6 +24,11 @@ public struct AboutInfo: Sendable, Equatable {
     }
 }
 
+@MainActor
+final class ClipboardDoor {
+    var read: () -> String? = { nil }
+}
+
 struct HitsKey: Equatable {
     let query: String
     let language: AppLanguage
@@ -56,6 +61,10 @@ public final class SettingsModel {
     public let github: GitHubModel
     public let telegram: TelegramModel
     public let remote: RemoteModel
+    public let pairSheet: PairSheetModel
+    public let teleSheet: TeleSheetModel
+    public var manageOpen = false
+    @ObservationIgnored public var onPairDevice: (() -> Void)?
     public let restore = RestoreModel()
     public let bug = BugReportModel()
     public let access: FileAccessModel
@@ -68,6 +77,7 @@ public final class SettingsModel {
     public let appearance: AppearancePrefs
     public let tips: TipsModel
     public var dialog: SettingsDialog?
+    @ObservationIgnored private let clipboardDoor: ClipboardDoor
     public let whatsNew: WhatsNewModel
     public let about = AboutInfo.current()
     public private(set) var loginState: Bool?
@@ -130,6 +140,10 @@ public final class SettingsModel {
         github = GitHubModel(store: store)
         telegram = TelegramModel(store: store)
         remote = RemoteModel(store: store)
+        pairSheet = PairSheetModel(remote: remote)
+        let clip = ClipboardDoor()
+        teleSheet = TeleSheetModel(telegram: telegram, store: store, readClipboard: { clip.read() })
+        clipboardDoor = clip
         access = FileAccessModel(store: store)
         bridge = BridgeSetupModel(store: store)
         prefs = SettingsPrefStore(defaults: defaults)
@@ -153,6 +167,7 @@ public final class SettingsModel {
             return count
         }
         wireSetup()
+        clipboardDoor.read = { [weak self] in self?.doors.readClipboard() }
     }
 
     public var hits: [SettingsEntry] {
@@ -213,6 +228,7 @@ public final class SettingsModel {
         query = ""
         page = e.page
         if e.advanced { advancedOpen.insert(e.page) }
+        if SettingsRegistry.manageIds.contains(e.id) { manageOpen = true }
         flash = e.id
         flashTask?.cancel()
         flashTask = KitTimer.delayed(.seconds(Self.flashSeconds)) { [weak self] in

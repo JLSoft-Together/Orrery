@@ -6,35 +6,30 @@ struct ConnectPage: View {
     @Bindable var model: SettingsModel
 
     var body: some View {
-        SetGroup(L.s("set.tele.title")) {
-            TelegramSection(model: model)
-            TelegramExtras(model: model)
-        }
-        .onAppear { model.enterSetup(.connect) }
-        .onDisappear { model.leaveSetup(.connect) }
-        SetGroup(L.s("set.notify.phone")) {
-            ChannelGate(load: model.channels.load("ccm:phone-state")) { v in PhonePushSection(v: v) }
-                .settingsFlash(model.flash == "phone")
-        }
-        SetGroup(L.s("set2.group.remote")) {
+        ConnectCards(model: model)
+            .onAppear { model.enterSetup(.connect) }
+            .onDisappear { model.leaveSetup(.connect) }
+        ManageHead(model: model)
+        if model.manageOpen {
             if let lock = model.lock(.remote) {
-                SetLockNote(lock: lock)
+                SetGroup(L.s("set2.group.remote")) { SetLockNote(lock: lock) }
             } else {
-                RemoteSection(model: model)
+                SetGroup(L.s("set2.group.remote")) { RemoteSection(model: model) }
+                RemoteExtraGroups(model: model)
+            }
+            SetGroup(L.s("set.notify.phone")) {
+                ChannelGate(load: model.channels.load("ccm:phone-state")) { v in PhonePushSection(v: v) }
+                    .settingsFlash(model.flash == "phone")
             }
         }
-        if model.lock(.remote) == nil {
-            RemoteExtraGroups(model: model)
-        }
-        SetGroup(L.s("set2.group.android")) {
+        StatusLine(store: model.channels)
+        SetAdvanced(model: model, page: .connect) {
+            SectionLabel(L.s("set2.group.android"))
             if let lock = model.lock(.devices) {
                 SetLockNote(lock: lock)
             } else {
                 DevicesSection(model: model)
             }
-        }
-        StatusLine(store: model.channels)
-        SetAdvanced(model: model, page: .connect) {
             IntegrationsSection(model: model)
         }
     }

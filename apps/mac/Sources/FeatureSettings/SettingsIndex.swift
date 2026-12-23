@@ -70,8 +70,8 @@ enum SettingsIndex {
         SettingsEntry("remoteDevices", .connect, "set.remote.devices", words: "thu hoi revoke phone thiet bi vai tro role", gate: .remote),
         SettingsEntry("remoteLog", .connect, "m4.remote.log.title", words: "log nhat ky truy cap access block chan ip not me", gate: .remote),
         SettingsEntry("remoteTrust", .connect, "m4.remote.trust.title", words: "trust tin cay chan mang network cidr ip block", gate: .remote),
-        SettingsEntry("devices", .connect, "set.devices.adb", detail: "set2.short.devices", long: "set.devices.open", words: "adb android thiet bi device emulator", gate: .devices),
-        SettingsEntry("deviceAgentInput", .connect, "set.devices.agentInput", detail: "set.devices.agentInputHint", words: "agent cham go nhap thiet bi android tap type input adb", gate: .devices),
+        SettingsEntry("devices", .connect, "set.devices.adb", detail: "set2.short.devices", long: "set.devices.open", words: "adb android thiet bi device emulator wifi", advanced: true, gate: .devices),
+        SettingsEntry("deviceAgentInput", .connect, "set.devices.agentInput", detail: "set.devices.agentInputHint", words: "agent cham go nhap thiet bi android tap type input adb", advanced: true, gate: .devices),
         SettingsEntry("github", .connect, "set.int.github", words: "github token tai khoan", advanced: true),
     ]
 

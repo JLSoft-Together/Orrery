@@ -1,11 +1,9 @@
 # _meta: thay đổi gần đây
 
-
 - 2026-12-22 win Disk: Organize (nguồn, rules, tự động, hoàn tác, rác) và Agent data (strip, move, undo, xoá bản gốc, bỏ, huỷ) thành view riêng `vm/disk_organize.rs`, `vm/disk_agent.rs`; win-tools.md
 - 2026-12-22 win: lịch sử lệnh terminal Ctrl+Shift+H (`features/cmdhist`, guard `term/cmd_gate.rs`), chip CLI cũ (`statusbar/cli.rs`), phím outline / usages; win-host-term.md
 - 2026-12-22 win: so hai đoạn chữ, so hai worktree / lấy file từ nhánh kia (`features/compare`); core `take_file` từ chối file bị ignore và file đổi khi hộp hỏi đang mở (`stale`); win-compare.md
 - 2026-12-22 win Run: nhập config có xem trước (`ccm:run-config-import` thêm tham số `"scan"` / mảng id), kiểm bản build + lịch sử + so hai bản, so hai APK; win-run-build.md
-- 2026-12-23 mac N1 tới N7: `native_start.rs` khởi động disk / episode / power; hàng đợi yêu cầu pane từ MCP / phone / Telegram / link (`ws-requests.md`); Compact, quét lỗi terminal, công cụ dev (`mac-n6.md`)
 - 2026-12-22 win W4c: tạo worktree tính từ checkout chính, xoá chạy wt-cleanup trước, live_activity bỏ terminal đã kết thúc, ext-install đọc `code`, hook gọi kèm `dir` project, notes-write nhận `expectedMtime` (core, add-only, lỗi `conflict`), perm-allow mask diff, mcp_tool_name gộp `_` cho `claude.ai `; win-gitremote.md
 - 2026-12-22 win W5: `cp-file-diff` nhận `to: "worktree"` (reply `hash`), `cp-revert-hunk` nhận `expectHash` (lỗi `changed`), list checkpoint thứ tự ổn định cùng giây (core add-only); win Hunks cho chế độ một checkpoint, câu tắt checkpoint nói đúng là xóa; win-compare.md
 - 2026-12-22 W5b + W6: `atomic_file.rs`, `checkpoints_revert.rs`, `hunk_apply.rs`; `wt_take*.rs`, kênh `ccm:wt-take-undo`, win nút Hoàn tác; win-compare.md

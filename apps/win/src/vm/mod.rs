@@ -1,3 +1,4 @@
+pub mod adopt;
 pub mod away;
 pub mod board;
 pub mod bug_report;

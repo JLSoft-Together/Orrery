@@ -111,6 +111,8 @@ impl Host for CoreHost {
         let list = args.as_array().map_or(&[][..], Vec::as_slice);
         let raw = if crate::preview::ipc::handles(channel) {
             crate::preview::ipc::dispatch(&core, owner, channel, list)
+        } else if crate::adopt::handles(channel) {
+            Ok(crate::adopt::dispatch(&core, crate::adopt::plan::Origin::Phone, list))
         } else {
             core.call_inside(channel, args.clone())
         };

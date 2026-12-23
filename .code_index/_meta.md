@@ -2,9 +2,6 @@
 
 
 
-- 2026-12-21 MC-C1: android Home phase offline (NoticeCard + Thử lại, section theo trạng thái), app lock mặc định theo isDeviceSecure (key `applock.default.v`=2), `navBarContentPadding` cho list route đứng riêng; android.md
-- 2026-12-21 W3 G1/G4: soát G1 (core_env đã đủ), G4 sửa test firstrun19 đỏ trên mac (first_run::LEGACY_PLATFORM = Windows, legacy_webview_dir), thêm test giữ giá trị native; win.md, win-host.md
-- 2026-12-21 W1: win test trên mac xanh (kill cả process group hook commit, phím theo nền tảng, ignore test chỉ Windows, slide settings chờ giờ thật); win-e2e.md
 - 2026-12-21 W4 G13: share mode (`vm/share.rs`, chip statusbar, banner, `Command::ShareMode`), Review with Codex ở header pane (`WorkspaceEvent::Review`), nút Tạo checkpoint `cp-take` trong turn review; win-agent.md
 - 2026-12-21 W2: G5 cuộn tới hàng ghi phím, keys_g5 theo nền tảng; Log Incoming / Outgoing chọn được, Discard all Staged; win-git-range.md
 - 2026-12-21 W7 G12: devices cài APK (`InstallFlow`, 1 xác nhận tên + serial + package), File trên máy, App data; disk Organize, Agent data, Sunburst (`vm/sunburst.rs`, `kit/sunburst.rs`); usage chọn project + bảng; history Recap (`core_vm` `build_recap`) + tìm session; `devfs-progress` vào `FORWARDED`; catalog `i18n/w7`; win-tools.md
@@ -40,3 +37,4 @@
 - 2026-12-23 W10: Agent data cuộn về đầu khi có kết quả (`AgentDataView::show_note`), Devices Online = `Status::Done` (`vm/devices_caption::connection_status`), Ctrl+K giữ cho terminal, Ctrl+Shift+K mở palette trong terminal; bỏ công tắc `ccm.sound` ở win (không có playback); sheet kit hàng `wrap` cao tự co; clippy core-desk sạch; win-tools.md
 - 2026-12-23 W11: updater native nhận chỉ sha256 khi kênh không có khoá (có khoá vẫn cần chữ ký + sha), `update.env.signed`, mảnh feed chỉ ghi `signature` khi đã ký, `buildKeyEnv`; host-core-update.md, dist-native.md
 - 2026-12-23 G2b: exe release GUI subsystem (`main.rs`), VERSIONINFO theo `core/version.json` (`build_version.rs`), test `console_spawn.rs` chặn spawn thiếu `CREATE_NO_WINDOW`; win-window.md
+- 2026-12-23 Open in Orrery (ngoại lệ 18): `host-core/src/adopt` (kênh `ccm:session-adopt`, 451 kênh), `core-procs/src/stop.rs`, Telegram `oa/oy/on`, phone `session.adopt` (chat+), win rail / header / Inbox / toast / banner (`vm/adopt.rs`, `app/root_adopt.rs`); host-core.md, win-rail.md

@@ -100,7 +100,7 @@ impl Spec {
     }
 }
 
-pub const SPECS: [Spec; 46] = [
+pub const SPECS: [Spec; 47] = [
     s("fs.list", "ccm:list-dir", Arg::Obj),
     s("fs.files", "ccm:list-files", Arg::Str("root")),
     s("fs.read", "ccm:read-file", Arg::Str("path")),
@@ -147,6 +147,7 @@ pub const SPECS: [Spec; 46] = [
     s("qa.act", qa_dev::ACT, Arg::Qa).slow(),
     s("machine.state", machine_state::STATE, Arg::None).slow(),
     s("pipeline.get", pipeline_state::PIPELINE, Arg::None).slow(),
+    s("session.adopt", crate::adopt::CHANNEL, Arg::Obj),
 ];
 
 pub fn lookup(t: &str) -> Option<&'static Spec> {

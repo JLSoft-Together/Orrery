@@ -30,6 +30,7 @@ Phần lõi host không phụ thuộc vỏ UI, tách từ vỏ Tauri cũ (đã b
 | `agent_env::{shell_init, shim, presets}` | `apps/core/crates/host-core/src/agent_env/` (gồm `shim/tests.rs`) | cùng tên |
 | `pty::{branch, host}`, `serve`, `episodes`, `mcp` | `apps/core/crates/host-core/src/` (WP-01.4, 01.5) | dùng `host_core::x` ở gốc vỏ |
 | `tray_state::theme` | `apps/core/crates/host-core/src/tray_state/theme.rs` | `tray_theme` |
+| `adopt` (Open in Orrery) | `apps/core/crates/host-core/src/adopt/` (`flow.rs::World` cho fake), `apps/core/crates/core-procs/src/stop.rs::stop_one` | kênh `ccm:session-adopt`; chỉ dừng đúng pid đã kiểm (tên, start time, registry idle, không phải cha Orrery), chờ khi bận / đang hỏi; contract `docs/claude-code-integration.md` §11ay |
 
 - WP-01.11 đã bỏ alias `use host_core::...` ở gốc vỏ: vỏ gọi thẳng `host_core::x`.
 - Ở lại vỏ: `config.rs`, `capture.rs` (`arboard`), `webstorage.rs` (`legacy`, WebviewWindow), `folder_pick.rs`.

@@ -73,6 +73,7 @@ pub struct Root {
     pub(super) confirm_focus: gpui::FocusHandle,
     pub(super) title: String,
     pub(super) drafts_found: usize,
+    pub(super) adopt: crate::vm::adopt::AdoptState,
     _subs: Vec<Subscription>,
 }
 
@@ -99,7 +100,7 @@ impl Root {
             m.set_project_order(order, cx);
         });
         let cli = cx.new(|_| crate::features::statusbar::cli::CliFeed::default());
-        let subs = vec![
+        let mut subs = vec![
             cx.observe(&cli, |_, _, cx| cx.notify()),
             cx.subscribe_in(&rail, window, |this, _, ev: &RailEvent, window, cx| match ev {
                 RailEvent::OpenSession(id) => this.open_session(id, window, cx),
@@ -111,6 +112,7 @@ impl Root {
                 RailEvent::ShowInOrbit(id) => this.show_in_orbit(id, window, cx),
                 RailEvent::Regroup(op) => this.regroup(op, window, cx),
                 RailEvent::Agent(tool, id) => this.rail_agent(*tool, id, window, cx),
+                RailEvent::Adopt(id) => this.ask_adopt(id.clone(), window, cx),
             }),
             cx.subscribe_in(&workspace, window, |this, _, ev: &WorkspaceEvent, window, cx| match ev {
                 WorkspaceEvent::ViewDiff(id) => this.view_diff(id, window, cx),
@@ -159,6 +161,7 @@ impl Root {
                 }
             }),
         ];
+        subs.push(Root::adopt_subscribe(window, cx));
         let h = workspace.focus_handle(cx);
         window.focus(&h, cx);
         let hub = NotifyHub::new(services.notifier.clone());
@@ -190,6 +193,7 @@ impl Root {
             away_summary: None,
             dismissed_conflicts: Default::default(),
             drafts_found: 0,
+            adopt: Default::default(),
             agent: Default::default(),
             host_sent: Default::default(),
             toasts: Vec::new(),

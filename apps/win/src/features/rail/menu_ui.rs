@@ -40,6 +40,7 @@ impl RailView {
             needs: crate::vm::tree::session_status(term).needs_owner(),
             snoozed: local && vm.is_snoozed(&r.id),
             has_cwd: term.cwd.as_deref().is_some_and(|c| !c.is_empty()),
+            external: local && self.external.contains(&r.id),
         })
     }
 
@@ -75,6 +76,7 @@ impl RailView {
         let id = id.to_owned();
         match item {
             MenuItem::Open => self.open(id, cx),
+            MenuItem::OpenInOrrery => cx.emit(RailEvent::Adopt(id)),
             MenuItem::Rename => self.start_edit(&id, false, window, cx),
             MenuItem::Note => self.start_edit(&id, true, window, cx),
             MenuItem::Pin | MenuItem::Unpin => {

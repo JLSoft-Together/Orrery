@@ -406,6 +406,7 @@ ccm:run-toolchain	typed
 ccm:scripts	typed
 ccm:search	typed
 ccm:sensitive-deny	typed
+ccm:session-adopt	typed
 ccm:statusline-enable	typed
 ccm:statusline-state	typed
 ccm:sys-sample	typed

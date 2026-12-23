@@ -1,3 +1,4 @@
+pub mod adopt;
 pub mod api;
 pub mod buttons;
 pub mod callback;
@@ -51,6 +52,8 @@ mod tests_pair;
 mod tests_board;
 #[cfg(test)]
 mod tests_templates;
+#[cfg(test)]
+mod tests_adopt;
 
 use self::base::{Deps, Tg, RECEIVE_COMMAND, SEND_COMMAND};
 use crate::claude::Sys;

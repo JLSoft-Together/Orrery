@@ -11,11 +11,13 @@ pub struct MenuFacts {
     pub needs: bool,
     pub snoozed: bool,
     pub has_cwd: bool,
+    pub external: bool,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum MenuItem {
     Open,
+    OpenInOrrery,
     Rename,
     Note,
     Pin,
@@ -62,6 +64,7 @@ impl MenuItem {
     pub fn key(self) -> &'static str {
         match self {
             MenuItem::Open => "rail.menu.open",
+            MenuItem::OpenInOrrery => "adopt.open",
             MenuItem::Rename => "rail.menu.rename",
             MenuItem::Note => "rail.menu.note",
             MenuItem::Pin => "rail.menu.pin",
@@ -92,6 +95,7 @@ impl MenuItem {
     pub fn icon(self) -> Icon {
         match self {
             MenuItem::Open => Icon::Terminal,
+            MenuItem::OpenInOrrery => Icon::Jump,
             MenuItem::Rename => Icon::Edit,
             MenuItem::Note => Icon::Comment,
             MenuItem::Pin | MenuItem::Unpin => Icon::Pin,
@@ -156,6 +160,9 @@ fn gated(item: MenuItem, gate: Gate) -> MenuEntry {
 pub fn menu_items(f: &MenuFacts, shape: &RailShape, id: &str) -> Vec<MenuEntry> {
     let ws = |g: Gate| Gate::when(f.local, WHY_REMOTE).or(g);
     let mut v = vec![on(MenuItem::Open)];
+    if f.local && f.external {
+        v.push(on(MenuItem::OpenInOrrery));
+    }
     if f.local {
         v.push(on(MenuItem::Rename));
     }
@@ -214,7 +221,7 @@ mod tests {
     use crate::features::rail::shape::{WHY_ALONE, WHY_MAX, WHY_NO_OTHERS, WHY_SAME_TAB};
 
     fn facts(local: bool, pinned: bool, ended: bool, open: bool, diff_files: u32) -> MenuFacts {
-        MenuFacts { local, pinned, ended, open, diff_files, needs: false, snoozed: false, has_cwd: false }
+        MenuFacts { local, pinned, ended, open, diff_files, needs: false, snoozed: false, has_cwd: false, external: false }
     }
 
     fn shape(groups: &[&[Option<&str>]]) -> RailShape {
@@ -247,6 +254,18 @@ mod tests {
         assert!(items(&cwd, &sh).contains(&MenuItem::CopyCwd) && items(&cwd, &sh).contains(&MenuItem::Reveal));
         let peer_cwd = MenuFacts { has_cwd: true, ..facts(false, false, false, false, 0) };
         assert!(items(&peer_cwd, &sh).contains(&MenuItem::CopyCwd) && !items(&peer_cwd, &sh).contains(&MenuItem::Reveal));
+    }
+
+    #[test]
+    fn an_external_local_session_offers_open_in_orrery_second() {
+        let sh = shape(&[&[Some("b")]]);
+        let ext = MenuFacts { external: true, ..facts(true, false, false, false, 0) };
+        assert_eq!(&items(&ext, &sh)[..2], [MenuItem::Open, MenuItem::OpenInOrrery]);
+        assert_eq!(gate_of(&ext, &sh, MenuItem::OpenInOrrery), Gate::On);
+        assert!(!items(&facts(true, false, false, false, 0), &sh).contains(&MenuItem::OpenInOrrery));
+        assert!(!items(&MenuFacts { external: true, ..facts(false, false, false, false, 0) }, &sh).contains(&MenuItem::OpenInOrrery));
+        assert!(items(&MenuFacts { external: true, ..facts(true, false, false, true, 0) }, &sh).contains(&MenuItem::OpenInOrrery));
+        assert_eq!((MenuItem::OpenInOrrery.key(), MenuItem::OpenInOrrery.danger()), ("adopt.open", false));
     }
 
     #[test]

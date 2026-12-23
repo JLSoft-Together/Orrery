@@ -164,6 +164,7 @@ impl Root {
             flags.focused.store(window.is_window_active(), Ordering::SeqCst);
         });
         self.keep(sub);
+        self.adopt_sync(cx);
         let door = Door::of(window, cx);
         cx.spawn_in(window, async move |this, cx| pump(rx, door, this, cx).await).detach();
     }

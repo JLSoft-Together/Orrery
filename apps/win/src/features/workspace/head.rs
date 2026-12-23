@@ -172,7 +172,19 @@ impl WorkspaceView {
             inner = inner.children(self.agent_items(id, sid, chips, level, cx));
         }
         let lead = div().debug_selector(move || format!("ws.head.{g}.lead")).flex().min_w_0().overflow_hidden().child(inner);
-        let mut tail = div().relative().flex().flex_none().items_center().gap(Space::XS).child(probe(slot.clone(), Part::Tail)).child(status_el.debug_selector(move || format!("ws.head.{g}.status")));
+        let mut tail = div().relative().flex().flex_none().items_center().gap(Space::XS).child(probe(slot.clone(), Part::Tail));
+        if crate::vm::adopt::is_external(cx, sid) {
+            let adopt = sid.to_owned();
+            let ink = theme(cx).accent;
+            tail = tail.child(
+                fold_pill(("pane-adopt", id.0), Icon::Jump, t(cx, "adopt.open"), ink, bare, cx)
+                    .debug_selector(move || format!("ws.head.{g}.adopt"))
+                    .tooltip(kit::tip(t(cx, "adopt.tip")))
+                    .cursor_pointer()
+                    .on_click(cx.listener(move |_, _, _, cx| crate::vm::channels::publish(crate::vm::adopt::ASK_EVENT, serde_json::json!(adopt), cx))),
+            );
+        }
+        tail = tail.child(status_el.debug_selector(move || format!("ws.head.{g}.status")));
         if tools_in_menu(level) && chips.is_some() {
             tail = tail.child(self.more_button(g, id, sid, info.changes, level, cx));
         }

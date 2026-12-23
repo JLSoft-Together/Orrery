@@ -22,6 +22,7 @@ Rail và board: `win-monitor.md`. Layout nhóm (cột, strip tab): `features/wor
 | `apps/win/src/features/rail/beat.rs::Beat` | Nhịp quay chung 12 bước / giây; dừng khi không thấy hàng đang chạy, ẩn, mất focus 30s, giảm chuyển động |
 | `apps/win/src/features/rail/mark.rs::status_mark` | Icon trạng thái theo Orca, tương phản min 3.0 |
 | `apps/win/src/features/rail/head.rs` | Mục nav, đầu nhóm, ô lọc, chân rail |
+| `apps/win/src/features/rail/render.rs::session_row` | Session ngoài: nhãn `adopt.tag` + nút `RailEvent::Adopt` (hover / đang chờ), menu `MenuItem::OpenInOrrery`; Root xử lý ở `apps/win/src/app/root_adopt.rs`, model `apps/win/src/vm/adopt.rs` |
 
 Test: `tests/rail_orca4.rs` (bounds thật), `tests/rail_orca4_motion.rs`.
 

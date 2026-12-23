@@ -113,7 +113,7 @@ fn agent_link(arg: &str) -> bool {
 }
 
 pub fn is_link(arg: &str) -> bool {
-    crate::os::parse_session_url(arg).is_some() || agent_link(arg)
+    crate::os::parse_session_url(arg).is_some() || crate::os::parse_adopt_url(arg).is_some() || agent_link(arg)
 }
 
 pub fn event_for_link(url: &str) -> Option<OsEvent> {

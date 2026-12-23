@@ -22,7 +22,7 @@ use std::sync::Arc;
 pub use attention::{Flash, badge_label, flash_flags, overlay_count, should_flash};
 pub use badge::badge_rgba;
 pub use instance::class_name;
-pub use links::{PROTOCOL, PROTOCOL_KEY, RegValue, event_for_args, parse_session_url, protocol_values, session_url};
+pub use links::{PROTOCOL, PROTOCOL_KEY, RegValue, adopt_url, event_for_args, parse_adopt_url, parse_session_url, protocol_values, session_url};
 pub use autostart::{RUN_KEY, is_enabled, run_command, run_value_name};
 pub use theme::colorref;
 pub use toast::{ACTIONS_MAX, REPLY_INPUT_ID, ReplyUi, payload_text, tag_of, toast_group, toast_tag, toast_xml, toast_xml_with};
@@ -31,6 +31,7 @@ pub use toast::{ACTIONS_MAX, REPLY_INPUT_ID, ReplyUi, payload_text, tag_of, toas
 pub enum OsEvent {
     ShowMain,
     OpenSession { machine: String, id: String },
+    Adopt { machine: String, id: String },
     Quit,
     QuitRequest,
     OpenCompact,

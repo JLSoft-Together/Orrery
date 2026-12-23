@@ -91,6 +91,7 @@ impl Tg {
         }
         let vi = self.vi();
         let keys = self.with_pane_link(receiving.then(|| self.episode_keys(e, &route, vi)), e, vi);
+        let keys = if receiving { self.with_adopt(keys, e, &Entry { project: route.project.clone(), cwd: e["cwd"].as_str().unwrap_or("").into(), name: e["name"].as_str().unwrap_or("").into(), chat_id: route.chat_id.clone(), thread_id: route.thread_id, ..Entry::default() }, vi) } else { keys };
         let target = Target::Terminal(terminal);
         if reason == "done" && digest {
             return self.digest_done(&route, e, vi, target, keys, include_reply);

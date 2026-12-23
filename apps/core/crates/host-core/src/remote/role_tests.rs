@@ -57,6 +57,16 @@ fn writes_need_full_and_chat_only_reaches_messages_and_menus() {
 }
 
 #[test]
+fn open_in_orrery_is_for_chat_and_full_phones_only() {
+    assert_eq!(need_of("session.adopt"), Some(Need::Chat));
+    assert!(Role::Chat.allows("session.adopt") && Role::Full.allows("session.adopt"));
+    assert!(!Role::View.allows("session.adopt"));
+    let spec = super::viewer_map::lookup("session.adopt").expect("spec");
+    assert_eq!(spec.channel, crate::adopt::CHANNEL);
+    assert!(!spec.write && !spec.run && spec.pre.is_none());
+}
+
+#[test]
 fn an_old_devices_file_loads_as_full_and_only_a_narrower_role_is_written() {
     let dir = temp_dir("role-migrate");
     let old = json!({ "devices": [{ "deviceId": "a", "name": "Old", "pubkey": "AAAA", "pairedAt": 1, "lastSeen": 2 }] });

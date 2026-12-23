@@ -36,7 +36,10 @@ impl Root {
                 InboxEvent::ViewDiff(r) => this.view_diff_ref(r, window, cx),
                 InboxEvent::Review(id) => this.review(id, window, cx),
                 InboxEvent::Close => this.show_page(Page::Workspace, window, cx),
+                InboxEvent::Adopt(id) => this.ask_adopt(id.clone(), window, cx),
             });
+            let ext = self.adopt.external().clone();
+            view.update(cx, |v, cx| v.set_external(ext, cx));
             self.inbox = Some((view, sub));
         }
         if page == Page::Orbit && self.orbit.is_none() {

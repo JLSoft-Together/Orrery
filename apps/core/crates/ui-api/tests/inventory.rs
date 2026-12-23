@@ -9,8 +9,8 @@ fn lock_max() -> usize {
 }
 
 #[test]
-fn registry_has_450_channels() {
-    assert_eq!(Registry::standard().len(), 450);
+fn registry_has_451_channels() {
+    assert_eq!(Registry::standard().len(), 451);
 }
 
 #[test]
@@ -65,7 +65,7 @@ fn typed_channels_match_the_modules_that_register_them() {
     declared.extend(ui_api::prompts::channels());
     declared.extend(ui_api::restore::channels());
     declared.extend(ui_api::local::channels().into_iter().filter(|c| reg.contains(c)));
-    let host_owned: Vec<&str> = [ui_api::shell_files::channels(), ui_api::chat::channels(), ui_api::remote::channels(), ui_api::disk_host::channels()].into_iter().flatten().collect();
+    let host_owned: Vec<&str> = [ui_api::shell_files::channels(), ui_api::chat::channels(), ui_api::remote::channels(), ui_api::disk_host::channels(), ui_api::adopt::channels()].into_iter().flatten().collect();
     declared.extend(host_owned.iter().copied());
     assert_eq!(typed, declared);
     let env = DeskEnv { data_dir: std::env::temp_dir().join(format!("ui-api-typed-{}", std::process::id())), ..DeskEnv::default() };

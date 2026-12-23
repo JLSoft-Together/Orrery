@@ -1,6 +1,7 @@
 #[cfg(all(feature = "e2e", orrery_release_channel))]
 compile_error!("feature e2e is forbidden when ORRERY_CHANNEL is preview or stable");
 
+pub mod adopt;
 pub mod agent_env;
 pub mod bug_report;
 pub mod ipc;

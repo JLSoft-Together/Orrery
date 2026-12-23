@@ -122,6 +122,7 @@ pub const DIRECT: &[DirectRow] = &[
     direct("run.unwatch", G::ViewerMap, "viewer_map.rs"),
     direct("checklist.get", G::ViewerMap, "viewer_map.rs"),
     direct("checklist.toggle", G::ViewerMap, "viewer_map.rs"),
+    direct("session.adopt", G::ViewerMap, "viewer_map.rs"),
     direct("run.event", G::ViewerEvent, "viewer_events.rs"),
     direct("run.reinstall", G::ViewerEvent, "confirm.rs"),
     direct("remote.off", G::PhoneSession, "dashboard.rs"),
@@ -145,6 +146,7 @@ pub const DIRECT: &[DirectRow] = &[
     direct("telegram.type", G::Telegram, "telegram"),
     direct("telegram.ptys", G::Telegram, "telegram"),
     direct("telegram.load", G::Telegram, "telegram"),
+    direct("telegram.adopt", G::Telegram, "telegram"),
 ];
 
 #[cfg(test)]

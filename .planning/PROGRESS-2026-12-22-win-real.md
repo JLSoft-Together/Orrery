@@ -220,6 +220,14 @@ Lỗi: `Orrery.exe` / `Orrery Preview.exe` release build là PE subsystem 3 (CON
 
 Kiểm: `cargo test --locked -j 4` trong `apps/win` pass hết (lib 1441, suite 1113, các test khác pass); clippy `apps/win --all-targets` sạch (còn 1 cảnh báo deprecated có sẵn ở host-core); `npm run qa` 6/6 pass. Chưa build bộ cài; cần build lại bản release để kiểm subsystem 2 trên máy thật.
 
+## Open in Orrery (23/12, ngoại lệ 18)
+
+- Core: module mới `host-core/src/adopt/` (plan.rs thuần, flow.rs máy trạng thái có trait `World` để test bằng fake, real.rs đọc snapshot + registry + bảng process, external.rs tập session ngoài). Kênh add-only `ccm:session-adopt` (registry 451 kênh), event `ccm:session-adopt-event`; contract ở `docs/claude-code-integration.md` §11ay. `core-procs/src/stop.rs`: `stop_one(pid, start_ms)` chỉ đóng đúng pid khi start time khớp (±1 s), không bao giờ đóng chính Orrery; `alive(pid, start)`.
+- Luật: rảnh thì kiểm lại (tên process, start time, không phải cha của Orrery, không nằm trong pane, registry `sessionId` + `status` idle) rồi dừng, chờ thoát max 10 s, mở pane `--resume`. Đang chạy turn / đang hỏi thì chờ (max 30 phút), không dừng; tự thoát trong lúc chờ thì mở ngay; đổi pid / session / turn mới thì huỷ có lý do. Huỷ được tới lúc gửi lệnh dừng.
+- Telegram: nút `oa` trên tin báo của session ngoài, hỏi Có / Không (`oy` / `on`), host method mới `telegram.adopt` (DIRECT 34).
+- Phone: lệnh viewer `session.adopt` (role `chat`, `full`; NEEDS 84, SPECS 47). App Android / PWA chưa có nút.
+- Win: rail (nhãn "Ngoài Orrery", nút khi hover hoặc khi đang chờ chủ nhân, menu chuột phải), header pane session, Inbox, toast OS (action thứ 2 `orrery://adopt/<machine>/<id>`), hộp xác nhận theo plan (rảnh / bận / đang hỏi / đã thoát), banner chờ có Huỷ, i18n `i18n/x7`.
+
 ## Quyết định chủ nhân
 
 - 22/12: đồng ý build bộ cài release ở W7 (`npm run dist:native -- --win --preview`). Chủ nhân tự bấm cài.
@@ -240,3 +248,4 @@ Kiểm: `cargo test --locked -j 4` trong `apps/win` pass hết (lib 1441, suite 
 - Mac nên kiểm: có gọi `HostCore::migrate_bridges` sau boot không (win thiếu, đã thêm ở `apps/win/src/vm/core_source.rs`).
 - App mac nhiều khả năng cũng chưa gọi `host_core::disk::start` sau boot (chỉ shell Tauri cũ gọi), nên Disk báo "Not available". Win sửa ở `apps/win/src/vm/core_source.rs` (start sau boot, stop trước shutdown); mac cần làm tương tự ở phía `ffi-swift` / `apps/mac`.
 - Core đổi (W11, chỉ thêm): updater native nhận gói chỉ bằng sha256 khi kênh không có khoá (`host-core/src/update.rs`, `update/verify.rs`, `update/feed.rs`, `core-desk/src/update/{core,mod,native}.rs`); `update.env` thêm `signed`. Mảnh feed mac (`dist-native.mjs`) giờ chỉ có `signature` khi đã ký, `latest.json` ghi cả khi chưa ký; build mac không có private key thì không compile khoá công khai. Cần build lại core; mac chạy `cargo test -p host-core update::` để kiểm `sha_only_tests` trên dmg (tên asset theo arch máy).
+- Core đổi (Open in Orrery, chỉ thêm): kênh `ccm:session-adopt` + event `ccm:session-adopt-event` (contract `docs/claude-code-integration.md` §11ay), registry 451 kênh. Mac cần làm phần SwiftUI: nút "Mở trong Orrery" trên hàng session ngoài + header session + Inbox (gọi `{op:"start", terminalId}`, hộp xác nhận theo `plan` idle / busy / asking / gone, rồi `{op:"confirm", terminalId, stamp}`); nghe event `kind:"external"` để gắn nhãn "Ngoài Orrery"; `kind:"flow"` stage `open` thì mở pane resume `sessionId` trong `cwd` (flow từ Telegram / điện thoại cũng dựa vào bước này); banner chờ có Huỷ (`{op:"cancel", flow}`). `confirm` trả `unavailable` khi `ui().has_main()` sai. `core_procs::stop` phần unix dùng `SIGTERM` + bảng process, mac chạy `cargo test -p core-procs stop` để kiểm. Cần build lại core.

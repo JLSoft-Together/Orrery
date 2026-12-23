@@ -175,6 +175,22 @@ function run(cmd, args, opts = {}) {
   if (r.status !== 0) throw new Error(`${cmd} ${args.join(' ')} failed (${r.status ?? r.signal})`)
 }
 
+export function retry(fn, { tries = 5, delayMs = 5000, wait = sleepSync } = {}) {
+  for (let i = 1; ; i += 1) {
+    try {
+      return fn(i)
+    } catch (e) {
+      if (i >= tries) throw e
+      console.warn(`dist-native: ${e.message}, retry ${i}/${tries - 1}`)
+      wait(delayMs * i)
+    }
+  }
+}
+
+function sleepSync(ms) {
+  Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms)
+}
+
 function capture(cmd, args) {
   const r = spawnSync(cmd, args, { encoding: 'utf8' })
   return `${r.stdout ?? ''}${r.stderr ?? ''}`
@@ -348,7 +364,7 @@ export function macSteps(c) {
     steps.push(
       jsStep('verify', `[${arch.label}] codesign -dv phải báo Signature=adhoc`, () => verifyMac(d), { spec: 4 }),
       jsStep('dmg-root', `[${arch.label}] Dựng thư mục dmg: app + link Applications + ${FIRST_RUN_NAME}`, () => dmgRoot(d), { spec: 5 }),
-      cmdStep('hdiutil-create', `[${arch.label}] hdiutil create (đọc ghi) cửa sổ 540x380`, 'hdiutil', ['create', '-volname', c.info.productName, '-srcfolder', d.dmgRoot, '-fs', 'HFS+', '-format', 'UDRW', '-ov', d.rwDmg], { spec: 5 }),
+      cmdStep('hdiutil-create', `[${arch.label}] hdiutil create (đọc ghi) cửa sổ 540x380`, 'hdiutil', ['create', '-volname', c.info.productName, '-srcfolder', d.dmgRoot, '-fs', 'HFS+', '-format', 'UDRW', '-ov', d.rwDmg], { spec: 5, tries: 5 }),
       jsStep('dmg-layout', `[${arch.label}] Mở dmg, osascript xếp icon, hdiutil convert UDZO (lỗi Finder chỉ cảnh báo)`, () => finishDmg(c, d, dmg), { spec: 5 }),
       { ...signUpdateStep(c, () => dmg), spec: 6, title: `[${arch.label}] Ký Ed25519 gói update ${name} (khoá kênh) + SHA-256 vào mảnh feed` },
       jsStep('feed', `[${arch.label}] Ghi mảnh latest.json (${arch.feedKey}: url, sha256, signature khi đã ký, minOs)`, () => {
@@ -401,9 +417,9 @@ function finishDmg(c, d, dmg) {
     const r = spawnSync('osascript', ['-e', dmgLayoutScript(c.info.productName, d.appName)], { encoding: 'utf8' })
     if (r.status !== 0) console.warn(`dist-native: Finder layout skipped (${(r.stderr ?? '').trim()})`)
   } finally {
-    if (mount) run('hdiutil', ['detach', mount])
+    if (mount) retry((i) => run('hdiutil', ['detach', mount, ...(i > 2 ? ['-force'] : [])]))
   }
-  run('hdiutil', ['convert', d.rwDmg, '-format', 'UDZO', '-o', dmg])
+  retry(() => run('hdiutil', ['convert', d.rwDmg, '-format', 'UDZO', '-ov', '-o', dmg]))
   rmSync(d.rwDmg, { force: true })
 }
 
@@ -436,7 +452,7 @@ function main() {
   steps.forEach((s, i) => {
     console.log(`dist-native: step ${i + 1}/${steps.length} ${s.id}`)
     if (s.js) s.js()
-    else run(s.cmd, s.args.map(String), { cwd: s.cwd, env: s.env })
+    else retry(() => run(s.cmd, s.args.map(String), { cwd: s.cwd, env: s.env }), { tries: s.tries ?? 1 })
   })
 }
 

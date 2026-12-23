@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
-import { MAC_ARCHS, PACKAGER_VERSION, assetNameOk, buildKeyEnv, channelInfo, codesignPlan, dmgLayoutScript, dmgName, feedFragment, feedUrl, installerName, isAdhoc, jobs, legacyMatches, localFeed, packagerVersionOk, parseArgs, plan, platformEntry, renderInstaller, renderPackager, signingPlan, toolEnv, updaterKeyEnv, winPackagerVars } from './dist-native.mjs'
+import { MAC_ARCHS, PACKAGER_VERSION, assetNameOk, buildKeyEnv, channelInfo, codesignPlan, dmgLayoutScript, dmgName, feedFragment, feedUrl, installerName, isAdhoc, jobs, legacyMatches, localFeed, packagerVersionOk, parseArgs, plan, platformEntry, renderInstaller, renderPackager, retry, signingPlan, toolEnv, updaterKeyEnv, winPackagerVars } from './dist-native.mjs'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 
@@ -317,4 +317,18 @@ test('release tools never see the e2e switch', () => {
   assert.equal('ORRERY_E2E' in env, false)
   assert.equal(env.ORRERY_CHANNEL, 'stable')
   assert.equal(env.HOME, '/h')
+})
+
+test('a busy disk image command is retried, other steps run once', () => {
+  const waits = []
+  const wait = (ms) => waits.push(ms)
+  let n = 0
+  assert.equal(retry(() => { n += 1; if (n < 3) throw new Error('Resource busy'); return n }, { delayMs: 10, wait }), 3)
+  assert.deepEqual(waits, [10, 20])
+  let once = 0
+  assert.throws(() => retry(() => { once += 1; throw new Error('no') }, { tries: 1, wait }), /no/)
+  assert.equal(once, 1)
+  const { steps } = plan(parseArgs(['--mac', '--stable', '--dry'], {}, 'darwin'))
+  assert.ok(steps.filter((s) => s.id === 'hdiutil-create').every((s) => s.tries === 5))
+  assert.ok(steps.filter((s) => s.id !== 'hdiutil-create').every((s) => s.tries === undefined))
 })

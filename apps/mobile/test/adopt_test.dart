@@ -31,6 +31,25 @@ FakeMachineApi apiWith(List<String> external) => FakeMachineApi()
   };
 
 void main() {
+  test('the remote envelope is unwrapped before parsing', () {
+    final list = adoptBody({
+      're': 'c1',
+      'ok': true,
+      'data': {
+        'ok': true,
+        'external': ['t1'],
+      },
+    });
+    expect(parseExternalIds(list), {'t1'});
+    final failed = adoptBody({
+      're': 'c2',
+      'ok': true,
+      'data': {'ok': false, 'error': 'self'},
+    });
+    expect(failed['ok'], false);
+    expect(parseExternalIds(adoptBody({'ok': true, 'external': ['x']})), {'x'});
+  });
+
   final en = lookupAppLocalizations(const Locale('en'));
   final vi = lookupAppLocalizations(const Locale('vi'));
 

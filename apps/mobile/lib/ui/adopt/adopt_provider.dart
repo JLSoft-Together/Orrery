@@ -57,7 +57,7 @@ class ExternalIdsNotifier extends Notifier<Set<String>> {
       do {
         _dirty = false;
         final api = ref.read(machineApiProvider(machineId));
-        final reply = await api.command(adoptCommand, adoptListFields());
+        final reply = adoptBody(await api.command(adoptCommand, adoptListFields()));
         if (_gone) return;
         if (reply['ok'] == false) continue;
         final ids = parseExternalIds(reply);

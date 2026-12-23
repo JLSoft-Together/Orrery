@@ -6,6 +6,7 @@ import dev.ccm.orrery.remote.feature.monitor.domain.AdoptReply
 import dev.ccm.orrery.remote.feature.monitor.domain.MonitorInput
 import dev.ccm.orrery.remote.feature.monitor.domain.MonitorSource
 import dev.ccm.orrery.remote.feature.monitor.domain.RenameOutcome
+import dev.ccm.orrery.remote.feature.monitor.domain.adoptReplyOf
 import dev.ccm.orrery.remote.remote.connection.MachineConnection
 import dev.ccm.orrery.remote.remote.role.DeviceRole
 import dev.ccm.orrery.remote.remote.role.isRoleDenied
@@ -40,7 +41,7 @@ class RemoteMonitorSource(
     override val adoptCall: AdoptCall = AdoptCall { fields, timeout ->
         val session = connection.session ?: return@AdoptCall AdoptReply.Err("offline")
         try {
-            AdoptReply.Ok(session.request(ADOPT_COMMAND, fields, timeout))
+            adoptReplyOf(session.request(ADOPT_COMMAND, fields, timeout))
         } catch (e: CancellationException) {
             throw e
         } catch (e: RemoteCommandException) {

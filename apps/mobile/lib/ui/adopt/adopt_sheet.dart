@@ -46,7 +46,7 @@ Future<void> showAdoptSheet(
 }) {
   final api = ref.read(machineApiProvider(machineId));
   final controller = AdoptController(
-    invoke: (type, fields) => api.command(type, fields),
+    invoke: (type, fields) async => adoptBody(await api.command(type, fields)),
     terminalId: terminalId,
     title: title,
   );

@@ -37,3 +37,5 @@
 - 2026-12-23 Open in Orrery phone Flutter (P1): `apps/mobile/lib/ui/adopt/` (tag "Ngoài Orrery" + nút "Mở trong Orrery" role chat / full, sheet xác nhận theo plan, tiến độ + Huỷ); mobile.md
 - 2026-12-23 K2 Compose: adopt + dán link ghép + hỏi thông báo; android-features.md
 - 2026-12-23 K1 Kết nối tối giản (win + core): trang Kết nối 4 thẻ, sheet ghép điện thoại (role, ngoài mạng nhà, tab Chưa có app), Telegram 3 bước + `ccm:telegram-check-token`, ghép lại tự gỡ bản cũ, adopt `fresh`; win-remote.md, win-setup.md, win-rail.md, ui-api-tele.md
+- 2026-12-23 fix: snapshot sang điện thoại kẹt `limit` (0.9 MB, `usage.buckets` chiếm ~85%): `host-core/src/remote/fit.rs` bước đầu `drop_usage` bỏ bucket ngày cũ nhất (điện thoại không đọc `usage`), `Trimmed.usage` + `trimmed.usage`; win-remote.md
+- 2026-12-23 fix adopt phone: reply `session.adopt` nằm trong `data` của gói `{re, ok, data}`; Compose `AdoptModel.kt::adoptReplyOf` (dùng ở `RemoteMonitorSource.adoptCall`, `data.ok=false` -> `AdoptReply.Err`), Flutter `adopt_model.dart::adoptBody` (provider list + sheet invoke); android-features.md, mobile.md

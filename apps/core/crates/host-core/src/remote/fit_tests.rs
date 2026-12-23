@@ -35,7 +35,7 @@ fn old_activity_goes_first_and_the_newest_is_kept() {
     let mut data = snapshot(vec![agent("m", "main", "working", "", 10)], 3000);
     let budget = size(&data) / 2;
     let fit = fit_data(&mut data, budget);
-    assert_eq!(fit, Fit::Trimmed(Trimmed { activity: 3000 - ACTIVITY_KEEP, agents: 0, text: false }));
+    assert_eq!(fit, Fit::Trimmed(Trimmed { activity: 3000 - ACTIVITY_KEEP, agents: 0, text: false, usage: 0 }));
     let list = data["activity"].as_array().unwrap();
     assert_eq!(list.len(), ACTIVITY_KEEP);
     assert_eq!(list.last().unwrap()["id"], "a2999");
@@ -57,6 +57,31 @@ fn finished_subagents_go_oldest_first_and_main_or_running_agents_stay() {
     assert!(kept.contains(&"main".to_owned()) && kept.contains(&"run".to_owned()));
     assert!(!kept.contains(&"s00".to_owned()) && kept.contains(&"s19".to_owned()));
     assert!(size(&data) <= budget);
+}
+
+#[test]
+fn old_usage_buckets_go_before_any_agent_and_the_newest_days_stay() {
+    let agents = vec![agent("main", "main", "working", "", 10), agent("done", "subagent", "completed", "2026-11-19T00:00:00Z", 10)];
+    let mut data = snapshot(agents, 0);
+    let buckets: Vec<Value> = (0..400).map(|i| json!({ "key": format!("k{i}"), "day": format!("2026-{:02}-{:02}", 1 + i / 28, 1 + i % 28), "model": "m".repeat(200) })).collect();
+    data["usage"] = json!({ "buckets": buckets, "scan": {} });
+    let budget = size(&data) / 2;
+    let Fit::Trimmed(t) = fit_data(&mut data, budget) else { panic!("not trimmed") };
+    assert!(t.usage > 0 && t.agents == 0 && !t.text, "{t:?}");
+    assert_eq!(ids(&data), ["main", "done"]);
+    let kept = data["usage"]["buckets"].as_array().unwrap();
+    assert_eq!(kept.last().unwrap()["key"], "k399");
+    assert!(kept.iter().all(|b| b["key"] != "k0"));
+    assert!(size(&data) <= budget);
+}
+
+#[test]
+fn the_trimmed_marker_counts_dropped_usage_buckets() {
+    let mut big = json!({ "t": "snapshot", "seq": 1, "data": snapshot(vec![], 0) });
+    big["data"]["usage"] = json!({ "buckets": (0..200).map(|i| json!({ "day": format!("2026-01-{:02}", 1 + i % 28), "pad": "p".repeat(500) })).collect::<Vec<_>>(), "scan": {} });
+    let budget = size(&big["data"]) / 3;
+    assert!(matches!(fit_snapshot(&mut big, budget), Fit::Trimmed(_)));
+    assert!(big["trimmed"]["usage"].as_u64().unwrap() > 0);
 }
 
 #[test]

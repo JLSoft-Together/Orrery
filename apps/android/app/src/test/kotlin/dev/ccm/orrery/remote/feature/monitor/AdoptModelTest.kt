@@ -4,6 +4,8 @@ import dev.ccm.orrery.remote.feature.monitor.domain.AdoptFlowInfo
 import dev.ccm.orrery.remote.feature.monitor.domain.AdoptOffer
 import dev.ccm.orrery.remote.feature.monitor.domain.AdoptPlan
 import dev.ccm.orrery.remote.feature.monitor.domain.AdoptReason
+import dev.ccm.orrery.remote.feature.monitor.domain.AdoptReply
+import dev.ccm.orrery.remote.feature.monitor.domain.adoptReplyOf
 import dev.ccm.orrery.remote.feature.monitor.domain.AdoptStage
 import dev.ccm.orrery.remote.feature.monitor.domain.adoptCancelFields
 import dev.ccm.orrery.remote.feature.monitor.domain.adoptConfirmFields
@@ -66,6 +68,16 @@ class AdoptModelTest {
         assertEquals(AdoptStage.Failed, flow?.stage)
         assertEquals("newTurn", flow?.reason)
         assertNull(AdoptFlowInfo.parse(json("""{"stage":"open"}""")))
+    }
+
+    @Test
+    fun theRemoteEnvelopeIsUnwrappedBeforeParsing() {
+        val list = adoptReplyOf(json("""{"re":"c1","ok":true,"data":{"ok":true,"external":["t1"]}}"""))
+        assertEquals(setOf("t1"), parseExternalIds((list as AdoptReply.Ok).body))
+        val plan = adoptReplyOf(json("""{"re":"c2","ok":true,"data":{"ok":true,"plan":"idle","terminalId":"t1"}}"""))
+        assertEquals(AdoptPlan.Idle, AdoptOffer.parse((plan as AdoptReply.Ok).body, "t1")?.plan)
+        assertEquals(AdoptReply.Err("self"), adoptReplyOf(json("""{"re":"c3","ok":true,"data":{"ok":false,"error":"self"}}""")))
+        assertEquals(setOf("x"), parseExternalIds((adoptReplyOf(json("""{"ok":true,"external":["x"]}""")) as AdoptReply.Ok).body))
     }
 
     @Test

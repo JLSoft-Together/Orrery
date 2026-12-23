@@ -41,6 +41,11 @@ bool canAdopt(DeviceRole role) => role.canChat;
 
 JsonMap adoptListFields() => {'op': 'list'};
 
+JsonMap adoptBody(JsonMap reply) {
+  final data = reply['data'];
+  return data is Map ? data.cast<String, Object?>() : reply;
+}
+
 JsonMap adoptStartFields(String terminalId) => {
   'op': 'start',
   'terminalId': terminalId,

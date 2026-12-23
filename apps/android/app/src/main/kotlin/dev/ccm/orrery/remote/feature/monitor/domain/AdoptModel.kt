@@ -122,6 +122,12 @@ sealed interface AdoptReply {
     data class Err(val code: String) : AdoptReply
 }
 
+fun adoptReplyOf(raw: JsonObject): AdoptReply {
+    val body = raw["data"] as? JsonObject ?: raw
+    val ok = (body["ok"] as? JsonPrimitive)?.content
+    return if (ok == "false") AdoptReply.Err(str(body["error"]) ?: "internal") else AdoptReply.Ok(body)
+}
+
 fun interface AdoptCall {
     suspend fun call(fields: JsonObject, timeoutMillis: Long?): AdoptReply
 }

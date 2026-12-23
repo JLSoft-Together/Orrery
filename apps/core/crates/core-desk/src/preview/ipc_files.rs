@@ -156,6 +156,6 @@ pub fn register(desk: &mut Desk, env: &DeskEnv, history: Arc<LocalHistory>) {
         if !history_on(ctx) {
             return Ok(denied());
         }
-        Ok(gate::check_dir(ctx, field(req, "root")).map(|r| notes.write(&r, field(req, "text"))).unwrap_or_else(denied))
+        Ok(gate::check_dir(ctx, field(req, "root")).map(|r| notes.write(&r, field(req, "text"), field(req, "expectedMtime").as_f64())).unwrap_or_else(denied))
     });
 }

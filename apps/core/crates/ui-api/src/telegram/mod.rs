@@ -26,6 +26,7 @@ pub const CHANNELS: &[&str] = &[
     "ccm:telegram-session-route-set",
     "ccm:telegram-session-route-remove",
     "ccm:telegram-panes",
+    "ccm:telegram-check-token",
 ];
 
 lenient_req!(TelegramSetReq(TelegramPatch));
@@ -57,5 +58,6 @@ pub fn register(desk: &mut Desk, _env: &DeskEnv) {
     bind::<NoArgs, TelegramOutcome<TelegramStateOk>>(desk, MODULE, "ccm:telegram-receive-command");
     bind::<TelegramSessionRouteSetReq, TelegramOutcome<TelegramStateOk>>(desk, MODULE, "ccm:telegram-session-route-set");
     bind::<StrArg, TelegramOutcome<TelegramStateOk>>(desk, MODULE, "ccm:telegram-session-route-remove");
+    bind::<StrArg, TelegramOutcome<TelegramTestOk>>(desk, MODULE, "ccm:telegram-check-token");
     bind::<TelegramPanesReq, bool>(desk, MODULE, "ccm:telegram-panes");
 }

@@ -4,6 +4,7 @@ use serde_json::Value;
 
 use super::devices::Devices;
 use super::guard_ip::norm;
+use super::role::Role;
 
 pub const MAX_EXTRA_LAN: usize = 2;
 pub const ADB_HASH_LEN: usize = 16;
@@ -32,6 +33,7 @@ pub struct PairMeta {
     pub ip: Option<IpAddr>,
     pub adb: String,
     pub extra: Vec<Ipv4Addr>,
+    pub role: Option<Role>,
 }
 
 pub fn adb_hash(raw: &str) -> Option<String> {
@@ -51,15 +53,16 @@ fn extra_lan(arg: &Value) -> Vec<Ipv4Addr> {
 
 impl PairMeta {
     pub fn from_web(arg: &Value) -> PairMeta {
+        let role = arg.get("role").and_then(Value::as_str).and_then(Role::parse);
         if arg.get("via").and_then(Value::as_str) != Some("usb") {
-            return PairMeta::default();
+            return PairMeta { role, ..PairMeta::default() };
         }
         let adb = arg.get("adbSerialHash").and_then(Value::as_str).and_then(adb_hash).unwrap_or_default();
-        PairMeta { via: Via::Usb, ip: None, adb, extra: extra_lan(arg) }
+        PairMeta { via: Via::Usb, ip: None, adb, extra: extra_lan(arg), role }
     }
 
     pub fn lan(ip: IpAddr) -> PairMeta {
-        PairMeta { via: Via::Lan, ip: Some(norm(ip)), adb: String::new(), extra: Vec::new() }
+        PairMeta { via: Via::Lan, ip: Some(norm(ip)), adb: String::new(), extra: Vec::new(), role: None }
     }
 
     pub fn admits(&self, peer: Option<IpAddr>) -> bool {
@@ -76,6 +79,9 @@ impl Devices {
         let changed = self.update(id, |d| {
             d.paired_via = meta.via.name().to_owned();
             d.adb_serial_hash = meta.adb.clone();
+            if let Some(role) = meta.role {
+                d.role = role;
+            }
             true
         });
         if changed {

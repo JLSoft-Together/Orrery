@@ -12,4 +12,5 @@ pub mod term_palette;
 pub mod text_edit;
 pub mod theme;
 pub mod theme_component;
+mod theme_seam;
 pub mod tokens;

@@ -2,5 +2,17 @@
 <resources>
     <string name="pair_camera_rationale">Orrery Remote needs the camera to scan the pairing QR code. Images stay on this phone.</string>
     <string name="pair_camera_allow">Allow camera</string>
-    <string name="pair_camera_unavailable">This phone has no camera. Enter the pairing code instead.</string>
+    <string name="pair_camera_settings">Open camera settings</string>
+    <string name="pair_camera_unavailable">This phone has no camera. Paste the pairing link instead.</string>
+    <string name="pair_scan_button">Scan code</string>
+    <string name="pair_paste_open">Can\'t scan? Paste pairing link</string>
+    <string name="pair_paste_title">Paste pairing link</string>
+    <string name="pair_paste_hint">On the computer, click Pair phone, then Copy pairing link.</string>
+    <string name="pair_paste_field">Pairing link</string>
+    <string name="pair_paste_from_clipboard">Paste from clipboard</string>
+    <string name="pair_paste_invalid">This is not a pairing link. Copy it again on the computer.</string>
+    <string name="pair_notify_title">Paired</string>
+    <string name="pair_notify_body">Turn on notifications to know right away when an agent needs an answer.</string>
+    <string name="pair_notify_allow">Turn on</string>
+    <string name="pair_notify_later">Later</string>
 </resources>

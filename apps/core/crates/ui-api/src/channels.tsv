@@ -406,9 +406,11 @@ ccm:run-toolchain	typed
 ccm:scripts	typed
 ccm:search	typed
 ccm:sensitive-deny	typed
+ccm:session-adopt	typed
 ccm:statusline-enable	typed
 ccm:statusline-state	typed
 ccm:sys-sample	typed
+ccm:telegram-check-token	typed
 ccm:telegram-command	typed
 ccm:telegram-create-topic	typed
 ccm:telegram-discover	typed
@@ -447,3 +449,4 @@ ccm:wt-merge	typed
 ccm:wt-suggest	typed
 ccm:wt-sweep	typed
 ccm:wt-take	typed
+ccm:wt-take-undo	typed

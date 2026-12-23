@@ -150,10 +150,12 @@ impl ProcessGitSource {
             Ok(()) => self.write(repo, &discard_staged_args(&path), None).map(drop),
         };
         let mut first = step.err();
-        if let (GitChangeKind::Renamed, Some(old)) = (change.kind, change.old_path.as_deref())
-            && let Err(e) = self.write(repo, &discard_staged_args(&[old]), None)
-        {
-            first.get_or_insert(e);
+        if let (GitChangeKind::Renamed, Some(old)) = (change.kind, change.old_path.as_deref()) {
+            let recreated = self.abs(repo, old).is_ok_and(|a| std::fs::symlink_metadata(a).is_ok());
+            let args = if recreated { unstage_head_args(&[old]) } else { discard_staged_args(&[old]) };
+            if let Err(e) = self.write(repo, &args, None) {
+                first.get_or_insert(e);
+            }
         }
         first.map_or(Ok(()), Err)
     }

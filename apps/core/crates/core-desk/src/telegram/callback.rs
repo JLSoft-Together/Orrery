@@ -14,7 +14,7 @@ use std::sync::Arc;
 
 const DOWNLOAD_MAX: f64 = 20.0 * 1024.0 * 1024.0;
 const CONFIRM_TTL_MS: i64 = 5 * 60_000;
-const OWNER_BUTTONS: [&str; 13] = ["tp", "ap", "dn", "lk", "lp", "bg", "bx", "ul", "cl", "bt", "bs", "bm", "bp"];
+const OWNER_BUTTONS: [&str; 15] = ["oa", "oy", "tp", "ap", "dn", "lk", "lp", "bg", "bx", "ul", "cl", "bt", "bs", "bm", "bp"];
 const READ_BUTTONS: [&str; 5] = ["lt", "tl", "df", "dp", "wq"];
 
 pub fn parse_action(data: &str) -> Option<(&str, &str)> {
@@ -75,6 +75,7 @@ impl Tg {
             "dp" | "wq" => return self.pane_list(id, kind, &entry),
             "bt" | "bs" | "bm" | "bp" => return self.on_board_key(id, kind, &entry, cb),
             "tp" => return self.on_template(id, key, &entry, cb),
+            "oa" | "oy" | "on" => return self.on_adopt(id, kind, key, &entry, cb),
             _ => {}
         }
         let msg_id = cb["message"]["message_id"].as_i64();

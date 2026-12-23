@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { spawn, spawnSync } from 'node:child_process'
-import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import { after, before, test } from 'node:test'
@@ -151,13 +151,52 @@ test('runs the Tauri uninstaller silently with /UPDATE in place and waits for it
   assert.equal(existsSync(path.join(dir, 'uninstall.exe')), false)
 })
 
+function staleWeb(dir) {
+  mkdirSync(path.join(dir, 'web', 'assets', 'deep'), { recursive: true })
+  writeFileSync(path.join(dir, 'web', 'assets', 'old-chunk-AbC1.js'), 'x')
+  writeFileSync(path.join(dir, 'web', 'assets', 'deep', 'x.woff2'), 'x')
+  for (const keep of ['apk', 'layout-daemon']) {
+    mkdirSync(path.join(dir, keep), { recursive: true })
+    writeFileSync(path.join(dir, keep, 'keep.txt'), 'x')
+  }
+}
+
+test('after the Tauri uninstaller, stale web\\ chunks it did not know are removed from the install dir', { skip }, () => {
+  const dir = tauriDir('Orrery')
+  staleWeb(dir)
+  setKeys({ Orrery: tauriKey(dir) })
+  const r = harness('remove', ` --instdir="${dir}\\"`)
+  assert.equal(r.kv.result, 'removed')
+  assert.equal(existsSync(path.join(dir, 'web')), false)
+  assert.equal(existsSync(path.join(dir, 'apk', 'keep.txt')), true)
+  assert.equal(existsSync(path.join(dir, 'layout-daemon', 'keep.txt')), true)
+})
+
+test('web\\ is kept when the install dir is not the Tauri dir, or web\\ is a junction', { skip }, () => {
+  const dir = tauriDir('Orrery')
+  staleWeb(dir)
+  setKeys({ Orrery: tauriKey(dir) })
+  assert.equal(harness('remove', ` --instdir="${tmp}\\Other"`).kv.result, 'removed')
+  assert.equal(existsSync(path.join(dir, 'web', 'assets', 'old-chunk-AbC1.js')), true)
+  const dir2 = tauriDir('Orrery')
+  const outside = path.join(tmp, 'outside-web')
+  mkdirSync(outside, { recursive: true })
+  writeFileSync(path.join(outside, 'user.txt'), 'x')
+  symlinkSync(outside, path.join(dir2, 'web'), 'junction')
+  setKeys({ Orrery: tauriKey(dir2) })
+  assert.equal(harness('remove', ` --instdir="${dir2}"`).kv.result, 'removed')
+  assert.equal(existsSync(path.join(outside, 'user.txt')), true)
+})
+
 test('a failing Tauri uninstaller is reported, nothing is deleted', { skip }, () => {
   const dir = tauriDir('Orrery')
+  staleWeb(dir)
   writeFileSync(path.join(dir, 'fail.flag'), '')
   setKeys({ Orrery: tauriKey(dir) })
-  const r = harness('remove')
+  const r = harness('remove', ` --instdir="${dir}"`)
   assert.deepEqual([r.kv.result, r.kv.exit], ['failed 2', '2'])
   assert.equal(existsSync(path.join(dir, 'uninstall.exe')), true)
+  assert.equal(existsSync(path.join(dir, 'web', 'assets', 'old-chunk-AbC1.js')), true)
 })
 
 test('a hung Tauri uninstaller is stopped at the deadline', { skip }, () => {

@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../remote/role_provider.dart';
+import '../adopt/adopt_model.dart';
+import '../adopt/adopt_provider.dart';
+import '../adopt/adopt_sheet.dart';
 import '../kit/kit.dart';
 import '../theme/orrery_shape.dart';
 import '../widgets/common.dart';
@@ -37,6 +41,10 @@ class SessionDetailPage extends ConsumerWidget {
       }
     }
     final s = session;
+    final external = ref.watch(
+      externalIdsProvider(machineId).select((ids) => ids.contains(terminalId)),
+    );
+    final canOpen = canAdopt(ref.watch(machineRoleProvider(machineId)));
     return Scaffold(
       backgroundColor: c.canvas,
       appBar: AppBar(
@@ -91,11 +99,31 @@ class SessionDetailPage extends ConsumerWidget {
                   top: false,
                   child: Padding(
                     padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-                    child: OrreryButton(
-                      key: const ValueKey('detail-open-terminal'),
-                      label: l.detailOpenTerminal,
-                      icon: Icons.terminal_rounded,
-                      onPressed: () => onOpen(terminalId),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        if (canOpen && external)
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: 8),
+                            child: AdoptButton(
+                              terminalId: terminalId,
+                              onTap: () => showAdoptSheet(
+                                context,
+                                ref,
+                                machineId: machineId,
+                                terminalId: terminalId,
+                                title: s.title,
+                              ),
+                            ),
+                          ),
+                        OrreryButton(
+                          key: const ValueKey('detail-open-terminal'),
+                          label: l.detailOpenTerminal,
+                          icon: Icons.terminal_rounded,
+                          onPressed: () => onOpen(terminalId),
+                        ),
+                      ],
                     ),
                   ),
                 ),

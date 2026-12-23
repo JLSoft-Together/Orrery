@@ -7,7 +7,7 @@ use crate::ui::tokens::{Size, Space};
 use crate::vm::fetch::Fetch;
 use crate::vm::git_remote::OpError;
 use crate::vm::status::Status;
-use crate::vm::wt_compare::{DiffEntry, Outcome, Side, error_key};
+use crate::vm::wt_compare::{DiffEntry, Outcome, Side, error_key, undo_error_key};
 use gpui::{AnyElement, App, Context, IntoElement, KeyDownEvent, Render, SharedString, Window, div, prelude::*, uniform_list};
 
 fn failure(id: &'static str, e: &OpError, cx: &mut Context<WtCompareView>, retry: fn(&mut WtCompareView, &mut Context<WtCompareView>)) -> AnyElement {
@@ -21,11 +21,13 @@ fn failure(id: &'static str, e: &OpError, cx: &mut Context<WtCompareView>, retry
         .into_any_element()
 }
 
-fn outcome_line(o: &Outcome, cx: &App) -> gpui::Div {
+fn outcome_line(o: &Outcome, gone: bool, cx: &App) -> gpui::Div {
     match o {
-        Outcome::Taken => kit::status_label(Status::Done, t(cx, "x5.wt.taken"), cx),
+        Outcome::Taken => kit::status_label(Status::Done, t(cx, if gone { "x5.wt.deleted" } else { "x5.wt.taken" }), cx),
         Outcome::Cancelled => div(),
         Outcome::Failed(e) => kit::status_label(Status::Error, t(cx, error_key(&e.code)), cx),
+        Outcome::Undone => kit::status_label(Status::Done, t(cx, "x5.wt.undone"), cx),
+        Outcome::UndoFailed(e) => kit::status_label(Status::Error, t(cx, undo_error_key(&e.code)), cx),
     }
 }
 
@@ -92,12 +94,13 @@ impl WtCompareView {
         let on = self.selected() == Some(f.path.as_str());
         let path = f.path.clone();
         let note = match self.result(&f.path) {
-            Some(o) => outcome_line(o, cx),
+            Some(o) => outcome_line(o, f.only_in_target(), cx),
             None => kit::caption(SharedString::from(format!("+{} -{}", f.added, f.removed)), cx),
         };
         let hover = th.hover;
         div()
             .id(("x5-file", ix))
+            .relative()
             .debug_selector(move || format!("x5-file-{ix}"))
             .flex()
             .flex_col()
@@ -108,6 +111,7 @@ impl WtCompareView {
             .when(on, |d| d.bg(th.fill))
             .hover(move |s| s.bg(hover))
             .on_click(cx.listener(move |this, _, _, cx| this.select(&path, cx)))
+            .children(kit::mark(kit::e2e_part("row", "x5-file", &ix.to_string()), "option").label(f.path.clone()))
             .child(div().flex().items_center().gap(Space::XS).child(kit::tag(f.status.clone(), cx)).child(kit::body(SharedString::from(f.path.clone()), cx).min_w_0().truncate()))
             .child(div().flex().items_center().min_w_0().overflow_hidden().child(note))
             .into_any_element()
@@ -143,9 +147,19 @@ impl WtCompareView {
         let target = self.pair().map(|p| p.into.branch).unwrap_or_default();
         let gone = self.files().iter().any(|f| f.path == path && f.only_in_target());
         let can = self.can_take();
-        let take = kit::button("x5-take", Some(Icon::Download), t_args(cx, "x5.wt.take", &[("branch", target)]), ButtonKind::Danger, can, cx)
+        let label = if gone { "x5.wt.takeDelete" } else { "x5.wt.take" };
+        let take = kit::button("x5-take", Some(if gone { Icon::Trash } else { Icon::Download }), t_args(cx, label, &[("branch", target)]), ButtonKind::Danger, can, cx)
             .debug_selector(|| "x5-take".to_owned())
             .when(can, |b| b.on_click(cx.listener(|this, _, _, cx| this.take(cx))));
+        let deletes = self.undo_for(&path).is_some_and(|u| u.deletes);
+        let undo = self.undo_for(&path).is_some().then(|| {
+            let hint = if deletes { "x5.wt.undoHintDeletes" } else { "x5.wt.undoHint" };
+            let free = self.can_undo();
+            let button = kit::button("x5-undo", Some(Icon::Undo), t(cx, "x5.wt.undo"), ButtonKind::Secondary, free, cx)
+                .debug_selector(|| "x5-undo".to_owned())
+                .when(free, |b| b.on_click(cx.listener(|this, _, _, cx| this.undo(cx))));
+            div().flex().items_center().gap(Space::SM).child(button).child(kit::caption(t(cx, hint), cx).flex_1().min_w_0())
+        });
         let body: AnyElement = match &self.patch {
             Fetch::Failed(e) => failure("x5-patch-retry", &e.clone(), cx, |v, cx| {
                 if let Some(p) = v.selected().map(str::to_owned) {
@@ -163,7 +177,8 @@ impl WtCompareView {
             .gap(Space::XS)
             .child(div().flex().items_center().gap(Space::SM).child(kit::strong(SharedString::from(path.clone()), Tone::Primary, cx).flex_1().min_w_0().truncate()).child(take))
             .child(kit::caption(t(cx, if gone { "x5.wt.onlyTarget" } else { "x5.wt.legend" }), cx))
-            .children(self.result(&path).map(|o| outcome_line(o, cx)))
+            .children(self.result(&path).map(|o| outcome_line(o, gone, cx)))
+            .children(undo)
             .child(div().flex_1().min_h_0().overflow_hidden().child(body))
             .into_any_element()
     }

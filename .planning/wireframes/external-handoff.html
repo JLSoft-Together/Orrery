@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wireframe: Mở trong Orrery</title>
+<style>
+:root{--bg:#1e1f22;--panel:#2b2d30;--line:#3c3f44;--ink:#dfe1e5;--muted:#8c9096;--accent:#3574f0;--warn:#e0a34b;--ok:#5fb865}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.5 system-ui,Segoe UI,sans-serif;padding:24px}
+h1{font-size:18px;margin:0 0 4px}
+h2{font-size:14px;margin:28px 0 10px;color:var(--muted);font-weight:600}
+p.note{color:var(--muted);margin:6px 0 0;max-width:760px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px}
+.row{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:6px}
+.row:hover{background:#34363b}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--warn);flex:none}
+.grow{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tag{font-size:11px;color:var(--muted);border:1px solid var(--line);border-radius:4px;padding:0 5px}
+.btn{font:inherit;color:var(--ink);background:#3a3d42;border:1px solid var(--line);border-radius:6px;padding:4px 10px;cursor:pointer}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.menu{border:1px solid var(--line);border-radius:6px;margin-top:6px;background:#26282b}
+.menu div{padding:6px 10px}
+.menu div.hl{background:#34363b}
+.dialog{max-width:420px}
+.dialog .t{font-weight:600;margin-bottom:6px}
+.actions{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}
+.pane{height:200px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;border:1px dashed var(--line);border-radius:6px;color:var(--muted);text-align:center;padding:12px}
+.spin{width:16px;height:16px;border:2px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:s 1s linear infinite}
+@keyframes s{to{transform:rotate(360deg)}}
+.tg{background:#17212b;border-radius:10px;padding:10px;max-width:360px}
+.tg .msg{background:#182533;border-radius:8px;padding:8px 10px}
+.tg .kb{display:flex;gap:6px;margin-top:6px}
+.tg .kb span{flex:1;text-align:center;background:#2b5278;border-radius:6px;padding:6px}
+.phone{width:280px;border:1px solid var(--line);border-radius:22px;padding:14px;background:#111214}
+.pc{background:var(--panel);border-radius:12px;padding:10px;margin-top:8px}
+</style>
+</head>
+<body>
+<h1>Mở trong Orrery: session mở ở terminal ngoài</h1>
+<p class="note">Session ngoài = Claude Code / Codex đang chạy ở Windows Terminal, VS Code, cmd. Hiện Orrery chỉ thấy và báo. Bấm "Mở trong Orrery" thì Orrery đóng tiến trình agent ngoài (chỉ khi đang rảnh) và mở lại đúng session đó trong pane, cùng lịch sử. Sau đó Telegram, điện thoại, toast trả lời được như pane thường.</p>
+
+<h2>1. Rail: hàng session ngoài</h2>
+<div class="grid">
+  <div class="card">
+    <div class="row"><span class="dot"></span><span class="grow">Fix login crash</span><span class="tag">Ngoài Orrery</span><button class="btn">Mở trong Orrery</button></div>
+    <div class="row"><span class="dot" style="background:var(--ok)"></span><span class="grow">Refactor ads gate</span><span class="tag">opus</span></div>
+    <p class="note">Nhãn "Ngoài Orrery" thay cho icon pane. Nút hiện khi hover hoặc khi session đang chờ chủ nhân.</p>
+  </div>
+  <div class="card">
+    <div class="row"><span class="dot"></span><span class="grow">Fix login crash</span><span class="tag">Ngoài Orrery</span></div>
+    <div class="menu"><div>Đưa cửa sổ terminal lên trước</div><div class="hl">Mở trong Orrery</div><div>Sao chép session id</div></div>
+    <p class="note">Menu chuột phải có cùng lệnh.</p>
+  </div>
+</div>
+
+<h2>2. Xác nhận (1 lần)</h2>
+<div class="grid">
+  <div class="card dialog">
+    <div class="t">Mở "Fix login crash" trong Orrery?</div>
+    <div>Orrery sẽ đóng agent đang chạy ở Windows Terminal rồi mở lại session này trong pane mới. Lịch sử giữ nguyên. Cửa sổ terminal ngoài vẫn còn, chỉ agent thoát.</div>
+    <div class="actions"><button class="btn">Huỷ</button><button class="btn primary">Mở trong Orrery</button></div>
+  </div>
+  <div class="card dialog">
+    <div class="t">Session đang chạy việc</div>
+    <div>Agent ngoài đang chạy một turn. Orrery chờ tới khi nó rảnh rồi mới chuyển, không ngắt giữa chừng.</div>
+    <div class="actions"><button class="btn">Huỷ</button><button class="btn primary">Chờ rồi mở</button></div>
+  </div>
+</div>
+
+<h2>3. Pane trong lúc chờ</h2>
+<div class="grid">
+  <div class="card"><div class="pane"><div class="spin"></div><div>Chờ session ngoài rảnh để chuyển vào Orrery</div><button class="btn">Huỷ</button></div></div>
+  <div class="card"><div class="pane"><div>Session ngoài đang hỏi chủ nhân. Trả lời ở terminal ngoài trước, sau đó Orrery chuyển tiếp.</div><button class="btn">Đưa terminal lên trước</button></div></div>
+</div>
+
+<h2>4. Telegram và điện thoại</h2>
+<div class="grid">
+  <div class="card">
+    <div class="tg"><div class="msg">Fix login crash (ngoài Orrery) đã xong turn, đang chờ.</div><div class="kb"><span>Mở trong Orrery</span></div></div>
+    <p class="note">Bấm thì bot hỏi lại "Đóng agent ở terminal ngoài và mở trong Orrery?" với 2 nút Có / Không.</p>
+  </div>
+  <div class="card">
+    <div class="phone"><b>Orrery Remote</b>
+      <div class="pc"><div class="row" style="padding:0"><span class="dot"></span><span class="grow">Fix login crash</span><span class="tag">Ngoài</span></div><div style="margin-top:8px"><button class="btn primary" style="width:100%">Mở trong Orrery</button></div></div>
+    </div>
+    <p class="note">Chỉ phone role chat hoặc full thấy nút.</p>
+  </div>
+</div>
+</body>
+</html>

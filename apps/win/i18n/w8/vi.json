@@ -88,6 +88,7 @@
   "w8.wt.err.unknown": "Không tìm thấy worktree hoặc nhánh.",
   "w8.wt.err.busy": "Đang có thao tác worktree khác chạy.",
   "w8.wt.err.nothing": "Lúc này chưa xoá được gì.",
+  "w8.wt.err.cleanupFailed": "Lệnh cleanup bị lỗi, worktree chưa bị xoá.",
   "w8.wt.err.timeout": "Thao tác quá thời gian.",
   "w8.wt.err.denied": "Orrery chưa được cấp quyền vào thư mục này.",
   "w8.wt.err.unavailable": "Core chưa sẵn sàng.",

@@ -26,6 +26,15 @@ pub struct Disk {
     pub full: Mutex<Vec<(String, Vec<Value>)>>,
 }
 
+fn slashed(v: &Value) -> Value {
+    match v {
+        Value::String(s) => Value::String(s.replace('\\', "/")),
+        Value::Array(a) => Value::Array(a.iter().map(slashed).collect()),
+        Value::Object(o) => Value::Object(o.iter().map(|(k, x)| (k.clone(), slashed(x))).collect()),
+        other => other.clone(),
+    }
+}
+
 pub fn parent(p: &str) -> String {
     p.rsplit_once('/').map(|(d, _)| d.to_owned()).unwrap_or_default()
 }
@@ -53,6 +62,8 @@ impl Disk {
 
 impl Channels for Disk {
     fn call(&self, channel: &str, args: &[Value]) -> Reply {
+        let normal: Vec<Value> = args.iter().map(slashed).collect();
+        let args = &normal[..];
         self.log.lock().push((channel.to_owned(), args.first().cloned().unwrap_or(Value::Null)));
         self.full.lock().push((channel.to_owned(), args.to_vec()));
         let a = args.first().cloned().unwrap_or(Value::Null);

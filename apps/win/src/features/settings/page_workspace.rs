@@ -34,7 +34,7 @@ pub fn prompt_rows(v: &Value) -> Vec<(String, String, String)> {
 impl SettingsView {
     fn prompts_card(&self, cx: &mut Context<Self>) -> Div {
         let load = self.data("ccm:prompts-get");
-        let mut col = crate::features::settings::look::group(t(cx, "set.workspace.prompts"), cx);
+        let mut col = super::look::stack();
         if let Some(s) = state_line(load, cx) {
             return col.child(s);
         }
@@ -82,23 +82,21 @@ impl SettingsView {
         self.act("ccm:prompts-set", vec![json!({ "op": "upsert", "item": { "title": title, "body": body } })], Then::Refetch("ccm:prompts-get"), cx);
     }
 
-    pub(super) fn workspace_page(&mut self, cx: &mut Context<Self>) -> AnyElement {
-        let queue = self.flash_row(
-            "queueAuto",
-            kit::setting_row(
-                t(cx, "set.workspace.queueAuto"),
-                Some(t(cx, "set.workspace.queueAutoHint")),
-                pref_switch("set-queue-auto", |p| p.queue_auto, |p, v| p.queue_auto = v, cx),
-                cx,
-            ),
-            cx,
-        );
+    fn queue_rows(&self, cx: &mut Context<Self>) -> Vec<Div> {
+        let switch = pref_switch("set-queue-auto", |p| p.queue_auto, |p, v| p.queue_auto = v, cx);
+        let queue = kit::setting_row(t(cx, "set.workspace.queueAuto"), Some(t(cx, "set.workspace.queueAutoHint")), switch, cx);
         let n = prefs_store::get(cx).queues.values().map(|q| q.len()).sum::<usize>();
-        let queued = kit::caption(t_args(cx, "set.workspace.queued", &[("count", n.to_string())]), cx);
-        let mut page = div().flex().flex_col().gap(crate::ui::tokens::parts::SettingsPage::GROUP_GAP);
-        for (title, rows) in self.workspace_groups(cx) {
-            page = page.child(self.group_card(title, rows, cx));
+        vec![self.flash_row("queueAuto", queue, cx), kit::caption(t_args(cx, "set.workspace.queued", &[("count", n.to_string())]), cx)]
+    }
+
+    pub(super) fn workspace_page(&mut self, cx: &mut Context<Self>) -> AnyElement {
+        if self.tab == "prompts" {
+            return self.prompts_card(cx).into_any_element();
         }
-        page.child(crate::features::settings::look::field(t(cx, "set.workspace.agent"), card_of(vec![queue, queued], cx), cx)).child(self.prompts_card(cx)).into_any_element()
+        let mut rows = self.workspace_rows(self.tab, cx);
+        if self.tab == "agent" {
+            rows.extend(self.queue_rows(cx));
+        }
+        card_of(rows, cx).into_any_element()
     }
 }

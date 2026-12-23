@@ -1,6 +1,7 @@
 use super::OsEvent;
 
 const SESSION_PREFIX: &str = "orrery://session/";
+const ADOPT_PREFIX: &str = "orrery://adopt/";
 const URL_MAX: usize = 512;
 
 fn unreserved(b: u8) -> bool {
@@ -40,11 +41,23 @@ pub fn session_url(machine: &str, id: &str) -> String {
     format!("{SESSION_PREFIX}{}/{}", encode_segment(machine), encode_segment(id))
 }
 
+pub fn adopt_url(machine: &str, id: &str) -> String {
+    format!("{ADOPT_PREFIX}{}/{}", encode_segment(machine), encode_segment(id))
+}
+
+pub fn parse_adopt_url(url: &str) -> Option<(String, String)> {
+    parse_pair(ADOPT_PREFIX, url)
+}
+
 pub fn parse_session_url(url: &str) -> Option<(String, String)> {
+    parse_pair(SESSION_PREFIX, url)
+}
+
+fn parse_pair(prefix: &str, url: &str) -> Option<(String, String)> {
     if url.len() > URL_MAX || url.chars().any(char::is_control) {
         return None;
     }
-    let rest = url.strip_prefix(SESSION_PREFIX)?;
+    let rest = url.strip_prefix(prefix)?;
     let rest = rest.strip_suffix('/').unwrap_or(rest);
     let (machine, id) = rest.split_once('/')?;
     if id.contains('/') || id.contains(['?', '#']) || machine.contains(['?', '#']) {
@@ -99,6 +112,16 @@ pub fn event_for_args(args: &[String]) -> OsEvent {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn adopt_urls_round_trip_and_never_parse_as_session_links() {
+        let url = adopt_url("local", "t 1");
+        assert_eq!(url, "orrery://adopt/local/t%201");
+        assert_eq!(parse_adopt_url(&url), Some(("local".into(), "t 1".into())));
+        assert_eq!(parse_session_url(&url), None);
+        assert_eq!(parse_adopt_url(&session_url("local", "t1")), None);
+        assert_eq!(parse_adopt_url("orrery://adopt/local/a/b"), None);
+    }
 
     #[test]
     fn parses_valid_urls() {

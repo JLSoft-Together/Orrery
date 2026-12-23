@@ -56,6 +56,7 @@ pub struct Cfg {
     pub channel: Option<String>,
     pub feed: String,
     pub allow_local: bool,
+    pub signed: bool,
     pub data_dir: PathBuf,
 }
 
@@ -313,7 +314,7 @@ impl Core {
             Some("no-asset")
         } else if asset.as_ref().is_some_and(|a| a.sha256.is_none()) {
             Some("no-digest")
-        } else if native && asset.as_ref().is_some_and(|a| a.signature.is_none()) {
+        } else if native && self.cfg.signed && asset.as_ref().is_some_and(|a| a.signature.is_none()) {
             Some("signature")
         } else {
             None

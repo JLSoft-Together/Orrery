@@ -3,7 +3,7 @@ use super::text::{Tone, icon, truncate};
 use crate::ui::icons::Icon;
 use crate::ui::theme::theme;
 use crate::ui::tokens::shell::{Panes, Tabs};
-use crate::ui::tokens::{Size, Space};
+use crate::ui::tokens::Space;
 use gpui::{App, Context, Div, ElementId, Entity, IntoElement, Pixels, Point, Render, SharedString, Stateful, Window, div, prelude::*};
 
 const SEAM_GROUP: &str = "orrery-seam";
@@ -82,8 +82,26 @@ pub fn seam(hit: Stateful<Div>, cx: &App) -> Div {
     div().relative().w(Panes::SPLIT_W).h_full().flex_none().bg(theme(cx).extra.seam).child(hit)
 }
 
-pub fn drop_edge(id: impl Into<ElementId>, right: bool, cx: &App) -> Stateful<Div> {
+pub fn seam_row_hit(id: impl Into<ElementId>, cx: &App) -> Stateful<Div> {
     let th = theme(cx);
-    let d = div().id(id).absolute().top_0().bottom_0().w(Size::DROP_EDGE).border_color(th.line_strong).bg(th.focus.opacity(0.06));
-    if right { d.right_0().border_l_2() } else { d.left_0().border_r_2() }
+    let (hover, held, line) = (th.ink.opacity(Panes::SPLIT_HOVER_FILL), th.ink.opacity(Panes::SPLIT_DRAG_FILL), th.extra.seam_hover);
+    let band = div()
+        .id("seam-band")
+        .absolute()
+        .left_0()
+        .right_0()
+        .top((Panes::SPLIT_HIT - Panes::SPLIT_HOVER_W) / 2.0)
+        .h(Panes::SPLIT_HOVER_W)
+        .rounded(Panes::SPLIT_HOVER_RADIUS)
+        .flex()
+        .items_center()
+        .invisible()
+        .group_hover(SEAM_GROUP, move |s| s.visible().bg(hover))
+        .group_active(SEAM_GROUP, move |s| s.visible().bg(held))
+        .child(div().h(Panes::SPLIT_LINE).w_full().bg(line));
+    div().id(id).group(SEAM_GROUP).absolute().left_0().right_0().top(-(Panes::SPLIT_HIT / 2.0)).h(Panes::SPLIT_HIT).cursor_row_resize().child(band)
+}
+
+pub fn seam_row(hit: Stateful<Div>, cx: &App) -> Div {
+    div().relative().h(Panes::SPLIT_W).w_full().flex_none().bg(theme(cx).extra.seam).child(hit)
 }

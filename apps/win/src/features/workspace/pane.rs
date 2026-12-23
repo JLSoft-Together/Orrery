@@ -21,17 +21,14 @@ pub struct TabInfo {
 }
 
 pub fn shell_name() -> String {
-    std::env::var("SHELL")
-        .ok()
-        .and_then(|s| s.rsplit('/').next().map(str::to_owned))
-        .filter(|s| !s.is_empty())
-        .unwrap_or_else(|| if cfg!(windows) { "pwsh".into() } else { "sh".into() })
+    crate::vm::launch::shell_label(std::env::var("SHELL").ok().as_deref(), cfg!(windows))
 }
 
 pub fn tab_info(tab: &Tab, vm: &VmModel, cx: &App) -> TabInfo {
     let mut info = tab_info_raw(tab, vm, cx);
     if crate::vm::share::is_on(cx) {
-        if matches!(&tab.kind, TabKind::Session(id) if vm.state_of(id).is_some_and(|(_, s)| s.terminal(id).is_some())) {
+        let named = matches!(&tab.kind, TabKind::Local(l) if l.name.is_some());
+        if named || matches!(&tab.kind, TabKind::Session(id) if vm.state_of(id).is_some_and(|(_, s)| s.terminal(id).is_some())) {
             info.label = crate::vm::share::HIDDEN.into();
         }
         info.project = info.project.map(|_| crate::vm::share::HIDDEN.to_owned());
@@ -58,6 +55,7 @@ fn tab_info_raw(tab: &Tab, vm: &VmModel, cx: &App) -> TabInfo {
                 LaunchAgent::Claude => (t(cx, "sbar.claude"), Icon::Claude),
                 LaunchAgent::Codex => (t(cx, "sbar.codex"), Icon::Codex),
             };
+            let label = l.name.clone().map_or(label, SharedString::from);
             let project = l.cwd.as_deref().map(project_name).or_else(|| dirs::home_dir().map(|h| project_name(&h.to_string_lossy())));
             TabInfo { label, status: None, machine: None, project, branch: None, lead, changes: None }
         }

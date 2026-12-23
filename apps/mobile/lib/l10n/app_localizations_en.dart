@@ -3001,4 +3001,118 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get errRoleDenied => 'This phone\'s role does not allow this action';
+
+  @override
+  String get adoptTag => 'Outside Orrery';
+
+  @override
+  String get adoptButton => 'Open in Orrery';
+
+  @override
+  String get adoptTitleIdle => 'Open in Orrery?';
+
+  @override
+  String get adoptTitleBusy => 'Open in Orrery when idle?';
+
+  @override
+  String get adoptTitleAsking => 'Answer in the other terminal first';
+
+  @override
+  String get adoptTitleGone => 'Open in Orrery?';
+
+  @override
+  String get adoptBodyIdle =>
+      'Orrery will close the agent in the external terminal and reopen the same session in an Orrery pane. History is kept.';
+
+  @override
+  String get adoptBodyBusy =>
+      'The agent is working. Orrery waits until it is idle, then closes it in the external terminal and reopens the session in a pane. History is kept.';
+
+  @override
+  String get adoptBodyAsking =>
+      'The agent is waiting for an answer. Answer in the external terminal first. Orrery does not close it while a question is open.';
+
+  @override
+  String get adoptBodyGone =>
+      'The agent already exited in the external terminal. Orrery opens the session in a pane directly. History is kept.';
+
+  @override
+  String get adoptConfirmIdle => 'Close and open';
+
+  @override
+  String get adoptConfirmBusy => 'Wait and open';
+
+  @override
+  String get adoptConfirmAsking => 'Wait and open';
+
+  @override
+  String get adoptConfirmGone => 'Open';
+
+  @override
+  String get adoptStageWaiting => 'Waiting until the agent is idle';
+
+  @override
+  String get adoptStageAsking =>
+      'Waiting for your answer in the external terminal';
+
+  @override
+  String get adoptStageStopping => 'Closing the agent in the external terminal';
+
+  @override
+  String get adoptStageOpen => 'Pane opened on the computer';
+
+  @override
+  String get adoptStageFailed => 'Could not open in Orrery';
+
+  @override
+  String get adoptStageCanceled => 'Canceled';
+
+  @override
+  String get adoptWaitingHint =>
+      'Nothing is closed until the agent is idle. You can hide this and keep using the app.';
+
+  @override
+  String get adoptOpenedHint =>
+      'The session now runs in an Orrery pane. Chat, replies and notifications work as usual.';
+
+  @override
+  String get adoptCancel => 'Cancel';
+
+  @override
+  String get adoptClose => 'Close';
+
+  @override
+  String get adoptHide => 'Hide';
+
+  @override
+  String get adoptErrInPane => 'This session is already in an Orrery pane';
+
+  @override
+  String get adoptErrChanged =>
+      'The session is gone or changed. Check the list and try again';
+
+  @override
+  String get adoptErrNoResume => 'This session cannot be resumed in Orrery';
+
+  @override
+  String get adoptErrSelf =>
+      'This agent is running Orrery itself and cannot be closed';
+
+  @override
+  String get adoptErrUnavailable =>
+      'Open the Orrery window on the computer first';
+
+  @override
+  String get adoptErrNewTurn =>
+      'A new turn started. Try again when the agent is idle';
+
+  @override
+  String get adoptErrTimeout =>
+      'The agent stayed busy for 30 minutes. Stopped waiting';
+
+  @override
+  String get adoptErrStuck => 'The agent did not exit within 10 seconds';
+
+  @override
+  String get adoptErrStopping => 'Already closing, cannot cancel now';
 }

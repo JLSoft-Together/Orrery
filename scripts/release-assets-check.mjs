@@ -203,7 +203,7 @@ export function mergeFragments(frags, { channel, notes = '', allowPartial = fals
       if (!PLATFORM_KEYS.includes(key)) errors.push(`${file}: unknown platform ${key}`)
       else if (platforms[key]) errors.push(`${file}: platform ${key} appears twice`)
       else platforms[key] = entry
-      if (!entry.signature) errors.push(`${file}: ${key} has no signature`)
+      if ('signature' in entry && !entry.signature) errors.push(`${file}: ${key} has an empty signature`)
       if (!/^[0-9a-f]{64}$/.test(entry.sha256 ?? '')) errors.push(`${file}: ${key} has no sha256`)
     }
     const os = Object.keys(data.platforms ?? {}).some((k) => k.startsWith('windows')) ? 'windows' : 'macos'
@@ -238,7 +238,7 @@ export function verifyFeed(feed, rawAssets, { channel, tag, filesDir = null }) {
     }
     if (channel === 'stable' && /preview/i.test(name)) errors.push(`${key}: stable feed points at a Preview asset`)
     if (channel === 'preview' && !/preview/i.test(name)) errors.push(`${key}: preview feed points at ${name}`)
-    if (!e.signature) errors.push(`${key}: no signature`)
+    if ('signature' in e && !e.signature) errors.push(`${key}: empty signature`)
     if (!/^[0-9a-f]{64}$/.test(e.sha256 ?? '')) {
       errors.push(`${key}: no sha256`)
       continue

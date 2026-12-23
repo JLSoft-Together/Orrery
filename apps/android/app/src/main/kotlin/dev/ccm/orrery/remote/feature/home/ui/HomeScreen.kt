@@ -55,6 +55,7 @@ class HomeActions(
     val onForget: (String) -> Unit,
     val onCleanDuplicates: (List<String>) -> Unit,
     val onTerminalSpike: (() -> Unit)? = null,
+    val onPaste: (() -> Unit)? = null,
 )
 
 @Composable
@@ -77,7 +78,7 @@ fun HomeScreen(state: HomeUiState, actions: HomeActions, nowMillis: () -> Long, 
             when (state) {
                 HomeUiState.Loading -> SkeletonRows(Modifier.fillMaxSize(), count = 3, rowHeight = SKELETON_CARD_HEIGHT)
                 is HomeUiState.Loaded -> if (state.model.empty) {
-                    EmptyMachines(actions.onPair)
+                    EmptyMachines(actions.onPair, actions.onPaste)
                 } else {
                     HomeList(state.model, actions, nowMillis, onCleaned = { cleaned += 1 }, banner = banner)
                 }

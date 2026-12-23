@@ -131,6 +131,7 @@
   "disk.organize.emptyTitle": "Chưa có thư mục nguồn",
   "disk.organize.emptyPlanTitle": "Không có gì để chuyển",
   "disk.organize.emptyPlanBody": "File đã được sắp xếp, hoặc thư mục không có file.",
+  "disk.organize.emptyPlanSkipped": "Bỏ qua {skipped} file: file ẩn, đang tải, mới đổi trong 2 phút gần nhất hoặc bị trùng tên thư mục. Bấm Quét lại sau.",
   "disk.organize.emptyRunsTitle": "Chưa có lần chạy nào",
   "disk.organize.emptyRunsBody": "Các lần chạy hiện ở đây sau khi chuyển file.",
   "disk.organize.err.unknown": "Thư mục này không phải nguồn đã biết.",

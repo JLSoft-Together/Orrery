@@ -17,6 +17,7 @@
 | `apps/core/crates/core-desk/src/telegram/settings.rs` | cấu hình, token niêm phong |
 | `apps/core/crates/core-desk/src/telegram/sanitize.rs` | làm sạch nội dung |
 | `apps/core/crates/core-desk/src/telegram/mt/` | kết nối MTProto (`CCM_TELEGRAM_MTPROTO`) |
+| `apps/core/crates/core-desk/src/telegram/adopt.rs` | nút Open in Orrery `oa` + Có / Không `oy` / `on` (owner), host `telegram.adopt`; test `tests_adopt.rs` |
 
 Phía vỏ: `apps/core/crates/host-core/src/episodes.rs` (episode Telegram / phone), `apps/core/crates/host-core/src/hosts/telegram.rs` (`telegram.runLog`, `telegram.ask`, `telegram.askWait`, `telegram.terminals`, `telegram.type`).
 

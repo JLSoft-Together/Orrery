@@ -7,6 +7,7 @@ pub const MAX_VERSION: usize = 16;
 pub const MAX_MODEL: usize = 40;
 pub const MAX_CAPS: usize = 32;
 pub const MAX_CAP_LEN: usize = 32;
+pub const MAX_INSTALL_ID: usize = 64;
 
 pub fn clean_text(raw: &str, max: usize) -> Option<String> {
     let text = raw.trim();
@@ -46,8 +47,26 @@ impl Device {
                 *slot = Some(value);
             }
         }
+        if let Some(id) = hello.get("installId").and_then(Value::as_str).filter(|s| install_id_ok(s)) {
+            self.install_id = Some(id.to_owned());
+        }
         *self != before
     }
+
+    pub fn same_phone(&self, other: &Device) -> bool {
+        fn filled(v: &Option<String>) -> Option<&str> {
+            v.as_deref().filter(|s| !s.is_empty())
+        }
+        if filled(&self.install_id).is_some_and(|id| filled(&other.install_id) == Some(id)) {
+            return true;
+        }
+        let name = self.name.trim();
+        !name.is_empty() && name.eq_ignore_ascii_case(other.name.trim()) && filled(&self.model).is_some_and(|m| filled(&other.model).is_some_and(|o| o.eq_ignore_ascii_case(m)))
+    }
+}
+
+pub fn install_id_ok(s: &str) -> bool {
+    (8..=MAX_INSTALL_ID).contains(&s.len()) && s.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'-' || b == b'_')
 }
 
 impl Devices {
@@ -55,5 +74,14 @@ impl Devices {
         if self.update(id, |d| d.apply_hello(hello)) {
             self.save();
         }
+    }
+
+    pub fn first_info(&self, id: &str) -> bool {
+        self.find(id).is_some_and(|d| d.model.is_none() && d.install_id.is_none())
+    }
+
+    pub fn replaced_by(&self, id: &str) -> Vec<String> {
+        let Some(me) = self.find(id) else { return Vec::new() };
+        self.list().iter().filter(|o| o.device_id != id && o.paired_at <= me.paired_at && me.same_phone(o)).map(|o| o.device_id.clone()).collect()
     }
 }

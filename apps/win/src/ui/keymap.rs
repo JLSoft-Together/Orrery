@@ -221,6 +221,14 @@ mod tests {
     }
 
     #[test]
+    fn palette_is_ctrl_k_outside_the_terminal_and_ctrl_shift_k_inside_it() {
+        let b = Bindings::default();
+        assert_eq!(command_keystroke(&b, "paletteTerm", false).as_deref(), Some("ctrl-shift-k"));
+        assert!(reaches_terminal(&b, "palette", false));
+        assert!(!reaches_terminal(&b, "paletteTerm", false));
+    }
+
+    #[test]
     fn rebinding_changes_the_keystroke() {
         let mut b = Bindings::default();
         assert!(b.set_binding("wsNotes", &["Ctrl", "Shift", "N"], false).ok);

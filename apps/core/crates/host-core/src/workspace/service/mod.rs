@@ -33,6 +33,7 @@ pub mod run_pick;
 pub mod summary;
 pub mod telegram;
 pub mod text;
+pub mod ui_sync;
 
 pub use index::CallerPane;
 pub use io::{HostIo, PaneLink, PanePlace, ServiceIo, ShellExit, TermInfo};
@@ -301,3 +302,5 @@ mod tests_p55;
 mod tests_phone;
 #[cfg(test)]
 mod tests_requests;
+#[cfg(test)]
+mod tests_ui;

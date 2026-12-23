@@ -107,13 +107,14 @@ class PairViewModelTest {
     }
 
     @Test
-    fun codeTabTrimsAndIgnoresBlankInput() = runTest {
+    fun pastedLinkIsParsedAndBadTextNeverPairs() = runTest {
         val gateway = FakeGateway().apply { failure = PairFailure.BadQr }
         val vm = PairViewModel(gateway, null)
-        vm.submitCode("   ")
+        assertFalse(vm.submitPaste("   "))
+        assertFalse(vm.submitPaste(" orrery://pair?a=1&b=2 "))
         assertTrue(gateway.codes.isEmpty())
-        vm.submitCode(" orrery://pair?a=1&b=2 ")
-        assertEquals(listOf("orrery://pair?a=1&b=2"), gateway.codes)
+        assertTrue(vm.submitPaste(" Link: orrery-remote://pair?q=eyJhIjoxfQ%3D%3D "))
+        assertEquals(listOf("eyJhIjoxfQ=="), gateway.codes)
         assertEquals(PairFailure.BadQr, vm.state.value.failure)
     }
 }

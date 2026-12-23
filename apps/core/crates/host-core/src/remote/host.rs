@@ -100,6 +100,10 @@ impl Host for CoreHost {
         }
     }
 
+    fn wake(&self, pane: &str) -> bool {
+        self.core().is_some_and(|c| !c.workspace_service().wake(&[pane.to_owned()]).is_empty())
+    }
+
     fn pty(&self) -> Option<PtyEndpoint> {
         let ep = self.core()?.pty.endpoint().ok()?;
         Some(PtyEndpoint { url: ep.url, protocol: ep.protocol })
@@ -111,6 +115,8 @@ impl Host for CoreHost {
         let list = args.as_array().map_or(&[][..], Vec::as_slice);
         let raw = if crate::preview::ipc::handles(channel) {
             crate::preview::ipc::dispatch(&core, owner, channel, list)
+        } else if crate::adopt::handles(channel) {
+            Ok(crate::adopt::dispatch(&core, crate::adopt::plan::Origin::Phone, list))
         } else {
             core.call_inside(channel, args.clone())
         };

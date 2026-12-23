@@ -53,9 +53,12 @@ fun MonitorTabContent(
             onRetry = viewModel::retry,
             onSubmitRename = viewModel::submitRename,
             onDismissRename = viewModel::dismissRename,
+            onAdopt = viewModel::openAdopt,
         )
     }
     MonitorScreen(state, now, actions, modifier, snackbar, topBar)
+    val adopt by viewModel.adopt.collectAsStateWithLifecycle()
+    AdoptSheetHost(adopt, viewModel.adoptActions)
 }
 
 @Composable
@@ -76,5 +79,8 @@ fun SessionDetailContent(
         onDismissRename = viewModel::dismissRename,
         modifier = modifier,
         snackbar = snackbar,
+        onAdopt = viewModel::openAdopt,
     )
+    val adopt by viewModel.adopt.collectAsStateWithLifecycle()
+    AdoptSheetHost(adopt, viewModel.adoptActions)
 }

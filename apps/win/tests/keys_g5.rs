@@ -5,6 +5,7 @@ use gpui::{Entity, TestAppContext, VisualTestContext};
 use orrery_win::app::keymap::{is_mac, shortcut_rows_for, stored};
 use orrery_win::ui::keymap::{command_keystroke, reaches_terminal};
 use orrery_win::app::keymap_cmd::NO_OP;
+use orrery_win::features::workspace::layout::MAX_GROUPS;
 use orrery_win::app::root::{Page, Root};
 use orrery_win::app::settings_win::{open_settings, shortcut_items};
 use orrery_win::ui::kit::KeyInput;
@@ -54,11 +55,11 @@ fn ctrl_alt_g_adds_a_group_until_the_max(cx: &mut TestAppContext) {
     cx.simulate_keystrokes("ctrl-alt-g");
     cx.run_until_parked();
     assert_eq!(groups(&root, cx), start + 1);
-    for _ in 0..6 {
+    for _ in 0..=MAX_GROUPS {
         cx.simulate_keystrokes("ctrl-alt-g");
         cx.run_until_parked();
     }
-    assert_eq!(groups(&root, cx), 4);
+    assert_eq!(groups(&root, cx), MAX_GROUPS);
     assert!(!toasts(&root, cx).is_empty(), "max reached tells the owner");
 }
 

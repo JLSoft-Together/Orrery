@@ -2,14 +2,18 @@ use serde::{Deserialize, Serialize};
 
 pub const LAYOUTS_MAX: usize = 20;
 pub const NAME_MAX: usize = 60;
-pub const GROUPS_MAX: usize = 4;
+pub const GROUPS_MAX: usize = 16;
 pub const TABS_MAX: usize = 24;
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "camelCase")]
 pub enum SavedTab {
     Session { id: String },
-    Shell { cwd: Option<String> },
+    Shell {
+        cwd: Option<String>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        name: Option<String>,
+    },
     Changes { repo: String },
     Files { root: String },
     Log { repo: String },
@@ -23,11 +27,13 @@ pub struct SavedGroup {
     pub tabs: Vec<SavedTab>,
     pub active: usize,
     pub weight: f32,
+    pub below: bool,
+    pub height: f32,
 }
 
 impl Default for SavedGroup {
     fn default() -> Self {
-        SavedGroup { tabs: Vec::new(), active: 0, weight: 1.0 }
+        SavedGroup { tabs: Vec::new(), active: 0, weight: 1.0, below: false, height: 1.0 }
     }
 }
 
@@ -58,13 +64,28 @@ impl SavedLayout {
         }
         let kept: Vec<bool> = self.groups.iter().map(|g| !g.tabs.is_empty()).collect();
         self.focused = shifted(self.focused, &kept);
+        let mut lifted = None;
+        for g in &mut self.groups {
+            if g.tabs.is_empty() {
+                lifted = if g.below { lifted } else { Some(g.weight) };
+            } else if let Some(w) = lifted.take().filter(|_| g.below) {
+                g.below = false;
+                g.weight = w;
+            }
+        }
         self.groups.retain(|g| !g.tabs.is_empty());
+        if let Some(first) = self.groups.first_mut() {
+            first.below = false;
+        }
         self.groups.truncate(GROUPS_MAX);
         for g in &mut self.groups {
             g.tabs.truncate(TABS_MAX);
             g.active = g.active.min(g.tabs.len().saturating_sub(1));
             if !g.weight.is_finite() || g.weight <= 0.0 {
                 g.weight = 1.0;
+            }
+            if !g.height.is_finite() || g.height <= 0.0 {
+                g.height = 1.0;
             }
         }
         self.focused = self.focused.min(self.groups.len().saturating_sub(1));
@@ -99,7 +120,7 @@ mod tests {
     use super::*;
 
     fn layout(name: &str) -> SavedLayout {
-        SavedLayout { name: name.into(), groups: vec![SavedGroup { tabs: vec![SavedTab::Shell { cwd: None }], active: 5, weight: f32::NAN }], focused: 3 }
+        SavedLayout { name: name.into(), groups: vec![SavedGroup { tabs: vec![SavedTab::Shell { cwd: None, name: None }], active: 5, weight: f32::NAN, ..Default::default() }], focused: 3 }
     }
 
     #[test]
@@ -109,15 +130,15 @@ mod tests {
         let list: Vec<SavedTab> = serde_json::from_str(r#"[{"kind":"log","repo":"/r"},{"kind":"future","x":1},{"kind":"shell","cwd":null}]"#).unwrap_or_default();
         assert_eq!(list.len(), 3);
         assert_eq!(list[1], SavedTab::Unknown);
-        let l = SavedLayout { name: "a".into(), groups: vec![SavedGroup { tabs: list, active: 1, weight: 1.0 }], focused: 0 }.sanitized();
+        let l = SavedLayout { name: "a".into(), groups: vec![SavedGroup { tabs: list, active: 1, ..Default::default() }], focused: 0 }.sanitized();
         assert_eq!(l.tab_count(), 2);
         assert_eq!(l.groups[0].active, 1);
     }
 
     #[test]
     fn dropped_tabs_and_groups_keep_the_same_tab_active() {
-        let sh = |c: &str| SavedTab::Shell { cwd: Some(c.into()) };
-        let group = |tabs, active| SavedGroup { tabs, active, weight: 1.0 };
+        let sh = |c: &str| SavedTab::Shell { cwd: Some(c.into()), name: None };
+        let group = |tabs, active| SavedGroup { tabs, active, ..Default::default() };
         let l = SavedLayout { name: "a".into(), groups: vec![group(vec![SavedTab::Unknown], 0), group(vec![SavedTab::Unknown, sh("a"), sh("b")], 1)], focused: 1 }.sanitized();
         assert_eq!((l.groups.len(), l.focused), (1, 0));
         assert_eq!(l.groups[0].tabs[l.groups[0].active], sh("a"));

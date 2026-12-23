@@ -2869,4 +2869,114 @@ class AppLocalizationsVi extends AppLocalizations {
   @override
   String get errRoleDenied =>
       'Quyền của điện thoại này không cho phép thao tác này';
+
+  @override
+  String get adoptTag => 'Ngoài Orrery';
+
+  @override
+  String get adoptButton => 'Mở trong Orrery';
+
+  @override
+  String get adoptTitleIdle => 'Mở trong Orrery?';
+
+  @override
+  String get adoptTitleBusy => 'Mở trong Orrery khi rảnh?';
+
+  @override
+  String get adoptTitleAsking => 'Trả lời ở terminal ngoài trước';
+
+  @override
+  String get adoptTitleGone => 'Mở trong Orrery?';
+
+  @override
+  String get adoptBodyIdle =>
+      'Orrery sẽ đóng agent ở terminal ngoài rồi mở lại đúng session đó trong pane Orrery. Lịch sử giữ nguyên.';
+
+  @override
+  String get adoptBodyBusy =>
+      'Agent đang chạy. Orrery chờ tới khi agent rảnh, rồi mới đóng ở terminal ngoài và mở lại session trong pane. Lịch sử giữ nguyên.';
+
+  @override
+  String get adoptBodyAsking =>
+      'Agent đang chờ câu trả lời. Hãy trả lời ở terminal ngoài trước. Orrery không đóng khi còn câu hỏi.';
+
+  @override
+  String get adoptBodyGone =>
+      'Agent đã thoát ở terminal ngoài. Orrery mở thẳng session trong pane. Lịch sử giữ nguyên.';
+
+  @override
+  String get adoptConfirmIdle => 'Đóng và mở';
+
+  @override
+  String get adoptConfirmBusy => 'Chờ rồi mở';
+
+  @override
+  String get adoptConfirmAsking => 'Chờ rồi mở';
+
+  @override
+  String get adoptConfirmGone => 'Mở';
+
+  @override
+  String get adoptStageWaiting => 'Đang chờ agent rảnh';
+
+  @override
+  String get adoptStageAsking => 'Đang chờ câu trả lời ở terminal ngoài';
+
+  @override
+  String get adoptStageStopping => 'Đang đóng agent ở terminal ngoài';
+
+  @override
+  String get adoptStageOpen => 'Đã mở pane trên máy tính';
+
+  @override
+  String get adoptStageFailed => 'Không mở được trong Orrery';
+
+  @override
+  String get adoptStageCanceled => 'Đã huỷ';
+
+  @override
+  String get adoptWaitingHint =>
+      'Chưa đóng gì cho tới khi agent rảnh. Có thể ẩn bảng này và dùng app tiếp.';
+
+  @override
+  String get adoptOpenedHint =>
+      'Session đang chạy trong pane Orrery. Chat, trả lời và thông báo dùng như thường.';
+
+  @override
+  String get adoptCancel => 'Huỷ';
+
+  @override
+  String get adoptClose => 'Đóng';
+
+  @override
+  String get adoptHide => 'Ẩn';
+
+  @override
+  String get adoptErrInPane => 'Session này đã nằm trong pane Orrery';
+
+  @override
+  String get adoptErrChanged =>
+      'Session đã mất hoặc đã đổi. Xem lại danh sách rồi thử lại';
+
+  @override
+  String get adoptErrNoResume => 'Session này không mở lại được trong Orrery';
+
+  @override
+  String get adoptErrSelf =>
+      'Agent này đang chạy chính Orrery nên không đóng được';
+
+  @override
+  String get adoptErrUnavailable => 'Hãy mở cửa sổ Orrery trên máy tính trước';
+
+  @override
+  String get adoptErrNewTurn => 'Có turn mới bắt đầu. Thử lại khi agent rảnh';
+
+  @override
+  String get adoptErrTimeout => 'Agent bận quá 30 phút. Đã dừng chờ';
+
+  @override
+  String get adoptErrStuck => 'Agent không thoát trong 10 giây';
+
+  @override
+  String get adoptErrStopping => 'Đang đóng rồi, không huỷ được nữa';
 }

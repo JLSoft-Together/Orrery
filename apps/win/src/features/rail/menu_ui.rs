@@ -40,6 +40,7 @@ impl RailView {
             needs: crate::vm::tree::session_status(term).needs_owner(),
             snoozed: local && vm.is_snoozed(&r.id),
             has_cwd: term.cwd.as_deref().is_some_and(|c| !c.is_empty()),
+            external: local && self.external.contains(&r.id),
         })
     }
 
@@ -75,6 +76,7 @@ impl RailView {
         let id = id.to_owned();
         match item {
             MenuItem::Open => self.open(id, cx),
+            MenuItem::OpenInOrrery => cx.emit(RailEvent::Adopt(id)),
             MenuItem::Rename => self.start_edit(&id, false, window, cx),
             MenuItem::Note => self.start_edit(&id, true, window, cx),
             MenuItem::Pin | MenuItem::Unpin => {
@@ -103,6 +105,7 @@ impl RailView {
                 }
             }
             MenuItem::SplitRight => cx.emit(RailEvent::Regroup(RegroupOp::SplitBeside(id))),
+            MenuItem::SplitDown => cx.emit(RailEvent::Regroup(RegroupOp::SplitBelow(id))),
             MenuItem::MoveTo(g) => cx.emit(RailEvent::Regroup(RegroupOp::MoveTo { id, group: usize::from(g) })),
             MenuItem::MoveOut => cx.emit(RailEvent::Regroup(RegroupOp::Detach(id))),
             MenuItem::CloseOthers => {
@@ -113,7 +116,7 @@ impl RailView {
             }
             MenuItem::ShowInOrbit => cx.emit(RailEvent::ShowInOrbit(id)),
             MenuItem::ClosePane | MenuItem::Remove => cx.emit(RailEvent::CloseSession(id)),
-            MenuItem::SplitDown | MenuItem::MoveToNone | MenuItem::Fork | MenuItem::Telegram => {}
+            MenuItem::MoveToNone | MenuItem::Fork | MenuItem::Telegram => {}
         }
         cx.notify();
     }

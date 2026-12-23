@@ -2,5 +2,17 @@
 <resources>
     <string name="pair_camera_rationale">Orrery Remote cần camera để quét mã QR ghép nối. Hình ảnh chỉ ở trên điện thoại này.</string>
     <string name="pair_camera_allow">Cho phép camera</string>
-    <string name="pair_camera_unavailable">Điện thoại này không có camera. Hãy nhập mã ghép nối.</string>
+    <string name="pair_camera_settings">Mở cài đặt camera</string>
+    <string name="pair_camera_unavailable">Điện thoại này không có camera. Hãy dán link ghép.</string>
+    <string name="pair_scan_button">Quét mã</string>
+    <string name="pair_paste_open">Không quét được? Dán link ghép</string>
+    <string name="pair_paste_title">Dán link ghép</string>
+    <string name="pair_paste_hint">Trên máy tính bấm Ghép điện thoại, rồi bấm Copy link ghép.</string>
+    <string name="pair_paste_field">Link ghép</string>
+    <string name="pair_paste_from_clipboard">Dán từ bộ nhớ tạm</string>
+    <string name="pair_paste_invalid">Đây không phải link ghép. Copy lại trên máy tính.</string>
+    <string name="pair_notify_title">Đã ghép</string>
+    <string name="pair_notify_body">Bật thông báo để biết ngay khi agent cần trả lời.</string>
+    <string name="pair_notify_allow">Bật thông báo</string>
+    <string name="pair_notify_later">Để sau</string>
 </resources>

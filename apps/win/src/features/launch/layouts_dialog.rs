@@ -73,7 +73,7 @@ mod tests {
     use crate::vm::layouts::{SavedGroup, SavedTab};
 
     fn layout(name: &str) -> SavedLayout {
-        SavedLayout { name: name.into(), groups: vec![SavedGroup { tabs: vec![SavedTab::Shell { cwd: None }], active: 0, weight: 1.0 }], focused: 0 }
+        SavedLayout { name: name.into(), groups: vec![SavedGroup { tabs: vec![SavedTab::Shell { cwd: None, name: None }], active: 0, ..Default::default() }], focused: 0 }
     }
 
     #[test]

@@ -216,6 +216,30 @@ Function OrreryDetectLegacy
   ${EndIf}
 FunctionEnd
 
+Function OrreryRemoveTauriLeftovers
+  Push $0
+  Push $1
+  Push $2
+  StrCpy $0 $INSTDIR
+  StrCpy $1 $0 1 -1
+  ${If} $1 == "\"
+    StrCpy $0 $0 -1
+  ${EndIf}
+  StrLen $1 $0
+  ${If} $1 >= 4
+  ${AndIf} $0 == $OrreryLegacyDir
+    System::Call 'kernel32::GetFileAttributesW(w "$0\web") i .r1'
+    IntOp $2 $1 & 0x410
+    ${If} $2 = 0x10
+      DetailPrint "Removing the Tauri web UI from $0\web"
+      RMDir /r "$0\web"
+    ${EndIf}
+  ${EndIf}
+  Pop $2
+  Pop $1
+  Pop $0
+FunctionEnd
+
 Function OrreryRemoveLegacy
   ${If} $OrreryLegacyDir == ""
     Return
@@ -226,6 +250,7 @@ Function OrreryRemoveLegacy
   ${If} $OrreryExit == "0"
     StrCpy $OrreryLegacyResult "removed"
     Delete "$OrreryLegacyUninst"
+    Call OrreryRemoveTauriLeftovers
   ${Else}
     StrCpy $OrreryLegacyResult "failed $OrreryExit"
   ${EndIf}

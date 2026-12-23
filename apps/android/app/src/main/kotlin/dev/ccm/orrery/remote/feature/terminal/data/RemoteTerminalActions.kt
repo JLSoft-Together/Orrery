@@ -5,6 +5,7 @@ import dev.ccm.orrery.remote.remote.command.CommandResult
 import dev.ccm.orrery.remote.remote.command.MachineCommands
 import dev.ccm.orrery.remote.remote.command.sendKeys
 import dev.ccm.orrery.remote.remote.command.sendMenuChoice
+import dev.ccm.orrery.remote.remote.command.wakePane
 import dev.ccm.orrery.remote.remote.wire.RemoteCommandException
 
 class RemoteTerminalActions(private val commands: (machineId: String) -> MachineCommands) : TerminalActions {
@@ -14,6 +15,10 @@ class RemoteTerminalActions(private val commands: (machineId: String) -> Machine
 
     override suspend fun sendMenuChoice(machineId: String, paneKey: String, sig: String, index: Int) {
         commands(machineId).sendMenuChoice(paneKey, sig, index).orThrow()
+    }
+
+    override suspend fun wake(machineId: String, paneKey: String) {
+        commands(machineId).wakePane(paneKey).orThrow()
     }
 }
 

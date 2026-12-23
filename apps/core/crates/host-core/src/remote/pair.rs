@@ -110,6 +110,13 @@ impl Pairing {
         *lock(&self.ended)
     }
 
+    pub fn succeed(&self) {
+        let slot = lock(&self.slot);
+        if slot.is_none() {
+            *lock(&self.ended) = Some("paired");
+        }
+    }
+
     pub fn armed(&self) -> watch::Receiver<Armed> {
         self.armed.subscribe()
     }
@@ -309,5 +316,6 @@ pub async fn run(ctx: Arc<Ctx>, mut link: Link, msg1: Vec<u8>, deadline: Instant
     sec.json(&reply).await;
     sec.close(CLOSE_NORMAL, "paired").await;
     ctx.paired(&link, &paired.device_id, &name);
+    ctx.pairing.succeed();
     ctx.changed();
 }

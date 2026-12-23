@@ -1,4 +1,5 @@
 use super::button::{ButtonSize, TEXT_CONTRAST, ButtonState, frame, paint};
+use super::e2e::{e2e_id, mark};
 use super::surface::{control_shadow, native_look, own_radius};
 use super::text::{Tone, icon};
 use crate::ui::icons::Icon;
@@ -22,8 +23,10 @@ pub fn button(id: impl Into<ElementId>, ic: Option<Icon>, label: impl Into<Share
 
 pub fn button_sized(id: impl Into<ElementId>, ic: Option<Icon>, label: impl Into<SharedString>, kind: ButtonKind, size: ButtonSize, enabled: bool, cx: &App) -> Stateful<Div> {
     let p = paint(kind, if enabled { ButtonState::Default } else { ButtonState::Disabled }, theme(cx));
+    let (id, label) = (id.into(), label.into());
+    let node = mark(e2e_id("button", &id.to_string()), "button").label(label.clone()).enabled(enabled);
     let b = live(frame(size, &p, false, ic.is_some(), cx).id(id), kind, enabled, cx);
-    b.children(ic.map(|i| icon(i, Tone::Tertiary, cx).size(size.icon()).text_color(p.ink))).child(label.into())
+    b.children(ic.map(|i| icon(i, Tone::Tertiary, cx).size(size.icon()).text_color(p.ink))).child(label).children(node)
 }
 
 pub fn icon_button(id: impl Into<ElementId>, ic: Icon, cx: &App) -> Stateful<Div> {
@@ -32,7 +35,9 @@ pub fn icon_button(id: impl Into<ElementId>, ic: Icon, cx: &App) -> Stateful<Div
 
 pub fn icon_button_sized(id: impl Into<ElementId>, ic: Icon, size: ButtonSize, cx: &App) -> Stateful<Div> {
     let p = paint(ButtonKind::Ghost, ButtonState::Default, theme(cx));
-    live(frame(size, &p, true, true, cx).id(id), ButtonKind::Ghost, true, cx).child(icon(ic, Tone::Tertiary, cx).size(size.icon()))
+    let id = id.into();
+    let node = mark(e2e_id("button", &id.to_string()), "button");
+    live(frame(size, &p, true, true, cx).id(id), ButtonKind::Ghost, true, cx).child(icon(ic, Tone::Tertiary, cx).size(size.icon())).children(node)
 }
 
 fn live(b: Stateful<Div>, kind: ButtonKind, enabled: bool, cx: &App) -> Stateful<Div> {

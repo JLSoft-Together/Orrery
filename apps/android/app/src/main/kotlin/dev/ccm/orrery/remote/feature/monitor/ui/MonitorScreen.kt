@@ -68,6 +68,7 @@ class MonitorActions(
     val onRetry: () -> Unit,
     val onSubmitRename: (String) -> Unit,
     val onDismissRename: () -> Unit,
+    val onAdopt: (MonitorSession) -> Unit = {},
 )
 
 @Composable
@@ -169,7 +170,7 @@ private fun MonitorList(
                     OrreryCard(padding = PaddingValues(0.dp)) {
                         Column {
                             group.sessions.forEachIndexed { index, s ->
-                                SessionRow(s, nowMillis, first = index == 0, onClick = { actions.onOpenDetail(s) }, onLongClick = { actions.onAskRename(s) })
+                                SessionRow(s, nowMillis, first = index == 0, onClick = { actions.onOpenDetail(s) }, onLongClick = { actions.onAskRename(s) }, external = s.terminalId in state.external)
                             }
                         }
                     }
@@ -186,7 +187,14 @@ private fun MonitorList(
                     }
                 } else {
                     items(shown, key = { it.terminalId }) { s ->
-                        SessionCard(s, nowMillis, onClick = { actions.onOpenDetail(s) }, onLongClick = { actions.onAskRename(s) })
+                        SessionCard(
+                            s,
+                            nowMillis,
+                            onClick = { actions.onOpenDetail(s) },
+                            onLongClick = { actions.onAskRename(s) },
+                            external = s.terminalId in state.external,
+                            onAdopt = if (state.adoptable(s.terminalId)) ({ actions.onAdopt(s) }) else null,
+                        )
                     }
                 }
             }

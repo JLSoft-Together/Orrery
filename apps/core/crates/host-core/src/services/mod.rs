@@ -167,6 +167,7 @@ impl Services {
             auto::start_remote(core);
             auto::start_update(core);
             crate::bug_report::nudge::start(core);
+            crate::adopt::install(core);
         }
         svc.toasts.on_action(Some(actions::sink()));
         let vm = core.vm();

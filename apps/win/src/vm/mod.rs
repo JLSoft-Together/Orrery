@@ -1,3 +1,4 @@
+pub mod adopt;
 pub mod away;
 pub mod board;
 pub mod bug_report;
@@ -5,6 +6,7 @@ pub mod cache;
 pub mod channels;
 pub mod clash;
 pub mod cmd_history;
+pub mod connect;
 pub mod agent_jobs;
 pub mod commands;
 pub mod comments;
@@ -13,10 +15,13 @@ pub mod core_env;
 pub mod core_feed;
 #[cfg(feature = "host")]
 pub mod core_source;
+#[cfg(feature = "host")]
+pub mod pane_link_core;
 pub mod ctx_meter;
 pub mod custom_theme;
 pub mod dev_core;
 pub mod devices;
+pub mod devices_caption;
 pub mod devices_conn;
 pub mod devices_data;
 pub mod devices_merge;
@@ -79,6 +84,7 @@ pub mod image_load;
 pub mod launch;
 pub mod launch_prefs;
 pub mod layouts;
+pub mod legacy_seed;
 pub mod local_fetch;
 pub mod machines;
 pub mod marks;

@@ -34,7 +34,7 @@
   "x5.wt.count": "{count} different files",
   "x5.wt.countCut": "First {count} different files, the list is cut",
   "x5.wt.legend": "Lines with - are in the target now. Lines with + will be written into it.",
-  "x5.wt.onlyTarget": "This file exists only in the target. Taking it from the source is not possible.",
+  "x5.wt.onlyTarget": "This file exists only in the target. Taking it deletes it there, staged, not committed.",
   "x5.wt.take": "Overwrite in {branch}",
   "x5.wt.taken": "Written to target, staged, not committed",
   "x5.wt.tooLarge": "The diff is too large to preview, so it cannot be taken here.",
@@ -46,5 +46,16 @@
   "x5.wt.err.unknown": "Unknown branch or repo.",
   "x5.wt.err.denied": "Orrery has no access to this folder.",
   "x5.wt.err.unavailable": "The core is not available.",
-  "x5.wt.err.failed": "Git failed."
+  "x5.wt.err.failed": "Git failed.",
+  "x5.wt.takeDelete": "Delete in {branch}",
+  "x5.wt.deleted": "Deleted in target, staged, not committed",
+  "x5.wt.undo": "Undo",
+  "x5.wt.undoHint": "Puts the target file back exactly as it was. Available until Orrery quits, and only while the file stays as taken.",
+  "x5.wt.undoHintDeletes": "Removes the file again. It is deleted for good, not sent to the Recycle Bin, but the branch you took it from still has it. Available until Orrery quits, and only while the file stays as taken.",
+  "x5.wt.undone": "Undone, the target file is back as before",
+  "x5.wt.undo.err.changed": "Not undone: the file changed after the take. Nothing was written, your edits are kept.",
+  "x5.wt.undo.err.expired": "Not undone: this undo is gone (Orrery restarted or the file was taken again).",
+  "x5.wt.undo.err.stale": "Not undone: a commit or branch switch happened after the take. Nothing was written.",
+  "x5.wt.err.skipWorktree": "Not written: the target file is marked skip-worktree, so git hides its local changes. Clear the flag first.",
+  "x5.wt.err.assumeUnchanged": "Not written: the target file is marked assume-unchanged, so git hides its local changes. Clear the flag first."
 }

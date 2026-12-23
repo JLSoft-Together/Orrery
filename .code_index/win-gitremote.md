@@ -15,7 +15,7 @@ Con của `win-git.md`. Dùng lại kênh core có sẵn (`ccm:gh-pr`, `ccm:gh-c
 ## Bất biến
 
 - Hộp xác nhận nằm ở core (native, 1 lần): `gh-pr merge` (`ghMerge`), `wt-merge`, `wt-sweep remove` (`wtsweep`, liệt kê lệnh `git worktree remove`). UI win không hiện confirm thứ hai.
-- Xoá worktree: chỉ `wt-sweep remove` (core confirm 1 lần, huỷ thì không chạy gì); không chạy `wt-cleanup run` (thư mục đã mất sau khi xoá, lệnh cleanup của `.orrery/worktree.json` chưa được hỗ trợ). `scan` / `remove` gửi `busy` + `sessions` lấy từ terminal đang mở (`app/git_header.rs::activity`, `WorktreeView::set_activity`) để core gắn lý do `open`. Nút Xoá tắt khi `clean != true` hoặc `eligible == false`.
+- Xoá worktree: với mỗi worktree có nhánh, `data::run_cleanups` gọi `wt-cleanup check`, có lệnh thì `wt-cleanup run` (core hỏi confirm lần đầu, huỷ thì im lặng, lỗi thì Note `cleanup-failed` kèm output và KHÔNG xoá), rồi mới `wt-sweep remove` (confirm 1 lần). `scan` / `remove` gửi `busy` + `sessions` chỉ từ terminal còn sống (`app/git_header.rs::live_activity`, bỏ `ended_at`; `WorktreeView::set_activity`) để core gắn lý do `open`. `WorktreeView::set_activity`) để core gắn lý do `open`. Nút Xoá tắt khi `clean != true` hoặc `eligible == false`.
 - Merge PR chỉ khi `merge_gate == Ready`; `merging` chặn bấm đôi; `cancelled` im lặng.
 - CI refresh theo sự kiện (đổi nhánh, mở panel, nút tải lại, sau merge) hoặc max 1 lần / 60 s qua `ChangesView::load`; không timer riêng. `refresh_if_due` bỏ qua khi pane chưa vẽ lại từ lần tick trước (`drawn`).
 - Repo không phải GitHub / không có remote / core offline: không vẽ chip.
@@ -35,7 +35,7 @@ Con của `win-git.md`. Dùng lại kênh core có sẵn (`ccm:gh-pr`, `ccm:gh-c
 - Tạo PR: core `gh-pr create` không có confirm; nút "Tạo pull request" trong form (hiện đủ head / base / title) là confirm duy nhất, `creating` chặn bấm đôi, lỗi giữ form. Body là TextInput 1 dòng (kit chưa có ô nhiều dòng).
 - Xoá nhánh PR: chỉ khi PR đã đóng / merge; core confirm `ghMerge` 1 lần; huỷ thì im lặng.
 - Watch CI: `gh-ci watch` đúng 1 lần mỗi sha khi CI `pending` (chỉ ở `load_ci`, tức pane đã vẽ), `unwatch` khi CI xong; không timer riêng, refresh vẫn max 1 lần / 60 s.
-- Tạo worktree: `GitSource::add_worktree` ngoài UI thread (cùng đường màn Launch), đường dẫn `worktree_path` cạnh repo, nút Tạo là confirm duy nhất, tên nhánh qua `is_valid_ref_name`.
+- Tạo worktree: `GitSource::add_worktree` ngoài UI thread (cùng đường màn Launch), đường dẫn `worktree_path` cạnh checkout CHÍNH (`ops::main_checkout` = entry đầu của `git worktree list`, đứng trong worktree phụ cũng không bị lồng), nút Tạo là confirm duy nhất, tên nhánh qua `is_valid_ref_name`.
 - `wt-suggest` / `wt-approve`: core confirm 1 lần (`confirmRun`).
 - Esc: popover PR và worktree `track_focus` + `on_key_down("escape")`, đóng cả form / chi tiết đang mở.
 - Chip CI rail chỉ có dữ liệu của nhánh đã mở trong Changes hoặc có event (không polling thêm); chưa có mục menu rail riêng (menu "Xem thay đổi" đã dẫn tới Changes có chip PR / worktree).

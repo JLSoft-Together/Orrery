@@ -8,8 +8,12 @@ pub fn page_title(title: impl Into<SharedString>, cx: &App) -> Div {
     div().flex_none().text_size(S::TITLE).line_height(S::TITLE * 1.25).font_weight(FontWeight::SEMIBOLD).text_color(theme(cx).ink).child(title.into())
 }
 
+pub fn stack() -> Div {
+    div().flex().flex_col().gap(crate::ui::tokens::Space::XL).min_w_0()
+}
+
 pub fn group(title: impl Into<SharedString>, cx: &App) -> Div {
-    div().flex().flex_col().gap(crate::ui::tokens::Space::XL).min_w_0().child(group_title(title, cx))
+    stack().child(group_title(title, cx))
 }
 
 pub fn group_title(title: impl Into<SharedString>, cx: &App) -> Div {

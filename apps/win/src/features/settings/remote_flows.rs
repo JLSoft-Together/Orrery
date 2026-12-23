@@ -1,3 +1,4 @@
+use crate::ui::tokens::parts::SettingsPage as Page;
 use super::super::pages::{AboutInfo, SettingsPage};
 use super::super::view::SettingsView;
 use crate::boot::args::StartOpts;
@@ -236,4 +237,58 @@ fn the_new_link_url_is_dropped_once_used_on_revoke_all_and_on_leaving_the_page(c
     view.update(cx, |s, _| s.remote.created = created());
     view.update(cx, |s, cx| s.set_page(SettingsPage::General, cx));
     view.read_with(cx, |s, _| assert!(s.remote.created.is_none()));
+}
+
+#[gpui::test]
+fn switching_page_or_searching_starts_at_the_top(cx: &mut TestAppContext) {
+    let (view, cx) = open(cx, fake());
+    cx.simulate_resize(gpui::size(Page::COLUMN * 1.4, Page::CRUMB_H * 5.0));
+    cx.run_until_parked();
+    let scrolled = |cx: &mut VisualTestContext| {
+        view.update(cx, |s, cx| {
+            s.scroll.set_offset(gpui::point(gpui::Pixels::ZERO, -Page::CRUMB_H));
+            cx.notify();
+        });
+        cx.run_until_parked();
+        assert_eq!(view.read_with(cx, |s, _| s.scroll.offset().y), -Page::CRUMB_H);
+    };
+    let top = |cx: &mut VisualTestContext| {
+        cx.run_until_parked();
+        assert_eq!(view.read_with(cx, |s, _| s.scroll.offset().y), gpui::Pixels::ZERO);
+    };
+    scrolled(cx);
+    view.update(cx, |s, cx| s.set_page(SettingsPage::Workspace, cx));
+    top(cx);
+    scrolled(cx);
+    view.update(cx, |s, cx| s.set_page(SettingsPage::Workspace, cx));
+    cx.run_until_parked();
+    assert_eq!(view.read_with(cx, |s, _| s.scroll.offset().y), -Page::CRUMB_H);
+    view.update(cx, |s, cx| s.set_query("a", cx));
+    top(cx);
+}
+
+#[gpui::test]
+fn a_paired_phone_name_gets_the_free_width_of_its_row(cx: &mut TestAppContext) {
+    let (_view, cx) = open(cx, fake());
+    cx.simulate_resize(gpui::size(Page::COLUMN * 1.7, Page::COLUMN * 8.0));
+    cx.run_until_parked();
+    let name = cx.debug_bounds("w10-phone-name-0").expect("name cell");
+    assert!(name.size.width >= Page::PHONE_NAME_MIN, "{:?}", name.size.width);
+}
+
+#[gpui::test]
+fn a_long_access_log_starts_short_and_opens_on_click(cx: &mut TestAppContext) {
+    let log: Vec<Value> = (0..12).map(|i| json!({ "at": 100 + i * 100_000, "ip": format!("203.0.113.{i}"), "via": "relay", "dev": format!("d{i}"), "device": format!("Phone {i}"), "result": "ok", "why": "session" })).collect();
+    let f = fake();
+    f.set(GUARD, json!({ "ok": true, "state": { "blocked": [], "trusted": [], "rev": 1, "log": log } }));
+    let (view, cx) = open(cx, f);
+    cx.simulate_resize(gpui::size(Page::COLUMN * 1.7, Page::COLUMN * 8.0));
+    view.update(cx, |s, cx| s.set_tab("security", cx));
+    cx.run_until_parked();
+    assert!(cx.debug_bounds("w10-log-4").is_some());
+    assert!(cx.debug_bounds("w10-log-5").is_none());
+    let at = cx.debug_bounds("w10-log-all").expect("toggle").center();
+    cx.simulate_click(at, gpui::Modifiers::none());
+    cx.run_until_parked();
+    assert!(cx.debug_bounds("w10-log-11").is_some());
 }

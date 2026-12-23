@@ -164,28 +164,40 @@ fn stage_and_hash(src: &Path, dst: &Path) -> Result<(String, [u8; 64]), UpdateEr
     Ok((hex(sha.finish().as_ref()), digest))
 }
 
-pub fn verify_and_stage(pubkey: &str, signature: &str, sha256: Option<&str>, src: &Path, expected_name: &str, dst: &Path) -> Result<(), UpdateError> {
-    let pk = parse_pubkey(pubkey)?;
-    let sig = parse_signature(signature)?;
+fn stage_checked(sha256: Option<&str>, src: &Path, dst: &Path, then: impl FnOnce(&[u8; 64]) -> Result<(), UpdateError>) -> Result<(), UpdateError> {
     let expected = sha256.and_then(normalize_sha).ok_or(UpdateError::ShaMissing)?;
     if std::fs::symlink_metadata(dst).is_ok() {
         return Err(UpdateError::Io);
     }
-    let result = stage_and_hash(src, dst).and_then(|(sha, blake)| {
-        if sha != expected {
-            return Err(UpdateError::ShaMismatch);
-        }
-        check(&pk, &sig, &blake)?;
+    let result = stage_and_hash(src, dst).and_then(|(sha, blake)| if sha == expected { then(&blake) } else { Err(UpdateError::ShaMismatch) });
+    if result.is_err() {
+        let _ = std::fs::remove_file(dst);
+    }
+    result
+}
+
+pub fn verify_and_stage(pubkey: &str, signature: &str, sha256: Option<&str>, src: &Path, expected_name: &str, dst: &Path) -> Result<(), UpdateError> {
+    let pk = parse_pubkey(pubkey)?;
+    let sig = parse_signature(signature)?;
+    stage_checked(sha256, src, dst, |blake| {
+        check(&pk, &sig, blake)?;
         if sig.trusted_file() == Some(expected_name) {
             Ok(())
         } else {
             Err(UpdateError::BadName)
         }
-    });
-    if result.is_err() {
-        let _ = std::fs::remove_file(dst);
+    })
+}
+
+pub fn stage_sha_only(sha256: Option<&str>, src: &Path, dst: &Path) -> Result<(), UpdateError> {
+    stage_checked(sha256, src, dst, |_| Ok(()))
+}
+
+pub fn verify_package(pubkey: Option<&str>, signature: &str, sha256: Option<&str>, src: &Path, expected_name: &str, dst: &Path) -> Result<(), UpdateError> {
+    match pubkey {
+        Some(key) => verify_and_stage(key, signature, sha256, src, expected_name, dst),
+        None => stage_sha_only(sha256, src, dst),
     }
-    result
 }
 
 pub fn choose_key<'a>(channel: Channel, preview: Option<&'a str>, stable: Option<&'a str>, generic: Option<&'a str>) -> Result<&'a str, UpdateError> {

@@ -73,6 +73,16 @@ pub fn attach_board(apps: &mut [ReleaseApp], v: &Value) {
     }
 }
 
+pub fn log_text(line: &Value) -> Option<&str> {
+    line.as_str().or_else(|| line.get("text").and_then(Value::as_str))
+}
+
+pub fn last_log_line(lines: &[Value]) -> String {
+    lines.iter().rev().filter_map(log_text).map(str::trim).find(|t| !t.is_empty()).unwrap_or("").chars().take(160).collect()
+}
+
+const BACKLOG_MAX: usize = 64;
+
 pub fn can_build(app: Option<&ReleaseApp>, variant: &str) -> bool {
     app.is_some_and(|a| a.green && (variant == "release" || a.variants.iter().any(|v| v == variant)))
 }
@@ -91,11 +101,12 @@ pub struct ReleaseSheet {
     pub session: Option<String>,
     pub error: Option<String>,
     stage: Stage,
+    backlog: Vec<Value>,
 }
 
 impl ReleaseSheet {
     pub fn new(root: String) -> ReleaseSheet {
-        ReleaseSheet { root, apps: Vec::new(), app: 0, variant: "release", session: None, error: None, stage: Stage::Plan }
+        ReleaseSheet { root, apps: Vec::new(), app: 0, variant: "release", session: None, error: None, stage: Stage::Plan, backlog: Vec::new() }
     }
 
     pub fn current(&self) -> Option<&ReleaseApp> {
@@ -112,6 +123,45 @@ impl ReleaseSheet {
             t(cx, "set.cancel"),
             call,
         )
+    }
+
+    fn handle(&mut self, p: &Value, cx: &App) -> Step {
+        let Some(sid) = self.session.clone() else { return Step::Nothing };
+        let mine = |v: &Value| str_of(v, "sessionId") == Some(sid.as_str());
+        match str_of(p, "type") {
+            Some("log") if mine(p) => Step::Progress(None, SharedString::from(last_log_line(list_of(p, "lines")))),
+            Some("session") if str_of(&p["session"], "id") == Some(sid.as_str()) => {
+                let state = str_of(&p["session"], "state").unwrap_or("").to_owned();
+                let frac = num_of(&p["session"], "progress").map(|f| f as f32);
+                if matches!(state.as_str(), "done" | "stopped" | "failed" | "exited") {
+                    self.session = None;
+                    self.backlog.clear();
+                    return Step::Seq(vec![Step::Progress(frac, t_args(cx, "release.state", &[("state", state)])), Step::Reload]);
+                }
+                Step::Progress(frac, t_args(cx, "release.state", &[("state", state)]))
+            }
+            Some("error") if mine(p) => {
+                self.session = None;
+                self.backlog.clear();
+                Step::Seq(vec![Step::Progress(None, SharedString::default()), Step::Note(t_args(cx, "release.failed", &[("error", str_of(&p["error"], "code").unwrap_or("failed").to_owned())]))])
+            }
+            _ => Step::Nothing,
+        }
+    }
+
+    fn adopt(&mut self, sid: String, cx: &App) -> Step {
+        self.session = Some(sid);
+        let mut steps = vec![Step::Progress(None, t(cx, "release.started"))];
+        for p in std::mem::take(&mut self.backlog) {
+            steps.push(self.handle(&p, cx));
+        }
+        Step::Seq(steps)
+    }
+
+    fn fail(&mut self, error: String, cx: &App) -> Step {
+        self.session = None;
+        self.backlog.clear();
+        Step::Seq(vec![Step::Progress(None, SharedString::default()), Step::Note(t_args(cx, "release.failed", &[("error", error)]))])
     }
 }
 
@@ -158,28 +208,14 @@ impl SheetModel for ReleaseSheet {
         &["ccm:run-event"]
     }
     fn event(&mut self, ev: &ChannelEvent, cx: &App) -> Step {
-        let p = &ev.payload;
-        let Some(sid) = self.session.clone() else { return Step::Nothing };
-        match str_of(p, "type") {
-            Some("log") if str_of(p, "sessionId") == Some(sid.as_str()) => {
-                let last = list_of(p, "lines").iter().rev().find_map(Value::as_str).unwrap_or("").chars().take(160).collect::<String>();
-                Step::Progress(None, SharedString::from(last))
+        if self.session.is_none() {
+            if self.backlog.len() >= BACKLOG_MAX {
+                self.backlog.remove(0);
             }
-            Some("session") if str_of(&p["session"], "id") == Some(sid.as_str()) => {
-                let state = str_of(&p["session"], "state").unwrap_or("").to_owned();
-                let frac = num_of(&p["session"], "progress").map(|f| f as f32);
-                if matches!(state.as_str(), "done" | "stopped" | "failed" | "exited") {
-                    self.session = None;
-                    return Step::Seq(vec![Step::Progress(frac, t_args(cx, "release.state", &[("state", state)])), Step::Reload]);
-                }
-                Step::Progress(frac, t_args(cx, "release.state", &[("state", state)]))
-            }
-            Some("error") if str_of(p, "sessionId") == Some(sid.as_str()) => {
-                self.session = None;
-                Step::Note(t_args(cx, "release.failed", &[("error", str_of(&p["error"], "code").unwrap_or("failed").to_owned())]))
-            }
-            _ => Step::Nothing,
+            self.backlog.push(ev.payload.clone());
+            return Step::Nothing;
         }
+        self.handle(&ev.payload, cx)
     }
     fn tabs(&self, cx: &App) -> Vec<(&'static str, SharedString)> {
         let mut v = vec![("release", t(cx, "release.variant.release"))];
@@ -295,17 +331,28 @@ impl SheetModel for ReleaseSheet {
     fn replied(&mut self, act: &str, reply: &Reply, cx: &App) -> Step {
         let v = match reply {
             Ok(v) => v,
-            Err(e) => return Step::Note(t_args(cx, e.key(), &[("detail", e.detail())])),
+            Err(e) => {
+                let note = Step::Note(t_args(cx, e.key(), &[("detail", e.detail())]));
+                if matches!(act, "apk" | "aab") {
+                    self.session = None;
+                    self.backlog.clear();
+                    return Step::Seq(vec![Step::Progress(None, SharedString::default()), note]);
+                }
+                return note;
+            }
         };
         if !bool_of(v, "ok") {
             let err = str_of(v, "error").map(str::to_owned).or_else(|| str_of(&v["error"], "code").map(str::to_owned)).unwrap_or_else(|| "failed".into());
+            if matches!(act, "apk" | "aab") {
+                return self.fail(err, cx);
+            }
             return Step::Note(t_args(cx, "release.failed", &[("error", err)]));
         }
         match act {
-            "apk" | "aab" => {
-                self.session = str_of(v, "sessionId").map(str::to_owned);
-                Step::Progress(None, t(cx, "release.started"))
-            }
+            "apk" | "aab" => match str_of(v, "sessionId") {
+                Some(sid) => self.adopt(sid.to_owned(), cx),
+                None => self.fail("no-session".into(), cx),
+            },
             "info" => Step::Note(t_args(
                 cx,
                 "release.infoText",

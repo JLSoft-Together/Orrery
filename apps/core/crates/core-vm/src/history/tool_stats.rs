@@ -59,6 +59,15 @@ pub fn mcp_tool_name(server: &str) -> String {
             out.extend(std::iter::repeat_n('_', c.len_utf16()));
         }
     }
+    if server.starts_with("claude.ai ") {
+        let mut collapsed = String::with_capacity(out.len());
+        for c in out.chars() {
+            if c != '_' || !collapsed.ends_with('_') {
+                collapsed.push(c);
+            }
+        }
+        return collapsed.trim_matches('_').to_owned();
+    }
     out
 }
 

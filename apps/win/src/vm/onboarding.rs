@@ -1,7 +1,7 @@
 use super::prefs::Prefs;
 use core_vm::settings::setup::{SETUP_COUNTED, SetupItemState, chip_visible, pending_setup};
 use core_vm::settings::{WhatsNewGate, can_offer_whats_new, tour};
-use core_vm::update::changelog::{Release, changelog, is_fresh_install, should_show_whats_new};
+use core_vm::update::changelog::{Release, changelog, compare_semver, is_fresh_install, should_show_whats_new};
 use serde::{Deserialize, Serialize};
 
 pub const STATUS_LINE: &str = "ccm:statusline-state";
@@ -42,8 +42,18 @@ pub fn decide(p: &OnboardingPrefs, version: &str) -> Intro {
     if is_fresh_install(stored) && p.whats_new_seen.is_none() {
         return Intro::Tour;
     }
-    let gate = WhatsNewGate { due: should_show_whats_new(p.whats_new_seen.as_deref(), version), ..WhatsNewGate::default() };
+    let due = should_show_whats_new(p.whats_new_seen.as_deref(), version) && !unseen(p.whats_new_seen.as_deref()).is_empty();
+    let gate = WhatsNewGate { due, ..WhatsNewGate::default() };
     if can_offer_whats_new(&gate) { Intro::WhatsNew } else { Intro::Nothing }
+}
+
+fn unseen(seen: Option<&str>) -> Vec<Release> {
+    changelog().into_iter().filter(|r| seen.is_none_or(|s| compare_semver(r.version, s) > 0.0)).collect()
+}
+
+pub fn unseen_releases(seen: Option<&str>, limit: usize) -> Vec<ReleaseView> {
+    let fresh = unseen(seen);
+    if fresh.is_empty() { releases(limit) } else { fresh.iter().take(limit).map(view_of).collect() }
 }
 
 pub fn finish_tour(p: &mut Prefs, version: &str) {
@@ -135,6 +145,19 @@ mod tests {
         mark_seen(&mut prefs, "4.1.1");
         assert_eq!(decide(&prefs.onboarding, "4.1.1"), Intro::Nothing);
         assert_eq!(decide(&prefs.onboarding, ""), Intro::Nothing);
+    }
+
+    #[test]
+    fn whats_new_skips_releases_already_seen() {
+        let newest = changelog()[0].version;
+        let mut prefs = Prefs::default();
+        prefs.onboarding.tour_done = true;
+        prefs.onboarding.whats_new_seen = Some(newest.into());
+        assert_eq!(decide(&prefs.onboarding, "9.0.0-preview.1"), Intro::Nothing);
+        prefs.onboarding.whats_new_seen = Some("4.1.0".into());
+        let list = unseen_releases(Some("4.1.0"), RELEASES_SHOWN);
+        assert!(!list.is_empty() && list.iter().all(|r| compare_semver(&r.version, "4.1.0") > 0.0));
+        assert_eq!(decide(&prefs.onboarding, "9.0.0"), Intro::WhatsNew);
     }
 
     #[test]

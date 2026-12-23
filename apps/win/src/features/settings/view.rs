@@ -12,13 +12,14 @@ use crate::vm::launch::LaunchAgent;
 use crate::vm::prefs::{FONT_MAX, FONT_MIN};
 use crate::vm::prefs_store;
 use core_vm::motion::{Ease, Mode};
-use gpui::{Animation, AnimationExt, App, AppContext, Context, Entity, EventEmitter, FocusHandle, Focusable, IntoElement, KeyDownEvent, Render, SharedString, Subscription, Window, div, prelude::*};
+use gpui::{Animation, AnimationExt, App, AppContext, Context, Entity, EventEmitter, FocusHandle, Focusable, IntoElement, KeyDownEvent, Render, ScrollHandle, SharedString, Subscription, Window, div, prelude::*};
 use serde_json::Value;
 use std::collections::HashMap;
 use ui_base::i18n::Locale;
 
 pub struct SettingsView {
     focus: FocusHandle,
+    pub(super) scroll: ScrollHandle,
     pub(super) page: SettingsPage,
     pub(super) shortcuts: Vec<ShortcutItem>,
     pub(super) about: AboutInfo,
@@ -34,7 +35,8 @@ pub struct SettingsView {
     pub(super) update_confirm: bool,
     pub(super) restore: super::restore::Restore,
     pub(super) bug: super::bug_report::Bug,
-    pub(super) integrations_extra: Option<gpui::AnyView>,
+    pub(super) tab: &'static str,
+    pub(super) ext: Option<super::page_tabs::ExtHost>,
     pub(super) update_channel: Option<&'static str>,
     pub(super) access_busy: bool,
     pub(super) access_focus: FocusHandle,
@@ -47,6 +49,8 @@ pub struct SettingsView {
     pub(super) remote: crate::vm::remote_share::RemoteUi,
     pub(super) remote_tools: super::remote_tools::RemoteTools,
     pub(super) tele_routes: super::telegram_routes::TeleRoutes,
+    pub(super) tele_sheet: super::telegram_sheet::TeleSheet,
+    pub(super) focus_sub: Option<Subscription>,
     _subs: Vec<Subscription>,
 }
 
@@ -83,7 +87,7 @@ impl SettingsView {
         let search = cx.new(|cx| TextInput::new(t(cx, "set.search"), Some(Icon::Search), cx));
         let sub = cx.subscribe(&search, |this, _, ev: &InputEvent, cx| match ev {
             InputEvent::Changed(q) => {
-                this.query = q.clone();
+                this.change_query(q);
                 cx.notify();
             }
         });
@@ -99,6 +103,7 @@ impl SettingsView {
         }
         let mut v = SettingsView {
             focus: cx.focus_handle(),
+            scroll: ScrollHandle::new(),
             page,
             shortcuts,
             about,
@@ -114,7 +119,8 @@ impl SettingsView {
             update_confirm: false,
             restore: super::restore::Restore::default(),
             bug: super::bug_report::Bug::default(),
-            integrations_extra: None,
+            tab: super::page_tabs::first_tab(page),
+            ext: None,
             update_channel: None,
             access_busy: false,
             access_focus: cx.focus_handle().tab_stop(true),
@@ -127,6 +133,8 @@ impl SettingsView {
             remote: Default::default(),
             remote_tools: super::remote_tools::RemoteTools::new(cx),
             tele_routes: super::telegram_routes::TeleRoutes::new(cx),
+            tele_sheet: Default::default(),
+            focus_sub: None,
             _subs: subs,
         };
         v.load_page(cx);
@@ -139,7 +147,13 @@ impl SettingsView {
     }
 
     pub fn set_page(&mut self, page: SettingsPage, cx: &mut Context<Self>) {
+        if self.page != page {
+            self.scroll_top();
+            self.remote.log_all = false;
+            self.tab = super::page_tabs::first_tab(page);
+        }
         self.page = page;
+        self.sync_ext(cx);
         self.note = None;
         self.error = None;
         self.remote.created = None;
@@ -147,11 +161,6 @@ impl SettingsView {
         self.leave_setup(cx);
         self.remember_page(cx);
         self.load_page(cx);
-        cx.notify();
-    }
-
-    pub fn set_integrations_extra(&mut self, view: gpui::AnyView, cx: &mut Context<Self>) {
-        self.integrations_extra = Some(view);
         cx.notify();
     }
 
@@ -211,6 +220,7 @@ impl Render for SettingsView {
                 SettingsPage::Appearance => self.appearance_page(cx),
                 SettingsPage::Workspace => self.workspace_page(cx),
                 SettingsPage::Notify => self.notify_page(cx),
+                SettingsPage::Telegram => self.telegram_page(cx),
                 SettingsPage::Remote => self.remote_page(cx),
                 SettingsPage::Devices => self.devices_page(cx),
                 SettingsPage::Accounts => self.accounts_page(cx),
@@ -230,10 +240,10 @@ impl Render for SettingsView {
         let head = self.nav_head(cx);
         let nav = self.nav(cx);
         let status = self.status_line(cx);
-        let dialog = self.update_dialog(cx).or_else(|| self.restore_dialog(cx)).or_else(|| self.bug_dialog(cx));
+        let dialog = self.update_dialog(cx).or_else(|| self.restore_dialog(cx)).or_else(|| self.bug_dialog(cx)).or_else(|| self.tele_dialog(cx));
         let searching = !self.query.trim().is_empty();
         let fill = !searching && self.page == SettingsPage::Shortcuts;
-        let title = (!searching).then(|| super::look::page_title(t(cx, self.page.key()), cx));
+        let page_head = (!searching).then(|| self.page_head(cx));
         let column = div()
             .debug_selector(|| "set-column".into())
             .w_full()
@@ -242,7 +252,6 @@ impl Render for SettingsView {
             .flex_col()
             .gap(Space::X4L)
             .when(fill, |d| d.h_full())
-            .children(title)
             .children(status)
             .child(content);
         let body = div()
@@ -250,8 +259,9 @@ impl Render for SettingsView {
             .debug_selector(|| "set-body".into())
             .flex_1()
             .min_w_0()
-            .h_full()
+            .min_h_0()
             .overflow_y_scroll()
+            .track_scroll(&self.scroll)
             .child(div().w_full().flex().justify_center().px(S::COLUMN_MARGIN).py(Space::X4L).when(fill, |d| d.h_full()).child(column));
         let shell = kit::canvas_fill(cx)
             .id("settings")
@@ -264,6 +274,8 @@ impl Render for SettingsView {
                         this.dismiss_install(cx);
                     } else if this.restore_open() {
                         this.cancel_restore(cx);
+                    } else if this.tele_sheet_open() {
+                        this.close_tele_sheet(cx);
                     } else if this.bug_open() {
                         this.close_bug(cx);
                     } else if this.dismiss_key_edit(window, cx) {
@@ -281,7 +293,7 @@ impl Render for SettingsView {
             .debug_selector(|| "set-shell".into())
             .flex()
             .child(div().flex_none().h_full().flex().flex_col().child(head).child(div().flex_1().min_h_0().flex().child(nav)))
-            .child(div().flex_1().min_w_0().h_full().flex().flex_col().child(crumb).child(body))
+            .child(div().flex_1().min_w_0().h_full().flex().flex_col().child(crumb).children(page_head).child(body))
             .children(dialog);
         match (motion::mode(cx) == Mode::Full).then(|| Animation::new(S::OPEN).with_easing(Ease::Enter.curve())) {
             Some(a) => shell.with_animation("set-enter", a, |d, t| d.top(S::SLIDE * (1.0 - t)).opacity(t)).into_any_element(),
@@ -294,6 +306,8 @@ pub enum SettingsEvent {
     Back,
     ShowTour,
     ShowWhatsNew,
+    PairPhone,
+    PairDevice,
 }
 
 impl EventEmitter<SettingsEvent> for SettingsView {}

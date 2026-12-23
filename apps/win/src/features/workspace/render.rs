@@ -118,7 +118,7 @@ impl WorkspaceView {
             .on_drop(cx.listener(move |this, d: &DraggedSession, window, cx| this.drop_session(&d.0, g, window, cx)))
     }
 
-    fn render_group(&mut self, g: usize, window: &mut Window, cx: &mut Context<Self>) -> AnyElement {
+    pub(super) fn render_group(&mut self, g: usize, window: &mut Window, cx: &mut Context<Self>) -> AnyElement {
         let group = self.layout.groups[g].clone();
         let (infos, bg, terminal) = self.group_look(g, cx);
         let strip = (!self.strip_in_titlebar()).then(|| self.render_strip(g, &infos, bg, false, cx));
@@ -126,26 +126,19 @@ impl WorkspaceView {
         let body = self.pane_body(g, window, cx);
         let dim = body_opacity(g, self.layout.focused, self.layout.groups.len(), terminal);
         let canvas = theme(cx).canvas;
+        let pane = div().id(("pane-drop", g)).debug_selector(move || format!("ws.body.{g}")).flex_1().min_h_0().opacity(dim).child(body);
         div()
             .bg(canvas)
-            .flex_grow(group.weight)
+            .debug_selector(move || format!("ws.group.{g}"))
+            .flex_grow(group.height)
             .flex_basis(Size::NONE)
-            .min_w_0()
-            .h_full()
+            .min_h_0()
+            .w_full()
             .flex()
             .flex_col()
             .children(strip)
             .child(header)
-            .child(
-                div()
-                    .id(("pane-drop", g))
-                    .debug_selector(move || format!("ws.body.{g}"))
-                    .flex_1()
-                    .min_h_0()
-                    .opacity(dim)
-                    .on_drop(cx.listener(move |this, d: &DraggedSession, window, cx| this.drop_session(&d.0, g, window, cx)))
-                    .child(body),
-            )
+            .child(self.drop_zone(pane, g, cx))
             .into_any_element()
     }
 
@@ -162,15 +155,6 @@ impl WorkspaceView {
                 }
             }));
         kit::seam(hit, cx).debug_selector(move || format!("ws.seam.{g}"))
-    }
-
-    fn edge(&self, right: bool, cx: &mut Context<Self>) -> gpui::Stateful<gpui::Div> {
-        let focus = theme(cx).focus;
-        kit::drop_edge(if right { "edge-right" } else { "edge-left" }, right, cx)
-            .drag_over::<DraggedTab>(move |s, _, _, _| s.bg(focus.opacity(0.18)).border_color(focus))
-            .on_drop(cx.listener(move |this, d: &DraggedTab, window, cx| this.drop_to_edge(d.id, right, window, cx)))
-            .drag_over::<DraggedSession>(move |s, _, _, _| s.bg(focus.opacity(0.18)).border_color(focus))
-            .on_drop(cx.listener(move |this, d: &DraggedSession, window, cx| this.drop_session_edge(&d.0, right, window, cx)))
     }
 }
 
@@ -205,18 +189,15 @@ impl Render for WorkspaceView {
             },
         ));
         let focus_mode = self.in_focus_mode();
-        for g in 0..self.layout.groups.len() {
-            if focus_mode && g != self.layout.focused {
-                continue;
-            }
-            if g > 0 && !focus_mode {
-                shell = shell.child(self.seam(g - 1, cx));
-            }
-            shell = shell.child(self.render_group(g, window, cx));
+        if !cx.has_active_drag() {
+            self.hover.drop = None;
         }
-        let dragging = !focus_mode && cx.has_active_drag() && self.layout.groups.len() < super::layout::MAX_GROUPS;
-        if dragging {
-            shell = shell.child(self.edge(false, cx)).child(self.edge(true, cx));
+        let columns = if focus_mode { vec![self.layout.focused..self.layout.focused + 1] } else { self.layout.columns() };
+        for (c, col) in columns.into_iter().enumerate() {
+            if c > 0 {
+                shell = shell.child(self.seam(c - 1, cx));
+            }
+            shell = shell.child(self.render_column(col, window, cx));
         }
         let overlay = self.overview_layer(cx);
         let clash = self.clash_layer(cx);

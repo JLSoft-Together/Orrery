@@ -35,9 +35,14 @@ impl Staging {
         let mut raw = [0u8; 8];
         getrandom::fill(&mut raw).map_err(|_| BundleError::Io)?;
         let dir = base.join(format!("{PREFIX}{:016x}", u64::from_le_bytes(raw)));
-        let mut builder = std::fs::DirBuilder::new();
         #[cfg(unix)]
-        std::os::unix::fs::DirBuilderExt::mode(&mut builder, 0o700);
+        let builder = {
+            let mut b = std::fs::DirBuilder::new();
+            std::os::unix::fs::DirBuilderExt::mode(&mut b, 0o700);
+            b
+        };
+        #[cfg(not(unix))]
+        let builder = std::fs::DirBuilder::new();
         builder.create(&dir).map_err(|_| BundleError::Io)?;
         Ok(Staging { dir, used: 0, max })
     }

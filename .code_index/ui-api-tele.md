@@ -19,3 +19,4 @@ Khung chung, bất biến: `ui-api.md`. Cách bọc giống `ui-api-run.md`: `bi
 - Resp ép từ `Value`: field handler cũ có mà struct thiếu thì rơi im lặng; shape mới phải có fixture hoặc dòng `inline()`. `quiet` / `summary` / `stranger` / `level` / `error` / `phase` / `kind` để `String` (tập mở).
 - Cần gọi `ui_api::{telegram,accounts,update}::register` SAU `Desk::standard` (glue ở WP sau); thiếu handler cũ thì kênh trả `notFound`.
 - Merge v120: `TelegramState` + `TelegramPatch` thêm `brief` (`TelegramBrief {morning, hours: i64}`) và `templates` (`TelegramTemplate {id, label, text}`), `TelegramPaneLink` thêm `preset` / `busy`; fixture ghi lại bằng `UI_API_RECORD=1`.
+- K1 (23/12): kênh add-only `ccm:telegram-check-token` (`StrArg` -> `TelegramOutcome<TelegramTestOk>` `{ok, bot}`, chỉ `getMe`, không lưu); registry 452 kênh, `contract_tele.rs` 16 dòng, `core-desk` `CHANNELS` 29.

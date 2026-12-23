@@ -2,13 +2,12 @@ use core_vm::settings::search::{SettingsHit, search_settings};
 use core_vm::settings::{SettingsEntry, SettingsEnv};
 use std::sync::OnceLock;
 
-pub const PAGES: [&str; 11] = ["general", "appearance", "workspace", "notify", "remote", "devices", "accounts", "integrations", "data", "about", "shortcuts"];
+pub const PAGES: [&str; 12] = ["general", "appearance", "workspace", "notify", "telegram", "remote", "devices", "accounts", "integrations", "data", "about", "shortcuts"];
 
-pub const ALIASES: [(&str, &str); 10] = [
+pub const ALIASES: [(&str, &str); 9] = [
     ("help", "about"),
     ("phone", "remote"),
     ("editor", "workspace"),
-    ("telegram", "notify"),
     ("reminders", "notify"),
     ("github", "integrations"),
     ("deepseek", "integrations"),
@@ -26,7 +25,17 @@ pub fn resolve(id: &str) -> Option<&'static str> {
 
 pub fn entries() -> &'static [SettingsEntry] {
     static ALL: OnceLock<Vec<SettingsEntry>> = OnceLock::new();
-    ALL.get_or_init(|| core_vm::settings::entries(false))
+    ALL.get_or_init(|| {
+        let mut all = core_vm::settings::entries(false);
+        all.push(SettingsEntry {
+            page: "workspace".into(),
+            id: "maxPanes".into(),
+            label_key: "set.workspace.maxPanes".into(),
+            hint_key: Some("set.workspace.maxPanesHint".into()),
+            needs: Some("terminals".into()),
+        });
+        all
+    })
 }
 
 pub fn search(query: &str, env: &SettingsEnv, label_of: &dyn Fn(&str) -> String) -> Vec<SettingsHit> {
@@ -38,9 +47,9 @@ mod tests {
     use super::*;
 
     #[test]
-    fn ten_pages_plus_shortcuts_and_aliases_resolve() {
-        assert_eq!(PAGES.len(), 11);
-        assert_eq!(resolve("telegram"), Some("notify"));
+    fn eleven_pages_plus_shortcuts_and_aliases_resolve() {
+        assert_eq!(PAGES.len(), 12);
+        assert_eq!(resolve("telegram"), Some("telegram"));
         assert_eq!(resolve("editor"), Some("workspace"));
         assert_eq!(resolve("disk"), Some("data"));
         assert_eq!(resolve("about"), Some("about"));

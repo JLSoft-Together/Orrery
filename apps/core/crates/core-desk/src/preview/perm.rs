@@ -1,6 +1,7 @@
 use super::paths::{is_within, real_or_null};
 use crate::claude::diff::{format_settings, json_diff};
-use crate::claude::write_atomic;
+use crate::claude::mask::mask_hook_text;
+use crate::claude::{write_atomic, Sys};
 use crate::js;
 use core_transcript::jsstr::{js_space, js_trim, units};
 use regex::Regex;
@@ -283,7 +284,11 @@ pub fn write_allow(root: &str, rules: &Value, confirm: &dyn Fn(Value) -> bool) -
     }
     let text = format_settings(&next, &read.text);
     let file_s = file.to_string_lossy().to_string();
-    if !confirm(json!({"file": file_s, "added": added, "diff": json_diff(&read.text, &text)})) {
+    let sys = Sys::from_env();
+    let hide = |t: &str| mask_hook_text(t, &sys.home, sys.platform());
+    let shown_diff = json_diff(&read.text, &text).split('\n').map(hide).collect::<Vec<_>>().join("\n");
+    let shown_added: Vec<String> = added.iter().map(|r| hide(r)).collect();
+    if !confirm(json!({"file": file_s, "added": shown_added, "diff": shown_diff})) {
         return fail("cancelled");
     }
     let again = read_settings(&file);
@@ -331,5 +336,25 @@ mod tests {
         assert_eq!(asks[0]["tool"], "Edit");
         assert_eq!(asks[1]["rules"], json!(["Bash(npm test:*)"]));
         assert_eq!(asks[1]["prefix"], "npm test");
+    }
+
+    #[test]
+    fn write_allow_masks_secrets_in_the_confirm_but_writes_the_real_rule() {
+        let root = std::env::temp_dir().join(format!("orrery-perm-mask-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&root);
+        std::fs::create_dir_all(root.join(".claude")).unwrap();
+        let rule = "WebFetch(domain:h.io/x?token=abc123def456)";
+        let seen = std::cell::RefCell::new(String::new());
+        let res = write_allow(&root.to_string_lossy(), &json!([rule]), &|req| {
+            *seen.borrow_mut() = req.to_string();
+            true
+        });
+        let written = std::fs::read_to_string(root.join(".claude").join("settings.local.json")).unwrap_or_default();
+        let _ = std::fs::remove_dir_all(&root);
+        assert_eq!(res["ok"], true, "{res}");
+        assert!(written.contains("abc123def456"));
+        let shown = seen.borrow().clone();
+        assert!(!shown.contains("abc123def456"), "{shown}");
+        assert!(shown.contains("••••"), "{shown}");
     }
 }

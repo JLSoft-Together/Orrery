@@ -46,11 +46,11 @@ impl ExtensionsView {
     }
 
     pub fn remove_plugin(&mut self, plugin: PluginView, cx: &mut Context<Self>) {
-        self.run_ext(sp::REMOVE, sp::remove_args(&plugin), plugin.id.clone(), cx);
+        self.run_ext(sp::REMOVE, sp::remove_args(&plugin, self.dir()), plugin.id.clone(), cx);
     }
 
     pub fn login_mcp(&mut self, name: String, window: &mut Window, cx: &mut Context<Self>) {
-        let Some(args) = sp::login_args(&name) else { return };
+        let Some(args) = sp::login_args(&name, self.dir()) else { return };
         let title = t_args(cx, "w6.mcp.loginTitle", &[("name", name.clone())]);
         let (body, ok) = (t(cx, "w6.mcp.loginBody"), t(cx, "w6.mcp.login"));
         self.ask(window, cx, title, body, ok, move |this, cx| this.run_ext(sp::LOGIN, args, name, cx));

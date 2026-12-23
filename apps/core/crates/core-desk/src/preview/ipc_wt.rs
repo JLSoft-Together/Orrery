@@ -6,7 +6,7 @@ use crate::{arg, Ctx, Desk, DeskEnv};
 use serde_json::{json, Value};
 use std::sync::Arc;
 
-fn field<'a>(req: &'a Value, key: &str) -> &'a Value {
+pub(super) fn field<'a>(req: &'a Value, key: &str) -> &'a Value {
     req.get(key).unwrap_or(&Value::Null)
 }
 
@@ -21,7 +21,7 @@ pub fn js_string(v: &Value) -> String {
     }
 }
 
-fn confirm_run(ctx: &Ctx, kind: &str, a: &str, b: &str, lines: Vec<String>) -> bool {
+pub(super) fn confirm_run(ctx: &Ctx, kind: &str, a: &str, b: &str, lines: Vec<String>) -> bool {
     gate::confirm(ctx, "run", json!({"kind": kind, "a": a, "b": b, "lines": lines}))
 }
 
@@ -48,14 +48,7 @@ pub fn register(desk: &mut Desk, env: &DeskEnv) {
             Err(_) => denied(),
         })
     });
-    desk.on(MODULE, "ccm:wt-take", |ctx, args| {
-        let req = arg(args, 0);
-        let Ok(repo) = gate::register_repo(ctx, field(req, "dir")) else { return Ok(denied()) };
-        if !gate::has_cap(&gate::caps(ctx), "confirmRun") {
-            return Ok(denied());
-        }
-        Ok(worktrees::take_file(&repo, field(req, "from"), field(req, "path"), &|lines, branch, file| confirm_run(ctx, "take", file, branch, lines.to_vec())))
-    });
+    super::ipc_wt_take::register(desk);
     desk.on(MODULE, "ccm:overlap-files", |ctx, args| {
         Ok(gate::check_dir(ctx, arg(args, 0)).map(|d| worktrees::changed_vs_base(&d)).unwrap_or_else(|| json!({"ok": false, "error": "failed"})))
     });
@@ -208,6 +201,9 @@ pub fn register(desk: &mut Desk, env: &DeskEnv) {
     desk.on(MODULE, "ccm:cp-file-diff", move |ctx, args| {
         let req = arg(args, 0);
         let Some(repo) = cp_repo(ctx, field(req, "root")) else { return Ok(denied()) };
+        if super::checkpoints_wt::is_worktree(field(req, "to")) {
+            return Ok(c.file_diff_worktree(&repo, field(req, "from"), field(req, "path")));
+        }
         Ok(c.file_diff(&repo, field(req, "from"), field(req, "to"), field(req, "path")))
     });
     let c = cps.clone();
@@ -217,6 +213,12 @@ pub fn register(desk: &mut Desk, env: &DeskEnv) {
         if !gate::has_cap(&gate::caps(ctx), "confirmRun") {
             return Ok(denied());
         }
+        let expect = field(req, "expectHash");
+        if let Some(safe) = super::paths::safe_repo_path(&repo, field(req, "path")) {
+            if let Some(refused) = super::checkpoints_wt::refuse_if_changed(&safe.abs, expect) {
+                return Ok(refused);
+            }
+        }
         let path = js_string(field(req, "path"));
         let lines: Vec<String> = js_string(field(req, "patch")).lines().take(12).map(String::from).collect();
         if !confirm_run(ctx, "restore", &path, "", lines) {
@@ -225,7 +227,7 @@ pub fn register(desk: &mut Desk, env: &DeskEnv) {
         if c.is_on(&repo) {
             let _ = c.take(&repo, "before revert hunk");
         }
-        let res = c.revert_hunk(&repo, field(req, "path"), field(req, "patch"));
+        let res = c.revert_hunk(&repo, field(req, "path"), field(req, "patch"), expect);
         gate::invalidate(ctx, &repo);
         Ok(res)
     });

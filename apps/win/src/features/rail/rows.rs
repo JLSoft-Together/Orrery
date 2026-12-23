@@ -177,6 +177,18 @@ pub fn show_model(f: &SessionFit) -> bool {
     f.tag > 0.0 && f.title + f.gap + f.tag <= f.avail
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct ExternalParts {
+    pub tag: bool,
+    pub button: bool,
+    pub age: bool,
+}
+
+pub fn external_parts(external: bool, calls: bool, hovered: bool) -> ExternalParts {
+    let button = external && (calls || hovered);
+    ExternalParts { tag: external && !button, button, age: !button }
+}
+
 pub fn toggle(folded: &mut HashSet<String>, key: &str) {
     if !folded.remove(key) {
         folded.insert(key.to_owned());
@@ -194,6 +206,14 @@ mod tests {
     fn tree() -> RailTree {
         let now = jiff::Timestamp::now();
         build_all(&MonitorState::from_snapshot(fixture::snapshot(now)), &fixture_peers::peers(now), now)
+    }
+
+    #[test]
+    fn an_external_row_swaps_its_tag_for_the_button_on_hover_and_keeps_the_name_room() {
+        assert_eq!(external_parts(true, false, false), ExternalParts { tag: true, button: false, age: true });
+        assert_eq!(external_parts(true, false, true), ExternalParts { tag: false, button: true, age: false });
+        assert_eq!(external_parts(true, true, false), ExternalParts { tag: false, button: true, age: false });
+        assert_eq!(external_parts(false, true, true), ExternalParts { tag: false, button: false, age: true });
     }
 
     #[test]

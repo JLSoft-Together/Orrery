@@ -10,7 +10,7 @@ use serde_json::Value;
 impl SettingsView {
     fn capture_card(&self, cx: &mut Context<Self>) -> Div {
         let load = self.data("ccm:capture-get");
-        let col = crate::features::settings::look::group(t(cx, "set.int.capture"), cx);
+        let col = super::look::stack();
         if let Some(s) = state_line(load, cx) {
             return col.child(s);
         }
@@ -24,14 +24,11 @@ impl SettingsView {
     }
 
     pub(super) fn integrations_page(&mut self, cx: &mut Context<Self>) -> AnyElement {
-        div()
-            .flex()
-            .flex_col()
-            .gap(crate::ui::tokens::parts::SettingsPage::GROUP_GAP)
-            .child(self.github_card(cx))
-            .child(self.capture_card(cx))
-            .children(self.integrations_extra.clone())
-            .into_any_element()
+        match self.tab {
+            "github" => self.github_card(cx).into_any_element(),
+            "capture" => self.capture_card(cx).into_any_element(),
+            _ => div().children(self.integrations_extra().cloned()).into_any_element(),
+        }
     }
 
     pub(super) fn data_page(&mut self, cx: &mut Context<Self>) -> AnyElement {

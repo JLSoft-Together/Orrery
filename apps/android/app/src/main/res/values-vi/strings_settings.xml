@@ -4,8 +4,8 @@
     <string name="settings_connection">Kết nối</string>
     <string name="settings_connection_status">Trạng thái</string>
     <string name="settings_role">Quyền trên máy tính</string>
-    <string name="settings_role_full">Đầy đủ</string>
-    <string name="settings_role_chat">Chat</string>
+    <string name="settings_role_full">Toàn quyền</string>
+    <string name="settings_role_chat">Xem + trả lời</string>
     <string name="settings_role_view">Chỉ xem</string>
     <string name="settings_role_unknown">Chưa biết</string>
     <string name="settings_machines">Máy đã ghép</string>

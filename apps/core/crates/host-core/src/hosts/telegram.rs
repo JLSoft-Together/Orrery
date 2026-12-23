@@ -315,6 +315,7 @@ pub fn call(core: &HostCore, method: &str, p: &Value) -> Option<Result<Value, St
         "telegram.locale" => json!(if core.locale() == "en" { "en" } else { "vi" }),
         "telegram.ask" => ask(core, p),
         "telegram.askWait" => ask_wait(core, p),
+        "telegram.adopt" => crate::adopt::dispatch(core, crate::adopt::plan::Origin::Telegram, std::slice::from_ref(p)),
         "telegram.terminals" => terminals(core, p),
         "telegram.type" => type_into(core, p),
         "telegram.ptys" => pty_rows(core.pty.census(PTYS_WAIT)),

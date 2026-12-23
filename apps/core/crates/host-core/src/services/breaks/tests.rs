@@ -53,6 +53,8 @@ fn a_due_break_pushes_one_toast_and_one_notice_while_the_window_is_away() {
     let last = emits.iter().rev().find(|(_, e, _)| e == EVENT).expect("toast event");
     assert_eq!(last.2["toasts"][0]["id"], TOAST_ID);
     assert_eq!(last.2["toasts"][0]["input"]["kind"], "break");
+    let labels: Vec<&str> = last.2["toasts"][0]["input"]["actions"].as_array().unwrap().iter().map(|a| a["label"].as_str().unwrap()).collect();
+    assert_eq!(labels, [t.break_done, t.break_off]);
     let _ = std::fs::remove_dir_all(dir);
 }
 

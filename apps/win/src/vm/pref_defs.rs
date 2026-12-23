@@ -23,6 +23,8 @@ const fn count(id: &'static str, key: &'static str, list: &'static [u64], defaul
     Def { id, key, kind: Kind::Count(list, default) }
 }
 
+pub const PANE_LIMITS: [u64; 6] = [4, 6, 8, 10, 12, 16];
+pub const PANE_LIMIT: u64 = 12;
 pub const RESTORE_MODES: [&str; 3] = ["ask", "auto", "off"];
 pub const AUTO_SAVE_MODES: [&str; 4] = ["off", "afterDelay", "onFocusChange", "onWindowChange"];
 pub const AUTO_SAVE_DELAYS: [u64; 4] = [500, 1000, 2000, 5000];
@@ -42,6 +44,7 @@ pub const DEFS: &[Def] = &[
     Def { id: "autoSave", key: "ccm.autoSave", kind: Kind::Choice(&AUTO_SAVE_MODES, "off") },
     count("autoSaveDelay", "ccm.autoSaveDelay", &AUTO_SAVE_DELAYS, 1000),
     flag("minimap", "ccm.minimap", true),
+    count("maxPanes", "ccm.workspace.maxPanes", &PANE_LIMITS, PANE_LIMIT),
     flag("dim", "ccm.workspace.dim", false),
     flag("shell", "ccm.shellIntegration", true),
     flag("shellDone", "ccm.shellDone", true),

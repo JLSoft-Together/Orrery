@@ -1,0 +1,12 @@
+{
+  "args": [
+    {
+      "dir": "<B>/main",
+      "token": "<hex>"
+    }
+  ],
+  "output": {
+    "ok": false,
+    "error": "expired"
+  }
+}

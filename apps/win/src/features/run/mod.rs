@@ -4,6 +4,8 @@ mod apk_rows;
 mod build_check;
 mod build_rows;
 mod config;
+#[cfg(test)]
+mod config_tests;
 mod envcheck;
 mod history;
 mod i18n_scan;

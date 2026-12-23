@@ -134,6 +134,13 @@ pub fn is_safe(command: &str) -> bool {
     !tokens.is_empty() && tokens.iter().all(|t| !t.is_empty() && t.chars().all(|c| c.is_ascii_alphanumeric() || matches!(c, '-' | '_' | '.' | '/')))
 }
 
+pub fn shell_label(env_shell: Option<&str>, windows: bool) -> String {
+    if windows {
+        return "powershell".to_owned();
+    }
+    env_shell.and_then(|s| s.rsplit('/').next()).filter(|s| !s.is_empty()).unwrap_or("sh").to_owned()
+}
+
 pub fn launch_argv(command: &str, windows: bool, shell: Option<&str>) -> Vec<String> {
     if windows {
         let mut v: Vec<String> = vec!["cmd.exe".into(), "/K".into()];

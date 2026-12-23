@@ -13,6 +13,7 @@ pub enum LinkKind {
     Menu,
     Snooze,
     Session,
+    Adopt,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -53,12 +54,16 @@ pub fn kind_of(url: &str) -> Option<LinkKind> {
     if super::parse_session_url(url).is_some() {
         return Some(LinkKind::Session);
     }
+    if super::parse_adopt_url(url).is_some() {
+        return Some(LinkKind::Adopt);
+    }
     agent_kind(url)
 }
 
 pub fn link_event(url: &str) -> Option<OsEvent> {
     match kind_of(url)? {
         LinkKind::Session => super::parse_session_url(url).map(|(machine, id)| OsEvent::OpenSession { machine, id }),
+        LinkKind::Adopt => super::parse_adopt_url(url).map(|(machine, id)| OsEvent::Adopt { machine, id }),
         LinkKind::Open | LinkKind::Focus => Some(OsEvent::ShowMain),
         LinkKind::Menu | LinkKind::Snooze => None,
     }
@@ -68,7 +73,7 @@ pub fn plan_startup(args: &[String]) -> Vec<Startup> {
     args.iter()
         .filter(|a| a.as_str() != core_instance::compat::HIDDEN_ARG)
         .filter_map(|a| match kind_of(a)? {
-            LinkKind::Session => link_event(a).map(Startup::Os),
+            LinkKind::Session | LinkKind::Adopt => link_event(a).map(Startup::Os),
             _ => Some(Startup::Agent(a.clone())),
         })
         .take(STARTUP_MAX)
@@ -124,6 +129,10 @@ mod tests {
         assert_eq!(kind_of("agent-monitor://menu?x=1"), Some(LinkKind::Menu));
         assert_eq!(kind_of("agent-monitor://snooze?id=a&mins=15"), Some(LinkKind::Snooze));
         assert_eq!(kind_of("orrery://session/local/t1"), Some(LinkKind::Session));
+        assert_eq!(kind_of("orrery://adopt/local/t1"), Some(LinkKind::Adopt));
+        assert_eq!(link_event("orrery://adopt/local/t1"), Some(OsEvent::Adopt { machine: "local".into(), id: "t1".into() }));
+        assert_eq!(plan_startup(&s(&["orrery://adopt/local/t2"])), vec![Startup::Os(OsEvent::Adopt { machine: "local".into(), id: "t2".into() })]);
+        assert_eq!(kind_of("orrery://adopt/local"), None);
     }
 
     #[test]

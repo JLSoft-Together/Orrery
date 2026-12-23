@@ -20,7 +20,8 @@ pub fn page_channels(page: &str) -> &'static [&'static str] {
     match page {
         "general" => &["ccm:login-item", "ccm:awake-state"],
         "workspace" => &["ccm:prompts-get"],
-        "notify" => &["ccm:telegram-state", "ccm:phone-state"],
+        "notify" => &["ccm:phone-state"],
+        "telegram" => &["ccm:telegram-state"],
         "remote" => &["ccm:remote-status", "ccm:remote-guard", "ccm:remote-relay-status", "ccm:remote-push-status", "ccm:remote-guest", "ccm:remote-install"],
         "devices" => &["ccm:dev-snapshot"],
         "accounts" => &["ccm:accounts-list"],

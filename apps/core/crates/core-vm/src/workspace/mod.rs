@@ -30,7 +30,9 @@ pub mod store;
 pub mod tab_menu;
 pub mod tab_strip;
 pub mod templates;
+pub mod ui_link;
 pub mod undo;
 
 pub use model::{base_of, folder_name, primary_pane_key, project_of, tab_project, tab_title, Attention, Pane, PaneKind, PaneState, ShellLast, Tab};
+pub use ui_link::{UiLayout, UiPane, WsPane};
 pub use store::{WorkspaceModel, WsAction, WsChanges, WsEnv, WsOut, WsStorage};

@@ -7,7 +7,7 @@ use crate::ui::kit::{self, ButtonKind, ButtonSize, Dismiss};
 use crate::ui::tokens::parts::Dialog;
 use crate::ui::tokens::{Size, Space};
 use crate::vm::channels::Load;
-use crate::vm::disk_fmt::format_size;
+use crate::vm::disk_fmt::{count_text, format_size};
 use crate::vm::disk_organize::{self as org, State};
 use crate::vm::status::Status;
 use gpui::{AnyElement, Context, Div, IntoElement, KeyDownEvent, Render, SharedString, Window, div, prelude::*};
@@ -129,7 +129,7 @@ impl OrganizeView {
                     .child(
                         line()
                             .child(kit::status_label(status, label, cx))
-                            .child(kit::body(t_args(cx, "disk.organize.runTitle", &[("count", format!("{:.0}", r.moved)), ("size", format_size(Some(r.bytes)))]), cx))
+                            .child(kit::body(t_args(cx, "disk.organize.runTitle", &[("count", count_text(r.moved)), ("size", format_size(Some(r.bytes)))]), cx))
                             .children(r.auto.then(|| kit::tag(t(cx, "disk.organize.auto"), cx)))
                             .child(div().flex_1())
                             .child(kit::button_sized(("org-undo", i), Some(Icon::Undo), t(cx, "disk.organize.undo"), ButtonKind::Secondary, ButtonSize::Xs, !r.undone && !self.busy, cx).on_click(cx.listener(move |this, _, window, cx| this.ask_undo(&id, window, cx)))),

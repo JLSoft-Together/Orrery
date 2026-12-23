@@ -20,7 +20,11 @@ data class MonitorScreenState(
     val counts: Map<MonitorFilter, Int> = emptyMap(),
     val renaming: RenameTarget? = null,
     val loadFailed: Boolean = false,
+    val external: Set<String> = emptySet(),
+    val canAdopt: Boolean = false,
 ) {
+    fun adoptable(terminalId: String): Boolean = canAdopt && terminalId in external
+
     val shown: List<MonitorSession>
         get() = sessions.orEmpty().filter { matchesFilter(filter, it) }
 }

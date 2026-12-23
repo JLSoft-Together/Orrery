@@ -23,13 +23,14 @@ pub enum Handler {
     Noop,
 }
 
-pub const NO_OP: &[&str] = &["wsSplitDown", "wsBookmark", "wsAccountNext", "wsDropTerm"];
+pub const NO_OP: &[&str] = &["wsBookmark", "wsAccountNext", "wsDropTerm"];
 
 pub fn handler(id: &str) -> Handler {
     match id {
         "settings" => Handler::Run(Command::Settings),
         "wsNew" => Handler::Run(Command::NewShell),
         "wsSplit" | "wsSplitRight" => Handler::Run(Command::SplitRight),
+        "wsSplitDown" => Handler::Run(Command::SplitDown),
         "wsClose" => Handler::Run(Command::CloseTab),
         "wsReopen" => Handler::Run(Command::ReopenClosed),
         "wsFind" | "wsTermSearch" => Handler::Run(Command::Find),

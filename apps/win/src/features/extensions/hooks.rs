@@ -1,4 +1,4 @@
-use super::view::{ExtensionsView, card, group};
+use super::view::{ExtensionsView, card};
 use crate::ui::i18n::{t, t_args};
 use crate::ui::icons::Icon;
 use crate::ui::kit::{self, ButtonKind, Tone};
@@ -13,11 +13,11 @@ impl ExtensionsView {
         let busy = self.busy.as_deref() == Some(h.id.as_str());
         let mut tags = div().flex().items_center().gap(Space::SM).flex_wrap().child(kit::tag(SharedString::from(h.event.clone()), cx));
         if let Some(m) = &h.matcher {
-            tags = tags.child(kit::tag(SharedString::from(m.clone()), cx));
+            tags = tags.child(kit::tag_clip(SharedString::from(format!("hook-matcher-{}", h.id)), SharedString::from(m.clone()), cx).debug_selector(|| "hook-matcher".into()));
         }
         tags = tags.child(kit::tag(t(cx, &format!("w6.ext.source.{}", h.source)), cx));
         if let Some(p) = &h.plugin {
-            tags = tags.child(kit::tag(SharedString::from(p.clone()), cx));
+            tags = tags.child(kit::tag_clip(SharedString::from(format!("hook-plugin-{}", h.id)), SharedString::from(p.clone()), cx));
         }
         if h.orrery {
             tags = tags.child(kit::tag(t(cx, "w6.ext.orrery"), cx));
@@ -25,7 +25,7 @@ impl ExtensionsView {
         let text = div().flex_1().min_w_0().flex().flex_col().gap(Space::XS).child(tags).child(kit::mono(SharedString::from(h.text.clone()), Tone::Secondary, cx).text_ellipsis().overflow_hidden());
         let id = h.id.clone();
         let on = h.enabled;
-        let mut ctl = div().flex_none().flex().items_center().gap(Space::MD);
+        let mut ctl = div().debug_selector(|| "hook-controls".into()).flex_none().flex().items_center().gap(Space::MD);
         if h.testable {
             let tid = h.id.clone();
             ctl = ctl.child(kit::button(SharedString::from(format!("hook-test-{}", h.id)), Some(Icon::Play), t(cx, "w6.ext.test"), ButtonKind::Secondary, !busy, cx).on_click(cx.listener(move |this, _, _, cx| this.test_hook(&tid, cx))));
@@ -45,7 +45,7 @@ impl ExtensionsView {
     }
 
     pub(super) fn hooks_group(&self, cx: &mut Context<Self>) -> Div {
-        let head = group(t(cx, "w6.ext.hooks"), cx);
+        let head = self.head("w6.ext.hooks", cx);
         let reload = kit::button("ext-reload", Some(Icon::Refresh), t(cx, "w6.ext.reload"), ButtonKind::Secondary, !self.hooks.is_loading(), cx).on_click(cx.listener(|this, _, _, cx| this.reload(cx)));
         match &self.hooks {
             Load::Idle | Load::Loading => head.child(kit::shimmer(2, cx)),

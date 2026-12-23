@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Orrery - Kết nối tối giản (wireframe)</title>
+<style>
+:root{--bg:#1b1d21;--panel:#23262b;--card:#2a2e34;--line:#3a3f47;--ink:#e6e8eb;--mute:#9aa1ab;--acc:#5b9cff;--ok:#3fbf7f;--warn:#e0a84a;--bad:#e5645c}
+@media (prefers-color-scheme: light){:root{--bg:#f4f5f7;--panel:#fff;--card:#f7f8fa;--line:#dde0e5;--ink:#1d2127;--mute:#606874;--acc:#2f6fe0;--ok:#1f9a5c;--warn:#b07a1c;--bad:#c9463e}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 "Segoe UI",system-ui,sans-serif}
+main{max-width:1080px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:22px;margin:0 0 4px}
+h2{font-size:17px;margin:36px 0 10px;padding-top:12px;border-top:1px solid var(--line)}
+p.lead{color:var(--mute);margin:0 0 16px}
+.row{display:flex;gap:16px;flex-wrap:wrap}
+.col{flex:1 1 300px;min-width:0}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px}
+.label{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);margin-bottom:8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:10px;display:flex;gap:12px;align-items:center}
+.card .t{font-weight:600}
+.card .s{color:var(--mute);font-size:12.5px}
+.grow{flex:1;min-width:0}
+.btn{display:inline-block;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:6px;padding:5px 12px;font-size:13px;white-space:nowrap}
+.btn.p{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn.l{border:0;background:none;color:var(--acc);padding:5px 4px}
+.st{font-size:12.5px;white-space:nowrap}
+.ok{color:var(--ok)}.warn{color:var(--warn)}.mute{color:var(--mute)}
+.qr{width:150px;height:150px;border-radius:8px;background:repeating-conic-gradient(var(--ink) 0 25%,var(--panel) 0 50%) 0 0/18px 18px;border:8px solid #fff;flex:none}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden;font-size:12.5px}
+.seg span{padding:4px 10px}.seg span.on{background:var(--acc);color:#fff}
+.steps{counter-reset:s;list-style:none;padding:0;margin:0}
+.steps li{counter-increment:s;padding:6px 0 6px 30px;position:relative}
+.steps li:before{content:counter(s);position:absolute;left:0;top:6px;width:20px;height:20px;border-radius:50%;background:var(--acc);color:#fff;font-size:12px;text-align:center;line-height:20px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+td,th{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+th{color:var(--mute);font-weight:500}
+.phone{width:240px;border:1px solid var(--line);border-radius:22px;padding:14px;background:var(--panel);flex:none}
+.phone .scr{border-radius:12px;background:var(--card);padding:12px;min-height:300px}
+.cam{height:150px;border-radius:10px;background:#000;display:flex;align-items:center;justify-content:center;color:#fff8;font-size:12px;margin:10px 0}
+.note{border-left:3px solid var(--acc);padding:4px 10px;color:var(--mute);font-size:13px;margin:10px 0}
+details{margin-top:8px}summary{cursor:pointer;color:var(--mute);font-size:13px}
+.big{font-size:28px;font-weight:700}
+</style>
+</head>
+<body>
+<main>
+<h1>Kết nối tối giản</h1>
+<p class="lead">Mỗi kết nối gói lại thành 1 nút chính. App tự bật, tự thử và tự chọn mặc định; phần nâng cao gập lại.</p>
+
+<div class="row">
+  <div class="col box"><div class="label">Ghép điện thoại</div><span class="big">8 → 3</span> <span class="mute">bước</span></div>
+  <div class="col box"><div class="label">Telegram</div><span class="big">5 → 3</span> <span class="mute">bước</span></div>
+  <div class="col box"><div class="label">Hộp xác nhận</div><span class="big">4 → 1</span> <span class="mute">lần, khi ghép lần đầu</span></div>
+</div>
+
+<h2>1. Settings: một trang "Kết nối"</h2>
+<p class="lead">Mỗi thẻ có 1 dòng trạng thái và 1 nút chính. Sau khi đã kết nối, nút chính chuyển thành "Quản lý".</p>
+<div class="box" style="max-width:640px">
+  <div class="label">Settings &gt; Kết nối</div>
+  <div class="card"><div class="grow"><div class="t">Điện thoại</div><div class="s">Xem và trả lời agent trên điện thoại</div></div><span class="st mute">Chưa ghép</span><span class="btn p">Ghép điện thoại</span></div>
+  <div class="card"><div class="grow"><div class="t">Telegram</div><div class="s">Nhận báo và trả lời qua bot của chủ nhân</div></div><span class="st ok">✓ Đã kết nối, @jin_orrery_bot</span><span class="btn">Quản lý</span></div>
+  <div class="card"><div class="grow"><div class="t">Thiết bị Android</div><div class="s">Chạy app, xem log qua Wi-Fi</div></div><span class="st ok">✓ 1 máy</span><span class="btn">Ghép qua Wi-Fi</span></div>
+  <div class="card"><div class="grow"><div class="t">GitHub</div><div class="s">PR, CI, issue</div></div><span class="st ok">✓ jinvu</span><span class="btn">Quản lý</span></div>
+</div>
+<div class="note">Lối vào phụ dẫn tới cùng sheet này: command palette, trạng thái trống của tab Điện thoại, toast "Agent đang chờ" lúc chưa ghép.</div>
+
+<h2>2. Ghép điện thoại: 3 bước</h2>
+<div class="row">
+  <div class="col">
+    <ol class="steps">
+      <li><b>Máy tính:</b> bấm "Ghép điện thoại". App tự bật Remote và hiện QR ngay. Không có hộp "Bật Remote?" riêng.</li>
+      <li><b>Điện thoại:</b> mở Orrery Remote, bấm "Quét mã", quét QR trên máy tính.</li>
+      <li><b>Xong:</b> cả 2 bên báo "Đã ghép". Điện thoại hỏi 1 lần "Bật thông báo".</li>
+    </ol>
+    <div class="note">Chưa cài app thì ở bước 1 bấm tab "Chưa có app". Điện thoại quét mã đó bằng camera thường để tải APK qua Wi-Fi.</div>
+  </div>
+  <div class="box" style="flex:1 1 380px">
+    <div class="label">Sheet "Ghép điện thoại" (máy tính)</div>
+    <div style="display:flex;gap:14px;flex-wrap:wrap">
+      <div class="qr"></div>
+      <div class="grow" style="min-width:180px">
+        <div class="seg"><span class="on">Có app rồi</span><span>Chưa có app</span></div>
+        <p style="margin:10px 0 6px">Mở <b>Orrery Remote</b>, bấm <b>Quét mã</b>.</p>
+        <p class="s mute" style="margin:0 0 10px">Hết hạn sau 4:52. <span class="btn l">Copy link ghép</span></p>
+        <div class="label" style="margin-top:6px">Điện thoại này được</div>
+        <div class="seg"><span>Chỉ xem</span><span class="on">Xem + trả lời</span><span>Toàn quyền</span></div>
+        <p class="s mute" style="margin:8px 0 0">Ngoài mạng nhà: <span class="ok">✓ bật</span>, <span class="btn l">Tắt</span></p>
+      </div>
+    </div>
+    <details><summary>Bật Remote nghĩa là gì</summary><p class="s mute">Điện thoại đã ghép được mở, đóng pane và gõ vào agent theo quyền chọn ở trên. Dữ liệu mã hoá đầu cuối, khoá bí mật không rời máy.</p></details>
+  </div>
+  <div class="phone"><div class="scr">
+    <div class="label">Orrery Remote</div>
+    <b>Chưa ghép máy nào</b>
+    <div class="cam">camera</div>
+    <span class="btn p" style="display:block;text-align:center">Quét mã</span>
+    <p class="s mute" style="text-align:center;margin:8px 0 0">Không quét được? <span class="btn l">Dán link ghép</span></p>
+  </div></div>
+</div>
+
+<table style="margin-top:14px">
+<tr><th>Đổi</th><th>Hiện tại</th><th>Mới</th></tr>
+<tr><td>Lối vào</td><td>Chỉ có ở command palette. Trang Settings ghi "chưa có wizard"</td><td>Nút ở Settings &gt; Kết nối và trạng thái trống</td></tr>
+<tr><td>Bật Remote</td><td>Công tắc riêng có hộp xác nhận. Remote tắt thì QR lỗi "Không tạo được mã ghép"</td><td>Bấm Ghép là tự bật. Mô tả gập lại trong sheet</td></tr>
+<tr><td>Quyền</td><td>Mặc định Toàn quyền, không hỏi</td><td>Chọn ngay trong sheet, mặc định "Xem + trả lời"</td></tr>
+<tr><td>Camera bị từ chối</td><td>Bản release không có đường khác</td><td>"Dán link ghép" có ở bản release, kèm nút mở cài đặt camera</td></tr>
+<tr><td>Khác mạng</td><td>"Không thấy máy trong mạng LAN", không chỉ cách sửa</td><td>"Máy tính chưa bật dùng ngoài mạng nhà", kèm nút gửi yêu cầu bật lên máy tính</td></tr>
+<tr><td>Ghép lại</td><td>Bản cũ nằm lại, phải tự thu hồi. Điện thoại thấy "Bản trùng tên"</td><td>Cùng điện thoại ghép lại thì bản cũ tự thu hồi</td></tr>
+<tr><td>Chỉ dẫn trên điện thoại</td><td>"Mở Settings &gt; Remote", sai chỗ</td><td>"Trên máy tính bấm Ghép điện thoại"</td></tr>
+</table>
+
+<h2>3. Telegram: 3 bước</h2>
+<div class="row">
+  <div class="col">
+    <ol class="steps">
+      <li><b>Tạo bot:</b> bấm "Mở BotFather", tạo bot, copy token. Quay lại app: app tự thấy token trong clipboard và hỏi "Dùng token của @abc_bot?" (1 nút).</li>
+      <li><b>Nối:</b> token hợp lệ thì hiện ngay nút "Mở trong Telegram". Bấm Start trong Telegram.</li>
+      <li><b>Xong:</b> app tự bật "Nhận lệnh" và tự gửi 1 tin thử. Thẻ hiện "Đã kết nối".</li>
+    </ol>
+    <div class="note">Giờ yên lặng, tổng kết ngày, gửi theo project và mẫu trả lời gập vào "Tuỳ chọn thêm", không chặn luồng chính.</div>
+  </div>
+  <div class="box" style="flex:1 1 380px">
+    <div class="label">Sheet "Kết nối Telegram"</div>
+    <div class="card"><div class="grow"><div class="t ok">✓ Đã thấy token của @jin_orrery_bot</div><div class="s">Trong clipboard</div></div><span class="btn p">Dùng token này</span></div>
+    <div class="card"><div class="grow"><div class="t">Bấm Start trong Telegram</div><div class="s mute">Đang chờ, 9:41</div></div><span class="btn p">Mở trong Telegram</span></div>
+    <details><summary>Tuỳ chọn thêm</summary><p class="s mute">Giờ yên lặng, tổng kết ngày, gửi về nhóm theo project (chọn nhóm từ danh sách, không dán link), mẫu trả lời.</p></details>
+  </div>
+</div>
+<table style="margin-top:14px">
+<tr><th>Đổi</th><th>Hiện tại</th><th>Mới</th></tr>
+<tr><td>Token</td><td>Dán tay, bấm "Lưu token"</td><td>Tự đọc clipboard khi quay lại app, 1 nút xác nhận</td></tr>
+<tr><td>Ghép đôi</td><td>Bấm "Bắt đầu ghép đôi" riêng</td><td>Tự bắt đầu ngay sau khi token hợp lệ</td></tr>
+<tr><td>Nhận lệnh, gửi thử</td><td>2 thao tác tay sau khi ghép</td><td>Tự làm, chỉ báo kết quả</td></tr>
+<tr><td>Gửi theo project</td><td>Dán link <code>t.me/c/...</code></td><td>Chọn nhóm / topic từ danh sách bot đã thấy</td></tr>
+</table>
+
+<h2>4. Từ ngữ trên UI</h2>
+<table>
+<tr><th>Bỏ</th><th>Dùng</th></tr>
+<tr><td>Relay, Worker Cloudflare</td><td>Dùng ngoài mạng nhà</td></tr>
+<tr><td>LAN</td><td>Cùng Wi-Fi</td></tr>
+<tr><td>Noise, khoá</td><td>Mã hoá đầu cuối (chỉ trong mô tả gập)</td></tr>
+<tr><td>Role view / chat / full</td><td>Chỉ xem / Xem + trả lời / Toàn quyền</td></tr>
+<tr><td>Route, topic</td><td>Gửi về nhóm</td></tr>
+</table>
+
+<h2>5. Không đổi</h2>
+<ul>
+<li>Khoá bí mật và token không rời máy. Nâng quyền lên Toàn quyền vẫn hỏi lại 1 lần.</li>
+<li>"Gửi kèm nội dung" trong thông báo vẫn mặc định tắt.</li>
+<li>Bật dùng ngoài mạng nhà vẫn cần đăng nhập Cloudflare 1 lần, nhưng gói vào 1 nút trong sheet ghép.</li>
+<li>Push Firebase: giữ ở "Tuỳ chọn thêm", không nằm trong luồng chính.</li>
+</ul>
+</main>
+</body>
+</html>

@@ -1,0 +1,11 @@
+{
+  "args": [
+    {
+      "dir": "<B>/main",
+      "token": "<hex>"
+    }
+  ],
+  "output": {
+    "ok": true
+  }
+}

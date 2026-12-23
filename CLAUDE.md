@@ -54,6 +54,7 @@ Contracts: on connect one `snapshot`, then incremental events (`packages/shared/
 15. v120 G25: tapping an owner-written Telegram reply template types it into the pane only while that turn waits, never on a permission prompt.
 16. Native O11 (2026-12-15): desktop pairs another desktop over the phone protocol (Noise, LAN / relay), role view / chat / full per machine; secrets never leave the machine (SPEC-11).
 17. Mac Devices "Send to agent" (2026-12-21): owner click pastes a screenshot path into the picked agent pane, no Enter.
+18. "Open in Orrery" (2026-12-23): owner click + one confirm stops an idle external Claude / Codex agent process and resumes that session in a new pane; never during a turn or pending question, never automatic.
 
 ## Hard rules
 

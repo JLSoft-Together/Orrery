@@ -35,6 +35,7 @@ pub struct Repo {
     pub root: PathBuf,
     pub wt: PathBuf,
     pub ids: std::cell::RefCell<Vec<String>>,
+    pub tokens: std::cell::RefCell<Vec<String>>,
 }
 
 impl Repo {
@@ -59,7 +60,7 @@ impl Repo {
         git(&wt, &["commit", "-q", "-m", "feature work"]);
         std::fs::write(root.join("a.txt"), "one\ntwo\nlocal\n").unwrap();
         std::fs::write(root.join("u.txt"), "untracked\n").unwrap();
-        Repo { base, root, wt, ids: Default::default() }
+        Repo { base, root, wt, ids: Default::default(), tokens: Default::default() }
     }
 
     pub fn r(&self) -> String {
@@ -76,6 +77,10 @@ impl Repo {
 
     pub fn id(&self, i: usize) -> String {
         self.ids.borrow().get(i).cloned().unwrap_or_default()
+    }
+
+    pub fn token(&self, i: usize) -> String {
+        self.tokens.borrow().get(i).cloned().unwrap_or_default()
     }
 
     pub fn write(&self, rel: &str, text: &str) {

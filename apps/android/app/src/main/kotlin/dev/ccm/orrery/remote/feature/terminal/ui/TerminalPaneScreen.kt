@@ -212,7 +212,15 @@ private fun PaneColumn(
 @Composable
 private fun overlayOf(state: TerminalUiState): Pair<androidx.compose.ui.graphics.vector.ImageVector, String>? {
     val pane = state.context.pane
-    if (!pane.canAttach) return Icons.Outlined.DesktopWindows to stringResource(R.string.pane_not_terminal)
+    if (!pane.canAttach) {
+        val opening = pane.isOpening && state.context.role.canChat
+        val text = when {
+            !opening -> stringResource(if (pane.isParked) R.string.pane_parked else R.string.pane_not_terminal)
+            state.error != null -> errorLabel(state.error.orEmpty())
+            else -> stringResource(R.string.pane_opening)
+        }
+        return Icons.Outlined.DesktopWindows to text
+    }
     val error = state.error
     if (error != null) {
         val text = if (error == "limit") stringResource(R.string.attach_limit) else errorLabel(error)

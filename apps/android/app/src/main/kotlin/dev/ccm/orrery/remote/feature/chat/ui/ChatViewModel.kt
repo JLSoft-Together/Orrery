@@ -27,12 +27,14 @@ import dev.ccm.orrery.remote.feature.chat.domain.OpenTarget
 import dev.ccm.orrery.remote.feature.chat.domain.OutboxItem
 import dev.ccm.orrery.remote.feature.chat.domain.OutboxState
 import dev.ccm.orrery.remote.feature.chat.domain.openTarget
+import dev.ccm.orrery.remote.feature.chat.domain.PaneRail
 import dev.ccm.orrery.remote.feature.chat.domain.sendable
 import dev.ccm.orrery.remote.feature.chat.domain.sessionAliases
 import dev.ccm.orrery.remote.feature.chat.domain.shellBlocked
 import dev.ccm.orrery.remote.remote.command.CommandRunner
 import dev.ccm.orrery.remote.remote.command.DangerVerdict
 import dev.ccm.orrery.remote.remote.command.RemoteMenuItem
+import dev.ccm.orrery.remote.remote.command.wakePane
 import dev.ccm.orrery.remote.remote.store.asString
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
@@ -83,6 +85,9 @@ class ChatViewModel(
     @Volatile
     private var latest = ChatUi()
 
+    @Volatile
+    private var woken = false
+
     val runner = CommandRunner(viewModelScope, source.commands(machineId), { latest.machineName.ifEmpty { null } }, { latest.role })
 
     val sender = ChatSender(
@@ -116,13 +121,24 @@ class ChatViewModel(
     val busy: StateFlow<Boolean> = answering
 
     val ui: StateFlow<ChatUi> = combine(source.feed(machineId), watcher.state) { feed, read -> builder.build(feed, read) }
-        .onEach { latest = it }
+        .onEach {
+            latest = it
+            wakeIfParked(it)
+        }
         .flowOn(work)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), ChatUi())
 
     init {
         watcher.start()
         viewModelScope.launch { watcher.state.collect { sender.reconcile(it.log.items) } }
+    }
+
+    private fun wakeIfParked(ui: ChatUi) {
+        val parked = ui.pane?.rail == PaneRail.Parked
+        if (!parked) woken = false
+        if (!parked || woken || !ui.online || !ui.role.canChat) return
+        woken = true
+        viewModelScope.launch { source.commands(machineId).wakePane(paneKey) }
     }
 
     fun loadOlder() {

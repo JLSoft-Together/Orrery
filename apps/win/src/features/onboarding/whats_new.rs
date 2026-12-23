@@ -22,7 +22,8 @@ impl Focusable for WhatsNewView {
 
 impl WhatsNewView {
     pub fn new(cx: &mut Context<Self>) -> WhatsNewView {
-        WhatsNewView { focus: cx.focus_handle(), releases: ob::releases(ob::RELEASES_SHOWN) }
+        let seen = prefs_store::try_get(cx).and_then(|p| p.onboarding.whats_new_seen.clone());
+        WhatsNewView { focus: cx.focus_handle(), releases: ob::unseen_releases(seen.as_deref(), ob::RELEASES_SHOWN) }
     }
 
     pub fn releases(&self) -> &[ReleaseView] {

@@ -115,7 +115,8 @@ fn settings(cx: &mut TestAppContext, state: Value) -> (Arc<FakeChannels>, &mut g
         install_globals(&orrery_win::boot::args::StartOpts { prefs: false, ..Default::default() }, false, cx);
         cx.set_global(ChannelHub(hub));
     });
-    let (_view, vcx) = cx.add_window_view(move |_, cx| SettingsView::new(SettingsPage::Notify, Vec::new(), AboutInfo::default(), cx));
+    let (view, vcx) = cx.add_window_view(move |_, cx| SettingsView::new(SettingsPage::Telegram, Vec::new(), AboutInfo::default(), cx));
+    view.update(vcx, |s, cx| s.set_tab("times", cx));
     vcx.simulate_resize(size(px(1400.0), px(6000.0)));
     vcx.run_until_parked();
     (fake, vcx)

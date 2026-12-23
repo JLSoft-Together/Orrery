@@ -145,3 +145,28 @@ fn ws_reply_follows_the_same_danger_check_and_view_only_refuses_snooze_and_reply
     assert_eq!(asks.iter().filter(|(a, _)| a == "ws.snooze").count(), 1);
     rig.remote.enable(false);
 }
+
+#[test]
+fn ws_wake_starts_only_a_parked_pane_and_view_only_refuses_it() {
+    let rig = rig("wake", "", false);
+    rig.remote.enable(true);
+    let phone = Phone::new("p");
+    let ctx = rig.remote.ctx().unwrap();
+    assert!(lock(&ctx.devices).add(Device::new(&phone.id, "Phone", phone.key.public(), super::config::now_secs())));
+    lock(&rig.host.parked).push("p1".into());
+    let desktop = rig.desktop_key();
+    runtime().block_on(async {
+        let (mut ws, mut t) = session(rig.addr(), &desktop, &phone).await.unwrap();
+        hello(&mut ws, &mut t).await;
+        send_json(&mut ws, &mut t, json!({ "id": "a", "t": "ws.wake", "paneKey": "p1" })).await;
+        assert_eq!(until_json(&mut ws, &mut t, |v| v["re"] == "a").await["ok"], true);
+        send_json(&mut ws, &mut t, json!({ "id": "b", "t": "ws.wake", "paneKey": "p1" })).await;
+        assert_eq!(until_json(&mut ws, &mut t, |v| v["re"] == "b").await["error"], "notFound");
+        send_json(&mut ws, &mut t, json!({ "id": "c", "t": "ws.wake" })).await;
+        assert_eq!(until_json(&mut ws, &mut t, |v| v["re"] == "c").await["error"], "invalid");
+        rig.host.view_only.store(true, std::sync::atomic::Ordering::SeqCst);
+        send_json(&mut ws, &mut t, json!({ "id": "d", "t": "ws.wake", "paneKey": "p1" })).await;
+        assert_eq!(until_json(&mut ws, &mut t, |v| v["re"] == "d").await["error"], "denied");
+    });
+    rig.remote.enable(false);
+}

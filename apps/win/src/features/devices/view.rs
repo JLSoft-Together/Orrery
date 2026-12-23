@@ -70,9 +70,9 @@ fn arr(v: Value) -> Vec<Value> {
 
 impl DevicesView {
     pub fn new(cx: &mut Context<Self>) -> DevicesView {
-        let address = cx.new(|cx| TextInput::new(t(cx, "devices.address"), None, cx));
-        let code = cx.new(|cx| TextInput::new(t(cx, "devices.code"), None, cx));
-        let rename = cx.new(|cx| TextInput::new(t(cx, "devices.conn.aliasField"), None, cx));
+        let address = cx.new(|cx| TextInput::new(t(cx, "devices.address"), None, cx).named("dev-address"));
+        let code = cx.new(|cx| TextInput::new(t(cx, "devices.code"), None, cx).named("dev-code"));
+        let rename = cx.new(|cx| TextInput::new(t(cx, "devices.conn.aliasField"), None, cx).named("dev-alias"));
         let mut subs = vec![cx.subscribe(&address, |_, _, _: &InputEvent, cx| cx.notify()), cx.subscribe(&code, |_, _, _: &InputEvent, cx| cx.notify())];
         subs.push(cx.subscribe(&rename, |_, _, _: &InputEvent, cx| cx.notify()));
         subs.push(cx.on_release(|this, cx| this.release(cx)));
@@ -129,7 +129,7 @@ impl DevicesView {
             this.note = Some(match r {
                 Ok(v) => {
                     let res = dv::parse_dev_result(&v);
-                    if res.ok { t(cx, "devices.ok").to_string() } else { res.error.or(res.detail).unwrap_or_else(|| t(cx, "devices.failed").to_string()) }
+                    if res.ok { t(cx, "devices.ok").to_string() } else { super::connect::conn_message(&res, cx) }
                 }
                 Err(e) => e.detail(),
             });

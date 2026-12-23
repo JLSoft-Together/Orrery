@@ -1,6 +1,7 @@
 package dev.ccm.orrery.remote.feature.monitor.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -41,6 +42,7 @@ fun SessionDetailScreen(
     onDismissRename: () -> Unit,
     modifier: Modifier = Modifier,
     snackbar: SnackbarHostState? = null,
+    onAdopt: () -> Unit = {},
 ) {
     val session = state.session
     Box(modifier.fillMaxSize().background(Orrery.colors.canvas)) {
@@ -73,12 +75,18 @@ fun SessionDetailScreen(
                         item { SectionLabel(stringResource(R.string.act_title)) }
                         item { SessionActivity(state.activity) }
                     }
-                    OrreryButton(
-                        label = stringResource(R.string.detail_open_terminal),
-                        onClick = { onOpenTerminal(session.terminalId) },
-                        icon = Icons.Rounded.Terminal,
-                        modifier = Modifier.navigationBarsPadding().padding(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 12.dp).testTag("detail-open-terminal"),
-                    )
+                    Column(
+                        modifier = Modifier.navigationBarsPadding().padding(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 12.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        if (state.adoptable) AdoptButton(session.terminalId, onAdopt)
+                        OrreryButton(
+                            label = stringResource(R.string.detail_open_terminal),
+                            onClick = { onOpenTerminal(session.terminalId) },
+                            icon = Icons.Rounded.Terminal,
+                            modifier = Modifier.testTag("detail-open-terminal"),
+                        )
+                    }
                 }
                 state.loading -> LoadingState(Modifier.weight(1f))
                 else -> EmptyState(title = stringResource(R.string.v_monitor_empty), modifier = Modifier.weight(1f))

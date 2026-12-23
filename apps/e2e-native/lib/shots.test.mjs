@@ -63,7 +63,7 @@ test('name round trip and matrix rules', () => {
   assert.ok(legacy.every((x) => x.locale === 'vi' && x.width === 1280))
   assert.throws(() => expandMatrix(cfg, { set: 'nope' }), /unknown set/)
   assert.throws(() => expandMatrix(cfg, { set: 'sample', themes: ['zzz'] }), /unknown theme/)
-  assert.ok(full.length <= 400)
+  assert.ok(full.length <= 800)
 })
 
 test('judge thresholds', () => {
@@ -194,7 +194,8 @@ test('mac: scene filter by platform, native env, capture reports missing scenes'
   assert.ok(mac.every((e) => e.locale === 'vi' || cfg.scenes.find((x) => x.id === e.scene).longText))
   const win = expandMatrix(cfg, { set: 'full', platform: 'win' })
   assert.ok(win.every((e) => { const p = cfg.scenes.find((x) => x.id === e.scene).platforms; return !p || p.includes('win') }))
-  assert.ok(!win.some((e) => e.scene === 'git-log'))
+  assert.ok(win.some((e) => e.scene === 'git-log') && win.some((e) => e.scene.startsWith('win-')))
+  assert.ok(!mac.some((e) => e.scene.startsWith('win-')))
   const env = macCaptureEnv(mac.slice(0, 2), '/x/cap', {})
   assert.equal(env.ORRERY_SCENES_OUT, '/x/cap')
   assert.equal(env.ORRERY_SCENES_ONLY.split(',').length, 2)

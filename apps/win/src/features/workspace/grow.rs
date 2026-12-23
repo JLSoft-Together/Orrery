@@ -1,18 +1,14 @@
-use super::layout::{FIRST_GROUP_WEIGHT, Group, Layout, LocalLaunch, MAX_GROUPS, Tab, TabId, TabKind, ViewMode};
+use super::layout::{Group, Layout, LocalLaunch, Tab, TabId, TabKind, ViewMode};
 use super::view::WorkspaceView;
 use gpui::{Context, Window};
 
 impl Layout {
     pub fn add_group(&mut self, kind: TabKind, weight: f32) -> Option<TabId> {
-        if self.groups.len() >= MAX_GROUPS {
+        if self.groups.len() >= self.max {
             return None;
         }
         let id = self.new_id();
-        if self.groups.len() == 1 {
-            self.groups[0].weight = FIRST_GROUP_WEIGHT;
-        }
-        self.groups.push(Group { tabs: vec![Tab { id, kind, mode: ViewMode::Terminal }], active: 0, weight });
-        self.focused = self.groups.len() - 1;
+        self.insert_column(self.groups.len(), Group::column(vec![Tab { id, kind, mode: ViewMode::Terminal }], weight));
         Some(id)
     }
 }
@@ -33,6 +29,7 @@ impl WorkspaceView {
 
 #[cfg(test)]
 mod tests {
+    use super::super::layout::MAX_GROUPS;
     use super::*;
 
     #[test]
@@ -43,8 +40,7 @@ mod tests {
         l.focused = 0;
         let c = l.add_group(TabKind::Local(LocalLaunch::shell()), 1.0).expect("group");
         assert_eq!((l.groups.len(), l.focused, l.groups[2].tabs[0].id), (3, 2, c));
-        assert!(l.add_group(TabKind::Local(LocalLaunch::shell()), 1.0).is_some());
-        assert!(l.add_group(TabKind::Local(LocalLaunch::shell()), 1.0).is_none());
+        while l.add_group(TabKind::Local(LocalLaunch::shell()), 1.0).is_some() {}
         assert_eq!(l.groups.len(), MAX_GROUPS);
     }
 }

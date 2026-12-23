@@ -80,6 +80,8 @@ fn code(view: &Entity<WtCompareView>, cx: &mut TestAppContext, path: &str) -> Op
         Some(Outcome::Failed(e)) => Some(e.code.clone()),
         Some(Outcome::Taken) => Some("taken".into()),
         Some(Outcome::Cancelled) => Some("cancelled".into()),
+        Some(Outcome::Undone) => Some("undone".into()),
+        Some(Outcome::UndoFailed(e)) => Some(format!("undo:{}", e.code)),
         None => None,
     })
 }
@@ -165,13 +167,13 @@ fn each_file_keeps_its_own_outcome_and_the_list_reloads(cx: &mut TestAppContext)
 }
 
 #[gpui::test]
-fn a_file_only_in_the_target_cannot_be_taken(cx: &mut TestAppContext) {
+fn a_file_only_in_the_target_is_taken_as_a_deletion(cx: &mut TestAppContext) {
     let (hub, _) = hub();
     let view = mount(cx, &hub);
     pick(cx, &view, WT, ROOT);
     take(cx, &view, "gone.txt");
-    view.read_with(cx, |v, _| assert!(!v.can_take()));
-    assert!(hub.of("ccm:wt-take").is_empty());
+    assert_eq!(hub.of("ccm:wt-take"), [json!({ "dir": ROOT, "from": "feat", "path": "gone.txt", "delete": true })]);
+    assert_eq!(code(&view, cx, "gone.txt").as_deref(), Some("taken"));
 }
 
 #[gpui::test]

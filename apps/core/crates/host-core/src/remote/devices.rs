@@ -58,6 +58,8 @@ pub struct Device {
     pub model: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub os: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub install_id: Option<String>,
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub paired_via: String,
     #[serde(default, skip_serializing_if = "String::is_empty")]
@@ -115,6 +117,7 @@ impl Device {
             app_build: None,
             model: None,
             os: None,
+            install_id: None,
             paired_via: String::new(),
             adb_serial_hash: String::new(),
             role: Role::Full,

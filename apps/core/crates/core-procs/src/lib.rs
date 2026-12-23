@@ -4,6 +4,7 @@ pub mod kinfo;
 pub mod lines;
 pub mod serve;
 pub mod start;
+pub mod stop;
 pub mod tcp;
 
 #[cfg(windows)]

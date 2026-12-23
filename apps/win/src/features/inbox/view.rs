@@ -19,6 +19,7 @@ pub enum InboxEvent {
     ViewDiff(SessionRef),
     Review(String),
     Close,
+    Adopt(String),
 }
 
 pub struct InboxView {
@@ -39,6 +40,7 @@ pub struct InboxView {
     pub(super) menu_timer: kit::Timer,
     pub(super) text_timer: kit::Timer,
     pub(super) text_retry: super::menu_ui::Retry,
+    pub(super) external: std::collections::HashSet<String>,
     _obs: Subscription,
 }
 
@@ -51,9 +53,16 @@ impl Focusable for InboxView {
 }
 
 impl InboxView {
+    pub fn set_external(&mut self, external: std::collections::HashSet<String>, cx: &mut Context<Self>) {
+        if self.external != external {
+            self.external = external;
+            cx.notify();
+        }
+    }
+
     pub fn new(vm: Entity<VmModel>, input: Arc<dyn PaneInput>, cx: &mut Context<Self>) -> InboxView {
         let obs = cx.observe(&vm, |this, _, cx| this.refresh(cx));
-        let mut v = InboxView { vm, input, state: InboxState::default(), groups: Rc::new(Vec::new()), focus: cx.focus_handle(), scroll: ScrollHandle::new(), fields: HashMap::new(), snooze_timer: Default::default(), snooze_due: Vec::new(), menus: Default::default(), text_ready: Default::default(), menu_asked: Default::default(), menu_notes: HashMap::new(), menu_sent: HashMap::new(), menu_timer: Default::default(), text_timer: Default::default(), text_retry: Default::default(), _obs: obs };
+        let mut v = InboxView { vm, input, state: InboxState::default(), groups: Rc::new(Vec::new()), focus: cx.focus_handle(), scroll: ScrollHandle::new(), fields: HashMap::new(), snooze_timer: Default::default(), snooze_due: Vec::new(), menus: Default::default(), text_ready: Default::default(), menu_asked: Default::default(), menu_notes: HashMap::new(), menu_sent: HashMap::new(), menu_timer: Default::default(), text_timer: Default::default(), text_retry: Default::default(), external: Default::default(), _obs: obs };
         v.refresh(cx);
         v
     }
@@ -202,6 +211,14 @@ impl InboxView {
         let open_ev = move || if changes { InboxEvent::ViewDiff(sid.clone()) } else { InboxEvent::OpenSession(sid.clone()) };
         let open = kit::button(SharedString::from(format!("open-{}", card.id)), None, t(cx, open_key), open_kind, card.can_open_pane, cx);
         buttons = buttons.child(if card.can_open_pane { open.on_click(cx.listener(move |_, _, _, cx| cx.emit(open_ev()))) } else { open });
+        if card.session.machine == crate::vm::machines::LOCAL_ID && self.external.contains(&card.session.id) {
+            let aid = card.session.id.clone();
+            buttons = buttons.child(
+                kit::button(SharedString::from(format!("adopt-{}", card.id)), Some(Icon::Jump), t(cx, "adopt.open"), ButtonKind::Secondary, true, cx)
+                    .tooltip(kit::tip(t(cx, "adopt.tip")))
+                    .on_click(cx.listener(move |_, _, _, cx| cx.emit(InboxEvent::Adopt(aid.clone())))),
+            );
+        }
         if changes {
             let local = card.session.machine == crate::vm::machines::LOCAL_ID;
             let rid = card.session.id.clone();

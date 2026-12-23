@@ -52,3 +52,20 @@ fn a_usb_pairing_puts_loopback_first_and_stores_the_serial_hash() {
     assert_eq!((qr_dev.paired_via.as_str(), qr_dev.adb_serial_hash.as_str()), ("qr", ""));
     r.remote.enable(false);
 }
+
+#[test]
+fn a_role_picked_in_the_pair_sheet_is_given_to_the_new_phone() {
+    assert_eq!(PairMeta::from_web(&json!({ "role": "chat" })).role, Some(super::role::Role::Chat));
+    assert_eq!(PairMeta::from_web(&json!({ "role": "root" })).role, None);
+    assert_eq!(PairMeta::from_web(&json!({ "via": "usb", "role": "view" })).role, Some(super::role::Role::View));
+    let r = rig("pair-role", "", false);
+    r.remote.enable(true);
+    let started = r.remote.call("ccm:remote-pair-start", &[json!({ "role": "view" })]).unwrap();
+    let reply = runtime().block_on(pair(r.addr(), &decode_qr(&started), &Phone::new("p-view"))).unwrap();
+    assert_eq!(reply["t"], "pair.ok");
+    assert_eq!(Devices::load(&r.dir).find("p-view").unwrap().role, super::role::Role::View);
+    let started = r.remote.call("ccm:remote-pair-start", &[json!(null)]).unwrap();
+    runtime().block_on(pair(r.addr(), &decode_qr(&started), &Phone::new("p-full"))).unwrap();
+    assert_eq!(Devices::load(&r.dir).find("p-full").unwrap().role, super::role::Role::Full);
+    r.remote.enable(false);
+}

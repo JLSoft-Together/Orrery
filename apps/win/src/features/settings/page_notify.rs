@@ -9,7 +9,7 @@ use serde_json::Value;
 impl SettingsView {
     fn phone_card(&self, cx: &mut Context<Self>) -> Div {
         let load = self.data("ccm:phone-state");
-        let col = crate::features::settings::look::group(t(cx, "set.notify.phone"), cx);
+        let col = super::look::stack();
         if let Some(s) = state_line(load, cx) {
             return col.child(s);
         }
@@ -26,11 +26,17 @@ impl SettingsView {
     }
 
     pub(super) fn notify_page(&mut self, cx: &mut Context<Self>) -> AnyElement {
-        let mut page = div().flex().flex_col().gap(crate::ui::tokens::parts::SettingsPage::GROUP_GAP);
-        for (title, rows) in self.notify_groups(cx) {
-            page = page.child(self.group_card(title, rows, cx));
+        match self.tab {
+            "quiet" => card_of(self.notify_quiet_rows(cx), cx).into_any_element(),
+            "remind" => card_of(self.reminder_rows(cx), cx).into_any_element(),
+            "push" => self.phone_card(cx).into_any_element(),
+            _ => {
+                let mut page = div().flex().flex_col().gap(crate::ui::tokens::parts::SettingsPage::GROUP_GAP);
+                for (title, rows) in self.notify_groups(cx) {
+                    page = page.child(self.group_card(title, rows, cx));
+                }
+                page.into_any_element()
+            }
         }
-        let (title, rows) = self.reminders_group(cx);
-        page.child(self.telegram_card(cx)).child(self.phone_card(cx)).child(self.group_card(title, rows, cx)).into_any_element()
     }
 }

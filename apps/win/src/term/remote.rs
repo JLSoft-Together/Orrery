@@ -22,9 +22,21 @@ impl PaneOpen {
     }
 }
 
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct PaneIdent {
+    pub key: String,
+    pub session: Option<String>,
+    pub fork: bool,
+    pub name: Option<String>,
+    pub account: Option<String>,
+}
+
 pub trait PaneHost: Send + Sync {
     fn owner(&self, pids: &[u32]) -> Option<String>;
     fn open(&self, what: &PaneOpen, cols: u16, rows: u16, feed: TermFeed) -> Result<Box<dyn RemotePty>, String>;
+    fn open_as(&self, _ident: &PaneIdent, what: &PaneOpen, cols: u16, rows: u16, feed: TermFeed) -> Result<Box<dyn RemotePty>, String> {
+        self.open(what, cols, rows, feed)
+    }
     fn send_keys(&self, _owner: &str, _bytes: &[u8]) -> bool {
         false
     }
@@ -93,19 +105,19 @@ pub struct LocalFallback {
 
 impl TerminalView {
     pub fn attach(pids: Vec<u32>, host: Arc<dyn PaneHost>, cx: &mut Context<Self>) -> TerminalView {
-        TerminalView::remote(None, None, pids, host, cx)
+        TerminalView::remote(None, None, None, pids, host, cx)
     }
 
     pub fn hub_shell(cwd: Option<String>, host: Arc<dyn PaneHost>, cx: &mut Context<Self>) -> TerminalView {
         let fallback = LocalFallback { cwd: cwd.clone(), command: None };
-        TerminalView::remote(Some(PaneOpen::Shell(cwd)), Some(fallback), Vec::new(), host, cx)
+        TerminalView::hub_pane(PaneOpen::Shell(cwd), Some(fallback), None, host, cx)
     }
 
-    pub fn hub_agent(open: PaneOpen, fallback: Option<LocalFallback>, host: Arc<dyn PaneHost>, cx: &mut Context<Self>) -> TerminalView {
-        TerminalView::remote(Some(open), fallback, Vec::new(), host, cx)
+    pub fn hub_pane(open: PaneOpen, fallback: Option<LocalFallback>, ident: Option<PaneIdent>, host: Arc<dyn PaneHost>, cx: &mut Context<Self>) -> TerminalView {
+        TerminalView::remote(Some(open), fallback, ident, Vec::new(), host, cx)
     }
 
-    fn remote(open: Option<PaneOpen>, fallback: Option<LocalFallback>, pids: Vec<u32>, host: Arc<dyn PaneHost>, cx: &mut Context<Self>) -> TerminalView {
+    fn remote(open: Option<PaneOpen>, fallback: Option<LocalFallback>, ident: Option<PaneIdent>, pids: Vec<u32>, host: Arc<dyn PaneHost>, cx: &mut Context<Self>) -> TerminalView {
         let (tx, rx) = async_channel::bounded::<()>(1);
         let mut view = TerminalView::blank(cx);
         view.pending = true;
@@ -122,7 +134,11 @@ impl TerminalView {
                             None => return Opened::Unowned,
                         },
                     };
-                    match host.open(&what, COLS, ROWS, bg) {
+                    let opened = match &ident {
+                        Some(ident) => host.open_as(ident, &what, COLS, ROWS, bg),
+                        None => host.open(&what, COLS, ROWS, bg),
+                    };
+                    match opened {
                         Ok(r) => Opened::Remote(r),
                         Err(e) => Opened::Failed(e),
                     }

@@ -62,8 +62,8 @@ pub fn run_with(core: &Arc<HostCore>, day_started_at: Option<&str>, now_ms: i64,
             art: None,
             timeout_ms: Some(0),
             actions: vec![
-                ToastAction { id: ACTION_DONE.to_owned(), label: String::new(), primary: true },
-                ToastAction { id: ACTION_OFF.to_owned(), label: String::new(), primary: false },
+                ToastAction { id: ACTION_DONE.to_owned(), label: t.break_done.to_owned(), primary: true },
+                ToastAction { id: ACTION_OFF.to_owned(), label: t.break_off.to_owned(), primary: false },
             ],
         },
     );

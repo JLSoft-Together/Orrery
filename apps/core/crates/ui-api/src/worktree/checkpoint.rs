@@ -14,6 +14,9 @@ pub const CHANNELS: &[&str] = &[
     "ccm:cp-restore",
 ];
 
+pub const CP_WORKTREE: &str = "worktree";
+pub const CP_ABSENT_HASH: &str = "absent";
+
 text_req!(CpStateReq(root));
 
 dto! {
@@ -55,10 +58,14 @@ dto! {
 
 dto! {
     #[derive(Default)]
+    #[serde(rename_all = "camelCase")]
+    #[cfg_attr(test, ts(optional_fields))]
     pub struct CpRevertHunkReq {
         pub root: String,
         pub path: String,
         pub patch: String,
+        #[serde(skip_serializing_if = "Option::is_none")]
+        pub expect_hash: Option<String>,
     }
 }
 
@@ -145,10 +152,13 @@ dto! {
 
 dto! {
     #[serde(rename_all = "camelCase")]
+    #[cfg_attr(test, ts(optional_fields))]
     pub struct CpFileDiff {
         pub ok: bool,
         pub text: String,
         pub too_large: bool,
+        #[serde(skip_serializing_if = "Option::is_none")]
+        pub hash: Option<String>,
     }
 }
 

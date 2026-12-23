@@ -65,7 +65,7 @@ class SettingsScreenTest {
         rule.onNodeWithTag("settings-theme").assertIsDisplayed()
         scrollTo("settings-role")
         rule.onNodeWithTag("settings-role").assertIsDisplayed()
-        rule.onNodeWithText("Full").assertIsDisplayed()
+        rule.onNodeWithText("Full access").assertIsDisplayed()
         scrollTo("paired-b")
         rule.onNodeWithTag("paired-a").assertIsDisplayed()
         scrollTo("settings-version")

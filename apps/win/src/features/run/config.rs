@@ -2,10 +2,11 @@ use crate::ui::i18n::{t, t_args};
 use crate::ui::icons::Icon;
 use crate::ui::kit::{ButtonKind, SheetAct, SheetModel, SheetRow, Step, confirm};
 use crate::vm::channels::Reply;
+use crate::vm::status::Status;
 use crate::vm::run_dto::{RunConfig, parse_run_configs};
 use gpui::{App, SharedString};
 use serde_json::{Value, json};
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
 pub const MASK: &str = "********";
 
@@ -77,6 +78,14 @@ pub fn parse_pair(text: &str) -> Option<(String, String)> {
     valid.then(|| (k.to_owned(), v.to_owned()))
 }
 
+fn stable_json(c: &RunConfig) -> Value {
+    let mut v = config_json(c);
+    if let Some(cwd) = v["cwd"].as_str() {
+        v["cwd"] = json!(cwd.replace('\\', "/").trim_end_matches('/'));
+    }
+    v
+}
+
 pub fn config_json(c: &RunConfig) -> Value {
     let mut v = json!({ "id": c.id, "name": c.name, "type": c.config_type, "cwd": c.cwd, "shared": c.shared, "env": c.env, "beforeLaunch": c.before_launch });
     let extra = match c.config_type.as_str() {
@@ -110,11 +119,12 @@ pub struct ConfigSheet {
     editing: Option<Edit>,
     revealed: BTreeSet<String>,
     want: Option<String>,
+    baseline: BTreeMap<String, Value>,
 }
 
 impl ConfigSheet {
     pub fn new(root: String, select: Option<String>) -> ConfigSheet {
-        ConfigSheet { root, configs: Vec::new(), sel: 0, dirty: false, editing: None, revealed: BTreeSet::new(), want: select }
+        ConfigSheet { root, configs: Vec::new(), sel: 0, dirty: false, editing: None, revealed: BTreeSet::new(), want: select, baseline: BTreeMap::new() }
     }
 
     pub fn current(&self) -> Option<&RunConfig> {
@@ -131,6 +141,12 @@ impl ConfigSheet {
 
     fn masked(&self, key: &str, value: &str) -> String {
         if value.is_empty() || self.revealed.contains(key) { value.to_owned() } else { MASK.to_owned() }
+    }
+
+    fn changed_outside(&self, disk: &[RunConfig]) -> bool {
+        let Some(c) = self.current() else { return false };
+        let Some(base) = self.baseline.get(&c.id) else { return false };
+        disk.iter().find(|d| d.id == c.id).map(stable_json).as_ref() != Some(base)
     }
 
     fn apply(&mut self, field: &str, cx: &App) -> Step {
@@ -168,6 +184,7 @@ impl SheetModel for ConfigSheet {
     }
     fn parse(&mut self, v: &Value) -> bool {
         self.configs = parse_run_configs(v);
+        self.baseline = self.configs.iter().map(|c| (c.id.clone(), stable_json(c))).collect();
         if let Some(w) = self.want.take()
             && let Some(i) = self.configs.iter().position(|c| c.id == w)
         {
@@ -206,6 +223,16 @@ impl SheetModel for ConfigSheet {
                     ..Default::default()
                 });
                 continue;
+            }
+            if c.shared {
+                rows.push(SheetRow {
+                    id: "warn:shared".to_owned(),
+                    title: t(cx, "run.cfg.sharedWarnTitle").to_string(),
+                    detail: Some(t(cx, "run.cfg.sharedWarn").to_string()),
+                    status: Some((Status::Waiting, t(cx, "release.warn"))),
+                    group: group.clone(),
+                    ..Default::default()
+                });
             }
             for (key, label) in fields(&c.config_type) {
                 let value = field_value(c, key);
@@ -302,7 +329,7 @@ impl SheetModel for ConfigSheet {
             }
             "apply" => self.apply(field, cx),
             "save" => match self.current() {
-                Some(c) => Step::Call { channel: "ccm:run-config-save", args: vec![json!(self.root), config_json(c)] },
+                Some(_) => Step::Call { channel: "ccm:run-configs", args: vec![json!(self.root)] },
                 None => Step::Nothing,
             },
             "delete" => match self.current() {
@@ -328,10 +355,20 @@ impl SheetModel for ConfigSheet {
                 self.parse(v);
                 Step::Nothing
             }
+            "save" if v.is_array() => {
+                if self.changed_outside(&parse_run_configs(v)) {
+                    return Step::Note(t(cx, "run.cfg.changedOutside"));
+                }
+                match self.current() {
+                    Some(c) => Step::Call { channel: "ccm:run-config-save", args: vec![json!(self.root), config_json(c)] },
+                    None => Step::Nothing,
+                }
+            }
             "save" if v.is_object() => {
                 if let Some(c) = parse_run_configs(&json!([v])).into_iter().next()
                     && let Some(slot) = self.configs.get_mut(self.sel)
                 {
+                    self.baseline.insert(c.id.clone(), stable_json(&c));
                     *slot = c;
                 }
                 self.dirty = false;
@@ -345,41 +382,5 @@ impl SheetModel for ConfigSheet {
     }
     fn empty(&self, cx: &App) -> (SharedString, SharedString) {
         (t(cx, "run.cfg.emptyTitle"), t(cx, "run.cfg.emptyBody"))
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    fn flutter() -> RunConfig {
-        parse_run_configs(&json!([{ "id": "c1", "name": "main", "type": "flutter", "cwd": "/p", "mode": "debug", "env": { "API_KEY": "s3cret" } }])).remove(0)
-    }
-
-    #[test]
-    fn fields_follow_the_config_type_and_validate() {
-        assert_eq!(fields("android").len(), 5);
-        assert_eq!(fields("custom").iter().map(|f| f.0).collect::<Vec<_>>(), ["name", "command"]);
-        let mut c = flutter();
-        assert!(set_field(&mut c, "flavor", " prod "));
-        assert_eq!(field_value(&c, "flavor"), "prod");
-        assert!(!set_field(&mut c, "mode", "fast") && !set_field(&mut c, "name", "  ") && !set_field(&mut c, "nope", "x"));
-        assert_eq!((c.mode.as_str(), c.name.as_str()), ("debug", "main"));
-    }
-
-    #[test]
-    fn env_pairs_need_a_valid_key() {
-        assert_eq!(parse_pair("A_B=1=2"), Some(("A_B".into(), "1=2".into())));
-        assert_eq!(parse_pair("K="), Some(("K".into(), String::new())));
-        assert!(parse_pair("1A=x").is_none() && parse_pair("=x").is_none() && parse_pair("a b=x").is_none() && parse_pair("novalue").is_none());
-    }
-
-    #[test]
-    fn save_payload_is_typed_and_keeps_env() {
-        let j = config_json(&flutter());
-        assert_eq!((j["type"].as_str(), j["env"]["API_KEY"].as_str(), j["mode"].as_str()), (Some("flutter"), Some("s3cret"), Some("debug")));
-        assert!(j.get("command").is_none() && j.get("module").is_none());
-        let a = parse_run_configs(&json!([{ "id": "a", "type": "android", "module": ":app" }])).remove(0);
-        assert_eq!(config_json(&a)["module"], ":app");
     }
 }

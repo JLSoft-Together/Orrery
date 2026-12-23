@@ -1,8 +1,9 @@
 use super::keymap::{ShortcutRow, conflict_label, is_mac, reinstall, shortcut_rows, shortcut_rows_for, stored};
 use super::root::{Page, Root};
-use crate::features::settings::{AboutInfo, KeyHost, SettingsEvent, SettingsPage, SettingsView, ShortcutItem};
+use crate::features::extensions::{ExtensionsView, Section};
+use crate::features::settings::{AboutInfo, ExtHost, KeyHost, SettingsEvent, SettingsPage, SettingsView, ShortcutItem};
 use core_vm::shortcuts::Bindings;
-use gpui::{App, AppContext, Context, Global, Window, WindowHandle};
+use gpui::{App, AppContext, Context, Entity, Global, Window, WindowHandle};
 use std::rc::Rc;
 
 struct SettingsRoute(WindowHandle<Root>);
@@ -40,6 +41,15 @@ pub fn key_host() -> KeyHost {
     }
 }
 
+fn ext_host(ext: &Entity<ExtensionsView>) -> ExtHost {
+    let (picked, counted) = (ext.clone(), ext.clone());
+    ExtHost {
+        view: ext.clone().into(),
+        select: Rc::new(move |id, cx| picked.update(cx, |e, cx| e.set_section(Section::parse(id), cx))),
+        count: Rc::new(move |id, cx| counted.read(cx).count(id)),
+    }
+}
+
 pub(super) fn bind_route(window: &Window, cx: &mut App) {
     if let Some(h) = window.window_handle().downcast::<Root>() {
         cx.set_global(SettingsRoute(h));
@@ -62,21 +72,32 @@ impl Root {
         if self.page != Page::Settings {
             self.settings_back = self.page;
         }
+        let project = self.workspace.read(cx).active_cwd(cx);
         match &self.settings {
-            Some((v, _)) => v.update(cx, |v, cx| v.set_page(page, cx)),
+            Some((v, _)) => {
+                let ext = v.read(cx).integrations_extra().cloned().and_then(|e| e.downcast::<ExtensionsView>().ok());
+                if let Some(ext) = ext {
+                    ext.update(cx, |e, cx| e.set_project(project, cx));
+                }
+                v.update(cx, |v, cx| v.set_page(page, cx))
+            }
             None => {
                 let view = cx.new(|cx| {
                     let mut v = SettingsView::new(page, shortcut_items_for(&stored(cx)), about_info(), cx);
                     v.set_key_host(key_host(), cx);
-                    let ext = cx.new(crate::features::extensions::ExtensionsView::new);
-                    v.set_integrations_extra(ext.into(), cx);
+                    let ext = cx.new(|cx| ExtensionsView::for_project(project, cx));
+                    cx.observe(&ext, |_, _, cx| cx.notify()).detach();
+                    v.set_integrations_extra(ext_host(&ext), cx);
                     v
                 });
                 let sub = cx.subscribe_in(&view, window, |this, _, ev: &SettingsEvent, window, cx| match ev {
                     SettingsEvent::Back => this.close_settings(window, cx),
                     SettingsEvent::ShowTour => this.show_tour(window, cx),
                     SettingsEvent::ShowWhatsNew => this.show_whats_new(window, cx),
+                    SettingsEvent::PairPhone => this.run_sheet_tool(super::commands::ToolCmd::PairPhone, window, cx),
+                    SettingsEvent::PairDevice => this.open_device_tool(crate::features::devices::DeviceTool::Qr, String::new(), String::new(), window, cx),
                 });
+                view.update(cx, |v, cx| v.watch_focus(window, cx));
                 self.settings = Some((view, sub));
             }
         }

@@ -22,6 +22,7 @@ Rail và board: `win-monitor.md`. Layout nhóm (cột, strip tab): `features/wor
 | `apps/win/src/features/rail/beat.rs::Beat` | Nhịp quay chung 12 bước / giây; dừng khi không thấy hàng đang chạy, ẩn, mất focus 30s, giảm chuyển động |
 | `apps/win/src/features/rail/mark.rs::status_mark` | Icon trạng thái theo Orca, tương phản min 3.0 |
 | `apps/win/src/features/rail/head.rs` | Mục nav, đầu nhóm, ô lọc, chân rail |
+| `apps/win/src/features/rail/render.rs::session_row` | Session ngoài: nhãn `adopt.tag` + nút `RailEvent::Adopt` (hover / đang chờ), menu `MenuItem::OpenInOrrery`; Root xử lý ở `apps/win/src/app/root_adopt.rs`, model `apps/win/src/vm/adopt.rs` |
 
 Test: `tests/rail_orca4.rs` (bounds thật), `tests/rail_orca4_motion.rs`.
 
@@ -35,3 +36,5 @@ Test: `tests/rail_orca4.rs` (bounds thật), `tests/rail_orca4_motion.rs`.
 - Đủ 4 nhóm thì tách bị chặn kèm lý do.
 - Share mode: mọi tên trên rail qua `vm/share::name` (hàng, tooltip, peek, ghost kéo, tiêu đề menu, "chuyển tới nhóm"); Đổi tên / Ghi chú bị khoá (`WHY_SHARE`, `start_edit` trả sớm, ô đang sửa bị ẩn) vì ô nhập hiện title thật. Header pane: `workspace/pane.rs::tab_info` che mọi tab session còn terminal, cả khi Stale; `chat.rs` bubble đầu và popover clash cũng che. Mac chỉ mask secret / email trong peek, win che cả tên.
 - Share mode ngoài rail: che lúc vẽ bằng `share::name` (palette mục Sessions / Projects, orbit, history, resources, launch switcher / agent / resume, banner, toast win, inbox, tray, queue, đích comment); nhãn trả lời qua `share::choice` (chỉ giữ Yes / No / Allow / Deny / Cancel). Tìm kiếm / sắp xếp vẫn trên tên thật; Orbit khoá rename / note. Bảng kiểm `tests/s1_share_table.rs` ghi mọi chuỗi được layout (`build_with_text_system`); thêm bề mặt mới thì thêm 1 dòng.
+- W9: nhãn tab shell `vm/launch.rs::shell_label`: Windows luôn `powershell` (pane luôn chạy powershell.exe, không đọc `SHELL`), nơi khác lấy tên cuối của `SHELL`; test `tests/shell_w9.rs`.
+- K1 (23/12): `rows.rs::external_parts` - hover / đang gọi thì nút "Mở trong Orrery" thay tag "Ngoài Orrery" và ẩn cột tuổi, tên giữ chỗ. Session chưa có transcript: `adopt` `fresh` (`host-core/src/adopt/real.rs::fresh_of`, kiểm lại trước `open`), win `vm/adopt.rs` `launch()` bỏ `resume`, `root_adopt.rs` gọi `workspace.launch` thẳng + thêm `adopt.fresh` vào hộp xác nhận; Telegram `fresh_note`.

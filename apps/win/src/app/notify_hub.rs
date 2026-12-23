@@ -13,6 +13,16 @@ pub struct NotifyHub {
     policy: NotifyPolicy,
     notifier: Arc<dyn Notifier>,
     seq: u64,
+    external: std::collections::HashSet<String>,
+}
+
+pub fn with_adopt(mut n: Notification, adopt_label: &str) -> Notification {
+    if n.security || n.session.machine != crate::vm::machines::LOCAL_ID {
+        return n;
+    }
+    let open = if n.open_label.trim().is_empty() { "Open".to_owned() } else { n.open_label.clone() };
+    n.actions = vec![(open, crate::os::session_url(&n.session.machine, &n.session.id)), (adopt_label.to_owned(), crate::os::adopt_url(&n.session.machine, &n.session.id))];
+    n
 }
 
 fn asks_permission(q: &Questions, id: &str, waiting_for: Option<&str>) -> bool {
@@ -63,23 +73,30 @@ pub fn render(e: &NotifyEvent, coalesced: usize, seq: u64, cx: &App) -> Notifica
 }
 
 impl NotifyHub {
+    pub fn set_external(&mut self, ids: std::collections::HashSet<String>) {
+        self.external = ids;
+    }
+
     pub fn new(notifier: Arc<dyn Notifier>) -> NotifyHub {
-        NotifyHub { tracker: NotifyTracker::default(), policy: NotifyPolicy::default(), notifier, seq: 0 }
+        NotifyHub { tracker: NotifyTracker::default(), policy: NotifyPolicy::default(), notifier, seq: 0, external: Default::default() }
     }
 
     pub fn observe(&mut self, vm: &VmModel, app_active: bool, cx: &App) -> Vec<Notification> {
         let events = self.tracker.events(&inputs(vm));
-        let enabled = prefs_store::try_get(cx).is_none_or(|p| p.notifications);
+        let prefs = prefs_store::try_get(cx);
+        let enabled = prefs.is_none_or(|p| p.notifications);
         if events.is_empty() || !enabled || app_active {
             return Vec::new();
         }
+        let events: Vec<NotifyEvent> = events.into_iter().filter(|e| prefs.is_none_or(|p| e.kind.allowed(p))).collect();
         let now = Instant::now();
         let out: Vec<Notification> = events
             .into_iter()
             .filter_map(|e| match self.policy.decide(e, now) {
                 Decision::Deliver { event, coalesced } => {
                     self.seq += 1;
-                    Some(render(&event, coalesced, self.seq, cx))
+                    let n = render(&event, coalesced, self.seq, cx);
+                    Some(if self.external.contains(&n.session.id) { with_adopt(n, &t(cx, "adopt.open")) } else { n })
                 }
                 Decision::Hold => None,
             })
@@ -88,5 +105,23 @@ impl NotifyHub {
             self.notifier.post(n);
         }
         out
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn note(machine: &str, security: bool) -> Notification {
+        Notification { id: "n".into(), thread: "p".into(), title: "app".into(), body: "waiting".into(), session: SessionRef::new(machine, "t1"), security, open_label: "Open".into(), actions: Vec::new(), reply: None }
+    }
+
+    #[test]
+    fn an_external_waiting_toast_offers_open_and_open_in_orrery() {
+        let n = with_adopt(note("local", false), "Open in Orrery");
+        assert_eq!(n.actions, vec![("Open".to_owned(), "orrery://session/local/t1".to_owned()), ("Open in Orrery".to_owned(), "orrery://adopt/local/t1".to_owned())]);
+        assert!(crate::os::toast_xml(&n).contains("arguments=\"orrery://adopt/local/t1\""));
+        assert!(with_adopt(note("peer", false), "x").actions.is_empty());
+        assert!(with_adopt(note("local", true), "x").actions.is_empty());
     }
 }

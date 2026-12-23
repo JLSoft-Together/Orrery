@@ -66,6 +66,28 @@ pub struct MenuChoices {
     pub items: Vec<TermMenuItem>,
 }
 
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct PaneIdent {
+    pub key: String,
+    pub session: Option<String>,
+    pub fork: bool,
+    pub name: Option<String>,
+    pub account: Option<String>,
+}
+
+pub fn keyed(launch: Launch, id: &PaneIdent) -> Launch {
+    match launch {
+        Launch::Spawn(spec) => {
+            let agent = spec.preset != "shell";
+            let fork = id.fork && spec.resume.is_some();
+            let session = id.session.clone().filter(|_| spec.preset == "claude" && (spec.resume.is_none() || fork));
+            let (name, account) = (id.name.clone().filter(|_| agent), id.account.clone().filter(|_| agent));
+            Launch::Spawn(Box::new(SpawnSpec { pane: Some(id.key.clone()), session, fork, name, account, ..*spec }))
+        }
+        attach => attach,
+    }
+}
+
 pub struct TermHub {
     core: Weak<HostCore>,
     rt: OnceLock<Option<Runtime>>,
@@ -185,7 +207,17 @@ impl TermHub {
     }
 
     pub fn open_tapped(&self, what: &TermOpen, cols: u16, rows: u16, sink: TermSink, tap: Option<Arc<dyn LifeTap>>) -> Result<TermPane, String> {
-        let launch = what.launch().ok_or("bad launch")?;
+        self.connect(what, what.launch().ok_or("bad launch")?, cols, rows, sink, tap)
+    }
+
+    pub fn open_keyed(&self, what: &TermOpen, id: &PaneIdent, cols: u16, rows: u16, sink: TermSink) -> Result<TermPane, String> {
+        let launch = keyed(what.launch().ok_or("bad launch")?, id);
+        let core = self.core.upgrade().ok_or("core stopped")?;
+        let tap = crate::facade::pane_tap(&core, &id.key, Arc::new(crate::facade::LifeCtx::default), Arc::new(|_| ()));
+        self.connect(what, launch, cols, rows, sink, Some(tap))
+    }
+
+    fn connect(&self, what: &TermOpen, launch: Launch, cols: u16, rows: u16, sink: TermSink, tap: Option<Arc<dyn LifeTap>>) -> Result<TermPane, String> {
         let endpoint = self.endpoint()?;
         let rt = self.rt()?;
         let (cols, rows) = (cols.max(2), rows.max(1));

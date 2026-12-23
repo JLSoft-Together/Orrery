@@ -12,16 +12,16 @@ use super::plan::{self, Runner, Step};
 use super::verify;
 use crate::channel::Channel;
 
-struct Pair {
+pub(super) struct Pair {
     kp: Ed25519KeyPair,
     id: [u8; 8],
 }
 
-fn pair(seed: u8, id: u8) -> Pair {
+pub(super) fn pair(seed: u8, id: u8) -> Pair {
     Pair { kp: Ed25519KeyPair::from_seed_unchecked(&[seed; 32]).unwrap(), id: [id; 8] }
 }
 
-fn pubkey_b64(p: &Pair) -> String {
+pub(super) fn pubkey_b64(p: &Pair) -> String {
     let mut raw = b"Ed".to_vec();
     raw.extend_from_slice(&p.id);
     raw.extend_from_slice(p.kp.public_key().as_ref());
@@ -29,7 +29,7 @@ fn pubkey_b64(p: &Pair) -> String {
     STANDARD.encode(text)
 }
 
-fn sign_with(p: &Pair, data: &[u8], prehashed: bool, trusted: &str) -> String {
+pub(super) fn sign_with(p: &Pair, data: &[u8], prehashed: bool, trusted: &str) -> String {
     let msg = if prehashed { Blake2b512::digest(data).to_vec() } else { data.to_vec() };
     let sig = p.kp.sign(&msg);
     let mut raw = if prehashed { b"ED".to_vec() } else { b"Ed".to_vec() };
@@ -42,13 +42,13 @@ fn sign_with(p: &Pair, data: &[u8], prehashed: bool, trusted: &str) -> String {
     STANDARD.encode(text)
 }
 
-const NAME: &str = "Orrery_Setup_5.0.1.exe";
+pub(super) const NAME: &str = "Orrery_Setup_5.0.1.exe";
 
-fn trusted_for(name: &str) -> String {
+pub(super) fn trusted_for(name: &str) -> String {
     format!("timestamp:1\tfile:{name}")
 }
 
-fn sign(p: &Pair, data: &[u8]) -> String {
+pub(super) fn sign(p: &Pair, data: &[u8]) -> String {
     sign_with(p, data, true, &trusted_for(NAME))
 }
 
@@ -57,23 +57,23 @@ fn vp(key: &str, sig: &str, sha: Option<&str>, f: &Path) -> Result<(), UpdateErr
     verify::verify_and_stage(key, sig, sha, f, NAME, &dst)
 }
 
-fn sha_hex(data: &[u8]) -> String {
+pub(super) fn sha_hex(data: &[u8]) -> String {
     ring::digest::digest(&ring::digest::SHA256, data).as_ref().iter().map(|b| format!("{b:02x}")).collect()
 }
 
-fn scratch(name: &str) -> PathBuf {
+pub(super) fn scratch(name: &str) -> PathBuf {
     let d = crate::config::test_temp_dir().join(format!("orrery-upd-{name}-{}-{}", std::process::id(), crate::config::random_hex(4)));
     std::fs::create_dir_all(&d).unwrap();
     d
 }
 
-fn write(dir: &Path, name: &str, data: &[u8]) -> PathBuf {
+pub(super) fn write(dir: &Path, name: &str, data: &[u8]) -> PathBuf {
     let p = dir.join(name);
     std::fs::write(&p, data).unwrap();
     p
 }
 
-const BODY: &[u8] = b"installer bytes";
+pub(super) const BODY: &[u8] = b"installer bytes";
 
 #[test]
 fn good_signature_and_sha_are_accepted_in_both_minisign_modes() {
@@ -224,7 +224,7 @@ fn stable_feed() -> feed::NativeFeed {
 }
 
 fn query<'a>(channel: Channel, os: Os, arch: &'a str, current: &'a str) -> Query<'a> {
-    Query { channel, os, arch, current, os_version: Some(if os == Os::MacOs { "15.1" } else { "10.0.19045" }), allow_local: false }
+    Query { channel, os, arch, current, os_version: Some(if os == Os::MacOs { "15.1" } else { "10.0.19045" }), allow_local: false, signed: true }
 }
 
 #[test]
@@ -295,7 +295,7 @@ fn urls_outside_github_and_unsigned_entries_are_refused() {
     local.allow_local = true;
     assert!(feed::select(&f, &local).is_ok());
     let mut g = stable_feed();
-    g.platforms.get_mut("darwin-aarch64").unwrap().signature.clear();
+    g.platforms.get_mut("darwin-aarch64").unwrap().signature = None;
     assert_eq!(feed::select(&g, &query(Channel::Stable, Os::MacOs, "arm64", "5.0.0")), Err(UpdateError::SignatureMissing));
     let mut h = stable_feed();
     h.platforms.get_mut("darwin-aarch64").unwrap().sha256 = None;

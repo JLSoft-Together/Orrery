@@ -2,11 +2,11 @@ use super::dnd::{Target, project_above, ref_at};
 use super::geom::{GUTTER, META_H, session_avail};
 use super::list::own_radius;
 use super::mark::{MIN_CONTRAST, status_mark};
-use super::rows::{RailRow, RowKind, SessionFit, show_model};
-use super::view::RailView;
+use super::rows::{RailRow, RowKind, SessionFit, external_parts, show_model};
+use super::view::{RailEvent, RailView};
 use crate::ui::i18n::{os_name, t, t_args};
 use crate::ui::icons::{Icon, sized};
-use crate::ui::kit::{self, DraggedSession, Tone};
+use crate::ui::kit::{self, ButtonKind, ButtonSize, DraggedSession, Tone};
 use crate::ui::shape::{self, Corner};
 use crate::ui::theme::{readable, theme};
 use crate::ui::tokens::parts::Tip;
@@ -97,7 +97,8 @@ impl RailView {
         let base = self.child_row(ix, row, format!("{title}, {state}"), sel, cx);
         let base = if sel && self.multi.len() > 1 { base.border_1().border_color(theme(cx).accent) } else { base };
         let agent = if *provider == Provider::Codex { Icon::Codex } else { Icon::Claude };
-        let model = model.as_ref().filter(|_| full && !calls && !pinned && !snoozed && !note).filter(|m| {
+        let external = full && self.external.contains(id);
+        let model = model.as_ref().filter(|_| full && !calls && !pinned && !snoozed && !note && !external).filter(|m| {
             show_model(&SessionFit {
                 avail: f32::from(session_avail(self.width(), row.depth, row.foldable)),
                 title: f32::from(kit::text_width(window, title, Type::X2S)),
@@ -128,8 +129,27 @@ impl RailView {
             .when(*snoozed, |r| r.child(badge(Icon::Snooze, Tone::Secondary, cx)))
             .when(*pinned, |r| r.child(badge(Icon::Pin, Tone::Accent, cx)))
             .when_some(model.cloned(), |r, m| r.child(kit::tag(m, cx)));
+        let parts = external_parts(external, calls, self.hover.as_deref() == Some(id.as_str()));
+        let r = r.when(parts.tag, |r| r.child(kit::tag(t(cx, "adopt.tag"), cx).debug_selector(|| "adopt.rail".into())));
+        let r = if parts.button {
+            let adopt = id.clone();
+            r.child(
+                kit::button_sized(("rail-adopt", ix), Some(Icon::Jump), t(cx, "adopt.open"), ButtonKind::Secondary, ButtonSize::Xs, true, cx)
+                    .flex_none()
+                    .tooltip(kit::tip(t(cx, "adopt.tip")))
+                    .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
+                    .on_click(cx.listener(move |_, _, _, cx| {
+                        cx.stop_propagation();
+                        cx.emit(RailEvent::Adopt(adopt.clone()));
+                    })),
+            )
+        } else {
+            r
+        };
         let r = if full && calls {
             r.child(self.state_text(*status, state, cx))
+        } else if !parts.age {
+            r
         } else {
             r.child(div().w(Size::AGE).flex_none().text_right().text_color(if sel { theme(cx).ink.opacity(LEAD_INK) } else { self.inks.quiet }).child(age.clone().unwrap_or_default()))
         };

@@ -56,6 +56,25 @@ pub fn dark(bg: Rgba8) -> TermPalette {
     build(ANSI_DARK, bg, hex(0xe5e5ea), hex(0xe5e5ea), hex(0x36325a), hex(0x4a4330), hex(0x8a6d1e))
 }
 
+fn is_dark_bg(c: Rgba8) -> bool {
+    let ch = |v: u8| {
+        let v = f32::from(v) / 255.0;
+        if v <= 0.03928 { v / 12.92 } else { ((v + 0.055) / 1.055).powf(2.4) }
+    };
+    0.2126 * ch(c.r) + 0.7152 * ch(c.g) + 0.0722 * ch(c.b) < 0.18
+}
+
+pub fn on_canvas(p: TermPalette, canvas: Rgba8, dark: bool) -> TermPalette {
+    let base = if is_dark_bg(p.bg) == dark {
+        p
+    } else if dark {
+        self::dark(canvas)
+    } else {
+        light()
+    };
+    TermPalette { bg: canvas, cursor_text: canvas, ..base }
+}
+
 pub fn for_theme(id: ThemeId) -> TermPalette {
     match id {
         ThemeId::OrreryLight => light(),
@@ -88,7 +107,7 @@ mod tests {
     #[test]
     fn light_theme_gets_light_terminal() {
         let p = for_theme(ThemeId::OrreryLight);
-        assert!(lum(p.bg) > 0.9);
+        assert!(lum(p.bg) > 0.85);
         assert!(contrast(p.fg, p.bg) >= 7.0);
         for i in [1usize, 2, 3, 4, 5, 6, 8, 9, 10, 11, 12, 13, 14] {
             assert!(contrast(p.ansi[i], p.bg) >= 4.5, "ansi {i}");

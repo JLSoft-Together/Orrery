@@ -1,5 +1,6 @@
 use super::surface::{Elevation, control_shadow, field_fill, focus_ring, focus_ring_in, native_look, panel};
 use super::text::{Tone, caption, icon};
+use super::e2e::{e2e_id, mark};
 use super::toggle::{CheckState, check_mark, switch_mark};
 use crate::ui::chrome::layer_shadow;
 use crate::ui::icons::Icon;
@@ -57,15 +58,21 @@ pub fn field_look<E: Styled>(d: E, focused: bool, invalid: bool, cx: &App) -> E 
 }
 
 pub fn switch(id: impl Into<ElementId>, on: bool, enabled: bool, cx: &App) -> Stateful<Div> {
-    usable(switch_mark(on, false, false, cx).id(id), enabled)
+    let id = id.into();
+    let node = mark(e2e_id("switch", &id.to_string()), "switch").value(if on { "on" } else { "off" }).enabled(enabled);
+    usable(switch_mark(on, false, false, cx).id(id).children(node), enabled)
 }
 
 pub fn switch_compact(id: impl Into<ElementId>, on: bool, enabled: bool, cx: &App) -> Stateful<Div> {
-    usable(switch_mark(on, true, false, cx).id(id), enabled)
+    let id = id.into();
+    let node = mark(e2e_id("switch", &id.to_string()), "switch").value(if on { "on" } else { "off" }).enabled(enabled);
+    usable(switch_mark(on, true, false, cx).id(id).children(node), enabled)
 }
 
 pub fn checkbox(id: impl Into<ElementId>, on: bool, enabled: bool, cx: &App) -> Stateful<Div> {
-    usable(check_mark(if on { CheckState::On } else { CheckState::Off }, false, cx).id(id), enabled)
+    let id = id.into();
+    let node = mark(e2e_id("checkbox", &id.to_string()), "checkbox").value(if on { "on" } else { "off" }).enabled(enabled);
+    usable(check_mark(if on { CheckState::On } else { CheckState::Off }, false, cx).id(id).children(node), enabled)
 }
 
 fn usable(d: Stateful<Div>, enabled: bool) -> Stateful<Div> {

@@ -58,6 +58,13 @@ pub fn first_failure(v: &Value) -> Option<DevResult> {
     }
 }
 
+pub fn failure_text(r: &DevResult, translate: &dyn Fn(&str) -> String, fallback: &str) -> String {
+    match r.error.as_deref().filter(|e| !e.is_empty()) {
+        Some(code) => conn_error_key(code).map_or_else(|| code.to_owned(), translate),
+        None => r.detail.clone().unwrap_or_else(|| fallback.to_owned()),
+    }
+}
+
 pub fn conn_error_key(code: &str) -> Option<&'static str> {
     Some(match code {
         "denied" => "devices.err.denied",
@@ -70,6 +77,7 @@ pub fn conn_error_key(code: &str) -> Option<&'static str> {
         "timeout" => "devices.err.timeout",
         "mdns-unavailable" => "devices.err.mdns",
         "no-devices" => "devices.err.noDevices",
+        "emulator-missing" => "devices.err.emulatorMissing",
         _ => return None,
     })
 }
@@ -104,6 +112,7 @@ mod tests {
         assert_eq!(first_failure(&batch).unwrap().error.as_deref(), Some("timeout"));
         assert!(first_failure(&json!([])).is_none());
         assert_eq!(conn_error_key("mdns-unavailable"), Some("devices.err.mdns"));
+        assert_eq!(conn_error_key("emulator-missing"), Some("devices.err.emulatorMissing"));
         assert_eq!(conn_error_key("weird"), None);
     }
 }

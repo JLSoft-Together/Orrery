@@ -7,6 +7,7 @@ pub const HEAD: &str = "ccm:overlap-files";
 pub const DIFF: &str = "ccm:wt-diff";
 pub const FILE_DIFF: &str = "ccm:wt-file-diff";
 pub const TAKE: &str = "ccm:wt-take";
+pub const TAKE_UNDO: &str = "ccm:wt-take-undo";
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Side {
@@ -39,6 +40,13 @@ impl Pair {
 
     pub fn take_args(&self, path: &str) -> Vec<Value> {
         vec![json!({ "dir": self.into.path, "from": self.from.branch, "path": path })]
+    }
+
+    pub fn take_args_for(&self, path: &str, delete: bool) -> Vec<Value> {
+        if !delete {
+            return self.take_args(path);
+        }
+        vec![json!({ "dir": self.into.path, "from": self.from.branch, "path": path, "delete": true })]
     }
 
     fn still_in(&self, sides: &[Side]) -> bool {
@@ -114,6 +122,7 @@ pub struct Ticket {
     pub pair: Pair,
     pub path: String,
     pub shown: FilePatch,
+    pub delete: bool,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -121,9 +130,22 @@ pub enum Outcome {
     Taken,
     Cancelled,
     Failed(OpError),
+    Undone,
+    UndoFailed(OpError),
+}
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct UndoTicket {
+    pub dir: String,
+    pub token: String,
+    pub deletes: bool,
 }
 
 pub fn take(hub: &dyn Channels, ticket: &Ticket) -> Outcome {
+    take_undoable(hub, ticket).0
+}
+
+pub fn take_undoable(hub: &dyn Channels, ticket: &Ticket) -> (Outcome, Option<UndoTicket>) {
     let checked = (|| {
         if ticket.shown.too_large || !ticket.pair.still_in(&load_sides(hub, &ticket.repo)?) {
             return Err(OpError::new("stale"));
@@ -131,18 +153,36 @@ pub fn take(hub: &dyn Channels, ticket: &Ticket) -> Outcome {
         if load_patch(hub, &ticket.pair, &ticket.path)? != ticket.shown {
             return Err(OpError::new("stale"));
         }
-        settled(call_repo(hub, &ticket.pair.into.path, TAKE, &ticket.pair.take_args(&ticket.path), Access::Ask))
+        settled(call_repo(hub, &ticket.pair.into.path, TAKE, &ticket.pair.take_args_for(&ticket.path, ticket.delete), Access::Ask))
     })();
     match checked {
-        Ok(_) => Outcome::Taken,
-        Err(e) if e.cancelled() => Outcome::Cancelled,
-        Err(e) => Outcome::Failed(e),
+        Ok(v) => (Outcome::Taken, str_of(&v, "undo").map(|t| UndoTicket { dir: ticket.pair.into.path.clone(), token: t.to_owned(), deletes: v["undoDeletes"] == json!(true) })),
+        Err(e) if e.cancelled() => (Outcome::Cancelled, None),
+        Err(e) => (Outcome::Failed(e), None),
+    }
+}
+
+pub fn undo(hub: &dyn Channels, ticket: &UndoTicket) -> Outcome {
+    match settled(call_repo(hub, &ticket.dir, TAKE_UNDO, &[json!({ "dir": ticket.dir, "token": ticket.token })], Access::Ask)) {
+        Ok(_) => Outcome::Undone,
+        Err(e) => Outcome::UndoFailed(e),
+    }
+}
+
+pub fn undo_error_key(code: &str) -> &'static str {
+    match code {
+        "changed" => "x5.wt.undo.err.changed",
+        "expired" => "x5.wt.undo.err.expired",
+        "stale" => "x5.wt.undo.err.stale",
+        other => error_key(other),
     }
 }
 
 pub fn error_key(code: &str) -> &'static str {
     match code {
         "dirty" => "x5.wt.err.dirty",
+        "skip-worktree" => "x5.wt.err.skipWorktree",
+        "assume-unchanged" => "x5.wt.err.assumeUnchanged",
         "stale" => "x5.wt.err.stale",
         "missing" => "x5.wt.err.missing",
         "unknown" | "not-repo" => "x5.wt.err.unknown",

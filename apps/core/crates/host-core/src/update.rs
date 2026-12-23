@@ -60,6 +60,13 @@ pub fn env_for(channel: Channel, debug: bool, windows: bool, test_feed: bool) ->
     v
 }
 
+pub fn env_signed(mut v: Value, signed: bool) -> Value {
+    if let Some(o) = v.as_object_mut() {
+        o.insert("signed".into(), json!(signed));
+    }
+    v
+}
+
 pub fn sh_quote(s: &str) -> String {
     format!("'{}'", s.replace('\'', "'\\''"))
 }
@@ -194,7 +201,7 @@ fn prepare_mac(file: &Path, data_dir: &Path, expected_bundle: Option<&str>) -> R
     Ok(Prepared::Mac(sh))
 }
 
-fn native_prepare_check(channel: Channel, file: &Path, p: &Value, current: &str, work: &Path) -> Result<PathBuf, UpdateError> {
+fn native_prepare_check(channel: Channel, file: &Path, p: &Value, current: &str, work: &Path, key: Option<&str>) -> Result<PathBuf, UpdateError> {
     let text = |k: &str| p.get(k).and_then(Value::as_str).unwrap_or_default();
     let name = file.file_name().and_then(|n| n.to_str()).ok_or(UpdateError::BadName)?;
     let version = text("version");
@@ -202,12 +209,11 @@ fn native_prepare_check(channel: Channel, file: &Path, p: &Value, current: &str,
         return Err(UpdateError::NotNewer);
     }
     feed::check_downloaded_name(channel, feed::Os::current(), arch(), version, name)?;
-    let key = verify::pubkey_for(channel)?;
     let stamp = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_millis());
     let stage = work.join(format!("stage-{}-{stamp}", std::process::id()));
     make_private_dir(&stage).map_err(|_| UpdateError::Io)?;
     let staged = stage.join(name);
-    let r = verify::verify_and_stage(&key, text("signature"), p.get("sha256").and_then(Value::as_str), file, name, &staged);
+    let r = verify::verify_package(key, text("signature"), p.get("sha256").and_then(Value::as_str), file, name, &staged);
     if r.is_err() {
         let _ = std::fs::remove_dir_all(&stage);
     }
@@ -218,7 +224,8 @@ pub fn prepare_channel(data_dir: &Path, p: &Value, channel: Channel, current: &s
     let raw = p.get("file").and_then(Value::as_str).unwrap_or_default();
     let windows = cfg!(windows);
     let file = accept_file_with(raw, data_dir, |n| update_name_ok(n, windows) || (channel == Channel::Preview && preview_name_ok(n, windows))).ok_or("install")?;
-    let file = native_prepare_check(channel, &file, p, current, &data_dir.join("updates")).map_err(UpdateError::code)?;
+    let key = verify::pubkey_for(channel).ok();
+    let file = native_prepare_check(channel, &file, p, current, &data_dir.join("updates"), key.as_deref()).map_err(UpdateError::code)?;
     if cfg!(windows) {
         Ok(Prepared::Nsis(file))
     } else {
@@ -303,7 +310,10 @@ fn open(core: &HostCore, target: &str) {
 pub fn call(core: &HostCore, method: &str, p: &Value) -> Option<Value> {
     let text = |k: &str| p.get(k).and_then(Value::as_str).unwrap_or_default().to_owned();
     Some(match method {
-        "update.env" => env_for(Channel::current(), cfg!(debug_assertions), cfg!(windows), cfg!(debug_assertions) && std::env::var("CCM_UPDATE_FEED").is_ok_and(|v| !v.is_empty())),
+        "update.env" => env_signed(
+            env_for(Channel::current(), cfg!(debug_assertions), cfg!(windows), cfg!(debug_assertions) && std::env::var("CCM_UPDATE_FEED").is_ok_and(|v| !v.is_empty())),
+            verify::pubkey_for(Channel::current()).is_ok(),
+        ),
         "update.prepare" => prepare(core, p),
         "update.restart" => json!(restart(core, p)),
         "update.open" => {
@@ -326,3 +336,6 @@ mod tests;
 
 #[cfg(test)]
 mod native_tests;
+
+#[cfg(test)]
+mod sha_only_tests;

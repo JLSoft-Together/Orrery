@@ -33,11 +33,12 @@ pub struct LocalLaunch {
     pub effort: Option<String>,
     pub review: bool,
     pub resume: Option<String>,
+    pub name: Option<String>,
 }
 
 impl LocalLaunch {
     pub fn shell() -> LocalLaunch {
-        LocalLaunch { agent: LaunchAgent::Shell, cwd: None, command: None, model: None, permission: None, effort: None, review: false, resume: None }
+        LocalLaunch { agent: LaunchAgent::Shell, cwd: None, command: None, model: None, permission: None, effort: None, review: false, resume: None, name: None }
     }
 
     pub fn shell_in(cwd: Option<String>) -> LocalLaunch {
@@ -45,11 +46,11 @@ impl LocalLaunch {
     }
 
     pub fn from_request(r: &LaunchRequest) -> LocalLaunch {
-        LocalLaunch { agent: r.agent, cwd: r.cwd(), command: r.command(), model: r.model_value(), permission: r.options.permission.clone(), effort: r.options.effort.clone().filter(|_| r.agent == LaunchAgent::Claude), review: false, resume: r.resume.clone() }
+        LocalLaunch { agent: r.agent, cwd: r.cwd(), command: r.command(), model: r.model_value(), permission: r.options.permission.clone(), effort: r.options.effort.clone().filter(|_| r.agent == LaunchAgent::Claude), review: false, resume: r.resume.clone(), name: None }
     }
 
     pub fn review(cwd: String) -> LocalLaunch {
-        LocalLaunch { agent: LaunchAgent::Codex, cwd: Some(cwd), command: Some(REVIEW_COMMAND.to_owned()), model: None, permission: None, effort: None, review: true, resume: None }
+        LocalLaunch { agent: LaunchAgent::Codex, cwd: Some(cwd), command: Some(REVIEW_COMMAND.to_owned()), model: None, permission: None, effort: None, review: true, resume: None, name: None }
     }
 }
 
@@ -65,6 +66,8 @@ pub struct Group {
     pub tabs: Vec<Tab>,
     pub active: usize,
     pub weight: f32,
+    pub below: bool,
+    pub height: f32,
 }
 
 impl Group {
@@ -73,16 +76,23 @@ impl Group {
     }
 }
 
-#[derive(Clone, Debug, Default, PartialEq)]
+#[derive(Clone, Debug, PartialEq)]
 pub struct Layout {
     pub groups: Vec<Group>,
     pub focused: usize,
+    pub max: usize,
     pub(super) next: u64,
 }
 
-pub const MAX_GROUPS: usize = 4;
+impl Default for Layout {
+    fn default() -> Layout {
+        Layout { groups: Vec::new(), focused: 0, max: MAX_GROUPS, next: 0 }
+    }
+}
+
+pub const MAX_GROUPS: usize = crate::vm::pref_defs::PANE_LIMIT as usize;
 pub const FIRST_GROUP_WEIGHT: f32 = 1.45;
-pub const MIN_GROUP_FRAC: f32 = 0.12;
+pub const MIN_GROUP_FRAC: f32 = 0.04;
 
 impl Layout {
     pub(super) fn new_id(&mut self) -> TabId {
@@ -110,7 +120,7 @@ impl Layout {
         let id = self.new_id();
         let tab = Tab { id, kind, mode: ViewMode::Terminal };
         if self.groups.is_empty() {
-            self.groups.push(Group { tabs: vec![tab], active: 0, weight: 1.0 });
+            self.groups.push(Group::column(vec![tab], 1.0));
             self.focused = 0;
         } else {
             let g = &mut self.groups[self.focused];
@@ -150,47 +160,24 @@ impl Layout {
 
     pub fn drop_to_new_group(&mut self, id: TabId, at: usize) -> bool {
         let Some(from) = self.groups.iter().position(|g| g.tabs.iter().any(|t| t.id == id)) else { return false };
-        if self.groups[from].tabs.len() == 1 || self.groups.len() >= MAX_GROUPS {
+        if self.groups[from].tabs.len() == 1 || self.groups.len() >= self.max {
             return false;
         }
         let pos = self.groups[from].tabs.iter().position(|t| t.id == id).unwrap_or(0);
         let tab = self.groups[from].tabs.remove(pos);
         let src = &mut self.groups[from];
         src.active = src.active.min(src.tabs.len().saturating_sub(1));
-        let at = at.min(self.groups.len());
-        if self.groups.len() == 1 {
-            self.groups[0].weight = FIRST_GROUP_WEIGHT;
-        }
-        self.groups.insert(at, Group { tabs: vec![tab], active: 0, weight: 1.0 });
-        self.focused = at;
-        true
-    }
-
-    pub fn weights(&self) -> Vec<f32> {
-        self.groups.iter().map(|g| g.weight).collect()
-    }
-
-    pub fn apply_weights(&mut self, w: &[f32]) -> bool {
-        if w.len() != self.groups.len() || w.len() < 2 || w.iter().any(|x| !x.is_finite() || *x <= 0.0) {
-            return false;
-        }
-        for (g, x) in self.groups.iter_mut().zip(w) {
-            g.weight = *x;
-        }
+        self.insert_column(at, Group::column(vec![tab], 1.0));
         true
     }
 
     pub fn split_right(&mut self, kind: TabKind, weight: f32) -> Option<TabId> {
-        if self.groups.len() >= MAX_GROUPS {
+        if self.groups.len() >= self.max {
             return None;
         }
         let id = self.new_id();
-        let at = (self.focused + 1).min(self.groups.len());
-        if self.groups.len() == 1 {
-            self.groups[0].weight = FIRST_GROUP_WEIGHT;
-        }
-        self.groups.insert(at, Group { tabs: vec![Tab { id, kind, mode: ViewMode::Terminal }], active: 0, weight });
-        self.focused = at;
+        let at = self.column_of(self.focused).end;
+        self.insert_column(at, Group::column(vec![Tab { id, kind, mode: ViewMode::Terminal }], weight));
         Some(id)
     }
 
@@ -211,7 +198,7 @@ impl Layout {
         grp.tabs.retain(|t| t.id != id);
         grp.active = grp.active.min(grp.tabs.len().saturating_sub(1));
         if grp.tabs.is_empty() {
-            self.groups.remove(g);
+            self.remove_group(g);
             self.focused = self.focused.min(self.groups.len().saturating_sub(1));
         }
         true
@@ -255,7 +242,7 @@ impl Layout {
         src.active = src.active.min(src.tabs.len().saturating_sub(1));
         let mut target = to_group;
         if self.groups[from].tabs.is_empty() {
-            self.groups.remove(from);
+            self.remove_group(from);
             if from < target {
                 target -= 1;
             }
@@ -263,34 +250,6 @@ impl Layout {
         self.groups[target].active = at;
         self.focused = target;
         true
-    }
-
-    pub fn resize_seam(&mut self, seam: usize, frac: f32) -> bool {
-        if seam + 1 >= self.groups.len() {
-            return false;
-        }
-        let total: f32 = self.groups.iter().map(|g| g.weight).sum();
-        let before: f32 = self.groups[..seam].iter().map(|g| g.weight).sum();
-        let pair = self.groups[seam].weight + self.groups[seam + 1].weight;
-        let min = MIN_GROUP_FRAC * total;
-        if pair <= 2.0 * min {
-            return false;
-        }
-        let left = (frac.clamp(0.0, 1.0) * total - before).clamp(min, pair - min);
-        if (left - self.groups[seam].weight).abs() < f32::EPSILON {
-            return false;
-        }
-        self.groups[seam].weight = left;
-        self.groups[seam + 1].weight = pair - left;
-        true
-    }
-
-    pub fn reset_seam(&mut self, seam: usize) {
-        if seam + 1 < self.groups.len() {
-            let half = (self.groups[seam].weight + self.groups[seam + 1].weight) / 2.0;
-            self.groups[seam].weight = half;
-            self.groups[seam + 1].weight = half;
-        }
     }
 }
 

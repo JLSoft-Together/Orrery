@@ -41,6 +41,14 @@ jobs:
         working-directory: apps/layout-daemon
         shell: bash
         run: bash ./gradlew --no-daemon assemble test
+      - name: wasm toolchain for apps/pwa
+        shell: bash
+        run: |
+          rustup target add wasm32-unknown-unknown
+          want=$(tr -d '\r' < apps/core/Cargo.lock | awk '/^name = "wasm-bindgen"$/ { getline; gsub(/"/, "", $3); print $3 }')
+          if [ "$(wasm-bindgen --version 2>/dev/null)" != "wasm-bindgen $want" ]; then
+            cargo install wasm-bindgen-cli --version "$want" --locked -j 4
+          fi
       - run: npm run typecheck
       - run: npm test
       - if: failure()

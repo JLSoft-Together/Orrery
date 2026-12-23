@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import path from 'node:path'
-import { androidVersionProperties, gradleReleaseArgs, phoneBackend, phoneLayout, phoneVersionCode, propertiesVersionName, pubspecVersionName, syncPubspecVersion } from './phone-apk.mjs'
+import { androidVersionProperties, badgingVersionName, desktopVersion, gradleReleaseArgs, phoneBackend, phoneLayout, phoneVersionCode, propertiesVersionName, pubspecVersionName, stagedApkProblem, syncPubspecVersion } from './phone-apk.mjs'
+import { compute, readSource } from './version.mjs'
 
 test('the phone version code grows with the desktop version', () => {
   assert.equal(phoneVersionCode('4.1.1'), 40101)
@@ -59,4 +60,17 @@ test('gradle release args build arm64 release with bounded workers', () => {
   assert.equal(args[0], ':app:assembleRelease')
   assert.ok(args.includes('-Porrery.abis=arm64-v8a'))
   assert.ok(args.includes('-Dorg.gradle.workers.max=4'))
+})
+
+test('the phone app carries the native version in both channels', () => {
+  for (const channel of ['preview', 'stable']) assert.equal(desktopVersion(), compute({ source: readSource(), channel }).macShort)
+})
+
+test('an APK from another version is a problem, its own version is read from the APK', () => {
+  const name = badgingVersionName("package: name='dev.ccm.orrery.remote' versionCode='50000' versionName='5.0.0' platformBuildVersionName='17'\nsdkVersion:'26'\n")
+  assert.equal(name, '5.0.0')
+  assert.equal(badgingVersionName(''), null)
+  assert.equal(stagedApkProblem('5.0.0', '5.0.0'), null)
+  assert.match(stagedApkProblem('4.0.11', '5.0.0'), /4\.0\.11.*5\.0\.0/)
+  assert.ok(stagedApkProblem(null, '5.0.0'))
 })

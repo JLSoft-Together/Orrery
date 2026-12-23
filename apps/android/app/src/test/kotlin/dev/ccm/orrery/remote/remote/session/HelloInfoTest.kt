@@ -32,6 +32,16 @@ class HelloInfoTest {
     }
 
     @Test
+    fun installIdIsSentOnlyWhenItHasTheDesktopShape() {
+        val id = newInstallId()
+        assertTrue(installIdOk(id))
+        assertEquals(id, HelloInfo(installId = id).toJson()["installId"]?.let { (it as kotlinx.serialization.json.JsonPrimitive).content })
+        assertTrue(HelloInfo(installId = "bad id!").toJson().isEmpty())
+        assertTrue(HelloInfo(installId = "short").toJson().isEmpty())
+        assertTrue(newInstallId() != id)
+    }
+
+    @Test
     fun loaderFallsBackToEmptyAfterTimeoutAndCaches() = runTest {
         var reads = 0
         val slow = CachedHelloInfo({

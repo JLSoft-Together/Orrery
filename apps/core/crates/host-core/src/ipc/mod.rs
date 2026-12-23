@@ -93,6 +93,7 @@ pub fn handles(channel: &str) -> bool {
         || crate::remote::handles(channel)
         || crate::disk::handles(channel)
         || crate::preview::ipc::handles(channel)
+        || crate::adopt::handles(channel)
 }
 
 fn pick_folder(core: &HostCore, near: &Value) -> Value {
@@ -229,6 +230,9 @@ pub fn dispatch(core: &HostCore, page: CallerPage<'_>, channel: &str, args: &[Va
     }
     if crate::preview::ipc::handles(channel) {
         return crate::preview::ipc::dispatch(core, page.label(), channel, args);
+    }
+    if crate::adopt::handles(channel) {
+        return Ok(crate::adopt::dispatch(core, crate::adopt::plan::Origin::Desktop, args));
     }
     if !crate::desk_wire::is_page_channel(channel) {
         return Err(format!("not ported: {channel}"));

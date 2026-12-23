@@ -12,15 +12,16 @@ pub struct Trimmed {
     pub activity: usize,
     pub agents: usize,
     pub text: bool,
+    pub usage: usize,
 }
 
 impl Trimmed {
     pub fn any(&self) -> bool {
-        self.activity > 0 || self.agents > 0 || self.text
+        self.activity > 0 || self.agents > 0 || self.text || self.usage > 0
     }
 
     pub fn json(&self) -> Value {
-        json!({ "activity": self.activity, "agents": self.agents, "text": self.text })
+        json!({ "activity": self.activity, "agents": self.agents, "text": self.text, "usage": self.usage })
     }
 }
 
@@ -75,11 +76,26 @@ fn age(agent: &Value) -> &str {
     ["completedAt", "updatedAt", "startedAt"].iter().find_map(|k| agent.get(*k).and_then(Value::as_str)).unwrap_or("")
 }
 
+fn day(bucket: &Value) -> &str {
+    bucket.get("day").and_then(Value::as_str).unwrap_or("")
+}
+
+fn drop_usage(data: &mut Value, budget: usize) -> usize {
+    let total = size(data);
+    let Some(list) = data.get_mut("usage").and_then(|u| u.get_mut("buckets")).and_then(Value::as_array_mut) else { return 0 };
+    let order = (0..list.len()).collect();
+    drop_oldest(list, total, budget, order, day)
+}
+
 fn drop_agents(data: &mut Value, budget: usize, finished_only: bool) -> usize {
-    let mut total = size(data);
+    let total = size(data);
     let Some(list) = data.get_mut("agents").and_then(Value::as_array_mut) else { return 0 };
-    let mut order: Vec<usize> = (0..list.len()).filter(|&i| !is_main(&list[i]) && (!finished_only || finished(&list[i]))).collect();
-    order.sort_by(|&a, &b| age(&list[a]).cmp(age(&list[b])));
+    let order = (0..list.len()).filter(|&i| !is_main(&list[i]) && (!finished_only || finished(&list[i]))).collect();
+    drop_oldest(list, total, budget, order, age)
+}
+
+fn drop_oldest(list: &mut Vec<Value>, mut total: usize, budget: usize, mut order: Vec<usize>, when: fn(&Value) -> &str) -> usize {
+    order.sort_by(|&a, &b| when(&list[a]).cmp(when(&list[b])));
     let mut gone = vec![false; list.len()];
     let mut dropped = 0;
     for i in order {
@@ -117,7 +133,8 @@ pub fn fit_data(data: &mut Value, budget: usize) -> Fit {
         return Fit::Whole;
     }
     let mut t = Trimmed { activity: keep_tail(data, "activity", ACTIVITY_KEEP), ..Trimmed::default() };
-    let steps: [fn(&mut Value, usize, &mut Trimmed); 4] = [
+    let steps: [fn(&mut Value, usize, &mut Trimmed); 5] = [
+        |d, b, t| t.usage += drop_usage(d, b),
         |d, b, t| t.agents += drop_agents(d, b, true),
         |d, _, t| t.activity += keep_tail(d, "activity", 0),
         |d, _, t| t.text = shorten(d, TEXT_MAX),
@@ -143,7 +160,7 @@ pub fn fit_snapshot(event: &mut Value, budget: usize) -> Fit {
     match &fit {
         Fit::Trimmed(t) => {
             event["trimmed"] = t.json();
-            eprintln!("[remote] snapshot {before} B over {budget} B, trimmed: {} activity, {} agents, text {}", t.activity, t.agents, t.text);
+            eprintln!("[remote] snapshot {before} B over {budget} B, trimmed: {} usage buckets, {} activity, {} agents, text {}", t.usage, t.activity, t.agents, t.text);
         }
         Fit::Failed(n) => eprintln!("[remote] snapshot still {n} B after trimming (limit {budget} B), sent limit event"),
         Fit::Whole => {}

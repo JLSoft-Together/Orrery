@@ -245,8 +245,7 @@ impl DeviceFiles {
             return self.pull_dir(id, p, &final_path, &name, dest, a, &tick);
         }
         let part = PathBuf::from(format!("{}.orrery-part", path_str(&final_path)));
-        let mut args = vec!["exec-out".to_string()];
-        args.extend(cat_args(scope, p));
+        let args = super::adb_io::exec_out_words(&cat_args(scope, p));
         let Some(mut child) = self.m.adb.spawn_adb(id, &args, false) else { return err("adb-missing") };
         let Some(mut stdout) = child.stdout.take() else { return err("adb-missing") };
         *a.pid.lock().unwrap() = Some(child.id());

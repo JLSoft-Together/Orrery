@@ -31,7 +31,7 @@ pub fn decide(run: RunInfo, mode: RestoreMode, has_last: bool, no_panes: bool) -
 fn tab_cwd(tab: &SavedTab, session_cwd: &BTreeMap<String, String>) -> Option<String> {
     match tab {
         SavedTab::Session { id } => session_cwd.get(id).cloned(),
-        SavedTab::Shell { cwd } => cwd.clone(),
+        SavedTab::Shell { cwd, .. } => cwd.clone(),
         SavedTab::Changes { repo } => Some(repo.clone()),
         SavedTab::Files { root } => Some(root.clone()),
         SavedTab::Log { repo } => Some(repo.clone()),
@@ -63,7 +63,7 @@ pub fn layout_for(saved: &SavedLayout, choice: &RestoreChoice) -> SavedLayout {
     for g in &mut out.groups {
         let active_tab = g.tabs.get(g.active).cloned();
         g.tabs.retain(|tab| match tab {
-            SavedTab::Shell { cwd } => match choice {
+            SavedTab::Shell { cwd, .. } => match choice {
                 RestoreChoice::LayoutOnly => false,
                 RestoreChoice::Run(keys) => keys.is_empty() || keys.contains(cwd.as_deref().unwrap_or_default()),
             },

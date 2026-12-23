@@ -221,3 +221,38 @@ fn l7_a_new_repo_inside_the_folder_is_seen() {
     r.git(&["init", "-q", "sub"]);
     assert!(git.top_level(&sub).expect("inner").ends_with("/sub"));
 }
+
+#[test]
+fn h4_discarding_a_staged_rename_keeps_a_file_recreated_at_the_old_name() {
+    let r = Repo::new("h4");
+    r.write("old.txt", "one\ntwo\nthree\nfour\n");
+    r.save("base");
+    r.git(&["mv", "old.txt", "new.txt"]);
+    r.write("old.txt", "recreated\n");
+    let git = ProcessGitSource::default();
+    let repo = r.path();
+    let change = git.status(&repo).expect("status").into_iter().find(|c| c.path == "new.txt").expect("renamed");
+    assert_eq!((change.kind, change.old_path.as_deref()), (GitChangeKind::Renamed, Some("old.txt")));
+    let seen = git.file_guard(&repo, &change).expect("guard");
+    git.discard_staged(&repo, &change, seen).expect("discard");
+    assert_eq!(r.read("old.txt"), "recreated\n");
+    assert!(!r.dir.join("new.txt").exists());
+    assert_eq!(r.git(&["show", "HEAD:old.txt"]).trim_end(), "one\ntwo\nthree\nfour");
+    assert!(r.git(&["diff", "--cached", "--name-only"]).trim().is_empty());
+}
+
+#[test]
+fn h4_discarding_a_staged_rename_still_restores_the_old_name_when_it_is_gone() {
+    let r = Repo::new("h4b");
+    r.write("old.txt", "one\ntwo\nthree\nfour\n");
+    r.save("base");
+    r.git(&["mv", "old.txt", "new.txt"]);
+    let git = ProcessGitSource::default();
+    let repo = r.path();
+    let change = git.status(&repo).expect("status").into_iter().find(|c| c.path == "new.txt").expect("renamed");
+    let seen = git.file_guard(&repo, &change).expect("guard");
+    git.discard_staged(&repo, &change, seen).expect("discard");
+    assert_eq!(r.read("old.txt"), "one\ntwo\nthree\nfour\n");
+    assert!(!r.dir.join("new.txt").exists());
+    assert!(r.git(&["status", "--porcelain"]).trim().is_empty());
+}

@@ -1,6 +1,7 @@
 use core_prefs::{ImportMode, Prefs};
 
 use super::{imported, plan, BootPlan, Probe};
+use crate::webstorage::Entries;
 
 #[derive(Debug, PartialEq, Eq)]
 pub enum ImportStep {
@@ -29,6 +30,32 @@ pub fn import_into(prefs: &Prefs, p: &Probe, legacy_running: bool) -> ImportStep
             Ok(r) => ImportStep::Done { added: r.report.added, rejected: r.report.rejected },
             Err(e) => ImportStep::Failed(e.to_string()),
         },
+    }
+}
+
+#[derive(Debug, PartialEq, Eq)]
+pub enum Seed {
+    Values(Entries),
+    Nothing,
+    Later,
+}
+
+fn stored_values(p: &Probe) -> Seed {
+    Seed::Values(core_prefs::load(p.data_dir).doc.values)
+}
+
+pub fn seed_values(p: &Probe, legacy_running: bool) -> Seed {
+    if imported(p.data_dir) {
+        return stored_values(p);
+    }
+    if legacy_running {
+        return Seed::Later;
+    }
+    match plan(p) {
+        BootPlan::Ready => stored_values(p),
+        BootPlan::Import(entries) => Seed::Values(entries),
+        BootPlan::Fresh => Seed::Nothing,
+        BootPlan::Blocked(_) => Seed::Later,
     }
 }
 
@@ -149,6 +176,36 @@ mod tests {
         std::fs::write(data.join("history.json"), "{}").unwrap();
         assert_eq!(run(&data, false), ImportStep::Nothing);
         assert!(!crate::prefs_boot::imported(&data));
+        let _ = std::fs::remove_dir_all(data);
+    }
+
+    fn seed_of(data: &Path, legacy: bool) -> Seed {
+        let web = data.join("shell-webview");
+        let b = bridge();
+        seed_values(&Probe { data_dir: data, webview_dir: &web, origin: ORIGIN, platform: Platform::Windows, arch: "x64", bridge: &b }, legacy)
+    }
+
+    #[test]
+    fn the_seed_reads_the_legacy_store_before_the_import_and_prefs_after_it_without_writing() {
+        let data = tmp("seed");
+        seed(&data.join("shell-webview"), &[("ccm.locale", "vi"), ("ccm.tourDone", "1")]);
+        assert_eq!(seed_of(&data, true), Seed::Later);
+        let Seed::Values(before) = seed_of(&data, false) else { panic!("expected values") };
+        assert_eq!(before["ccm.locale"], "vi");
+        assert!(!data.join("prefs.json").exists());
+        assert_eq!(run(&data, false), ImportStep::Done { added: 2, rejected: 0 });
+        let Seed::Values(after) = seed_of(&data, true) else { panic!("expected values") };
+        assert_eq!(after["ccm.tourDone"], "1");
+        assert_eq!(after.len(), 2);
+        let _ = std::fs::remove_dir_all(data);
+    }
+
+    #[test]
+    fn the_seed_is_nothing_on_a_fresh_install_and_later_when_the_store_is_unreadable() {
+        let data = tmp("seed-fresh");
+        assert_eq!(seed_of(&data, false), Seed::Nothing);
+        std::fs::create_dir_all(data.join("shell-webview")).unwrap();
+        assert_eq!(seed_of(&data, false), Seed::Later);
         let _ = std::fs::remove_dir_all(data);
     }
 

@@ -21,13 +21,17 @@ impl Note {
     }
 }
 
+fn wrap_text(text: SharedString) -> Div {
+    div().flex_1().min_w_0().child(text)
+}
+
 pub(super) fn note_box(n: &Note, cx: &App) -> Div {
     let (ic, st) = if n.error { (Icon::Error, Status::Error) } else { (Icon::Done, Status::Done) };
-    kit::banner(ic, st, cx).child(n.text.clone())
+    kit::banner(ic, st, cx).child(wrap_text(n.text.clone()))
 }
 
 pub(super) fn warn_box(text: SharedString, cx: &App) -> Div {
-    kit::banner(Icon::Waiting, Status::Waiting, cx).child(text)
+    kit::banner(Icon::Waiting, Status::Waiting, cx).child(wrap_text(text))
 }
 
 pub(super) fn failed_box(id: &'static str, message: SharedString, retry: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static, cx: &App) -> Div {
@@ -35,7 +39,7 @@ pub(super) fn failed_box(id: &'static str, message: SharedString, retry: impl Fn
         .flex()
         .flex_col()
         .gap(Space::SM)
-        .child(kit::banner(Icon::Error, Status::Error, cx).child(message))
+        .child(kit::banner(Icon::Error, Status::Error, cx).child(wrap_text(message)))
         .child(div().flex().child(kit::button(id, Some(Icon::Refresh), t(cx, "disk.x3.retry"), ButtonKind::Secondary, true, cx).on_click(retry)))
 }
 

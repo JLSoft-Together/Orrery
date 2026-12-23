@@ -6,9 +6,9 @@ use crate::ui::icons::Icon;
 use crate::ui::kit::{self, ButtonKind};
 use crate::ui::tokens::Space;
 use crate::vm::setup_secret::now_ms;
-use crate::vm::setup_telegram::{self as tele, Step, Tele};
+use crate::vm::setup_telegram::{self as tele, Tele};
 use crate::vm::status::Status;
-use gpui::{Context, Div, SharedString, div, prelude::*};
+use gpui::{AnyElement, Context, Div, SharedString, div, prelude::*};
 
 impl SettingsView {
     pub fn save_tele_token(&mut self, cx: &mut Context<Self>) {
@@ -66,21 +66,6 @@ impl SettingsView {
         self.setup_call(Section::Telegram, tele::TEST, Vec::new(), None, |this, _, _| this.ok_note(Section::Telegram, "w9.tele.sent"), cx);
     }
 
-    fn tele_steps(&self, tv: &Tele, cx: &mut Context<Self>) -> Div {
-        let mut row = div().flex().flex_wrap().gap(Space::XL).py(Space::SM);
-        for s in Step::ALL {
-            let status = if tv.done(s) {
-                Status::Done
-            } else if tv.step() == s {
-                Status::Waiting
-            } else {
-                Status::Idle
-            };
-            row = row.child(kit::status_label(status, t(cx, s.key()), cx));
-        }
-        row
-    }
-
     fn token_step(&self, tv: &Tele, cx: &mut Context<Self>) -> Div {
         let idle = self.idle(Section::Telegram);
         let mut col = div().flex().flex_col().gap(Space::SM).py(Space::SM).child(kit::body(t(cx, "w9.tele.tokenTitle"), cx));
@@ -123,21 +108,50 @@ impl SettingsView {
         ]
     }
 
-    pub(super) fn telegram_card(&self, cx: &mut Context<Self>) -> Div {
+    fn tele_bot_rows(&self, tv: &Tele, cx: &mut Context<Self>) -> Vec<Div> {
+        let mut rows = Vec::new();
+        if !self.tele_sheet.open {
+            rows.push(self.token_step(tv, cx));
+        }
+        if tv.owner.is_some() {
+            rows.push(self.pair_step(tv, now_ms(), cx));
+        }
+        rows.extend(self.enable_step(tv, cx));
+        rows
+    }
+
+    pub(super) fn telegram_page(&self, cx: &mut Context<Self>) -> AnyElement {
+        let tv = self.tele();
+        let note = if self.tele_sheet.open { None } else { self.note_line(Section::Telegram, cx) };
+        let head = (!tv.configured || self.tab == "bot").then(|| self.telegram_card(cx));
+        let page = div().flex().flex_col().gap(Space::XL).children(head).children(note);
+        if !tv.configured {
+            return page.into_any_element();
+        }
+        let rows = match self.tab {
+            "times" => self.telegram_times(&tv, cx),
+            "routes" => vec![self.route_section(cx)],
+            "templates" => vec![self.template_section(cx)],
+            _ => self.tele_bot_rows(&tv, cx),
+        };
+        page.when(!rows.is_empty(), |d| d.child(card_of(rows, cx))).into_any_element()
+    }
+
+    fn telegram_card(&self, cx: &mut Context<Self>) -> Div {
         let load = self.data(tele::STATE).clone();
-        let col = super::look::group(t(cx, "set.tele.title"), cx);
+        let col = div().flex().flex_col().gap(Space::XL);
         if let Some(s) = state_line(&load, cx) {
             return col.child(s);
         }
+        let s = crate::vm::connect::telegram(self.value(tele::STATE));
+        let label = crate::ui::i18n::t_args(cx, s.key, &[("name", s.arg.clone())]);
+        let open = kit::button("k1-notify-tele", Some(Icon::Telegram), t(cx, "k1.card.tele.connect"), ButtonKind::Primary, true, cx).debug_selector(|| "k1-notify-tele".into()).on_click(cx.listener(|this, _, _, cx| this.open_tele_sheet(cx)));
+        let row = div().flex().flex_wrap().items_center().gap(Space::LG).child(div().flex_1().min_w_0().child(kit::status_label(s.status, label, cx))).when(s.primary, |d| d.child(open));
         let tv = self.tele();
-        let mut rows = vec![self.tele_steps(&tv, cx), self.token_step(&tv, cx), self.pair_step(&tv, now_ms(), cx)];
-        rows.extend(self.enable_step(&tv, cx));
-        rows.extend(self.telegram_times(&tv, cx));
-        rows.extend(self.telegram_routes(cx));
+        let mut rows = vec![row];
         if let Some(e) = tv.last_error.clone() {
             rows.push(div().py(Space::SM).child(kit::status_label(Status::Error, SharedString::from(e), cx)));
         }
-        rows.extend(self.note_line(Section::Telegram, cx));
         self.flash_row("telegram", col.child(card_of(rows, cx)), cx)
     }
 }

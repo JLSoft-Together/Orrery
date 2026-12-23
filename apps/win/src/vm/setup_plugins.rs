@@ -35,8 +35,12 @@ pub fn install_args(entry: &CatalogPlugin) -> Vec<Value> {
     vec![json!({ "id": entry.id, "values": {}, "scope": "user" })]
 }
 
-pub fn remove_args(plugin: &PluginView) -> Vec<Value> {
-    vec![json!({ "kind": "plugin", "name": plugin.id, "scope": plugin.scope })]
+pub fn remove_args(plugin: &PluginView, dir: Option<&str>) -> Vec<Value> {
+    let mut req = json!({ "kind": "plugin", "name": plugin.id, "scope": plugin.scope });
+    if let Some(d) = dir.filter(|_| plugin.scope != "user") {
+        req["dir"] = json!(d);
+    }
+    vec![req]
 }
 
 pub fn login_ok(name: &str) -> bool {
@@ -44,8 +48,8 @@ pub fn login_ok(name: &str) -> bool {
     matches!(cs.next(), Some(c) if c.is_ascii_alphanumeric()) && name.len() <= 100 && cs.all(|c| c.is_ascii_alphanumeric() || "._:-".contains(c))
 }
 
-pub fn login_args(name: &str) -> Option<Vec<Value>> {
-    login_ok(name).then(|| vec![json!(name), Value::Null])
+pub fn login_args(name: &str, dir: Option<&str>) -> Option<Vec<Value>> {
+    login_ok(name).then(|| vec![json!(name), json!(dir)])
 }
 
 pub fn needs_login(state: &str) -> bool {
@@ -54,7 +58,7 @@ pub fn needs_login(state: &str) -> bool {
 
 pub fn outcome(v: &Value) -> Result<(), ExtError> {
     match v.get("ok") {
-        Some(Value::Bool(false)) => Err(ExtError(v.get("error").and_then(Value::as_str).unwrap_or("failed").to_owned())),
+        Some(Value::Bool(false)) => Err(ExtError(v.get("code").or_else(|| v.get("error")).and_then(Value::as_str).unwrap_or("failed").to_owned())),
         _ => Ok(()),
     }
 }
@@ -87,19 +91,22 @@ mod tests {
         assert!(installed(ui, &have));
         assert!(!installed(pm, &have));
         assert_eq!(install_args(ui), vec![json!({ "id": "ui-ux-pro-max", "values": {}, "scope": "user" })]);
-        assert_eq!(remove_args(&have[0]), vec![json!({ "kind": "plugin", "name": "ui-ux-pro-max@ui-ux-pro-max-skill", "scope": "user" })]);
+        assert_eq!(remove_args(&have[0], Some("/w")), vec![json!({ "kind": "plugin", "name": "ui-ux-pro-max@ui-ux-pro-max-skill", "scope": "user" })]);
+        assert_eq!(remove_args(&pv("x@y", "project"), Some("/w")), vec![json!({ "kind": "plugin", "name": "x@y", "scope": "project", "dir": "/w" })]);
     }
 
     #[test]
     fn login_names_are_checked_like_core() {
-        assert_eq!(login_args("github"), Some(vec![json!("github"), Value::Null]));
-        assert_eq!(login_args("plugin:linear:server"), Some(vec![json!("plugin:linear:server"), Value::Null]));
-        assert_eq!(login_args("-x"), None);
-        assert_eq!(login_args("a b"), None);
-        assert_eq!(login_args(&"a".repeat(101)), None);
+        assert_eq!(login_args("github", Some("/w")), Some(vec![json!("github"), json!("/w")]));
+        assert_eq!(login_args("plugin:linear:server", None), Some(vec![json!("plugin:linear:server"), Value::Null]));
+        assert_eq!(login_args("-x", None), None);
+        assert_eq!(login_args("a b", None), None);
+        assert_eq!(login_args(&"a".repeat(101), None), None);
         assert!(needs_login("needs-auth"));
         assert!(!needs_login("connected"));
+        assert_eq!(outcome(&json!({ "ok": false, "code": "busy" })), Err(ExtError("busy".into())));
         assert_eq!(outcome(&json!({ "ok": false, "error": "busy" })), Err(ExtError("busy".into())));
+        assert!(outcome(&json!({ "ok": false, "code": "cancelled" })).is_err_and(|e| e.silent()));
         assert_eq!(outcome(&json!({ "ok": true })), Ok(()));
     }
 }

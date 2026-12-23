@@ -1,5 +1,5 @@
-use crate::vm::channels::Reply;
-use crate::vm::git_remote::{OpError, settled};
+use crate::vm::channels::{Channels, Reply};
+use crate::vm::git_remote::{self, Access, OpError, settled};
 use serde::Deserialize;
 use serde_json::{Value, json};
 
@@ -124,6 +124,17 @@ pub fn parse_cleanup_check(reply: Reply) -> Result<Vec<String>, OpError> {
     Ok(v.get("cleanup").and_then(Value::as_array).map(|a| a.iter().filter_map(|c| c.as_str().map(str::to_owned)).collect()).unwrap_or_default())
 }
 
+pub fn run_cleanups(hub: &dyn Channels, repo: &str, items: &[(String, String)]) -> Result<(), OpError> {
+    for (root, branch) in items {
+        let checked = git_remote::call_repo(hub, repo, CLEANUP, &cleanup_args(root, branch, false), Access::Ask);
+        if parse_cleanup_check(checked)?.is_empty() {
+            continue;
+        }
+        settled(git_remote::call_repo(hub, repo, CLEANUP, &cleanup_args(root, branch, true), Access::Ask))?;
+    }
+    Ok(())
+}
+
 pub fn remove_args(paths: &[String], act: &Activity) -> Vec<Value> {
     vec![act.merge_into(json!({ "op": "remove", "paths": paths }))]
 }
@@ -182,6 +193,7 @@ pub fn error_key(code: &str) -> &'static str {
         "nothing" => "w8.wt.err.nothing",
         "invalid-name" => "w8.wt.err.invalidName",
         "git" => "w8.wt.err.git",
+        "cleanup-failed" => "w8.wt.err.cleanupFailed",
         "timeout" => "w8.wt.err.timeout",
         "denied" => "w8.wt.err.denied",
         "unavailable" => "w8.wt.err.unavailable",

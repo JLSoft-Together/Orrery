@@ -13,7 +13,7 @@ fn switcher(window: &mut Window, cx: &mut App) -> AnyView {
 }
 
 fn layouts(window: &mut Window, cx: &mut App) -> AnyView {
-    let mk = |name: &str, tabs: usize| SavedLayout { name: name.into(), groups: vec![SavedGroup { tabs: (0..tabs).map(|_| SavedTab::Shell { cwd: None }).collect(), active: 0, weight: 1.0 }], focused: 0 };
+    let mk = |name: &str, tabs: usize| SavedLayout { name: name.into(), groups: vec![SavedGroup { tabs: (0..tabs).map(|_| SavedTab::Shell { cwd: None, name: None }).collect(), active: 0, ..Default::default() }], focused: 0 };
     prefs_store::update(cx, |p| {
         p.layouts = vec![mk("Review", 2), mk("Release", 3), mk("Debug", 1)];
         p.start_layout = Some("Review".into());

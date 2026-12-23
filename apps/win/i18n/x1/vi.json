@@ -78,5 +78,6 @@
   "devices.err.sqlError": "Query lỗi.",
   "devices.err.writeFailed": "Ghi lên thiết bị thất bại.",
   "devices.err.partial": "Thao tác dừng giữa chừng. Kiểm tra lại dữ liệu trên thiết bị.",
+  "devices.err.emulatorMissing": "Không tìm thấy Android emulator. Cài từ Android Studio.",
   "devices.err.clearFailed": "Không xoá được dữ liệu app."
 }

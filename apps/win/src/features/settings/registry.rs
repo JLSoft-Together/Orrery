@@ -71,13 +71,13 @@ mod tests {
         for p in PAGES.iter().filter(|p| **p != "shortcuts") {
             assert!(core_vm::settings::is_settings_page(p), "{p}");
         }
-        assert_eq!(PAGES.iter().filter(|p| **p != "shortcuts").count(), 10);
+        assert_eq!(PAGES.iter().filter(|p| **p != "shortcuts").count(), 11);
         for (old, new) in LEGACY_PAGES {
             assert_eq!(SettingsPage::parse(old).map(SettingsPage::id), Some(new), "{old}");
         }
         assert_eq!(SettingsPage::parse("help"), Some(SettingsPage::About));
         assert_eq!(SettingsPage::parse("phone"), Some(SettingsPage::Remote));
-        assert_eq!(SettingsPage::parse("telegram"), Some(SettingsPage::Notify));
+        assert_eq!(SettingsPage::parse("telegram"), Some(SettingsPage::Telegram));
     }
 
     #[test]
@@ -93,10 +93,10 @@ mod tests {
 
     #[test]
     fn env_hides_and_locks_remote_and_devices() {
-        assert_eq!(visible_pages(&win_env()).len(), 11);
+        assert_eq!(visible_pages(&win_env()).len(), 12);
         let pages = visible_pages(&off());
         assert!(!pages.contains(&SettingsPage::Remote) && !pages.contains(&SettingsPage::Devices));
-        assert_eq!(pages.len(), 9);
+        assert_eq!(pages.len(), 10);
         let lock = lock_of(SettingsPage::Remote, &off()).unwrap();
         assert_eq!(lock.reason_key, "v117set.lock.remote.reason");
         assert_eq!(lock.target, "general");

@@ -109,12 +109,21 @@ export function updaterKeyEnv(channel, env = {}) {
   return { [name]: env[name] ?? env.ORRERY_UPDATER_PUBKEY ?? '' }
 }
 
+export function buildKeyEnv(channel, env = {}) {
+  const keys = updaterKeyEnv(channel, env)
+  return signingPlan(channel, env).sign ? keys : Object.fromEntries(Object.keys(keys).map((k) => [k, '']))
+}
+
 export function feedUrl(v, assetName) {
   return `${REPO_URL}/releases/download/${v.tag}/${encodeURIComponent(assetName)}`
 }
 
 export function feedFragment(v, minOs, platforms) {
   return { version: v.version, minOs, pub_date: new Date().toISOString(), notes: '', platforms }
+}
+
+export function platformEntry(url, sha256, signature, format) {
+  return signature ? { url, signature, sha256, format } : { url, sha256, format }
 }
 
 export function sha256File(file) {
@@ -238,7 +247,7 @@ export function winSteps(c) {
     cmdStep('core', 'Build orrery-core + orrery-bridge', 'cargo', ['build', '--release', '--locked', '-p', 'core-bin', '-p', 'core-bridge', '-j', c.j, '--target', WIN_TRIPLE], { cwd: CORE }),
     cmdStep('fonts', 'Kiểm font native (đã nhúng vào binary)', 'node', [path.join(ROOT, 'scripts', 'gen-fonts-native.mjs'), '--check']),
     stageResourcesStep(c),
-    cmdStep('win', `Build apps/win (ORRERY_CHANNEL=${c.o.channel})`, 'cargo', ['build', '--release', '--locked', '-j', c.j], { cwd: WIN, env: { ORRERY_CHANNEL: c.o.channel, ...updaterKeyEnv(c.o.channel, process.env), CARGO_BUILD_JOBS: c.j } }),
+    cmdStep('win', `Build apps/win (ORRERY_CHANNEL=${c.o.channel})`, 'cargo', ['build', '--release', '--locked', '-j', c.j], { cwd: WIN, env: { ORRERY_CHANNEL: c.o.channel, ...buildKeyEnv(c.o.channel, process.env), CARGO_BUILD_JOBS: c.j } }),
     jsStep('stage', `Chép exe + sidecar vào ${posix(path.relative(ROOT, d.stage))}, sinh hooks + Packager theo kênh`, () => stageWin(c, d)),
     jsStep('packager-version', `Kiểm cargo-packager đúng ${PACKAGER_VERSION} (template NSIS chép từ bản này)`, () => {
       const out = capture(path.join(os.homedir(), '.cargo', 'bin', process.platform === 'win32' ? 'cargo.exe' : 'cargo'), ['packager', '--version'])
@@ -247,8 +256,8 @@ export function winSteps(c) {
     cmdStep('packager', 'cargo packager (NSIS)', 'cargo', ['packager', '--release', '--config', d.config, '--formats', 'nsis'], { cwd: WIN }),
     jsStep('rename', `Đổi tên thành ${name}, kiểm tên + cỡ`, () => renameWin(c, d, final)),
     signUpdateStep(c, () => final),
-    jsStep('feed', 'Ghi mảnh latest.json (windows-x86_64), ghép latest.json khi đã ký', () => {
-      const fragment = feedFragment(c.v, '10.0.17763', { 'windows-x86_64': { url: feedUrl(c.v, name), signature: readSig(final), sha256: sha256File(final), format: 'nsis' } })
+    jsStep('feed', 'Ghi mảnh latest.json (windows-x86_64: url, sha256, signature khi đã ký), ghép latest.json', () => {
+      const fragment = feedFragment(c.v, '10.0.17763', { 'windows-x86_64': platformEntry(feedUrl(c.v, name), sha256File(final), readSig(final), 'nsis') })
       const file = `latest.${c.o.channel}.windows.json`
       writeFileSync(path.join(d.release, file), `${JSON.stringify(fragment, null, 2)}\n`)
       writeLocalFeed(c, d.release, [{ file, data: fragment }])
@@ -257,8 +266,11 @@ export function winSteps(c) {
 }
 
 export function localFeed(channel, frags) {
-  const unsigned = frags.flatMap((f) => Object.entries(f.data.platforms).filter(([, e]) => !e.signature).map(([k]) => k))
-  if (unsigned.length) return { feed: null, why: `${unsigned.join(', ')} has no signature` }
+  const entries = frags.flatMap((f) => Object.entries(f.data.platforms))
+  const noSha = entries.filter(([, e]) => !/^[0-9a-f]{64}$/.test(e.sha256 ?? '')).map(([k]) => k)
+  if (noSha.length) return { feed: null, why: `${noSha.join(', ')} has no sha256` }
+  const blank = entries.filter(([, e]) => 'signature' in e && !e.signature).map(([k]) => k)
+  if (blank.length) return { feed: null, why: `${blank.join(', ')} has an empty signature` }
   return { feed: mergeFragments(frags, { channel, allowPartial: true }), why: '' }
 }
 
@@ -323,7 +335,7 @@ export function macSteps(c) {
     const name = dmgName(c.o.channel, c.v.version, arch.label)
     const dmg = path.join(d.release, name)
     steps.push(
-      cmdStep('core', `[${arch.label}] mac-core --release (xcframework + sidecar)`, 'node', [path.join(ROOT, 'scripts', 'mac-core.mjs'), '--release'], { spec: 2, env: { NATIVE_ARCH_ACTUAL: arch.xcode, ORRERY_CHANNEL: c.o.channel, ...updaterKeyEnv(c.o.channel, process.env) } }),
+      cmdStep('core', `[${arch.label}] mac-core --release (xcframework + sidecar)`, 'node', [path.join(ROOT, 'scripts', 'mac-core.mjs'), '--release'], { spec: 2, env: { NATIVE_ARCH_ACTUAL: arch.xcode, ORRERY_CHANNEL: c.o.channel, ...buildKeyEnv(c.o.channel, process.env) } }),
       cmdStep('xcodegen', `[${arch.label}] xcodegen generate`, 'xcodegen', ['generate'], { spec: 3, cwd: MAC, env: { ORRERY_CORE_PREBUILT: '1' } }),
       cmdStep('archive', `[${arch.label}] xcodebuild archive ${c.info.scheme}`, 'xcodebuild', ['-project', 'Orrery.xcodeproj', '-scheme', c.info.scheme, '-configuration', 'Release', '-destination', 'generic/platform=macOS', `ARCHS=${arch.xcode}`, 'ONLY_ACTIVE_ARCH=NO', 'CODE_SIGN_IDENTITY=-', '-skipPackagePluginValidation', '-archivePath', d.archive, 'archive'], { spec: 3, cwd: MAC }),
       jsStep('embed', `[${arch.label}] Chép app từ archive, nhúng apk + layout-daemon vào Resources`, () => embedMac(d), { spec: 4 }),
@@ -335,8 +347,8 @@ export function macSteps(c) {
       cmdStep('hdiutil-create', `[${arch.label}] hdiutil create (đọc ghi) cửa sổ 540x380`, 'hdiutil', ['create', '-volname', c.info.productName, '-srcfolder', d.dmgRoot, '-fs', 'HFS+', '-format', 'UDRW', '-ov', d.rwDmg], { spec: 5 }),
       jsStep('dmg-layout', `[${arch.label}] Mở dmg, osascript xếp icon, hdiutil convert UDZO (lỗi Finder chỉ cảnh báo)`, () => finishDmg(c, d, dmg), { spec: 5 }),
       { ...signUpdateStep(c, () => dmg), spec: 6, title: `[${arch.label}] Ký Ed25519 gói update ${name} (khoá kênh) + SHA-256 vào mảnh feed` },
-      jsStep('feed', `[${arch.label}] Ghi mảnh latest.json (${arch.feedKey}: url, signature, sha256, minOs)`, () => {
-        const fragment = feedFragment(c.v, '15.0', { [arch.feedKey]: { url: feedUrl(c.v, name), signature: readSig(dmg), sha256: sha256File(dmg), format: 'dmg' } })
+      jsStep('feed', `[${arch.label}] Ghi mảnh latest.json (${arch.feedKey}: url, sha256, signature khi đã ký, minOs)`, () => {
+        const fragment = feedFragment(c.v, '15.0', { [arch.feedKey]: platformEntry(feedUrl(c.v, name), sha256File(dmg), readSig(dmg), 'dmg') })
         writeFileSync(path.join(d.release, `latest.${c.o.channel}.${arch.label}.json`), `${JSON.stringify(fragment, null, 2)}\n`)
       }, { spec: 7 }),
       jsStep('output', `[${arch.label}] Đầu ra ${posix(path.relative(ROOT, dmg))} (tên kiểm: không khớp regex 4.x, Preview đúng kênh)`, () => {

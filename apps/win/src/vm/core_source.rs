@@ -84,6 +84,7 @@ impl CoreSlot {
         self.guards.lock().clear();
         if let Some(core) = self.core.get() {
             facade::vm(core).stop();
+            host_core::disk::stop(core);
             facade::shutdown(core);
         }
         self.mark_ready();
@@ -238,6 +239,10 @@ impl CoreSource {
         while !self.slot.stopped() {
             match facade::boot_with(&core, self.options) {
                 Ok(()) => {
+                    host_core::disk::start(&core);
+                    if crate::vm::core_env::current() == crate::vm::core_env::Identity::Real && self.lookup.is_none() {
+                        core.migrate_bridges();
+                    }
                     self.slot.mark_ready();
                     return Some(core);
                 }

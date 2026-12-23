@@ -27,6 +27,20 @@ impl NotifyKind {
     }
 }
 
+impl NotifyKind {
+    pub fn pref(self) -> Option<&'static str> {
+        match self {
+            NotifyKind::Waiting | NotifyKind::Security => Some("notifyWaiting"),
+            NotifyKind::Done => Some("notifyDone"),
+            NotifyKind::Error => None,
+        }
+    }
+
+    pub fn allowed(self, prefs: &super::prefs::Prefs) -> bool {
+        self.pref().is_none_or(|id| prefs.flag(id))
+    }
+}
+
 pub const SECURITY_THREAD: &str = "security";
 
 #[derive(Clone, Debug, PartialEq)]

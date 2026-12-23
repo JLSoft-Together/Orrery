@@ -259,4 +259,17 @@ class ChatViewModelSendTest {
         assertEquals("ws.keys", type)
         assertEquals(JsonPrimitive("stop"), fields!!["keys"])
     }
+
+    @Test
+    fun openingAParkedPaneWakesItOnceAndViewOnlyDoesNot() = runTest {
+        setup(rail = "parked")
+        probe()
+        runCurrent()
+        assertEquals(1, source.commandsFake.types().count { it == "ws.wake" })
+        source.commandsFake.calls.clear()
+        setup(role = "view", rail = "parked")
+        probe()
+        runCurrent()
+        assertEquals(0, source.commandsFake.types().count { it == "ws.wake" })
+    }
 }

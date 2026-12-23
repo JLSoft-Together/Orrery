@@ -28,6 +28,10 @@ mod board_p45;
 mod board_p45_r1;
 #[path = "../board_turn_mon16.rs"]
 mod board_turn_mon16;
+#[path = "../console_spawn.rs"]
+mod console_spawn;
+#[path = "../compare_w6_undo.rs"]
+mod compare_w6_undo;
 #[path = "../compare_x5.rs"]
 mod compare_x5;
 #[path = "../changes_fix13a.rs"]
@@ -152,6 +156,8 @@ mod i18n_keys;
 mod inbox_p49;
 #[path = "../inbox_p49b.rs"]
 mod inbox_p49b;
+#[path = "../k1_connect.rs"]
+mod k1_connect;
 #[path = "../keys_g5.rs"]
 mod keys_g5;
 #[path = "../kit_atoms.rs"]
@@ -194,6 +200,10 @@ mod pages_op9;
 mod palette_orca8;
 #[path = "../palette_win.rs"]
 mod palette_win;
+#[path = "../prefs_seed.rs"]
+mod prefs_seed;
+#[path = "../pane_sync.rs"]
+mod pane_sync;
 #[path = "../problem_sources.rs"]
 mod problem_sources;
 #[path = "../rail_orca4.rs"]
@@ -244,6 +254,8 @@ mod theme_shape;
 mod tray;
 #[path = "../ui_flows.rs"]
 mod ui_flows;
+#[path = "../turn_wt_w5.rs"]
+mod turn_wt_w5;
 #[path = "../ui_round10.rs"]
 mod ui_round10;
 #[path = "../ui_round3.rs"]
@@ -266,6 +278,8 @@ mod ui_toasts;
 mod update_ui;
 #[path = "../w11_run.rs"]
 mod w11_run;
+#[path = "../run_w4.rs"]
+mod run_w4;
 #[path = "../w11_run_r3.rs"]
 mod w11_run_r3;
 #[path = "../w6_bug_report.rs"]
@@ -294,10 +308,14 @@ mod window_reopen;
 mod window_titlebar;
 #[path = "../worktree_r1.rs"]
 mod worktree_r1;
+#[path = "../worktree_w4c.rs"]
+mod worktree_w4c;
 #[path = "../worktree_w8.rs"]
 mod worktree_w8;
 #[path = "../ws_fix12b.rs"]
 mod ws_fix12b;
+#[path = "../ws_rows.rs"]
+mod ws_rows;
 #[path = "../ws_head_titlebar.rs"]
 mod ws_head_titlebar;
 #[path = "../ws_orca5.rs"]
@@ -308,3 +326,11 @@ mod disk_x3_agent;
 mod disk_x3_organize;
 #[path = "../run_x6.rs"]
 mod run_x6;
+#[path = "../disk_w3.rs"]
+mod disk_w3;
+#[path = "../settings_w4b.rs"]
+mod settings_w4b;
+#[path = "../devices_w4b.rs"]
+mod devices_w4b;
+#[path = "../shell_w9.rs"]
+mod shell_w9;

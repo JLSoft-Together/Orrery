@@ -243,6 +243,7 @@ impl Root {
                 crate::window::visibility::reveal(window);
                 self.open_session(&id, window, cx);
             }
+            OsEvent::Adopt { machine, id } => self.os_adopt(&machine, id, window, cx),
             OsEvent::OpenCompact => crate::window::compact::open(cx, self.vm.clone(), self.services.clone()),
             OsEvent::OpenLogs => {
                 cx.open_with_system(std::path::Path::new(&data_dir()));

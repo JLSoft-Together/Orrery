@@ -72,7 +72,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          version=$(node -p "require('./apps/core/version.json').source")
+          version=$(node scripts/version.mjs --json --channel=stable | node -p 'JSON.parse(require("fs").readFileSync(0,"utf8")).macShort')
           gh release download "remote-apk-v$version" --repo "$GITHUB_REPOSITORY" --pattern orrery-remote.apk --dir "$RUNNER_TEMP"
           echo "ORRERY_APK=$RUNNER_TEMP/orrery-remote.apk" >> "$GITHUB_ENV"
       - name: Build native (no publish, no Authenticode, ad-hoc on mac)
@@ -81,7 +81,7 @@ jobs:
           ORRERY_UPDATER_KEY: ${{ env.NATIVE_CHANNEL == 'stable' && secrets.ORRERY_UPDATER_KEY_STABLE || secrets.ORRERY_UPDATER_KEY_PREVIEW }}
           ORRERY_UPDATER_KEY_PASSWORD: ${{ env.NATIVE_CHANNEL == 'stable' && secrets.ORRERY_UPDATER_KEY_PASSWORD_STABLE || secrets.ORRERY_UPDATER_KEY_PASSWORD_PREVIEW }}
           ORRERY_UPDATER_PUBKEY: ${{ env.NATIVE_CHANNEL == 'stable' && vars.ORRERY_UPDATER_PUBKEY_STABLE || vars.ORRERY_UPDATER_PUBKEY_PREVIEW }}
-        run: npm run dist:native -- ${{ matrix.flag }} --${{ env.NATIVE_CHANNEL }} --preview-n=${{ env.ORRERY_PREVIEW_N }}
+        run: npm run dist:native -- ${{ matrix.flag }} --${{ env.NATIVE_CHANNEL }} --preview-n=${{ env.ORRERY_PREVIEW_N }} --compose
       - uses: actions/upload-artifact@v4
         with:
           name: orrery-native-${{ env.NATIVE_CHANNEL }}-${{ runner.os }}

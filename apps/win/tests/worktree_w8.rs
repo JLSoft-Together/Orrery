@@ -109,22 +109,11 @@ fn removing_a_clean_merged_worktree_checks_then_removes_it_once(cx: &mut TestApp
         v.remove("/r/app-wt/done", cx);
     });
     cx.run_until_parked();
-    assert!(hub.of("ccm:wt-cleanup").is_empty());
+    assert_eq!(hub.ops("ccm:wt-cleanup"), ["check"]);
     let removes: Vec<Value> = hub.of("ccm:wt-sweep").into_iter().filter(|a| a["op"] == "remove").collect();
     assert_eq!(removes.len(), 1);
     assert_eq!(removes[0]["paths"], json!(["/r/app-wt/done"]));
     view.read_with(cx, |v, _| assert!(matches!(v.note(), Some(Note::Removed(1))) && v.busy().is_none()));
-}
-
-#[gpui::test]
-fn removal_is_one_sweep_request_and_never_runs_cleanup_before_it(cx: &mut TestAppContext) {
-    let hub = wt(&["pnpm clean"]);
-    let view = mount(cx, &hub);
-    hub.clear();
-    view.update(cx, |v, cx| v.remove("/r/app-wt/done", cx));
-    cx.run_until_parked();
-    assert!(hub.of("ccm:wt-cleanup").is_empty());
-    assert_eq!(hub.of("ccm:wt-sweep").iter().filter(|a| a["op"] == "remove").count(), 1);
 }
 
 #[gpui::test]

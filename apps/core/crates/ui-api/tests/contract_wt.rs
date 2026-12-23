@@ -53,6 +53,13 @@ fn steps() -> Vec<Step> {
         call("ccm:cp-diff", |p| json!([{"root": p.r(), "id": p.id(0)}])),
         call("ccm:cp-diff", |p| json!([{"root": p.r(), "id": "0000000000000000000000000000000000000000"}])),
         call("ccm:cp-file-diff", |p| json!([{"root": p.r(), "from": p.id(0), "to": p.id(1), "path": "a.txt"}])),
+        call("ccm:cp-file-diff", |p| json!([{"root": p.r(), "from": p.id(0), "to": "worktree", "path": "a.txt"}])),
+        act(|p| p.write("a.txt", "one\ntwo\nchanged for cp\nand on disk\n")),
+        call("ccm:cp-file-diff", |p| json!([{"root": p.r(), "from": p.id(0), "to": "worktree", "path": "a.txt"}])),
+        call("ccm:cp-file-diff", |p| json!([{"root": p.r(), "from": "0000000000000000000000000000000000000000", "to": "worktree", "path": "a.txt"}])),
+        call("ccm:cp-file-diff", |p| json!([{"root": p.r(), "from": p.id(0), "to": "worktree", "path": "../a.txt"}])),
+        call("ccm:cp-revert-hunk", |p| json!([{"root": p.r(), "path": "a.txt", "patch": "@@ -1 +1 @@\n-x\n+y\n", "expectHash": "deadbeef"}])),
+        call("ccm:cp-revert-hunk", |p| json!([{"root": p.r(), "path": "a.txt", "patch": "@@ -1 +1 @@\n-x\n+y\n", "expectHash": 5}])),
         call("ccm:cp-revert-hunk", |p| json!([{"root": p.r(), "path": "a.txt", "patch": "@@ -1 +1 @@\n-x\n+y\n"}])),
         call("ccm:cp-restore", |p| json!([{"root": p.r(), "id": p.id(0), "paths": ["a.txt", "u.txt"]}])),
         call("ccm:cp-set", |p| json!([{"root": p.r(), "on": false}])),
@@ -62,6 +69,11 @@ fn steps() -> Vec<Step> {
             git(&p.root, &["clean", "-fdq"]);
         }),
         call("ccm:wt-take", |p| json!([{"dir": p.r(), "from": "feature", "path": "f.txt"}])),
+        call("ccm:wt-take-undo", |p| json!([{"dir": p.r(), "token": p.token(1)}])),
+        call("ccm:wt-take-undo", |p| json!([{"dir": p.r(), "token": p.token(1)}])),
+        call("ccm:wt-take", |p| json!([{"dir": p.r(), "from": "feature", "path": "f.txt", "delete": true}])),
+        act(|p| p.write("f.txt", "edited after take\n")),
+        call("ccm:wt-take-undo", |p| json!([{"dir": p.r(), "token": p.token(2)}])),
         act(|p| {
             git(&p.root, &["reset", "-q", "--hard"]);
             git(&p.root, &["clean", "-fdq"]);
@@ -113,6 +125,7 @@ fn confirm_declined_matches_the_old_handlers() {
             call("ccm:wt-merge", |p| json!([{"dir": p.r(), "branch": "feature", "mode": "ff"}])),
             call("ccm:wt-suggest", |p| json!([{"dir": p.r()}])),
             call("ccm:wt-take", |p| json!([{"dir": p.r(), "from": "feature", "path": "f.txt"}])),
+            call("ccm:wt-take-undo", |p| json!([{"dir": p.r(), "token": "take-1"}])),
             call("ccm:cp-restore", |p| json!([{"root": p.r(), "id": p.id(0), "paths": ["a.txt"]}])),
             call("ccm:cp-revert-hunk", |p| json!([{"root": p.r(), "path": "a.txt", "patch": "@@ -1 +1 @@\n-x\n+y\n"}])),
             call("ccm:wt-sweep", |p| json!([{"op": "remove", "paths": [p.w()], "sessions": [], "busy": []}])),
@@ -157,6 +170,7 @@ fn table() -> Vec<Row> {
         row!("ccm:wt-diff", WtDiffReq, WtDiffResp),
         row!("ccm:wt-file-diff", WtFileDiffReq, WtFileDiffResp),
         row!("ccm:wt-take", WtTakeReq, WtTakeResp),
+        row!("ccm:wt-take-undo", WtTakeUndoReq, WtTakeUndoResp),
         row!("ccm:wt-merge", WtMergeReq, WtMergeResp),
         row!("ccm:wt-config", WtDirReq, WtConfigResp),
         row!("ccm:wt-approve", WtApproveReq, WtApproveResp),
@@ -197,5 +211,42 @@ fn every_worktree_channel_has_a_typed_row() {
     let declared: std::collections::BTreeSet<&str> = ui_api::worktree::channels().into_iter().collect();
     let rows: std::collections::BTreeSet<&str> = table().iter().map(|r| r.channel).collect();
     assert_eq!(declared, rows);
-    assert_eq!(declared.len(), 20);
+    assert_eq!(declared.len(), 21);
+}
+
+#[test]
+fn worktree_form_roundtrips_and_the_checkpoint_pair_form_is_unchanged() {
+    let pair_req = json!([{"root": "/r", "from": "a", "to": "b", "path": "x.txt"}]);
+    assert!(req_rt::<CpFileDiffReq>(&pair_req).is_empty());
+    let wt_req = json!([{"root": "/r", "from": "a", "to": CP_WORKTREE, "path": "x.txt"}]);
+    assert!(req_rt::<CpFileDiffReq>(&wt_req).is_empty());
+    let pair_out = json!({"ok": true, "text": "t", "tooLarge": false});
+    assert!(resp_rt::<CpFileDiffResp>(&pair_out).is_empty());
+    let wt_out = json!({"ok": true, "text": "t", "tooLarge": false, "hash": "abc"});
+    assert!(resp_rt::<CpFileDiffResp>(&wt_out).is_empty());
+    let absent = json!({"ok": true, "text": "", "tooLarge": false, "hash": CP_ABSENT_HASH});
+    assert!(resp_rt::<CpFileDiffResp>(&absent).is_empty());
+    let old_revert = json!([{"root": "/r", "path": "x.txt", "patch": "@@ -1 +1 @@\n-x\n+y\n"}]);
+    assert!(req_rt::<CpRevertHunkReq>(&old_revert).is_empty());
+    let new_revert = json!([{"root": "/r", "path": "x.txt", "patch": "@@ -1 +1 @@\n-x\n+y\n", "expectHash": "abc"}]);
+    assert!(req_rt::<CpRevertHunkReq>(&new_revert).is_empty());
+    assert!(resp_rt::<CpOkResp>(&json!({"ok": false, "error": "changed"})).is_empty());
+}
+
+#[test]
+fn take_old_form_is_unchanged_and_undo_fields_are_optional() {
+    let old_req = json!([{"dir": "/r", "from": "feature", "path": "f.txt"}]);
+    assert!(req_rt::<WtTakeReq>(&old_req).is_empty());
+    let delete_req = json!([{"dir": "/r", "from": "feature", "path": "f.txt", "delete": true}]);
+    assert!(req_rt::<WtTakeReq>(&delete_req).is_empty());
+    assert!(resp_rt::<WtTakeResp>(&json!({"ok": true})).is_empty());
+    assert!(resp_rt::<WtTakeResp>(&json!({"ok": true, "undo": "take-1"})).is_empty());
+    for code in [WT_TAKE_SKIP_WORKTREE, WT_TAKE_ASSUME_UNCHANGED, "dirty", "stale", "cancelled"] {
+        assert!(resp_rt::<WtTakeResp>(&json!({"ok": false, "error": code})).is_empty());
+    }
+    assert!(req_rt::<WtTakeUndoReq>(&json!([{"dir": "/r", "token": "take-1"}])).is_empty());
+    for code in [WT_UNDO_CHANGED, WT_UNDO_EXPIRED, "stale", "denied"] {
+        assert!(resp_rt::<WtTakeUndoResp>(&json!({"ok": false, "error": code})).is_empty());
+    }
+    assert!(resp_rt::<WtTakeUndoResp>(&json!({"ok": true})).is_empty());
 }

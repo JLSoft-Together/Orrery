@@ -184,6 +184,19 @@ pub fn read_adb_frames(buf: &str) -> (Vec<String>, String) {
     (frames, buf[i..].to_string())
 }
 
+pub fn drop_cr_before_lf(pending: &mut Vec<u8>) -> Vec<u8> {
+    let keep = usize::from(pending.last() == Some(&b'\r'));
+    let ready: Vec<u8> = pending.drain(..pending.len() - keep).collect();
+    let mut out = Vec::with_capacity(ready.len());
+    for (i, b) in ready.iter().enumerate() {
+        if *b == b'\r' && ready.get(i + 1) == Some(&b'\n') {
+            continue;
+        }
+        out.push(*b);
+    }
+    out
+}
+
 pub fn parse_output_metadata(json: &str, dir: &str) -> Option<(String, String)> {
     let v: Value = serde_json::from_str(json).ok()?;
     let app = v.get("applicationId")?.as_str()?.to_string();
@@ -306,5 +319,23 @@ mod tests {
         assert_eq!((frames, rest.as_str()), (vec!["abc".to_string()], "0002x"));
         assert_eq!(install_failure("Success\n"), None);
         assert_eq!(install_failure("INSTALL_FAILED_VERSION_DOWNGRADE"), Some(InstallFailure::VersionDowngrade));
+    }
+
+    #[test]
+    fn adb_track_frames_survive_crlf_translation() {
+        let body_a = "RFCTB05YJWJ device transport_id:5\n";
+        let body_b = format!("{body_a}192.168.0.154:5555 device transport_id:6\n");
+        let wire = format!("{:04x}{}{:04x}{}", body_a.len(), body_a, body_b.len(), body_b).replace('\n', "\r\n");
+        let mut pending: Vec<u8> = wire.as_bytes()[..30].to_vec();
+        let mut text = String::from_utf8(drop_cr_before_lf(&mut pending)).unwrap();
+        pending.extend_from_slice(&wire.as_bytes()[30..]);
+        text.push_str(&String::from_utf8(drop_cr_before_lf(&mut pending)).unwrap());
+        let (frames, rest) = read_adb_frames(&text);
+        assert_eq!(frames, vec![body_a.to_string(), body_b]);
+        assert_eq!(rest, "");
+        assert!(pending.is_empty());
+        let mut tail = b"abc\r".to_vec();
+        assert_eq!(drop_cr_before_lf(&mut tail), b"abc");
+        assert_eq!(tail, b"\r");
     }
 }

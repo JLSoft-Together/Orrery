@@ -3,7 +3,12 @@ package dev.ccm.orrery.remote.feature.monitor.ui
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dev.ccm.orrery.remote.core.prefs.ViewPrefsRepository
+import dev.ccm.orrery.remote.feature.monitor.domain.AdoptState
 import dev.ccm.orrery.remote.feature.monitor.domain.MonitorFeed
+import dev.ccm.orrery.remote.feature.monitor.domain.canAdopt
+import dev.ccm.orrery.remote.feature.monitor.domain.externalIdsFlow
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.onStart
 import dev.ccm.orrery.remote.feature.monitor.domain.MonitorFilter
 import dev.ccm.orrery.remote.feature.monitor.domain.MonitorScreenState
 import dev.ccm.orrery.remote.feature.monitor.domain.MonitorSession
@@ -36,7 +41,15 @@ class MonitorViewModel(
     private val timedOut = MutableStateFlow(false)
     private var timeoutJob: Job? = null
 
+    private val adoptHost = AdoptHost(source.adoptCall, viewModelScope)
+    private val adoptInfo = combine(
+        externalIdsFlow(source.input, source.role, source.adoptCall).flowOn(dispatcher).onStart { emit(emptySet()) },
+        source.role.map(::canAdopt),
+    ) { ids, allowed -> ids to allowed }
+
     val messages: SharedFlow<RenameOutcome> = rename.messages
+    val adopt: StateFlow<AdoptState?> = adoptHost.state
+    val adoptActions: AdoptActions = adoptHost.actions()
 
     val state: StateFlow<MonitorScreenState> = combine(
         feed.parsed,
@@ -60,6 +73,8 @@ class MonitorViewModel(
             renaming = target,
             loadFailed = sessions == null && late,
         )
+    }.combine(adoptInfo) { screen, (ids, allowed) ->
+        screen.copy(external = ids, canAdopt = allowed)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), MonitorScreenState(machineName = source.machineName))
 
     init {
@@ -91,6 +106,11 @@ class MonitorViewModel(
     fun dismissRename() = rename.dismiss()
 
     fun submitRename(alias: String) = rename.submit(alias)
+
+    fun openAdopt(session: MonitorSession) {
+        if (!state.value.adoptable(session.terminalId)) return
+        adoptHost.open(session.terminalId, session.title)
+    }
 
     private companion object {
         const val STOP_TIMEOUT_MS = 5_000L

@@ -54,6 +54,7 @@ fn rail_button(id: &'static str, icon: Icon, label: SharedString, on: bool, cx: 
         .rounded(shape::radius(Corner::Control, cx))
         .cursor_pointer()
         .tooltip_show_delay(Tip::DELAY)
+        .children(kit::mark(kit::e2e_id("button", id), "button").label(label.clone()))
         .tooltip(kit::tip(label))
         .map(|d| if on { d.bg(th.ink.opacity(AppRail::ACTIVE)) } else { d.hover(move |s| s.bg(hover)) })
         .focus_visible(move |s| s.shadow(ring))

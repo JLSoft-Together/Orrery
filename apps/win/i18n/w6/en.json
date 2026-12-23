@@ -128,7 +128,6 @@
   "w6.ext.err.failed": "The action failed",
   "w6.ext.err.notTestable": "This hook cannot be tested",
   "w6.ext.err.spawn": "Could not start the hook command",
-  "w6.theme.title": "Custom theme",
   "w6.theme.accent": "Accent color",
   "w6.theme.accentHint": "Pick a color below. Text contrast is kept readable automatically.",
   "w6.theme.keep": "Keep color",

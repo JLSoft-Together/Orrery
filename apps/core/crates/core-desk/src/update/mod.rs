@@ -46,6 +46,7 @@ impl Lazy {
             arch: text("arch", arch()),
             channel: env.get("channel").and_then(Value::as_str).map(str::to_string),
             allow_local: test_feed.is_some(),
+            signed: env.get("signed") != Some(&Value::Bool(false)),
             feed: test_feed.or_else(|| env.get("feed").and_then(Value::as_str).map(str::to_string)).unwrap_or_else(|| github::DEFAULT_FEED.to_string()),
             data_dir: self.data_dir.clone(),
         };

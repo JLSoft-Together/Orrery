@@ -1,3 +1,4 @@
+pub mod adopt;
 pub mod agent_data;
 pub mod agent_status;
 pub mod args;

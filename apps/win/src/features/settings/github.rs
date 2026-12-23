@@ -109,7 +109,7 @@ impl SettingsView {
 
     pub(super) fn github_card(&self, cx: &mut Context<Self>) -> Div {
         let load = self.data(gh::LIST).clone();
-        let col = super::look::group(t(cx, "set.int.github"), cx);
+        let col = super::look::stack();
         if let Some(s) = state_line(&load, cx) {
             return col.child(s);
         }

@@ -1,0 +1,14 @@
+{
+  "args": [
+    {
+      "dir": "<B>/main",
+      "from": "feature",
+      "path": "f.txt",
+      "delete": true
+    }
+  ],
+  "output": {
+    "ok": false,
+    "error": "skip-worktree"
+  }
+}

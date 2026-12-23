@@ -4,7 +4,7 @@ use crate::ui::kit::Dismiss;
 use crate::vm::channels::{self, ChannelEvent, Load, Reply, bool_of, num_of, str_of};
 use crate::vm::disk_agent::{self as ad, Op, Progress, Root, State};
 use crate::vm::disk_fmt::format_size;
-use gpui::{App, Context, EventEmitter, FocusHandle, Focusable, Subscription};
+use gpui::{App, Context, EventEmitter, FocusHandle, Focusable, Point, ScrollHandle, Subscription};
 use serde_json::{Value, json};
 use std::collections::BTreeSet;
 
@@ -19,6 +19,7 @@ pub struct AgentDataView {
     pub(super) progress: Option<Progress>,
     pub(super) note: Option<Note>,
     pub(super) focus: FocusHandle,
+    pub(super) scroll: ScrollHandle,
     state_gen: u64,
     _subs: Vec<Subscription>,
 }
@@ -48,6 +49,7 @@ impl AgentDataView {
             progress: None,
             note: None,
             focus: cx.focus_handle(),
+            scroll: ScrollHandle::new(),
             state_gen: 0,
             _subs: subs,
         };
@@ -132,6 +134,7 @@ impl AgentDataView {
         self.progress = None;
         if op == Op::Scan {
             self.scanned(reply, stopped, cx);
+            self.load(cx);
         } else {
             self.outcome(op, reply, stopped, cx);
         }
@@ -149,23 +152,28 @@ impl AgentDataView {
                     if self.roots.ready().is_none() {
                         self.roots = Load::Idle;
                     }
-                    self.note = Some(Note::bad(t(cx, if stopped { "disk.agent.scanStopped" } else { "disk.agent.err.busy" })));
-                    self.load(cx);
+                    self.show_note(Note::bad(t(cx, if stopped { "disk.agent.scanStopped" } else { "disk.agent.err.busy" })));
                 }
             },
             Err(e) => self.roots = Load::Failed(e),
         }
     }
 
+    fn show_note(&mut self, note: Note) {
+        self.note = Some(note);
+        self.scroll.set_offset(Point::default());
+    }
+
     fn outcome(&mut self, op: Op, reply: Reply, stopped: bool, cx: &mut Context<Self>) {
         let mut rescan = stopped;
-        self.note = Some(match reply {
+        let note = match reply {
             Err(e) => Note::bad(t_args(cx, e.key(), &[("detail", e.detail())])),
             Ok(v) => {
                 rescan |= bool_of(&v, "ok") || str_of(&v, "error") == Some("failed");
                 Self::outcome_note(op, &v, stopped, cx)
             }
-        });
+        };
+        self.show_note(note);
         if op == Op::Clean && rescan {
             self.picked.clear();
         }
@@ -223,7 +231,7 @@ impl AgentDataView {
                 Ok(_) => {}
                 Err(e) => {
                     this.stopping = false;
-                    this.note = Some(Note::bad(t_args(cx, e.key(), &[("detail", e.detail())])));
+                    this.show_note(Note::bad(t_args(cx, e.key(), &[("detail", e.detail())])));
                 }
             }
             cx.notify();

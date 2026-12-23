@@ -41,7 +41,11 @@ impl TurnReviewSheet {
 }
 
 pub fn newest_checkpoint(v: &Value) -> Option<String> {
-    list_of(v, "list").iter().filter_map(|c| Some((num_of(c, "at").unwrap_or(0.0) as i64, str_of(c, "id")?.to_owned()))).max_by_key(|(at, _)| *at).map(|(_, id)| id)
+    let newest = list_of(v, "list").iter().filter_map(|c| Some((num_of(c, "at").unwrap_or(0.0) as i64, str_of(c, "id")?.to_owned()))).fold(None, |best: Option<(i64, String)>, c| match best {
+        Some(b) if b.0 >= c.0 => Some(b),
+        _ => Some(c),
+    });
+    newest.map(|(_, id)| id)
 }
 
 impl SheetModel for TurnReviewSheet {
@@ -64,6 +68,9 @@ impl SheetModel for TurnReviewSheet {
     fn load(&self) -> Option<(&'static str, Vec<Value>)> {
         if let (Some(h), Some((before, after))) = (&self.hunks, &self.pair) {
             return Some(h.load(&self.root, before, after));
+        }
+        if let (Some(h), Some(id)) = (&self.hunks, &self.checkpoint) {
+            return Some(h.load_live(&self.root, id));
         }
         if let Some((before, after)) = &self.pair {
             return Some(("ccm:cp-diff", vec![json!({ "root": self.root, "id": before, "to": after })]));
@@ -128,6 +135,7 @@ impl SheetModel for TurnReviewSheet {
             .map(|f| {
                 let mut actions = vec![SheetAct::new("diff", t(cx, "agent.turn.diff"), ButtonKind::Ghost).icon(Icon::Diff)];
                 if self.pair.is_none() {
+                    actions.push(SheetAct::new("hunks", t(cx, "agent.turn.hunks"), ButtonKind::Ghost).icon(Icon::Diff).enabled(self.checkpoint.is_some() && f.status == "M"));
                     actions.push(SheetAct::new("undo", t(cx, "agent.turn.undo"), ButtonKind::Danger).enabled(self.checkpoint.is_some()));
                 } else {
                     actions.push(SheetAct::new("hunks", t(cx, "agent.turn.hunks"), ButtonKind::Ghost).icon(Icon::Diff).enabled(f.status != "D"));
@@ -171,6 +179,10 @@ impl SheetModel for TurnReviewSheet {
                 self.hunks = Some(HunkView::new(p));
                 Step::Reload
             }
+            ("hunks", Some(p)) if self.checkpoint.is_some() => {
+                self.hunks = Some(HunkView::live(p));
+                Step::Reload
+            }
             ("hunkback", _) => {
                 self.hunks = None;
                 Step::Reload
@@ -181,7 +193,7 @@ impl SheetModel for TurnReviewSheet {
             },
             ("cpset", _) => match self.on {
                 Some(on) => {
-                    let (title, body, ok) = if on { ("agent.turn.cpDisableTitle", "agent.turn.cpDisableBody", "agent.turn.cpDisable") } else { ("agent.turn.cpEnableTitle", "agent.turn.cpEnableBody", "agent.turn.cpEnable") };
+                    let (title, body, ok) = if on { ("agent.turn.cpDisableTitle", "agent.turn.cpDisableDeletes", "agent.turn.cpDisable") } else { ("agent.turn.cpEnableTitle", "agent.turn.cpEnableBody", "agent.turn.cpEnable") };
                     confirm(t(cx, title), t(cx, body), t(cx, ok), t(cx, "agent.turn.cancel"), Step::Call { channel: "ccm:cp-set", args: vec![json!({ "root": self.root, "on": !on })] })
                 }
                 None => Step::Nothing,

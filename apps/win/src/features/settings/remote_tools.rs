@@ -167,8 +167,12 @@ impl SettingsView {
         kit::setting_row(t(cx, "remote.awake.title"), Some(t(cx, "remote.awake.hint")), sw, cx)
     }
 
-    pub(super) fn phone_name_cell(&self, phone: &Phone, cx: &mut Context<Self>) -> Div {
-        if self.remote_tools.renaming.as_deref() == Some(phone.id.as_str()) {
+    pub(super) fn renaming(&self, phone: &Phone) -> bool {
+        self.remote_tools.renaming.as_deref() == Some(phone.id.as_str())
+    }
+
+    pub(super) fn phone_name_cell(&self, i: usize, phone: &Phone, status: Div, cx: &mut Context<Self>) -> Div {
+        if self.renaming(phone) {
             let idle = !self.remote_busy();
             return div()
                 .flex_1()
@@ -180,7 +184,16 @@ impl SettingsView {
                 .child(kit::button("w10-rename-save", Some(Icon::Check), t(cx, "remote.rename.save"), ButtonKind::Primary, idle, cx).on_click(cx.listener(|this, _, _, cx| this.save_rename(cx))))
                 .child(kit::button("w10-rename-cancel", None, t(cx, "set.cancel"), ButtonKind::Ghost, true, cx).on_click(cx.listener(|this, _, _, cx| this.cancel_rename(cx))));
         }
-        div().flex_1().min_w_0().flex().flex_col().child(kit::truncate(SharedString::from(phone.name.clone()))).child(kit::caption(SharedString::from(phone.platform.clone()), cx))
+        let name = SharedString::from(phone.name.clone());
+        let sub = div().flex().items_center().gap(Space::MD).child(kit::caption(SharedString::from(phone.platform.clone()), cx)).child(status);
+        div()
+            .debug_selector(move || format!("w10-phone-name-{i}"))
+            .flex_1()
+            .min_w(crate::ui::tokens::parts::SettingsPage::PHONE_NAME_MIN)
+            .flex()
+            .flex_col()
+            .child(div().id(("w10-phone-name", i)).flex().min_w_0().child(kit::truncate(name.clone())).tooltip(kit::tip(name)))
+            .child(sub)
     }
 
     pub(super) fn phone_tools(&self, i: usize, phone: &Phone, cx: &mut Context<Self>) -> Div {
@@ -189,8 +202,9 @@ impl SettingsView {
         div()
             .flex()
             .gap(Space::XS)
-            .child(kit::button(("w10-rename", i), Some(Icon::Edit), t(cx, "remote.rename.button"), ButtonKind::Ghost, idle, cx).on_click(cx.listener(move |this, _, _, cx| this.start_rename(&p, cx))))
-            .child(kit::button(("w10-check", i), Some(Icon::Refresh), t(cx, "remote.check.button"), ButtonKind::Ghost, idle, cx).on_click(cx.listener(move |this, _, _, cx| this.check_phone(&id, cx))))
+            .when(!idle, |d| d.opacity(0.5))
+            .child(kit::icon_button(("w10-rename", i), Icon::Edit, cx).tooltip(kit::tip(t(cx, "remote.rename.button"))).when(idle, |d| d.on_click(cx.listener(move |this, _, _, cx| this.start_rename(&p, cx)))))
+            .child(kit::icon_button(("w10-check", i), Icon::Refresh, cx).tooltip(kit::tip(t(cx, "remote.check.button"))).when(idle, |d| d.on_click(cx.listener(move |this, _, _, cx| this.check_phone(&id, cx)))))
     }
 
     fn probe_label(&self, name: &str, p: &Probe, cx: &mut Context<Self>) -> Div {

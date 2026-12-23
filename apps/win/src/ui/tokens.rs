@@ -92,7 +92,6 @@ impl Size {
     pub const FIND_W: Pixels = px(340.0);
     pub const INBOX_MAX: Pixels = px(860.0);
     pub const CARET: Pixels = px(2.0);
-    pub const DROP_EDGE: Pixels = px(56.0);
     pub const TREE: Pixels = px(240.0);
     pub const GUTTER: Pixels = px(44.0);
     pub const CODE_ROW: Pixels = px(18.0);

@@ -99,12 +99,28 @@ pub fn parse_hooks(v: &Value) -> Result<HooksModel, ExtError> {
     Ok(HooksModel { rows, disable_all: b(v, "disableAll"), unreadable })
 }
 
-pub fn toggle_args(id: &str, on: bool) -> Vec<Value> {
-    vec![json!({ "id": id, "on": on })]
+pub fn project_dir(dir: Option<String>) -> Option<String> {
+    let home = dirs::home_dir();
+    dir.filter(|d| home.as_deref() != Some(std::path::Path::new(d)))
 }
 
-pub fn test_args(id: &str) -> Vec<Value> {
-    vec![json!({ "id": id })]
+pub fn list_args(dir: Option<&str>) -> Vec<Value> {
+    vec![dir.map_or(Value::Null, |d| json!(d))]
+}
+
+fn with_dir(mut req: Value, dir: Option<&str>) -> Vec<Value> {
+    if let Some(d) = dir {
+        req["dir"] = json!(d);
+    }
+    vec![req]
+}
+
+pub fn toggle_args(id: &str, on: bool, dir: Option<&str>) -> Vec<Value> {
+    with_dir(json!({ "id": id, "on": on }), dir)
+}
+
+pub fn test_args(id: &str, dir: Option<&str>) -> Vec<Value> {
+    with_dir(json!({ "id": id }), dir)
 }
 
 pub fn parse_toggled(v: &Value) -> Result<(), ExtError> {
@@ -233,8 +249,12 @@ mod tests {
 
     #[test]
     fn args_are_plain_objects() {
-        assert_eq!(toggle_args("u:0", false), vec![json!({"id": "u:0", "on": false})]);
-        assert_eq!(test_args("u:0"), vec![json!({"id": "u:0"})]);
+        assert_eq!(toggle_args("u:0", false, None), vec![json!({"id": "u:0", "on": false})]);
+        assert_eq!(test_args("u:0", None), vec![json!({"id": "u:0"})]);
+        assert_eq!(toggle_args("u:0", true, Some("/p")), vec![json!({"id": "u:0", "on": true, "dir": "/p"})]);
+        assert_eq!(test_args("u:0", Some("/p")), vec![json!({"id": "u:0", "dir": "/p"})]);
+        assert_eq!(list_args(Some("/p")), vec![json!("/p")]);
+        assert_eq!(list_args(None), vec![Value::Null]);
     }
 
     #[test]

@@ -42,15 +42,19 @@ pub fn legacy_webview_dir(data_dir: &Path, asked: Option<String>) -> std::path::
 }
 
 #[cfg(feature = "host")]
-pub use host::{LEGACY_PLATFORM, import_prefs, import_prefs_on_start};
+pub use host::{LEGACY_PLATFORM, import_prefs, import_prefs_on_start, seed_prefs, seed_prefs_on_start};
 
 #[cfg(feature = "host")]
 mod host {
     use host_core::facade::HostCore;
-    use host_core::prefs_boot::{Bridge, ImportStep, Platform, Probe, import_into};
+    use std::path::Path;
+
+    use host_core::prefs_boot::{Bridge, ImportStep, Platform, Probe, Seed, import_into, seed_values};
 
     use crate::boot::tauri_compat;
     use crate::vm::core_env::{self, Identity};
+    use crate::vm::legacy_seed;
+    use crate::vm::prefs::Prefs;
 
     pub const LEGACY_PLATFORM: Platform = Platform::Windows;
 
@@ -70,5 +74,35 @@ mod host {
         if core_env::current() == Identity::Real {
             import_prefs(core, tauri_compat::enabled() && tauri_compat::legacy_running());
         }
+    }
+
+    pub fn seed_prefs(prefs: &mut Prefs, data_dir: &Path, origin: &str, legacy_running: bool, os_dark: bool) -> bool {
+        if prefs.legacy_seeded {
+            return false;
+        }
+        let webview = super::legacy_webview_dir(data_dir, core_env::lookup("CCM_SHELL_WEBVIEW_DIR"));
+        let bridge = Bridge { tag: String::new(), version: host_core::channel::version().to_owned() };
+        let probe = Probe { data_dir, webview_dir: &webview, origin, platform: LEGACY_PLATFORM, arch: std::env::consts::ARCH, bridge: &bridge };
+        match seed_values(&probe, legacy_running) {
+            Seed::Values(values) => {
+                legacy_seed::apply(prefs, &values, os_dark);
+                crate::boot::log::line(&format!("prefs seed: {} legacy keys", values.len()));
+                true
+            }
+            Seed::Nothing => {
+                prefs.legacy_seeded = true;
+                true
+            }
+            Seed::Later => false,
+        }
+    }
+
+    pub fn seed_prefs_on_start(prefs: &mut Prefs, os_dark: bool) -> bool {
+        if core_env::current() != Identity::Real || prefs.legacy_seeded {
+            return false;
+        }
+        let Ok(cfg) = crate::vm::core_source::host_config() else { return false };
+        let origin = format!("http://127.0.0.1:{}", cfg.port);
+        seed_prefs(prefs, &cfg.data_dir, &origin, tauri_compat::enabled() && tauri_compat::legacy_running(), os_dark)
     }
 }

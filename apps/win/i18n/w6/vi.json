@@ -128,7 +128,6 @@
   "w6.ext.err.failed": "Thao tác thất bại",
   "w6.ext.err.notTestable": "Hook này không chạy thử được",
   "w6.ext.err.spawn": "Không chạy được lệnh của hook",
-  "w6.theme.title": "Theme tuỳ chỉnh",
   "w6.theme.accent": "Màu accent",
   "w6.theme.accentHint": "Chọn màu bên dưới. Độ tương phản chữ tự được giữ đủ đọc.",
   "w6.theme.keep": "Giữ màu này",

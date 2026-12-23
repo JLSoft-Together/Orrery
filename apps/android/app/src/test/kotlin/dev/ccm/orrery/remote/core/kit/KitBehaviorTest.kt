@@ -62,7 +62,7 @@ class KitBehaviorTest {
             }
         }
         rule.onNodeWithText("Reconnecting in 9s, attempt 3").assertExists()
-        rule.onNodeWithText("The computer is not reachable", substring = true).assertExists()
+        rule.onNodeWithText("The computer cannot be reached away from home", substring = true).assertExists()
         rule.onNodeWithText("Retry now").performClick()
         assertTrue(retried)
     }

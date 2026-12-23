@@ -80,7 +80,7 @@ impl Monitor {
         let rejected = self.rejected.iter().filter_map(|id| id.split(':').next().and_then(|p| p.parse::<u32>().ok()));
         let known: HashSet<u32> = self.trackers.values().map(|t| t.record.pid).chain(rejected).collect();
         let Ok(dir) = std::fs::read_dir(&self.sessions_dir) else { return false };
-        dir.filter_map(Result::ok).any(|e| e.file_name().to_str().and_then(|n| n.strip_suffix(".json")).and_then(|p| p.parse::<u32>().ok()).is_some_and(|p| !known.contains(&p)))
+        dir.filter_map(Result::ok).any(|e| e.file_name().to_str().and_then(|n| n.strip_suffix(".json")).and_then(|p| p.parse::<u32>().ok()).is_some_and(|p| !known.contains(&p) && self.deps.is_pid_alive(p)))
     }
 
     pub fn reconcile(&mut self, store: &mut Store, initial: bool, watch: bool) {

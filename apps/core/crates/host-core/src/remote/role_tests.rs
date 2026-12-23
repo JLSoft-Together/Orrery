@@ -13,7 +13,7 @@ use super::viewer_map::SPECS;
 use super::workspace::WS_COMMANDS;
 use crate::sync::lock;
 
-const EXTRA: [&str; 14] = ["access.mine", "apk.chunk", "confirm.answer", "pty.attach", "pty.detach", "pty.resize", "clip.push", "push.register", "push.unregister", "relay.renew", "chat.page", "chat.watch", "chat.unwatch", "ws.get"];
+const EXTRA: [&str; 15] = ["access.mine", "apk.chunk", "confirm.answer", "pty.attach", "pty.detach", "pty.resize", "clip.push", "push.register", "push.unregister", "relay.renew", "chat.page", "chat.watch", "chat.unwatch", "ws.get", "ws.wake"];
 
 fn registered() -> Vec<&'static str> {
     let mut all = vec!["hello", "resync", PTY_INPUT];
@@ -45,7 +45,7 @@ fn writes_need_full_and_chat_only_reaches_messages_and_menus() {
         assert_eq!(need_of(t), Some(Need::Full), "{t}");
         assert!(Role::Full.allows(t) && !Role::Chat.allows(t) && !Role::View.allows(t), "{t}");
     }
-    for t in ["ws.send", "ws.reply", "ws.menu", "ws.keys", "ws.snooze"] {
+    for t in ["ws.send", "ws.reply", "ws.menu", "ws.keys", "ws.snooze", "ws.wake"] {
         assert!(Role::Chat.allows(t) && Role::Full.allows(t) && !Role::View.allows(t), "{t}");
     }
     for t in ["hello", "ws.get", "fs.read", "git.diff", "chat.page", "pty.attach", "run.log", "apk.chunk", "machine.state", "pipeline.get"] {
@@ -54,6 +54,16 @@ fn writes_need_full_and_chat_only_reaches_messages_and_menus() {
     assert!(!Role::Full.allows("ws.nope"));
     assert_eq!(Role::parse("chat"), Some(Role::Chat));
     assert_eq!(Role::parse("admin"), None);
+}
+
+#[test]
+fn open_in_orrery_is_for_chat_and_full_phones_only() {
+    assert_eq!(need_of("session.adopt"), Some(Need::Chat));
+    assert!(Role::Chat.allows("session.adopt") && Role::Full.allows("session.adopt"));
+    assert!(!Role::View.allows("session.adopt"));
+    let spec = super::viewer_map::lookup("session.adopt").expect("spec");
+    assert_eq!(spec.channel, crate::adopt::CHANNEL);
+    assert!(!spec.write && !spec.run && spec.pre.is_none());
 }
 
 #[test]

@@ -9,7 +9,7 @@ use crate::features::rail::{DraggedProject, RailAgent, RailNav, RailShape, Regro
 use crate::features::settings::apply_theme;
 use crate::features::usage::UsageView;
 use crate::features::workspace::AgentTool;
-use crate::features::workspace::layout::{LocalLaunch, MAX_GROUPS, ToolTab};
+use crate::features::workspace::layout::{LocalLaunch, ToolTab};
 use crate::ui::i18n::t;
 use crate::vm::launch::LaunchAgent;
 use crate::vm::machines::{LOCAL_ID, SessionRef};
@@ -36,7 +36,10 @@ impl Root {
                 InboxEvent::ViewDiff(r) => this.view_diff_ref(r, window, cx),
                 InboxEvent::Review(id) => this.review(id, window, cx),
                 InboxEvent::Close => this.show_page(Page::Workspace, window, cx),
+                InboxEvent::Adopt(id) => this.ask_adopt(id.clone(), window, cx),
             });
+            let ext = self.adopt.external().clone();
+            view.update(cx, |v, cx| v.set_external(ext, cx));
             self.inbox = Some((view, sub));
         }
         if page == Page::Orbit && self.orbit.is_none() {
@@ -135,8 +138,19 @@ impl Root {
         self.workspace.update(cx, |w, cx| w.open_session(id, window, cx));
     }
 
+    pub fn open_pane_or_session(&mut self, id: &str, window: &mut Window, cx: &mut Context<Self>) {
+        let known = self.vm.read(cx).state_of(id).is_some();
+        if known || !self.workspace.read(cx).may_hold_pane(id) {
+            self.open_session(id, window, cx);
+            return;
+        }
+        self.show_page(Page::Workspace, window, cx);
+        self.workspace.update(cx, |w, cx| w.focus_pane(id, window, cx));
+    }
+
     pub(super) fn rail_shape(&self, cx: &App) -> RailShape {
-        RailShape::new(self.workspace.read(cx).shape(), MAX_GROUPS)
+        let ws = self.workspace.read(cx);
+        RailShape::new(ws.shape(), ws.layout().max)
     }
 
     pub(super) fn regroup(&mut self, op: &RegroupOp, window: &mut Window, cx: &mut Context<Self>) {
@@ -158,6 +172,9 @@ impl Root {
             RegroupOp::Isolate(id) => w.drop_session_edge(id, true, window, cx),
             RegroupOp::SplitBeside(id) => {
                 w.split_beside(id, window, cx);
+            }
+            RegroupOp::SplitBelow(id) => {
+                w.split_below(id, window, cx);
             }
         });
     }
@@ -351,6 +368,7 @@ impl Root {
                 self.workspace.update(cx, |w, cx| w.new_shell(window, cx));
             }
             Command::SplitRight => self.workspace.update(cx, |w, cx| w.split_right(window, cx)),
+            Command::SplitDown => self.workspace.update(cx, |w, cx| w.split_down(window, cx)),
             Command::ToggleView => self.workspace.update(cx, |w, cx| w.toggle_view(window, cx)),
             Command::CloseTab => self.workspace.update(cx, |w, cx| w.close_active(window, cx)),
             Command::Theme(id) => apply_theme(id, cx),

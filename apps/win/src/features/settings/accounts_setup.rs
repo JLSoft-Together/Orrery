@@ -159,7 +159,9 @@ impl SettingsView {
             acc::EV_CHANGED => self.fetch(acc::LIST, Vec::new(), cx),
             tele::EVENT => {
                 if let Some(s) = tele::state_of(&ev.payload) {
+                    let before = self.tele().owner.is_some();
                     self.data.insert(tele::STATE, Load::Ready(s.clone()));
+                    self.after_tele_state(before, cx);
                     cx.notify();
                 }
             }
@@ -169,7 +171,9 @@ impl SettingsView {
 
     pub(super) fn store_tele(&mut self, v: &Value, cx: &mut Context<Self>) {
         if let Some(s) = tele::state_of(v) {
+            let before = self.tele().owner.is_some();
             self.data.insert(tele::STATE, Load::Ready(s.clone()));
+            self.after_tele_state(before, cx);
         }
         if self.tele().pairing(now_ms()) {
             self.start_tick(cx);

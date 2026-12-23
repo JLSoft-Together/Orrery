@@ -81,7 +81,7 @@ pub fn resolve_with(rid: &str, msg: &Value, live: usize, home: &Path, mcp: Optio
         apply_pane_shim_env(&mut env, preset, cfg!(windows), &dir.to_string_lossy());
         apply_accounts_env(&mut env, &accounts.to_string_lossy());
     }
-    let id = uuid();
+    let id = msg.get("pane").and_then(Value::as_str).filter(|p| is_session_id(p)).map_or_else(uuid, str::to_owned);
     let agent = if fork { session } else { resume.or(session) };
     if let Some(m) = mcp {
         let cwd_text = cwd.to_string_lossy().into_owned();
@@ -126,7 +126,12 @@ pub(super) fn answer(msg: &Value, panes: &mut Panes, home: &Path, mcp: Option<&M
         "resolve" => {
             let live = panes.live.values().filter(|alive| **alive).count();
             let dir = accounts_for(mcp, panes.data.as_deref());
-            let (reply, id) = resolve_with(rid, msg.get("msg").unwrap_or(&Value::Null), live, home, mcp, &dir, &|p, id| prepare_for_spawn(&dir, p, id));
+            let mut inner = msg.get("msg").cloned().unwrap_or(Value::Null);
+            let taken = inner.get("pane").and_then(Value::as_str).is_some_and(|p| panes.dirs.contains_key(p));
+            if let Some(o) = inner.as_object_mut().filter(|_| taken) {
+                o.remove("pane");
+            }
+            let (reply, id) = resolve_with(rid, &inner, live, home, mcp, &dir, &|p, id| prepare_for_spawn(&dir, p, id));
             if let Some(id) = id {
                 let cwd = reply.get("cwd").and_then(Value::as_str).unwrap_or("").to_owned();
                 panes.dirs.insert(id.clone(), PaneDir { cwd, live_cwd: None, exited: false });

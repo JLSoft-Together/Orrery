@@ -15,12 +15,14 @@ data class HelloInfo(
     val appBuild: String? = null,
     val model: String? = null,
     val os: String? = null,
+    val installId: String? = null,
 ) {
     fun toJson(): JsonObject = buildJsonObject {
         appVersion?.let { put("appVersion", JsonPrimitive(it)) }
         appBuild?.let { put("appBuild", JsonPrimitive(it)) }
         model?.let { put("model", JsonPrimitive(it)) }
         os?.let { put("os", JsonPrimitive(it)) }
+        installId?.takeIf(::installIdOk)?.let { put("installId", JsonPrimitive(it)) }
     }
 
     companion object {
@@ -28,7 +30,13 @@ data class HelloInfo(
     }
 }
 
-private val controlChars = Regex("[\\u0000-\\u001f\\u007f]")
+private val installIdShape = Regex("[A-Za-z0-9_-]{8,64}")
+
+fun installIdOk(id: String): Boolean = installIdShape.matches(id)
+
+fun newInstallId(): String = java.util.UUID.randomUUID().toString()
+
+private val controlChars =Regex("[\\u0000-\\u001f\\u007f]")
 
 fun cleanHelloText(raw: String?, max: Int): String? {
     val text = raw.orEmpty().replace(controlChars, "").trim()

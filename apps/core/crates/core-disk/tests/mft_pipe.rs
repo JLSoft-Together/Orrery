@@ -91,10 +91,25 @@ mod run {
         assert_eq!(plain.dispatch("disk.mft", &json!({"drive": "B"})).unwrap_err(), "unsupported");
     }
 
+    fn elevated_run_refuses_the_fixture_helper() {
+        let (e, events) = engine(fixture(), None);
+        e.dispatch("disk.mft", &json!({"drive": "Q"})).unwrap();
+        let d = done(&events);
+        assert_eq!(d["ok"], false);
+        assert_eq!(d["error"], "helper exited (5)", "{d}");
+        assert!(e.index().is_none());
+    }
+
     pub fn main() {
         let args: Vec<String> = std::env::args().collect();
         if args.get(1).map(String::as_str) == Some("disk") {
             std::process::exit(core_disk::cli::run(&args[2..]));
+        }
+        if core_disk::mft::win::elevated() {
+            elevated_run_refuses_the_fixture_helper();
+            bad_drive_arguments();
+            println!("test result: ok. 2 passed; 4 skipped, the fixture helper refuses to run elevated");
+            return;
         }
         let tests: [(&str, fn()); 5] = [
             ("full_path_through_a_separate_helper_process", full_path_through_a_separate_helper_process),

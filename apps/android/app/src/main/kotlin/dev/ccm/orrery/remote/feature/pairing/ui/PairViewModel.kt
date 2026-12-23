@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import dev.ccm.orrery.remote.feature.pairing.domain.PairConfirmInfo
 import dev.ccm.orrery.remote.feature.pairing.domain.PairConfirmRules
 import dev.ccm.orrery.remote.feature.pairing.domain.PairGateway
+import dev.ccm.orrery.remote.feature.pairing.domain.PairPaste
 import dev.ccm.orrery.remote.feature.pairing.domain.PairRequest
 import dev.ccm.orrery.remote.remote.link.LinkRoute
 import dev.ccm.orrery.remote.remote.pairing.PairException
@@ -69,10 +70,11 @@ class PairViewModel(private val gateway: PairGateway, private val request: PairR
         pair(text.trim())
     }
 
-    fun submitCode(text: String) {
-        val code = text.trim()
-        if (code.isEmpty()) return
-        pair(code)
+    fun submitPaste(text: String): Boolean {
+        if (_state.value.pairing) return true
+        val qr = PairPaste.parse(text) ?: return false
+        pair(qr)
+        return true
     }
 
     fun confirm() {

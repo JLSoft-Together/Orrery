@@ -34,6 +34,7 @@ pub enum RailEvent {
     ShowInOrbit(String),
     Regroup(RegroupOp),
     Agent(RailAgent, String),
+    Adopt(String),
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -61,6 +62,7 @@ pub struct RailView {
     pub(super) nav: RailNav,
     pub(super) mode: RailMode,
     pub(super) open: HashSet<String>,
+    pub(super) external: HashSet<String>,
     pub(super) shape: RailShape,
     pub(super) proj: Rc<HashMap<String, RowInfo>>,
     pub(super) drag_hint: Option<&'static str>,
@@ -115,6 +117,7 @@ impl RailView {
             nav: RailNav::None,
             mode,
             open: HashSet::new(),
+            external: HashSet::new(),
             shape: RailShape::default(),
             proj: Rc::new(HashMap::new()),
             drag_hint: None,
@@ -228,6 +231,17 @@ impl RailView {
             self.nav = nav;
             cx.notify();
         }
+    }
+
+    pub fn set_external(&mut self, external: HashSet<String>, cx: &mut Context<Self>) {
+        if self.external != external {
+            self.external = external;
+            cx.notify();
+        }
+    }
+
+    pub fn is_external(&self, id: &str) -> bool {
+        self.external.contains(id)
     }
 
     pub fn set_open(&mut self, open: HashSet<String>, cx: &mut Context<Self>) {

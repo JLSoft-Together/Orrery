@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="adopt_tag">Ngoài Orrery</string>
+    <string name="adopt_button">Mở trong Orrery</string>
+    <string name="adopt_title_idle">Mở trong Orrery?</string>
+    <string name="adopt_title_busy">Mở trong Orrery khi rảnh?</string>
+    <string name="adopt_title_asking">Trả lời ở terminal ngoài trước</string>
+    <string name="adopt_title_gone">Mở trong Orrery?</string>
+    <string name="adopt_body_idle">Orrery sẽ đóng agent ở terminal ngoài rồi mở lại đúng session đó trong pane Orrery. Lịch sử giữ nguyên.</string>
+    <string name="adopt_body_busy">Agent đang chạy. Orrery chờ tới khi agent rảnh, rồi mới đóng ở terminal ngoài và mở lại session trong pane. Lịch sử giữ nguyên.</string>
+    <string name="adopt_body_asking">Agent đang chờ câu trả lời. Hãy trả lời ở terminal ngoài trước. Orrery không đóng khi còn câu hỏi.</string>
+    <string name="adopt_body_gone">Agent đã thoát ở terminal ngoài. Orrery mở thẳng session trong pane. Lịch sử giữ nguyên.</string>
+    <string name="adopt_confirm_idle">Đóng và mở</string>
+    <string name="adopt_confirm_busy">Chờ rồi mở</string>
+    <string name="adopt_confirm_asking">Chờ rồi mở</string>
+    <string name="adopt_confirm_gone">Mở</string>
+    <string name="adopt_stage_waiting">Đang chờ agent rảnh</string>
+    <string name="adopt_stage_asking">Đang chờ câu trả lời ở terminal ngoài</string>
+    <string name="adopt_stage_stopping">Đang đóng agent ở terminal ngoài</string>
+    <string name="adopt_stage_open">Đã mở pane trên máy tính</string>
+    <string name="adopt_stage_failed">Không mở được trong Orrery</string>
+    <string name="adopt_stage_canceled">Đã huỷ</string>
+    <string name="adopt_waiting_hint">Chưa đóng gì cho tới khi agent rảnh. Có thể ẩn bảng này và dùng app tiếp.</string>
+    <string name="adopt_opened_hint">Session đang chạy trong pane Orrery. Chat, trả lời và thông báo dùng như thường.</string>
+    <string name="adopt_cancel">Huỷ</string>
+    <string name="adopt_close">Đóng</string>
+    <string name="adopt_hide">Ẩn</string>
+    <string name="adopt_err_in_pane">Session này đã nằm trong pane Orrery</string>
+    <string name="adopt_err_changed">Session đã mất hoặc đã đổi. Xem lại danh sách rồi thử lại</string>
+    <string name="adopt_err_no_resume">Session này không mở lại được trong Orrery</string>
+    <string name="adopt_err_self">Agent này đang chạy chính Orrery nên không đóng được</string>
+    <string name="adopt_err_unavailable">Hãy mở cửa sổ Orrery trên máy tính trước</string>
+    <string name="adopt_err_new_turn">Có turn mới bắt đầu. Thử lại khi agent rảnh</string>
+    <string name="adopt_err_timeout">Agent bận quá 30 phút. Đã dừng chờ</string>
+    <string name="adopt_err_stuck">Agent không thoát trong 10 giây</string>
+    <string name="adopt_err_stopping">Đang đóng rồi, không huỷ được nữa</string>
+</resources>

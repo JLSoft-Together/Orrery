@@ -1,5 +1,8 @@
 package dev.ccm.orrery.remote.feature.monitor.data
 
+import dev.ccm.orrery.remote.feature.monitor.domain.ADOPT_COMMAND
+import dev.ccm.orrery.remote.feature.monitor.domain.AdoptCall
+import dev.ccm.orrery.remote.feature.monitor.domain.AdoptReply
 import dev.ccm.orrery.remote.feature.monitor.domain.MonitorInput
 import dev.ccm.orrery.remote.feature.monitor.domain.MonitorSource
 import dev.ccm.orrery.remote.feature.monitor.domain.RenameOutcome
@@ -32,6 +35,19 @@ class RemoteMonitorSource(
         connection.rtt.map<Long, Int?> { it.toInt() }.onStart { emit(null) },
     ) { view, link, latency ->
         MonitorInput(snapshot = view.snapshot, limit = view.limit, trimmed = view.trimmed, link = link, latencyMs = latency)
+    }
+
+    override val adoptCall: AdoptCall = AdoptCall { fields, timeout ->
+        val session = connection.session ?: return@AdoptCall AdoptReply.Err("offline")
+        try {
+            AdoptReply.Ok(session.request(ADOPT_COMMAND, fields, timeout))
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: RemoteCommandException) {
+            AdoptReply.Err(e.code)
+        } catch (_: Exception) {
+            AdoptReply.Err("internal")
+        }
     }
 
     override suspend fun resync() = store.resync()

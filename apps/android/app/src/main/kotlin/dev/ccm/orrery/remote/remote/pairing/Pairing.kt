@@ -74,7 +74,7 @@ class Pairing(
                 if (!canRelay) throw PairException(early.failure)
             }
         } else if (!canRelay) {
-            throw PairException(if (candidates.isEmpty()) PairFailure.NoRoute else PairFailure.Network)
+            throw PairException(PairFailure.NoRoute)
         }
         onRoute?.invoke(LinkRoute.Relay)
         val socket = try {

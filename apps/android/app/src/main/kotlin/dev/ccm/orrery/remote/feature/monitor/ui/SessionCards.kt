@@ -55,6 +55,8 @@ fun SessionCard(
     onClick: () -> Unit,
     onLongClick: () -> Unit,
     modifier: Modifier = Modifier,
+    external: Boolean = false,
+    onAdopt: (() -> Unit)? = null,
 ) {
     val colors = Orrery.colors
     val strip = if (session.rail == RailState.Asked && session.waitingFor != null) session.waitingFor else toolLine(session.tool, session.toolSummary)
@@ -73,6 +75,7 @@ fun SessionCard(
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
                     Text(text = session.title, style = Orrery.type.titleSmall)
+                    if (external) ExternalTag(Modifier.padding(top = 4.dp))
                     if (session.branch != null) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Icon(Icons.AutoMirrored.Rounded.CallSplit, contentDescription = null, modifier = Modifier.size(14.dp), tint = colors.inkFaint)
@@ -104,6 +107,7 @@ fun SessionCard(
                     )
                 }
             }
+            if (onAdopt != null) AdoptButton(session.terminalId, onAdopt, Modifier.padding(top = 10.dp))
         }
     }
 }
@@ -116,6 +120,7 @@ fun SessionRow(
     onClick: () -> Unit,
     onLongClick: () -> Unit,
     modifier: Modifier = Modifier,
+    external: Boolean = false,
 ) {
     val colors = Orrery.colors
     val look = remember(session.rail) { railLook(session.rail) }
@@ -138,6 +143,7 @@ fun SessionRow(
                 Text(text = session.title, style = Orrery.type.bodyStrong)
                 if (sub.isNotEmpty()) Text(text = sub, style = monoStyle(), maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
+            if (external) ExternalTag()
             SinceText(session.statusSinceMillis, nowMillis)
         }
     }

@@ -9,6 +9,8 @@ import androidx.navigation3.runtime.NavKey
 import dev.ccm.orrery.remote.feature.pairing.api.PairLinkInbox
 import dev.ccm.orrery.remote.feature.pairing.api.PairingRoute
 import dev.ccm.orrery.remote.feature.pairing.data.PairingGatewayImpl
+import dev.ccm.orrery.remote.feature.pairing.domain.NoNotifyAsk
+import dev.ccm.orrery.remote.feature.pairing.domain.NotifyAsk
 import dev.ccm.orrery.remote.feature.pairing.domain.PairGateway
 import dev.ccm.orrery.remote.feature.pairing.ui.PairScreen
 import dev.ccm.orrery.remote.feature.pairing.ui.PairViewModel
@@ -27,6 +29,7 @@ class PairingModule(
     io: CoroutineDispatcher,
     onPaired: suspend (Machine) -> Unit,
     crypto: PairCrypto = RustPairCrypto,
+    val notifyAsk: NotifyAsk = NoNotifyAsk,
 ) {
     val pairing: Pairing = Pairing(
         crypto = crypto,
@@ -47,6 +50,6 @@ fun EntryProviderScope<NavKey>.pairingEntries(module: PairingModule, onClose: ()
         val vm: PairViewModel = viewModel(
             factory = viewModelFactory { initializer { PairViewModel(module.gateway, route.request()) } },
         )
-        PairScreen(vm, onClose = onClose, onPaired = onPaired)
+        PairScreen(vm, onClose = onClose, onPaired = onPaired, startInPaste = route.paste, notifyAsk = module.notifyAsk)
     }
 }

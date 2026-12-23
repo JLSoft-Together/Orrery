@@ -22,6 +22,7 @@ interface MonitorSource {
     val machineName: String
     val input: Flow<MonitorInput>
     val role: StateFlow<DeviceRole>
+    val adoptCall: AdoptCall
 
     suspend fun resync()
 

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="adopt_tag">Outside Orrery</string>
+    <string name="adopt_button">Open in Orrery</string>
+    <string name="adopt_title_idle">Open in Orrery?</string>
+    <string name="adopt_title_busy">Open in Orrery when idle?</string>
+    <string name="adopt_title_asking">Answer in the other terminal first</string>
+    <string name="adopt_title_gone">Open in Orrery?</string>
+    <string name="adopt_body_idle">Orrery will close the agent in the external terminal and reopen the same session in an Orrery pane. History is kept.</string>
+    <string name="adopt_body_busy">The agent is working. Orrery waits until it is idle, then closes it in the external terminal and reopens the session in a pane. History is kept.</string>
+    <string name="adopt_body_asking">The agent is waiting for an answer. Answer in the external terminal first. Orrery does not close it while a question is open.</string>
+    <string name="adopt_body_gone">The agent already exited in the external terminal. Orrery opens the session in a pane directly. History is kept.</string>
+    <string name="adopt_confirm_idle">Close and open</string>
+    <string name="adopt_confirm_busy">Wait and open</string>
+    <string name="adopt_confirm_asking">Wait and open</string>
+    <string name="adopt_confirm_gone">Open</string>
+    <string name="adopt_stage_waiting">Waiting until the agent is idle</string>
+    <string name="adopt_stage_asking">Waiting for your answer in the external terminal</string>
+    <string name="adopt_stage_stopping">Closing the agent in the external terminal</string>
+    <string name="adopt_stage_open">Pane opened on the computer</string>
+    <string name="adopt_stage_failed">Could not open in Orrery</string>
+    <string name="adopt_stage_canceled">Canceled</string>
+    <string name="adopt_waiting_hint">Nothing is closed until the agent is idle. You can hide this and keep using the app.</string>
+    <string name="adopt_opened_hint">The session now runs in an Orrery pane. Chat, replies and notifications work as usual.</string>
+    <string name="adopt_cancel">Cancel</string>
+    <string name="adopt_close">Close</string>
+    <string name="adopt_hide">Hide</string>
+    <string name="adopt_err_in_pane">This session is already in an Orrery pane</string>
+    <string name="adopt_err_changed">The session is gone or changed. Check the list and try again</string>
+    <string name="adopt_err_no_resume">This session cannot be resumed in Orrery</string>
+    <string name="adopt_err_self">This agent is running Orrery itself and cannot be closed</string>
+    <string name="adopt_err_unavailable">Open the Orrery window on the computer first</string>
+    <string name="adopt_err_new_turn">A new turn started. Try again when the agent is idle</string>
+    <string name="adopt_err_timeout">The agent stayed busy for 30 minutes. Stopped waiting</string>
+    <string name="adopt_err_stuck">The agent did not exit within 10 seconds</string>
+    <string name="adopt_err_stopping">Already closing, cannot cancel now</string>
+</resources>

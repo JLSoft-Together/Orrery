@@ -85,7 +85,7 @@ class PairingTest {
         val rig = PairRig({ FakePairServer(dropAfterMsg3 = true) })
         assertEquals(PairFailure.Network, failureOf { rig.pair(qr()) })
         val refused = PairRig({ refuse() })
-        assertEquals(PairFailure.Network, failureOf { refused.pair(qr()) })
+        assertEquals(PairFailure.NoRoute, failureOf { refused.pair(qr()) })
         assertTrue(refused.repo.all.isEmpty())
     }
 
@@ -159,7 +159,7 @@ class PairingTest {
     @Test
     fun withoutATicketThereIsNoRelayTryARefusedRelayIsNetwork() = runBlocking {
         val noTicket = PairRig({ refuse() }, pairLanBudgetMillis = 60)
-        assertEquals(PairFailure.Network, failureOf { noTicket.pair(v2()) })
+        assertEquals(PairFailure.NoRoute, failureOf { noTicket.pair(v2()) })
         assertEquals(listOf("ws://192.168.1.20:4320/remote"), noTicket.sockets)
         val noLan = PairRig({ refuse() }, pairLanBudgetMillis = 60)
         assertEquals(PairFailure.NoRoute, failureOf { noLan.pair(v2(lan = emptyList())) })

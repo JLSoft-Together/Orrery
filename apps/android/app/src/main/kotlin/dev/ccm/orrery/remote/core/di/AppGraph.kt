@@ -70,6 +70,7 @@ import dev.ccm.orrery.remote.feature.monitor.api.MonitorEntry
 import dev.ccm.orrery.remote.feature.monitor.di.MonitorModule
 import dev.ccm.orrery.remote.core.prefs.FileViewPrefsStore
 import dev.ccm.orrery.remote.core.prefs.ViewPrefsRepository
+import dev.ccm.orrery.remote.feature.pairing.data.AndroidNotifyAsk
 import dev.ccm.orrery.remote.feature.pairing.di.PairingModule
 import dev.ccm.orrery.remote.feature.terminal.di.TerminalModule
 import dev.ccm.orrery.remote.feature.settings.di.SettingsModule
@@ -161,7 +162,7 @@ class AppGraph(context: Context) {
         PairingModule(connections.deps, io, onPaired = {
             host.start(it.id)
             lastMachine.write(it.id)
-        })
+        }, notifyAsk = AndroidNotifyAsk(appContext))
     }
 
     val viewPrefs: ViewPrefsRepository by lazy { ViewPrefsRepository(FileViewPrefsStore(appContext.filesDir, io), appScope) }

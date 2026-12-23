@@ -12,6 +12,7 @@ import dev.ccm.orrery.remote.BuildConfig
 import dev.ccm.orrery.remote.core.di.AppGraph
 import dev.ccm.orrery.remote.core.nav.Navigator
 import dev.ccm.orrery.remote.feature.home.api.HomeRoute
+import dev.ccm.orrery.remote.feature.pairing.api.PairingRoute
 import dev.ccm.orrery.remote.feature.home.ui.HomeActions
 import dev.ccm.orrery.remote.feature.home.ui.HomeScreen
 import dev.ccm.orrery.remote.feature.home.ui.HomeViewModel
@@ -35,6 +36,7 @@ fun EntryProviderScope<NavKey>.homeEntries(
             HomeActions(
                 onOpen = { id -> vm.open(id) { navigator.go(machineHomeRoute(id, graph.host.find(id)?.store?.view?.value?.chatEnabled == true)) } },
                 onPair = onPair,
+                onPaste = { navigator.go(PairingRoute(paste = true)) },
                 onStates = onStates,
                 onOpenInbox = onOpenInbox,
                 onRetryNow = vm::retryNow,

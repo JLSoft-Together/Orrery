@@ -11,12 +11,12 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.ContentPaste
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -27,17 +27,16 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import dev.ccm.orrery.remote.BuildConfig
 import dev.ccm.orrery.remote.R
 import dev.ccm.orrery.remote.core.kit.ButtonKind
 import dev.ccm.orrery.remote.core.kit.NoticeCard
 import dev.ccm.orrery.remote.core.kit.NoticeTone
 import dev.ccm.orrery.remote.core.kit.OrreryBottomSheet
 import dev.ccm.orrery.remote.core.kit.OrreryButton
-import dev.ccm.orrery.remote.core.kit.OrrerySegmented
-import dev.ccm.orrery.remote.core.kit.OrreryTextField
 import dev.ccm.orrery.remote.core.kit.OrreryTopBar
 import dev.ccm.orrery.remote.core.theme.Orrery
+import dev.ccm.orrery.remote.feature.pairing.domain.NoNotifyAsk
+import dev.ccm.orrery.remote.feature.pairing.domain.NotifyAsk
 
 typealias QrScannerSlot = @Composable (modifier: Modifier, onText: (String) -> Unit) -> Unit
 
@@ -49,16 +48,13 @@ fun PairScreen(
     onClose: () -> Unit,
     onPaired: (String) -> Unit,
     scanner: QrScannerSlot = CameraScanner,
-    showCodeTab: Boolean = BuildConfig.DEBUG,
+    startInPaste: Boolean = false,
+    notifyAsk: NotifyAsk = NoNotifyAsk,
 ) {
     val state by vm.state.collectAsStateWithLifecycle()
     val phase = state.phase
     LaunchedEffect(phase) {
-        when (phase) {
-            is PairPhase.Success -> onPaired(phase.machineId)
-            PairPhase.Closed -> onClose()
-            else -> Unit
-        }
+        if (phase == PairPhase.Closed) onClose()
     }
     Column(Modifier.fillMaxSize().background(Orrery.colors.canvas)) {
         OrreryTopBar(
@@ -73,7 +69,7 @@ fun PairScreen(
         ) {
             when (phase) {
                 PairPhase.Invalid -> NoticeCard(NoticeTone.Error, stringResource(R.string.pair_invalid_code), Modifier.testTag("pair-invalid"))
-                PairPhase.Scanning -> ScanBody(state, vm, scanner, showCodeTab)
+                PairPhase.Scanning -> ScanBody(state, vm, scanner, startInPaste)
                 else -> Unit
             }
         }
@@ -83,19 +79,12 @@ fun PairScreen(
             PairConfirmContent(phase.info, state, onPair = vm::confirm, onCancel = vm::cancel)
         }
     }
+    if (phase is PairPhase.Success) PairedNotifyGate(phase.machineId, notifyAsk, onPaired)
 }
 
 @Composable
-private fun ColumnScope.ScanBody(state: PairUiState, vm: PairViewModel, scanner: QrScannerSlot, showCodeTab: Boolean) {
-    var tab by rememberSaveable { mutableIntStateOf(0) }
-    if (showCodeTab) {
-        OrrerySegmented(
-            labels = listOf(stringResource(R.string.pair_tab_scan), stringResource(R.string.pair_tab_code)),
-            index = tab,
-            onChange = { tab = it },
-            tagPrefix = "pair-tab",
-        )
-    }
+private fun ColumnScope.ScanBody(state: PairUiState, vm: PairViewModel, scanner: QrScannerSlot, startInPaste: Boolean) {
+    var paste by rememberSaveable { mutableStateOf(startInPaste) }
     state.failure?.let { failure ->
         NoticeCard(
             tone = NoticeTone.Error,
@@ -117,13 +106,17 @@ private fun ColumnScope.ScanBody(state: PairUiState, vm: PairViewModel, scanner:
         )
     }
     Column(Modifier.weight(1f).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Orrery.spacing.md)) {
-        if (tab == 0 || !showCodeTab) ScanTab(scanner, vm::onScanned) else CodeTab(state.pairing, vm::submitCode)
+        if (paste) {
+            PasteTab(busy = state.pairing, onSubmit = vm::submitPaste, onScan = { paste = false })
+        } else {
+            ScanTab(scanner, vm::onScanned, onPaste = { paste = true })
+        }
     }
     if (state.pairing) PairRouteRow(state.route)
 }
 
 @Composable
-private fun ColumnScope.ScanTab(scanner: QrScannerSlot, onText: (String) -> Unit) {
+private fun ColumnScope.ScanTab(scanner: QrScannerSlot, onText: (String) -> Unit, onPaste: () -> Unit) {
     val shape = RoundedCornerShape(Orrery.shape.card)
     scanner(Modifier.weight(1f).fillMaxWidth().clip(shape).background(Orrery.colors.raised, shape).testTag("pair-scanner"), onText)
     Text(
@@ -138,34 +131,20 @@ private fun ColumnScope.ScanTab(scanner: QrScannerSlot, onText: (String) -> Unit
         style = Orrery.type.caption,
         color = Orrery.colors.inkMuted,
         textAlign = TextAlign.Center,
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth().testTag("pair-hint"),
+    )
+    OrreryButton(
+        label = stringResource(R.string.pair_paste_open),
+        onClick = onPaste,
+        kind = ButtonKind.Ghost,
+        icon = Icons.Rounded.ContentPaste,
+        modifier = Modifier.testTag("pair-paste-open"),
     )
     NoticeCard(
         tone = NoticeTone.Info,
         title = stringResource(R.string.pair_e2e_title),
         body = stringResource(R.string.pair_e2e_body),
         icon = Icons.Rounded.Lock,
-    )
-}
-
-@Composable
-private fun ColumnScope.CodeTab(busy: Boolean, onSubmit: (String) -> Unit) {
-    var code by rememberSaveable { mutableStateOf("") }
-    Text(stringResource(R.string.pair_code_label), style = Orrery.type.titleSmall, color = Orrery.colors.ink)
-    OrreryTextField(
-        value = code,
-        onValueChange = { code = it },
-        label = stringResource(R.string.pair_code_field),
-        enabled = !busy,
-        onImeAction = { onSubmit(code) },
-        modifier = Modifier.fillMaxWidth().testTag("pair-code"),
-    )
-    Box(Modifier.weight(1f))
-    OrreryButton(
-        label = stringResource(R.string.pair_code_submit),
-        onClick = if (busy) null else ({ onSubmit(code) }),
-        loading = busy,
-        modifier = Modifier.testTag("pair-code-submit"),
     )
 }
 
@@ -186,7 +165,7 @@ private fun CameraScanArea(modifier: Modifier, onText: (String) -> Unit) {
                 }
                 Text(stringResource(message), style = Orrery.type.body, color = Orrery.colors.inkMuted, textAlign = TextAlign.Center)
                 if (permission.access != CameraAccess.Missing) {
-                    val label = if (permission.access == CameraAccess.Blocked) R.string.apk_open_settings else R.string.pair_camera_allow
+                    val label = if (permission.access == CameraAccess.Blocked) R.string.pair_camera_settings else R.string.pair_camera_allow
                     OrreryButton(
                         label = stringResource(label),
                         onClick = permission.request,

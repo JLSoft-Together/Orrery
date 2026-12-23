@@ -7,6 +7,8 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import dev.ccm.orrery.remote.core.theme.OrreryTheme
+import dev.ccm.orrery.remote.feature.pairing.domain.NoNotifyAsk
+import dev.ccm.orrery.remote.feature.pairing.domain.NotifyAsk
 import dev.ccm.orrery.remote.feature.pairing.domain.PairRequest
 import dev.ccm.orrery.remote.remote.link.LinkRoute
 import dev.ccm.orrery.remote.remote.pairing.PairFailure
@@ -28,25 +30,87 @@ class PairScreenTest {
 
     private val noScanner: QrScannerSlot = { modifier, _ -> Box(modifier) }
 
-    private fun show(vm: PairViewModel, onPaired: (String) -> Unit = {}, onClose: () -> Unit = {}) {
+    private fun show(
+        vm: PairViewModel,
+        onPaired: (String) -> Unit = {},
+        onClose: () -> Unit = {},
+        notifyAsk: NotifyAsk = NoNotifyAsk,
+        paste: Boolean = false,
+    ) {
         rule.setContent {
             OrreryTheme(darkTheme = false) {
-                PairScreen(vm, onClose = onClose, onPaired = onPaired, scanner = noScanner, showCodeTab = true)
+                PairScreen(vm, onClose = onClose, onPaired = onPaired, scanner = noScanner, startInPaste = paste, notifyAsk = notifyAsk)
             }
         }
+    }
+
+    private class AskOnce(var need: Boolean) : NotifyAsk {
+        var marks = 0
+
+        override suspend fun needed() = need
+
+        override fun markAsked() {
+            marks++
+            need = false
+        }
+    }
+
+    @Test
+    fun scanPageGivesTheDesktopHintAndAPasteLinkInRelease() {
+        show(PairViewModel(FakeGateway(), null))
+        rule.onNodeWithText("On the computer, click Pair phone").assertExists()
+        rule.onNodeWithText("Can't scan? Paste pairing link").performClick()
+        rule.onNodeWithTag("pair-paste-field").assertExists()
+        rule.onNodeWithTag("pair-paste-scan").performClick()
+        rule.onNodeWithTag("pair-scanner").assertExists()
+    }
+
+    @Test
+    fun badPastedTextShowsAnErrorAndNeverPairs() {
+        val gateway = FakeGateway()
+        show(PairViewModel(gateway, null), paste = true)
+        rule.onNodeWithTag("pair-paste-field").performTextInput("hello world")
+        rule.onNodeWithTag("pair-paste-submit").performClick()
+        rule.onNodeWithText("This is not a pairing link. Copy it again on the computer.").assertExists()
+        assertEquals(emptyList<String>(), gateway.codes)
+    }
+
+    @Test
+    fun differentNetworkSaysTheComputerHasNotTurnedOnAwayFromHome() {
+        val gateway = FakeGateway().apply { failure = PairFailure.NoRoute }
+        show(PairViewModel(gateway, null), paste = true)
+        rule.onNodeWithTag("pair-paste-field").performTextInput("orrery-remote://pair?q=qr")
+        rule.onNodeWithTag("pair-paste-submit").performClick()
+        rule.waitForIdle()
+        rule.onNodeWithText("The computer has not turned on use away from home", substring = true).assertExists()
+    }
+
+    @Test
+    fun afterPairingNotificationsAreAskedOnceThenTheAppGoesOn() {
+        val ask = AskOnce(need = true)
+        var paired: String? = null
+        show(PairViewModel(FakeGateway(), null), onPaired = { paired = it }, notifyAsk = ask, paste = true)
+        rule.onNodeWithTag("pair-paste-field").performTextInput("qr")
+        rule.onNodeWithTag("pair-paste-submit").performClick()
+        rule.waitForIdle()
+        rule.onNodeWithTag("pair-notify").assertExists()
+        assertEquals(null, paired)
+        rule.onNodeWithTag("pair-notify-later").performClick()
+        rule.waitForIdle()
+        assertEquals("machine-x", paired)
+        assertEquals(1, ask.marks)
     }
 
     @Test
     fun pageShowsTheRouteInUseLanThenRelayThenFailureWithRetry() {
         val gateway = FakeGateway().apply { hold = CompletableDeferred() }
         val vm = PairViewModel(gateway, null)
-        show(vm)
-        rule.onNodeWithTag("pair-tab-1").performClick()
-        rule.onNodeWithTag("pair-code").performTextInput("qr")
-        rule.onNodeWithTag("pair-code-submit").performClick()
+        show(vm, paste = true)
+        rule.onNodeWithTag("pair-paste-field").performTextInput("qr")
+        rule.onNodeWithTag("pair-paste-submit").performClick()
         rule.waitForIdle()
         rule.onNodeWithTag("pair-route-lan").assertExists()
-        rule.onNodeWithText("Pairing over Wi-Fi (LAN)...").assertExists()
+        rule.onNodeWithText("Pairing over the same Wi-Fi...").assertExists()
         rule.runOnIdle { gateway.listener!!(LinkRoute.Relay) }
         rule.onNodeWithTag("pair-route-relay").assertExists()
         gateway.failure = PairFailure.Network

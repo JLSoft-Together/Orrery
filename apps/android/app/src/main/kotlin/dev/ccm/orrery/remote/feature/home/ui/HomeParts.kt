@@ -99,18 +99,27 @@ fun DuplicatesCard(items: List<DuplicateModel>, onClean: () -> Unit) {
 }
 
 @Composable
-fun EmptyMachines(onPair: () -> Unit) {
+fun EmptyMachines(onPair: () -> Unit, onPaste: (() -> Unit)? = null) {
     EmptyState(
         title = stringResource(R.string.no_machines),
         body = stringResource(R.string.no_machines_hint),
         actions = {
             OrreryButton(
-                label = stringResource(R.string.pair_machine),
+                label = stringResource(R.string.pair_scan_button),
                 onClick = onPair,
                 icon = Icons.Rounded.QrCodeScanner,
                 expand = false,
                 modifier = Modifier.testTag("pair-empty"),
             )
+            if (onPaste != null) {
+                OrreryButton(
+                    label = stringResource(R.string.pair_paste_open),
+                    onClick = onPaste,
+                    kind = ButtonKind.Ghost,
+                    expand = false,
+                    modifier = Modifier.testTag("pair-empty-paste"),
+                )
+            }
         },
     )
 }

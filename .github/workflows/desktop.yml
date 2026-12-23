@@ -67,6 +67,9 @@ jobs:
         if: runner.os == 'macOS'
         run: brew install xcodegen
       - run: npm ci
+      - name: Download the core crates, mac-core builds offline
+        if: runner.os == 'macOS'
+        run: cargo fetch --locked --manifest-path apps/core/Cargo.toml
       - name: Fetch the signed phone APK
         shell: bash
         env:

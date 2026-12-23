@@ -48,3 +48,4 @@ Phía app: `OrreryBridge/E2EHooks.swift` (`NoticeLog` ring 500, ghi từ `MacUi.
 - `apps/e2e-native/lib/sandbox.mjs` trên mac đặt `HOME`, `CFFIXED_USER_HOME`, cổng và keyring riêng (`e2e-keyring.json`), không đọc Keychain thật. `E2EAttach.resetPrefs()` xoá defaults của bundle QA khi có `ORRERY_E2E` + token.
 - App không active (màn hình khoá): click trái vào `kit.row.*` đi qua accessibility press; nút dưới mép cuộn phải `app.scroll(<chữ trong trang>, {to})` trước khi click.
 - `L.n(key, count)` dùng `key + ".one"` khi count là 1.
+- `mcp` lần đầu gọi `TermHub::warm()` trước khi cấp token: pty host khởi động sẽ `reg.reset()`, xoá pane giả và làm token 401. `E2EBounds` đổi số vô hạn / NaN thành 0, nếu không cả `ui.tree` ra `null`. Tab Workspace có id `kit.tab.<tabId>`, nhãn là tên tab (`OrreryUI/Kit/Tabs.swift`). Kịch bản `mcp-open-pane`.

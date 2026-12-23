@@ -36,7 +36,7 @@ Chủ nhân 22/12: "Làm tiếp mac". Làm trên máy mac, mỗi lúc 1 subagent
 | M8 | So sánh hai đoạn chữ, hai worktree; outline / usages | M1, M3 | XONG. Còn hở: cây YAML, F12 chỉ chạy khi đang sửa file, "Dừng" tìm kiếm chỉ bỏ kết quả |
 | M9 | Agent tools: extensions, quyền, ghi chú, memory doctor | M0 | XONG. Còn hở: `unity`, `godot-editor`, `godot-funplay` chưa có trong danh mục; tab shell tự gõ `claude` không có chip chờ limit |
 | M11 | Ngoài các gói trên: khôi phục backup, bug report, onboarding statusline / hooks, preview Layout / Flutter | M1b | XONG: khôi phục backup, báo lỗi, quyền thư mục, hộp bật statusline / hooks. Xem trước Layout / drawable / Flutter trong pane Files đã có (9-patch chỉ xem ảnh thô, không huỷ được khi đang tải). Sao lưu / khôi phục Giao diện và Cài đặt đã có |
-| M10 | Test cả bộ, đóng gói dmg Preview, chủ nhân thử | tất cả | Test 2269, 0 lỗi; dmg Preview arm64 đóng gói được (Xcode 27.3 cần `ARCHS=` và `-skipPackagePluginValidation`, chủ nhân cho phép 23/12). Còn: chủ nhân thử app thật, dmg x64 chưa chạy |
+| M10 | Test cả bộ, đóng gói dmg Preview, chủ nhân thử | tất cả | Test 2269, 0 lỗi; dmg Preview arm64 và x64 đóng gói được (Xcode 27.3 cần `ARCHS=` và `-skipPackagePluginValidation`, chủ nhân cho phép 23/12). Còn: chủ nhân thử app thật, chưa mở thử bản dmg nào |
 
 ## Đợt cuối (23/12, chủ nhân: "làm liên tục đến sáng cho xong phần mac, em toàn quyền quyết định")
 
@@ -46,9 +46,9 @@ Chủ nhân 22/12: "Làm tiếp mac". Làm trên máy mac, mỗi lúc 1 subagent
 | N2 | Firebase, trang APK, worktree.json, Git tự làm mới, chip CI / limit | sonnet | XONG, 2293 test |
 | N3 | Sunburst, dữ liệu agent, YAML, F12, kênh lẻ | sonnet | XONG, nút Dừng tìm chưa huỷ được trong core |
 | N4 | Soát lại devtools, terminal, rail / Orbit / Inbox, History / Usage, Settings so với Windows; sửa phần thiếu | sonnet | XONG, 2323 test, bảng đối chiếu `native-ui/GAP-mac-round2.md` |
-| N6 | Compact, lỗi từ terminal, hộp JWT / Base64..., menu rail, công tắc không tác dụng | sonnet | ĐANG LÀM |
-| N7 | Agent, điện thoại, Telegram, link mở / đóng pane thật trên mac (lỗi thấy khi chạy MCP thật) | opus | ĐANG LÀM |
-| N5 | Chạy app bản QA trong sandbox e2e, sửa lỗi, đóng lại dmg, handoff | main | |
+| N6 | Compact, lỗi từ terminal, hộp JWT / Base64..., menu rail, công tắc không tác dụng | sonnet | XONG (`9d37de34`) |
+| N7 | Agent, điện thoại, Telegram, link mở / đóng pane thật trên mac (lỗi thấy khi chạy MCP thật) | opus | XONG (`e8a5bcb0`) |
+| N5 | Chạy app bản QA trong sandbox e2e, sửa lỗi, đóng lại dmg, handoff | main | XONG, xem `HANDOFF-2026-12-23-mac.md` |
 
 ## Luật
 

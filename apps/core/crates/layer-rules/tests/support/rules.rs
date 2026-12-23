@@ -138,6 +138,7 @@ pub const FACADE: &[&str] = &[
     "notify_levels_get",
     "notify_levels_set",
     "app_flags_set",
+    "shell_notice_title",
     "first_backup",
     "legacy_imported",
     "legacy_values",

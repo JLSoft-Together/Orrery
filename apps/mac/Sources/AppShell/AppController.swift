@@ -89,6 +89,7 @@ public final class AppController: NSObject {
         app.settings.doors.dataDir = { [weak self] in self?.core.dataDir }
         if relaunch.possible { app.settings.doors.restart = { [weak self] in self?.restart() } }
         self.app = app
+        app.alerts.appActive = { NSApp.isActive }
         lookup.bind(app)
         let window = makeWindow(app: app)
         compactWindow = makeCompact(app: app)
@@ -186,6 +187,7 @@ public final class AppController: NSObject {
     private func startCore(app: AppModel) {
         app.useHub(FfiTerminalHub(slot: core.slot))
         app.toasts.port = FfiToastPort(slot: core.slot)
+        app.alerts.shellTitle = { [slot = core.slot] in await FfiShellNotice(slot: slot).title($0) }
         app.inbox.textSender = { [weak app, slot = core.slot] ref, text in
             guard let target = app?.noticeTarget(for: ref), let paneKey = target.paneKey else { return false }
             return await FfiNoticeReply(slot: slot).send(paneKey: paneKey, itemId: target.id, stamp: target.stamp, text: text)
@@ -361,6 +363,10 @@ public final class AppController: NSObject {
             switch NoticeLinkRoute.decide(link) {
             case .web(let u): NSWorkspace.shared.open(u)
             case .core: self?.links.receive(link)
+            case .alert(let target):
+                self?.reopen()
+                NSApp.activate()
+                self?.app?.openAlert(target)
             case .reveal:
                 self?.reopen()
                 NSApp.activate()
@@ -379,6 +385,7 @@ public final class AppController: NSObject {
             if !allowed { _ = NSApp.requestUserAttention(.informationalRequest) }
         }
         self.poster = poster
+        app.alerts.post = { [poster] notice in Task { await poster.post(notice: notice) } }
         let settings = app.settings
         app.notifier = Notifier(
             poster: poster, enabled: { settings.notifications }, appActive: { NSApp.isActive },

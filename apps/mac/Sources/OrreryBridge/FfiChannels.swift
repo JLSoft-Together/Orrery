@@ -81,6 +81,21 @@ public struct FfiChannels: Channels {
     }
 }
 
+public struct FfiShellNotice: Sendable {
+    private let slot: CoreSlot
+
+    public init(slot: CoreSlot) {
+        self.slot = slot
+    }
+
+    public func title(_ c: HubCommand) async -> String? {
+        guard let host = await slot.wait() else { return nil }
+        return await Task.detached(priority: .userInitiated) {
+            OrreryFFI.shellNoticeTitle(core: host.handle, command: c.command, code: Int64(c.exitCode), ms: c.elapsedMs)
+        }.value
+    }
+}
+
 public struct FfiNoticeReply: Sendable {
     private let slot: CoreSlot
 

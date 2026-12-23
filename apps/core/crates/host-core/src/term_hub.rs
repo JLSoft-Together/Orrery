@@ -88,6 +88,15 @@ pub fn keyed(launch: Launch, id: &PaneIdent) -> Launch {
     }
 }
 
+pub const KEY_SHIM: &str = "ccm.agentShim";
+
+pub fn with_shim(launch: Launch, on: bool) -> Launch {
+    match launch {
+        Launch::Spawn(spec) if !on => Launch::Spawn(Box::new(SpawnSpec { shim: spec.shim.map(|_| false), ..*spec })),
+        other => other,
+    }
+}
+
 pub struct TermHub {
     core: Weak<HostCore>,
     rt: OnceLock<Option<Runtime>>,
@@ -202,6 +211,10 @@ impl TermHub {
         self.core.upgrade().map(|c| c.term_board.clone()).unwrap_or_default()
     }
 
+    pub fn shim_on(&self) -> bool {
+        cfg!(windows) || self.core.upgrade().is_none_or(|c| crate::services::facts::flag(&c, KEY_SHIM, true))
+    }
+
     pub fn open(&self, what: &TermOpen, cols: u16, rows: u16, sink: TermSink) -> Result<TermPane, String> {
         self.open_tapped(what, cols, rows, sink, None)
     }
@@ -220,6 +233,7 @@ impl TermHub {
     fn connect(&self, what: &TermOpen, launch: Launch, cols: u16, rows: u16, sink: TermSink, tap: Option<Arc<dyn LifeTap>>) -> Result<TermPane, String> {
         let endpoint = self.endpoint()?;
         let rt = self.rt()?;
+        let launch = with_shim(launch, self.shim_on());
         let (cols, rows) = (cols.max(2), rows.max(1));
         let (client, mut events) = PtyClient::connect(rt.handle(), endpoint, launch, cols, rows);
         let client = Arc::new(client);

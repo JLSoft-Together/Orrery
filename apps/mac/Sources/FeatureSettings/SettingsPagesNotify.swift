@@ -30,6 +30,8 @@ struct NotifyPage: View {
             PrefFlagRow(model: model, id: "break", hint: L.f("settings.breakHint", PrefDefs.breakMinutes))
             PrefCountRow(model: model, id: "idle", label: PrefLabels.minutes)
             PrefCountRow(model: model, id: "stuck", label: PrefLabels.minutes)
+            PrefCountRow(model: model, id: "contextWarn", label: PrefLabels.tokens)
+            PrefCountRow(model: model, id: "budget", label: PrefLabels.perDay)
         }
         StatusLine(store: model.channels)
     }

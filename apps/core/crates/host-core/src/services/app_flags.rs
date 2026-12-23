@@ -1,13 +1,16 @@
 use core_prefs::PrefOp;
 
+use super::agent_alert::{KEY_CONTEXT, KEY_LIMIT, KEY_LOOP, KEY_STUCK};
 use super::facts::{KEY_BREAK, KEY_CLICK_MENU, KEY_MENU_TOAST, KEY_NOTIFY};
 use crate::bug_report::nudge::KEY_NUDGE;
 use crate::core::HostCore;
 use crate::remote::secret_gate::PREF as KEY_SECRET;
+use crate::term_hub::KEY_SHIM;
 use crate::workspace::service::checklist::INTEGRATION_KEY;
 use crate::workspace::service::compact::AUTO_KEY;
 
-pub const KEYS: [&str; 8] = [KEY_NOTIFY, KEY_BREAK, KEY_CLICK_MENU, KEY_MENU_TOAST, KEY_NUDGE, KEY_SECRET, INTEGRATION_KEY, AUTO_KEY];
+pub const KEYS: [&str; 13] =
+    [KEY_NOTIFY, KEY_BREAK, KEY_CLICK_MENU, KEY_MENU_TOAST, KEY_NUDGE, KEY_SECRET, INTEGRATION_KEY, AUTO_KEY, KEY_STUCK, KEY_LOOP, KEY_CONTEXT, KEY_LIMIT, KEY_SHIM];
 
 pub fn set(core: &HostCore, flags: &[(String, bool)]) -> bool {
     let Some(prefs) = core.prefs() else { return false };

@@ -66,6 +66,7 @@ extension AppModel {
     public func changesModel(tabId: String) -> ChangesModel? { toolModels.changes[tabId] }
 
     public func appBecameActive() {
+        syncPresence()
         worktrees.refreshAll()
         refreshOpenLogs()
         returnFromAway()

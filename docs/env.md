@@ -18,6 +18,7 @@ Nguồn: `apps/core/crates/core-serve/src/config.rs::ServeConfig` (serve), `apps
 | `CCM_VERIFY_PROCESSES=0` | không kiểm process sống (dùng với `scripts/demo-fixture.mjs`) |
 | `CCM_WEB_DIST` | thư mục UI web tĩnh; không đặt = không phục vụ UI (404 `Web UI not bundled`), từ 18/12/2026 không còn mặc định `apps/web/dist` |
 | `CCM_TOAST=0` | tắt toast / alert; `CCM_TOAST_LINK` = prefix deep link (`agent-monitor://`) |
+| `CCM_TOAST_BACKEND=native` | host macOS tự đặt: `toast.show` gửi đủ nội dung kèm `kind`, `terminalId` để app hiện thông báo; không có tác dụng trên Windows |
 | `CCM_STATUSLINE_BRIDGE`, `CCM_STATUSLINE_COMMAND`, `CCM_BRIDGE_BIN` | đường tới `orrery-bridge` (statusline / hook) |
 | `CCM_HOST_RPC=1` | serve gọi ngược host qua `host.req` / `host.res` thay vì `NativeDeps` |
 | `CCM_SERVE_STATS=1` | in thời gian khoá store / process table ra stderr lúc thoát |

@@ -190,12 +190,14 @@ final class N6SwitchTests: XCTestCase {
     }
 
     func testDeadSwitchesLeaveSettingsButKeepTheirValues() {
-        let dead = ["shellDone", "shellDoneSeconds", "agentShim", "fileIcons", "dust", "foldMerged", "devPreviewAutoOpen", "contextWarn", "costWarn", "budget"]
+        let dead = ["fileIcons", "dust", "foldMerged", "devPreviewAutoOpen", "costWarn"]
         for id in dead {
             XCTAssertNotNil(PrefDefs.def(id), id)
         }
-        XCTAssertTrue(Set(SettingsRegistry.index.map(\.id)).isDisjoint(with: dead))
-        XCTAssertEqual(PrefDefs.notifyKinds.filter { $0.app != nil }.map(\.kind), ["waiting", "done"])
+        let shown = Set(SettingsRegistry.index.map(\.id))
+        XCTAssertTrue(shown.isDisjoint(with: dead))
+        XCTAssertTrue(shown.isSuperset(of: ["shellDone", "agentShim", "contextWarn", "budget"]))
+        XCTAssertEqual(PrefDefs.notifyKinds.filter { $0.app != nil }.map(\.kind), ["waiting", "done", "stuck", "loop", "context", "limit"])
         let p = prefs("n6.dead")
         p.setFlag("dust", true)
         XCTAssertTrue(p.flag("dust"))

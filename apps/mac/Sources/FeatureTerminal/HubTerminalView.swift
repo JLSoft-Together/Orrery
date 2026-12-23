@@ -27,6 +27,7 @@ public final class HubTerminalView: TerminalView, TerminalViewDelegate, KeyReser
     var onWake: (@MainActor () -> Void)?
     var onHistory: (@MainActor () -> Void)?
     var onCommands: (@MainActor ([HubHistoryEntry]) -> Void)?
+    var onFinished: (@MainActor ([HubCommand]) -> Void)?
     var onNotice: (@MainActor (TermNotice) -> Void)?
     var onOpenFile: (@MainActor (String, Int?, Int?) -> Void)?
     let overlay = TermOverlayView()
@@ -126,6 +127,7 @@ public final class HubTerminalView: TerminalView, TerminalViewDelegate, KeyReser
             overlay.gutter = TermGutter.marks(marks)
             onMarks?()
             if !delta.history.isEmpty { onCommands?(delta.history) }
+            if !delta.finished.isEmpty { onFinished?(delta.finished) }
         }
     }
 

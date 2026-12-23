@@ -27,6 +27,7 @@
 | Lịch sử lệnh (Ctrl+R web, Cmd+Shift+H mac), mốc terminal | `apps/core/crates/core-desk/src/cmdhist.rs`, `features/workspace/lib/cmdHistory.ts`, `lib/termBookmarks.ts`; mac: `mac-cmdhist.md` |
 | Nhận diện session, transcript, usage | `apps/core/crates/core-monitor/src/monitor/reconcile.rs`, `core-transcript/src/tracker/mod.rs`, `core-monitor/src/usage.rs` |
 | Quy tắc toast (waiting, done, stuck) | `apps/core/crates/core-toast/src/toaster/observe.rs::observe` |
+| Mac: cảnh báo stuck / loop / context / limit, lệnh shell xong, ngân sách | `apps/core/crates/host-core/src/services/agent_alert.rs`, `apps/mac/Sources/Router/AppModel+Alerts.swift`; `mac-alerts.md` |
 | Tray: danh sách chờ bạn, icon theo trạng thái | `apps/core/crates/host-core/src/tray_waiting.rs`, `tray_state.rs`, `features/notify/trayWaiting.ts` |
 | Thông báo theo mức project | `features/notify/projectLevel.ts`, `stores/projectNotify.ts` |
 | Mask secret, process table | `apps/core/crates/core-transcript/src/mask.rs`, `apps/core/crates/core-procs/src/lib.rs` |

@@ -67,6 +67,9 @@ pub fn error_loops<'a>(items: impl IntoIterator<Item = &'a ActivityEvent>, now: 
 
 impl Toaster {
     pub fn check_loops<'a>(&mut self, events: impl IntoIterator<Item = &'a ActivityEvent>) {
+        if self.native {
+            return self.check_loop_episodes(events.into_iter().collect());
+        }
         let loops = error_loops(events, self.now(), self.zone);
         let mut current = HashSet::new();
         for (id, l) in loops {
@@ -75,15 +78,32 @@ impl Toaster {
             if !self.loop_sent.insert(episode) {
                 continue;
             }
-            let Some(t) = self.terms.get(&id).cloned() else { continue };
-            if !self.can("loop") {
-                continue;
-            }
-            let text = self.text();
-            let d = Draft { title: text.loop_title(&name_of(&t)), body: text.loop_body(l.failures, l.tool.as_deref().unwrap_or("?")), url: self.link_for(Some(&id)), open: text.open(), persistent: false, snooze: false };
-            self.show(&format!("loop:{id}"), d);
+            self.show_loop(&id, &l);
         }
         self.loop_sent.retain(|e| current.contains(e));
+    }
+
+    fn check_loop_episodes(&mut self, events: Vec<&ActivityEvent>) {
+        let (now, zone, started) = (self.now(), self.zone, self.started);
+        let at = |e: &ActivityEvent| date_ms(Some(&e.at), zone);
+        let old = error_loops(events.iter().copied().filter(|e| at(e) <= started), now, zone);
+        let failing: HashSet<&str> = events.iter().filter(|e| e.kind == ActivityKind::ToolFailed && now - at(e) <= LOOP_WINDOW_MS).filter_map(|e| e.terminal_id.as_deref()).collect();
+        self.loop_sent.retain(|id| failing.contains(id.as_str()));
+        for (id, l) in error_loops(events.iter().copied(), now, zone) {
+            if self.loop_sent.insert(id.clone()) && !old.contains_key(&id) {
+                self.show_loop(&id, &l);
+            }
+        }
+    }
+
+    fn show_loop(&mut self, id: &str, l: &ErrorLoop) {
+        let Some(t) = self.terms.get(id).cloned() else { return };
+        if !self.can("loop") {
+            return;
+        }
+        let text = self.text();
+        let d = Draft { title: text.loop_title(&name_of(&t)), body: text.loop_body(l.failures, l.tool.as_deref().unwrap_or("?")), url: self.link_for(Some(id)), open: text.open(), persistent: false, snooze: false };
+        self.show(&format!("loop:{id}"), d);
     }
 
     pub fn observe_sensitive(&mut self, e: &ActivityEvent) {

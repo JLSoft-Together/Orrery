@@ -1,6 +1,69 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "c3.ctx.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "%@ holds a lot of context" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "%@ đang giữ nhiều context" } }
+      }
+    },
+    "c3.ctx.body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "%1$lldk context tokens now, your warning is set at %2$lldk." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đang có %1$lldk token context, mức cảnh báo là %2$lldk." } }
+      }
+    },
+    "c3.budget.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Daily budget passed %lld%%" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đã qua %lld%% ngân sách ngày" } }
+      }
+    },
+    "c3.budget.body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Today is %1$@ of $%2$lld at API list prices." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Hôm nay %1$@ trên $%2$lld, tính theo giá API." } }
+      }
+    },
+    "c3.budget.bodyMin": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Today is at least %1$@ of $%2$lld at API list prices. Some models have no price." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Hôm nay ít nhất %1$@ trên $%2$lld, tính theo giá API. Có model chưa có giá." } }
+      }
+    },
+    "c3.set.shellDoneHint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "When a command runs at least this long and ends while you are not looking at its pane, Orrery tells you the command, exit code and time. Needs shell command marks." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Lệnh chạy từ ngần này trở lên mà xong lúc bạn không nhìn pane đó thì Orrery báo tên lệnh, exit code và thời gian. Cần bật đánh dấu lệnh shell." } }
+      }
+    },
+    "c3.set.agentShimHint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "In the shell left after an agent exits, typing claude or codex starts it with the Orrery tools and a session id, so the pane can resume it. Only applies to panes opened after the change." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Trong shell còn lại sau khi agent thoát, gõ claude hoặc codex sẽ chạy kèm công cụ Orrery và mã session, nên pane tiếp tục được. Chỉ áp dụng cho pane mở sau khi đổi." } }
+      }
+    },
+    "c3.set.contextWarnHint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Tells you once when a session reaches this many context tokens, read from its transcript. Follows the Context row above. Off turns it off." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Báo 1 lần khi session đạt ngần này token context, số đọc từ transcript. Theo dòng Context ở trên. Chọn Tắt để không báo." } }
+      }
+    },
+    "c3.set.budgetHint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Today's cost at API list prices, the same number as the Usage page. Tells you once at 80% and once at 100%." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Chi phí hôm nay tính theo giá API, cùng số với trang Usage. Báo 1 lần ở 80% và 1 lần ở 100%." } }
+      }
+    },
     "agentChoice.title": {
       "extractionState": "manual",
       "localizations": {
@@ -45918,8 +45981,8 @@
     "set2.short.agentShim": {
       "extractionState": "manual",
       "localizations": {
-        "en": { "stringUnit": { "state": "translated", "value": "claude or codex typed in a shell can resume" } },
-        "vi": { "stringUnit": { "state": "translated", "value": "Gõ claude hoặc codex trong shell vẫn resume được" } }
+        "en": { "stringUnit": { "state": "translated", "value": "Resume agents typed after an agent exits. New panes only" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Agent gõ lại sau khi agent thoát vẫn resume được. Chỉ pane mở mới" } }
       }
     },
     "set2.short.freqCommands": {

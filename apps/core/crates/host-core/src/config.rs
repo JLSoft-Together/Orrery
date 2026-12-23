@@ -191,11 +191,11 @@ impl ShellConfig {
         if dev && var("CCM_DATA_DIR").is_none() {
             over.insert("CCM_DATA_DIR", std::env::temp_dir().join("orrery-shell-dev").to_string_lossy().into_owned());
         }
-        if cfg!(windows) && var("CCM_TOAST_LINK").is_none() {
+        if cfg!(any(windows, target_os = "macos")) && var("CCM_TOAST_LINK").is_none() {
             over.insert("CCM_TOAST_LINK", format!("{LINK_SCHEME}://"));
         }
         if cfg!(target_os = "macos") && var("CCM_TOAST_BACKEND").is_none() {
-            over.insert("CCM_TOAST_BACKEND", "electron".into());
+            over.insert("CCM_TOAST_BACKEND", "native".into());
         }
         if var("CCM_STATUSLINE_COMMAND").is_none() {
             over.insert("CCM_STATUSLINE_COMMAND", String::new());
@@ -281,6 +281,8 @@ mod tests {
         assert_eq!(cfg.core_bin, PathBuf::from("/x/orrery-core"));
         assert!(cfg.hidden);
         assert_eq!(cfg.key.len(), 64);
+        #[cfg(target_os = "macos")]
+        assert_eq!((cfg.serve.toast_native(), cfg.serve.toast_link.as_deref()), (true, Some("agent-monitor://")));
         assert!(ShellConfig::from_lookup(&[], &|k| if k == "CCM_PORT" { Some("nope".into()) } else { None }).is_err());
     }
 

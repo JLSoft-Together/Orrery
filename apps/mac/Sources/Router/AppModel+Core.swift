@@ -17,7 +17,10 @@ extension AppModel {
                 let usageChanged = self.core.usage != next.usage
                 self.core = next
                 self.applyCoreRail()
-                if usageChanged { self.refreshUsage() }
+                if usageChanged {
+                    self.refreshUsage()
+                    self.observeAlerts()
+                }
             }
         }
         startLocaleSync()
@@ -31,6 +34,7 @@ extension AppModel {
             self?.mcpPaneReady(tabId)
         }
         terminals.onMarks = { [weak self] _ in self?.marksRevision &+= 1 }
+        wireAlerts()
     }
 
     func stopCore() {

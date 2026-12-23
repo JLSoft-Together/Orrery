@@ -31,6 +31,7 @@ enum SettingsIndex {
     static let terminal: [SettingsEntry] = [
         SettingsEntry("termFont", .terminal, "settings.fontSize", detail: "settings.fontSize.detail", words: "font chu terminal size co chu"),
         .pref("shell", .terminal, words: "shell marks danh dau lenh"),
+        .pref("shellDone", .terminal, words: "shell done lenh dai xong thong bao long command"),
         .pref("autoSave", .terminal, words: "auto save tu luu editor"),
         .pref("minimap", .terminal, words: "minimap ban thu nho"),
         .pref("freqCommands", .terminal, advanced: true, words: "lenh hay dung frequent"),
@@ -46,6 +47,7 @@ enum SettingsIndex {
         SettingsEntry("queueAutoFill", .agents, "set.workspace.queueAuto", detail: "set.workspace.queueAutoHint", words: "queue hang doi auto fill prompt"),
         .pref("compactAuto", .agents, words: "compact handoff"),
         .pref("secretGuard", .agents, words: "secret bi mat commit push"),
+        .pref("agentShim", .agents, words: "shim claude codex shell cong cu resume"),
         .pref("dim", .agents, advanced: true, words: "lam mo pane"),
     ]
 
@@ -61,6 +63,8 @@ enum SettingsIndex {
         .pref("break", .notify, words: "nghi giai lao break nhac"),
         .pref("idle", .notify, words: "idle bo quen ranh"),
         .pref("stuck", .notify, words: "stuck ket treo"),
+        .pref("contextWarn", .notify, words: "context token canh bao"),
+        .pref("budget", .notify, words: "budget ngan sach chi phi ngay cost"),
     ]
 
     static let connect: [SettingsEntry] = [

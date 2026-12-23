@@ -41,6 +41,37 @@ fn agent_resume_reaches_the_spawn_spec_and_drops_the_launch_flags() {
 }
 
 #[test]
+fn the_agent_shim_switch_only_changes_panes_that_would_carry_it() {
+    let shim = |open: TermOpen, on: bool| {
+        let Launch::Spawn(spec) = with_shim(open.launch().expect("launch"), on) else { panic!() };
+        spec.to_value(80, 24).get("shim").cloned()
+    };
+    let agent = |preset: &str| TermOpen::Agent { preset: preset.into(), cwd: None, model: None, permission: None, effort: None, resume: None };
+    let ticket = TermOpen::Ticket { preset: "claude".into(), cwd: None, resume: None, ticket: "tk".into() };
+    for open in [agent("claude"), agent("codex"), ticket] {
+        assert_eq!(shim(open.clone(), true), Some(json!(true)));
+        assert_ne!(shim(open, false), Some(json!(true)));
+    }
+    assert_eq!((shim(TermOpen::Shell { cwd: None }, true), shim(TermOpen::Shell { cwd: None }, false)), (None, None));
+}
+
+#[cfg(not(windows))]
+#[test]
+fn the_agent_shim_is_on_until_the_owner_turns_it_off() {
+    let (core, dir) = crate::testing::temp_core("term-shim");
+    let hub = TermHub::new(Arc::downgrade(&core));
+    assert!(hub.shim_on());
+    core.use_prefs(Arc::new(core_prefs::Prefs::open(&dir).expect("prefs")));
+    assert!(hub.shim_on());
+    assert!(crate::services::app_flags::set(&core, &[(KEY_SHIM.to_owned(), false)]));
+    assert!(!hub.shim_on());
+    assert!(crate::services::app_flags::set(&core, &[(KEY_SHIM.to_owned(), true)]));
+    assert!(hub.shim_on());
+    core.shutdown();
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+#[test]
 fn a_ticket_open_sends_the_ticket_and_only_known_presets() {
     let open = |preset: &str, ticket: &str| TermOpen::Ticket { preset: preset.into(), cwd: Some("/r".into()), resume: Some("s1".into()), ticket: ticket.into() }.launch();
     let Some(Launch::Spawn(agent)) = open("claude", "tk") else { panic!() };

@@ -73,6 +73,7 @@ public final class AppModel {
     @ObservationIgnored let workspaceMirror = WorkspaceMirrorWriter()
     @ObservationIgnored public let paneRequests = PaneRequestDesk()
     @ObservationIgnored let localeSync = LocaleSync()
+    @ObservationIgnored public let alerts = AlertDesk()
     @ObservationIgnored let defaults: UserDefaults
     public var page: AppPage = .workspace
     public var overlay: AppOverlay?
@@ -157,7 +158,7 @@ public final class AppModel {
         self.launchTemplates = LaunchTemplateStore(defaults: defaults)
         self.machineName = L.s("machine.local")
         settings.onFontSize = { [weak self] size in self?.terminals.fontSize = CGFloat(size) }
-        settings.onLanguage = { [weak self] in self?.languageRevision += 1; self?.pushLocale() }
+        settings.onLanguage = { [weak self] in self?.languageRevision += 1; self?.pushLocale(); self?.syncPresence() }
         history.open = { [weak self] id in self?.openSession(id) }
         wireDevicesPanel()
         paneInput = WorkspacePaneInput(paste: tabPaste(), fallback: LoggingPaneInput())
@@ -204,6 +205,7 @@ public final class AppModel {
         observeClashes()
         observeAway(machines)
         notifier?.observe(notifyInputs(machines))
+        observeAlerts()
         refreshInbox()
         pushCoreContexts()
         for m in machines {

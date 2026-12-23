@@ -143,7 +143,7 @@ export function buildRemoteApk(j, version, backend = 'flutter') {
       writeFileSync(layout.versionFile, text)
       console.log(`phone-apk: Orrery Remote version set to ${version}`)
     }
-    const gradlew = process.platform === 'win32' ? 'gradlew.bat' : './gradlew'
+    const gradlew = path.join(ANDROID, process.platform === 'win32' ? 'gradlew.bat' : 'gradlew')
     run(gradlew, gradleReleaseArgs(j), { cwd: ANDROID })
     verifyApk(layout.apk, backend)
     return layout.apk

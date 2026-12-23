@@ -44,7 +44,7 @@ public final class InstanceHold: @unchecked Sendable {
 
 public enum InstanceGate {
     @MainActor
-    public static func acquire(version: String, args: [String]) -> InstanceHold? {
+    public static func acquire(version: String, args: [String], late: @MainActor () -> [String] = { [] }) -> InstanceHold? {
         let env = ProcessInfo.processInfo.environment
         let real = CoreEnv.identity == .real
         let req = InstanceRequestDto(
@@ -67,7 +67,9 @@ public enum InstanceGate {
         case .keep:
             return start.instance.map(InstanceHold.init)
         case .exitSilently:
-            exit(0)
+            let more = late()
+            guard !more.isEmpty else { exit(0) }
+            return acquire(version: version, args: more, late: late)
         case .alertAndExit(let key):
             let alert = NSAlert()
             alert.alertStyle = .warning

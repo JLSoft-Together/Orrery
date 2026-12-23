@@ -7,6 +7,8 @@ use std::sync::OnceLock;
 const ERRORS: [&str; 6] = ["unavailable", "caller", "failed", "limit", "target", "busy"];
 const SESSIONS_MAX: usize = 16;
 const EDITORS_MAX: usize = 16;
+const FORMER_MAX: usize = 4;
+const WAKE_SECS_MAX: u64 = 600;
 const RUN_TOOLS: [&str; 4] = ["run_app", "run_status", "run_log", "device_screenshot"];
 
 fn rx(cell: &'static OnceLock<Regex>, src: &str) -> &'static Regex {
@@ -88,6 +90,10 @@ fn session_ref(v: &Value) -> Option<Value> {
     if let Some(a) = o.get("agentSessionId").and_then(Value::as_str).filter(|a| is_agent_session_id(a)) {
         out.insert("agentSessionId".into(), json!(a));
     }
+    let former: Vec<&str> = o.get("formerIds").and_then(Value::as_array).map(|l| l.iter().filter_map(|f| str_of(Some(f), 200)).filter(|f| !f.is_empty()).take(FORMER_MAX).collect()).unwrap_or_default();
+    if !former.is_empty() {
+        out.insert("formerIds".into(), json!(former));
+    }
     out.insert("name".into(), json!(name));
     out.insert("agent".into(), json!(agent));
     out.insert("status".into(), json!(status));
@@ -140,7 +146,11 @@ pub fn parse_mcp_page_result(raw: &Value, tool: &str) -> Value {
         "send_to_session" | "close_session" => {
             let Some(name) = name_of(r.get("name")) else { return failed() };
             if tool == "send_to_session" {
-                json!({ "ok": true, "tool": tool, "name": name })
+                let mut out = json!({ "ok": true, "tool": tool, "name": name });
+                if let Some(n) = r.get("waking").and_then(Value::as_u64).filter(|n| (1..=WAKE_SECS_MAX).contains(n)) {
+                    out["waking"] = json!(n);
+                }
+                out
             } else {
                 json!({ "ok": true, "tool": tool, "name": name, "confirm": r.get("confirm") == Some(&json!(true)) })
             }

@@ -33,7 +33,21 @@ public final class LinkIntake: NSObject {
     }
 
     func launchArgs(_ args: [String]) -> [String] {
-        args + queue.waiting.reversed()
+        args + queue.waiting
+    }
+
+    func late(_ wait: @MainActor () -> Void = LinkIntake.readEvents) -> [String] {
+        queue.handedOver()
+        wait()
+        return queue.waiting
+    }
+
+    static func readEvents() {
+        let until = Date().addingTimeInterval(0.3)
+        while let event = NSApp?.nextEvent(matching: .any, until: until, inMode: .default, dequeue: true) {
+            NSApp.sendEvent(event)
+            if Date() >= until { return }
+        }
     }
 
     public func attach(_ deliver: @escaping @MainActor (String) -> Bool) {

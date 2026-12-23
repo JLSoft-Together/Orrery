@@ -1,4 +1,5 @@
 use std::collections::{BTreeMap, VecDeque};
+use std::sync::atomic::Ordering;
 
 pub use core_vm::workspace::PaneKind;
 use core_vm::workspace::{Pane, PaneState, WorkspaceModel, WsAction};
@@ -140,6 +141,7 @@ fn wake_waiting(a: &mut Acts) {
 
 impl WorkspaceService {
     pub fn take_requests(&self) -> PaneRequests {
+        self.takes.store(true, Ordering::SeqCst);
         lock(&self.requests).take()
     }
 
@@ -153,6 +155,13 @@ impl WorkspaceService {
         if let Some(keys) = a.m.model().pending_close.clone() {
             a.m.model_mut().cancel_close();
             list.extend(keys.into_iter().map(|key| PaneRequest::Close { key, confirm: true }));
+        }
+        for r in &mut list {
+            if let PaneRequest::Open(o) = r {
+                if a.at_focus.contains(&o.key) {
+                    o.tab = None;
+                }
+            }
         }
         list.append(&mut a.shows);
         let reveals = std::mem::take(&mut a.reveals);

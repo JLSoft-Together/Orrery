@@ -187,6 +187,61 @@ final class WorkspaceRequestsTests: XCTestCase {
         app.terminals.closeAll()
     }
 
+    func testAnOpenWithoutAGroupJoinsTheFocusedOneAndANamedGroupWins() {
+        let (app, _) = make()
+        app.newShell()
+        app.workspace.layout.splitRight(title: "r", cwd: nil)
+        let groups = app.workspace.layout.groups.map(\.id)
+        XCTAssertEqual(app.workspace.layout.focusedGroupId, groups[1])
+        send(app, .open(PaneOpenRequest(key: "p1", cwd: "/private/tmp", reveal: true)), .open(PaneOpenRequest(key: "p2", cwd: "/private/tmp", group: groups[0])))
+        XCTAssertEqual(app.workspace.layout.groups[1].tabs.last?.coreKey, "p1")
+        XCTAssertEqual(app.workspace.layout.groups[0].tabs.last?.coreKey, "p2")
+        app.terminals.closeAll()
+    }
+
+    private func folder(_ names: [String]) throws -> String {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("ws-files-\(UUID().uuidString.prefix(8))").resolvingSymlinksInPath()
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        for n in names { try "one\ntwo\n".write(to: dir.appendingPathComponent(n), atomically: true, encoding: .utf8) }
+        addTeardownBlock { try? FileManager.default.removeItem(at: dir) }
+        return dir.path
+    }
+
+    private func shown(_ app: AppModel) -> [String?] {
+        app.workspace.layout.allTabs.filter { $0.source == .files }.map { app.filesModel(tabId: $0.id)?.openPath.map { ($0 as NSString).lastPathComponent } }
+    }
+
+    func testEachAgentFileGetsItsOwnTabAndTheOneBeingReadStays() async throws {
+        let (app, _) = make()
+        let dir = try folder(["a", "b", "c", "mine"])
+        app.openTool(.files, cwd: dir)
+        let mine = app.workspace.layout.focusedTab!
+        await app.filesModel(for: mine).open(dir + "/mine")
+        send(app, .open(PaneOpenRequest(key: "f1", kind: .file, cwd: dir, path: dir + "/a")), .show(key: "f1", path: dir + "/b", line: nil, focus: false), .open(PaneOpenRequest(key: "f2", kind: .file, cwd: dir, path: dir + "/c")))
+        await wait { self.shown(app) == ["mine", "a", "b", "c"] }
+        XCTAssertEqual(app.workspace.layout.focusedTab?.id, mine.id)
+        XCTAssertEqual(app.workspace.layout.allTabs.map(\.coreKey), [nil, nil, "f1", "f2"])
+        send(app, .show(key: "f1", path: dir + "/a", line: 2, focus: true))
+        await wait { app.filesModel(tabId: app.workspace.layout.allTabs[1].id)?.focusLine == 1 }
+        XCTAssertEqual(shown(app), ["mine", "a", "b", "c"])
+        XCTAssertEqual(app.workspace.layout.focusedTab?.coreKey, "f1")
+        XCTAssertEqual(app.workspace.layout.focusedTab?.id, app.workspace.layout.allTabs[1].id)
+        app.terminals.closeAll()
+    }
+
+    func testAgentFilesReuseTheOldestUnseenTabAfterTheMax() async throws {
+        let (app, _) = make()
+        let names = (0..<10).map { "f\($0)" }
+        let dir = try folder(names)
+        app.newShell()
+        for n in names {
+            send(app, .open(PaneOpenRequest(key: "k-" + n, kind: .file, cwd: dir, path: dir + "/" + n)))
+            await wait { self.shown(app).contains(n) && app.paneRequests.files.aimed.isEmpty }
+        }
+        XCTAssertEqual(shown(app), ["f8", "f9"] + (2..<8).map { "f\($0)" })
+        app.terminals.closeAll()
+    }
+
     func testMoveKeepsFocusAndDropsAnEmptyGroup() {
         var l = WorkspaceLayout()
         let a = l.openShell(title: "a", cwd: nil)

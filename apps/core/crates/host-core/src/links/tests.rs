@@ -157,6 +157,33 @@ fn an_open_link_asks_the_workspace_and_warns_on_failure() {
 }
 
 #[test]
+fn a_burst_of_open_links_runs_in_order_and_a_warning_does_not_hold_the_next() {
+    use crate::core::ShellKind;
+    use crate::testing::{lock, temp_core, FakeUi, FakeWorkspace};
+    let (core, dir) = temp_core("links-burst");
+    std::fs::create_dir_all(&dir).unwrap();
+    let ui = Arc::new(FakeUi::new().with_main(true));
+    let workspace = Arc::new(FakeWorkspace::new().online().reply(WorkspaceAction::SessionOpen, json!({ "ok": false, "error": "live" })));
+    core.attach(ui.clone(), ShellKind::Page(workspace.clone()));
+    page_ready(&core);
+    let folders: Vec<String> = (0..8)
+        .map(|i| {
+            let f = dir.join(format!("p{i}"));
+            std::fs::create_dir_all(&f).unwrap();
+            f.to_string_lossy().into_owned()
+        })
+        .collect();
+    for f in &folders {
+        handle(&core, &format!("agent-monitor://open?agent=shell&cwd={}", url::form_urlencoded::byte_serialize(f.as_bytes()).collect::<String>()));
+    }
+    wait_until(|| workspace.calls().len() == folders.len() && lock(&ui.confirms).len() == folders.len());
+    let got: Vec<String> = workspace.calls().iter().map(|c| c.args["cwd"].as_str().unwrap().rsplit(['/', '\\']).next().unwrap().to_owned()).collect();
+    assert_eq!(got, (0..8).map(|i| format!("p{i}")).collect::<Vec<_>>());
+    assert_eq!(lock(&ui.confirms).len(), folders.len());
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+#[test]
 fn session_urls_follow_the_win_handler_rules() {
     for ok in ["orrery://session/local/abc-1", "orrery://session/local/abc/", "orrery://session/my%20box/a%2Fb%3Fc"] {
         assert!(is_session_url(ok), "{ok}");

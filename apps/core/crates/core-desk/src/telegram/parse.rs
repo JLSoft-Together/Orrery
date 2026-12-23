@@ -199,7 +199,7 @@ pub fn parse_inbound_result(raw: &Value) -> Value {
         return unavailable;
     }
     if raw.get("ok") != Some(&Value::Bool(true)) {
-        let e = s(raw, "error").filter(|e| ["none", "many", "busy", "gone", "unavailable", "state", "offline", "loading", "noReply", "dup"].contains(e)).unwrap_or("unavailable");
+        let e = s(raw, "error").filter(|e| ["none", "many", "busy", "gone", "unavailable", "state", "offline", "loading", "noReply", "dup", "asleep"].contains(e)).unwrap_or("unavailable");
         let panes = pane_infos(&raw["panes"]);
         let mut m = json!({"ok": false, "error": e});
         if !panes.is_empty() {

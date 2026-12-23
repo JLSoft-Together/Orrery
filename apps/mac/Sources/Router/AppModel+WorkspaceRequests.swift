@@ -47,8 +47,16 @@ extension AppModel {
             workspace.layout.moveBackground(id, to: group)
         case .show(let key, let path, let line, let focus):
             guard let tab = tab(core: key) else { return }
-            if let path { point(tab, at: path, line: line) }
-            if focus { showTab(tab.id) }
+            var id = tab.id
+            if let path {
+                if tab.source == .files {
+                    guard path.hasPrefix("/") else { return }
+                    id = showAgentFile(tab, key: key, path: path, line: line)
+                } else {
+                    point(tab, at: path)
+                }
+            }
+            if focus { showTab(id) }
         case .wake(let key):
             guard let tab = tab(core: key) else { return }
             terminals.wakeNow(tab.id, cwd: tab.cwd, command: tab.command, processId: tab.session.flatMap { session($0)?.processId }, palette: theme.terminalPalette)
@@ -60,14 +68,11 @@ extension AppModel {
         case .term: return openTerm(o)
         case .file:
             guard let path = o.path, path.hasPrefix("/") else { return nil }
-            let inside = o.cwd.flatMap { root in ProjectPath.inside(path, root: root).map { (root, $0) } }
-            let (root, full) = inside ?? ((path as NSString).deletingLastPathComponent, path)
-            let tab = tool(.files, key: o.key, title: "files.tab", cwd: root, group: o.group)
-            if let tab { point(tab, at: full, line: o.line) }
-            return tab?.id
+            let (root, full) = agentFilePlace(path, cwd: o.cwd)
+            return openAgentFile(key: o.key, root: root, path: full, line: o.line, group: o.group)
         case .changes:
             let tab = o.cwd.flatMap { tool(.changes, key: o.key, title: "changes.tab", cwd: $0, group: o.group) }
-            if let tab, let path = o.path { point(tab, at: path, line: nil) }
+            if let tab, let path = o.path { point(tab, at: path) }
             return tab?.id
         case .log: return o.cwd.flatMap { tool(.log, key: o.key, title: "log.tab", cwd: $0, group: o.group) }?.id
         case .run, .browser: return nil
@@ -104,24 +109,14 @@ extension AppModel {
         return workspace.layout.allTabs.first { $0.id == id }
     }
 
-    private func point(_ tab: PaneTab, at path: String, line: Int?) {
-        switch tab.source {
-        case .files:
-            let model = filesModel(for: tab)
-            Task {
-                await model.start()
-                await model.open(path)
-                if let line { model.reveal(path: path, line: line) }
-            }
-        case .changes:
-            let model = changesModel(for: tab)
-            let base = (tab.cwd ?? "") + "/"
-            let relative = path.hasPrefix(base) ? String(path.dropFirst(base.count)) : path
-            Task {
-                await model.load()
-                await model.select(relative)
-            }
-        default: break
+    private func point(_ tab: PaneTab, at path: String) {
+        guard tab.source == .changes else { return }
+        let model = changesModel(for: tab)
+        let base = (tab.cwd ?? "") + "/"
+        let relative = path.hasPrefix(base) ? String(path.dropFirst(base.count)) : path
+        Task {
+            await model.load()
+            await model.select(relative)
         }
     }
 

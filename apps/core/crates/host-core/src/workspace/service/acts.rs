@@ -104,12 +104,15 @@ pub struct Acts<'a> {
     pub notes: Vec<(String, String)>,
     pub shows: Vec<PaneRequest>,
     pub reveals: Vec<String>,
+    pub at_focus: Vec<String>,
+    pub can_wake: bool,
+    pub drive: bool,
 }
 
 impl<'a> Acts<'a> {
     pub fn new(io: &'a dyn ServiceIo, m: &'a mut ModelMirror) -> Acts<'a> {
         m.refresh(io);
-        Acts { io, m, notes: Vec::new(), shows: Vec::new(), reveals: Vec::new() }
+        Acts { io, m, notes: Vec::new(), shows: Vec::new(), reveals: Vec::new(), at_focus: Vec::new(), can_wake: false, drive: false }
     }
 
     pub fn reveal(&mut self, key: &str) {
@@ -174,7 +177,7 @@ impl<'a> Acts<'a> {
         }
     }
 
-    fn ready_to_type(&self, p: &Pane) -> bool {
+    pub(super) fn ready_to_type(&self, p: &Pane) -> bool {
         self.io.pane_link(&p.key).is_some() && (p.preset_now() == "shell" || p.terminal_id.as_deref().is_some_and(|t| !t.is_empty()))
     }
 
@@ -198,7 +201,8 @@ impl<'a> Acts<'a> {
             return true;
         }
         let keys = p.type_keys.clone().filter(|s| !s.is_empty());
-        let text = p.prefill.clone().filter(|s| !s.is_empty());
+        let held = self.m.waking.holds(key);
+        let text = p.prefill.clone().filter(|s| !s.is_empty() && !held);
         let submit = p.prefill_submit == Some(true);
         let bytes = match (&keys, &text) {
             (Some(k), _) => k.clone().into_bytes(),
@@ -207,11 +211,13 @@ impl<'a> Acts<'a> {
         };
         let sent = chunks(&bytes).iter().all(|c| self.io.type_into(key, c).is_ok());
         if let Some(p) = self.m.model_mut().pane_mut(key) {
-            p.prefill = None;
-            p.prefill_submit = None;
-            p.prefill_now = None;
             p.type_keys = None;
-            p.extra.remove("prefillAuto");
+            if !held {
+                p.prefill = None;
+                p.prefill_submit = None;
+                p.prefill_now = None;
+                p.extra.remove("prefillAuto");
+            }
         }
         sent
     }

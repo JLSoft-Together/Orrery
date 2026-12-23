@@ -28,7 +28,8 @@ final class WorkspaceMirrorTests: XCTestCase {
         XCTAssertEqual(tabs.count, 2)
         XCTAssertEqual(tabs[0]["key"] as? String, l.groups[0].id)
         XCTAssertEqual(tabs[0]["focus"] as? String, "p-" + ids[1])
-        XCTAssertEqual(json["active"] as? String, l.groups[1].id)
+        XCTAssertEqual(json["active"] as? String, "p-" + l.focusedTab!.id)
+        XCTAssertEqual(l.focusedGroupId, l.groups[1].id)
     }
 
     func testParkedFlagReachesTheRailContextState() {

@@ -78,6 +78,24 @@ fn phone_link_and_telegram_opens_reveal_only_through_core() {
 }
 
 #[test]
+fn phone_link_and_telegram_opens_leave_the_group_to_the_shell() {
+    let mut ws = ws_json();
+    ws["tabs"].as_array_mut().unwrap().push(json!({ "key": "tab2", "root": { "pane": "d" }, "focus": "d" }));
+    ws["panes"].as_array_mut().unwrap().push(json!({ "key": "d", "preset": "shell", "cwd": "/w/other" }));
+    ws["active"] = json!("d");
+    let fresh = || svc(world().with_pref(PANES_KEY, &ws.to_string())).1;
+    let s = fresh();
+    phone_rid(&s, W::WsOpen, json!({ "t": "ws.open", "cwd": "/w/app", "preset": "shell" }), "g1");
+    assert_eq!(opened(&s).tab, None);
+    let s = fresh();
+    call(&s, W::SessionOpen, &Caller::Url, json!({ "preset": "claude", "cwd": "/w/app" }));
+    assert_eq!(opened(&s).tab, None);
+    let s = fresh();
+    tg(&s, W::SessionCreate, json!({ "project": "/w/app", "text": "go" }));
+    assert_eq!(opened(&s).tab, None);
+}
+
+#[test]
 fn closes_renames_and_shows_become_requests() {
     let (io, s) = svc(world());
     phone_rid(&s, W::WsClose, json!({ "t": "ws.close", "paneKey": "c" }), "q2");

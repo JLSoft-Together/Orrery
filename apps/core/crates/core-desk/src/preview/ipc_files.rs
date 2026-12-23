@@ -1,5 +1,6 @@
-use super::gate::{self, denied, Latest};
+use super::gate::{self, denied};
 use super::history::{LocalHistory, NotesStore};
+use super::searches::{self, Searches};
 use super::{changes, drafts, explorer, files, search};
 use crate::{arg, Ctx, Desk, DeskEnv};
 use serde_json::{json, Value};
@@ -120,13 +121,17 @@ pub fn register(desk: &mut Desk, env: &DeskEnv, history: Arc<LocalHistory>) {
         }
         Ok(res)
     });
-    let searches = Arc::new(Latest::default());
+    let searches = Arc::new(Searches::default());
     desk.on(MODULE, "ccm:search", move |ctx, args| {
         let req = arg(args, 0);
-        let Some(q) = search::clean_query(field(req, "query")) else { return Ok(json!({"ok": false, "error": "bad-query"})) };
+        let query = field(req, "query");
+        let run = searches::run_id(query);
+        if searches::wants_stop(query) {
+            return Ok(json!({"ok": true, "stopped": searches.stop(gate::sender(ctx), run)}));
+        }
+        let Some(q) = search::clean_query(query) else { return Ok(json!({"ok": false, "error": "bad-query"})) };
         let Some(ok) = gate::allowed(ctx, field(req, "dir"), false).filter(|a| is_dir(&a.real)) else { return Ok(denied()) };
-        let key = gate::sender(ctx).to_string();
-        let flag = searches.start(&key);
+        let Some((key, flag)) = searches.start(gate::sender(ctx), run) else { return Ok(json!({"ok": false, "error": "cancelled"})) };
         let res = search::search(&ok.real, &q, flag.clone());
         searches.finish(&key, &flag);
         Ok(res)

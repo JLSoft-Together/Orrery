@@ -75,6 +75,10 @@ fn line(s: &Value) -> String {
     format!("- {} ({}, {}{flags}) id {}{agent_session}", quote(str_of(s, "name")), agent(str_of(s, "agent")), str_of(s, "status"), str_of(s, "sessionId"))
 }
 
+fn is_row(row: &Value, session: &str) -> bool {
+    str_of(row, "sessionId") == session || row.get("formerIds").and_then(Value::as_array).is_some_and(|l| l.iter().any(|f| f.as_str() == Some(session)))
+}
+
 fn page_failed(res: &Value) -> String {
     str_of(res, "error").to_string()
 }
@@ -114,6 +118,13 @@ pub fn send_to_session(args: &Args, host: &dyn ToolHost) -> Value {
         return fail("failed");
     }
     let name = str_of(&res, "name");
+    if let Some(secs) = res.get("waking").and_then(Value::as_u64) {
+        return tool_result(
+            &format!("{} was asleep, so Orrery is starting it. Your message is typed into its input box once the agent is ready; the user presses Enter to send it. If the agent is not ready within {secs} s the message is dropped, so do not send it again before that.", quote(name)),
+            json!({ "ok": true, "session": session, "name": name, "waking": secs }),
+            false,
+        );
+    }
     tool_result(
         &format!("Typed your message into {}. It is waiting in its input box; the user presses Enter to send it.", quote(name)),
         json!({ "ok": true, "session": session, "name": name }),
@@ -172,7 +183,7 @@ pub fn wait_session(args: &Args, host: &dyn ToolHost) -> Value {
             }
         } else {
             let rows = res.get("sessions").and_then(Value::as_array).cloned().unwrap_or_default();
-            let row = rows.iter().find(|r| str_of(r, "sessionId") == session);
+            let row = rows.iter().find(|r| is_row(r, &session));
             if row.is_some_and(|r| r.get("self") == Some(&json!(true))) || (first && row.is_none()) {
                 return fail("target");
             }

@@ -8,6 +8,7 @@ use super::io::ServiceIo;
 use super::mirror_carry::Tracked;
 use super::requests::PaneRequest;
 use super::ui_sync::{turned, UiSeen};
+use super::waking::Waking;
 
 pub const PANES_KEY: &str = "ccm.workspace.panes";
 pub const LAST_KEY: &str = "ccm.workspace.last";
@@ -28,6 +29,7 @@ pub struct ModelMirror {
     model: WorkspaceModel,
     rev: u64,
     tracked: Tracked,
+    pub waking: Waking,
 }
 
 fn link_agent(p: &mut Pane, term: Option<&WsTerminal>, providers: &HashMap<String, String>) {
@@ -44,7 +46,7 @@ fn link_agent(p: &mut Pane, term: Option<&WsTerminal>, providers: &HashMap<Strin
 
 impl Default for ModelMirror {
     fn default() -> Self {
-        ModelMirror { ui: None, seen: None, model: WorkspaceModel::load(&WsStorage::default(), WsEnv::default()), rev: 0, tracked: Tracked::default() }
+        ModelMirror { ui: None, seen: None, model: WorkspaceModel::load(&WsStorage::default(), WsEnv::default()), rev: 0, tracked: Tracked::default(), waking: Waking::default() }
     }
 }
 
@@ -61,6 +63,8 @@ impl ModelMirror {
 
     pub fn adopt(&mut self, doc: &serde_json::Value) {
         self.tracked.adopt(&mut self.model, doc);
+        let tracked = &self.tracked;
+        self.waking.follow(|k| tracked.actual(k).to_owned());
         self.seen = None;
     }
 
@@ -70,6 +74,10 @@ impl ModelMirror {
 
     pub fn actual<'k>(&'k self, key: &'k str) -> &'k str {
         self.tracked.actual(key)
+    }
+
+    pub fn former(&self, key: &str) -> Vec<String> {
+        self.tracked.former(key)
     }
 
     pub fn model_mut(&mut self) -> &mut WorkspaceModel {

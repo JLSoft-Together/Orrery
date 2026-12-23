@@ -6,7 +6,7 @@ use std::time::Duration;
 
 #[cfg(unix)]
 use core_instance::compat::HIDDEN_ARG;
-use core_instance::{AppInfo, Guard, Handler, HelloReply, Outcome, Second};
+use core_instance::{AppInfo, Guard, Handler, HelloReply, Opened, Outcome, Second};
 
 use crate::config::ShellConfig;
 use crate::core::HostCore;
@@ -107,17 +107,30 @@ pub fn acquire(opts: &InstanceOptions, ask_quit: &dyn Fn(&HelloReply) -> bool) -
         Outcome::Owner(guard) => Ok(own(guard)),
         Outcome::Other(_) if opts.no_single => Ok(InstanceStart::InUse),
         Outcome::Other(peer) => {
-            let is_link = |a: &str| is_link(a);
-            let opened = core_instance::opened_from(&core_instance::compat::filter_args(&opts.args, &is_link), &is_link);
-            Ok(match core_instance::second_instance(&peer, &opts.app, &opened, legacy(), ask_quit) {
-                Second::Done => InstanceStart::Done,
-                Second::Proceed(guard) => own(guard),
-                Second::Declined => InstanceStart::Declined,
-                Second::NotResponding => InstanceStart::NotResponding,
-                Second::LegacyRunning => InstanceStart::LegacyRunning,
-            })
+            let legacy = legacy();
+            for opened in all_opened(&opts.args) {
+                match core_instance::second_instance(&peer, &opts.app, &opened, legacy, ask_quit) {
+                    Second::Done => {}
+                    Second::Proceed(guard) => return Ok(own(guard)),
+                    Second::Declined => return Ok(InstanceStart::Declined),
+                    Second::NotResponding => return Ok(InstanceStart::NotResponding),
+                    Second::LegacyRunning => return Ok(InstanceStart::LegacyRunning),
+                }
+            }
+            Ok(InstanceStart::Done)
         }
     }
+}
+
+fn all_opened(args: &[String]) -> Vec<Opened> {
+    let is_link = |a: &str| is_link(a);
+    let args = core_instance::compat::filter_args(args, &is_link);
+    let links: Vec<Opened> = args.iter().filter(|a| is_link(a)).map(|a| Opened::Link(a.clone())).collect();
+    if links.is_empty() {
+        return vec![core_instance::opened_from(&args, &is_link)];
+    }
+    let skip = links.len().saturating_sub(crate::links::QUEUE_MAX);
+    links.into_iter().skip(skip).collect()
 }
 
 pub fn is_link(arg: &str) -> bool {

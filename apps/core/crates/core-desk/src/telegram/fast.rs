@@ -210,7 +210,8 @@ impl Tg {
         let Some(ask) = first["ask"].as_str().filter(|_| slow) else { return super::sanitize::parse_inbound_result(&first) };
         let Some((chat, thread, first_notice)) = notice_target() else { return json!({ "ok": false, "error": "noReply" }) };
         if first_notice {
-            self.post(&chat, thread, inbound(self.vi(), "waking"), Map::new());
+            let key = if first["pane"] == true { "wakingPane" } else { "waking" };
+            self.post(&chat, thread, inbound(self.vi(), key), Map::new());
         }
         match (self.deps.host)("telegram.askWait", json!({ "ask": ask })) {
             Ok(v) => super::sanitize::parse_inbound_result(&v),

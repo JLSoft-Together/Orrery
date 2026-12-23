@@ -151,6 +151,8 @@ pub fn inbound(vi: bool, key: &str) -> &'static str {
         (false, "noReply") => "Orrery did not answer within 60 seconds (Mac asleep or the app stuck?); the command was not run.",
         (false, "dup") => "Orrery reloaded while running this command; check the pane before sending it again.",
         (false, "waking") => "⏳ Opening Orrery; the result follows when it is done.",
+        (false, "wakingPane") => "⏳ That session was asleep. Starting it, the result follows.",
+        (false, "asleep") => "That session was not ready in time, so the message was not delivered.",
         (false, "statusEmpty") => "No session of this project is open in Orrery.",
         (true, "noTopic") => "Topic này chưa được gán project trong Orrery.",
         (true, "readOnly") => "Bạn chỉ có quyền xem: status, last, tail, help.",
@@ -164,6 +166,8 @@ pub fn inbound(vi: bool, key: &str) -> &'static str {
         (true, "noReply") => "Orrery không trả lời trong 60 giây (máy đang ngủ hoặc app bị treo?), lệnh chưa chạy.",
         (true, "dup") => "Orrery vừa tải lại đúng lúc đang chạy lệnh này, chủ nhân xem pane trước khi gửi lại nhé.",
         (true, "waking") => "⏳ Đang mở Orrery, xong sẽ báo kết quả.",
+        (true, "wakingPane") => "⏳ Session đang tạm nghỉ. Orrery đang mở lại, xong sẽ báo kết quả.",
+        (true, "asleep") => "Session chưa sẵn sàng kịp nên tin chưa được chuyển.",
         (true, "statusEmpty") => "Không có session nào của project này mở trong Orrery.",
         _ => "",
     }

@@ -905,7 +905,7 @@
     },
     {
       "name": "send_to_session",
-      "description": "Type a message into the input box of another agent session in this session's project (from list_sessions). It is NOT submitted: the user reviews it and presses Enter. Not for yourself, other projects or shell panes. At most 20 a minute.",
+      "description": "Type a message into the input box of another agent session in this session's project (from list_sessions). It is NOT submitted: the user reviews it and presses Enter. A session with status parked is started first and gets the message once its agent is ready. Not for yourself, other projects or shell panes. At most 20 a minute.",
       "inputSchema": {
         "type": "object",
         "properties": {

@@ -67,6 +67,18 @@ final class LinkTests: XCTestCase {
     }
 
     @MainActor
+    func testABurstIsPassedInOrderAndLinksThatArriveMeanwhileAreNotLostOrSentTwice() {
+        let intake = LinkIntake()
+        let link = { (i: Int) in "agent-monitor://focus?k=\(i)" }
+        for i in 0..<12 { intake.receive(link(i)) }
+        XCTAssertEqual(intake.launchArgs(["--hidden"]), ["--hidden"] + (2..<12).map(link))
+        XCTAssertEqual(intake.late { intake.receive(link(12)); intake.receive(link(13)) }, [link(12), link(13)])
+        var got: [String] = []
+        intake.attach { got.append($0); return true }
+        XCTAssertEqual(got, [link(12), link(13)])
+    }
+
+    @MainActor
     func testRunningLinkGoesStraightToCore() {
         let intake = LinkIntake()
         var got: [String] = []

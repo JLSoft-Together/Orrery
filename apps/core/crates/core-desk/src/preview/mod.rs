@@ -36,6 +36,7 @@ pub mod perm;
 pub mod replace;
 pub mod scripts;
 pub mod search;
+pub mod searches;
 pub mod secrets;
 pub mod spawn;
 pub mod stash;

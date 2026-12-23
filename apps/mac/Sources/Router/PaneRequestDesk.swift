@@ -6,6 +6,7 @@ import FeatureWorkspace
 public final class PaneRequestDesk {
     public var take: (@MainActor () -> PaneRequestBatch?)?
     public let adopt = AdoptController()
+    let files = AgentFileTabs()
     var seq: UInt64?
     var asks: [String] = []
     var watching = false

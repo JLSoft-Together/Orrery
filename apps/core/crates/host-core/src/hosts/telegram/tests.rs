@@ -151,6 +151,27 @@ mod wired {
     use crate::workspace::{Caller, WorkspaceAction};
 
     #[test]
+    fn a_sleeping_pane_answers_slow_first_and_the_wait_returns_its_result() {
+        let (core, dir) = temp_core("tg-asleep");
+        let ws = Arc::new(FakeWorkspace::new().online().reply(WorkspaceAction::SessionSend, json!({ "ok": true, "queued": true, "waking": "wake-1" })));
+        core.attach(Arc::new(FakeUi::new()), ShellKind::Page(ws));
+        let first = call(&core, "telegram.ask", &json!({ "req": { "action": "send", "project": "/w", "text": "hi" } })).unwrap().unwrap();
+        assert_eq!(first, json!({ "ok": false, "error": "slow", "ask": "wake-1", "pane": true }));
+        std::fs::create_dir_all(&dir).unwrap();
+        core.use_prefs(Arc::new(core_prefs::Prefs::open(&dir).unwrap()));
+        let s = core.workspace_service();
+        s.take_requests();
+        assert!(s.save_panes(r#"{"panes":[{"key":"a","preset":"claude","cwd":"/w","parked":true}],"tabs":[{"key":"g","root":{"pane":"a"},"focus":"a"}],"active":"a","seq":0}"#));
+        let sent = s.answer_as(WorkspaceAction::SessionSend, &json!({ "project": "/w", "text": "hi", "from": "me" }), &Caller::Telegram).unwrap();
+        assert_eq!(sent["waking"], "wake-1", "{sent}");
+        let seq = s.take_requests().seq;
+        assert!(s.save_panes(&json!({ "panes": [], "tabs": [], "seq": seq }).to_string()));
+        let got = call(&core, "telegram.askWait", &json!({ "ask": "wake-1" })).unwrap().unwrap();
+        assert_eq!(got, json!({ "ok": false, "error": "gone" }));
+        let _ = std::fs::remove_dir_all(dir);
+    }
+
+    #[test]
     fn without_a_page_the_ask_goes_to_the_workspace_as_telegram() {
         let (core, dir) = temp_core("tg-native");
         let ws = Arc::new(FakeWorkspace::new().online().reply(WorkspaceAction::SessionSend, json!({ "ok": true, "sent": 1 })));

@@ -327,6 +327,22 @@ fn send_and_close_session() {
 }
 
 #[test]
+fn a_sleeping_session_is_started_and_can_be_waited_for_by_its_old_id() {
+    let raw = json!({ "ok": true, "name": "ds", "waking": 45 });
+    let parsed = crate::mcp::parse_page::parse_mcp_page_result(&raw, "send_to_session");
+    assert_eq!(parsed["waking"], 45);
+    let host = Fake::new(Box::new(move |_| parsed.clone()));
+    let r = call(&host, "send_to_session", json!({ "session": "t4", "text": "hi" }));
+    assert!(text(&r).contains("was asleep") && text(&r).contains("45 s"), "{}", text(&r));
+    assert_eq!(r["structuredContent"], json!({ "ok": true, "session": "t4", "name": "ds", "waking": 45 }));
+    let list = json!({ "ok": true, "sessions": [{ "sessionId": "pty-4", "formerIds": ["t4", 5, ""], "name": "ds", "agent": "claude", "status": "idle" }] });
+    let list = crate::mcp::parse_page::parse_mcp_page_result(&list, "list_sessions");
+    assert_eq!(list["sessions"][0]["formerIds"], json!(["t4"]));
+    let host = Fake::new(Box::new(move |_| list.clone()));
+    assert_eq!(call(&host, "wait_session", json!({ "session": "t4" }))["structuredContent"]["reached"], true);
+}
+
+#[test]
 fn wait_session_flow() {
     let host = Fake::new(sessions_page(rows()));
     for args in [json!({ "session": "pty-2", "until": "done" }), json!({ "session": "pty-2", "until": null }), json!({ "session": "pty-2", "timeoutMs": 999 }), json!({ "session": "pty-2", "timeoutMs": 600001 }), json!({ "session": "pty-2", "timeoutMs": 1500.5 }), json!({ "session": "pty-2", "timeoutMs": null })] {

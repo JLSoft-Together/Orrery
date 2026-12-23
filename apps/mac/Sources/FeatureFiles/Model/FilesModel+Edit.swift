@@ -70,6 +70,7 @@ extension FilesModel {
 
     public func close() {
         closed = true
+        finder.cancel()
         forgetOffer()
         edit?.detach()
         dropEdit()

@@ -51,6 +51,7 @@ public final class FinderModel {
     @ObservationIgnored let channels: (any Channels)?
     @ObservationIgnored let limit: Int
     @ObservationIgnored private var token = 0
+    @ObservationIgnored private var running: String?
 
     public init(root: String, channels: (any Channels)?, limit: Int) {
         self.root = root
@@ -87,11 +88,20 @@ public final class FinderModel {
 
     public func cancel() {
         token += 1
+        stopRunning()
         if phase == .busy { phase = .idle }
+    }
+
+    private func stopRunning() {
+        guard let id = running, let channels else { return }
+        running = nil
+        let root = root
+        Task { _ = await channels.call("ccm:search", [.object(["dir": .string(root), "query": .object(["cancel": .bool(true), "run": .string(id)])])]) }
     }
 
     public func clear() {
         token += 1
+        stopRunning()
         phase = .idle
         result = FindResult()
         rows = []
@@ -120,9 +130,12 @@ public final class FinderModel {
             return
         }
         phase = .busy
-        let query: [String: JSONValue] = ["q": .string(q), "regex": .bool(regex), "caseSensitive": .bool(caseSensitive), "word": .bool(word)]
+        let id = UUID().uuidString
+        running = id
+        let query: [String: JSONValue] = ["q": .string(q), "regex": .bool(regex), "caseSensitive": .bool(caseSensitive), "word": .bool(word), "run": .string(id)]
         let reply = await CoreRepo(channels: channels, cwd: root).call("ccm:search", [.object(["dir": .string(root), "query": .object(query)])])
         guard mine == token else { return }
+        running = nil
         guard case .success(let v) = reply else {
             phase = .failed("m8.find.err.unavailable")
             return

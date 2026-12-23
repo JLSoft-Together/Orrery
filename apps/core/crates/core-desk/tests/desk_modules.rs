@@ -38,6 +38,7 @@ impl DeskIo for Host {
             "backup.confirmApply" => json!(true),
             "buildClean.confirm" => json!(self.answer),
             "buildClean.running" | "buildClean.daemons" => json!([]),
+            "preview.allowed" => json!({ "real": params["path"], "roots": [] }),
             _ => Value::Null,
         })
     }
@@ -93,6 +94,21 @@ fn backup_export_pick_apply_through_the_desk() {
     assert_eq!(std::fs::read_to_string(dir.join("aliases.json")).unwrap(), "{\"a\":{\"name\":\"A\"}}");
     assert_eq!(desk.dispatch_with(&ctx, "ccm:backup-apply", json!([token, ["names"]])).unwrap(), json!({"ok": false, "error": "expired"}));
     assert!(matches!(desk.dispatch("ccm:nope", json!([])), Err(DeskError::UnknownChannel(_))));
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+#[test]
+fn a_file_search_is_stopped_by_its_run_and_old_queries_still_work() {
+    let dir = tmp("search");
+    let desk = Desk::standard(&DeskEnv { data_dir: dir.clone(), ..DeskEnv::default() });
+    let h = host(&dir);
+    let ctx = Ctx::new(&h, 1);
+    let ask = |query: Value| desk.dispatch_with(&ctx, "ccm:search", json!([{ "dir": dir.to_string_lossy(), "query": query }])).unwrap();
+    assert_eq!(ask(json!({ "cancel": true, "run": "r1" })), json!({ "ok": true, "stopped": false }));
+    assert_eq!(ask(json!({ "q": "x", "run": "r1" })), json!({ "ok": false, "error": "cancelled" }));
+    assert_ne!(ask(json!({ "q": "x", "run": "r2" }))["error"], "cancelled");
+    assert_ne!(ask(json!({ "q": "x" }))["error"], "cancelled");
+    assert_eq!(ask(json!({ "q": "" }))["error"], "bad-query");
     let _ = std::fs::remove_dir_all(dir);
 }
 

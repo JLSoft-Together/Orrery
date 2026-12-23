@@ -122,6 +122,9 @@ pub trait ServiceIo: Send + Sync + 'static {
         "en".into()
     }
     fn toast(&self, _text: &str, _detail: &str) {}
+    fn drive_waking(&self) -> bool {
+        false
+    }
     fn offset_min(&self, _utc_ms: u64) -> i32 {
         0
     }
@@ -278,6 +281,18 @@ impl ServiceIo for HostIo {
         if let Some(core) = self.core.upgrade() {
             core.effects().workspace_changed(rev);
         }
+    }
+
+    fn drive_waking(&self) -> bool {
+        let core = self.core.clone();
+        let drive = move || loop {
+            std::thread::sleep(super::waking::DRIVE_EVERY);
+            let Some(core) = core.upgrade() else { return };
+            if !core.workspace_service().drive_waking() {
+                return;
+            }
+        };
+        std::thread::Builder::new().name("ws-wake".into()).spawn(drive).is_ok()
     }
 
     fn publish_summary(&self, summary: &Value) -> bool {

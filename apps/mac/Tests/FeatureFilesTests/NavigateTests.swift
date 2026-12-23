@@ -17,7 +17,14 @@ private final class SearchFake: Channels, @unchecked Sendable {
         c?.resume(returning: v)
     }
 
+    private let stops = Mutex<[String]>([])
+    var stopped: [String] { stops.withLock { $0 } }
+
     func call(_ channel: String, _ args: [JSONValue]) async -> Result<JSONValue, ChannelError> {
+        if let query = args.first?["query"], query["cancel"] == .bool(true) {
+            stops.withLock { $0.append(query["run"]?.string ?? "") }
+            return .success(.object(["ok": .bool(true)]))
+        }
         let v: JSONValue = await withCheckedContinuation { c in
             let now = state.withLock { s -> JSONValue? in
                 s.log.append(args.first ?? .null)
@@ -183,6 +190,28 @@ final class FinderTests: XCTestCase {
         fake.release(found([hit("ghi chú.txt", 5, "new")]))
         await third.value
         XCTAssertEqual(f.result.matches.map(\.line), [5])
+        let runs = fake.log.compactMap { $0["query"]?["run"]?.string }
+        XCTAssertEqual(Set(runs).count, 3)
+        await until { fake.stopped.count == 2 }
+        XCTAssertEqual(fake.stopped, Array(runs.prefix(2)))
+        f.cancel()
+        f.clear()
+        try? await Task.sleep(for: .milliseconds(20))
+        XCTAssertEqual(fake.stopped.count, 2)
+    }
+
+    func testStoppingTellsTheCoreAndItsCancelledReplyIsQuiet() async {
+        let fake = SearchFake()
+        fake.hold(true)
+        let f = finder(fake)
+        f.text = "x"
+        let task = Task { await f.search() }
+        await until { fake.held == 1 }
+        f.cancel()
+        await until { fake.stopped.count == 1 }
+        fake.release(.object(["ok": .bool(false), "error": .string("cancelled")]))
+        await task.value
+        XCTAssertEqual(f.phase, .idle)
     }
 
     func testTodoListFiltersByTag() async {

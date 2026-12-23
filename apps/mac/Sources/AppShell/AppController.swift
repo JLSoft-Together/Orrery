@@ -43,7 +43,7 @@ public final class AppController: NSObject {
     public func acquireInstance() {
         let env = ProcessInfo.processInfo.environment
         guard InstancePolicy.shouldAcquire(env: env, core: SourceFactory.kind(env) == .core) else { return }
-        instance = InstanceGate.acquire(version: appVersion, args: links.launchArgs(Array(CommandLine.arguments.dropFirst())))
+        instance = InstanceGate.acquire(version: appVersion, args: links.launchArgs(Array(CommandLine.arguments.dropFirst())), late: { [links] in links.late() })
         plan = firstRun()
     }
 

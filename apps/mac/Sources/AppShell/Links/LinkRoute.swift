@@ -45,6 +45,10 @@ public struct LinkQueue: Sendable {
         return nil
     }
 
+    public mutating func handedOver() {
+        waiting = []
+    }
+
     public mutating func markReady() -> [String] {
         ready = true
         defer { waiting = [] }

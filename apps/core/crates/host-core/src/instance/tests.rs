@@ -199,6 +199,28 @@ fn second_instance_forwards_session_links() {
 }
 
 #[test]
+fn second_instance_forwards_every_link_in_order_and_keeps_the_newest_ten() {
+    let dir = instance_dir("many-links");
+    let first = owner(acquire(&opts(&dir, "stable", &[]), &never).unwrap());
+    let (sink, rx) = events();
+    first.publish_headless(sink, None).unwrap();
+    let urls: Vec<String> = (0..12).map(|i| format!("agent-monitor://focus?k={i}")).collect();
+    let three: Vec<&str> = urls.iter().take(3).map(String::as_str).collect();
+    assert_eq!(acquire(&opts(&dir, "preview", &[&["--hidden"], &three[..]].concat()), &never).unwrap().kind(), "done");
+    for url in &urls[..3] {
+        assert_eq!(next(&rx), CtlEvent::Link(url.clone()));
+    }
+    let all: Vec<&str> = urls.iter().map(String::as_str).collect();
+    assert_eq!(acquire(&opts(&dir, "stable", &all), &never).unwrap().kind(), "done");
+    for url in &urls[2..] {
+        assert_eq!(next(&rx), CtlEvent::Link(url.clone()));
+    }
+    assert!(rx.recv_timeout(Duration::from_millis(300)).is_err());
+    drop(first);
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+#[test]
 fn headless_publish_forwards_show_and_link_without_a_core() {
     let dir = instance_dir("headless");
     let first = owner(acquire(&opts(&dir, "stable", &[]), &never).unwrap());

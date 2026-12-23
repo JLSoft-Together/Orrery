@@ -74,8 +74,15 @@ pub fn answer_value(id: &str, a: Answer) -> Value {
 fn ask_native(core: &HostCore, req: &Value) -> Value {
     let Some(action) = req["action"].as_str().and_then(WorkspaceAction::parse) else { return fail("unavailable") };
     match core.workspace().ask(action, req["args"].clone(), &Caller::Telegram, ASK_FIRST) {
-        Asked::Reply(v) => v,
+        Asked::Reply(v) => waking_value(v),
         Asked::Offline => fail("offline"),
+    }
+}
+
+pub fn waking_value(v: Value) -> Value {
+    match v["waking"].as_str() {
+        Some(id) => json!({ "ok": false, "error": "slow", "ask": id, "pane": true }),
+        None => v,
     }
 }
 
@@ -95,7 +102,7 @@ fn ask_wait(core: &HostCore, p: &Value) -> Value {
     }
     match core.page() {
         Some(page) => page.resume_page(id, ORRERY_EVENT, ASK_REST).unwrap_or_else(|m| fail(m.code())),
-        None => fail("noReply"),
+        None => core.workspace_service().wake_result(id, ASK_REST).unwrap_or_else(|| fail("noReply")),
     }
 }
 

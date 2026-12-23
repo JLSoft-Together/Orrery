@@ -17,3 +17,11 @@ Cấm: `apps/win`, `apps/e2e-native`, `E2EBridge`, `ffi-swift/src/e2e*`, `e2e-ho
 ## Kiểm
 - Mỗi mục có test, đỏ trước xanh sau khi logic test được. Mục 1 có test cho từng đường và các ca từ chối.
 - `mac-core.mjs`, `swift build --build-tests -j 4`, test các target đã đổi, cargo test + clippy `-D warnings` crate đã đổi, `lint-ui-strings`, `lint-feedback`, `native-arch-check`. KHÔNG chạy app.
+
+## Nhật ký
+- Mục 1 xong: `workspace/service/waking.rs`, 12 test + 1 test wired Telegram; tắt `can_wake` thì 9 test đỏ.
+- Mục 2 xong: `Acts::at_focus` + `savedWorkspace.active` là key pane.
+- Mục 3 xong: `Router/AppModel+AgentFiles.swift`, 2 test Swift đỏ rồi xanh.
+- Mục 4 xong: `instance.rs`, `links.rs`, `LinkIntake.late`; test core và Swift đỏ rồi xanh.
+- Mục 5 xong: `core-desk/preview/searches.rs`, `FinderModel`; 2 test Swift đỏ rồi xanh.
+- Mục 6 bỏ, lý do ở báo cáo.

@@ -1,10 +1,11 @@
 use core_desk::mcp::text::clean_pane_prompt;
 use core_vm::workspace::store::{OpenCaller, OpenResult, SessionOpenInput, ShowSpec, Source};
-use core_vm::workspace::{WsAction, WsOut};
+use core_vm::workspace::{Pane, WsAction, WsOut};
 use serde_json::{json, Value};
 
 use super::acts::{live, Acts, AGENT_PANES, LIST_MAX};
 use super::requests::{line_of, target_path, PaneRequest};
+use super::waking::{self, can_be_woken};
 use crate::workspace::{Caller, WorkspaceAction};
 
 fn err(e: &str) -> Value {
@@ -48,6 +49,7 @@ fn open(a: &mut Acts, args: &Value, caller: &Caller) -> Value {
         WsOut::Open(OpenResult::Ok { pane_key, .. }) => {
             if source != Source::Mcp {
                 a.reveal(&pane_key);
+                a.at_focus.push(pane_key.clone());
             }
             a.deliver(&pane_key);
             json!({ "ok": true, "paneKey": pane_key })
@@ -79,19 +81,23 @@ fn show(a: &mut Acts, args: &Value) -> Value {
 fn list(a: &mut Acts, args: &Value) -> Value {
     let Some(caller) = a.term_by_session(s(args, "from")) else { return err("caller") };
     let Some(project) = a.project_of(&caller) else { return err("caller") };
-    let panes: Vec<_> = a.m.model().panes.iter().filter(|p| p.session_id.as_deref().is_some_and(|x| !x.is_empty()) && live(p) && a.same_project(p, &project)).take(LIST_MAX).cloned().collect();
+    let panes: Vec<_> = a.m.model().panes.iter().filter(|p| (p.session_id.as_deref().is_some_and(|x| !x.is_empty()) && live(p) || can_be_woken(a, p)) && a.same_project(p, &project)).take(LIST_MAX).cloned().collect();
     let sessions: Vec<Value> = panes
         .iter()
         .map(|p| {
             let t = a.session_of(p);
             let mut o = json!({
-                "sessionId": p.session_id,
+                "sessionId": p.session_id.as_deref().filter(|x| !x.is_empty()).unwrap_or(&p.key),
                 "name": a.name_of(p, false),
                 "agent": p.preset_now(),
                 "status": t.as_ref().map_or_else(|| state_word(p.state), |t| t.status.clone()),
                 "self": p.key == caller.key,
                 "openedByYou": p.opened_by.as_deref() == Some(caller.key.as_str()),
             });
+            let former = a.m.former(&p.key);
+            if !former.is_empty() {
+                o["formerIds"] = json!(former);
+            }
             if let Some(id) = p.agent_session_id.as_deref().filter(|x| core_vm::workspace::clean::is_agent_session_id(x)) {
                 o["agentSessionId"] = json!(id);
             }
@@ -126,7 +132,12 @@ fn send_to(a: &mut Acts, args: &Value) -> Value {
     let Some(body) = clean_pane_prompt(s(args, "text")) else { return err("failed") };
     let Some(caller) = a.term_by_session(s(args, "from")) else { return err("caller") };
     let Some(project) = a.project_of(&caller) else { return err("caller") };
-    let Some(target) = a.term_by_session(s(args, "session")) else { return err("target") };
+    let session = s(args, "session");
+    let known = a.term_by_session(session).or_else(|| a.pane(a.m.actual(session)).filter(|p| p.is_term()).cloned());
+    let Some(target) = known else { return err("target") };
+    if can_be_woken(a, &target) {
+        return wake_to_send(a, &target, &project, &body);
+    }
     if target.key == caller.key || !live(&target) || !AGENT_PANES.contains(&target.preset_now()) || !a.same_project(&target, &project) {
         return err("target");
     }
@@ -144,6 +155,18 @@ fn send_to(a: &mut Acts, args: &Value) -> Value {
         return err("failed");
     }
     json!({ "ok": true, "tool": "send_to_session", "name": a.name_of(&target, false) })
+}
+
+fn wake_to_send(a: &mut Acts, target: &Pane, project: &str, body: &str) -> Value {
+    if !a.same_project(target, project) {
+        return err("target");
+    }
+    let name = a.name_of(target, false);
+    match waking::send(a, &target.key, body, false, waking::After::default()) {
+        Ok(_) => json!({ "ok": true, "tool": "send_to_session", "name": name, "waking": waking::WAKE_MAX_MS / 1000 }),
+        Err(f) if f.error == "busy" => err("busy"),
+        Err(_) => err("target"),
+    }
 }
 
 fn close(a: &mut Acts, args: &Value) -> Value {

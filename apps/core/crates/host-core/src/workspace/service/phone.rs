@@ -11,6 +11,7 @@ use super::acts::{live, Acts, Fail, KeyPress, AGENT_PANES};
 use super::phone_ops;
 use super::extras::{Extras, SNOOZE_UNDO_MS};
 use super::text::{fill, text};
+use super::waking;
 use crate::workspace::WorkspaceAction;
 
 pub const REPLY_STABLE_MS: u64 = 1500;
@@ -119,6 +120,7 @@ fn open(a: &mut Acts, device: &str, cmd: &Value) -> Value {
     let out = keep_focus(a, |a| a.m.dispatch(a.io, WsAction::OpenSession { input: Box::new(input), caller: OpenCaller { source: Source::Phone, live_elsewhere: Vec::new() } }).out);
     match out {
         WsOut::Open(OpenResult::Ok { pane_key, .. }) => {
+            a.at_focus.push(pane_key.clone());
             a.deliver(&pane_key);
             let cwd = s(cmd, "cwd");
             let name = if base_of(cwd).is_empty() { s(cmd, "preset").to_owned() } else { base_of(cwd).to_owned() };
@@ -185,6 +187,9 @@ fn reopen(a: &mut Acts, device: &str) -> Value {
 
 fn send(a: &mut Acts, device: &str, cmd: &Value) -> Value {
     let key = s(cmd, "paneKey");
+    if a.pane(key).is_some_and(|p| waking::can_be_woken(a, p)) {
+        return send_asleep(a, device, key, s(cmd, "text"));
+    }
     let Some(p) = agent_pane(a, key) else { return fail("notFound") };
     let Some(body) = clean_pane_prompt(s(cmd, "text")) else { return fail("invalid") };
     if !Acts::is_idle_for_prompt(&p) {
@@ -204,6 +209,17 @@ fn send(a: &mut Acts, device: &str, cmd: &Value) -> Value {
     let name = a.name_of(&p, true);
     log(a, device, &fill(t.send, &[("name", &name)]), Some(key));
     json!({ "ok": true, "submitted": true })
+}
+
+fn send_asleep(a: &mut Acts, device: &str, key: &str, raw: &str) -> Value {
+    let Some(body) = clean_pane_prompt(raw) else { return fail("invalid") };
+    let t = text(&a.io.locale());
+    let name = a.pane(key).map(|p| a.name_of(p, true)).unwrap_or_default();
+    let note = clean_note_text(&fill(t.phone_note, &[("device", device), ("text", &fill(t.send, &[("name", &name)]))]));
+    match waking::send(a, key, &body, true, waking::After { note, toast: None }) {
+        Ok(_) => json!({ "ok": true, "submitted": false, "queued": true }),
+        Err(f) => fail(act_error(f.error)),
+    }
 }
 
 pub fn parse_keys(v: &str) -> Option<KeyPress> {

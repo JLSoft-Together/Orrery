@@ -98,6 +98,10 @@ impl Tracked {
         self.aliases.get(key).map_or(key, String::as_str)
     }
 
+    pub fn former(&self, key: &str) -> Vec<String> {
+        self.aliases.iter().filter(|(from, to)| *to == key && *from != key).map(|(from, _)| from.clone()).collect()
+    }
+
     pub fn adopt(&mut self, m: &mut WorkspaceModel, doc: &Value) {
         let taken = doc.get("seq").and_then(Value::as_u64);
         let done = |seq: u64| taken.is_none_or(|t| t >= seq);

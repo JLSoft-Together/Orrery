@@ -1,3 +1,4 @@
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, Weak};
 use std::time::Duration;
 
@@ -34,6 +35,7 @@ pub mod summary;
 pub mod telegram;
 pub mod text;
 pub mod ui_sync;
+pub mod waking;
 
 pub use index::CallerPane;
 pub use io::{HostIo, PaneLink, PanePlace, ServiceIo, ShellExit, TermInfo};
@@ -53,11 +55,13 @@ pub struct WorkspaceService {
     checks: checklist::Live,
     compact: Mutex<compact::Sweeper>,
     requests: Mutex<requests::RequestQueue>,
+    takes: AtomicBool,
+    driving: AtomicBool,
 }
 
 impl WorkspaceService {
     pub fn new(io: Arc<dyn ServiceIo>) -> WorkspaceService {
-        WorkspaceService { io, model: Mutex::new(ModelMirror::default()), notes: Mutex::new(Notes::default()), run: Mutex::new(RunCache::default()), run_wait: run_calls::RUN_REPLY, extras: Mutex::default(), summary: Mutex::default(), statuses: Mutex::default(), checks: Default::default(), compact: Mutex::default(), requests: Mutex::default() }
+        WorkspaceService { io, model: Mutex::new(ModelMirror::default()), notes: Mutex::new(Notes::default()), run: Mutex::new(RunCache::default()), run_wait: run_calls::RUN_REPLY, extras: Mutex::default(), summary: Mutex::default(), statuses: Mutex::default(), checks: Default::default(), compact: Mutex::default(), requests: Mutex::default(), takes: AtomicBool::new(false), driving: AtomicBool::new(false) }
     }
 
     pub fn with_run_wait(mut self, wait: Duration) -> WorkspaceService {
@@ -135,6 +139,7 @@ impl WorkspaceService {
         use WorkspaceAction as W;
         let mut m = lock(&self.model);
         let mut a = acts::Acts::new(self.io.as_ref(), &mut m);
+        a.can_wake = self.takes.load(Ordering::SeqCst);
         let before = requests::Shape::of(a.m.model());
         let fixed = actual_pane(a.m, args);
         let args = fixed.as_ref().unwrap_or(args);
@@ -147,8 +152,12 @@ impl WorkspaceService {
         };
         self.emit(&mut a, &before);
         let pending = std::mem::take(&mut a.notes);
+        let drive = a.drive;
         summary::publish(&a, &mut lock(&self.summary));
         drop(m);
+        if drive {
+            self.start_driving();
+        }
         self.add_notes(pending);
         out
     }
@@ -177,9 +186,13 @@ impl WorkspaceService {
         let mut a = acts::Acts::new(self.io.as_ref(), &mut m);
         let before = requests::Shape::of(a.m.model());
         a.flush_pending();
+        waking::step(&mut a);
         compact::tick(&mut a, &mut lock(&self.compact));
         self.emit(&mut a, &before);
         summary::publish(&a, &mut lock(&self.summary));
+        let pending = std::mem::take(&mut a.notes);
+        drop(m);
+        self.add_notes(pending);
     }
 
     pub fn on_status_event(&self, payload: &Value) -> bool {
@@ -304,3 +317,5 @@ mod tests_phone;
 mod tests_requests;
 #[cfg(test)]
 mod tests_ui;
+#[cfg(test)]
+mod tests_waking;

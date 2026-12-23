@@ -1,3 +1,4 @@
+use std::collections::VecDeque;
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
@@ -16,7 +17,7 @@ const CWD_MAX: usize = 1024;
 const PANE_OPEN: Duration = Duration::from_secs(5);
 const FOCUS_ASK: Duration = Duration::from_millis(1500);
 const LINK_PRESETS: [&str; 3] = ["claude", "codex", "shell"];
-const QUEUE_MAX: usize = 10;
+pub(crate) const QUEUE_MAX: usize = 10;
 
 pub struct Queue<T> {
     ready: bool,
@@ -59,6 +60,13 @@ impl<T> Queue<T> {
 pub struct LinkGate {
     queue: Mutex<Queue<Link>>,
     focus_turn: Mutex<()>,
+    line: Mutex<Line>,
+}
+
+#[derive(Default)]
+struct Line {
+    waiting: VecDeque<Link>,
+    running: bool,
 }
 
 impl LinkGate {
@@ -162,7 +170,20 @@ pub fn link_in(args: &[String]) -> Option<String> {
 
 fn warn(core: &HostCore, message: &str, detail: Option<&str>) {
     let req = Confirm { title: message.to_owned(), detail: detail.unwrap_or_default().to_owned(), buttons: Vec::new(), cancel: 0, kind: DialogKind::Warning };
-    let _ = core.ui().confirm(&req);
+    let ui = core.ui();
+    background(move || {
+        let _ = ui.confirm(&req);
+    });
+}
+
+fn background(job: impl FnOnce() + Send + 'static) -> bool {
+    match std::thread::Builder::new().name("deep-link".into()).spawn(job) {
+        Ok(_) => true,
+        Err(e) => {
+            eprintln!("[host] deep link: {e}");
+            false
+        }
+    }
 }
 
 fn open(core: &HostCore, preset: String, cwd: String, resume: Option<String>) {
@@ -258,17 +279,46 @@ pub fn handle(core: &Arc<HostCore>, raw: &str) {
 }
 
 fn run(core: &Arc<HostCore>, link: Link) {
-    let core = core.clone();
-    let spawned = std::thread::Builder::new().name("deep-link".into()).spawn(move || match link {
-        Link::Open { preset, cwd, resume } => open(&core, preset, cwd, resume),
-        Link::Focus { key, terminal } => focus(&core, key, terminal),
-        Link::Menu { raw } => crate::menu_toast::activate(&core, &raw),
+    let me = core.clone();
+    if !matches!(link, Link::Open { .. } | Link::Focus { .. }) {
+        background(move || act(&me, link));
+        return;
+    }
+    {
+        let mut line = lock(&core.links.line);
+        line.waiting.push_back(link);
+        if std::mem::replace(&mut line.running, true) {
+            return;
+        }
+    }
+    if !background(move || drain(&me)) {
+        lock(&core.links.line).running = false;
+    }
+}
+
+fn drain(core: &HostCore) {
+    loop {
+        let next = {
+            let mut line = lock(&core.links.line);
+            let next = line.waiting.pop_front();
+            line.running = next.is_some();
+            next
+        };
+        let Some(link) = next else { return };
+        if std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| act(core, link))).is_err() {
+            eprintln!("[host] deep link failed");
+        }
+    }
+}
+
+fn act(core: &HostCore, link: Link) {
+    match link {
+        Link::Open { preset, cwd, resume } => open(core, preset, cwd, resume),
+        Link::Focus { key, terminal } => focus(core, key, terminal),
+        Link::Menu { raw } => crate::menu_toast::activate(core, &raw),
         Link::Snooze { query } => {
             let _ = request(core.port, "GET", &format!("/snooze?{query}"), Some(&core.key), None);
         }
-    });
-    if let Err(e) = spawned {
-        eprintln!("[host] deep link: {e}");
     }
 }
 

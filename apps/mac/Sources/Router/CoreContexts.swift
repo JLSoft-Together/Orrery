@@ -118,7 +118,7 @@ enum CoreContexts {
         CoreSavedWorkspace(
             panes: rail.panes.map { CoreSavedPane(key: $0.key, preset: $0.preset, kind: $0.kind, cwd: $0.cwd, parked: $0.state == "parked" ? true : nil) },
             tabs: rail.tabs,
-            active: rail.tabs.first { $0.focus == rail.activeKey }?.key
+            active: rail.activeKey
         )
     }
 

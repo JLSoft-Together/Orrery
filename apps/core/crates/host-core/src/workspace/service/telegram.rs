@@ -5,6 +5,7 @@ use serde_json::{json, Map, Value};
 
 use super::acts::{dir_key, live, Acts, Fail, KeyPress};
 use super::text::{fill, text};
+use super::waking::{self, can_be_woken};
 use crate::workspace::WorkspaceAction;
 
 pub const RESUME_MAX: usize = 8;
@@ -97,6 +98,39 @@ pub fn resume_items(a: &Acts, project: &str, nested: &[String]) -> Vec<Value> {
     list.into_iter().filter(|e| seen.insert(e.1.clone())).take(RESUME_MAX).map(|(ended, id, name, cwd)| json!({ "id": id, "name": name, "cwd": cwd, "endedAt": ended })).collect()
 }
 
+fn asleep(a: &Acts, t: &SessionTarget) -> Result<String, Option<Fail>> {
+    let root = dir_key(&t.project);
+    let inside = |dir: &str, r: &str| dir == r || dir.starts_with(&format!("{r}\\"));
+    let owned = |d: &str| {
+        let k = dir_key(d);
+        inside(&k, &root) && !t.nested.iter().map(|n| dir_key(n)).any(|n| inside(&n, &root) && inside(&k, &n))
+    };
+    let mut keys: Vec<String> = a.m.model().panes.iter().filter(|p| can_be_woken(a, p) && p.work_cwd().is_some_and(owned)).map(|p| p.key.clone()).collect();
+    if let Some(session) = &t.session_id {
+        let key = a.m.actual(session);
+        return keys.into_iter().find(|k| k == key).ok_or(None);
+    }
+    if t.terminal_id.is_some() || t.pane.is_some() {
+        return Err(None);
+    }
+    match keys.len() {
+        0 => Err(None),
+        1 => Ok(keys.remove(0)),
+        _ => Err(Some(Fail::with("many", keys))),
+    }
+}
+
+fn send_asleep(a: &mut Acts, key: &str, from: &str, body: &str) -> Value {
+    let name = a.pane(key).map(|p| a.name_of(p, true)).unwrap_or_default();
+    let t = text(&a.io.locale());
+    let note = Some(fill(t.tg_note, &[("from", from), ("text", body)]));
+    let toast = Some((fill(t.tg_toast, &[("name", &name)]), body.to_owned()));
+    match waking::send(a, key, body, true, waking::After { note, toast }) {
+        Ok(id) => json!({ "ok": true, "action": "send", "name": name, "queued": true, "waking": id }),
+        Err(f) => fail(a, f),
+    }
+}
+
 pub fn answer(a: &mut Acts, action: WorkspaceAction, req: &Value) -> Value {
     use WorkspaceAction as W;
     let target = target_of(req);
@@ -137,6 +171,10 @@ pub fn answer(a: &mut Acts, action: WorkspaceAction, req: &Value) -> Value {
         W::SessionSend => {
             let body = s(req, "text").to_owned();
             match a.send(&target, &body) {
+                Err(f) if matches!(f.error, "none" | "gone") => match asleep(a, &target) {
+                    Ok(k) => send_asleep(a, &k, s(req, "from"), &body),
+                    Err(other) => fail(a, other.unwrap_or(f)),
+                },
                 Err(f) => fail(a, f),
                 Ok(k) => {
                     let name = a.pane(&k).map(|p| a.name_of(p, true)).unwrap_or_default();
@@ -233,6 +271,7 @@ fn open_new(a: &mut Acts, preset: &str, cwd: &str, prompt: Option<&str>, resume:
         return bad(if live { "busy" } else { "unavailable" });
     };
     a.reveal(&pane_key);
+    a.at_focus.push(pane_key.clone());
     let name = core_vm::workspace::base_of(cwd).to_owned();
     let name = if name.is_empty() { "Claude".into() } else { name };
     toast(a, &name, if resume.is_some() { "--resume" } else { prompt.unwrap_or("") });

@@ -146,6 +146,20 @@ fn a_slow_page_gets_a_notice_and_then_the_result() {
 }
 
 #[test]
+fn a_sleeping_session_gets_its_own_notice_and_a_failure_is_told() {
+    let w = world();
+    setup(&w, true);
+    reply(&w, "telegram.ask", json!({"ok": false, "error": "slow", "ask": "wake-1", "pane": true}));
+    reply(&w, "telegram.askWait", json!({"ok": false, "error": "asleep"}));
+    w.tg.on_update(&msg(OWNER, "@OrreryBot fix the bug", None));
+    let texts = sent_texts(&w);
+    assert!(texts.iter().any(|t| t.contains("That session was asleep")), "{texts:?}");
+    assert!(texts.iter().any(|t| t.contains("was not ready in time")), "{texts:?}");
+    assert!(!texts.iter().any(|t| t.contains("Opening Orrery")));
+    w.tg.stop();
+}
+
+#[test]
 fn a_page_that_never_answers_says_why() {
     for (error, text) in [("noReply", "did not answer within 60 seconds"), ("loading", "still loading after 60 seconds"), ("offline", "no window right now"), ("dup", "reloaded while running this command")] {
         let w = world();

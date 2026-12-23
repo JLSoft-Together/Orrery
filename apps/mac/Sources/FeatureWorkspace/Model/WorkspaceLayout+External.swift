@@ -17,6 +17,24 @@ extension WorkspaceLayout {
         }
     }
 
+    public mutating func claimCoreKey(_ tabId: String, _ key: String) {
+        for gi in groups.indices {
+            for ti in groups[gi].tabs.indices {
+                if groups[gi].tabs[ti].id == tabId {
+                    groups[gi].tabs[ti].coreKey = key
+                } else if groups[gi].tabs[ti].coreKey == key {
+                    groups[gi].tabs[ti].coreKey = nil
+                }
+            }
+        }
+    }
+
+    public mutating func setTitle(_ tabId: String, _ title: String) {
+        for gi in groups.indices {
+            if let ti = groups[gi].tabs.firstIndex(where: { $0.id == tabId && !$0.renamed }) { groups[gi].tabs[ti].title = title }
+        }
+    }
+
     @discardableResult
     public mutating func moveBackground(_ tabId: String, to groupId: String) -> Bool {
         guard let from = groups.firstIndex(where: { $0.tabs.contains { $0.id == tabId } }), groups[from].id != groupId, let to = index(ofGroup: groupId) else { return false }

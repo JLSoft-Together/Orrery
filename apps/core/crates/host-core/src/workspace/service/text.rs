@@ -19,6 +19,8 @@ pub struct Text {
     pub compact: &'static str,
     pub handoff: &'static str,
     pub merge: &'static str,
+    pub wake_late: &'static str,
+    pub wake_gone: &'static str,
 }
 
 const EN: Text = Text {
@@ -42,6 +44,8 @@ const EN: Text = Text {
     compact: "started Compact on {name}",
     handoff: "prefilled handoff {file} in {name} (not submitted)",
     merge: "typed the merge command for WP-{n} into a shell (not submitted)",
+    wake_late: "{name} was not ready within {n} s, so the message was not delivered",
+    wake_gone: "{name} closed or stopped before the message was delivered",
 };
 
 const VI: Text = Text {
@@ -65,6 +69,8 @@ const VI: Text = Text {
     compact: "chạy Compact cho {name}",
     handoff: "điền sẵn handoff {file} vào {name} (chưa gửi)",
     merge: "gõ sẵn lệnh merge gói WP-{n} vào shell (chưa gửi)",
+    wake_late: "{name} chưa sẵn sàng sau {n} giây nên tin chưa được chuyển",
+    wake_gone: "{name} đã đóng hoặc dừng trước khi nhận tin",
 };
 
 pub fn text(locale: &str) -> &'static Text {

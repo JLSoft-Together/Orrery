@@ -1,7 +1,7 @@
 import { needPanes, needSeed, paneText, softSkip, waitUntil } from '../../fixtures/bridge.mjs'
 import { startFakeTelegram, STRANGER } from '../../fixtures/telegram.mjs'
 
-export const meta = { id: 'telegram-send-button', group: 'telegram', gate: 'G4', platforms: ['win', 'mac'], budgetMs: 60000 }
+export const meta = { id: 'telegram-send-button', group: 'telegram', gate: 'G4', platforms: ['win', 'mac'], budgetMs: 60000, blocked: { mac: 'needs a waiting agent pane (seed workspace waiting is unsupported); the scenario buttons use {text,value} while the tool takes {label,value}' } }
 
 export async function run({ app, expect, skip }) {
   const fake = await startFakeTelegram()

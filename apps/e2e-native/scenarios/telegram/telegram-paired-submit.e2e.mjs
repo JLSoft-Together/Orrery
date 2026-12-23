@@ -1,7 +1,7 @@
 import { needPanes, needSeed, paneText, waitUntil } from '../../fixtures/bridge.mjs'
 import { BOT, startFakeTelegram } from '../../fixtures/telegram.mjs'
 
-export const meta = { id: 'telegram-paired-submit', group: 'telegram', gate: 'G4', platforms: ['win', 'mac'], budgetMs: 45000 }
+export const meta = { id: 'telegram-paired-submit', group: 'telegram', gate: 'G4', platforms: ['win', 'mac'], budgetMs: 45000, blocked: { mac: 'the app only submits from a routed group topic into a live agent session; the fixture sends a private chat and no agent runs in the sandbox' } }
 
 export async function run({ app, expect, skip }) {
   const fake = await startFakeTelegram()

@@ -71,6 +71,13 @@ fn plain_word(name: &str, value: &str, max: usize) -> Result<(), ErrorBody> {
     Ok(())
 }
 
+fn bot_token(value: &str) -> Result<(), ErrorBody> {
+    if value.is_empty() || value.len() > 128 || !value.bytes().all(|b| b.is_ascii_alphanumeric() || matches!(b, b'_' | b'-' | b'.' | b':')) {
+        return bad("token must be [A-Za-z0-9._:-]{1,128}");
+    }
+    Ok(())
+}
+
 pub fn check_mcp(tool: &str, args: &Value) -> Result<(), ErrorBody> {
     plain_word("tool", tool, MCP_TOOL_MAX)?;
     if !args.is_object() && !args.is_null() {
@@ -131,7 +138,7 @@ pub fn seed_telegram(args: &Value) -> Result<TelegramSeed, ErrorBody> {
     if !loopback_url(&s.api, &["http://"]) {
         return bad("seed telegram api must be http://127.0.0.1|localhost|[::1][:port]");
     }
-    plain_word("token", &s.token, 128)?;
+    bot_token(&s.token)?;
     match &s.paired_chat_id {
         Value::Number(_) => {}
         Value::String(t) if !t.is_empty() && t.len() <= 64 => {}

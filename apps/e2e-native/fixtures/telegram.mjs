@@ -19,7 +19,7 @@ const readBody = (req) =>
     })
   })
 
-export async function startFakeTelegram({ token = 'fake-token', pairedChatId = PAIRED.id, longPollMs = 300 } = {}) {
+export async function startFakeTelegram({ token = '900900:e2eFakeBotTokenOnlyForLoopbackUse', pairedChatId = PAIRED.id, longPollMs = 300 } = {}) {
   const state = { updates: [], nextUpdate: 1, nextMessage: 1, sent: [], answered: [], edited: [], calls: [], waiters: new Set() }
 
   const push = (update) => {
@@ -106,7 +106,7 @@ export async function startFakeTelegram({ token = 'fake-token', pairedChatId = P
     token,
     pairedChatId,
     url: `http://127.0.0.1:${port}`,
-    env: () => ({ CCM_TELEGRAM_API: `http://127.0.0.1:${port}` }),
+    env: () => ({ CCM_TELEGRAM_URL_OVERRIDE: `http://127.0.0.1:${port}` }),
     state,
     pairedMessage: (text) => push({ message: message(PAIRED, text) }),
     strangerMessage: (text) => push({ message: message(STRANGER, text) }),

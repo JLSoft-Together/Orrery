@@ -13,6 +13,10 @@ export async function run({ app, expect, skip, platform }) {
   try {
     const errors = await captureAll(app, entries, dir, { idleMs: cfg.thresholds.idleMs })
     const tagged = entries.map((e) => ({ ...e, captureError: errors[e.name] }))
+    if (platform === 'mac') {
+      expect(Object.entries(errors).map(([name, why]) => `${name}: ${why}`)).toEqual([])
+      skip('captured, not compared: the mac baselines are 1x offscreen renders of SceneSnapshotTests, app window captures are 2x')
+    }
     const rows = compareAll({ entries: tagged, capturedDir: dir, baselineDir: baselineDirFor(platform), thresholds: cfg.thresholds })
     const bad = rows.filter((r) => r.status === 'fail' || r.status === 'error')
     expect(bad.map((r) => `${r.name}: ${r.reason}`)).toEqual([])

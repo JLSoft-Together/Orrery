@@ -73,17 +73,30 @@ impl Ops for MacOps {
         })
     }
 
-    fn seed_telegram(&self, _seed: TelegramSeed) -> BoxFuture<Result<Value, ErrorBody>> {
-        Box::pin(async { Err(ErrorBody::unsupported("seed telegram")) })
+    fn seed_telegram(&self, seed: TelegramSeed) -> BoxFuture<Result<Value, ErrorBody>> {
+        let core = self.core_or_unsupported("seed telegram");
+        Box::pin(async move {
+            let core = core?;
+            tokio::task::spawn_blocking(move || {
+                let base = std::env::var(crate::e2e_telegram::URL_ENV).ok();
+                let call = |channel: &str, args: Value| {
+                    let out = core.dispatch_checked("main", channel, &args.to_string(), None).map_err(|e| e.to_string())?;
+                    serde_json::from_str::<Value>(&out).map_err(|e| e.to_string())
+                };
+                crate::e2e_telegram::seed(&call, base.as_deref(), &seed)
+            })
+            .await
+            .map_err(|_| ErrorBody::new(ErrorCode::Timeout, "seed telegram panicked"))?
+        })
     }
 
     fn seed_phone(&self, _seed: PhoneSeed) -> BoxFuture<Result<Value, ErrorBody>> {
-        Box::pin(async { Err(ErrorBody::unsupported("seed phone")) })
+        Box::pin(async { Err(ErrorBody::unsupported("seed phone: host-core pairs phones with Noise over LAN or relay, there is no loopback relay and token hook")) })
     }
 
     fn seed_workspace(&self, seed: WorkspaceSeed) -> BoxFuture<Result<Value, ErrorBody>> {
         if seed.waiting || seed.menu.is_some() {
-            return Box::pin(async { Err(ErrorBody::unsupported("seed workspace waiting / menu needs a live agent session")) });
+            return Box::pin(async { Err(ErrorBody::unsupported("seed workspace waiting / menu: a waiting pane or click menu comes from a live agent session, none runs in the sandbox")) });
         }
         self.forward("seed", json!({ "fixture": "workspace", "args": { "panes": seed.panes, "addPane": seed.add_pane } }))
     }

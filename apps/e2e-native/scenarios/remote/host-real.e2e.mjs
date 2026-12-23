@@ -1,7 +1,7 @@
 import { needPanes, needSeed, paneIds, paneText, softSkip, waitUntil } from '../../fixtures/bridge.mjs'
 import { connectPhone } from '../../fixtures/phone.mjs'
 
-export const meta = { id: 'remote-host-real', group: 'remote', gate: 'G3', platforms: ['win', 'mac'], budgetMs: 90000 }
+export const meta = { id: 'remote-host-real', group: 'remote', gate: 'G3', platforms: ['win', 'mac'], budgetMs: 90000, blocked: { mac: 'seed phone is unsupported: host-core pairs with Noise over LAN or relay, the phone fixture speaks plain JSON over a token WebSocket' } }
 
 export async function run({ app, expect, skip }) {
   const workspace = await needSeed(app, skip, 'workspace')

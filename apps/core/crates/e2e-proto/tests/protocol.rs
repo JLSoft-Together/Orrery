@@ -226,3 +226,10 @@ fn phone_link_must_be_loopback() {
     assert_eq!(check_phone_link(&json!({"relayUrl":"ws://127.0.0.1:1"})).unwrap_err().code, ErrorCode::BadArgs);
     assert_eq!(check_phone_link(&json!({"token":"abc"})).unwrap_err().code, ErrorCode::BadArgs);
 }
+
+#[test]
+fn a_telegram_seed_token_may_be_a_bot_token() {
+    let seed = |token: &str| e2e_proto::seed_telegram(&json!({"api":"http://127.0.0.1:1","token":token,"pairedChatId":1}));
+    assert!(seed("900900:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA-_").is_ok());
+    assert_eq!(seed("a b").unwrap_err().code, ErrorCode::BadArgs);
+}

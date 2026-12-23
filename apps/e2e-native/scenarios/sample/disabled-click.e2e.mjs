@@ -1,4 +1,4 @@
-export const meta = { id: 'sample-disabled-click', group: 'sample', gate: 'G2', platforms: ['win', 'mac'], budgetMs: 10000 }
+export const meta = { id: 'sample-disabled-click', group: 'sample', gate: 'G2', platforms: ['win', 'mac'], budgetMs: 10000, stubOnly: 'runner check of the disabled error on the stub node toolbar.disabled' }
 
 export async function run({ app, expect }) {
   const err = await app.click('toolbar.disabled').then(() => null, (e) => e)

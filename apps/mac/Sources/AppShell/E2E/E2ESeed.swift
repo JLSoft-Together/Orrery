@@ -11,9 +11,13 @@ enum E2ESeed {
     static let maxPanes = 16
 
     static func run(fixture: String, args: JSONValue, app: AppModel?) throws(E2EFailure) -> JSONValue {
-        guard fixture == "workspace" else { throw .unsupported("seed \(fixture)") }
-        guard let app else { throw .notFound("app not ready") }
-        return try workspace(args, app: app)
+        switch fixture {
+        case "monitor": return try E2EMonitorSeed.run(env: ProcessInfo.processInfo.environment)
+        case "workspace":
+            guard let app else { throw .notFound("app not ready") }
+            return try workspace(args, app: app)
+        default: throw .unsupported("seed \(fixture): no mac fixture")
+        }
     }
 
     static func count(_ args: JSONValue) throws(E2EFailure) -> Int {

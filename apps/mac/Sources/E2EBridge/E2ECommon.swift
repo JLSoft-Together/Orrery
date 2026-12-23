@@ -11,6 +11,7 @@ public struct E2EHostHooks: Sendable {
     public var prefsSet: (@MainActor @Sendable (String, JSONValue) throws(E2EFailure) -> JSONValue)?
     public var seed: (@MainActor @Sendable (String, JSONValue) throws(E2EFailure) -> JSONValue)?
     public var openLink: (@MainActor @Sendable (String) throws(E2EFailure) -> JSONValue)?
+    public var terminalText: (@MainActor @Sendable (String) throws(E2EFailure) -> [String])?
     public var coreHandle: (@Sendable () -> CoreHandle?)?
     public var agentFocus: (@MainActor @Sendable () -> Bool)?
     public var mainMenu: (@MainActor @Sendable () -> NSMenu?)?

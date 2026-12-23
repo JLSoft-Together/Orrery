@@ -19,6 +19,21 @@ final class RouterTests: XCTestCase {
         return nil
     }
 
+    func testTerminalTextSlicesRowsAndKeepsErrors() async throws {
+        var hooks = E2EHostHooks()
+        hooks.terminalText = { id throws(E2EFailure) -> [String] in
+            guard id == "t1" else { throw .notFound("no pane") }
+            return ["a", "b", "c"]
+        }
+        let r = makeRouter(FakeUI(), hooks: hooks)
+        let all = try await run(r, "terminal.text", #"{"paneId":"t1"}"#).get()
+        XCTAssertEqual(all.array?.compactMap(\.string), ["a", "b", "c"])
+        let part = try await run(r, "terminal.text", #"{"paneId":"t1","from":1,"to":99}"#).get()
+        XCTAssertEqual(part.array?.compactMap(\.string), ["b", "c"])
+        await expectCode(r, "terminal.text", #"{"paneId":"t9"}"#, .notFound)
+        await expectCode(r, "terminal.text", "{}", .badArgs)
+    }
+
     func testTreeFindAndText() async throws {
         let r = makeRouter(FakeUI())
         let tree = try await run(r, "tree", #"{"depth":0}"#).get()

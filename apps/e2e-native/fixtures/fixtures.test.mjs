@@ -11,7 +11,7 @@ test('telegram: binds loopback ephemeral port, env var', async () => {
   try {
     assert.ok(fake.port > 0)
     assert.ok(isLoopback(fake.url))
-    assert.equal(fake.env().CCM_TELEGRAM_API, fake.url)
+    assert.equal(fake.env().CCM_TELEGRAM_URL_OVERRIDE, fake.url)
     assert.equal((await api(fake, 'getMe')).result.username, BOT.username)
   } finally {
     await fake.close()

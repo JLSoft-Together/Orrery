@@ -33,6 +33,9 @@ export async function loadScenarios(dir) {
       platforms: m.platforms || ['win', 'mac'],
       budgetMs: m.budgetMs || 30000,
       seed: m.seed || null,
+      telegram: Boolean(m.telegram),
+      stubOnly: m.stubOnly || null,
+      blocked: m.blocked || {},
       file,
       run: mod.run,
     })
@@ -54,6 +57,11 @@ export function selectScenarios(all, { group, gate, only = [], platform, quarant
     if (gate && gateRank(s.gate) > gateRank(gate)) continue
     if (!stub && !s.platforms.includes(platform)) {
       skipped.push({ id: s.id, group: s.group, gate: s.gate, reason: `platform ${platform} not in [${s.platforms.join(',')}]` })
+      continue
+    }
+    const why = stub ? null : s.stubOnly ? `stub only: ${s.stubOnly}` : s.blocked?.[platform] ? `blocked on ${platform}: ${s.blocked[platform]}` : null
+    if (why) {
+      skipped.push({ id: s.id, group: s.group, gate: s.gate, reason: why })
       continue
     }
     if (quarantined.has(s.id)) {

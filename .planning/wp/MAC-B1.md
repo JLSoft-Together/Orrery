@@ -19,3 +19,10 @@ Mọi thứ mới phải nằm sau `#if ORRERY_E2E` / feature `e2e`, bản phát
 ## Kiểm
 - Test unit cho phần mới, `npm test -w @ccm/e2e-native`, cargo test crate đã đổi, `swift test --filter E2EBridgeTests`, `AppShellTests`.
 - Build QA + chạy e2e đủ bộ: lệnh ở `.planning/HANDOFF-2026-12-23-1550-mac.md` mục 7 (`--flaky-file` trỏ thư mục log của bạn, `--exe` là file thực thi). App QA chỉ chạy qua runner e2e.
+
+## Nhật ký
+- [1] prefs.get / prefs.set (theme, locale) đã nối qua ThemeStore và SettingsModel, có test.
+- [2] seed monitor (fixture trong sandbox), terminal.text, seed telegram (override loopback + ghép qua lệnh ccm:telegram-*) đã nối; waiting, menu, phone trả unsupported kèm lý do thật. Nguyên nhân "unsupported: seed": runner chỉ in tên lệnh, thật ra là fixture monitor chưa có.
+- [3] sample-* chuyển stubOnly, kịch bản còn thiếu điều kiện ghi meta.blocked.mac.
+- [3b] shots-sample trên mac: chụp đủ rồi skip vì baseline mac là render offscreen 1x. Chạy e2e lần 1: 15 đạt, 2 lỗi, 10 bỏ qua; sửa tiếp seed monitor (pid phải còn sống) và chờ core khi seed telegram.
+- [4] Chạy e2e cuối: 16 đạt, 1 lỗi (a11y-keyboard-only: Tab trong dialog không có node focused), 10 bỏ qua. Index mac-e2e đã cập nhật.

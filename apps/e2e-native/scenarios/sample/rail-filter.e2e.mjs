@@ -1,4 +1,4 @@
-export const meta = { id: 'sample-rail-filter', group: 'sample', gate: 'G2', platforms: ['win', 'mac'], budgetMs: 10000, seed: 'monitor' }
+export const meta = { id: 'sample-rail-filter', group: 'sample', gate: 'G2', platforms: ['win', 'mac'], budgetMs: 10000, seed: 'monitor', stubOnly: 'uses the stub node ids rail.row.* and rail.filter.input' }
 
 export async function run({ app, expect }) {
   expect(await app.count('rail.row.*')).toBe(3)

@@ -64,6 +64,12 @@ public final class E2ERouter {
         case "status-item": return try statusItem(args)
         case "answer": return try E2ECommon.answer(dialog: try need(args, "dialog"), value: args.at("value") ?? .null)
         case "notify-log": return E2ECommon.notifyLog(since: args.at("since")?.number.map { UInt64(max($0, 0)) })
+        case "terminal.text":
+            guard let f = hooks.terminalText else { throw .unsupported("terminal.text") }
+            let rows = try f(try need(args, "paneId"))
+            let from = min(max(args.at("from")?.int ?? 0, 0), rows.count)
+            let to = min(max(args.at("to")?.int ?? rows.count, from), rows.count)
+            return .array(rows[from..<to].map(JSONValue.string))
         case "prefs.get":
             guard let f = hooks.prefsGet else { throw .unsupported("prefs.get") }
             return try f(try need(args, "key"))

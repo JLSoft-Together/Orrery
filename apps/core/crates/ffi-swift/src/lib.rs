@@ -9,6 +9,8 @@ mod editor_ffi;
 mod e2e;
 #[cfg(feature = "e2e")]
 mod e2e_ops;
+#[cfg(feature = "e2e")]
+mod e2e_telegram;
 mod effects;
 mod error;
 mod event_tap;

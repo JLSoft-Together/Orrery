@@ -101,7 +101,7 @@ impl Host for CoreHost {
     }
 
     fn wake(&self, pane: &str) -> bool {
-        self.core().is_some_and(|c| !c.workspace_service().wake(&[pane.to_owned()]).is_empty())
+        self.core().is_some_and(|c| c.workspace_service().wake_asked(pane))
     }
 
     fn pty(&self) -> Option<PtyEndpoint> {

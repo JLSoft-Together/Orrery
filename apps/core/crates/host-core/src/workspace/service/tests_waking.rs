@@ -85,6 +85,17 @@ fn a_phone_prompt_wakes_the_pane_and_is_typed_once_when_the_agent_is_ready() {
 }
 
 #[test]
+fn opening_a_parked_pane_on_the_phone_asks_the_app_to_start_it_once() {
+    let (io, s) = asleep(&["b"]);
+    assert!(s.wake_asked("b"));
+    assert_eq!(wakes(&s), vec![PaneRequest::Wake { key: "b".into() }]);
+    assert!(!s.wake_asked("b"));
+    assert!(!s.wake_asked("nope"));
+    assert!(wakes(&s).is_empty());
+    assert!(io.typed_text().is_empty());
+}
+
+#[test]
 fn an_agent_message_wakes_the_pane_but_is_never_submitted() {
     let (io, s) = asleep(&["b"]);
     let list = mcp(&s, W::SessionList, "pty-a", json!({}));

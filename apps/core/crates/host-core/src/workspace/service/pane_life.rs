@@ -1,3 +1,4 @@
+use std::sync::atomic::Ordering;
 use std::sync::Arc;
 
 use term_core::client::ClientEvent;
@@ -7,6 +8,7 @@ pub use core_vm::workspace::pane_state::McpFacts;
 use core_vm::workspace::{PaneState, WsAction};
 
 use super::acts::Acts;
+use super::requests::Shape;
 use super::WorkspaceService;
 use crate::sync::lock;
 use crate::term_hub::{LifeTap, TermOpen};
@@ -57,6 +59,23 @@ impl WorkspaceService {
         }
         m.dispatch(self.io.as_ref(), WsAction::Wake(parked.clone()));
         parked
+    }
+
+    pub fn wake_asked(&self, key: &str) -> bool {
+        if !self.takes.load(Ordering::SeqCst) {
+            return !self.wake(&[key.to_owned()]).is_empty();
+        }
+        let mut m = lock(&self.model);
+        m.refresh(self.io.as_ref());
+        let key = m.actual(key).to_owned();
+        if m.model().pane(&key).is_none_or(|p| p.state != PaneState::Parked) {
+            return false;
+        }
+        let mut a = Acts::new(self.io.as_ref(), &mut m);
+        let before = Shape::of(a.m.model());
+        a.m.dispatch(a.io, WsAction::Wake(vec![key]));
+        self.emit(&mut a, &before);
+        true
     }
 
     pub fn save_panes(&self, json: &str) -> bool {

@@ -17,7 +17,7 @@ Max 2 agent, 1 build mỗi cây.
 
 - 23/12, chủ nhân: "làm liên tục cho xong hết phần mac". Xong gói nào nghiệm thu, commit, giao gói kế ngay, không hỏi lại. Push vẫn chờ chủ nhân bảo.
 - [x] Merge `origin/master` (`fcbff964`). Test core trên mac 1544 pass, 0 fail (`layer-rules`, `core-procs`, `host-core`, `ffi-swift`). `mac-core.mjs` build lại xong.
-- [~] A1 giao sonnet, cây chính. Báo cáo: `wp/MAC-A1-report.md`.
-- [~] A2 giao sonnet, worktree `/Users/jin/work/web/Orrery-mac-a2`, nhánh `wp/mac-a2`. Báo cáo: `wp/MAC-A2-report.md` trong worktree đó.
-- [ ] A3 sau A1 (cây chính, opus). [ ] A4 sau A2 (worktree, sonnet). [ ] A5: gộp, test cả bộ, e2e QA, review độc lập, dmg, index, handoff.
+- [x] A1 giao sonnet, cây chính. Báo cáo: `wp/MAC-A1-report.md`.
+- [x] A2 giao sonnet, worktree `/Users/jin/work/web/Orrery-mac-a2`, nhánh `wp/mac-a2`. Báo cáo: `wp/MAC-A2-report.md` trong worktree đó.
+- [x] A3 `217e0e15d`, A4 và A2 gộp ở `516c53bb6`, A6 (Keychain, lỗi review) `48d6d8209`, A5 xong: 2504 test, e2e 14 đạt, dmg arm64 + x64. Chi tiết: `HANDOFF-2026-12-23-1550-mac.md`.
 - 23/12, chủ nhân: "chú ý bộ nhớ máy". Trước mỗi lần giao gói / build lớn: kiểm RAM trống, swap, ổ đĩa. RAM trống dưới 20% thì chỉ chạy 1 agent, không build song song. Gói A2 / A4 xong thì xoá worktree cùng `.build` của nó. Ổ đĩa dưới 200 GB thì dừng build và báo.

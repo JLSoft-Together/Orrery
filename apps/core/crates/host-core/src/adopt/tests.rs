@@ -276,6 +276,14 @@ fn registry_record_must_name_the_session_and_be_idle() {
 }
 
 #[test]
+fn a_dead_agent_process_is_not_external_after_its_pane_closes() {
+    let cands = vec![("live".to_owned(), 40), ("dead".to_owned(), 77)];
+    let parents = [(40, 30), (30, 1), (1, 0)];
+    assert_eq!(super::external::external_ids(&cands, &parents, &[]), ["live"]);
+    assert_eq!(super::external::external_ids(&cands, &[], &[]), ["live", "dead"]);
+}
+
+#[test]
 fn pane_links_ancestors_and_process_names() {
     let parents = [(40, 30), (30, 20), (20, 10), (10, 1), (1, 0)];
     assert!(in_pane(40, &parents, &[20]));

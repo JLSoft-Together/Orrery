@@ -21,7 +21,8 @@ pub fn candidates<'a>(terms: impl Iterator<Item = &'a TerminalSession>) -> Vec<(
 }
 
 pub fn external_ids(cands: &[(String, u32)], parents: &[(u32, u32)], panes: &[u32]) -> Vec<String> {
-    cands.iter().filter(|(_, pid)| !in_pane(*pid, parents, panes)).map(|(id, _)| id.clone()).collect()
+    let alive = |pid: u32| parents.is_empty() || parents.iter().any(|(p, _)| *p == pid);
+    cands.iter().filter(|(_, pid)| alive(*pid) && !in_pane(*pid, parents, panes)).map(|(id, _)| id.clone()).collect()
 }
 
 impl ExtCache {

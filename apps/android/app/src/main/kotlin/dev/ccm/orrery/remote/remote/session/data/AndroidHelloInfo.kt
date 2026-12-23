@@ -9,6 +9,8 @@ import dev.ccm.orrery.remote.remote.session.HelloInfo
 import dev.ccm.orrery.remote.remote.session.MAX_HELLO_VERSION
 import dev.ccm.orrery.remote.remote.session.androidOsLabel
 import dev.ccm.orrery.remote.remote.session.cleanHelloText
+import dev.ccm.orrery.remote.remote.session.installIdOk
+import dev.ccm.orrery.remote.remote.session.newInstallId
 
 fun readAndroidHelloInfo(context: Context): HelloInfo {
     var version: String? = null
@@ -35,5 +37,18 @@ fun readAndroidHelloInfo(context: Context): HelloInfo {
         appBuild = build,
         model = cleanHelloText(name, MAX_DEVICE_NAME),
         os = androidOsLabel(Build.VERSION.RELEASE),
+        installId = installIdOf(context),
     )
+}
+
+private const val INSTALL_PREFS = "orrery_install"
+private const val INSTALL_KEY = "id"
+
+@Synchronized
+private fun installIdOf(context: Context): String {
+    val prefs = context.getSharedPreferences(INSTALL_PREFS, Context.MODE_PRIVATE)
+    prefs.getString(INSTALL_KEY, null)?.takeIf(::installIdOk)?.let { return it }
+    val id = newInstallId()
+    prefs.edit().putString(INSTALL_KEY, id).apply()
+    return id
 }

@@ -59,9 +59,10 @@ final class CoreBridgeTests: XCTestCase {
         let empty = CoreEnv.defaults([:], appSupport: base)
         XCTAssertEqual(empty["CCM_DATA_DIR"], "/Users/x/Library/Application Support/ccm-native-dev")
         XCTAssertEqual(empty["CCM_PORT"], "4427")
-        XCTAssertEqual(CoreEnv.defaults(["CCM_PORT": "4317", "CCM_DATA_DIR": "/tmp/a"], appSupport: base), ["CCM_PORT": "4427"])
-        XCTAssertEqual(CoreEnv.defaults(["CCM_PORT": "4419", "CCM_DATA_DIR": "/tmp/a"], appSupport: base), ["CCM_PORT": "4427"])
-        XCTAssertEqual(CoreEnv.defaults(["CCM_PORT": "5000", "CCM_DATA_DIR": "/tmp/a"], appSupport: base), [:])
+        let ring = ["CCM_KEYRING_SERVICE": "Orrery Dev"]
+        XCTAssertEqual(CoreEnv.defaults(["CCM_PORT": "4317", "CCM_DATA_DIR": "/tmp/a"], appSupport: base), ring.merging(["CCM_PORT": "4427"]) { $1 })
+        XCTAssertEqual(CoreEnv.defaults(["CCM_PORT": "4419", "CCM_DATA_DIR": "/tmp/a"], appSupport: base), ring.merging(["CCM_PORT": "4427"]) { $1 })
+        XCTAssertEqual(CoreEnv.defaults(["CCM_PORT": "5000", "CCM_DATA_DIR": "/tmp/a"], appSupport: base), ring)
     }
 
     func testSlotWakesWaitersOnFailure() async {

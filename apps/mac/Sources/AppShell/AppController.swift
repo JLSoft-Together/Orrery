@@ -25,6 +25,7 @@ public final class AppController: NSObject {
     private var dock: DockController?
     private var replyInput: HubPaneInput?
     private var instance: InstanceHold?
+    private var plan = CoreLaunchPlan()
     var quitApproved = false
     var relaunch = RelaunchIntent.system()
     var quitFlow: QuitFlow?
@@ -35,10 +36,12 @@ public final class AppController: NSObject {
     }
 
     public func acquireInstance() {
+        claimIdentity()
         links.install()
         let env = ProcessInfo.processInfo.environment
         guard InstancePolicy.shouldAcquire(env: env, core: SourceFactory.kind(env) == .core) else { return }
         instance = InstanceGate.acquire(version: appVersion, args: Array(CommandLine.arguments.dropFirst()))
+        plan = firstRun()
     }
 
     private var appVersion: String {
@@ -191,7 +194,7 @@ public final class AppController: NSObject {
         let events = InstanceEvents { [weak self] action in
             Task { @MainActor in self?.handlePeer(action) }
         }
-        core.start(hooks: hooks, version: appVersion, args: Array(CommandLine.arguments.dropFirst()), instance: instance, events: events) { error in
+        core.start(hooks: hooks, version: appVersion, args: Array(CommandLine.arguments.dropFirst()), instance: instance, events: events, plan: plan) { error in
             CoreLog.line("error", "core boot failed")
             CoreLifecycle.alert(error)
         }

@@ -13,6 +13,7 @@ mod effects;
 mod error;
 mod event_tap;
 mod files_ffi;
+mod first_run_ffi;
 mod handle;
 mod head_actions_ffi;
 pub mod hot;
@@ -91,6 +92,7 @@ pub use git_log_ffi::{git_log_contains, git_log_diff, git_log_run, GitLogFfi};
 pub use i18n::i18n_t;
 pub use http_ffi::{http_build, http_env_list, http_env_valid, http_header_secret, http_is_file, http_items, http_pretty, http_status_tone, HttpBuiltDto, HttpItemDto, HttpPairDto};
 pub use run_tools_ffi::{libs_report, libs_scan};
+pub use first_run_ffi::{first_backup, legacy_imported, legacy_values, port_frees, FirstBackupDto, LegacyImportDto};
 pub use instance::{instance_acquire, CtlEventDto, InstanceAskCallback, InstanceEventCallback, InstanceFfi, InstanceKindDto, InstanceRequestDto, InstanceStartDto, PeerHelloDto};
 pub use kit_geom::{
     kit_chart_alt_rows, kit_chart_hit_index, kit_chart_layout, kit_gauge, kit_heatmap, kit_heatmap_size, kit_qr_matrix, kit_qr_quiet_size, kit_sparkline, kit_markdown_layout, AltRowDto,

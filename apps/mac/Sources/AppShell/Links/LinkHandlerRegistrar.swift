@@ -26,7 +26,7 @@ enum LinkHandlerRegistrar {
     ) {
         guard let probe = URL(string: "\(LinkHandlerPolicy.scheme)://") else { return }
         let own = bundle.bundleURL
-        let dev = LinkHandlerPolicy.isDev(bundleId: bundle.bundleIdentifier, bundleURL: own)
+        let dev = CoreEnv.identity != .real || LinkHandlerPolicy.isDev(bundleId: bundle.bundleIdentifier, bundleURL: own)
         let current = workspace.urlForApplication(toOpen: probe)
         guard LinkHandlerPolicy.shouldRegister(channel: channel, isDev: dev, current: current, own: own) else { return }
         workspace.setDefaultApplication(at: own, toOpenURLsWithScheme: LinkHandlerPolicy.scheme) { error in

@@ -13,6 +13,7 @@ pub struct InstanceRequestDto {
     pub version: String,
     pub args: Vec<String>,
     pub legacy_running: bool,
+    pub hold_legacy_socket: bool,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, uniffi::Enum)]
@@ -78,8 +79,11 @@ pub struct InstanceFfi {
 
 #[uniffi::export]
 pub fn instance_acquire(req: InstanceRequestDto, ask: Arc<dyn InstanceAskCallback>) -> Result<InstanceStartDto, OrreryError> {
-    let opts = InstanceOptions::from_env(req.data_dir.map(PathBuf::from), &req.channel, &req.version, req.args, req.legacy_running)
+    let mut opts = InstanceOptions::from_env(req.data_dir.map(PathBuf::from), &req.channel, &req.version, req.args, req.legacy_running)
         .map_err(|reason| OrreryError::Config { reason })?;
+    if !req.hold_legacy_socket {
+        opts.compat_socket = None;
+    }
     let ask_quit = |h: &HelloReply| ask.ask_quit(h.into());
     let start = host_core::facade::instance_acquire(&opts, &ask_quit).map_err(|e| OrreryError::Start { reason: format!("instance: {e}") })?;
     let (kind, instance) = match start {

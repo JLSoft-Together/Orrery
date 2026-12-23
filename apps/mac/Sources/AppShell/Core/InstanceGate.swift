@@ -46,19 +46,21 @@ public enum InstanceGate {
     @MainActor
     public static func acquire(version: String, args: [String]) -> InstanceHold? {
         let env = ProcessInfo.processInfo.environment
-        let apps = NSRunningApplication.runningApplications(withBundleIdentifier: InstancePolicy.legacyBundle)
+        let real = CoreEnv.identity == .real
         let req = InstanceRequestDto(
             dataDir: InstancePolicy.dataDir(env: env, defaults: CoreEnv.processDefaults()),
             channel: InstancePolicy.channel,
             version: version,
             args: args,
-            legacyRunning: InstancePolicy.legacyRunning(apps.map(\.bundleIdentifier))
+            legacyRunning: real && legacyRunning(),
+            holdLegacySocket: real
         )
         let start: InstanceStartDto
         do {
             start = try instanceAcquire(req: req, ask: AskQuit())
         } catch {
             CoreLog.line("error", "instance acquire failed")
+            if real { FirstRun.stopApp(HostL10n.t("host.error.startFailed", ["reason": reason(error)])) }
             return nil
         }
         switch InstancePolicy.action(for: start.kind) {
@@ -74,6 +76,21 @@ public enum InstanceGate {
             alert.runModal()
             exit(0)
         }
+    }
+
+    private static func reason(_ error: any Error) -> String {
+        switch error as? OrreryError {
+        case .Start(let why), .Config(let why): why
+        default: String(describing: type(of: error))
+        }
+    }
+
+    private static func legacyRunning() -> Bool {
+        let apps = NSRunningApplication.runningApplications(withBundleIdentifier: InstancePolicy.legacyBundle).filter { !$0.isTerminated }
+        return InstancePolicy.legacyRunning(apps.map { app in
+            let info = app.bundleURL.flatMap { NSDictionary(contentsOf: $0.appendingPathComponent("Contents/Info.plist")) as? [String: Any] }
+            return InstancePolicy.RunningApp(pid: app.processIdentifier, bundle: app.bundleIdentifier, native: InstancePolicy.isNative(info: info))
+        }, own: ProcessInfo.processInfo.processIdentifier)
     }
 
     @MainActor

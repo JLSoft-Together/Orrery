@@ -22,7 +22,7 @@ public final class CoreLifecycle {
 
     nonisolated var liveHandle: CoreHandle? { live.withLock { $0 } }
 
-    func start(hooks: MacUiHooks, version: String, args: [String], instance: InstanceHold?, events: InstanceEvents, failed: @escaping @MainActor (CoreBootError) -> Void) {
+    func start(hooks: MacUiHooks, version: String, args: [String], instance: InstanceHold?, events: InstanceEvents, plan: CoreLaunchPlan = CoreLaunchPlan(), failed: @escaping @MainActor (CoreBootError) -> Void) {
         guard booting == nil else { return }
         let slot = slot
         let ui = MacUi(hooks: hooks)
@@ -38,6 +38,7 @@ public final class CoreLifecycle {
                 } catch {
                     return .failure(error)
                 }
+                plan.afterPrepare(host)
                 host.attach(ui: ui, fx: fx)
                 do throws(CoreBootError) {
                     try host.boot()
@@ -45,6 +46,7 @@ public final class CoreLifecycle {
                     host.shutdown()
                     return .failure(error)
                 }
+                plan.afterBoot(host)
                 instance?.publish(core: host, events: events)
                 return .success(host)
             }.value
@@ -108,7 +110,9 @@ public final class CoreLifecycle {
         alert.alertStyle = .critical
         alert.messageText = "Orrery"
         switch error {
-        case .portInUse: alert.informativeText = L.s("host.portInUse")
+        case .portInUse:
+            let port = CoreEnv.resolvedPort(env: ProcessInfo.processInfo.environment, defaults: CoreEnv.processDefaults())
+            alert.informativeText = port.map { FirstRun.message(.portInUse($0)) } ?? L.s("host.portInUse")
         case .start(let why), .config(let why), .unavailable(let why): alert.informativeText = L.f("host.startFailed", why)
         }
         alert.runModal()

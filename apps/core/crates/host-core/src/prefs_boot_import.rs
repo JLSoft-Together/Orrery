@@ -1,7 +1,9 @@
+use std::path::Path;
+
 use core_prefs::{ImportMode, Prefs};
 
 use super::{imported, plan, BootPlan, Probe};
-use crate::webstorage::Entries;
+use crate::webstorage::{self, Entries};
 
 #[derive(Debug, PartialEq, Eq)]
 pub enum ImportStep {
@@ -26,11 +28,32 @@ pub fn import_into(prefs: &Prefs, p: &Probe, legacy_running: bool) -> ImportStep
     match plan(p) {
         BootPlan::Ready => ImportStep::Already,
         BootPlan::Fresh | BootPlan::Blocked(_) => ImportStep::Nothing,
-        BootPlan::Import(entries) => match prefs.import(entries, ImportMode::First) {
-            Ok(r) => ImportStep::Done { added: r.report.added, rejected: r.report.rejected },
-            Err(e) => ImportStep::Failed(e.to_string()),
-        },
+        BootPlan::Import(entries) => import_entries(prefs, p.data_dir, entries),
     }
+}
+
+pub fn import_entries(prefs: &Prefs, data_dir: &Path, entries: Entries) -> ImportStep {
+    if imported(data_dir) {
+        return ImportStep::Already;
+    }
+    if prefs.read_only() {
+        return ImportStep::ReadOnly;
+    }
+    if entries.is_empty() {
+        return ImportStep::Nothing;
+    }
+    match prefs.import(entries, ImportMode::First) {
+        Ok(r) => ImportStep::Done { added: r.report.added, rejected: r.report.rejected },
+        Err(e) => ImportStep::Failed(e.to_string()),
+    }
+}
+
+pub fn legacy_values(data_dir: &Path, web: Entries) -> Option<Entries> {
+    if imported(data_dir) {
+        return Some(core_prefs::load(data_dir).doc.values);
+    }
+    let export = std::fs::read_to_string(data_dir.join(webstorage::EXPORT_FILE)).ok().and_then(|t| webstorage::read_export(&t));
+    [export, Some(webstorage::keep_ccm(web))].into_iter().flatten().find(|m| !m.is_empty())
 }
 
 #[derive(Debug, PartialEq, Eq)]
@@ -64,7 +87,7 @@ mod tests {
     use super::*;
     use crate::prefs_boot::{leveldb_dir, Bridge, Platform, Probe};
     use rusty_leveldb::{Options, DB};
-    use std::path::{Path, PathBuf};
+    use std::path::PathBuf;
 
     const ORIGIN: &str = "http://127.0.0.1:4317";
 
@@ -216,6 +239,41 @@ mod tests {
         seed(&data.join("shell-webview"), &[("ccm.theme", "dark")]);
         assert_eq!(run(&data, false), ImportStep::ReadOnly);
         assert_eq!(import_backups(&data), 0);
+        let _ = std::fs::remove_dir_all(data);
+    }
+
+    fn map(pairs: &[(&str, &str)]) -> Entries {
+        pairs.iter().map(|(k, v)| ((*k).to_owned(), (*v).to_owned())).collect()
+    }
+
+    #[test]
+    fn given_entries_import_once_and_never_replace_a_native_value() {
+        let data = tmp("entries");
+        let prefs = Prefs::open(&data).unwrap();
+        prefs.apply(&[core_prefs::PrefOp::Set { key: "ccm.theme".into(), value: "native".into() }]).unwrap();
+        assert_eq!(import_entries(&prefs, &data, Entries::new()), ImportStep::Nothing);
+        let old = map(&[("ccm.theme", "dark"), ("ccm.locale", "vi")]);
+        assert_eq!(import_entries(&prefs, &data, old.clone()), ImportStep::Done { added: 1, rejected: 0 });
+        prefs.flush().unwrap();
+        assert_eq!(doc(&data)["values"]["ccm.theme"], "native");
+        assert_eq!(import_entries(&prefs, &data, old), ImportStep::Already);
+        let _ = std::fs::remove_dir_all(data);
+    }
+
+    #[test]
+    fn legacy_values_come_from_prefs_then_the_export_then_the_web_store() {
+        let data = tmp("values");
+        assert!(legacy_values(&data, Entries::new()).is_none());
+        assert!(legacy_values(&data, map(&[("token", "x")])).is_none());
+        let web = map(&[("ccm.locale", "vi"), ("token", "x")]);
+        assert_eq!(legacy_values(&data, web.clone()), Some(map(&[("ccm.locale", "vi")])));
+        std::fs::write(data.join(webstorage::EXPORT_FILE), r#"{"local":{"ccm.locale":"en"}}"#).unwrap();
+        assert_eq!(legacy_values(&data, web.clone()), Some(map(&[("ccm.locale", "en")])));
+        assert!(!data.join("prefs.json").exists());
+        let prefs = Prefs::open(&data).unwrap();
+        assert_eq!(import_entries(&prefs, &data, map(&[("ccm.locale", "fr")])), ImportStep::Done { added: 1, rejected: 0 });
+        prefs.flush().unwrap();
+        assert_eq!(legacy_values(&data, web), Some(map(&[("ccm.locale", "fr")])));
         let _ = std::fs::remove_dir_all(data);
     }
 }

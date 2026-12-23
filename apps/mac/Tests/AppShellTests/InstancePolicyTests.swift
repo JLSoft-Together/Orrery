@@ -22,9 +22,19 @@ final class InstancePolicyTests: XCTestCase {
     }
 
     func testLegacyDetectionUsesTheTauriBundle() {
-        XCTAssertTrue(InstancePolicy.legacyRunning([nil, "dev.ccm.monitor"]))
-        XCTAssertFalse(InstancePolicy.legacyRunning([nil, "dev.ccm.orrery.shell.dev"]))
-        XCTAssertFalse(InstancePolicy.legacyRunning([]))
+        let app = { (pid: Int32, bundle: String?, native: Bool) in InstancePolicy.RunningApp(pid: pid, bundle: bundle, native: native) }
+        XCTAssertTrue(InstancePolicy.legacyRunning([app(5, nil, false), app(7, "dev.ccm.monitor", false)], own: 1))
+        XCTAssertFalse(InstancePolicy.legacyRunning([app(5, "dev.ccm.orrery.shell.dev", false)], own: 1))
+        XCTAssertFalse(InstancePolicy.legacyRunning([], own: 1))
+    }
+
+    func testTheNewAppIsNotMistakenForTheOldOneWithTheSameBundle() {
+        let me = InstancePolicy.RunningApp(pid: 1, bundle: "dev.ccm.monitor", native: false)
+        let twin = InstancePolicy.RunningApp(pid: 2, bundle: "dev.ccm.monitor", native: true)
+        XCTAssertFalse(InstancePolicy.legacyRunning([me, twin], own: 1))
+        XCTAssertTrue(InstancePolicy.isNative(info: ["OrreryFullVersion": "5.0.0"]))
+        XCTAssertFalse(InstancePolicy.isNative(info: ["CFBundleShortVersionString": "4.1.1"]))
+        XCTAssertFalse(InstancePolicy.isNative(info: nil))
     }
 
     func testSnapshotRunsAndNonCoreSkipAcquire() {

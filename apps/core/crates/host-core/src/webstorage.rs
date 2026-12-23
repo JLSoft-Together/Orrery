@@ -24,6 +24,10 @@ fn bounded(map: Entries) -> Entries {
         .collect()
 }
 
+pub fn keep_ccm(map: Entries) -> Entries {
+    bounded(map.into_iter().filter(|(k, _)| k.starts_with(KEY_PREFIX)).collect())
+}
+
 pub fn read_export(text: &str) -> Option<Entries> {
     let v: Value = serde_json::from_str(text).ok()?;
     let local = v.get("local")?.as_object()?;

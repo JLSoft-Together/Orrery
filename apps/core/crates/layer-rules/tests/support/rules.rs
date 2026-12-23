@@ -138,6 +138,12 @@ pub const FACADE: &[&str] = &[
     "notify_levels_get",
     "notify_levels_set",
     "app_flags_set",
+    "first_backup",
+    "legacy_imported",
+    "legacy_values",
+    "import_legacy",
+    "migrate_bridges",
+    "port_free",
 ];
 
 pub fn rule_for(name: &str) -> Option<&'static Rule> {

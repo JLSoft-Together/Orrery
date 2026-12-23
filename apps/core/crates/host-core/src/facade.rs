@@ -258,6 +258,34 @@ pub fn ws_panes(core: &HostCore) -> Vec<WsPane> {
     core.workspace_service().ui_panes()
 }
 
+pub use crate::prefs_boot::backup::{BackupFailure, BackupOutcome};
+pub use crate::prefs_boot::ImportStep;
+
+pub fn first_backup(data_dir: &std::path::Path, stamp: &str) -> Result<BackupOutcome, BackupFailure> {
+    crate::prefs_boot::backup::first_backup(data_dir, stamp, &crate::prefs_boot::backup::synced_copy)
+}
+
+pub fn legacy_imported(data_dir: &std::path::Path) -> bool {
+    crate::prefs_boot::imported(data_dir)
+}
+
+pub fn legacy_values(data_dir: &std::path::Path, web: crate::webstorage::Entries) -> Option<crate::webstorage::Entries> {
+    crate::prefs_boot::legacy_values(data_dir, web)
+}
+
+pub fn import_legacy(core: &HostCore, entries: crate::webstorage::Entries) -> ImportStep {
+    let Some(prefs) = core.prefs() else { return ImportStep::Nothing };
+    crate::prefs_boot::import_entries(&prefs, &core.data_dir, entries)
+}
+
+pub fn migrate_bridges(core: &Arc<HostCore>) {
+    core.migrate_bridges();
+}
+
+pub fn port_free(port: u16) -> bool {
+    std::net::TcpListener::bind(("127.0.0.1", port)).is_ok()
+}
+
 pub fn vm(core: &HostCore) -> Arc<VmHandle> {
     core.vm()
 }

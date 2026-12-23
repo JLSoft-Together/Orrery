@@ -31770,6 +31770,20 @@
         }
       }
     },
+    "firstRun.backupFailed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Orrery could not back up your data before its first start, so it stopped and changed nothing. Reason: %1$@. Folder: %2$@. Fix this, then open Orrery again." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Orrery chưa sao lưu được dữ liệu trước lần mở đầu nên đã dừng, chưa đổi gì. Lý do: %1$@. Thư mục: %2$@. Sửa xong thì mở lại Orrery." } }
+      }
+    },
+    "firstRun.diskFull": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "The disk is full. Free some space for the backup of %@, then open Orrery again. Nothing was changed." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Ổ đĩa đã đầy. Dọn bớt chỗ để sao lưu %@ rồi mở lại Orrery. Chưa có gì bị đổi." } }
+      }
+    },
     "font.system": {
       "extractionState": "manual",
       "localizations": {

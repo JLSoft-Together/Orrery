@@ -1,36 +1,6 @@
 import Foundation
 @preconcurrency import OrreryFFI
 
-public enum CoreEnv {
-    public static let port = "4427"
-    public static let dataFolder = "ccm-native-dev"
-    public static let reserved: Set<String> = ["4317", "4419"]
-
-    public static func defaults(_ env: [String: String], appSupport: URL) -> [String: String] {
-        var out: [String: String] = [:]
-        if (env["CCM_DATA_DIR"] ?? "").isEmpty {
-            out["CCM_DATA_DIR"] = appSupport.appendingPathComponent(dataFolder, isDirectory: true).path
-        }
-        let asked = env["CCM_PORT"] ?? ""
-        if asked.isEmpty || reserved.contains(asked) { out["CCM_PORT"] = port }
-        return out
-    }
-
-    public static func apply(_ vars: [String: String]) {
-        for (k, v) in vars { setenv(k, v, 1) }
-    }
-
-    public static func applyDefaults() {
-        apply(processDefaults())
-    }
-
-    public static func processDefaults() -> [String: String] {
-        let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
-            ?? URL(fileURLWithPath: NSHomeDirectory()).appendingPathComponent("Library/Application Support")
-        return defaults(ProcessInfo.processInfo.environment, appSupport: base)
-    }
-}
-
 public final class CoreHost: Sendable {
     public let handle: CoreHandle
 
@@ -56,6 +26,14 @@ public final class CoreHost: Sendable {
         } catch {
             throw CoreBootError(error)
         }
+    }
+
+    public func importLegacy(_ values: [String: String]) -> LegacyImportDto {
+        handle.importLegacy(values: values)
+    }
+
+    public func migrateBridges() {
+        handle.migrateBridges()
     }
 
     public func shutdown() {

@@ -71,6 +71,7 @@
 | Việc | Bắt đầu ở |
 |---|---|
 | App mac | `.code_index/mac.md`, `mac-kit.md`, `mac-core.md`, `mac-views.md`, `mac-tools.md`; `mac-agent-tools.md` (ghi chú, quyền, extension, hook, MCP, handoff, chip chờ limit, prompt trùng); `mac-settings-setup.md` (account, Telegram, ghép điện thoại, push, link chia sẻ, relay, gửi APK, khôi phục backup, báo lỗi, quyền thư mục, bridge statusline / hooks); push / stash / lịch sử file: `mac-git-write.md`; checkpoint / blame / so ảnh: `mac-git-checkpoint.md`; PR / CI / issue / worktree: `mac-git-remote.md`; Disk: `mac-disk.md`; Run M5 (config, build, release, cài APK): `mac-run.md` |
+| App mac bản phát hành: danh tính Dev / Real, sao lưu lần đầu, nhập cài đặt 4.1, bridge | `apps/mac/Sources/AppShell/AppController+FirstRun.swift`, `OrreryBridge/CoreEnv.swift` (`mac-first-run.md`) |
 | Gate nhanh theo diff | `scripts/qa-fast.mjs` (`npm run qa`), map `E2E_MAP` trong file đó |
 | Gate điện thoại, fixture giả | `scripts/qa-remote.mjs`, `scripts/demo-fixture.mjs` |
 | Nguồn dữ liệu, ngoại lệ đã duyệt | `docs/claude-code-integration.md`, `docs/codex-integration.md`, `docs/core-principle.md` |

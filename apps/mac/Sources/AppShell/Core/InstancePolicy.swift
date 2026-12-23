@@ -42,8 +42,18 @@ public enum InstancePolicy {
         }
     }
 
-    public static func legacyRunning(_ bundles: [String?]) -> Bool {
-        bundles.contains(legacyBundle)
+    struct RunningApp: Equatable, Sendable {
+        var pid: Int32
+        var bundle: String?
+        var native: Bool
+    }
+
+    static func legacyRunning(_ apps: [RunningApp], own: Int32) -> Bool {
+        apps.contains { $0.bundle == legacyBundle && $0.pid != own && !$0.native }
+    }
+
+    static func isNative(info: [String: Any]?) -> Bool {
+        info?["OrreryFullVersion"] != nil
     }
 
     public static func shouldAcquire(env: [String: String], core: Bool) -> Bool {

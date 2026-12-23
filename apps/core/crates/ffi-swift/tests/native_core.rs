@@ -197,6 +197,7 @@ fn instance_req(dir: &std::path::Path, channel: &str, args: &[&str]) -> Instance
         version: "5.0.0".into(),
         args: args.iter().map(|a| a.to_string()).collect(),
         legacy_running: false,
+        hold_legacy_socket: false,
     }
 }
 

@@ -131,7 +131,10 @@ struct CheckpointBody: View {
             if model.scope == .turn {
                 KitButton(L.s("git.m2b.cp.hunks"), icon: .diff, variant: .ghost, disabled: model.busy || f.status == "D", id: "cp.hunks.\(f.path)") { Task { await model.openDiff(f.path) } }
             } else {
-                KitButton(L.s("git.m2b.cp.restore"), icon: .discard, variant: .danger, disabled: model.busy, id: "cp.restore.\(f.path)") { Task { await model.restore(f.path) } }
+                if f.status == "M" {
+                    KitButton(L.s("git.m2b.cp.hunks"), icon: .diff, variant: .ghost, disabled: model.busy, id: "cp.hunks.\(f.path)") { Task { await model.openDiff(f.path) } }.fixedSize()
+                }
+                KitButton(L.s("git.m2b.cp.restore"), icon: .discard, variant: .danger, disabled: model.busy, id: "cp.restore.\(f.path)") { Task { await model.restore(f.path) } }.fixedSize()
             }
         }
     }
@@ -156,7 +159,7 @@ struct CheckpointBody: View {
                 if line.tone == .hunk {
                     HStack {
                         Spacer(minLength: Space.sm)
-                        KitButton(L.s("git.m2b.cp.revertHunk"), icon: .discard, variant: .danger, disabled: model.busy || !diff.patch.canApply, id: "cp.revert.\(line.id / Self.hunkStride)") { Task { await model.revertHunk(line.id / Self.hunkStride) } }
+                        KitButton(L.s("git.m2b.cp.revertHunk"), icon: .discard, variant: .danger, disabled: model.busy || !model.canRevert, id: "cp.revert.\(line.id / Self.hunkStride)") { Task { await model.revertHunk(line.id / Self.hunkStride) } }
                     }
                     .padding(.horizontal, Space.md)
                     .padding(.vertical, Space.xxs)

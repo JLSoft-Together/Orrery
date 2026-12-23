@@ -16,7 +16,12 @@ extension AppModel {
         wireAccounts()
         wireShare()
         settings.devicesPanel = { AnyView(DevicesPanel(model: model, embedded: true)) }
-        model.onConnectPhone = { [weak self] in self?.openSettings("remote") }
+        model.onConnectPhone = { [weak self] in self?.openConnectSheet(.pairPhone) }
+        settings.onPairDevice = { [weak self] in
+            self?.closeSettings()
+            self?.perform(.devices)
+            self?.devices.addOpen = true
+        }
         model.onTool = { [weak self] tool, row in
             guard let self, self.overlay == nil, let session = self.devices.makeToolSession(tool, row) else { return }
             self.overlay = .deviceTool(session)

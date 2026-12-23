@@ -43,24 +43,124 @@ final class SetupSceneTests: XCTestCase {
         }
     }
 
-    func testTelegramPairing() async {
-        let state: JSONValue = .object([
-            "configured": .bool(true), "bot": .string("DemoBot"), "enabled": .bool(true), "owner": .null,
-            "pairCode": .string("000000"), "pairUntil": .number((Self.now.timeIntervalSince1970 + 240) * 1000),
-            "routes": .array([.object(["project": .string("/work/demo"), "chatId": .string("-100"), "threadId": .number(7), "broken": .bool(false)])]),
-        ])
-        await SceneHarness.run(spec("setup-telegram", 680)) { _, _ in
-            let m = await model(.connect, ["ccm:telegram-state": state])
-            return SetGroup(L.s("set.tele.title")) { TelegramSection(model: m) }.padding(Space.xl)
+    private func sheetSpec(_ id: String, _ height: Int) -> SceneSpec {
+        SceneSpec(id: id, longText: true, width: 800, height: height, themes: [.orreryLight, .orreryDark])
+    }
+
+    func testConnectPage() async {
+        await SceneHarness.run(sheetSpec("connect-page", 720)) { _, _ in
+            let m = await model(.connect)
+            return SettingsContent(model: m)
         }
     }
 
-    func testPhones() async {
+    func testConnectPageNothingPaired() async {
+        let extra: [String: JSONValue] = [
+            "ccm:remote-status": .object(["enabled": .bool(false), "devices": .array([])]),
+            "ccm:telegram-state": .object(["configured": .bool(false)]),
+            "ccm:dev-snapshot": .object(["devices": .array([])]),
+            "ccm:gh-accounts": .object(["accounts": .array([])]),
+        ]
+        await SceneHarness.run(spec("connect-page-empty", 720)) { _, _ in
+            let m = await model(.connect, extra)
+            return SettingsContent(model: m)
+        }
+    }
+
+    private func pairScene(_ id: String, _ extra: [String: JSONValue] = [:], height: Int = 640, _ act: @escaping @MainActor (PairSheetModel) async -> Void = { _ in }) async {
         let start: JSONValue = .object(["qr": .string("FAKE-QR-FOR-SNAPSHOT"), "exp": .number(Self.now.timeIntervalSince1970 + 600)])
-        await SceneHarness.run(spec("setup-phones", 1300)) { _, _ in
-            let m = await model(.connect, ["ccm:remote-pair-start": start])
-            m.remote.startPairing()
-            await m.remote.pairing.settle()
+        let base: [String: JSONValue] = [
+            "ccm:remote-pair-start": start, "ccm:remote-pair-cancel": .bool(true), "ccm:remote-relay-status": .object(["state": .string("none")]),
+        ]
+        await SceneHarness.run(sheetSpec(id, height)) { _, _ in
+            let m = await model(.general, base.merging(extra) { _, b in b })
+            await m.pairSheet.open()
+            await m.pairSheet.pairing.settle()
+            await act(m.pairSheet)
+            await m.pairSheet.pairing.settle()
+            return PairPhoneSheet(sheet: m.pairSheet, dismiss: {})
+        }
+    }
+
+    func testPairSheetCode() async {
+        await pairScene("pair-code") { $0.aboutOpen = true }
+    }
+
+    func testPairSheetAccessOff() async {
+        await pairScene("pair-enable", ["ccm:remote-status": .object(["enabled": .bool(false), "devices": .array([])])])
+    }
+
+    func testPairSheetNoApp() async {
+        let install: JSONValue = .object(["ok": .bool(true), "page": .string("/apk"), "port": .number(4321), "addresses": .array([.string("192.168.1.5")]), "exp": .number(Self.now.timeIntervalSince1970 + 600)])
+        await pairScene("pair-noapp", ["ccm:remote-install": install]) { await $0.select(.noApp) }
+    }
+
+    func testPairSheetNoApk() async {
+        await pairScene("pair-noapk", ["ccm:remote-install": .object(["ok": .bool(false), "error": .string("apk")])]) { await $0.select(.noApp) }
+    }
+
+    func testPairSheetPickAccount() async {
+        let pick: JSONValue = .object(["ok": .bool(false), "code": .string("pick_account"), "accounts": .array([
+            .object(["id": .string("a1"), "name": .string("Demo")]), .object(["id": .string("a2"), "name": .string("Studio")]),
+        ])])
+        await pairScene("pair-accounts", ["ccm:remote-relay-quick": pick]) {
+            $0.askAway()
+            await $0.confirmAway()
+        }
+    }
+
+    func testPairSheetAskAway() async {
+        await pairScene("pair-ask-away") { $0.askAway() }
+    }
+
+    func testPairSheetPaired() async {
+        await pairScene("pair-done") { sheet in
+            sheet.pairing.seen(.object(["devices": .array([.object(["deviceId": .string("n"), "name": .string("Pixel 9"), "pairedAt": .number(5)])])]))
+        }
+    }
+
+    private func teleState(configured: Bool, owner: Bool = false, code: Bool = false, receiving: Bool = false) -> JSONValue {
+        .object([
+            "configured": .bool(configured), "bot": .string("DemoBot"), "enabled": .bool(true), "receiving": .bool(receiving),
+            "owner": owner ? .object(["name": .string("Demo")]) : .null,
+            "pairCode": code ? .string("000000") : .null, "pairUntil": code ? .number((Self.now.timeIntervalSince1970 + 240) * 1000) : .null,
+            "routes": .array(owner ? [.object(["project": .string("/work/demo"), "chatId": .string("-100"), "threadId": .number(7), "broken": .bool(false)])] : []),
+        ])
+    }
+
+    private func teleScene(_ id: String, _ state: JSONValue, height: Int = 560, _ act: @escaping @MainActor (SettingsModel) async -> Void = { _ in }) async {
+        await SceneHarness.run(sheetSpec(id, height)) { _, _ in
+            let m = await model(.general, ["ccm:telegram-state": state, "ccm:telegram-check-token": .object(["ok": .bool(true), "bot": .string("demo_bot")])])
+            m.doors.readClipboard = { "1234567890:FAKEFAKEFAKEFAKEFAKEFAKEFAKEFAKEFAKE" }
+            await m.teleSheet.open()
+            await act(m)
+            return TelegramSheet(model: m, sheet: m.teleSheet, dismiss: {})
+        }
+    }
+
+    func testTelegramWaiting() async {
+        await teleScene("tele-token", teleState(configured: false))
+    }
+
+    func testTelegramFound() async {
+        await teleScene("tele-found", teleState(configured: false)) { await $0.teleSheet.windowFocused() }
+    }
+
+    func testTelegramStart() async {
+        await teleScene("tele-start", teleState(configured: true, code: true))
+    }
+
+    func testTelegramDone() async {
+        await teleScene("tele-done", teleState(configured: true, owner: true, receiving: true))
+    }
+
+    func testTelegramMore() async {
+        await teleScene("tele-more", teleState(configured: true, owner: true), height: 720) { $0.teleSheet.more = true }
+    }
+
+    func testPhones() async {
+        await SceneHarness.run(spec("setup-phones", 900)) { _, _ in
+            let m = await model(.connect)
             return SetGroup(L.s("set2.group.remote")) { RemoteSection(model: m) }.padding(Space.xl)
         }
     }

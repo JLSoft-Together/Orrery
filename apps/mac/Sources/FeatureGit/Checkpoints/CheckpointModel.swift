@@ -12,6 +12,8 @@ public struct CheckpointFileDiff: Sendable, Equatable {
     public var loading = true
     public var tooLarge = false
     public var failed = false
+    public var live = false
+    public var hash: String?
     public var patch = DiffPatch(header: [], hunks: [])
 }
 
@@ -25,11 +27,11 @@ public final class CheckpointModel {
     public private(set) var error: String?
     public private(set) var picked: String?
     public private(set) var scope = CheckpointScope.since
-    public private(set) var files: [CheckpointFile] = []
+    public internal(set) var files: [CheckpointFile] = []
     public private(set) var filesLoading = false
     public private(set) var filesError: String?
-    public private(set) var diff: CheckpointFileDiff?
-    public private(set) var busy = false
+    public internal(set) var diff: CheckpointFileDiff?
+    public internal(set) var busy = false
     public var note: GitNote?
     public var askingToggle = false
     @ObservationIgnored public var prefer: String?
@@ -38,8 +40,8 @@ public final class CheckpointModel {
     @ObservationIgnored public var unsaved: (@MainActor (String) -> Bool)?
     @ObservationIgnored public var onChanged: (@MainActor () async -> Void)?
     @ObservationIgnored private var listToken = 0
-    @ObservationIgnored private var filesToken = 0
-    @ObservationIgnored private var diffToken = 0
+    @ObservationIgnored var filesToken = 0
+    @ObservationIgnored var diffToken = 0
     @ObservationIgnored private(set) var closed = false
 
     public init(core: CoreRepo) {
@@ -47,6 +49,11 @@ public final class CheckpointModel {
     }
 
     public var pair: CheckpointPair? { picked.flatMap { CheckpointPair.turn(list, id: $0) } }
+
+    public var canRevert: Bool {
+        guard let diff, !diff.loading, diff.patch.canApply else { return false }
+        return !diff.live || diff.hash != nil
+    }
 
     var own: Checkpoint? { prefer.flatMap { id in list.first { CheckpointLabel.parse($0.label).terminalId == id } } }
     var foreign: Bool { prefer != nil && !loading && !list.isEmpty && own == nil }
@@ -147,60 +154,6 @@ public final class CheckpointModel {
         }
     }
 
-    public func openDiff(_ path: String) async {
-        guard scope == .turn, let pair else { return }
-        diffToken += 1
-        let mine = diffToken
-        note = nil
-        diff = CheckpointFileDiff(path: path)
-        let req: [String: JSONValue] = ["root": .string(root), "from": .string(pair.before.id), "to": .string(pair.after.id), "path": .string(path)]
-        let reply = CoreRepo.settled(await core.call("ccm:cp-file-diff", [.object(req)]))
-        guard mine == diffToken, diff?.path == path else { return }
-        diff?.loading = false
-        switch reply {
-        case .success(let v):
-            if v["tooLarge"]?.bool == true {
-                diff?.tooLarge = true
-            } else {
-                diff?.patch = DiffPatch.parse(v["text"]?.string ?? "")
-            }
-        case .failure(let e):
-            diff?.failed = true
-            note = GitNote(text: Self.errorText(e), error: true)
-        }
-    }
-
-    public func closeDiff() {
-        diffToken += 1
-        diff = nil
-    }
-
-    private func held(_ path: String) -> Bool {
-        guard let unsaved, unsaved(root + "/" + path) else { return false }
-        note = GitNote(text: L.s("git.m2.unsaved"), error: true)
-        return true
-    }
-
-    public func revertHunk(_ index: Int) async {
-        guard !busy, scope == .turn, let open = diff, !open.loading, let patch = open.patch.patch(hunk: index) else { return }
-        note = nil
-        if held(open.path) { return }
-        busy = true
-        let req: [String: JSONValue] = ["root": .string(root), "path": .string(open.path), "patch": .string(patch)]
-        let reply = CoreRepo.settled(await core.call("ccm:cp-revert-hunk", [.object(req)]))
-        busy = false
-        switch reply {
-        case .success:
-            if diff?.path == open.path, diff?.patch == open.patch { diff?.patch.hunks.remove(at: index) }
-            note = GitNote(text: L.s("git.m2b.cp.hunkReverted"), error: false)
-            await onChanged?()
-            await reloadList()
-        case .failure(let e):
-            if e.cancelled { return }
-            note = GitNote(text: e.code == "stale" ? L.s("git.m2b.cp.hunkStale") : Self.errorText(e), error: true)
-        }
-    }
-
     public func restore(_ path: String) async {
         guard !busy, scope == .since, let id = picked, files.contains(where: { $0.path == path }) else { return }
         note = nil
@@ -219,7 +172,7 @@ public final class CheckpointModel {
         }
     }
 
-    private func reloadList() async {
+    func reloadList() async {
         listToken += 1
         let mine = listToken
         let reply = await fetch()

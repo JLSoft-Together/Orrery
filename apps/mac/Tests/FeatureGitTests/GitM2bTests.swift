@@ -104,6 +104,66 @@ final class GitM2bTests: XCTestCase {
         XCTAssertEqual(model.diff?.patch.hunks.first?.last, "+two")
     }
 
+    private func live(_ hash: String) -> JSONValue {
+        .object(["ok": .bool(true), "text": .string("--- a/x\n+++ b/x\n@@ -1 +1 @@\n-a\n+b\n"), "tooLarge": .bool(false), "hash": .string(hash)])
+    }
+
+    private func liveModel(_ revert: JSONValue) async -> (CheckpointModel, GatedChannels) {
+        let channels = GatedChannels(["ccm:cp-state": cpState, "ccm:cp-diff": files("x"), "ccm:cp-file-diff": live("h1"), "ccm:cp-revert-hunk": revert])
+        let model = CheckpointModel(core: CoreRepo(channels: channels, cwd: "/r"))
+        await model.load()
+        await model.openDiff("x")
+        return (model, channels)
+    }
+
+    func testWorktreeHunkRevertSendsTheHashAndReloads() async {
+        let (model, channels) = await liveModel(.object(["ok": .bool(true)]))
+        XCTAssertEqual(channels.args("ccm:cp-file-diff").first?.first?["to"]?.string, "worktree")
+        XCTAssertEqual(channels.args("ccm:cp-file-diff").first?.first?["from"]?.string, "a1")
+        XCTAssertEqual(model.diff?.hash, "h1")
+        channels.set("ccm:cp-file-diff", live("h2"))
+        await model.revertHunk(0)
+        XCTAssertEqual(channels.args("ccm:cp-revert-hunk").first?.first?["expectHash"]?.string, "h1")
+        XCTAssertEqual(model.diff?.hash, "h2")
+        XCTAssertEqual(channels.args("ccm:cp-file-diff").count, 2)
+        XCTAssertEqual(model.note?.text, L.s("git.m2b.cp.hunkReverted"))
+    }
+
+    func testChangedFileReloadsTheHunksAndSaysSo() async {
+        let (model, channels) = await liveModel(.object(["ok": .bool(false), "error": .string("changed")]))
+        channels.set("ccm:cp-file-diff", live("h2"))
+        await model.revertHunk(0)
+        XCTAssertEqual(model.note?.text, L.s("git.m2b.cp.hunkChanged"))
+        XCTAssertEqual(model.note?.error, true)
+        XCTAssertEqual(model.diff?.hash, "h2")
+        XCTAssertFalse(model.busy)
+    }
+
+    func testWorktreeHunkWithoutAHashCannotBeReverted() async {
+        let channels = GatedChannels(["ccm:cp-state": cpState, "ccm:cp-diff": files("x"), "ccm:cp-file-diff": .object(["ok": .bool(true), "text": .string("@@ -1 +1 @@\n-a\n+b\n")])])
+        let model = CheckpointModel(core: CoreRepo(channels: channels, cwd: "/r"))
+        await model.load()
+        await model.openDiff("x")
+        XCTAssertFalse(model.canRevert)
+        await model.revertHunk(0)
+        XCTAssertTrue(channels.args("ccm:cp-revert-hunk").isEmpty)
+    }
+
+    func testLateRevertReplyAfterLeavingTheHunksIsDropped() async {
+        let channels = GatedChannels(["ccm:cp-state": cpState, "ccm:cp-diff": files("x"), "ccm:cp-file-diff": live("h1")], held: ["ccm:cp-revert-hunk"])
+        let model = CheckpointModel(core: CoreRepo(channels: channels, cwd: "/r"))
+        await model.load()
+        await model.openDiff("x")
+        let slow = Task { await model.revertHunk(0) }
+        for _ in 0..<2000 where channels.args("ccm:cp-revert-hunk").isEmpty { try? await Task.sleep(for: .milliseconds(5)) }
+        model.closeDiff()
+        await channels.answer({ _ in true }, .object(["ok": .bool(false), "error": .string("changed")]))
+        await slow.value
+        XCTAssertNil(model.diff)
+        XCTAssertNil(model.note)
+        XCTAssertEqual(channels.args("ccm:cp-file-diff").count, 1)
+    }
+
     func testFailuresKeepStateAndToggleNeedsAnAnswer() async {
         let channels = GatedChannels(["ccm:cp-state": .object(["ok": .bool(false), "error": .string("failed")])])
         let model = CheckpointModel(core: CoreRepo(channels: channels, cwd: "/r"))

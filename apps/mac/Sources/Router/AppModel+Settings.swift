@@ -13,6 +13,12 @@ extension AppModel {
         page = .settings
     }
 
+    public func openConnectSheet(_ dialog: SettingsDialog) {
+        if compact { compact = false }
+        overlay = nil
+        settings.open(dialog)
+    }
+
     public func closeSettings() {
         guard page == .settings else { return }
         settings.query = ""

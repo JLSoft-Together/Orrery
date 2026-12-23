@@ -33,6 +33,7 @@ public final class PhonePairing {
 
     public private(set) var phase: PairPhase = .idle
     public private(set) var left = 0
+    public private(set) var relayOn = false
     @ObservationIgnored var hub: ChannelHub?
     @ObservationIgnored var now: () -> Date = { Date() }
     @ObservationIgnored private var ticket = 0
@@ -71,18 +72,18 @@ public final class PhonePairing {
 
     func settle() async { await queue?.value }
 
-    public func begin(from status: JSONValue?) {
+    public func begin(from status: JSONValue?, role: PhoneRole = .full) {
         guard !running else { return }
         ticket += 1
         let mine = ticket
         known = Set(Self.keys(status).keys)
         phase = .starting
-        enqueue { [weak self] in await self?.open(mine) }
+        enqueue { [weak self] in await self?.open(mine, role) }
     }
 
-    private func open(_ mine: Int) async {
+    private func open(_ mine: Int, _ role: PhoneRole) async {
         guard mine == ticket else { return }
-        let reply = await hub?.call(Self.start, [.object([:])]) ?? .failure(.offline)
+        let reply = await hub?.call(Self.start, [.object(["role": .string(role.rawValue)])]) ?? .failure(.offline)
         guard case .success(let v) = reply, let qr = v["qr"]?.string, !qr.isEmpty, let exp = v["exp"]?.number else {
             if mine == ticket { finish(.ended(.failed)) }
             if case .success(let v) = reply, v != .null { await closeSlot() }
@@ -92,6 +93,7 @@ public final class PhonePairing {
             await closeSlot()
             return
         }
+        relayOn = v["relay"]?.bool ?? false
         deadline = exp
         left = remaining
         guard left > 0 else {

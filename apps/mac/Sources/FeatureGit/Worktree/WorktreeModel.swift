@@ -125,7 +125,7 @@ public final class WorktreeModel {
             cross = nil
             return
         }
-        let next = WorktreeCrossModel(repo: repo, channels: channels, git: git)
+        let next = WorktreeCrossModel(repo: repo, channels: channels, git: git, undoStore: .shared)
         next.sessions = sessions
         next.unsaved = unsaved
         next.mask = mask

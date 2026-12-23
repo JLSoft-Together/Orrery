@@ -84,6 +84,8 @@ public struct SettingsEntry: Sendable, Equatable, Identifiable {
 public enum SettingsRegistry {
     public static var index: [SettingsEntry] { SettingsIndex.entries }
 
+    public static let manageIds: Set<String> = ["phone", "remote", "remoteDevices", "remoteLog", "remoteTrust"]
+
     public static func entry(_ id: String) -> SettingsEntry? {
         index.first { $0.id == id }
     }

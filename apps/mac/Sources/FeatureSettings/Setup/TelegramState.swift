@@ -36,15 +36,22 @@ public struct TeleRoute: Sendable, Equatable, Identifiable {
     }
 }
 
+public struct TeleTopic: Sendable, Equatable, Identifiable {
+    public var id: Int
+    public var name: String
+}
+
 public struct TeleChat: Sendable, Equatable, Identifiable {
     public var id: String
     public var title: String
     public var ready: Bool
+    public var topics: [TeleTopic] = []
 
     public static func forums(_ v: JSONValue) -> [TeleChat] {
         (v["chats"]?.array ?? []).compactMap { c in
             guard c["isForum"]?.bool == true, let id = c["chatId"]?.string else { return nil }
-            return TeleChat(id: id, title: c["title"]?.string ?? id, ready: c["botAdmin"]?.bool == true && c["canManageTopics"]?.bool == true)
+            let topics = (c["topics"]?.array ?? []).compactMap { t in t["threadId"]?.int.map { TeleTopic(id: $0, name: t["name"]?.string ?? "#\($0)") } }
+            return TeleChat(id: id, title: c["title"]?.string ?? id, ready: c["botAdmin"]?.bool == true && c["canManageTopics"]?.bool == true, topics: topics)
         }
     }
 }

@@ -31,11 +31,16 @@ public final class ProjectNotesModel {
     public var tooLarge: Bool { draft.utf8.count > Self.maxBytes }
     public var canSave: Bool { dirty && !conflict && !saving && !tooLarge }
 
-    private func read() async -> Result<String, ToolFail> {
+    private struct Saved {
+        var text: String
+        var mtime: Double?
+    }
+
+    private func read() async -> Result<Saved, ToolFail> {
         let reply = await hub.call("ccm:notes-read", [.string(root)])
         if let f = ToolFail.of(reply) { return .failure(f) }
         guard case .success(let v) = reply, let text = v["text"]?.string else { return .failure(ToolFail(code: "failed")) }
-        return .success(text)
+        return .success(Saved(text: text, mtime: v["mtimeMs"]?.number))
     }
 
     public func refresh() async {
@@ -47,9 +52,9 @@ public final class ProjectNotesModel {
         switch result {
         case .failure(let f):
             fail = f
-        case .success(let text):
+        case .success(let saved):
             fail = nil
-            adopt(text)
+            adopt(saved.text)
         }
     }
 
@@ -98,25 +103,48 @@ public final class ProjectNotesModel {
         seq += 1
         defer { saving = false }
         let text = draft
+        var mtime: Double?
         switch await read() {
         case .failure(let f):
             fail = f
             return
         case .success(let now):
-            if now != expecting && now != text {
-                disk = now
+            if now.text != expecting && now.text != text {
+                disk = now.text
                 conflict = true
                 return
             }
+            mtime = now.mtime
         }
-        let reply = await hub.call("ccm:notes-write", [.object(["root": .string(root), "text": .string(text)])])
+        var req: [String: JSONValue] = ["root": .string(root), "text": .string(text)]
+        if let mtime { req["expectedMtime"] = .number(mtime) }
+        let reply = await hub.call("ccm:notes-write", [.object(req)])
         if let f = ToolFail.of(reply) {
-            fail = f
+            if f.code == "conflict" { await lost(to: text) } else { fail = f }
             return
         }
+        saved(text)
+    }
+
+    private func saved(_ text: String) {
         base = text
         disk = text
         conflict = false
         fail = nil
+    }
+
+    private func lost(to text: String) async {
+        switch await read() {
+        case .failure(let f):
+            fail = f
+        case .success(let now):
+            if now.text == text {
+                saved(text)
+            } else {
+                disk = now.text
+                conflict = true
+                fail = nil
+            }
+        }
     }
 }

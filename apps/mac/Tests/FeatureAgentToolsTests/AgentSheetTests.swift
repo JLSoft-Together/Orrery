@@ -88,6 +88,57 @@ final class AgentSheetTests: XCTestCase {
         XCTAssertFalse(m.dirty)
     }
 
+    private func notes(_ write: String) async -> (ProjectNotesModel, FakeChannels) {
+        let f = fake(["ccm:notes-read": #"{"ok":true,"text":"a","mtimeMs":1234567890123.5}"#, "ccm:notes-write": write])
+        let m = ProjectNotesModel(root: "/p", hub: ChannelHub(channels: f))
+        await m.refresh()
+        m.draft = "mine"
+        return (m, f)
+    }
+
+    func testNotesSendTheMtimeTheyRead() async {
+        let (m, f) = await notes(#"{"ok":true,"mtimeMs":2}"#)
+        await m.save()
+        XCTAssertEqual(written(f, "ccm:notes-write").first?.first?["expectedMtime"], .number(1234567890123.5))
+        XCTAssertFalse(m.dirty)
+    }
+
+    func testNotesConflictFromTheCoreKeepsTheTypedText() async {
+        let (m, f) = await notes(#"{"ok":false,"error":"conflict"}"#)
+        let held = HeldChannels(f, hold: ["ccm:notes-write"])
+        let model = ProjectNotesModel(root: "/p", hub: ChannelHub(channels: held))
+        await model.refresh()
+        model.draft = "mine"
+        let task = Task { await model.save() }
+        await wait { held.pending == 1 }
+        f.set("ccm:notes-read", json(#"{"ok":true,"text":"theirs","mtimeMs":9}"#))
+        held.release()
+        await task.value
+        XCTAssertTrue(model.conflict)
+        XCTAssertEqual(model.draft, "mine")
+        XCTAssertEqual(model.disk, "theirs")
+        XCTAssertNil(model.fail)
+        f.set("ccm:notes-write", json(#"{"ok":true}"#))
+        model.askOverwrite()
+        await model.confirmed()
+        XCTAssertEqual(written(f, "ccm:notes-write").last?.first?["expectedMtime"], .number(9))
+        XCTAssertFalse(model.conflict)
+        XCTAssertFalse(model.dirty)
+        XCTAssertEqual(m.draft, "mine")
+    }
+
+    func testNotesConflictCanLoadTheNewVersion() async {
+        let (m, f) = await notes(#"{"ok":false,"error":"conflict"}"#)
+        await m.save()
+        XCTAssertTrue(m.conflict)
+        f.set("ccm:notes-read", json(#"{"ok":true,"text":"theirs","mtimeMs":9}"#))
+        m.askReload()
+        XCTAssertEqual(m.confirm, .reload)
+        await m.confirmed()
+        XCTAssertEqual(m.draft, "theirs")
+        XCTAssertFalse(m.conflict)
+    }
+
     func testNotesRefreshAdoptsCleanButNotDirtyAndReadErrorNeverWrites() async {
         let f = fake(["ccm:notes-read": #"{"ok":false,"error":"too-large"}"#])
         let m = ProjectNotesModel(root: "/p", hub: ChannelHub(channels: f))

@@ -75,7 +75,7 @@ public struct SettingsContent: View {
             .frame(maxWidth: .infinity)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .overlay { RemoteAskCard(remote: model.remote) }
+        .overlay { if model.dialog != .pairPhone { RemoteAskCard(remote: model.remote) } }
         .overlay { RecoveryOverlays(model: model) }
         .onDisappear { model.leaveSetup(model.page) }
         .onAppear { model.reload() }

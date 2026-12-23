@@ -11,7 +11,6 @@ struct RemoteSection: View {
         SetupGate(store: model.channels, channel: "ccm:remote-status", rows: 5) {
             SetupNoteLine(desk: remote.desk)
             status(RemoteStatus(remote.statusJSON))
-            PhonePairView(remote: remote)
             PhoneList(remote: remote, flash: model.flash == "remoteDevices")
             RemoteAccess(remote: remote, store: model.channels, flash: model.flash)
         }
@@ -68,41 +67,6 @@ struct RemoteAskCard: View {
         case .sendApk(_, let name): (L.f("m4b.apk.sendTitle", name), L.s("m4b.apk.sendBody"), L.s("m4b.apk.send"))
         case .removePush: (L.s("m4b.push.removeTitle"), L.s("m4b.push.removeBody"), L.s("m4b.push.remove"))
         }
-    }
-}
-
-struct PhonePairView: View {
-    let remote: RemoteModel
-
-    var body: some View {
-        let pair = remote.pairing
-        SettingsRow(L.s("m4.remote.qr.title"), detail: remote.canPair ? nil : L.s("m4.remote.qr.off")) {
-            if pair.running {
-                KitButton(L.s("m4.remote.qr.stop"), icon: .stop, id: "remote-pair-stop") { pair.stop() }
-            } else {
-                KitButton(L.s("m4.remote.qr.make"), icon: .phone, variant: .primary, disabled: !remote.canPair, id: "remote-pair-start") { remote.startPairing() }
-            }
-        }
-        switch pair.phase {
-        case .idle: EmptyView()
-        case .starting: InlineNote(L.s("m4.remote.qr.starting"), tone: .tertiary, icon: .connecting).padding(.vertical, Space.md)
-        case .showing(let qr): code(qr, left: pair.left)
-        case .linking: InlineNote(L.s("m4.remote.qr.linking"), tone: .status(.waiting), icon: .waiting).padding(.vertical, Space.md)
-        case .paired(let name): InlineNote(L.f("m4.remote.qr.pairedName", name), tone: .status(.done), icon: .done).padding(.vertical, Space.md)
-        case .ended(let why): InlineNote(L.s(why.key), tone: .status(.error), icon: .error).padding(.vertical, Space.md)
-        }
-    }
-
-    private func code(_ qr: String, left: Int) -> some View {
-        VStack(spacing: Space.md) {
-            KitQR(qr, name: "phone-pair", fixedContrast: true)
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel(L.s("m4.remote.qr.alt"))
-            KitText(L.s("m4.remote.qr.scan"), .small, tone: .secondary, lines: 2)
-            Chip(L.f("m4.remote.qr.left", SetupText.clock(left)), icon: .waiting, tone: .status(.waiting))
-        }
-        .frame(maxWidth: .infinity)
-        .padding(.vertical, Space.lg)
     }
 }
 

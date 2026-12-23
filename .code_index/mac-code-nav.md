@@ -10,13 +10,15 @@ Theo `apps/win/src/features/{files,compare}`. Cột cây của pane Files có 4 
 | `FeatureFiles/Model/DocPreview.swift` | Markdown (FFI `kit_markdown_layout`), cây JSON giữ thứ tự key, chỉ mở link http(s) |
 | `FeatureFiles/Model/TextCompareModel.swift` | so 2 đoạn chữ qua `FileRules.draftDiff`, max 512 KB / 10.000 dòng |
 | `FeatureFiles/Views/{NavColumn,PreviewViews,TextCompareDialog}.swift` | UI |
-| `FeatureGit/Worktree/{WorktreeCrossModel,WorktreeCrossView}.swift` | so 2 worktree (`wt-diff`, `wt-file-diff`, `wt-take`), mở từ dialog Worktree |
+| `FeatureGit/Worktree/{WorktreeCrossModel,WorktreeCrossView}.swift` | so 2 worktree (`wt-diff`, `wt-file-diff`, `wt-take`, `wt-take-undo`), mở từ dialog Worktree |
 | `Router/AppModel+CodeNav.swift` | 4 lệnh trong Cmd+K, overlay `.textCompare` |
 
 ## Bất biến
 
 - `wt-take`: core hỏi confirm (tên tệp, nhánh nguồn, checkout đích), app không hỏi thêm. Core từ chối khi tệp đích chưa commit (`dirty`) nên bản cũ còn trong HEAD.
 - Trước `wt-take`: chặn chữ chưa lưu ở pane Files, tải lại worktree + diff, khác thì `stale`.
+- File `D`: nút "Xoá ở {branch}" gửi `delete: true`; core hỏi (`take` / `takedelete`), app không hỏi thêm.
+- Hoàn tác: `undos[(dir đích, path)]` giữ token trong `CrossUndoStore.shared` (còn tới khi thoát app, đóng rồi mở lại phần so sánh vẫn còn); `changed` giữ nút, `expired` / `stale` / thành công bỏ. Đang lấy thì khoá chọn worktree / file; reply của cặp cũ chỉ lưu undo, không đổi màn.
 - Regex định nghĩa phải là ERE (`git grep -E`): `(?:` và `\b` kiểu `declaration_query` của core lỗi với git trên mac.
 - `ccm:search` không có channel huỷ: Dừng chỉ bỏ kết quả, lệnh sau mới huỷ lệnh trước trong core.
 - Reply cũ bị bỏ theo `token` / `outlineToken` / `jumpToken` / `listToken` / `patchToken`.
@@ -26,4 +28,4 @@ Cây YAML: `editor_yaml_tree` (`ffi-swift/src/files_ffi.rs`) đổi sang JSON gi
 
 Chưa có: quick open mới.
 
-Test: `FeatureFilesTests/NavigateTests`, `FeatureGitTests/WorktreeCrossTests`, `AppShellTests/CodeNavCoreLiveTests` (core thật, repo tạm), scene `files-find`, `git-wt-compare`.
+Test: `FeatureFilesTests/NavigateTests`, `FeatureGitTests/WorktreeCrossTests`, `AppShellTests/CodeNavCoreLiveTests` (core thật, repo tạm), scene `files-find`, `git-wt-compare`, `git-worktree-take-undo`.

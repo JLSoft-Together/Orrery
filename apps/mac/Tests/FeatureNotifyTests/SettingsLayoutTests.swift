@@ -20,7 +20,7 @@ final class SettingsLayoutTests: XCTestCase {
         }
         XCTAssertTrue(SettingsRegistry.advancedIds(.shortcuts).isEmpty)
         XCTAssertEqual(Set(SettingsRegistry.advancedIds(.appearance)), ["motion", "clearTerm", "stars", "starsPanels", "footerSys"])
-        XCTAssertEqual(SettingsRegistry.advancedIds(.connect), ["github"])
+        XCTAssertEqual(SettingsRegistry.advancedIds(.connect), ["devices", "deviceAgentInput", "github"])
     }
 
     func testNoSettingListedTwice() {

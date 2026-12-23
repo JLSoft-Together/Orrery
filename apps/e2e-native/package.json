@@ -4,7 +4,7 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "test": "node --test lib perf fixtures",
+    "test": "node --test \"lib/**/*.test.mjs\" \"perf/**/*.test.mjs\" \"fixtures/**/*.test.mjs\"",
     "e2e": "node run.mjs"
   }
 }

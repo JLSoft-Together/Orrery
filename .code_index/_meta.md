@@ -38,3 +38,4 @@
 - 2026-12-23 W11: updater native nhận chỉ sha256 khi kênh không có khoá (có khoá vẫn cần chữ ký + sha), `update.env.signed`, mảnh feed chỉ ghi `signature` khi đã ký, `buildKeyEnv`; host-core-update.md, dist-native.md
 - 2026-12-23 G2b: exe release GUI subsystem (`main.rs`), VERSIONINFO theo `core/version.json` (`build_version.rs`), test `console_spawn.rs` chặn spawn thiếu `CREATE_NO_WINDOW`; win-window.md
 - 2026-12-23 Open in Orrery (ngoại lệ 18): `host-core/src/adopt` (kênh `ccm:session-adopt`, 451 kênh), `core-procs/src/stop.rs`, Telegram `oa/oy/on`, phone `session.adopt` (chat+), win rail / header / Inbox / toast / banner (`vm/adopt.rs`, `app/root_adopt.rs`); host-core.md, win-rail.md
+- 2026-12-23 Open in Orrery phone Flutter (P1): `apps/mobile/lib/ui/adopt/` (tag "Ngoài Orrery" + nút "Mở trong Orrery" role chat / full, sheet xác nhận theo plan, tiến độ + Huỷ); mobile.md

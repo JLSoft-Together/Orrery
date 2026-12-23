@@ -4,6 +4,7 @@ import '../kit/kit.dart';
 import '../model/workspace_model.dart';
 import '../theme/orrery_shape.dart';
 import '../widgets/common.dart';
+import '../adopt/adopt_sheet.dart';
 import 'monitor_model.dart';
 import 'since_text.dart';
 
@@ -21,11 +22,15 @@ class SessionCard extends StatelessWidget {
     required this.session,
     required this.onTap,
     required this.onLongPress,
+    this.external = false,
+    this.onAdopt,
   });
 
   final MonitorSession session;
   final VoidCallback onTap;
   final VoidCallback onLongPress;
+  final bool external;
+  final VoidCallback? onAdopt;
 
   String? get _strip {
     if (session.rail == RailState.asked && session.waitingFor != null) {
@@ -73,6 +78,14 @@ class SessionCard extends StatelessWidget {
                         color: c.ink,
                       ),
                     ),
+                    if (external)
+                      const Padding(
+                        padding: EdgeInsets.only(top: 4),
+                        child: Align(
+                          alignment: Alignment.centerLeft,
+                          child: ExternalTag(),
+                        ),
+                      ),
                     if (session.branch != null)
                       Row(
                         children: [
@@ -140,6 +153,14 @@ class SessionCard extends StatelessWidget {
                     ),
                   ),
           ),
+          if (onAdopt != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 10),
+              child: AdoptButton(
+                terminalId: session.terminalId,
+                onTap: onAdopt!,
+              ),
+            ),
         ],
       ),
     );
@@ -153,12 +174,14 @@ class SessionRow extends StatelessWidget {
     required this.first,
     required this.onTap,
     required this.onLongPress,
+    this.external = false,
   });
 
   final MonitorSession session;
   final bool first;
   final VoidCallback onTap;
   final VoidCallback onLongPress;
+  final bool external;
 
   @override
   Widget build(BuildContext context) {
@@ -217,6 +240,10 @@ class SessionRow extends StatelessWidget {
                   ],
                 ),
               ),
+              if (external) ...[
+                const SizedBox(width: 8),
+                const ExternalTag(),
+              ],
               const SizedBox(width: 8),
               SinceText(since: session.statusSince),
             ],

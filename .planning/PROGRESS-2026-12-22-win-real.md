@@ -227,6 +227,7 @@ Kiểm: `cargo test --locked -j 4` trong `apps/win` pass hết (lib 1441, suite 
 - Telegram: nút `oa` trên tin báo của session ngoài, hỏi Có / Không (`oy` / `on`), host method mới `telegram.adopt` (DIRECT 34).
 - Phone: lệnh viewer `session.adopt` (role `chat`, `full`; NEEDS 84, SPECS 47). App Android / PWA chưa có nút.
 - Win: rail (nhãn "Ngoài Orrery", nút khi hover hoặc khi đang chờ chủ nhân, menu chuột phải), header pane session, Inbox, toast OS (action thứ 2 `orrery://adopt/<machine>/<id>`), hộp xác nhận theo plan (rảnh / bận / đang hỏi / đã thoát), banner chờ có Huỷ, i18n `i18n/x7`.
+- Phone Flutter (`apps/mobile`, P1): tag "Ngoài Orrery" + nút "Mở trong Orrery" trên thẻ Monitor và trang chi tiết session (chỉ role chat / full); sheet xác nhận theo plan idle / busy / asking / gone; `start` rồi `confirm` kèm `stamp`; tiến độ bằng `wait` 8 s; Huỷ gửi `cancel`. `flutter analyze` sạch, `flutter test` 1032 pass (14 test mới `test/adopt_test.dart`). Contract thiếu: điện thoại không nhận event `external` / `flow`, nên app gọi `list` khi status terminal đổi.
 
 ## Quyết định chủ nhân
 

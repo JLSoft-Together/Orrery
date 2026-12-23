@@ -5191,6 +5191,210 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This phone\'s role does not allow this action'**
   String get errRoleDenied;
+
+  /// No description provided for @adoptTag.
+  ///
+  /// In en, this message translates to:
+  /// **'Outside Orrery'**
+  String get adoptTag;
+
+  /// No description provided for @adoptButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Open in Orrery'**
+  String get adoptButton;
+
+  /// No description provided for @adoptTitleIdle.
+  ///
+  /// In en, this message translates to:
+  /// **'Open in Orrery?'**
+  String get adoptTitleIdle;
+
+  /// No description provided for @adoptTitleBusy.
+  ///
+  /// In en, this message translates to:
+  /// **'Open in Orrery when idle?'**
+  String get adoptTitleBusy;
+
+  /// No description provided for @adoptTitleAsking.
+  ///
+  /// In en, this message translates to:
+  /// **'Answer in the other terminal first'**
+  String get adoptTitleAsking;
+
+  /// No description provided for @adoptTitleGone.
+  ///
+  /// In en, this message translates to:
+  /// **'Open in Orrery?'**
+  String get adoptTitleGone;
+
+  /// No description provided for @adoptBodyIdle.
+  ///
+  /// In en, this message translates to:
+  /// **'Orrery will close the agent in the external terminal and reopen the same session in an Orrery pane. History is kept.'**
+  String get adoptBodyIdle;
+
+  /// No description provided for @adoptBodyBusy.
+  ///
+  /// In en, this message translates to:
+  /// **'The agent is working. Orrery waits until it is idle, then closes it in the external terminal and reopens the session in a pane. History is kept.'**
+  String get adoptBodyBusy;
+
+  /// No description provided for @adoptBodyAsking.
+  ///
+  /// In en, this message translates to:
+  /// **'The agent is waiting for an answer. Answer in the external terminal first. Orrery does not close it while a question is open.'**
+  String get adoptBodyAsking;
+
+  /// No description provided for @adoptBodyGone.
+  ///
+  /// In en, this message translates to:
+  /// **'The agent already exited in the external terminal. Orrery opens the session in a pane directly. History is kept.'**
+  String get adoptBodyGone;
+
+  /// No description provided for @adoptConfirmIdle.
+  ///
+  /// In en, this message translates to:
+  /// **'Close and open'**
+  String get adoptConfirmIdle;
+
+  /// No description provided for @adoptConfirmBusy.
+  ///
+  /// In en, this message translates to:
+  /// **'Wait and open'**
+  String get adoptConfirmBusy;
+
+  /// No description provided for @adoptConfirmAsking.
+  ///
+  /// In en, this message translates to:
+  /// **'Wait and open'**
+  String get adoptConfirmAsking;
+
+  /// No description provided for @adoptConfirmGone.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get adoptConfirmGone;
+
+  /// No description provided for @adoptStageWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting until the agent is idle'**
+  String get adoptStageWaiting;
+
+  /// No description provided for @adoptStageAsking.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for your answer in the external terminal'**
+  String get adoptStageAsking;
+
+  /// No description provided for @adoptStageStopping.
+  ///
+  /// In en, this message translates to:
+  /// **'Closing the agent in the external terminal'**
+  String get adoptStageStopping;
+
+  /// No description provided for @adoptStageOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Pane opened on the computer'**
+  String get adoptStageOpen;
+
+  /// No description provided for @adoptStageFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open in Orrery'**
+  String get adoptStageFailed;
+
+  /// No description provided for @adoptStageCanceled.
+  ///
+  /// In en, this message translates to:
+  /// **'Canceled'**
+  String get adoptStageCanceled;
+
+  /// No description provided for @adoptWaitingHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing is closed until the agent is idle. You can hide this and keep using the app.'**
+  String get adoptWaitingHint;
+
+  /// No description provided for @adoptOpenedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The session now runs in an Orrery pane. Chat, replies and notifications work as usual.'**
+  String get adoptOpenedHint;
+
+  /// No description provided for @adoptCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get adoptCancel;
+
+  /// No description provided for @adoptClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get adoptClose;
+
+  /// No description provided for @adoptHide.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide'**
+  String get adoptHide;
+
+  /// No description provided for @adoptErrInPane.
+  ///
+  /// In en, this message translates to:
+  /// **'This session is already in an Orrery pane'**
+  String get adoptErrInPane;
+
+  /// No description provided for @adoptErrChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'The session is gone or changed. Check the list and try again'**
+  String get adoptErrChanged;
+
+  /// No description provided for @adoptErrNoResume.
+  ///
+  /// In en, this message translates to:
+  /// **'This session cannot be resumed in Orrery'**
+  String get adoptErrNoResume;
+
+  /// No description provided for @adoptErrSelf.
+  ///
+  /// In en, this message translates to:
+  /// **'This agent is running Orrery itself and cannot be closed'**
+  String get adoptErrSelf;
+
+  /// No description provided for @adoptErrUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the Orrery window on the computer first'**
+  String get adoptErrUnavailable;
+
+  /// No description provided for @adoptErrNewTurn.
+  ///
+  /// In en, this message translates to:
+  /// **'A new turn started. Try again when the agent is idle'**
+  String get adoptErrNewTurn;
+
+  /// No description provided for @adoptErrTimeout.
+  ///
+  /// In en, this message translates to:
+  /// **'The agent stayed busy for 30 minutes. Stopped waiting'**
+  String get adoptErrTimeout;
+
+  /// No description provided for @adoptErrStuck.
+  ///
+  /// In en, this message translates to:
+  /// **'The agent did not exit within 10 seconds'**
+  String get adoptErrStuck;
+
+  /// No description provided for @adoptErrStopping.
+  ///
+  /// In en, this message translates to:
+  /// **'Already closing, cannot cancel now'**
+  String get adoptErrStopping;
 }
 
 class _AppLocalizationsDelegate

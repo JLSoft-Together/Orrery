@@ -2,6 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../remote/providers.dart';
+import '../../remote/role_provider.dart';
+import '../adopt/adopt_model.dart';
+import '../adopt/adopt_provider.dart';
+import '../adopt/adopt_sheet.dart';
 import '../kit/kit.dart';
 import '../model/workspace_model.dart';
 import '../theme/orrery_shape.dart';
@@ -59,6 +63,14 @@ class _MonitorPageState extends ConsumerState<MonitorPage> {
     ),
   );
 
+  void _adopt(MonitorSession s) => showAdoptSheet(
+    context,
+    ref,
+    machineId: widget.machineId,
+    terminalId: s.terminalId,
+    title: s.title,
+  );
+
   String _filterLabel(MonitorFilter f, int n) {
     final l = context.l10n;
     return switch (f) {
@@ -80,6 +92,8 @@ class _MonitorPageState extends ConsumerState<MonitorPage> {
     final link = ref.watch(linkProvider(id));
     final limit = ref.watch(machineViewProvider(id).select((v) => v.limit));
     final trimmed = ref.watch(machineViewProvider(id).select((v) => v.trimmed));
+    final external = ref.watch(externalIdsProvider(id));
+    final canOpen = canAdopt(ref.watch(machineRoleProvider(id)));
     final shown = [
       for (final s in all)
         if (matchesFilter(_filter, s)) s,
@@ -160,6 +174,7 @@ class _MonitorPageState extends ConsumerState<MonitorPage> {
                                   sessions: all,
                                   onTap: _detail,
                                   onLongPress: _rename,
+                                  external: external,
                                 )
                               else if (shown.isEmpty)
                                 Padding(
@@ -178,6 +193,12 @@ class _MonitorPageState extends ConsumerState<MonitorPage> {
                                     session: s,
                                     onTap: () => _detail(s),
                                     onLongPress: () => _rename(s),
+                                    external: external.contains(s.terminalId),
+                                    onAdopt:
+                                        canOpen &&
+                                            external.contains(s.terminalId)
+                                        ? () => _adopt(s)
+                                        : null,
                                   ),
                                 ),
                             ],
@@ -236,11 +257,13 @@ class _Grouped extends StatelessWidget {
     required this.sessions,
     required this.onTap,
     required this.onLongPress,
+    required this.external,
   });
 
   final List<MonitorSession> sessions;
   final ValueChanged<MonitorSession> onTap;
   final ValueChanged<MonitorSession> onLongPress;
+  final Set<String> external;
 
   @override
   Widget build(BuildContext context) {
@@ -283,6 +306,7 @@ class _Grouped extends StatelessWidget {
                 builder: (context, s) => SessionRow(
                   session: s,
                   first: g.$2.first == s,
+                  external: external.contains(s.terminalId),
                   onTap: () => onTap(s),
                   onLongPress: () => onLongPress(s),
                 ),

@@ -39,3 +39,4 @@
 - 2026-12-23 W9: adb CRLF
 - 2026-12-23 W10: Agent data cuộn về đầu khi có kết quả (`AgentDataView::show_note`), Devices Online = `Status::Done` (`vm/devices_caption::connection_status`), Ctrl+K giữ cho terminal, Ctrl+Shift+K mở palette trong terminal; bỏ công tắc `ccm.sound` ở win (không có playback); sheet kit hàng `wrap` cao tự co; clippy core-desk sạch; win-tools.md
 - 2026-12-23 W11: updater native nhận chỉ sha256 khi kênh không có khoá (có khoá vẫn cần chữ ký + sha), `update.env.signed`, mảnh feed chỉ ghi `signature` khi đã ký, `buildKeyEnv`; host-core-update.md, dist-native.md
+- 2026-12-23 G2b: exe release GUI subsystem (`main.rs`), VERSIONINFO theo `core/version.json` (`build_version.rs`), test `console_spawn.rs` chặn spawn thiếu `CREATE_NO_WINDOW`; win-window.md

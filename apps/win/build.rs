@@ -2,6 +2,11 @@ use std::env;
 use std::fs;
 use std::path::{Path, PathBuf};
 
+#[path = "build_version.rs"]
+mod build_version;
+
+use build_version::ExeVersion;
+
 const MANIFEST: &str = r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <assembly xmlns="urn:schemas-microsoft-com:asm.v1" manifestVersion="1.0" xmlns:asmv3="urn:schemas-microsoft-com:asm.v3">
   <assemblyIdentity type="win32" name="Orrery.Win" version="VERSION4" processorArchitecture="*"/>
@@ -28,14 +33,18 @@ fn rc_path(p: &Path) -> String {
     p.display().to_string().replace('\\', "\\\\")
 }
 
-fn version_parts() -> [u16; 4] {
-    let part = |k: &str| env::var(k).ok().and_then(|v| v.parse::<u16>().ok()).unwrap_or(0);
-    [part("CARGO_PKG_VERSION_MAJOR"), part("CARGO_PKG_VERSION_MINOR"), part("CARGO_PKG_VERSION_PATCH"), 0]
+fn exe_version(root: &Path) -> ExeVersion {
+    let json = root.join("..").join("core").join("version.json");
+    println!("cargo:rerun-if-changed={}", json.display());
+    fs::read_to_string(&json)
+        .ok()
+        .and_then(|j| build_version::from_json(&j))
+        .unwrap_or_else(|| build_version::from_cargo(&env::var("CARGO_PKG_VERSION").unwrap_or_else(|_| "0.0.0".into())))
 }
 
-fn rc_source(icon: &Path, manifest: Option<&Path>) -> String {
-    let [a, b, c, d] = version_parts();
-    let version = env::var("CARGO_PKG_VERSION").unwrap_or_else(|_| "0.0.0".into());
+fn rc_source(icon: &Path, manifest: Option<&Path>, v: &ExeVersion) -> String {
+    let [a, b, c, d] = v.parts;
+    let version = &v.text;
     let manifest = manifest.map(|m| format!("1 24 \"{}\"\n", rc_path(m))).unwrap_or_default();
     format!(
         r#"#pragma code_page(65001)
@@ -86,12 +95,13 @@ fn main() {
     let root = PathBuf::from(env::var("CARGO_MANIFEST_DIR").expect("CARGO_MANIFEST_DIR"));
     let out = PathBuf::from(env::var("OUT_DIR").expect("OUT_DIR"));
     let icon = root.join("assets").join("app.ico");
-    let [a, b, c, d] = version_parts();
+    let v = exe_version(&root);
+    let [a, b, c, d] = v.parts;
     let manifest = out.join("orrery-win.manifest");
     fs::write(&manifest, MANIFEST.replace("VERSION4", &format!("{a}.{b}.{c}.{d}"))).expect("write manifest");
     let own_manifest = env::var("ORRERY_WIN_MANIFEST").is_ok_and(|v| v == "1");
     let rc = out.join("orrery-win.rc");
-    fs::write(&rc, rc_source(&icon, own_manifest.then_some(manifest.as_path()))).expect("write rc");
+    fs::write(&rc, rc_source(&icon, own_manifest.then_some(manifest.as_path()), &v)).expect("write rc");
     if let Err(e) = embed_resource::compile(&rc, embed_resource::NONE).manifest_optional() {
         panic!("embed resources: {e}");
     }

@@ -96,3 +96,4 @@
   - Ô secret win: che ký tự, không copy, không đưa chữ cho IME, xoá khi rời trang; token chỉ lưu qua keychain của core.
 - 2026-12-22 Chủ nhân: "Gỡ hẳn DeepSeek". Bỏ tính năng DeepSeek ở mọi nơi (core, win, mac, phone, docs); ngoại lệ 2 (`hand_back`) trong core-principle rút lại. Làm sau khi đợt win R1-R4 commit, để không đụng file settings đang sửa.
 - 2026-12-23 Chủ nhân: app điện thoại là bản Jetpack Compose (apps/android), build release; Flutter (apps/mobile) chỉ hotfix. Luồng kết nối tối giản theo wireframe .planning/wireframes/connect-simple.html (trang Settings > Kết nối, ghép điện thoại 3 bước, Telegram 3 bước); điện thoại mới ghép mặc định Toàn quyền.
+- 2026-12-23 Chủ nhân: bộ ảnh chụp e2e max 800 PNG mỗi nền tảng (trước là 400); theme cũ mẫu chụp đủ mọi scene.

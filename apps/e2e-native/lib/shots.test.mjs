@@ -63,10 +63,7 @@ test('name round trip and matrix rules', () => {
   assert.ok(legacy.every((x) => x.locale === 'vi' && x.width === 1280))
   assert.throws(() => expandMatrix(cfg, { set: 'nope' }), /unknown set/)
   assert.throws(() => expandMatrix(cfg, { set: 'sample', themes: ['zzz'] }), /unknown theme/)
-  for (const platform of ['win', 'mac']) assert.ok(expandMatrix(cfg, { set: 'full', platform }).length <= 400)
-  const legacyFull = full.filter((x) => cfg.themes.legacySample.includes(x.theme))
-  assert.equal(cfg.legacyScenes.length, 5)
-  assert.ok(legacyFull.length > 0 && legacyFull.every((x) => cfg.legacyScenes.includes(x.scene)))
+  for (const platform of ['win', 'mac']) assert.ok(expandMatrix(cfg, { set: 'full', platform }).length <= 800)
 })
 
 test('judge thresholds', () => {

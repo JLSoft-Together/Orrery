@@ -7,7 +7,6 @@
     "swatchOnly": ["light", "dark", "github-light", "github-dark", "solarized-light", "solarized-dark", "islands-light", "islands-dark", "monokai", "material", "one-dark", "console"]
   },
   "locales": ["vi", "en"],
-  "legacyScenes": ["dialog-palette", "settings-general", "git-diff", "rail", "orbit-board"],
   "scenes": [
     { "id": "shell-empty", "seed": null, "steps": [], "longText": false, "widths": [1280,375,2560] },
     { "id": "shell-monitor", "seed": "monitor", "steps": [], "longText": true, "widths": [1280,375] },

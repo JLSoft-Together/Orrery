@@ -53,4 +53,4 @@ Core dùng chung đổi, chưa build trên Windows:
 - `ccm:search` nhận `query.run` và `query.cancel`: Windows có thể nối nút Dừng tìm (việc 7 ở trên đã có đường huỷ).
 - `ModelMirror` giữ cả `ui` (Windows) và `tracked`, `waking` (mac).
 
-E2E dùng chung đổi: `runner.mjs`, `scenarios.mjs`, `shots.mjs` (theme cũ chỉ chụp 5 scene trong `legacyScenes`), `telegram-unpaired-ignored`. `seed telegram` trên Windows vẫn `unsupported`. SPEC-09 ghi `CCM_TELEGRAM_API`, tên đúng là `CCM_TELEGRAM_URL_OVERRIDE`. Việc 6 ở trên (2 test `shots.test.mjs`) đã sửa.
+E2E dùng chung đổi: `runner.mjs`, `scenarios.mjs`, `telegram-unpaired-ignored`. `seed telegram` trên Windows vẫn `unsupported`. SPEC-09 ghi `CCM_TELEGRAM_API`, tên đúng là `CCM_TELEGRAM_URL_OVERRIDE`. Việc 6 ở trên (2 test `shots.test.mjs`) đã sửa; max bộ ảnh là 800 mỗi nền tảng.

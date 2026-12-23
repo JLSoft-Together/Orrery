@@ -472,12 +472,12 @@ Bản cũ không kiểm app desktop: phần `e2e` dùng peer giả tự xưng "O
 |---|---|
 | Ngưỡng lệch ảnh native vs baseline native | UI thường: ≤ 0,3% pixel khác (sai số 4/255 mỗi kênh); terminal và vùng chữ lớn: ≤ 0,5% (SPEC-03 mục 5.2); chart / sao Galaxy: so vùng, bỏ vùng sao động |
 | Native vs baseline web (giai đoạn parity, X13) | **bỏ so pixel và so bounds px với web** (không đạt được với titlebar hệ thống C9 và widget native). Thay bằng so **cấu trúc**: tập test id + text đã dịch + thứ tự trong `tree` khớp danh sách đã chốt; ảnh native chỉ làm snapshot của chính nó sau khi chủ nhân duyệt mắt (duyệt từng màn khi xong, mục 5.5, C32) |
-| Theme chụp đủ | `orrery-light`, `orrery-dark`, `galaxy` mọi scene; 3 theme cũ mẫu (đề xuất 1 sáng, 1 tối, 1 nhiều màu; chốt khi SPEC-04 chốt danh sách) mỗi theme 5 scene tiêu biểu; 16 theme còn lại (22 theme thực, X26) chỉ bảng swatch + 1 scene (SPEC-04 dòng 503) |
+| Theme chụp đủ | `orrery-light`, `orrery-dark`, `galaxy` mọi scene; 3 theme cũ mẫu (đề xuất 1 sáng, 1 tối, 1 nhiều màu; chốt khi SPEC-04 chốt danh sách) chụp đủ mọi scene (chốt 2026-12-23); 16 theme còn lại (22 theme thực, X26) chỉ bảng swatch + 1 scene (SPEC-04 dòng 503) |
 | Locale | `vi` mọi scene; `en` cho scene có chữ dài (Settings, dialog, rail) |
 | Kích thước | 1280x800 và 375 (compact window nếu có); thêm 1 scene tại 2560 cho kiểm tỉ lệ |
 | Scene tối thiểu theo nhóm | 1 scene rỗng, 1 scene đầy dữ liệu (`demo-30x6`), 1 scene lỗi / trống, 1 scene dialog chính |
 | Đa màn hình / DPI | test thuần bounds + kịch bản `display-dpi` (mục 4.9); checklist QA DPI 6 dòng ở G3, G5, G9 (cổng có webview) |
-| Kích thước tập ảnh | ước tính ≤ 400 PNG mỗi nền tảng ở G11; kiểm dung lượng repo, nếu > 30 MB chuyển sang Git LFS hoặc thư mục ngoài repo (câu hỏi mở Q3) |
+| Kích thước tập ảnh | max 800 PNG mỗi nền tảng (chủ nhân chốt 2026-12-23, trước là 400); kiểm dung lượng repo, nếu > 30 MB chuyển sang Git LFS hoặc thư mục ngoài repo (câu hỏi mở Q3) |
 
 ### 5.4 Terminal
 

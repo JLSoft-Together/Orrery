@@ -1,0 +1,71 @@
+name: upgrade-check
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: ID of the desktop workflow run that holds the stable Windows installer
+        required: true
+      from:
+        description: Released 4.x version to upgrade from
+        default: 4.1.1
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      GH_TOKEN: ${{ github.token }}
+      FROM: ${{ inputs.from }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: orrery-native-stable-Windows
+          run-id: ${{ inputs.run_id }}
+          github-token: ${{ github.token }}
+          path: new
+      - name: Install and start the old version
+        run: |
+          gh release download "v$env:FROM" --repo $env:GITHUB_REPOSITORY --pattern "Orrery-Setup-$env:FROM.exe" --dir old
+          $p = Start-Process "old/Orrery-Setup-$env:FROM.exe" -ArgumentList '/S' -PassThru -Wait
+          if ($p.ExitCode -ne 0) { throw "old installer exit $($p.ExitCode)" }
+          $app = Get-ItemProperty 'HKCU:/Software/Microsoft/Windows/CurrentVersion/Uninstall/*' | Where-Object { $_.DisplayName -like 'Orrery*' }
+          $app | Format-List PSChildName, DisplayName, DisplayVersion, InstallLocation, UninstallString
+          if (@($app).Count -ne 1 -or $app.DisplayVersion -ne $env:FROM) { throw 'old version is not installed' }
+          $dir = $app.InstallLocation.Trim('"')
+          $exe = Get-ChildItem $dir -Filter *.exe | Where-Object Name -ne 'uninstall.exe' | Sort-Object Length -Descending | Select-Object -First 1
+          Start-Process $exe.FullName
+          Start-Sleep -Seconds 25
+          $data = Join-Path $env:LOCALAPPDATA 'ccm'
+          if (-not (Test-Path $data)) { throw 'old version wrote no data' }
+          Get-ChildItem $data | Select-Object Name, Length | Format-Table
+          Set-Content (Join-Path $data 'upgrade-marker.json') '{"keep":true}'
+      - name: Upgrade the way 4.x runs a downloaded installer
+        run: |
+          $new = Get-ChildItem new -Filter 'Orrery_Setup_*.exe' | Select-Object -First 1
+          $version = $new.BaseName -replace '^Orrery_Setup_', ''
+          $alias = Join-Path $env:RUNNER_TEMP "Orrery-Setup-$version.exe"
+          Copy-Item $new.FullName $alias
+          Get-Process | Where-Object { $_.Path -like '*Orrery*' } | Stop-Process -Force
+          $p = Start-Process $alias -ArgumentList '/S', '--updated', '--force-run' -PassThru
+          if (-not $p.WaitForExit(240000)) { throw 'the installer did not finish in 240 s' }
+          if ($p.ExitCode -ne 0) { throw "new installer exit $($p.ExitCode)" }
+          Start-Sleep -Seconds 25
+          $app = Get-ItemProperty 'HKCU:/Software/Microsoft/Windows/CurrentVersion/Uninstall/*' | Where-Object { $_.DisplayName -like 'Orrery*' }
+          $app | Format-List PSChildName, DisplayName, DisplayVersion, InstallLocation
+          if (@($app).Count -ne 1) { throw "expected one installed Orrery, got $(@($app).Count)" }
+          if ($app.DisplayVersion -ne $version) { throw "installed version is $($app.DisplayVersion)" }
+          $run = @(Get-Process | Where-Object { $_.Path -like '*Orrery*' })
+          $run | Select-Object Name, Path, @{ n = 'Version'; e = { $_.MainModule.FileVersionInfo.ProductVersion } } | Format-List
+          if ($run.Count -eq 0) { throw 'the new version did not start by itself' }
+          if (-not ($run | Where-Object { $_.MainModule.FileVersionInfo.ProductVersion -like "$version*" })) { throw 'the running app is not the new version' }
+          $data = Join-Path $env:LOCALAPPDATA 'ccm'
+          if (-not (Test-Path (Join-Path $data 'upgrade-marker.json'))) { throw 'data was not kept' }
+          Get-ChildItem $data | Select-Object Name, Length | Format-Table

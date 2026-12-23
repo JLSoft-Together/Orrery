@@ -10,7 +10,7 @@ Nguồn số liệu RAM: `docs/perf/native/baseline-4.1-idle-win.json` (30 + 267
 
 Orrery 5.0 viết lại toàn bộ app máy tính: Windows và macOS giờ là app native, không còn chạy trên webview. App điện thoại cũng là bản mới hoàn toàn.
 
-> **Đang dùng 4.x: app không tự cập nhật lên 5.0.** Tải bộ cài bên dưới và cài đè một lần. Từ 5.0 trở đi app tự báo và tự cập nhật như trước. Đóng các agent đang chạy trong Orrery trước khi cài.
+> **Đang dùng 4.x trên Windows:** bấm cập nhật ngay trong app là lên 5.0. **Trên macOS:** tải file dmg bên dưới và cài đè một lần, từ 5.0 trở đi app tự cập nhật. Đóng các agent đang chạy trong Orrery trước khi cập nhật.
 
 ### Mới
 - App native cho Windows và macOS. Trên Windows, RAM khi chạy nền giảm từ khoảng 300 MB xuống dưới 170 MB, bộ cài nhỏ hơn.
@@ -49,7 +49,7 @@ Orrery 5.0 viết lại toàn bộ app máy tính: Windows và macOS giờ là a
 
 Orrery 5.0 is a full rewrite of the desktop app: Windows and macOS are now native apps with no webview. The phone app is new as well.
 
-> **On 4.x: the app does not update itself to 5.0.** Download the installer below and install it over the old version once. From 5.0 on, updates are announced and installed in the app as before. Close agents running inside Orrery first.
+> **On 4.x for Windows:** press Update in the app to get 5.0. **On macOS:** download the dmg below and install it over the old version once; from 5.0 on the app updates itself. Close agents running inside Orrery before updating.
 
 ### New
 - Native apps for Windows and macOS. On Windows, background RAM drops from about 300 MB to under 170 MB, and the installer is smaller.

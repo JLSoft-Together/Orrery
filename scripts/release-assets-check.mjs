@@ -50,6 +50,16 @@ export function nativeName(version, kind, arch) {
   return null
 }
 
+export function legacyAlias(version) {
+  return legacyExact('nsis', 'x64', version)
+}
+
+function isLegacyAlias(assets, asset, version, channel) {
+  if (channel !== 'stable' || asset.name !== legacyAlias(version)) return false
+  const native = assets.find((a) => a.name === nativeName(version, 'nsis', 'x64'))
+  return Boolean(native?.sha256 && native.sha256 === asset.sha256)
+}
+
 function pickNative(assets, version, kind, arch) {
   const re = legacyRegex(kind, arch)
   if (!re) return null
@@ -162,7 +172,7 @@ export function checkAssets(rawAssets, { version, channel, only = 'all', require
   }
 
   for (const a of assets) {
-    if (legacyHits(a.name)) errors.push(`${a.name}: matches a 4.x regex, a 4.x updater would pick it`)
+    if (legacyHits(a.name) && !isLegacyAlias(assets, a, version, channel)) errors.push(`${a.name}: matches a 4.x regex, a 4.x updater would pick it`)
   }
 
   const wanted = KINDS.filter((k) => only === 'all' || k.os === only)
@@ -180,7 +190,7 @@ export function checkAssets(rawAssets, { version, channel, only = 'all', require
       }
       if (p.native) {
         if (got?.name !== native) errors.push(`${p.id} ${k.kind}/${k.arch} must pick ${native}, got ${got?.name ?? 'nothing'}`)
-      } else if (got) {
+      } else if (got && !isLegacyAlias(assets, got, version, channel)) {
         errors.push(`${p.id} ${k.kind}/${k.arch} must pick nothing from a native release, got ${got.name}`)
       }
     }

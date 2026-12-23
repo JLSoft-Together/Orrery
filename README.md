@@ -49,7 +49,7 @@ Tải bản mới nhất ở [GitHub Releases](https://github.com/JLSoft-Togethe
 | macOS Intel | 15 trở lên | `Orrery_<ver>_x64.dmg` |
 | Android | 8 trở lên | quét mã trong Orrery: Cài đặt > Điện thoại > Hiện mã QR > Chưa có app |
 
-- **Đang dùng 4.x**: app không tự lên 5.0. Tải bộ cài và cài đè một lần, dữ liệu được giữ. Từ 5.0 app tự báo và tự cập nhật.
+- **Đang dùng 4.x**: Windows bấm cập nhật ngay trong app. macOS tải dmg và cài đè một lần. Dữ liệu được giữ; từ 5.0 cả hai tự cập nhật.
 - **Windows**: exe chưa ký số. SmartScreen cảnh báo thì bấm **More info > Run anyway**.
 - **macOS**: app chưa đăng ký với Apple. Kéo vào Applications, mở, bị chặn thì vào **System Settings > Privacy & Security > Open Anyway**, hoặc chạy `xattr -dr com.apple.quarantine "/Applications/Orrery.app"`.
 - **iPhone / iPad**: dùng web app tại `<relay>/app/`, xem `docs/orrery-remote.md`.

@@ -51,6 +51,20 @@ test('a 4.x style asset in any release is rejected', () => {
   assert.ok(pre.errors.some((e) => e.includes('matches a 4.x regex')))
 })
 
+test('the Windows installer under its 4.x name is allowed only as the same bytes', () => {
+  const sha = 'a'.repeat(64)
+  const native = stableAssets().map((a) => ({ ...a, digest: `sha256:${a.name.endsWith('.exe') ? sha : 'b'.repeat(64)}` }))
+  const withAlias = (digest) => checkAssets([...native, { name: 'Orrery-Setup-5.0.0.exe', digest }], { version: '5.0.0', channel: 'stable' })
+  const good = withAlias(`sha256:${sha}`)
+  assert.deepEqual(good.errors, [])
+  const picked = (id, kind) => good.picks.filter((p) => p.picker === id && p.kind === kind).map((p) => p.name)
+  assert.deepEqual(picked('v4.1.0', 'nsis'), ['Orrery-Setup-5.0.0.exe'])
+  assert.deepEqual(picked('v4.1.0', 'mac'), [null, null])
+  assert.deepEqual(picked('HEAD', 'nsis'), ['Orrery_Setup_5.0.0.exe'])
+  assert.ok(!withAlias(`sha256:${'c'.repeat(64)}`).ok)
+  assert.ok(!withAlias(undefined).ok)
+})
+
 test('preview release: no 4.x picker, no legacy regex match', () => {
   const res = checkAssets(previewAssets(), { version: '5.0.0-preview.2', channel: 'preview' })
   assert.deepEqual(res.errors, [])

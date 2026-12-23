@@ -49,6 +49,11 @@ jobs:
             preview) [[ "$TAG" =~ ^preview-v5\.[0-9]+\.[0-9]+-preview\.[0-9]+$ ]] || { echo "::error::preview channel needs a preview-v5.x.y-preview.N tag"; exit 1; } ;;
             stable) [[ "$TAG" =~ ^v5\.[0-9]+\.[0-9]+$ ]] || { echo "::error::stable channel needs a v5.x.y tag"; exit 1; } ;;
           esac
+      - name: Add the Windows installer under its 4.x name so 4.x updates itself
+        if: inputs.channel == 'stable'
+        env:
+          TAG: ${{ inputs.tag }}
+        run: cp "dist/Orrery_Setup_${TAG#v}.exe" "dist/Orrery-Setup-${TAG#v}.exe"
       - name: Check release assets before publish
         env:
           CHANNEL: ${{ inputs.channel }}

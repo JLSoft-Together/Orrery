@@ -86,6 +86,7 @@ public struct PaneHeaderInfo: Equatable {
     public var clash: [ClashFile] = []
     public var limitResetsAt: String?
     public var mcpMissing = false
+    public var external = false
 
     public init(machine: String, project: String?, branch: String?, status: SessionStatus?, changes: Int? = nil) {
         self.machine = machine
@@ -114,6 +115,7 @@ public struct WorkspaceHooks {
     public var reloadMcp: (PaneTab) -> Void = { _ in }
     public var ownsPane: (PaneTab) -> Bool = { _ in true }
     public var compact: (PaneTab) -> (() -> Void)? = { _ in nil }
+    public var adopt: (PaneTab) -> Void = { _ in }
 
     public init(
         header: @escaping (PaneTab) -> PaneHeaderInfo, tabStatus: @escaping (PaneTab) -> SessionStatus?,

@@ -47,6 +47,7 @@ struct PaneHeader: View {
     @ViewBuilder private func hiddenAction(_ s: PaneHeadSlot, plan: PaneHeadPlan) -> some View {
         switch s {
         case .queue: Button(L.s("ws.queue")) { hooks.queue(tab) }
+        case .adopt: Button(L.s("adopt.open")) { hooks.adopt(tab) }
         case .openFiles: Button(L.s(CommandId.files.titleKey)) { hooks.openTool(.files, tab) }
         case .openChanges: Button(L.s(CommandId.changes.titleKey)) { hooks.openTool(.changes, tab) }
         case .openLog: Button(L.s(CommandId.gitLog.titleKey)) { hooks.openTool(.log, tab) }
@@ -102,6 +103,8 @@ struct PaneHeader: View {
                 }
                 .accessibilityElement(children: .combine)
             }
+        case .adopt:
+            HeadPill(L.s("adopt.open"), icon: .jump, help: L.s("adopt.tip"), id: "head-adopt") { hooks.adopt(tab) }
         case .limit:
             ClockReader { now in limitChip(now) }
         case .clash:

@@ -33,6 +33,7 @@ public final class InboxModel {
 
     public private(set) var selectedId: String?
     public var drafts: [String: String] = [:]
+    public var external: Set<String> = []
     @ObservationIgnored public var textSender: (@MainActor (SessionRef, String) async -> Bool)?
     @ObservationIgnored private var lastInputs: [InboxMachineInput] = []
     @ObservationIgnored private var dismissedSeen: [String: Date] = [:]

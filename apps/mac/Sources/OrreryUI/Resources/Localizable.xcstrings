@@ -55403,6 +55403,237 @@
         "en": { "stringUnit": { "state": "translated", "value": "The file changed on disk after you opened these hunks, nothing was written. The list was reloaded." } },
         "vi": { "stringUnit": { "state": "translated", "value": "File trên đĩa đã đổi sau khi mở danh sách hunk, chưa ghi gì. Đã tải lại danh sách." } }
       }
+    },
+    "adopt.open": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Open in Orrery" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Mở trong Orrery" } }
+      }
+    },
+    "adopt.tag": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Outside Orrery" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Ngoài Orrery" } }
+      }
+    },
+    "adopt.tip": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Running in an outside terminal. Open it in an Orrery pane" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đang chạy ở terminal ngoài. Mở trong pane Orrery" } }
+      }
+    },
+    "adopt.idle.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Open \"%@\" in Orrery?" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Mở \"%@\" trong Orrery?" } }
+      }
+    },
+    "adopt.idle.body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Orrery closes the agent running in the outside terminal, then opens this session again in a new pane. History stays. The terminal window stays open, only the agent exits." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Orrery sẽ đóng agent đang chạy ở terminal ngoài rồi mở lại session này trong pane mới. Lịch sử giữ nguyên. Cửa sổ terminal ngoài vẫn còn, chỉ agent thoát." } }
+      }
+    },
+    "adopt.busy.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Session is running a turn" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Session đang chạy việc" } }
+      }
+    },
+    "adopt.busy.body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "The outside agent is running a turn. Orrery waits until it is idle before moving it, never cuts it off." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Agent ngoài đang chạy một turn. Orrery chờ tới khi nó rảnh rồi mới chuyển, không ngắt giữa chừng." } }
+      }
+    },
+    "adopt.asking.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Session is asking you" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Session đang hỏi chủ nhân" } }
+      }
+    },
+    "adopt.asking.body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "The outside session is asking you a question. Answer it in the outside terminal first, then Orrery moves it." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Session ngoài đang hỏi chủ nhân. Trả lời ở terminal ngoài trước, sau đó Orrery chuyển tiếp." } }
+      }
+    },
+    "adopt.gone.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Open \"%@\" in Orrery?" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Mở \"%@\" trong Orrery?" } }
+      }
+    },
+    "adopt.gone.body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "The agent already exited in the outside terminal. Orrery opens the session again in a new pane." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Agent ở terminal ngoài đã thoát. Orrery mở lại session này trong pane mới." } }
+      }
+    },
+    "adopt.fresh": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "This session has no messages yet, so it cannot be resumed. Orrery starts a new agent in the same folder instead." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Session này chưa có tin nhắn nào nên không mở lại được. Orrery mở agent mới trong cùng thư mục." } }
+      }
+    },
+    "adopt.waitOpen": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Wait, then open" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Chờ rồi mở" } }
+      }
+    },
+    "adopt.cancel": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Cancel" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Huỷ" } }
+      }
+    },
+    "adopt.banner.waiting": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Waiting for \"%@\" outside to be idle before moving it into Orrery" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Chờ \"%@\" ở ngoài rảnh để chuyển vào Orrery" } }
+      }
+    },
+    "adopt.banner.asking": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "\"%@\" outside is asking you. Answer it in the outside terminal first, then Orrery moves it." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "\"%@\" ở ngoài đang hỏi chủ nhân. Trả lời ở terminal ngoài trước, sau đó Orrery chuyển tiếp." } }
+      }
+    },
+    "adopt.banner.stopping": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Closing the outside agent of \"%@\"" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đang đóng agent ngoài của \"%@\"" } }
+      }
+    },
+    "adopt.done": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Opened \"%@\" in Orrery" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đã mở \"%@\" trong Orrery" } }
+      }
+    },
+    "adopt.canceled": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Stopped moving \"%@\"" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đã huỷ chuyển \"%@\"" } }
+      }
+    },
+    "adopt.failed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Could not open \"%1$@\" in Orrery: %2$@" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Không mở được \"%1$@\" trong Orrery: %2$@" } }
+      }
+    },
+    "adopt.r.notFound": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "this session is gone" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "không thấy session này nữa" } }
+      }
+    },
+    "adopt.r.inPane": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "the session is already in an Orrery pane" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "session đã nằm trong pane Orrery" } }
+      }
+    },
+    "adopt.r.provider": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "this session cannot be resumed" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "session này không mở lại được" } }
+      }
+    },
+    "adopt.r.noCwd": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "the session folder is unknown" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "không biết thư mục của session" } }
+      }
+    },
+    "adopt.r.pid": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "the agent process could not be verified" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "không xác minh được tiến trình agent" } }
+      }
+    },
+    "adopt.r.self": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "this agent runs Orrery itself" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "agent này chạy Orrery, không đóng được" } }
+      }
+    },
+    "adopt.r.unavailable": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "the Orrery window is not ready" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "cửa sổ Orrery chưa sẵn sàng" } }
+      }
+    },
+    "adopt.r.newTurn": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "the session started a new turn" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "session vừa bắt đầu turn mới" } }
+      }
+    },
+    "adopt.r.session": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "the session changed" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "session đã đổi" } }
+      }
+    },
+    "adopt.r.timeout": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "waited too long, gave up" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "chờ quá lâu, đã dừng chờ" } }
+      }
+    },
+    "adopt.r.stuck": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "the agent did not exit within 10 seconds" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "agent không thoát trong 10 giây" } }
+      }
+    },
+    "adopt.r.denied": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "the system refused to stop the process" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "hệ thống không cho đóng tiến trình" } }
+      }
+    },
+    "adopt.r.other": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "could not do it" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "không làm được" } }
+      }
     }
   },
   "version": "1.0"

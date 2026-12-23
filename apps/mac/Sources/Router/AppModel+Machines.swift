@@ -43,6 +43,7 @@ extension AppModel {
         if ref.isLocal {
             info.clash = ClashFinder.find(session: ref.id, state: monitor.state, ignored: clashIgnoredPaths(ref.id))
             info.mcpMissing = mcpWatch.missing.contains(tab.id)
+            info.external = isExternal(ref)
         }
         return info
     }

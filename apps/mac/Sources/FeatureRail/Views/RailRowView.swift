@@ -11,6 +11,7 @@ struct RailRowView: View {
     let actions: RailActions
     let onTap: () -> Void
     let onFold: () -> Void
+    @State private var hovering = false
 
     var body: some View {
         if let ref = row.session, row.isSession, model.rename.ref == ref {
@@ -18,6 +19,10 @@ struct RailRowView: View {
                 .padding(.leading, CGFloat(row.depth) * Space.treeIndent + Size.foldSlot)
         } else if row.isSession {
             listRow.kitContextMenu(menu).modifier(RailSessionInteractions(row: row, model: model, actions: actions))
+                .onHover { hovering = $0 }
+                .accessibilityActions {
+                    if let ref = external { Button(L.s("adopt.open")) { actions.adopt(ref) } }
+                }
         } else if case .project = row.kind {
             listRow.kitContextMenu(menu).modifier(RailProjectInteractions(row: row, model: model))
         } else {
@@ -41,6 +46,18 @@ struct RailRowView: View {
     }
 
     private var full: Bool { mode == .full }
+
+    private var external: SessionRef? {
+        guard row.isSession, let ref = row.session, ref.isLocal, model.external.contains(ref.id) else { return nil }
+        return ref
+    }
+
+    private var waitingStatus: Bool {
+        if case .session(let status, _, _, _, _) = row.kind { return status == .waiting }
+        return false
+    }
+
+    private var adoptButton: Bool { external != nil && (hovering || waitingStatus) }
 
     private var rowStyle: ListRowStyle {
         switch row.kind {
@@ -87,6 +104,12 @@ struct RailRowView: View {
         }
     }
 
+    private var externalMark: some View {
+        KitIcon(.command, size: .sm, tone: .secondary)
+            .help(L.s("adopt.tag"))
+            .accessibilityLabel(L.s("adopt.tag"))
+    }
+
     @ViewBuilder private var trailing: some View {
         switch row.kind {
         case .machine(let reach, let count, let role, let local):
@@ -103,7 +126,12 @@ struct RailRowView: View {
             if full, row.snoozed { KitIcon(.snooze, size: .sm, tone: .tertiary).accessibilityLabel(L.s("rail.snoozed")) }
             if full, row.noted { KitIcon(.comment, size: .sm, tone: .tertiary).accessibilityLabel(L.s("rail.noted")) }
             if row.marked { KitIcon(.pin, size: .sm, tone: .accent).accessibilityLabel(L.s("orbit.pinned")) }
-            AgeText(since).frame(minWidth: Space.x4, alignment: .trailing)
+            if external != nil, !adoptButton { externalMark }
+            if let ref = external, adoptButton {
+                IconButton(.jump, label: L.s("adopt.open"), size: .sm, id: "rail-adopt-\(row.id)") { actions.adopt(ref) }
+                    .help(L.s("adopt.tip"))
+            }
+            if !adoptButton { AgeText(since).frame(minWidth: Space.x4, alignment: .trailing) }
         case .agent:
             EmptyView()
         }

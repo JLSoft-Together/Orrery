@@ -22,13 +22,15 @@ public struct NotifyEvent: Sendable, Equatable {
     public var title: String
     public var kind: NotifyKind
     public var detail: String?
+    public var external: Bool
 
-    public init(session: SessionRef, project: String, title: String, kind: NotifyKind, detail: String? = nil) {
+    public init(session: SessionRef, project: String, title: String, kind: NotifyKind, detail: String? = nil, external: Bool = false) {
         self.session = session
         self.project = project
         self.title = title
         self.kind = kind
         self.detail = detail
+        self.external = external
     }
 }
 
@@ -37,12 +39,14 @@ public struct NotifyInput: Sendable {
     public var project: String
     public var terminal: TerminalSession
     public var permission: Bool
+    public var external: Bool
 
-    public init(session: SessionRef, project: String, terminal: TerminalSession, permission: Bool = false) {
+    public init(session: SessionRef, project: String, terminal: TerminalSession, permission: Bool = false, external: Bool = false) {
         self.session = session
         self.project = project
         self.terminal = terminal
         self.permission = permission
+        self.external = external
     }
 
     public var isPermissionPrompt: Bool {
@@ -66,7 +70,7 @@ public struct NotifyTracker: Sendable {
             guard primed, before != now, var kind = Self.kind(before, now, i.terminal) else { continue }
             if kind == .waiting && i.isPermissionPrompt { kind = .security }
             let detail = kind == .waiting || kind == .security ? i.terminal.waitingFor : nil
-            out.append(NotifyEvent(session: i.session, project: i.project, title: i.terminal.displayName, kind: kind, detail: detail))
+            out.append(NotifyEvent(session: i.session, project: i.project, title: i.terminal.displayName, kind: kind, detail: detail, external: i.external))
         }
         last = next
         primed = true

@@ -80,7 +80,7 @@ extension AppModel {
                 let project = m.info.isLocal ? root : "\(m.info.id)|\(root)"
                 return NotifyInput(
                     session: SessionRef(machine: m.info.id, id: t.id), project: project, terminal: t,
-                    permission: questions[t.id]?.kind == .permission
+                    permission: questions[t.id]?.kind == .permission, external: m.info.isLocal && adopt.state.external.contains(t.id)
                 )
             }
         }

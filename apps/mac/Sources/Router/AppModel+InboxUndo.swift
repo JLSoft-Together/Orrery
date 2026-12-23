@@ -13,7 +13,8 @@ extension AppModel {
             snooze: { [weak self] in self?.snoozeFromInbox($0) },
             close: { [weak self] in self?.page = .workspace },
             dismissed: { [weak self] in self?.inboxDismissed($0) },
-            openPlan: { [weak self] in self?.openPlan($0) }
+            openPlan: { [weak self] in self?.openPlan($0) },
+            adopt: { [weak self] in self?.startAdopt($0) }
         )
     }
 

@@ -2,14 +2,19 @@ import SwiftUI
 import OrreryBridge
 import OrreryUI
 import FeatureOrbit
+import FeatureWorkspace
 
 struct SignalBanners: View {
     let app: AppModel
 
     var body: some View {
         let conflicts = app.portConflicts
-        if app.awaySummary != nil || !conflicts.isEmpty {
+        let flows = app.adopt.state.flows
+        if app.awaySummary != nil || !conflicts.isEmpty || !flows.isEmpty {
             VStack(spacing: Space.sm) {
+                ForEach(flows) { f in
+                    AdoptBanner(flow: f, name: app.adoptName(f.terminalId, fallback: f.title)) { app.cancelAdopt(f.flow) }
+                }
                 if let s = app.awaySummary {
                     AwayBanner(summary: s, open: { app.openSession($0) }, dismiss: { app.awaySummary = nil })
                 }

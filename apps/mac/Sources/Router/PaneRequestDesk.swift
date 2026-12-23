@@ -5,6 +5,7 @@ import FeatureWorkspace
 @MainActor
 public final class PaneRequestDesk {
     public var take: (@MainActor () -> PaneRequestBatch?)?
+    public let adopt = AdoptController()
     var seq: UInt64?
     var asks: [String] = []
     var watching = false

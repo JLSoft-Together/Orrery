@@ -21,6 +21,7 @@ public final class RailModel {
     public internal(set) var peek: RailPeek?
     public internal(set) var peekY: CGFloat = 0
     public var rename = AliasEdit()
+    public var external: Set<String> = []
     @ObservationIgnored public var dragSource: SessionRef?
     @ObservationIgnored private var titles: [SessionRef: TerminalSession] = [:]
     @ObservationIgnored let defaults: UserDefaults

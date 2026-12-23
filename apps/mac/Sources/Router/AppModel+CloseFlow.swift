@@ -9,6 +9,12 @@ extension WorkspaceHooks {
         h.closeTabs = closeTabs
         return h
     }
+
+    func with(adopt: @escaping (PaneTab) -> Void) -> WorkspaceHooks {
+        var h = self
+        h.adopt = adopt
+        return h
+    }
 }
 
 extension AppModel {

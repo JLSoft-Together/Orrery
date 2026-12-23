@@ -7,11 +7,18 @@ enum NoticeLinkRoute: Equatable {
     case web(URL)
     case core
     case reveal
+    case alert(AlertLink)
 
     static func decide(_ link: String) -> NoticeLinkRoute {
+        if let alert = AlertLink(link) { return .alert(alert) }
+        if LinkRouter.route(link) == .focus, let id = focusedSession(link) { return .alert(.session(id)) }
         if LinkRouter.route(link) != nil { return .core }
         if let u = URL(string: link), let scheme = u.scheme?.lowercased(), ["http", "https"].contains(scheme) { return .web(u) }
         return .reveal
+    }
+
+    private static func focusedSession(_ link: String) -> String? {
+        URLComponents(string: link)?.queryItems?.first { $0.name == "t" }?.value.flatMap { $0.isEmpty ? nil : $0 }
     }
 }
 

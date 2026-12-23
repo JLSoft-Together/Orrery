@@ -133,7 +133,7 @@ final class SettingsPrefsTests: XCTestCase {
             XCTAssertNotNil(PrefDefs.def(row.toast))
             if let app = row.app { XCTAssertNotNil(PrefDefs.def(app)) }
         }
-        XCTAssertEqual(PrefDefs.notifyKinds.filter { $0.app != nil }.count, 2)
+        XCTAssertEqual(PrefDefs.notifyKinds.filter { $0.app != nil }.count, 6)
     }
 
     func testEveryLabelKeyIsTranslated() {
@@ -215,13 +215,21 @@ final class SettingsPrefsTests: XCTestCase {
         let terminal = try axIDs(.terminal, m)
         XCTAssertTrue(terminal.contains("kit.switch.settings.field.ccm.minimap"), "\(terminal.sorted())")
         XCTAssertTrue(terminal.contains("kit.segmented.settings.field.ccm.autoSave.afterDelay"))
+        XCTAssertTrue(terminal.contains("kit.switch.settings.field.ccm.shellDone"))
+        XCTAssertTrue(terminal.contains("kit.segmented.settings.field.ccm.shellDoneSeconds.10"))
         let agents = try axIDs(.agents, m)
+        XCTAssertTrue(agents.contains("kit.switch.settings.field.ccm.agentShim"))
         XCTAssertTrue(agents.contains("kit.switch.settings.field.ccm.secretGuard"), "\(agents.sorted())")
         let notify = try axIDs(.notify, m)
         XCTAssertTrue(notify.contains("kit.switch.settings.field.ccm.sound"), "\(notify.sorted())")
         XCTAssertTrue(notify.contains("kit.button.settings.field.ccm.quiet.from.down"))
         XCTAssertTrue(notify.contains("kit.checkbox.settings.field.ccm.toast.kind.waiting"))
         XCTAssertTrue(notify.contains("kit.checkbox.settings.field.ccm.notify.waiting"))
+        for kind in ["stuck", "loop", "context", "limit"] {
+            XCTAssertTrue(notify.contains("kit.checkbox.settings.field.ccm.notify.\(kind)"), kind)
+        }
+        XCTAssertTrue(notify.contains("kit.segmented.settings.field.ccm.contextWarn.500000"))
+        XCTAssertTrue(notify.contains("kit.segmented.settings.field.ccm.budget.10"))
         let shortcuts = try axIDs(.shortcuts, m)
         XCTAssertTrue(shortcuts.contains("kit.switch.settings.field.ccm.keyHints"), "\(shortcuts.sorted())")
     }
@@ -240,7 +248,10 @@ final class SettingsPrefsTests: XCTestCase {
         let port = Port()
         store.attachCore(port)
         XCTAssertEqual(port.got.count, 1)
-        XCTAssertEqual(port.got[0].count, 8)
+        XCTAssertEqual(port.got[0].count, 13)
+        for key in ["ccm.notify.stuck", "ccm.notify.loop", "ccm.notify.context", "ccm.notify.limit", "ccm.agentShim"] {
+            XCTAssertEqual(port.got[0][key], true, key)
+        }
         XCTAssertEqual(port.got[0]["ccm.secretGuard"], false)
         XCTAssertEqual(port.got[0]["ccm.clickMenu"], true)
         store.setFlag("clash", false)
@@ -248,5 +259,9 @@ final class SettingsPrefsTests: XCTestCase {
         store.setFlag("clickMenu", false)
         XCTAssertEqual(port.got.count, 2)
         XCTAssertEqual(port.got[1]["ccm.clickMenu"], false)
+        store.setFlag("notifyStuck", false)
+        store.setFlag("agentShim", false)
+        XCTAssertEqual(port.got.last?["ccm.notify.stuck"], false)
+        XCTAssertEqual(port.got.last?["ccm.agentShim"], false)
     }
 }

@@ -51,7 +51,10 @@ public struct RootView: View {
             Task { await app.followShellLimits() }
         }
         .onChange(of: app.monitor.isStale) { app.refresh() }
-        .onChange(of: app.monitor.isStale, initial: true) { app.syncNotifyPrefs() }
+        .onChange(of: app.monitor.isStale, initial: true) {
+            app.syncNotifyPrefs()
+            app.syncPresence()
+        }
         .environment(\.codeMinimap, app.settings.prefs.flag("minimap"))
         .onChange(of: app.monitor.state.notify, initial: true) { app.mirrorNotifyPrefs() }
         .onChange(of: app.worktrees.table) { app.refresh() }

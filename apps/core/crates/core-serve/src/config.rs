@@ -9,6 +9,7 @@ pub const DEFAULT_PORT: u16 = 4317;
 pub enum ToastBackend {
     Powershell,
     Electron,
+    Native,
 }
 
 #[derive(Debug, Clone)]
@@ -61,6 +62,8 @@ pub fn toast_backend(toast: Option<&str>, backend: Option<&str>, windows: bool) 
         Some(ToastBackend::Powershell)
     } else if backend == Some("electron") {
         Some(ToastBackend::Electron)
+    } else if backend == Some("native") {
+        Some(ToastBackend::Native)
     } else {
         None
     }
@@ -118,6 +121,10 @@ impl ServeConfig {
 
     pub fn toast_full(&self) -> bool {
         self.toast == Some(ToastBackend::Powershell)
+    }
+
+    pub fn toast_native(&self) -> bool {
+        self.toast == Some(ToastBackend::Native)
     }
 }
 
@@ -195,6 +202,9 @@ mod tests {
         assert_eq!(toast_backend(None, None, true), Some(ToastBackend::Powershell));
         assert_eq!(toast_backend(None, Some("electron"), false), Some(ToastBackend::Electron));
         assert_eq!(toast_backend(None, None, false), None);
+        assert_eq!(toast_backend(None, Some("native"), false), Some(ToastBackend::Native));
+        assert_eq!(toast_backend(None, Some("native"), true), Some(ToastBackend::Powershell));
+        assert_eq!(toast_backend(Some("0"), Some("native"), false), None);
     }
 
     #[test]

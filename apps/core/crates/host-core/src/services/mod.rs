@@ -1,4 +1,5 @@
 pub mod actions;
+pub mod agent_alert;
 pub mod app_flags;
 pub mod answer;
 pub mod auto;
@@ -13,6 +14,7 @@ pub mod level_gate;
 pub mod notify;
 pub mod push;
 pub mod resources;
+pub mod shell_notice;
 pub mod text;
 pub mod toast;
 

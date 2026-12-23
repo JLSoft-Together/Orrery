@@ -55,7 +55,7 @@ mod push;
 mod renew;
 mod push_setup;
 mod push_watch;
-mod push_content;
+pub(crate) mod push_content;
 mod push_seal;
 mod push_web;
 mod phone_ws;

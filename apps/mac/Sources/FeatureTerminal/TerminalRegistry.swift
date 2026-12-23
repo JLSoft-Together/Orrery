@@ -21,7 +21,9 @@ public final class TerminalRegistry {
     public var onWake: (@MainActor (String) -> Void)?
     public var onHistory: (@MainActor (String) -> Void)?
     public var onCommands: (@MainActor (String, [HubHistoryEntry]) -> Void)?
+    public var onFinished: (@MainActor (String, [HubCommand]) -> Void)?
     private var historySeen: [String: UInt64] = [:]
+    var finishedSeen: [String: UInt64] = [:]
     public let cmdHistWriter = CmdHistWriter(tombstones: CmdHistTombstones(defaults: .standard))
     public var onNotice: (@MainActor (String, TermNotice) -> Void)?
     private var lastParked: Set<String> = []
@@ -92,6 +94,8 @@ public final class TerminalRegistry {
         v.onNotice = { [weak self] notice in self?.onNotice?(tabId, notice) }
         if onHistory != nil { v.onHistory = { [weak self] in self?.onHistory?(tabId) } }
         v.onCommands = { [weak self] entries in self?.forwardCommands(tabId, entries) }
+        finishedSeen[tabId] = UInt64(Date().timeIntervalSince1970 * 1000)
+        v.onFinished = { [weak self] commands in self?.forwardFinished(tabId, commands) }
         v.onOpenFile = { [weak self] path, line, col in self?.onOpenFile?(path, line, col) }
         v.findBarProvider = { [weak self] in MainActor.assumeIsolated { TermFindBar(theme: self?.theme) } }
         views[tabId] = v
@@ -114,6 +118,14 @@ public final class TerminalRegistry {
         guard let newest = fresh.map(\.at).max() else { return }
         historySeen[tabId] = newest
         onCommands?(tabId, fresh)
+    }
+
+    func forwardFinished(_ tabId: String, _ commands: [HubCommand]) {
+        let seen = finishedSeen[tabId] ?? 0
+        let fresh = commands.filter { $0.endedAt > seen }
+        guard let newest = fresh.map(\.endedAt).max() else { return }
+        finishedSeen[tabId] = newest
+        onFinished?(tabId, fresh)
     }
 
     public var runningIds: [String] {
@@ -246,6 +258,7 @@ public final class TerminalRegistry {
         startup[tabId] = nil
         checks.removeValue(forKey: tabId)?.finish(nil)
         historySeen[tabId] = nil
+        finishedSeen[tabId] = nil
         freqModels[tabId] = nil
         problemScan.close(tabId)
         guard let v = views.removeValue(forKey: tabId) else { return }

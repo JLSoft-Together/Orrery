@@ -32,6 +32,8 @@ use crate::sampler::Sampling;
 
 pub use core_http::{StoreTap, TapError, TapGuard, TrustedTap};
 pub use core_monitor::native::Picker;
+pub use core_store::persist::notify_file::ToastLocale;
+pub use core_toast::text::Text as ToastText;
 
 pub type TapSink = Box<dyn FnOnce(TrustedTap) + Send>;
 

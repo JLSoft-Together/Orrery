@@ -13,7 +13,7 @@ public final class SettingsPrefStore {
     @ObservationIgnored public var onNotifyChange: (() -> Void)?
     @ObservationIgnored private var notifySent: NotifyPatch?
 
-    public static let coreFlagIDs = ["notifyEnable", "break", "clickMenu", "menuToast", "bugReportNudge", "secretGuard", "shell", "compactAuto"]
+    public static let coreFlagIDs = ["notifyEnable", "break", "clickMenu", "menuToast", "bugReportNudge", "secretGuard", "shell", "compactAuto", "notifyStuck", "notifyLoop", "notifyContext", "notifyLimit", "agentShim"]
 
     public nonisolated static let legacyKeys: [String: String] = [
         "notifyEnable": Prefs.notifications,
@@ -83,13 +83,15 @@ public final class SettingsPrefStore {
     }
 
     public func chimes(at now: Date = Date(), calendar: Calendar = .current) -> Bool {
-        guard flag("sound") else { return false }
-        guard flag("quiet") else { return true }
+        flag("sound") && !isQuiet(at: now, calendar: calendar)
+    }
+
+    public func isQuiet(at now: Date = Date(), calendar: Calendar = .current) -> Bool {
+        guard flag("quiet") else { return false }
         let parts = calendar.dateComponents([.hour, .minute], from: now)
         let t = String(format: "%02d:%02d", parts.hour ?? 0, parts.minute ?? 0)
         let from = time("quietFrom"), to = time("quietTo")
-        let quiet = from <= to ? t >= from && t < to : t >= from || t < to
-        return !quiet
+        return from <= to ? t >= from && t < to : t >= from || t < to
     }
 
     private func isStored(_ id: String) -> Bool { rawStored(id) != nil }

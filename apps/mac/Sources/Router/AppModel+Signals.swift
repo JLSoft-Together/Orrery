@@ -98,6 +98,7 @@ extension AppModel {
     }
 
     public func appResigned() {
+        syncPresence()
         away.leave(now: Date(), limit: monitor.state.limits?.fiveHour?.usedPct)
     }
 

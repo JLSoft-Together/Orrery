@@ -29,6 +29,11 @@ pub fn app_flags_save(core: Arc<CoreHandle>, flags: HashMap<String, bool>) -> bo
 }
 
 #[uniffi::export]
+pub fn shell_notice_title(core: Arc<CoreHandle>, command: String, code: i64, ms: u64) -> String {
+    host_core::facade::shell_notice_title(core.host(), &command, code, ms)
+}
+
+#[uniffi::export]
 pub fn notify_level_for(raw: Option<String>, cwd: Option<String>) -> String {
     let map = parse_levels(raw.as_deref());
     level_name(level_for(&map, cwd.as_deref())).to_owned()

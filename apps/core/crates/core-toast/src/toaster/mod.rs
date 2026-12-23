@@ -75,12 +75,15 @@ pub struct Toaster {
     pub zone: Zone,
     pub phone_on: bool,
     pub telegram_on: bool,
+    pub native: bool,
+    started: f64,
     pub health_probe: Option<Box<dyn Fn() -> ToastHealth + Send>>,
     health: Option<ToastHealth>,
     idle_sent: HashSet<String>,
     idle_primed: bool,
     stuck_sent: HashSet<String>,
     context_high: HashSet<String>,
+    context_known: HashSet<String>,
     prev: IndexMap<String, TerminalStatus>,
     terms: IndexMap<String, TerminalSession>,
     shown: IndexMap<String, String>,
@@ -100,6 +103,7 @@ pub struct Toaster {
 impl Toaster {
     pub fn new(options: ToastOptions, clock: ToastClock) -> Self {
         let c = clock.clone();
+        let started = clock() as f64;
         let file = NotifyFile::with_clock(options.file.clone(), random_key, Box::new(move || c()));
         Self {
             options,
@@ -108,12 +112,15 @@ impl Toaster {
             zone: Zone::Local,
             phone_on: false,
             telegram_on: false,
+            native: false,
+            started,
             health_probe: None,
             health: None,
             idle_sent: HashSet::new(),
             idle_primed: false,
             stuck_sent: HashSet::new(),
             context_high: HashSet::new(),
+            context_known: HashSet::new(),
             prev: IndexMap::new(),
             terms: IndexMap::new(),
             shown: IndexMap::new(),
@@ -178,7 +185,7 @@ impl Toaster {
             return TestOutcome { result: ToastTestResult::Unsupported, health: None };
         }
         let text = self.text();
-        let content = ToastContent { tag: toast_tag("test"), title: text.test_title(), body: text.test_body(), url: self.link_for(None), open: text.open_dashboard(), dismiss: text.dismiss(), persistent: false, snooze_url: None, snooze_label: None, idle: None };
+        let content = ToastContent { tag: toast_tag("test"), title: text.test_title(), body: text.test_body(), url: self.link_for(None), open: text.open_dashboard(), dismiss: text.dismiss(), persistent: false, snooze_url: None, snooze_label: None, idle: None, key: "test".into() };
         self.outbox.push(HostMessage::Show(content));
         let health = self.refresh_health();
         TestOutcome { result: ToastTestResult::Ok, health }
@@ -351,7 +358,7 @@ impl Toaster {
             }
             false => (None, None),
         };
-        let content = ToastContent { tag: toast_tag(key), title: d.title, body: d.body, url: d.url, open: d.open, dismiss: text.dismiss(), persistent: d.persistent, snooze_url, snooze_label, idle: self.idle_turn(key) };
+        let content = ToastContent { tag: toast_tag(key), title: d.title, body: d.body, url: d.url, open: d.open, dismiss: text.dismiss(), persistent: d.persistent, snooze_url, snooze_label, idle: self.idle_turn(key), key: key.to_string() };
         self.shown.insert(key.to_string(), content.tag.clone());
         self.outbox.push(HostMessage::Show(content));
     }

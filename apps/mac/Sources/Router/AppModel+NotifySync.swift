@@ -1,4 +1,6 @@
 import OrreryBridge
+import OrreryUI
+import FeatureNotify
 
 extension AppModel {
     func mirrorNotifyPrefs() {
@@ -11,5 +13,10 @@ extension AppModel {
         prefs.onNotifyChange = { [weak self] in self?.syncNotifyPrefs() }
         guard !monitor.isStale else { return prefs.forgetNotifySent() }
         if let patch = prefs.takeNotifyPatch() { monitor.send(.notifyUpdate(patch)) }
+    }
+
+    func syncPresence() {
+        guard !monitor.isStale else { return }
+        monitor.send(.presence(attentive: alerts.appActive(), locale: HostL10n.localeCode))
     }
 }

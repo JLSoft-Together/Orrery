@@ -89,6 +89,12 @@ pub fn deliver(core: &HostCore, msg: &Value) {
         }
         Some("toast.show") => {
             let Some(t) = parse_full(msg) else { return };
+            if let Some(kind) = msg.get("kind").and_then(Value::as_str) {
+                if super::agent_alert::allowed(core, kind, msg.get("terminalId").and_then(Value::as_str), wall_ms() as i64) {
+                    core.ui().notify(&Notice { dismiss: None, silent: true, ..notice_for(core, &t) });
+                }
+                return;
+            }
             let test = t.tag == tag_of("test");
             if super::level_gate::toast_allowed(core, &t) {
                 core.ui().notify(&notice_for(core, &t));

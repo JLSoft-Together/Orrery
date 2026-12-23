@@ -33,6 +33,7 @@ impl Alerts {
         toaster.load();
         toaster.phone_on = cfg.host_rpc;
         toaster.telegram_on = cfg.host_rpc;
+        toaster.native = cfg.toast_native();
         let mut snoozes = SnoozeStore::new(Some(data.join("snooze.json")));
         snoozes.load();
         Alerts { toaster, snoozes, full: cfg.toast_full(), emit }
@@ -40,7 +41,8 @@ impl Alerts {
 
     pub fn pump(&mut self) {
         for m in self.toaster.drain() {
-            (self.emit)(&m.to_message(self.full));
+            let v = if self.toaster.native { m.to_native_message() } else { m.to_message(self.full) };
+            (self.emit)(&v);
         }
     }
 

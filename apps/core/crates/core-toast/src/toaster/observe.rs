@@ -109,6 +109,7 @@ impl Toaster {
         self.stuck_sent.retain(|e| live.contains(e));
         let terms = &self.terms;
         self.context_high.retain(|id| terms.contains_key(id));
+        self.context_known.retain(|id| terms.contains_key(id));
         if let Some(jobs) = snap.jobs {
             self.observe_jobs(jobs);
         }
@@ -211,7 +212,8 @@ impl Toaster {
             return;
         };
         let episode = format!("{}|{}", t.id, t.last_activity_at.as_deref().unwrap_or(""));
-        if !self.stuck_sent.insert(episode) || before.is_none() || !self.can("stuck") {
+        let old = self.native && now - quiet + self.prefs().stuck_minutes * 60_000.0 <= self.started;
+        if !self.stuck_sent.insert(episode) || before.is_none() || old || !self.can("stuck") {
             return;
         }
         let text = self.text();
@@ -220,11 +222,15 @@ impl Toaster {
     }
 
     fn watch_context(&mut self, t: &TerminalSession, before: Option<TerminalStatus>, pct: Option<f64>) {
+        if self.native && pct.is_none() {
+            return;
+        }
+        let first = self.native && self.context_known.insert(t.id.clone());
         let Some(pct) = pct.filter(|p| *p >= CONTEXT_CRITICAL && !ended(t)) else {
             self.context_high.remove(&t.id);
             return;
         };
-        if !self.context_high.insert(t.id.clone()) || before.is_none() || !self.can("context") {
+        if !self.context_high.insert(t.id.clone()) || before.is_none() || first || !self.can("context") {
             return;
         }
         let text = self.text();

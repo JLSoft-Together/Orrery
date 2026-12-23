@@ -31,6 +31,8 @@ pub struct ToastContent {
     pub snooze_label: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub idle: Option<IdleTurn>,
+    #[serde(skip)]
+    pub key: String,
 }
 
 #[derive(Debug, Clone, PartialEq, Default, Serialize)]
@@ -104,6 +106,18 @@ impl HostMessage {
             HostMessage::Telegram(t) => typed("telegram", t),
         }
     }
+
+    pub fn to_native_message(&self) -> Value {
+        let mut v = self.to_message(true);
+        if let HostMessage::Show(c) = self {
+            let (kind, id) = c.key.split_once(':').unwrap_or((&c.key, ""));
+            v["kind"] = json!(kind);
+            if matches!(kind, "stuck" | "loop" | "context") {
+                v["terminalId"] = json!(id);
+            }
+        }
+        v
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Deserialize)]
@@ -142,6 +156,7 @@ pub fn toast_content(terminal: &TerminalSession, locale: ToastLocale, url: &str,
         snooze_url: None,
         snooze_label: None,
         idle: None,
+        key: format!("waiting:{}", terminal.id),
     }
 }
 
@@ -150,7 +165,20 @@ mod tests {
     use super::*;
 
     fn content() -> ToastContent {
-        ToastContent { tag: "t".into(), title: "Title".into(), body: "secret".into(), url: "http://x".into(), open: "o".into(), dismiss: "d".into(), persistent: true, snooze_url: None, snooze_label: None, idle: None }
+        ToastContent { tag: "t".into(), title: "Title".into(), body: "secret".into(), url: "http://x".into(), open: "o".into(), dismiss: "d".into(), persistent: true, snooze_url: None, snooze_label: None, idle: None, key: "stuck:t1".into() }
+    }
+
+    #[test]
+    fn a_native_host_also_learns_the_kind_and_the_session() {
+        let full = HostMessage::Show(content()).to_message(true);
+        let mut want = full.clone();
+        want["kind"] = json!("stuck");
+        want["terminalId"] = json!("t1");
+        assert_eq!(HostMessage::Show(content()).to_native_message(), want);
+        assert!(full.get("kind").is_none() && full.get("key").is_none());
+        let limit = HostMessage::Show(ToastContent { key: "limit:5h".into(), ..content() }).to_native_message();
+        assert_eq!((limit["kind"].as_str(), limit.get("terminalId")), (Some("limit"), None));
+        assert_eq!(HostMessage::Hide("t".into()).to_native_message(), json!({ "type": "toast.hide", "tag": "t" }));
     }
 
     #[test]

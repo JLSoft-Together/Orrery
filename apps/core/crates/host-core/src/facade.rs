@@ -246,6 +246,10 @@ pub fn app_flags_set(core: &HostCore, flags: &[(String, bool)]) -> bool {
     crate::services::app_flags::set(core, flags)
 }
 
+pub fn shell_notice_title(core: &HostCore, command: &str, code: i64, ms: u64) -> String {
+    crate::services::shell_notice::title(core, command, code, ms)
+}
+
 pub fn ws_save_panes(core: &HostCore, json: &str) -> bool {
     core.workspace_service().save_panes(json)
 }

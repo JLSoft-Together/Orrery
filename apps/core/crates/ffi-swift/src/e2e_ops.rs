@@ -1,3 +1,4 @@
+use std::collections::HashMap;
 use std::io::{Read, Write};
 use std::net::TcpStream;
 use std::path::PathBuf;
@@ -21,12 +22,12 @@ static DIR_SEQ: AtomicU32 = AtomicU32::new(0);
 
 pub struct MacOps {
     cb: Arc<dyn E2eAdapterCallback>,
-    token: Arc<Mutex<Option<String>>>,
+    tokens: Arc<Mutex<HashMap<String, String>>>,
 }
 
 impl MacOps {
     pub fn new(cb: Arc<dyn E2eAdapterCallback>) -> MacOps {
-        MacOps { cb, token: Arc::new(Mutex::new(None)) }
+        MacOps { cb, tokens: Arc::default() }
     }
 
     fn forward(&self, cmd: &'static str, args: Value) -> BoxFuture<Result<Value, ErrorBody>> {
@@ -60,13 +61,14 @@ impl Ops for MacOps {
 
     fn mcp(&self, tool: String, args: Value) -> BoxFuture<Result<Value, ErrorBody>> {
         let core = self.core_or_unsupported("mcp");
-        let token = self.token.clone();
+        let tokens = self.tokens.clone();
         Box::pin(async move {
             let core = core?;
             tokio::task::spawn_blocking(move || {
                 let host = core.host().clone();
-                let mut slot = token.lock().unwrap_or_else(|e| e.into_inner());
-                call_mcp(&host, &mut slot, &tool, args)
+                let (caller, args) = split_caller(&host, args);
+                let mut held = tokens.lock().unwrap_or_else(|e| e.into_inner());
+                call_mcp(&host, &mut held, caller, &tool, args)
             })
             .await
             .map_err(|_| ErrorBody::new(ErrorCode::Timeout, "mcp call panicked"))?
@@ -95,10 +97,10 @@ impl Ops for MacOps {
     }
 
     fn seed_workspace(&self, seed: WorkspaceSeed) -> BoxFuture<Result<Value, ErrorBody>> {
-        if seed.waiting || seed.menu.is_some() {
-            return Box::pin(async { Err(ErrorBody::unsupported("seed workspace waiting / menu: a waiting pane or click menu comes from a live agent session, none runs in the sandbox")) });
+        if seed.menu.is_some() {
+            return Box::pin(async { Err(ErrorBody::unsupported("seed workspace menu: no click menu hook on the mac adapter")) });
         }
-        self.forward("seed", json!({ "fixture": "workspace", "args": { "panes": seed.panes, "addPane": seed.add_pane } }))
+        self.forward("seed", json!({ "fixture": "workspace", "args": { "panes": seed.panes, "addPane": seed.add_pane, "waiting": seed.waiting } }))
     }
 }
 
@@ -147,17 +149,31 @@ fn forward_in(core: &Arc<HostCore>, dir: &std::path::Path, args: Vec<String>) ->
     Ok(json!({ "exited": true, "code": code }))
 }
 
-fn call_mcp(core: &Arc<HostCore>, token: &mut Option<String>, tool: &str, args: Value) -> Result<Value, ErrorBody> {
+struct Caller {
+    pane: String,
+    cwd: String,
+}
+
+fn split_caller(core: &Arc<HostCore>, mut args: Value) -> (Caller, Value) {
+    let mut take = |key: &str| args.as_object_mut().and_then(|o| o.remove(key)).and_then(|v| v.as_str().map(str::to_owned)).filter(|s| !s.is_empty());
+    let pane = take("e2ePane");
+    let cwd = take("e2eCwd");
+    let caller = Caller { pane: pane.unwrap_or_else(|| MCP_PANE.to_owned()), cwd: cwd.unwrap_or_else(|| core.data_dir.to_string_lossy().into_owned()) };
+    (caller, args)
+}
+
+fn call_mcp(core: &Arc<HostCore>, tokens: &mut HashMap<String, String>, caller: Caller, tool: &str, args: Value) -> Result<Value, ErrorBody> {
     core.start_mcp();
     let link = core.mcp_link().ok_or_else(|| ErrorBody::unsupported("mcp server is not running"))?;
-    if token.is_none() {
-        let _ = host_core::facade::term_hub(core).warm();
-        let cwd = core.data_dir.to_string_lossy().into_owned();
-        let issued = link.reg.add(MCP_PANE, "shell", &cwd, None, None);
-        link.reg.spawned(MCP_PANE, std::process::id());
-        *token = Some(issued);
-    }
-    let bearer = token.clone().unwrap_or_default();
+    let bearer = tokens
+        .entry(caller.pane.clone())
+        .or_insert_with(|| {
+            let _ = host_core::facade::term_hub(core).warm();
+            let issued = link.reg.add(&caller.pane, "shell", &caller.cwd, None, None);
+            link.reg.spawned(&caller.pane, std::process::id());
+            issued
+        })
+        .clone();
     let body = json!({ "jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": { "name": tool, "arguments": args } }).to_string();
     let reply = post(link.port, &bearer, &body)?;
     if let Some(err) = reply.get("error") {
@@ -197,7 +213,6 @@ mod tests {
     use crate::dto::HostConfigDto;
     use crate::e2e::{E2eInfoDto, imp};
     use e2e_proto::Cmd;
-    use std::collections::HashMap;
 
     struct Fake {
         seen: Mutex<Vec<String>>,
@@ -253,12 +268,15 @@ mod tests {
     }
 
     #[test]
-    fn waiting_telegram_and_phone_seeds_stay_unsupported() {
-        let ops = MacOps::new(fake(None));
+    fn waiting_is_forwarded_while_menu_telegram_and_phone_seeds_stay_unsupported() {
+        let f = fake(None);
+        let ops = MacOps::new(f.clone());
         let r = rt();
         let waiting = WorkspaceSeed { waiting: true, ..Default::default() };
         let menu = WorkspaceSeed { menu: Some("permission".into()), ..Default::default() };
-        assert_eq!(r.block_on(ops.seed_workspace(waiting)).unwrap_err().code, ErrorCode::Unsupported);
+        r.block_on(ops.seed_workspace(waiting)).unwrap();
+        let sent: Value = serde_json::from_str(&f.seen.lock().unwrap()[0]).unwrap();
+        assert_eq!(sent["args"]["args"]["waiting"], json!(true));
         assert_eq!(r.block_on(ops.seed_workspace(menu)).unwrap_err().code, ErrorCode::Unsupported);
         let tg = TelegramSeed { api: "http://127.0.0.1:1".into(), token: "t".into(), paired_chat_id: json!(1) };
         assert_eq!(r.block_on(ops.seed_telegram(tg)).unwrap_err().code, ErrorCode::Unsupported);
@@ -296,6 +314,18 @@ mod tests {
         let again = r.block_on(ops.mcp("list_sessions".into(), json!({}))).unwrap();
         assert_eq!(again, list);
         assert_eq!(r.block_on(ops.mcp("no_such_tool".into(), json!({}))).unwrap_err().code, ErrorCode::BadArgs);
+        core.shutdown();
+        let _ = std::fs::remove_dir_all(dir);
+    }
+
+    #[test]
+    fn the_mcp_caller_pane_and_folder_are_taken_out_of_the_arguments() {
+        let (core, dir) = core("caller");
+        let (caller, rest) = split_caller(core.host(), json!({ "text": "a", "e2ePane": "pty-7", "e2eCwd": "/tmp/p" }));
+        assert_eq!((caller.pane.as_str(), caller.cwd.as_str(), rest), ("pty-7", "/tmp/p", json!({ "text": "a" })));
+        let (caller, rest) = split_caller(core.host(), json!({ "e2ePane": "" }));
+        assert_eq!((caller.pane.as_str(), rest), (MCP_PANE, json!({})));
+        assert_eq!(caller.cwd, core.host().data_dir.to_string_lossy());
         core.shutdown();
         let _ = std::fs::remove_dir_all(dir);
     }

@@ -1,4 +1,4 @@
-export const meta = { id: 'settings-search', group: 'settings', gate: 'G10', platforms: ['mac'], budgetMs: 30000 }
+export const meta = { id: 'settings-search', group: 'settings', gate: 'G10', platforms: ['mac'], budgetMs: 30000, serial: true }
 
 export async function run({ app, expect }) {
   await app.key('Cmd+,')

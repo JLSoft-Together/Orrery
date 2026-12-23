@@ -92,7 +92,7 @@ public final class MacUi: HostUiCallback {
     }
 
     public func notify(notice: NoticeDto) {
-        NoticeLog.shared.record(kind: "notification", title: notice.title, body: notice.body)
+        NoticeLog.shared.record(kind: "notification", title: notice.title, body: notice.body, id: notice.tag.map { "notice:\($0)" }, reply: notice.reply != nil)
         MainHop.post { [hooks] in hooks.notice(notice) }
     }
 

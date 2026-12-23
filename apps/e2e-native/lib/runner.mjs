@@ -18,7 +18,7 @@ const withTimeout = (p, ms, label) => {
 }
 
 async function attemptOnce(scenario, opts) {
-  const sandbox = createSandbox({ allowOsInput: opts.osInput })
+  const sandbox = createSandbox({ allowOsInput: opts.osInput, allowAgentInput: scenario.agentInput })
   let stub = null
   let proc = null
   let client = null
@@ -82,15 +82,20 @@ export async function runScenario(scenario, opts) {
 
 export async function runAll(scenarios, opts) {
   const results = new Array(scenarios.length)
-  let next = 0
-  const worker = async () => {
-    while (next < scenarios.length) {
-      const i = next++
-      results[i] = await runScenario(scenarios[i], opts)
-      opts.onResult?.(results[i])
+  const drain = async (queue, jobs) => {
+    let next = 0
+    const worker = async () => {
+      while (next < queue.length) {
+        const i = queue[next++]
+        results[i] = await runScenario(scenarios[i], opts)
+        opts.onResult?.(results[i])
+      }
     }
+    await Promise.all(Array.from({ length: jobs }, worker))
   }
-  await Promise.all(Array.from({ length: Math.max(1, opts.jobs || 1) }, worker))
+  const all = [...scenarios.keys()]
+  await drain(all.filter((i) => !scenarios[i].serial), Math.max(1, opts.jobs || 1))
+  await drain(all.filter((i) => scenarios[i].serial), 1)
   return results
 }
 

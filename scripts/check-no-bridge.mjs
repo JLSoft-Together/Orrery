@@ -7,6 +7,7 @@ export const MARKERS = [
   '.orrery-e2e-sandbox',
   'orrery-win e2e: not a sandbox',
   'e2e sandbox: ',
+  'ORRERY_E2E_AGENT_BIN',
   'crates/e2e-host/src',
   'crates/e2e-proto/src',
 ]

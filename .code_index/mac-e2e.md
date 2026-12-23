@@ -45,6 +45,8 @@ Phía app: `OrreryBridge/E2EHooks.swift` (`NoticeLog` ring 500, ghi từ `MacUi.
 - Kịch bản không chạy được trên app thật ghi `meta.blocked.<os>` hoặc `meta.stubOnly` (runner skip kèm lý do).
 - Test: Rust `e2e_ops::tests` (7, core thật + loopback MCP + instance tạm), Swift `OpsTests` (3, WebSocket thật) và `E2ESeedTests` (5).
 
+Pane agent giả và `toast-reply`: `mac-e2e-agent.md`.
+
 ## Cô lập khi chạy app thật (2026-12-23)
 
 - `apps/e2e-native/lib/sandbox.mjs` trên mac đặt `HOME`, `CFFIXED_USER_HOME`, cổng và keyring riêng (`e2e-keyring.json`), không đọc Keychain thật. `E2EAttach.resetPrefs()` xoá defaults của bundle QA khi có `ORRERY_E2E` + token.

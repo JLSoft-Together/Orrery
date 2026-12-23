@@ -3,7 +3,7 @@ use crate::error::ErrorBody;
 use crate::ext::{check_mcp, seed_phone, seed_telegram, seed_workspace};
 use crate::node::ROLES;
 
-pub const FIXTURES: [&str; 7] = ["monitor", "workspace", "prefs", "git-repo", "files", "telegram", "phone"];
+pub const FIXTURES: [&str; 9] = ["monitor", "workspace", "prefs", "git-repo", "files", "telegram", "phone", "agent", "telegram-route"];
 const MODS: [&str; 5] = ["ctrl", "shift", "alt", "cmd", "meta"];
 const METRIC_OPS: [&str; 5] = ["<", "<=", ">", ">=", "=="];
 const MAX_TEXT: usize = 64 * 1024;

@@ -374,7 +374,7 @@ Single instance là `core-instance` của SPEC-10 (một thiết kế duy nhất
 | `prefs` | bộ pref theo bản (4.1.x, 4.2.x) để thử migrate; fixture localStorage thật **190 key** (đã ẩn dữ liệu riêng), có key > 1 MB, unicode, 3 tiền tố động (X15) | `apps/e2e-native/fixtures/prefs/<bản>.json` (xuất từ localStorage thật đã ẩn dữ liệu riêng) |
 | `git-repo` | repo mẫu có nhánh, conflict, stash | script `fixtures/git-repo.mjs` dùng `git` thật trong sandbox |
 | `files` | cây file nhiều loại (md, json, ảnh, 20k dòng) | script |
-| `telegram` (R2B-15) | server Bot API giả trên loopback (`getUpdates`, `sendMessage`, callback query), chọn bằng biến `CCM_TELEGRAM_API=http://127.0.0.1:<port>` chỉ đọc trong cấu hình `QA`; có tài khoản đã pair và tài khoản lạ | `apps/e2e-native/fixtures/telegram.mjs` |
+| `telegram` (R2B-15) | server Bot API giả trên loopback (`getUpdates`, `sendMessage`, callback query), chọn bằng biến `CCM_TELEGRAM_URL_OVERRIDE=http://127.0.0.1:<port>` chỉ đọc trong cấu hình `QA`; có tài khoản đã pair và tài khoản lạ | `apps/e2e-native/fixtures/telegram.mjs` |
 | `phone` (Y8) | điện thoại giả ở phía kia của `host-core` thật: client `core-remote-proto` + relay local, giữ khoá E2E đã pair; không tự xưng "Orrery Desk" | `apps/e2e-native/fixtures/phone.mjs` (dùng lại `apps/pwa/e2e/peer`) |
 
 ### 4.7 Phạm vi lệnh theo nền tảng

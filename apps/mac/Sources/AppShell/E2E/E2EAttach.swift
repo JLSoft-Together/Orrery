@@ -19,11 +19,17 @@ enum E2EAttach {
         guard let cfg = E2EEnv.parse({ env[$0] }), let dir = InstancePolicy.dataDir(env: env, defaults: CoreEnv.processDefaults()) else { return }
         let handle = E2ELauncher.start(env: cfg, dataDir: dir, hooks: hooks(controller), version: InstancePolicy.version)
         keep(handle)
+        controller.poster?.capture = { notice in
+            notices.keep(notice)
+            guard notice.local else { return }
+            NoticeLog.shared.record(kind: "notification", title: notice.title, body: notice.body, id: notice.identifier, reply: E2ENotices.action(for: notice) != nil)
+        }
         #endif
     }
 
     #if ORRERY_E2E
     private static var live: E2EServerHandle?
+    private static let notices = E2ENotices()
 
     private static func keep(_ h: E2EServerHandle?) {
         live = h
@@ -39,8 +45,11 @@ enum E2EAttach {
         h.openLink = { [weak controller] url throws(E2EFailure) -> JSONValue in
             try E2ESeed.openLink(url, links: controller?.links)
         }
-        h.seed = { [weak controller] fixture, args throws(E2EFailure) -> JSONValue in
-            try E2ESeed.run(fixture: fixture, args: args, app: controller?.app)
+        h.seed = { [weak controller] fixture, args async throws(E2EFailure) -> JSONValue in
+            try await E2ESeed.runAsync(fixture: fixture, args: args, app: controller?.app)
+        }
+        h.toastReply = { [weak controller] id, text, op async throws(E2EFailure) -> JSONValue in
+            try await notices.reply(id: id, text: text, op: op, app: controller?.app, poster: controller?.poster)
         }
         h.prefsGet = { [weak controller] key throws(E2EFailure) -> JSONValue in
             try E2EPrefs.get(key, app: controller?.app)
@@ -50,8 +59,9 @@ enum E2EAttach {
         }
         h.terminalText = { [weak controller] paneId throws(E2EFailure) -> [String] in
             guard let app = controller?.app else { throw .notFound("app not ready") }
-            guard app.terminals.isSpawned(paneId) else { throw .notFound("no terminal view for pane \(paneId)") }
-            return app.terminals.tail(paneId, lines: Int.max)
+            let tab = app.terminals.isSpawned(paneId) ? paneId : app.workspace.layout.allTabs.first { app.terminals.paneId($0.id) == paneId }?.id
+            guard let tab, app.terminals.isSpawned(tab) else { throw .notFound("no terminal view for pane \(paneId)") }
+            return app.terminals.tail(tab, lines: Int.max)
         }
         h.statusRead = { [weak controller] () throws(E2EFailure) -> JSONValue in
             guard let item = controller?.statusMenu else { throw .unsupported("no status item") }

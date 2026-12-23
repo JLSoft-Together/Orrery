@@ -150,7 +150,7 @@ Một file kịch bản phủ nhiều tên `E:` của parity khi các tên đó 
 | `settings-pages` | `settings-page`, `settings-locked` | 10 trang `settings-page-<id>`, trang khoá `settings-locked-open` |
 | `settings-search` | `settings-search` | ô tìm, `set-hit-<i>`, Enter nhảy trang |
 | `agent-palette` | `palette-open`, `palette-input`, `palette-empty` | `kit.input.palette`, `kit.row.palette.<pos>`, `kit.list.palette`, `kit.empty.palette` |
-| `mcp-open-pane` | `mcp-open-session` | mở 2 pane shell bằng `open_session`, mỗi pane một id và một tab có nhãn; chưa phủ `submit: true` và dedupe |
+| `mcp-open-pane` | `mcp-open-session` | mở 2 pane shell bằng `open_session`, mỗi pane một id và một tab có nhãn; pane claude (stand-in): prompt mặc định không gửi, `submit: true` gửi đúng 1 lần, `resume` session đang chạy trả lại đúng pane đó |
 
 ## 3. Kịch bản khung (không ánh xạ parity)
 
@@ -166,7 +166,7 @@ Nhóm `smoke`, `sample`, `shots`, `shell` là kịch bản khung của WP-09.3, 
 
 ## 4. Kịch bản WP-09.11 phần 2 (đã có file)
 
-Fixture local, không chạm app thật, không gửi tin Telegram thật: `apps/e2e-native/fixtures/telegram.mjs` (Bot API giả trên 127.0.0.1, cổng ngẫu nhiên), `phone.mjs` (client giao thức điện thoại, relay loopback), `mcp-matrix.mjs` (25 tool), `bridge.mjs` (skip mềm, `needPanes`, `firstToastId`). Lệnh bridge giả định (chưa có trong SPEC-09 mục 4.2, trả `unsupported` thì skip): `mcp {tool, args}`, `seed telegram {api, token, pairedChatId}`, `seed phone {role}` trả `{relayUrl, token}`, `seed workspace {waiting, panes, menu, addPane}`.
+Fixture local, không chạm app thật, không gửi tin Telegram thật: `apps/e2e-native/fixtures/telegram.mjs` (Bot API giả trên 127.0.0.1, cổng ngẫu nhiên), `phone.mjs` (client giao thức điện thoại, relay loopback), `mcp-matrix.mjs` (25 tool), `bridge.mjs` (skip mềm, `needPanes`, `firstToastId`). Lệnh bridge giả định (chưa có trong SPEC-09 mục 4.2, trả `unsupported` thì skip): `mcp {tool, args}`, `seed telegram {api, token, pairedChatId}`, `seed phone {role}` trả `{relayUrl, token}`, `seed workspace {waiting, panes, menu, addPane}`. Mac có thêm `seed agent {status}`, `seed telegram-route {project, chatId, threadId}`, `toast-reply {id, text, op}`; pane agent là `fixtures/fake-agent.mjs` đứng tên `claude` / `codex` đầu PATH sandbox.
 
 | Kịch bản | Nhóm | Cổng | Việc kiểm | Ngoại lệ |
 |---|---|---|---|---|
@@ -183,6 +183,6 @@ Fixture local, không chạm app thật, không gửi tin Telegram thật: `apps
 
 ## 5. Treo
 
-- Còn treo: bridge chưa có lệnh `mcp`, `seed telegram`, `seed phone`, `seed workspace {waiting, menu}` (WP-09.4, 09.5); 8 kịch bản mới skip cho tới khi có; chưa chạy trên app thật.
+- Còn treo (mac): `seed phone` và `seed workspace {menu}` chưa có nên `remote-host-real` còn skip (thiếu thêm client Noise cho điện thoại giả). Windows chưa có `seed agent`, `telegram-route`, `toast-reply`.
 
 - Cột "Cổng" lấy theo SPEC-09 mục 4.8; dòng thêm từ việc đọc nội dung script (p2 đến p6, t1, tier2, v25, v27, v49-open, v72, v73, v76, v77b, v78, loose-kit, layout-speed, shell-agent, prefs, v103-polish) do WP-09.11 gán, chủ nhóm xác nhận khi viết kịch bản.

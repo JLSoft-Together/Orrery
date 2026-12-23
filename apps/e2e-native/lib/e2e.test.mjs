@@ -7,7 +7,7 @@ import { createApp } from './app.mjs'
 import { Client, E2EError } from './client.mjs'
 import { main } from './cli.mjs'
 import { launchApp, readE2eJson } from './launch.mjs'
-import { runScenario } from './runner.mjs'
+import { runAll, runScenario } from './runner.mjs'
 import { createSandbox } from './sandbox.mjs'
 import { startStub } from './stub.mjs'
 
@@ -137,4 +137,18 @@ test('cli: sample group on stub, report columns, exit codes, list-skipped', asyn
   assert.equal(await main(['--stub', '--group', 'sample', '--os-input'], { out: () => {} }), 1)
   assert.equal(await main(['--stub', '--group', 'sample', '--exclusive', '--report', rep], { out: () => {}, idle: { ok: () => false, describe: () => 'busy' } }), 1)
   assert.equal(await main(['--stub', '--group', 'sample', '--exclusive', '--report', rep], { out: () => {}, idle: { ok: () => true, describe: () => '' } }), 0)
+})
+
+test('runner: serial scenarios run alone after the parallel ones', async () => {
+  let running = 0
+  const order = []
+  const body = (id) => async () => {
+    running += 1
+    order.push([id, running])
+    await new Promise((r) => setTimeout(r, 30))
+    running -= 1
+  }
+  await runAll([sc('alone', body('alone'), { serial: true }), sc('a', body('a')), sc('b', body('b'))], opts({ jobs: 2 }))
+  assert.deepEqual(order.map(([id]) => id), ['a', 'b', 'alone'])
+  assert.equal(order[2][1], 1)
 })

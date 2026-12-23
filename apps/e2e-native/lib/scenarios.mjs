@@ -34,6 +34,8 @@ export async function loadScenarios(dir) {
       budgetMs: m.budgetMs || 30000,
       seed: m.seed || null,
       telegram: Boolean(m.telegram),
+      agentInput: Boolean(m.agentInput),
+      serial: Boolean(m.serial),
       stubOnly: m.stubOnly || null,
       blocked: m.blocked || {},
       file,

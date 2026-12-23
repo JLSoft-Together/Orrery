@@ -9,7 +9,8 @@ public struct E2EHostHooks: Sendable {
     public var statusClick: (@MainActor @Sendable (String) throws(E2EFailure) -> JSONValue)?
     public var prefsGet: (@MainActor @Sendable (String) throws(E2EFailure) -> JSONValue)?
     public var prefsSet: (@MainActor @Sendable (String, JSONValue) throws(E2EFailure) -> JSONValue)?
-    public var seed: (@MainActor @Sendable (String, JSONValue) throws(E2EFailure) -> JSONValue)?
+    public var seed: (@MainActor @Sendable (String, JSONValue) async throws(E2EFailure) -> JSONValue)?
+    public var toastReply: (@MainActor @Sendable (String, String, String?) async throws(E2EFailure) -> JSONValue)?
     public var openLink: (@MainActor @Sendable (String) throws(E2EFailure) -> JSONValue)?
     public var terminalText: (@MainActor @Sendable (String) throws(E2EFailure) -> [String])?
     public var coreHandle: (@Sendable () -> CoreHandle?)?
@@ -54,7 +55,9 @@ public enum E2EMenu {
 public enum E2ECommon {
     public static func notifyLog(since: UInt64?, log: NoticeLog = .shared) -> JSONValue {
         .array(log.since(since ?? 0).map { e in
-            .obj(["seq": .number(Double(e.seq)), "kind": .string(e.kind), "title": .string(e.title), "body": .string(e.body), "masked": .bool(true)])
+            var row: [String: JSONValue] = ["seq": .number(Double(e.seq)), "kind": .string(e.kind), "title": .string(e.title), "body": .string(e.body), "masked": .bool(true), "reply": .bool(e.reply)]
+            if let id = e.id { row["id"] = .string(id) }
+            return .object(row)
         })
     }
 

@@ -56,6 +56,12 @@ public struct CoreNotice: Sendable, Equatable {
 
 extension UserNotificationPoster {
     public func post(notice: CoreNotice) async {
+#if ORRERY_E2E
+        if let capture {
+            await capture(CapturedNotice(NoticePlanner.plan(notice)))
+            return
+        }
+#endif
         guard await authorize() else { return }
         let plan = NoticePlanner.plan(notice)
         if let category = plan.category { await register(category) }
@@ -63,6 +69,9 @@ extension UserNotificationPoster {
     }
 
     public func withdraw(tag: String) {
+#if ORRERY_E2E
+        if capture != nil { return }
+#endif
         let id = "notice:\(tag)"
         let center = UNUserNotificationCenter.current()
         center.removeDeliveredNotifications(withIdentifiers: [id])

@@ -1,4 +1,4 @@
-export const meta = { id: 'a11y-keyboard-only', group: 'a11y', gate: 'G3', platforms: ['mac'], budgetMs: 45000, seed: 'monitor' }
+export const meta = { id: 'a11y-keyboard-only', group: 'a11y', gate: 'G3', platforms: ['mac'], budgetMs: 45000, seed: 'monitor', serial: true }
 
 const CHORD = {
   palette: 'Cmd+K',

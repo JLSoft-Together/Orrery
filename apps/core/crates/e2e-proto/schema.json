@@ -432,7 +432,9 @@
     "git-repo",
     "files",
     "telegram",
-    "phone"
+    "phone",
+    "agent",
+    "telegram-route"
   ],
   "nodeInfo": {
     "properties": {

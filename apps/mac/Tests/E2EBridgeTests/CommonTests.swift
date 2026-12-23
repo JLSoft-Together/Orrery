@@ -17,6 +17,17 @@ final class CommonTests: XCTestCase {
         XCTAssertEqual(E2ECommon.notifyLog(since: 9, log: log).array?.count, 0)
     }
 
+    func testNotifyLogRowsCarryTheNoticeIdAndWhetherItCanBeAnswered() {
+        let log = NoticeLog()
+        log.record(kind: "notification", title: "A", body: "b", id: "notice:t1", reply: true)
+        log.record(kind: "notification", title: "B", body: "b")
+        let all = E2ECommon.notifyLog(since: nil, log: log).array ?? []
+        XCTAssertEqual(all[0]["id"]?.string, "notice:t1")
+        XCTAssertEqual(all[0]["reply"]?.bool, true)
+        XCTAssertNil(all[1]["id"])
+        XCTAssertEqual(all[1]["reply"]?.bool, false)
+    }
+
     func testNoticeLogKeepsOnlyCapacity() {
         let log = NoticeLog()
         for i in 0..<(NoticeLog.capacity + 20) { log.record(kind: "n", title: "\(i)", body: "") }

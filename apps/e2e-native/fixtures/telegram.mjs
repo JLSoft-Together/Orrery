@@ -2,6 +2,8 @@ import { createServer } from 'node:http'
 
 export const PAIRED = { id: 1001, is_bot: false, first_name: 'Owner', username: 'owner_fake' }
 export const STRANGER = { id: 2002, is_bot: false, first_name: 'Stranger', username: 'stranger_fake' }
+export const GROUP = { id: -1001234567, type: 'supergroup', title: 'Orrery e2e' }
+export const TOPIC = 5
 export const BOT = { id: 9009, is_bot: true, first_name: 'OrreryFake', username: 'orrery_fake_bot' }
 
 const readBody = (req) =>
@@ -109,7 +111,10 @@ export async function startFakeTelegram({ token = '900900:e2eFakeBotTokenOnlyFor
     env: () => ({ CCM_TELEGRAM_URL_OVERRIDE: `http://127.0.0.1:${port}` }),
     state,
     pairedMessage: (text) => push({ message: message(PAIRED, text) }),
+    groupId: GROUP.id,
+    topicId: TOPIC,
     strangerMessage: (text) => push({ message: message(STRANGER, text) }),
+    topicMessage: (text, { from = PAIRED, threadId = TOPIC } = {}) => push({ message: { ...message(from, text), chat: GROUP, message_thread_id: threadId, is_topic_message: true } }),
     callback: (data, { from = PAIRED, messageId } = {}) => {
       const target = messageId ?? state.sent.at(-1)?.messageId ?? 0
       return push({

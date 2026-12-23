@@ -152,6 +152,7 @@ public final class Notifier {
 }
 
 public final class UserNotificationPoster: NSObject, NotificationPoster, UNUserNotificationCenterDelegate, @unchecked Sendable {
+    public typealias ReplyTask = Task<String?, Never>
     public static let category = "orrery.session"
     public static let doneCategory = "orrery.done"
     public static let openAction = "orrery.open"
@@ -163,10 +164,13 @@ public final class UserNotificationPoster: NSObject, NotificationPoster, UNUserN
     public static let adoptAction = "orrery.adopt"
 
     private let onOpen: @MainActor @Sendable (SessionRef, Bool) -> Void
-    public var onReply: (@MainActor @Sendable (SessionRef, String) -> Void)?
+    public var onReply: (@MainActor @Sendable (SessionRef, String) -> ReplyTask)?
     public var onAdopt: (@MainActor @Sendable (SessionRef) -> Void)?
     public var onNoticeAction: (@MainActor @Sendable (String) -> Void)?
-    public var onNoticeReply: (@MainActor @Sendable (NoticeReplyRequest) -> Void)?
+    public var onNoticeReply: (@MainActor @Sendable (NoticeReplyRequest) -> ReplyTask)?
+#if ORRERY_E2E
+    public var capture: (@MainActor @Sendable (CapturedNotice) -> Void)?
+#endif
     public var onAuthorization: (@MainActor @Sendable (Bool) -> Void)?
     private let lock = NSLock()
     private var baseCategories: [UNNotificationCategory] = []
@@ -218,6 +222,12 @@ public final class UserNotificationPoster: NSObject, NotificationPoster, UNUserN
     }
 
     public func post(_ n: OutgoingNotification) async {
+#if ORRERY_E2E
+        if let capture {
+            await capture(CapturedNotice(n))
+            return
+        }
+#endif
         let center = UNUserNotificationCenter.current()
         guard await authorize() else { return }
         if !n.replaces.isEmpty { center.removeDeliveredNotifications(withIdentifiers: n.replaces) }
@@ -235,38 +245,44 @@ public final class UserNotificationPoster: NSObject, NotificationPoster, UNUserN
     }
 
     public func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse) async {
-        let info = response.notification.request.content.userInfo
-        let action = response.actionIdentifier
-        if let link = info["notice"] as? String {
+        _ = await route(
+            action: response.actionIdentifier, info: response.notification.request.content.userInfo as? [String: String] ?? [:],
+            text: (response as? UNTextInputNotificationResponse)?.userText
+        )
+    }
+
+    @discardableResult
+    public func route(action: String, info: [String: String], text input: String?) async -> ReplyTask? {
+        if let link = info["notice"] {
             switch action {
             case UNNotificationDismissActionIdentifier:
-                if let d = info["dismiss"] as? String, !d.isEmpty { await onNoticeAction?(d) }
+                if let d = info["dismiss"], !d.isEmpty { await onNoticeAction?(d) }
             case NoticePlanner.replyAction:
-                let text = NoticeReplyText.clean((response as? UNTextInputNotificationResponse)?.userText ?? "")
-                if !text.isEmpty, let pane = info["pane"] as? String, let item = info["item"] as? String, let stamp = info["stamp"] as? String {
-                    await onNoticeReply?(NoticeReplyRequest(paneKey: pane, itemId: item, stamp: stamp, text: text))
+                let text = NoticeReplyText.clean(input ?? "")
+                if !text.isEmpty, let pane = info["pane"], let item = info["item"], let stamp = info["stamp"] {
+                    return await onNoticeReply?(NoticeReplyRequest(paneKey: pane, itemId: item, stamp: stamp, text: text))
                 }
             case _ where action.hasPrefix(NoticePlanner.actionPrefix):
                 await onNoticeAction?(String(action.dropFirst(NoticePlanner.actionPrefix.count)))
             default:
                 await onNoticeAction?(link)
             }
-            return
+            return nil
         }
-        if action == Self.replyAction, let text = (response as? UNTextInputNotificationResponse)?.userText,
-           let machine = info["machine"] as? String, let session = info["session"] as? String {
+        if action == Self.replyAction, let input, let machine = info["machine"], let session = info["session"] {
             let ref = SessionRef(machine: machine, id: session)
-            let clean = NoticeReplyText.clean(text)
-            if !clean.isEmpty, ref.isLocal { await onReply?(ref, clean) }
-            return
+            let clean = NoticeReplyText.clean(input)
+            guard !clean.isEmpty, ref.isLocal else { return nil }
+            return await onReply?(ref, clean)
         }
-        if action == Self.adoptAction, let machine = info["machine"] as? String, let session = info["session"] as? String {
+        if action == Self.adoptAction, let machine = info["machine"], let session = info["session"] {
             await onAdopt?(SessionRef(machine: machine, id: session))
-            return
+            return nil
         }
         guard action == UNNotificationDefaultActionIdentifier || action == Self.openAction || action == Self.changesAction,
-              let machine = info["machine"] as? String, let session = info["session"] as? String else { return }
+              let machine = info["machine"], let session = info["session"] else { return nil }
         let ref = SessionRef(machine: machine, id: session)
         await onOpen(ref, action == Self.changesAction)
+        return nil
     }
 }

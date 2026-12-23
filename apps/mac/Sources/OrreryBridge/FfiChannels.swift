@@ -104,9 +104,20 @@ public struct FfiNoticeReply: Sendable {
     }
 
     public func send(paneKey: String, itemId: String, stamp: String, text: String) async -> Bool {
-        guard let host = await slot.wait() else { return false }
-        return await Task.detached(priority: .userInitiated) {
-            (try? host.handle.noticeReply(paneKey: paneKey, itemId: itemId, stamp: stamp, text: text)) != nil
+        await refusal(paneKey: paneKey, itemId: itemId, stamp: stamp, text: text) == nil
+    }
+
+    public func refusal(paneKey: String, itemId: String, stamp: String, text: String) async -> String? {
+        guard let host = await slot.wait() else { return "offline" }
+        return await Task.detached(priority: .userInitiated) { () -> String? in
+            do {
+                try host.handle.noticeReply(paneKey: paneKey, itemId: itemId, stamp: stamp, text: text)
+                return nil
+            } catch OrreryError.Unavailable(let reason) {
+                return reason
+            } catch {
+                return "failed"
+            }
         }.value
     }
 }

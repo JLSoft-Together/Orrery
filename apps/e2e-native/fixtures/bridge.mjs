@@ -17,6 +17,10 @@ export async function pairTelegram(app, skip, fake, timeoutMs = 10000) {
   return needSeed(app, skip, 'telegram', args)
 }
 
+export async function routeTopic(app, skip, fake, agent) {
+  return needSeed(app, skip, 'telegram-route', { project: agent.cwd, chatId: String(fake.groupId), threadId: fake.topicId })
+}
+
 export async function waitUntil(fn, timeoutMs = 5000, stepMs = 50) {
   const t0 = Date.now()
   for (;;) {
@@ -38,9 +42,13 @@ export async function firstToastId(app, timeoutMs = 5000) {
   return waitUntil(async () => {
     const nodes = await app.findAll('toast.*').catch(() => [])
     const hit = (Array.isArray(nodes) ? nodes : [nodes]).map((n) => n.id).find((id) => /^toast\.[^.]+$/.test(id))
-    return hit ? hit.slice('toast.'.length) : null
+    return hit ? hit.slice('toast.'.length) : replyNotice(await app.notifyLog().catch(() => []))
   }, timeoutMs)
 }
+
+export const replyNotice = (log) => (Array.isArray(log) ? log : []).findLast((e) => e.reply && e.id)?.id ?? null
+
+export const flatText = (text) => text.replaceAll('\n', '')
 
 export function needPanes(seeded, skip, n = 1) {
   const ids = paneIds(seeded)

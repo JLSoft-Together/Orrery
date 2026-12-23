@@ -1,8 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { mkdtempSync, mkdirSync, writeFileSync, symlinkSync } from 'node:fs'
+import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, symlinkSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { MARKERS, parseArgs, run, scan, scanFile } from './check-no-bridge.mjs'
 
 const fixture = () => {
@@ -75,4 +76,23 @@ test('usage and missing path exit 2', () => {
   assert.equal(run(['--nope', 'x'], {}, s.log, s.error), 2)
   assert.equal(run(['/nonexistent/zzz'], {}, s.log, s.error), 2)
   assert.deepEqual(parseArgs(['a', '--channel', 'stable'], {}).channel, 'stable')
+})
+
+test('the mac agent stand-in, notice replies and poster capture stay behind ORRERY_E2E', () => {
+  assert.ok(MARKERS.includes('ORRERY_E2E_AGENT_BIN'))
+  const mac = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'apps', 'mac', 'Sources')
+  const gated = ['AppShell/E2E/E2EAgentSeed.swift', 'AppShell/E2E/E2ENotices.swift', 'FeatureNotify/PosterCapture.swift']
+  for (const file of gated) {
+    const lines = readFileSync(path.join(mac, file), 'utf8').split('\n').filter((l) => l.trim() && !l.startsWith('import '))
+    assert.equal(lines[0], '#if ORRERY_E2E', file)
+    assert.equal(lines.at(-1), '#endif', file)
+  }
+  for (const file of ['FeatureNotify/Notifier.swift', 'FeatureNotify/CoreNotices.swift']) {
+    let depth = 0
+    for (const line of readFileSync(path.join(mac, file), 'utf8').split('\n')) {
+      if (line === '#if ORRERY_E2E') depth++
+      else if (line === '#endif') depth--
+      else if (/capture/.test(line)) assert.ok(depth > 0, `${file}: ${line.trim()}`)
+    }
+  }
 })

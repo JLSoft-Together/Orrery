@@ -16,14 +16,14 @@ public final class AppController: NSObject {
     private let lookup = SessionLookup()
     private var main: MainWindowController?
     private var compactWindow: CompactWindowController?
-    private var window: NSWindow? { main?.window }
+    var window: NSWindow? { main?.window }
     private let launchArgs = Array(CommandLine.arguments.dropFirst())
     private var menus: MenuController?
-    private var poster: UserNotificationPoster?
+    var poster: UserNotificationPoster?
     private var keyMonitor: KeyMonitor?
     var statusMenu: StatusItemController?
     private var dock: DockController?
-    private var replyInput: HubPaneInput?
+    var replyInput: HubPaneInput?
     private var instance: InstanceHold?
     private var plan = CoreLaunchPlan()
     var quitApproved = false
@@ -337,63 +337,4 @@ public final class AppController: NSObject {
             }
         }
     }
-
-    private func installNotifier(app: AppModel, env: [String: String]) {
-        guard env["ORRERY_SOURCE"] != "fixture", env["ORRERY_SNAPSHOT_DIR"] == nil, Bundle.main.bundleIdentifier != nil else { return }
-        let poster = UserNotificationPoster { [weak self] ref, changes in
-            guard let self, let app = self.app else { return }
-            self.window?.makeKeyAndOrderFront(nil)
-            NSApp.activate()
-            if changes { app.viewDiff(ref) } else { app.openSession(ref) }
-        }
-        poster.onReply = { [weak self, weak poster] ref, text in
-            guard let self, let input = self.replyInput else { return }
-            let target = self.app?.noticeTarget(for: ref)
-            let notice = FfiNoticeReply(slot: self.core.slot)
-            Task {
-                if let target, let paneKey = target.paneKey {
-                    let sent = await notice.send(paneKey: paneKey, itemId: target.id, stamp: target.stamp, text: text)
-                    if !sent { await poster?.post(notice: NoticeMapping.replyRefused()) }
-                    return
-                }
-                _ = await input.reply(text, session: ref)
-            }
-        }
-        poster.onNoticeAction = { [weak self] link in
-            switch NoticeLinkRoute.decide(link) {
-            case .web(let u): NSWorkspace.shared.open(u)
-            case .core: self?.links.receive(link)
-            case .alert(let target):
-                self?.reopen()
-                NSApp.activate()
-                self?.app?.openAlert(target)
-            case .reveal:
-                self?.reopen()
-                NSApp.activate()
-            }
-        }
-        poster.onNoticeReply = { [weak self, weak poster] request in
-            guard let self else { return }
-            let notice = FfiNoticeReply(slot: self.core.slot)
-            Task {
-                let sent = await notice.send(paneKey: request.paneKey, itemId: request.itemId, stamp: request.stamp, text: request.text)
-                if !sent { await poster?.post(notice: NoticeMapping.replyRefused()) }
-            }
-        }
-        poster.onAuthorization = { [weak self] allowed in
-            self?.app?.settings.notificationsBlocked = !allowed
-            if !allowed { _ = NSApp.requestUserAttention(.informationalRequest) }
-        }
-        self.poster = poster
-        app.alerts.post = { [poster] notice in Task { await poster.post(notice: notice) } }
-        let settings = app.settings
-        app.notifier = Notifier(
-            poster: poster, enabled: { settings.notifications }, appActive: { NSApp.isActive },
-            groupEnabled: { settings.prefs.flag("notifyGroup") },
-            levelAllows: { settings.prefs.allowsInApp($0.kind.levelKind) && settings.notifyLevels.allows($0.project, kind: $0.kind.levelKind) }
-        )
-        app.notifier?.chime = { if settings.prefs.chimes() { NSSound(named: "Glass")?.play() } }
-    }
-
 }
-

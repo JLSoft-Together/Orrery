@@ -64,6 +64,9 @@ public final class E2ERouter {
         case "status-item": return try statusItem(args)
         case "answer": return try E2ECommon.answer(dialog: try need(args, "dialog"), value: args.at("value") ?? .null)
         case "notify-log": return E2ECommon.notifyLog(since: args.at("since")?.number.map { UInt64(max($0, 0)) })
+        case "toast-reply":
+            guard let f = hooks.toastReply else { throw .unsupported("toast-reply") }
+            return try await f(try need(args, "id"), args.at("text")?.string ?? "", args.at("op")?.string)
         case "terminal.text":
             guard let f = hooks.terminalText else { throw .unsupported("terminal.text") }
             let rows = try f(try need(args, "paneId"))
@@ -78,7 +81,7 @@ public final class E2ERouter {
             return try f(try need(args, "key"), args.at("value") ?? .null)
         case "seed":
             guard let f = hooks.seed else { throw .unsupported("seed") }
-            return try f(try need(args, "fixture"), args.at("args") ?? .obj([:]))
+            return try await f(try need(args, "fixture"), args.at("args") ?? .obj([:]))
         default: throw .unsupported(name)
         }
     }

@@ -1,6 +1,6 @@
 import { firstToastId, needPanes, needSeed, paneText, softSkip, waitUntil } from '../../fixtures/bridge.mjs'
 
-export const meta = { id: 'toast-reply-nolog', group: 'toast', gate: 'G4', platforms: ['win', 'mac'], budgetMs: 45000, blocked: { mac: 'needs a waiting agent pane (seed workspace waiting is unsupported) and the mac bridge has no toast-reply command' } }
+export const meta = { id: 'toast-reply-nolog', group: 'toast', gate: 'G4', platforms: ['win', 'mac'], budgetMs: 45000 }
 
 const SLICES = ['notify', 'toasts', 'inbox', 'shell']
 

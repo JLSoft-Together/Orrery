@@ -6,6 +6,8 @@ public struct NoticeEntry: Sendable, Equatable {
     public let kind: String
     public let title: String
     public let body: String
+    public let id: String?
+    public let reply: Bool
 }
 
 public final class NoticeLog: Sendable {
@@ -21,9 +23,9 @@ public final class NoticeLog: Sendable {
 
     public init() {}
 
-    public func record(kind: String, title: String, body: String) {
+    public func record(kind: String, title: String, body: String, id: String? = nil, reply: Bool = false) {
         state.withLock { s in
-            s.rows.append(NoticeEntry(seq: s.next, kind: kind, title: title, body: body))
+            s.rows.append(NoticeEntry(seq: s.next, kind: kind, title: title, body: body, id: id, reply: reply))
             s.next += 1
             if s.rows.count > Self.capacity { s.rows.removeFirst(s.rows.count - Self.capacity) }
         }

@@ -2,6 +2,11 @@ use super::changelog::{ChangeItem, Release};
 
 pub const RECENT: &[Release] = &[
     Release {
+        version: "5.0.3",
+        date: "2026-12-24",
+        items: &[ChangeItem { en: "Check for updates works again, the update source error is gone", vi: "Kiểm tra cập nhật chạy lại, hết lỗi nguồn cập nhật trả về dữ liệu không như mong đợi" }],
+    },
+    Release {
         version: "5.0.2",
         date: "2026-12-24",
         items: &[

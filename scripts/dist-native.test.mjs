@@ -8,26 +8,26 @@ import { MAC_ARCHS, PACKAGER_VERSION, assetNameOk, buildKeyEnv, channelInfo, cod
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 
 test('installer and dmg names follow SPEC-10 table 2.1', () => {
-  assert.equal(installerName('stable', '5.0.2'), 'Orrery_Setup_5.0.2.exe')
-  assert.equal(installerName('preview', '5.0.2-preview.3'), 'Orrery_Preview_Setup_5.0.2-preview.3.exe')
-  assert.equal(dmgName('stable', '5.0.2', 'arm64'), 'Orrery_5.0.2_arm64.dmg')
-  assert.equal(dmgName('preview', '5.0.2-preview.3', 'x64'), 'Orrery_Preview_5.0.2-preview.3_x64.dmg')
+  assert.equal(installerName('stable', '5.0.3'), 'Orrery_Setup_5.0.3.exe')
+  assert.equal(installerName('preview', '5.0.3-preview.3'), 'Orrery_Preview_Setup_5.0.3-preview.3.exe')
+  assert.equal(dmgName('stable', '5.0.3', 'arm64'), 'Orrery_5.0.3_arm64.dmg')
+  assert.equal(dmgName('preview', '5.0.3-preview.3', 'x64'), 'Orrery_Preview_5.0.3-preview.3_x64.dmg')
 })
 
 test('no native asset name matches the loose 4.x regexes, bridge assets still do', () => {
   for (const ch of ['stable', 'preview']) {
-    assert.equal(legacyMatches(installerName(ch, '5.0.2')), false)
-    for (const a of MAC_ARCHS) assert.equal(legacyMatches(dmgName(ch, '5.0.2', a.label)), false)
+    assert.equal(legacyMatches(installerName(ch, '5.0.3')), false)
+    for (const a of MAC_ARCHS) assert.equal(legacyMatches(dmgName(ch, '5.0.3', a.label)), false)
   }
   assert.equal(legacyMatches('Orrery-Setup-4.2.1.exe'), true)
   assert.equal(legacyMatches('Orrery-4.2.1-arm64.dmg'), true)
 })
 
 test('channel rule on asset names', () => {
-  assert.equal(assetNameOk('Orrery_Setup_5.0.2.exe', 'stable'), true)
-  assert.equal(assetNameOk('Orrery_Preview_Setup_5.0.2-preview.1.exe', 'stable'), false)
-  assert.equal(assetNameOk('Orrery_Preview_Setup_5.0.2-preview.1.exe', 'preview'), true)
-  assert.equal(assetNameOk('Orrery_Setup_5.0.2.exe', 'preview'), false)
+  assert.equal(assetNameOk('Orrery_Setup_5.0.3.exe', 'stable'), true)
+  assert.equal(assetNameOk('Orrery_Preview_Setup_5.0.3-preview.1.exe', 'stable'), false)
+  assert.equal(assetNameOk('Orrery_Preview_Setup_5.0.3-preview.1.exe', 'preview'), true)
+  assert.equal(assetNameOk('Orrery_Setup_5.0.3.exe', 'preview'), false)
   assert.equal(assetNameOk('Orrery-Setup-4.2.1.exe', 'stable'), false)
 })
 
@@ -68,7 +68,7 @@ test('Packager.toml renders per channel with no token left', () => {
   const text = renderPackager(template, winPackagerVars(c.v, c.info, dirs))
   assert.match(text, /^product-name = "Orrery Preview"$/m)
   assert.match(text, /^identifier = "dev\.ccm\.monitor\.preview"$/m)
-  assert.match(text, /^version = "5\.0\.2-preview\.2"$/m)
+  assert.match(text, /^version = "5\.0\.3-preview\.2"$/m)
   assert.match(text, /\{ path = "Orrery Preview\.exe", main = true \}/)
   assert.match(text, /^template = "\/s\/installer\.preview\.nsi"$/m)
   assert.match(text, /^appdata-paths = \[\]$/m)
@@ -102,7 +102,7 @@ test('win plan builds the channel, packages, signs and writes the feed', () => {
   assert.deepEqual(packager.args.slice(0, 2), ['packager', '--release'])
   assert.ok(packager.args.includes('nsis'))
   assert.ok(steps.find((s) => s.id === 'core').args.includes(`x86_64-pc-windows-msvc`))
-  assert.ok(steps.find((s) => s.id === 'rename').title.includes('Orrery_Setup_5.0.2.exe'))
+  assert.ok(steps.find((s) => s.id === 'rename').title.includes('Orrery_Setup_5.0.3.exe'))
 })
 
 test('mac plan covers the 8 steps of SPEC-06 9.2 for both archs', () => {
@@ -115,8 +115,8 @@ test('mac plan covers the 8 steps of SPEC-06 9.2 for both archs', () => {
   assert.ok(archives.every((s) => s.args.includes('OrreryPreview') && s.args.includes('CODE_SIGN_IDENTITY=-')))
   const cores = steps.filter((s) => s.id === 'core')
   assert.deepEqual(cores.map((s) => s.env.NATIVE_ARCH_ACTUAL), ['arm64', 'x86_64'])
-  assert.ok(steps.some((s) => s.title.includes('Orrery_Preview_5.0.2-preview.1_arm64.dmg')))
-  assert.ok(steps.some((s) => s.title.includes('Orrery_Preview_5.0.2-preview.1_x64.dmg')))
+  assert.ok(steps.some((s) => s.title.includes('Orrery_Preview_5.0.3-preview.1_arm64.dmg')))
+  assert.ok(steps.some((s) => s.title.includes('Orrery_Preview_5.0.3-preview.1_x64.dmg')))
 })
 
 test('codesign is ad-hoc, inside out, never deep or hardened', () => {
@@ -156,9 +156,9 @@ test('dmg layout script uses the 540x380 window and both icons', () => {
 
 test('feed fragment carries url, version and platforms', () => {
   const { c } = plan({ os: 'win', channel: 'stable', previewN: 1, archs: [], dry: true }, '4.1.1')
-  assert.equal(feedUrl(c.v, 'Orrery_Setup_5.0.2.exe'), 'https://github.com/JLSoft-Together/Orrery/releases/download/v5.0.2/Orrery_Setup_5.0.2.exe')
+  assert.equal(feedUrl(c.v, 'Orrery_Setup_5.0.3.exe'), 'https://github.com/JLSoft-Together/Orrery/releases/download/v5.0.3/Orrery_Setup_5.0.3.exe')
   const f = feedFragment(c.v, '15.0', { 'darwin-aarch64': { url: 'u', signature: 's', sha256: 'h' } })
-  assert.equal(f.version, '5.0.2')
+  assert.equal(f.version, '5.0.3')
   assert.equal(f.minOs, '15.0')
   assert.deepEqual(Object.keys(f.platforms), ['darwin-aarch64'])
 })
@@ -179,11 +179,11 @@ test('signing needs both the channel public key and the private key', () => {
 
 test('local latest.json is written from fragments with sha256, signed or not', () => {
   const { c } = plan({ os: 'win', channel: 'stable', previewN: 1, archs: [], dry: true }, '4.1.1')
-  const url = feedUrl(c.v, 'Orrery_Setup_5.0.2.exe')
+  const url = feedUrl(c.v, 'Orrery_Setup_5.0.3.exe')
   const frag = (e) => [{ file: 'latest.stable.windows.json', data: feedFragment(c.v, '10.0.17763', { 'windows-x86_64': e }) }]
   const unsigned = localFeed('stable', frag(platformEntry(url, 'a'.repeat(64), '', 'nsis')))
   assert.equal(unsigned.why, '')
-  assert.equal(unsigned.feed.version, '5.0.2')
+  assert.equal(unsigned.feed.version, '5.0.3')
   assert.equal('signature' in unsigned.feed.platforms['windows-x86_64'], false)
   assert.equal(unsigned.feed.platforms['windows-x86_64'].sha256, 'a'.repeat(64))
   const signed = localFeed('stable', frag(platformEntry(url, 'a'.repeat(64), 'SIG', 'nsis')))

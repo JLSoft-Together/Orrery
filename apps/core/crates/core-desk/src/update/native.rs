@@ -1,4 +1,4 @@
-use super::github::{is_allowed_native_download, is_feed_download, Feed, FeedRelease};
+use super::github::{is_allowed_native_download, is_allowed_native_hop, is_feed_download, Feed, FeedRelease};
 use super::net;
 use super::pick::FeedAsset;
 use super::semver::parse_semver;
@@ -9,6 +9,7 @@ use url::Url;
 
 const FEED_LIMIT: u64 = 1024 * 1024;
 const NOTES_MAX: usize = 40_000;
+const MAX_FEED_HOPS: usize = 5;
 
 pub fn platform_key(asset_kind: &str, arch: &str) -> Option<&'static str> {
     match (asset_kind, arch) {
@@ -95,10 +96,26 @@ pub fn fetch_native(feed: &str, allow_local: bool, timeout: Duration, key: Optio
         return Feed::Error("feed");
     }
     let agent = net::agent(Some(timeout), 0);
-    let mut res = match agent.get(feed).call() {
-        Ok(r) => r,
-        Err(_) => return Feed::Error("offline"),
-    };
+    let mut current = feed.to_string();
+    let mut res = None;
+    for _ in 0..MAX_FEED_HOPS {
+        let r = match agent.get(&current).call() {
+            Ok(r) => r,
+            Err(_) => return Feed::Error("offline"),
+        };
+        if (300..400).contains(&r.status().as_u16()) {
+            let Some(loc) = r.headers().get("location").and_then(|v| v.to_str().ok()) else { return Feed::Error("feed") };
+            let Some(next) = Url::parse(&current).ok().and_then(|b| b.join(loc).ok()) else { return Feed::Error("feed") };
+            if !is_allowed_native_hop(next.as_str(), allow_local) {
+                return Feed::Error("feed");
+            }
+            current = next.to_string();
+            continue;
+        }
+        res = Some(r);
+        break;
+    }
+    let Some(mut res) = res else { return Feed::Error("feed") };
     let status = res.status().as_u16();
     if status == 404 {
         return Feed::Release(None);

@@ -475,3 +475,17 @@ fn an_asset_size_over_the_hard_max_is_refused() {
     let r = super::download::download_asset(&asset, &dir, true, true, &std::sync::atomic::AtomicBool::new(false), &mut |_| {});
     assert_eq!(r, Err("download"));
 }
+
+#[test]
+fn native_feed_follows_the_redirect_github_answers_with() {
+    let srv = serve(|port| {
+        let entry = json!({"url": format!("http://127.0.0.1:{port}/{NATIVE_NAME}"), "sha256": "a".repeat(64)});
+        let feed = json!({"version": "5.0.3", "platforms": {"windows-x86_64": entry}}).to_string().into_bytes();
+        vec![("/asset/latest.json".into(), feed, 0)]
+    });
+    let url = format!("http://127.0.0.1:{}/redirect/latest.json", srv.port);
+    let got = super::native::fetch_native(&url, true, Duration::from_secs(5), Some("windows-x86_64"));
+    assert!(matches!(got, super::github::Feed::Release(Some(r)) if r.version == "5.0.3"));
+    let away = super::native::fetch_native(&url, false, Duration::from_secs(5), Some("windows-x86_64"));
+    assert!(matches!(away, super::github::Feed::Error("feed")));
+}

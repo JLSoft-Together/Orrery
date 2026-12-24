@@ -6,6 +6,7 @@ import FeatureWorkspace
 
 extension AppModel {
     public func toggleCommandPanel() {
+        guard orbitEnabled else { return }
         if page != .orbit {
             page = .orbit
             orbit.commandsOpen = true

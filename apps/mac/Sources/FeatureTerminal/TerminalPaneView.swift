@@ -58,8 +58,8 @@ public final class TerminalHostView: NSView {
         term?.removeFromSuperview()
         view.removeFromSuperview()
         view.translatesAutoresizingMaskIntoConstraints = true
-        view.autoresizingMask = [.width, .height]
-        view.frame = bounds.insetBy(dx: inset, dy: inset / 2)
+        view.autoresizingMask = []
+        place(view)
         addSubview(view)
         term = view
         return true
@@ -67,7 +67,18 @@ public final class TerminalHostView: NSView {
 
     public override func layout() {
         super.layout()
-        term?.frame = bounds.insetBy(dx: inset, dy: inset / 2)
+        if let term { place(term) }
+    }
+
+    public override func resizeSubviews(withOldSize oldSize: NSSize) {
+        super.resizeSubviews(withOldSize: oldSize)
+        if let term { place(term) }
+    }
+
+    private func place(_ view: NSView) {
+        let frame = bounds.insetBy(dx: inset, dy: inset / 2)
+        guard !frame.isNull, frame.width > 1, frame.height > 1 else { return }
+        view.frame = frame
     }
 
     public override var isFlipped: Bool { true }

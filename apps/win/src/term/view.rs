@@ -54,6 +54,8 @@ pub struct TerminalView {
     pub(super) ime: ImeState,
     pub(super) scroll_rem: f32,
     pub(super) selecting: bool,
+    pub(super) reporting: bool,
+    pub(super) mouse_cell: Option<(u16, u16)>,
     pub(super) hover: Option<HoverLink>,
     pub(super) find: FindState,
     pub(super) find_input: Option<(Entity<TextInput>, Subscription)>,
@@ -164,6 +166,8 @@ impl TerminalView {
             ime: ImeState::default(),
             scroll_rem: 0.0,
             selecting: false,
+            reporting: false,
+            mouse_cell: None,
             hover: None,
             find: FindState::default(),
             find_input: None,
@@ -333,7 +337,7 @@ impl Render for TerminalView {
         let active = focused && window.is_window_active();
         self.ensure_blink(active, cx);
         let blink = blink_on(active, self.last_input.elapsed());
-        let fixed = self.fixed;
+        let (fixed, drag) = (self.fixed, self.selecting || self.reporting);
         let show_cursor = self.cursor_always || self.session.as_deref().is_some_and(TermSession::has_pty);
         let root = div().id("terminal").key_context("Terminal").track_focus(&self.focus).relative().size_full().bg(well).p(PaneHead::TERM_PAD);
         let Some(session) = self.session.clone() else { return root };
@@ -353,6 +357,7 @@ impl Render for TerminalView {
             .on_mouse_down(MouseButton::Right, cx.listener(|this, ev: &MouseDownEvent, window, cx| this.right_click(ev, window, cx)))
             .on_mouse_move(cx.listener(|this, ev: &MouseMoveEvent, _, cx| this.mouse_move(ev, cx)))
             .on_mouse_up(MouseButton::Left, cx.listener(|this, ev: &MouseUpEvent, _, cx| this.mouse_up(ev, cx)))
+            .on_mouse_up_out(MouseButton::Left, cx.listener(|this, ev: &MouseUpEvent, _, cx| this.mouse_up(ev, cx)))
             .on_action(cx.listener(|this, _: &Copy, _, cx| {
                 this.copy(cx);
             }))
@@ -375,6 +380,9 @@ impl Render for TerminalView {
                         }
                         paint(&mut s, &session, &palette, Overlay { spans: &over_spans, link: &link }, show_cursor, bounds, window, cx);
                         *bounds_slot.borrow_mut() = bounds;
+                        if drag {
+                            super::mouse::watch_drag(window, entity.clone(), bounds);
+                        }
                         if focused {
                             window.handle_input(&focus, ElementInputHandler::new(bounds, entity.clone()), cx);
                             let origin = bounds.origin + point(s.cell_w * f32::from(cursor.1), s.cell_h * f32::from(cursor.0));

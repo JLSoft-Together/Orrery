@@ -6,7 +6,7 @@ Ngày 2026-12-24.
 
 Bản sửa nhanh cho 5.0.0, tập trung vào phím và chuột trong session, trên Windows và macOS.
 
-> **Trên Windows:** bấm cập nhật ngay trong app. **Trên macOS:** các mục dưới dùng Cmd thay cho Ctrl; ô Chat trên macOS gửi khi session đang rảnh hoặc đang hỏi, tối đa 2000 ký tự, xuống dòng được ghép thành một dòng. **Điện thoại** không đổi chức năng.
+> **Trên Windows:** bấm cập nhật ngay trong app. **Trên macOS:** copy, dán và zoom bằng phím dùng Cmd, còn Ctrl + lăn chuột và Ctrl + Enter giữ nguyên; ô Chat trên macOS gửi khi session đang rảnh hoặc đang hỏi, tối đa 2000 ký tự, xuống dòng được ghép thành một dòng. **Điện thoại** không đổi chức năng.
 
 - Phóng to, thu nhỏ cả cửa sổ bằng Ctrl + lăn chuột, Ctrl + và Ctrl -, Ctrl 0 về cỡ gốc.
 - Shift + Enter, Ctrl + Enter xuống dòng trong Claude, Codex, không gửi prompt nữa.

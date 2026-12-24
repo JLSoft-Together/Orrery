@@ -29,10 +29,12 @@ extension AppModel {
     }
 
     public func show(_ next: AppPage) {
+        if next == .orbit && !orbitEnabled { return }
         page = page == next ? .workspace : next
     }
 
     public func showOrbit(select ref: SessionRef?) {
+        guard orbitEnabled else { return }
         page = .orbit
         if let ref, orbit.selected != ref { orbit.select(ref) }
     }
@@ -68,6 +70,7 @@ extension AppModel {
             MenuEntry(id: "pin", title: L.s(pinned ? "orbit.action.unpin" : "orbit.action.pin"), icon: .pin) { [weak self] in self?.togglePin(ref) },
             MenuEntry(id: "star", title: L.s("orbit.action.star"), icon: .star, disabled: !local) { [weak self] in self?.toggleFavorite(ref) },
         ]
+        if !orbitEnabled { out.removeAll { $0.id == "detail" } }
         if isExternal(ref) {
             out.insert(MenuEntry(id: "adopt", title: L.s("adopt.open"), icon: .jump, help: L.s("adopt.tip")) { [weak self] in self?.startAdopt(ref) }, at: 1)
         }

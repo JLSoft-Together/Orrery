@@ -10,7 +10,7 @@ use std::time::Duration;
 
 use serde_json::{json, Value};
 use term_core::client::{request, AttachMode, ClientEvent, Endpoint, Launch, LaunchOpts, PtyClient, SpawnSpec};
-use term_core::menu::{plan_menu_keys, MenuAfter, TermMenu};
+use term_core::menu::{menu_state_key, plan_menu_keys, MenuAfter, TermMenu};
 use tokio::runtime::Runtime;
 
 pub use board::{BoardMenu, BoardPane, TermBoard};
@@ -28,6 +28,7 @@ pub(crate) use track::wall_ms;
 const OWNERS_TIMEOUT: Duration = Duration::from_secs(3);
 pub(crate) const KEYS_READY_MAX: Duration = Duration::from_secs(3);
 const MAX_OWNER_PIDS: usize = 64;
+const MENU_SETTLE_STEP: Duration = Duration::from_millis(50);
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum TermOpen {
@@ -185,6 +186,10 @@ pub fn answer_keys(menu: &TermMenu, item: usize) -> Result<Vec<u8>, String> {
     Ok(plan.keys.into_bytes())
 }
 
+pub fn menu_unchanged(planned: &TermMenu, now: Option<&BoardPane>) -> bool {
+    now.filter(|p| p.running).and_then(|p| p.menu.as_ref()).is_some_and(|m| menu_state_key(&m.menu) == menu_state_key(planned))
+}
+
 impl TermHub {
     pub fn new(core: Weak<HostCore>) -> TermHub {
         TermHub { core, rt: OnceLock::new() }
@@ -293,6 +298,19 @@ impl TermHub {
         pane.menu.as_ref().map(|m| menu_choices(owner, m))
     }
 
+    fn settled_pane(&self, owner: &str) -> Option<BoardPane> {
+        let mut waited = Duration::ZERO;
+        loop {
+            let pane = self.board().pane_now(owner, wall_ms());
+            let unread = pane.as_ref().is_some_and(|p| p.running && p.screen == ScreenAsk::Unread);
+            if !unread || waited >= KEYS_READY_MAX {
+                return pane;
+            }
+            std::thread::sleep(MENU_SETTLE_STEP);
+            waited += MENU_SETTLE_STEP;
+        }
+    }
+
     pub fn answer_menu(&self, owner: &str, item: usize) -> Result<(), String> {
         let pane = self.board().pane(owner).ok_or("no such pane")?;
         if !pane.running {
@@ -300,7 +318,8 @@ impl TermHub {
         }
         let menu = pane.menu.ok_or("no menu on screen")?;
         let keys = answer_keys(&menu.menu, item)?;
-        self.send_keys(owner, &keys)
+        let guard = || menu_unchanged(&menu.menu, self.settled_pane(owner).as_ref());
+        self.send_keys_when(owner, &keys, &guard).map_err(|e| e.to_string())
     }
 }
 

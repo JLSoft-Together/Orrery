@@ -1,34 +1,7 @@
 use super::root::{Overlay, Page, Root};
-use crate::features::agent::quote_path;
+pub use crate::term::drop_paths::{DROP_MAX, DropAction, plan};
 use gpui::{Context, Window};
 use std::path::PathBuf;
-
-pub const DROP_MAX: usize = 200;
-
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub enum DropAction {
-    Paste(String),
-    Ignore,
-}
-
-pub fn plan(paths: &[PathBuf], terminal_ready: bool) -> DropAction {
-    if !terminal_ready {
-        return DropAction::Ignore;
-    }
-    let mut seen = std::collections::BTreeSet::new();
-    let quoted: Vec<String> = paths
-        .iter()
-        .take(DROP_MAX)
-        .map(|p| p.to_string_lossy().into_owned())
-        .filter(|p| !p.is_empty() && !p.chars().any(char::is_control) && !p.contains('"'))
-        .filter(|p| seen.insert(p.clone()))
-        .map(|p| quote_path(&p))
-        .collect();
-    if quoted.is_empty() {
-        return DropAction::Ignore;
-    }
-    DropAction::Paste(format!("{} ", quoted.join(" ")))
-}
 
 impl Root {
     pub(super) fn drop_files(&mut self, paths: &[PathBuf], window: &mut Window, cx: &mut Context<Self>) {

@@ -2,6 +2,23 @@ use super::changelog::{ChangeItem, Release};
 
 pub const RECENT: &[Release] = &[
     Release {
+        version: "5.0.2",
+        date: "2026-12-24",
+        items: &[
+            ChangeItem { en: "Fixed a freeze when inserting or running a command from Command History (Windows)", vi: "Hết treo app khi chèn hoặc chạy lệnh từ Lịch sử lệnh (Windows)" },
+            ChangeItem { en: "Mouse clicks and drags work in vim, htop and lazygit, hold Shift to select text (Windows)", vi: "Click và kéo chuột dùng được trong vim, htop, lazygit; giữ Shift để chọn chữ (Windows)" },
+            ChangeItem { en: "Files dropped on a split pane go to that pane (Windows)", vi: "Kéo tệp vào pane nào thì đường dẫn dán vào pane đó (Windows)" },
+            ChangeItem { en: "Dragging a selection past the edge of a pane keeps selecting (Windows)", vi: "Kéo chọn chữ ra ngoài pane vẫn chọn tiếp (Windows)" },
+            ChangeItem { en: "Copying several lines keeps the line breaks in sessions that printed links", vi: "Copy nhiều dòng không còn bị dính dòng khi session có link" },
+            ChangeItem { en: "Reopening a session no longer types stray characters into the agent (Windows)", vi: "Mở lại session không còn gõ ký tự rác vào agent (Windows)" },
+            ChangeItem { en: "Closing a tab while it is still opening no longer leaves a process behind (Windows)", vi: "Đóng tab lúc đang mở không còn để sót process chạy ngầm (Windows)" },
+            ChangeItem { en: "Option + Enter adds a new line in Claude and Codex (macOS)", vi: "Option + Enter xuống dòng trong Claude, Codex (macOS)" },
+            ChangeItem { en: "Ctrl + Insert copies and Shift + Insert pastes (Windows)", vi: "Ctrl + Insert copy, Shift + Insert dán (Windows)" },
+            ChangeItem { en: "Several files dragged from Finder no longer run together (macOS)", vi: "Kéo nhiều tệp từ Finder không còn dính đường dẫn (macOS)" },
+            ChangeItem { en: "The Orbit page is hidden for now", vi: "Tạm ẩn trang Quỹ đạo" },
+        ],
+    },
+    Release {
         version: "5.0.1",
         date: "2026-12-24",
         items: &[

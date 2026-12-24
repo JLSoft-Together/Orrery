@@ -93,6 +93,7 @@ final class SettingsRouteTests: XCTestCase {
 
     func testOpenTwiceKeepsReturnPage() {
         let a = app()
+        a.orbitEnabled = true
         a.page = .orbit
         a.openSettings()
         a.openSettings("notify")

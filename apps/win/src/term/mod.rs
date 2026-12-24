@@ -1,6 +1,7 @@
 pub mod cache;
 pub mod cmd_gate;
 mod clip;
+pub mod drop_paths;
 pub mod element;
 mod find;
 pub mod font;
@@ -11,6 +12,7 @@ mod input;
 mod keys;
 pub mod marks;
 mod marks_strip;
+mod mouse;
 pub mod paint;
 pub mod problem_cursor;
 pub mod problem_scan;

@@ -12,7 +12,7 @@ pub(crate) use grid::{cell_char, is_spacer};
 pub use logical::{logical_line, LogicalLine};
 pub use osc::{OscLog, OSC_LINKS_MAX};
 pub use target::{file_url_to_path, is_loopback_url, join_path, osc_link_uri, resolve_target, LinkTarget};
-pub use wrap::{breaks_inside_url, is_decor, is_space, RowInfo, Rows};
+pub use wrap::{breaks_inside_url, ends_at_edge, is_decor, is_space, RowInfo, Rows};
 
 use scan::{scan, RawKind};
 use target::{file_target, trim_url_end};

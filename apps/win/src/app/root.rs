@@ -18,6 +18,12 @@ use crate::vm::services::Services;
 use gpui::{App, AppContext, Context, Entity, Focusable, Subscription, Window};
 use std::rc::Rc;
 
+pub const ORBIT_ENABLED: bool = false;
+
+pub fn page_allowed(page: Page, orbit_on: bool, compact: bool) -> Page {
+    if page == Page::Orbit && !orbit_on && !compact { Page::Workspace } else { page }
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Page {
     Workspace,
@@ -82,6 +88,8 @@ impl Root {
     pub fn new(vm: Entity<VmModel>, services: Services, window: &mut Window, cx: &mut Context<Self>) -> Root {
         crate::vm::share::install(services.share.clone(), cx);
         let rail = cx.new(|cx| RailView::new(vm.clone(), cx));
+        let orbit_on = ORBIT_ENABLED || services.orbit_forced;
+        rail.update(cx, |r, cx| r.set_orbit_menu(orbit_on, cx));
         let workspace = cx.new(|cx| WorkspaceView::new(vm.clone(), cx));
         let side_right = cx.new(|cx| crate::features::workspace::SideRightView::new(workspace.clone(), cx));
         let weights = prefs_store::try_get(cx).map(|p| p.group_weights.clone()).unwrap_or_default();
@@ -234,6 +242,10 @@ impl Root {
         &self.workspace
     }
 
+    pub fn orbit_enabled(&self) -> bool {
+        ORBIT_ENABLED || self.services.orbit_forced
+    }
+
     pub fn page(&self) -> Page {
         self.page
     }
@@ -313,5 +325,13 @@ mod tests {
         }
         assert_eq!(id, ThemeId::OrreryLight);
         assert_eq!(next_theme(ThemeId::ALL[ThemeId::ALL.len() - 1]), ThemeId::ALL[0]);
+    }
+
+    #[test]
+    fn orbit_page_is_blocked_unless_enabled_or_compact() {
+        assert_eq!(page_allowed(Page::Orbit, false, false), Page::Workspace);
+        assert_eq!(page_allowed(Page::Orbit, true, false), Page::Orbit);
+        assert_eq!(page_allowed(Page::Orbit, false, true), Page::Orbit);
+        assert_eq!(page_allowed(Page::Inbox, false, false), Page::Inbox);
     }
 }

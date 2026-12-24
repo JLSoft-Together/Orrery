@@ -77,6 +77,7 @@ public final class AppModel {
     @ObservationIgnored public let alerts = AlertDesk()
     @ObservationIgnored let defaults: UserDefaults
     public var page: AppPage = .workspace
+    public var orbitEnabled = CommandId.orbitEnabled
     public var overlay: AppOverlay?
     public var chrome = TitleChrome(height: Size.titleBar, leading: Size.trafficLights)
     public let machineName: String

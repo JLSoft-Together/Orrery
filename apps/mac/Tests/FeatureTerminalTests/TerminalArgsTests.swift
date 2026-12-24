@@ -26,4 +26,10 @@ final class TerminalPasteTests: XCTestCase {
         XCTAssertEqual(TerminalRegistry.pasteClean("a\r\nb\n\n"), "a\nb")
         XCTAssertEqual(TerminalRegistry.pasteClean("x\u{1b}[201~y\r"), "x[201~y")
     }
+
+    func testDroppedPathsKeepTheGapBeforeTheNextOne() {
+        XCTAssertEqual(TerminalRegistry.pasteKeepingGap("/x/a.png "), "/x/a.png ")
+        XCTAssertEqual(TerminalRegistry.pasteKeepingGap("ls\n"), "ls")
+        XCTAssertEqual(TerminalRegistry.pasteKeepingGap("  "), "")
+    }
 }

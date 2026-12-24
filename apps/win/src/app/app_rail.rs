@@ -32,6 +32,10 @@ pub const STOPS: [Stop; 8] = [
     stop("app-rail.history", Page::History, Icon::History, "history.title"),
 ];
 
+pub fn visible_stops(orbit_on: bool) -> impl Iterator<Item = &'static Stop> {
+    STOPS.iter().filter(move |s| orbit_on || s.page != Page::Orbit)
+}
+
 fn rail_button(id: &'static str, icon: Icon, label: SharedString, on: bool, cx: &App) -> Stateful<gpui::Div> {
     let th = theme(cx);
     let (ink, hover) = (if on { th.ink } else { th.ink_muted }, th.ink.opacity(AppRail::HOVER));
@@ -82,7 +86,7 @@ impl Root {
         let waiting = self.vm.read(cx).tree.waiting;
         let group = || div().flex().flex_none().flex_col().items_center().gap(AppRail::GAP);
         let mut top = group();
-        for s in &STOPS {
+        for s in visible_stops(self.orbit_enabled()) {
             let page = s.page;
             let alert = page == Page::Inbox && waiting > 0;
             let label = if alert { t_args(cx, "rail.inboxCount", &[("count", waiting.to_string())]) } else { t(cx, s.key) };
@@ -126,5 +130,12 @@ mod tests {
         for (i, a) in STOPS.iter().enumerate() {
             assert!(STOPS[i + 1..].iter().all(|b| a.icon != b.icon && a.key != b.key && a.id != b.id));
         }
+    }
+
+    #[test]
+    fn orbit_stop_hides_unless_enabled() {
+        assert!(visible_stops(true).any(|s| s.page == Page::Orbit));
+        assert!(visible_stops(false).all(|s| s.page != Page::Orbit));
+        assert_eq!(visible_stops(false).count(), STOPS.len() - 1);
     }
 }

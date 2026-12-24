@@ -13,7 +13,7 @@ Model gốc, bất biến chung: `term-core.md`.
 | `apps/core/crates/term-core/src/links/logical.rs` | `logical_line` (text + cell của từng ký tự, bỏ viền / indent ở chỗ ngắt cứng) |
 | `apps/core/crates/term-core/src/links/osc.rs::OscLog` | 50 URI OSC 8 gần nhất, trùng thì dời lên cuối |
 | `apps/core/crates/term-core/src/links/mod.rs` | `find_links`, `links_on_row(model, abs)`, `link_at(model, abs, col)`; OSC 8 lấy từ `cell.hyperlink()` (chỉ http / https), link text trùng cột bị bỏ |
-| `apps/core/crates/term-core/src/copy.rs` | `join_wrapped_links(text, join)` thuần (mac dùng trên chuỗi SwiftTerm), `in_links`, `selection_text(model, SelRange, &OscLog)` |
+| `apps/core/crates/term-core/src/copy.rs` | `join_wrapped_links(text, join)` thuần (mac dùng trên chuỗi SwiftTerm), `in_links` / `is_link_piece`, `selection_text(model, SelRange, &OscLog)`; nối 2 dòng theo URI OSC 8 chỉ khi dòng trên chạm mép phải (`ends_at_edge`, slack 8) và phần ghép là đoạn của URI: có đuôi dòng trên là đầu URI và ghép dài từ 8 ký tự, hoặc dòng trên dài từ 16 ký tự và `before+after` nằm trong URI (bản core-vm `file_links/wrap.rs` cùng quy tắc, thêm `in_links_at_edge`); `trim_url_end` chỉ bỏ `)` cuối khi `)` nhiều hơn `(` |
 
 - Offset của `FoundLink` là chỉ số `char` (TS là UTF-16): trùng với golden vì case chỉ có ký tự BMP; ký tự ngoài BMP sẽ lệch so với TS nhưng đúng theo cell.
 - `file_url_to_path` tự cài phần WHATWG cần dùng (host, ổ đĩa, dấu chấm, `%` decode); không thêm crate `url`.

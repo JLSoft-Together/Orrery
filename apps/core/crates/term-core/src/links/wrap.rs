@@ -82,6 +82,10 @@ fn url_starts_above(rows: Rows, y: i64, cols: i64, depth: usize) -> bool {
     cut_at_edge(rows, y - 1, cols) && url_starts_above(rows, y - 1, cols, depth + 1)
 }
 
+pub fn ends_at_edge(rows: Rows, y: i64, cols: i64) -> bool {
+    rows(y).is_some_and(|a| a.end >= cols - WRAP_SLACK)
+}
+
 pub fn breaks_inside_url(rows: Rows, y: i64, cols: i64) -> bool {
     cut_at_edge(rows, y, cols) && url_starts_above(rows, y, cols, 0)
 }

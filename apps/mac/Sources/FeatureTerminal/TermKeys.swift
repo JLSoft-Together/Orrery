@@ -50,6 +50,7 @@ enum TermKeys {
     static let upArrow: UInt16 = 126
     static let downArrow: UInt16 = 125
     static let newline: [UInt8] = [0x0a]
+    static let newlineMods: [NSEvent.ModifierFlags] = [.shift, .control, .option]
     static let keyV: UInt16 = 9
     static let agentImagePaste: [UInt8] = [0x16]
 
@@ -77,7 +78,7 @@ enum TermKeys {
             }
             if c.canHistory, k.keyCode == keyH, m == [.command, .shift] { return .history }
         }
-        if enter, c.runsAgent, !m.contains(.option), !m.contains(.command), m.contains(.shift) != m.contains(.control) { return .send(newline) }
+        if enter, c.runsAgent, newlineMods.contains(m) { return .send(newline) }
         if m == .command {
             switch k.keyCode {
             case keyF: return .find

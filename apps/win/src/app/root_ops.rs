@@ -18,6 +18,7 @@ use gpui::{App, AppContext, Context, Focusable, Window};
 
 impl Root {
     pub fn show_page(&mut self, page: Page, window: &mut Window, cx: &mut Context<Self>) {
+        let page = super::root::page_allowed(page, self.orbit_enabled(), self.compact);
         if page == Page::Inbox && self.page != Page::Inbox {
             self.tips_pointer(core_vm::update::tips::TipAction::Attention, window, cx);
         }
@@ -100,6 +101,9 @@ impl Root {
     }
 
     pub fn show_in_orbit(&mut self, id: &str, window: &mut Window, cx: &mut Context<Self>) {
+        if !self.orbit_enabled() {
+            return;
+        }
         self.show_page(Page::Orbit, window, cx);
         if let Some((o, _)) = &self.orbit {
             o.update(cx, |o, cx| o.select_id(id, cx));
@@ -230,7 +234,8 @@ impl Root {
             return;
         }
         let tree = self.vm.read(cx).tree.clone();
-        let (cmds, items): (Vec<Command>, Vec<_>) = catalog(kind, &tree, cx).into_iter().unzip();
+        let orbit_on = self.orbit_enabled();
+        let (cmds, items): (Vec<Command>, Vec<_>) = catalog(kind, &tree, cx).into_iter().filter(|(c, _)| orbit_on || *c != Command::Orbit).unzip();
         let placeholder = t(
             cx,
             match kind {
@@ -360,6 +365,7 @@ impl Root {
                     self.note_toast(t(cx, "inbox.noneAsked").to_string(), cx);
                 }
             }
+            Command::Orbit if !self.orbit_enabled() => {}
             Command::Orbit => self.show_page(if self.page == Page::Orbit { Page::Workspace } else { Page::Orbit }, window, cx),
             Command::Usage => self.show_page(if self.page == Page::Usage { Page::Workspace } else { Page::Usage }, window, cx),
             Command::Jump => self.open_palette(PaletteKind::Jump, window, cx),

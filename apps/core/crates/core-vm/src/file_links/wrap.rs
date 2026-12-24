@@ -47,9 +47,24 @@ fn has_url_start(s: &str) -> bool {
     l.contains("http://") || l.contains("https://")
 }
 
+const MIN_ANCHORED_PIECE: usize = 8;
+const MIN_MIDDLE_PIECE: usize = 16;
+
+pub fn is_link_piece(uri: &str, before: &str, after: &str) -> bool {
+    let after_len = after.chars().count();
+    let anchored = before
+        .char_indices()
+        .map(|(i, _)| &before[i..])
+        .any(|tail| uri.starts_with(tail) && uri[tail.len()..].starts_with(after) && tail.chars().count() + after_len >= MIN_ANCHORED_PIECE);
+    anchored || (before.chars().count() >= MIN_MIDDLE_PIECE && uri.contains(&format!("{before}{after}")))
+}
+
 pub fn in_links(uris: &[String], before: &str, after: &str) -> bool {
-    let joined = format!("{before}{after}");
-    uris.iter().any(|u| u.contains(&joined))
+    uris.iter().any(|u| is_link_piece(u, before, after))
+}
+
+pub fn in_links_at_edge(uris: &[String], before: &str, after: &str, width: usize, cols: usize) -> bool {
+    cols > 0 && width + WRAP_SLACK >= cols && in_links(uris, before, after)
 }
 
 pub fn join_wrapped_links(selection: &str, join: &dyn Fn(&str, &str, usize) -> bool) -> String {

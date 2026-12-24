@@ -90,6 +90,8 @@ impl Root {
         self.compact = on;
         if on {
             self.show_page(Page::Orbit, window, cx);
+        } else if self.page == Page::Orbit && !self.orbit_enabled() {
+            self.show_page(Page::Workspace, window, cx);
         }
         if let Some(o) = self.orbit().cloned() {
             o.update(cx, |o, cx| o.set_compact(on, cx));

@@ -5,6 +5,7 @@ use crate::vm::core_source::CoreSlot;
 use crate::vm::pane_input::{AnswerOutcome, ItemKey, MenuAnswerOutcome, MenuItem, MenuSeen};
 use host_core::facade::{TermEvent, TermOpen, TermPane, TermSink, TextResult, inbox_send_text};
 use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
 use term_core::menu::ScreenAsk;
 
@@ -45,11 +46,19 @@ pub fn view_sink(ready: std::sync::mpsc::Sender<bool>) -> TermSink {
 }
 
 pub fn sink(feed: TermFeed) -> TermSink {
+    let replay_next = AtomicBool::new(false);
     Arc::new(move |ev| match ev {
-        TermEvent::Data(bytes) => feed.data(&bytes),
+        TermEvent::Data(bytes) => {
+            if replay_next.swap(false, Ordering::AcqRel) {
+                feed.replay(&bytes);
+            } else {
+                feed.data(&bytes);
+            }
+        }
         TermEvent::Exit { .. } | TermEvent::Gone | TermEvent::Closed => feed.end(),
         TermEvent::Error(e) => eprintln!("orrery-win: term hub: {e}"),
-        TermEvent::Ready { pid, cwd, cols, rows, .. } => {
+        TermEvent::Ready { pid, cwd, cols, rows, replay, .. } => {
+            replay_next.store(replay, Ordering::Release);
             let marks = feed.marks();
             let mut m = marks.lock();
             m.resized(cols, rows);
@@ -74,9 +83,26 @@ pub fn sink(feed: TermFeed) -> TermSink {
     })
 }
 
+pub fn first_close(closed: &AtomicBool) -> bool {
+    !closed.swap(true, Ordering::AcqRel)
+}
+
 struct HubPane {
     pane: TermPane,
     kill: bool,
+    closed: AtomicBool,
+}
+
+impl HubPane {
+    fn new(pane: TermPane, kill: bool) -> HubPane {
+        HubPane { pane, kill, closed: AtomicBool::new(false) }
+    }
+}
+
+impl Drop for HubPane {
+    fn drop(&mut self) {
+        self.close();
+    }
 }
 
 impl RemotePty for HubPane {
@@ -89,6 +115,9 @@ impl RemotePty for HubPane {
     }
 
     fn close(&self) {
+        if !first_close(&self.closed) {
+            return;
+        }
         if self.kill { self.pane.kill() } else { self.pane.detach() }
     }
 }
@@ -161,14 +190,14 @@ impl PaneHost for HubHost {
     fn open(&self, what: &PaneOpen, cols: u16, rows: u16, feed: TermFeed) -> Result<Box<dyn RemotePty>, String> {
         let hub = self.slot.wait_hub(READY_WAIT).ok_or_else(|| "core not ready".to_owned())?;
         let pane = hub.open(&term_open(what), cols, rows, sink(feed))?;
-        Ok(Box::new(HubPane { pane, kill: what.kills_on_close() }))
+        Ok(Box::new(HubPane::new(pane, what.kills_on_close())))
     }
 
     fn open_as(&self, ident: &PaneIdent, what: &PaneOpen, cols: u16, rows: u16, feed: TermFeed) -> Result<Box<dyn RemotePty>, String> {
         let hub = self.slot.wait_hub(READY_WAIT).ok_or_else(|| "core not ready".to_owned())?;
         let id = host_core::facade::PaneIdent { key: ident.key.clone(), session: ident.session.clone(), fork: ident.fork, name: ident.name.clone(), account: ident.account.clone() };
         let pane = hub.open_keyed(&term_open(what), &id, cols, rows, sink(feed))?;
-        Ok(Box::new(HubPane { pane, kill: what.kills_on_close() }))
+        Ok(Box::new(HubPane::new(pane, what.kills_on_close())))
     }
 
     fn view(&self, owner: &str, wait: Duration) -> Option<Box<dyn RemotePty>> {
@@ -176,7 +205,7 @@ impl PaneHost for HubHost {
         let (tx, rx) = std::sync::mpsc::channel();
         let pane = hub.open(&TermOpen::Attach { id: owner.to_owned(), view: true }, 0, 0, view_sink(tx)).ok()?;
         match rx.recv_timeout(wait) {
-            Ok(true) => Some(Box::new(HubPane { pane, kill: false })),
+            Ok(true) => Some(Box::new(HubPane::new(pane, false))),
             _ => {
                 pane.detach();
                 None
@@ -229,6 +258,47 @@ mod tests {
         assert_eq!(feed.marks().lock().running, Some(3));
         s(TermEvent::Marks(host_core::facade::MarksDelta::default()));
         assert_eq!(feed.marks().lock().running, Some(3));
+    }
+
+    struct Wire(Arc<parking_lot::Mutex<Vec<u8>>>);
+
+    impl RemotePty for Wire {
+        fn input(&self, data: &[u8]) -> bool {
+            self.0.lock().extend_from_slice(data);
+            true
+        }
+        fn resize(&self, _cols: u16, _rows: u16) {}
+        fn close(&self) {}
+    }
+
+    #[test]
+    fn replayed_bytes_only_paint_and_never_answer_or_copy() {
+        let (tx, _rx) = async_channel::bounded(4);
+        let feed = TermFeed::new(20, 4, tx);
+        let wire = Arc::new(parking_lot::Mutex::new(Vec::new()));
+        let session = crate::term::session::TermSession::remote(&feed, Box::new(Wire(wire.clone())));
+        let s = sink(feed);
+        s(TermEvent::Ready { id: "p".into(), pid: 1, cwd: "/".into(), replay: true, cols: 20, rows: 4 });
+        s(TermEvent::Data(b"old\x1b[6n\x1b]52;c;aGk=\x07".to_vec()));
+        assert!(session.answer_queries().is_empty());
+        assert!(wire.lock().is_empty());
+        assert!(session.model().screen_text().contains("old"));
+        s(TermEvent::Data(b"\x1b[6n".to_vec()));
+        session.answer_queries();
+        assert!(!wire.lock().is_empty());
+        wire.lock().clear();
+        s(TermEvent::Ready { id: "p".into(), pid: 1, cwd: "/".into(), replay: false, cols: 20, rows: 4 });
+        s(TermEvent::Data(b"\x1b[6n".to_vec()));
+        session.answer_queries();
+        assert!(!wire.lock().is_empty());
+    }
+
+    #[test]
+    fn a_pane_closes_once() {
+        let closed = AtomicBool::new(false);
+        assert!(first_close(&closed));
+        assert!(!first_close(&closed));
+        assert!(!first_close(&closed));
     }
 
     #[test]

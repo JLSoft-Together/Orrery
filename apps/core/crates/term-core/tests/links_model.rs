@@ -1,4 +1,4 @@
-use term_core::copy::{selection_text, SelRange};
+use term_core::copy::{in_links, selection_text, SelRange};
 use term_core::links::{link_at, links_on_row, LinkTarget, OscLog};
 use term_core::{ModelConfig, Platform, TermModel};
 
@@ -110,13 +110,61 @@ fn selection_text_joins_soft_wrap_and_cut_urls() {
 
 #[test]
 fn selection_text_uses_osc_log_for_short_cut_links() {
-    let mut m = model(60, 5);
+    let mut m = model(10, 5);
     m.feed(b"abcdefghij\r\nklmnopqrst\r\n");
     let mut osc = OscLog::default();
     let sel = SelRange { start: (0, 0), end: (1, 9) };
     assert_eq!(selection_text(&m, sel, &osc), "abcdefghij\nklmnopqrst");
     osc.push("abcdefghijklmnopqrst");
     assert_eq!(selection_text(&m, sel, &osc), "abcdefghijklmnopqrst");
+    let mut wide = model(60, 5);
+    wide.feed(b"abcdefghij\r\nklmnopqrst\r\n");
+    assert_eq!(selection_text(&wide, sel, &osc), "abcdefghij\nklmnopqrst");
+}
+
+#[test]
+fn url_trailing_paren_kept_only_when_balanced() {
+    let w = "https://en.wikipedia.org/wiki/Rust_(programming_language)";
+    let mut m = model(80, 4);
+    m.feed(format!("(xem {w})\r\n((https://a.dev/x))\r\n").as_bytes());
+    assert_eq!(links_on_row(&m, 0).iter().map(|l| l.target.clone()).collect::<Vec<_>>(), [url(w)]);
+    assert_eq!(links_on_row(&m, 1).iter().map(|l| l.target.clone()).collect::<Vec<_>>(), [url("https://a.dev/x")]);
+}
+
+#[test]
+fn selection_text_keeps_real_newlines_when_osc_log_has_unrelated_uris() {
+    let mut osc = OscLog::default();
+    osc.push("http://localhost:4312/");
+    osc.push("https://a.dev/src/index.html");
+    let mut m = model(60, 6);
+    m.feed(b"1\r\n2\r\n3\r\n");
+    let sel = SelRange { start: (0, 0), end: (2, 59) };
+    assert_eq!(selection_text(&m, sel, &osc), "1\n2\n3");
+    let mut m = model(60, 6);
+    m.feed(b"look in\r\ndex.html now\r\n");
+    let sel = SelRange { start: (0, 0), end: (1, 59) };
+    assert_eq!(selection_text(&m, sel, &osc), "look in\ndex.html now");
+    let test = in_links(osc.as_slice());
+    assert!(!test("in", "dex.html", 0));
+    assert!(!test("1", "2", 0));
+    assert!(test("(http://local", "host:4312/", 0));
+    assert!(test("https://a.dev/src/", "index.html", 0));
+    assert!(test("a.dev/src/index.h", "tml", 0));
+    assert!(!test("dev/src/index.h", "tml", 0));
+}
+
+#[test]
+fn selection_text_joins_osc_uri_cut_at_the_right_edge() {
+    let uri = "file:///Users/me/project/some/long/path/index.html";
+    let a = &uri[..30];
+    let b = &uri[30..];
+    let mut m = model(30, 6);
+    m.feed(format!("{a}\r\n{b}\r\n").as_bytes());
+    let sel = SelRange { start: (0, 0), end: (1, 29) };
+    let mut osc = OscLog::default();
+    assert_eq!(selection_text(&m, sel, &osc), format!("{a}\n{b}"));
+    osc.push(uri);
+    assert_eq!(selection_text(&m, sel, &osc), uri);
 }
 
 #[test]

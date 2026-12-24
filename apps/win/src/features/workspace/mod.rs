@@ -16,6 +16,7 @@ pub mod layout_rows;
 mod look;
 mod closing;
 mod dock;
+mod pane_drop;
 mod ops;
 mod overview;
 mod pane;

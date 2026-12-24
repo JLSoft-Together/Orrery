@@ -25,6 +25,8 @@ pub fn clip_key(ks: &Keystroke, mac: bool) -> Option<ClipKey> {
         "enter" if m.shift != m.control => Some(ClipKey::Newline),
         "c" if m.control && !mac => Some(ClipKey::Copy),
         "v" if m.control && !mac => Some(ClipKey::Paste),
+        "insert" if m.control && !m.shift && !mac => Some(ClipKey::Copy),
+        "insert" if m.shift && !m.control => Some(ClipKey::Paste),
         _ => None,
     }
 }
@@ -66,7 +68,7 @@ fn clipboard_paths(item: &ClipboardItem) -> Option<String> {
             _ => None,
         })
         .flatten()
-        .map(|p| if p.contains(char::is_whitespace) { format!("\"{p}\"") } else { p })
+        .map(|p| super::drop_paths::quote_path(&p))
         .collect();
     (!paths.is_empty()).then(|| format!("{} ", paths.join(" ")))
 }
@@ -178,6 +180,9 @@ mod tests {
         assert_eq!(clip_key(&ks("ctrl-c"), false), Some(ClipKey::Copy));
         assert_eq!(clip_key(&ks("ctrl-v"), false), Some(ClipKey::Paste));
         assert_eq!(clip_key(&ks("ctrl-v"), true), None);
+        assert_eq!(clip_key(&ks("ctrl-insert"), false), Some(ClipKey::Copy));
+        assert_eq!(clip_key(&ks("shift-insert"), false), Some(ClipKey::Paste));
+        assert_eq!(clip_key(&ks("insert"), false), None);
     }
 
     #[test]

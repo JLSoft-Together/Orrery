@@ -50,6 +50,7 @@ final class TermKeysTests: XCTestCase {
         XCTAssertEqual(TermKeys.decide(key(36, .shift), c), .send([0x0a]))
         XCTAssertEqual(TermKeys.decide(key(36, .control), c), .send([0x0a]))
         XCTAssertEqual(TermKeys.decide(key(76, .shift), c), .send([0x0a]))
+        XCTAssertEqual(TermKeys.decide(key(36, .option), c), .send([0x0a]))
         XCTAssertEqual(TermKeys.decide(key(36, [.shift, .control]), c), .pass)
         XCTAssertEqual(TermKeys.decide(key(36, [.shift, .option]), c), .pass)
         XCTAssertEqual(TermKeys.decide(key(36), c), .pass)

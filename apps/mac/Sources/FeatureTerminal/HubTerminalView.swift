@@ -109,7 +109,7 @@ public final class HubTerminalView: TerminalView, TerminalViewDelegate, KeyReser
             phase = .live
             onReady?()
             let t = terminalDimensions
-            pane?.resize(cols: t.cols, rows: t.rows)
+            if t.cols >= 2, t.rows >= 1 { pane?.resize(cols: t.cols, rows: t.rows) }
             if !pending.isEmpty {
                 pane?.input(pending)
                 pending.removeAll()
@@ -181,7 +181,7 @@ public final class HubTerminalView: TerminalView, TerminalViewDelegate, KeyReser
 
     public func sizeChanged(source: TerminalView, newCols: Int, newRows: Int) {
         overlay.refresh()
-        guard phase == .live else { return }
+        guard phase == .live, newCols >= 2, newRows >= 1 else { return }
         pane?.resize(cols: newCols, rows: newRows)
     }
 

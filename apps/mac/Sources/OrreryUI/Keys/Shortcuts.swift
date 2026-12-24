@@ -37,6 +37,12 @@ public struct Shortcut: Sendable, Hashable {
     }
 }
 
+public extension CommandId {
+    static let orbitEnabled = false
+
+    var isOrbitEntry: Bool { self == .orbit || self == .commandPanel }
+}
+
 public enum CommandId: String, Sendable, CaseIterable {
     case palette, jump, newSession, newShell, splitRight, closeTab, toggleChat, needsYou, orbit, usage, files, changes, gitLog, settings, nextTheme
     case compact, commandPanel, reopenClosed, overview, focusMode, projects, layouts

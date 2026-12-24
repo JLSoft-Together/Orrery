@@ -103,6 +103,7 @@ pub struct RailView {
     pub(super) hover_task: Option<Task<()>>,
     pub(super) focus: FocusHandle,
     pub(super) status_filter: crate::vm::orbit::StatusFilter,
+    pub(super) orbit_menu: bool,
     _obs: Subscription,
     _filter_sub: Subscription,
     _ci_sub: Subscription,
@@ -159,6 +160,7 @@ impl RailView {
             hover_task: None,
             focus: cx.focus_handle(),
             status_filter: Default::default(),
+            orbit_menu: false,
             _obs: obs,
             _filter_sub: filter_sub,
             _ci_sub: super::ci_chip::follow(cx),
@@ -201,6 +203,13 @@ impl RailView {
         }
         self.tree = tree;
         self.rebuild_rows();
+    }
+
+    pub fn set_orbit_menu(&mut self, on: bool, cx: &mut Context<Self>) {
+        if self.orbit_menu != on {
+            self.orbit_menu = on;
+            cx.notify();
+        }
     }
 
     pub fn set_status_filter(&mut self, f: crate::vm::orbit::StatusFilter, cx: &mut Context<Self>) {

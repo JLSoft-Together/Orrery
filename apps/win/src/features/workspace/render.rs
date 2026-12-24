@@ -122,6 +122,7 @@ impl WorkspaceView {
         let dim = body_opacity(g, self.layout.focused, self.layout.groups.len(), terminal);
         let canvas = theme(cx).canvas;
         let pane = div().id(("pane-drop", g)).debug_selector(move || format!("ws.body.{g}")).flex_1().min_h_0().opacity(dim).child(body);
+        let pane = self.file_drop(pane, g, cx);
         div()
             .bg(canvas)
             .debug_selector(move || format!("ws.group.{g}"))

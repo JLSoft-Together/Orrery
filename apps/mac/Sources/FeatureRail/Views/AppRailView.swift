@@ -6,17 +6,19 @@ public struct AppRailView: View {
     @Environment(ThemeStore.self) private var theme
     let selected: String?
     let waiting: Int
+    let orbitEnabled: Bool
     let select: (AppRailStop) -> Void
 
-    public init(selected: String?, waiting: Int = 0, select: @escaping (AppRailStop) -> Void) {
+    public init(selected: String?, waiting: Int = 0, orbitEnabled: Bool = CommandId.orbitEnabled, select: @escaping (AppRailStop) -> Void) {
         self.selected = selected
         self.waiting = waiting
+        self.orbitEnabled = orbitEnabled
         self.select = select
     }
 
     public var body: some View {
         VStack(spacing: 0) {
-            group(AppRailStops.pages)
+            group(AppRailStops.visiblePages(orbit: orbitEnabled))
             Spacer(minLength: Dim.AppRail.gap)
             group(AppRailStops.footer)
         }

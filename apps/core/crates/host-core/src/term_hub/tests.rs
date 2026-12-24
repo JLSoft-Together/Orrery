@@ -175,6 +175,35 @@ fn answer_keys_take_only_a_plain_numbered_choice() {
 }
 
 #[test]
+fn answer_menu_refuses_once_the_menu_on_screen_changed() {
+    let menu = TermMenu {
+        kind: TermMenuKind::Permission,
+        agent: "claude",
+        items: vec![
+            TermMenuItem { index: 1, label: "Yes".into(), row: 1, selected: true, checked: None, is_other: false, is_submit: false },
+            TermMenuItem { index: 2, label: "No".into(), row: 2, selected: false, checked: None, is_other: false, is_submit: false },
+        ],
+        highlighted: Some(1),
+        numbered: true,
+        confident: true,
+        first_row: 1,
+        last_row: 2,
+    };
+    let pane = |running: bool, m: Option<TermMenu>| BoardPane { id: "p".into(), pid: 1, running, screen: ScreenAsk::Menu, menu: m.map(|menu| BoardMenu { menu, question: "Go?".into(), since_ms: 0 }) };
+    assert!(menu_unchanged(&menu, Some(&pane(true, Some(menu.clone())))));
+    assert!(!menu_unchanged(&menu, None));
+    assert!(!menu_unchanged(&menu, Some(&pane(true, None))));
+    assert!(!menu_unchanged(&menu, Some(&pane(false, Some(menu.clone())))));
+    let mut moved = menu.clone();
+    moved.items[0].selected = false;
+    moved.items[1].selected = true;
+    assert!(!menu_unchanged(&menu, Some(&pane(true, Some(moved)))));
+    let mut other = menu.clone();
+    other.items[1].label = "No, and tell Claude".into();
+    assert!(!menu_unchanged(&menu, Some(&pane(true, Some(other)))));
+}
+
+#[test]
 fn a_hub_without_the_core_binary_cannot_open() {
     let (core, dir) = crate::testing::temp_core("term-hub");
     let hub = TermHub::new(Arc::downgrade(&core));

@@ -4,7 +4,7 @@ use core_vm::explorer::menu::{explorer_key, explorer_menu, is_run_config_path, i
 use core_vm::explorer::tree::TreeRow;
 use core_vm::file_icons::{file_icon, file_icon_name, folder_icon, folder_icon_name, open_directories};
 use core_vm::file_links::find::{file_url_to_path, find_links, is_loopback_url, join_path, osc_link_uri, resolve_link, LinkTarget};
-use core_vm::file_links::wrap::{breaks_inside_url, in_links, join_wrapped_links, RowInfo};
+use core_vm::file_links::wrap::{breaks_inside_url, in_links, in_links_at_edge, join_wrapped_links, RowInfo};
 
 fn file(path: &str, line: Option<u64>, col: Option<u64>) -> LinkTarget {
     LinkTarget::File { path: path.into(), line, col }
@@ -118,6 +118,27 @@ fn wrapped_links_predicate_and_keep() {
     let split = format!("{}\n{}", &URI[..40], &URI[40..]);
     assert_eq!(join_wrapped_links(&split, &|x, y, _| in_links(&none, x, y)), split);
     assert_eq!(join_wrapped_links("one\ntwo", &|x, y, _| in_links(&uris(), x, y)), "one\ntwo");
+}
+
+#[test]
+fn osc_uris_do_not_join_unrelated_short_lines() {
+    let u = vec!["http://localhost:4312/".to_string(), "https://a.dev/src/index.html".to_string()];
+    let join = |b: &str, a: &str, _| in_links(&u, b, a);
+    assert_eq!(join_wrapped_links("1\n2\n3", &join), "1\n2\n3");
+    assert_eq!(join_wrapped_links("look in\ndex.html now", &join), "look in\ndex.html now");
+    assert!(in_links(&u, "(http://local", "host:4312/"));
+    assert!(in_links(&u, "a.dev/src/index.h", "tml"));
+    assert!(!in_links(&u, "dev/src/index.h", "tml"));
+    assert!(in_links_at_edge(&u, "https://a.dev/src/", "index.html", 18, 20));
+    assert!(!in_links_at_edge(&u, "https://a.dev/src/", "index.html", 18, 80));
+}
+
+#[test]
+fn url_trailing_paren_kept_only_when_balanced() {
+    let w = "https://en.wikipedia.org/wiki/Rust_(programming_language)";
+    assert_eq!(targets(&format!("(xem {w})")), [url(w)]);
+    assert_eq!(targets("(see https://a.dev/x)"), [url("https://a.dev/x")]);
+    assert_eq!(targets("((https://a.dev/x))"), [url("https://a.dev/x")]);
 }
 
 fn screen(lines: &[String]) -> impl Fn(i64) -> Option<RowInfo> {

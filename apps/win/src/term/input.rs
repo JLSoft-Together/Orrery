@@ -81,6 +81,9 @@ impl TerminalView {
             }
             return;
         }
+        if self.report_down(ev, cx) {
+            return;
+        }
         let (Some(s), Some(c)) = (self.session.clone(), self.cell_of(ev.position)) else { return };
         select::start(&mut s.model(), c, ev.click_count);
         self.selecting = true;
@@ -95,6 +98,12 @@ impl TerminalView {
             }
             return;
         }
+        if self.selecting && !ev.dragging() {
+            self.selecting = false;
+        }
+        if self.report_move(ev) {
+            return;
+        }
         let hover = if secondary(&ev.modifiers) { self.link_under(ev.position) } else { None };
         if hover != self.hover {
             self.hover = hover;
@@ -102,7 +111,11 @@ impl TerminalView {
         }
     }
 
-    pub(super) fn mouse_up(&mut self, _: &MouseUpEvent, cx: &mut Context<Self>) {
+    pub(super) fn mouse_up(&mut self, ev: &MouseUpEvent, cx: &mut Context<Self>) {
+        if !self.selecting && !self.reporting {
+            return;
+        }
+        self.report_up(ev);
         self.selecting = false;
         cx.notify();
     }
@@ -151,6 +164,11 @@ impl EntityInputHandler for TerminalView {
     }
 
     fn replace_and_mark_text_in_range(&mut self, _: Option<Range<usize>>, text: &str, sel: Option<Range<usize>>, _: &mut Window, cx: &mut Context<Self>) {
+        if !text.is_empty()
+            && let Some(s) = &self.session
+        {
+            s.model().term_mut().scroll_display(Scroll::Bottom);
+        }
         self.ime.set_marked(text, sel);
         cx.notify();
     }

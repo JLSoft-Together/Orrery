@@ -1,15 +1,24 @@
 use alacritty_terminal::index::Column;
 
-use crate::links::{breaks_inside_url, is_decor, is_space, GridView, OscLog, Rows};
+use crate::links::{breaks_inside_url, ends_at_edge, is_decor, is_space, GridView, OscLog, Rows};
 use crate::model::TermModel;
 
 pub type JoinTest<'a> = &'a mut dyn FnMut(&str, &str, usize) -> bool;
 
+const MIN_ANCHORED_PIECE: usize = 8;
+const MIN_MIDDLE_PIECE: usize = 16;
+
+pub fn is_link_piece(uri: &str, before: &str, after: &str) -> bool {
+    let after_len = after.chars().count();
+    let anchored = before
+        .char_indices()
+        .map(|(i, _)| &before[i..])
+        .any(|tail| uri.starts_with(tail) && uri[tail.len()..].starts_with(after) && tail.chars().count() + after_len >= MIN_ANCHORED_PIECE);
+    anchored || (before.chars().count() >= MIN_MIDDLE_PIECE && uri.contains(&format!("{before}{after}")))
+}
+
 pub fn in_links(uris: &[String]) -> impl Fn(&str, &str, usize) -> bool + '_ {
-    move |before, after, _| {
-        let joined = format!("{before}{after}");
-        uris.iter().any(|u| u.contains(&joined))
-    }
+    move |before, after, _| uris.iter().any(|u| is_link_piece(u, before, after))
 }
 
 fn split_breaks(s: &str) -> (Vec<&str>, Vec<&str>) {
@@ -117,7 +126,7 @@ pub fn selection_text(model: &TermModel, sel: SelRange, osc: &OscLog) -> String 
     let cols = view.cols();
     let osc_test = in_links(osc.as_slice());
     let mut test = |before: &str, after: &str, i: usize| {
-        osc_test(before, after, i) || line_ends.get(i).is_some_and(|&y| breaks_inside_url(rows, y, cols))
+        line_ends.get(i).is_some_and(|&y| (ends_at_edge(rows, y, cols) && osc_test(before, after, i)) || breaks_inside_url(rows, y, cols))
     };
     join_wrapped_links(&text, &mut test)
 }

@@ -1,5 +1,5 @@
 use core_vm::file_links::find::{find_links, resolve_link, LinkTarget};
-use core_vm::file_links::wrap::{in_links, join_wrapped_links};
+use core_vm::file_links::wrap::{in_links_at_edge, join_wrapped_links};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, uniffi::Enum)]
 pub enum TermLinkKindDto {
@@ -62,9 +62,8 @@ const EDGE_SLACK: usize = 8;
 pub fn term_join_wrapped_links(selection: String, uris: Vec<String>, cols: u32) -> String {
     let widths: Vec<usize> = selection.split('\n').map(|l| l.trim_end_matches('\r').chars().count()).collect();
     let cols = cols as usize;
-    let osc = |before: &str, after: &str| in_links(&uris, before, after);
     let join = |before: &str, after: &str, i: usize| {
-        if osc(before, after) {
+        if in_links_at_edge(&uris, before, after, widths.get(i).copied().unwrap_or(0), cols) {
             return true;
         }
         let at_edge = cols > 0 && widths.get(i).is_some_and(|w| w + EDGE_SLACK >= cols);
@@ -106,8 +105,11 @@ mod tests {
 
     #[test]
     fn joins_by_osc8_uri() {
-        let out = term_join_wrapped_links("ab\ncd\nxy".into(), vec!["http://q/abcd".into()], 80);
-        assert_eq!(out, "abcd\nxy");
+        let uris = vec!["file:///work/orrery/src/index.ts".to_string()];
+        let cut = term_join_wrapped_links("see file:///work/orrery/\nsrc/index.ts\nxy".into(), uris.clone(), 24);
+        assert_eq!(cut, "see file:///work/orrery/src/index.ts\nxy");
+        let apart = "in\ndex\nxy".to_string();
+        assert_eq!(term_join_wrapped_links(apart.clone(), uris, 24), apart);
     }
 
     #[test]

@@ -24,6 +24,7 @@ pub struct Services {
     pub watcher: Arc<dyn RepoWatcher>,
     pub notes: Arc<dyn NoteStore>,
     pub share: Arc<dyn ShareBackend>,
+    pub orbit_forced: bool,
 }
 
 #[cfg(feature = "host")]
@@ -54,10 +55,10 @@ impl Services {
         let files: Arc<dyn FileSource> = if fixture { Arc::new(SampleFileSource) } else { Arc::new(LocalFileSource) };
         let find: Arc<dyn FindSource> = if fixture { Arc::new(SampleFindSource::default()) } else { real_find() };
         let watcher: Arc<dyn RepoWatcher> = if fixture { Arc::new(NoWatcher) } else { Arc::new(FsWatcher) };
-        Services { input, git, git_log, files, find, notifier: Arc::new(LogNotifier), watcher, notes: Arc::new(MemoryNoteStore::default()), share: Arc::new(MemoryShare::default()) }
+        Services { input, git, git_log, files, find, notifier: Arc::new(LogNotifier), watcher, notes: Arc::new(MemoryNoteStore::default()), share: Arc::new(MemoryShare::default()), orbit_forced: false }
     }
 
     pub fn with_input(input: Arc<dyn PaneInput>) -> Services {
-        Services { input, ..Services::dev(true, false) }
+        Services { input, orbit_forced: true, ..Services::dev(true, false) }
     }
 }

@@ -96,7 +96,7 @@ final class OrcaShellWireTests: XCTestCase {
     func testAppRailSelectsPagesAndReflectsCurrentPage() {
         let (app, _) = makeApp("orca.rail.pages")
         XCTAssertEqual(app.appRailSelected, AppRailStops.workspace.id)
-        for stop in AppRailStops.pages {
+        for stop in AppRailStops.visiblePages(orbit: app.orbitEnabled) {
             app.selectAppRail(stop)
             XCTAssertEqual(app.page, AppRailRoute.page(for: stop.id), stop.id)
             XCTAssertEqual(app.appRailSelected, stop.id)
@@ -106,6 +106,10 @@ final class OrcaShellWireTests: XCTestCase {
         app.selectAppRail(AppRailStops.settings)
         XCTAssertEqual(app.page, .settings)
         XCTAssertEqual(app.appRailSelected, AppRailStops.settings.id)
+        app.selectAppRail(AppRailStops.workspace)
+        app.selectAppRail(AppRailStops.orbit)
+        XCTAssertEqual(app.page, .workspace)
+        app.orbitEnabled = true
         app.selectAppRail(AppRailStops.orbit)
         XCTAssertEqual(app.page, .orbit)
     }

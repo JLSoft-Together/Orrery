@@ -212,7 +212,7 @@ public final class TerminalRegistry {
     @discardableResult
     public func paste(_ text: String, tabId: String) -> Bool {
         guard let v = views[tabId] else { return false }
-        v.pasteText(Self.pasteClean(text))
+        v.pasteText(Self.pasteKeepingGap(text))
         return true
     }
 
@@ -239,6 +239,11 @@ public final class TerminalRegistry {
 
     static func bracketedMode(of view: TerminalView) -> Bool {
         view.terminalInputStateSnapshot()?.bracketedPasteMode ?? false
+    }
+
+    nonisolated static func pasteKeepingGap(_ text: String) -> String {
+        let clean = pasteClean(text)
+        return text.hasSuffix(" ") && !clean.isEmpty ? clean + " " : clean
     }
 
     nonisolated static func pasteClean(_ text: String) -> String {

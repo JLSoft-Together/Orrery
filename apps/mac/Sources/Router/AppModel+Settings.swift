@@ -23,7 +23,8 @@ extension AppModel {
         guard page == .settings else { return }
         settings.query = ""
         settings.shortcuts.stop()
-        page = settingsReturn == .settings ? .workspace : settingsReturn
+        let back = settingsReturn == .settings ? AppPage.workspace : settingsReturn
+        page = back == .orbit && !orbitEnabled ? .workspace : back
     }
 
     public func toggleSettings() {

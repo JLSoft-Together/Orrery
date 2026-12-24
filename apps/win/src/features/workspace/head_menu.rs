@@ -78,7 +78,7 @@ impl WorkspaceView {
         let menu = cx.new(|cx| kit::Menu::new("pane-more", entries, cx));
         let sub = cx.subscribe_in(&menu, window, move |this: &mut WorkspaceView, _, ev: &MenuEvent, window, cx| {
             this.head_menu = None;
-            window.focus(&this.focus, cx);
+            this.focus_active(window, cx);
             if matches!(ev, MenuEvent::Activated(id) if id.as_ref() == "jobs") {
                 this.toggle_jobs(&sid, window.mouse_position(), cx);
             } else if let MenuEvent::Activated(id) = ev

@@ -12,14 +12,16 @@ public struct RailView: View {
     let actions: RailActions
     let mask: (String) -> String
     let showsPages: Bool
+    let orbitEnabled: Bool
     @State private var railHeight: CGFloat = 0
     @State private var cardHeight: CGFloat = 0
     @State private var searchOpen = false
 
     public init(
         model: RailModel, selectedSession: SessionRef?, inboxSelected: Bool, orbitSelected: Bool = false, loading: Bool,
-        actions: RailActions, mask: @escaping (String) -> String = { $0 }, showsPages: Bool = true
+        actions: RailActions, mask: @escaping (String) -> String = { $0 }, showsPages: Bool = true, orbitEnabled: Bool = CommandId.orbitEnabled
     ) {
+        self.orbitEnabled = orbitEnabled
         self.mask = mask
         self.showsPages = showsPages
         self.model = model
@@ -107,11 +109,13 @@ public struct RailView: View {
         appRow(.inbox, L.s("rail.needsYou"), selected: inboxSelected, action: actions.inbox) {
             if model.tree.waitingCount > 0 { CountBadge(model.tree.waitingCount) }
         }
-        appRow(.orbit, L.s("rail.orbit"), selected: orbitSelected, action: actions.orbit) {
-            if !compact { KeyHint(CommandId.orbit.shortcut!) }
-        }
-        appRow(.tasks, L.s("rail.tasks"), action: actions.orbit) {
-            KitText(String(model.tree.taskCount), .small, tone: .tertiary)
+        if orbitEnabled {
+            appRow(.orbit, L.s("rail.orbit"), selected: orbitSelected, action: actions.orbit) {
+                if !compact { KeyHint(CommandId.orbit.shortcut!) }
+            }
+            appRow(.tasks, L.s("rail.tasks"), action: actions.orbit) {
+                KitText(String(model.tree.taskCount), .small, tone: .tertiary)
+            }
         }
     }
 
@@ -128,8 +132,10 @@ public struct RailView: View {
                 .popover(isPresented: $searchOpen, arrowEdge: .trailing) { RailSearchPop(model: model, actions: actions) { searchOpen = false } }
             if showsPages {
                 iconApp(.inbox, L.s("rail.needsYou"), selected: inboxSelected, action: actions.inbox, count: model.tree.waitingCount)
-                iconApp(.orbit, L.s("rail.orbit"), selected: orbitSelected, action: actions.orbit)
-                iconApp(.tasks, L.s("rail.tasks"), action: actions.orbit)
+                if orbitEnabled {
+                    iconApp(.orbit, L.s("rail.orbit"), selected: orbitSelected, action: actions.orbit)
+                    iconApp(.tasks, L.s("rail.tasks"), action: actions.orbit)
+                }
             }
         }
     }

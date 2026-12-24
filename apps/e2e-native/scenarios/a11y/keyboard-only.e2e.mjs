@@ -3,7 +3,7 @@ export const meta = { id: 'a11y-keyboard-only', group: 'a11y', gate: 'G3', platf
 const CHORD = {
   palette: 'Cmd+K',
   usage: 'Cmd+Shift+U',
-  orbit: 'Cmd+Shift+O',
+  inbox: 'Cmd+I',
   layouts: 'Cmd+Alt+L',
 }
 
@@ -34,7 +34,7 @@ export async function run({ app, expect, skip }) {
   await app.key(CHORD.usage)
   await app.waitFor({ idle: 250 })
   const usageShown = await app.exists('kit.segmented.usage-period')
-  await app.key(CHORD.orbit)
+  await app.key(CHORD.inbox)
   await app.waitFor({ idle: 250 })
   expect(await app.exists('kit.input.palette')).toBe(false)
   if (usageShown) expect(await app.exists('kit.segmented.usage-period')).toBe(false)

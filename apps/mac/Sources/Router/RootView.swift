@@ -79,7 +79,7 @@ public struct RootView: View {
 
     @ViewBuilder private var shell: some View {
         HStack(spacing: 0) {
-            if !app.focusMode { AppRailView(selected: app.appRailSelected, waiting: app.rail.tree.waitingCount) { app.selectAppRail($0) } }
+            if !app.focusMode { AppRailView(selected: app.appRailSelected, waiting: app.rail.tree.waitingCount, orbitEnabled: app.orbitEnabled) { app.selectAppRail($0) } }
             if app.settingsOpen {
                 SettingsNav(model: app.settings) { app.closeSettings() }
                     .zIndex(1)
@@ -110,7 +110,8 @@ public struct RootView: View {
                         worktreeMenu: { app.railWorktreeMenu($0) }
                     ),
                     mask: { app.shell.share.shown($0) },
-                    showsPages: false
+                    showsPages: false,
+                    orbitEnabled: app.orbitEnabled
                 )
                 .zIndex(1)
             }

@@ -24,7 +24,7 @@ extension HubTerminalView {
 
     func asksAgent(_ event: NSEvent) -> Bool {
         let k = TermKeyInput(event)
-        if k.keyCode == TermKeys.returnKey || k.keyCode == TermKeys.keypadEnter { return k.mods == .shift || k.mods == .control }
+        if k.keyCode == TermKeys.returnKey || k.keyCode == TermKeys.keypadEnter { return TermKeys.newlineMods.contains(k.mods) }
         return k.keyCode == TermKeys.keyV && k.mods == .command
     }
 

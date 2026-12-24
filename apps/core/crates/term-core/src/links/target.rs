@@ -129,7 +129,12 @@ pub fn trim_url_end(url: &[char]) -> usize {
     while end > 0 && ".,;:!?'\"".contains(url[end - 1]) {
         end -= 1;
     }
-    if end > 0 && url[end - 1] == ')' && !url[..end].contains(&'(') {
+    while end > 0 && url[end - 1] == ')' {
+        let open = url[..end].iter().filter(|&&c| c == '(').count();
+        let close = url[..end].iter().filter(|&&c| c == ')').count();
+        if close <= open {
+            break;
+        }
         end -= 1;
     }
     end

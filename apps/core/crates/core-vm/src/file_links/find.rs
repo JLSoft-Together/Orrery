@@ -109,7 +109,7 @@ fn parse_suffix(chars: &[char], q: usize) -> Option<Suffix> {
 
 fn trim_url(url: &str) -> String {
     let mut out = url.trim_end_matches(['.', ',', ';', ':', '!', '?', '\'', '"']).to_string();
-    if out.ends_with(')') && !out.contains('(') {
+    while out.ends_with(')') && out.matches(')').count() > out.matches('(').count() {
         out.pop();
     }
     out

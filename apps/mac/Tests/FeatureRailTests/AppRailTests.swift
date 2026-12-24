@@ -32,6 +32,13 @@ final class AppRailTests: XCTestCase {
         XCTAssertNil(AppRailStops.stop("nope"))
     }
 
+    func testOrbitStopHidesUnlessEnabled() {
+        XCTAssertTrue(AppRailStops.visiblePages(orbit: true).contains(AppRailStops.orbit))
+        XCTAssertFalse(AppRailStops.visiblePages(orbit: false).contains(AppRailStops.orbit))
+        XCTAssertEqual(AppRailStops.visiblePages(orbit: false).count, AppRailStops.pages.count - 1)
+        XCTAssertFalse(CommandId.orbitEnabled)
+    }
+
     func testInboxLabelCarriesWaitingCount() {
         L.language = .en
         XCTAssertEqual(AppRailStops.label(AppRailStops.inbox, count: 0), "Needs you")

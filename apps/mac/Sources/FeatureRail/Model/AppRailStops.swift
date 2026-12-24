@@ -30,6 +30,10 @@ public enum AppRailStops {
 
     public static let pages: [AppRailStop] = [workspace, inbox, orbit, usage, run, devices, disk, history]
     public static let footer: [AppRailStop] = [settings, help]
+    public static func visiblePages(orbit: Bool) -> [AppRailStop] {
+        pages.filter { orbit || $0.id != Self.orbit.id }
+    }
+
     public static var all: [AppRailStop] { pages + footer }
 
     public static func stop(_ id: String) -> AppRailStop? {

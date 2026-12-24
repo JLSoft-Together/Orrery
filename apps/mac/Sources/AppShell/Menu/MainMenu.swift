@@ -65,7 +65,7 @@ enum MainMenu {
     static func legacy(target: MenuTarget, taken: Set<String>) -> Extras {
         let mapped = RegistryCommands.mapped
         func cmd(_ c: CommandId) -> [NSMenuItem] {
-            mapped.contains(c) ? [] : [command(c, target, taken)]
+            mapped.contains(c) || (c.isOrbitEntry && !CommandId.orbitEnabled) ? [] : [command(c, target, taken)]
         }
         func group(_ cs: [CommandId]) -> [NSMenuItem] { cs.flatMap(cmd) }
         let themes = ThemeId.allCases.map { id -> NSMenuItem in

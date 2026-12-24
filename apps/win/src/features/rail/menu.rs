@@ -12,6 +12,7 @@ pub struct MenuFacts {
     pub snoozed: bool,
     pub has_cwd: bool,
     pub external: bool,
+    pub orbit: bool,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -223,7 +224,9 @@ pub fn menu_items(f: &MenuFacts, shape: &RailShape, id: &str) -> Vec<MenuEntry> 
     }
     v.push(gated(MenuItem::Fork, Gate::Off(WHY_NOT_YET)));
     v.push(gated(MenuItem::Telegram, Gate::Off(WHY_NOT_YET)));
-    v.push(on(MenuItem::ShowInOrbit));
+    if f.orbit {
+        v.push(on(MenuItem::ShowInOrbit));
+    }
     if f.open && !f.ended {
         v.push(on(MenuItem::ClosePane));
     }
@@ -242,7 +245,7 @@ mod tests {
     use crate::features::rail::shape::{WHY_ALONE, WHY_MAX, WHY_NO_OTHERS, WHY_SAME_TAB};
 
     fn facts(local: bool, pinned: bool, ended: bool, open: bool, diff_files: u32) -> MenuFacts {
-        MenuFacts { local, pinned, ended, open, diff_files, needs: false, snoozed: false, has_cwd: false, external: false }
+        MenuFacts { local, pinned, ended, open, diff_files, needs: false, snoozed: false, has_cwd: false, external: false, orbit: true }
     }
 
     fn shape(groups: &[&[Option<&str>]]) -> RailShape {
@@ -294,6 +297,14 @@ mod tests {
         );
         let peer = menu_groups(&menu_items(&facts(false, false, false, false, 0), &sh, "a"));
         assert_eq!(peer, [vec![MenuItem::Open, MenuItem::Note, MenuItem::Pin], vec![MenuItem::ShowInOrbit]]);
+    }
+
+    #[test]
+    fn show_in_orbit_needs_the_orbit_flag() {
+        let sh = shape(&[&[Some("a")]]);
+        let off = MenuFacts { orbit: false, ..facts(true, false, false, false, 0) };
+        assert!(!items(&off, &sh).contains(&MenuItem::ShowInOrbit));
+        assert!(items(&facts(true, false, false, false, 0), &sh).contains(&MenuItem::ShowInOrbit));
     }
 
     #[test]

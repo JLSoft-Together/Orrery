@@ -77,6 +77,18 @@ impl TermFeed {
         let _ = self.wake.try_send(());
     }
 
+    pub fn replay(&self, bytes: &[u8]) {
+        {
+            let mut m = self.model.lock();
+            let at = m.feed(bytes);
+            if !at.is_empty() {
+                self.prompt.lock().feed(&m, &at);
+            }
+            let _ = m.take_events();
+        }
+        let _ = self.wake.try_send(());
+    }
+
     pub fn marks(&self) -> SharedMarks {
         self.marks.clone()
     }

@@ -41,6 +41,7 @@ impl RailView {
             snoozed: local && vm.is_snoozed(&r.id),
             has_cwd: term.cwd.as_deref().is_some_and(|c| !c.is_empty()),
             external: local && self.external.contains(&r.id),
+            orbit: self.orbit_menu,
         })
     }
 

@@ -129,10 +129,14 @@ impl TerminalView {
 
     pub fn command_facts(&self, shell: bool) -> Facts {
         let Some(s) = &self.session else { return Facts { shell, ..Facts::default() } };
+        let normal_buffer = !self.mode().contains(TermMode::ALT_SCREEN);
         let running = s.marks().lock().running.is_some();
-        let prompt = s.prompt();
-        let p = prompt.lock();
-        Facts { shell, live: s.is_live(), normal_buffer: !self.mode().contains(TermMode::ALT_SCREEN), running, integrated: p.integrated(), at_prompt: p.at_prompt() }
+        let (integrated, at_prompt) = {
+            let prompt = s.prompt();
+            let p = prompt.lock();
+            (p.integrated(), p.at_prompt())
+        };
+        Facts { shell, live: s.is_live(), normal_buffer, running, integrated, at_prompt }
     }
 
     pub fn shell_pid(&self) -> Option<u32> {

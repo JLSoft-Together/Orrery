@@ -2,7 +2,6 @@ use crate::ui::i18n::{t, t_args};
 use crate::ui::icons::Icon;
 use crate::ui::kit::{ButtonKind, SheetAct, SheetModel, SheetRow, Step};
 use crate::vm::channels::{Reply, bool_of, list_of, str_of};
-use crate::vm::status::Status;
 use gpui::{App, SharedString};
 use serde_json::{Value, json};
 use std::collections::BTreeMap;
@@ -67,6 +66,13 @@ impl SessionToolsSheet {
         it.kind == "mcp" && self.usage_ok && self.usage.as_ref().is_some_and(|u| u.get(&it.name).copied().unwrap_or(0.0) <= 0.0)
     }
 
+    fn group_label(&self, kind: &str, cx: &App) -> String {
+        let all = self.items.iter().filter(|i| i.kind == kind);
+        let (on, total) = all.fold((0, 0), |(on, n), i| (on + usize::from(self.wanted(i)), n + 1));
+        let name = t(cx, if kind == "mcp" { "agent.tools.mcp" } else { "agent.tools.plugins" });
+        t_args(cx, "agent.tools.group", &[("name", name.to_string()), ("on", on.to_string()), ("total", total.to_string())]).to_string()
+    }
+
     fn set_group(&mut self, kind: &str, on: bool) {
         for it in self.items.iter().filter(|i| i.kind == kind && !i.locked) {
             self.draft.insert(it.key(), on);
@@ -126,16 +132,12 @@ impl SheetModel for SessionToolsSheet {
             .iter()
             .map(|it| {
                 let on = self.wanted(it);
-                let mut actions = Vec::new();
-                if !it.locked {
-                    actions.push(SheetAct::new("toggle", t(cx, if on { "agent.tools.turnOff" } else { "agent.tools.turnOn" }), ButtonKind::Ghost));
-                }
                 let changed = on != it.enabled;
                 SheetRow {
                     id: it.key(),
                     title: it.name.clone(),
-                    detail: Some(it.scope.clone()),
-                    status: Some(if on { (Status::Working, t(cx, "agent.tools.on")) } else { (Status::Idle, t(cx, "agent.tools.off")) }),
+                    meta: Some(it.scope.clone()),
+                    switch: Some((on, !it.locked)),
                     badge: if it.locked {
                         Some(t(cx, "agent.tools.locked"))
                     } else if changed {
@@ -145,8 +147,7 @@ impl SheetModel for SessionToolsSheet {
                     } else {
                         None
                     },
-                    group: Some(t(cx, if it.kind == "mcp" { "agent.tools.mcp" } else { "agent.tools.plugins" }).to_string()),
-                    actions,
+                    group: Some(self.group_label(it.kind, cx)),
                     ..Default::default()
                 }
             })

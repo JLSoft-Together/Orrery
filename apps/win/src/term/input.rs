@@ -19,7 +19,7 @@ pub fn paste_bytes(text: &str, bracketed: bool) -> Vec<u8> {
 }
 
 impl TerminalView {
-    fn commit_preedit(&mut self, cx: &mut Context<Self>) {
+    pub(super) fn commit_preedit(&mut self, cx: &mut Context<Self>) {
         let bytes = self.ime.unmark();
         self.send(&bytes, cx);
     }
@@ -39,6 +39,10 @@ impl TerminalView {
             cx.notify();
             return;
         }
+        if self.on_clip_key(ks, cx) {
+            cx.stop_propagation();
+            return;
+        }
         if let Some(bytes) = encode(ks, mode.contains(TermMode::APP_CURSOR)) {
             self.commit_preedit(cx);
             self.send(&bytes, cx);
@@ -46,7 +50,7 @@ impl TerminalView {
         }
     }
 
-    fn cell_of(&self, pos: Point<Pixels>) -> Option<Cell> {
+    pub(super) fn cell_of(&self, pos: Point<Pixels>) -> Option<Cell> {
         let s = self.session.as_ref()?;
         let b = *self.bounds.borrow();
         let st = self.paint.borrow();
@@ -54,7 +58,7 @@ impl TerminalView {
         Some(cell_at(f32::from(pos.x - b.origin.x), f32::from(pos.y - b.origin.y), f32::from(st.cell_w), f32::from(st.cell_h), m.cols(), m.rows()))
     }
 
-    fn link_under(&self, pos: Point<Pixels>) -> Option<HoverLink> {
+    pub(super) fn link_under(&self, pos: Point<Pixels>) -> Option<HoverLink> {
         let c = self.cell_of(pos)?;
         let m = self.session.as_ref()?.model();
         let abs = abs_of_row(&m, c.row);
@@ -107,13 +111,6 @@ impl TerminalView {
         let text = select::text(&self.session.as_ref()?.model())?;
         cx.write_to_clipboard(ClipboardItem::new_string(text.clone()));
         Some(text)
-    }
-
-    pub(super) fn paste(&mut self, cx: &mut Context<Self>) {
-        let Some(text) = cx.read_from_clipboard().and_then(|c| c.text()) else { return };
-        let Some(s) = &self.session else { return };
-        let bracketed = s.model().term().mode().contains(TermMode::BRACKETED_PASTE);
-        self.send(&paste_bytes(&text, bracketed), cx);
     }
 
     pub fn bracketed_paste(&self) -> bool {

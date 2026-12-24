@@ -149,6 +149,26 @@ pub fn bulk_gate(item: BulkItem, all_local: bool, ids: &[String], shape: &RailSh
     }
 }
 
+fn group_of(item: MenuItem) -> usize {
+    match item {
+        MenuItem::ViewChanges | MenuItem::TurnReview => 1,
+        MenuItem::SplitRight | MenuItem::SplitDown | MenuItem::MoveTo(_) | MenuItem::MoveToNone | MenuItem::MoveOut => 2,
+        MenuItem::Compact | MenuItem::CtxSources | MenuItem::Fork | MenuItem::Telegram => 3,
+        MenuItem::CopyCwd | MenuItem::Reveal | MenuItem::ShowInOrbit => 4,
+        MenuItem::ClosePane | MenuItem::CloseOthers | MenuItem::Remove => 5,
+        _ => 0,
+    }
+}
+
+pub fn menu_groups(entries: &[MenuEntry]) -> Vec<Vec<MenuItem>> {
+    let mut out: Vec<Vec<MenuItem>> = vec![Vec::new(); 6];
+    for e in entries.iter().filter(|e| e.gate.is_on()) {
+        out[group_of(e.item)].push(e.item);
+    }
+    out.retain(|g| !g.is_empty());
+    out
+}
+
 fn on(item: MenuItem) -> MenuEntry {
     MenuEntry { item, gate: Gate::On }
 }
@@ -255,6 +275,25 @@ mod tests {
         assert!(items(&cwd, &sh).contains(&MenuItem::CopyCwd) && items(&cwd, &sh).contains(&MenuItem::Reveal));
         let peer_cwd = MenuFacts { has_cwd: true, ..facts(false, false, false, false, 0) };
         assert!(items(&peer_cwd, &sh).contains(&MenuItem::CopyCwd) && !items(&peer_cwd, &sh).contains(&MenuItem::Reveal));
+    }
+
+    #[test]
+    fn groups_drop_what_cannot_run_and_keep_close_last() {
+        let sh = shape(&[&[Some("a")]]);
+        let f = MenuFacts { has_cwd: true, ..facts(true, false, false, true, 0) };
+        let g = menu_groups(&menu_items(&f, &sh, "a"));
+        assert_eq!(
+            g,
+            [
+                vec![MenuItem::Open, MenuItem::Rename, MenuItem::Note, MenuItem::Pin],
+                vec![MenuItem::SplitRight, MenuItem::SplitDown],
+                vec![MenuItem::Compact, MenuItem::CtxSources],
+                vec![MenuItem::CopyCwd, MenuItem::Reveal, MenuItem::ShowInOrbit],
+                vec![MenuItem::ClosePane],
+            ]
+        );
+        let peer = menu_groups(&menu_items(&facts(false, false, false, false, 0), &sh, "a"));
+        assert_eq!(peer, [vec![MenuItem::Open, MenuItem::Note, MenuItem::Pin], vec![MenuItem::ShowInOrbit]]);
     }
 
     #[test]

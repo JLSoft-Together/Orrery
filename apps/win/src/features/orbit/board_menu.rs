@@ -225,7 +225,7 @@ impl OrbitView {
         let (r, at) = self.menu.clone()?;
         let s = self.session_at(&r)?;
         let count = s.agents.len().to_string();
-        let mut items = div().flex().flex_col();
+        let mut items = div().flex().flex_col().on_mouse_down_out(cx.listener(|this, _, _, cx| this.close_menu(cx)));
         let shared = crate::vm::share::is_on(cx);
         for (i, item) in self.menu_items().into_iter().filter(|i| !shared || !matches!(i, CardItem::Rename | CardItem::Note)).enumerate() {
             let label = match item {

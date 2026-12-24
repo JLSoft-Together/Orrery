@@ -3,6 +3,7 @@ use crate::features::files::{FindInFile, ToggleSidePanel, ToggleWrap};
 use crate::term::{Copy, Find, Paste};
 use crate::ui::keymap::{WsNew, WsSplitRight};
 use crate::vm::prefs_store;
+use crate::window::zoom::{ZoomIn, ZoomOut, ZoomReset};
 use core_vm::shortcuts::{Bindings, parse_chord};
 use gpui::{App, KeyBinding, KeyBindingMetaIndex, Keystroke, NoAction, OperatingSystem, actions};
 
@@ -47,6 +48,9 @@ pub fn legacy_bindings(mac: bool) -> Vec<KeyBinding> {
         KeyBinding::new("ctrl-enter", CommitStaged, Some(CHANGES_CONTEXT)),
         KeyBinding::new("ctrl-shift-d", ToggleDiffOptions, Some(CHANGES_CONTEXT)),
     ];
+    let (grow, shrink, reset) = if mac { (["cmd-=", "cmd-+", "cmd-shift-="], "cmd--", "cmd-0") } else { (["ctrl-=", "ctrl-+", "ctrl-shift-="], "ctrl--", "ctrl-0") };
+    v.extend(grow.map(|k| KeyBinding::new(k, ZoomIn, root)));
+    v.extend([KeyBinding::new(shrink, ZoomOut, root), KeyBinding::new(reset, ZoomReset, root)]);
     if !mac {
         v.extend([KeyBinding::new("ctrl-alt-t", WsNew, root), KeyBinding::new("ctrl-shift-d", WsSplitRight, root)]);
     } else {

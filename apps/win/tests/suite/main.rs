@@ -158,6 +158,8 @@ mod inbox_p49;
 mod inbox_p49b;
 #[path = "../k1_connect.rs"]
 mod k1_connect;
+#[path = "../term_clip.rs"]
+mod term_clip;
 #[path = "../keys_g5.rs"]
 mod keys_g5;
 #[path = "../kit_atoms.rs"]
@@ -210,6 +212,8 @@ mod problem_sources;
 mod rail_orca4;
 #[path = "../rail_orca4_motion.rs"]
 mod rail_orca4_motion;
+#[path = "../rail_context_menu.rs"]
+mod rail_context_menu;
 #[path = "../rail_p47.rs"]
 mod rail_p47;
 #[path = "../rail_win15.rs"]

@@ -26,12 +26,13 @@ impl RailView {
         let b = self.geom.get(ix);
         let key = &self.rows[ix].key;
         let label = SharedString::from(label);
+        let quiet = self.menu.is_none() && self.pmenu.is_none();
         div()
             .id(("rail-row", ix))
             .debug_selector(|| format!("rail.row.{key}"))
             .role(Role::TreeItem)
             .aria_label(label.clone())
-            .tooltip(kit::tip(label))
+            .when(quiet, |d| d.tooltip(kit::tip(label)))
             .tooltip_show_delay(Tip::DELAY)
             .flex()
             .flex_none()
@@ -146,12 +147,25 @@ impl RailView {
         } else {
             r
         };
+        let hovered = self.hover.as_deref() == Some(id.as_str()) || self.menu_row() == Some(id.as_str());
         let r = if full && calls {
             r.child(self.state_text(*status, state, cx))
-        } else if !parts.age {
+        } else if !parts.age || hovered {
             r
         } else {
             r.child(div().w(Size::AGE).flex_none().text_right().text_color(if sel { theme(cx).ink.opacity(LEAD_INK) } else { self.inks.quiet }).child(age.clone().unwrap_or_default()))
+        };
+        let r = if hovered {
+            let more_id = id.clone();
+            r.child(self.more_button(ix, cx).on_click(cx.listener(move |this, ev: &ClickEvent, _, cx| {
+                cx.stop_propagation();
+                match ref_at(&this.rows, ix).filter(|r| r.id == more_id) {
+                    Some(r) => this.open_menu_ref(r, ev.position(), cx),
+                    None => this.open_menu(&more_id, ev.position(), cx),
+                }
+            })))
+        } else {
+            r
         };
         let r = if row.foldable { r.child(self.chevron(ix, row, Size::ICON, cx)) } else { r };
         let lead = if *pinned { Icon::Pin } else { Icon::Terminal };
@@ -198,7 +212,8 @@ impl RailView {
         let th = theme(cx);
         let (fill, line, muted) = (th.fill, th.line, th.ink_muted);
         let ink: Hsla = if row.open { th.ink } else { muted };
-        self.shell(ix, format!("{label}, {reach}"), cx)
+        let el = self
+            .shell(ix, format!("{label}, {reach}"), cx)
             .group(ROW_GROUP)
             .mx(SideTree::NAV_PAD_X)
             .px(SideTree::NAV_PAD_X)
@@ -214,9 +229,8 @@ impl RailView {
             .child(sized(Icon::Desktop, muted, Size::ICON))
             .child(kit::dot(tone, cx))
             .child(kit::truncate(label))
-            .when_some(*role, |r, role| r.child(kit::tag(t(cx, role.key()), cx)))
-            .child(self.hover_chevron(ix, row, cx))
-            .into_any_element()
+            .when_some(*role, |r, role| r.child(kit::tag(t(cx, role.key()), cx)));
+        self.row_menu_events(el, row, cx).children(self.row_more(ix, row, cx)).child(self.hover_chevron(ix, row, cx)).into_any_element()
     }
 
     pub(super) fn project_shell(&self, ix: usize, row: &RailRow, name: &str, cx: &mut Context<Self>) -> Stateful<Div> {
@@ -262,7 +276,7 @@ impl RailView {
             .w(SideTree::STATUS_SLOT)
             .h(Type::BASE_LINE)
             .child(glyph);
-        let title = div().flex().items_center().gap(SideTree::AGENT_GAP).h(Type::BASE_LINE).child(kit::truncate(name.clone())).children(super::ci_chip::chip(cx, &self.vm.read(cx).worktrees.table, &row.key)).when(row.open, |d| d.child(kit::count(*count, cx))).child(self.hover_chevron(ix, row, cx));
+        let title = div().flex().items_center().gap(SideTree::AGENT_GAP).h(Type::BASE_LINE).child(kit::truncate(name.clone())).children(super::ci_chip::chip(cx, &self.vm.read(cx).worktrees.table, &row.key)).when(row.open, |d| d.child(kit::count(*count, cx))).children(self.row_more(ix, row, cx)).child(self.hover_chevron(ix, row, cx));
         let text = div().flex_1().min_w_0().flex().flex_col().gap(SideTree::CARD_PAD_Y).child(title).when(!row.open, |d| {
             let total = t_args(cx, "rail.bulk.count", &[("count", count.to_string())]);
             d.child(
@@ -295,6 +309,7 @@ impl RailView {
             .hover(move |s| s.bg(hover))
             .child(slot)
             .child(text);
+        let card = self.row_menu_events(card, row, cx);
         match project_above(&self.rows, ix) {
             Some((machine, path)) => self.drop_target(card, Target::Project { machine, path }, cx).into_any_element(),
             None => card.into_any_element(),

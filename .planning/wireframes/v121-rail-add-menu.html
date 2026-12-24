@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Sidebar: nút + và menu chuột phải</title>
+<style>
+:root{--bg:#111214;--rail:#202124;--card:#292b2f;--sel:#3b3d42;--ink:#f0f1f3;--mut:#a5a8ae;--line:#3d4046;--acc:#6ea8fe;--ok:#6fcf97;--err:#ff7b72}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 "Segoe UI",system-ui,sans-serif}
+main{max-width:1080px;margin:0 auto;padding:28px 20px 80px}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:16px;margin:36px 0 10px}
+p{margin:0 0 12px;color:var(--mut);max-width:72ch}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+button:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+.live{display:grid;grid-template-columns:300px 1fr;border:1px solid var(--line);border-radius:12px;overflow:hidden;min-height:470px}
+.rail{background:var(--rail);padding:12px;user-select:none}
+.view{display:grid;place-items:center;padding:20px;color:var(--mut)}
+.head{display:flex;align-items:center;justify-content:space-between;padding:4px 6px 8px;font-weight:600;font-size:12px;color:var(--mut)}
+.ic{width:26px;height:26px;border-radius:6px;display:grid;place-items:center;font-size:17px;color:var(--ink);flex:none}
+.ic:hover{background:var(--sel)}
+.row{display:flex;align-items:center;gap:8px;height:32px;padding:0 4px 0 8px;border-radius:8px;cursor:default}
+.row:hover,.row.on{background:var(--card)}
+.row .t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .ic{visibility:hidden}.row:hover .ic,.row.on .ic,.row:focus-within .ic{visibility:visible}
+.pc{border:1px solid var(--line);font-weight:600;margin-bottom:4px}.pj{font-weight:600}.br{padding-left:24px}.ss{padding-left:40px;font-size:13px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--ok)}
+.tag{font-size:11px;color:var(--mut);border:1px solid var(--line);border-radius:99px;padding:0 7px;white-space:nowrap}
+.menu{background:#26282c;border:1px solid var(--line);border-radius:10px;padding:5px;width:232px;box-shadow:0 12px 30px #0008;font-size:13px}
+.menu b{display:block;font-size:11px;color:var(--mut);padding:4px 9px}
+.menu div{padding:5px 9px;border-radius:6px}.menu div:hover{background:var(--sel)}
+.menu hr{border:0;border-top:1px solid var(--line);margin:5px 0}
+.menu .d{color:var(--err)}
+#pop{position:fixed;z-index:5;display:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(232px,1fr));gap:16px;align-items:start}
+.grid h3{font-size:13px;margin:0 0 8px}
+.dlg{width:min(420px,100%);background:#26282c;border:1px solid var(--line);border-radius:12px;padding:16px;color:var(--ink)}
+.dlg .f{margin:12px 0}.dlg .f>span{display:block;font-size:12px;color:var(--mut);margin-bottom:5px}
+.path{border:1px solid var(--acc);border-radius:8px;padding:7px 10px;overflow-wrap:anywhere}
+.seg{display:flex;gap:6px;flex-wrap:wrap}.seg button{border:1px solid var(--line);border-radius:8px;padding:6px 14px}.seg [aria-pressed=true]{border-color:var(--acc);background:#2c3a50}
+.end{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}.end button{padding:7px 14px;border-radius:8px;border:1px solid var(--line)}.end .p{background:var(--acc);color:#0b1524;border-color:var(--acc);font-weight:600}
+@media(max-width:700px){.live{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+<h1>Sidebar: nút + và menu chuột phải</h1>
+<p>Bấm thử ngay trên hình: nút +, chuột phải vào từng dòng, hoặc rê chuột rồi bấm "...".</p>
+<div class="live">
+<div class="rail" id="rail">
+<div class="head"><span>Project</span><button class="ic" id="add" aria-label="Thêm project" title="Thêm project">+</button></div>
+<div class="row pc" data-m="pc"><span class="dot"></span><span class="t">Local PC (1)</span><button class="ic" aria-label="Thao tác PC">...</button></div>
+<div class="row pj" data-m="pj"><span class="t">ios-launcher</span><button class="ic" aria-label="Thao tác project">...</button></div>
+<div class="row br" data-m="br"><span class="t">feat/execute_plan_ios_ui</span><button class="ic" aria-label="Thao tác nhánh">...</button></div>
+<div class="row ss" data-m="ss"><span class="t">Mini app Cleaner</span><span class="tag">Ngoài Orrery</span><button class="ic" aria-label="Thao tác session">...</button></div>
+</div>
+<div class="view" id="view">Bấm + để thêm project</div>
+</div>
+
+<h2>Nút +: chọn thư mục rồi chọn agent</h2>
+<p>Bấm + mở hộp chọn thư mục của Windows (tạo thư mục mới được ngay trong đó). Chọn xong hiện hộp Session mới với thư mục điền sẵn, bấm Enter là mở.</p>
+
+<h2>Menu của từng loại dòng</h2>
+<div class="grid">
+<section><h3>PC (mới)</h3><div class="menu" data-t="pc"></div></section>
+<section><h3>Project (thêm 4 mục đầu)</h3><div class="menu" data-t="pj"></div></section>
+<section><h3>Nhánh (mới)</h3><div class="menu" data-t="br"></div></section>
+<section><h3>Session (gọn lại, chia nhóm)</h3><div class="menu" data-t="ss"></div></section>
+</div>
+<h2>Đổi gì so với bây giờ</h2>
+<p>Dòng nào cũng có nút "..." khi rê chuột. Mục chưa dùng được sẽ ẩn, không để mờ kèm lý do như hiện tại. Tooltip tắt khi menu mở, không che menu nữa.</p>
+</main>
+<div id="pop" class="menu" role="menu"></div>
+<script>
+const M={
+pc:['Local PC','Thêm project...','Mở shell ở thư mục Home','-','Thu gọn tất cả project','Mở rộng tất cả project'],
+pj:['ios-launcher','Session mới...','Mở shell ở đây','Xem thay đổi','Git Log','-','Copy đường dẫn','Mở trong Explorer','-','Chuyển lên','Chuyển xuống','Thu gọn'],
+br:['feat/execute_plan_ios_ui','Session mới ở nhánh này...','Mở shell ở đây','Xem thay đổi','Git Log','-','Copy tên nhánh','Mở trong Explorer','-','Thu gọn'],
+ss:['Mini app Cleaner','Mở pane','Mở trong Orrery','Đổi tên','Ghi chú...','Ghim lên đầu','-','Split phải bằng shell','Split dưới bằng shell','-','Copy đường dẫn thư mục','Mở trong Explorer','Xem trong Quỹ đạo','-','!Đóng pane...']}
+const html=k=>M[k].map((x,i)=>i?x==='-'?'<hr>':x[0]==='!'?`<div class="d">${x.slice(1)}</div>`:`<div>${x}</div>`:`<b>${x}</b>`).join('')
+document.querySelectorAll('[data-t]').forEach(e=>e.innerHTML=html(e.dataset.t))
+const pop=document.getElementById('pop'),view=document.getElementById('view')
+const hide=()=>{pop.style.display='none';document.querySelectorAll('.row.on').forEach(r=>r.classList.remove('on'))}
+function show(row,x,y){hide();row.classList.add('on');pop.innerHTML=html(row.dataset.m);pop.style.display='block';pop.style.left=Math.min(x,innerWidth-pop.offsetWidth-8)+'px';pop.style.top=Math.max(8,Math.min(y,innerHeight-pop.offsetHeight-8))+'px'}
+document.querySelectorAll('.row').forEach(r=>{
+r.oncontextmenu=e=>{e.preventDefault();show(r,e.clientX,e.clientY)}
+r.querySelector('button').onclick=e=>{e.stopPropagation();const b=e.currentTarget.getBoundingClientRect();show(r,b.left,b.bottom)}})
+function dlg(p){view.innerHTML=`<div class="dlg"><strong>Session mới</strong><div class="f"><span>Thư mục</span><div class="path">${p}</div></div><div class="f"><span>Agent</span><div class="seg"><button aria-pressed="true">Claude</button><button aria-pressed="false">Codex</button><button aria-pressed="false">Shell</button></div></div><div class="end"><button data-x>Hủy</button><button class="p" data-x>Tạo session</button></div></div>`
+view.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>view.querySelectorAll('.seg button').forEach(o=>o.setAttribute('aria-pressed',o===b)))
+view.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>view.textContent='Bấm + để thêm project')}
+document.getElementById('add').onclick=()=>dlg('F:\\work\\app-moi')
+pop.onclick=e=>{const s=e.target.textContent;if(s.startsWith('Thêm project'))dlg('F:\\work\\app-moi');else if(s.startsWith('Session mới'))dlg('F:\\work\\ios-launcher');e.stopPropagation();if(e.target.matches('div:not(#pop)'))hide()}
+document.addEventListener('click',hide);document.addEventListener('keydown',e=>e.key==='Escape'&&hide())
+</script>
+</body>
+</html>

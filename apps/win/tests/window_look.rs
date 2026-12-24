@@ -3,7 +3,7 @@
 use host_core::appearance::{Appearance, Store, zoom_percent};
 use host_core::core::APPEARANCE_FILE;
 use orrery_win::window::bounds::{PhysRect, Saved};
-use orrery_win::window::look::{BASE_REM, LookStore, bounds_of, rem_px, saved_of, step_zoom};
+use orrery_win::window::look::{LookStore, bounds_of, saved_of, step_zoom, zoom_scale};
 use serde_json::Value;
 use std::path::{Path, PathBuf};
 
@@ -114,12 +114,12 @@ fn maximizing_keeps_the_saved_normal_size_in_the_shared_file() {
 }
 
 #[test]
-fn zoom_is_clamped_stepped_and_maps_to_rem() {
-    assert_eq!(rem_px(0.0), BASE_REM);
-    assert!((rem_px(1.0) - 19.2).abs() < 0.001);
-    assert!((rem_px(-3.0) - 16.0 / 1.728).abs() < 0.001);
-    assert!((rem_px(99.0) - rem_px(3.0)).abs() < 0.001);
-    assert_eq!(rem_px(f64::NAN), BASE_REM);
+fn zoom_is_clamped_stepped_and_scales_the_window() {
+    assert_eq!(zoom_scale(0.0), 1.0);
+    assert!((zoom_scale(1.0) - 1.2).abs() < 0.001);
+    assert!((zoom_scale(-3.0) - 1.0 / 1.728).abs() < 0.001);
+    assert!((zoom_scale(99.0) - zoom_scale(3.0)).abs() < 0.001);
+    assert_eq!(zoom_scale(f64::NAN), 1.0);
     assert_eq!(step_zoom(0.0, "in"), Some(0.5));
     assert_eq!(step_zoom(3.0, "in"), Some(3.0));
     assert_eq!(step_zoom(-3.0, "out"), Some(-3.0));

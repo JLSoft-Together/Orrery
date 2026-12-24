@@ -1,5 +1,6 @@
 pub mod cache;
 pub mod cmd_gate;
+mod clip;
 pub mod element;
 mod find;
 pub mod font;

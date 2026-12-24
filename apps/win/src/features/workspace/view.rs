@@ -12,6 +12,7 @@ use std::rc::Rc;
 
 #[derive(Clone, Debug, PartialEq)]
 pub enum WorkspaceEvent {
+    Note(&'static str),
     Focused(Option<String>),
     FocusMode(bool),
     Weights(Vec<f32>),
@@ -249,11 +250,14 @@ impl WorkspaceView {
         };
         let cwd = self.tab_cwd(kind, cx);
         crate::term::problem_scan::watch(&view, cwd.clone(), cx);
+        let probe = super::pane_agent::probe(kind, self.vm.clone());
+        view.update(cx, |v, _| v.set_agent_probe(probe));
         let history = match kind {
             TabKind::Local(l) if super::cmd_target::is_shell(l) => Some(l.cwd.clone()),
             _ => None,
         };
         let sub = cx.subscribe_in(&view, window, move |this: &mut Self, term, ev: &TermEvent, window, cx| match ev {
+            TermEvent::LinkCopied => cx.emit(WorkspaceEvent::Note("term.linkCopied")),
             TermEvent::OpenFile { path, line } => this.open_file_link(path, *line, cwd.as_deref(), window, cx),
             TermEvent::Commands(done) => {
                 if let Some(tab_cwd) = &history {

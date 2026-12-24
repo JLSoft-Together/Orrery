@@ -102,7 +102,8 @@ impl SettingsView {
             "layout" => {
                 let font = self.flash_row("termFont", self.font_row(cx), cx);
                 let rail = self.rail_row(cx);
-                card_of(vec![font, rail], cx).into_any_element()
+                let zoom = self.flash_row("appzoom", self.zoom_row(cx), cx);
+                card_of(vec![zoom, font, rail], cx).into_any_element()
             }
             _ => {
                 let cards = super::look::stack().child(self.theme_cards(cx)).child(kit::caption(t(cx, "set.appearance.more"), cx));

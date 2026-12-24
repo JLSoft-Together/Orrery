@@ -15,6 +15,10 @@ impl LogView {
                 let body = div()
                     .flex()
                     .flex_col()
+                    .on_mouse_down_out(cx.listener(|this, _, _, cx| {
+                        this.menu = None;
+                        cx.notify();
+                    }))
                     .child(item("log-m-hash", "log.menu.copyHash", cx, |v, i, cx| v.copy_hash(Some(i), cx)))
                     .child(item("log-m-msg", "log.menu.copyMessage", cx, |v, i, cx| v.copy_message(i, cx)))
                     .child(item("log-m-diff", "log.menu.showDiff", cx, |v, i, cx| v.show_diff(i, cx)));

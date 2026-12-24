@@ -11,7 +11,8 @@ use orrery_win::vm::services::Services;
 use orrery_win::window::bounds::{Logical, Placement};
 use orrery_win::window::close::{CloseAction, decide, notice_allowed};
 use orrery_win::window::compact;
-use orrery_win::window::frame::{MainFrame, apply_zoom, hidden_notice, main_options, window_bounds, zoom_action};
+use orrery_win::window::frame::{MainFrame, hidden_notice, main_options, window_bounds};
+use orrery_win::window::zoom;
 use orrery_win::window::look::LookStore;
 use orrery_win::window::main_win::install_globals;
 use std::path::PathBuf;
@@ -73,27 +74,32 @@ fn startup_options_restore_saved_bounds_only_when_asked(cx: &mut TestAppContext)
 }
 
 #[gpui::test]
-fn zoom_sets_rem_on_every_window_and_persists(cx: &mut TestAppContext) {
+fn zoom_answers_keys_and_ctrl_wheel_and_persists(cx: &mut TestAppContext) {
     let (f, d) = frame("zoom", Arc::new(RecordingNotifier::default()));
     globals(cx);
     let vm = cx.new(|cx| VmModel::start(Box::new(FixtureSource::new()), false, cx));
     let (_root, vcx) = cx.add_window_view(|window, cx| Root::new(vm, services(), window, cx));
     vcx.run_until_parked();
-    let rem = |v: &mut gpui::VisualTestContext| v.update(|window, _| f32::from(window.rem_size()));
-    assert_eq!(rem(vcx), 16.0);
-    assert_eq!(vcx.update(|_, cx| zoom_action(cx, &f, "in")), Some(0.5));
-    vcx.run_until_parked();
-    assert!((rem(vcx) - 16.0 * 1.2f32.powf(0.5)).abs() < 0.01);
-    assert_eq!(vcx.update(|_, cx| zoom_action(cx, &f, "in")), Some(1.0));
-    vcx.run_until_parked();
+    vcx.update(|window, cx| zoom::install(f.look.clone(), window, cx));
+    assert_eq!(vcx.update(|_, cx| zoom::percent(cx)), Some(100));
+    vcx.simulate_keystrokes("ctrl-=");
+    assert_eq!((f.look.zoom(), vcx.update(|_, cx| zoom::percent(cx))), (0.5, Some(110)));
+    vcx.simulate_keystrokes("ctrl-+");
+    assert_eq!(f.look.zoom(), 1.0);
     assert!(std::fs::read_to_string(d.join("shell-appearance.json")).expect("file").contains("\"zoom\": 1.0"));
-    assert_eq!(vcx.update(|_, cx| zoom_action(cx, &f, "bogus")), None);
-    assert_eq!(vcx.update(|_, cx| zoom_action(cx, &f, "reset")), Some(0.0));
-    vcx.run_until_parked();
-    assert_eq!(rem(vcx), 16.0);
-    vcx.update(|_, cx| apply_zoom(cx, 3.0));
-    vcx.run_until_parked();
-    assert!((rem(vcx) - 16.0 * 1.728).abs() < 0.01);
+    vcx.simulate_keystrokes("ctrl--");
+    assert_eq!(f.look.zoom(), 0.5);
+    vcx.simulate_keystrokes("ctrl-0");
+    assert_eq!(f.look.zoom(), 0.0);
+    let wheel = |v: &mut gpui::VisualTestContext, y: f32, modifiers: gpui::Modifiers| {
+        v.simulate_event(gpui::ScrollEvent { position: gpui::point(gpui::px(300.0), gpui::px(300.0)), delta: gpui::ScrollDelta::Lines(gpui::point(0.0, y)), modifiers, ..Default::default() });
+    };
+    wheel(vcx, 3.0, gpui::Modifiers::control());
+    assert_eq!(f.look.zoom(), 0.5);
+    wheel(vcx, -3.0, gpui::Modifiers::default());
+    assert_eq!(f.look.zoom(), 0.5);
+    wheel(vcx, -3.0, gpui::Modifiers::control());
+    assert_eq!(f.look.zoom(), 0.0);
 }
 
 #[gpui::test]

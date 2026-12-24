@@ -20,6 +20,7 @@ pub struct SheetRow {
     pub group: Option<String>,
     pub actions: Vec<SheetAct>,
     pub wrap: bool,
+    pub switch: Option<(bool, bool)>,
 }
 
 #[derive(Clone, Debug, PartialEq)]

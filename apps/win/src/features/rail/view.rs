@@ -5,7 +5,7 @@ use super::geom::RailGeom;
 use super::mark::Inks;
 use super::list::{Unfold, measure};
 use super::filter::{expanded_for_filter, filter_text};
-use super::rows::{RailRow, RowKind, flatten_mode, toggle};
+use super::rows::{RailRow, RowKind, flatten_mode, machine_key, project_key, toggle};
 use super::shape::{RailAgent, RailShape, RegroupOp};
 use crate::ui::i18n::t;
 use crate::ui::kit::{self, FieldSize, InputEvent, TextInput};
@@ -23,8 +23,19 @@ use gpui::{
 use std::collections::{HashMap, HashSet};
 use std::rc::Rc;
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum FolderOp {
+    Session,
+    Shell,
+    Changes,
+    Log,
+}
+
 #[derive(Clone, Debug, PartialEq)]
 pub enum RailEvent {
+    AddProject,
+    HomeShell,
+    Folder(FolderOp, String),
     OpenSession(String),
     OpenPalette,
     OpenProject { machine: String, path: String },
@@ -79,6 +90,7 @@ pub struct RailView {
     pub(super) anchor: Option<String>,
     pub(super) peek: Option<Peek>,
     pub(super) hover: Option<String>,
+    pub(super) hot: Option<String>,
     pub(super) peek_hovered: bool,
     pub(super) mouse: Point<Pixels>,
     pub(super) scroll: ScrollHandle,
@@ -134,6 +146,7 @@ impl RailView {
             anchor: None,
             peek: None,
             hover: None,
+            hot: None,
             peek_hovered: false,
             mouse: Point::default(),
             scroll: ScrollHandle::new(),
@@ -276,6 +289,27 @@ impl RailView {
         self.menu = None;
         self.peek = None;
         cx.emit(RailEvent::OpenSession(id));
+        cx.notify();
+    }
+
+    pub(super) fn fold_projects(&mut self, machine: &str, close: bool, cx: &mut Context<Self>) {
+        if self.is_filtering() {
+            return;
+        }
+        let Some(m) = self.tree.machines.iter().find(|m| m.info.id == machine) else { return };
+        for p in &m.projects {
+            let key = project_key(machine, &p.path);
+            if close {
+                self.folded.insert(key);
+            } else {
+                self.folded.remove(&key);
+            }
+        }
+        let head = machine_key(machine);
+        if self.rows.iter().any(|r| r.key == head && !r.open) {
+            toggle(&mut self.folded, &head);
+        }
+        self.rebuild_rows();
         cx.notify();
     }
 

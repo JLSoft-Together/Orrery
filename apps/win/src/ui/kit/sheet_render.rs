@@ -1,12 +1,13 @@
 use super::button::ButtonSize;
 use super::controls::{ButtonKind, button, button_sized, segment, segmented};
-use super::form::{Dismiss, checkbox, modal, modal_foot, modal_head, notice, progress, stat};
+use super::form::{Dismiss, checkbox, modal, modal_foot, modal_head, notice, progress, stat, switch_compact};
 use super::list_row::list_row;
 use super::sheet::{SheetModel, SheetRow, SheetState, SheetView};
 use super::status::{status_label, tag};
 use super::surface::{empty_state, shimmer};
 use super::text::{Tone, caption, truncate};
 use crate::ui::shape;
+use crate::ui::theme::theme;
 use crate::ui::tokens::parts::Dialog;
 use crate::ui::tokens::{Size, Space};
 use gpui::{AnyElement, Context, IntoElement, KeyDownEvent, Render, SharedString, Window, div, prelude::*};
@@ -17,8 +18,11 @@ impl<M: SheetModel> SheetView<M> {
     fn row_el(&self, i: usize, r: &SheetRow, cx: &mut Context<Self>) -> AnyElement {
         let sel = self.selected.contains(&r.id);
         let mut row = list_row((SharedString::from(format!("sheet-row-{}", self.model.id())), i), sel, cx).gap(Space::MD);
-        if r.wrap && r.detail.is_some() {
+        if r.detail.is_some() {
             row = row.h_auto().min_h(shape::row_h(cx)).py(Space::XS);
+        }
+        if r.switch.is_some() {
+            row = row.h(Size::BOARD_STRIP).rounded_none().border_b_1().border_color(theme(cx).line);
         }
         if r.selectable {
             let id = r.id.clone();
@@ -46,6 +50,14 @@ impl<M: SheetModel> SheetView<M> {
                 button_sized((SharedString::from(format!("sheet-act-{i}")), j), a.icon, a.label.clone(), kind, ButtonSize::Xs, a.enabled && !self.busy, cx)
                     .on_click(cx.listener(move |this, _, window, cx| this.trigger(act, Some(&rid), Some(window), cx))),
             );
+        }
+        if let Some((on, free)) = r.switch {
+            let rid = r.id.clone();
+            row = row.child(switch_compact(("sheet-switch", i), on, free && !self.busy, cx).on_click(cx.listener(move |this, _, window, cx| {
+                if free {
+                    this.trigger("toggle", Some(&rid), Some(window), cx);
+                }
+            })));
         }
         row.into_any_element()
     }

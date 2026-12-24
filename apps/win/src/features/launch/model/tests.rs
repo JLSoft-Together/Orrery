@@ -68,3 +68,17 @@ fn remote_and_offline_rules() {
     m.select_project("/nope");
     assert_eq!(m.project.as_deref(), Some("/Users/mini/work/landing"));
 }
+
+#[test]
+fn a_picked_folder_is_selected_once_or_added() {
+    let m = model().with_folder("/work/brand-new");
+    assert_eq!(m.project.as_deref(), Some("/work/brand-new"));
+    assert_eq!(m.projects()[0].name, "brand-new");
+    assert_eq!(m.request().expect("ready").cwd().as_deref(), Some("/work/brand-new"));
+    let count = model().projects().len();
+    let known = model().with_folder("/Users/dev/work/orrery/");
+    assert_eq!((known.projects().len(), known.project.as_deref()), (count, Some("/Users/dev/work/orrery")));
+    let tree = model().with_folder("/Users/dev/work/orrery-wt/fix");
+    assert_eq!((tree.projects().len(), tree.mode, tree.project.as_deref()), (count, WorktreeMode::Existing, Some("/Users/dev/work/orrery")));
+    assert_eq!(tree.request().expect("ready").cwd().as_deref(), Some("/Users/dev/work/orrery-wt/fix"));
+}

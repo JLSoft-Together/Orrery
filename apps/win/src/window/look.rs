@@ -7,10 +7,8 @@ use host_core::core::APPEARANCE_FILE;
 use super::bounds::{PhysRect, Saved};
 use crate::vm::core_source::CoreSlot;
 
-pub const BASE_REM: f32 = 16.0;
-
-pub fn rem_px(level: f64) -> f32 {
-    BASE_REM * zoom_factor(clamp_zoom(level)) as f32
+pub fn zoom_scale(level: f64) -> f32 {
+    zoom_factor(clamp_zoom(level)) as f32
 }
 
 pub fn step_zoom(level: f64, action: &str) -> Option<f64> {

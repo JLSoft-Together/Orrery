@@ -11,6 +11,7 @@ use crate::vm::channels::{self, ChannelError, ChannelEvent, Load};
 use crate::vm::launch::LaunchAgent;
 use crate::vm::prefs::{FONT_MAX, FONT_MIN};
 use crate::vm::prefs_store;
+use crate::window::zoom;
 use core_vm::motion::{Ease, Mode};
 use gpui::{Animation, AnimationExt, App, AppContext, Context, Entity, EventEmitter, FocusHandle, Focusable, IntoElement, KeyDownEvent, Render, ScrollHandle, SharedString, Subscription, Window, div, prelude::*};
 use serde_json::Value;
@@ -194,6 +195,18 @@ impl SettingsView {
             .child(kit::mono(SharedString::from(size.to_string()), Tone::Primary, cx).w(Size::STEP).text_center())
             .child(kit::icon_button("set-font-up", Icon::Plus, cx).on_click(cx.listener(|_, _, _, cx| step_term_size(1, cx))));
         Self::row(t(cx, "settings.termFont"), ctl, cx)
+    }
+
+    pub(super) fn zoom_row(&self, cx: &mut Context<Self>) -> gpui::Div {
+        let level = SharedString::from(format!("{}%", zoom::percent(cx).unwrap_or(100)));
+        let ctl = div()
+            .flex()
+            .items_center()
+            .gap(Space::SM)
+            .child(kit::icon_button("set-zoom-down", Icon::Minus, cx).on_click(cx.listener(|_, _, window, cx| zoom::act("out", window, cx))))
+            .child(kit::mono(level, Tone::Primary, cx).w(Size::STEP).text_center())
+            .child(kit::icon_button("set-zoom-up", Icon::Plus, cx).on_click(cx.listener(|_, _, window, cx| zoom::act("in", window, cx))));
+        kit::setting_row(t(cx, "set.zoom"), Some(t(cx, "set.zoomHint")), ctl, cx)
     }
 
     pub(super) fn agent_row(&self, cx: &mut Context<Self>) -> gpui::Div {

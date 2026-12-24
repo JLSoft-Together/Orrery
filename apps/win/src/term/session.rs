@@ -210,13 +210,17 @@ impl TermSession {
         }
     }
 
-    pub fn answer_queries(&self) {
+    pub fn answer_queries(&self) -> Vec<String> {
         let events = self.model.lock().take_events();
+        let mut copied = Vec::new();
         for ev in events {
-            if let ModelEvent::PtyWrite(bytes) = ev {
-                self.write(&bytes);
+            match ev {
+                ModelEvent::PtyWrite(bytes) => self.write(&bytes),
+                ModelEvent::Clipboard(text) => copied.push(text),
+                _ => {}
             }
         }
+        copied
     }
 
     pub fn resize(&self, cols: u16, rows: u16) -> bool {

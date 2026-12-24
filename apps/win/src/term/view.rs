@@ -38,9 +38,12 @@ pub struct HoverLink {
 
 #[derive(Clone, Debug, PartialEq)]
 pub enum TermEvent {
+    LinkCopied,
     OpenFile { path: String, line: Option<u32> },
     Commands(Vec<term_core::history::CmdEntry>),
 }
+
+pub type AgentProbe = Rc<dyn Fn(Option<u32>, &App) -> Option<crate::vm::launch::LaunchAgent>>;
 
 pub struct TerminalView {
     pub(super) session: Option<Rc<TermSession>>,
@@ -63,6 +66,7 @@ pub struct TerminalView {
     was_focused: bool,
     cursor_always: bool,
     fixed: bool,
+    pub(super) agent: Option<AgentProbe>,
 }
 
 impl gpui::EventEmitter<TermEvent> for TerminalView {}
@@ -172,6 +176,7 @@ impl TerminalView {
             was_focused: false,
             cursor_always: false,
             fixed: false,
+            agent: None,
         }
     }
 
@@ -215,20 +220,8 @@ impl TerminalView {
         cx.notify();
     }
 
-    fn on_scroll(&mut self, ev: &ScrollEvent, cx: &mut Context<Self>) {
-        let Some(s) = self.session.clone() else { return };
-        let ch = self.paint.borrow().cell_h;
-        self.scroll_rem += f32::from(ev.delta.pixel_delta(ch).y) / f32::from(ch);
-        let lines = self.scroll_rem.trunc() as i32;
-        if lines == 0 {
-            return;
-        }
-        self.scroll_rem -= lines as f32;
-        if s.model().term().mode().contains(alacritty_terminal::term::TermMode::ALT_SCREEN) {
-            return;
-        }
-        s.model().term_mut().scroll_display(Scroll::Delta(lines));
-        cx.notify();
+    pub(super) fn focused_now(&self) -> bool {
+        self.was_focused
     }
 
     pub(super) fn cursor_cell(&self) -> (u16, u16) {
@@ -357,6 +350,7 @@ impl Render for TerminalView {
         root.on_key_down(cx.listener(|this, ev: &KeyDownEvent, window, cx| this.on_key(ev, window, cx)))
             .on_scroll(cx.listener(|this, ev: &ScrollEvent, _, cx| this.on_scroll(ev, cx)))
             .on_mouse_down(MouseButton::Left, cx.listener(|this, ev: &MouseDownEvent, window, cx| this.mouse_down(ev, window, cx)))
+            .on_mouse_down(MouseButton::Right, cx.listener(|this, ev: &MouseDownEvent, window, cx| this.right_click(ev, window, cx)))
             .on_mouse_move(cx.listener(|this, ev: &MouseMoveEvent, _, cx| this.mouse_move(ev, cx)))
             .on_mouse_up(MouseButton::Left, cx.listener(|this, ev: &MouseUpEvent, _, cx| this.mouse_up(ev, cx)))
             .on_action(cx.listener(|this, _: &Copy, _, cx| {

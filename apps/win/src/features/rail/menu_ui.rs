@@ -1,5 +1,5 @@
-use super::menu::{BulkItem, MenuFacts, MenuItem, bulk_gate, menu_items};
-use super::shape::{Gate, RailAgent, RegroupOp, WHY_SHARE};
+use super::menu::{BulkItem, MenuFacts, MenuItem, bulk_gate, menu_groups, menu_items};
+use super::shape::{Gate, RailAgent, RegroupOp};
 use super::view::{RailEvent, RailView};
 use crate::ui::i18n::{t, t_args};
 use crate::ui::icons::{Icon, sized};
@@ -8,7 +8,7 @@ use crate::ui::theme::theme;
 use crate::ui::tokens::parts::Menu;
 use crate::vm::machines::{LOCAL_ID, SessionRef};
 use crate::vm::marks::{SNOOZE_LONG_MIN, SNOOZE_SHORT_MIN};
-use gpui::{AnyElement, App, AppContext, Context, Div, Focusable, Pixels, Point, SharedString, Stateful, Window, div, prelude::*};
+use gpui::{AnyElement, App, AppContext, Context, Div, Focusable, Pixels, Point, SharedString, Stateful, Window, prelude::*};
 
 const DISABLED_OPACITY: f32 = 0.5;
 
@@ -176,7 +176,7 @@ impl RailView {
         let n = self.multi.len().to_string();
         let ids = self.multi.clone();
         let all_local = ids.iter().all(|id| self.facts(id, cx).is_some_and(|f| f.local));
-        let mut col = div().flex().flex_col().child(kit::menu_section(t_args(cx, "rail.bulk.title", &[("count", n)]), cx));
+        let mut col = self.menu_column(t_args(cx, "rail.bulk.title", &[("count", n)]), cx);
         for (i, item) in BulkItem::ALL.into_iter().enumerate() {
             let row = menu_row(("rail-bulk", i), item.icon(), t(cx, item.key()), item == BulkItem::Close, cx);
             col = col.child(match bulk_gate(item, all_local, &ids, &self.shape) {
@@ -194,25 +194,30 @@ impl RailView {
         }
         let facts = self.facts(&id, cx)?;
         let title = self.title_of(&id, cx);
-        let mut col = div().flex().flex_col().child(kit::menu_section(SharedString::from(crate::vm::share::name(cx, &title)), cx));
-        for (i, entry) in menu_items(&facts, &self.shape, &id).into_iter().enumerate() {
-            let item = entry.item;
-            let label = match item {
-                MenuItem::ViewChanges => t_args(cx, item.key(), &[("count", facts.diff_files.to_string())]),
-                MenuItem::MoveTo(g) => {
-                    let g = usize::from(g);
-                    let name = self.shape.group_label(g).map(|sid| crate::vm::share::name(cx, &self.title_of(sid, cx))).unwrap_or_default();
-                    t_args(cx, item.key(), &[("n", (g + 1).to_string()), ("title", name)])
-                }
-                _ => t(cx, item.key()),
-            };
-            let pick = id.clone();
-            let row = menu_row(("rail-menu", i), item.icon(), label, item.danger(), cx);
-            let gate = if crate::vm::share::is_on(cx) && matches!(item, MenuItem::Rename | MenuItem::Note) { Gate::Off(WHY_SHARE) } else { entry.gate };
-            col = col.child(match gate {
-                Gate::On => row.on_click(cx.listener(move |this, _, window, cx| this.pick(&pick, item, window, cx))),
-                Gate::Off(why) => row.opacity(DISABLED_OPACITY).child(kit::caption(t(cx, why), cx)),
-            });
+        let mut col = self.menu_column(SharedString::from(crate::vm::share::name(cx, &title)), cx);
+        let shared = crate::vm::share::is_on(cx);
+        let mut entries = menu_items(&facts, &self.shape, &id);
+        entries.retain(|e| !(shared && matches!(e.item, MenuItem::Rename | MenuItem::Note)));
+        let mut i = 0;
+        for (n, group) in menu_groups(&entries).into_iter().enumerate() {
+            if n > 0 {
+                col = col.child(kit::menu_rule(cx));
+            }
+            for item in group {
+                let label = match item {
+                    MenuItem::ViewChanges => t_args(cx, item.key(), &[("count", facts.diff_files.to_string())]),
+                    MenuItem::MoveTo(g) => {
+                        let g = usize::from(g);
+                        let name = self.shape.group_label(g).map(|sid| crate::vm::share::name(cx, &self.title_of(sid, cx))).unwrap_or_default();
+                        t_args(cx, item.key(), &[("n", (g + 1).to_string()), ("title", name)])
+                    }
+                    _ => t(cx, item.key()),
+                };
+                let pick = id.clone();
+                let row = menu_row(("rail-menu", i), item.icon(), label, item.danger(), cx);
+                col = col.child(row.on_click(cx.listener(move |this, _, window, cx| this.pick(&pick, item, window, cx))));
+                i += 1;
+            }
         }
         Some(kit::context_menu(at, col, cx))
     }

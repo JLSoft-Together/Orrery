@@ -2,12 +2,10 @@ use std::path::Path;
 
 use super::bounds::{PhysRect, Saved};
 
-pub const BASE_REM: f32 = 16.0;
-
 pub type SlotRef = Option<()>;
 
-pub fn rem_px(_level: f64) -> f32 {
-    BASE_REM
+pub fn zoom_scale(_level: f64) -> f32 {
+    1.0
 }
 
 pub fn step_zoom(_level: f64, _action: &str) -> Option<f64> {

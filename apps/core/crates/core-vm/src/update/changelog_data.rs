@@ -2,6 +2,20 @@ use super::changelog::{ChangeItem, Release};
 
 pub const RECENT: &[Release] = &[
     Release {
+        version: "5.0.1",
+        date: "2026-12-24",
+        items: &[
+            ChangeItem { en: "Zoom the whole window with Ctrl + wheel, Ctrl + and Ctrl -, reset with Ctrl 0", vi: "Phóng to, thu nhỏ cả cửa sổ bằng Ctrl + lăn chuột, Ctrl + và Ctrl -, Ctrl 0 về cỡ gốc" },
+            ChangeItem { en: "Shift + Enter and Ctrl + Enter add a new line in Claude and Codex instead of sending", vi: "Shift + Enter, Ctrl + Enter xuống dòng trong Claude, Codex, không gửi prompt nữa" },
+            ChangeItem { en: "Ctrl + V pastes text, images and files, Ctrl + C copies the selected text", vi: "Ctrl + V dán chữ, ảnh, file; Ctrl + C copy phần chữ đang chọn" },
+            ChangeItem { en: "Right-click a link in a terminal to copy it", vi: "Bấm chuột phải vào link trong terminal để copy" },
+            ChangeItem { en: "The mouse wheel scrolls inside full-screen terminal programs", vi: "Lăn chuột cuộn được trong chương trình terminal toàn màn hình" },
+            ChangeItem { en: "New + button and right-click menus for computers, projects, branches and sessions", vi: "Thêm nút + và menu chuột phải cho PC, project, nhánh, session" },
+            ChangeItem { en: "Menus close when you click anywhere outside, including inside a session", vi: "Bấm ra ngoài là menu đóng, kể cả khi bấm vào session" },
+            ChangeItem { en: "Session tools are easier to read, one row and one switch per tool", vi: "Bảng Tool của session dễ nhìn hơn, mỗi tool một dòng và một công tắc" },
+        ],
+    },
+    Release {
         version: "5.0.0",
         date: "2026-12-24",
         items: &[

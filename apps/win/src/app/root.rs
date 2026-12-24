@@ -73,6 +73,7 @@ pub struct Root {
     pub(super) confirm_focus: gpui::FocusHandle,
     pub(super) title: String,
     pub(super) drafts_found: usize,
+    pub(super) picking_folder: bool,
     pub(super) adopt: crate::vm::adopt::AdoptState,
     _subs: Vec<Subscription>,
 }
@@ -103,6 +104,9 @@ impl Root {
         let mut subs = vec![
             cx.observe(&cli, |_, _, cx| cx.notify()),
             cx.subscribe_in(&rail, window, |this, _, ev: &RailEvent, window, cx| match ev {
+                RailEvent::AddProject => this.add_project(window, cx),
+                RailEvent::HomeShell => this.home_shell(window, cx),
+                RailEvent::Folder(op, path) => this.folder_op(*op, path, window, cx),
                 RailEvent::OpenSession(id) => this.open_session(id, window, cx),
                 RailEvent::OpenPalette => this.open_palette(PaletteKind::Commands, window, cx),
                 RailEvent::OpenProject { machine, path } => this.open_project(machine, path, window, cx),
@@ -125,6 +129,10 @@ impl Root {
                     });
                 }
                 WorkspaceEvent::FocusMode(_) => cx.notify(),
+                WorkspaceEvent::Note(key) => {
+                    let text = crate::ui::i18n::t(cx, key).to_string();
+                    this.note_toast(text, cx);
+                }
                 WorkspaceEvent::NewInRepo(cwd) => this.open_launcher_in(Some(cwd.clone()), window, cx),
                 WorkspaceEvent::Agent(tool, sid) => this.agent_tool(*tool, sid.clone(), window, cx),
                 WorkspaceEvent::Weights(w) => {
@@ -193,6 +201,7 @@ impl Root {
             away_summary: None,
             dismissed_conflicts: Default::default(),
             drafts_found: 0,
+            picking_folder: false,
             adopt: Default::default(),
             agent: Default::default(),
             host_sent: Default::default(),

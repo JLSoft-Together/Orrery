@@ -8,6 +8,7 @@ use crate::ui::i18n::{t, t_args};
 use crate::ui::kit;
 use crate::ui::theme::{mix, theme};
 use crate::vm::tree::project_name;
+use crate::window::zoom::{self, ZoomIn, ZoomOut, ZoomReset};
 use gpui::{AnyElement, App, Context, IntoElement, Render, Window, div, prelude::*};
 
 impl Root {
@@ -121,6 +122,9 @@ impl Render for Root {
                 let rail = this.rail.clone();
                 rail.update(cx, |r, cx| r.focus_rail(window, cx));
             }))
+            .on_action(cx.listener(|_, _: &ZoomIn, window, cx| zoom::act("in", window, cx)))
+            .on_action(cx.listener(|_, _: &ZoomOut, window, cx| zoom::act("out", window, cx)))
+            .on_action(cx.listener(|_, _: &ZoomReset, window, cx| zoom::act("reset", window, cx)))
             .on_action(cx.listener(|_, _: &Quit, _, _| crate::boot::single::request_quit()))
             .on_key_down(cx.listener(|this, ev: &gpui::KeyDownEvent, _, cx| {
                 if ev.keystroke.key == "escape" && this.overlay.is_none() && this.page != Page::Workspace {
@@ -134,6 +138,7 @@ impl Render for Root {
             None => div().flex_1().min_h_0().flex().flex_col().children(bar).child(row),
         };
         super::keymap_cmd::attach(frame, cx)
+            .child(zoom::wheel_layer())
             .child(body)
             .when(!compact, |d| d.child(sbar))
             .when_some(toasts, |d, o| d.child(o))

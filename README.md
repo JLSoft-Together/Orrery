@@ -4,7 +4,7 @@ App desktop cho Windows và macOS để theo dõi và chạy các session Claude
 
 ![Workspace: project và session bên trái, pane terminal bên phải](docs/screenshots/workspace.png)
 
-Bản hiện tại: **5.0.0**. App native, không webview: Windows viết bằng Rust GPUI (`apps/win`), macOS bằng SwiftUI (`apps/mac`), dùng chung core Rust (`apps/core`). App điện thoại viết bằng Jetpack Compose (`apps/android`).
+Bản hiện tại: **5.0.1**. App native, không webview: Windows viết bằng Rust GPUI (`apps/win`), macOS bằng SwiftUI (`apps/mac`), dùng chung core Rust (`apps/core`). App điện thoại viết bằng Jetpack Compose (`apps/android`).
 
 ## Tính năng chính
 

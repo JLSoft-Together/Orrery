@@ -26,6 +26,10 @@ pub fn machine_key(id: &str) -> String {
     format!("m:{id}")
 }
 
+pub fn project_key(machine: &str, path: &str) -> String {
+    format!("p:{machine}:{path}")
+}
+
 fn machine_open(m: &MachineNode, folded: &HashSet<String>) -> bool {
     let toggled = folded.contains(&machine_key(&m.info.id));
     let closed_by_default = m.info.reach == MachineReach::Offline;
@@ -59,7 +63,7 @@ fn push_machine(m: &MachineNode, folded: &HashSet<String>, out: &mut Vec<RailRow
         return;
     }
     for p in &m.projects {
-        let pk = format!("p:{}:{}", m.info.id, p.path);
+        let pk = project_key(&m.info.id, &p.path);
         let p_open = open(&pk);
         out.push(RailRow { key: pk.clone(), depth: 1, foldable: true, open: p_open, kind: RowKind::Project { name: p.name.clone(), machine: m.info.id.clone(), path: p.path.clone(), local: m.info.is_local() } });
         if !p_open {

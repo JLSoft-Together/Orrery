@@ -123,7 +123,7 @@ pub fn paste_wrap(text: &str, bracketed: bool) -> Vec<u8> {
 }
 
 impl TerminalView {
-    fn mode(&self) -> TermMode {
+    pub(super) fn mode(&self) -> TermMode {
         self.session.as_ref().map_or_else(TermMode::empty, |s| *s.model().term().mode())
     }
 

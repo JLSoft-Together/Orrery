@@ -1,7 +1,5 @@
 # _meta: thay đổi gần đây
 
-- 2026-12-22 win Disk: Organize (nguồn, rules, tự động, hoàn tác, rác) và Agent data (strip, move, undo, xoá bản gốc, bỏ, huỷ) thành view riêng `vm/disk_organize.rs`, `vm/disk_agent.rs`; win-tools.md
-- 2026-12-22 win: lịch sử lệnh terminal Ctrl+Shift+H (`features/cmdhist`, guard `term/cmd_gate.rs`), chip CLI cũ (`statusbar/cli.rs`), phím outline / usages; win-host-term.md
 - 2026-12-22 win: so hai đoạn chữ, so hai worktree / lấy file từ nhánh kia (`features/compare`); core `take_file` từ chối file bị ignore và file đổi khi hộp hỏi đang mở (`stale`); win-compare.md
 - 2026-12-22 win Run: nhập config có xem trước (`ccm:run-config-import` thêm tham số `"scan"` / mảng id), kiểm bản build + lịch sử + so hai bản, so hai APK; win-run-build.md
 - 2026-12-22 win W4c: tạo worktree tính từ checkout chính, xoá chạy wt-cleanup trước, live_activity bỏ terminal đã kết thúc, ext-install đọc `code`, hook gọi kèm `dir` project, notes-write nhận `expectedMtime` (core, add-only, lỗi `conflict`), perm-allow mask diff, mcp_tool_name gộp `_` cho `claude.ai `; win-gitremote.md
@@ -35,3 +33,4 @@
 - 2026-12-24 mac D1: Settings gom nhóm nav + tab, bỏ trang Kết nối, thêm trang Điện thoại / Telegram / Android; mac-settings-page.md, mac-settings-connect.md
 - 2026-12-24 5.0.0: `prefs_boot::read_windows` bỏ export cũ khi đã có `webstorage-imported`; win nút gửi thử thông báo dùng `vm/notify.rs::NotifySink`, Telegram phân biệt mất mạng với token sai và báo khi chưa có nhóm; README + ảnh mới; win-window.md
 - 2026-12-24 `scripts/dist-native.mjs`: `retry` cho `hdiutil create / detach / convert` (máy macOS trên CI hay báo Resource busy)
+- 2026-12-24 5.0.1 win: `window/zoom.rs` zoom cả cửa sổ bằng WM_DPICHANGED (không dùng rem vì UI dùng px); `term/clip.rs` phím Enter / copy / dán / cuộn / link; `rail/row_menu.rs` menu mọi loại dòng; `SheetRow.switch`; win-window.md, win-rail.md, win-term.md

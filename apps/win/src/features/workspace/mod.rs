@@ -18,6 +18,7 @@ mod dock;
 mod ops;
 mod overview;
 mod pane;
+mod pane_agent;
 pub mod pane_sync;
 mod regroup;
 mod render;

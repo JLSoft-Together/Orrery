@@ -18,3 +18,4 @@ mod monitors_win;
 #[cfg(feature = "qa-shot")]
 pub mod qa_shot;
 pub mod visibility;
+pub mod zoom;

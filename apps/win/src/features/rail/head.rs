@@ -110,7 +110,12 @@ impl RailView {
             .when(icons, |c| c.child(kit::rule(cx).my(Space::XS)))
     }
 
-    fn group_label(&self, cx: &App) -> Div {
+    fn group_label(&self, cx: &mut Context<Self>) -> Div {
+        let add = kit::icon_button("rail-add", Icon::Plus, cx)
+            .debug_selector(|| "rail-add".into())
+            .size(SideTree::STATUS_SLOT)
+            .tooltip(kit::tip(t(cx, "rail.project.add")))
+            .on_click(cx.listener(|_, _, _, cx| cx.emit(RailEvent::AddProject)));
         let th = theme(cx);
         shape::label(&t(cx, "rail.projects"), cx)
             .debug_selector(|| "rail-tree.group".into())
@@ -123,6 +128,8 @@ impl RailView {
             .line_height(Type::SM_LINE)
             .font_weight(FontWeight::SEMIBOLD)
             .text_color(soft(th.ink_muted, SideTree::GROUP_TEXT, th))
+            .child(div().flex_1())
+            .child(add)
     }
 
     pub(super) fn footer(&self, cx: &mut Context<Self>) -> impl IntoElement {

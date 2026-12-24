@@ -95,22 +95,6 @@ pub fn snapshot(window: &Window) -> (Option<PhysRect>, bool) {
     (Some(bounds::to_physical(&l, window.scale_factor())), maximized)
 }
 
-pub fn apply_zoom(cx: &mut App, level: f64) {
-    let rem = px(look::rem_px(level));
-    cx.defer(move |cx| {
-        for handle in cx.windows() {
-            let _ = handle.update(cx, |_, window, _| window.set_rem_size(rem));
-        }
-    });
-}
-
-pub fn zoom_action(cx: &mut App, frame: &MainFrame, action: &str) -> Option<f64> {
-    let next = look::step_zoom(frame.look.zoom(), action)?;
-    frame.look.set_zoom(next);
-    apply_zoom(cx, next);
-    Some(next)
-}
-
 pub fn hidden_notice(frame: &MainFrame, cx: &App) {
     let en = cx.try_global::<I18n>().is_none_or(|i| i.locale() == ui_base::i18n::Locale::En);
     let Some((title, body)) = look::notice_text(en) else { return };
@@ -167,7 +151,7 @@ fn reapply_caption(window: &Window, cx: &App) {
 
 pub fn install_main(root: &Entity<Root>, window: &mut Window, cx: &mut App, frame: &MainFrame) {
     visibility::bind(frame.slot.clone());
-    window.set_rem_size(px(look::rem_px(frame.look.zoom())));
+    super::zoom::install(frame.look.clone(), window, cx);
     let f = frame.clone();
     window.on_window_should_close(cx, move |window, cx| on_should_close(&f, window, cx));
     pump_asks(frame.clone(), window, cx);
@@ -181,6 +165,7 @@ pub fn install_main(root: &Entity<Root>, window: &mut Window, cx: &mut App, fram
     let (f, l, g) = (frame.clone(), last.clone(), gate);
     root.update(cx, |_, cx| {
         cx.observe_window_bounds(window, move |_, window, cx| {
+            super::zoom::sync(window, cx);
             l.set(snapshot(window));
             let n = g.bump();
             let (f, l, g) = (f.clone(), l.clone(), g.clone());

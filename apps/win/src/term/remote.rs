@@ -76,7 +76,8 @@ pub(super) async fn pump(rx: async_channel::Receiver<()>, this: WeakEntity<Termi
     while rx.recv().await.is_ok() {
         let alive = this.update(cx, |v, cx| {
             if let Some(s) = &v.session {
-                s.answer_queries();
+                let copied = s.answer_queries();
+                v.take_clipboard(copied, cx);
             }
             super::problem_scan::output(cx.entity_id(), &v.session, cx);
             let done = v.session.as_ref().map(|s| s.marks().lock().take_history()).unwrap_or_default();

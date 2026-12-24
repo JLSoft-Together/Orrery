@@ -270,10 +270,14 @@ impl Root {
 
     pub fn open_launcher_in(&mut self, repo: Option<String>, window: &mut Window, cx: &mut Context<Self>) {
         let vm = self.vm.read(cx);
-        let preferred = repo.or_else(|| self.workspace.read(cx).active_session().and_then(|id| vm.state_of(&id).and_then(|(_, s)| s.terminal(&id)).and_then(|t| t.cwd.clone())));
+        let preferred = repo.clone().or_else(|| self.workspace.read(cx).active_session().and_then(|id| vm.state_of(&id).and_then(|(_, s)| s.terminal(&id)).and_then(|t| t.cwd.clone())));
         let (agent, saved) = prefs_store::try_get(cx).map(|p| (p.launch_agent(), p.models.clone())).unwrap_or((LaunchAgent::Claude, Default::default()));
         let model = NewSessionModel::new(machines_from(&vm.tree, &vm.worktrees.table), preferred.as_deref(), agent, saved);
         let model = model.with_extras(self.launch_extras(cx));
+        let model = match repo.as_deref() {
+            Some(folder) => model.with_folder(folder),
+            None => model,
+        };
         let git = self.services.git.clone();
         let view = cx.new(|cx| NewSessionView::new(model, git, cx));
         let sub = cx.subscribe_in(&view, window, |this, view, ev: &LaunchEvent, window, cx| {

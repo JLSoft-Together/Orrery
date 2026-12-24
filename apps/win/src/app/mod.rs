@@ -22,6 +22,7 @@ pub mod root_drop;
 pub mod root_intro;
 mod root_host;
 pub mod root_keys;
+mod root_folder;
 pub mod root_launch;
 mod root_modes;
 mod root_ops;

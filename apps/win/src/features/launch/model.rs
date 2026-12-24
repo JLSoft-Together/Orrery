@@ -3,6 +3,7 @@ use crate::vm::launch::{LaunchAgent, LaunchRequest, WorktreeChoice};
 use crate::vm::machines::{MachineInfo, MachineReach};
 use crate::vm::tree::RailTree;
 use crate::vm::worktrees::WorktreeTable;
+use core_vm::entities::dir_key;
 use std::collections::BTreeMap;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -131,6 +132,25 @@ impl NewSession {
         s.reset_existing();
         s.refresh_resumes();
         s
+    }
+
+    pub fn with_folder(mut self, path: &str) -> NewSession {
+        let Some(at) = self.machines.iter().position(|m| m.info.is_local()) else { return self };
+        self.machine_id = self.machines[at].info.id.clone();
+        let want = dir_key(path);
+        let projects = &mut self.machines[at].projects;
+        let known = projects.iter().find(|p| dir_key(&p.path) == want).map(|p| (p.path.clone(), None));
+        let linked = || projects.iter().find_map(|p| p.worktrees.iter().find(|w| dir_key(&w.path) == want).map(|w| (p.path.clone(), Some(w.path.clone()))));
+        let (project, tree) = known.or_else(linked).unwrap_or_else(|| (path.to_owned(), None));
+        if !projects.iter().any(|p| p.path == project) {
+            projects.insert(0, LaunchProject { path: project.clone(), name: crate::vm::tree::project_name(path), worktrees: Vec::new() });
+        }
+        self.select_project(&project);
+        if tree.is_some() {
+            self.mode = WorktreeMode::Existing;
+            self.existing = tree;
+        }
+        self
     }
 
     pub fn set_agent(&mut self, agent: LaunchAgent) {

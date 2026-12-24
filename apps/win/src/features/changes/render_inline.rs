@@ -173,7 +173,11 @@ impl ChangesView {
         let (at, ix) = self.ctx?;
         let diff = self.state.diff.clone();
         let Some(DiffItem::Row(r)) = diff.inline.items.get(ix) else { return None };
-        let mut items = div().flex().flex_col().child(Self::ctx_item("chg-cp-line", "diff.copy.line", CopyWhat::Line(r.text.clone()), cx));
+        let out = cx.listener(|this: &mut Self, _: &gpui::MouseDownEvent, _, cx| {
+            this.ctx = None;
+            cx.notify();
+        });
+        let mut items = div().flex().flex_col().on_mouse_down_out(out).child(Self::ctx_item("chg-cp-line", "diff.copy.line", CopyWhat::Line(r.text.clone()), cx));
         if self.has_text_selection() || self.state.sel_range().is_some() {
             items = items.child(Self::ctx_item("chg-cp-sel", "diff.copy.selection", CopyWhat::Selection, cx));
         }

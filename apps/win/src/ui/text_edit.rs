@@ -123,6 +123,14 @@ impl TextEdit {
         self.caret = self.next();
     }
 
+    pub fn move_to(&mut self, at: usize) {
+        let mut at = at.min(self.text.len());
+        while !self.text.is_char_boundary(at) {
+            at -= 1;
+        }
+        self.caret = at;
+    }
+
     pub fn home(&mut self) {
         self.caret = 0;
     }

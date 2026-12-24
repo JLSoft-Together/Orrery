@@ -1,6 +1,7 @@
 use super::closing::After;
 use super::layout::{LocalLaunch, TabId, TabKind, ToolTab, ViewMode};
 use super::layout_ops::CLOSED_MAX;
+use super::tools::resolve_link;
 use super::view::{WorkspaceEvent, WorkspaceView};
 use crate::vm::layouts::SavedLayout;
 use gpui::{App, Context, Window};
@@ -8,15 +9,45 @@ use gpui::{App, Context, Window};
 pub const MRU_MAX: usize = 64;
 
 impl WorkspaceView {
+    pub fn open_file_link(&mut self, path: &str, line: Option<u32>, cwd: Option<&str>, window: &mut Window, cx: &mut Context<Self>) {
+        let Some((root, abs)) = resolve_link(path, cwd) else { return };
+        self.open_file(&root, &abs, line, window, cx);
+    }
+
+    pub fn open_file(&mut self, root: &str, path: &str, line: Option<u32>, window: &mut Window, cx: &mut Context<Self>) {
+        self.record_spot(root, path, line);
+        self.reveal_file(root, path, line, window, cx);
+    }
+
+    pub(super) fn reveal_file(&mut self, root: &str, path: &str, line: Option<u32>, window: &mut Window, cx: &mut Context<Self>) {
+        let tool = ToolTab::Files { root: root.to_owned() };
+        let id = self.layout.open_tool(tool.clone());
+        self.after_change(window, cx);
+        let view = self.tool_for(id, &tool, window, cx);
+        let panes = self.panes.clone();
+        panes.reveal(&view, path, line, window, cx);
+    }
+
+    pub fn open_file_right(&mut self, root: &str, path: &str, line: Option<u32>, window: &mut Window, cx: &mut Context<Self>) {
+        self.record_spot(root, path, line);
+        let tool = ToolTab::Files { root: root.to_owned() };
+        let id = self.layout.open_tool_right(tool.clone());
+        self.after_change(window, cx);
+        let view = self.tool_for(id, &tool, window, cx);
+        let panes = self.panes.clone();
+        panes.reveal(&view, path, line, window, cx);
+    }
+
     pub(super) fn settle_quietly(&mut self, cx: &mut Context<Self>) {
-        self.drop_closed();
+        self.drop_closed(cx);
         self.announce(cx);
     }
 
-    pub(super) fn drop_closed(&mut self) {
+    pub(super) fn drop_closed(&mut self, cx: &mut Context<Self>) {
         let live: Vec<TabId> = self.layout.tab_ids().collect();
         self.terms.retain(|id, _| live.contains(id));
         self.tools.retain(|id, _| live.contains(id));
+        self.sync_chats(cx);
         self.layout.apply_weights(&self.saved_weights);
         self.touch_mru();
         self.hover.tab = None;

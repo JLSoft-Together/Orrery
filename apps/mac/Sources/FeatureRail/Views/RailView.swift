@@ -35,7 +35,7 @@ public struct RailView: View {
         VStack(alignment: .leading, spacing: Space.xxs) {
             if mode == .icons { iconApps } else { apps(mode) }
             if mode != .icons { filterField }
-            if mode == .full { SectionLabel(L.s("rail.projects")) }
+            if mode == .full { projectsHead }
             if mode != .icons, model.selection.count > 1 { selectionBar }
             tree(mode)
             if showsPages {
@@ -75,6 +75,16 @@ public struct RailView: View {
     }
 
     private var pageSelected: Bool { inboxSelected || orbitSelected }
+
+    private var projectsHead: some View {
+        HStack(spacing: Space.sm) {
+            SectionLabel(L.s("rail.projects"))
+            Spacer(minLength: 0)
+            IconButton(.plus, label: L.s("rail.project.add"), size: .sm, id: "rail-add-project", action: actions.addProject)
+                .help(L.s("rail.project.add"))
+                .padding(.trailing, Space.md)
+        }
+    }
 
     private var selectionBar: some View {
         HStack {

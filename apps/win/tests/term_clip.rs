@@ -160,3 +160,16 @@ fn the_wheel_and_program_copy_work_on_a_full_screen_program(cx: &mut TestAppCont
     s.cx.run_until_parked();
     assert_eq!(s.clip().as_deref(), Some("copied"));
 }
+
+#[gpui::test]
+fn shift_enter_is_a_new_line_in_a_program_started_by_hand_but_not_at_the_shell_prompt(cx: &mut TestAppContext) {
+    let s = stage(None, "\x1b[?2004h", cx);
+    s.cx.simulate_keystrokes("shift-enter");
+    s.cx.run_until_parked();
+    assert_eq!(*s.host.pty.0.lock().expect("lock"), b"\r");
+    s.host.pty.0.lock().expect("lock").clear();
+    s.view.read_with(s.cx, |v, _| v.session().expect("session").marks().lock().running(Some(1)));
+    s.cx.simulate_keystrokes("shift-enter ctrl-enter");
+    s.cx.run_until_parked();
+    assert_eq!(*s.host.pty.0.lock().expect("lock"), b"\n\n");
+}

@@ -55,6 +55,7 @@ Contracts: on connect one `snapshot`, then incremental events (`packages/shared/
 16. Native O11 (2026-12-15): desktop pairs another desktop over the phone protocol (Noise, LAN / relay), role view / chat / full per machine; secrets never leave the machine (SPEC-11).
 17. Mac Devices "Send to agent" (2026-12-21): owner click pastes a screenshot path into the picked agent pane, no Enter.
 18. "Open in Orrery" (2026-12-23): owner click + one confirm stops an idle external Claude / Codex agent process and resumes that session in a new pane; never during a turn or pending question, never automatic.
+19. Desktop Chat view (2026-12-24): text the owner types in its message box and sends goes into that pane plus Enter; refused while a menu is open or the terminal box holds text.
 
 ## Hard rules
 

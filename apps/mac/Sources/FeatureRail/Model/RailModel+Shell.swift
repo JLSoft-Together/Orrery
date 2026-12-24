@@ -67,6 +67,15 @@ extension RailModel {
         return list.indices.contains(i + delta)
     }
 
+    public func foldProjects(machine id: String, _ fold: Bool) {
+        for m in tree.machines where m.id == id {
+            for p in m.projects {
+                let key = RailProjectOrder.id(machine: m, project: p)
+                if collapsed.contains(key) != fold { toggle(key) }
+            }
+        }
+    }
+
     public func projectId(of ref: SessionRef) -> String? {
         for m in tree.machines where m.id == ref.machine {
             for p in m.projects where p.worktrees.contains(where: { $0.sessions.contains { $0.id == ref.id } }) {

@@ -104,7 +104,10 @@ public struct RootView: View {
                         movePin: { app.movePin($0, to: $1) },
                         mergeSession: { app.mergeSession($0, into: $1) },
                         dropRejected: { app.rejectDrop() },
-                        adopt: { app.startAdopt($0) }
+                        adopt: { app.startAdopt($0) },
+                        addProject: { app.addProject() },
+                        machineMenu: { app.railMachineMenu($0) },
+                        worktreeMenu: { app.railWorktreeMenu($0) }
                     ),
                     mask: { app.shell.share.shown($0) },
                     showsPages: false
@@ -273,7 +276,7 @@ struct PaneContent: View {
             }
         case .chat:
             let ref = tab.session ?? SessionRef(id: "")
-            ChatView(items: app.chatItems(ref), session: ref, viewChanges: { app.viewDiff(ref) })
+            ChatView(items: app.chatItems(ref), session: ref, viewChanges: { app.viewDiff(ref) }, block: app.chatBlock(ref), send: { await app.sendChat($0, to: ref) })
                 .task(id: app.planStamp(ref)) { await app.refreshPlan(ref) }
         }
     }

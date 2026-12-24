@@ -162,6 +162,18 @@ final class RailModelShellTests: XCTestCase {
         XCTAssertEqual(m.rows.count, all)
     }
 
+    func testFoldProjectsClosesAndOpensEveryProjectOfTheMachine() {
+        let m = model()
+        m.update(inputs(), noBranch: "-")
+        let all = m.rows.count
+        m.foldProjects(machine: RailTreeTests.local.id, true)
+        XCTAssertTrue(m.rows.allSatisfy { !$0.isSession })
+        m.foldProjects(machine: "other", false)
+        XCTAssertLessThan(m.rows.count, all)
+        m.foldProjects(machine: RailTreeTests.local.id, false)
+        XCTAssertEqual(m.rows.count, all)
+    }
+
     func testFilterDebouncedThenApplied() async throws {
         let m = model()
         m.update(inputs(), noBranch: "-")

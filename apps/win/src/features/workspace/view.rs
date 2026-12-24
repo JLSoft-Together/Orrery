@@ -1,14 +1,17 @@
+use super::chat_pane::ChatPane;
 use super::layout::{Layout, LocalLaunch, TabId, TabKind, ToolTab, ViewMode};
-use super::tools::{NoToolPanes, ToolPanes, resolve_link};
+use super::tools::{NoToolPanes, ToolPanes};
 use super::pane_sync::PaneBook;
 use crate::term::{LocalFallback, PaneOpen, TermEvent, TerminalView, pane_host};
 use crate::vm::launch::LaunchRequest;
 use crate::vm::model::VmModel;
+use crate::vm::pane_input::{PaneInput, UnavailablePaneInput};
 use crate::vm::prefs_store::PrefsStore;
 use gpui::{AnyView, App, AppContext, Context, Entity, EventEmitter, FocusHandle, Focusable, Subscription, Window};
 use std::collections::HashMap;
 use std::path::PathBuf;
 use std::rc::Rc;
+use std::sync::Arc;
 
 #[derive(Clone, Debug, PartialEq)]
 pub enum WorkspaceEvent {
@@ -46,6 +49,8 @@ pub struct WorkspaceView {
     pub(super) terms: HashMap<TabId, (Entity<TerminalView>, Subscription)>,
     pub(super) tools: HashMap<TabId, AnyView>,
     pub(super) panes: Rc<dyn ToolPanes>,
+    pub(super) input: Arc<dyn PaneInput>,
+    pub(super) chats: HashMap<TabId, Entity<ChatPane>>,
     pub(super) saved_weights: Vec<f32>,
     pub(super) restores: u32,
     pub(super) focus: FocusHandle,
@@ -84,6 +89,8 @@ impl WorkspaceView {
             terms: HashMap::new(),
             tools: HashMap::new(),
             panes: Rc::new(NoToolPanes),
+            input: Arc::new(UnavailablePaneInput),
+            chats: HashMap::new(),
             saved_weights: Vec::new(),
             restores: 0,
             focus: cx.focus_handle(),
@@ -107,6 +114,10 @@ impl WorkspaceView {
 
     pub fn set_tool_panes(&mut self, panes: Rc<dyn ToolPanes>) {
         self.panes = panes;
+    }
+
+    pub fn set_input(&mut self, input: Arc<dyn PaneInput>) {
+        self.input = input;
     }
 
     pub fn tool_panes(&self) -> Rc<dyn ToolPanes> {
@@ -148,7 +159,7 @@ impl WorkspaceView {
     }
 
     pub(super) fn after_change(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        self.drop_closed();
+        self.drop_closed(cx);
         self.focus_active(window, cx);
         self.announce(cx);
     }
@@ -179,6 +190,11 @@ impl WorkspaceView {
             && let Some(term) = self.term_for(tab.id, &tab.kind, window, cx)
         {
             let h = term.focus_handle(cx);
+            window.focus(&h, cx);
+            return;
+        }
+        if let (ViewMode::Chat, TabKind::Session(sid)) = (tab.mode, &tab.kind) {
+            let h = self.chat_for(tab.id, sid, cx).focus_handle(cx);
             window.focus(&h, cx);
             return;
         }
@@ -268,35 +284,6 @@ impl WorkspaceView {
         });
         self.terms.insert(id, (view.clone(), sub));
         Some(view)
-    }
-
-    pub fn open_file_link(&mut self, path: &str, line: Option<u32>, cwd: Option<&str>, window: &mut Window, cx: &mut Context<Self>) {
-        let Some((root, abs)) = resolve_link(path, cwd) else { return };
-        self.open_file(&root, &abs, line, window, cx);
-    }
-
-    pub fn open_file(&mut self, root: &str, path: &str, line: Option<u32>, window: &mut Window, cx: &mut Context<Self>) {
-        self.record_spot(root, path, line);
-        self.reveal_file(root, path, line, window, cx);
-    }
-
-    pub(super) fn reveal_file(&mut self, root: &str, path: &str, line: Option<u32>, window: &mut Window, cx: &mut Context<Self>) {
-        let tool = ToolTab::Files { root: root.to_owned() };
-        let id = self.layout.open_tool(tool.clone());
-        self.after_change(window, cx);
-        let view = self.tool_for(id, &tool, window, cx);
-        let panes = self.panes.clone();
-        panes.reveal(&view, path, line, window, cx);
-    }
-
-    pub fn open_file_right(&mut self, root: &str, path: &str, line: Option<u32>, window: &mut Window, cx: &mut Context<Self>) {
-        self.record_spot(root, path, line);
-        let tool = ToolTab::Files { root: root.to_owned() };
-        let id = self.layout.open_tool_right(tool.clone());
-        self.after_change(window, cx);
-        let view = self.tool_for(id, &tool, window, cx);
-        let panes = self.panes.clone();
-        panes.reveal(&view, path, line, window, cx);
     }
 
     pub fn open_tool(&mut self, tool: ToolTab, window: &mut Window, cx: &mut Context<Self>) {

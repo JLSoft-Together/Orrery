@@ -5,6 +5,7 @@ use gpui::{App, AsyncApp, Context, Global, WeakEntity};
 use std::path::PathBuf;
 use std::rc::Rc;
 use std::sync::Arc;
+use term_core::menu::ScreenAsk;
 
 pub const COLS: u16 = 80;
 pub const ROWS: u16 = 24;
@@ -42,6 +43,9 @@ pub trait PaneHost: Send + Sync {
     }
     fn screen_clear(&self, _owner: &str) -> bool {
         false
+    }
+    fn screen_ask(&self, _owner: &str) -> Option<ScreenAsk> {
+        None
     }
     fn answer_item(&self, _item: &ItemKey, _text: &str) -> AnswerOutcome {
         AnswerOutcome::Unavailable

@@ -6,6 +6,7 @@ use crate::vm::pane_input::{AnswerOutcome, ItemKey, MenuAnswerOutcome, MenuItem,
 use host_core::facade::{TermEvent, TermOpen, TermPane, TermSink, TextResult, inbox_send_text};
 use std::sync::Arc;
 use std::time::Duration;
+use term_core::menu::ScreenAsk;
 
 pub const READY_WAIT: Duration = Duration::from_secs(8);
 
@@ -105,6 +106,10 @@ impl PaneHost for HubHost {
 
     fn screen_clear(&self, owner: &str) -> bool {
         self.slot.wait_hub(READY_WAIT).is_some_and(|hub| hub.screen_clear(owner))
+    }
+
+    fn screen_ask(&self, owner: &str) -> Option<ScreenAsk> {
+        self.slot.wait_hub(READY_WAIT)?.screen_ask(owner)
     }
 
     fn answer_item(&self, item: &ItemKey, text: &str) -> AnswerOutcome {

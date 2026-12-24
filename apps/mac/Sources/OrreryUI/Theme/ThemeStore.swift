@@ -94,6 +94,7 @@ public final class ThemeStore {
             zoom = next
             if let zoomStore { zoomStore.save(next) } else { defaults.set(next, forKey: Self.zoomKey) }
             syncType()
+            onCodeFont?()
         }
         return zoomPercent
     }

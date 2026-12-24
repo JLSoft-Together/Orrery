@@ -21,6 +21,8 @@ public final class HubTerminalView: TerminalView, TerminalViewDelegate, KeyReser
     private(set) var submitRow = 0
     var onOutput: (@MainActor () -> Void)?
     var isShell = true
+    private(set) var shellPid: Int?
+    var hasAgent: (@MainActor (Int) -> Bool)?
     var parked = false
     var onReady: (@MainActor () -> Void)?
     var onMarks: (@MainActor () -> Void)?
@@ -34,6 +36,7 @@ public final class HubTerminalView: TerminalView, TerminalViewDelegate, KeyReser
     var hover: TermLinkHit?
     var hoverKey: [Int] = []
     var swallowMouseUp = false
+    var swallowRightUp = false
     var linkCursor = false
     var readPaused = false
     nonisolated(unsafe) static var pausesHiddenReads = false
@@ -99,8 +102,9 @@ public final class HubTerminalView: TerminalView, TerminalViewDelegate, KeyReser
 
     func handle(_ ev: HubEvent) {
         switch ev {
-        case .ready(let id, _, let dir, _):
+        case .ready(let id, let pid, let dir, _):
             paneId = id
+            shellPid = pid
             if !dir.isEmpty { cwd = dir }
             phase = .live
             onReady?()
@@ -188,7 +192,7 @@ public final class HubTerminalView: TerminalView, TerminalViewDelegate, KeyReser
     public func iTermContent(source: TerminalView, content: ArraySlice<UInt8>) {}
 
     public func clipboardCopy(source: TerminalView, content: Data) {
-        guard let str = String(bytes: content, encoding: .utf8) else { return }
+        guard let str = String(bytes: content, encoding: .utf8), !str.isEmpty, window?.firstResponder === self else { return }
         NSPasteboard.general.clearContents()
         NSPasteboard.general.setString(str, forType: .string)
     }
@@ -201,6 +205,27 @@ public final class HubTerminalView: TerminalView, TerminalViewDelegate, KeyReser
         guard let text = copyText() else { return }
         NSPasteboard.general.clearContents()
         NSPasteboard.general.setString(text, forType: .string)
+    }
+
+    public override func paste(_ sender: Any) {
+        if !pasteSpecial(NSPasteboard.general) { super.paste(sender) }
+    }
+
+    public override func rightMouseDown(with event: NSEvent) {
+        window?.makeFirstResponder(self)
+        if copyLink(window: event.locationInWindow, to: NSPasteboard.general) {
+            swallowRightUp = true
+            return
+        }
+        super.rightMouseDown(with: event)
+    }
+
+    public override func rightMouseUp(with event: NSEvent) {
+        if swallowRightUp {
+            swallowRightUp = false
+            return
+        }
+        super.rightMouseUp(with: event)
     }
 
     public override func mouseDown(with event: NSEvent) {

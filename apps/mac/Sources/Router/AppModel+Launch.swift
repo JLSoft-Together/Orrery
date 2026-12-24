@@ -7,9 +7,9 @@ import FeatureLaunch
 import FeatureWorkspace
 
 extension AppModel {
-    func makeNewSession(preferring cwd: String?) -> NewSessionModel {
+    func makeNewSession(preferring cwd: String?, adding: Bool = false) -> NewSessionModel {
         NewSessionModel(
-            machines: launchMachines(), preferredProject: cwd, defaults: defaults, git: git, templates: launchTemplates,
+            machines: adding ? launchMachines(adding: cwd) : launchMachines(), preferredProject: cwd, defaults: defaults, git: git, templates: launchTemplates,
             claudeLimits: monitor.state.limits, codexLimits: monitor.state.codexLimits,
             hooks: LaunchHooks(
                 resume: { [weak self] in self?.resumeList(for: $0) ?? .none },

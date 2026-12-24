@@ -114,6 +114,10 @@ pub trait PaneInput: Send + Sync {
         AnswerOutcome::Unavailable
     }
 
+    fn prompt(&self, _target: &SessionRef, _text: &str) -> AnswerOutcome {
+        AnswerOutcome::Unavailable
+    }
+
     fn text_ready(&self, _target: &SessionRef) -> bool {
         false
     }
@@ -162,6 +166,11 @@ impl PaneInput for DevPaneInput {
 
     fn text_ready(&self, _: &SessionRef) -> bool {
         true
+    }
+
+    fn prompt(&self, target: &SessionRef, text: &str) -> AnswerOutcome {
+        self.sent.lock().push(format!("{}/{}>{text}", target.machine, target.id));
+        AnswerOutcome::Sent
     }
 
     fn submit(&self, ask: &TextAsk) -> AnswerOutcome {

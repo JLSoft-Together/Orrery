@@ -1,4 +1,3 @@
-use super::chat::chat_view;
 use super::hover::divider_visible;
 use super::layout::{TabKind, ViewMode};
 use super::look::{body_opacity, takes_term_bg};
@@ -21,11 +20,7 @@ impl WorkspaceView {
         if let TabKind::Session(sid) = &tab.kind
             && tab.mode == ViewMode::Chat
         {
-            let vm = self.vm.read(cx);
-            return match vm.state_of(sid) {
-                Some((_, state)) => chat_view(state, sid, window.viewport_size().width, cx).into_any_element(),
-                None => kit::empty_state(Icon::Chat, t(cx, "ws.sessionGone"), SharedString::default(), cx).into_any_element(),
-            };
+            return self.chat_for(tab.id, sid, cx).into_any_element();
         }
         match self.term_for(tab.id, &tab.kind, window, cx) {
             Some(term) => {

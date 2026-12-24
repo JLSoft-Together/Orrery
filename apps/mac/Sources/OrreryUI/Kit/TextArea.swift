@@ -22,12 +22,13 @@ public struct KitTextArea: View {
     let id: String
     let minLines: Int
     let maxLines: Int
+    let enterSubmits: Bool
     let onPasteImage: ((NSImage) -> Void)?
     let onHistory: ((TextAreaHistory) -> Bool)?
     let submit: () -> Void
 
     public init(
-        _ placeholder: String, text: Binding<String>, disabled: Bool = false, id: String = "textarea", minLines: Int = 2, maxLines: Int = 6,
+        _ placeholder: String, text: Binding<String>, disabled: Bool = false, id: String = "textarea", minLines: Int = 2, maxLines: Int = 6, enterSubmits: Bool = false,
         onPasteImage: ((NSImage) -> Void)? = nil, onHistory: ((TextAreaHistory) -> Bool)? = nil, submit: @escaping () -> Void
     ) {
         self.placeholder = placeholder
@@ -36,6 +37,7 @@ public struct KitTextArea: View {
         self.id = id
         self.minLines = minLines
         self.maxLines = maxLines
+        self.enterSubmits = enterSubmits
         self.onPasteImage = onPasteImage
         self.onHistory = onHistory
         self.submit = submit
@@ -53,7 +55,7 @@ public struct KitTextArea: View {
                     .accessibilityHidden(true)
             }
             AreaRepresentable(
-                text: $text, palette: theme.palette, label: placeholder, id: KitID.part("textarea", id, "input"), disabled: disabled,
+                text: $text, palette: theme.palette, label: placeholder, id: KitID.part("textarea", id, "input"), disabled: disabled, enterSubmits: enterSubmits,
                 onHeight: { if abs($0 - content) > 0.5 { content = $0 } }, onPasteImage: onPasteImage, onHistory: onHistory, submit: submit
             )
         }
@@ -72,6 +74,7 @@ struct AreaRepresentable: NSViewRepresentable {
     let label: String
     let id: String
     let disabled: Bool
+    let enterSubmits: Bool
     let onHeight: (CGFloat) -> Void
     let onPasteImage: ((NSImage) -> Void)?
     let onHistory: ((TextAreaHistory) -> Bool)?
@@ -110,6 +113,7 @@ struct AreaRepresentable: NSViewRepresentable {
         c.text = $text
         c.onHeight = onHeight
         tv.submit = submit
+        tv.enterSubmits = enterSubmits
         tv.onPasteImage = onPasteImage
         tv.onHistory = onHistory
         tv.isEditable = !disabled
@@ -154,6 +158,7 @@ final class SubmitTextView: NSTextView, DialogStopping {
     }
 
     var submit: () -> Void = {}
+    var enterSubmits = false
     var onPasteImage: ((NSImage) -> Void)?
     var onHistory: ((TextAreaHistory) -> Bool)?
 
@@ -161,6 +166,10 @@ final class SubmitTextView: NSTextView, DialogStopping {
         let flags = event.modifierFlags.intersection(.deviceIndependentFlagsMask)
         if !hasMarkedText(), event.keyCode == 36 || event.keyCode == 76, flags.contains(.command) {
             submit()
+            return
+        }
+        if enterSubmits, !hasMarkedText(), event.keyCode == 36 || event.keyCode == 76 {
+            if flags.isDisjoint(with: [.shift, .control, .option]) { submit() } else { insertNewline(nil) }
             return
         }
         if !hasMarkedText(), flags.isEmpty, let history = onHistory {

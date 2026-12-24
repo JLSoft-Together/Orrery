@@ -88,6 +88,7 @@ impl Root {
         let panes = Rc::new(AppToolPanes { services: services.clone(), vm: vm.downgrade() });
         workspace.update(cx, |w, cx| {
             w.set_tool_panes(panes);
+            w.set_input(services.input.clone());
             w.set_saved_weights(weights, cx);
         });
         let git = services.git.clone();

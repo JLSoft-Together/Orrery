@@ -21,6 +21,8 @@ public struct RailRow: Sendable, Equatable, Identifiable {
     public var snoozed = false
     public var noted = false
     public var parent: String?
+    public var machine: String?
+    public var path: String?
 
     public var foldable: Bool {
         switch kind {
@@ -47,7 +49,7 @@ public enum RailFlatten {
             out.append(RailRow(
                 id: mid, title: m.name, depth: 0,
                 kind: .machine(reach: m.reach, count: m.sessionCount, role: m.role, local: m.isLocal),
-                expanded: mOpen, foldKey: mKey
+                expanded: mOpen, foldKey: mKey, machine: m.id
             ))
             guard mOpen else { continue }
             for p in m.projects {
@@ -58,7 +60,7 @@ public enum RailFlatten {
                 for w in p.worktrees {
                     let wid = "w:\(prefix)\(w.id)"
                     let wOpen = !collapsed.contains(wid)
-                    out.append(RailRow(id: wid, title: w.name, depth: 2, kind: .worktree(count: w.sessions.count, linked: w.linked), expanded: wOpen, foldKey: wid))
+                    out.append(RailRow(id: wid, title: w.name, depth: 2, kind: .worktree(count: w.sessions.count, linked: w.linked), expanded: wOpen, foldKey: wid, machine: m.id, path: w.path))
                     guard wOpen else { continue }
                     for s in w.sessions {
                         let sid = "s:\(prefix)\(s.id)"

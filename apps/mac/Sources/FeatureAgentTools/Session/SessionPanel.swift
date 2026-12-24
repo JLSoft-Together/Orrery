@@ -22,23 +22,7 @@ struct SessionPanel: View {
 
     @ViewBuilder private func list(_ items: [ProjectExtension]) -> some View {
         if items.isEmpty { ToolHint(L.s("m9.session.empty")) }
-        ForEach(items) { item in
-            ToolRow(title: item.name, mono: true) {
-                Tag(L.s(item.kind == "mcp" ? "m9.session.mcp" : "m9.session.plugin"))
-                if !item.scope.isEmpty { Tag(item.scope) }
-                Tag(L.s(model.wanted(item) ? "m9.on" : "m9.off"), tone: model.wanted(item) ? .status(.done) : .tertiary)
-                if item.locked { Tag(L.s("m9.session.locked"), tone: .accent) }
-                if model.wanted(item) != item.enabled { Tag(L.s("m9.session.draft"), tone: .status(.waiting)) }
-                if item.kind == "mcp", let u = model.usage?.value {
-                    Tag(L.f("m9.session.uses", u.uses(item.name)), tone: model.unused(item) ? .status(.waiting) : .tertiary)
-                }
-            } trailing: {
-                if !item.locked {
-                    KitSwitch(item.name, id: "project-\(item.id)", compact: true, isOn: Binding(get: { model.wanted(item) }, set: { _ in model.toggle(item) }))
-                        .disabled(model.applying)
-                }
-            }
-        }
+        ForEach(ExtensionGroup.of(items)) { SessionToolGroup(group: $0, model: model) }
     }
 
     @ViewBuilder private var overlap: some View {

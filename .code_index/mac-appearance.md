@@ -24,3 +24,4 @@
 - Test snapshot ghim font `system` qua `SnapDefaults.make` (3 target: OrreryUISnapshotTests, SceneSnapshotTests, FeatureGitTests) để baseline cũ còn đúng; `GeistDefaultSnapshotTests` + `ThemeSnapshotTests.neutral-*` là baseline mới chờ duyệt.
 - `CoreHandle.attach` (`ffi-swift/src/handle.rs`) gọi `host_core::preview::ipc::install`: thiếu thì mọi kênh Git / watch trả "preview gate not ready". Test `CoreIpcInstallTests`.
 - Mac chưa có watcher file cho Changes / Git Log (`GitLogCmd.watch` bỏ qua, Changes chỉ refresh tay): không có lỗi handle bị drop, nhưng cũng không tự refresh.
+- Zoom: Ctrl + lăn chuột (`AppShell/Menu/WheelZoom.swift`), Cmd + dấu cộng; chữ terminal theo zoom (`TermTheme.applyFont`), khoảng cách và chữ mono khác không đổi.

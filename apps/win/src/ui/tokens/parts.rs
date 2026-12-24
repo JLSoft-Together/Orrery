@@ -44,6 +44,7 @@ impl Chat {
     pub const RULE_PAD_Y: Pixels = px(8.0);
     pub const CARD_RADIUS: Pixels = px(14.0);
     pub const CARD_PAD: Pixels = px(12.0);
+    pub const NEAR_BOTTOM: Pixels = px(48.0);
     pub const EMPTY_RING: Pixels = px(48.0);
     pub const EMPTY_ICON: Pixels = px(24.0);
     pub const EMPTY_TEXT_MAX: Pixels = px(384.0);
@@ -63,6 +64,7 @@ impl Composer {
     pub const FIELD_MIN_H: Pixels = px(48.0);
     pub const MAX_LINES: usize = 8;
     pub const GAP: Pixels = px(8.0);
+    pub const SEND_OFF: f32 = 0.45;
     pub const ICON: Pixels = px(16.0);
     pub const STOP: Pixels = px(14.0);
     pub const PICK_RADIUS: Pixels = px(10.0);

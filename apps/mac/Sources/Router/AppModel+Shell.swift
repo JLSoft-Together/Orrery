@@ -38,6 +38,7 @@ extension AppModel {
 
     public func railProjectMenu(_ ref: SessionRef) -> [MenuEntry] {
         var out = projectMenu(ref)
+        out += folderEntries(ref)
         out += notifyLevelEntries(ref)
         guard let id = rail.projectId(of: ref) else { return out }
         out.append(MenuEntry(id: "moveUp", title: L.s("rail.project.moveUp"), icon: .up, shortcut: Shortcut("↑", .option), disabled: !rail.canShiftProject(id, by: -1), separatorBefore: true) { [weak self] in

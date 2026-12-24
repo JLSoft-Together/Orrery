@@ -7,9 +7,13 @@ public struct ChatView: View {
     let session: SessionRef?
     let viewChanges: () -> Void
     let focus: PlanFocus
+    let block: ChatBlock?
+    let send: ChatSend
     @State private var scroll: ScrollRequest<String>?
 
-    public init(items: [ChatItem], session: SessionRef? = nil, focus: PlanFocus = .shared, viewChanges: @escaping () -> Void = {}) {
+    public init(items: [ChatItem], session: SessionRef? = nil, focus: PlanFocus = .shared, viewChanges: @escaping () -> Void = {}, block: ChatBlock? = .ended, send: @escaping ChatSend = { _ in .failed }) {
+        self.block = block
+        self.send = send
         self.items = items
         self.session = session
         self.focus = focus
@@ -48,13 +52,7 @@ public struct ChatView: View {
     }
 
     private var composer: some View {
-        PromptBox(placeholder: L.s("chat.composer.placeholder")) {
-            Chip(L.s("chat.composer.file"), icon: .at)
-            Chip(L.s("chat.composer.command"), icon: .slash)
-            Spacer()
-            KitText(L.s("chat.composer.readonly"), .caption, tone: .tertiary)
-            ComposerSendButton(label: L.s("chat.composer.send"), enabled: false) {}
-        }
+        ChatComposer(session: session, block: block, send: send).id(session)
     }
 }
 

@@ -10395,6 +10395,174 @@
         "vi": { "stringUnit": { "state": "translated", "value": "Chọn 1 pane trong project để xem changes, files và log." } }
       }
     },
+    "term.link.copied": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Link copied" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đã copy link" } }
+      }
+    },
+    "rail.project.add": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Add project" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Thêm project" } }
+      }
+    },
+    "rail.project.newSession": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "New session here" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Session mới ở đây" } }
+      }
+    },
+    "rail.project.shell": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Open terminal here" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Mở terminal ở đây" } }
+      }
+    },
+    "rail.branch.newSession": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "New session on this branch" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Session mới trên nhánh này" } }
+      }
+    },
+    "rail.branch.copy": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Copy branch name" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Copy tên nhánh" } }
+      }
+    },
+    "rail.machine.homeShell": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Open terminal in home folder" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Mở terminal ở thư mục home" } }
+      }
+    },
+    "rail.machine.foldAll": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Collapse all projects" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Thu gọn mọi project" } }
+      }
+    },
+    "rail.machine.unfoldAll": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Expand all projects" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Mở rộng mọi project" } }
+      }
+    },
+    "m9.session.group.mcp": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "MCP servers" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "MCP server" } }
+      }
+    },
+    "m9.session.group.plugin": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Plugins" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Plugin" } }
+      }
+    },
+    "m9.session.onCount": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "%1$d/%2$d on" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "%1$d/%2$d đang bật" } }
+      }
+    },
+    "chat.block.remote": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Sessions on another computer are read only here." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Session ở máy khác chỉ xem được ở đây." } }
+      }
+    },
+    "chat.block.external": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "This session runs outside Orrery. Type in its own terminal." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Session này chạy ngoài Orrery. Hãy gõ trong terminal của nó." } }
+      }
+    },
+    "chat.block.ended": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "This session has ended." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Session này đã kết thúc." } }
+      }
+    },
+    "chat.block.busy": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "The agent is working. You can send when it is done." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Agent đang làm việc. Gửi được khi agent xong." } }
+      }
+    },
+    "chat.send.sending": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Sending..." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đang gửi..." } }
+      }
+    },
+    "chat.send.changed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Not sent: the session moved on or shows a menu. Check the terminal." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Chưa gửi: session đã đổi hoặc đang hiện menu. Hãy xem terminal." } }
+      }
+    },
+    "chat.send.gone": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Not sent: no running pane for this session." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Chưa gửi: session này không có pane đang chạy." } }
+      }
+    },
+    "chat.send.busy": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Not sent: another message is being sent to this pane." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Chưa gửi: pane đang nhận một tin khác." } }
+      }
+    },
+    "chat.send.draft": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Not sent: the terminal prompt already holds text." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Chưa gửi: ô nhập trong terminal đang có chữ." } }
+      }
+    },
+    "chat.send.tooLong": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Not sent: max 2000 characters." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Chưa gửi: max 2000 ký tự." } }
+      }
+    },
+    "chat.send.textOnly": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Typed, but Enter was not pressed. Check the terminal." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Đã gõ chữ nhưng chưa nhấn Enter. Hãy xem terminal." } }
+      }
+    },
+    "chat.send.failed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Not sent. Try again." } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Chưa gửi được. Hãy thử lại." } }
+      }
+    },
     "chat.composer.command": {
       "extractionState": "manual",
       "localizations": {
@@ -10435,30 +10603,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Message Claude. Use @ to pick a file, / for commands"
+            "value": "Message the agent. Enter sends, Shift + Enter adds a line"
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nhắn cho Claude. Dùng @ chọn file, / chọn lệnh"
-          }
-        }
-      }
-    },
-    "chat.composer.readonly": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Preview, sending comes with the core bridge"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bản xem trước, gửi có khi nối core"
+            "value": "Nhắn cho agent. Enter để gửi, Shift + Enter xuống dòng"
           }
         }
       }

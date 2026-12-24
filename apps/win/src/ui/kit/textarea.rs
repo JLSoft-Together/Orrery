@@ -5,9 +5,12 @@ use crate::ui::theme::theme;
 use crate::ui::tokens::parts::Field;
 use crate::ui::tokens::{Space, Type};
 use gpui::{
-    App, Bounds, ClipboardItem, Context, ElementInputHandler, EntityInputHandler, EventEmitter, FocusHandle, Focusable, IntoElement, KeyDownEvent, Pixels, Point, Render, SharedString,
-    UTF16Selection, Window, canvas, div, prelude::*,
+    App, Bounds, ClipboardItem, Context, ElementInputHandler, EntityInputHandler, EventEmitter, FocusHandle, Focusable, IntoElement, KeyDownEvent, Pixels, Point, Render, ScrollHandle, SharedString,
+    TextLayout, UTF16Selection, Window, canvas, div, prelude::*,
 };
+#[path = "textarea_chat.rs"]
+mod chat;
+
 use std::cell::Cell;
 use std::ops::Range;
 use std::rc::Rc;
@@ -31,6 +34,9 @@ pub struct TextArea {
     edit: TextEdit,
     placeholder: SharedString,
     max_lines: usize,
+    chat: bool,
+    scroll: ScrollHandle,
+    layout: Option<TextLayout>,
     focus: FocusHandle,
     bounds: Rc<Cell<Bounds<Pixels>>>,
 }
@@ -45,12 +51,21 @@ impl Focusable for TextArea {
 
 impl TextArea {
     pub fn new(name: impl Into<SharedString>, placeholder: SharedString, cx: &mut Context<Self>) -> TextArea {
-        TextArea { name: name.into(), edit: TextEdit::default(), placeholder, max_lines: DEFAULT_MAX_LINES, focus: cx.focus_handle(), bounds: Rc::new(Cell::new(Bounds::default())) }
+        TextArea { name: name.into(), edit: TextEdit::default(), placeholder, max_lines: DEFAULT_MAX_LINES, chat: false, scroll: ScrollHandle::new(), layout: None, focus: cx.focus_handle(), bounds: Rc::new(Cell::new(Bounds::default())) }
     }
 
     pub fn max_lines(mut self, n: usize) -> TextArea {
         self.max_lines = n.max(1);
         self
+    }
+
+    pub fn chat(mut self) -> TextArea {
+        self.chat = true;
+        self
+    }
+
+    pub fn set_placeholder(&mut self, text: SharedString) {
+        self.placeholder = text;
     }
 
     pub fn text(&self) -> &str {
@@ -59,6 +74,7 @@ impl TextArea {
 
     pub fn set_text(&mut self, text: &str, cx: &mut Context<Self>) {
         self.edit.set(text);
+        self.scroll.scroll_to_bottom();
         self.changed(cx);
     }
 
@@ -86,7 +102,12 @@ impl TextArea {
         let ks = &ev.keystroke;
         let secondary = if cfg!(target_os = "macos") { ks.modifiers.platform } else { ks.modifiers.control };
         let edited = match ks.key.as_str() {
-            "enter" if secondary => {
+            "enter" if self.chat && !secondary && !ks.modifiers.shift => {
+                cx.stop_propagation();
+                cx.emit(TextAreaEvent::Submit);
+                return;
+            }
+            "enter" if secondary && !self.chat => {
                 cx.stop_propagation();
                 cx.emit(TextAreaEvent::Submit);
                 return;
@@ -141,6 +162,9 @@ impl TextArea {
 
 impl Render for TextArea {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        if self.chat {
+            return self.render_chat(window, cx).into_any_element();
+        }
         let th = theme(cx).clone();
         let focused = self.focus.is_focused(window);
         let (caret_line, _) = self.edit.line_col();
@@ -189,7 +213,7 @@ impl Render for TextArea {
             .child(col)
             .child(hook)
             .children(node);
-        field_look(d, focused, false, cx)
+        field_look(d, focused, false, cx).into_any_element()
     }
 }
 

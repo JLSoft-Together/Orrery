@@ -7,6 +7,8 @@ pub const RECENT: &[Release] = &[
         items: &[
             ChangeItem { en: "Zoom the whole window with Ctrl + wheel, Ctrl + and Ctrl -, reset with Ctrl 0", vi: "Phóng to, thu nhỏ cả cửa sổ bằng Ctrl + lăn chuột, Ctrl + và Ctrl -, Ctrl 0 về cỡ gốc" },
             ChangeItem { en: "Shift + Enter and Ctrl + Enter add a new line in Claude and Codex instead of sending", vi: "Shift + Enter, Ctrl + Enter xuống dòng trong Claude, Codex, không gửi prompt nữa" },
+            ChangeItem { en: "The Chat view works: type, send, and read the conversation there", vi: "Khung Chat dùng được: gõ, gửi và đọc hội thoại ngay tại đó" },
+            ChangeItem { en: "Symbols at the start of lines in Claude sessions show correctly", vi: "Hết ký tự lạ ở đầu dòng trong session Claude" },
             ChangeItem { en: "Ctrl + V pastes text, images and files, Ctrl + C copies the selected text", vi: "Ctrl + V dán chữ, ảnh, file; Ctrl + C copy phần chữ đang chọn" },
             ChangeItem { en: "Right-click a link in a terminal to copy it", vi: "Bấm chuột phải vào link trong terminal để copy" },
             ChangeItem { en: "The mouse wheel scrolls inside full-screen terminal programs", vi: "Lăn chuột cuộn được trong chương trình terminal toàn màn hình" },

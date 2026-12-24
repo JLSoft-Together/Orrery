@@ -21,6 +21,7 @@ public final class AppController: NSObject {
     private var menus: MenuController?
     var poster: UserNotificationPoster?
     private var keyMonitor: KeyMonitor?
+    private let wheelZoom = WheelZoom()
     var statusMenu: StatusItemController?
     private var dock: DockController?
     var replyInput: HubPaneInput?
@@ -120,6 +121,7 @@ public final class AppController: NSObject {
         let keys = KeyMonitor.make(app: app)
         keys.install()
         keyMonitor = keys
+        wheelZoom.install { [weak app] in app?.perform($0) }
         NotificationCenter.default.addObserver(forName: NSApplication.didResignActiveNotification, object: nil, queue: .main) { [weak self] _ in
             MainActor.assumeIsolated {
                 self?.app?.appResigned()
@@ -191,6 +193,9 @@ public final class AppController: NSObject {
         app.inbox.textSender = { [weak app, slot = core.slot] ref, text in
             guard let target = app?.noticeTarget(for: ref), let paneKey = target.paneKey else { return false }
             return await FfiNoticeReply(slot: slot).send(paneKey: paneKey, itemId: target.id, stamp: target.stamp, text: text)
+        }
+        app.chatReply = { [slot = core.slot] target, text in
+            await FfiNoticeReply(slot: slot).refusal(paneKey: target.paneKey, itemId: target.itemId, stamp: target.stamp, text: text)
         }
         app.paneWake = FfiPaneWake(slot: core.slot)
         app.paneRequests.take = { [core] in core.liveHandle.map { FfiPaneRequests(handle: $0).take() } }

@@ -11,3 +11,6 @@
 | `features/workspace/pane_agent.rs::probe` | pane đang chạy agent nào (tab agent, shell có agent bên trong theo pid, session gắn vào) |
 
 Bất biến: ConPTY coi `ESC CR` là gửi, nên xuống dòng phải là LF; shell thường giữ CR. Test: `tests/term_clip.rs`.
+- Newline (`clip.rs::program_takes_paste`): pane shell gõ `claude` tay cũng nhận LF, nhờ marks `running` + bracketed paste đang bật.
+- Font (`ui/fonts.rs::needed`): không nạp `Cascadia Mono` / Noto Symbols kèm app nếu Windows đã có cùng tên. gpui map font fallback theo tên họ, trùng tên thì số glyph của bản này bị vẽ bằng bản kia (`❯` 762 thành `┙`).
+- `term/pane_input.rs::prompt`: gate theo `ScreenAsk` (chỉ `Clear`), paste theo khối 4000 byte, chờ `SUBMIT_DELAY_MS`, còn `Menu` thì không Enter.

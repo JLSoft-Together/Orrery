@@ -40,6 +40,7 @@ enum KeyRouter {
         if menuChords.contains(s) { return .pass }
         if ctx.terminalFocused, !s.mods.contains(.command) { return .pass }
         if ctx.modalOpen { return .pass }
+        if s.key == "+", s.mods.subtracting(.shift) == .command { return .command(.zoomIn) }
         if let matched { return .command(matched) }
         guard let cmd = CommandId.allCases.first(where: { $0.shortcut == s }), !rebound.contains(cmd) else { return .pass }
         return .command(cmd)

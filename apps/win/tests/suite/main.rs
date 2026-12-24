@@ -158,6 +158,8 @@ mod inbox_p49;
 mod inbox_p49b;
 #[path = "../k1_connect.rs"]
 mod k1_connect;
+#[path = "../chat_send.rs"]
+mod chat_send;
 #[path = "../term_clip.rs"]
 mod term_clip;
 #[path = "../keys_g5.rs"]

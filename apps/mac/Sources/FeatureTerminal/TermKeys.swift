@@ -17,11 +17,14 @@ struct TermKeyInput: Equatable {
 struct TermKeyContext: Equatable {
     var parked = false
     var isShell = true
+    var agentInside = false
     var marksOn = true
     var canHistory = false
     var hasSelection = false
     var composing = false
     var clipboardImage = false
+
+    var runsAgent: Bool { !isShell || agentInside }
 }
 
 enum TermKeyAction: Equatable {
@@ -51,7 +54,7 @@ enum TermKeys {
     static let agentImagePaste: [UInt8] = [0x16]
 
     static func hasImage(_ types: [NSPasteboard.PasteboardType]) -> Bool {
-        guard !types.contains(.fileURL) else { return false }
+        guard !types.contains(.fileURL), !types.contains(.string) else { return false }
         return types.contains(.png) || types.contains(.tiff)
     }
 
@@ -74,11 +77,11 @@ enum TermKeys {
             }
             if c.canHistory, k.keyCode == keyH, m == [.command, .shift] { return .history }
         }
-        if enter, !c.isShell, !m.contains(.option), !m.contains(.command), m.contains(.shift) != m.contains(.control) { return .send(newline) }
+        if enter, c.runsAgent, !m.contains(.option), !m.contains(.command), m.contains(.shift) != m.contains(.control) { return .send(newline) }
         if m == .command {
             switch k.keyCode {
             case keyF: return .find
-            case keyV where !c.isShell && c.clipboardImage: return .send(agentImagePaste)
+            case keyV where c.runsAgent && c.clipboardImage: return .send(agentImagePaste)
             case keyC where c.hasSelection: return .copy
             case upArrow where c.marksOn: return .markJump(-1)
             case downArrow where c.marksOn: return .markJump(1)

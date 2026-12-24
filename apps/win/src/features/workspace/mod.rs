@@ -1,6 +1,7 @@
 mod cmd_target;
 mod agent_bar;
 pub mod chat;
+pub mod chat_pane;
 mod clash;
 mod grow;
 mod head;

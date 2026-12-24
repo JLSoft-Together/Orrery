@@ -14,8 +14,13 @@ Bất biến: transport là `Channels` (`FfiChannels` thật, `FakeChannels` / `
 
 ## Drop + move (`apps/mac/Sources/AppShell/`)
 
-- `Drop/DropPaths.swift`: `extract([URL])` (chỉ file URL, `standardizedFileURL`, bỏ trùng, max 200), `quote` / `text` (shell quote, không Enter).
+- `OrreryBridge/DropPaths.swift` (dùng chung với paste terminal): `extract([URL])` (chỉ file URL, `standardizedFileURL`, bỏ trùng, max 200), `quote` / `text` (shell quote, không Enter).
 - `Drop/FileDrop.swift`: `DropSink`, `PaneDropSink(input: PaneInput)`, modifier `.fileDrop(into:sink:targeted:)` (`.dropDestination(for: URL.self)`). Chưa gắn vào view terminal (chờ WP-06.14 router / pane view).
 - `Lifecycle/MoveToApplications.swift`: bản Swift của logic "move to Applications" của vỏ Tauri cũ (`shouldOffer`, `target`, `removableOriginal`, `trashPath`, `offer(env:texts:now:)`), `MoveEnv` để test. `Lifecycle/SystemMoveEnv.swift`: FS thật, `ditto`, NSAlert, `remove`. `offer` chép vào `.Tên <stamp>.app` cạnh đích rồi đổi tên, lỗi thì trả bản cũ về, trả URL đích. `AppController+Move.offerMove` chờ core sẵn sàng (+1 s), xong thì `armMove` + thoát qua QuitFlow, bản mới mở sau khi pid cũ chết, bản gốc vào Trash khi thoát được duyệt, chỉ khi `SystemMoveEnv.packaged` (Release, không `CCM_E2E_ISOLATED`).
 - Clipboard (text + ảnh PNG) đã có từ WP-06.2 trong `MacUi.swift`, không đổi.
 - Power / sleep (5.9): không code Swift, không đăng ký `willSleep` / `didWake` (C7); keep-awake ở host-core.
+
+## Terminal: clipboard, agent trong shell (parity 5.0.1)
+
+- `FeatureTerminal/HubTerminalView+Clip.swift`: Cmd+V = tệp (path đã quote) -> chữ -> chỉ ảnh + pane agent (0x16); chuột phải lên link = copy + `TermNotice.linkCopied`. OSC 52 chỉ ghi clipboard khi pane đang focus.
+- `Router/PaneAgent.swift`: agent gõ tay trong shell nhận ra bằng cách đi từ `processId` của session lên pid của shell; chỉ tính lúc Shift / Ctrl+Enter và Cmd+V.

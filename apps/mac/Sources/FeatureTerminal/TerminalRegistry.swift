@@ -26,6 +26,7 @@ public final class TerminalRegistry {
     var finishedSeen: [String: UInt64] = [:]
     public let cmdHistWriter = CmdHistWriter(tombstones: CmdHistTombstones(defaults: .standard))
     public var onNotice: (@MainActor (String, TermNotice) -> Void)?
+    public var hasAgent: (@MainActor (Int) -> Bool)?
     private var lastParked: Set<String> = []
     public var onOpenFile: (@MainActor (String, Int?, Int?) -> Void)?
     public static let fontRange = 10...22
@@ -91,6 +92,7 @@ public final class TerminalRegistry {
         v.onReady = { [weak self] in self?.onPaneReady?(tabId) }
         v.onMarks = { [weak self] in self?.onMarks?(tabId) }
         v.onWake = { [weak self] in self?.wake(tabId) }
+        v.hasAgent = { [weak self] pid in self?.hasAgent?(pid) ?? false }
         v.onNotice = { [weak self] notice in self?.onNotice?(tabId, notice) }
         if onHistory != nil { v.onHistory = { [weak self] in self?.onHistory?(tabId) } }
         v.onCommands = { [weak self] entries in self?.forwardCommands(tabId, entries) }

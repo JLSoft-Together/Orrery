@@ -31,6 +31,11 @@ struct RailRowView: View {
     }
 
     private var menu: [MenuEntry] {
+        switch row.kind {
+        case .machine: return row.machine.map(actions.machineMenu) ?? []
+        case .worktree: return actions.worktreeMenu(row)
+        default: break
+        }
         guard let ref = row.session else { return [] }
         switch row.kind {
         case .session:

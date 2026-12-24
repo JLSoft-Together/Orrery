@@ -43,7 +43,7 @@ final class DeferredSpawnTests: XCTestCase {
 
     func testHasImageSkipsFileCopies() {
         XCTAssertTrue(TermKeys.hasImage([.png]))
-        XCTAssertTrue(TermKeys.hasImage([.string, .tiff]))
+        XCTAssertFalse(TermKeys.hasImage([.string, .tiff]))
         XCTAssertFalse(TermKeys.hasImage([.fileURL, .tiff]))
         XCTAssertFalse(TermKeys.hasImage([.string]))
     }

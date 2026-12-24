@@ -73,6 +73,10 @@ impl TermHub {
         is_clear(self.board().pane_now(owner, wall_ms()).as_ref())
     }
 
+    pub fn screen_ask(&self, owner: &str) -> Option<ScreenAsk> {
+        self.board().pane_now(owner, wall_ms()).filter(|p| p.running).map(|p| p.screen)
+    }
+
     pub fn send_keys(&self, owner: &str, bytes: &[u8]) -> Result<(), String> {
         self.send_keys_when(owner, bytes, &|| true).map_err(|e| e.to_string())
     }

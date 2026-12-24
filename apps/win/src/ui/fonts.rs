@@ -18,6 +18,8 @@ const FILES: [&[u8]; 3] = [
     include_bytes!("../../assets/fonts/NotoSansSymbols2-Terminal.ttf"),
 ];
 
+const FAMILIES: [&str; 3] = [MONO, "Noto Sans Symbols", "Noto Sans Symbols 2"];
+
 #[derive(Default)]
 struct State {
     loaded: HashSet<String>,
@@ -157,8 +159,13 @@ pub fn apply_prefs(cx: &mut App) {
     }
 }
 
+fn needed(families: &[&str; 3], have: &[String]) -> Vec<&'static [u8]> {
+    families.iter().zip(FILES).filter(|(f, _)| !cfg!(windows) || !have.iter().any(|n| n == *f)).map(|(_, b)| b).collect()
+}
+
 pub fn register(cx: &mut App) {
-    let fonts = FILES.iter().chain(data::bundled_files(UI_ID)).map(|b| Cow::Borrowed(*b)).collect();
+    let have = cx.text_system().all_font_names();
+    let fonts = needed(&FAMILIES, &have).into_iter().chain(data::bundled_files(UI_ID).iter().copied()).map(Cow::Borrowed).collect();
     if let Err(e) = cx.text_system().add_fonts(fonts) {
         eprintln!("orrery-win: bundled fonts not loaded: {e}");
     }
@@ -178,6 +185,12 @@ mod tests {
         }
         assert_eq!(data::bundled_files(UI_ID).len(), 1);
         assert!(data::bundled_files("nope").is_empty());
+    }
+
+    #[test]
+    fn a_family_windows_already_has_is_not_loaded_twice() {
+        assert_eq!(needed(&FAMILIES, &[]).len(), 3);
+        assert_eq!(needed(&FAMILIES, &[MONO.to_owned()]).len(), if cfg!(windows) { 2 } else { 3 });
     }
 
     static SERIAL: Mutex<()> = Mutex::new(());

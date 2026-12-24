@@ -39,3 +39,4 @@ Bất biến:
 - Chip limit chỉ có ở tab gắn session (tab shell chạy `claude` chưa có header từ session).
 
 Tab Đính kèm (MAC-N3): `Attach/{AttachModel,AttachPanel}.swift`. `ccm:pick-files` hoặc dán ảnh clipboard (lưu thư mục tạm), max 50; "Chèn" dán đường dẫn vào pane đang focus, không bấm Enter.
+- Tab session: `Session/SessionToolRows.swift` nhóm MCP / plugin, mỗi mục 1 dòng, đầu nhóm có số bật / tổng.

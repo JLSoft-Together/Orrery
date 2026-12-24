@@ -68,6 +68,7 @@ public final class AppModel {
     @ObservationIgnored public var notifier: Notifier?
     @ObservationIgnored public var settingsReturn: AppPage = .workspace
     @ObservationIgnored public internal(set) var paneInput: any PaneInput = LoggingPaneInput()
+    @ObservationIgnored public var chatReply: ChatReply?
     @ObservationIgnored let toolModels = ToolModelCache()
     @ObservationIgnored let launchTemplates: LaunchTemplateStore
     @ObservationIgnored let workspaceMirror = WorkspaceMirrorWriter()

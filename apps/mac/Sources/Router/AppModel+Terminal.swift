@@ -50,8 +50,9 @@ extension AppModel {
         terminals.onOpenFile = { [weak self] path, line, column in self?.openTerminalFile(path, line: line, column: column) }
         terminals.onWake = { [weak self] tabId in self?.wakePane(tabId) }
         terminals.onNotice = { [weak self] _, notice in
-            self?.showToast(ToastItem(.bookmark, title: L.s(notice.key), seconds: 2))
+            self?.showToast(ToastItem(notice.isBookmark ? .bookmark : .copy, title: L.s(notice.key), seconds: 2))
         }
+        terminals.hasAgent = { [weak self] pid in self?.hasAgent(under: pid) ?? false }
         observeParked()
         observeTips()
         wireHistoryResume()

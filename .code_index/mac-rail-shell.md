@@ -44,3 +44,4 @@ Index kế: `mac.md` (FeatureRail round 6), `mac-views.md` (overlay core), `mac-
 - Kéo tệp từ Finder vào cửa sổ: `AppShell/Drop/FileDrop.swift::WindowFileDrop` -> `AppModel+FileDrop.swift::pasteDroppedFiles` dán path (không Enter) vào tab terminal đang focus của trang Workspace; đang có overlay / Settings thì bỏ qua.
 - Công tắc thông báo tới core: `AppModel+NotifySync.swift` gửi `notify.update` (chỉ pref đã lưu) khi nguồn live và khi đổi; `SettingsPrefStore.notifyPatch`. Core chưa được đọc ngược về pref.
 - Trả lời chữ trong Inbox: `InboxModel.sendDraft` + `AppController` đặt `textSender` = `FfiNoticeReply` (core kiểm lại item, màn hình, menu); chỉ thẻ câu hỏi không có lựa chọn, chỉ khi bấm Gửi / Enter.
+- Nút + và menu máy / nhánh / project: `Router/AppModel+RailMenus.swift` (`addProject` mở hộp session mới với thư mục đã chọn); `RailRow.machine` / `path`.

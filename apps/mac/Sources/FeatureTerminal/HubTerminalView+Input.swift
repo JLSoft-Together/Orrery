@@ -65,6 +65,7 @@ extension HubTerminalView {
         var c = TermKeyContext()
         c.parked = parked
         c.isShell = isShell
+        c.agentInside = asksAgent(event) && agentInside
         c.marksOn = true
         c.canHistory = onHistory != nil
         c.composing = hasMarkedText()

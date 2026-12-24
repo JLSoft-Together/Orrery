@@ -80,9 +80,13 @@ impl TerminalView {
         self.agent.as_ref().and_then(|f| f(self.shell_pid(), cx)).filter(|a| *a != LaunchAgent::Shell)
     }
 
+    pub fn program_takes_paste(&self) -> bool {
+        self.bracketed_paste() && self.session.as_ref().is_some_and(|s| s.marks().lock().running.is_some())
+    }
+
     pub(super) fn on_clip_key(&mut self, ks: &Keystroke, cx: &mut Context<Self>) -> bool {
         match clip_key(ks, cfg!(target_os = "macos")) {
-            Some(ClipKey::Newline) if self.agent(cx).is_some() => {
+            Some(ClipKey::Newline) if self.agent(cx).is_some() || self.program_takes_paste() => {
                 self.commit_preedit(cx);
                 self.send(NEWLINE, cx);
                 true
@@ -111,7 +115,7 @@ impl TerminalView {
             let bracketed = self.mode().contains(TermMode::BRACKETED_PASTE);
             self.send(&paste_bytes(&text, bracketed), cx);
         } else if item.entries().iter().any(|e| matches!(e, ClipboardEntry::Image(_)))
-            && let Some(key) = image_key(self.agent(cx), cfg!(windows))
+            && let Some(key) = image_key(self.agent(cx).or_else(|| self.program_takes_paste().then_some(LaunchAgent::Claude)), cfg!(windows))
         {
             self.send(key, cx);
         }

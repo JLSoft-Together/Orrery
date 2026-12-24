@@ -2,6 +2,11 @@ use super::remote::PaneHost;
 use crate::vm::machines::{LOCAL_ID, SessionRef};
 use crate::vm::pane_input::{AnswerOutcome, MenuAnswerOutcome, MenuSeen, PaneInput, PidBook, TextAsk, answer_key_allowed, item_for_key, paste_bytes, submit_line};
 use std::sync::Arc;
+use std::time::Duration;
+use term_core::menu::ScreenAsk;
+
+const PROMPT_CHUNK: usize = 4_000;
+const PROMPT_SETTLE: Duration = Duration::from_millis(core_vm::workspace::pane_life::SUBMIT_DELAY_MS);
 
 pub struct HubPaneInput {
     host: Arc<dyn PaneHost>,
@@ -48,6 +53,16 @@ impl HubPaneInput {
     }
 }
 
+pub fn prompt_gate(screen: Option<ScreenAsk>) -> Result<(), AnswerOutcome> {
+    match screen {
+        Some(ScreenAsk::Clear) => Ok(()),
+        Some(ScreenAsk::Menu) => Err(AnswerOutcome::Busy),
+        Some(ScreenAsk::Draft) => Err(AnswerOutcome::Draft),
+        Some(ScreenAsk::Unread | ScreenAsk::Unsure) => Err(AnswerOutcome::Changed),
+        None => Err(AnswerOutcome::Unavailable),
+    }
+}
+
 impl PaneInput for HubPaneInput {
     fn answer(&self, target: &SessionRef, key: &str) -> AnswerOutcome {
         if !answer_key_allowed(key) {
@@ -70,6 +85,27 @@ impl PaneInput for HubPaneInput {
             (Ok(_), None) => AnswerOutcome::Changed,
             (Err(out), _) => out,
         }
+    }
+
+    fn prompt(&self, target: &SessionRef, text: &str) -> AnswerOutcome {
+        let Some(bytes) = paste_bytes(text) else { return AnswerOutcome::Refused };
+        let owner = match self.owner_of(target) {
+            Ok(o) => o,
+            Err(out) => return out,
+        };
+        if let Err(out) = prompt_gate(self.host.screen_ask(&owner)) {
+            return out;
+        }
+        for (i, part) in bytes.chunks(PROMPT_CHUNK).enumerate() {
+            if !self.host.send_keys(&owner, part) {
+                return if i == 0 { AnswerOutcome::Unavailable } else { AnswerOutcome::TextOnly };
+            }
+        }
+        std::thread::sleep(PROMPT_SETTLE);
+        if self.host.screen_ask(&owner) == Some(ScreenAsk::Menu) || !self.host.send_keys(&owner, b"\r") {
+            return AnswerOutcome::TextOnly;
+        }
+        AnswerOutcome::Sent
     }
 
     fn text_ready(&self, target: &SessionRef) -> bool {
@@ -150,6 +186,9 @@ mod tests {
             self.log.0.lock().push(format!("menu:{owner}:{item}"));
             self.ready
         }
+        fn screen_ask(&self, _: &str) -> Option<ScreenAsk> {
+            Some(if self.menu.is_some() { ScreenAsk::Menu } else if self.clear { ScreenAsk::Clear } else { ScreenAsk::Draft })
+        }
         fn send_keys(&self, owner: &str, bytes: &[u8]) -> bool {
             self.log.0.lock().push(format!("keys:{owner}"));
             self.log.0.lock().push(format!("in:{}", String::from_utf8_lossy(bytes)));
@@ -188,6 +227,23 @@ mod tests {
         state.terminals.push(Terminal { id: "t1".into(), process_id: Some(42), ..Default::default() });
         book.sync(&state);
         (HubPaneInput::new(Arc::new(FakeHost { log: log.clone(), ready: true, clear: false, menu: None, seen: Mutex::new(reads.into()) }), book), log)
+    }
+
+    #[test]
+    fn prompt_pastes_then_presses_enter_only_on_a_clear_screen() {
+        let t = SessionRef::new(LOCAL_ID, "t1");
+        let (ok, log) = rig(true);
+        assert_eq!(ok.prompt(&t, "one\ntwo"), AnswerOutcome::Sent);
+        let sent: Vec<String> = log.0.lock().iter().filter(|l| l.starts_with("in:")).cloned().collect();
+        assert_eq!(sent, ["in:\u{1b}[200~one\ntwo\u{1b}[201~", "in:\r"]);
+        assert_eq!(ok.prompt(&t, "  \n"), AnswerOutcome::Refused);
+        assert_eq!(ok.prompt(&SessionRef::new("peer", "t1"), "x"), AnswerOutcome::Refused);
+        let (menu, log) = rig_menu(true, Some(Vec::new()));
+        assert_eq!(menu.prompt(&t, "x"), AnswerOutcome::Busy);
+        assert!(log.0.lock().iter().all(|l| !l.starts_with("in:")));
+        let (draft, _) = rig_seen(Vec::new());
+        assert_eq!(draft.prompt(&t, "x"), AnswerOutcome::Draft);
+        assert_eq!(prompt_gate(None), Err(AnswerOutcome::Unavailable));
     }
 
     #[test]

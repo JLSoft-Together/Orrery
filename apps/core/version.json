@@ -1,8 +1,8 @@
 {
-  "version": "5.0.3",
+  "version": "5.0.4",
   "source": "4.1.1",
   "channel": "stable",
   "preview": null,
-  "winFile": "5.0.3.65535",
-  "tag": "v5.0.3"
+  "winFile": "5.0.4.65535",
+  "tag": "v5.0.4"
 }

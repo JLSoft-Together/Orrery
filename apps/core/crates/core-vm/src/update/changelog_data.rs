@@ -2,6 +2,20 @@ use super::changelog::{ChangeItem, Release};
 
 pub const RECENT: &[Release] = &[
     Release {
+        version: "5.0.4",
+        date: "2026-12-30",
+        items: &[
+            ChangeItem { en: "Open an HTML file from Files in a browser installed on this PC (Windows)", vi: "Mở file HTML từ Files bằng trình duyệt cài trên máy (Windows)" },
+            ChangeItem { en: "Open a file or folder in File Explorer or Finder from the Files tree menu", vi: "Mở file, thư mục trong File Explorer hoặc Finder từ menu của cây Files" },
+            ChangeItem { en: "Drag a file from the Files tree into an agent pane as an @ mention (Windows)", vi: "Kéo file từ cây Files vào pane agent để chèn dạng @ (Windows)" },
+            ChangeItem { en: "The Attachments dialog shows image previews and takes dropped or copied files", vi: "Dialog Đính kèm hiện ảnh xem trước, nhận file kéo thả và file đã copy" },
+            ChangeItem { en: "Claude or Codex typed in a shell pane turns that tab into its session (Windows)", vi: "Gõ claude hoặc codex trong pane shell thì tab đó thành session của agent (Windows)" },
+            ChangeItem { en: "Shift + Enter adds a new line in Claude started by hand in cmd.exe (Windows)", vi: "Shift + Enter xuống dòng trong Claude tự gõ mở từ cmd.exe (Windows)" },
+            ChangeItem { en: "Closing every pane of a project removes it from the sidebar (Windows)", vi: "Đóng hết pane của một project thì project rời thanh bên (Windows)" },
+            ChangeItem { en: "The local preview server no longer serves secret files or a whole drive", vi: "Server xem trước không còn trả file bí mật hay cả ổ đĩa" },
+        ],
+    },
+    Release {
         version: "5.0.3",
         date: "2026-12-24",
         items: &[ChangeItem { en: "Check for updates works again, the update source error is gone", vi: "Kiểm tra cập nhật chạy lại, hết lỗi nguồn cập nhật trả về dữ liệu không như mong đợi" }],

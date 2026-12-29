@@ -20,3 +20,4 @@
 - 2026-12-30 win + mac: dialog Đính kèm có thumbnail ảnh, nhận kéo thả, Ctrl+V và file copy từ Explorer (`ui/kit/sheet_thumb.rs`, xem `win-attach.md`, `mac-agent-tools.md`)
 - 2026-12-30 win: thanh nút mở file HTML bằng trình duyệt cài trên máy; preview server chặn file bí mật và không lấy cả ổ đĩa làm gốc (`files-browser.md`)
 - 2026-12-30 release: bỏ bước chép bộ cài Windows sang tên 4.x (`release.yml`), `release-assets-check.mjs` báo lỗi nếu còn asset tên 4.x (xem `dist-native.md`)
+- 2026-12-30 5.0.4: tăng `NATIVE_BASE`, changelog trong app, `.planning/RELEASE-5.0.4.md`

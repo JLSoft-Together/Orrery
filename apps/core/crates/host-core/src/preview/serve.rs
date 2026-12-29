@@ -8,6 +8,7 @@ use std::sync::{Arc, Mutex, OnceLock};
 use std::time::Duration;
 
 use core_desk::preview::paths::{dirname, is_absolute, is_within, real_or_null, relative, root_key, root_of};
+use core_store::secret::is_secret_path;
 use url::Url;
 
 use crate::sync::lock;
@@ -142,7 +143,7 @@ impl PreviewServer {
         if !is_absolute(target) {
             return None;
         }
-        let real = real_or_null(target)?;
+        let real = real_or_null(target).filter(|r| !is_secret_path(r))?;
         let dir = std::fs::metadata(&real).ok()?.is_dir();
         let root = root_of(&real, roots).unwrap_or_else(|| if dir { real.clone() } else { dirname(&real) });
         let token = self.register(&root)?;
@@ -176,7 +177,7 @@ impl PreviewServer {
         }
         let wanted = segments.iter().filter(|s| !s.is_empty()).fold(PathBuf::from(&root), |p, s| p.join(s));
         let wanted = wanted.to_string_lossy();
-        if !is_within(&root, &wanted) {
+        if !is_within(&root, &wanted) || is_secret_path(&wanted) {
             return plain(404, &[]);
         }
         let Some(mut real) = real_or_null(&wanted).filter(|r| is_within(&root, r)) else { return plain(404, &[]) };
@@ -191,7 +192,7 @@ impl PreviewServer {
             meta = std::fs::metadata(&real).ok();
         }
         match meta {
-            Some(m) if m.is_file() => serve_file(req, real, m.len()),
+            Some(m) if m.is_file() && !is_secret_path(&real) => serve_file(req, real, m.len()),
             _ => plain(404, &[]),
         }
     }

@@ -218,3 +218,46 @@ fn the_server_answers_over_http_on_loopback() {
     assert!(denied.starts_with("HTTP/1.1 403 ") && denied.ends_with("403\n"));
     let _ = fs::remove_dir_all(&dir);
 }
+
+#[test]
+fn secret_files_are_never_served() {
+    let dir = scratch("secret");
+    for f in [".env", "server.pem", "credentials.html", "index.html", "app.css", "app.js"] {
+        fs::write(join(&dir, f), b"x").unwrap();
+    }
+    let s = PreviewServer::new(9);
+    let tok = s.register(&dir).unwrap();
+    for f in [".env", "%2Eenv", "server.pem", "credentials.html"] {
+        assert_eq!(get(&s, "GET", &format!("/{tok}/{f}"), &[]).status, 404, "{f}");
+    }
+    for f in ["index.html", "app.css", "app.js"] {
+        assert_eq!(get(&s, "GET", &format!("/{tok}/{f}"), &[]).status, 200, "{f}");
+    }
+    let roots = [dir.clone()];
+    assert!(s.target_for(&join(&dir, "credentials.html"), &roots).is_none());
+    assert!(s.target_for(&join(&dir, "index.html"), &roots).is_some());
+    let _ = fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn names_with_spaces_and_accents_open() {
+    let dir = scratch("accents");
+    fs::write(join(&dir, "trang chủ.html"), b"x").unwrap();
+    let s = PreviewServer::new(9);
+    let t = s.target_for(&join(&dir, "trang chủ.html"), &[dir.clone()]).unwrap();
+    assert!(t.url.is_ascii() && t.url.contains("trang%20ch"));
+    assert_eq!(get(&s, "GET", &path_of(&t.url), &[]).status, 200);
+    let _ = fs::remove_dir_all(&dir);
+}
+
+#[cfg(unix)]
+#[test]
+fn a_link_to_a_secret_file_is_not_served() {
+    let dir = scratch("secret-link");
+    fs::write(join(&dir, ".env"), b"x").unwrap();
+    std::os::unix::fs::symlink(join(&dir, ".env"), join(&dir, "open.txt")).unwrap();
+    let s = PreviewServer::new(9);
+    let tok = s.register(&dir).unwrap();
+    assert_eq!(get(&s, "GET", &format!("/{tok}/open.txt"), &[]).status, 404);
+    let _ = fs::remove_dir_all(&dir);
+}

@@ -318,6 +318,8 @@ mod worktree_r1;
 mod worktree_w4c;
 #[path = "../worktree_w8.rs"]
 mod worktree_w8;
+#[path = "../files_drag_pane.rs"]
+mod files_drag_pane;
 #[path = "../ws_fix12b.rs"]
 mod ws_fix12b;
 #[path = "../ws_rows.rs"]

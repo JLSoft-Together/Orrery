@@ -89,7 +89,7 @@ pub use editor_marks::{LineProblem, LineProblems, mark_slot, problem_mark};
 pub use editor_state::{Change, EditorState, Sel};
 pub use controls::{ButtonKind, button, button_sized, chip, icon_button, icon_button_sized, kbd, kbd_compact, segment, segment_ink, segmented, text_field, toggle_button};
 pub use dialog::{OptionSpec, dialog, dialog_sized, field_box, field_group, option_card, radio};
-pub use drag::{DragGhost, DraggedSession, drag_ghost, drag_ghost_at, seam, seam_hit, seam_hit_delayed, seam_row, seam_row_hit};
+pub use drag::{DragGhost, DraggedPath, DraggedSession, drag_ghost, drag_ghost_at, seam, seam_hit, seam_hit_delayed, seam_row, seam_row_hit};
 pub use form::{Dismiss, FieldSize, bar, cell, checkbox, field_error, heat_cell, modal, modal_foot, modal_head, notice, progress, section, setting_row, stat, switch, switch_compact, table_head, table_row, tile};
 pub use input::{InputEvent, TextInput};
 pub use list_row::{ATTENTION_TINT, MAX_DEPTH, attention, fold_slot, indent, list_row, row, status_row};

@@ -11,6 +11,12 @@ const SEAM_GROUP: &str = "orrery-seam";
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct DraggedSession(pub String);
 
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct DraggedPath {
+    pub path: String,
+    pub is_dir: bool,
+}
+
 pub struct DragGhost {
     label: SharedString,
     lead: Icon,

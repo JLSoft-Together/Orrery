@@ -4,7 +4,7 @@ use super::marks::mark_color;
 use super::view::{FilesView, FindInFile, ToggleSidePanel, ToggleWrap, TreePhase};
 use crate::ui::i18n::{t, t_args};
 use crate::ui::icons::Icon;
-use crate::ui::kit::{self, ButtonKind, CodeLine, LineExt, LineTone, SplitSpec, Tone};
+use crate::ui::kit::{self, ButtonKind, CodeLine, DraggedPath, LineExt, LineTone, SplitSpec, Tone};
 use crate::ui::syntax::Span;
 use crate::ui::theme::theme;
 use crate::ui::tokens::shell::Files;
@@ -65,6 +65,7 @@ impl FilesView {
                             .text_color(color)
                             .child(SharedString::from(k.letter()))
                     }))
+                    .on_drag(DraggedPath { path: r.entry.path.clone(), is_dir }, kit::drag_ghost_at(SharedString::from(r.entry.name.clone()), glyph))
                     .on_mouse_down(MouseButton::Right, cx.listener(move |this, ev: &MouseDownEvent, _, cx| this.open_entry_menu(ev.position, &menu_path, is_dir, cx)))
                     .on_click(cx.listener(move |this, _, _, cx| {
                         if is_dir {

@@ -2,6 +2,8 @@ import SwiftUI
 import OrreryUI
 
 struct AttachPanel: View {
+    @Environment(ThemeStore.self) private var theme
+    @State private var dropping = false
     let model: AttachModel
     let dismiss: () -> Void
 
@@ -17,6 +19,24 @@ struct AttachPanel: View {
             }
             footer
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .contentShape(Rectangle())
+        .dropDestination(for: URL.self) { urls, _ in model.drop(urls) } isTargeted: { dropping = $0 }
+        .overlay {
+            if dropping {
+                KitShape.card.strokeBorder(theme.palette.accent.color, lineWidth: Size.focusRing).allowsHitTesting(false)
+            }
+        }
+        .background { pasteKey }
+    }
+
+    private var pasteKey: some View {
+        Button("") { model.paste() }
+            .keyboardShortcut("v", modifiers: .command)
+            .buttonStyle(.plain)
+            .frame(width: 0, height: 0)
+            .opacity(0)
+            .accessibilityHidden(true)
     }
 
     private func row(_ path: String) -> some View {
@@ -31,6 +51,7 @@ struct AttachPanel: View {
             .kitFocusable(outline: KitShape.tag) { model.toggle(path) }
             .accessibilityLabel(name)
             .accessibilityAddTraits(on ? .isSelected : [])
+            AttachThumbView(path: path)
             VStack(alignment: .leading, spacing: Space.xxs) {
                 KitText(name, .small)
                 KitText(path, .caption, tone: .tertiary, truncation: .middle)

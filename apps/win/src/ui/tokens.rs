@@ -72,6 +72,7 @@ impl Size {
     pub const CTX_METER_W: Pixels = px(220.0);
     pub const QR_MODULE: Pixels = px(5.0);
     pub const SHOT_H: Pixels = px(320.0);
+    pub const THUMB: Pixels = px(64.0);
     pub const PALETTE_W: Pixels = px(560.0);
     pub const PALETTE_LIST: Pixels = px(360.0);
     pub const BUBBLE_MAX: Pixels = px(640.0);

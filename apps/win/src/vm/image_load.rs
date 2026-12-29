@@ -70,6 +70,14 @@ pub fn decode_image(path: &str, data: &[u8]) -> Result<Picture, ImageIssue> {
     Ok(Picture { info: ImageInfo { width, height, bytes, still }, image: Arc::new(RenderImage::new(frames)) })
 }
 
+pub fn thumbnail(path: &str, side: u32) -> Option<Arc<RenderImage>> {
+    let full = decode_image(path, &read_image(path).ok()?).ok()?.image;
+    let size = full.size(0);
+    let first = image::RgbaImage::from_raw(size.width.0 as u32, size.height.0 as u32, full.as_bytes(0)?.to_vec())?;
+    let small = if first.width().max(first.height()) > side { DynamicImage::ImageRgba8(first).thumbnail(side, side).into_rgba8() } else { first };
+    Some(Arc::new(RenderImage::new(vec![Frame::new(small)])))
+}
+
 fn frames_of(data: &[u8], format: ImageFormat, pixels: u64) -> Option<(Vec<Frame>, bool)> {
     match format {
         ImageFormat::Gif => animation(GifDecoder::new(Cursor::new(data)).ok()?, pixels),

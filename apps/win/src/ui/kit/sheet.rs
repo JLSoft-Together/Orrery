@@ -119,6 +119,12 @@ pub trait SheetModel: 'static {
     fn image(&self) -> Option<std::path::PathBuf> {
         None
     }
+    fn files(&self) -> Option<&[String]> {
+        None
+    }
+    fn dropped(&mut self, _: Vec<String>, _: &App) -> Step {
+        Step::Nothing
+    }
     fn events(&self) -> &'static [&'static str] {
         &[]
     }
@@ -154,6 +160,7 @@ pub struct SheetView<M: SheetModel> {
     pub(super) pending: String,
     seeded: bool,
     pub(super) generation: u64,
+    pub(super) thumbs: super::sheet_thumb::Thumbs,
     _subs: Vec<Subscription>,
 }
 
@@ -175,7 +182,7 @@ impl<M: SheetModel> Focusable for SheetView<M> {
 
 impl<M: SheetModel> SheetView<M> {
     pub fn new(model: M, cx: &mut Context<Self>) -> SheetView<M> {
-        let mut subs = Vec::new();
+        let mut subs = vec![cx.on_release(|v: &mut SheetView<M>, cx| v.thumbs.release(cx))];
         let input = model.field(cx).map(|ph| cx.new(|cx| TextInput::new(ph, None, cx)));
         let init = model.field_init();
         if let Some(i) = &input
@@ -208,6 +215,7 @@ impl<M: SheetModel> SheetView<M> {
             pending: String::new(),
             seeded: false,
             generation: 0,
+            thumbs: Default::default(),
             _subs: subs,
         };
         v.reload(cx);
@@ -372,6 +380,7 @@ impl<M: SheetModel> SheetView<M> {
                 }
             }
         }
+        self.sync_thumbs(cx);
         cx.notify();
     }
 }

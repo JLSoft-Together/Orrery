@@ -22,6 +22,8 @@ mod w8_support;
 mod agent_gaps_w4;
 #[path = "../arch.rs"]
 mod arch;
+#[path = "../attach_preview.rs"]
+mod attach_preview;
 #[path = "../board_p45.rs"]
 mod board_p45;
 #[path = "../board_p45_r1.rs"]

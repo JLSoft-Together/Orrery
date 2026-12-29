@@ -17,6 +17,18 @@ pub fn picked_paths(v: &Value) -> Vec<String> {
     arr.iter().filter_map(|x| x.as_str().or_else(|| str_of(x, "path"))).map(str::to_owned).collect()
 }
 
+fn clipboard_files(cx: &App) -> Vec<String> {
+    let Some(item) = cx.read_from_clipboard() else { return Vec::new() };
+    item.entries()
+        .iter()
+        .filter_map(|e| match e {
+            ClipboardEntry::ExternalPaths(p) => Some(p.paths().iter().map(|p| p.to_string_lossy().into_owned())),
+            _ => None,
+        })
+        .flatten()
+        .collect()
+}
+
 #[derive(Default)]
 pub struct AttachSheet {
     pub items: Vec<String>,
@@ -44,7 +56,11 @@ impl AttachSheet {
         chosen.iter().map(|p| quote_path(p)).collect::<Vec<_>>().join(" ")
     }
 
-    fn paste_image(&mut self, cx: &App) -> Option<String> {
+    fn added(&mut self, paths: Vec<String>, cx: &App) -> Step {
+        Step::Note(t_args(cx, "agent.attach.added", &[("count", self.add(paths).to_string())]))
+    }
+
+    fn paste_image(&self, cx: &App) -> Option<String> {
         let item = cx.read_from_clipboard()?;
         let img = item.entries().iter().find_map(|e| match e {
             ClipboardEntry::Image(i) => Some(i.clone()),
@@ -76,6 +92,12 @@ impl SheetModel for AttachSheet {
     }
     fn hint(&self, cx: &App) -> Option<SharedString> {
         Some(t(cx, "agent.attach.hint"))
+    }
+    fn files(&self) -> Option<&[String]> {
+        Some(&self.items)
+    }
+    fn dropped(&mut self, paths: Vec<String>, cx: &App) -> Step {
+        self.added(paths, cx)
     }
     fn rows(&self, cx: &App) -> Vec<SheetRow> {
         self.items
@@ -109,13 +131,19 @@ impl SheetModel for AttachSheet {
                 Step::Nothing
             }
             ("pick", _) => Step::Call { channel: "ccm:pick-files", args: Vec::new() },
-            ("paste", _) => match self.paste_image(cx) {
-                Some(p) => {
-                    self.add(vec![p]);
-                    Step::Note(t(cx, "agent.attach.pasted"))
+            ("paste", _) => {
+                let files = clipboard_files(cx);
+                if !files.is_empty() {
+                    return self.added(files, cx);
                 }
-                None => Step::Note(t(cx, "agent.attach.noImage")),
-            },
+                match self.paste_image(cx) {
+                    Some(p) => {
+                        self.add(vec![p]);
+                        Step::Note(t(cx, "agent.attach.pasted"))
+                    }
+                    None => Step::Note(t(cx, "agent.attach.noImage")),
+                }
+            }
             ("clearSent", _) => {
                 let sent = std::mem::take(&mut self.sent);
                 self.items.retain(|p| !sent.contains(p));
@@ -132,7 +160,7 @@ impl SheetModel for AttachSheet {
     }
     fn replied(&mut self, _: &str, reply: &Reply, cx: &App) -> Step {
         match reply {
-            Ok(v) => Step::Note(t_args(cx, "agent.attach.added", &[("count", self.add(picked_paths(v)).to_string())])),
+            Ok(v) => self.added(picked_paths(v), cx),
             Err(e) => Step::Note(t_args(cx, e.key(), &[("detail", e.detail())])),
         }
     }

@@ -44,6 +44,7 @@ mod segmented;
 mod select;
 mod sheet;
 mod sheet_render;
+mod sheet_thumb;
 mod sheet_timer;
 mod side_sheet;
 mod spinner;

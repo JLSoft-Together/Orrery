@@ -10,7 +10,7 @@ use crate::ui::shape;
 use crate::ui::theme::theme;
 use crate::ui::tokens::parts::Dialog;
 use crate::ui::tokens::{Size, Space};
-use gpui::{AnyElement, Context, IntoElement, KeyDownEvent, Render, SharedString, Window, div, prelude::*};
+use gpui::{AnyElement, Context, ExternalPaths, IntoElement, KeyDownEvent, Render, SharedString, Window, div, prelude::*};
 
 pub const SHEET_MAX_ROWS: usize = 400;
 
@@ -27,6 +27,9 @@ impl<M: SheetModel> SheetView<M> {
         if r.selectable {
             let id = r.id.clone();
             row = row.child(checkbox(("sheet-check", i), sel, !self.busy, cx).on_click(cx.listener(move |this, _, _, cx| this.toggle(&id, cx))));
+        }
+        if self.model.files().is_some() {
+            row = row.child(self.thumb_el(&r.id, cx));
         }
         if let Some((st, label)) = &r.status {
             row = row.child(status_label(*st, label.clone(), cx));
@@ -160,16 +163,21 @@ impl<M: SheetModel> SheetView<M> {
 
 impl<M: SheetModel> Render for SheetView<M> {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let (files, focus) = (self.model.files().is_some(), theme(cx).focus);
         let width = if self.model.wide() { Dialog::W_XL } else { Dialog::W_LG };
         modal(cx)
             .id(SharedString::from(format!("sheet-{}", self.model.id())))
             .track_focus(&self.focus)
-            .on_key_down(cx.listener(|this, ev: &KeyDownEvent, window, cx| match ev.keystroke.key.as_str() {
+            .on_key_down(cx.listener(move |this, ev: &KeyDownEvent, window, cx| match ev.keystroke.key.as_str() {
                 "escape" => cx.emit(Dismiss),
+                "v" if files && ev.keystroke.modifiers.secondary(cx) => this.trigger("paste", None, Some(window), cx),
                 "enter" if this.input.is_some() => this.trigger("enter", None, Some(window), cx),
                 _ => {}
             }))
             .on_mouse_down(gpui::MouseButton::Left, |_, _, cx| cx.stop_propagation())
+            .when(files, |d| {
+                d.drag_over::<ExternalPaths>(move |s, _, _, _| s.border_color(focus)).on_drop(cx.listener(|this, paths: &ExternalPaths, _, cx| this.drop_files(paths, cx)))
+            })
             .w(width)
             .max_h(Size::MODAL_H)
             .child(modal_head(self.model.icon(), self.model.title(cx), cx))

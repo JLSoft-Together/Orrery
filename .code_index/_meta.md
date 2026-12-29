@@ -17,3 +17,4 @@
 - 2026-12-30 bỏ hẳn Office: xoá nguồn ảnh assets-src, package habblaud, hàng Settings `office` / `help-habblaud`, phím `monitorMode`, message `office.*`, chuỗi i18n, docs / plan Office
 - 2026-12-30 packages/shared: xoá 48 file `.ts` không còn ai dùng từ khi bỏ web UI; giữ types, status, remote, remoteLayout, inbox, pty, sensitive, resources, promptSearch, transcriptSearch, `test/toolSummary.cases.json`; xoá cả type TS sinh (gen) + script ts-gen và bước parity trong `scripts/qa-fast.mjs`, dev-dependency ts-rs + mọi attribute `ts(..)` trong `ui-api`
 - 2026-12-30 win: đóng hết pane của một project thì project rời rail khi agent đã dừng (`features/workspace/leave.rs`, xem `win-rail.md`)
+- 2026-12-30 win + mac: dialog Đính kèm có thumbnail ảnh, nhận kéo thả, Ctrl+V và file copy từ Explorer (`ui/kit/sheet_thumb.rs`, xem `win-attach.md`, `mac-agent-tools.md`)

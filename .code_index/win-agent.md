@@ -22,7 +22,7 @@ Dialog dạng sheet dùng chung, thanh agent trên pane, release build, công c�
 | PAD notes | `features/agent/notes.rs` (`notes-read` / `notes-write`, tab xem / sửa, chỉ link file workspace hoặc http(s)) |
 | STAT tools | `features/agent/session.rs::SessionToolsSheet` (`ext-project` + `ext-session-usage`, nháp, `ext-project-toggle`) |
 | OVL | `features/agent/session.rs::OverlapSheet` (`overlap-files` mỗi checkout, `overlap-dryrun`, nhắn session kia = `FillSession`, max 8) |
-| ATCH / CMP / LIM | `features/agent/prefill.rs`: Attach (`pick-files`, dán ảnh clipboard, chèn path), Compact (prompt handoff / `/compact` / dòng resume, chỉ điền), Resume (điền ngay, hẹn giờ `prefs.resume`) |
+| ATCH / CMP / LIM | `features/agent/prefill.rs`: Attach (`pick-files`, dán, kéo thả, thumbnail: `win-attach.md`), Compact (prompt handoff / `/compact` / dòng resume, chỉ điền), Resume (điền ngay, hẹn giờ `prefs.resume`) |
 | LIM hẹn giờ | `vm/resume.rs` (reset + 15s, max 6h, max 100 mục), `root_agent.rs::arm_resume` / `fire_resume` (dán, không Enter) |
 | NOT CTX-003 | `root_agent.rs::check_context`: báo 1 lần khi vượt ngưỡng, cửa sổ không focus, lưu `prefs.context_warned` |
 | QUE-003 | `features/agent/queue.rs`: `start_edit`, Enter lưu, Esc huỷ |

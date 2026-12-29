@@ -17,6 +17,7 @@ public final class AttachModel {
     @ObservationIgnored public var insert: (@MainActor (String) -> Void)?
     @ObservationIgnored public var canInsert: @MainActor () -> Bool = { false }
     @ObservationIgnored var clipboard: @MainActor () -> Data? = AttachModel.pasteboardImage
+    @ObservationIgnored var clipboardFiles: @MainActor () -> [String] = AttachModel.pasteboardFiles
     @ObservationIgnored let dir: URL
     @ObservationIgnored private let hub: ChannelHub
 
@@ -43,18 +44,34 @@ public final class AttachModel {
         return items.count - before
     }
 
+    private func addNoted(_ paths: [String]) {
+        note = L.f("agent.attach.added", add(paths))
+    }
+
+    public func drop(_ urls: [URL]) -> Bool {
+        let paths = DropPaths.extract(urls)
+        guard !paths.isEmpty else { return false }
+        addNoted(paths)
+        return true
+    }
+
     public func pick() async {
         guard !picking else { return }
         picking = true
         let reply = await hub.call("ccm:pick-files")
         picking = false
         switch reply {
-        case .success(let v): note = L.f("agent.attach.added", add((v.array ?? []).compactMap(\.string)))
+        case .success(let v): addNoted((v.array ?? []).compactMap(\.string))
         case .failure(let e): note = L.s(e.key) + (e.detail.isEmpty ? "" : " " + e.detail)
         }
     }
 
     public func paste() {
+        let files = clipboardFiles()
+        guard files.isEmpty else {
+            addNoted(files)
+            return
+        }
         guard items.count < Self.maxItems, let data = clipboard() else {
             note = L.s("agent.attach.noImage")
             return
@@ -92,6 +109,11 @@ public final class AttachModel {
         let paths = chosen
         insert(insertText)
         sent.formUnion(paths)
+    }
+
+    static func pasteboardFiles() -> [String] {
+        let urls = NSPasteboard.general.readObjects(forClasses: [NSURL.self], options: [.urlReadingFileURLsOnly: true]) as? [URL] ?? []
+        return DropPaths.extract(urls)
     }
 
     static func pasteboardImage() -> Data? {

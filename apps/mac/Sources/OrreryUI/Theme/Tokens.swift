@@ -82,6 +82,7 @@ public enum Size {
     public static let heatCell: CGFloat = 14
     public static let qrModule: CGFloat = 5
     public static let treemap: CGFloat = 320
+    public static let thumb: CGFloat = 64
     public static let queueList: CGFloat = 280
     public static let planDialog = CGSize(width: 720, height: 560)
     public static let pickerDialog = CGSize(width: 560, height: 440)

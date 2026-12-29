@@ -1,3 +1,4 @@
+import AppKit
 import XCTest
 import OrreryBridge
 @testable import FeatureAgentTools
@@ -51,6 +52,7 @@ final class AttachTests: XCTestCase {
 
     func testPastedImageIsSavedAndAnEmptyClipboardAddsNothing() {
         let (m, _) = model(.array([]))
+        m.clipboardFiles = { [] }
         m.clipboard = { nil }
         m.paste()
         XCTAssertTrue(m.items.isEmpty)
@@ -59,5 +61,29 @@ final class AttachTests: XCTestCase {
         m.paste()
         XCTAssertEqual(m.items.count, 1)
         XCTAssertEqual(try? Data(contentsOf: URL(fileURLWithPath: m.items[0])), Data([1, 2, 3]))
+    }
+
+    func testDroppedAndCopiedFilesAreAdded() {
+        let (m, _) = model(.array([]))
+        XCTAssertFalse(m.drop([URL(string: "https://example.com/a.png")!]))
+        XCTAssertTrue(m.drop([URL(fileURLWithPath: "/a.png")]))
+        m.clipboardFiles = { ["/a.png", "/b.png"] }
+        m.clipboard = { Data([1]) }
+        m.paste()
+        XCTAssertEqual(m.items, ["/a.png", "/b.png"])
+    }
+
+    func testThumbIsSmallForImagesAndMissingForOtherFiles() async throws {
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        let rep = try XCTUnwrap(NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: 800, pixelsHigh: 400, bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0))
+        let png = dir.appendingPathComponent("a.png")
+        try XCTUnwrap(rep.representation(using: .png, properties: [:])).write(to: png)
+        let text = dir.appendingPathComponent("b.txt")
+        try Data("hi".utf8).write(to: text)
+        let thumb = await AttachThumb.load(png.path)
+        XCTAssertEqual(thumb?.image.width, AttachThumb.maxSide)
+        XCTAssertEqual(thumb?.image.height, AttachThumb.maxSide / 2)
+        let none = await AttachThumb.load(text.path)
+        XCTAssertNil(none)
     }
 }

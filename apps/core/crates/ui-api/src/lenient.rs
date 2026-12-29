@@ -92,5 +92,3 @@ impl<'de, T: serde::Deserialize<'de>> serde::Deserialize<'de> for Nullable<T> {
     }
 }
 
-#[cfg(test)]
-impl<T> ts_rs::IsOption for Nullable<T> {}

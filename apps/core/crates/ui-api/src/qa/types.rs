@@ -6,10 +6,8 @@ dto! {
         pub ok: bool,
         pub error: String,
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        #[cfg_attr(test, ts(optional))]
         pub file: Option<String>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        #[cfg_attr(test, ts(optional))]
         pub detail: Option<String>,
     }
 }
@@ -85,9 +83,7 @@ dto! {
     #[serde(rename_all = "camelCase")]
     pub struct QaCaseStarted {
         pub ok: bool,
-        #[cfg_attr(test, ts(type = "number"))]
         pub started_at: f64,
-        #[cfg_attr(test, ts(type = "number"))]
         pub seg_ms: f64,
         pub segs_max: u32,
     }
@@ -95,7 +91,6 @@ dto! {
 
 dto! {
     pub struct QaMark {
-        #[cfg_attr(test, ts(type = "number"))]
         pub ms: f64,
         pub note: String,
     }
@@ -108,7 +103,6 @@ dto! {
         pub root: String,
         pub package: String,
         pub stamp: String,
-        #[cfg_attr(test, ts(type = "number"))]
         pub started_at: f64,
         pub marks: Vec<QaMark>,
         pub segments: u32,
@@ -120,7 +114,6 @@ dto! {
     pub struct QaCaseState {
         pub ok: bool,
         pub live: Vec<QaLiveCase>,
-        #[cfg_attr(test, ts(type = "number"))]
         pub seg_ms: f64,
         pub segs_max: u32,
     }
@@ -129,7 +122,6 @@ dto! {
 dto! {
     pub struct QaMarked {
         pub ok: bool,
-        #[cfg_attr(test, ts(type = "number"))]
         pub ms: f64,
         pub count: u32,
     }
@@ -160,7 +152,6 @@ dto! {
         pub head: String,
         pub top: Vec<String>,
         pub count: u32,
-        #[cfg_attr(test, ts(type = "number"))]
         pub first_ms: f64,
         pub times: Vec<f64>,
         pub own: Option<bool>,
@@ -172,11 +163,9 @@ dto! {
     pub struct QaTimelineEntry {
         #[serde(rename = "type")]
         pub kind: String,
-        #[cfg_attr(test, ts(type = "number"))]
         pub ms: f64,
         pub label: Option<String>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        #[cfg_attr(test, ts(optional))]
         pub key: Option<String>,
     }
 }
@@ -184,20 +173,15 @@ dto! {
 dto! {
     #[serde(rename_all = "camelCase")]
     pub struct QaCase {
-        #[cfg_attr(test, ts(type = "number"))]
         pub v: f64,
         pub stamp: String,
         pub package: String,
-        #[cfg_attr(test, ts(type = "number"))]
         pub started_at: f64,
-        #[cfg_attr(test, ts(type = "number"))]
         pub ended_at: f64,
-        #[cfg_attr(test, ts(type = "number"))]
         pub duration_ms: f64,
         pub device: QaCaseDevice,
         pub build: QaCaseBuild,
         pub videos: Vec<String>,
-        #[cfg_attr(test, ts(type = "number"))]
         pub seg_ms: f64,
         pub marks: Vec<QaMark>,
         pub crashes: Vec<QaCrash>,
@@ -208,7 +192,6 @@ dto! {
         pub log_lines: u32,
         pub log_truncated: bool,
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        #[cfg_attr(test, ts(optional))]
         pub dir: Option<String>,
     }
 }
@@ -225,9 +208,7 @@ dto! {
     pub struct QaCaseRow {
         pub stamp: String,
         pub package: Option<String>,
-        #[cfg_attr(test, ts(type = "number | null"))]
         pub started_at: Option<f64>,
-        #[cfg_attr(test, ts(type = "number | null"))]
         pub duration_ms: Option<f64>,
         pub crashes: u32,
         pub marks: u32,
@@ -247,7 +228,6 @@ dto! {
     pub struct QaWatchLive {
         pub device: String,
         pub label: String,
-        #[cfg_attr(test, ts(type = "number"))]
         pub since: f64,
     }
 }
@@ -260,12 +240,9 @@ dto! {
         pub package: Option<String>,
         pub top: Vec<String>,
         pub lines: Vec<String>,
-        #[cfg_attr(test, ts(type = "number"))]
         pub count: f64,
         pub devices: Vec<String>,
-        #[cfg_attr(test, ts(type = "number"))]
         pub first: f64,
-        #[cfg_attr(test, ts(type = "number"))]
         pub last: f64,
     }
 }

@@ -24,7 +24,6 @@ dto! {
 dto! {
     pub struct BoardVersion {
         pub name: Option<String>,
-        #[cfg_attr(test, ts(type = "number | null"))]
         pub code: Option<f64>,
     }
 }
@@ -46,9 +45,7 @@ dto! {
         pub status: String,
         pub version_name: Option<String>,
         pub version_code: Option<String>,
-        #[cfg_attr(test, ts(type = "number | null"))]
         pub file_size: Option<f64>,
-        #[cfg_attr(test, ts(type = "number"))]
         pub at: f64,
         pub skipped: bool,
     }
@@ -57,9 +54,7 @@ dto! {
 dto! {
     pub struct BoardReview {
         pub status: String,
-        #[cfg_attr(test, ts(type = "number"))]
         pub since: f64,
-        #[cfg_attr(test, ts(type = "number"))]
         pub at: f64,
     }
 }
@@ -153,7 +148,6 @@ dto! {
         pub live: u32,
         pub sigs: u32,
         pub total: u32,
-        #[cfg_attr(test, ts(type = "number | null"))]
         pub last: Option<f64>,
         pub top: Option<String>,
     }
@@ -163,7 +157,6 @@ dto! {
     pub struct ReleaseBoard {
         pub ok: bool,
         pub root: String,
-        #[cfg_attr(test, ts(type = "number"))]
         pub at: f64,
         pub git: BoardGit,
         pub apps: Vec<BoardApp>,
@@ -191,7 +184,6 @@ dto! {
         pub to: BoardVersion,
         pub lines: Vec<BumpLine>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        #[cfg_attr(test, ts(optional))]
         pub written: Option<bool>,
     }
 }

@@ -5,7 +5,6 @@ dto! {
     #[serde(rename_all = "camelCase")]
     pub struct BackupSection {
         pub id: String,
-        #[cfg_attr(test, ts(type = "number"))]
         pub count: f64,
         pub missing_paths: Vec<String>,
     }
@@ -51,7 +50,6 @@ dto! {
 dto! {
     pub struct BackupApplied {
         pub ok: bool,
-        #[cfg_attr(test, ts(type = "Record<string, string>"))]
         pub local: BTreeMap<String, String>,
         pub github: Vec<String>,
     }

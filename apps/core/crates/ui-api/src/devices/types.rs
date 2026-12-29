@@ -6,10 +6,8 @@ dto! {
     pub struct DevOk {
         pub ok: bool,
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        #[cfg_attr(test, ts(optional))]
         pub detail: Option<String>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        #[cfg_attr(test, ts(optional))]
         pub skipped: Option<Vec<String>>,
     }
 }
@@ -20,11 +18,9 @@ dto! {
         pub ok: bool,
         pub pkg: String,
         pub version_name: Option<String>,
-        #[cfg_attr(test, ts(type = "number"))]
         pub file_size: f64,
         pub obb: bool,
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        #[cfg_attr(test, ts(optional))]
         pub skipped: Option<Vec<String>>,
     }
 }
@@ -56,10 +52,8 @@ dto! {
         pub alias: Option<String>,
         pub name: String,
         pub online: bool,
-        #[cfg_attr(test, ts(type = "number | null"))]
         pub last_seen: Option<f64>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        #[cfg_attr(test, ts(optional))]
         pub screen_off: Option<bool>,
     }
 }
@@ -71,7 +65,6 @@ dto! {
         pub devices: Vec<AdbDevice>,
         pub auto_connect: bool,
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        #[cfg_attr(test, ts(optional))]
         pub agent_input: Option<bool>,
     }
 }
@@ -81,13 +74,10 @@ dto! {
     pub struct DevInputOk {
         pub ok: bool,
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        #[cfg_attr(test, ts(optional))]
         pub via: Option<String>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        #[cfg_attr(test, ts(optional))]
         pub x: Option<i32>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        #[cfg_attr(test, ts(optional))]
         pub y: Option<i32>,
     }
 }
@@ -140,7 +130,6 @@ dto! {
         pub bounds: Vec<i32>,
         pub clickable: bool,
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        #[cfg_attr(test, ts(optional))]
         pub focusable: Option<bool>,
     }
 }
@@ -152,7 +141,6 @@ dto! {
         pub nodes: Vec<DevUiNode>,
         pub rotation: i32,
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        #[cfg_attr(test, ts(optional))]
         pub density: Option<f64>,
     }
 }
@@ -252,10 +240,8 @@ dto! {
         pub ok: bool,
         pub installed: bool,
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        #[cfg_attr(test, ts(optional))]
         pub version_name: Option<String>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        #[cfg_attr(test, ts(type = "number | null", optional))]
         pub version_code: Option<f64>,
     }
 }
@@ -267,7 +253,6 @@ dto! {
     pub struct VariantOk {
         pub ok: bool,
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        #[cfg_attr(test, ts(optional))]
         pub restored: Option<bool>,
     }
 }
@@ -289,9 +274,7 @@ dto! {
     #[serde(rename_all = "camelCase")]
     pub struct RecStartOk {
         pub ok: bool,
-        #[cfg_attr(test, ts(type = "number"))]
         pub started_at: f64,
-        #[cfg_attr(test, ts(type = "number"))]
         pub limit_ms: f64,
     }
 }
@@ -303,9 +286,7 @@ dto! {
     pub struct RecStopOk {
         pub ok: bool,
         pub token: String,
-        #[cfg_attr(test, ts(type = "number"))]
         pub bytes: f64,
-        #[cfg_attr(test, ts(type = "number"))]
         pub duration_ms: f64,
         pub frames: Vec<String>,
         pub frames_failed: u32,

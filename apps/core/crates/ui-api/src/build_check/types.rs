@@ -7,7 +7,6 @@ dto! {
         pub source: String,
         pub status: String,
         pub reason: String,
-        #[cfg_attr(test, ts(type = "Record<string, string | number | Array<string>>"))]
         pub params: Map<String, Value>,
     }
 }
@@ -17,7 +16,6 @@ dto! {
     pub struct BuildEntry {
         pub id: String,
         pub key: String,
-        #[cfg_attr(test, ts(type = "number"))]
         pub at: f64,
         pub machine: String,
         pub path: String,
@@ -30,13 +28,9 @@ dto! {
         pub target_sdk: Option<String>,
         pub debuggable: Option<bool>,
         pub permissions: Option<Vec<String>>,
-        #[cfg_attr(test, ts(type = "number | null"))]
         pub file_size: Option<f64>,
-        #[cfg_attr(test, ts(type = "number | null"))]
         pub compressed: Option<f64>,
-        #[cfg_attr(test, ts(type = "number | null"))]
         pub size: Option<f64>,
-        #[cfg_attr(test, ts(type = "number | null"))]
         pub dex_methods: Option<f64>,
         pub test_ads: Option<Vec<String>>,
         pub cert_sha: Option<String>,
@@ -46,7 +40,6 @@ dto! {
         pub checks: Vec<BuildCheckRow>,
         pub files_truncated: bool,
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        #[cfg_attr(test, ts(optional))]
         pub skipped: Option<bool>,
     }
 }
@@ -58,7 +51,6 @@ dto! {
         pub skipped: bool,
         pub blocked: bool,
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        #[cfg_attr(test, ts(optional))]
         pub cached: Option<bool>,
     }
 }
@@ -93,7 +85,6 @@ dto! {
         pub unit: String,
         pub before: Option<DeltaValue>,
         pub after: Option<DeltaValue>,
-        #[cfg_attr(test, ts(type = "number | null"))]
         pub delta: Option<f64>,
         pub trend: String,
     }
@@ -115,9 +106,7 @@ dto! {
 dto! {
     pub struct DeltaFile {
         pub name: String,
-        #[cfg_attr(test, ts(type = "number"))]
         pub compressed: f64,
-        #[cfg_attr(test, ts(type = "number"))]
         pub size: f64,
     }
 }

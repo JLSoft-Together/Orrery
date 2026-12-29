@@ -58,17 +58,14 @@ dto! {
         pub state: String,
         pub scopes: Vec<String>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        #[cfg_attr(test, ts(optional))]
         pub plugin: Option<String>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        #[cfg_attr(test, ts(optional))]
         pub connector: Option<bool>,
     }
 }
 
 dto! {
     pub struct ExtMcpList {
-        #[cfg_attr(test, ts(type = "number"))]
         pub at: f64,
         pub servers: Vec<ExtMcpRow>,
     }
@@ -78,10 +75,8 @@ dto! {
     pub struct ExtResult {
         pub ok: bool,
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        #[cfg_attr(test, ts(optional))]
         pub code: Option<String>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        #[cfg_attr(test, ts(optional))]
         pub detail: Option<String>,
     }
 }
@@ -117,7 +112,6 @@ dto! {
         pub scope: String,
         pub enabled: bool,
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        #[cfg_attr(test, ts(optional))]
         pub locked: Option<bool>,
     }
 }
@@ -157,11 +151,8 @@ dto! {
 dto! {
     pub struct ExtUsageDone {
         pub ok: bool,
-        #[cfg_attr(test, ts(type = "number"))]
         pub total: f64,
-        #[cfg_attr(test, ts(type = "Record<string, number>"))]
         pub servers: BTreeMap<String, f64>,
-        #[cfg_attr(test, ts(type = "Record<string, number>"))]
         pub namespaces: BTreeMap<String, f64>,
     }
 }
@@ -187,14 +178,11 @@ impl std::fmt::Debug for ExtFieldValues {
 dto! {
     pub struct ExtInstallRequest {
         pub id: String,
-        #[cfg_attr(test, ts(type = "Record<string, string>"))]
         pub values: ExtFieldValues,
         pub scope: String,
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        #[cfg_attr(test, ts(optional))]
         pub dir: Option<String>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        #[cfg_attr(test, ts(optional))]
         pub plugins: Option<Vec<String>>,
     }
 }
@@ -213,7 +201,6 @@ dto! {
         pub name: ExtNames,
         pub scope: String,
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        #[cfg_attr(test, ts(optional))]
         pub dir: Option<String>,
     }
 }
@@ -228,18 +215,15 @@ dto! {
             name: String,
             url: String,
             #[serde(default, skip_serializing_if = "Option::is_none")]
-            #[cfg_attr(test, ts(optional))]
             header: Option<String>,
             scope: String,
             #[serde(default, skip_serializing_if = "Option::is_none")]
-            #[cfg_attr(test, ts(optional))]
             dir: Option<String>,
         },
         Plugin {
             ids: Vec<String>,
             scope: String,
             #[serde(default, skip_serializing_if = "Option::is_none")]
-            #[cfg_attr(test, ts(optional))]
             dir: Option<String>,
         },
     }
@@ -257,16 +241,12 @@ dto! {
     pub struct ExtProjectToggleRequest {
         pub dir: String,
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        #[cfg_attr(test, ts(optional))]
         pub kind: Option<String>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        #[cfg_attr(test, ts(optional))]
         pub name: Option<String>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        #[cfg_attr(test, ts(optional))]
         pub enabled: Option<bool>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        #[cfg_attr(test, ts(optional))]
         pub changes: Option<Vec<ExtProjectChange>>,
     }
 }

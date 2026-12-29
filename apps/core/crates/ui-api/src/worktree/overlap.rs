@@ -26,7 +26,6 @@ dto! {
 
 dto! {
     #[derive(Default)]
-    #[cfg_attr(test, ts(optional_fields))]
     pub struct SweepReq {
         pub op: String,
         #[serde(skip_serializing_if = "Option::is_none")]
@@ -111,7 +110,6 @@ dto! {
 }
 
 dto! {
-    #[cfg_attr(test, ts(optional_fields))]
     pub struct SweepResultRow {
         pub path: String,
         pub removed: bool,

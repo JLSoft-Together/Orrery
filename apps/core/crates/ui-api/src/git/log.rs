@@ -23,15 +23,12 @@ dto! {
         pub branch: Option<String>,
         pub not_ref: Option<String>,
         pub author: Option<String>,
-        #[cfg_attr(test, ts(type = "number | null"))]
         pub since: Option<i64>,
-        #[cfg_attr(test, ts(type = "number | null"))]
         pub until: Option<i64>,
         pub text: Option<String>,
         pub regex: bool,
         pub match_case: bool,
         pub paths: Vec<String>,
-        #[cfg_attr(test, ts(type = "number"))]
         pub skip: u64,
     }
 }
@@ -55,7 +52,6 @@ dto! {
 dto! {
     #[derive(Default)]
     #[serde(rename_all = "camelCase")]
-    #[cfg_attr(test, ts(optional_fields))]
     pub struct LogDiffReq {
         pub root: String,
         pub hash: String,
@@ -70,7 +66,6 @@ dto! {
 dto! {
     #[derive(Default)]
     #[serde(rename_all = "camelCase")]
-    #[cfg_attr(test, ts(optional_fields))]
     pub struct LogImageReq {
         pub root: String,
         pub hash: String,
@@ -99,9 +94,7 @@ dto! {
         pub name: String,
         pub hash: String,
         pub upstream: Option<String>,
-        #[cfg_attr(test, ts(type = "number"))]
         pub ahead: i64,
-        #[cfg_attr(test, ts(type = "number"))]
         pub behind: i64,
         pub gone: bool,
     }
@@ -139,7 +132,6 @@ dto! {
         pub parents: Vec<String>,
         pub author: String,
         pub email: String,
-        #[cfg_attr(test, ts(type = "number"))]
         pub time: i64,
         pub refs: String,
         pub subject: String,
@@ -147,30 +139,25 @@ dto! {
 }
 
 dto! {
-    #[cfg_attr(test, ts(optional_fields))]
     pub struct LogPage {
         pub ok: bool,
         pub commits: Vec<LogCommit>,
         pub more: bool,
         #[serde(skip_serializing_if = "Option::is_none")]
-        #[cfg_attr(test, ts(type = "number"))]
         pub injected: Option<u64>,
     }
 }
 
 dto! {
     #[serde(rename_all = "camelCase")]
-    #[cfg_attr(test, ts(optional_fields))]
     pub struct CommitFile {
         pub path: String,
         #[serde(skip_serializing_if = "Option::is_none")]
         pub orig_path: Option<String>,
         pub kind: String,
         #[serde(skip_serializing_if = "Option::is_none")]
-        #[cfg_attr(test, ts(type = "number"))]
         pub added: Option<i64>,
         #[serde(skip_serializing_if = "Option::is_none")]
-        #[cfg_attr(test, ts(type = "number"))]
         pub removed: Option<i64>,
         #[serde(skip_serializing_if = "Option::is_none")]
         pub binary: Option<bool>,
@@ -185,11 +172,9 @@ dto! {
         pub parents: Vec<String>,
         pub author: String,
         pub email: String,
-        #[cfg_attr(test, ts(type = "number"))]
         pub author_time: i64,
         pub committer: String,
         pub committer_email: String,
-        #[cfg_attr(test, ts(type = "number"))]
         pub commit_time: i64,
         pub message: String,
         pub files: Vec<CommitFile>,
@@ -207,7 +192,6 @@ dto! {
 dto! {
     pub struct BlameCommit {
         pub author: String,
-        #[cfg_attr(test, ts(type = "number"))]
         pub time: i64,
         pub summary: String,
     }

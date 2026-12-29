@@ -8,9 +8,7 @@ dto! {
         pub status: String,
         pub detail: String,
         pub file: Option<String>,
-        #[cfg_attr(test, ts(type = "number | null"))]
         pub line: Option<f64>,
-        #[cfg_attr(test, ts(type = "Record<string, string | number>"))]
         pub params: Map<String, Value>,
     }
 }
@@ -41,7 +39,6 @@ dto! {
         pub ok: bool,
         pub root: String,
         pub apps: Vec<PlanApp>,
-        #[cfg_attr(test, ts(type = "number"))]
         pub at: f64,
     }
 }
@@ -51,7 +48,6 @@ dto! {
     pub struct ReleaseStarted {
         pub ok: bool,
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        #[cfg_attr(test, ts(optional))]
         pub session_id: Option<String>,
     }
 }
@@ -60,7 +56,6 @@ dto! {
     pub struct EnvIssue {
         pub code: String,
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        #[cfg_attr(test, ts(optional))]
         pub detail: Option<String>,
     }
 }
@@ -78,7 +73,6 @@ dto! {
         pub ok: bool,
         pub error: StartError,
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        #[cfg_attr(test, ts(optional))]
         pub app: Option<PlanApp>,
     }
 }
@@ -96,9 +90,7 @@ dto! {
     pub struct InfoPrev {
         pub name: Option<String>,
         pub version_name: Option<String>,
-        #[cfg_attr(test, ts(type = "number | null"))]
         pub file_size: Option<f64>,
-        #[cfg_attr(test, ts(type = "number | null"))]
         pub at: Option<f64>,
     }
 }
@@ -110,14 +102,12 @@ dto! {
         pub path: String,
         pub name: String,
         pub kind: String,
-        #[cfg_attr(test, ts(type = "number"))]
         pub size: f64,
         pub sha256: Option<String>,
         pub application_id: Option<String>,
         pub version_name: Option<String>,
         pub version_code: Option<String>,
         pub prev: Option<InfoPrev>,
-        #[cfg_attr(test, ts(type = "number | null"))]
         pub delta: Option<f64>,
     }
 }
@@ -127,9 +117,7 @@ dto! {
         pub app: String,
         pub version: String,
         pub status: String,
-        #[cfg_attr(test, ts(type = "number"))]
         pub since: f64,
-        #[cfg_attr(test, ts(type = "number"))]
         pub at: f64,
         pub source: String,
     }

@@ -5,7 +5,6 @@ dto! {
         pub eco: String,
         pub name: String,
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        #[cfg_attr(test, ts(optional))]
         pub version: Option<String>,
     }
 }
@@ -14,7 +13,6 @@ dto! {
     pub struct LibsRequest {
         pub queries: Vec<LibsQuery>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        #[cfg_attr(test, ts(optional))]
         pub fresh: Option<bool>,
     }
 }
@@ -43,7 +41,6 @@ dto! {
         pub registry: String,
         pub stable: Option<String>,
         pub pre: Option<String>,
-        #[cfg_attr(test, ts(type = "number"))]
         pub checked_at: f64,
     }
 }
@@ -90,7 +87,6 @@ dto! {
         pub version: String,
         pub ok: bool,
         pub vulns: Vec<LibsVuln>,
-        #[cfg_attr(test, ts(type = "number"))]
         pub checked_at: f64,
     }
 }

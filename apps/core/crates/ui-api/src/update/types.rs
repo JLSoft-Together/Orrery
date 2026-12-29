@@ -3,7 +3,6 @@ use crate::git::fwd::dto;
 dto! {
     pub struct UpdateAsset {
         pub name: String,
-        #[cfg_attr(test, ts(type = "number"))]
         pub size: f64,
     }
 }
@@ -21,11 +20,8 @@ dto! {
 
 dto! {
     pub struct UpdateProgress {
-        #[cfg_attr(test, ts(type = "number"))]
         pub received: f64,
-        #[cfg_attr(test, ts(type = "number"))]
         pub total: f64,
-        #[cfg_attr(test, ts(type = "number"))]
         pub bps: f64,
     }
 }
@@ -38,7 +34,6 @@ dto! {
         pub can_download: bool,
         pub phase: String,
         pub release: Option<UpdateRelease>,
-        #[cfg_attr(test, ts(type = "number | null"))]
         pub checked_at: Option<f64>,
         pub progress: Option<UpdateProgress>,
         pub error: Option<String>,

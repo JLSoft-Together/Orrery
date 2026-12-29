@@ -37,7 +37,6 @@ dto! {
 
 dto! {
     #[derive(Default)]
-    #[cfg_attr(test, ts(optional_fields))]
     pub struct CpDiffReq {
         pub root: String,
         pub id: String,
@@ -59,7 +58,6 @@ dto! {
 dto! {
     #[derive(Default)]
     #[serde(rename_all = "camelCase")]
-    #[cfg_attr(test, ts(optional_fields))]
     pub struct CpRevertHunkReq {
         pub root: String,
         pub path: String,
@@ -80,7 +78,6 @@ dto! {
 
 dto! {
     #[derive(Default)]
-    #[cfg_attr(test, ts(optional_fields))]
     pub struct ChecklistReq {
         pub dir: String,
         #[serde(skip_serializing_if = "Option::is_none")]
@@ -106,7 +103,6 @@ json_req!(CpSetReq, CpTakeReq, CpDiffReq, CpFileDiffReq, CpRevertHunkReq, CpRest
 dto! {
     pub struct Checkpoint {
         pub id: String,
-        #[cfg_attr(test, ts(type = "number | null"))]
         pub at: Option<i64>,
         pub label: String,
     }
@@ -129,15 +125,12 @@ dto! {
 }
 
 dto! {
-    #[cfg_attr(test, ts(optional_fields))]
     pub struct CheckpointFile {
         pub path: String,
         pub status: String,
         #[serde(skip_serializing_if = "Option::is_none")]
-        #[cfg_attr(test, ts(type = "number"))]
         pub added: Option<i64>,
         #[serde(skip_serializing_if = "Option::is_none")]
-        #[cfg_attr(test, ts(type = "number"))]
         pub removed: Option<i64>,
     }
 }
@@ -152,7 +145,6 @@ dto! {
 
 dto! {
     #[serde(rename_all = "camelCase")]
-    #[cfg_attr(test, ts(optional_fields))]
     pub struct CpFileDiff {
         pub ok: bool,
         pub text: String,

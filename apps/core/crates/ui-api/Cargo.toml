@@ -11,6 +11,3 @@ core-vm = { path = "../core-vm" }
 host-core = { path = "../host-core" }
 serde = { workspace = true }
 serde_json = { workspace = true }
-
-[dev-dependencies]
-ts-rs = { version = "11", features = ["serde-json-impl"] }

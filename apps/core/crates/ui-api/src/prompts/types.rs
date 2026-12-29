@@ -10,7 +10,6 @@ dto! {
         pub title: String,
         pub body: String,
         pub scope: String,
-        #[cfg_attr(test, ts(type = "number"))]
         pub updated_at: u64,
     }
 }
@@ -18,16 +17,12 @@ dto! {
 dto! {
     pub struct PromptDraft {
         #[serde(default, skip_serializing_if = "Nullable::is_absent")]
-        #[cfg_attr(test, ts(optional, type = "string | null"))]
         pub id: Nullable<String>,
         #[serde(default, skip_serializing_if = "Nullable::is_absent")]
-        #[cfg_attr(test, ts(optional, type = "string | null"))]
         pub title: Nullable<String>,
         #[serde(default, skip_serializing_if = "Nullable::is_absent")]
-        #[cfg_attr(test, ts(optional, type = "string | null"))]
         pub body: Nullable<String>,
         #[serde(default, skip_serializing_if = "Nullable::is_absent")]
-        #[cfg_attr(test, ts(optional, type = "string | null"))]
         pub scope: Nullable<String>,
     }
 }
@@ -38,7 +33,6 @@ dto! {
         Upsert { item: PromptDraft },
         Delete {
             #[serde(default, skip_serializing_if = "Option::is_none")]
-            #[cfg_attr(test, ts(optional))]
             id: Option<String>,
         },
         Reorder { ids: Vec<String> },
@@ -56,25 +50,19 @@ dto! {
 dto! {
     pub struct PromptsOk {
         pub ok: bool,
-        #[cfg_attr(test, ts(type = "number"))]
         pub version: u64,
         pub items: Vec<PromptItem>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        #[cfg_attr(test, ts(optional))]
         pub recovered: Option<bool>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        #[cfg_attr(test, ts(optional))]
         pub id: Option<String>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        #[cfg_attr(test, ts(optional, type = "number"))]
         pub added: Option<u64>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        #[cfg_attr(test, ts(optional, type = "number"))]
         pub skipped: Option<u64>,
     }
 }
 
-#[cfg_attr(test, derive(ts_rs::TS), ts(export))]
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(untagged)]
 pub enum PromptsReply {
@@ -86,12 +74,10 @@ dto! {
     pub struct PromptsExported {
         pub ok: bool,
         pub file: String,
-        #[cfg_attr(test, ts(type = "number"))]
         pub count: u64,
     }
 }
 
-#[cfg_attr(test, derive(ts_rs::TS), ts(export))]
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(untagged)]
 pub enum PromptsExportReply {
@@ -106,7 +92,6 @@ dto! {
     }
 }
 
-#[cfg_attr(test, derive(ts_rs::TS), ts(export))]
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(untagged)]
 pub enum PromptsImportReply {

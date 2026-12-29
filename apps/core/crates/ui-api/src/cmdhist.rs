@@ -69,16 +69,12 @@ impl crate::wire::ToArgs for CmdHistRemoveReq {
     }
 }
 
-#[cfg_attr(test, derive(ts_rs::TS), ts(export))]
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct CmdHistEntry {
     pub cmd: String,
-    #[cfg_attr(test, ts(type = "number"))]
     pub code: i64,
-    #[cfg_attr(test, ts(type = "number"))]
     pub ms: u64,
-    #[cfg_attr(test, ts(type = "number"))]
     pub at: u64,
 }
 

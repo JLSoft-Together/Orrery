@@ -7,7 +7,6 @@ dto! {
         pub ok: bool,
         pub code: String,
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        #[cfg_attr(test, ts(optional))]
         pub detail: Option<String>,
     }
 }
@@ -25,13 +24,10 @@ dto! {
     pub struct LayoutBundleStatus {
         pub state: String,
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        #[cfg_attr(test, ts(optional))]
         pub pct: Option<f64>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        #[cfg_attr(test, ts(optional))]
         pub dir: Option<String>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        #[cfg_attr(test, ts(optional))]
         pub code: Option<String>,
     }
 }
@@ -41,16 +37,12 @@ dto! {
     pub struct LayoutJdk {
         pub ok: bool,
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        #[cfg_attr(test, ts(optional))]
         pub home: Option<String>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        #[cfg_attr(test, ts(optional))]
         pub version: Option<u32>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        #[cfg_attr(test, ts(optional))]
         pub code: Option<String>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        #[cfg_attr(test, ts(optional))]
         pub detail: Option<String>,
     }
 }
@@ -74,9 +66,7 @@ dto! {
         pub installed: bool,
         pub version: Option<String>,
         pub pinned_version: Option<String>,
-        #[cfg_attr(test, ts(type = "number"))]
         pub size_bytes: f64,
-        #[cfg_attr(test, ts(type = "number"))]
         pub download_bytes: f64,
         pub bundle: LayoutBundleStatus,
     }
@@ -88,7 +78,6 @@ dto! {
         pub ok: bool,
         pub status: LayoutInstallStatus,
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        #[cfg_attr(test, ts(optional))]
         pub code: Option<String>,
     }
 }
@@ -104,21 +93,15 @@ dto! {
     #[serde(rename_all = "camelCase")]
     pub struct LayoutRenderOk {
         pub ok: bool,
-        #[cfg_attr(test, ts(type = "number"))]
         pub width: f64,
-        #[cfg_attr(test, ts(type = "number"))]
         pub height: f64,
-        #[cfg_attr(test, ts(type = "unknown"))]
         pub view_tree: Value,
-        #[cfg_attr(test, ts(type = "Array<unknown>"))]
         pub diagnostics: Vec<Value>,
-        #[cfg_attr(test, ts(type = "number"))]
         pub render_ms: f64,
         pub framework_only: bool,
         pub builtin_libs: bool,
         pub source_only: bool,
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        #[cfg_attr(test, ts(type = "number", optional))]
         pub prebuilt_at: Option<f64>,
         pub png_url: Option<String>,
         pub cached: bool,
@@ -139,20 +122,15 @@ dto! {
         pub ok: bool,
         pub kind: String,
         pub png_url: Option<String>,
-        #[cfg_attr(test, ts(type = "number"))]
         pub width: f64,
-        #[cfg_attr(test, ts(type = "number"))]
         pub height: f64,
         pub swatches: Option<Vec<DrawableSwatch>>,
-        #[cfg_attr(test, ts(type = "Array<unknown>"))]
         pub diagnostics: Vec<Value>,
-        #[cfg_attr(test, ts(type = "number"))]
         pub render_ms: f64,
         pub framework_only: bool,
         pub builtin_libs: bool,
         pub source_only: bool,
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        #[cfg_attr(test, ts(type = "number", optional))]
         pub prebuilt_at: Option<f64>,
     }
 }
@@ -180,25 +158,18 @@ dto! {
     pub struct LayoutModelState {
         pub state: String,
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        #[cfg_attr(test, ts(type = "number", optional))]
         pub at: Option<f64>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        #[cfg_attr(test, ts(type = "number", optional))]
         pub res_count: Option<f64>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        #[cfg_attr(test, ts(type = "number", optional))]
         pub classpath_count: Option<f64>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        #[cfg_attr(test, ts(type = "number", optional))]
         pub warnings: Option<f64>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        #[cfg_attr(test, ts(type = "number", optional))]
         pub since: Option<f64>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        #[cfg_attr(test, ts(optional))]
         pub code: Option<String>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        #[cfg_attr(test, ts(optional))]
         pub detail: Option<String>,
     }
 }
@@ -208,17 +179,13 @@ dto! {
     pub struct LayoutModelInfo {
         pub target: Option<LayoutTarget>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        #[cfg_attr(test, ts(optional))]
         pub reason: Option<String>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        #[cfg_attr(test, ts(optional))]
         pub library: Option<LayoutLibrary>,
         pub state: LayoutModelState,
         pub has_model: bool,
-        #[cfg_attr(test, ts(type = "Array<unknown>"))]
         pub themes: Vec<Value>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        #[cfg_attr(test, ts(optional))]
         pub code_changed: Option<bool>,
     }
 }
@@ -227,7 +194,6 @@ dto! {
     #[serde(rename_all = "camelCase")]
     pub struct LayoutsSaveOk {
         pub ok: bool,
-        #[cfg_attr(test, ts(type = "unknown"))]
         pub layout: Value,
     }
 }
@@ -258,10 +224,8 @@ dto! {
         pub label: String,
         pub call: String,
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        #[cfg_attr(test, ts(optional))]
         pub kind: Option<String>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        #[cfg_attr(test, ts(optional))]
         pub skipped: Option<String>,
     }
 }
@@ -291,13 +255,10 @@ dto! {
     pub struct FwpError {
         pub code: String,
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        #[cfg_attr(test, ts(optional))]
         pub detail: Option<String>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        #[cfg_attr(test, ts(optional))]
         pub build: Option<FwpBuildError>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        #[cfg_attr(test, ts(optional))]
         pub entry: Option<String>,
     }
 }

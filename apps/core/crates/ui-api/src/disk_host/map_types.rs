@@ -21,10 +21,8 @@ dto! {
         pub indexed: bool,
         pub roots: Vec<String>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        #[cfg_attr(test, ts(optional))]
         pub scanned_at: Option<f64>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        #[cfg_attr(test, ts(optional))]
         pub entries: Option<f64>,
     }
 }
@@ -33,7 +31,6 @@ dto! {
     pub struct DiskStarted {
         pub started: bool,
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        #[cfg_attr(test, ts(optional))]
         pub error: Option<String>,
     }
 }
@@ -46,10 +43,8 @@ dto! {
         pub dir: bool,
         pub mtime: f64,
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        #[cfg_attr(test, ts(optional))]
         pub cloud: Option<bool>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        #[cfg_attr(test, ts(optional))]
         pub kind: Option<String>,
     }
 }
@@ -92,7 +87,6 @@ dto! {
         pub freed: f64,
         pub permanent: bool,
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        #[cfg_attr(test, ts(optional))]
         pub cancelled: Option<bool>,
     }
 }

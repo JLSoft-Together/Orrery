@@ -33,7 +33,6 @@ impl Default for PathsArg {
 
 dto! {
     #[derive(Default)]
-    #[cfg_attr(test, ts(optional_fields))]
     pub struct StageReq {
         pub root: String,
         pub paths: PathsArg,
@@ -62,7 +61,6 @@ dto! {
 
 dto! {
     #[derive(Default)]
-    #[cfg_attr(test, ts(optional_fields))]
     pub struct StashReq {
         pub root: String,
         pub op: String,
@@ -105,9 +103,7 @@ dto! {
 dto! {
     pub struct StashEntry {
         pub hash: String,
-        #[cfg_attr(test, ts(type = "number"))]
         pub index: i64,
-        #[cfg_attr(test, ts(type = "number"))]
         pub time: i64,
         pub untracked: bool,
         pub branch: String,
@@ -125,7 +121,6 @@ dto! {
 
 dto! {
     #[serde(deny_unknown_fields)]
-    #[cfg_attr(test, ts(optional_fields))]
     pub struct StashDone {
         pub ok: bool,
         #[serde(skip_serializing_if = "Option::is_none")]

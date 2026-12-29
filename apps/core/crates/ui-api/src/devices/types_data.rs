@@ -7,11 +7,9 @@ dto! {
     pub struct DevFsEntry {
         pub name: String,
         pub kind: String,
-        #[cfg_attr(test, ts(type = "number | null"))]
         pub size: Option<f64>,
         pub modified: Option<String>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        #[cfg_attr(test, ts(optional))]
         pub target: Option<String>,
     }
 }
@@ -97,7 +95,6 @@ dto! {
     #[serde(rename_all = "camelCase")]
     pub struct PerfSample {
         pub id: String,
-        #[cfg_attr(test, ts(type = "number"))]
         pub at: f64,
         pub pkg: String,
         pub device: String,
@@ -106,7 +103,6 @@ dto! {
         pub memory: Option<PerfMemory>,
         pub cold_start: Option<PerfColdStart>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        #[cfg_attr(test, ts(type = "number", optional))]
         pub since_reset_ms: Option<f64>,
     }
 }
@@ -137,7 +133,6 @@ dto! {
     #[serde(rename_all = "camelCase")]
     pub struct PerfResetOk {
         pub ok: bool,
-        #[cfg_attr(test, ts(type = "number"))]
         pub at: f64,
     }
 }
@@ -148,10 +143,8 @@ dto! {
     #[serde(rename_all = "camelCase")]
     pub struct AppDataFile {
         pub name: String,
-        #[cfg_attr(test, ts(type = "number | null"))]
         pub size: Option<f64>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        #[cfg_attr(test, ts(optional))]
         pub wal: Option<bool>,
     }
 }
@@ -176,7 +169,6 @@ dto! {
         #[serde(rename = "type")]
         pub table_type: String,
         pub sql: String,
-        #[cfg_attr(test, ts(type = "number | null"))]
         pub rows: Option<f64>,
     }
 }
@@ -187,7 +179,6 @@ dto! {
         pub ok: bool,
         pub handle: String,
         pub name: String,
-        #[cfg_attr(test, ts(type = "number"))]
         pub size: f64,
         pub tables: Vec<AppDbTable>,
         pub wal: String,
@@ -202,9 +193,7 @@ dto! {
     pub struct AppDbRowsOk {
         pub ok: bool,
         pub columns: Vec<String>,
-        #[cfg_attr(test, ts(type = "Array<Array<string | number | null | { blob: number }>>"))]
         pub rows: Vec<Vec<Value>>,
-        #[cfg_attr(test, ts(type = "number | null"))]
         pub total: Option<f64>,
         pub truncated: bool,
     }
@@ -218,7 +207,6 @@ dto! {
         pub key: String,
         #[serde(rename = "type")]
         pub pref_type: String,
-        #[cfg_attr(test, ts(type = "string | Array<string>"))]
         pub value: Value,
     }
 }
@@ -243,7 +231,6 @@ dto! {
         pub name: String,
         pub in_dir: String,
         pub files: u32,
-        #[cfg_attr(test, ts(type = "number"))]
         pub bytes: f64,
         pub skipped: u32,
     }
@@ -257,7 +244,6 @@ dto! {
         pub ok: bool,
         pub pkg: String,
         pub files: u32,
-        #[cfg_attr(test, ts(type = "number"))]
         pub bytes: f64,
     }
 }

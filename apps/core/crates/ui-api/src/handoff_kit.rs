@@ -13,9 +13,7 @@ dto! {
     #[serde(rename_all = "camelCase")]
     pub struct HandoffItem {
         pub name: String,
-        #[cfg_attr(test, ts(type = "number"))]
         pub modified_at: f64,
-        #[cfg_attr(test, ts(type = "number"))]
         pub bytes: f64,
     }
 }
@@ -24,7 +22,6 @@ dto! {
     pub struct HandoffPreview {
         pub ok: bool,
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        #[cfg_attr(test, ts(optional))]
         pub lines: Option<Vec<String>>,
     }
 }
@@ -49,9 +46,7 @@ dto! {
 
 dto! {
     pub struct ErrorSeenHit {
-        #[cfg_attr(test, ts(type = "number"))]
         pub count: i64,
-        #[cfg_attr(test, ts(type = "number | null"))]
         pub prev: Option<i64>,
     }
 }

@@ -6,7 +6,6 @@ dto! {
     pub struct EnvIssue {
         pub code: String,
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        #[cfg_attr(test, ts(optional))]
         pub detail: Option<String>,
     }
 }
@@ -32,7 +31,6 @@ dto! {
     pub struct RunDone {
         pub ok: bool,
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        #[cfg_attr(test, ts(optional))]
         pub session_id: Option<String>,
     }
 }
@@ -151,7 +149,6 @@ dto! {
         pub needs_pub_get: bool,
         pub fvm: Option<String>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        #[cfg_attr(test, ts(optional))]
         pub example: Option<String>,
     }
 }
@@ -193,7 +190,6 @@ dto! {
     pub struct RunDetectResult {
         pub root: String,
         pub projects: Vec<RunProject>,
-        #[cfg_attr(test, ts(type = "number"))]
         pub at: f64,
     }
 }
@@ -222,7 +218,6 @@ dto! {
         pub gradlew: bool,
         pub issues: Vec<EnvIssue>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        #[cfg_attr(test, ts(optional))]
         pub jdk_note: Option<String>,
     }
 }
@@ -241,7 +236,6 @@ dto! {
         pub status: String,
         pub text: String,
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        #[cfg_attr(test, ts(optional))]
         pub issue: Option<EnvIssue>,
     }
 }
@@ -262,7 +256,6 @@ dto! {
         pub kind: String,
         pub checks: Vec<ToolchainCheck>,
         pub error: Option<EnvIssue>,
-        #[cfg_attr(test, ts(type = "number"))]
         pub at: f64,
     }
 }
@@ -292,7 +285,6 @@ dto! {
     #[serde(rename_all = "camelCase")]
     pub struct ApkMeta {
         pub path: String,
-        #[cfg_attr(test, ts(type = "number"))]
         pub size: f64,
         pub application_id: String,
         pub variant: String,
@@ -312,9 +304,7 @@ dto! {
         pub device_name: Option<String>,
         pub mode: Option<String>,
         pub state: String,
-        #[cfg_attr(test, ts(type = "number"))]
         pub started_at: f64,
-        #[cfg_attr(test, ts(type = "number | null"))]
         pub ended_at: Option<f64>,
         pub app_id: Option<String>,
         pub vm_service_uri: Option<String>,
@@ -322,7 +312,6 @@ dto! {
         pub failure: Option<EnvIssue>,
         pub progress: Option<String>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        #[cfg_attr(test, ts(optional))]
         pub apk: Option<ApkMeta>,
     }
 }
@@ -335,19 +324,14 @@ dto! {
         pub target: String,
         pub config: String,
         pub device: Option<String>,
-        #[cfg_attr(test, ts(type = "number"))]
         pub start: f64,
-        #[cfg_attr(test, ts(type = "number | null"))]
         pub end: Option<f64>,
         pub exit_code: Option<i32>,
-        #[cfg_attr(test, ts(type = "number"))]
         pub lines: f64,
-        #[cfg_attr(test, ts(type = "number"))]
         pub bytes: f64,
         pub pinned: bool,
         pub truncated: bool,
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        #[cfg_attr(test, ts(optional))]
         pub interrupted: Option<bool>,
     }
 }
@@ -358,12 +342,9 @@ dto! {
         pub stream: String,
         pub text: String,
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        #[cfg_attr(test, ts(optional))]
         pub level: Option<String>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        #[cfg_attr(test, ts(optional))]
         pub tag: Option<String>,
-        #[cfg_attr(test, ts(type = "number"))]
         pub at: f64,
     }
 }
@@ -372,9 +353,7 @@ dto! {
     #[serde(rename_all = "camelCase")]
     pub struct RunHistoryPage {
         pub id: String,
-        #[cfg_attr(test, ts(type = "number"))]
         pub offset: f64,
-        #[cfg_attr(test, ts(type = "number"))]
         pub total: f64,
         pub lines: Vec<RunLogLine>,
     }

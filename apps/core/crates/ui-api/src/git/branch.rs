@@ -39,7 +39,6 @@ dto! {
 dto! {
     #[derive(Default)]
     #[serde(rename_all = "camelCase")]
-    #[cfg_attr(test, ts(optional_fields))]
     pub struct PushPreviewReq {
         pub root: String,
         #[serde(rename = "ref")]
@@ -63,7 +62,6 @@ dto! {
         pub set_upstream: bool,
         pub scan: bool,
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        #[cfg_attr(test, ts(optional))]
         pub head: Option<String>,
     }
 }
@@ -87,7 +85,6 @@ dto! {
 json_req!(BranchCreateReq, BranchRefReq, PushPreviewReq, PushReq, RepoAccountReq, RepoAccountSetReq);
 
 dto! {
-    #[cfg_attr(test, ts(optional_fields))]
     pub struct BranchOk {
         pub ok: bool,
         #[serde(skip_serializing_if = "Option::is_none")]

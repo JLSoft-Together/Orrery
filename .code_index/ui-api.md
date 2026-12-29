@@ -29,8 +29,6 @@ Khung API có type thay kênh `ccm:*` (SPEC-02 mục A). WP-02.1 dựng khung + 
 - 28 kênh files + tools (desk) typed theo kiểu bọc: Req typed, handler cũ vẫn là chủ logic, kết quả `Value` ép sang Resp. 19 kênh shell của domain files (`files_ipc` 8, `preview_ipc` 10) và `ccm:chat` (1) còn `legacy`: cần Tauri `AppHandle`, chờ chuyển vào `host-core`.
 - `obj_req!`: field vắng không gửi xuống handler cũ (http `body: null` khác vắng); giá trị sai kiểu thành vắng, handler cũ trả `denied` / `Null` như cũ.
 
-- ts-rs là dev-dependency, derive qua `#[cfg_attr(test, derive(ts_rs::TS), ts(export))]`: không tốn gì ở runtime. Type mới đi qua ranh giới UI thêm dòng này; `u64` / `i64` / `serde_json::Number` phải `ts(type = "number")` (ts-rs mặc định `bigint`); field `skip_serializing_if` thêm `ts(optional)`. Từ 2026-12-30 không còn script sinh type TS; derive này chỉ còn chạy trong test.
-- `cargo test -p ui-api` không có `TS_RS_EXPORT_DIR` ghi vào `ui-api/bindings/` (đã `.gitignore`), bỏ qua.
 
 - `detail` của `UiError` đi qua `scrub`: path tuyệt đối thành `<path>`, `KEY=value` thành `KEY=<redacted>`, max 200 ký tự. Dùng `with_detail` / `invalid` / `failed`, không gán field tay.
 - `LegacyShape::Plain`: lỗi thành `DeskError::Failed(<code>)`; `OkError`: `{"ok": false, "error": <code>}` (hình dạng cũ ở `preview/ipc_git.rs`).

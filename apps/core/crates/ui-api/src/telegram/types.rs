@@ -3,7 +3,6 @@ use crate::git::fwd::dto;
 dto! {
     #[serde(rename_all = "camelCase")]
     pub struct TelegramOwner {
-        #[cfg_attr(test, ts(type = "number"))]
         pub id: f64,
         pub name: String,
     }
@@ -12,7 +11,6 @@ dto! {
 dto! {
     #[serde(rename_all = "camelCase")]
     pub struct TelegramMember {
-        #[cfg_attr(test, ts(type = "number"))]
         pub id: f64,
         pub name: String,
         pub level: String,
@@ -22,10 +20,8 @@ dto! {
 dto! {
     #[serde(rename_all = "camelCase")]
     pub struct TelegramStrangerSeen {
-        #[cfg_attr(test, ts(type = "number"))]
         pub id: f64,
         pub name: String,
-        #[cfg_attr(test, ts(type = "number"))]
         pub at: f64,
         pub chat: String,
     }
@@ -37,19 +33,14 @@ dto! {
         pub project: String,
         pub label: String,
         pub chat_id: String,
-        #[cfg_attr(test, ts(type = "number | null"))]
         pub thread_id: Option<f64>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        #[cfg_attr(test, ts(optional))]
         pub r#where: Option<String>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        #[cfg_attr(test, ts(optional))]
         pub broken: Option<bool>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        #[cfg_attr(test, ts(optional, type = "number"))]
         pub last_sent_at: Option<f64>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        #[cfg_attr(test, ts(optional))]
         pub last_error: Option<String>,
     }
 }
@@ -61,22 +52,16 @@ dto! {
         pub name: String,
         pub project: String,
         pub chat_id: String,
-        #[cfg_attr(test, ts(type = "number | null"))]
         pub thread_id: Option<f64>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        #[cfg_attr(test, ts(optional))]
         pub keep: Option<bool>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        #[cfg_attr(test, ts(optional))]
         pub r#where: Option<String>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        #[cfg_attr(test, ts(optional))]
         pub broken: Option<bool>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        #[cfg_attr(test, ts(optional, type = "number"))]
         pub last_sent_at: Option<f64>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        #[cfg_attr(test, ts(optional))]
         pub last_error: Option<String>,
     }
 }
@@ -84,15 +69,10 @@ dto! {
 dto! {
     #[serde(rename_all = "camelCase")]
     pub struct TelegramHealth {
-        #[cfg_attr(test, ts(type = "number | null"))]
         pub last_sent_at: Option<f64>,
-        #[cfg_attr(test, ts(type = "number | null"))]
         pub last_received_at: Option<f64>,
-        #[cfg_attr(test, ts(type = "number | null"))]
         pub last_poll_at: Option<f64>,
-        #[cfg_attr(test, ts(type = "number"))]
         pub sent_today: f64,
-        #[cfg_attr(test, ts(type = "number"))]
         pub errors_today: f64,
     }
 }
@@ -101,7 +81,6 @@ dto! {
     #[serde(rename_all = "camelCase")]
     pub struct TelegramBigFiles {
         pub enabled: bool,
-        #[cfg_attr(test, ts(type = "number | null"))]
         pub api_id: Option<f64>,
         pub has_hash: bool,
     }
@@ -136,7 +115,6 @@ dto! {
     #[serde(rename_all = "camelCase")]
     pub struct TelegramBrief {
         pub morning: bool,
-        #[cfg_attr(test, ts(type = "number"))]
         pub hours: i64,
     }
 }
@@ -156,9 +134,7 @@ dto! {
         pub receiving: bool,
         pub owner: Option<TelegramOwner>,
         pub pair_code: Option<String>,
-        #[cfg_attr(test, ts(type = "number | null"))]
         pub pair_until: Option<f64>,
-        #[cfg_attr(test, ts(type = "number"))]
         pub ignored: f64,
         pub receive_installed: bool,
         pub enabled: bool,
@@ -168,7 +144,6 @@ dto! {
         pub include_reply: bool,
         pub digest: bool,
         pub waiting: bool,
-        #[cfg_attr(test, ts(type = "number"))]
         pub done_minutes: f64,
         pub routes: Vec<TelegramRoute>,
         pub command_installed: bool,
@@ -194,7 +169,6 @@ dto! {
 dto! {
     #[serde(rename_all = "camelCase")]
     pub struct TelegramTopic {
-        #[cfg_attr(test, ts(type = "number"))]
         pub thread_id: f64,
         pub name: String,
     }

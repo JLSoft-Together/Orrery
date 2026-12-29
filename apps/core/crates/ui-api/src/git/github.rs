@@ -20,7 +20,6 @@ text_req!(AccountAddReq(token), AccountRemoveReq(id), AccountDefaultReq(id));
 
 dto! {
     #[serde(tag = "op", rename_all = "camelCase")]
-    #[cfg_attr(test, ts(optional_fields))]
     pub enum GhPrReq {
         Find {
             root: String,
@@ -49,7 +48,6 @@ dto! {
             root: String,
             #[serde(default, skip_serializing_if = "Option::is_none")]
             remote: Option<String>,
-            #[cfg_attr(test, ts(type = "number"))]
             number: u64,
             method: String,
             sha: String,
@@ -73,7 +71,6 @@ dto! {
 
 dto! {
     #[serde(tag = "op", rename_all = "camelCase")]
-    #[cfg_attr(test, ts(optional_fields))]
     pub enum GhCiReq {
         Status {
             root: String,
@@ -86,10 +83,8 @@ dto! {
             root: String,
             #[serde(default, skip_serializing_if = "Option::is_none")]
             remote: Option<String>,
-            #[cfg_attr(test, ts(type = "number"))]
             job_id: u64,
             #[serde(default, skip_serializing_if = "Option::is_none")]
-            #[cfg_attr(test, ts(type = "number"))]
             lines: Option<u64>,
         },
         Watch {
@@ -99,7 +94,6 @@ dto! {
             branch: String,
             sha: String,
             #[serde(default, skip_serializing_if = "Option::is_none")]
-            #[cfg_attr(test, ts(type = "number"))]
             pr: Option<u64>,
         },
         Unwatch {
@@ -117,7 +111,6 @@ dto! {
         pub op: String,
         pub root: String,
         #[serde(skip_serializing_if = "Option::is_none")]
-        #[cfg_attr(test, ts(type = "number", optional))]
         pub number: Option<u64>,
     }
 }
@@ -146,7 +139,6 @@ tagged_req!(GhPrReq, GhCiReq);
 dto! {
     #[serde(rename_all = "camelCase")]
     pub struct GhPr {
-        #[cfg_attr(test, ts(type = "number"))]
         pub number: u64,
         pub title: String,
         pub url: String,
@@ -194,10 +186,8 @@ dto! {
         pub sha: Option<String>,
         pub branch_deleted: bool,
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        #[cfg_attr(test, ts(optional))]
         pub delete_error: Option<GitFail>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        #[cfg_attr(test, ts(optional))]
         pub watch: Option<String>,
     }
 }
@@ -228,7 +218,6 @@ dto! {
         pub name: Option<String>,
         pub state: String,
         pub url: Option<String>,
-        #[cfg_attr(test, ts(type = "number | null"))]
         pub job_id: Option<u64>,
         pub started_at: Option<String>,
         pub completed_at: Option<String>,
@@ -240,7 +229,6 @@ dto! {
         pub root: String,
         pub branch: String,
         pub sha: String,
-        #[cfg_attr(test, ts(type = "number | null"))]
         pub pr: Option<u64>,
         pub since: f64,
     }
@@ -303,7 +291,6 @@ dto! {
 
 dto! {
     pub struct GhIssueRow {
-        #[cfg_attr(test, ts(type = "number"))]
         pub number: u64,
         pub title: String,
         pub labels: Vec<String>,
@@ -316,7 +303,6 @@ dto! {
 
 dto! {
     pub struct GhIssue {
-        #[cfg_attr(test, ts(type = "number"))]
         pub number: u64,
         pub title: String,
         pub body: String,
@@ -359,7 +345,6 @@ dto! {
         pub login: String,
         pub name: Option<String>,
         pub scopes: Option<Vec<String>>,
-        #[cfg_attr(test, ts(type = "number"))]
         pub added_at: i64,
         pub is_default: bool,
     }

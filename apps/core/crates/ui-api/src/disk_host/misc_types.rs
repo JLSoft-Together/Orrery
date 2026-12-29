@@ -36,10 +36,8 @@ dto! {
     pub struct DiskAppsOutcome {
         pub ok: bool,
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        #[cfg_attr(test, ts(optional))]
         pub error: Option<String>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        #[cfg_attr(test, ts(optional))]
         pub mode: Option<String>,
     }
 }
@@ -94,10 +92,8 @@ dto! {
         pub ok: bool,
         pub killed: f64,
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        #[cfg_attr(test, ts(optional))]
         pub error: Option<String>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        #[cfg_attr(test, ts(optional))]
         pub lock: Option<String>,
     }
 }

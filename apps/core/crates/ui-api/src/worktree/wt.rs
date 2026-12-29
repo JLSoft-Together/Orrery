@@ -50,7 +50,6 @@ pub const WT_UNDO_EXPIRED: &str = "expired";
 
 dto! {
     #[derive(Default)]
-    #[cfg_attr(test, ts(optional_fields))]
     pub struct WtTakeReq {
         pub dir: String,
         pub from: String,
@@ -70,7 +69,6 @@ dto! {
 
 dto! {
     #[derive(Default)]
-    #[cfg_attr(test, ts(optional_fields))]
     pub struct WtMergeReq {
         pub dir: String,
         pub branch: String,
@@ -111,15 +109,10 @@ dto! {
         pub ok: bool,
         pub base: String,
         pub branch: String,
-        #[cfg_attr(test, ts(type = "number | null"))]
         pub ahead: Option<i64>,
-        #[cfg_attr(test, ts(type = "number | null"))]
         pub behind: Option<i64>,
-        #[cfg_attr(test, ts(type = "number"))]
         pub files: i64,
-        #[cfg_attr(test, ts(type = "number"))]
         pub added: i64,
-        #[cfg_attr(test, ts(type = "number"))]
         pub removed: i64,
         pub merged: bool,
     }
@@ -129,9 +122,7 @@ dto! {
     pub struct WtBetweenFile {
         pub path: String,
         pub status: String,
-        #[cfg_attr(test, ts(type = "number"))]
         pub added: i64,
-        #[cfg_attr(test, ts(type = "number"))]
         pub removed: i64,
         pub binary: bool,
     }
@@ -157,7 +148,6 @@ dto! {
 }
 
 dto! {
-    #[cfg_attr(test, ts(optional_fields))]
     #[serde(rename_all = "camelCase")]
     pub struct WtTaken {
         pub ok: bool,
@@ -208,14 +198,12 @@ dto! {
 }
 
 dto! {
-    #[cfg_attr(test, ts(optional_fields))]
     pub struct WtCleanupDone {
         pub ok: bool,
         pub path: String,
         #[serde(skip_serializing_if = "Option::is_none")]
         pub cleanup: Option<Vec<String>>,
         #[serde(skip_serializing_if = "Option::is_none")]
-        #[cfg_attr(test, ts(type = "number"))]
         pub ran: Option<u64>,
     }
 }

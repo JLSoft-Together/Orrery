@@ -29,7 +29,6 @@ where
 macro_rules! dto {
     ($($item:item)*) => {
         $(
-            #[cfg_attr(test, derive(ts_rs::TS), ts(export))]
             #[derive(Debug, Clone, PartialEq, serde::Serialize, serde::Deserialize)]
             $item
         )*

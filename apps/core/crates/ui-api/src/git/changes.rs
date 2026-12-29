@@ -10,14 +10,13 @@ text_req!(ChangesStatusReq(dir), ChangesFileReq(path));
 dto! {
     #[serde(untagged)]
     pub enum DiffContext {
-        Lines(#[cfg_attr(test, ts(type = "number"))] u32),
+        Lines(u32),
         Mode(String),
     }
 }
 
 dto! {
     #[derive(Default)]
-    #[cfg_attr(test, ts(optional_fields))]
     pub struct DiffOpts {
         #[serde(skip_serializing_if = "Option::is_none")]
         pub context: Option<DiffContext>,
@@ -28,7 +27,6 @@ dto! {
 
 dto! {
     #[derive(Default)]
-    #[cfg_attr(test, ts(optional_fields))]
     pub struct ChangesDiffReq {
         pub root: String,
         pub path: String,
@@ -39,7 +37,6 @@ dto! {
 
 dto! {
     #[derive(Default)]
-    #[cfg_attr(test, ts(optional_fields))]
     pub struct ChangesDiscardReq {
         pub root: String,
         pub path: String,
@@ -60,7 +57,6 @@ json_req!(ChangesDiffReq, ChangesDiscardReq, ShowImageReq);
 
 dto! {
     #[serde(rename_all = "camelCase")]
-    #[cfg_attr(test, ts(optional_fields))]
     pub struct ChangeEntry {
         pub path: String,
         #[serde(skip_serializing_if = "Option::is_none")]
@@ -70,10 +66,8 @@ dto! {
         pub kind: String,
         pub staged: bool,
         #[serde(skip_serializing_if = "Option::is_none")]
-        #[cfg_attr(test, ts(type = "number"))]
         pub added: Option<i64>,
         #[serde(skip_serializing_if = "Option::is_none")]
-        #[cfg_attr(test, ts(type = "number"))]
         pub removed: Option<i64>,
         #[serde(skip_serializing_if = "Option::is_none")]
         pub binary: Option<bool>,
@@ -86,9 +80,7 @@ dto! {
         pub root: String,
         pub branch: Option<String>,
         pub upstream: Option<String>,
-        #[cfg_attr(test, ts(type = "number"))]
         pub ahead: i64,
-        #[cfg_attr(test, ts(type = "number"))]
         pub behind: i64,
         pub entries: Vec<ChangeEntry>,
         pub truncated: bool,
@@ -97,7 +89,6 @@ dto! {
 
 dto! {
     #[serde(rename_all = "camelCase")]
-    #[cfg_attr(test, ts(optional_fields))]
     pub struct ChangesDiff {
         pub ok: bool,
         pub path: String,
@@ -130,7 +121,6 @@ dto! {
         pub ok: bool,
         #[serde(rename = "dataUrl")]
         pub data_url: String,
-        #[cfg_attr(test, ts(type = "number"))]
         pub size: u64,
     }
 }

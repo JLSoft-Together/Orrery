@@ -26,7 +26,6 @@ impl FromArgs for AgentStatusWatchReq {
     }
 }
 
-#[cfg_attr(test, derive(ts_rs::TS), ts(export))]
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct CliVersions {

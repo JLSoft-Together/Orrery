@@ -5,7 +5,7 @@ Khung chung, bất biến: `ui-api.md`.
 
 | File | Nội dung |
 |---|---|
-| `apps/core/crates/ui-api/src/git/fwd.rs` | `bind::<Req, Resp>(desk, module, channel)` bắt handler cũ qua `core_desk::Caller::handler` TRƯỚC khi đăng ký typed đè lên cùng kênh (không nhân đôi state `Latest` / `Busy` / `CheckpointStore` / `GitHub` / emitter / host link); macro `dto!` (derive serde + ts-rs), `json_req!`, `text_req!`; `NoArgs`; dùng `wire::ToArgs` |
+| `apps/core/crates/ui-api/src/git/fwd.rs` | `bind::<Req, Resp>(desk, module, channel)` bắt handler cũ qua `core_desk::Caller::handler` TRƯỚC khi đăng ký typed đè lên cùng kênh (không nhân đôi state `Latest` / `Busy` / `CheckpointStore` / `GitHub` / emitter / host link); macro `dto!` (derive serde), `json_req!`, `text_req!`; `NoArgs`; dùng `wire::ToArgs` |
 | `apps/core/crates/ui-api/src/git/reply.rs` | `GitFail` (ok:false + error + detail / kept / permission / ran / path), `GitOk`, `SecretBlock`, macro `reply!` (enum untagged `Failed(GitFail)` / `Done(T)`) |
 | `apps/core/crates/ui-api/src/git/{changes,commit,log,branch,github}.rs` | 36 kênh `ccm:changes-*`, `ccm:git-*`, `ccm:log-*`, `ccm:gh-*` (module `previewGit` và `github`) |
 | `apps/core/crates/ui-api/src/worktree/{wt,overlap,checkpoint}.rs` | 20 kênh `ccm:wt-*`, `ccm:overlap-*`, `ccm:wt-sweep`, `ccm:checklist`, `ccm:cp-*` |

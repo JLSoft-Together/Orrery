@@ -25,7 +25,6 @@ dto! {
         pub label: String,
         pub ok: bool,
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        #[cfg_attr(test, ts(optional))]
         pub reason: Option<String>,
     }
 }
@@ -42,13 +41,10 @@ dto! {
         pub bytes: f64,
         pub undone: bool,
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        #[cfg_attr(test, ts(optional))]
         pub undone_at: Option<f64>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        #[cfg_attr(test, ts(optional))]
         pub restored: Option<f64>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        #[cfg_attr(test, ts(optional))]
         pub conflicts: Option<f64>,
     }
 }
@@ -68,7 +64,6 @@ dto! {
     pub struct OrganizeAddSource {
         pub state: OrganizeState,
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        #[cfg_attr(test, ts(optional))]
         pub reason: Option<String>,
     }
 }
@@ -90,7 +85,6 @@ dto! {
         pub mtime: f64,
         pub kind: String,
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        #[cfg_attr(test, ts(optional))]
         pub rule: Option<f64>,
     }
 }
@@ -103,7 +97,6 @@ dto! {
         pub items: Vec<OrganizePlanItem>,
         pub skipped: Vec<OrganizeSkip>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        #[cfg_attr(test, ts(optional))]
         pub error: Option<String>,
     }
 }
@@ -115,7 +108,6 @@ dto! {
         pub bytes: f64,
         pub failed: Vec<OrganizeSkip>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        #[cfg_attr(test, ts(optional))]
         pub error: Option<String>,
     }
 }
@@ -126,7 +118,6 @@ dto! {
         pub conflicts: Vec<OrganizeSkip>,
         pub dirs: f64,
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        #[cfg_attr(test, ts(optional))]
         pub error: Option<String>,
     }
 }
@@ -138,7 +129,6 @@ dto! {
         pub kind: String,
         pub state: String,
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        #[cfg_attr(test, ts(optional))]
         pub target: Option<String>,
     }
 }
@@ -148,7 +138,6 @@ dto! {
         pub indexed: bool,
         pub items: Vec<OrganizeJunkItem>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
-        #[cfg_attr(test, ts(optional))]
         pub truncated: Option<bool>,
     }
 }

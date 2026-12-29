@@ -28,7 +28,7 @@ pub fn tab_info(tab: &Tab, vm: &VmModel, cx: &App) -> TabInfo {
     let mut info = tab_info_raw(tab, vm, cx);
     if crate::vm::share::is_on(cx) {
         let named = matches!(&tab.kind, TabKind::Local(l) if l.name.is_some());
-        if named || matches!(&tab.kind, TabKind::Session(id) if vm.state_of(id).is_some_and(|(_, s)| s.terminal(id).is_some())) {
+        if named || tab.session().is_some_and(|id| vm.state_of(id).is_some_and(|(_, s)| s.terminal(id).is_some())) {
             info.label = crate::vm::share::HIDDEN.into();
         }
         info.project = info.project.map(|_| crate::vm::share::HIDDEN.to_owned());
@@ -39,6 +39,21 @@ pub fn tab_info(tab: &Tab, vm: &VmModel, cx: &App) -> TabInfo {
 }
 
 fn tab_info_raw(tab: &Tab, vm: &VmModel, cx: &App) -> TabInfo {
+    if let Some((m, term)) = tab.session().and_then(|id| vm.state_of(id).and_then(|(m, s)| s.terminal(id).map(|t| (m, t)))) {
+        let named = match &tab.kind {
+            TabKind::Local(l) => l.name.clone(),
+            _ => None,
+        };
+        return TabInfo {
+            label: named.unwrap_or_else(|| session_title(term)).into(),
+            status: Some(session_status(term)),
+            machine: (!m.is_local()).then(|| m.name.clone()),
+            project: term.cwd.as_deref().map(project_name),
+            branch: term.git_branch.clone(),
+            lead: Icon::Terminal,
+            changes: term.diff.as_ref().map(|d| d.files).filter(|n| *n > 0 && m.is_local() && term.cwd.is_some()),
+        };
+    }
     match &tab.kind {
         TabKind::Tool(tool) => {
             let (key, lead, path) = match tool {
@@ -59,18 +74,7 @@ fn tab_info_raw(tab: &Tab, vm: &VmModel, cx: &App) -> TabInfo {
             let project = l.cwd.as_deref().map(project_name).or_else(|| dirs::home_dir().map(|h| project_name(&h.to_string_lossy())));
             TabInfo { label, status: None, machine: None, project, branch: None, lead, changes: None }
         }
-        TabKind::Session(id) => match vm.state_of(id).and_then(|(m, s)| s.terminal(id).map(|t| (m, t))) {
-            Some((m, term)) => TabInfo {
-                label: session_title(term).into(),
-                status: Some(session_status(term)),
-                machine: (!m.is_local()).then(|| m.name.clone()),
-                project: term.cwd.as_deref().map(project_name),
-                branch: term.git_branch.clone(),
-                lead: Icon::Terminal,
-                changes: term.diff.as_ref().map(|d| d.files).filter(|n| *n > 0 && m.is_local() && term.cwd.is_some()),
-            },
-            None => TabInfo { label: t(cx, "ws.sessionGone"), status: Some(Status::Stale), machine: None, project: None, branch: None, lead: Icon::Terminal, changes: None },
-        },
+        TabKind::Session(_) => TabInfo { label: t(cx, "ws.sessionGone"), status: Some(Status::Stale), machine: None, project: None, branch: None, lead: Icon::Terminal, changes: None },
     }
 }
 
@@ -117,7 +121,7 @@ mod tests {
         });
         let vm = cx.new(|cx| VmModel::start(Box::new(FixtureSource::new()), false, cx));
         cx.run_until_parked();
-        let tab = Tab { id: TabId(1), kind: TabKind::Session("t-log".into()), mode: ViewMode::Terminal };
+        let tab = Tab::new(TabId(1), TabKind::Session("t-log".into()));
         let real = cx.update(|cx| tab_info(&tab, vm.read(cx), cx));
         assert_eq!(real.label.as_ref(), "Update changelog");
         assert_eq!(real.branch.as_deref(), Some("master"));
@@ -127,9 +131,9 @@ mod tests {
         assert_eq!(hidden.label.as_ref(), share::HIDDEN);
         assert_eq!(hidden.branch.as_deref(), Some(share::HIDDEN));
         assert_eq!(hidden.project.as_deref(), Some(share::HIDDEN));
-        let gone = Tab { id: TabId(3), kind: TabKind::Session("t-none".into()), mode: ViewMode::Terminal };
+        let gone = Tab::new(TabId(3), TabKind::Session("t-none".into()));
         assert_ne!(cx.update(|cx| tab_info(&gone, vm.read(cx), cx)).label.as_ref(), share::HIDDEN);
-        let changes = Tab { id: TabId(2), kind: TabKind::Tool(ToolTab::Changes { repo: "/work/secret-repo".into() }), mode: ViewMode::Terminal };
+        let changes = Tab::new(TabId(2), TabKind::Tool(ToolTab::Changes { repo: "/work/secret-repo".into() }));
         let info = cx.update(|cx| tab_info(&changes, vm.read(cx), cx));
         assert_eq!(info.project.as_deref(), Some(share::HIDDEN));
         cx.update(|cx| assert!(!share::toggle(cx)));

@@ -146,7 +146,7 @@ impl WorkspaceView {
 
     pub fn focus_project(&mut self, path: &str, window: &mut Window, cx: &mut Context<Self>) -> bool {
         let root = std::path::Path::new(path);
-        let hit = self.mru.iter().copied().find(|id| self.layout.tab(*id).and_then(|t| self.tab_root(&t.kind, cx)).is_some_and(|c| std::path::Path::new(&c).starts_with(root)));
+        let hit = self.mru.iter().copied().find(|id| self.layout.tab(*id).and_then(|t| self.hosted_cwd(t, cx).or_else(|| self.tab_root(&t.kind, cx))).is_some_and(|c| std::path::Path::new(&c).starts_with(root)));
         let Some(id) = hit else { return false };
         self.layout.activate(id);
         self.after_change(window, cx);

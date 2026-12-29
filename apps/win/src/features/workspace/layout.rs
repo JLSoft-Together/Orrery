@@ -59,6 +59,21 @@ pub struct Tab {
     pub id: TabId,
     pub kind: TabKind,
     pub mode: ViewMode,
+    pub hosted: Option<String>,
+}
+
+impl Tab {
+    pub fn new(id: TabId, kind: TabKind) -> Tab {
+        Tab { id, kind, mode: ViewMode::Terminal, hosted: None }
+    }
+
+    pub fn session(&self) -> Option<&str> {
+        match &self.kind {
+            TabKind::Session(id) => Some(id),
+            TabKind::Local(_) => self.hosted.as_deref(),
+            TabKind::Tool(_) => None,
+        }
+    }
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -109,7 +124,20 @@ impl Layout {
     }
 
     pub fn find_session(&self, session: &str) -> Option<(usize, usize)> {
-        self.groups.iter().enumerate().find_map(|(g, grp)| grp.tabs.iter().position(|t| t.kind == TabKind::Session(session.to_owned())).map(|i| (g, i)))
+        self.groups.iter().enumerate().find_map(|(g, grp)| grp.tabs.iter().position(|t| t.session() == Some(session)).map(|i| (g, i)))
+    }
+
+    pub fn session_tab(&self, session: &str) -> Option<TabId> {
+        self.groups.iter().flat_map(|g| &g.tabs).find(|t| matches!(&t.kind, TabKind::Session(s) if s == session)).map(|t| t.id)
+    }
+
+    pub fn set_hosted(&mut self, id: TabId, session: Option<String>) -> bool {
+        let Some(tab) = self.groups.iter_mut().flat_map(|g| &mut g.tabs).find(|t| t.id == id && t.hosted != session) else { return false };
+        if session.is_none() {
+            tab.mode = ViewMode::Terminal;
+        }
+        tab.hosted = session;
+        true
     }
 
     pub fn tab_ids(&self) -> impl Iterator<Item = TabId> + '_ {
@@ -118,7 +146,7 @@ impl Layout {
 
     pub(super) fn push_tab(&mut self, kind: TabKind) -> TabId {
         let id = self.new_id();
-        let tab = Tab { id, kind, mode: ViewMode::Terminal };
+        let tab = Tab::new(id, kind);
         if self.groups.is_empty() {
             self.groups.push(Group::column(vec![tab], 1.0));
             self.focused = 0;
@@ -177,7 +205,7 @@ impl Layout {
         }
         let id = self.new_id();
         let at = self.column_of(self.focused).end;
-        self.insert_column(at, Group::column(vec![Tab { id, kind, mode: ViewMode::Terminal }], weight));
+        self.insert_column(at, Group::column(vec![Tab::new(id, kind)], weight));
         Some(id)
     }
 

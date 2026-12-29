@@ -1,4 +1,4 @@
-use super::layout::{FIRST_GROUP_WEIGHT, Group, Layout, MIN_GROUP_FRAC, Tab, TabId, TabKind, ViewMode};
+use super::layout::{FIRST_GROUP_WEIGHT, Group, Layout, MIN_GROUP_FRAC, Tab, TabId, TabKind};
 use std::ops::Range;
 
 pub const EDGE_FRAC: f32 = 0.3;
@@ -144,7 +144,7 @@ impl Layout {
             return None;
         }
         let id = self.new_id();
-        self.insert_at(onto, side, Group::column(vec![Tab { id, kind, mode: ViewMode::Terminal }], 1.0));
+        self.insert_at(onto, side, Group::column(vec![Tab::new(id, kind)], 1.0));
         Some(id)
     }
 

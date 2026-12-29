@@ -17,7 +17,7 @@ impl WorkspaceView {
         if let TabKind::Tool(tool) = &tab.kind {
             return self.tool_for(tab.id, tool, window, cx).into_any_element();
         }
-        if let TabKind::Session(sid) = &tab.kind
+        if let Some(sid) = tab.session()
             && tab.mode == ViewMode::Chat
         {
             return self.chat_for(tab.id, sid, cx).into_any_element();

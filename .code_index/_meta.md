@@ -13,5 +13,6 @@
 - 2026-12-30 win: Shift + Enter trong `claude` gõ tay ở pane `cmd.exe` xuống dòng (nhận diện Claude khi thiếu `provider`, xem `win-term.md`); gửi comment diff liệt kê mọi session còn sống (`app/tools.rs::comment_targets`)
 - 2026-12-30 win: kéo tệp / thư mục từ cây Files thả vào pane agent thành `@path` (xem `win-term.md`)
 - 2026-12-30 win + mac: menu chuột phải cây Files có "Mở trong File Explorer" / "Mở trong Finder" (`files.entry.reveal`)
+- 2026-12-30 win: `claude` gõ tay trong pane shell biến tab đó thành session (không mở tab thứ hai); session mới vào đúng branch thay vì "no branch" (xem `win-workspace.md`)
 - 2026-12-30 bỏ hẳn Office: xoá nguồn ảnh assets-src, package habblaud, hàng Settings `office` / `help-habblaud`, phím `monitorMode`, message `office.*`, chuỗi i18n, docs / plan Office
 - 2026-12-30 packages/shared: xoá 48 file `.ts` không còn ai dùng từ khi bỏ web UI; giữ types, status, remote, remoteLayout, inbox, pty, sensitive, resources, promptSearch, transcriptSearch, `test/toolSummary.cases.json`; xoá cả type TS sinh (gen) + script ts-gen và bước parity trong `scripts/qa-fast.mjs`, dev-dependency ts-rs + mọi attribute `ts(..)` trong `ui-api`

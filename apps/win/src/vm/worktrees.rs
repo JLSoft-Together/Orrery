@@ -21,6 +21,11 @@ fn norm(p: &str) -> &str {
     if p.len() > 1 { p.trim_end_matches(['/', '\\']) } else { p }
 }
 
+fn native(p: &str) -> String {
+    let p = norm(p);
+    if p.as_bytes().get(1) == Some(&b':') { p.replace('/', "\\") } else { p.to_owned() }
+}
+
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct WorktreeTable {
     entries: BTreeMap<String, WorktreeEntry>,
@@ -29,8 +34,8 @@ pub struct WorktreeTable {
 impl WorktreeTable {
     pub fn entries_from(list: &[GitWorktree]) -> Vec<WorktreeEntry> {
         let Some(main) = list.iter().find(|w| !w.bare).or(list.first()) else { return Vec::new() };
-        let main = norm(&main.path).to_owned();
-        list.iter().filter(|w| !w.bare).map(|w| WorktreeEntry { path: norm(&w.path).to_owned(), main: main.clone(), branch: w.branch.clone() }).collect()
+        let main = native(&main.path);
+        list.iter().filter(|w| !w.bare).map(|w| WorktreeEntry { path: native(&w.path), main: main.clone(), branch: w.branch.clone() }).collect()
     }
 
     pub fn merge(&mut self, list: Vec<WorktreeEntry>) -> bool {
@@ -138,6 +143,17 @@ mod tests {
         assert!(t.merge(WorktreeTable::entries_from(&[wt("/r/app", "main")])));
         assert!(t.lookup("/r/app-wt/feat").is_none());
         assert_eq!(t.of_main("/r/app").len(), 1);
+    }
+
+    #[test]
+    fn git_forward_slashes_match_a_windows_cwd() {
+        let mut t = WorktreeTable::default();
+        t.merge(WorktreeTable::entries_from(&[wt("D:/Code/Orrery", "master"), wt("D:/Code/Orrery-wt/fix", "fix")]));
+        let main = t.lookup("D:\\Code\\Orrery\\apps").expect("main");
+        assert_eq!((main.path.as_str(), main.branch.as_deref()), ("D:\\Code\\Orrery", Some("master")));
+        let linked = t.lookup("D:\\Code\\Orrery-wt\\fix").expect("linked");
+        assert_eq!((linked.main.as_str(), linked.linked()), ("D:\\Code\\Orrery", true));
+        assert_eq!(t.of_main("D:\\Code\\Orrery").len(), 2);
     }
 
     #[test]

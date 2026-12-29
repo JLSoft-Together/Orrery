@@ -1,5 +1,5 @@
 use super::head_fit::{FitSlot, chips_in_menu, crumb_free, icons_only, tight, tools_in_menu};
-use super::layout::{Group, TabId, TabKind, ViewMode};
+use super::layout::{Group, TabId, ViewMode};
 use super::pane::{TabInfo, header_left, mode_label};
 use super::view::{WorkspaceEvent, WorkspaceView};
 use crate::ui::i18n::{t, t_args};
@@ -118,10 +118,9 @@ impl WorkspaceView {
             header = header.bg(bg);
         }
         if let (Some(tab), Some(info)) = (group.active_tab(), infos.get(group.active)) {
-            match (&tab.kind, info.status) {
-                (TabKind::Session(sid), Some(status)) => {
-                    let (sid, mode) = (sid.clone(), tab.mode);
-                    header = self.session_head(header, g, tab.id, &sid, mode, status, info, cx);
+            match (tab.session(), info.status) {
+                (Some(sid), Some(status)) => {
+                    header = self.session_head(header, g, tab.id, sid, tab.mode, status, info, cx);
                 }
                 _ => header = header.child(header_left(info, cx).flex_1()),
             }

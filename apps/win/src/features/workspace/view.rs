@@ -81,7 +81,10 @@ impl Focusable for WorkspaceView {
 
 impl WorkspaceView {
     pub fn new(vm: Entity<VmModel>, cx: &mut Context<Self>) -> WorkspaceView {
-        let obs = cx.observe(&vm, |_, _, cx| cx.notify());
+        let obs = cx.observe(&vm, |this: &mut Self, _, cx| {
+            this.sync_hosted(cx);
+            cx.notify();
+        });
         cx.observe_global::<PrefsStore>(Self::sync_max).detach();
         WorkspaceView {
             vm,
@@ -140,10 +143,7 @@ impl WorkspaceView {
     }
 
     pub fn active_session(&self) -> Option<String> {
-        match &self.layout.active_tab()?.kind {
-            TabKind::Session(id) => Some(id.clone()),
-            _ => None,
-        }
+        self.layout.active_tab()?.session().map(str::to_owned)
     }
 
     pub fn active_terminal(&self) -> Option<Entity<TerminalView>> {
@@ -193,7 +193,7 @@ impl WorkspaceView {
             window.focus(&h, cx);
             return;
         }
-        if let (ViewMode::Chat, TabKind::Session(sid)) = (tab.mode, &tab.kind) {
+        if let (ViewMode::Chat, Some(sid)) = (tab.mode, tab.session()) {
             let h = self.chat_for(tab.id, sid, cx).focus_handle(cx);
             window.focus(&h, cx);
             return;
@@ -211,7 +211,11 @@ impl WorkspaceView {
     }
 
     pub fn active_cwd(&self, cx: &App) -> Option<String> {
-        match &self.layout.active_tab()?.kind {
+        let tab = self.layout.active_tab()?;
+        if let Some(cwd) = self.hosted_cwd(tab, cx) {
+            return Some(cwd);
+        }
+        match &tab.kind {
             TabKind::Tool(ToolTab::Changes { repo }) => Some(repo.clone()),
             TabKind::Tool(ToolTab::Files { root }) => Some(root.clone()),
             TabKind::Tool(ToolTab::Log { repo }) => Some(repo.clone()),
@@ -309,21 +313,17 @@ impl WorkspaceView {
             .groups
             .iter()
             .flat_map(|g| &g.tabs)
-            .filter_map(|t| match &t.kind {
-                TabKind::Session(s) => Some(s.clone()),
-                _ => None,
-            })
+            .filter_map(|t| t.session().map(str::to_owned))
             .collect()
     }
 
     pub fn has_session(&self, id: &str) -> bool {
-        self.layout.find_session(id).is_some()
+        self.layout.session_tab(id).is_some()
     }
 
     pub fn close_session(&mut self, id: &str, window: &mut Window, cx: &mut Context<Self>) -> bool {
         let mut closed = false;
-        while let Some((g, i)) = self.layout.find_session(id) {
-            let tab = self.layout.groups[g].tabs[i].id;
+        while let Some(tab) = self.layout.session_tab(id) {
             self.remember(tab);
             if !self.layout.close(tab) {
                 break;
@@ -366,7 +366,7 @@ impl WorkspaceView {
     }
 
     pub fn toggle_view(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        if matches!(self.layout.active_tab().map(|t| &t.kind), Some(TabKind::Session(_))) {
+        if self.active_session().is_some() {
             self.layout.toggle_mode();
             self.after_change(window, cx);
         }

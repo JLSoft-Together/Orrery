@@ -342,3 +342,5 @@ mod settings_w4b;
 mod devices_w4b;
 #[path = "../shell_w9.rs"]
 mod shell_w9;
+#[path = "../pane_hosted_session.rs"]
+mod pane_hosted_session;

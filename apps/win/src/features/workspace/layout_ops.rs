@@ -79,7 +79,7 @@ impl Layout {
         }
         let id = self.new_id();
         let at = self.focused.min(self.groups.len() - 1);
-        self.groups[at].tabs.push(Tab { id, kind, mode: ViewMode::Terminal });
+        self.groups[at].tabs.push(Tab::new(id, kind));
         id
     }
 
@@ -115,7 +115,7 @@ impl Layout {
             return self.groups[g].tabs[i].id;
         }
         let id = self.new_id();
-        let tab = Tab { id, kind, mode: c.mode };
+        let tab = Tab { mode: c.mode, ..Tab::new(id, kind) };
         if let Some(grp) = self.groups.get_mut(c.group) {
             let at = c.index.min(grp.tabs.len());
             grp.tabs.insert(at, tab);
@@ -168,7 +168,7 @@ impl Layout {
                 let reused = pool.iter_mut().find(|t| t.as_ref().is_some_and(|t| same(&t.kind, &kind))).and_then(Option::take);
                 let tab = match reused {
                     Some(t) => t,
-                    None => Tab { id: out.new_id(), kind, mode: ViewMode::Terminal },
+                    None => Tab::new(out.new_id(), kind),
                 };
                 tabs.push(tab);
             }
@@ -224,7 +224,7 @@ impl Layout {
         }
         let id = self.new_id();
         let group = &mut self.groups[target];
-        group.tabs.push(Tab { id, kind, mode: ViewMode::Terminal });
+        group.tabs.push(Tab::new(id, kind));
         group.active = group.tabs.len() - 1;
         self.focused = target;
         id

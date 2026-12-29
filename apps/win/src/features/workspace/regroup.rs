@@ -77,25 +77,14 @@ impl Layout {
         self.groups[g]
             .tabs
             .iter()
-            .filter_map(|t| match &t.kind {
-                TabKind::Session(s) if s != session => Some(s.clone()),
-                _ => None,
-            })
+            .filter_map(|t| t.session().filter(|s| *s != session).map(str::to_owned))
             .collect()
     }
 
     pub fn shape(&self) -> Vec<Vec<Option<String>>> {
         self.groups
             .iter()
-            .map(|g| {
-                g.tabs
-                    .iter()
-                    .map(|t| match &t.kind {
-                        TabKind::Session(s) => Some(s.clone()),
-                        _ => None,
-                    })
-                    .collect()
-            })
+            .map(|g| g.tabs.iter().map(|t| t.session().map(str::to_owned)).collect())
             .collect()
     }
 }

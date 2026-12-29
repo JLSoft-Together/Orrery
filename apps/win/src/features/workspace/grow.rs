@@ -1,4 +1,4 @@
-use super::layout::{Group, Layout, LocalLaunch, Tab, TabId, TabKind, ViewMode};
+use super::layout::{Group, Layout, LocalLaunch, Tab, TabId, TabKind};
 use super::view::WorkspaceView;
 use gpui::{Context, Window};
 
@@ -8,7 +8,7 @@ impl Layout {
             return None;
         }
         let id = self.new_id();
-        self.insert_column(self.groups.len(), Group::column(vec![Tab { id, kind, mode: ViewMode::Terminal }], weight));
+        self.insert_column(self.groups.len(), Group::column(vec![Tab::new(id, kind)], weight));
         Some(id)
     }
 }

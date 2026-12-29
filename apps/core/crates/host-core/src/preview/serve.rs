@@ -11,6 +11,7 @@ use core_desk::preview::paths::{dirname, is_absolute, is_within, real_or_null, r
 use core_store::secret::is_secret_path;
 use url::Url;
 
+use crate::preview::grants::is_fs_root;
 use crate::sync::lock;
 
 mod wire;
@@ -145,7 +146,8 @@ impl PreviewServer {
         }
         let real = real_or_null(target).filter(|r| !is_secret_path(r))?;
         let dir = std::fs::metadata(&real).ok()?.is_dir();
-        let root = root_of(&real, roots).unwrap_or_else(|| if dir { real.clone() } else { dirname(&real) });
+        let folders: Vec<String> = roots.iter().filter(|r| !is_fs_root(r)).cloned().collect();
+        let root = root_of(&real, &folders).unwrap_or_else(|| if dir { real.clone() } else { dirname(&real) });
         let token = self.register(&root)?;
         let rel = rel_url(&root, &real);
         let tail = if dir && !rel.is_empty() { format!("{rel}/") } else { rel };

@@ -240,6 +240,17 @@ fn secret_files_are_never_served() {
 }
 
 #[test]
+fn a_whole_drive_is_never_the_served_root() {
+    let dir = scratch("drive");
+    fs::write(join(&dir, "index.html"), b"x").unwrap();
+    let drive = Path::new(&dir).ancestors().last().unwrap().to_string_lossy().into_owned();
+    let s = PreviewServer::new(9);
+    assert_eq!(s.target_for(&join(&dir, "index.html"), std::slice::from_ref(&drive)).unwrap().root, dir);
+    assert_eq!(s.target_for(&join(&dir, "index.html"), &[drive, dir.clone()]).unwrap().root, dir);
+    let _ = fs::remove_dir_all(&dir);
+}
+
+#[test]
 fn names_with_spaces_and_accents_open() {
     let dir = scratch("accents");
     fs::write(join(&dir, "trang chủ.html"), b"x").unwrap();

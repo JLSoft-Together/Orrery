@@ -48,7 +48,8 @@ fn allowed(core: &HostCore, path: &Value) -> Option<(String, Vec<String>)> {
 }
 
 fn preview_url(core: &HostCore, path: &Value) -> Value {
-    let Some((real, roots)) = allowed(core, path) else { return Value::Null };
+    let Some((real, _)) = allowed(core, path) else { return Value::Null };
+    let roots = core.preview().map_or_else(Vec::new, |p| p.gate.write_roots(&|_fresh: bool| pane_roots(core)));
     let Some(server) = crate::preview::serve::server() else { return Value::Null };
     server.target_for(&real, &roots).map_or(Value::Null, |t| json!({"url": t.url, "root": t.root, "token": t.token, "origin": server.origin()}))
 }
@@ -186,6 +187,21 @@ mod tests {
             assert!(!crate::preview::ipc::handles(c), "{c}");
             assert!(handles(c));
         }
+        let _ = std::fs::remove_dir_all(dir);
+    }
+
+    #[test]
+    fn a_page_is_served_from_its_repo_when_no_pane_runs() {
+        let (core, dir) = crate::testing::temp_core("preview-repo");
+        crate::preview::ipc::install(&core);
+        let dir = PathBuf::from(core_desk::preview::paths::real_or_null(&dir.to_string_lossy()).unwrap());
+        let (repo, pages) = (dir.join("repo"), dir.join("repo").join("pages"));
+        std::fs::create_dir_all(&pages).unwrap();
+        std::fs::write(pages.join("index.html"), b"x").unwrap();
+        let ask = || preview_url(&core, &json!(pages.join("index.html").to_string_lossy()))["root"].clone();
+        assert_eq!(ask(), json!(pages.to_string_lossy()));
+        core.preview().unwrap().gate.remember_repo(&repo.to_string_lossy(), &repo.to_string_lossy());
+        assert_eq!(ask(), json!(repo.to_string_lossy()));
         let _ = std::fs::remove_dir_all(dir);
     }
 

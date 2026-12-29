@@ -21,5 +21,6 @@ Theo `apps/win/src/features/files/{drafts,entry}*`. Sửa file cơ bản: `mac-f
 - Thoát app cũng gọi `keepDrafts` trước khi hỏi; chọn Bỏ lúc thoát thì nháp còn, mở lại sẽ được báo (giống Windows).
 - `LocalFileSource.list` trả path ghép từ `dir` đã hỏi (không phải path đã resolve symlink): cây, `openPath`, dirty check so cùng một kiểu.
 - Viewer đọc file bằng FileManager nên không bị core chặn; nút xin quyền chỉ hiện khi core trả `denied` (Sửa, Lưu, tạo / đổi tên / xoá).
+- Menu hàng cây có "Mở trong Finder" (`EntryViews.swift::EntryMenu`, `activateFileViewerSelecting`).
 
 Test: `FeatureFilesTests/{Draft,Entry}Tests` (channel giả trong `EditSupport.swift`), scene `files-draft-offer`.

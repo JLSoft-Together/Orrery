@@ -33,6 +33,7 @@
   "files.entry.newFolder": "Thư mục mới",
   "files.entry.rename": "Đổi tên",
   "files.entry.trash": "Chuyển vào thùng rác",
+  "files.entry.reveal": "Mở trong File Explorer",
   "files.entry.name": "Tên",
   "files.entry.createIn": "Tạo trong {dir}",
   "files.entry.renameFrom": "Đổi tên {name}",

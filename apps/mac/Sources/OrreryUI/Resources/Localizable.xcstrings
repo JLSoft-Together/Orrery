@@ -49271,6 +49271,13 @@
         "vi": { "stringUnit": { "state": "translated", "value": "Chuyển vào thùng rác" } }
       }
     },
+    "files.entry.reveal": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Open in Finder" } },
+        "vi": { "stringUnit": { "state": "translated", "value": "Mở trong Finder" } }
+      }
+    },
     "files.entry.name": {
       "extractionState": "manual",
       "localizations": {

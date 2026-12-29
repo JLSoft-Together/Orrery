@@ -211,6 +211,7 @@ fn context_menu_opens_and_closes(cx: &mut TestAppContext) {
     view.update(cx, |v, cx| v.open_entry_menu(gpui::point(gpui::px(40.0), gpui::px(60.0)), "/r/a.rs", false, cx));
     paint(cx);
     assert!(view.read_with(cx, |v, _| v.entry_menu().is_some()));
+    assert!(cx.debug_bounds("files-m-reveal").is_some());
     view.update(cx, |v, cx| v.close_entry_menu(cx));
     paint(cx);
     assert!(view.read_with(cx, |v, _| v.entry_menu().is_none()));

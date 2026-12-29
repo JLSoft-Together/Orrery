@@ -21,6 +21,10 @@ pub fn name_of(path: &str) -> &str {
     path.rsplit(['/', '\\']).next().unwrap_or(path)
 }
 
+pub fn shell_path(path: &str) -> String {
+    path.replace('/', "\\")
+}
+
 pub fn within(path: &str, root: &str) -> bool {
     let (p, r) = (norm(path), norm(root));
     p == r || p.starts_with(&format!("{r}/"))
@@ -97,6 +101,7 @@ mod tests {
         assert_eq!(parent_of("C:\\r\\a\\b.rs"), "C:\\r\\a");
         assert_eq!(name_of("C:\\r\\a\\b.rs"), "b.rs");
         assert_eq!(name_of("/r/a"), "a");
+        assert_eq!(shell_path("C:/r\\a/b.rs"), "C:\\r\\a\\b.rs");
         assert!(within("/R/a/b", "/r/a"));
         assert!(within("/r/a", "/r/a"));
         assert!(!within("/r/ab", "/r/a"));

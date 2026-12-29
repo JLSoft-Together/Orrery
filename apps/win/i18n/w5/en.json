@@ -33,6 +33,7 @@
   "files.entry.newFolder": "New folder",
   "files.entry.rename": "Rename",
   "files.entry.trash": "Move to Trash",
+  "files.entry.reveal": "Open in File Explorer",
   "files.entry.name": "Name",
   "files.entry.createIn": "New in {dir}",
   "files.entry.renameFrom": "Rename {name}",

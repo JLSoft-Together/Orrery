@@ -3,7 +3,7 @@ use super::edit_model::Leave;
 use super::load::hub_of;
 use super::view::{FilesView, Viewer};
 use crate::ui::kit::TextInput;
-use super::entry_model::{EntryOutcome, check_name, create_args, entry_outcome, name_of, parent_of, rename_args, trash_args, within};
+use super::entry_model::{EntryOutcome, check_name, create_args, entry_outcome, name_of, parent_of, rename_args, shell_path, trash_args, within};
 use super::tree_sync::norm;
 use crate::vm::channels::{Reply, request};
 use crate::vm::files::join;
@@ -151,6 +151,11 @@ impl FilesView {
         if self.entry.menu.take().is_some() {
             cx.notify();
         }
+    }
+
+    pub fn reveal_in_explorer(&mut self, path: &str, cx: &mut Context<Self>) {
+        self.close_entry_menu(cx);
+        cx.reveal_path(std::path::Path::new(&shell_path(path)));
     }
 
     pub fn cancel_entry(&mut self, cx: &mut Context<Self>) {

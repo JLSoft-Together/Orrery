@@ -98,7 +98,7 @@ impl FilesView {
         let m = self.entry.menu.clone()?;
         let parent = if m.dir { m.path.clone() } else { parent_of(&m.path).to_owned() };
         let item = |id: &'static str, icon: Icon, key: &str, cx: &mut Context<Self>| kit::menu_item(id, false, cx).child(kit::icon(icon, Tone::Tertiary, cx)).child(kit::truncate(t(cx, key)));
-        let (p1, p2, p3, p4) = (parent.clone(), parent, m.path.clone(), m.path.clone());
+        let (p1, p2, p3, p4, p5) = (parent.clone(), parent, m.path.clone(), m.path.clone(), m.path.clone());
         let dir = m.dir;
         let danger = kit::menu_item_danger("files-m-trash", false, cx).child(kit::icon(Icon::Trash, Tone::Tertiary, cx)).child(kit::truncate(t(cx, "files.entry.trash")));
         let body = div()
@@ -109,7 +109,13 @@ impl FilesView {
             .child(item("files-m-new-dir", Icon::Folder, "files.entry.newFolder", cx).on_click(cx.listener(move |this, _, _, cx| this.start_new(true, Some(p2.clone()), cx))))
             .child(kit::menu_rule(cx))
             .child(item("files-m-rename", Icon::Edit, "files.entry.rename", cx).on_click(cx.listener(move |this, _, _, cx| this.start_rename(&p3, dir, cx))))
-            .child(danger.on_click(cx.listener(move |this, _, _, cx| this.start_trash(&p4, dir, cx))));
+            .child(danger.on_click(cx.listener(move |this, _, _, cx| this.start_trash(&p4, dir, cx))))
+            .child(kit::menu_rule(cx))
+            .child(
+                item("files-m-reveal", Icon::Folder, "files.entry.reveal", cx)
+                    .debug_selector(|| "files-m-reveal".into())
+                    .on_click(cx.listener(move |this, _, _, cx| this.reveal_in_explorer(&p5, cx))),
+            );
         Some(kit::context_menu(m.at, body, cx))
     }
 }

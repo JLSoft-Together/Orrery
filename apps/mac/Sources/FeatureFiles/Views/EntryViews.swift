@@ -1,4 +1,5 @@
 import SwiftUI
+import AppKit
 import OrreryBridge
 import OrreryUI
 
@@ -37,6 +38,8 @@ struct EntryMenu: View {
                 Button(title("files.entry.trash", item), role: .destructive) { model.startTrash(path, directory: directory) }.disabled(item.disabled)
             }
         }
+        Divider()
+        Button(L.s("files.entry.reveal")) { NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: path)]) }
     }
 
     private func title(_ key: String, _ item: EntryMenuItem) -> String {

@@ -31,6 +31,7 @@ pub fn channels() -> Vec<&'static str> {
     FILES_CHANNELS.iter().chain(PREVIEW_CHANNELS).copied().collect()
 }
 
+pos_req!(PreviewUrlReq { 0 path: s, 1 root: s });
 pos_req!(PickFileReq { 0 kind: s, 1 near: s });
 pos_req!(LogsReq { 0 action: s, 1 page: v });
 pos_req!(FullAccessReq { 0 on: v });
@@ -62,7 +63,7 @@ impl crate::wire::ToArgs for BugReportSaveReq {
 
 pub fn dispatch(core: &HostCore, page: CallerPage<'_>, channel: &str, args: &[Value]) -> Result<Value, UiError> {
     match channel {
-        "ccm:preview-url" => call::<StrArg, Option<PreviewTarget>>(core, page, channel, args),
+        "ccm:preview-url" => call::<PreviewUrlReq, Option<PreviewTarget>>(core, page, channel, args),
         "ccm:open-path" => call::<StrArg, String>(core, page, channel, args),
         "ccm:reveal" => call::<StrArg, bool>(core, page, channel, args),
         "ccm:pick-file" => call::<PickFileReq, Option<String>>(core, page, channel, args),

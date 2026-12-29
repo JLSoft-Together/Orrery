@@ -22,7 +22,7 @@ Thanh nổi góc phải trên của khung code trong Files, chỉ hiện với `
 - URL chỉ được là `http://127.0.0.1:<port>/...` (`openable`); trình duyệt chạy thẳng exe, URL là tham số duy nhất, không qua shell.
 - Lưu hỏng hoặc file bị đổi trên đĩa: không mở.
 - File bí mật (`is_secret_path`) luôn trả 404, xét cả đường dẫn thật sau symlink.
-- Gốc phục vụ không bao giờ là cả ổ đĩa. "Full access" mặc định bật nên gate trả về `C:\`; `target_for` bỏ các gốc đó. Gốc = thư mục sâu nhất trong pane đang chạy, thư mục đã cấp quyền và repo đã đăng ký; không có thì là thư mục chứa file.
+- Gốc phục vụ không bao giờ là cả ổ đĩa. "Full access" mặc định bật nên gate trả về `C:\`; `target_for` bỏ các gốc đó. Gốc = dự án đang mở trong Files (tham số thứ 2 của kênh, phải được gate cho phép và chứa trang), không có thì thư mục sâu nhất trong pane đang chạy, thư mục đã cấp quyền và repo đã đăng ký; không có thì là thư mục chứa file.
 - `/css/...` tính từ gốc đó: server chuyển hướng 307 theo `Referer`.
 - `save_then` khi đang có người chờ thì nối thêm, không ghi đè (trước đây người chờ đầu bị bỏ).
 - `BrowserHub` chỉ cài ở `window/core_boot.rs`, không ở `install_globals`: test không bao giờ chạy trình duyệt thật. Không có hub thì không có thanh.

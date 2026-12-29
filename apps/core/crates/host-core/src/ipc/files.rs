@@ -1,8 +1,9 @@
 use std::path::{Path, PathBuf};
 
-use core_desk::preview::paths::dirname;
+use core_desk::preview::paths::{dirname, is_within};
 use serde_json::{json, Value};
 
+use crate::preview::grants::is_fs_root;
 use crate::preview::host::pane_roots;
 use crate::ui::{Pick, SaveAs, UserDir};
 use crate::HostCore;
@@ -47,9 +48,16 @@ fn allowed(core: &HostCore, path: &Value) -> Option<(String, Vec<String>)> {
     gate.allowed(&roots, path, false)
 }
 
-fn preview_url(core: &HostCore, path: &Value) -> Value {
+fn project_of(core: &HostCore, root: &Value, page: &str) -> Option<String> {
+    allowed(core, root).map(|(r, _)| r).filter(|r| !is_fs_root(r) && is_within(r, page))
+}
+
+fn preview_url(core: &HostCore, path: &Value, project: &Value) -> Value {
     let Some((real, _)) = allowed(core, path) else { return Value::Null };
-    let roots = core.preview().map_or_else(Vec::new, |p| p.gate.write_roots(&|_fresh: bool| pane_roots(core)));
+    let roots = match project_of(core, project, &real) {
+        Some(root) => vec![root],
+        None => core.preview().map_or_else(Vec::new, |p| p.gate.write_roots(&|_fresh: bool| pane_roots(core))),
+    };
     let Some(server) = crate::preview::serve::server() else { return Value::Null };
     server.target_for(&real, &roots).map_or(Value::Null, |t| json!({"url": t.url, "root": t.root, "token": t.token, "origin": server.origin()}))
 }
@@ -162,7 +170,7 @@ fn logs(core: &HostCore, action: &Value, page: &Value) -> Value {
 pub fn dispatch(core: &HostCore, channel: &str, args: &[Value]) -> Result<Value, String> {
     let a0 = arg(args, 0);
     Ok(match channel {
-        "ccm:preview-url" => preview_url(core, a0),
+        "ccm:preview-url" => preview_url(core, a0, arg(args, 1)),
         "ccm:open-path" => open_path(core, a0),
         "ccm:reveal" => reveal(core, a0),
         "ccm:pick-file" => pick_file(core, a0, arg(args, 1)),
@@ -198,10 +206,28 @@ mod tests {
         let (repo, pages) = (dir.join("repo"), dir.join("repo").join("pages"));
         std::fs::create_dir_all(&pages).unwrap();
         std::fs::write(pages.join("index.html"), b"x").unwrap();
-        let ask = || preview_url(&core, &json!(pages.join("index.html").to_string_lossy()))["root"].clone();
+        let ask = || preview_url(&core, &json!(pages.join("index.html").to_string_lossy()), &Value::Null)["root"].clone();
         assert_eq!(ask(), json!(pages.to_string_lossy()));
         core.preview().unwrap().gate.remember_repo(&repo.to_string_lossy(), &repo.to_string_lossy());
         assert_eq!(ask(), json!(repo.to_string_lossy()));
+        let _ = std::fs::remove_dir_all(dir);
+    }
+
+    #[test]
+    fn a_page_is_served_from_the_project_it_was_opened_in() {
+        let (core, dir) = crate::testing::temp_core("preview-project");
+        crate::preview::ipc::install(&core);
+        let dir = PathBuf::from(core_desk::preview::paths::real_or_null(&dir.to_string_lossy()).unwrap());
+        let (site, pages, other) = (dir.join("site"), dir.join("site").join("pages"), dir.join("other"));
+        std::fs::create_dir_all(&pages).unwrap();
+        std::fs::create_dir_all(&other).unwrap();
+        std::fs::write(pages.join("about.html"), b"x").unwrap();
+        core.preview().unwrap().gate.remember_repo(&pages.to_string_lossy(), &pages.to_string_lossy());
+        let ask = |root: &Path| dispatch(&core, "ccm:preview-url", &[json!(pages.join("about.html").to_string_lossy()), json!(root.to_string_lossy())]).unwrap()["root"].clone();
+        assert_eq!(ask(&site), json!(site.to_string_lossy()));
+        for bad in [dir.ancestors().last().unwrap(), &other, &dir.join("gone"), Path::new("site")] {
+            assert_eq!(ask(bad), json!(pages.to_string_lossy()), "{}", bad.display());
+        }
         let _ = std::fs::remove_dir_all(dir);
     }
 

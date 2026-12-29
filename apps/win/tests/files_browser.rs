@@ -95,7 +95,8 @@ fn a_clean_file_opens_at_once(cx: &mut TestAppContext) {
     let (disk, fake, view, cx) = page(&["Chrome", "Edge"], cx);
     click("files-browser-1", cx);
     assert_eq!(*fake.opened.lock(), [("edge".to_owned(), URL.to_owned())]);
-    assert_eq!(disk.calls("ccm:preview-url"), [json!(PAGE)]);
+    let asked: Vec<_> = disk.full.lock().iter().filter(|(c, _)| c == "ccm:preview-url").map(|(_, a)| a.clone()).collect();
+    assert_eq!(asked, [vec![json!(PAGE), json!("/r")]]);
     assert_eq!(writes(&disk), 0);
     assert_eq!(note(&view, cx), None);
 }

@@ -21,7 +21,7 @@ use ui_api::wire::StrArg;
 
 fn table() -> Vec<Row> {
     vec![
-        row!("ccm:preview-url", StrArg, Option<PreviewTarget>),
+        row!("ccm:preview-url", PreviewUrlReq, Option<PreviewTarget>),
         row!("ccm:open-path", StrArg, String),
         row!("ccm:reveal", StrArg, bool),
         row!("ccm:pick-file", PickFileReq, Option<String>),
@@ -204,6 +204,7 @@ fn inline() -> Vec<(&'static str, Value, Value)> {
     vec![
         ("ccm:preview-url", json!(["/p/a.html"]), json!({"url": "http://127.0.0.1:1/t/a.html", "root": "/p", "token": "tok", "origin": "http://127.0.0.1:1"})),
         ("ccm:preview-url", json!(["/nope"]), Value::Null),
+        ("ccm:preview-url", json!(["/p/sub/a.html", "/p"]), Value::Null),
         ("ccm:open-path", json!(["/p/a.png"]), json!("ok")),
         ("ccm:reveal", json!(["/p"]), json!(false)),
         ("ccm:pick-file", json!(["html", "/p"]), json!("/p/a.html")),

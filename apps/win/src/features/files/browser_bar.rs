@@ -76,7 +76,7 @@ impl FilesView {
     }
 
     fn ask_page(&mut self, mine: u64, path: String, id: String, cx: &mut Context<Self>) {
-        request(cx, "ccm:preview-url", vec![json!(path)], move |v: &mut FilesView, reply, cx| {
+        request(cx, "ccm:preview-url", vec![json!(path), json!(self.root())], move |v: &mut FilesView, reply, cx| {
             if v.browsers.token != mine {
                 return;
             }

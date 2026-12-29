@@ -25,3 +25,4 @@ Index kiến trúc gọn cho agent. Cách dùng: đọc `lookup.md` (việc -> `
 - `core-vm-files.md`: Files P6 (editor edit_block / problems, search_view, todo_view, json_tree, http_file, markdown_sync, explorer tree / reveal / tree_width / menu / changes / entry_name, editor colors / outline / send_selection, file_links, file_icons).
 - Trả lời bằng chữ từ toast / Inbox, kiểm trước khi gõ (lõi): `host-core-answer.md`. Win con: `win-files.md` (xem file, quyền file), `core-instance-turnover.md` (mở lần hai lúc khởi động / thoát), `win-find.md` (mở nhanh, tìm chữ, TODO), `win-rail.md` (gộp / tách rail, menu hàng, kéo thả), `win-board-turn.md` (dòng 2 thẻ board, Xem diff cặp); cha: `win-monitor.md`.
 - App Windows theo Orca (2026-12-18): khung cửa sổ, app rail, trang, Settings page `win-shell.md`; workspace (tab, header pane, chat, terminal) `win-workspace.md`; bảng việc -> chỗ `lookup-native-win.md`.
+- `files-browser.md`: mở file HTML bằng trình duyệt của máy (win).

@@ -285,7 +285,7 @@ impl FilesView {
         }
     }
 
-    fn save_then(&mut self, done: Waiter, cx: &mut Context<Self>) {
+    pub(super) fn save_then(&mut self, done: Waiter, cx: &mut Context<Self>) {
         let Some(e) = self.edit.as_mut().filter(|e| e.session.is_dirty()) else {
             done(true, cx);
             return;
@@ -294,7 +294,45 @@ impl FilesView {
             done(false, cx);
             return;
         }
-        e.waiting = Some(done);
+        e.waiting = Some(match e.waiting.take() {
+            Some(first) => Box::new(move |ok, cx| {
+                first(ok, cx);
+                done(ok, cx);
+            }),
+            None => done,
+        });
         self.save(cx);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::vm::channels::{ChannelHub, FakeChannels};
+    use crate::vm::files::LocalFileSource;
+    use gpui::{EntityInputHandler, TestAppContext};
+    use std::cell::RefCell;
+    use std::sync::Arc;
+
+    #[gpui::test]
+    fn a_second_waiter_does_not_drop_the_first(cx: &mut TestAppContext) {
+        let read = json!({"kind": "text", "path": "/r/a.rs", "text": "a\n", "size": 2, "mtimeMs": 1.0});
+        let fake = Arc::new(FakeChannels::default().with("ccm:read-file", read).with("ccm:file-write", json!({"ok": true, "mtimeMs": 2.0})));
+        cx.update(|cx| crate::window::main_win::install_globals(&crate::boot::args::StartOpts { prefs: false, ..Default::default() }, false, cx));
+        cx.update(|cx| cx.set_global(ChannelHub(fake)));
+        let (view, cx) = cx.add_window_view(|_, cx| FilesView::new("/r".into(), Arc::new(LocalFileSource), cx));
+        view.update(cx, |v, cx| v.open_file("/r/a.rs", None, cx));
+        cx.run_until_parked();
+        view.update(cx, |v, cx| v.begin_edit(cx));
+        cx.run_until_parked();
+        let editor = view.read_with(cx, |v, _| v.editor().cloned()).expect("editor");
+        cx.update(|window, app| editor.update(app, |e, cx| e.replace_text_in_range(None, "x", window, cx)));
+        let got = Rc::new(RefCell::new(Vec::new()));
+        for n in [1, 2] {
+            let got = got.clone();
+            view.update(cx, |v, cx| v.save_then(Box::new(move |ok, _| got.borrow_mut().push((n, ok))), cx));
+        }
+        cx.run_until_parked();
+        assert_eq!(*got.borrow(), [(1, true), (2, true)]);
     }
 }

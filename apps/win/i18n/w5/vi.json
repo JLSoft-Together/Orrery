@@ -1,4 +1,6 @@
 {
+  "files.browser.denied": "Không mở được file này bằng trình duyệt",
+  "files.browser.failed": "Không chạy được trình duyệt",
   "files.edit.start": "Sửa",
   "files.edit.tip": "Sửa file này (E)",
   "files.edit.done": "Xong",

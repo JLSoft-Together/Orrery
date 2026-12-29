@@ -84,6 +84,8 @@ mod diff_splitsel;
 mod filehist_images;
 #[path = "../filehist_view.rs"]
 mod filehist_view;
+#[path = "../files_browser.rs"]
+mod files_browser;
 #[path = "../files_drafts.rs"]
 mod files_drafts;
 #[path = "../files_drafts_shell.rs"]

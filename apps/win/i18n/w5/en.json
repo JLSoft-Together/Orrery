@@ -1,4 +1,6 @@
 {
+  "files.browser.denied": "This file cannot be opened in a browser",
+  "files.browser.failed": "Could not start the browser",
   "files.edit.start": "Edit",
   "files.edit.tip": "Edit this file (E)",
   "files.edit.done": "Done",

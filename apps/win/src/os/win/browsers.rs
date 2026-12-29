@@ -4,6 +4,7 @@ use crate::vm::browsers::{Browser, BrowserHost};
 use gpui::RenderImage;
 use image::{Frame, RgbaImage};
 use std::os::windows::ffi::OsStrExt;
+use std::os::windows::process::CommandExt;
 use std::path::Path;
 use std::process::{Command, Stdio};
 use std::sync::{Arc, OnceLock};
@@ -43,7 +44,7 @@ impl BrowserHost for WinBrowsers {
 
     fn open(&self, id: &str, url: &str) -> bool {
         let Some((raw, _)) = self.found().iter().find(|(_, b)| b.id == id).filter(|_| openable(url)) else { return false };
-        Command::new(&raw.exe).arg(url).stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null()).spawn().is_ok()
+        Command::new(&raw.exe).arg(url).creation_flags(0x0800_0000).stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null()).spawn().is_ok()
     }
 }
 

@@ -160,7 +160,7 @@ impl FilesView {
         let (visible, entity) = (self.code.visible(wrap), cx.entity());
         let map = kit::Minimap::new("files-minimap", self.mini.clone(), visible).on_seek(move |line, _, cx| entity.update(cx, |v, cx| v.seek(line, cx)));
         let outline = self.right_panels(cx);
-        let code = div().flex_1().min_h_0().flex().child(div().flex_1().min_w_0().child(self.code_stage(view, cx))).child(map).children(outline);
+        let code = div().flex_1().min_h_0().flex().child(div().flex_1().min_w_0().relative().child(self.code_stage(view, cx)).children(self.browser_bar(cx))).child(map).children(outline);
         div().flex_1().min_h_0().w_full().flex().flex_col().py(Space::SM).children(notice).child(code).into_any_element()
     }
 }

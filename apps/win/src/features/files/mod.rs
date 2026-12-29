@@ -1,6 +1,7 @@
 mod autosave;
 mod closing;
 mod browse;
+mod browser_bar;
 mod check;
 mod doc;
 mod drafts;

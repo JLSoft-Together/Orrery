@@ -22,6 +22,7 @@ pub struct Disk {
     pub deny_write: Mutex<bool>,
     pub flaky_reads: Mutex<u32>,
     pub http_reply: Mutex<Option<Value>>,
+    pub preview_url: Mutex<Option<Value>>,
     pub busy_writes: Mutex<u32>,
     pub full: Mutex<Vec<(String, Vec<Value>)>>,
 }
@@ -142,6 +143,7 @@ impl Channels for Disk {
                 Ok(json!({"ok": true}))
             }
             "ccm:http-send" => Ok(self.http_reply.lock().clone().unwrap_or(json!({"ok": false, "error": "declined"}))),
+            "ccm:preview-url" => Ok(self.preview_url.lock().clone().unwrap_or(Value::Null)),
             "ccm:http-cancel" => Ok(json!(true)),
             _ => Err(ChannelError::NotPorted(channel.to_owned())),
         }

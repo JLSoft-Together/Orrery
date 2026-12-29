@@ -46,6 +46,7 @@ impl FilesView {
         self.open = Some(path.to_owned());
         self.hist_file_changed();
         self.draft_forget();
+        self.browsers_file_changed(path, cx);
         self.viewer = Viewer::Loading;
         self.lines = Arc::new(Vec::new());
         self.items = Arc::new(Vec::new());

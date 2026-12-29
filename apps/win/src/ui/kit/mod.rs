@@ -88,7 +88,7 @@ pub use code_view::{CodeScroll, code_view, visible_rows, widest_line};
 pub use editor_buf::{Buffer, Pos};
 pub use editor_marks::{LineProblem, LineProblems, mark_slot, problem_mark};
 pub use editor_state::{Change, EditorState, Sel};
-pub use controls::{ButtonKind, button, button_sized, chip, icon_button, icon_button_sized, kbd, kbd_compact, segment, segment_ink, segmented, text_field, toggle_button};
+pub use controls::{ButtonKind, button, button_sized, chip, icon_button, icon_button_sized, image_button, kbd, kbd_compact, segment, segment_ink, segmented, text_field, toggle_button};
 pub use dialog::{OptionSpec, dialog, dialog_sized, field_box, field_group, option_card, radio};
 pub use drag::{DragGhost, DraggedPath, DraggedSession, drag_ghost, drag_ghost_at, seam, seam_hit, seam_hit_delayed, seam_row, seam_row_hit};
 pub use form::{Dismiss, FieldSize, bar, cell, checkbox, field_error, heat_cell, modal, modal_foot, modal_head, notice, progress, section, setting_row, stat, switch, switch_compact, table_head, table_row, tile};

@@ -7,7 +7,8 @@ use crate::ui::theme::{Theme, contrast_ratio, hsla_of, mix, readable, theme};
 use crate::ui::shape::{self, Corner};
 use crate::ui::tokens::parts::{Keycap, Segmented as Seg, Tip};
 use crate::ui::tokens::{Size, Space, Type};
-use gpui::{App, Div, ElementId, FontWeight, Hsla, SharedString, Stateful, div, prelude::*};
+use gpui::{App, Div, ElementId, FontWeight, Hsla, RenderImage, SharedString, Stateful, div, img, prelude::*};
+use std::sync::Arc;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ButtonKind {
@@ -38,6 +39,17 @@ pub fn icon_button_sized(id: impl Into<ElementId>, ic: Icon, size: ButtonSize, c
     let id = id.into();
     let node = mark(e2e_id("button", &id.to_string()), "button");
     live(frame(size, &p, true, true, cx).id(id), ButtonKind::Ghost, true, cx).child(icon(ic, Tone::Tertiary, cx).size(size.icon())).children(node)
+}
+
+pub fn image_button(id: impl Into<ElementId>, image: Option<Arc<RenderImage>>, fallback: Icon, label: SharedString, cx: &App) -> Stateful<Div> {
+    let p = paint(ButtonKind::Ghost, ButtonState::Default, theme(cx));
+    let (id, size) = (id.into(), ButtonSize::Sm);
+    let node = mark(e2e_id("button", &id.to_string()), "button").label(label);
+    let glyph = match image {
+        Some(i) => img(i).size(size.icon()).into_any_element(),
+        None => icon(fallback, Tone::Tertiary, cx).size(size.icon()).into_any_element(),
+    };
+    live(frame(size, &p, true, true, cx).id(id), ButtonKind::Ghost, true, cx).child(glyph).children(node)
 }
 
 fn live(b: Stateful<Div>, kind: ButtonKind, enabled: bool, cx: &App) -> Stateful<Div> {

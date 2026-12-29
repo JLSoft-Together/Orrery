@@ -107,7 +107,8 @@ impl RenderOnce for Minimap {
             MinimapTone::Removed => th.diff_del,
             MinimapTone::Match => th.focus,
         };
-        let mut root = div().id(self.id.clone()).relative().w(px(MINIMAP_W)).h_full().flex_none().overflow_hidden().bg(th.surface).border_l_1().border_color(th.line);
+        let name = self.id.to_string();
+        let mut root = div().id(self.id.clone()).debug_selector(move || name).relative().w(px(MINIMAP_W)).h_full().flex_none().overflow_hidden().bg(th.surface).border_l_1().border_color(th.line);
         for (i, b) in list.iter().enumerate() {
             let first = b.first;
             let seek = self.on_seek.clone();

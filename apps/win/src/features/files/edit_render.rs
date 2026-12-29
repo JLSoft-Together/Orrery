@@ -18,7 +18,7 @@ impl FilesView {
         let (editor, mini, visible, seek) = (e.editor.clone(), e.mini.clone(), e.editor.read(cx).visible(), e.editor.clone());
         let map = kit::Minimap::new("files-edit-minimap", mini, visible).on_seek(move |line, _, cx| seek.update(cx, |ed, cx| ed.seek(line, cx)));
         let split = self.split_panel(cx);
-        let body = div().flex_1().min_h_0().flex().child(div().flex_1().min_w_0().h_full().child(editor)).child(map).children(split).children(self.right_panels(cx));
+        let body = div().flex_1().min_h_0().flex().child(div().flex_1().min_w_0().h_full().relative().child(editor).children(self.browser_bar(cx))).child(map).children(split).children(self.right_panels(cx));
         let strip = self.edit_strip(cx);
         let banners = self.edit_banners(cx);
         let body = match self.draft_diff(cx) {

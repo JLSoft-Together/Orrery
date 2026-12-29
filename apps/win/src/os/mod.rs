@@ -2,6 +2,7 @@ pub mod agent_link;
 mod attention;
 pub mod autostart;
 mod badge;
+pub mod browsers;
 pub mod deeplink;
 pub mod dwm;
 mod instance;

@@ -1,6 +1,7 @@
 pub mod adopt;
 pub mod away;
 pub mod board;
+pub mod browsers;
 pub mod bug_report;
 pub mod cache;
 pub mod channels;

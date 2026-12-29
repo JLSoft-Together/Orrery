@@ -81,6 +81,7 @@ pub fn core_source(notifier: Arc<dyn Notifier>, cx: &mut App) -> (Box<dyn Sessio
     cx.set_global(crate::app::host_ctx::HostContexts(Arc::new(crate::app::host_ctx_core::CoreContext::new(slot.clone()))));
     cx.set_global(crate::app::toasts::ToastPorts(Arc::new(crate::app::toasts_core::CoreToasts::new(slot.clone()))));
     cx.set_global(crate::vm::channels::ChannelHub(Arc::new(crate::vm::core_source::CoreChannels::new(slot.clone()))));
+    cx.set_global(crate::vm::browsers::BrowserHub(crate::os::browsers::host()));
     let stop = slot.clone();
     cx.on_app_quit(move |cx| {
         super::close::mark_quitting();

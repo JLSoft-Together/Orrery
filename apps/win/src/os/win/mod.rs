@@ -1,5 +1,6 @@
 pub mod appid;
 pub mod autostart;
+pub mod browsers;
 pub mod dialog;
 pub mod icon;
 pub mod power;

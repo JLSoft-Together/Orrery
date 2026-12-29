@@ -68,6 +68,7 @@ pub struct WorkspaceView {
     pub(super) hover: super::hover::Hover,
     pub(super) trail: core_vm::nav::Trail,
     pub(super) book: Option<PaneBook>,
+    pub(super) leaving: std::collections::HashSet<String>,
     _obs: Subscription,
 }
 
@@ -83,6 +84,7 @@ impl WorkspaceView {
     pub fn new(vm: Entity<VmModel>, cx: &mut Context<Self>) -> WorkspaceView {
         let obs = cx.observe(&vm, |this: &mut Self, _, cx| {
             this.sync_hosted(cx);
+            this.sweep_left_projects(cx);
             cx.notify();
         });
         cx.observe_global::<PrefsStore>(Self::sync_max).detach();
@@ -111,6 +113,7 @@ impl WorkspaceView {
             hover: Default::default(),
             trail: super::trail::empty_trail(),
             book: None,
+            leaving: Default::default(),
             _obs: obs,
         }
     }
@@ -324,7 +327,7 @@ impl WorkspaceView {
     pub fn close_session(&mut self, id: &str, window: &mut Window, cx: &mut Context<Self>) -> bool {
         let mut closed = false;
         while let Some(tab) = self.layout.session_tab(id) {
-            self.remember(tab);
+            self.remember(tab, cx);
             if !self.layout.close(tab) {
                 break;
             }

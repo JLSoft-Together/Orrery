@@ -51,6 +51,7 @@ impl WorkspaceView {
         self.layout.apply_weights(&self.saved_weights);
         self.touch_mru();
         self.hover.tab = None;
+        self.sweep_left_projects(cx);
     }
 
     pub(super) fn announce(&mut self, cx: &mut Context<Self>) {
@@ -83,7 +84,8 @@ impl WorkspaceView {
         &self.mru
     }
 
-    pub(super) fn remember(&mut self, id: TabId) {
+    pub(super) fn remember(&mut self, id: TabId, cx: &App) {
+        self.mark_leaving(id, cx);
         if let Some(c) = self.layout.closed_entry(id) {
             self.closed.push(c);
             let extra = self.closed.len().saturating_sub(CLOSED_MAX);
@@ -134,7 +136,7 @@ impl WorkspaceView {
         self.gate(After::Restore(Box::new(saved.clone())), window, cx);
     }
 
-    fn tab_root(&self, kind: &TabKind, cx: &App) -> Option<String> {
+    pub(super) fn tab_root(&self, kind: &TabKind, cx: &App) -> Option<String> {
         match kind {
             TabKind::Session(sid) => self.vm.read(cx).state_of(sid).and_then(|(_, s)| s.terminal(sid)).and_then(|t| t.cwd.clone()),
             TabKind::Local(l) => l.cwd.clone(),

@@ -9,6 +9,7 @@ pub mod head_fit;
 mod head_menu;
 mod hover;
 mod jobs_pop;
+mod leave;
 pub mod layout;
 pub mod layout_join;
 pub mod layout_ops;

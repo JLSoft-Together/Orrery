@@ -144,7 +144,7 @@ impl WorkspaceView {
         let mut changed = false;
         for p in sent.panes.iter().filter(|p| !panes.iter().any(|x| x.key == p.key)) {
             if let Some(id) = self.tab_of_key(&p.key) {
-                self.remember(id);
+                self.remember(id, cx);
                 changed |= self.layout.close(id);
             }
         }

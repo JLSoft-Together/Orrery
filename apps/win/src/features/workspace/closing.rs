@@ -44,7 +44,7 @@ impl WorkspaceView {
     fn apply_after(&mut self, after: After, window: &mut Window, cx: &mut Context<Self>) {
         match after {
             After::Close(id) => {
-                self.remember(id);
+                self.remember(id, cx);
                 if !self.layout.close(id) {
                     return;
                 }

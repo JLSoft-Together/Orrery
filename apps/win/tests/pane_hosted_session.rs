@@ -141,3 +141,51 @@ fn closing_the_session_pane_never_kills_the_shell_that_runs_it(cx: &mut TestAppC
     });
     assert_eq!(tabs(&root, cx), 1);
 }
+
+fn close_active(root: &Entity<Root>, cx: &mut VisualTestContext) {
+    cx.update(|window, cx| root.update(cx, |r, cx| r.workspace().clone().update(cx, |w, cx| w.close_active(window, cx))));
+    cx.run_until_parked();
+}
+
+fn project_shown(root: &Entity<Root>, cx: &mut VisualTestContext) -> bool {
+    root.read_with(cx, |r, cx| r.vm().read(cx).tree.machines[0].projects.iter().any(|p| p.path == "C:\\work\\moved"))
+}
+
+#[gpui::test]
+fn closing_the_last_pane_removes_the_project_once_its_agent_ends(cx: &mut TestAppContext) {
+    let (root, cx) = shell_running_claude(cx);
+    close_active(&root, cx);
+    assert!(project_shown(&root, cx));
+    report(&root, true, cx);
+    assert!(!project_shown(&root, cx));
+}
+
+#[gpui::test]
+fn closing_the_last_pane_removes_a_project_whose_agent_had_already_ended(cx: &mut TestAppContext) {
+    let (root, cx) = shell_running_claude(cx);
+    cx.update(|window, cx| root.update(cx, |r, cx| r.workspace().clone().update(cx, |w, cx| w.new_shell_in("C:\\work\\moved", window, cx))));
+    cx.run_until_parked();
+    report(&root, true, cx);
+    assert!(project_shown(&root, cx));
+    close_active(&root, cx);
+    assert!(!project_shown(&root, cx));
+}
+
+#[gpui::test]
+fn the_project_stays_while_another_of_its_panes_is_open(cx: &mut TestAppContext) {
+    let (root, cx) = shell_running_claude(cx);
+    let claude_tab = root.read_with(cx, |r, cx| r.workspace().read(cx).layout().active_tab().map(|t| t.id)).expect("tab");
+    cx.update(|window, cx| {
+        root.update(cx, |r, cx| {
+            r.workspace().clone().update(cx, |w, cx| {
+                w.new_shell_in("C:\\work\\moved", window, cx);
+                w.close_tab(claude_tab, window, cx);
+            })
+        })
+    });
+    cx.run_until_parked();
+    report(&root, true, cx);
+    assert!(project_shown(&root, cx));
+    close_active(&root, cx);
+    assert!(!project_shown(&root, cx));
+}

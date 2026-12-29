@@ -40,3 +40,7 @@ Test: `tests/rail_orca4.rs` (bounds thật), `tests/rail_orca4_motion.rs`.
 - K1 (23/12): `rows.rs::external_parts` - hover / đang gọi thì nút "Mở trong Orrery" thay tag "Ngoài Orrery" và ẩn cột tuổi, tên giữ chỗ. Session chưa có transcript: `adopt` `fresh` (`host-core/src/adopt/real.rs::fresh_of`, kiểm lại trước `open`), win `vm/adopt.rs` `launch()` bỏ `resume`, `root_adopt.rs` gọi `workspace.launch` thẳng + thêm `adopt.fresh` vào hộp xác nhận; Telegram `fresh_note`.
 
 Menu (5.0.1): `features/rail/row_menu.rs` cho PC / project / nhánh, `menu_ui.rs` cho session; đóng khi bấm ra ngoài qua `menu_column` (`on_mouse_down_out`). Nút "+" và `RailEvent::Folder` xử lý ở `app/root_folder.rs`. Test: `tests/rail_context_menu.rs`.
+
+## Đóng hết pane thì project rời rail (30/12)
+- Core giữ session đã kết thúc 120 phút (`stale_ttl_ms`) nên rail vẫn hiện project sau khi đóng pane. `features/workspace/leave.rs::mark_leaving` (gọi trong `remember`, tức mọi đường đóng tab) ghi session chạy trong tab + session đã kết thúc cùng project vào `leaving`; `sweep_left_projects` (sau mỗi lần đóng, mỗi lần `VmModel` đổi) `dismiss` chúng khi đã kết thúc và project không còn tab nào (kể cả tab Files / Changes / Log).
+- Session còn sống (vd agent chạy ngoài Orrery) không bị bỏ, project vẫn hiện. Test `tests/pane_hosted_session.rs`.

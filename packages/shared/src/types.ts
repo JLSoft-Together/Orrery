@@ -1,4 +1,3 @@
-import type { OfficeSnapshot } from '@ccm/habblaud/shared/types'
 import type { PromptSearchDays, PromptSearchDone, PromptSearchProgress } from './promptSearch'
 import type { TranscriptSearchDone, TranscriptSearchProgress } from './transcriptSearch'
 import type { ResourceReport } from './resources'
@@ -529,8 +528,6 @@ export type MonitorEvent =
   | { type: 'favorites.updated'; payload: { favorites: Favorite[] } }
   | { type: 'favorite.rejected'; payload: { dir: string; reason: FavoriteRejectReason } }
   | { type: 'tool.span'; payload: ToolSpan }
-  /** Direct reply to office subscribers only (never batched into seq); see apps/collector/src/office/hub.ts. */
-  | { type: 'office.snapshot'; payload: OfficeSnapshot }
   | { type: 'toolSpans.data'; payload: ToolSpansData }
   | { type: 'jobs.updated'; payload: { jobs: BackgroundJob[] } }
   | { type: 'limits.updated'; payload: PlanLimits }
@@ -568,8 +565,6 @@ export interface ServerMessage {
 
 export type ClientMessage =
   | { type: 'resync' }
-  | { type: 'office.enable'; on: boolean }
-  | { type: 'office.subscribe'; on: boolean }
   | { type: 'toolSpans.get'; terminalId?: string; since?: string }
   | { type: 'terminal.alias'; terminalId: string; alias: string | null }
   | { type: 'favorite.toggle'; terminalId: string }

@@ -36,3 +36,7 @@ date	module	old	new	changed	reason
 2026-12-22	launcher	611666feb027	be64aee2ac88	2	remove DeepSeek (owner 2026-12-22)
 2026-12-22	ws_model	cf6f631c1edf	8ce68b01c6e9	110	remove DeepSeek (owner 2026-12-22)
 2026-12-22	deepseek_gate	059921418639		0	remove DeepSeek (owner 2026-12-22)
+2026-12-30	set_registry	ce5ab4d36624	07d712808d67	14	remove Office (owner 2026-12-30)
+2026-12-30	set_misc	3718e09207ab	3b759f83c338	7	remove Office (owner 2026-12-30)
+2026-12-30	palette_search	b7b7d278e21e	5829451646eb	36	remove Office (owner 2026-12-30)
+2026-12-30	sk_bindings	7fcd3a860176	3f8354967831	6	remove Office (owner 2026-12-30)

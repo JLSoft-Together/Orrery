@@ -39,10 +39,6 @@ pub enum Locale {
 pub enum ClientMessage {
     #[serde(rename = "resync")]
     Resync,
-    #[serde(rename = "office.enable")]
-    OfficeEnable { on: bool },
-    #[serde(rename = "office.subscribe")]
-    OfficeSubscribe { on: bool },
     #[serde(rename = "toolSpans.get")]
     ToolSpansGet {
         #[serde(skip_serializing_if = "Option::is_none")]
@@ -210,8 +206,6 @@ pub fn parse_client_message(raw: &Value) -> Option<ClientMessage> {
     let terminal_id = || f.string("terminalId");
     Some(match kind {
         "resync" => ClientMessage::Resync,
-        "office.enable" => ClientMessage::OfficeEnable { on: f.bool("on")? },
-        "office.subscribe" => ClientMessage::OfficeSubscribe { on: f.bool("on")? },
         "terminal.alias" => ClientMessage::TerminalAlias { terminal_id: terminal_id()?, alias: f.string_or_null("alias")? },
         "favorite.toggle" => ClientMessage::FavoriteToggle { terminal_id: terminal_id()? },
         "favorite.rename" => ClientMessage::FavoriteRename { dir: f.string("dir")?, label: f.string_or_null("label")? },

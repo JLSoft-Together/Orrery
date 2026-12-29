@@ -354,7 +354,7 @@ mod tests {
     fn frame_parses_known_and_skips_unknown() {
         let text = json!({"seq": 3, "events": [
             {"type": "terminal.created", "payload": {"id": "t1", "title": "x", "status": "working", "extra": 1}},
-            {"type": "office.snapshot", "payload": {}},
+            {"type": "future.event", "payload": {}},
             {"type": "agent.removed", "payload": {"id": "a1"}}
         ]})
         .to_string();

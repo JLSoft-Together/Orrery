@@ -19,7 +19,6 @@ fn stack_drops_the_message_line_and_caps_length() {
 #[test]
 fn flash_opens_the_fold_that_holds_the_row() {
     assert!(flash_folds("phone").notify_more);
-    assert!(flash_folds("office").general_more);
     assert!(flash_folds("remoteRelay").remote_more);
     assert!(flash_folds("budget").reminders_more);
     assert_eq!(flash_folds("sound"), Default::default());

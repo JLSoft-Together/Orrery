@@ -56,12 +56,6 @@
             "page": "general"
           },
           {
-            "hintKey": "settings.officeHint",
-            "id": "office",
-            "labelKey": "settings.office",
-            "page": "general"
-          },
-          {
             "hintKey": "keys.hintsHint",
             "id": "keyHints",
             "labelKey": "keys.hints",
@@ -740,12 +734,6 @@
             "labelKey": "settings.fileIconsLicense",
             "needs": "terminals",
             "page": "about"
-          },
-          {
-            "hintKey": "settings.habblaudLicenseHint",
-            "id": "help-habblaud",
-            "labelKey": "settings.habblaudLicense",
-            "page": "about"
           }
         ],
         {
@@ -842,18 +830,6 @@
                 "tips.settingHint"
               ],
               "output": "Suggest the keyboard shortcut after you do the same thing by mouse a few times."
-            },
-            {
-              "input": [
-                "settings.office"
-              ],
-              "output": "Office view"
-            },
-            {
-              "input": [
-                "settings.officeHint"
-              ],
-              "output": "Pixel-art office on the Monitor map with a day timelapse. Off (default): nothing is loaded, drawn or recorded for it. Turning it on starts the timelapse from that moment."
             },
             {
               "input": [
@@ -2006,18 +1982,6 @@
                 "settings.fileIconsLicenseHint"
               ],
               "output": "Atom Material Icons, MIT licence"
-            },
-            {
-              "input": [
-                "settings.habblaudLicense"
-              ],
-              "output": "Office licence"
-            },
-            {
-              "input": [
-                "settings.habblaudLicenseHint"
-              ],
-              "output": "Habblaud pixel-art office, MIT licence"
             }
           ]
         }
@@ -2075,12 +2039,6 @@
             "page": "general"
           },
           {
-            "hintKey": "settings.officeHint",
-            "id": "office",
-            "labelKey": "settings.office",
-            "page": "general"
-          },
-          {
             "hintKey": "keys.hintsHint",
             "id": "keyHints",
             "labelKey": "keys.hints",
@@ -2759,12 +2717,6 @@
             "labelKey": "settings.fileIconsLicense",
             "needs": "terminals",
             "page": "about"
-          },
-          {
-            "hintKey": "settings.habblaudLicenseHint",
-            "id": "help-habblaud",
-            "labelKey": "settings.habblaudLicense",
-            "page": "about"
           }
         ],
         {
@@ -2861,18 +2813,6 @@
                 "tips.settingHint"
               ],
               "output": "Suggest the keyboard shortcut after you do the same thing by mouse a few times."
-            },
-            {
-              "input": [
-                "settings.office"
-              ],
-              "output": "Office view"
-            },
-            {
-              "input": [
-                "settings.officeHint"
-              ],
-              "output": "Pixel-art office on the Monitor map with a day timelapse. Off (default): nothing is loaded, drawn or recorded for it. Turning it on starts the timelapse from that moment."
             },
             {
               "input": [
@@ -4025,18 +3965,6 @@
                 "settings.fileIconsLicenseHint"
               ],
               "output": "Atom Material Icons, MIT licence"
-            },
-            {
-              "input": [
-                "settings.habblaudLicense"
-              ],
-              "output": "Office licence"
-            },
-            {
-              "input": [
-                "settings.habblaudLicenseHint"
-              ],
-              "output": "Habblaud pixel-art office, MIT licence"
             }
           ]
         }
@@ -4085,12 +4013,6 @@
             "id": "tips",
             "labelKey": "tips.setting",
             "needs": "terminals",
-            "page": "general"
-          },
-          {
-            "hintKey": "settings.officeHint",
-            "id": "office",
-            "labelKey": "settings.office",
             "page": "general"
           },
           {
@@ -4771,12 +4693,6 @@
             "id": "help-fileIcons",
             "labelKey": "settings.fileIconsLicense",
             "needs": "terminals",
-            "page": "about"
-          },
-          {
-            "hintKey": "settings.habblaudLicenseHint",
-            "id": "help-habblaud",
-            "labelKey": "settings.habblaudLicense",
             "page": "about"
           }
         ],

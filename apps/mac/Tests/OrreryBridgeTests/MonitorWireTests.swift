@@ -25,10 +25,10 @@ final class MonitorWireTests: XCTestCase {
     }
 
     func testUnknownEventsAndFieldsAreIgnored() throws {
-        let json = #"{"seq":2,"events":[{"type":"office.snapshot","payload":{}},{"type":"terminal.updated","payload":{"id":"a","newField":42}}]}"#
+        let json = #"{"seq":2,"events":[{"type":"future.event","payload":{}},{"type":"terminal.updated","payload":{"id":"a","newField":42}}]}"#
         let message = try XCTUnwrap(MonitorWire.parse(json))
         XCTAssertEqual(message.events.count, 2)
-        XCTAssertEqual(message.events.first, .ignored("office.snapshot"))
+        XCTAssertEqual(message.events.first, .ignored("future.event"))
     }
 
     func testBadElementDoesNotDropSnapshot() throws {

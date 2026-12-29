@@ -14,9 +14,8 @@ pub const REMOVED: &str = "[removed]";
 
 pub const SECTIONS: [&str; 9] = ["appearance", "settings", "workspace", "notes", "names", "devices", "run", "updates", "github"];
 
-pub const FILE_SECTION: [(&str, &str); 8] = [
+pub const FILE_SECTION: [(&str, &str); 7] = [
     ("aliases.json", "names"),
-    ("office-names.json", "names"),
     ("favorites.json", "names"),
     ("adb-devices.json", "devices"),
     ("layouts.json", "workspace"),
@@ -42,7 +41,7 @@ fn res() -> &'static Res {
     R.get_or_init(|| Res {
         note: Regex::new(r"^notes/[0-9a-f]{40}\.md$").unwrap(),
         skip: Regex::new(r"^ccm\.(whatsNew\.|breakSeen|resumeSchedule|inbox$|backup\.|http\.env)").unwrap(),
-        appearance: Regex::new(r"^ccm\.(theme|locale|font\.|fileIcons|minimap|keyHints|dust|office\.(pack|style)$)").unwrap(),
+        appearance: Regex::new(r"^ccm\.(theme|locale|font\.|fileIcons|minimap|keyHints|dust)").unwrap(),
         workspace: Regex::new(r"^ccm\.(workspace\.|layout\.|panels$|bar$|panelSize$|mapLayout|mapView$|view$|sessionTab|run\.selected$|fwp\.|timelineWindow$|launchTerminal$|drawable\.|md\.|http\.open$|imageCompare\.)").unwrap(),
         notes: Regex::new(r"^ccm\.(prompts$|promptQueue\.|bookmarks$|recentFiles$|recentEdits$|resumeText$|notes\.|planBoard\.)").unwrap(),
         secret_key: Regex::new(r"(?i)(token|secret|passw|pwd|api[-_]?key|apikey|private[-_]?key|auth|cookie|credential|bearer)").unwrap(),

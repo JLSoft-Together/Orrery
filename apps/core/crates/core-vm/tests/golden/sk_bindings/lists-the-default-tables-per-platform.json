@@ -50,16 +50,6 @@
           },
           {
             "group": "panels",
-            "id": "monitorMode",
-            "keys": [
-              "Alt",
-              "1",
-              "/",
-              "2"
-            ]
-          },
-          {
-            "group": "panels",
             "id": "cmdPanel",
             "keys": [
               "`"
@@ -235,16 +225,6 @@
           },
           {
             "group": "panels",
-            "id": "monitorMode",
-            "keys": [
-              "Alt",
-              "1",
-              "/",
-              "2"
-            ]
-          },
-          {
-            "group": "panels",
             "id": "cmdPanel",
             "keys": [
               "`"
@@ -420,16 +400,6 @@
           },
           {
             "group": "panels",
-            "id": "monitorMode",
-            "keys": [
-              "Alt",
-              "1",
-              "/",
-              "2"
-            ]
-          },
-          {
-            "group": "panels",
             "id": "cmdPanel",
             "keys": [
               "`"
@@ -601,16 +571,6 @@
             "id": "fit",
             "keys": [
               "F"
-            ]
-          },
-          {
-            "group": "panels",
-            "id": "monitorMode",
-            "keys": [
-              "Alt",
-              "1",
-              "/",
-              "2"
             ]
           },
           {

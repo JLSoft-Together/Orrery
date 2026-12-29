@@ -54,12 +54,6 @@
         "page": "general"
       },
       {
-        "hintKey": "settings.officeHint",
-        "id": "office",
-        "labelKey": "settings.office",
-        "page": "general"
-      },
-      {
         "hintKey": "keys.hintsHint",
         "id": "keyHints",
         "labelKey": "keys.hints",
@@ -738,12 +732,6 @@
         "labelKey": "settings.fileIconsLicense",
         "needs": "terminals",
         "page": "about"
-      },
-      {
-        "hintKey": "settings.habblaudLicenseHint",
-        "id": "help-habblaud",
-        "labelKey": "settings.habblaudLicense",
-        "page": "about"
       }
     ],
     {
@@ -816,18 +804,6 @@
             "awake.settingHint"
           ],
           "output": "Stops sleep while a session, subagent or background job is working, and for 2 minutes after the last one stops. The display can still turn off."
-        },
-        {
-          "input": [
-            "settings.office"
-          ],
-          "output": "Office view"
-        },
-        {
-          "input": [
-            "settings.officeHint"
-          ],
-          "output": "Pixel-art office on the Monitor map with a day timelapse. Off (default): nothing is loaded, drawn or recorded for it. Turning it on starts the timelapse from that moment."
         },
         {
           "input": [
@@ -1770,18 +1746,6 @@
             "fonts.licensesHint"
           ],
           "output": "Open-licence fonts bundled in the app"
-        },
-        {
-          "input": [
-            "settings.habblaudLicense"
-          ],
-          "output": "Office licence"
-        },
-        {
-          "input": [
-            "settings.habblaudLicenseHint"
-          ],
-          "output": "Habblaud pixel-art office, MIT licence"
         }
       ]
     }
@@ -2099,11 +2063,6 @@
     },
     {
       "page": "general",
-      "id": "office",
-      "label": "Office view"
-    },
-    {
-      "page": "general",
       "id": "keyHints",
       "label": "Show key hints on buttons"
     },
@@ -2171,11 +2130,6 @@
       "page": "about",
       "id": "help-fonts",
       "label": "Font licences"
-    },
-    {
-      "page": "about",
-      "id": "help-habblaud",
-      "label": "Office licence"
     }
   ],
   "asserted": [

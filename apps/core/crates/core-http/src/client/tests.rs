@@ -53,7 +53,6 @@ fn favorite_open_keeps_terminal_and_iterm_and_drops_any_other_terminal_app() {
 fn simple_messages_round_trip_and_wrong_shapes_are_dropped() {
     let ok = [
         json!({"type": "resync"}),
-        json!({"type": "office.enable", "on": true}),
         json!({"type": "terminal.alias", "terminalId": "t", "alias": null}),
         json!({"type": "terminal.alias", "terminalId": "t", "alias": "A"}),
         json!({"type": "favorite.toggle", "terminalId": "t"}),
@@ -87,7 +86,6 @@ fn simple_messages_round_trip_and_wrong_shapes_are_dropped() {
         assert_eq!(parsed(m.clone()), Some(m));
     }
     let bad = [
-        json!({"type": "office.enable", "on": "yes"}),
         json!({"type": "terminal.alias", "terminalId": "t"}),
         json!({"type": "terminal.alias", "terminalId": 5, "alias": null}),
         json!({"type": "favorite.rename", "dir": "d"}),

@@ -143,7 +143,7 @@ fn plan_limits_reach_the_phone_in_the_snapshot_and_in_events() {
 fn phone_messages_map_the_ws_wire() {
     let snap = r#"{"seq":7,"events":[{"type":"snapshot","payload":{"terminals":[]}}]}"#;
     assert_eq!(snapshot_event(snap).unwrap(), (7, json!({ "t": "snapshot", "seq": 7, "data": { "terminals": [] } })));
-    let batch = r#"{"seq":8,"events":[{"type":"terminal.created","payload":{}},{"type":"resources","payload":{}},{"type":"office.snapshot","payload":{}}]}"#;
+    let batch = r#"{"seq":8,"events":[{"type":"terminal.created","payload":{}},{"type":"resources","payload":{}}]}"#;
     let (seq, ev) = events_event(batch).unwrap();
     assert_eq!(seq, 8);
     assert_eq!(ev["events"].as_array().unwrap().len(), 1);

@@ -124,7 +124,6 @@ const SHORTCUTS: &[(&str, &[&str], &str)] = &[
     ("sessionsPin", &["Shift", "S"], "panels"),
     ("tabs", &["0", "…", "9"], "map"),
     ("fit", &["F"], "map"),
-    ("monitorMode", &["Alt", "1", "/", "2"], "panels"),
     ("cmdPanel", &["`"], "panels"),
     ("esc", &["Esc"], "map"),
     ("mapNav", &["←↑↓→"], "map"),

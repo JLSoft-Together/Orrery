@@ -6,8 +6,7 @@ pub const BATCH: Duration = Duration::from_millis(30);
 pub const EVENT_QUEUE: usize = 512;
 pub const MAX_ID_LEN: usize = 32;
 pub const DASHBOARD: [&str; 7] = ["terminal.alias", "terminal.note", "terminal.snooze", "terminal.dismiss", "history.get", "tool-spans.get", "toolSpans.get"];
-pub const DESKTOP_ONLY: [&str; 15] = [
-    "office.snapshot",
+pub const DESKTOP_ONLY: [&str; 14] = [
     "folder.picked",
     "terminal.focusResult",
     "terminal.openResult",

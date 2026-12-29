@@ -16,7 +16,7 @@ pub const ALIASES: [(&str, &str); 9] = [
     ("backup", "data"),
 ];
 
-pub const REMOVED: [&str; 2] = ["office", "uiGeneration"];
+pub const REMOVED: [&str; 1] = ["uiGeneration"];
 
 pub fn resolve(id: &str) -> Option<&'static str> {
     let id = ALIASES.iter().find(|(a, _)| *a == id).map_or(id, |(_, p)| p);
@@ -53,7 +53,6 @@ mod tests {
         assert_eq!(resolve("editor"), Some("workspace"));
         assert_eq!(resolve("disk"), Some("data"));
         assert_eq!(resolve("about"), Some("about"));
-        assert_eq!(resolve("office"), None);
         assert!(REMOVED.iter().all(|r| resolve(r).is_none()));
     }
 

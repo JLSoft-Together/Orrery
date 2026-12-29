@@ -37985,23 +37985,6 @@
         }
       }
     },
-    "keys.item.monitorMode": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Switch Monitor between Board and Office"
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Chuyển Monitor giữa Bảng và Văn phòng"
-          }
-        }
-      }
-    },
     "keys.item.palette": {
       "extractionState": "manual",
       "localizations": {

@@ -27,7 +27,6 @@ final class SettingsPagesTests: XCTestCase {
         XCTAssertEqual(SettingsPage.parse("editor"), .terminal)
         XCTAssertEqual(SettingsPage.parse("general"), .general)
         XCTAssertEqual(SettingsPage.parse("shortcuts"), .shortcuts)
-        XCTAssertNil(SettingsPage.parse("office"))
         XCTAssertEqual(SettingsPage.help, .about)
     }
 

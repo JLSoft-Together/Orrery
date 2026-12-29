@@ -55,12 +55,6 @@
             "page": "general"
           },
           {
-            "hintKey": "settings.officeHint",
-            "id": "office",
-            "labelKey": "settings.office",
-            "page": "general"
-          },
-          {
             "hintKey": "keys.hintsHint",
             "id": "keyHints",
             "labelKey": "keys.hints",
@@ -739,12 +733,6 @@
             "labelKey": "settings.fileIconsLicense",
             "needs": "terminals",
             "page": "about"
-          },
-          {
-            "hintKey": "settings.habblaudLicenseHint",
-            "id": "help-habblaud",
-            "labelKey": "settings.habblaudLicense",
-            "page": "about"
           }
         ],
         {
@@ -811,12 +799,6 @@
                 "tips.setting"
               ],
               "output": "Shortcut tips"
-            },
-            {
-              "input": [
-                "settings.office"
-              ],
-              "output": "Office view"
             },
             {
               "input": [
@@ -1345,12 +1327,6 @@
                 "settings.fileIconsLicense"
               ],
               "output": "File icon licence"
-            },
-            {
-              "input": [
-                "settings.habblaudLicense"
-              ],
-              "output": "Office licence"
             }
           ]
         }
@@ -1385,11 +1361,6 @@
           "page": "general",
           "id": "tips",
           "label": "Shortcut tips"
-        },
-        {
-          "page": "general",
-          "id": "office",
-          "label": "Office view"
         },
         {
           "page": "general",
@@ -1800,11 +1771,6 @@
           "page": "about",
           "id": "help-fileIcons",
           "label": "File icon licence"
-        },
-        {
-          "page": "about",
-          "id": "help-habblaud",
-          "label": "Office licence"
         }
       ]
     },
@@ -1849,12 +1815,6 @@
             "id": "tips",
             "labelKey": "tips.setting",
             "needs": "terminals",
-            "page": "general"
-          },
-          {
-            "hintKey": "settings.officeHint",
-            "id": "office",
-            "labelKey": "settings.office",
             "page": "general"
           },
           {
@@ -2536,12 +2496,6 @@
             "labelKey": "settings.fileIconsLicense",
             "needs": "terminals",
             "page": "about"
-          },
-          {
-            "hintKey": "settings.habblaudLicenseHint",
-            "id": "help-habblaud",
-            "labelKey": "settings.habblaudLicense",
-            "page": "about"
           }
         ],
         {
@@ -2596,12 +2550,6 @@
                 "awake.setting"
               ],
               "output": "Keep the computer awake"
-            },
-            {
-              "input": [
-                "settings.office"
-              ],
-              "output": "Office view"
             },
             {
               "input": [
@@ -2986,12 +2934,6 @@
                 "fonts.licenses"
               ],
               "output": "Font licences"
-            },
-            {
-              "input": [
-                "settings.habblaudLicense"
-              ],
-              "output": "Office licence"
             }
           ]
         }
@@ -3016,11 +2958,6 @@
           "page": "general",
           "id": "awake",
           "label": "Keep the computer awake"
-        },
-        {
-          "page": "general",
-          "id": "office",
-          "label": "Office view"
         },
         {
           "page": "general",
@@ -3311,11 +3248,6 @@
           "page": "about",
           "id": "help-fonts",
           "label": "Font licences"
-        },
-        {
-          "page": "about",
-          "id": "help-habblaud",
-          "label": "Office licence"
         }
       ]
     }

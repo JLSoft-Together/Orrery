@@ -9,7 +9,6 @@ const HEAD: &[Row] = &[
     ("general", "restore", "wsRestore.mode", "wsRestore.modeHint", "terminals"),
     ("general", "awake", "awake.setting", "awake.settingHint", "awake"),
     ("general", "tips", "tips.setting", "tips.settingHint", "terminals"),
-    ("general", "office", "settings.office", "settings.officeHint", ""),
     ("general", "keyHints", "keys.hints", "keys.hintsHint", ""),
     ("general", "launch", "settings.launchTerminal", "settings.launchTerminalHint", "mac"),
     ("appearance", "theme", "settings.theme", "", ""),
@@ -100,7 +99,6 @@ const TAIL: &[Row] = &[
     ("about", "help-diag", "diag.open", "settings.diagHint", ""),
     ("about", "help-fonts", "fonts.licenses", "fonts.licensesHint", ""),
     ("about", "help-fileIcons", "settings.fileIconsLicense", "settings.fileIconsLicenseHint", "terminals"),
-    ("about", "help-habblaud", "settings.habblaudLicense", "settings.habblaudLicenseHint", ""),
 ];
 
 const NEXT_EXTRA: &[Row] = &[

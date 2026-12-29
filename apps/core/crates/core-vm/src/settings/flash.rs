@@ -9,7 +9,6 @@ pub const FLASH_MS: u32 = 1400;
 #[serde(rename_all = "camelCase")]
 pub struct FlashFolds {
     pub notify_more: bool,
-    pub general_more: bool,
     pub remote_more: bool,
     pub reminders_more: bool,
 }
@@ -17,7 +16,6 @@ pub struct FlashFolds {
 pub fn flash_folds(id: &str) -> FlashFolds {
     FlashFolds {
         notify_more: matches!(id, "disk" | "phone"),
-        general_more: id == "office",
         remote_more: REMOTE_ADVANCED_ROWS.contains(&id),
         reminders_more: matches!(id, "break" | "stuck" | "contextWarn" | "budget"),
     }

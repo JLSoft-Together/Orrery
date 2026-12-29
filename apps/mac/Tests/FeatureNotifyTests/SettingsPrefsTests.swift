@@ -21,7 +21,6 @@ final class SettingsPrefsTests: XCTestCase {
         XCTAssertEqual(PrefDefs.def("tips")?.key, "ccm.tips")
         XCTAssertEqual(PrefDefs.def("restore")?.key, "ccm.workspace.restoreMode")
         XCTAssertEqual(PrefDefs.def("quietFrom")?.kind, .time("22:00"))
-        XCTAssertNil(PrefDefs.def("office"))
         XCTAssertNil(PrefDefs.def("uiGeneration"))
     }
 
@@ -173,7 +172,6 @@ final class SettingsPrefsTests: XCTestCase {
         XCTAssertEqual(SettingsRegistry.index.first { $0.id == "quiet" }?.page, .notify)
         XCTAssertEqual(SettingsRegistry.index.first { $0.id == "keyHints" }?.page, .shortcuts)
         XCTAssertEqual(SettingsRegistry.index.first { $0.id == "bugReportNudge" }?.page, .general)
-        XCTAssertFalse(ids.contains("office"))
         XCTAssertFalse(ids.contains("uiGeneration"))
     }
 

@@ -62,7 +62,6 @@ pub struct Runtime {
     pub sampling: Arc<Sampling>,
     pub host: Arc<HostOps>,
     pub usage: Option<Usage>,
-    pub office_noted: bool,
     roots: Roots,
     repo: RepoRoots,
     new_projects: Receiver<Vec<String>>,
@@ -85,7 +84,7 @@ pub fn run(setup: Setup, rx: Receiver<Cmd>, wake: Arc<dyn Fn() + Send + Sync>) {
     monitor.set_wake(wake.clone());
     monitor.enable_agents(Arc::new(CachedAgentProcs(cache.clone())), true, verify);
     let busy = busy_events.then(BusyTracker::default);
-    let mut rt = Runtime { monitor, alerts, sensitive, sampling, host, usage: None, office_noted: false, roots, repo: RepoRoots::system(), new_projects, sensitive_events, cache, busy, emit, toast_at: now_ms() + TOAST_TIMER_MS };
+    let mut rt = Runtime { monitor, alerts, sensitive, sampling, host, usage: None, roots, repo: RepoRoots::system(), new_projects, sensitive_events, cache, busy, emit, toast_at: now_ms() + TOAST_TIMER_MS };
     rt.cache.prefetch();
     rt.monitor.prepare(now_ms());
     handle.with(|s| rt.monitor.start(s, true));

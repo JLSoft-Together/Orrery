@@ -26,7 +26,7 @@ apps/mac  macOS app, SwiftUI (OrreryUI, Feature*), Rust core via ffi-swift
 apps/core/crates  Rust: host-core (hosts, MCP `orrery`, phone remote, toasts, tray), core-vm (view models),
   ui-base (i18n, theme tokens), ui-api, term-core, core-{serve,http,store,monitor,transcript,pty},
   core-desk (`ccm:*` channels), core-disk, core-toast, core-remote-proto, ffi-swift, layer-rules
-packages/shared  event protocol + shared types; packages/mist-tokens (theme JSON), packages/habblaud
+packages/shared  event protocol + shared types; packages/mist-tokens (theme JSON)
 apps/pwa, apps/mobile, apps/android, apps/relay  phone clients, Cloudflare relay; apps/layout-daemon: layoutlib daemon
 ```
 

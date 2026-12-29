@@ -241,7 +241,6 @@ fn toasts_and_main_messages_go_over_stdio() {
     if cfg!(windows) {
         assert!(shown["url"].as_str().unwrap().starts_with("agent-monitor://focus?k="));
     }
-    send_ws(&mut socket, json!({"type": "office.enable", "on": true}));
     send_ws(&mut socket, json!({"type": "history.get"}));
     assert!(read_event(&mut socket, "history.data", 3_000).is_some());
     s.stdin.take();

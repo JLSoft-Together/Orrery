@@ -9,7 +9,6 @@ Rà trước khi đề xuất ý tưởng mới; cập nhật khi thêm / bỏ t
 - Usage: chi phí / token / limit plan, forecast 5 giờ (v53) -> `lookup-native.md`
 - Sensitive (deny / settings), Resources (CPU / RAM / port), DevTools, Diagnostics (v76) -> `lookup-native.md`
 - Toast / alert OS, Telegram report, push điện thoại (v13, v82, v98) -> `core-toast-bridge.md`
-- Office pixel-art Habblaud (v60, tạm dừng) -> `office.md`
 - Tray liệt kê session chờ bạn, mức thông báo theo project (v111 A5 / A6) -> `core-toast-bridge.md`
 
 ## Workspace

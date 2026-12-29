@@ -59,12 +59,6 @@
           },
           {
             "page": "general",
-            "id": "office",
-            "labelKey": "settings.office",
-            "hintKey": "settings.officeHint"
-          },
-          {
-            "page": "general",
             "id": "keyHints",
             "labelKey": "keys.hints",
             "hintKey": "keys.hintsHint"
@@ -701,12 +695,6 @@
             "labelKey": "settings.fileIconsLicense",
             "hintKey": "settings.fileIconsLicenseHint",
             "needs": "terminals"
-          },
-          {
-            "page": "about",
-            "id": "help-habblaud",
-            "labelKey": "settings.habblaudLicense",
-            "hintKey": "settings.habblaudLicenseHint"
           }
         ],
         "next": [
@@ -749,12 +737,6 @@
             "labelKey": "tips.setting",
             "hintKey": "tips.settingHint",
             "needs": "terminals"
-          },
-          {
-            "page": "general",
-            "id": "office",
-            "labelKey": "settings.office",
-            "hintKey": "settings.officeHint"
           },
           {
             "page": "general",
@@ -1376,12 +1358,6 @@
             "labelKey": "settings.fileIconsLicense",
             "hintKey": "settings.fileIconsLicenseHint",
             "needs": "terminals"
-          },
-          {
-            "page": "about",
-            "id": "help-habblaud",
-            "labelKey": "settings.habblaudLicense",
-            "hintKey": "settings.habblaudLicenseHint"
           },
           {
             "page": "appearance",
@@ -1515,12 +1491,6 @@
           },
           {
             "page": "general",
-            "id": "office",
-            "labelKey": "settings.office",
-            "hintKey": "settings.officeHint"
-          },
-          {
-            "page": "general",
             "id": "keyHints",
             "labelKey": "keys.hints",
             "hintKey": "keys.hintsHint"
@@ -2157,12 +2127,6 @@
             "labelKey": "settings.fileIconsLicense",
             "hintKey": "settings.fileIconsLicenseHint",
             "needs": "terminals"
-          },
-          {
-            "page": "about",
-            "id": "help-habblaud",
-            "labelKey": "settings.habblaudLicense",
-            "hintKey": "settings.habblaudLicenseHint"
           }
         ],
         "next": [
@@ -2208,12 +2172,6 @@
           },
           {
             "page": "general",
-            "id": "office",
-            "labelKey": "settings.office",
-            "hintKey": "settings.officeHint"
-          },
-          {
-            "page": "general",
             "id": "keyHints",
             "labelKey": "keys.hints",
             "hintKey": "keys.hintsHint"
@@ -2834,12 +2792,6 @@
             "needs": "terminals"
           },
           {
-            "page": "about",
-            "id": "help-habblaud",
-            "labelKey": "settings.habblaudLicense",
-            "hintKey": "settings.habblaudLicenseHint"
-          },
-          {
             "page": "appearance",
             "id": "mode",
             "labelKey": "mist.settings.mode",
@@ -2968,12 +2920,6 @@
             "labelKey": "tips.setting",
             "hintKey": "tips.settingHint",
             "needs": "terminals"
-          },
-          {
-            "page": "general",
-            "id": "office",
-            "labelKey": "settings.office",
-            "hintKey": "settings.officeHint"
           },
           {
             "page": "general",
@@ -3613,12 +3559,6 @@
             "labelKey": "settings.fileIconsLicense",
             "hintKey": "settings.fileIconsLicenseHint",
             "needs": "terminals"
-          },
-          {
-            "page": "about",
-            "id": "help-habblaud",
-            "labelKey": "settings.habblaudLicense",
-            "hintKey": "settings.habblaudLicenseHint"
           }
         ],
         "next": [
@@ -3661,12 +3601,6 @@
             "labelKey": "tips.setting",
             "hintKey": "tips.settingHint",
             "needs": "terminals"
-          },
-          {
-            "page": "general",
-            "id": "office",
-            "labelKey": "settings.office",
-            "hintKey": "settings.officeHint"
           },
           {
             "page": "general",
@@ -4290,12 +4224,6 @@
             "needs": "terminals"
           },
           {
-            "page": "about",
-            "id": "help-habblaud",
-            "labelKey": "settings.habblaudLicense",
-            "hintKey": "settings.habblaudLicenseHint"
-          },
-          {
             "page": "appearance",
             "id": "mode",
             "labelKey": "mist.settings.mode",
@@ -4424,12 +4352,6 @@
             "labelKey": "tips.setting",
             "hintKey": "tips.settingHint",
             "needs": "terminals"
-          },
-          {
-            "page": "general",
-            "id": "office",
-            "labelKey": "settings.office",
-            "hintKey": "settings.officeHint"
           },
           {
             "page": "general",
@@ -5069,12 +4991,6 @@
             "labelKey": "settings.fileIconsLicense",
             "hintKey": "settings.fileIconsLicenseHint",
             "needs": "terminals"
-          },
-          {
-            "page": "about",
-            "id": "help-habblaud",
-            "labelKey": "settings.habblaudLicense",
-            "hintKey": "settings.habblaudLicenseHint"
           }
         ],
         "next": [
@@ -5117,12 +5033,6 @@
             "labelKey": "tips.setting",
             "hintKey": "tips.settingHint",
             "needs": "terminals"
-          },
-          {
-            "page": "general",
-            "id": "office",
-            "labelKey": "settings.office",
-            "hintKey": "settings.officeHint"
           },
           {
             "page": "general",
@@ -5744,12 +5654,6 @@
             "labelKey": "settings.fileIconsLicense",
             "hintKey": "settings.fileIconsLicenseHint",
             "needs": "terminals"
-          },
-          {
-            "page": "about",
-            "id": "help-habblaud",
-            "labelKey": "settings.habblaudLicense",
-            "hintKey": "settings.habblaudLicenseHint"
           },
           {
             "page": "appearance",

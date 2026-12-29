@@ -112,7 +112,7 @@ fn hello_gets_the_welcome_then_the_ws_snapshot_then_live_events() {
         send_json(&mut ws, &mut t, json!({ "id": "a1", "t": "terminal.alias", "terminalId": "t1", "alias": "api" })).await;
         let ok = recv_json(&mut ws, &mut t).await.unwrap();
         assert_eq!((ok["re"].as_str(), ok["ok"].as_bool()), (Some("a1"), Some(true)));
-        for kind in ["client.presence", "terminal.open", "terminal.focusWindow", "folder.pick", "favorite.open", "notify.update", "office.enable"] {
+        for kind in ["client.presence", "terminal.open", "terminal.focusWindow", "folder.pick", "favorite.open", "notify.update"] {
             send_json(&mut ws, &mut t, json!({ "id": "d", "t": kind, "attentive": true, "terminalId": "t1" })).await;
             let reply = recv_json(&mut ws, &mut t).await.unwrap();
             assert_eq!(reply["error"], "denied", "{kind}");

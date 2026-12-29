@@ -123,8 +123,6 @@ pub enum MonitorEvent {
     FavoriteRejected(FavoriteRejected),
     #[serde(rename = "tool.span")]
     ToolSpan(ToolSpan),
-    #[serde(rename = "office.snapshot")]
-    OfficeSnapshot(Value),
     #[serde(rename = "toolSpans.data")]
     ToolSpansData(ToolSpansData),
     #[serde(rename = "jobs.updated")]

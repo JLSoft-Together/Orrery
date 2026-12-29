@@ -52,7 +52,7 @@ async fn forbidden_types_are_denied_and_never_reach_the_dispatch() {
     let (hooks, seen) = collecting();
     let (server, _store) = serve(dist_with_index("ok"), |_| {}, hooks).await;
     let tap = server.tap();
-    for kind in ["client.presence", "terminal.open", "terminal.focusWindow", "folder.pick", "favorite.open", "notify.update", "sensitive.update", "office.enable"] {
+    for kind in ["client.presence", "terminal.open", "terminal.focusWindow", "folder.pick", "favorite.open", "notify.update", "sensitive.update"] {
         let msg = json!({ "type": kind, "terminalId": "t", "dir": "d", "requestId": "r", "attentive": true, "app": "vscode", "mode": "new" });
         assert_eq!(tap.send(msg, |_| {}), Err(TapError::Denied), "{kind}");
     }

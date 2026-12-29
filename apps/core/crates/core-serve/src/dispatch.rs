@@ -102,12 +102,6 @@ pub fn client(rt: &mut Runtime, s: &mut Store, m: ClientMessage, ctx: &ClientCon
         ClientMessage::PromptSearchOpen { search_id, session_id } => rt.host.search_open(ctx.client_id, search_id, session_id, ctx.clone()),
         ClientMessage::TranscriptSearchStart { search_id, query } => rt.host.transcript_search(ctx.client_id, TsRequest { search_id, query }, ctx.clone()),
         ClientMessage::TranscriptSearchCancel { search_id } => rt.host.transcript_cancel(ctx.client_id, &search_id),
-        ClientMessage::OfficeEnable { on: true } => {
-            if !rt.office_noted {
-                rt.office_noted = true;
-                eprintln!("[collector] Office is not available in this build");
-            }
-        }
         m => alerts(rt, s, m, ctx),
     }
 }

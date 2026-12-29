@@ -1,6 +1,6 @@
 # mac-kit: design system OrreryUI (`apps/mac/Sources/OrreryUI`)
 
-Feature chỉ ghép kit + token; không màu / font / số đo thô (`scripts/mac-arch-check.mjs` chặn trong `Feature*` / `Router`). Tên theo SPEC-04 §5, khớp kit Windows (`win.md`) khi có cùng widget. App: `mac.md`.
+Feature chỉ ghép kit + token; không màu / font / số đo thô (`scripts/mac-arch-check.mjs` chặn trong `Feature*` / `Router`). Tên theo SPEC-04 §5, khớp `win.md`. App: `mac.md`.
 
 ## Token (`Theme/Tokens.swift`, `Theme/Palette.swift`, `Theme/Themes.swift`)
 

@@ -1,6 +1,6 @@
 # host-core + layer-rules (native UI, P1)
 
-Phần lõi host không phụ thuộc vỏ UI, tách từ vỏ Tauri cũ (đã bỏ) (SPEC-01).
+Lõi host không phụ thuộc vỏ UI (SPEC-01).
 
 ## Đường vào
 

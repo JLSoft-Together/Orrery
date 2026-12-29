@@ -1,5 +1,6 @@
 # _meta: thay đổi gần đây
 
+- 2026-12-29 dọn md: xoá 812 tài liệu cũ (`.planning`, docs superpowers, `.code_index/archive`, 5 file `Plan ...` ở gốc), bản cũ ở lịch sử git trước nhánh `chore/md-cleanup`; `.bug_feedback` gộp vào `bug_pool`
 - 2026-12-24 mac D1: Settings gom nhóm nav + tab, bỏ trang Kết nối, thêm trang Điện thoại / Telegram / Android; mac-settings-page.md, mac-settings-connect.md
 - 2026-12-24 5.0.0: `prefs_boot::read_windows` bỏ export cũ khi đã có `webstorage-imported`; win nút gửi thử thông báo dùng `vm/notify.rs::NotifySink`, Telegram phân biệt mất mạng với token sai và báo khi chưa có nhóm; README + ảnh mới; win-window.md
 - 2026-12-24 `scripts/dist-native.mjs`: `retry` cho `hdiutil create / detach / convert` (máy macOS trên CI hay báo Resource busy)

@@ -113,9 +113,14 @@ export function badgingVersionName(output) {
   return m ? m[1] : null
 }
 
-export function stagedApkProblem(version, desktop) {
+export function expectedApkVersion(desktop, backend, prebuilt) {
+  if (!prebuilt || backend !== 'compose') return desktop
+  return propertiesVersionName(readFileSync(phoneLayout(backend).versionFile, 'utf8'))
+}
+
+export function stagedApkProblem(version, expected) {
   if (!version) return 'cannot read versionName from the APK'
-  return version === desktop ? null : `the APK is Orrery Remote ${version}, desktop is ${desktop}`
+  return version === expected ? null : `the APK is Orrery Remote ${version}, expected ${expected}`
 }
 
 function findBuildTool(name, env = process.env) {
@@ -192,7 +197,7 @@ export function stageApk(j, desktopVersion, backend = 'flutter') {
   const source = fromEnv ? path.resolve(fromEnv) : buildRemoteApk(j, desktopVersion, backend)
   if (fromEnv) verifyApk(source, backend)
   const version = apkVersionName(source)
-  const problem = stagedApkProblem(version, desktopVersion)
+  const problem = stagedApkProblem(version, expectedApkVersion(desktopVersion, backend, Boolean(fromEnv)))
   if (problem && (!version || !fromEnv || process.env.CI)) fail(problem)
   if (problem) console.warn(`phone-apk: ORRERY_APK is used as is; ${problem}`)
   mkdirSync(APK_DIR, { recursive: true })

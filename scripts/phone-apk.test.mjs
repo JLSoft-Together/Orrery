@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { readFileSync } from 'node:fs'
 import path from 'node:path'
-import { androidVersionProperties, badgingVersionName, desktopVersion, gradleReleaseArgs, phoneBackend, phoneLayout, phoneVersionCode, propertiesVersionName, pubspecVersionName, stagedApkProblem, syncPubspecVersion } from './phone-apk.mjs'
+import { androidVersionProperties, badgingVersionName, desktopVersion, expectedApkVersion, gradleReleaseArgs, phoneBackend, phoneLayout, phoneVersionCode, propertiesVersionName, pubspecVersionName, stagedApkProblem, syncPubspecVersion } from './phone-apk.mjs'
 import { compute, readSource } from './version.mjs'
 
 test('the phone version code grows with the desktop version', () => {
@@ -73,4 +74,11 @@ test('an APK from another version is a problem, its own version is read from the
   assert.equal(stagedApkProblem('5.0.0', '5.0.0'), null)
   assert.match(stagedApkProblem('4.0.11', '5.0.0'), /4\.0\.11.*5\.0\.0/)
   assert.ok(stagedApkProblem(null, '5.0.0'))
+})
+
+test('a prebuilt phone APK follows version.properties, a fresh one follows the desktop', () => {
+  const pinned = propertiesVersionName(readFileSync(phoneLayout('compose').versionFile, 'utf8'))
+  assert.equal(expectedApkVersion('9.9.9', 'compose', true), pinned)
+  assert.equal(expectedApkVersion('9.9.9', 'compose', false), '9.9.9')
+  assert.equal(expectedApkVersion('9.9.9', 'flutter', true), '9.9.9')
 })

@@ -75,7 +75,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          version=$(node scripts/version.mjs --json --channel=stable | node -p 'JSON.parse(require("fs").readFileSync(0,"utf8")).macShort')
+          version=$(sed -n 's/^versionName=//p' apps/android/version.properties | tr -d '\r')
           gh release download "remote-apk-v$version" --repo "$GITHUB_REPOSITORY" --pattern orrery-remote.apk --dir "$RUNNER_TEMP"
           echo "ORRERY_APK=$RUNNER_TEMP/orrery-remote.apk" >> "$GITHUB_ENV"
       - name: Build native (no publish, no Authenticode, ad-hoc on mac)

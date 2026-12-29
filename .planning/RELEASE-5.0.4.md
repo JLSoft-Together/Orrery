@@ -6,7 +6,7 @@ Ngày 2026-12-30.
 
 Mở file HTML bằng trình duyệt ngay từ Files, thêm vài cách đưa file vào agent và sửa lỗi session trong pane shell.
 
-> **Cập nhật:** từ 5.0.3 bấm cập nhật ngay trong app. Bản 5.0.0 đến 5.0.2 phải tải bộ cài ở dưới rồi chạy đè một lần, dữ liệu giữ nguyên. **Điện thoại** không đổi chức năng.
+> **Cập nhật:** từ 5.0.3 bấm cập nhật ngay trong app. Bản 5.0.0 đến 5.0.2 phải tải bộ cài ở dưới rồi chạy đè một lần, dữ liệu giữ nguyên. **Điện thoại** không đổi, vẫn dùng app 5.0.3.
 
 - Mở file HTML từ Files bằng trình duyệt cài trên máy (Windows).
 - Mở file, thư mục trong File Explorer hoặc Finder từ menu của cây Files.
@@ -21,7 +21,7 @@ Mở file HTML bằng trình duyệt ngay từ Files, thêm vài cách đưa fil
 
 Open HTML files in a browser straight from Files, more ways to hand files to an agent, and fixes for sessions in shell panes.
 
-> **Updating:** from 5.0.3 use the update button in the app. 5.0.0 to 5.0.2 need the installer below run over the current one once, your data stays. The **phone app** has no functional change.
+> **Updating:** from 5.0.3 use the update button in the app. 5.0.0 to 5.0.2 need the installer below run over the current one once, your data stays. The **phone app** is unchanged, keep using 5.0.3.
 
 - Open an HTML file from Files in a browser installed on this PC (Windows).
 - Open a file or folder in File Explorer or Finder from the Files tree menu.

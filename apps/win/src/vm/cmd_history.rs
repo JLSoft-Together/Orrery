@@ -27,7 +27,7 @@ pub struct HistItem {
 }
 
 pub fn agent_inside(terminals: &[crate::vm::dto::Terminal], pid: Option<u32>) -> bool {
-    pid.is_some_and(|p| terminals.iter().any(|t| t.ended_at.is_none() && t.provider.is_some() && t.pids().contains(&p)))
+    pid.is_some_and(|p| terminals.iter().any(|t| t.ended_at.is_none() && t.pids().contains(&p)))
 }
 
 pub fn project_of(cwd: Option<&str>) -> Option<String> {

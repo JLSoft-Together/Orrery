@@ -27,7 +27,7 @@ pub fn comment_targets(vm: &VmModel, repo: &str) -> Vec<CommentTarget> {
     vm.state
         .terminals
         .iter()
-        .filter(|t| t.provider.is_some() && t.cwd.as_deref().is_some_and(|c| related(c, repo)))
+        .filter(|t| t.ended_at.is_none() && t.cwd.as_deref().is_some_and(|c| related(c, repo)))
         .map(|t| CommentTarget {
             session: SessionRef::new(&vm.local.id, &t.id),
             title: format!("{} / {}", t.cwd.as_deref().map(project_name).unwrap_or_default(), session_title(t)),
@@ -249,5 +249,21 @@ mod tests {
         assert!(related("/r/app/src", "/r/app"));
         assert!(related("/r/app", "/r/app/src"));
         assert!(!related("/r/app2", "/r/app"));
+    }
+
+    #[test]
+    fn comments_can_go_to_live_sessions_even_without_a_provider() {
+        let term = |id: &str, provider: Option<&str>, ended: bool| crate::vm::dto::Terminal {
+            id: id.into(),
+            provider: provider.map(Into::into),
+            cwd: Some("/r/app".into()),
+            ended_at: ended.then(|| "2026-12-29T16:53:55Z".into()),
+            ..Default::default()
+        };
+        let mut vm = VmModel::empty();
+        vm.state.terminals.extend([term("claude", None, false), term("codex", Some("codex"), false), term("gone", None, true), term("old", Some("codex"), true)]);
+        let want: Vec<SessionRef> = ["claude", "codex"].map(|id| SessionRef::new(&vm.local.id, id)).into();
+        assert_eq!(comment_targets(&vm, "/r/app").into_iter().map(|t| t.session).collect::<Vec<_>>(), want);
+        assert!(comment_targets(&vm, "/r/other").is_empty());
     }
 }

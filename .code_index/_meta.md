@@ -10,3 +10,4 @@
 - 2026-12-24 Orbit tạm ẩn: win `ORBIT_ENABLED` (`app/root.rs`, mặc định false; `Services.orbit_forced` cho test) chặn `show_page` / `Command::Orbit` / palette / rail stop / menu rail `ShowInOrbit` (`MenuFacts.orbit`); mac `CommandId.orbitEnabled` (`OrreryUI/Keys/Shortcuts.swift`, `AppModel.orbitEnabled`) ẩn rail stop + hàng orbit/tasks + menu View + mục "detail"; Compact giữ nguyên. Bật lại: đổi 2 cờ thành true
 - 2026-12-24 terminal win: thứ tự khoá, replay chỉ vẽ, HubPane Drop, thả tệp đúng group, kéo chọn ra ngoài pane (xem `win-term.md`)
 - 2026-12-24 5.0.3: `core-desk/update/native.rs::fetch_native` đi theo redirect 302 của GitHub (max 5 hop, `is_allowed_native_hop`); trước đó mọi bản 5.x báo lỗi `feed`
+- 2026-12-30 win: Shift + Enter trong `claude` gõ tay ở pane `cmd.exe` xuống dòng (nhận diện Claude khi thiếu `provider`, xem `win-term.md`); gửi comment diff liệt kê mọi session còn sống (`app/tools.rs::comment_targets`)

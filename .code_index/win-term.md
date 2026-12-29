@@ -23,3 +23,4 @@ Bất biến: ConPTY coi `ESC CR` là gửi, nên xuống dòng phải là LF; s
 - Kéo thả tệp: `features/workspace/pane_drop.rs::file_drop` gắn `on_drop::<ExternalPaths>` vào từng group có terminal, focus group rồi dán; `plan` / `quote_path` ở `term/drop_paths.rs` (clip.rs dùng chung), `app/root_drop.rs` re-export và giữ làm dự phòng.
 - `mouse.rs::watch_drag`: đang chọn chữ / báo chuột thì nghe `MouseMoveEvent` toàn cửa sổ khi chuột ra ngoài pane; `report_move` mất mouse up (Alt + Tab) thì gửi release; `report_allowed`: đang cuộn lịch sử ở màn thường thì không gửi report mới.
 - `input.rs::mouse_up` trả sớm khi không chọn / không báo chuột; preedit IME cuộn về đáy trước `set_marked`.
+- Nhận diện agent theo pid (`pane_agent.rs::probe`, `cmd_history.rs::agent_inside`): core chỉ gán `provider` cho Codex, thiếu `provider` = Claude; đừng lọc `provider.is_some()`. `cmd.exe` không có mark OSC 633 nên chỉ dựa vào đường pid này.

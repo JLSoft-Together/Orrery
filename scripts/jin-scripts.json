@@ -11,7 +11,6 @@
       "covers": [
         "npm run typecheck",
         "npm test",
-        "node scripts/ts-gen.mjs --check",
         "node --test scripts/lint-ui-strings.test.mjs",
         "node --test apps/e2e-native/lib",
         "golden-check, native-arch-check, swift test --filter, gradle -Porrery.skipRust=true, cargo test apps/win (theo scripts/qa-native-map.json)"

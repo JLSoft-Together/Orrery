@@ -12,7 +12,7 @@ Khung chung, bất biến: `ui-api.md`. Kiểu bọc giống `ui-api-git.md`: `b
 | `apps/core/crates/ui-api/src/devices/types{,_data,_misc}.rs` | Resp: kết quả lỗi dùng chung `wire::PreviewOutcome<T>` (`{ok:false,error,detail?}`), alias `DevResult`, `DevCapture`, `PerfMeasure`, `ApkResult`... |
 | `apps/core/crates/ui-api/src/preview/{mod,types}.rs` | 19 kênh: `ccm:layout-*`, `ccm:drawable-render`, `ccm:layouts-*`, `ccm:fwp-*`; lỗi layout là `LayoutOutcome<T>` (`{ok:false,code,detail?}`, khác `error`) |
 | `apps/core/crates/ui-api/tests/rd/mod.rs` | world tạm (HOME, PATH rỗng, bỏ `ANDROID_*` / `FLUTTER_ROOT`), host giả (`gate.dir`, `preview.allowed`, `devices.owner`...), `fake_adb(on)` ghi script `adb` giả vào PATH, `run_pairs` chạy cùng 1 kịch bản trên `Desk::standard` cũ và `Desk::standard` + `register` typed |
-| `apps/core/crates/ui-api/tests/contract_{run,devices,preview}.rs` | so JSON cũ / typed từng bước, fixture `tests/contract/ccm_<kênh>[.fail].json` ghi bằng `UI_API_RECORD=1 cargo test -p ui-api --test contract_devices`, `inline()` là shape thành công không dựng được trong CI (session đang chạy, history, apk, perf, db) viết tay theo `packages/shared/src/{run,devices,devFiles,devPerf,appData,apk,phone,flutterPreview}.ts` |
+| `apps/core/crates/ui-api/tests/contract_{run,devices,preview}.rs` | so JSON cũ / typed từng bước, fixture `tests/contract/ccm_<kênh>[.fail].json` ghi bằng `UI_API_RECORD=1 cargo test -p ui-api --test contract_devices`, `inline()` là shape thành công không dựng được trong CI (session đang chạy, history, apk, perf, db) viết tay theo type TS cũ (đã xoá), nay xem struct Rust |
 
 ## Bất biến
 

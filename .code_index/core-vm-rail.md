@@ -15,7 +15,7 @@
 | `apps/core/crates/core-vm/src/derive/rail_live/sections.rs` | `detail_of`, `compact_elapsed`, `time_label`, `layout_of` (project / status / job), `needs_layout`, `freeze_layout`, `collapsed_projects`, `is_signal_edge`, `filter_rows` (gập dấu qua `text::fold`) |
 | `apps/core/crates/core-vm/src/derive/rail_peek.rs` | `railPeek.ts` + `rowText.ts::rowStatusOf`: `PeekCtl` (máy trạng thái thay `createPeekCtl`: `enter` / `leave` / `over_card` / `toggle` / `close` / `press` / `dispose`, đồng hồ tiêm qua `now_ms`, `tick(now_ms)` + `next_due()`, trả `PeekEvent`), `place_peek`, `short_cwd`, `mask_question`, `open_span_start`, `peek_content` |
 | `apps/core/crates/core-vm/src/derive/rail_mode.rs` | `railMode.ts`: `rail_mode_for`, `next_rail_mode` (hysteresis 24 px), `rail_width`, `clamp_rail_width`, `parse_rail_width` (theo `Number()`), `stored_rail_width` (thay `localStorage`) |
-| `apps/core/crates/core-vm/src/text/secret_mask.rs` | port `packages/shared/src/secretMask.ts`: `mask_secrets`, `mask_log` (= `createLogMasker(home, platform)(text)`), `find_tokens` |
+| `apps/core/crates/core-vm/src/text/secret_mask.rs` | port `secretMask.ts` (TS cũ, đã xoá): `mask_secrets`, `mask_log` (= `createLogMasker(home, platform)(text)`), `find_tokens` |
 | `apps/core/crates/core-vm/src/text/mask_text.rs` | port logic mask web cũ: `mask_user_path`, `mask_email`, `mask_token`, `mask_text`, `MASK` |
 | `apps/core/crates/core-vm/src/text/fold.rs` | `fold` = `toLowerCase` -> NFD -> bỏ `\p{M}` -> `đ` thành `d` (`paletteSearch.ts::fold`, `railLive.ts::foldText`); `strip_marks`. Bảng `fold_table.rs` (327 dải Mark + 2 019 ký tự tách được) sinh từ node 17 ICU 78; Hangul tách bằng công thức |
 

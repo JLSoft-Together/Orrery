@@ -8,7 +8,7 @@ Report: `.planning/native-ui/wp/WP-08.P9.1-report.md`.
 - `multi.rs` (multiRun + phần thuần multiRunUi; `run_many` chạy tuần tự, trait `MultiDeps` sync, không có `pool`), `multi_deps.rs` (resolve_build, assemble_info, open_spec, issue_text).
 - `crash/{mod,parse,files,prompt,redact}.rs` (runCrash: Android FATAL, ANR, Flutter caught / unhandled; `redact_line` + `sanitize` bằng scanner tay vì `Re` backtrack đệ quy tràn stack với dòng dài; `crash_prompt` nhận thêm `offset_min`).
 - `mcp.rs` (chỉ phần thuần của mcpRun: `last_error`, `log_select` nhận closure `matches`, `clamp_lines`, `run_phase`; không port `createRunCalls` async, `compileLogMatch`), `memory_doctor.rs` (không port bridge), `i18n_report.rs`.
-- `lib_versions/{ver,parse,rows}.rs` (bản core-vm của `packages/shared/src/libVersions.ts`, core-vm không dep core-desk; 4 parser toml / gradle / pubspec / package.json), `release_check.rs` (callback `describe`).
+- `lib_versions/{ver,parse,rows}.rs` (bản core-vm của `libVersions.ts` (TS cũ, đã xoá), core-vm không dep core-desk; 4 parser toml / gradle / pubspec / package.json), `release_check.rs` (callback `describe`).
 
 ## devices (`apps/core/crates/core-vm/src/devices/`)
 - `merge.rs` (merge_devices, choices; prefs `ccm.deviceMerge` `{merged, split}` max 200 mỗi list qua `choices_write` -> `PrefWrite`; `AdbDevice`, `AvdInfo`, `RemoteDevice`, `DeviceRow` giữ field lạ qua flatten), `emulators.rs`, `app_data.rs`, `dev_files.rs`, `browser.rs`.

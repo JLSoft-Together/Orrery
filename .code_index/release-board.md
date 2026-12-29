@@ -12,7 +12,7 @@ Một tab "Bảng" đầu tiên trong dialog Release: version + commit từ tag 
 | `apps/core/crates/core-desk/src/release_board/board.rs` | thuần: `compose(Sources)`, `steps` (check / bump / build / send: done, ready, wait, warn, fail), `version_label` (khớp `versionLabel` web cho review), `parse_qa_result` |
 | `apps/core/crates/core-desk/src/release_board/bump.rs` | thuần: `next_name` (patch +1, chỉ số), `bump_pubspec`, `bump_gradle` (Groovy / KTS, chỉ giá trị viết thẳng), `plan_for` chọn nguồn giống `release_check::scan::scan_app`, `same_from` |
 | `apps/core/crates/core-desk/src/release_board/commits.rs` | `read(dir)`: `git describe --tags --abbrev=0`, `log --no-merges` max 200, `rev-list --count`; `group`, `kind_of` (conventional commit) |
-| `apps/core/crates/ui-api/src/release_board/{mod,types}.rs` | typed: `ReleaseBoardReq`, `ReleaseBumpReq`, `ReleaseBumpApplyReq`; Resp `ReleaseOutcome<ReleaseBoard>` / `ReleaseOutcome<ReleaseBump>` (`Board*`, `BumpLine`); TS ở `packages/shared/src/gen/` |
+| `apps/core/crates/ui-api/src/release_board/{mod,types}.rs` | typed: `ReleaseBoardReq`, `ReleaseBumpReq`, `ReleaseBumpApplyReq`; Resp `ReleaseOutcome<ReleaseBoard>` / `ReleaseOutcome<ReleaseBump>` (`Board*`, `BumpLine`) |
 | `apps/core/crates/ui-api/tests/contract_release_board.rs` | so cũ / typed, fixture `tests/contract/ccm_release-b*.json`, `inline()` bảng đủ dữ liệu + apply thành công |
 | `apps/core/crates/host-core/src/text/host_extra.rs::release_bump`, `apps/core/crates/host-core/src/hosts/extra.rs` | hộp xác nhận native `release.confirmBump` (diff + "không tạo commit") |
 

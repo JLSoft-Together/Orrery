@@ -22,7 +22,7 @@ Hàm thuần, không IO, port từ web cũ đã bỏ; golden JSON cố định, 
 | `file_links::wrap` (`join_wrapped_links`, `in_links`, `breaks_inside_url`, `RowInfo`) | `lib/fileLinks.ts` | `tests/p6b_files.rs` |
 | `explorer::menu` (`explorer_menu` trả khoá i18n + id, `explorer_key`, `risk_hint_key`, `is_runnable_row`, `is_run_config_path`) | `lib/explorer/contextMenu.ts` | `tests/p6b_files.rs` (ca của `contextMenu.test.ts`) |
 | `explorer::changes` (`ChangesScheduler`: máy trạng thái thuần, host đưa `now`, nhận `SchedulerAction`) | `lib/explorer/changesScheduler.ts` | `tests/p6b_files.rs` |
-| `explorer::entry_name` (`check_entry_name`) | `packages/shared/src/entryName.ts` | `tests/p6b_files.rs` |
+| `explorer::entry_name` (`check_entry_name`) | `entryName.ts` (TS cũ, đã xoá) | `tests/p6b_files.rs` |
 | `file_icons` (`file_icon_name`, `folder_icon_name`, `file_icon`, `folder_icon`, `open_directories`; bảng `file_icons/rules.tsv` sinh từ `fileIconRules.ts`) | `lib/explorer/fileIcons.ts`, `fileIconRules.ts` | `tests/p6b_files.rs` (ca của `fileIcons.test.ts`) |
 
 Quyết định / lệch so với web:

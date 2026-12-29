@@ -30,5 +30,5 @@
 
 ## Liên kết
 
-- Thêm tool: sửa `tools.json`, thêm handler `mcp/t_*.rs`, test `mcp/tests_tools.rs`; tên tool phía web `packages/shared/src/mcpCall.ts`, `mcpDesk.ts`, `mcpRun.ts`.
+- Thêm tool: sửa `tools.json`, thêm handler `mcp/t_*.rs`, test `mcp/tests_tools.rs`; tên tool phía web `mcpCall.ts` (TS cũ, đã xoá), `mcpDesk.ts`, `mcpRun.ts`.
 - Docs: `docs/claude-code-integration.md` §11w. Plan: `.planning/PLAN-v49-*.md`. E2E: `v49-open`, `v80-mcp`.

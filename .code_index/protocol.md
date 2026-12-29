@@ -33,12 +33,9 @@ WebSocket dashboard (core-http <-> web) và các kiểu dùng chung cho IPC / PT
 | File | Nội dung |
 |---|---|
 | `packages/shared/src/types.ts` | `TerminalSession`, `Agent`, `MonitorEvent`, `ClientMessage` |
-| `packages/shared/src/ptyControl.ts`, `pty.ts` | hợp đồng main <-> core-pty, khung WS `/pty` |
-| `packages/shared/src/orreryApi.ts` | API trang (`window.ccmDesktop`) dùng chung |
-| `packages/shared/src/remote.ts`, `phone.ts` | giao thức Remote / điện thoại |
-| `packages/shared/src/telegram.ts` | kiểu Telegram |
-| `packages/shared/src/mcpCall.ts`, `mcpDesk.ts`, `mcpRun.ts` | tool MCP `orrery` |
-| `packages/shared/src/secretMask.ts`, `sensitive.ts`, `status.ts` | mask, quy tắc nhạy cảm, chuẩn hoá status |
+| `packages/shared/src/pty.ts` | khung WS `/pty` (hợp đồng main <-> core-pty: `term-proto::control`) |
+| `packages/shared/src/remote.ts` | giao thức Remote / điện thoại |
+| `packages/shared/src/sensitive.ts`, `status.ts` | quy tắc nhạy cảm, chuẩn hoá status |
 
 ## Liên kết
 

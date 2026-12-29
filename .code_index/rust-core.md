@@ -34,7 +34,7 @@
 
 ## Bất biến
 
-- Mọi dữ liệu ra trang phải qua mask / sanitize (`core-transcript/src/mask.rs`, `packages/shared/src/secretMask.ts`); không log byte terminal, env, token, đường dẫn thô.
+- Mọi dữ liệu ra trang phải qua mask / sanitize (`core-transcript/src/mask.rs`, `secretMask.ts` (TS cũ, đã xoá)); không log byte terminal, env, token, đường dẫn thô.
 - Lock store luôn theo thứ tự store rồi clients; việc nặng (đọc transcript, process table) chạy ngoài lock (`core-serve/src/runtime.rs`).
 - Định dạng file persist giữ ổn định (JSON compact, `<file>.tmp` rồi rename).
 

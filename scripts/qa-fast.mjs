@@ -46,7 +46,6 @@ for (const f of changed) {
   if (/(^|\/)Cargo\.(toml|lock)$/.test(f) || /^apps\/core\/crates\/[^/]+\/src\/.*\.rs$/.test(f)) crates.add('layer-rules')
 }
 
-const tsGen = changed.some((f) => /^apps\/core\/crates\/ui-api\/src\/.*\.rs$|^packages\/shared\/src\/gen\/|^scripts\/ts-gen\.mjs$/.test(f))
 const lintUi = changed.some((f) => /^apps\/win\/src\/.*\.rs$|^apps\/mac\/Sources\/.*\.swift$|^apps\/core\/crates\/ui-base\/i18n\/|^scripts\/lint-ui-strings\./.test(f))
 const lintFeedback = changed.some((f) => /^apps\/win\/src\/features\/.*\.rs$|^apps\/mac\/Sources\/Feature[^/]*\/.*\.swift$|^scripts\/lint-feedback\./.test(f))
 const lintIds = changed.some((f) => /^apps\/win\/src\/.*\.rs$|^apps\/mac\/Sources\/.*\.swift$|^apps\/e2e-native\/scenarios\/|^scripts\/lint-test-ids\./.test(f))
@@ -63,7 +62,6 @@ const plan = [
   `typecheck: ${typecheckWs.map((w) => WS[w]).join(', ') || '-'}`,
   `vitest related: ${Object.entries(relatedBy).map(([w, l]) => `${WS[w]} (${l.length})`).join(', ') || '-'}`,
   `cargo test: ${flag('no-cargo') ? 'bỏ' : [...crates].map((c) => `-p ${c}`).join(', ') || '-'}`,
-  `ts-gen parity: ${tsGen && !flag('no-cargo') ? 'ui-api -> packages/shared/src/gen' : '-'}`,
   `native checks: ${[lintUi && 'lint-ui-strings', lintIds && 'lint-test-ids', lintFeedback && 'lint-feedback', bridgeScan && 'check-no-bridge', e2eNative && 'e2e-native lib', e2eCoverage && 'e2e-coverage', qaRemote && 'qa-remote selftest'].filter(Boolean).join(', ') || '-'}`,
   `native (${platform}): ${describeNative(nativeSteps)}`,
 ]
@@ -97,7 +95,6 @@ const T0 = Date.now()
 const checks = []
 for (const w of typecheckWs) checks.push(() => run(`typecheck ${WS[w]}`, npm, ['run', 'typecheck', '-w', WS[w]]))
 for (const [w, files] of Object.entries(relatedBy)) checks.push(() => run(`vitest related ${WS[w]}`, npx, ['vitest', 'related', '--run', '--passWithNoTests', '--retry=1', ...files], { cwd: path.join(REPO, w) }))
-if (tsGen && !flag('no-cargo')) checks.push(() => run('ts-gen parity', process.execPath, ['scripts/ts-gen.mjs', '--check']))
 if (lintUi) checks.push(() => run('lint-ui-strings', process.execPath, ['--test', 'scripts/lint-ui-strings.test.mjs']).then(() => run('lint-ui-strings scan', process.execPath, ['scripts/lint-ui-strings.mjs'])))
 if (lintIds) checks.push(() => run('lint-test-ids', process.execPath, ['--test', 'scripts/lint-test-ids.test.mjs']).then(() => run('lint-test-ids scan', process.execPath, ['scripts/lint-test-ids.mjs'])))
 if (lintFeedback) checks.push(() => run('lint-feedback', process.execPath, ['--test', 'scripts/lint-feedback.test.mjs']).then(() => run('lint-feedback scan', process.execPath, ['scripts/lint-feedback.mjs'])))

@@ -13,7 +13,7 @@ npm workspaces (no pnpm). From repo root:
 - `npm install`; `npm test` (Vitest in `apps/pwa`, `packages/*`); `npm run typecheck` (`tsc` / `vue-tsc`; no linter).
 - `npm run qa`: fast check from `git diff` (native map `scripts/qa-native-map.json`). Flags `--dry`, `--no-cargo`, `--no-native`, `--base=<ref>`.
 - Rust: `cargo test --locked -j 4` in `apps/core` (`--workspace`) and `apps/win` (use PowerShell, Git Bash shadows `link.exe`); Windows app: `cargo run -j 4` in `apps/win`. New win tests: list in `apps/win/tests/suite/main.rs`. Mac: `apps/mac` (`xcodegen generate`, `xcodebuild`).
-- Release: `npm run dist:native -- --win|--mac --preview|--stable`; version source: `source` in `apps/core/version.json`; phone APK in `resources/apk/` (`scripts/phone-apk.mjs`).
+- Release: `npm run dist:native -- --win|--mac --preview|--stable`; version: `NATIVE_BASE` in `scripts/version.mjs`; phone APK in `resources/apk/` (`scripts/phone-apk.mjs`).
 - Golden cases (`core-vm/tests/golden`) are frozen specs; after a hand edit: `node scripts/golden-check.mjs --accept <module> --reason "..."`.
 - E2E: `npm run e2e -w @ccm/e2e-native`. Phone check: `node scripts/qa-remote.mjs`. Fake sessions: `node scripts/demo-fixture.mjs`.
 - Env vars: `docs/env.md`. `orrery-core serve` needs `CCM_APP_KEY` (native host sets it) or `--dev`.

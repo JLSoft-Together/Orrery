@@ -38,5 +38,5 @@ Bất biến:
 - `HandoffFill` chỉ dán vào đúng pane (`ownerOf(pid) == paneId`) khi agent `idle`; tối đa 90 lần x 1s, quá thì đưa câu vào hàng đợi. Tên file ngoài `[A-Za-z0-9._-]` không cho mở.
 - Chip limit chỉ có ở tab gắn session (tab shell chạy `claude` chưa có header từ session).
 
-Tab Đính kèm (MAC-N3): `Attach/{AttachModel,AttachPanel,AttachThumb}.swift`. `ccm:pick-files`, dán (nút / Cmd+V: file copy từ Finder, hoặc ảnh lưu thư mục tạm), kéo thả vào panel, max 50; thumbnail ImageIO max 256 px mỗi dòng, không đọc được thì icon file; "Chèn" dán đường dẫn vào pane đang focus, không bấm Enter.
+Tab Đính kèm (MAC-N3): `Attach/{AttachModel,AttachPanel,AttachThumb}.swift`. `ccm:pick-files`, dán (nút / Cmd+V: file copy từ Finder, hoặc ảnh lưu thư mục tạm), kéo thả vào panel, max 50; thumbnail ImageIO max 256 px mỗi dòng, không đọc được thì icon file; "Chèn" dán đường dẫn vào pane đang focus, không bấm Enter. Ảnh / file ảnh Cmd+V thẳng vào pane agent: `TerminalRegistry.onAgentPaste` -> `AttachModel.keepPasted(pane:)` nhớ theo tab; `show(pane:live:)` lúc mở dialog liệt kê ảnh của pane đang focus, nhãn "Đã gửi"; không tick thì "Chèn" bỏ qua mục đã gửi.
 - Tab session: `Session/SessionToolRows.swift` nhóm MCP / plugin, mỗi mục 1 dòng, đầu nhóm có số bật / tổng.

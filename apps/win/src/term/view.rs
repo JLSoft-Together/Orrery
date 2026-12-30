@@ -39,6 +39,7 @@ pub struct HoverLink {
 #[derive(Clone, Debug, PartialEq)]
 pub enum TermEvent {
     LinkCopied,
+    Pasted(crate::vm::pasted::PastedItem),
     OpenFile { path: String, line: Option<u32> },
     Commands(Vec<term_core::history::CmdEntry>),
 }

@@ -21,3 +21,4 @@
 - 2026-12-30 win: thanh nút mở file HTML bằng trình duyệt cài trên máy; preview server chặn file bí mật và không lấy cả ổ đĩa làm gốc (`files-browser.md`)
 - 2026-12-30 release: bỏ bước chép bộ cài Windows sang tên 4.x (`release.yml`), `release-assets-check.mjs` báo lỗi nếu còn asset tên 4.x (xem `dist-native.md`)
 - 2026-12-30 5.0.4: tăng `NATIVE_BASE`, changelog trong app, `.planning/RELEASE-5.0.4.md`
+- 2026-12-30 win: nhấn vào thân pane là chọn pane đó (`win-workspace.md`); win + mac: ảnh dán vào pane agent hiện preview trong dialog Đính kèm (`win-attach.md`, `mac-agent-tools.md`)

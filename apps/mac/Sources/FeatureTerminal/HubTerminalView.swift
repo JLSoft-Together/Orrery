@@ -31,6 +31,7 @@ public final class HubTerminalView: TerminalView, TerminalViewDelegate, KeyReser
     var onCommands: (@MainActor ([HubHistoryEntry]) -> Void)?
     var onFinished: (@MainActor ([HubCommand]) -> Void)?
     var onNotice: (@MainActor (TermNotice) -> Void)?
+    var onAgentPaste: (@MainActor () -> Void)?
     var onOpenFile: (@MainActor (String, Int?, Int?) -> Void)?
     let overlay = TermOverlayView()
     var hover: TermLinkHit?

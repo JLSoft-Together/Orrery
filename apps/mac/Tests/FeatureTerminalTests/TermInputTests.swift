@@ -194,6 +194,16 @@ final class TermViewInputTests: XCTestCase {
         XCTAssertEqual(g?.rect(abs: (g?.topAbs ?? 0), colStart: 1, colEnd: 3)?.origin.y, 0)
     }
 
+    func testAnImageKeyInAnAgentPaneReportsThePaste() async {
+        let (view, _) = await make()
+        var pastes = 0
+        view.onAgentPaste = { pastes += 1 }
+        view.run(.send(TermKeys.newline))
+        XCTAssertEqual(pastes, 0)
+        view.run(.send(TermKeys.agentImagePaste))
+        XCTAssertEqual(pastes, 1)
+    }
+
     func testGutterFollowsMarks() async {
         let (view, _) = await make()
         var d = HubMarks()

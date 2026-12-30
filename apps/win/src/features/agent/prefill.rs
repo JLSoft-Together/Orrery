@@ -2,6 +2,7 @@ use crate::ui::i18n::{t, t_args};
 use crate::ui::icons::Icon;
 use crate::ui::kit::{ButtonKind, SheetAct, SheetModel, SheetRow, Step};
 use crate::vm::channels::{Reply, bool_of, list_of, num_of, str_of};
+use crate::vm::pasted::{PastedImages, save_image};
 use gpui::{App, ClipboardEntry, SharedString};
 use serde_json::{Value, json};
 use std::collections::BTreeSet;
@@ -34,11 +35,13 @@ pub struct AttachSheet {
     pub items: Vec<String>,
     pub sent: BTreeSet<String>,
     pub dir: std::path::PathBuf,
+    pub pasted: PastedImages,
 }
 
 impl AttachSheet {
-    pub fn new(dir: std::path::PathBuf) -> AttachSheet {
-        AttachSheet { dir, ..Default::default() }
+    pub fn new(dir: std::path::PathBuf, pasted: PastedImages) -> AttachSheet {
+        let items = pasted.list();
+        AttachSheet { sent: items.iter().cloned().collect(), items, dir, pasted }
     }
 
     pub fn add(&mut self, paths: Vec<String>) -> usize {
@@ -51,9 +54,12 @@ impl AttachSheet {
         self.items.len() - before
     }
 
+    fn chosen(&self, sel: &[String]) -> Vec<String> {
+        self.items.iter().filter(|p| if sel.is_empty() { !self.sent.contains(*p) } else { sel.contains(p) }).cloned().collect()
+    }
+
     pub fn insert_text(&self, sel: &[String]) -> String {
-        let chosen: Vec<&String> = if sel.is_empty() { self.items.iter().collect() } else { self.items.iter().filter(|p| sel.contains(p)).collect() };
-        chosen.iter().map(|p| quote_path(p)).collect::<Vec<_>>().join(" ")
+        self.chosen(sel).iter().map(|p| quote_path(p)).collect::<Vec<_>>().join(" ")
     }
 
     fn added(&mut self, paths: Vec<String>, cx: &App) -> Step {
@@ -66,11 +72,7 @@ impl AttachSheet {
             ClipboardEntry::Image(i) => Some(i.clone()),
             _ => None,
         })?;
-        std::fs::create_dir_all(&self.dir).ok()?;
-        let ext = format!("{:?}", img.format).to_ascii_lowercase();
-        let path = self.dir.join(format!("paste-{}.{ext}", jiff::Timestamp::now().as_millisecond()));
-        std::fs::write(&path, &img.bytes).ok()?;
-        Some(path.to_string_lossy().into_owned())
+        save_image(&self.dir, &img)
     }
 }
 
@@ -114,13 +116,14 @@ impl SheetModel for AttachSheet {
             .collect()
     }
     fn foot(&self, sel: &[String], _: &str, cx: &App) -> Vec<SheetAct> {
+        let count = self.chosen(sel).len();
         vec![
             SheetAct::new("pick", t(cx, "agent.attach.add"), ButtonKind::Secondary).icon(Icon::Plus),
             SheetAct::new("paste", t(cx, "agent.attach.paste"), ButtonKind::Secondary),
             SheetAct::new("clearSent", t(cx, "agent.attach.clearSent"), ButtonKind::Ghost).enabled(!self.sent.is_empty()),
-            SheetAct::new("insert", t_args(cx, "agent.attach.insert", &[("count", if sel.is_empty() { self.items.len() } else { sel.len() }.to_string())]), ButtonKind::Primary)
+            SheetAct::new("insert", t_args(cx, "agent.attach.insert", &[("count", count.to_string())]), ButtonKind::Primary)
                 .icon(Icon::Send)
-                .enabled(!self.items.is_empty()),
+                .enabled(count > 0),
         ]
     }
     fn act(&mut self, act: &str, row: Option<&str>, sel: &[String], _: &str, cx: &App) -> Step {
@@ -128,6 +131,7 @@ impl SheetModel for AttachSheet {
             ("remove", Some(p)) => {
                 self.items.retain(|i| i != p);
                 self.sent.remove(p);
+                self.pasted.forget(|x| x == p);
                 Step::Nothing
             }
             ("pick", _) => Step::Call { channel: "ccm:pick-files", args: Vec::new() },
@@ -147,11 +151,12 @@ impl SheetModel for AttachSheet {
             ("clearSent", _) => {
                 let sent = std::mem::take(&mut self.sent);
                 self.items.retain(|p| !sent.contains(p));
+                self.pasted.forget(|p| sent.contains(p));
                 Step::Nothing
             }
-            ("insert", _) if !self.items.is_empty() => {
+            ("insert", _) if !self.chosen(sel).is_empty() => {
                 let text = self.insert_text(sel);
-                let chosen: Vec<String> = if sel.is_empty() { self.items.clone() } else { sel.to_vec() };
+                let chosen = self.chosen(sel);
                 self.sent.extend(chosen);
                 Step::Fill(text)
             }

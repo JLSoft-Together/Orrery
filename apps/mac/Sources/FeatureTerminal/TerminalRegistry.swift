@@ -26,6 +26,7 @@ public final class TerminalRegistry {
     var finishedSeen: [String: UInt64] = [:]
     public let cmdHistWriter = CmdHistWriter(tombstones: CmdHistTombstones(defaults: .standard))
     public var onNotice: (@MainActor (String, TermNotice) -> Void)?
+    public var onAgentPaste: (@MainActor (String) -> Void)?
     public var hasAgent: (@MainActor (Int) -> Bool)?
     private var lastParked: Set<String> = []
     public var onOpenFile: (@MainActor (String, Int?, Int?) -> Void)?
@@ -94,6 +95,7 @@ public final class TerminalRegistry {
         v.onWake = { [weak self] in self?.wake(tabId) }
         v.hasAgent = { [weak self] pid in self?.hasAgent?(pid) ?? false }
         v.onNotice = { [weak self] notice in self?.onNotice?(tabId, notice) }
+        v.onAgentPaste = { [weak self] in self?.onAgentPaste?(tabId) }
         if onHistory != nil { v.onHistory = { [weak self] in self?.onHistory?(tabId) } }
         v.onCommands = { [weak self] entries in self?.forwardCommands(tabId, entries) }
         finishedSeen[tabId] = UInt64(Date().timeIntervalSince1970 * 1000)

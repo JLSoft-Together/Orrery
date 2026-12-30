@@ -52,6 +52,7 @@ extension AppModel {
         terminals.onNotice = { [weak self] _, notice in
             self?.showToast(ToastItem(notice.isBookmark ? .bookmark : .copy, title: L.s(notice.key), seconds: 2))
         }
+        terminals.onAgentPaste = { [weak self] tabId in self?.readyAgentTools().attach.keepPasted(pane: tabId) }
         terminals.hasAgent = { [weak self] pid in self?.hasAgent(under: pid) ?? false }
         observeParked()
         observeTips()

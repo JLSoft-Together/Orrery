@@ -91,6 +91,7 @@ extension HubTerminalView {
             return true
         case .send(let bytes):
             send(source: self, data: bytes[...])
+            if bytes == TermKeys.agentImagePaste { onAgentPaste?() }
             return true
         case .bookmarkToggle:
             if let line = currentLine() { toggleBookmark(line: line) }

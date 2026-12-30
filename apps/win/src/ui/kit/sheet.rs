@@ -219,6 +219,7 @@ impl<M: SheetModel> SheetView<M> {
             _subs: subs,
         };
         v.reload(cx);
+        v.sync_thumbs(cx);
         v
     }
 

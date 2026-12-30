@@ -2,6 +2,7 @@ use super::input::paste_bytes;
 use super::select;
 use super::view::{LinkKind, TerminalView};
 use crate::vm::launch::LaunchAgent;
+use crate::vm::pasted::PastedItem;
 use alacritty_terminal::grid::Scroll;
 use alacritty_terminal::term::TermMode;
 use gpui::{App, ClipboardEntry, ClipboardItem, Context, Keystroke, MouseDownEvent, ScrollEvent, Window};
@@ -59,18 +60,20 @@ pub fn wheel_bytes(mode: TermMode, lines: i32, col: u16, row: u16) -> Option<Vec
     Some(format!("{lead}{}", if up { 'A' } else { 'B' }).into_bytes().repeat(n))
 }
 
-fn clipboard_paths(item: &ClipboardItem) -> Option<String> {
-    let paths: Vec<String> = item
-        .entries()
+fn clipboard_paths(item: &ClipboardItem) -> Vec<String> {
+    item.entries()
         .iter()
         .filter_map(|e| match e {
             ClipboardEntry::ExternalPaths(p) => Some(p.paths().iter().map(|p| p.to_string_lossy().into_owned())),
             _ => None,
         })
         .flatten()
-        .map(|p| super::drop_paths::quote_path(&p))
-        .collect();
-    (!paths.is_empty()).then(|| format!("{} ", paths.join(" ")))
+        .collect()
+}
+
+fn paths_text(paths: &[String]) -> Option<String> {
+    let quoted: Vec<String> = paths.iter().map(|p| super::drop_paths::quote_path(p)).collect();
+    (!quoted.is_empty()).then(|| format!("{} ", quoted.join(" ")))
 }
 
 impl TerminalView {
@@ -112,14 +115,20 @@ impl TerminalView {
 
     pub(super) fn paste(&mut self, cx: &mut Context<Self>) {
         let Some(item) = cx.read_from_clipboard() else { return };
-        let text = clipboard_paths(&item).or_else(|| item.text()).filter(|t| !t.is_empty());
+        let paths = clipboard_paths(&item);
+        let agent = self.agent(cx).or_else(|| self.program_takes_paste().then_some(LaunchAgent::Claude));
+        let text = paths_text(&paths).or_else(|| item.text()).filter(|t| !t.is_empty());
         if let Some(text) = text {
             let bracketed = self.mode().contains(TermMode::BRACKETED_PASTE);
             self.send(&paste_bytes(&text, bracketed), cx);
-        } else if item.entries().iter().any(|e| matches!(e, ClipboardEntry::Image(_)))
-            && let Some(key) = image_key(self.agent(cx).or_else(|| self.program_takes_paste().then_some(LaunchAgent::Claude)), cfg!(windows))
+            if agent.is_some() && !paths.is_empty() {
+                cx.emit(super::view::TermEvent::Pasted(PastedItem::Files(paths)));
+            }
+        } else if let Some(img) = item.entries().iter().find_map(|e| if let ClipboardEntry::Image(i) = e { Some(i.clone()) } else { None })
+            && let Some(key) = image_key(agent, cfg!(windows))
         {
             self.send(key, cx);
+            cx.emit(super::view::TermEvent::Pasted(PastedItem::Image(img)));
         }
     }
 

@@ -73,6 +73,44 @@ final class AttachTests: XCTestCase {
         XCTAssertEqual(m.items, ["/a.png", "/b.png"])
     }
 
+    func testImagesPastedInAPaneShowAsSentOnlyForThatPane() {
+        let (m, _) = model(.array([]))
+        var inserted: [String] = []
+        m.insert = { inserted.append($0) }
+        m.canInsert = { true }
+        m.clipboardFiles = { [] }
+        m.clipboard = { Data([1, 2, 3]) }
+        m.keepPasted(pane: "a")
+        XCTAssertTrue(m.items.isEmpty)
+        m.drop([URL(fileURLWithPath: "/mine.png")])
+        m.show(pane: "a", live: ["a", "b"])
+        XCTAssertEqual(m.items.count, 2)
+        XCTAssertEqual(m.sent, [m.items[0]])
+        XCTAssertEqual(try? Data(contentsOf: URL(fileURLWithPath: m.items[0])), Data([1, 2, 3]))
+        m.send()
+        XCTAssertEqual(inserted, ["/mine.png"])
+        m.send()
+        XCTAssertEqual(inserted.count, 1)
+        m.show(pane: "b", live: ["a", "b"])
+        XCTAssertEqual(m.items, ["/mine.png"])
+        m.show(pane: "a", live: ["a", "b"])
+        m.clearSent()
+        m.show(pane: "a", live: ["a", "b"])
+        XCTAssertTrue(m.items.isEmpty)
+    }
+
+    func testPastedFilesKeepOnlyImagesAndAClosedPaneIsForgotten() {
+        let (m, _) = model(.array([]))
+        m.clipboard = { Data([1]) }
+        m.clipboardFiles = { ["/shot.png", "/notes.txt"] }
+        m.keepPasted(pane: "a")
+        m.show(pane: "a", live: ["a"])
+        XCTAssertEqual(m.items, ["/shot.png"])
+        m.show(pane: nil, live: [])
+        m.show(pane: "a", live: ["a"])
+        XCTAssertTrue(m.items.isEmpty)
+    }
+
     func testThumbIsSmallForImagesAndMissingForOtherFiles() async throws {
         try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         let rep = try XCTUnwrap(NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: 800, pixelsHigh: 400, bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0))

@@ -100,6 +100,7 @@ pub mod orbit_detail;
 pub mod orbit_lanes;
 pub mod palette_rank;
 pub mod pane_input;
+pub mod pasted;
 pub mod perm;
 pub mod plan_board;
 pub mod pref_defs;

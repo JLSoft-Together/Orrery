@@ -4,7 +4,8 @@ use super::layout_ops::CLOSED_MAX;
 use super::tools::resolve_link;
 use super::view::{WorkspaceEvent, WorkspaceView};
 use crate::vm::layouts::SavedLayout;
-use gpui::{App, Context, Window};
+use crate::vm::pasted::{PastedImages, PastedItem, attach_dir, save_image};
+use gpui::{App, AppContext, Context, Window};
 
 pub const MRU_MAX: usize = 64;
 
@@ -47,6 +48,7 @@ impl WorkspaceView {
         let live: Vec<TabId> = self.layout.tab_ids().collect();
         self.terms.retain(|id, _| live.contains(id));
         self.tools.retain(|id, _| live.contains(id));
+        self.pasted.retain(|id, _| live.contains(id));
         self.sync_chats(cx);
         self.layout.apply_weights(&self.saved_weights);
         self.touch_mru();
@@ -59,6 +61,23 @@ impl WorkspaceView {
             self.layout.focused = g;
             self.after_change(window, cx);
         }
+    }
+
+    pub(super) fn keep_pasted(&mut self, id: TabId, item: &PastedItem, cx: &mut Context<Self>) {
+        let kept = self.pasted.entry(id).or_default().clone();
+        match item {
+            PastedItem::Files(paths) => kept.add(paths.iter().cloned()),
+            PastedItem::Image(img) => {
+                let img = img.clone();
+                let saving = cx.background_spawn(async move { save_image(&attach_dir(), &img) });
+                cx.spawn(async move |_, _| kept.add(saving.await)).detach();
+            }
+        }
+    }
+
+    pub fn pasted_images(&self, session: &str) -> PastedImages {
+        let tab = self.layout.find_session(session).map(|(g, i)| self.layout.groups[g].tabs[i].id);
+        tab.and_then(|id| self.pasted.get(&id)).cloned().unwrap_or_default()
     }
 
     pub(super) fn announce(&mut self, cx: &mut Context<Self>) {

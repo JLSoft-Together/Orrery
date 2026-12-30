@@ -55,6 +55,7 @@ pub struct WorkspaceView {
     pub(super) restores: u32,
     pub(super) focus: FocusHandle,
     pub(super) closed: Vec<super::layout_ops::ClosedTab>,
+    pub(super) pasted: HashMap<TabId, crate::vm::pasted::PastedImages>,
     pub(super) mru: Vec<TabId>,
     pub(super) overview: Option<super::overview::Overview>,
     pub(super) clash_pop: Option<(String, gpui::Point<gpui::Pixels>)>,
@@ -100,6 +101,7 @@ impl WorkspaceView {
             restores: 0,
             focus: cx.focus_handle(),
             closed: Vec::new(),
+            pasted: HashMap::new(),
             mru: Vec::new(),
             overview: None,
             clash_pop: None,
@@ -280,6 +282,7 @@ impl WorkspaceView {
             _ => None,
         };
         let sub = cx.subscribe_in(&view, window, move |this: &mut Self, term, ev: &TermEvent, window, cx| match ev {
+            TermEvent::Pasted(item) => this.keep_pasted(id, item, cx),
             TermEvent::LinkCopied => cx.emit(WorkspaceEvent::Note("term.linkCopied")),
             TermEvent::OpenFile { path, line } => this.open_file_link(path, *line, cwd.as_deref(), window, cx),
             TermEvent::Commands(done) => {

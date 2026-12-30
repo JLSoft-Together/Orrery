@@ -4,6 +4,7 @@ use crate::features::workspace::{AgentTool, reset_text};
 use crate::ui::i18n::{t, t_args};
 use crate::ui::kit::{SheetEvent, SheetModel, SheetView};
 use crate::vm::machines::{LOCAL_ID, SessionRef};
+use crate::vm::pasted::attach_dir;
 use crate::vm::prefs_store;
 use crate::vm::resume::{self, ResumeEntry};
 use crate::vm::tree::{project_name, session_title};
@@ -203,8 +204,8 @@ impl Root {
                 self.open_sheet("overlap", OverlapSheet::new(own, others), sid, window, cx);
             }
             AgentTool::Attach => {
-                let dir = std::env::temp_dir().join("orrery-win-attach");
-                self.open_sheet("attach", AttachSheet::new(dir), sid, window, cx);
+                let pasted = self.workspace.read(cx).pasted_images(&sid);
+                self.open_sheet("attach", AttachSheet::new(attach_dir(), pasted), sid, window, cx);
             }
         }
     }

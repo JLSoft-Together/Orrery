@@ -32,10 +32,12 @@ extension HubTerminalView {
         let urls = board.readObjects(forClasses: [NSURL.self], options: [.urlReadingFileURLsOnly: true]) as? [URL] ?? []
         if let text = TermClip.paths(urls) {
             pasteText(text)
+            if !isShell || agentInside { onAgentPaste?() }
             return true
         }
         guard TermKeys.hasImage(board.types ?? []), !isShell || agentInside else { return false }
         send(source: self, data: TermKeys.agentImagePaste[...])
+        onAgentPaste?()
         return true
     }
 

@@ -72,7 +72,7 @@ struct AttachPanel: View {
                 MenuEntry(id: "attach-clear", title: L.s("agent.attach.clearSent"), icon: .trash, disabled: model.sent.isEmpty) { model.clearSent() },
             ])
             Spacer(minLength: 0)
-            KitButton(L.f("agent.attach.insert", model.chosen.count), icon: .send, variant: .primary, disabled: model.items.isEmpty || !model.canInsert()) {
+            KitButton(L.f("agent.attach.insert", model.chosen.count), icon: .send, variant: .primary, disabled: model.chosen.isEmpty || !model.canInsert()) {
                 model.send()
                 dismiss()
             }

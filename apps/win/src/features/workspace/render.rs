@@ -126,6 +126,7 @@ impl WorkspaceView {
         div()
             .bg(canvas)
             .debug_selector(move || format!("ws.group.{g}"))
+            .capture_any_mouse_down(cx.listener(move |this, _, window, cx| this.select_group(g, window, cx)))
             .flex_grow(group.height)
             .flex_basis(Size::NONE)
             .min_h_0()

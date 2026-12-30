@@ -326,6 +326,8 @@ mod worktree_w8;
 mod files_drag_pane;
 #[path = "../ws_fix12b.rs"]
 mod ws_fix12b;
+#[path = "../ws_click_select.rs"]
+mod ws_click_select;
 #[path = "../ws_rows.rs"]
 mod ws_rows;
 #[path = "../ws_head_titlebar.rs"]

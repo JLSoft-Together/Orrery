@@ -43,3 +43,4 @@ Selector header: `ws.head.{g}`, con `ws.head.{g}.{crumb,lead,inner,status,mode,m
 - Gõ `claude` / `codex` trong pane shell: `pane_agent.rs::sync_hosted` (mỗi lần `VmModel` đổi) tìm session sống theo pid shell (`session_under`), ghi vào `Tab.hosted`; `Tab::session()` trả id cho cả tab `Session` lẫn `Local`. Tab lấy tên, trạng thái, header, Chat của session; sidebar tự chọn; bấm session thì về đúng tab đó, không mở tab thứ hai. Agent thoát thì về lại shell (Terminal).
 - `has_session` / `close_session` chỉ tính tab `Session` thật (`Layout::session_tab`): đóng tab shell là kill agent, trái câu "agent keeps running" của hộp xác nhận.
 - `vm/worktrees.rs::native`: git trả `D:/x`, cwd là `D:\x`; đổi về `\` để tra được branch cho session chưa có transcript. Test `tests/pane_hosted_session.rs`.
+- Nhấn chuột bất kỳ đâu trong pane = chọn pane: `render_group` (capture) -> `ops.rs::select_group`. Test `ws_click_select.rs`.

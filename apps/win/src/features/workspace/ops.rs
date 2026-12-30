@@ -54,6 +54,13 @@ impl WorkspaceView {
         self.sweep_left_projects(cx);
     }
 
+    pub(super) fn select_group(&mut self, g: usize, window: &mut Window, cx: &mut Context<Self>) {
+        if g != self.layout.focused && g < self.layout.groups.len() {
+            self.layout.focused = g;
+            self.after_change(window, cx);
+        }
+    }
+
     pub(super) fn announce(&mut self, cx: &mut Context<Self>) {
         cx.emit(WorkspaceEvent::Focused(self.active_session()));
         let fm = self.in_focus_mode();
